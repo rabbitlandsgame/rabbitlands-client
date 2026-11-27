@@ -81,6 +81,7 @@ uniform float look_verge_value_green = 0.6;
 uniform float look_verge_value_earth = 0.8;
 uniform float look_verge_saturation = 1.08;
 uniform float look_verge_green_red = 0.9;
+uniform float look_verge_earth_red = 1.0;
 uniform float look_verge_fine_metres = 4.0;
 uniform float look_verge_fine = 0.12;
 // How much of its texture's grain the verge keeps around its mean colour.
@@ -121,6 +122,7 @@ uniform vec3 look_border_path_tint[4];
 uniform float look_border_path_chroma[4];
 // verge_value_green, verge_value_earth, verge_saturation, verge_green_red
 uniform vec4 look_border_verge[4];
+uniform float look_border_verge_earth_red[4];
 
 // 0 paints; 1-4 are the debug views (see look_debug_colour).
 uniform int look_debug = 0;
@@ -559,7 +561,13 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	float verge_scale = mix(verge_trims.y, verge_trims.x, verge_green);
 	vec3 verge = look_saturate(mix(reference, grained, look_verge_grain) * verge_scale,
 		verge_trims.z);
-	verge.r *= mix(1.0, verge_trims.w, verge_green);
+	// Earthy verge (neither green nor stone) may lose red too: an isle whose base
+	// terrain is yellow-olive reads mustard once it is lit and saturated, and
+	// less red turns it to grass green. 1 leaves it as it is.
+	float earth_red = look_verge_earth_red * own + dot(border, vec4(
+		look_border_verge_earth_red[0], look_border_verge_earth_red[1],
+		look_border_verge_earth_red[2], look_border_verge_earth_red[3]));
+	verge.r *= mix(mix(earth_red, 1.0, stone), verge_trims.w, verge_green);
 	verge *= 1.0 + (look_value_noise(xz / look_verge_fine_metres + vec2(5.3, 2.1))
 		- 0.5) * 2.0 * look_verge_fine;
 	vec3 colour = mix(verge, grained, pale);

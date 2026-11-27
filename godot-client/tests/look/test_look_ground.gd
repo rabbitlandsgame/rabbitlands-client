@@ -569,7 +569,8 @@ func _renderer_family_checks() -> void:
 	# compatibility renderer's differs.
 	var names := ["look_path_luma", "look_path_tint", "look_path_chroma", "look_keep_chroma",
 		"look_verge_value_green", "look_verge_value_earth", "look_verge_saturation",
-		"look_verge_green_red", "look_border_path_luma", "look_border_verge"]
+		"look_verge_green_red", "look_verge_earth_red", "look_border_path_luma",
+		"look_border_verge", "look_border_verge_earth_red"]
 	var same := true
 	var differs := false
 	for index: int in 2:

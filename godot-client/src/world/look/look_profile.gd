@@ -489,6 +489,12 @@ const VERGE_SATURATION := 1.08
 ## Green verge loses a little red, which turns the biome's yellow-green (hue
 ## about 70 degrees under the warm key, chartreuse) back towards grass green.
 const VERGE_GREEN_RED := 0.84
+## Earthy verge (not green by hue, not stone) keeps all its red by default: it is
+## Amberwood's olive floor and moss, the Moors' peat, bare soil. A region whose
+## whole base terrain is yellow-olive may take some out (`ground.verge_earth_red`):
+## Landfall's ground classes as earth, so `verge_green_red` never reached it, and
+## lit and saturated it read mustard where its concept is a green isle.
+const VERGE_EARTH_RED := 1.0
 ## A painted mottle on the verge only, finer than the variation below: the
 ## south gate's field was 64 % of its frame in one flat lime.
 const VERGE_FINE_METRES := 4.0
@@ -1986,7 +1992,7 @@ const REGIONS_DIRECTORY := "res://src/world/look/regions"
 const REGION_SECTIONS := {
 	"grade": ["exposure", "saturation", "background", "group"],
 	"ground": ["path_luma", "path_tint", "path_chroma", "verge_value_green",
-		"verge_value_earth", "verge_saturation", "verge_green_red", "deck_path",
+		"verge_value_earth", "verge_saturation", "verge_green_red", "verge_earth_red", "deck_path",
 		"deck_road_colour", "deck_tint", "deck_chroma", "deck_grain", "path_detail",
 		"path_fine", "rock_value", "meadow_value", "meadow_chroma", "meadow_tint", "keep_patches",
 		"paving_tint", "verge_grain", "verge_grain_steep", "class_textures", "kit_paving",

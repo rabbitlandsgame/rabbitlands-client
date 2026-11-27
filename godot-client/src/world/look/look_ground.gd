@@ -1359,6 +1359,8 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 		_trim(region, "verge_saturation", LookProfile.VERGE_SATURATION))
 	painted.set_shader_parameter(&"look_verge_green_red",
 		_trim(region, "verge_green_red", LookProfile.VERGE_GREEN_RED))
+	painted.set_shader_parameter(&"look_verge_earth_red",
+		_trim(region, "verge_earth_red", LookProfile.VERGE_EARTH_RED))
 	painted.set_shader_parameter(&"look_verge_fine_metres", LookProfile.VERGE_FINE_METRES)
 	painted.set_shader_parameter(&"look_verge_fine", LookProfile.VERGE_FINE)
 	# `ground.verge_grain`: how much of its texture's grain the verge keeps (a
@@ -1398,6 +1400,7 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 	var tints := PackedVector3Array()
 	var chromas := PackedFloat32Array()
 	var verges := PackedVector4Array()
+	var earth_reds := PackedFloat32Array()
 	for slot: int in LookProfile.BORDER_NEIGHBOURS_MAX:
 		var neighbour := neighbours[slot] if slot < neighbours.size() else ""
 		lumas.append(float(_trim(neighbour, "path_luma", LookProfile.PATH_LUMA)))
@@ -1409,10 +1412,12 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 			float(_trim(neighbour, "verge_value_earth", LookProfile.VERGE_VALUE_EARTH)),
 			float(_trim(neighbour, "verge_saturation", LookProfile.VERGE_SATURATION)),
 			float(_trim(neighbour, "verge_green_red", LookProfile.VERGE_GREEN_RED))))
+		earth_reds.append(float(_trim(neighbour, "verge_earth_red", LookProfile.VERGE_EARTH_RED)))
 	painted.set_shader_parameter(&"look_border_path_luma", lumas)
 	painted.set_shader_parameter(&"look_border_path_tint", tints)
 	painted.set_shader_parameter(&"look_border_path_chroma", chromas)
 	painted.set_shader_parameter(&"look_border_verge", verges)
+	painted.set_shader_parameter(&"look_border_verge_earth_red", earth_reds)
 
 static func _trim(region: String, key: String, fallback: Variant) -> Variant:
 	return LookProfile.ground_value(region, key, fallback)

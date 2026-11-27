@@ -98,6 +98,13 @@ func _check() -> void:
 		and LookProfile.haze_density(0.0) == LookProfile.HAZE_DENSITY,
 		"a region outside a group keeps the painted sky's constants")
 	
+	# Earthy verge keeps its red unless a region's file takes some out (Landfall's
+	# yellow-olive base terrain, in the linear renderers it was measured in).
+	_expect(LookProfile.ground_value("four_gates", "verge_earth_red", LookProfile.VERGE_EARTH_RED) == 1.0
+		and LookProfile.ground_value("warrenmead", "verge_earth_red", LookProfile.VERGE_EARTH_RED) == 1.0
+		and (LookProfile.ground_value("landfall", "verge_earth_red", LookProfile.VERGE_EARTH_RED) < 1.0) == forward,
+		"only Landfall's earthy verge loses red, and only in the linear renderers")
+
 	# --- The pilot's values, exactly as reviewed -------------------------------
 	_expect(LookProfile.map_trim("lantern_reach", "exposure") == (1.04 if forward else 1.6)
 		and LookProfile.map_trim("lantern_reach", "saturation") == (1.15 if forward else 1.0)
