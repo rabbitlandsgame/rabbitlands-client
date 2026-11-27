@@ -2,7 +2,7 @@
 	"id": "landfall",
 	"schema": 1,
 	"ground": {
-		"path_luma_forward": 0.2,
+		"path_luma_forward": 0.3,
 		"path_tint_forward": [
 			0.85,
 			0.72,
@@ -16,13 +16,13 @@
 			1.0,
 			0.6
 		],
-		"verge_saturation_forward": 1.05,
+		"verge_saturation_forward": 1.35,
 		"rock_value_forward": 0.32,
-		"verge_value_earth_forward": 0.7,
+		"verge_value_earth_forward": 0.85,
 		"paving_tint_forward": [
-			0.6,
-			0.53,
-			0.42
+			0.82,
+			0.78,
+			0.74
 		],
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
@@ -35,18 +35,20 @@
 		},
 		"kit_paving": [
 			"garden_paving"
-		]
+		],
+		"verge_value_green_forward": 0.7,
+		"verge_green_red_forward": 0.5
 	},
 	"grass": {
 		"root": [
-			0.07,
-			0.15,
-			0.06
+			0.06,
+			0.2,
+			0.05
 		],
 		"tip": [
-			0.5,
-			0.63,
-			0.29
+			0.4,
+			0.7,
+			0.22
 		],
 		"value_forward": 1.55,
 		"open": 0.8,
@@ -108,7 +110,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/landfall/content/look-overrides.json",
-			"sha256": "83ebce89ad71429c5d68e2287da72dbaabcde0e3a3a656c172bb432f903da1df"
+			"sha256": "ffc9b7734247b8c280ad7397ce67f9fd3cd470ec1bc96ede02e9b7b76d0ca795"
 		}
 	},
 	"grade": {
