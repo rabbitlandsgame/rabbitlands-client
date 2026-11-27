@@ -1,5 +1,5 @@
 {
- "about": "Landfall look overrides (map visuals audit, 2026-10-17; kit paving edges, 2026-10-17). Merged over the derived palette by publish_look.py. Look yardstick round 3 (2026-11-27): a lighter, greener, more saturated verge, pale stone paving, lighter paths and a greener grass palette, measured on this isle's fixed views against owner-approved target pictures. Round 4: the earthy verge loses red (verge_earth_red 0.62), because the isle's yellow-olive base terrain read mustard; measured the same way.",
+ "about": "Landfall look overrides (map visuals audit, 2026-10-17; kit paving edges, 2026-10-17). Merged over the derived palette by publish_look.py. Look yardstick round 3 (2026-11-27): a lighter, greener, more saturated verge, pale stone paving, lighter paths and a greener grass palette, measured on this isle's fixed views against owner-approved target pictures. Round 4: the earthy verge loses red (verge_earth_red 0.62), because the isle's yellow-olive base terrain read mustard; measured the same way. Round 5: grass on all open ground with wildflower drifts (open 1, open_green 0.4, flowers 0.6), darker greener crowns; measured the same way.",
  "ground": {
   "class_textures": {
    "deck": "packed_earth",
@@ -33,6 +33,16 @@
    0.4,
    0.7,
    0.22
+  ],
+  "flowers": 0.6,
+  "open_green": 0.4,
+  "open": 1.0
+ },
+ "foliage": {
+  "crown_tint": [
+   0.62,
+   0.85,
+   0.5
   ]
  }
 }

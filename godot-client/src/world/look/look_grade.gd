@@ -36,7 +36,7 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 		return false
 	_grade_tone(environment, declared, lighting.asset_id(),
 		lighting.data.has("continentGeography"))
-	_grade_ambient(environment)
+	_grade_ambient(environment, lighting.asset_id(), lighting.data.has("continentGeography"))
 	_grade_fog(environment, declared)
 	_grade_screen_space(environment)
 	if sun != null:
@@ -94,13 +94,17 @@ static func toe_curve() -> ImageTexture:
 
 static var _toe: ImageTexture = null
 
-static func _grade_ambient(environment: Environment) -> void:
+## `map_id`'s grade may deepen and cool the shade (`grade.ambient_energy`,
+## `grade.ambient_cool`; LookProfile.grade_value).
+static func _grade_ambient(environment: Environment, map_id := "", continent := false) -> void:
 	var colour: Color = _ungraded(environment, &"ambient_light_color")
 	_set_graded(environment, &"ambient_light_color",
-		colour.lerp(LookProfile.AMBIENT_COOL, LookProfile.AMBIENT_COOL_SHARE))
+		colour.lerp(LookProfile.AMBIENT_COOL, LookProfile.grade_value(map_id, "ambient_cool",
+			LookProfile.AMBIENT_COOL_SHARE, continent)))
 	var energy: float = _ungraded(environment, &"ambient_light_energy")
 	_set_graded(environment, &"ambient_light_energy",
-		energy * LookProfile.AMBIENT_ENERGY_SCALE)
+		energy * LookProfile.AMBIENT_ENERGY_SCALE
+			* LookProfile.grade_value(map_id, "ambient_energy", 1.0, continent))
 	if environment.ambient_light_source == Environment.AMBIENT_SOURCE_SKY:
 		var share: float = _ungraded(environment, &"ambient_light_sky_contribution")
 		_set_graded(environment, &"ambient_light_sky_contribution",

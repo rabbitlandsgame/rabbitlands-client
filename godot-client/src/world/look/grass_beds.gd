@@ -104,6 +104,7 @@ var _slots: Dictionary = {}
 var _slots_taken := 1
 var _slot_roots := PackedVector3Array()
 var _slot_tips := PackedVector3Array()
+var _slot_flowers := PackedFloat32Array()
 var _surfaces: Dictionary = {}
 var _meshes: Dictionary = {}
 var _images: Dictionary = {}
@@ -245,7 +246,15 @@ func _init() -> void:
 	# Slot 0 is the default palette; the others are handed out by `_slot`.
 	_slot_roots.resize(LookProfile.GRASS_PALETTE_SLOTS)
 	_slot_tips.resize(LookProfile.GRASS_PALETTE_SLOTS)
+	_slot_flowers.resize(LookProfile.GRASS_PALETTE_SLOTS)
 	_fill_slot(0, LookProfile.GRASS_PALETTE_DEFAULT)
+	var flower_colours := PackedVector3Array()
+	for flower: Color in LookProfile.GRASS_FLOWER_COLOURS:
+		flower_colours.append(Vector3(flower.r, flower.g, flower.b))
+	_material.set_shader_parameter(&"look_flower_colours", flower_colours)
+	_material.set_shader_parameter(&"look_flower_drift_metres", LookProfile.GRASS_FLOWER_DRIFT_METRES)
+	_material.set_shader_parameter(&"look_flower_drift", LookProfile.GRASS_FLOWER_DRIFT)
+	_material.set_shader_parameter(&"look_flower_height", LookProfile.GRASS_FLOWER_HEIGHT)
 	_material.set_shader_parameter(&"look_gradient_power", LookProfile.GRASS_GRADIENT_POWER)
 	_material.set_shader_parameter(&"look_contrast", LookProfile.GRASS_CONTRAST)
 	var forward := LookProfile.linear_renderer()
@@ -456,6 +465,8 @@ func _fill_slot(slot: int, palette: Dictionary) -> void:
 	_slot_tips[slot] = Vector3(tip_colour.r, tip_colour.g, tip_colour.b)
 	_material.set_shader_parameter(&"look_roots", _slot_roots)
 	_material.set_shader_parameter(&"look_tips", _slot_tips)
+	_slot_flowers[slot] = float(palette.get("flowers", 0.0))
+	_material.set_shader_parameter(&"look_flowers", _slot_flowers)
 
 ## Collects, around `local_focus`, the ground a ray cannot see: the authored
 ## patches drawn over the terrain, the water, and the biome blend's cells.

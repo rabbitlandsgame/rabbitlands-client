@@ -3,7 +3,9 @@
 	"schema": 1,
 	"grade": {
 		"exposure_forward": 0.76,
-		"saturation_forward": 1.38
+		"saturation_forward": 1.38,
+		"ambient_energy_forward": 0.7,
+		"ambient_cool_forward": 0.7
 	},
 	"sky": {
 		"zenith_depth": 0.9,
@@ -21,6 +23,7 @@
 	},
 	"notes": {
 		"grade": "The Landfall isles' shared grade (a grade group: each isle's file names it in grade.group; it is not a map). The isles are only ever streamed beside each other, so they can leave the continent's grade without a step at a crossing. The continent's Forward+ grade (exposure 1.65, saturation 0.69) was tuned against Four Gates' pale stone and Amberwood's leaf litter and washes the isles out: roofs cyan, foliage grey-green, a white horizon. 0.76 and 1.38 land on exposure 1.25 and saturation 0.95, measured with the look yardstick on 16 Landfall and Warrenmead views against owner-approved target pictures (2026-11-27): mean colour distance 19.0 to 16.8, 13 of 16 views nearer; a stronger step (exposure 1.1, saturation 1.1) read 16.85. The same numbers on the whole continent darkened Four Gates and pushed Amberwood's litter towards neon, which is why this is a group and not a change to the constants. The compatibility renderer is not trimmed: it was not measured.",
-		"sky": "The isles' shared sky (LookProfile.sky_value reads a grouped region's sky trims from here). The continent's painted sky drew the isles a pale grey-blue with streaked cloud and a white haze band over the sea. Measured with the look yardstick on the six low-camera views (2026-11-27), mean colour distance: the group grade alone 16.4; a deeper zenith 16.1; rounder, crisper cumulus (scale 3, no stretch, contrast 2.6) 15.8; the zenith's blue taking over sooner (gradient_power 14) with a thinner, lower, darker haze (density 0.3, height 0.04, value 0.5) 14.0; the haze half-way and the horizon a third of the way to the zenith's blue 12.9. The default-camera views do not see the sky and did not move. haze_density 0.3 is for isles whose far edge is sea; on land it would show where streaming stops."
+		"sky": "The isles' shared sky (LookProfile.sky_value reads a grouped region's sky trims from here). The continent's painted sky drew the isles a pale grey-blue with streaked cloud and a white haze band over the sea. Measured with the look yardstick on the six low-camera views (2026-11-27), mean colour distance: the group grade alone 16.4; a deeper zenith 16.1; rounder, crisper cumulus (scale 3, no stretch, contrast 2.6) 15.8; the zenith's blue taking over sooner (gradient_power 14) with a thinner, lower, darker haze (density 0.3, height 0.04, value 0.5) 14.0; the haze half-way and the horizon a third of the way to the zenith's blue 12.9. The default-camera views do not see the sky and did not move. haze_density 0.3 is for isles whose far edge is sea; on land it would show where streaming stops.",
+		"light": "Deeper, bluer shade (ambient_energy 0.7, ambient_cool 0.7): 14.02 to 13.83 on the 16 yardstick views. A brighter sun with it (energy 1.2 and 1.35) over-lit the ground and read 15.1 and 16.1, so the sun is left alone."
 	}
 }

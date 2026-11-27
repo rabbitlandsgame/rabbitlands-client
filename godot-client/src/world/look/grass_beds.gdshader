@@ -44,6 +44,13 @@ render_mode cull_disabled, depth_draw_opaque, diffuse_lambert;
 // values, not converted to linear), as the four single uniforms before them.
 uniform vec3 look_roots[32];
 uniform vec3 look_tips[32];
+// Wildflowers (LookProfile.GRASS_FLOWER_*): per palette slot, the share of
+// tufts inside a drift whose blade tips take one of the flower colours.
+uniform float look_flowers[32];
+uniform vec3 look_flower_colours[4];
+uniform float look_flower_drift_metres = 9.0;
+uniform vec2 look_flower_drift = vec2(0.48, 0.66);
+uniform vec2 look_flower_height = vec2(0.55, 0.8);
 uniform float look_gradient_power = 1.4;
 // How much of the root-to-tip gradient every tuft keeps about its middle
 // (LookProfile.GRASS_CONTRAST).
@@ -74,6 +81,19 @@ uniform float look_soften_shrink = 0.0;
 varying vec3 v_colour;
 varying vec3 v_up;
 
+float look_flower_hash(vec2 cell) {
+	return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Value noise over the ground, for the drifts.
+float look_flower_noise(vec2 at) {
+	vec2 cell = floor(at);
+	vec2 f = fract(at);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(look_flower_hash(cell), look_flower_hash(cell + vec2(1.0, 0.0)), f.x),
+		mix(look_flower_hash(cell + vec2(0.0, 1.0)), look_flower_hash(cell + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 vec3 look_palette(int index, bool tip) {
 	int slot = clamp(index, 0, 31);
 	return tip ? look_tips[slot] : look_roots[slot];
@@ -94,6 +114,21 @@ void vertex() {
 	vec3 colour = mix(root, tip, gradient) * COLOR.rgb * look_value;
 	float luma = dot(colour, vec3(0.2126, 0.7152, 0.0722));
 	v_colour = max(mix(vec3(luma), colour, look_chroma), vec3(0.0));
+	// A flowering tuft's upper blades take a flower's colour. Which tufts is
+	// decided from where they stand, in drifts, so a meadow has patches of
+	// flowers and stretches of plain grass rather than an even speckle.
+	float flowers = mix(look_flowers[clamp(index, 0, 31)], look_flowers[clamp(other, 0, 31)], blend);
+	if (flowers > 0.0) {
+		float drift = smoothstep(look_flower_drift.x, look_flower_drift.y,
+			look_flower_noise(origin.xz / look_flower_drift_metres));
+		vec2 tuft = floor(origin.xz * 9.0);
+		if (look_flower_hash(tuft) < flowers * drift) {
+			float kind = look_flower_hash(tuft + vec2(17.0, 5.0)) * 6.0;
+			vec3 flower = look_flower_colours[kind < 2.0 ? 0 : (kind < 4.0 ? 1 : (kind < 5.0 ? 2 : 3))];
+			v_colour = mix(v_colour, flower, smoothstep(look_flower_height.x, look_flower_height.y, height)
+				* (1.0 - far * look_soften));
+		}
+	}
 
 	float shrink = (1.0 - smoothstep(look_fade_metres.x, look_fade_metres.y,
 		length(origin.xz - look_focus.xz))) * (1.0 - far * look_soften_shrink);

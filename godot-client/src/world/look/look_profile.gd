@@ -1448,6 +1448,18 @@ const GRASS_PALETTE_DEFAULT := {"root": Color(0.09, 0.15, 0.06), "tip": Color(0.
 ## A client that walks into more regions with their own palettes than this
 ## grows the rest in slot 0's.
 const GRASS_PALETTE_SLOTS := 32
+## Wildflowers: a region's `grass.flowers` is the share of its tufts, inside a
+## drift, whose blade tips take a flower's colour instead of the palette's tip
+## (0, the default, grows none). The drifts are value noise over the ground,
+## GRASS_FLOWER_DRIFT_METRES across, cut at GRASS_FLOWER_DRIFT so that about
+## two fifths of a meadow carries any; a tuft flowers from GRASS_FLOWER_HEIGHT
+## up its blades. The colours are display values lit as the grass is: white,
+## buttercup, cornflower and poppy, the first two twice as common.
+const GRASS_FLOWER_COLOURS: Array[Color] = [Color(0.96, 0.95, 0.88), Color(0.98, 0.84, 0.2),
+	Color(0.36, 0.52, 0.95), Color(0.9, 0.2, 0.16)]
+const GRASS_FLOWER_DRIFT_METRES := 9.0
+const GRASS_FLOWER_DRIFT := Vector2(0.48, 0.66)
+const GRASS_FLOWER_HEIGHT := Vector2(0.55, 0.8)
 ## The palettes' value in each renderer. The compatibility renderer lights
 ## the display-encoded colour, Forward+ its linear value with SSIL's bounce
 ## on top: at 1 in both, Forward+ drew Four Gates' tufts at luminance 125
@@ -1877,6 +1889,17 @@ static func map_trim(map_id: String, key: String, continent := false) -> float:
 		return 1.0
 	return float(region_value(map_id, "grade", key, 1.0))
 
+## A trim on the grade's light for `map_id`: `ambient_energy` scales the fill
+## under AMBIENT_ENERGY_SCALE and `ambient_cool` replaces AMBIENT_COOL_SHARE,
+## how far the ambient goes to AMBIENT_COOL. Read as `map_trim` reads the
+## exposure: from a continent region's grade group, from a map's own file
+## outside the continent, and `fallback` for a continent region without a group.
+static func grade_value(map_id: String, key: String, fallback: float, continent := false) -> float:
+	if continent:
+		var group := grade_group(map_id)
+		return fallback if group.is_empty() else float(region_value(group, "grade", key, fallback))
+	return float(region_value(map_id, "grade", key, fallback))
+
 ## The grade group a continent region's file names (`grade.group`), or "" when
 ## it shares the continent's grade. A map outside the continent has its own
 ## trims and no group.
@@ -1990,14 +2013,14 @@ const REGIONS_DIRECTORY := "res://src/world/look/regions"
 ## name), `schema` and `notes` (prose for whoever retunes the region) sit
 ## beside the sections.
 const REGION_SECTIONS := {
-	"grade": ["exposure", "saturation", "background", "group"],
+	"grade": ["exposure", "saturation", "background", "group", "ambient_energy", "ambient_cool"],
 	"ground": ["path_luma", "path_tint", "path_chroma", "verge_value_green",
 		"verge_value_earth", "verge_saturation", "verge_green_red", "verge_earth_red", "deck_path",
 		"deck_road_colour", "deck_tint", "deck_chroma", "deck_grain", "path_detail",
 		"path_fine", "rock_value", "meadow_value", "meadow_chroma", "meadow_tint", "keep_patches",
 		"paving_tint", "verge_grain", "verge_grain_steep", "class_textures", "kit_paving",
 		"rock_face"],
-	"grass": ["root", "tip", "value", "layers", "open", "meadow", "open_green"],
+	"grass": ["root", "tip", "value", "layers", "open", "meadow", "open_green", "flowers"],
 	"sky": ["top", "horizon", "paint", "clear", "haze_warmth", "zenith_depth", "gradient_power",
 		"haze_height", "haze_value_max", "haze_density", "haze_zenith", "horizon_zenith",
 		"cloud_scale", "cloud_stretch", "cloud_contrast", "cloud_threshold", "cloud_softness"],
@@ -2103,7 +2126,8 @@ static func grass_palette(id: String) -> Dictionary:
 	var trim := float(_grass_value(id, "value", 1.0))
 	var root_colour: Color = _grass_value(id, "root", GRASS_PALETTE_DEFAULT.root)
 	var tip_colour: Color = _grass_value(id, "tip", GRASS_PALETTE_DEFAULT.tip)
-	return {"root": root_colour * trim, "tip": tip_colour * trim}
+	return {"root": root_colour * trim, "tip": tip_colour * trim,
+		"flowers": clampf(float(region_value(id, "grass", "flowers", 0.0)), 0.0, 1.0)}
 
 ## A grass palette key as `region_value` reads it, except that a region that
 ## tuned its palette's colours for one renderer only lends them to the other

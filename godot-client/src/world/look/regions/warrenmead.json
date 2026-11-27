@@ -34,7 +34,8 @@
 			"soil": "tilled_soil"
 		},
 		"verge_value_green_forward": 0.7,
-		"verge_green_red_forward": 0.5
+		"verge_green_red_forward": 0.5,
+		"verge_earth_red_forward": 0.7
 	},
 	"grass": {
 		"root": [
@@ -48,9 +49,10 @@
 			0.22
 		],
 		"value_forward": 1.55,
-		"open": 0.9,
+		"open": 1.0,
 		"meadow": 1.0,
-		"open_green": 1.0
+		"open_green": 0.4,
+		"flowers": 0.6
 	},
 	"sky": {
 		"haze_warmth_forward": 0.08
@@ -77,6 +79,11 @@
 		"plain_words": [
 			"hedge",
 			"shrub"
+		],
+		"crown_tint": [
+			0.62,
+			0.85,
+			0.5
 		]
 	},
 	"notes": {
@@ -88,7 +95,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/warrenmead/content/look-overrides.json",
-			"sha256": "110e330b4e6e604258b10b6961d1995bb62fb8c92b683bebe46e9fe58d70a38b"
+			"sha256": "c99d52404f1193320ce8659ec22a342f3eadf0897e3211eb3fb87a7a98d443c3"
 		}
 	},
 	"grade": {

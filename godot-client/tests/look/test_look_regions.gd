@@ -101,9 +101,19 @@ func _check() -> void:
 	# Earthy verge keeps its red unless a region's file takes some out (Landfall's
 	# yellow-olive base terrain, in the linear renderers it was measured in).
 	_expect(LookProfile.ground_value("four_gates", "verge_earth_red", LookProfile.VERGE_EARTH_RED) == 1.0
-		and LookProfile.ground_value("warrenmead", "verge_earth_red", LookProfile.VERGE_EARTH_RED) == 1.0
+		and (LookProfile.ground_value("warrenmead", "verge_earth_red", LookProfile.VERGE_EARTH_RED) < 1.0) == forward
 		and (LookProfile.ground_value("landfall", "verge_earth_red", LookProfile.VERGE_EARTH_RED) < 1.0) == forward,
-		"only Landfall's earthy verge loses red, and only in the linear renderers")
+		"only the tuned isles' earthy verge loses red, and only in the linear renderers")
+	# Wildflowers and the shade trims: off by default, on for the tuned isles and their group.
+	_expect(float(LookProfile.grass_palette("landfall").get("flowers", 0.0)) > 0.0
+		and float(LookProfile.grass_palette("amberwood").get("flowers", 0.0)) == 0.0
+		and float(LookProfile.GRASS_PALETTE_DEFAULT.get("flowers", 0.0)) == 0.0,
+		"only a region that asks for wildflowers grows them")
+	_expect(LookProfile.grade_value("four_gates", "ambient_energy", 1.0, true) == 1.0
+		and LookProfile.grade_value("four_gates", "ambient_cool", LookProfile.AMBIENT_COOL_SHARE, true)
+			== LookProfile.AMBIENT_COOL_SHARE
+		and (LookProfile.grade_value("landfall", "ambient_energy", 1.0, true) < 1.0) == forward,
+		"the isles' group deepens the shade; the rest of the continent keeps its fill")
 
 	# --- The pilot's values, exactly as reviewed -------------------------------
 	_expect(LookProfile.map_trim("lantern_reach", "exposure") == (1.04 if forward else 1.6)
