@@ -83,6 +83,21 @@ func _check() -> void:
 	_expect(not LookProfile.define_region("test_group", {"id": "test_group", "schema": 1,
 		"grade": {"group": 3}}).is_empty(), "a grade group must be a region id")
 	
+	# The sky's shape follows the group too, chunks included; a region outside
+	# one keeps the constants, and its own file's trims where it names any.
+	var isles_sky := LookProfile.region_section("landfall_isles", "sky")
+	_expect(not isles_sky.is_empty()
+		and LookProfile.sky_value("warrenmead", "gradient_power", -1.0) == isles_sky.get("gradient_power")
+		and LookProfile.sky_value("landfall__chunk_02_03", "cloud_scale", -1.0) == isles_sky.get("cloud_scale")
+		and LookProfile.haze_density(0.0, "landfall") == float(isles_sky.get("haze_density")),
+		"an isle and its chunks take the group's sky")
+	_expect(LookProfile.sky_value("four_gates", "gradient_power", LookProfile.SKY_GRADIENT_POWER)
+			== LookProfile.SKY_GRADIENT_POWER
+		and LookProfile.sky_value("amberwood", "haze_zenith", 0.0) == 0.0
+		and LookProfile.haze_density(0.0, "four_gates") == LookProfile.haze_density(0.0)
+		and LookProfile.haze_density(0.0) == LookProfile.HAZE_DENSITY,
+		"a region outside a group keeps the painted sky's constants")
+	
 	# --- The pilot's values, exactly as reviewed -------------------------------
 	_expect(LookProfile.map_trim("lantern_reach", "exposure") == (1.04 if forward else 1.6)
 		and LookProfile.map_trim("lantern_reach", "saturation") == (1.15 if forward else 1.0)

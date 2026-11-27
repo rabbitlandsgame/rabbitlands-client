@@ -1931,10 +1931,30 @@ static func sky_fallback(map_id: String) -> Dictionary:
 static func sky_painted(map_id: String) -> bool:
 	return float(region_value(map_id, "sky", "paint", 1.0)) > 0.0
 
-## The haze's density at HAZE_END for a manifest's exponential density.
-static func haze_density(declared: float) -> float:
-	return clampf(HAZE_DENSITY + maxf(declared, 0.0) * HAZE_DENSITY_PER_DECLARED,
+## The haze's density at HAZE_END for a manifest's exponential density, from
+## `map_id`'s own clear-day density where its sky names one (`sky_value`).
+static func haze_density(declared: float, map_id := "") -> float:
+	var base := HAZE_DENSITY if map_id.is_empty() else float(sky_value(map_id, "haze_density", HAZE_DENSITY))
+	return clampf(base + maxf(declared, 0.0) * HAZE_DENSITY_PER_DECLARED,
 		0.0, HAZE_DENSITY_MAX)
+
+## A trim on the painted sky's shape for `map_id` (a map or one of its chunks):
+## how deep its zenith, how soon the zenith's blue takes over, how tall, bright
+## and dense its haze, how much of the zenith's blue its haze and horizon take
+## (`haze_zenith`, `horizon_zenith`; 0 by default), and its clouds' scale,
+## stretch, contrast, threshold and softness; `fallback` (the SKY_ and HAZE_
+## constant) when it names none. A region in a grade group reads its group's
+## file first (`grade_group`): like the grade, the sky belongs to whichever map
+## the player stands on, so regions streamed beside each other must share it or
+## it steps at the crossing.
+static func sky_value(map_id: String, key: String, fallback: Variant) -> Variant:
+	var region_id := map_id.get_slice("__chunk_", 0)
+	var group := grade_group(region_id)
+	if not group.is_empty():
+		var shared: Variant = region_value(group, "sky", key, null)
+		if shared != null:
+			return shared
+	return region_value(region_id, "sky", key, fallback)
 
 ## A region's ground trim on `key` from its region file's `ground` section,
 ## or the renderer's default when it has none: GROUND_FORWARD's entry in the
@@ -1972,7 +1992,9 @@ const REGION_SECTIONS := {
 		"paving_tint", "verge_grain", "verge_grain_steep", "class_textures", "kit_paving",
 		"rock_face"],
 	"grass": ["root", "tip", "value", "layers", "open", "meadow", "open_green"],
-	"sky": ["top", "horizon", "paint", "clear", "haze_warmth"],
+	"sky": ["top", "horizon", "paint", "clear", "haze_warmth", "zenith_depth", "gradient_power",
+		"haze_height", "haze_value_max", "haze_density", "haze_zenith", "horizon_zenith",
+		"cloud_scale", "cloud_stretch", "cloud_contrast", "cloud_threshold", "cloud_softness"],
 	"water": ["decode_albedo", "inland_tint", "sea_value", "sea_chroma", "sea_tint"],
 	"foliage": ["crown_materials", "tree_words", "shrub_words", "untamed_words", "plain_words",
 		"crown_tint"],

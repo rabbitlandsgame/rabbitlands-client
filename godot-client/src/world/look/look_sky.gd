@@ -61,6 +61,7 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 	_update(material, &"look_haze", colours.haze)
 	_update(material, &"look_cloud_lit", colours.cloud_lit)
 	_update(material, &"look_cloud_opacity", colours.cloud_opacity)
+	_shape(material, lighting.asset_id())
 	_update(material, &"look_debug",
 		OS.get_environment(LookProfile.SKY_DEBUG_VARIABLE).to_int())
 	_haze(environment, lighting, colours.haze)
@@ -97,7 +98,9 @@ static func sky_colours(lighting: WorldManifest, minute: float) -> Dictionary:
 	# painted blue day: a dusk, an overcast or a storm the region declared
 	# keeps its own colours, its clouds take its horizon's and thin out.
 	var clear := clearness(lighting, declared_sky, fallback.top) * light
-	var zenith := top.lerp(LookProfile.SKY_ZENITH_DEEP, LookProfile.SKY_ZENITH_DEPTH * clear)
+	var map_id := lighting.asset_id()
+	var zenith := top.lerp(LookProfile.SKY_ZENITH_DEEP, float(LookProfile.sky_value(map_id,
+		"zenith_depth", LookProfile.SKY_ZENITH_DEPTH)) * clear)
 	var painted_horizon := horizon.lerp(LookProfile.SKY_WARM,
 		LookProfile.SKY_HORIZON_WARMTH * clear)
 	# `sky.haze_warmth` names a region's own (sw_isle's blue lagoon fog).
@@ -105,8 +108,16 @@ static func sky_colours(lighting: WorldManifest, minute: float) -> Dictionary:
 		"haze_warmth", LookProfile.SKY_HAZE_WARMTH))
 	var haze := painted_horizon.lerp(LookProfile.SKY_WARM,
 		haze_warmth * clear).lightened(LookProfile.SKY_HAZE_LIFT * clear)
-	if haze.v > LookProfile.SKY_HAZE_VALUE_MAX:
-		haze = Color.from_hsv(haze.h, haze.s, LookProfile.SKY_HAZE_VALUE_MAX, haze.a)
+	# A map's sky may take its horizon and its haze part of the way to the
+	# zenith's blue (the Landfall isles: a sea horizon reads blue, where the
+	# continent's warm cream haze is for land melting into light).
+	painted_horizon = painted_horizon.lerp(zenith,
+		float(LookProfile.sky_value(map_id, "horizon_zenith", 0.0)) * clear)
+	haze = haze.lerp(zenith, float(LookProfile.sky_value(map_id, "haze_zenith", 0.0)) * clear)
+	var haze_value_max := float(LookProfile.sky_value(map_id, "haze_value_max",
+		LookProfile.SKY_HAZE_VALUE_MAX))
+	if haze.v > haze_value_max:
+		haze = Color.from_hsv(haze.h, haze.s, haze_value_max, haze.a)
 	var cloud_lit := LookProfile.SKY_CLOUD_NIGHT.lerp(LookProfile.SKY_CLOUD_LIT, light)
 	cloud_lit = cloud_lit.lerp(horizon.lightened(LookProfile.SKY_MOODY_CLOUD_LIFT),
 		(1.0 - clear) * light)
@@ -203,6 +214,19 @@ static func _set_constants(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"look_sun_halo", LookProfile.SKY_SUN_HALO)
 	material.set_shader_parameter(&"look_sun_core", LookProfile.SKY_SUN_CORE)
 
+## The sky's shape where the active map's sky may trim it (LookProfile.sky_value):
+## written through `_update`, so a map that trims nothing, or the same as the
+## last one, marks nothing dirty.
+static func _shape(material: ShaderMaterial, map_id: String) -> void:
+	for entry: Array in [[&"look_gradient_power", "gradient_power", LookProfile.SKY_GRADIENT_POWER],
+			[&"look_haze_height", "haze_height", LookProfile.SKY_HAZE_HEIGHT],
+			[&"look_cloud_scale", "cloud_scale", LookProfile.SKY_CLOUD_SCALE],
+			[&"look_cloud_stretch", "cloud_stretch", LookProfile.SKY_CLOUD_STRETCH],
+			[&"look_cloud_contrast", "cloud_contrast", LookProfile.SKY_CLOUD_CONTRAST],
+			[&"look_cloud_threshold", "cloud_threshold", LookProfile.SKY_CLOUD_THRESHOLD],
+			[&"look_cloud_softness", "cloud_softness", LookProfile.SKY_CLOUD_SOFTNESS]]:
+		_update(material, entry[0], float(LookProfile.sky_value(map_id, entry[1], entry[2])))
+
 ## The haze: depth fog in the painted horizon's colour, on every outdoor map
 ## the sky is painted on, whether or not its manifest declared fog (Lantern
 ## Reach declares none, and its sea ran out against a flat wall). It replaces
@@ -237,7 +261,7 @@ static func _haze(environment: Environment, lighting: WorldManifest, haze: Color
 	environment.fog_depth_curve = lerpf(LookProfile.HAZE_CURVE, 1.0, weather_fog)
 	# A fog bank only ever thickens the haze: its nearer begin and end close it
 	# in, and its density never drops below the map's clear-day density.
-	var clear_density := LookProfile.haze_density(declared_density)
+	var clear_density := LookProfile.haze_density(declared_density, lighting.asset_id())
 	environment.fog_density = lerpf(clear_density,
 		maxf(clear_density, LookProfile.WEATHER_HAZE_DENSITY), weather_fog)
 	environment.fog_light_color = haze
