@@ -227,7 +227,12 @@ const AMBIENT_ENERGY_SCALE := 1.0
 ## one). Only a map that is never streamed beside another may have them: a
 ## trim changes the moment the active map does, which on the continent would
 ## be a visible step at every crossing, so the continent's regions share one
-## grade and `map_trim` ignores a continent region's `grade` section.
+## grade and `map_trim` ignores a continent region's own trims. Continent
+## regions that are only ever streamed beside each other may share a grade of
+## their own instead: each names the same `grade.group`, the id of a region
+## file that holds the group's trims (`grade_group`; the Landfall isles'
+## is regions/landfall_isles.json). Every member must name it, or the grade
+## steps where a member meets a neighbour that does not.
 ## Forward+ draws the continent darker than the compatibility renderer does
 ## (Four Gates luminance 92 against 123, Amberwood 58 against 72, mostly its
 ## SSAO and linear lighting), so it takes this much more exposure everywhere.
@@ -1857,11 +1862,20 @@ static func saturation(declared: float) -> float:
 ## FORWARD_EXPOSURE's neighbour above).
 static func map_trim(map_id: String, key: String, continent := false) -> float:
 	if continent:
+		var group := grade_group(map_id)
+		if not group.is_empty():
+			return float(region_value(group, "grade", key, 1.0))
 		if not region_section(map_id, "grade").is_empty():
 			_warn_once("grade:" + map_id, "look region %s: a continent region's grade "
 				% map_id + "section is ignored; the continent shares one grade")
 		return 1.0
 	return float(region_value(map_id, "grade", key, 1.0))
+
+## The grade group a continent region's file names (`grade.group`), or "" when
+## it shares the continent's grade. A map outside the continent has its own
+## trims and no group.
+static func grade_group(map_id: String) -> String:
+	return str(region_section(map_id, "grade").get("group", ""))
 
 ## True when a patch tint (display colour) is green: its green leads its red
 ## and blue by at least GRASS_PATCH_GREEN of itself. The ground paint's meadow
@@ -1950,7 +1964,7 @@ const REGIONS_DIRECTORY := "res://src/world/look/regions"
 ## name), `schema` and `notes` (prose for whoever retunes the region) sit
 ## beside the sections.
 const REGION_SECTIONS := {
-	"grade": ["exposure", "saturation", "background"],
+	"grade": ["exposure", "saturation", "background", "group"],
 	"ground": ["path_luma", "path_tint", "path_chroma", "verge_value_green",
 		"verge_value_earth", "verge_saturation", "verge_green_red", "deck_path",
 		"deck_road_colour", "deck_tint", "deck_chroma", "deck_grain", "path_detail",
@@ -2219,6 +2233,8 @@ static func _bare_key(key: String) -> String:
 	return key
 
 static func _expected(section: String, bare: String) -> String:
+	if bare == "group":
+		return "grade group (the id of the region file that holds its trims)"
 	if bare in REGION_COLOUR_KEYS:
 		return "colour ([r, g, b] or \"#rrggbb\")"
 	if bare == "layers" or bare == "decode_albedo":
@@ -2231,6 +2247,8 @@ static func _expected(section: String, bare: String) -> String:
 
 ## `value` as `section.bare` holds it, or null when it is the wrong kind.
 static func _typed_value(section: String, bare: String, value: Variant) -> Variant:
+	if bare == "group":
+		return value if value is String and not (value as String).is_empty() else null
 	if bare in REGION_COLOUR_KEYS:
 		if value is String and Color.html_is_valid(value as String):
 			return Color.html(value as String)

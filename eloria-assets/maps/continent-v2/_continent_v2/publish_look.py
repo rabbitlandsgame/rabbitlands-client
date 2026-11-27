@@ -16,6 +16,9 @@ from pathlib import Path
 import frames as F
 
 SOURCES = Path(__file__).resolve().parent/'look-sources'
+# The grade group every active isle joins: godot-client/src/world/look/regions/<GRADE_GROUP>.json holds its trims
+# (hand-kept, not generated; LookProfile.grade_group).
+GRADE_GROUP = 'landfall_isles'
 
 
 def source_profile(path):
@@ -74,6 +77,8 @@ def outputs(checkout):
             if any(p.get(key)!=base.get(key) for p in profiles[1:]):
                 raise ValueError(f'{region}: contributing source palettes differ at {key}')
         base['id']=region
+        # Every isle names the isles' shared grade group, so the isles keep one grade across each crossing.
+        base['grade']={'group':GRADE_GROUP}
         base['props']={key:sorted({word for p in profiles for word in p.get('props',{}).get(key,[])})
                        for key in ('keep_words','hole_words')}
         base['notes']={'origin':'Derived from the frozen source palettes for this section; prop signature words '

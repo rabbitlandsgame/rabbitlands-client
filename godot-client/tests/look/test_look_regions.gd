@@ -55,6 +55,34 @@ func _check() -> void:
 			"%s.json names itself" % id)
 		_expect(LookProfile.region(id).is_read_only(), "%s's data is read-only" % id)
 
+	# --- Grade groups -----------------------------------------------------------
+	# The Landfall isles leave the continent's shared grade together: every isle
+	# names the one group, so no crossing between two of them steps the grade,
+	# and a continent region outside the group still reads no trim of its own.
+	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/maps/registry.json")).get("maps", {})
+	var isles := 0
+	for map_id: String in registry:
+		if str((registry[map_id] as Dictionary).get("status", "")) != "continent-v2-served":
+			continue
+		isles += 1
+		_expect(LookProfile.grade_group(map_id) == "landfall_isles",
+			"%s names the isles' grade group" % map_id)
+	_expect(isles >= 17, "the registry lists the Landfall isles (%d)" % isles)
+	var group_exposure := float(LookProfile.region_value("landfall_isles", "grade", "exposure", 1.0))
+	var group_saturation := float(LookProfile.region_value("landfall_isles", "grade", "saturation", 1.0))
+	_expect(LookProfile.map_trim("landfall", "exposure", true) == group_exposure
+		and LookProfile.map_trim("warrenmead", "saturation", true) == group_saturation
+		and (not forward or (group_exposure < 1.0 and group_saturation > 1.0)),
+		"an isle takes its group's trims on the continent (exposure %s, saturation %s)"
+		% [group_exposure, group_saturation])
+	_expect(LookProfile.grade_group("four_gates").is_empty()
+		and LookProfile.map_trim("four_gates", "exposure", true) == 1.0
+		and LookProfile.map_trim("mirrorhold", "saturation", true) == 1.0,
+		"a continent region outside a group keeps the continent's grade")
+	_expect(not LookProfile.define_region("test_group", {"id": "test_group", "schema": 1,
+		"grade": {"group": 3}}).is_empty(), "a grade group must be a region id")
+	
 	# --- The pilot's values, exactly as reviewed -------------------------------
 	_expect(LookProfile.map_trim("lantern_reach", "exposure") == (1.04 if forward else 1.6)
 		and LookProfile.map_trim("lantern_reach", "saturation") == (1.15 if forward else 1.0)
