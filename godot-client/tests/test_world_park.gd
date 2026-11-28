@@ -1294,6 +1294,18 @@ func _test_building_doors() -> void:
 	_expect(door.building_door and not door.building_exit and door.offers_map_change(),
 		"a building's street door is a clickable portal")
 	_expect(door.get_node_or_null("Ring") == null, "a building door draws no ground ring")
+	_expect(door.get_node_or_null("DoorArch") == null, "a door the play camera faces draws no outline")
+	var north_catalog := {"authoredObjects": {str(DOOR): {"entrance": true, "building": true,
+		"exteriorTile": [10, 12], "label": "Mara's Capes", "modelOffset": [0.5, 0.0, 2.0]}}}
+	var north_door := MapObject3D.new()
+	north_door.configure({"object_id": DOOR, "kind": EloriaProtocol.MAP_OBJECT_INTERACTIVE, "x": 10, "y": 12,
+		"label": "Portal", "detail": "Mara's Capes. Open to all."}, adapter, north_catalog)
+	stage.add_child(north_door)
+	var arch := north_door.get_node_or_null("DoorArch") as MeshInstance3D
+	_expect(arch != null and arch.position.is_equal_approx(Vector3(0.5, 1.25, 2.0))
+		and (arch.global_transform.basis.z.normalized()).dot(Vector3(0.0, 0.0, -1.0)) > 0.99,
+		"a north-facing door draws its outline at the painted door, facing the street")
+	north_door.queue_free()
 	_expect(title != null and title.text.begins_with("The Unlit Boat") and not title.visible,
 		"its label names the building and is hidden by default")
 	var pick := door.get_node("PickShape") as CollisionShape3D

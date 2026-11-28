@@ -2,23 +2,23 @@
  "region": "coilmere",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "d06fc1d2364b2b79c8c65a4ac428b9bd3d6432c587d2fa73b8d9b3a58ed774a5",
+  "sha256": "c3ad3a5e04e94e508c09157ce5de6740f88549f8580b43a5494d9cbceccd0adc",
   "sceneSha256": "5c2577b24c5062009de26761191a34225c245027be471426b78051e20e3f5704",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/coilmere/coilmere.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "a1d766f9a1d1b1985bb3a38539ca29c13b147adc910de63c1ef7abe2c3520cab",
-  "collisionSha256": "55e47f9d001d22e4ac376e89a994e6fb4d269364bfd1b386a30e8c9d9de161eb",
-  "servedGridSha256": "27271e9dc0f487b037c830b1e6fdaef2a2982107c918654ff368d9ae1373d423",
-  "walkableCells": 1111038,
-  "openTiles": 270991,
-  "sourceSnapshotSha256": "d06fc1d2364b2b79c8c65a4ac428b9bd3d6432c587d2fa73b8d9b3a58ed774a5"
+  "sidecarSha256": "4699131105ec5d3ce3590fc556052f31f881d00845b2000eae568b91c12ff637",
+  "collisionSha256": "0d532df11e474a1830b1441f791a82634e094e6bcfabb4c40b9e178ba7625dfe",
+  "servedGridSha256": "435999d5cec778a3278d4ac6bc35900d033c5c0f1cfe843c900556cd5e11979e",
+  "walkableCells": 1111234,
+  "openTiles": 271066,
+  "sourceSnapshotSha256": "c3ad3a5e04e94e508c09157ce5de6740f88549f8580b43a5494d9cbceccd0adc"
  },
  "chunks": 108,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 51250428,
+  "total": 51299124,
   "max": 1148872,
   "over100MiB": []
  },
@@ -133,19 +133,19 @@
   "13_16": 10.9
  },
  "timings": {
-  "snapshot_s": 4.2,
-  "terrain_s": 0.2,
+  "snapshot_s": 4.8,
+  "terrain_s": 0.3,
   "water_s": 0.0,
-  "overlays_s": 1.6,
+  "overlays_s": 2.0,
   "bridges_s": 0.0,
   "surface_glb_bytes": 279789276,
   "walk_kit_nodes": 14,
-  "library_s": 1.2,
+  "library_s": 1.4,
   "harvest_nodes": 578,
-  "chunks_s": 9.8,
-  "space_passes_s": 53.4
+  "chunks_s": 8.8,
+  "space_passes_s": 50.5
  },
- "seconds": 94.7,
+ "seconds": 93.0,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 13,

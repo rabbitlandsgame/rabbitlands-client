@@ -3,6 +3,7 @@ extends StaticBody3D
 const WORLD_LABEL_STYLE := preload("res://src/ui/world_label_style.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const STORAGE_GLOW_SHADER := preload("res://src/world/storage_glow.gdshader")
+const DOOR_ARCH_SHADER := preload("res://src/world/door_arch.gdshader")
 const SPELL_MATERIALS := preload("res://src/world/spell_visual_material.gd")
 const HARVEST_GLINT := preload("res://src/world/harvest_glint.gd")
 ## A clickable world object: a harvest node or an interactive.
@@ -95,6 +96,13 @@ const BUILDING_LABEL_RANGE := 45.0
 ## bar is lifted in screen space only (`keep_label_above`, Main), so it never
 ## leaves its door in the world.
 const EXIT_LABEL_METRES := 6.0
+## A building door whose facade faces away from the default camera (north) is
+## never seen from the street side of the play view: the camera looks over the
+## house's faded roof at the back of the door wall (buildings review
+## 2026-11-27, Mara's Capes, Calloway's Books, the temple). Such a door draws
+## a door-shaped outline at the painted door, through the house, out to
+## BUILDING_LABEL_RANGE; seen from in front it draws nothing.
+const DOOR_ARCH_SIZE := Vector2(1.6, 2.5)
 const EXIT_LABEL_HEIGHT := 2.3
 ## The gap a label lifted clear of the bottom HUD bar keeps above it, in the
 ## 3D viewport's pixels.
@@ -1023,6 +1031,8 @@ func _build_visual(catalog: Dictionary) -> void:
 		# step: update_label_focus).
 		title.visible = not (building_door or building_exit)
 		add_child(title)
+		if building_door and faces_away_from_play_camera(_door_point):
+			_add_door_arch()
 	elif pick_only and not object_label.is_empty():
 		# Named under the pointer only: a room of lore objects is not a wall of
 		# labels (main keeps it in step: update_label_focus).
@@ -1087,6 +1097,35 @@ func _add_entrance_visual(authored: Dictionary) -> void:
 		model.position = Vector3(float(offset[0]), float(offset[1]), float(offset[2]))
 	add_child(model)
 	model_id = "underground_entrance_" + str(object_id)
+
+## Whether a door standing `door_point` from its street tile shows the default
+## camera (which looks north, along -Z) only its back: the facade faces from
+## the door to the tile, so it faces north when the door is south of its tile.
+static func faces_away_from_play_camera(door_point: Vector3) -> bool:
+	var flat := Vector2(door_point.x, door_point.z)
+	return flat.length() > 0.01 and flat.normalized().y > 0.5
+
+func _add_door_arch() -> void:
+	var material := ShaderMaterial.new()
+	material.shader = DOOR_ARCH_SHADER
+	material.render_priority = STORAGE_EFFECT_PRIORITY
+	material.set_shader_parameter("quad_size", DOOR_ARCH_SIZE)
+	var quad := QuadMesh.new()
+	quad.size = DOOR_ARCH_SIZE
+	var arch := MeshInstance3D.new()
+	arch.name = "DoorArch"
+	arch.mesh = quad
+	arch.material_override = material
+	arch.layers = GAMEPLAY_LAYER
+	arch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arch.visibility_range_end = BUILDING_LABEL_RANGE
+	# The quad's front (+Z) looks north, as the facade does, and the shader
+	# draws its back only. Square to the default camera rather than to the
+	# door's offset: a door a little to one side of its tile (Calloway's
+	# Books) drew a slanted sliver when the quad followed the offset.
+	arch.position = _door_point + Vector3.UP * (DOOR_ARCH_SIZE.y * 0.5)
+	arch.rotation.y = PI
+	add_child(arch)
 
 func _add_storage_visual(height: float) -> void:
 	var title := Label3D.new()

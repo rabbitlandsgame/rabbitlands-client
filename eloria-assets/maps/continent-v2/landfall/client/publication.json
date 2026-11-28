@@ -2,74 +2,74 @@
  "region": "landfall",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "b9eec61522cede8f5c0faadb212e0822353d253688dc169ca08a2bb24dd1f090",
-  "sceneSha256": "89cda320bea1fa815eff63c5d908994210ea95858e80cf3701ea3e121ba77918",
+  "sha256": "a9bca3f43194d910ce8092580e85b3b04dc8d763b021bd8e8cb91efa9b1d1332",
+  "sceneSha256": "b3718a0b200581ff4546e7a908378c4338a12482b3d302b2ed7320861984ec50",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/landfall/landfall.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "9bb319f9e1b12626b885ff1f0fd55132dacc445e3355770a60834b50668f9d99",
-  "collisionSha256": "3973f5e7d85f5bf80d7128cd55428172237334b415d2f553ce680fbbf8502ed4",
-  "servedGridSha256": "65c7fed01a679beaa5b3205ae91fd7384c6d65196ed08e753172dcf1391e8c95",
-  "walkableCells": 719643,
-  "openTiles": 174532,
-  "sourceSnapshotSha256": "b9eec61522cede8f5c0faadb212e0822353d253688dc169ca08a2bb24dd1f090"
+  "sidecarSha256": "19e60f04e120bcd7dc69d6bcb21dfb064703af4173976406b123093c2ddf15e0",
+  "collisionSha256": "2a069ec28c3b1896b94d5f9fee7aaf6024d071c3c960676a5f7bcab7db6e6416",
+  "servedGridSha256": "baeba7f08feb50ab00fbd01e2769005c9bfac1f40cb6d20ee61ad0399b5804e9",
+  "walkableCells": 718396,
+  "openTiles": 173847,
+  "sourceSnapshotSha256": "a9bca3f43194d910ce8092580e85b3b04dc8d763b021bd8e8cb91efa9b1d1332"
  },
  "chunks": 32,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 1,
  "chunkGlbBytes": {
-  "total": 15882028,
-  "max": 1044852,
+  "total": 17205160,
+  "max": 1087352,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
-  "07_07": 29.7,
-  "07_08": 178.6,
-  "07_09": 162.1,
-  "07_10": 100.7,
-  "07_11": 43.4,
-  "08_07": 105.0,
-  "08_08": 171.7,
-  "08_09": 187.3,
-  "08_10": 259.3,
-  "08_11": 69.4,
-  "08_12": 26.9,
-  "09_07": 147.1,
-  "09_08": 205.7,
+  "07_07": 47.4,
+  "07_08": 232.6,
+  "07_09": 248.5,
+  "07_10": 179.1,
+  "07_11": 113.6,
+  "08_07": 191.8,
+  "08_08": 272.6,
+  "08_09": 192.7,
+  "08_10": 294.5,
+  "08_11": 158.4,
+  "08_12": 36.5,
+  "09_07": 202.7,
+  "09_08": 224.6,
   "09_09": 181.8,
-  "09_10": 263.6,
-  "09_11": 113.6,
-  "09_12": 43.3,
-  "10_07": 83.8,
-  "10_08": 229.8,
-  "10_09": 151.7,
-  "10_10": 276.9,
-  "10_11": 103.5,
-  "10_12": 73.0,
-  "11_07": 140.4,
-  "11_08": 155.8,
-  "11_09": 245.9,
-  "11_10": 91.0,
-  "11_11": 69.8,
-  "11_12": 48.6,
-  "12_07": 43.3,
-  "12_08": 178.4,
-  "12_09": 21.7
+  "09_10": 320.7,
+  "09_11": 193.2,
+  "09_12": 83.8,
+  "10_07": 148.7,
+  "10_08": 259.5,
+  "10_09": 142.2,
+  "10_10": 281.3,
+  "10_11": 178.1,
+  "10_12": 132.2,
+  "11_07": 193.1,
+  "11_08": 187.0,
+  "11_09": 281.1,
+  "11_10": 150.5,
+  "11_11": 173.6,
+  "11_12": 86.4,
+  "12_07": 73.0,
+  "12_08": 179.8,
+  "12_09": 39.1
  },
  "timings": {
-  "snapshot_s": 1.6,
+  "snapshot_s": 3.4,
   "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.9,
+  "overlays_s": 1.0,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 160590880,
+  "surface_glb_bytes": 204990868,
   "walk_kit_nodes": 11,
-  "library_s": 0.6,
+  "library_s": 1.0,
   "harvest_nodes": 359,
-  "chunks_s": 2.0,
-  "space_passes_s": 39.7
+  "chunks_s": 3.5,
+  "space_passes_s": 45.8
  },
- "seconds": 60.3,
+ "seconds": 74.8,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 7,
@@ -92,17 +92,25 @@
  "chunkBudget": {
   "algorithm": "whole-metre-budget-phase-v1",
   "phaseMetres": [
-   60,
-   92
+   65,
+   93
   ],
   "originMetres": [
-   -963,
-   -931
+   -958,
+   -930
   ],
-  "maximumPlacements": 193,
-  "maximumTriangles": 399005,
+  "maximumPlacements": 213,
+  "maximumTriangles": 414677,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96
- }
+ },
+ "certifiedTextureAliases": [
+  {
+   "path": "godot-client/world_authoring/regions/sw_isle/assets/textures/90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a.png",
+   "sha256": "90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a",
+   "sourceModel": "godot-client/world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-2.glb",
+   "sourceModelSha256": "b3dd62caa40845537470a32df77600c51a73307cefbf81733bc76510638964ec"
+  }
+ ]
 }
