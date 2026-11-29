@@ -117,19 +117,19 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-fisher-hut-1.glb" id="s0_87_0s1sy"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-2-noplate.glb" id="s0_90_x1ic5"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-2-noplate-warm.glb" id="s0_90_x1ic5"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb" id="s0_96_e14li"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb" id="s0_96_e14li"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-1.glb" id="s0_94_rfpay"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-1-warm.glb" id="s0_94_rfpay"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate.glb" id="s0_95_8ehyf"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate-warm.glb" id="s0_95_8ehyf"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb" id="s0_97_epmbh"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb" id="s0_97_epmbh"]
 
 
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-kelp-wrack-1.glb" id="s0_100_p6ahe"]
@@ -192,16 +192,16 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sea-wall-segment-1.glb" id="s0_86_tdlc1"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-sea-cliff-corner.glb" id="s0_88_6lw0k"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-sea-cliff-corner-warm.glb" id="s0_88_6lw0k"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate.glb" id="s0_91_kiy41"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate-warm.glb" id="s0_91_kiy41"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate.glb" id="s0_93_l81vy"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate-warm.glb" id="s0_93_l81vy"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-4-noplate.glb" id="s0_92_edrkc"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-4-noplate-warm.glb" id="s0_92_edrkc"]
 
 
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-stone-bench-1.glb" id="s0_35_j0gv7"]
@@ -2686,10 +2686,10 @@ metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototy
 
 [node name="s0_Coastal Rock 7" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-3-noplate-001"
-node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_001"
-catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+asset_id = "sw_isle-kit-coastal-rock-3-noplate-warm-001"
+node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_warm_001"
+catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
@@ -2702,15 +2702,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-1.132494, 0, -0.120629, 0, 1.1389, 0, 0.120629, 0, -1.132494, 61.125, -1.662, 261.608)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 7" instance=ExtResource("s0_96_e14li")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 
 [node name="s0_Coastal Rock 8" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-1-004"
-node_name = "Authored_sw_isle_kit_coastal_rock_1_004"
-catalog_asset_id = "sw_isle:kit-coastal-rock-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-1.glb"
+asset_id = "sw_isle-kit-coastal-rock-1-warm-004"
+node_name = "Authored_sw_isle_kit_coastal_rock_1_warm_004"
+catalog_asset_id = "sw_isle:kit-coastal-rock-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-1-warm.glb"
 collision_role = "solid"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
@@ -2723,15 +2723,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(1.354346, 0, -0.223725, 0, 1.3727, 0, 0.223725, 0, 1.354346, 152.674, -2.0566, 331.559)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 8" instance=ExtResource("s0_94_rfpay")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-1.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-1-warm.glb"
 
 [node name="s0_Coastal Rock 12" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-2-noplate-005"
-node_name = "Authored_sw_isle_kit_coastal_rock_2_noplate_005"
-catalog_asset_id = "sw_isle:kit-coastal-rock-2-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate.glb"
+asset_id = "sw_isle-kit-coastal-rock-2-noplate-warm-005"
+node_name = "Authored_sw_isle_kit_coastal_rock_2_noplate_warm_005"
+catalog_asset_id = "sw_isle:kit-coastal-rock-2-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
@@ -2744,8 +2744,8 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.969087, 0, -0.416754, 0, 1.0549, 0, 0.416754, 0, -0.969087, -232.633, -1.5139, -109.881)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 12" instance=ExtResource("s0_95_8ehyf")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-2-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-2-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate-warm.glb"
 
 [node name="s0_Kelp Wrack 79" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -3209,10 +3209,10 @@ metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototy
 
 [node name="s0_Beach Rocks 12" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-012"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_012"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-012"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_012"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3224,15 +3224,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.63417, 0, 0.6193, 0, 0.8864, 0, -0.6193, 0, 0.63417, -13.744, 0.38259, 113.102)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 12" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 13" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-013"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_013"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-013"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_013"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3244,15 +3244,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.04047, 0, 1.20732, 0, 1.208, 0, -1.20732, 0, -0.04047, 46.718, 0.00151, 217.739)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 13" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 14" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-014"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_014"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-014"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_014"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3264,15 +3264,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.14899, 0, -0.87348, 0, 0.8861, 0, 0.87348, 0, 0.14899, 64.609, 0.08573, 254.784)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 14" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 15" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-015"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_015"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-015"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_015"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3284,15 +3284,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.87572, 0, 0.16594, 0, 0.8913, 0, -0.16594, 0, -0.87572, 103.19, 0.80945, 253.033)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 15" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 16" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-016"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_016"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-016"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_016"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3304,15 +3304,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.34119, 0, 1.04512, 0, 1.0994, 0, -1.04512, 0, 0.34119, 145.439, 0.85109, 307.931)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 16" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 17" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-017"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_017"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-017"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_017"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3324,15 +3324,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.48813, 0, 1.02201, 0, 1.1326, 0, -1.02201, 0, 0.48813, 161.63, -0.13917, 333.878)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 17" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 18" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-018"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_018"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-018"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_018"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3344,15 +3344,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-1.02922, 0, 0.11017, 0, 1.0351, 0, -0.11017, 0, -1.02922, 196.602, 0.51515, 355.906)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 18" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 19" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-019"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_019"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-019"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_019"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3364,15 +3364,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.006636, 0, -1.08628, 0, 1.0863, 0, 1.08628, 0, 0.006636, 226.311, 1.0965, 385.825)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 19" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 20" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-020"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_020"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-020"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_020"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3384,15 +3384,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.33297, 0, 0.86471, 0, 0.9266, 0, -0.86471, 0, 0.33297, 216.054, 0.64804, 232.221)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 20" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 21" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-021"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_021"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-021"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_021"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3404,15 +3404,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.68677, 0, -1.00301, 0, 1.2156, 0, 1.00301, 0, 0.68677, 231.911, 1.24657, 207.022)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 21" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 22" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-022"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_022"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-022"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_022"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3424,15 +3424,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.41827, 0, 1.11044, 0, 1.1866, 0, -1.11044, 0, -0.41827, 216.371, 0.1822, 180.658)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 22" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 31" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-031"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_031"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-031"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_031"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3444,15 +3444,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.060358, 0, 0.894566, 0, 0.8966, 0, -0.894566, 0, 0.060358, -350.977, -0.04, -67.708)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 31" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Beach Rocks 32" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-beach-rocks-1-032"
-node_name = "Authored_sw_isle_kit_beach_rocks_1_032"
-catalog_asset_id = "sw_isle:kit-beach-rocks-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+asset_id = "sw_isle-kit-beach-rocks-1-warm-032"
+node_name = "Authored_sw_isle_kit_beach_rocks_1_warm_032"
+catalog_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 metadata = {
 "coastDesign": "continent-v2 slice 2 coast design",
 "coastGroup": "beach-beach-rocks",
@@ -3464,8 +3464,8 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.597224, 0, 0.614353, 0, 0.8568, 0, -0.614353, 0, 0.597224, -332.717, 1.5943, -96.158)
 
 [node name="Content" parent="AuthoredAssets/s0_Beach Rocks 32" instance=ExtResource("s0_97_epmbh")]
-metadata/map_asset_id = "sw_isle:kit-beach-rocks-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1.glb"
+metadata/map_asset_id = "sw_isle:kit-beach-rocks-1-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-rocks-1-warm.glb"
 
 [node name="s0_Dune Grass 2" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -14025,10 +14025,10 @@ metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototy
 
 [node name="s0_Coastal Boulders 276" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-boulders-2-noplate-072"
-node_name = "Authored_sw_isle_kit_coastal_boulders_2_noplate_072"
-catalog_asset_id = "sw_isle:kit-coastal-boulders-2-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-2-noplate.glb"
+asset_id = "sw_isle-kit-coastal-boulders-2-noplate-warm-072"
+node_name = "Authored_sw_isle_kit_coastal_boulders_2_noplate_warm_072"
+catalog_asset_id = "sw_isle:kit-coastal-boulders-2-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-2-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14039,15 +14039,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.324527, 0.587555, -1.286361, -0.05237, 1.323884, 0.591482, 1.413224, -0.085864, 0.317314, -328.9726, -0.1803, -159.9453)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Boulders 276" instance=ExtResource("s0_90_x1ic5")]
-metadata/map_asset_id = "sw_isle:kit-coastal-boulders-2-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-2-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-boulders-2-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-2-noplate-warm.glb"
 
 [node name="s0_Coastal Rock 260" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-3-noplate-071"
-node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_071"
-catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+asset_id = "sw_isle-kit-coastal-rock-3-noplate-warm-071"
+node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_warm_071"
+catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14058,15 +14058,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(1.036086, 0.102566, 0.041314, -0.103187, 1.036754, 0.013913, -0.039737, -0.017926, 1.041057, -324.391, 1.3355, -161.2218)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 260" instance=ExtResource("s0_96_e14li")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 
 [node name="s0_Coastal Boulders 277" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-boulders-1-noplate-072"
-node_name = "Authored_sw_isle_kit_coastal_boulders_1_noplate_072"
-catalog_asset_id = "sw_isle:kit-coastal-boulders-1-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate.glb"
+asset_id = "sw_isle-kit-coastal-boulders-1-noplate-warm-072"
+node_name = "Authored_sw_isle_kit_coastal_boulders_1_noplate_warm_072"
+catalog_asset_id = "sw_isle:kit-coastal-boulders-1-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14077,15 +14077,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-1.328879, 0.325344, 0.393526, 0.235747, 1.364185, -0.331745, -0.452918, -0.244505, -1.327296, -328.7563, -2.2916, -190.1828)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Boulders 277" instance=ExtResource("s0_91_kiy41")]
-metadata/map_asset_id = "sw_isle:kit-coastal-boulders-1-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-boulders-1-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate-warm.glb"
 
 [node name="s0_Coastal Rock 261" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-2-noplate-098"
-node_name = "Authored_sw_isle_kit_coastal_rock_2_noplate_098"
-catalog_asset_id = "sw_isle:kit-coastal-rock-2-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate.glb"
+asset_id = "sw_isle-kit-coastal-rock-2-noplate-warm-098"
+node_name = "Authored_sw_isle_kit_coastal_rock_2_noplate_warm_098"
+catalog_asset_id = "sw_isle:kit-coastal-rock-2-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14096,15 +14096,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(1.218103, 0.281676, -0.721505, -0.117102, 1.396176, 0.347367, 0.765635, -0.234597, 1.201021, -329.8251, -1.5656, -193.7613)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 261" instance=ExtResource("s0_95_8ehyf")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-2-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-2-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-2-noplate-warm.glb"
 
 [node name="s0_Coastal Rock 262" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-3-noplate-072"
-node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_072"
-catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+asset_id = "sw_isle-kit-coastal-rock-3-noplate-warm-072"
+node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_warm_072"
+catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14115,15 +14115,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.162426, 0.199162, 0.761186, -0.120487, 0.774365, -0.1769, -0.77753, -0.078392, 0.186425, -326.6688, -0.1799, -187.1019)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 262" instance=ExtResource("s0_96_e14li")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 
 [node name="s0_Coastal Boulders 283" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-boulders-3-noplate-078"
-node_name = "Authored_sw_isle_kit_coastal_boulders_3_noplate_078"
-catalog_asset_id = "sw_isle:kit-coastal-boulders-3-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate.glb"
+asset_id = "sw_isle-kit-coastal-boulders-3-noplate-warm-078"
+node_name = "Authored_sw_isle_kit_coastal_boulders_3_noplate_warm_078"
+catalog_asset_id = "sw_isle:kit-coastal-boulders-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14134,15 +14134,15 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.704541, 0.525938, -0.319955, -0.527621, 0.766404, 0.097985, 0.317173, 0.106648, 0.873721, -267.4461, -0.6642, -281.6116)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Boulders 283" instance=ExtResource("s0_93_l81vy")]
-metadata/map_asset_id = "sw_isle:kit-coastal-boulders-3-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-boulders-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate-warm.glb"
 
 [node name="s0_Coastal Rock 266" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-coastal-rock-3-noplate-074"
-node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_074"
-catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+asset_id = "sw_isle-kit-coastal-rock-3-noplate-warm-074"
+node_name = "Authored_sw_isle_kit_coastal_rock_3_noplate_warm_074"
+catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 collision_role = "solid"
 metadata = {
 "polishLayer": "shore",
@@ -14153,8 +14153,8 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.937044, 0.592715, -0.531376, 0.2669, 1.007165, 0.652768, 0.749957, 0.382139, -0.896246, -266.7732, -0.841924, -286.3579)
 
 [node name="Content" parent="AuthoredAssets/s0_Coastal Rock 266" instance=ExtResource("s0_96_e14li")]
-metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate.glb"
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
 
 [node name="s0_Stone Bench 23" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
