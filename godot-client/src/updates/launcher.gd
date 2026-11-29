@@ -147,6 +147,9 @@ func _ready() -> void:
 				return
 			_progress("Updating the updater", 0, 1)
 			error = await Bootstrap.prepare_helpers(_root, release, _transport.fetch, _transport.worker)
+			if error == "" and OS.get_name() == "Linux" and DisplayServer.get_name() == "headless":
+				await _terminal_handoff(release, identity, handoff_arguments(args, int(request.hops) + 1))
+				return
 			if error == "":
 				# The next updater discovers again with the same request.
 				error = Bootstrap.start_handoff(_root, envelope, handoff_arguments(args, int(request.hops) + 1))
@@ -178,12 +181,25 @@ func _ready() -> void:
 		_fail(fetched.error)
 		return
 	if "--update-only" in args:
+		error = Bootstrap.ensure_linux_launchers(_root)
+		if error != "":
+			_fail(error)
+			return
 		_guard.release_lock()
 		get_tree().quit()
 		return
 	await _launch_game(identity, args)
 
 func _launch_game(identity: Dictionary, args: PackedStringArray) -> void:
+	var launcher_error := Bootstrap.ensure_linux_launchers(_root)
+	if launcher_error != "":
+		_fail(launcher_error)
+		return
+	# A terminal updater must be usable without GLX/EGL, while its child game
+	# still gets a normal display. Explicit --headless automation stays intact.
+	var graphical_game := "--graphical-game" in args
+	if graphical_game:
+		args.remove_at(args.find("--graphical-game"))
 	args = LaunchOptions.without_launcher_flags(args)
 	if "--install-update" in args:
 		args.remove_at(args.find("--install-update"))
@@ -197,7 +213,7 @@ func _launch_game(identity: Dictionary, args: PackedStringArray) -> void:
 	var binary := "RabbitLands.exe" if identity.platform == "windows" else "RabbitLands.x86_64"
 	var defaults := PackedStringArray(Release.read_json(_root.path_join("launcher-defaults.json")).get("args", []))
 	LaunchOptions.apply_environment(args)
-	var game_args := LaunchOptions.game_arguments(args, defaults, _root, _game_headless())
+	var game_args := LaunchOptions.game_arguments(args, defaults, _root, _game_headless() and not graphical_game)
 	var resume_index := args.find("--resume-client")
 	if resume_index >= 0:
 		var context: Variant = JSON.parse_string(Marshalls.base64_to_utf8(args[resume_index + 1])) if resume_index + 1 < args.size() else null
@@ -213,6 +229,7 @@ func _launch_game(identity: Dictionary, args: PackedStringArray) -> void:
 	OS.set_environment(LaunchOptions.LAUNCHER_FEATURES_ENV,
 		LaunchOptions.launcher_features(OS.get_environment(LaunchOptions.LAUNCHER_FEATURES_ENV)))
 	var relaunches := 0
+	var game_exit := 0
 	while true:
 		var split := game_args.find("--")
 		OS.set_environment(LaunchOptions.CONTEXT_ENV, LaunchOptions.encode_context(
@@ -239,12 +256,14 @@ func _launch_game(identity: Dictionary, args: PackedStringArray) -> void:
 				_start_backup_cleanup()
 			await get_tree().create_timer(1.0).timeout
 		var exit_code := OS.get_process_exit_code(_game_pid)
+		game_exit = exit_code if exit_code >= 0 else 1
 		if LaunchOptions.record_failed_start(trial, exit_code, Time.get_ticks_msec() - started):
 			print("Rabbit Lands stopped with exit code %d while trying the %s renderer; Automatic uses the default renderer from now on." % [exit_code, trial])
 		if exit_code != LaunchOptions.RELAUNCH_EXIT_CODE:
 			break
 		if relaunches >= MAX_RELAUNCHES:
 			print("Rabbit Lands asked to restart again after a renderer restart; it is not started a second time.")
+			game_exit = 1
 			break
 		# The game asked to start again with the renderer its settings now ask
 		# for. The lock stays held; a running backup removal carries on, and
@@ -257,7 +276,28 @@ func _launch_game(identity: Dictionary, args: PackedStringArray) -> void:
 	_finish_backup_cleanup()
 	_game_pid = 0
 	_guard.release_lock()
-	get_tree().quit()
+	get_tree().quit(game_exit)
+
+func _terminal_handoff(release: Dictionary, identity: Dictionary, args: PackedStringArray) -> void:
+	# Linux permits renaming a running executable. Keep the terminal parent
+	# alive across replacement so its installer receives the final exit status
+	# and retains its temporary working directory until every child finishes.
+	var error := Bootstrap.promote_helpers(_root, release, identity)
+	if error != "":
+		_fail(error)
+		return
+	_guard.release_lock()
+	var child_args := PackedStringArray(["-c", 'cd "$1" || exit 1; shift; exec "$@"',
+		"rabbitlands-updater", _root, _root.path_join(Bootstrap.helper_name("updater", identity)),
+		"--headless", "--", "--root", _root]) + args
+	var pid := OS.create_process("/bin/sh", child_args)
+	if pid <= 0:
+		_fail("The updated updater could not start. Run it again from the game folder.")
+		return
+	while OS.is_process_running(pid):
+		await get_tree().create_timer(0.5).timeout
+	var code := OS.get_process_exit_code(pid)
+	get_tree().quit(code if code >= 0 else 1)
 
 func _start_backup_cleanup() -> void:
 	_backup_cleanup_checked = true
@@ -314,6 +354,8 @@ func _handoff(root: String, manifest: String) -> void:
 	if error == "":
 		_guard.release_lock()
 		var next_args := PackedStringArray(["--", "--root", root])
+		if request.get("launcher_headless", false) == true:
+			next_args.insert(0, "--headless")
 		next_args.append_array(PackedStringArray(request.get("args", [])))
 		if OS.create_process(root.path_join(Bootstrap.helper_name("updater", Bootstrap.trust())), next_args) <= 0:
 			error = "The updated updater could not start. Run it again from the game folder."

@@ -67,6 +67,9 @@ def validate_payload(directory: Path, repository: Path, platform: str) -> dict:
         path = directory / name
         if not path.is_file() or path.is_symlink() or sha256(path) != manifest.get(key):
             raise ValueError("Native runtime payload checksum mismatch: " + name)
+    if platform == "linux":
+        import linux_abi
+        linux_abi.audit(directory / library)
     return manifest
 
 

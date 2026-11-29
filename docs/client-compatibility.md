@@ -20,6 +20,16 @@ mode).bat**. Linux equivalents are `RabbitLands-debug.sh`,
 | Safe mode | OpenGL 3.3, low quality, painted look off, map cache bypassed, original map textures | `eloria-safe-mode.log` |
 
 Both compatibility launchers still use the restart updater when it is installed.
+On Linux, the updater runs in terminal mode without initializing graphics; the
+game still opens graphically. Online installation creates the normal, debug,
+compatibility and safe-mode `.sh` launchers beside `RabbitLands-updater.x86_64`.
+These launchers also capture output from before the game can create its own log:
+`eloria-startup.log`, `eloria-debug-startup.log`,
+`eloria-compatibility-startup.log` and `eloria-safe-mode-startup.log`, respectively.
+Keep the relevant startup log when the game fails before opening a window.
+The download installer displays progress in the terminal and saves
+`RabbitLands-install.log` in the installation's parent folder (normally `~/Games`).
+
 Settings → Graphics also offers Automatic, Forward+, Mobile and OpenGL
 Compatibility as a saved renderer preference. Mobile is listed once the
 installed updater can start it. The Automatic item names the renderer it starts
@@ -169,7 +179,7 @@ PowerShell:
 On Linux:
 
 ```sh
-./RabbitLands-updater.x86_64 --log-file /tmp/rabbitlands-updater.log -- --update-only
+./RabbitLands-updater.x86_64 --headless --log-file /tmp/rabbitlands-updater.log -- --update-only
 ```
 
 Lines starting with `Release discovery:` say whether the R2 pointer, the GitHub

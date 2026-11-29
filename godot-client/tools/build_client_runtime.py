@@ -18,7 +18,7 @@ CLIENT = Path(__file__).resolve().parents[1]
 REPOSITORY = CLIENT.parent
 RUST_VERSION = "1.99.1"
 GODOT_CPP_REVISION = "507ed9d840c01a3c5b2a39af8bb4000bfac30bf5"
-BUILD_POLICY = "rl-native-release-ninja-v1"
+BUILD_POLICY = "rl-native-release-ninja-v2-glibc231"
 HOST_TARGETS = {"windows": "x86_64-pc-windows-msvc", "linux": "x86_64-unknown-linux-gnu", "macos": "x86_64-apple-darwin"}
 
 
@@ -207,6 +207,9 @@ def build_payload(args, target, env, identity, checkpoint=None):
     args.out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(build / LIBRARIES[target], args.out / LIBRARIES[target])
     shutil.copy2(source / "client_runtime.gdextension.in", args.out / "client_runtime.gdextension")
+    if target == "linux":
+        import linux_abi
+        linux_abi.audit(args.out / LIBRARIES[target])
     (args.out / ".gdignore").write_text("", encoding="utf-8")
     manifest = {"schema": 1, "abi": ABI, "engine_major": 4, "engine_minor": 7, "platform": target,
                 "architecture": "x86_64", "library": LIBRARIES[target], "rustc": identity["rustc"],

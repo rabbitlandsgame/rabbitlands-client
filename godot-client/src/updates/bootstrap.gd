@@ -133,7 +133,8 @@ static func helpers_match(root: String, release: Dictionary, identity: Dictionar
 static func start_handoff(root: String, envelope: Dictionary, args := PackedStringArray()) -> String:
 	var cache := Release.cache_for(root)
 	var manifest := cache.path_join("bootstrap-manifest.json")
-	if Release.save_json(manifest, {"envelope": envelope, "args": Array(args)}) != OK:
+	if Release.save_json(manifest, {"envelope": envelope, "args": Array(args),
+			"launcher_headless": DisplayServer.get_name() == "headless"}) != OK:
 		return "The updater handover could not be recorded."
 	var extension := ".exe" if OS.get_name() == "Windows" else ".x86_64"
 	var worker := cache.path_join("handoff-%d%s" % [OS.get_process_id(), extension])
@@ -153,6 +154,39 @@ static func start_handoff(root: String, envelope: Dictionary, args := PackedStri
 			"rabbitlands-handoff", root, worker]) + arguments
 	if OS.create_process(executable, arguments) <= 0:
 		return "The updater handover helper could not start."
+	return ""
+
+static func ensure_linux_launchers(root: String) -> String:
+	if OS.get_name() != "Linux":
+		return ""
+	# These are trusted helper resources, never text supplied by a server. Both
+	# the packager and online installer use this one template. Download installs
+	# previously installed only app/ and eloria-assets/, leaving the scripts out.
+	var config := Release.read_json("res://src/updates/linux_launchers.json")
+	if config.get("schema") != 1 or not config.get("template") is String or not config.get("launchers") is Array:
+		return "The Linux launcher templates are missing. Run the current installer again."
+	for row: Dictionary in config.launchers:
+		var name := str(row.get("name", ""))
+		if name not in ["RabbitLands.sh", "RabbitLands-debug.sh", "RabbitLands-compatibility.sh", "RabbitLands-safe-mode.sh"]:
+			return "The Linux launcher name is invalid."
+		var path := root.path_join(name)
+		var temporary := path + ".tmp"
+		if Release.is_link(path) or Release.is_link(temporary):
+			return "The Linux launchers must not be links."
+		var body: String = config.template.replace("@LOG@", str(row.log)).replace("@MODE@", str(row.option))
+		if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == body:
+			if FileAccess.set_unix_permissions(path, 493) != OK:
+				return "The Linux launchers could not be made executable."
+			continue
+		var file := FileAccess.open(temporary, FileAccess.WRITE)
+		if file == null:
+			return "The Linux launcher could not be saved. Check the game folder permissions."
+		file.store_string(body)
+		file.flush()
+		var error := file.get_error()
+		file.close()
+		if error != OK or FileAccess.set_unix_permissions(temporary, 493) != OK or DirAccess.rename_absolute(temporary, path) != OK:
+			return "The Linux launcher could not be installed."
 	return ""
 
 static func promote_helpers(root: String, release: Dictionary, identity: Dictionary) -> String:

@@ -18,6 +18,8 @@ sys.path.insert(0, str(PROJECT / "tools"))
 import build_client_runtime as build
 import release_native_runtime as release
 import client_runtime_package as package
+import linux_native_baseline
+from test_linux_abi import elf_with_versions
 
 COMMIT = "a" * 40
 
@@ -66,9 +68,7 @@ class NativeReleaseTests(unittest.TestCase):
             struct.pack_into("<H", data, 68, 0x8664)
             struct.pack_into("<H", data, 88, 0x20B)
         else:
-            data = bytearray(64)
-            data[:6] = b"\x7fELF\x02\x01"
-            struct.pack_into("<HH", data, 16, 3, 62)
+            data = elf_with_versions("GLIBC_2.31")
         library = directory / package.LIBRARIES[platform]
         library.write_bytes(data)
         descriptor = directory / "client_runtime.gdextension"
@@ -154,10 +154,18 @@ class NativeReleaseTests(unittest.TestCase):
                     self.assertTrue(args.dependency_dir.is_relative_to(root / "work"))
                     (args.build_root / "bounded-target").mkdir(parents=True)
                     return self.payload(args.out, repository, target, identity)
-                with mock.patch.object(build, "output", side_effect=git), mock.patch.object(release, "tool_context", return_value=({}, actual)), mock.patch.object(build, "build_payload", side_effect=fake_build) as called:
+                def fake_baseline(repo, commit, work, *, jobs, run):
+                    self.assertEqual(repo, repository)
+                    self.assertEqual(commit, COMMIT)
+                    self.assertTrue(work.is_relative_to(root / "work"))
+                    payload = work / "native-payload"
+                    self.payload(payload, repo, "linux", actual)
+                    return payload
+                with mock.patch.object(build, "output", side_effect=git), mock.patch.object(release, "tool_context", return_value=({}, actual)), mock.patch.object(build, "build_payload", side_effect=fake_build) as called, mock.patch.object(linux_native_baseline, "build", side_effect=fake_baseline) as baseline:
                     first = release.prepare_runtime(repository, COMMIT, platform, root / "cache", root / "out1", root / "work", lambda label, upcoming_bytes=0: budget.append((label, upcoming_bytes)))
                     second = release.prepare_runtime(repository, COMMIT, platform, root / "cache", root / "out2", root / "work", lambda *args, **kwargs: None)
-                self.assertEqual(called.call_count, 1)
+                self.assertEqual(called.call_count, int(platform == "windows"))
+                self.assertEqual(baseline.call_count, int(platform == "linux"))
                 self.assertFalse(first["cache_hit"])
                 self.assertTrue(second["cache_hit"])
                 self.assertEqual(second["workspace_budget"]["status"], "not_created")

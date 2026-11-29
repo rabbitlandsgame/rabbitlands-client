@@ -13,9 +13,23 @@ PROJECT = Path(__file__).resolve().parents[1]
 REPOSITORY = PROJECT.parent
 sys.path.insert(0, str(PROJECT / "tools"))
 import client_runtime_package as runtime_package
+from test_linux_abi import elf_with_versions
 
 
 class ClientRuntimePackageTests(unittest.TestCase):
+    def test_checksum_valid_linux_payload_requiring_new_libc_cannot_be_staged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repository, payload, manifest = self.fixture(Path(directory))
+            library = payload / "client_runtime.so"
+            library.write_bytes(elf_with_versions("GLIBC_2.38"))
+            manifest.update(platform="linux", library=library.name,
+                            library_sha256=runtime_package.sha256(library))
+            self.write_manifest(payload, manifest)
+            app = Path(directory) / "app"
+            with self.assertRaisesRegex(ValueError, "GLIBC_2.38"):
+                runtime_package.stage_payload(payload, repository, app, "linux")
+            self.assertFalse(app.exists())
+
     def fixture(self, root: Path):
         repository = root / "repository"
         native = repository / runtime_package.NATIVE_PATH

@@ -105,6 +105,20 @@ def test_a_src_updates_change_alters_the_fingerprint(source, key):
     assert fingerprint_of(files_of(source, key)) == after
 
 
+def test_linux_launcher_resource_is_bound_to_the_helper_and_required_when_referenced(source, key):
+    before = fingerprint_of(files_of(source, key, "linux"), "linux")
+    resource = source / "src/updates/linux_launchers.json"
+    resource.write_bytes(resource.read_bytes() + b"\n")
+    assert fingerprint_of(files_of(source, key, "linux"), "linux") != before
+    resource.unlink()
+    with pytest.raises(helpers.HelperError, match="helper-resource"):
+        files_of(source, key, "linux")
+    # A historical helper that does not reference the resource remains buildable.
+    bootstrap = source / "src/updates/bootstrap.gd"
+    bootstrap.write_bytes(bootstrap.read_bytes().replace(b"res://src/updates/linux_launchers.json", b"historical"))
+    assert "src/updates/linux_launchers.json" not in files_of(source, key, "linux")
+
+
 @pytest.mark.parametrize("platform", ["windows", "linux"])
 def test_the_setup_helper_is_no_updater_input_and_bootstrap_is(source, key, platform):
     # A release that changes only tools/install_client_payload.gd reuses the updater
