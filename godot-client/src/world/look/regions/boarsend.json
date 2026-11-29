@@ -18,7 +18,7 @@
 		],
 		"verge_saturation_forward": 1.05,
 		"rock_value_forward": 0.32,
-		"verge_value_earth_forward": 0.7,
+		"verge_value_earth_forward": 0.86,
 		"paving_tint_forward": [
 			0.6,
 			0.53,
@@ -32,7 +32,9 @@
 			"sand": "beach_sand",
 			"rock": "coastal_gravel",
 			"soil": "tilled_soil"
-		}
+		},
+		"verge_value_green_forward": 0.68,
+		"verge_green_red_forward": 0.6
 	},
 	"grass": {
 		"root": [
@@ -48,7 +50,8 @@
 		"value_forward": 1.55,
 		"open": 0.8,
 		"meadow": 1.0,
-		"open_green": 1.0
+		"open_green": 1.0,
+		"flowers": 0.25
 	},
 	"sky": {
 		"haze_warmth_forward": 0.1
@@ -86,7 +89,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/boarsend/content/look-overrides.json",
-			"sha256": "27d5525e68afb9147d2bc7dbbe72af4f0d5d81ba9c7ffc8421d88e3c1247f160"
+			"sha256": "6b926f30b1ee278f430903a6627f10c101d801c3b34408cbb36253880b16fa9a"
 		}
 	},
 	"grade": {

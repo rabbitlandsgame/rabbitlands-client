@@ -1,5 +1,5 @@
 {
- "about": "Greenlight look overrides (map visuals audit, 2026-10-17). Merged over the derived palette by publish_look.py.",
+ "about": "Greenlight look overrides (map visuals audit, 2026-10-17). Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views.",
  "ground": {
   "class_textures": {
    "deck": "packed_earth",
@@ -7,6 +7,22 @@
    "sand": "beach_sand",
    "rock": "coastal_gravel",
    "soil": "tilled_soil"
-  }
+  },
+  "verge_value_green_forward": 0.68,
+  "verge_value_earth_forward": 0.86,
+  "verge_green_red_forward": 0.55
+ },
+ "grass": {
+  "root": [
+   0.06,
+   0.2,
+   0.05
+  ],
+  "tip": [
+   0.4,
+   0.7,
+   0.22
+  ],
+  "flowers": 0.5
  }
 }

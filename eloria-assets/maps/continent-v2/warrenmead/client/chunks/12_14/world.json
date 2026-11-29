@@ -1,486 +1,541 @@
 {
- "schemaVersion": "1.0.0",
- "assetVersion": "1.0.0",
- "asset": {
-  "id": "warrenmead__chunk_12_14",
-  "name": "Warrenmead",
-  "glb": "world.glb",
-  "units": "meters",
-  "coordinateSystem": {
-   "handedness": "right",
-   "upAxis": "Y",
-   "northAxis": "-Z"
-  },
-  "origin": [
-   0,
-   0,
-   0
-  ],
-  "bounds": {
-   "min": [
-    181.0,
-    140.88323974609375,
-    388.0
-   ],
-   "max": [
-    209.0,
-    144.46914672851562,
-    390.0
-   ]
-  },
-  "playableBounds": {
-   "min": [
-    -285.0,
-    -16.0,
-    -390.0
-   ],
-   "max": [
-    285.0,
-    191.20177026367188,
-    390.0
-   ]
-  },
-  "mapBounds": {
-   "min": [
-    -285.0,
-    -16.0,
-    -390.0
-   ],
-   "max": [
-    285.0,
-    191.20177026367188,
-    390.0
-   ]
-  },
-  "seaLevel": 0.0,
-  "serverCells": 792
- },
- "coordinateTransform": {
-  "metresPerTile": 1.0,
-  "serverOrigin": [
-   289,
-   394
-  ],
-  "serverCells": [
-   792,
-   792
-  ],
-  "origin": [
-   0,
-   0,
-   0
-  ],
-  "walkingHeight": 136.5,
-  "invertServerY": true,
-  "serverStorageVersion": 1,
-  "serverTileMin": [
-   0,
-   0
-  ],
-  "addressableWorldBounds": {
-   "min": [
-    -289,
-    -398
-   ],
-   "max": [
-    503,
-    394
-   ]
-  }
- },
- "collision": {
-  "nodeNames": [],
-  "format": "EWCG-v2",
-  "formatVersion": 2,
-  "version": 2,
-  "width": 1584,
-  "height": 1584,
-  "cellMetres": 0.5,
-  "serverStorageVersion": 1,
-  "serverTileMin": [
-   0,
-   0
-  ],
-  "serverCells": [
-   792,
-   792
-  ],
-  "originMetres": [
-   -289.0,
-   394.0
-  ],
-  "gridAlignment": "tile-centres-v1",
-  "authoredSurfaceExport": true,
-  "maxTerrainGrade": 0.65,
-  "maximumWadingDepth": 0.35,
-  "actorVolume": {
-   "floorClearance": 0.06,
-   "height": 2.1,
-   "halfCellWidth": 0.5
-  },
-  "note": "kit solids carry no client collision (the wrappers that name them are not meshes); the served grid blocks them"
- },
- "navigation": {
-  "surfaceNodePrefixes": [
-   "Terrain_",
-   "Walk_"
-  ],
-  "terrainConforming": true,
-  "authority": "server",
-  "defaultSpawn": "generated-arrival-warrenmead"
- },
- "environment": {
-  "sky": {
-   "type": "gradient",
-   "zenith": [
-    0.22,
-    0.48,
-    0.8
-   ],
-   "horizon": [
-    0.82,
-    0.88,
-    0.92
-   ],
-   "curve": 0.14,
-   "groundHorizon": [
-    0.42,
-    0.62,
-    0.66
-   ],
-   "groundBottom": [
-    0.16,
-    0.3,
-    0.38
-   ],
-   "sunAngleMax": 14.0,
-   "energy": 1.16
-  },
-  "sun": {
-   "direction": [
-    -0.45,
-    -0.78,
-    -0.43
-   ],
-   "color": [
-    1.0,
-    0.94,
-    0.83
-   ],
-   "energy": 1.1
-  },
-  "ambient": {
-   "color": [
-    0.6,
-    0.67,
-    0.72
-   ],
-   "energy": 0.6
-  },
-  "saturation": 1.2,
-  "fog": {
-   "enabled": true,
-   "color": [
-    0.8,
-    0.85,
-    0.88
-   ],
-   "density": 0.0004,
-   "heightFalloff": 0.0022
-  },
-  "variants": {
-   "golden-hour": {
-    "sun": {
-     "direction": [
-      -0.8,
-      -0.26,
-      0.54
-     ],
-     "color": [
-      1.52,
-      1.02,
-      0.62
-     ],
-     "energy": 1.25
+  "schemaVersion": "1.0.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "warrenmead__chunk_12_14",
+    "name": "Warrenmead",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
     },
-    "fog": {
-     "enabled": true,
-     "color": [
-      0.78,
-      0.66,
-      0.52
-     ],
-     "density": 0.0016
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        187.0,
+        127.04380798339844,
+        337.6094274596788
+      ],
+      "max": [
+        285.0,
+        152.53646850585938,
+        390.0
+      ]
+    },
+    "playableBounds": {
+      "min": [
+        -285.0,
+        -16.0,
+        -390.0
+      ],
+      "max": [
+        285.0,
+        191.20177026367188,
+        390.0
+      ]
+    },
+    "mapBounds": {
+      "min": [
+        -285.0,
+        -16.0,
+        -390.0
+      ],
+      "max": [
+        285.0,
+        191.20177026367188,
+        390.0
+      ]
+    },
+    "seaLevel": 0.0,
+    "serverCells": 792
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      289,
+      394
+    ],
+    "serverCells": [
+      792,
+      792
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 136.5,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ],
+    "addressableWorldBounds": {
+      "min": [
+        -289,
+        -398
+      ],
+      "max": [
+        503,
+        394
+      ]
     }
-   },
-   "dawn": {
+  },
+  "collision": {
+    "nodeNames": [],
+    "format": "EWCG-v2",
+    "formatVersion": 2,
+    "version": 2,
+    "width": 1584,
+    "height": 1584,
+    "cellMetres": 0.5,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ],
+    "serverCells": [
+      792,
+      792
+    ],
+    "originMetres": [
+      -289.0,
+      394.0
+    ],
+    "gridAlignment": "tile-centres-v1",
+    "authoredSurfaceExport": true,
+    "maxTerrainGrade": 0.65,
+    "maximumWadingDepth": 0.35,
+    "actorVolume": {
+      "floorClearance": 0.06,
+      "height": 2.1,
+      "halfCellWidth": 0.5
+    },
+    "note": "kit solids carry no client collision (the wrappers that name them are not meshes); the served grid blocks them"
+  },
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Terrain_",
+      "Walk_"
+    ],
+    "terrainConforming": true,
+    "authority": "server",
+    "defaultSpawn": "generated-arrival-warrenmead"
+  },
+  "environment": {
+    "sky": {
+      "type": "gradient",
+      "zenith": [
+        0.22,
+        0.48,
+        0.8
+      ],
+      "horizon": [
+        0.82,
+        0.88,
+        0.92
+      ],
+      "curve": 0.14,
+      "groundHorizon": [
+        0.42,
+        0.62,
+        0.66
+      ],
+      "groundBottom": [
+        0.16,
+        0.3,
+        0.38
+      ],
+      "sunAngleMax": 14.0,
+      "energy": 1.16
+    },
     "sun": {
-     "color": [
-      1.0,
-      0.8,
-      0.7
-     ]
-    },
-    "sky": {
-     "horizon": [
-      1.0,
-      0.82,
-      0.76
-     ]
-    },
-    "fog": {
-     "color": [
-      0.88,
-      0.82,
-      0.8
-     ]
-    }
-   },
-   "dusk": {
-    "sun": {
-     "color": [
-      1.0,
-      0.7,
-      0.5
-     ]
-    },
-    "sky": {
-     "horizon": [
-      0.98,
-      0.74,
-      0.58
-     ]
-    },
-    "fog": {
-     "color": [
-      0.86,
-      0.74,
-      0.64
-     ]
-    }
-   },
-   "night": {
-    "sky": {
-     "zenith": [
-      0.13,
-      0.17,
-      0.28
-     ],
-     "horizon": [
-      0.3,
-      0.34,
-      0.44
-     ]
-    },
-    "fog": {
-     "color": [
-      0.3,
-      0.33,
-      0.42
-     ]
+      "direction": [
+        -0.45,
+        -0.78,
+        -0.43
+      ],
+      "color": [
+        1.0,
+        0.94,
+        0.83
+      ],
+      "energy": 1.1
     },
     "ambient": {
-     "color": [
-      0.6,
-      0.62,
-      0.72
-     ]
+      "color": [
+        0.6,
+        0.67,
+        0.72
+      ],
+      "energy": 0.6
     },
-    "moon": {
-     "color": [
-      0.62,
-      0.66,
-      0.84
-     ]
+    "saturation": 1.2,
+    "fog": {
+      "enabled": true,
+      "color": [
+        0.8,
+        0.85,
+        0.88
+      ],
+      "density": 0.0004,
+      "heightFalloff": 0.0022
+    },
+    "variants": {
+      "golden-hour": {
+        "sun": {
+          "direction": [
+            -0.8,
+            -0.26,
+            0.54
+          ],
+          "color": [
+            1.52,
+            1.02,
+            0.62
+          ],
+          "energy": 1.25
+        },
+        "fog": {
+          "enabled": true,
+          "color": [
+            0.78,
+            0.66,
+            0.52
+          ],
+          "density": 0.0016
+        }
+      },
+      "dawn": {
+        "sun": {
+          "color": [
+            1.0,
+            0.8,
+            0.7
+          ]
+        },
+        "sky": {
+          "horizon": [
+            1.0,
+            0.82,
+            0.76
+          ]
+        },
+        "fog": {
+          "color": [
+            0.88,
+            0.82,
+            0.8
+          ]
+        }
+      },
+      "dusk": {
+        "sun": {
+          "color": [
+            1.0,
+            0.7,
+            0.5
+          ]
+        },
+        "sky": {
+          "horizon": [
+            0.98,
+            0.74,
+            0.58
+          ]
+        },
+        "fog": {
+          "color": [
+            0.86,
+            0.74,
+            0.64
+          ]
+        }
+      },
+      "night": {
+        "sky": {
+          "zenith": [
+            0.13,
+            0.17,
+            0.28
+          ],
+          "horizon": [
+            0.3,
+            0.34,
+            0.44
+          ]
+        },
+        "fog": {
+          "color": [
+            0.3,
+            0.33,
+            0.42
+          ]
+        },
+        "ambient": {
+          "color": [
+            0.6,
+            0.62,
+            0.72
+          ]
+        },
+        "moon": {
+          "color": [
+            0.62,
+            0.66,
+            0.84
+          ]
+        }
+      }
+    },
+    "water": {
+      "shallowColor": [
+        0.24,
+        0.74,
+        0.74
+      ],
+      "deepColor": [
+        0.04,
+        0.24,
+        0.44
+      ],
+      "causticsEnabled": true,
+      "note": "Shallow/deep tint and caustics are presentation settings for whoever writes the water shader; the GLB ships a flat lit plane."
+    },
+    "presentation": {
+      "mist": {
+        "enabled": true,
+        "density": 0.3
+      }
     }
-   }
   },
-  "water": {
-   "shallowColor": [
-    0.24,
-    0.74,
-    0.74
-   ],
-   "deepColor": [
-    0.04,
-    0.24,
-    0.44
-   ],
-   "causticsEnabled": true,
-   "note": "Shallow/deep tint and caustics are presentation settings for whoever writes the water shader; the GLB ships a flat lit plane."
+  "continentGeography": {
+    "revision": "continent-v2-draft-1",
+    "translation": [
+      614.0,
+      0.0,
+      7171.0
+    ],
+    "ownershipPolygon": [
+      [
+        899.0,
+        7541.0
+      ],
+      [
+        855.0,
+        7421.0
+      ],
+      [
+        849.0,
+        7301.0
+      ],
+      [
+        869.0,
+        7171.0
+      ],
+      [
+        729.0,
+        7121.0
+      ],
+      [
+        781.0,
+        7031.0
+      ],
+      [
+        791.0,
+        6961.0
+      ],
+      [
+        699.0,
+        6781.0
+      ],
+      [
+        399.0,
+        6813.0
+      ],
+      [
+        399.0,
+        7101.0
+      ],
+      [
+        329.0,
+        7101.0
+      ],
+      [
+        329.0,
+        7551.0
+      ],
+      [
+        819.0,
+        7561.0
+      ]
+    ],
+    "ownershipPolygons": [
+      [
+        [
+          899.0,
+          7541.0
+        ],
+        [
+          855.0,
+          7421.0
+        ],
+        [
+          849.0,
+          7301.0
+        ],
+        [
+          869.0,
+          7171.0
+        ],
+        [
+          729.0,
+          7121.0
+        ],
+        [
+          781.0,
+          7031.0
+        ],
+        [
+          791.0,
+          6961.0
+        ],
+        [
+          699.0,
+          6781.0
+        ],
+        [
+          399.0,
+          6813.0
+        ],
+        [
+          399.0,
+          7101.0
+        ],
+        [
+          329.0,
+          7101.0
+        ],
+        [
+          329.0,
+          7551.0
+        ],
+        [
+          819.0,
+          7561.0
+        ]
+      ]
+    ],
+    "geometryMode": "continent-chunks-v1"
   },
-  "presentation": {
-   "mist": {
-    "enabled": true,
-    "density": 0.3
-   }
-  }
- },
- "continentGeography": {
-  "revision": "continent-v2-draft-1",
-  "translation": [
-   614.0,
-   0.0,
-   7171.0
+  "productionStatus": "chunk-streamed for the game client, with the served walk grid export_collision.py wrote (collision.bin, served-grid.escg.gz); the server rows are publish_server.py's",
+  "knownLimitations": [
+    "kit solids carry no client collision (the wrappers that name them are not meshes); the served grid blocks them",
+    "no map digest: the master world.glb is not committed, so the server's client content manifest names no packageSha256 for this map",
+    "outside the ownership polygons nothing is exported (the neighbouring territory publishes it)"
   ],
-  "ownershipPolygon": [
-   [
-    899.0,
-    7541.0
-   ],
-   [
-    855.0,
-    7421.0
-   ],
-   [
-    849.0,
-    7301.0
-   ],
-   [
-    869.0,
-    7171.0
-   ],
-   [
-    729.0,
-    7121.0
-   ],
-   [
-    781.0,
-    7031.0
-   ],
-   [
-    791.0,
-    6961.0
-   ],
-   [
-    699.0,
-    6781.0
-   ],
-   [
-    399.0,
-    6813.0
-   ],
-   [
-    399.0,
-    7101.0
-   ],
-   [
-    329.0,
-    7101.0
-   ],
-   [
-    329.0,
-    7551.0
-   ],
-   [
-    819.0,
-    7561.0
-   ]
-  ],
-  "ownershipPolygons": [
-   [
-    [
-     899.0,
-     7541.0
-    ],
-    [
-     855.0,
-     7421.0
-    ],
-    [
-     849.0,
-     7301.0
-    ],
-    [
-     869.0,
-     7171.0
-    ],
-    [
-     729.0,
-     7121.0
-    ],
-    [
-     781.0,
-     7031.0
-    ],
-    [
-     791.0,
-     6961.0
-    ],
-    [
-     699.0,
-     6781.0
-    ],
-    [
-     399.0,
-     6813.0
-    ],
-    [
-     399.0,
-     7101.0
-    ],
-    [
-     329.0,
-     7101.0
-    ],
-    [
-     329.0,
-     7551.0
-    ],
-    [
-     819.0,
-     7561.0
-    ]
-   ]
-  ],
-  "geometryMode": "continent-chunks-v1"
- },
- "productionStatus": "chunk-streamed for the game client, with the served walk grid export_collision.py wrote (collision.bin, served-grid.escg.gz); the server rows are publish_server.py's",
- "knownLimitations": [
-  "kit solids carry no client collision (the wrappers that name them are not meshes); the served grid blocks them",
-  "no map digest: the master world.glb is not committed, so the server's client content manifest names no packageSha256 for this map",
-  "outside the ownership polygons nothing is exported (the neighbouring territory publishes it)"
- ],
- "provenance": {
-  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-  "snapshotSha256": "4ccc0211f1fa76b5b03662463a1df8515df68bf66570c3d9c7e30ba1c05f0457",
-  "sceneSha256": "221f23a713b6eb7cf0f2b3d14c10fc262e81fa6cb2568b604e9148e23899c24b"
- },
- "externalResources": {
-  "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
-  "../../../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
-  "../../../../_continent_v2/shared-assets/c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0.png": "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0"
- },
- "bounds": {
-  "min": [
-   181.0,
-   140.88323974609375,
-   388.0
-  ],
-  "max": [
-   209.0,
-   144.46914672851562,
-   390.0
-  ]
- },
- "performance": {
-  "glbBytes": 6512,
-  "nodes": 4,
-  "meshes": 2,
+  "provenance": {
+    "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
+    "snapshotSha256": "c8bbc7454da7adb9ef544a3e749f1d724cc77eb4605c96d8f126db2952f4f50b",
+    "sceneSha256": "b636277750fdaac72547d74c49eeb57ca4143532b98da0837a34682461d4f501"
+  },
   "externalResources": {
-   "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
-   "../../../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
-   "../../../../_continent_v2/shared-assets/c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0.png": "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0"
+    "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
+    "../../../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
+    "../../../../_continent_v2/shared-assets/c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0.png": "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0",
+    "../../../../_continent_v2/shared-assets/454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9.png": "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9",
+    "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
+    "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7",
+    "../../../../_continent_v2/shared-assets/109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710.jpg": "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710",
+    "../../../../_continent_v2/shared-assets/e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5.jpg": "e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5",
+    "../../../../_continent_v2/shared-assets/fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6.jpg": "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6",
+    "../../../../_continent_v2/shared-assets/77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf.jpg": "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf",
+    "../../../../_continent_v2/shared-assets/7698e55059a3e8f7e0480c97f986120ded20a4f3b576c3800de315c22c0c4a2d.jpg": "7698e55059a3e8f7e0480c97f986120ded20a4f3b576c3800de315c22c0c4a2d",
+    "../../../../_continent_v2/shared-assets/1fe1b44bf9fa029c7ae3bf1511e011247ce1d1a9216caadbfd052e255d7ee758.jpg": "1fe1b44bf9fa029c7ae3bf1511e011247ce1d1a9216caadbfd052e255d7ee758",
+    "../../../../_continent_v2/shared-assets/4c0105e67e2a01eb447607557f65827b2f199e4be7c1f6c7288369177ae57399.jpg": "4c0105e67e2a01eb447607557f65827b2f199e4be7c1f6c7288369177ae57399",
+    "../../../../_continent_v2/shared-assets/0d1c295d76ce57c5b055ece7cc342a4b7e3631c56516c7baa0af140f18a09ee3.jpg": "0d1c295d76ce57c5b055ece7cc342a4b7e3631c56516c7baa0af140f18a09ee3",
+    "../../../../_continent_v2/shared-assets/b8bfa0abf534961665e1890c2217a133bbaa57f2a702e02c5ac96119cfe817d4.jpg": "b8bfa0abf534961665e1890c2217a133bbaa57f2a702e02c5ac96119cfe817d4",
+    "../../../../_continent_v2/shared-assets/530a152b92c0f26a89dec785e26d3c6d878e4b0aef2c387677dcf0d95dc6366d.jpg": "530a152b92c0f26a89dec785e26d3c6d878e4b0aef2c387677dcf0d95dc6366d"
   },
-  "sharedResourceResidentBytes": {
-   "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
-   "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
-   "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406
+  "bounds": {
+    "min": [
+      187.0,
+      127.04380798339844,
+      337.6094274596788
+    ],
+    "max": [
+      285.0,
+      152.53646850585938,
+      390.0
+    ]
+  },
+  "performance": {
+    "glbBytes": 443756,
+    "nodes": 201,
+    "meshes": 3,
+    "externalResources": {
+      "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
+      "../../../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
+      "../../../../_continent_v2/shared-assets/c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0.png": "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0",
+      "../../../../_continent_v2/shared-assets/454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9.png": "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9",
+      "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
+      "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7",
+      "../../../../_continent_v2/shared-assets/109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710.jpg": "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710",
+      "../../../../_continent_v2/shared-assets/e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5.jpg": "e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5",
+      "../../../../_continent_v2/shared-assets/fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6.jpg": "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6",
+      "../../../../_continent_v2/shared-assets/77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf.jpg": "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf",
+      "../../../../_continent_v2/shared-assets/7698e55059a3e8f7e0480c97f986120ded20a4f3b576c3800de315c22c0c4a2d.jpg": "7698e55059a3e8f7e0480c97f986120ded20a4f3b576c3800de315c22c0c4a2d",
+      "../../../../_continent_v2/shared-assets/1fe1b44bf9fa029c7ae3bf1511e011247ce1d1a9216caadbfd052e255d7ee758.jpg": "1fe1b44bf9fa029c7ae3bf1511e011247ce1d1a9216caadbfd052e255d7ee758",
+      "../../../../_continent_v2/shared-assets/4c0105e67e2a01eb447607557f65827b2f199e4be7c1f6c7288369177ae57399.jpg": "4c0105e67e2a01eb447607557f65827b2f199e4be7c1f6c7288369177ae57399",
+      "../../../../_continent_v2/shared-assets/0d1c295d76ce57c5b055ece7cc342a4b7e3631c56516c7baa0af140f18a09ee3.jpg": "0d1c295d76ce57c5b055ece7cc342a4b7e3631c56516c7baa0af140f18a09ee3",
+      "../../../../_continent_v2/shared-assets/b8bfa0abf534961665e1890c2217a133bbaa57f2a702e02c5ac96119cfe817d4.jpg": "b8bfa0abf534961665e1890c2217a133bbaa57f2a702e02c5ac96119cfe817d4",
+      "../../../../_continent_v2/shared-assets/530a152b92c0f26a89dec785e26d3c6d878e4b0aef2c387677dcf0d95dc6366d.jpg": "530a152b92c0f26a89dec785e26d3c6d878e4b0aef2c387677dcf0d95dc6366d"
+    },
+    "sharedResourceResidentBytes": {
+      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
+      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
+      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
+      "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9": 8413526,
+      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
+      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
+      "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710": 1398102,
+      "e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5": 5592406,
+      "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6": 5592406,
+      "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf": 1398102,
+      "7698e55059a3e8f7e0480c97f986120ded20a4f3b576c3800de315c22c0c4a2d": 1398102,
+      "1fe1b44bf9fa029c7ae3bf1511e011247ce1d1a9216caadbfd052e255d7ee758": 1398102,
+      "4c0105e67e2a01eb447607557f65827b2f199e4be7c1f6c7288369177ae57399": 1398102,
+      "0d1c295d76ce57c5b055ece7cc342a4b7e3631c56516c7baa0af140f18a09ee3": 1398102,
+      "b8bfa0abf534961665e1890c2217a133bbaa57f2a702e02c5ac96119cfe817d4": 1398102,
+      "530a152b92c0f26a89dec785e26d3c6d878e4b0aef2c387677dcf0d95dc6366d": 1398102
+    }
+  },
+  "biomeBlend": null,
+  "objectMaterialOverrides": {
+    "schema": "eloria-object-material-overrides-v1",
+    "entries": []
+  },
+  "externalMeshes": {
+    "../../../../../_shared/meshes/0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915.glb": "5da1867adef198b28fcbb121c9efa82ba24a227da4fb957ebaee40845a79bf08",
+    "../../../../../_shared/meshes/19fc22ecbce381743dde34d02a82d446afffbae71759e88a59a59612e02501de.glb": "9309e74c993b529c1fc915476817d2244e1d45049a1a291584fe8e148f859dc4",
+    "../../../../../_shared/meshes/b96c6426556d3c24ba5f8023d945219d3916db48c39e55bb4cd25218b516ac86.glb": "e54e6457751eddbd67cc18d66400e2cf104c0804f2cc25b071403315c8ca0241",
+    "../../../../../_shared/meshes/c10adb65329b6d962872917c1eff0eeafba40eb0472b0773777e5d4a24dd3f7e.glb": "9548ced87ee45278a724e33ca4ad37f651e0756a0ce87d1cbab98aaed379324b",
+    "../../../../../_shared/meshes/d4c99b855c025408021b20e1dc2a913a42b2ef88416d81e7f1afc680d4420c3c.glb": "67c45721c3d5983a8d271c8f128d61c10f6679d5bc61eb67da498945c3e7f70c",
+    "../../../../../_shared/meshes/e58574e9ce80cda927febe5f1b9697836f9811a334320010b91df1b19ed9375b.glb": "5b46e01d792e80cd10f666bf2f3becd9eaa464139302701b6bf8e7d807be5648"
+  },
+  "externalImagePolicies": {
+    "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": [
+      "../../../../_continent_v2/shared-assets"
+    ],
+    "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": [
+      "../../../../_continent_v2/shared-assets"
+    ]
   }
- },
- "biomeBlend": null,
- "objectMaterialOverrides": {
-  "schema": "eloria-object-material-overrides-v1",
-  "entries": []
- }
 }

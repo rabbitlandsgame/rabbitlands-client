@@ -1,5 +1,5 @@
 {
- "about": "Stagheath identity (owner-approved biome map, 2026-10-14): a sunny heather-and-gorse heath. Merged over the derived palette by publish_look.py.",
+ "about": "Stagheath identity (owner-approved biome map, 2026-10-14): a sunny heather-and-gorse heath. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views.",
  "grass": {
   "root": [
    0.13,
@@ -12,7 +12,8 @@
    0.43
   ],
   "open": 0.6,
-  "meadow": 0.85
+  "meadow": 0.85,
+  "flowers": 0.3
  },
  "ground": {
   "meadow_tint_forward": [
@@ -32,7 +33,10 @@
    "sand": "beach_sand",
    "rock": "coastal_gravel",
    "soil": "tilled_soil"
-  }
+  },
+  "verge_value_green_forward": 0.68,
+  "verge_value_earth_forward": 0.86,
+  "verge_saturation_forward": 1.1
  },
  "sky": {
   "haze_warmth_forward": 0.18
