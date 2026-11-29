@@ -78,3 +78,31 @@ checks its retained installer output and final exit status, and uses paths with
 spaces and shell metacharacters. Xvfb and Mesa software rendering exercise
 graphics initialization without requiring a physical GPU. Hardware driver
 support and performance still need testing on the affected computer.
+
+## Verification on November 29, 2026
+
+The original published `client_runtime.so` failed to load with `GLIBC_2.38 not
+found` in both images. The replacement's highest glibc requirement was 2.30.
+
+| Real-binary check | Ubuntu 20.04.6, glibc 2.31 | Ubuntu 22.04.5, glibc 2.35 |
+| --- | --- | --- |
+| Rebuilt native library loads and instantiates in Godot | Pass | Pass |
+| Fresh signed install, helper replacement, executable shell launchers | Pass | Pass |
+| Signed update without a display | Pass | Pass |
+| Terminal updater starts graphical OpenGL game | Pass | Pass |
+| Early graphics failure retains output and returns an error | Pass | Pass |
+| Explicit headless game launch remains headless | Pass | Pass |
+| Game exit 17 reaches both launcher and download installer | Pass | Pass |
+| Installer log survives helper replacement; shell metacharacters stay literal | Pass | Pass |
+
+The release preparation path also built from committed inputs, restored its
+verified cache without recompiling, and removed its owned scratch. Its output
+matched the tested library byte-for-byte (SHA-256
+`e9367916c056a32a5865db9b31ffafbf91d893455c28ed26346fbd32aadadead`).
+Observed native workspace use was approximately 282 MiB, below its 3 GiB budget.
+The native core's 45 tests passed. The focused Python regression run passed 273
+tests and 71 subtests, with three optional tests skipped and three Windows/WSL
+installer tests excluded. Eight additional launcher-argument checks and the
+isolated Godot renderer-policy checks passed. These results cover library,
+installer and startup behavior with software OpenGL, not in-world FPS or a
+physical AMD/Nvidia driver installation.
