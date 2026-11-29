@@ -173,25 +173,25 @@
    "height": 2.1,
    "halfCellWidth": 0.5
   },
-  "walkableCells": 718316,
-  "walkableFraction": 0.564543,
-  "sha256": "3f867186fbc7fef9e3768d1ca947e5d4364c4fc85d17a19276a3dbeca6edf70a",
+  "walkableCells": 718838,
+  "walkableFraction": 0.564954,
+  "sha256": "e0988e96a5b00aac325d574a21f8d611e971ab9ba44ba7e9578def1a3fa8054a",
   "exportStatistics": {
-   "walkTriangles": 11332,
+   "walkTriangles": 11580,
    "structuralMeshes": 1437,
    "structuralPlacements": 1416,
-   "structuralTriangles": 1690193,
-   "structuralTrianglesTested": 1126262,
+   "structuralTriangles": 1689945,
+   "structuralTrianglesTested": 1126186,
    "ownCells": 859696,
-   "deckCells": 16915,
+   "deckCells": 17449,
    "steepCells": 92462,
    "waterCells": 0,
-   "structuralCells": 55350,
+   "structuralCells": 54828,
    "crossSeamSolidCells": 51,
    "harvestNodeTiles": 359,
    "noGroundCells": 0,
    "seamCollarCells": 6432,
-   "ownWalkableCells": 711884
+   "ownWalkableCells": 712406
   },
   "seamCollar": {
    "brambleshaw": {
@@ -245,7 +245,7 @@
     "walkableTiles": 214
    }
   },
-  "sourceSnapshotSha256": "83ab0e090fa55816d7796707ac19364acf0fb2ee14442fdd2ba33345d2ac27bf",
+  "sourceSnapshotSha256": "8fd21ae0e1a67f5f206952818a378fb539587e09d8d6c4351ba1faf3eda9d3ed",
   "sourceSceneSha256": "694ce98ce6b8edf22fc533fc49d389ae9347b09c3832e347908ae0d17aa263fd",
   "groupExport": {
    "maps": {
@@ -274,8 +274,8 @@
      "servedGridSha256": "f3020fa4dc314aaffc3eaba108bac4607cc23f0cb7a52c329a9d51dfd23cb3fd"
     },
     "landfall": {
-     "snapshotSha256": "83ab0e090fa55816d7796707ac19364acf0fb2ee14442fdd2ba33345d2ac27bf",
-     "servedGridSha256": "2957197445635afa5220ee65d2a7a9810c4ee449f5ab024eb83c0fdf52e4af1f"
+     "snapshotSha256": "8fd21ae0e1a67f5f206952818a378fb539587e09d8d6c4351ba1faf3eda9d3ed",
+     "servedGridSha256": "22bb843d7debe553e859e4f0d6c2087847409bf733edc1f05daf1519aadfb04c"
     },
     "pinebrow": {
      "snapshotSha256": "95b796cdb99a0e2f3af68eeea379fb7496bdd6ad9db7e9c9df4bc7db8b3a57f9",
@@ -328,8 +328,8 @@
    "originMetres": -100.0,
    "width": 564,
    "height": 564,
-   "openTiles": 173810,
-   "sha256": "2957197445635afa5220ee65d2a7a9810c4ee449f5ab024eb83c0fdf52e4af1f"
+   "openTiles": 173939,
+   "sha256": "22bb843d7debe553e859e4f0d6c2087847409bf733edc1f05daf1519aadfb04c"
   },
   "note": "kit solids carry no client collision (the wrappers that name them are not meshes); the served grid blocks them"
  },
@@ -8930,7 +8930,7 @@
  ],
  "provenance": {
   "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-  "snapshotSha256": "83ab0e090fa55816d7796707ac19364acf0fb2ee14442fdd2ba33345d2ac27bf",
+  "snapshotSha256": "8fd21ae0e1a67f5f206952818a378fb539587e09d8d6c4351ba1faf3eda9d3ed",
   "sceneSha256": "694ce98ce6b8edf22fc533fc49d389ae9347b09c3832e347908ae0d17aa263fd"
  },
  "externalResources": {
@@ -9242,9 +9242,9 @@
       -53.470516855194745
      ]
     },
-    "estimatedResidentBytes": 259659188,
-    "glbBytes": 598024,
-    "geometryResidentBytes": 598024,
+    "estimatedResidentBytes": 259661768,
+    "glbBytes": 598176,
+    "geometryResidentBytes": 598176,
     "placements": 56,
     "triangles": 108112,
     "sharedResourceResidentBytes": {
@@ -9315,6 +9315,8 @@
      "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
     },
     "sharedMeshResidentBytes": {
+     "01de59ce22681e3655461058232d2800598cced59f75e1f4ab9bf212d4ba698e": 3472,
+     "0a5e05df5e929992e6fbf1ed28fb03f3eafbde8d96fa3bdaa84ae32e3c660e29": 195124,
      "0a8d7a14a9092024fa4012761458241bee64583693534d91edc32635b1cfc04f": 107440,
      "0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915": 18684,
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
@@ -9330,7 +9332,6 @@
      "57366829a631c3ddd6216d45c782c1bd58f06ccb1a90edb3ba952a339eb31eec": 40076,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "643b327254e2e1a01b3cd363112943a885b044e0770ef29d8f09c5d021d66ca1": 41724,
-     "71933ccca11ef8af4cd30982d552123771acdf0c2bbed145fe342be9a1ce1544": 196168,
      "85559ff96e39e1ea6ad7f344cfb2bc6541aaa44db35b51f210d2db0c9c82176d": 105392,
      "865984e12673b4e8e2b191361c0f933aca4e18e8ec2e9bae248e41102c040ae0": 95656,
      "a1505519966baae16c6a5efe8667117d622b0f2458252c7845a2f66e767c5204": 100892,
@@ -9362,9 +9363,9 @@
       44.329761139868104
      ]
     },
-    "estimatedResidentBytes": 266373927,
-    "glbBytes": 737076,
-    "geometryResidentBytes": 737076,
+    "estimatedResidentBytes": 266376511,
+    "glbBytes": 737232,
+    "geometryResidentBytes": 737232,
     "placements": 160,
     "triangles": 330722,
     "sharedResourceResidentBytes": {
@@ -9440,8 +9441,10 @@
     },
     "sharedMeshResidentBytes": {
      "00307752c26b800d8a05a2d2561bef50833cf342b13f902a38f28c682bdb40da": 5420,
+     "01de59ce22681e3655461058232d2800598cced59f75e1f4ab9bf212d4ba698e": 3472,
      "05ec6f45602249bf3212609658bbd58442aba66a27be0da325b691bd2eb27ffe": 106204,
      "0a386f1aaaad1a92f258b57bc7a36b47815f838172e0caa59789a6ea2bf506e3": 49160,
+     "0a5e05df5e929992e6fbf1ed28fb03f3eafbde8d96fa3bdaa84ae32e3c660e29": 195124,
      "0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915": 18684,
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "18b7f15ec8fd12f9ddbeff8a54921ea6bb6b9861b25d1e14ec68ad7e433f4b8f": 107816,
@@ -9458,7 +9461,6 @@
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "643b327254e2e1a01b3cd363112943a885b044e0770ef29d8f09c5d021d66ca1": 41724,
      "7019e09b5be2738fd756e63458edf6d348e0f54b208cb794a15019a9cb923930": 75224,
-     "71933ccca11ef8af4cd30982d552123771acdf0c2bbed145fe342be9a1ce1544": 196168,
      "7aea1c5c6023c0a814eee2ce91a3459598edbb2540959f3e14ad124a2c6fda48": 103972,
      "85559ff96e39e1ea6ad7f344cfb2bc6541aaa44db35b51f210d2db0c9c82176d": 105392,
      "865984e12673b4e8e2b191361c0f933aca4e18e8ec2e9bae248e41102c040ae0": 95656,
@@ -9826,9 +9828,9 @@
       -52.132190780941585
      ]
     },
-    "estimatedResidentBytes": 288336899,
-    "glbBytes": 725128,
-    "geometryResidentBytes": 725128,
+    "estimatedResidentBytes": 288339483,
+    "glbBytes": 725284,
+    "geometryResidentBytes": 725284,
     "placements": 159,
     "triangles": 367930,
     "sharedResourceResidentBytes": {
@@ -9922,6 +9924,8 @@
      "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
     },
     "sharedMeshResidentBytes": {
+     "01de59ce22681e3655461058232d2800598cced59f75e1f4ab9bf212d4ba698e": 3472,
+     "0a5e05df5e929992e6fbf1ed28fb03f3eafbde8d96fa3bdaa84ae32e3c660e29": 195124,
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "11ec54ffb8d8eb66b5a8de1e0bdb3da278b75459c880a07fc46acfcf1e9f4c65": 101492,
      "18b7f15ec8fd12f9ddbeff8a54921ea6bb6b9861b25d1e14ec68ad7e433f4b8f": 107816,
@@ -9942,7 +9946,6 @@
      "5994983c7fcf1aa78d52371888e0b170e093debecf669f493001d8b2ebfeb6ab": 106808,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "643b327254e2e1a01b3cd363112943a885b044e0770ef29d8f09c5d021d66ca1": 41724,
-     "71933ccca11ef8af4cd30982d552123771acdf0c2bbed145fe342be9a1ce1544": 196168,
      "744d438e06346e9e4cedf53917ae983d367b6a0a62ea023804d6578a64e8c7c5": 111528,
      "85559ff96e39e1ea6ad7f344cfb2bc6541aaa44db35b51f210d2db0c9c82176d": 105392,
      "865984e12673b4e8e2b191361c0f933aca4e18e8ec2e9bae248e41102c040ae0": 95656,
@@ -10805,9 +10808,9 @@
       137.69504743368856
      ]
     },
-    "estimatedResidentBytes": 308209902,
-    "glbBytes": 643348,
-    "geometryResidentBytes": 643348,
+    "estimatedResidentBytes": 308212486,
+    "glbBytes": 643504,
+    "geometryResidentBytes": 643504,
     "placements": 143,
     "triangles": 363085,
     "sharedResourceResidentBytes": {
@@ -10903,6 +10906,8 @@
     },
     "sharedMeshResidentBytes": {
      "00307752c26b800d8a05a2d2561bef50833cf342b13f902a38f28c682bdb40da": 5420,
+     "01de59ce22681e3655461058232d2800598cced59f75e1f4ab9bf212d4ba698e": 3472,
+     "0a5e05df5e929992e6fbf1ed28fb03f3eafbde8d96fa3bdaa84ae32e3c660e29": 195124,
      "0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915": 18684,
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "11ec54ffb8d8eb66b5a8de1e0bdb3da278b75459c880a07fc46acfcf1e9f4c65": 101492,
@@ -10927,7 +10932,6 @@
      "643b327254e2e1a01b3cd363112943a885b044e0770ef29d8f09c5d021d66ca1": 41724,
      "6fb5e185fe9929bd3ede4777b367be8bf27af8f4a3479a791b7a9f51d28d4d7a": 186924,
      "7019e09b5be2738fd756e63458edf6d348e0f54b208cb794a15019a9cb923930": 75224,
-     "71933ccca11ef8af4cd30982d552123771acdf0c2bbed145fe342be9a1ce1544": 196168,
      "85559ff96e39e1ea6ad7f344cfb2bc6541aaa44db35b51f210d2db0c9c82176d": 105392,
      "865984e12673b4e8e2b191361c0f933aca4e18e8ec2e9bae248e41102c040ae0": 95656,
      "89181018ede77e1489ad0c7fe014658385818c595424c034468cff94bbab3607": 105408,
@@ -12648,7 +12652,7 @@
   "cartographyRender": {
    "generator": "eloria-assets/maps/continent-v2/_continent_v2/render_minimap.py",
    "styleVersion": 4,
-   "chunksSha256": "d183fe288688940106435b45aafe10537040f9aae9d5d02581f1420e91b51b3b",
+   "chunksSha256": "dcc7433e16965fe2b9331ace4e55e121348fc9d91f903344da20ae5ba4ba5a5e",
    "neighbourChunksSha256": {
     "brambleshaw": "0708040017a86625143829ed72933264d29f94c2fef171eeb036b54291e092bc",
     "pinebrow": "52181884d2f041805f999f319e54ca8149fb1083fd340b6bc995ef85280fb241",
@@ -12680,7 +12684,7 @@
    ],
    "pixelsPerMetre": 4,
    "imageSha256": "eb17949a723b4835f0a70af52c89ab7fb0a85f615a06d01a06df6cb41014b2c6",
-   "chunksSha256": "d183fe288688940106435b45aafe10537040f9aae9d5d02581f1420e91b51b3b",
+   "chunksSha256": "dcc7433e16965fe2b9331ace4e55e121348fc9d91f903344da20ae5ba4ba5a5e",
    "neighbourChunksSha256": {
     "brambleshaw": "0708040017a86625143829ed72933264d29f94c2fef171eeb036b54291e092bc",
     "pinebrow": "52181884d2f041805f999f319e54ca8149fb1083fd340b6bc995ef85280fb241",
