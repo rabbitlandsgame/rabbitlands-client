@@ -3,9 +3,9 @@
   "region": "landfall",
   "chunk": "09_08",
   "pixels_per_metre": 4,
-  "source_glb_sha256": "4839311e43fb33ff63af6c7d67b082e56dd95459c87b4ea70f971d6495ee3af1",
-  "source_manifest_sha256": "bf5926e45aaabd58db303671cf2213fb3042d999dd1dd2e3d99a8dd6ee689648",
-  "authoring_scene_sha256": "694ce98ce6b8edf22fc533fc49d389ae9347b09c3832e347908ae0d17aa263fd",
+  "source_glb_sha256": "9625319493adfe6a13b29805329886f33c3e55ac3ffadfcfd267af1e7c353210",
+  "source_manifest_sha256": "ce06379be4d01b213cfb7dc6c5fe56b92a4cef35c90c321071e650a3607a5a26",
+  "authoring_scene_sha256": "be1c4a55c36b91ccdbae8c8cc090160b6f3ce28305aa949405723619521250ea",
   "mask_space": "gltf_scene_world_xz",
   "source_frame_node": "AuthoredGround_landfallBase_landfall_09_08",
   "source_frame_matrix": [
@@ -99,7 +99,14 @@
     "landfall--lv-north-road--0",
     "landfall--r29-3--0"
   ],
-  "retained_walk_nodes": [],
+  "retained_walk_nodes": [
+    {
+      "name": "Walk_Terrain_lf_cliff_lawn_n1",
+      "role": "retained_asset_walk",
+      "authoring_id": "Authored_sw_isle_kit_lf_cliff_lawn_n1_landfall",
+      "node_path": "Authored_sw_isle_kit_lf_cliff_lawn_n1_landfall_WorldPlacement/Authored_sw_isle_kit_lf_cliff_lawn_n1_landfall/kit-lf-cliff-lawn-n1-landfall/Walk_Terrain_lf_cliff_lawn_n1"
+    }
+  ],
   "collision_policy": "retained_terrain_only_for_removed_road_ribbons;structural_walks_unchanged",
   "styles": [
     {

@@ -3,9 +3,9 @@
   "region": "greenlight",
   "chunk": "12_13",
   "pixels_per_metre": 4,
-  "source_glb_sha256": "ba292eecfc47b8b520d0727db4ad78c16878001ada9251e7c41b5cede1cd710a",
-  "source_manifest_sha256": "6da644a9d9ed5d47f8aff349d5515c9fb9b7fff840e61b3313b782d7c0773cb1",
-  "authoring_scene_sha256": "b52af0a39f29720e0ebf4978d89c90fe819a0c72ac5d064ea7605d1fbb545279",
+  "source_glb_sha256": "651d6e64dcb85708253182603fbe6b4e686f6ac9261ca3c79fff5753c58e4235",
+  "source_manifest_sha256": "1cade4ec83d76529bcf449048d71c187a933933237611d2377132691c9dcc0f9",
+  "authoring_scene_sha256": "8ac5c2f70d75cef61b58906f01ff91847507dc1fde82617c582957079c8601d3",
   "mask_space": "gltf_scene_world_xz",
   "source_frame_node": "AuthoredGround_greenlightBase_greenlight_12_13",
   "source_frame_matrix": [
@@ -29,6 +29,27 @@
   "targets": [
     {
       "name": "AuthoredGround_greenlightBase_greenlight_12_13",
+      "world_matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -2006.0,
+        0.0,
+        -7815.0,
+        1.0
+      ]
+    },
+    {
+      "name": "AuthoredGround_greenlight_sand-02-p03_greenlight_12_13",
       "world_matrix": [
         1.0,
         0.0,
@@ -293,11 +314,11 @@
   "field": {
     "grid": {
       "origin_xz": [
-        192.5,
-        288.0
+        190.5,
+        286.0
       ],
-      "width": 165,
-      "height": 248,
+      "width": 173,
+      "height": 256,
       "pixels_per_metre": 4,
       "gutter_pixels": 2,
       "axis_order": "row_increasing_z,column_increasing_x",
@@ -306,80 +327,88 @@
     "coverage_mips": [
       {
         "level": 0,
-        "width": 165,
-        "height": 248,
+        "width": 173,
+        "height": 256,
         "file": "coverage-mip0.png",
-        "sha256": "d8f869cbcba710c2a7d8c028de09f61db6ee2b9dd9fb38c60106d45b652b72e3",
-        "decoded_sha256": "02148838d8b353d7cd75ecc4fb6f9917d05d706bf8f2eebc3c152c0d1805523a"
+        "sha256": "53f828e1a93e62bc8879a90dbef708286022fa260db934bd76ad300d94c7d3f5",
+        "decoded_sha256": "8de8b915855f804fd7e0c58a36295ff1208d8fbbc68c79a43cff3d0943a252a2"
       },
       {
         "level": 1,
-        "width": 82,
-        "height": 124,
+        "width": 86,
+        "height": 128,
         "file": "coverage-mip1.png",
-        "sha256": "5b51506f13fdc725ceb6757e03e85de23273292c9db2cc6f0406b1f7425ef996",
-        "decoded_sha256": "3424acd2dacd714b050c69a697626c8debba7f3dc72ac50e85e7ecbd7519ba3f"
+        "sha256": "84e432030250251f6c68c40b6970ee43b6bd8a01b2c5e8a9202065c3ab6330a2",
+        "decoded_sha256": "8c7bb59d3385667fe92614afde8f6fab70e131d465e4a04bb438abe9772d2d98"
       },
       {
         "level": 2,
-        "width": 41,
-        "height": 62,
+        "width": 43,
+        "height": 64,
         "file": "coverage-mip2.png",
-        "sha256": "8b7863ec7074ae1c51231643f37220522ef61fc9041f27ba18bfe1ca9e367d18",
-        "decoded_sha256": "9320d465f44a7bd940603c22c1d1d9a0c70056d1071b196e48cb116f0c6cd453"
+        "sha256": "c5c46df89ffd6b122f838d2b224a4284fb3943e9bbb759e6622d2f744b15f10f",
+        "decoded_sha256": "e38b96a20cd2b106943e13061accf94fd3795eabbcba3dbbb9636866c14cbf60"
       },
       {
         "level": 3,
-        "width": 20,
-        "height": 31,
+        "width": 21,
+        "height": 32,
         "file": "coverage-mip3.png",
-        "sha256": "3fc3654ceea60e4706d470ec9a0f0b69c04603cabffc57f8d5977cd7f75f1432",
-        "decoded_sha256": "167f8b215f72c89198b91e230cb996d7ba684640311f58c83e810d6b61c740eb"
+        "sha256": "b81e31c131c37169fc5b56a976dcc72e8dc4178c8e79788663b2d06a72a47406",
+        "decoded_sha256": "3144d1290559843653aa8b9d14c647d73763816c570f663d82e762120704d232"
       },
       {
         "level": 4,
         "width": 10,
-        "height": 15,
+        "height": 16,
         "file": "coverage-mip4.png",
-        "sha256": "3901de6dabbcecb31cccecc983a0aa29fd0200da43affec55c24e2e49eedf9f9",
-        "decoded_sha256": "9024f8b5bb290659192c8aa38ab529ee6ca93c7ed92feae6ffcc503085ffd3f9"
+        "sha256": "f94b0d5cc34b7100f21b0faa3a5dfeaf3673397efce873fc6797a8dc6dfe86c6",
+        "decoded_sha256": "d5495aec7ff0f7a616b2bf7aade467df69e79bbf60728025c1fd365c1ad3e3bb"
       },
       {
         "level": 5,
         "width": 5,
-        "height": 7,
+        "height": 8,
         "file": "coverage-mip5.png",
-        "sha256": "b7fce4ffbb1a2a201d0d719d2dc75f31db3cff05cc04dc84c5f6fd246bbfb2f5",
-        "decoded_sha256": "bd09a366452ee9b726a224c648c57c45cb1ff41780a75d6070b0a2e28a954d5e"
+        "sha256": "d360d8313a573f4fb4944c0b2ed136a44d71b15c76e1472d20ce22340e0631d3",
+        "decoded_sha256": "253443a077ee620d26935d47f56210cdd01a8f343e463969191cbe571a1a0a53"
       },
       {
         "level": 6,
         "width": 2,
-        "height": 3,
+        "height": 4,
         "file": "coverage-mip6.png",
-        "sha256": "9d2ac9e76f15f45b4c2511680af362adceb9d5c153f9152731b40b660c5c2e77",
-        "decoded_sha256": "bafde8fac2dea9044fa76b162731c1cc6ad3e1a85efc308b4c3c7ffcf8bec91f"
+        "sha256": "f33007bb401a4b7ec30d2a7728b50ae36d31a45a8868738391004f3c7c3acbd0",
+        "decoded_sha256": "824e69235ea3cd4e47c1f6023ba2b357f02ca9788bf816899b701e53fee17175"
       },
       {
         "level": 7,
         "width": 1,
-        "height": 1,
+        "height": 2,
         "file": "coverage-mip7.png",
-        "sha256": "bbbeaf7d5f8cbcc624bd1465d95acd42d3b38c1cb3f0aa77bf62179fc4e0e866",
-        "decoded_sha256": "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
+        "sha256": "c6a718bdba3e047573a2ee6a100ad22fd4beb31591e08f0286df754c0329ea30",
+        "decoded_sha256": "88a42780ae6a26354b6f245f401e9108b299b81860cbff0f1de31a1f3d5b7823"
+      },
+      {
+        "level": 8,
+        "width": 1,
+        "height": 1,
+        "file": "coverage-mip8.png",
+        "sha256": "dd3f7500ffa389f84aa3360e16cc9d6ac2c1df99d7769b396a2556e17d488e37",
+        "decoded_sha256": "265fda17a34611b1533d8a281ff680dc5791b0ce0a11c25b35e11c8e75685509"
       }
     ],
     "triangle_ids": {
       "file": "triangle-ids.bin.zst",
       "compression": "zstd",
-      "uncompressed_bytes": 81840,
-      "sha256": "fd4256ef179c1303a0022894ce91d84fe13cafdbcdb43d4212ed0fe68390516c",
-      "file_sha256": "7b1ecd3ae1e3a314b2df400aba65f6ff7afddf0a9f3934312ae0eedcd21c9c92",
+      "uncompressed_bytes": 88576,
+      "sha256": "d3e450e1a8607584f33f5ae406a2922de6c1502fda20eb07558a57b5d79a28fb",
+      "file_sha256": "ba8f92554c5f62b82cce6467bcc08d127db9ffe475c8d8c8f27d7d434d158551",
       "codec_roundtrip_byte_identical": true,
       "format": "RG8",
       "byte_order": "little",
-      "width": 165,
-      "height": 248,
+      "width": 173,
+      "height": 256,
       "mipmaps": false,
       "id_zero": "reserved",
       "id_base": 1
@@ -388,15 +417,15 @@
       "file": "affine-coefficients.rgba32f.zst",
       "compression": "zstd",
       "uncompressed_bytes": 163840,
-      "sha256": "b2b185f31c6da423d66caa91b6c37b6370ea0380f531346217a3a5501d939b53",
-      "file_sha256": "5ee710c026a624e6bdb028ebe5ed741d2077fe7a78e84b6965a01bedf4bc0b03",
+      "sha256": "42cd1e0b6e9bc79fd2782119e73327805791058d9dc09a6e48ebdbf40cc8af89",
+      "file_sha256": "f01ae3c21d476927cad04e148839ccf09ec0f020f18799bf5028d9c5ee366bd5",
       "codec_roundtrip_byte_identical": true,
       "format": "RGBA32F",
       "byte_order": "little",
       "width": 2048,
       "height": 5,
       "records_per_row": 1024,
-      "record_count": 4135,
+      "record_count": 4300,
       "texels_per_record": 2,
       "mipmaps": false,
       "layout": [
@@ -412,18 +441,18 @@
     },
     "validation": {
       "maximum_covered_uv_abs_error": 9.5367431640625e-06,
-      "maximum_halo_uv_abs_error": 1.1444091796875e-05,
+      "maximum_halo_uv_abs_error": 1.52587890625e-05,
       "source_jacobian_float32_byte_identical": true,
-      "selected_triangle_count": 4135,
-      "maximum_triangle_id": 4135,
+      "selected_triangle_count": 4300,
+      "maximum_triangle_id": 4300,
       "coverage_policy": "maximum_raw_interpolated_source_alpha",
       "uv_policy": "highest_alpha_then_last_stable_authored_triangle",
       "affine_halo_policy": "nearest_valid_selected_triangle_evaluated_at_fragment_position"
     }
   },
   "overlap": {
-    "covered_pixels": 8308,
-    "multiply_covered_pixels": 313,
+    "covered_pixels": 8699,
+    "multiply_covered_pixels": 327,
     "different_uv_overlap_pixels": 0,
     "maximum_source_fragments_per_pixel": 2
   },
@@ -432,16 +461,17 @@
   ],
   "appearance_limit": "Dominant UV and maximum raw alpha collapse independent overlapping road samples at four pixels per metre.",
   "resources": {
-    "affine-coefficients.rgba32f.zst": "5ee710c026a624e6bdb028ebe5ed741d2077fe7a78e84b6965a01bedf4bc0b03",
-    "coverage-mip0.png": "d8f869cbcba710c2a7d8c028de09f61db6ee2b9dd9fb38c60106d45b652b72e3",
-    "coverage-mip1.png": "5b51506f13fdc725ceb6757e03e85de23273292c9db2cc6f0406b1f7425ef996",
-    "coverage-mip2.png": "8b7863ec7074ae1c51231643f37220522ef61fc9041f27ba18bfe1ca9e367d18",
-    "coverage-mip3.png": "3fc3654ceea60e4706d470ec9a0f0b69c04603cabffc57f8d5977cd7f75f1432",
-    "coverage-mip4.png": "3901de6dabbcecb31cccecc983a0aa29fd0200da43affec55c24e2e49eedf9f9",
-    "coverage-mip5.png": "b7fce4ffbb1a2a201d0d719d2dc75f31db3cff05cc04dc84c5f6fd246bbfb2f5",
-    "coverage-mip6.png": "9d2ac9e76f15f45b4c2511680af362adceb9d5c153f9152731b40b660c5c2e77",
-    "coverage-mip7.png": "bbbeaf7d5f8cbcc624bd1465d95acd42d3b38c1cb3f0aa77bf62179fc4e0e866",
-    "triangle-ids.bin.zst": "7b1ecd3ae1e3a314b2df400aba65f6ff7afddf0a9f3934312ae0eedcd21c9c92",
+    "affine-coefficients.rgba32f.zst": "f01ae3c21d476927cad04e148839ccf09ec0f020f18799bf5028d9c5ee366bd5",
+    "coverage-mip0.png": "53f828e1a93e62bc8879a90dbef708286022fa260db934bd76ad300d94c7d3f5",
+    "coverage-mip1.png": "84e432030250251f6c68c40b6970ee43b6bd8a01b2c5e8a9202065c3ab6330a2",
+    "coverage-mip2.png": "c5c46df89ffd6b122f838d2b224a4284fb3943e9bbb759e6622d2f744b15f10f",
+    "coverage-mip3.png": "b81e31c131c37169fc5b56a976dcc72e8dc4178c8e79788663b2d06a72a47406",
+    "coverage-mip4.png": "f94b0d5cc34b7100f21b0faa3a5dfeaf3673397efce873fc6797a8dc6dfe86c6",
+    "coverage-mip5.png": "d360d8313a573f4fb4944c0b2ed136a44d71b15c76e1472d20ce22340e0631d3",
+    "coverage-mip6.png": "f33007bb401a4b7ec30d2a7728b50ae36d31a45a8868738391004f3c7c3acbd0",
+    "coverage-mip7.png": "c6a718bdba3e047573a2ee6a100ad22fd4beb31591e08f0286df754c0329ea30",
+    "coverage-mip8.png": "dd3f7500ffa389f84aa3360e16cc9d6ac2c1df99d7769b396a2556e17d488e37",
+    "triangle-ids.bin.zst": "ba8f92554c5f62b82cce6467bcc08d127db9ffe475c8d8c8f27d7d434d158551",
     "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805",
     "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
     "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7"
