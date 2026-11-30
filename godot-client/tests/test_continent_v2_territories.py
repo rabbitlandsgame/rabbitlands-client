@@ -116,8 +116,19 @@ def test_shared_border_vertices_are_byte_equal(territories,lattice):
         if entry["sharedVertices"]:
             assert entry["baseDifferences"]==0 and entry["waterNearShared"]==[]
             assert all(value==0 for key,value in entry.items() if key.startswith("sculptedShared_"))
-    # A3: the knob is Coilmere's jetty (Jadestair merged into it) and the pier Ravenhead's; no patch spans a border
-    assert all(entry.get("mirroredPatches",[])==[] for entry in report.values())
+    # A3: the knob is Coilmere's jetty (Jadestair merged into it) and the pier Ravenhead's; no mole spans a border.
+    # Cliff lines 2026-11-30: three road-side cliff lines cross or touch a border (Landfall's south road with Pinebrow
+    # and Brambleshaw, its north road with Twinbrook, Hornmere's citadel wall with Whitepeak). Their shared vertices
+    # carry no sculpt; each is shaped by ONE one-vertex Set patch, seam-cl-<continent x>-<continent z>, declared
+    # identically in every isle that shares the vertex (check_seams: mirrored, nothing sculpted under it). No other
+    # patch may span a border.
+    mirrored=[i for entry in report.values() for i in entry.get("mirroredPatches",[])]
+    assert all(re.fullmatch(r"seam-cl-\d+-\d+",i) for i in mirrored),sorted(i for i in mirrored if not re.fullmatch(r"seam-cl-\d+-\d+",i))
+    for t in territories:
+        for patch in T.patches(t):
+            if patch["id"].startswith("seam-cl-"):
+                assert patch["id"] in mirrored,patch["id"]
+                assert (patch["shape"],patch["operation"],patch["size"],patch["feather"],patch["enabled"])==(1,1,[1.0,1.0],0.0,True),patch
     assert [p["id"] for p in T.patches(by_id(territories,"ravenhead"))]==["seam-mole-pier"]
     assert [p["id"] for p in T.patches(by_id(territories,"coilmere"))]==["seam-mole-knob"]
     # Map polish 2026-11-16: terrain pads under seated buildings (mq-pad-*) and path or brook-bank grading (pt-*,
@@ -128,7 +139,7 @@ def test_shared_border_vertices_are_byte_equal(territories,lattice):
     seam={"seam-mole-pier","seam-mole-knob"}
     others=[p["id"] for t in territories for p in T.patches(t) if p["id"] not in seam]
     assert sum(len(T.patches(t)) for t in territories)==2+len(others)
-    kinds=r"(mq-pad-|mq4-bank-|pt[2-5]?-)"
+    kinds=r"(mq-pad-|mq4-bank-|pt[2-5]?-|seam-cl-\d+-\d+$)"
     assert all(re.match(kinds,i) for i in others),sorted(i for i in others if not re.match(kinds,i))
 
 
