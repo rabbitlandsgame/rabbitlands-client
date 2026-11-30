@@ -1,5 +1,5 @@
 {
- "about": "Pinebrow identity (pine ridge; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): roads take the hand-painted road tile (class_textures.deck painted_road). Painted ground drifts (agent A, 2026-11-30): patches whose id contains painted (needle duff under the pines) keep their own hand-painted tile (keep_patches). Sand patches take the hand-painted beach sand tile (class_textures.sand painted_beach_sand; lead's decision 2026-11-30 from in-game pairs). Paint set (agent A, 2026-11-30, trial run agentA-look-t1): the russet floor takes the hand-painted needle duff (paint_all, paint_bare_textures), the green ground the painted grass tiles (verge_grass_*). 03:35: the needle duff keeps 0.65 of the ground's own hue and draws at 0.7 (lead: it read as red ploughed earth beside the s1 rim). 04:00: keep 0.4 at strength 0.8 (0.65 left the floor nearly as flat as before, frames agentA-after-a1/pi_g22, pi_g23). Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
+ "about": "Pinebrow identity (pine ridge; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): roads take the hand-painted road tile (class_textures.deck painted_road). Painted ground drifts (agent A, 2026-11-30): patches whose id contains painted (needle duff under the pines) keep their own hand-painted tile (keep_patches). Sand patches take the hand-painted beach sand tile (class_textures.sand painted_beach_sand; lead's decision 2026-11-30 from in-game pairs). Paint set (agent A, 2026-11-30, trial run agentA-look-t1): the russet floor takes the hand-painted needle duff (paint_all, paint_bare_textures), the green ground the painted grass tiles (verge_grass_*). 03:35: the needle duff keeps 0.65 of the ground's own hue and draws at 0.7 (lead: it read as red ploughed earth beside the s1 rim). 04:00: keep 0.4 at strength 0.8 (0.65 left the floor nearly as flat as before, frames agentA-after-a1/pi_g22, pi_g23). Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain). agentA 05:27: paint_all keep 0.4 -> 0.65 (trial run agentA-pi-keep65: closer to the old floor's hue, glades stay greener; the duff drifts were retinted to this ground).",
  "grass": {
   "root": [
    0.12,
@@ -44,7 +44,7 @@
   ],
   "verge_grass_pull_forward": 0.85,
   "verge_grass_value_forward": 1.6,
-  "paint_all_keep_forward": 0.4
+  "paint_all_keep_forward": 0.65
  },
  "sky": {
   "haze_warmth_forward": 0.16

@@ -1,5 +1,5 @@
 {
- "about": "Ssarathi look (audit 2026-10-20): the grove crowns painted, warm sandstone causeways. Ssarathi temple precinct (Landfall A3 isle, owner-approved 2026-10-19): jungle green from the Nymara Ssarathi look. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): the ground's grass green pulled to the cliff turf's tone and painted with the hand-painted grass tiles (verge_grass_*), measured in default-look frames against the regenerated plants. Roads take the hand-painted road tile (class_textures.deck painted_road). Isle quality pass (agentC, 2026-11-30): the grass green brought nearer the plants on it (verge_grass_value 2.3; default-look frames: ground L 29-36 -> 31-38 beside plants at L 35-42), tan base ground left out of the grass pull (verge_grass_red 0.85), cliffs drawn as grey jungle limestone in a colour of their own (rock_face_own, rock_face_colour), sand patches on the hand-painted sand tile. Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
+ "about": "Ssarathi look (audit 2026-10-20): the grove crowns painted, warm sandstone causeways. Ssarathi temple precinct (Landfall A3 isle, owner-approved 2026-10-19): jungle green from the Nymara Ssarathi look. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): the ground's grass green pulled to the cliff turf's tone and painted with the hand-painted grass tiles (verge_grass_*), measured in default-look frames against the regenerated plants. Roads take the hand-painted road tile (class_textures.deck painted_road). Isle quality pass (agentC, 2026-11-30): the grass green brought nearer the plants on it (verge_grass_value 2.3; default-look frames: ground L 29-36 -> 31-38 beside plants at L 35-42), the lightest tan base ground left out of the grass pull (verge_grass_red 0.95: 0.85 also threw out the dark tan round the pier-road knoll, which then drew as bare earth), cliffs drawn as grey jungle limestone in a colour of their own (rock_face_own, rock_face_colour), sand patches on the hand-painted sand tile. Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
  "grass": {
   "root": [
    0.05,
@@ -53,7 +53,7 @@
    0.47
   ],
   "rock_face_stone_from_forward": 0.62,
-  "verge_grass_red_forward": 0.85
+  "verge_grass_red_forward": 0.95
  },
  "foliage": {
   "crown_materials": [
