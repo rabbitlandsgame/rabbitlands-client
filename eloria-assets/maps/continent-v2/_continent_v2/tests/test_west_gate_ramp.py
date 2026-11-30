@@ -1,4 +1,8 @@
-"""The shipped west-gate ramp has aligned, joined decks at both module seams."""
+"""The shipped west-gate ramp's decks meet at every joint without a gap or a step.
+
+The ramp was rebuilt on 2026-11-29 (four arch spans down the new cliff; the three straight ramp modules are gone),
+so the decks are no longer compared along one axis: each span is its own world-oriented piece, and the test compares
+the up-facing deck samples of neighbouring spans where they lie over each other in plan."""
 from pathlib import Path
 import json
 import re
@@ -17,9 +21,10 @@ CHECKOUT = HERE.parents[3]
 CATALOG = CHECKOUT / "godot-client/world_authoring/continent-v2/territories.json"
 
 NAMES = [
-    'Authored_sw_isle_kit_sw_causeway_arch_ramp_g053_001',
-    'Authored_sw_isle_kit_sw_causeway_arch_ramp_g053_002',
-    'Authored_sw_isle_kit_sw_causeway_arch_ramp_g037_001',
+    'Authored_sw_isle_kit_sw_causeway_arch_span_wg_01',
+    'Authored_sw_isle_kit_sw_causeway_arch_span_wg_02',
+    'Authored_sw_isle_kit_sw_causeway_arch_span_wg_03',
+    'Authored_sw_isle_kit_sw_causeway_arch_span_wg_04',
 ]
 
 
@@ -80,7 +85,8 @@ def decks():
                 continue
             current, walk = i, False
             while True:
-                walk |= nodes[current].get('name', '').startswith('Walk_')
+                label = nodes[current].get('name', '')
+                walk |= label.startswith('Walk_') and label.endswith('-deck')
                 if current == root:
                     if walk:
                         meshes.append(i)
@@ -93,18 +99,14 @@ def decks():
         origin = matrices[root][:3, 3] + translation
         from shapely.geometry import Point
         assert O.geometry(O.rings(manifest['continentGeography'])).covers(Point(origin[0], origin[2])), name
-        # Chunk geometry is territory-local; compare modules in a common continent frame.
-        points = X.GR.triangles(document, body, meshes).reshape(-1, 3) + translation
-        axis = matrices[root][[0, 2], 0]
-        axis = axis / np.linalg.norm(axis)
-        across = np.array([-axis[1], axis[0]])
-        distance = points[:, [0, 2]] @ axis
-        result.append(dict(axis=axis, centre=origin[[0, 2]] @ across,
-                           low=distance.min(), high=distance.max(),
-                           low_height=np.median(points[np.isclose(distance, distance.min(), atol=1e-4,
-                                                                 rtol=0), 1]),
-                           high_height=np.median(points[np.isclose(distance, distance.max(), atol=1e-4,
-                                                                  rtol=0), 1])))
+        # Chunk geometry is territory-local; compare spans in a common continent frame.
+        triangles = X.GR.triangles(document, body, meshes).reshape(-1, 3, 3) + translation
+        normal = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+        normal /= np.linalg.norm(normal, axis=1)[:, None] + 1e-12
+        top = triangles[normal[:, 1] > 0.8]
+        assert len(top) >= 40, name
+        weights = np.random.default_rng(1).dirichlet((1, 1, 1), size=(len(top), 8))
+        result.append((weights[:, :, :, None] * top[:, None, :, :]).sum(2).reshape(-1, 3))
     return result
 
 
@@ -128,7 +130,7 @@ def test_ramp_search_follows_declared_chunks_across_maps(tmp_path):
     a = tiny_package(tmp_path, 'new_owner_a', '91_06', NAMES[:1])
     b = tiny_package(tmp_path, 'new_owner_b', '00_73', NAMES[1:])
     found = find_placements({'new_owner_a': a, 'new_owner_b': b}, NAMES)
-    assert [found[name][0] for name in NAMES] == ['new_owner_a', 'new_owner_b', 'new_owner_b']
+    assert [found[name][0] for name in NAMES] == ['new_owner_a'] + ['new_owner_b'] * (len(NAMES) - 1)
     assert found[NAMES[0]][2].name == 'decks.glb'
 
 
@@ -142,10 +144,12 @@ def test_ramp_search_refuses_lost_or_duplicated_placements(tmp_path, fault):
         find_placements(packages, NAMES)
 
 
-@pytest.mark.parametrize('joint', [0, 1])
-def test_published_decks_meet_without_a_gap_or_sideways_offset(decks, joint):
-    lower, upper = decks[joint:joint + 2]
-    np.testing.assert_allclose(lower['axis'], upper['axis'], atol=1e-5)
-    assert abs(lower['centre'] - upper['centre']) < .01
-    assert abs(upper['low'] - lower['high']) < .01
-    assert abs(upper['low_height'] - lower['high_height']) < .04
+@pytest.mark.parametrize('joint', [0, 1, 2])
+def test_published_decks_meet_without_a_gap_or_a_step(decks, joint):
+    from scipy.spatial import cKDTree
+    upper, lower = decks[joint:joint + 2]
+    distance, index = cKDTree(upper[:, [0, 2]]).query(lower[:, [0, 2]])
+    meeting = distance < 0.15
+    assert meeting.sum() >= 10, 'the two decks do not reach each other'
+    step = np.abs(lower[meeting, 1] - upper[index[meeting], 1])
+    assert np.median(step) < 0.02 and step.max() < 0.12, (float(np.median(step)), float(step.max()))
