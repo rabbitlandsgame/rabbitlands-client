@@ -104,6 +104,20 @@ func _check() -> void:
 		and (LookProfile.ground_value("warrenmead", "verge_earth_red", LookProfile.VERGE_EARTH_RED) < 1.0) == forward
 		and (LookProfile.ground_value("landfall", "verge_earth_red", LookProfile.VERGE_EARTH_RED) < 1.0) == forward,
 		"only the tuned isles' earthy verge loses red, and only in the linear renderers")
+	# The grass green, stone of its own and the paint sets (tone pass,
+	# 2026-11-29): off by default (a region with no trims of its own), on for
+	# Landfall in the linear renderers it was measured in. The other isles' trims
+	# are their own to tune; what every region file must do is parse clean
+	# (above).
+	_expect(float(LookProfile.ground_value("four_gates", "verge_grass_pull", LookProfile.VERGE_GRASS_PULL)) == 0.0
+		and float(LookProfile.ground_value("four_gates", "paint_all", LookProfile.PAINT_ALL)) == 0.0
+		and LookProfile.region_value("four_gates", "ground", "paint_textures", null) == null
+		and LookProfile.region_value("four_gates", "ground", "paint_bare_textures", null) == null
+		and (float(LookProfile.ground_value("landfall", "verge_grass_pull", LookProfile.VERGE_GRASS_PULL)) > 0.5) == forward,
+		"the grass green and the paint sets are a region's choice, Landfall's in the linear renderers")
+	_expect(float(LookProfile.region_value("four_gates", "ground", "rock_face_own", LookProfile.ROCK_FACE_OWN)) == 0.0
+		and (float(LookProfile.region_value("landfall", "ground", "rock_face_own", LookProfile.ROCK_FACE_OWN)) == 1.0) == forward,
+		"stone of its own is a region's choice, Landfall's in the linear renderers")
 	# Wildflowers and the shade trims: off by default, on for the tuned isles and their group.
 	_expect(float(LookProfile.grass_palette("landfall").get("flowers", 0.0)) > 0.0
 		and float(LookProfile.grass_palette("amberwood").get("flowers", 0.0)) == 0.0

@@ -27,14 +27,30 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
 		"verge_value_green_forward": 0.68,
-		"verge_green_red_forward": 0.55
+		"verge_green_red_forward": 0.55,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.85,
+		"verge_grass_value_forward": 2.3,
+		"verge_grass_blue_forward": 0.85,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.56,
+			0.54,
+			0.47
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"verge_grass_red_forward": 0.85
 	},
 	"grass": {
 		"root": [
@@ -104,7 +120,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/coilmere/content/look-overrides.json",
-			"sha256": "29550fe9b8844ff448f5d268a02d09c4179aa5211adac1722437ea67f3d336a6"
+			"sha256": "8f0e791165ba3383c31eed7c6277d39035e50dede3e0f47294cff6b71ce0b787"
 		}
 	},
 	"grade": {

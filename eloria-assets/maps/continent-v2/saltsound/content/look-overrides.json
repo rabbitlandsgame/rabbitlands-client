@@ -1,5 +1,5 @@
 {
- "about": "Amethyst Barrens look (audit 2026-10-20): dusky plum-lilac grass at value 1.15, ochre dust roads at luma 0.15, crystals keep their chroma. Amethyst Barrens (Landfall A3 retheme, owner-approved 2026-10-19): lilac-grey grass from the Nymara barrens look. Earlier: Saltsound identity (salt marsh and sound; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py.. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views.",
+ "about": "Amethyst Barrens look (audit 2026-10-20): dusky plum-lilac grass at value 1.15, ochre dust roads at luma 0.15, crystals keep their chroma. Amethyst Barrens (Landfall A3 retheme, owner-approved 2026-10-19): lilac-grey grass from the Nymara barrens look. Earlier: Saltsound identity (salt marsh and sound; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py.. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): roads take the hand-painted road tile (class_textures.deck painted_road). Isle quality pass (agentD, 2026-11-30): the whole verge painted with the barrens and ash grass tiles (paint_textures, paint_all 0.8); cliffs drawn as dusky plum slate in its own colour (rock_face_own). The set fades out below 3.5 m above the sea (paint_all_shore), so the beaches stay sand. Lead's review of the first frames (2026-11-30): the isle keeps its ashen brown barrens, lilac only as a tint. So the tiles' colours go two thirds of the way to the old ground's hue (paint_tint 0.65, verge_grass_tint 0.36 0.32 0.30, the median play-camera ground before: sRGB 87 78 73), at the ground's own value (gains 1.0), ash grass the third layer only. On the ground that fails the grass test (most of the barrens) the set keeps 0.7 of the ground's own ashen hue (paint_all_keep). Authored sand patches take the hand-painted sand tile (class_textures.sand painted_beach_sand, adopted by the lead 2026-11-30). Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
  "grass": {
   "root": [
    0.3,
@@ -20,10 +20,10 @@
    0.92
   ],
   "class_textures": {
-   "deck": "packed_earth",
+   "deck": "painted_road",
    "paving": "flagstone",
-   "sand": "beach_sand",
-   "rock": "coastal_gravel",
+   "sand": "painted_beach_sand",
+   "rock": "painted_scree_plain",
    "soil": "tilled_soil"
   },
   "path_luma_forward": 0.15,
@@ -35,7 +35,32 @@
   "path_chroma_forward": 1.2,
   "verge_value_green_forward": 0.68,
   "verge_value_earth_forward": 0.86,
-  "verge_saturation_forward": 1.15
+  "verge_saturation_forward": 1.15,
+  "rock_face_own_forward": 1.0,
+  "rock_face_colour_forward": [
+   0.47,
+   0.42,
+   0.5
+  ],
+  "rock_face_stone_from_forward": 0.62,
+  "paint_textures": [
+   "painted_barrens",
+   "painted_barrens",
+   "painted_ashgrass"
+  ],
+  "paint_tint": 0.65,
+  "verge_grass_tint_forward": [
+   0.36,
+   0.32,
+   0.3
+  ],
+  "verge_grass_pull_forward": 0.8,
+  "verge_grass_value_forward": 1.0,
+  "paint_all_forward": 0.8,
+  "paint_all_value_forward": 1.0,
+  "paint_all_shore_forward": 3.5,
+  "paint_all_shore_from_forward": 2.0,
+  "paint_all_keep_forward": 0.7
  },
  "props": {
   "keep_words": [

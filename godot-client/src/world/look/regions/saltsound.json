@@ -27,13 +27,38 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
-		"verge_value_green_forward": 0.68
+		"verge_value_green_forward": 0.68,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.47,
+			0.42,
+			0.5
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"paint_textures": [
+			"painted_barrens",
+			"painted_barrens",
+			"painted_ashgrass"
+		],
+		"paint_tint": 0.65,
+		"verge_grass_tint_forward": [
+			0.36,
+			0.32,
+			0.3
+		],
+		"verge_grass_pull_forward": 0.8,
+		"verge_grass_value_forward": 1.0,
+		"paint_all_forward": 0.8,
+		"paint_all_value_forward": 1.0,
+		"paint_all_shore_forward": 3.5,
+		"paint_all_shore_from_forward": 2.0,
+		"paint_all_keep_forward": 0.7
 	},
 	"grass": {
 		"root": [
@@ -107,7 +132,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/saltsound/content/look-overrides.json",
-			"sha256": "9f0cdaeede1652036940694a243170ab924d7278f36686b55c471f0e379e8733"
+			"sha256": "87a44b503f51c00d4e17b7c96ecb4fd826839be8760411401f9e622ef09ac371"
 		}
 	},
 	"grade": {

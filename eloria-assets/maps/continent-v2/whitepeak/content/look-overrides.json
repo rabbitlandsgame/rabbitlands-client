@@ -1,5 +1,5 @@
 {
- "about": "Whitehorn look (audit 2026-10-20): straw tussock over the snow, earth trails. Whitehorn (Landfall A3 north isle, owner-approved 2026-10-19): frost grass below the snowline. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views.",
+ "about": "Whitehorn look (audit 2026-10-20): straw tussock over the snow, earth trails. Whitehorn (Landfall A3 north isle, owner-approved 2026-10-19): frost grass below the snowline. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): roads take the hand-painted road tile (class_textures.deck painted_road). Isle quality pass (agentD, 2026-11-30): the whole verge painted with the snow and frost-scree tiles at twice the ground's own luminance (paint_textures, paint_all 0.85, value 2.0: the base snow is mid grey); cliffs drawn as blue-grey granite in its own colour (rock_face_own); trails a cooler grey-brown beside the snow (path_tint, path_chroma 0.8). Second look (2026-11-30, runs/agentD-trims1): at value 2.0 the snow still drew a touch grey at the play camera, so both gains are 2.4. Stone begins at rock_face_stone_from 0.62: gentler banks stay snow (a steep bank under a paint set keeps the set's colour since the look change of 2026-11-30 03:45), real cliffs draw as blue-grey stone. Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
  "grass": {
   "root": [
    0.3,
@@ -20,21 +20,44 @@
    0.9
   ],
   "path_tint_forward": [
-   0.74,
-   0.56,
-   0.4
+   0.66,
+   0.58,
+   0.5
   ],
   "path_luma_forward": 0.11,
   "verge_saturation_forward": 1.3,
   "class_textures": {
-   "deck": "packed_earth",
+   "deck": "painted_road",
    "paving": "flagstone",
    "sand": "beach_sand",
-   "rock": "coastal_gravel",
+   "rock": "painted_scree_plain",
    "soil": "tilled_soil"
   },
   "verge_value_green_forward": 0.68,
-  "verge_value_earth_forward": 0.86
+  "verge_value_earth_forward": 0.86,
+  "rock_face_own_forward": 1.0,
+  "rock_face_colour_forward": [
+   0.6,
+   0.64,
+   0.7
+  ],
+  "rock_face_stone_from_forward": 0.62,
+  "path_chroma_forward": 0.8,
+  "paint_textures": [
+   "painted_snow",
+   "painted_frost_scree",
+   "painted_snow"
+  ],
+  "paint_tint": 0.0,
+  "verge_grass_tint_forward": [
+   0.84,
+   0.89,
+   0.96
+  ],
+  "verge_grass_pull_forward": 0.85,
+  "verge_grass_value_forward": 2.4,
+  "paint_all_forward": 0.85,
+  "paint_all_value_forward": 2.4
  },
  "foliage": {
   "shrub_words": [

@@ -27,13 +27,27 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
-		"verge_value_green_forward": 0.68
+		"verge_value_green_forward": 0.68,
+		"paint_bare_textures": [
+			"painted_amberfloor",
+			"painted_ambergrass"
+		],
+		"paint_all_forward": 0.7,
+		"paint_all_value_forward": 1.0,
+		"paint_all_keep_forward": 0.3,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.6,
+		"verge_grass_value_forward": 1.4
 	},
 	"grass": {
 		"root": [
@@ -107,7 +121,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/twinbrook/content/look-overrides.json",
-			"sha256": "6e638c47b295dd3a6a41fe2ea23225b067ee4cc4f20b2e32e4b0c9b3302e0926"
+			"sha256": "216251ef19d7dbc83feda4fa310b04b8f71528dc8946655da669c398920ed11f"
 		}
 	},
 	"grade": {

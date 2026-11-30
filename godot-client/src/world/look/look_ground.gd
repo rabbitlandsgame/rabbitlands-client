@@ -146,6 +146,9 @@ enum Kind { NONE = -1, TERRAIN = 0, BIOME = 1, PATCH = 2, DECK = 3 }
 ## Class textures as built by `class_texture`, by name.
 static var _class_mutex := Mutex.new()
 static var _class_textures: Dictionary = {}
+## Where `paint_array` keeps its arrays among them, by their layers' names
+## (false: one did not load).
+const PAINT_ARRAY_KEY := "__paint_array__:"
 static var _biome_mutex := Mutex.new()
 static var _biome_tried := false
 static var _biome_shader: Shader
@@ -938,6 +941,8 @@ static func painted_source_for(source: Material, kind: Kind, has_colour: bool,
 			# facet's own; what is left of the look's own per-facet cut is
 			# LookProfile.FOREST_FLOOR_STEEP (0).
 			painted.set_shader_parameter(&"look_rim_steep", LookProfile.FOREST_FLOOR_STEEP)
+			# Its moss takes part of the region's grass green (`ground.verge_grass_pull`).
+			painted.set_shader_parameter(&"look_grass_yard", LookProfile.FOREST_FLOOR_GRASS)
 			painted.set_shader_parameter(&"look_rock_up", LookProfile.ROCK_FACE_UP)
 			painted.set_shader_parameter(&"look_rock_wobble", LookProfile.ROCK_FACE_WOBBLE)
 	painted.set_shader_parameter(&"look_rim", rim)
@@ -988,14 +993,16 @@ static func painted_source_for(source: Material, kind: Kind, has_colour: bool,
 	painted.set_shader_parameter(&"uv1_scale", standard.uv1_scale)
 	painted.set_shader_parameter(&"uv1_offset", standard.uv1_offset)
 	# An opaque patch is a base surface the biome blend did not take over:
-	# verge, not a yard.
+	# verge, not a yard. So is a kit lawn laid over the terrain in the region's
+	# base material (`is_base_lawn`): it is painted exactly as the base beside it.
 	var class_kind := kind
-	if kind == Kind.PATCH and not blended:
+	if (kind == Kind.PATCH and not blended) or (kind == Kind.TERRAIN and is_base_lawn(standard)):
 		class_kind = Kind.BIOME
 	# A road deck finds a road in its own vertex colour only where its region
 	# names that colour (`ground.deck_road_colour`); the terrain always does.
 	var road_detect := standard.vertex_color_use_as_albedo and has_colour \
-		and (kind == Kind.TERRAIN or (kind == Kind.DECK and deck_road_of(region) != null))
+		and ((kind == Kind.TERRAIN and class_kind == Kind.TERRAIN)
+			or (kind == Kind.DECK and deck_road_of(region) != null))
 	_set_paint(painted, class_kind, road_detect,
 		region, paving if kind == Kind.DECK or (kind == Kind.PATCH and blended
 			and not is_paving(standard) and not meadow and not kept) else PackedVector4Array(), area)
@@ -1007,6 +1014,9 @@ static func painted_source_for(source: Material, kind: Kind, has_colour: bool,
 		# scree's grey (saturation 0.57 to 0.16).
 		painted.set_shader_parameter(&"look_yard", 0.0)
 		painted.set_shader_parameter(&"look_keep", 1.0)
+		# And the region's grass green, as the verge round it takes it
+		# (`ground.verge_grass_pull`).
+		painted.set_shader_parameter(&"look_grass_keep", 1.0)
 		# `ground.meadow_tint` turns its hue as well (a multiplier on the
 		# linear colour, as deck_tint is): sw_isle's lawns kept their own
 		# olive at hue 60-64 where its editor and concept draw them 66-75.
@@ -1035,6 +1045,33 @@ static func painted_source_for(source: Material, kind: Kind, has_colour: bool,
 		painted.set_shader_parameter(&"look_keep_tint", Vector3(rock_value, rock_value, rock_value))
 		painted.set_shader_parameter(&"look_keep_chroma", 1.0)
 	return painted
+
+## How far a region's vegetated ground is pulled to its grass green
+## (`ground.verge_grass_pull`), and the value it is drawn at
+## (`verge_grass_value`), as the current look takes them: whole in Painted
+## ground, where they were measured, and LookProfile.VERGE_GRASS_FULL of them
+## in Full painted, whose grade and grass beds do part of the same work.
+static func grass_pull_of(region: String) -> float:
+	var pull := clampf(float(_trim(region, "verge_grass_pull", LookProfile.VERGE_GRASS_PULL)), 0.0, 1.0)
+	return pull * LookProfile.VERGE_GRASS_FULL.x if LookProfile.full_painted() else pull
+
+static func grass_value_of(region: String) -> float:
+	var value := float(_trim(region, "verge_grass_value", LookProfile.VERGE_GRASS_VALUE))
+	return 1.0 + (value - 1.0) * LookProfile.VERGE_GRASS_FULL.y if LookProfile.full_painted() else value
+
+## A lawn mesh laid over the terrain in the region's base material: a
+## `Walk_Terrain*` mesh (Kind.TERRAIN) whose material is the continent
+## exporter's base ground, `authored_<region>Base`. The west gate's cliff
+## blocks carry one along their rim (Walk_Terrain_lf_cliff_lawn_wg, in
+## continent coordinates under translation-only parents, vertex colours from
+## the bake, alpha 255): painted as terrain it would spare its pale drifts the
+## verge's trims and look for the road colour, neither of which the base
+## beside it does, so it is classed as the base instead.
+static func is_base_lawn(material: BaseMaterial3D) -> bool:
+	if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		return false
+	var material_name := String(material.resource_name)
+	return material_name.begins_with("authored_") and material_name.ends_with("Base")
 
 ## How much of a road the region's walk decks are painted as
 ## (`ground.deck_path`): 1, every deck a road whatever its colour, unless the
@@ -1088,7 +1125,11 @@ static func rock_face_metres(region: String) -> float:
 	if float(LookProfile.region_value(region, "ground", "rock_face", 1.0)) <= 0.0:
 		return 0.0
 	var entry: Variant = LookProfile.CLASS_TEXTURES.get(LookProfile.ROCK_FACE_TEXTURE)
-	return float((entry as Dictionary)["metres"]) if entry is Dictionary else 0.0
+	var metres := float((entry as Dictionary)["metres"]) if entry is Dictionary else 0.0
+	# `ground.rock_face_metres`: the region's own repeat (tall sea cliffs read
+	# better at a larger one than low banks).
+	return maxf(float(LookProfile.region_value(region, "ground", "rock_face_metres", metres)), 0.0) \
+		if metres > 0.0 else 0.0
 
 ## The graphics quality's switch for the rock layer: 1 at a quality whose
 ## `rock_face` is true (MEDIUM, HIGH), 0 where it is false (LOW, or
@@ -1140,9 +1181,147 @@ static func set_rock_face(painted: ShaderMaterial, region: String) -> void:
 	painted.set_shader_parameter(&"look_rock_hue", LookProfile.ROCK_FACE_HUE)
 	painted.set_shader_parameter(&"look_rock_value", LookProfile.ROCK_FACE_VALUE)
 	painted.set_shader_parameter(&"look_rock_grain", LookProfile.ROCK_FACE_GRAIN)
-	painted.set_shader_parameter(&"look_rock_stone_up", LookProfile.ROCK_FACE_STONE_UP)
+	# `ground.rock_face_stone_from`: where the region's stone begins.
+	var stone_up := LookProfile.ROCK_FACE_STONE_UP
+	var stone_from: Variant = LookProfile.region_value(region, "ground", "rock_face_stone_from", null)
+	if stone_from != null:
+		stone_up = Vector2(float(stone_from), float(stone_from) - (stone_up.x - stone_up.y))
+	painted.set_shader_parameter(&"look_rock_stone_up", stone_up)
 	painted.set_shader_parameter(&"look_rock_stone_flat", LookProfile.ROCK_FACE_STONE_FLAT)
 	painted.set_shader_parameter(&"look_rock_moss_hue", LookProfile.ROCK_FACE_MOSS_HUE)
+	painted.set_shader_parameter(&"look_rock_broad", LookProfile.ROCK_FACE_BROAD)
+	painted.set_shader_parameter(&"look_rock_drift", LookProfile.ROCK_FACE_DRIFT)
+	painted.set_shader_parameter(&"look_rock_crack", LookProfile.ROCK_FACE_CRACK)
+	painted.set_shader_parameter(&"look_rock_plane", LookProfile.ROCK_FACE_PLANE)
+	painted.set_shader_parameter(&"look_rock_bank", LookProfile.ROCK_FACE_BANK)
+	# `ground.rock_face_own`, `rock_face_colour`: stone in a colour of its own
+	# (LookProfile.ROCK_FACE_OWN); black: the rock face's own mean colour.
+	painted.set_shader_parameter(&"look_rock_own", clampf(float(LookProfile.region_value(region,
+		"ground", "rock_face_own", LookProfile.ROCK_FACE_OWN)), 0.0, 1.0))
+	var own_colour: Color = LookProfile.region_value(region, "ground", "rock_face_colour", Color.BLACK)
+	own_colour = own_colour.srgb_to_linear()
+	painted.set_shader_parameter(&"look_rock_own_colour",
+		Vector3(own_colour.r, own_colour.g, own_colour.b))
+
+## The default painted grass tiles' repeats in metres, a layer each.
+static func grass_metres() -> Vector3:
+	return _paint_metres(_paint_layers(LookProfile.GRASS_PAINT_TEXTURES))
+
+## The default painted grass tiles (LookProfile.GRASS_PAINT_TEXTURES) as one
+## array texture (`paint_array`).
+static func grass_textures() -> Texture2DArray:
+	return paint_array(_paint_layers(LookProfile.GRASS_PAINT_TEXTURES))
+
+## One to three tile names as a set's three layers: fewer are repeated in turn.
+static func _paint_layers(names: Array) -> Array:
+	var layers: Array = []
+	for index: int in 3:
+		layers.append(str(names[index % names.size()]) if not names.is_empty() else "")
+	return layers
+
+## Three layers' repeats in metres.
+static func _paint_metres(layers: Array) -> Vector3:
+	var metres := Vector3.ZERO
+	for index: int in mini(layers.size(), 3):
+		var entry: Variant = LookProfile.CLASS_TEXTURES.get(layers[index])
+		metres[index] = float((entry as Dictionary)["metres"]) if entry is Dictionary else 0.0
+	return metres
+
+## How far a region's ground that is not vegetation goes to a paint set
+## (`ground.paint_all`) and the value it is drawn at (`paint_all_value`), as
+## the current look takes them (LookProfile.VERGE_GRASS_FULL in Full painted,
+## as the grass pull).
+static func paint_all_of(region: String) -> float:
+	var share := clampf(float(_trim(region, "paint_all", LookProfile.PAINT_ALL)), 0.0, 1.0)
+	return share * LookProfile.VERGE_GRASS_FULL.x if LookProfile.full_painted() else share
+
+static func paint_all_value_of(region: String) -> float:
+	var value := float(_trim(region, "paint_all_value", LookProfile.PAINT_ALL_VALUE))
+	return 1.0 + (value - 1.0) * LookProfile.VERGE_GRASS_FULL.y if LookProfile.full_painted() else value
+
+## Where a region's bare paint set gives way to its shore
+## (`ground.paint_all_shore`, `paint_all_shore_from`): the continent heights
+## (gone at x, whole at y), or zero where it runs to the waterline.
+static func paint_all_shore_of(region: String) -> Vector2:
+	var whole := maxf(float(_trim(region, "paint_all_shore", LookProfile.PAINT_ALL_SHORE)), 0.0)
+	if whole <= 0.0:
+		return Vector2.ZERO
+	var gone := float(_trim(region, "paint_all_shore_from", whole - LookProfile.PAINT_ALL_SHORE_BAND))
+	return Vector2(minf(gone, whole - 0.01), whole)
+
+## What a region's painted ground draws with (LookProfile.PAINT_SET_MAX): {}
+## when it neither pulls its vegetation to a grass green nor paints the rest
+## of its verge, else `array` (one array texture: the vegetated set's three
+## layers, then the bare set's three where it is another set), `metres` (the
+## vegetated layers' repeats), `own` (the region named its own
+## `paint_textures`), `bare_metres` (the bare layers' repeats; zero without
+## `paint_all`) and `bare_first` (the bare set's first layer: 0 or 3).
+static func paint_set_of(region: String) -> Dictionary:
+	var all := paint_all_of(region)
+	if grass_pull_of(region) <= 0.0 and all <= 0.0:
+		return {}
+	var named: Variant = LookProfile.region_value(region, "ground", "paint_textures", null)
+	var names := _paint_layers(named as Array if named is Array else LookProfile.GRASS_PAINT_TEXTURES)
+	var layers: Array = names.duplicate()
+	var bare_names: Array = names
+	var bare_first := 0.0
+	var bare: Variant = LookProfile.region_value(region, "ground", "paint_bare_textures", null)
+	if all > 0.0 and bare is Array:
+		bare_names = _paint_layers(bare as Array)
+		if bare_names != names:
+			layers.append_array(bare_names)
+			bare_first = 3.0
+	var array := paint_array(layers)
+	if array == null:
+		return {}
+	return {"array": array, "metres": _paint_metres(names), "own": named is Array,
+		"bare_metres": _paint_metres(bare_names) if all > 0.0 else Vector3.ZERO, "bare_first": bare_first}
+
+## The tiles `layers` names (LookProfile.CLASS_TEXTURES) as one array texture
+## with mipmaps, GRASS_PAINT_SIZE pixels square, or null when one does not
+## load. Built once per list of names and shared, off the lock like
+## `class_texture`.
+static func paint_array(layers: Array) -> Texture2DArray:
+	var key := PAINT_ARRAY_KEY + ",".join(PackedStringArray(layers))
+	_class_mutex.lock()
+	var known: Variant = _class_textures.get(key)
+	_class_mutex.unlock()
+	if known is Texture2DArray:
+		return known
+	if known is bool:
+		return null
+	var images: Array[Image] = []
+	for texture_name: Variant in layers:
+		var entry: Variant = LookProfile.CLASS_TEXTURES.get(texture_name)
+		var source: Texture2D = null
+		if entry is Dictionary:
+			source = load(str((entry as Dictionary)["path"])) as Texture2D
+		var image: Image = source.get_image() if source != null else null
+		if image == null or image.is_empty():
+			push_warning("look_ground: painted tile %s did not load" % str(texture_name))
+			images.clear()
+			break
+		image = image.duplicate() as Image
+		if image.is_compressed():
+			image.decompress()
+		image.clear_mipmaps()
+		image.convert(Image.FORMAT_RGB8)
+		if image.get_width() != LookProfile.GRASS_PAINT_SIZE or image.get_height() != LookProfile.GRASS_PAINT_SIZE:
+			image.resize(LookProfile.GRASS_PAINT_SIZE, LookProfile.GRASS_PAINT_SIZE, Image.INTERPOLATE_LANCZOS)
+		image.generate_mipmaps()
+		images.append(image)
+	var built: Texture2DArray = null
+	if images.size() == layers.size() and not images.is_empty():
+		built = Texture2DArray.new()
+		if built.create_from_images(images) != OK:
+			built = null
+	_class_mutex.lock()
+	if _class_textures.get(key) is Texture2DArray:
+		built = _class_textures[key]
+	else:
+		_class_textures[key] = built if built != null else false
+	_class_mutex.unlock()
+	return built
 
 ## The class texture `texture_name` names (LookProfile.CLASS_TEXTURES), with
 ## mipmaps. Authored import settings provide the chain before play; older
@@ -1361,6 +1540,33 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 		_trim(region, "verge_green_red", LookProfile.VERGE_GREEN_RED))
 	painted.set_shader_parameter(&"look_verge_earth_red",
 		_trim(region, "verge_earth_red", LookProfile.VERGE_EARTH_RED))
+	var grass_tint: Color = _trim(region, "verge_grass_tint", LookProfile.VERGE_GRASS_TINT)
+	painted.set_shader_parameter(&"look_verge_grass_tint",
+		Vector3(grass_tint.r, grass_tint.g, grass_tint.b))
+	painted.set_shader_parameter(&"look_verge_grass_pull", grass_pull_of(region))
+	painted.set_shader_parameter(&"look_verge_grass_value", grass_value_of(region))
+	painted.set_shader_parameter(&"look_verge_grass_blue",
+		_trim(region, "verge_grass_blue", LookProfile.VERGE_GRASS_BLUE))
+	painted.set_shader_parameter(&"look_verge_grass_red",
+		_trim(region, "verge_grass_red", LookProfile.VERGE_GRASS_RED))
+	# The painted tiles, where the region takes a grass green or paints the
+	# rest of its verge (`paint_set_of`; the default grass tiles or its own).
+	var paint_set := paint_set_of(region)
+	painted.set_shader_parameter(&"look_grass_textures", paint_set.get("array"))
+	painted.set_shader_parameter(&"look_grass_metres", paint_set.get("metres", Vector3.ZERO))
+	painted.set_shader_parameter(&"look_grass_paint", Vector3(LookProfile.GRASS_PAINT.x,
+		clampf(float(_trim(region, "paint_tint", LookProfile.GRASS_PAINT.y)), 0.0, 1.0),
+		LookProfile.GRASS_PAINT.z))
+	painted.set_shader_parameter(&"look_paint_own", 1.0 if bool(paint_set.get("own", false)) else 0.0)
+	painted.set_shader_parameter(&"look_bare_paint",
+		Vector2(paint_all_of(region), paint_all_value_of(region)) if not paint_set.is_empty() else Vector2(0.0, 1.0))
+	painted.set_shader_parameter(&"look_bare_metres", paint_set.get("bare_metres", Vector3.ZERO))
+	painted.set_shader_parameter(&"look_bare_first", float(paint_set.get("bare_first", 0.0)))
+	painted.set_shader_parameter(&"look_bare_shore", paint_all_shore_of(region))
+	painted.set_shader_parameter(&"look_bare_keep", clampf(float(_trim(region, "paint_all_keep",
+		LookProfile.PAINT_ALL_KEEP)), 0.0, 1.0))
+	painted.set_shader_parameter(&"look_paint_steep", clampf(float(_trim(region, "paint_steep",
+		LookProfile.PAINT_STEEP)), 0.0, 1.0))
 	painted.set_shader_parameter(&"look_verge_fine_metres", LookProfile.VERGE_FINE_METRES)
 	painted.set_shader_parameter(&"look_verge_fine", LookProfile.VERGE_FINE)
 	# `ground.verge_grain`: how much of its texture's grain the verge keeps (a
@@ -1379,6 +1585,27 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 	painted.set_shader_parameter(&"look_slope_up", LookProfile.SLOPE_UP)
 	painted.set_shader_parameter(&"look_road_slope", LookProfile.ROAD_SLOPE_UP)
 	painted.set_shader_parameter(&"look_slope_shade", LookProfile.SLOPE_SHADE)
+
+## Turns a painted road field's material into a country road
+## (LookProfile.PATH_CALM to PATH_COVER_KNEE): calmer grain, broad mottle and
+## damp patches, and the damp-earth rim inside its cut. RoadGround calls it on
+## the one material it paints a chunk's road field with; every other painted
+## material keeps the shader's defaults, which are off. A walk deck is left
+## out on purpose: the rim reads the coverage ramp a road field carries, and
+## on Four Gates' gravel gate paths (decks) it drew brown earth tongues into
+## grey gravel (road captures, 2026-11-29). The shader still keeps it to a
+## material painted as a path, outside the pale paving.
+static func set_country_road(painted: ShaderMaterial) -> void:
+	painted.set_shader_parameter(&"look_path_calm", LookProfile.PATH_CALM)
+	painted.set_shader_parameter(&"look_path_mottle", LookProfile.PATH_MOTTLE)
+	painted.set_shader_parameter(&"look_path_damp", LookProfile.PATH_DAMP)
+	var damp_tint := LookProfile.PATH_DAMP_TINT
+	painted.set_shader_parameter(&"look_path_damp_tint",
+		Vector3(damp_tint.r, damp_tint.g, damp_tint.b))
+	painted.set_shader_parameter(&"look_path_rim", LookProfile.PATH_RIM)
+	painted.set_shader_parameter(&"look_path_knee", LookProfile.PATH_COVER_KNEE)
+	painted.set_shader_parameter(&"look_path_tuft", LookProfile.PATH_TUFT)
+	painted.set_shader_parameter(&"look_path_worn", LookProfile.PATH_WORN)
 
 ## Hands a painted material the region borders near it and each neighbour's
 ## trims, for the paint to fade its own into (LookBorders; `border` is
@@ -1401,6 +1628,8 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 	var chromas := PackedFloat32Array()
 	var verges := PackedVector4Array()
 	var earth_reds := PackedFloat32Array()
+	var grasses := PackedVector4Array()
+	var grass_values := PackedFloat32Array()
 	for slot: int in LookProfile.BORDER_NEIGHBOURS_MAX:
 		var neighbour := neighbours[slot] if slot < neighbours.size() else ""
 		lumas.append(float(_trim(neighbour, "path_luma", LookProfile.PATH_LUMA)))
@@ -1413,11 +1642,16 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 			float(_trim(neighbour, "verge_saturation", LookProfile.VERGE_SATURATION)),
 			float(_trim(neighbour, "verge_green_red", LookProfile.VERGE_GREEN_RED))))
 		earth_reds.append(float(_trim(neighbour, "verge_earth_red", LookProfile.VERGE_EARTH_RED)))
+		var grass_tint: Color = _trim(neighbour, "verge_grass_tint", LookProfile.VERGE_GRASS_TINT)
+		grasses.append(Vector4(grass_tint.r, grass_tint.g, grass_tint.b, grass_pull_of(neighbour)))
+		grass_values.append(grass_value_of(neighbour))
 	painted.set_shader_parameter(&"look_border_path_luma", lumas)
 	painted.set_shader_parameter(&"look_border_path_tint", tints)
 	painted.set_shader_parameter(&"look_border_path_chroma", chromas)
 	painted.set_shader_parameter(&"look_border_verge", verges)
 	painted.set_shader_parameter(&"look_border_verge_earth_red", earth_reds)
+	painted.set_shader_parameter(&"look_border_verge_grass", grasses)
+	painted.set_shader_parameter(&"look_border_verge_grass_value", grass_values)
 
 static func _trim(region: String, key: String, fallback: Variant) -> Variant:
 	return LookProfile.ground_value(region, key, fallback)

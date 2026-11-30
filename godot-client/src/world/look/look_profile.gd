@@ -334,6 +334,72 @@ const PATH_DETAIL := 1.8
 ## this far either side of the mean.
 const PATH_FINE_METRES := 1.5
 const PATH_FINE := 0.12
+## A country road: a road field painted as a path, outside pale paving
+## (LookGround.set_country_road; painted_ground_paint.gdshaderinc, look_path_calm to look_path_knee;
+## owner 2026-11-29: "the roads outside the town do not look good", after the
+## Oldcraft reference's roads). Before, a Landfall road was one flat pale tan
+## (16 px block means within 3.5-6 levels) under an even field of bright
+## pebbles, the packed-earth class texture's grain at PATH_DETAIL, ending on a
+## thin cut. The reference's road is mottled in broad soft patches, has a
+## darker damp-earth rim half a metre to a metre and a half wide whose outline
+## is broken and tongued, and gathers its pebbles at its sides; its own notes
+## call an even-width rim and an even field of pebbles faults. So, on a
+## country road only (a road in the terrain's vertex colour, a road through
+## paving, every walk deck and every patch are drawn exactly as before):
+## - its interior keeps PATH_CALM of PATH_DETAIL's power on the grain. Under
+##   the packed-earth tile it was 0.55: the tile's pebbles were an even field
+##   of bright specks at the whole power, and at 0.45 the terrain's flat 2 m
+##   facets, which the grain had hidden, showed as pale triangles on hilly
+##   ground (Landfall's R41 junction). The isles' roads now take the painted
+##   road tile (`painted_road`: broad brush patches, sparse stones), which
+##   wants its whole contrast to read at the game camera, so it is 1;
+## - it is mottled: PATH_MOTTLE.x the value swing either side of the mean and
+##   .y the warm/cool swing that goes with it, in look_path_noise .z metres
+##   across; and PATH_DAMP.x of PATH_DAMP_TINT (damp earth, a multiplier on
+##   the road's linear colour) in patches where noise PATH_DAMP.z metres
+##   across passes PATH_DAMP.y (about a third of the road);
+## - inside its cut (DECK_RIM) it has a rim of that damp earth, with the whole
+##   grain back: PATH_RIM.x its strength, .y where it ends as a share of the
+##   road's half-width in from the road's edge, .z how far lobes .w metres
+##   across move that either way. The cut is at 0.2 of the half-width, so on
+##   an 8 m road the rim is 0.2-1 m wide, now and then none, and on a 3.4 m
+##   trail under half a metre. PATH_DAMP_TINT at (0.56, 0.47, 0.45) drew it
+##   grey-maroon (display 0.66 of the road's value, where the reference's is
+##   0.75 in the road's own hue) and at (0.66, 0.56, 0.44) too faint to frame.
+## The inset comes from the road's coverage alone: the exporter's ribbon
+## (terrain_export.py authored_road_faces) has six lateral strips and writes
+## smoothstep(0, edgeFeather, distance from the edge over the half-width) at
+## their vertices, linear between: with the isles' edge_feather 0.45 that is
+## 0 on the edge, PATH_COVER_KNEE one strip in and 1 from two strips in, so
+## the coverage tells where a pixel is across the outer two thirds of each
+## half and nothing in the middle third. Walk decks are left out: one
+## exported at feather 0.16 is 1 from one strip in, and on Four Gates' grey
+## gravel gate paths the rim drew brown earth tongues into the gravel.
+## Nothing says where a road's centre line is. Two paler wheel tracks at a set
+## inset (0.58, a band 0.075 either side, up to 24 % paler) were tried and
+## dropped: they sat 0.4 of the road's width apart, 3.5 m on these roads and
+## hard against the rim's tongues, and read as a pale stripe beside the rim,
+## not as tracks. They need a centre line or a width in the road field.
+## Plain value noise cut at a level showed its lattice (damp patches and rim
+## tongues with straight axis-aligned sides); look_path_noise turns and warps it.
+const PATH_CALM := 1.0
+const PATH_MOTTLE := Vector3(0.3, 0.05, 5.0)
+const PATH_DAMP := Vector3(0.55, 0.55, 5.0)
+const PATH_DAMP_TINT := Color(0.6, 0.5, 0.4)
+const PATH_RIM := Vector4(1.0, 0.34, 0.2, 2.5)
+const PATH_COVER_KNEE := 0.832
+## Grass creeping in and a worn middle (owner after the west gate capture,
+## 2026-11-29: "the road texture and the ground texture need more work to feel
+## alive and match the new style"). PATH_TUFT: clumps .y metres across take up
+## to .x off a country road's coverage where it is cut, so tufts and patches of
+## the ground beneath overlap its rim. PATH_WORN: how much lighter the road's
+## middle is than its sides. The coverage tells the distance to the edge over
+## the outer two thirds of each half only, so the middle is one lighter band,
+## not two wheel tracks: those need the ribbon's width or its signed lateral
+## position baked into the road field (its affine table carries the lateral
+## metres from one edge, not the width).
+const PATH_TUFT := Vector2(0.4, 0.8)
+const PATH_WORN := 0.1
 
 ## A road through pale paving (the Four Gates hub square) goes darker than the
 ## paving instead of lighter: a warm brick-brown cobble about 0.55 of the
@@ -495,6 +561,118 @@ const VERGE_GREEN_RED := 0.84
 ## Landfall's ground classes as earth, so `verge_green_red` never reached it, and
 ## lit and saturated it read mustard where its concept is a green isle.
 const VERGE_EARTH_RED := 1.0
+## The vegetated verge's own green (`ground.verge_grass_tint`, `_pull`,
+## `_value`; painted_ground_paint.gdshaderinc look_vegetation). The red trims
+## above cannot give a region its grass colour: the isles' ground read L 38
+## C 19-21 h 135 in lit default-look frames (sRGB about 74, 96, 66) beside
+## regenerated plants at L 41-51 C 25-38 h 126-132 and the new cliff pieces'
+## turf, L 51 C 48 h 119 as a texture (105, 132, 46): too dark, too grey and
+## too blue, and neither red trim moves blue (tone audit, 2026-11-29; owner:
+## "change the tone of the grass to match the brighter hue of the asset").
+## `verge_saturation` moves blue and red together and turned shingle lilac and
+## bare ground violet at 1.25; `verge_earth_red` turned two isles' beaches
+## teal. So ground that is vegetation by its own mean colour (green or
+## yellow-olive: green at least about level with red and well clear of blue,
+## which leaves out sand, straw, earth, shingle, snow and stone) is pulled
+## VERGE_GRASS_PULL of the way to the hue of VERGE_GRASS_TINT (a display
+## colour, the turf's; its brightness is ignored) at its own luminance times
+## VERGE_GRASS_VALUE. The ground keeps its own light and dark, so its mottle
+## and the terrain's painted variety stay. Off by default: a region turns it
+## on with `verge_grass_pull`. Faded across a border like the other trims.
+const VERGE_GRASS_TINT := Color(0.41, 0.52, 0.18)
+const VERGE_GRASS_PULL := 0.0
+const VERGE_GRASS_VALUE := 1.0
+## A forest floor's moss (FOREST_FLOOR_RIM) takes this share of its region's
+## grass pull, at the square root of its value. Left as it was, the dark
+## olive-grey dapples (L 28-30 C 11 in frames) stood out more under the
+## brighter grass than they did before it.
+const FOREST_FLOOR_GRASS := 0.6
+## The blue to green ratio where ground stops counting as vegetation
+## (`ground.verge_grass_blue`, look_verge_grass_blue): 0.62 keeps the pull off
+## sand, shingle and snow. A region whose base terrain has pale grey-olive
+## drifts that are lawn all the same (Landfall: blue about two thirds of
+## green) raises it; at the default those drifts stood in the pulled grass as
+## grey-blue blotches with squared 2 m outlines.
+const VERGE_GRASS_BLUE := 0.62
+## Full painted takes less of the grass green: VERGE_GRASS_FULL.x of a region's
+## `verge_grass_pull` and .y of what its `verge_grass_value` adds over 1. The
+## trims are measured in the default look (Painted ground), which has no
+## grade; Full painted's grade, sky light and grass beds already lifted and
+## greened the ground to its plants (Landfall L 40 C 40 h 134 beside plants at
+## L 41-44 C 35-49), and the whole trim on top drew it lime, L 55-57 C 56
+## h 114-117, brighter and yellower than the plants on it (L 47-53 C 53
+## h 118-125; tone pass captures, 2026-11-29).
+const VERGE_GRASS_FULL := Vector2(0.55, 0.4)
+## And the red to green ratio where it begins to stop counting (gone 0.14
+## above; `ground.verge_grass_red`): 1 keeps sand, straw and bare earth out.
+## Landfall's lawns also carry faintly red-leading tan drifts (red up to a
+## tenth over green), which `verge_earth_red` had turned grey-teal; it raises
+## this a little. Not for an isle whose beaches are in its terrain's colours.
+const VERGE_GRASS_RED := 1.0
+## The painted grass (owner, 2026-11-29: the ground was "one flat mid-green"
+## beside hand-painted kit assets). Three hand-painted tiles (CLASS_TEXTURES
+## names; textures/README.md), drawn wherever a region's grass green is
+## (`ground.verge_grass_pull` above 0): the pulled verge, what a meadow keeps
+## and a forest floor's share. Each is mapped in continent metres at its own
+## repeat and turned its own way, and two broad masks GRASS_PAINT.z metres
+## across mix them, so no tile's repeat or slant shows over a field.
+## GRASS_PAINT.x is how much of their structure the grass takes (clumps, tonal
+## drifts, clover, a few flowers), .y how far their own colours go to the
+## region's tint. Built into one Texture2DArray GRASS_PAINT_SIZE pixels square
+## (LookGround.grass_textures): one sampler, three layers.
+const GRASS_PAINT_TEXTURES := ["painted_grass_clumps", "painted_grass_clover", "painted_grass_tussock"]
+const GRASS_PAINT := Vector3(1.0, 0.15, 22.0)
+const GRASS_PAINT_SIZE := 512
+## A region's own paint set (isle agents, 2026-11-29: the themed isles had no
+## route to the painted ground, "so heath, lilac barrens and snow stay one
+## flat tone under fine grain"). Off unless a region's trims ask:
+## - `ground.paint_textures`: one to PAINT_SET_MAX CLASS_TEXTURES names drawn
+##   in place of GRASS_PAINT_TEXTURES wherever the region's grass pull is
+##   (`verge_grass_pull`); fewer than three are repeated, each layer still at
+##   its own turn and offset. `ground.paint_tint` is how far the tiles' own
+##   colours go to `verge_grass_tint` (GRASS_PAINT.y unless named; 0 keeps a
+##   heather tile's purple and olive apart). A region's own tiles fade to the
+##   flat tint over the last half of the border blend, because the neighbour
+##   draws other tiles: name a `verge_grass_tint` near the set's mean colour.
+## - `ground.paint_all` (0..1): ground that is NOT vegetation by its colour
+##   (heath, ash, snow, grey fell: what the grass test leaves out) takes that
+##   share of a paint set's colours at its own luminance times
+##   `ground.paint_all_value`. The set is `ground.paint_bare_textures` where
+##   the region names one (Hornmere: grass tiles on its meadows, scree on its
+##   grey uplands), else the vegetated set, so `verge_grass_pull` and
+##   `paint_all` at the same strength lay one set over the whole verge. It
+##   covers everything in the base ground's colours, beaches and bare rock
+##   drifts too; authored patches (sand, paving, soil) lie over it untouched.
+## - `ground.paint_all_shore` (metres above the sea, 0: off): the bare set
+##   spares the shore. It is whole from this continent height up and gone
+##   `ground.paint_all_shore_from` and below (PAINT_ALL_SHORE_BAND under it
+##   unless the region says), so a beach that is base ground keeps its sand
+##   under a heath, snow or ash set (Stagheath's ran to the waterline).
+## - `ground.paint_steep` (0..1, PAINT_STEEP): how much of a paint set a
+##   steep rock face keeps. The tiles are laid from above and smeared down
+##   a bank, so a face never draws their pattern: at 1 it carries the set's
+##   flat colour, at 0 the base ground's (Hearthcroft's road bank read as
+##   blurred barley standing on end; Ravenhead's base is a third as bright
+##   as its painted ground and needs 1).
+## - `ground.paint_all_keep` (0..1): how much of the ground's own hue the
+##   bare set keeps. 0 (PAINT_ALL_KEEP): the tiles' colours; 1: only their
+##   light and dark over the region's established palette.
+## Both sets are layers of one array texture (LookGround.paint_array), so a
+## region with a bare set costs no second sampler. Full painted takes
+## VERGE_GRASS_FULL of `paint_all` and its value as it does of the grass pull.
+const PAINT_SET_MAX := 3
+const PAINT_ALL := 0.0
+const PAINT_ALL_VALUE := 1.0
+const PAINT_ALL_SHORE := 0.0
+const PAINT_ALL_KEEP := 0.0
+const PAINT_STEEP := 1.0
+const PAINT_ALL_SHORE_BAND := 1.5
+## ELORIA_LOOK_REGION_TRIAL names a JSON file of trial trims laid over the
+## region files as they are read: {"<region id>": {"<section>": {"<key>":
+## value}}}. For captures that try trims without editing the shared region
+## files (several sessions work in one checkout). It is not part of the
+## prepared-world cache's signature: use it only with ELORIA_NO_GEOMETRY_CACHE=1.
+const REGION_TRIAL_VARIABLE := "ELORIA_LOOK_REGION_TRIAL"
 ## A painted mottle on the verge only, finer than the variation below: the
 ## south gate's field was 64 % of its frame in one flat lime.
 const VERGE_FINE_METRES := 4.0
@@ -642,6 +820,32 @@ const CLASS_TEXTURES := {
 	"coastal_gravel": {"path": "res://src/world/look/textures/coastal-gravel.png", "metres": 4.0},
 	"tilled_soil": {"path": "res://src/world/look/textures/tilled-soil.png", "metres": 3.5},
 	"cliff_rock": {"path": "res://src/world/look/textures/cliff-rock-face.png", "metres": 8.0},
+	"cliff_painted": {"path": "res://src/world/look/textures/cliff-limestone-painted.png", "metres": 8.0},
+	"painted_snow": {"path": "res://src/world/look/textures/painted-snow.png", "metres": 8.0},
+	"painted_frost_scree": {"path": "res://src/world/look/textures/painted-frost-scree.png", "metres": 7.0},
+	"painted_heather": {"path": "res://src/world/look/textures/painted-heather.png", "metres": 8.0},
+	"painted_moorgrass": {"path": "res://src/world/look/textures/painted-moorgrass.png", "metres": 7.0},
+	"painted_barrens": {"path": "res://src/world/look/textures/painted-barrens.png", "metres": 8.0},
+	"painted_ashgrass": {"path": "res://src/world/look/textures/painted-ashgrass.png", "metres": 7.0},
+	"painted_fell_scree": {"path": "res://src/world/look/textures/painted-fell-scree.png", "metres": 7.0},
+	"painted_barley": {"path": "res://src/world/look/textures/painted-barley.png", "metres": 7.0},
+	"painted_amberfloor": {"path": "res://src/world/look/textures/painted-amberfloor.png", "metres": 8.0},
+	"painted_ambergrass": {"path": "res://src/world/look/textures/painted-ambergrass.png", "metres": 7.0},
+	"painted_leaf_litter": {"path": "res://src/world/look/textures/painted-leaf-litter.png", "metres": 5.0},
+	"painted_needle_duff": {"path": "res://src/world/look/textures/painted-needle-duff.png", "metres": 6.0},
+	"painted_chalk_turf": {"path": "res://src/world/look/textures/painted-chalk-turf.png", "metres": 8.0},
+	"painted_flower_meadow": {"path": "res://src/world/look/textures/painted-flower-meadow.png", "metres": 8.0},
+	"painted_steppe": {"path": "res://src/world/look/textures/painted-steppe.png", "metres": 8.0},
+	"painted_basalt_moor": {"path": "res://src/world/look/textures/painted-basalt-moor.png", "metres": 8.0},
+	"painted_beach_sand": {"path": "res://src/world/look/textures/painted-beach-sand.png", "metres": 6.0},
+	"painted_scree": {"path": "res://src/world/look/textures/painted-scree.png", "metres": 6.0},
+	"painted_scree_plain": {"path": "res://src/world/look/textures/painted-scree-plain.png", "metres": 6.0},
+	"painted_furrow_soil": {"path": "res://src/world/look/textures/painted-furrow-soil.png", "metres": 5.0},
+	"painted_heather_carpet": {"path": "res://src/world/look/textures/painted-heather-carpet.png", "metres": 8.0},
+	"painted_road": {"path": "res://src/world/look/textures/painted-earth-road.png", "metres": 5.0},
+	"painted_grass_clumps": {"path": "res://src/world/look/textures/painted-grass-clumps.png", "metres": 8.0},
+	"painted_grass_clover": {"path": "res://src/world/look/textures/painted-grass-clover.png", "metres": 9.5},
+	"painted_grass_tussock": {"path": "res://src/world/look/textures/painted-grass-tussock.png", "metres": 7.0},
 }
 ## The steep-face rock layer (painted_ground_surface.gdshaderinc). The ground
 ## is mapped from above, so on a face steeper than about 50 degrees each texel
@@ -720,7 +924,14 @@ const CLASS_TEXTURES := {
 ## through the global shader value LookGround.ROCK_FACE_GLOBAL that every
 ## painted material reads as it draws), and a region may switch it off with
 ## `ground.rock_face` 0.
-const ROCK_FACE_TEXTURE := "cliff_rock"
+## The texture is `cliff_painted` since 2026-11-29: hand-painted limestone in
+## tall planes between upright fissures. The first one (`cliff_rock`, fine
+## cracked blocks) read noisy and photographic beside the kit's hand-painted
+## cliff blocks, worst on Warrenmead's and Boarsend's sea cliffs. The new tile
+## is toned to the first one's mean colour, so every isle's cliff colour is as
+## it was (textures/README.md). A region may name its own repeat
+## (`ground.rock_face_metres`).
+const ROCK_FACE_TEXTURE := "cliff_painted"
 const ROCK_FACE_UP := Vector2(0.72, 0.6)
 const ROCK_FACE_WOBBLE := Vector2(0.05, 7.0)
 const ROCK_FACE_HUE := 0.75
@@ -729,6 +940,51 @@ const ROCK_FACE_GRAIN := 1.0
 const ROCK_FACE_STONE_UP := Vector2(0.55, 0.4)
 const ROCK_FACE_STONE_FLAT := Vector2(0.97, 0.85)
 const ROCK_FACE_MOSS_HUE := 0.5
+## The painted face is one tile: at one repeat a 60 m sea cliff was an even
+## dapple from afar and thin ruled cracks close by (Warrenmead, 2026-11-30).
+## Over patches ROCK_FACE_BROAD.y metres across the face is drawn at
+## ROCK_FACE_BROAD.x times the repeat instead (strength .z), as the painted
+## grass mixes its tiles, and its value drifts by up to ROCK_FACE_DRIFT.x
+## either way over ROCK_FACE_DRIFT.y metres. The tile's cracks and shaded
+## planes are painted blue-grey against cream; recoloured to a region's stone
+## and saturated by the look they drew bright blue lines in shade, so a texel
+## darker than the face's mean gives up ROCK_FACE_CRACK.x of its own hue for
+## the stone's and is deepened by the exponent ROCK_FACE_CRACK.y: a crack is
+## the stone darker, as the joints of the cliff kit are. Rock that is not
+## stone (a steep grassy bank) keeps ROCK_FACE_BANK of the face's contrast:
+## the cliff's fluting drew a striped slab on a bank.
+const ROCK_FACE_BROAD := Vector3(2.6, 26.0, 1.0)
+const ROCK_FACE_DRIFT := Vector2(0.12, 40.0)
+const ROCK_FACE_CRACK := Vector2(0.8, 1.3)
+## Its planes (every texel that is not a crack: brighter than
+## ROCK_FACE_PLANE.z of the face's mean, fading in over 0.2) are painted cream
+## in the light and blue-grey in the shade, 15 percent either side of the mean
+## in value but 13 percent either way in blue: over a whole cliff that drew an
+## even cream-and-blue dapple. A plane keeps ROCK_FACE_PLANE.x of its light
+## and dark and ROCK_FACE_PLANE.y of its own hue. At 0.8 and 0.3 the face was
+## one flat stone colour with cracks and Hearthcroft's road bank a blur; the
+## facets' cream and grey are the tile's shape, so they keep all their
+## contrast and most of their hue. (The dapple the calming was aimed at on
+## Warrenmead was the base ground's normal map, see the surface include.)
+const ROCK_FACE_PLANE := Vector3(1.0, 0.65, 0.62)
+const ROCK_FACE_BANK := 0.6
+## Stone in a colour of its own (`ground.rock_face_own`, `rock_face_colour`).
+## Following the ground's luminance, the isles' cliffs drew dark cool grey
+## (L 19-38 in frames) where the new cliff pieces' limestone is L 68 C 10 h 69
+## (sRGB 180, 163, 150): a cliff under dark grass was dark, and stone then took
+## the earth's verge value and the slope shade on top (tone audit 2026-11-29;
+## owner: "the intent is for all cliff faces to also look better"). A region
+## whose rock should be a set stone names how much of its stone
+## (ROCK_FACE_OWN, 0-1) is the rock face recoloured to `rock_face_colour` (a
+## display colour; the texture's own mean, about 163, 151, 127, when it names
+## none), whatever the ground beside it is: a fixed albedo, spared the verge's
+## trims and the slope shade and lit like any model, which is what makes the
+## kit pieces read as stone. The mossy rock of a bank (below
+## ROCK_FACE_STONE_UP) still follows the ground. `ground.rock_face_stone_from`
+## moves where the stone begins (the smoothed up component; whole
+## ROCK_FACE_STONE_UP.x - .y lower), for a region whose steep banks should be
+## stone sooner. Not faded across a border: baked per chunk.
+const ROCK_FACE_OWN := 0.0
 ## The surfaces a class texture can cover: walk decks, pale paving, sand
 ## glazes, green meadows, bare rock and bare soil (LookGround.class_slot). A
 ## meadow keeps its own texture on the isles: a fine turf at a 4 m repeat
@@ -2019,7 +2275,11 @@ const REGION_SECTIONS := {
 		"deck_road_colour", "deck_tint", "deck_chroma", "deck_grain", "path_detail",
 		"path_fine", "rock_value", "meadow_value", "meadow_chroma", "meadow_tint", "keep_patches",
 		"paving_tint", "verge_grain", "verge_grain_steep", "class_textures", "kit_paving",
-		"rock_face"],
+		"rock_face", "verge_grass_tint", "verge_grass_pull", "verge_grass_value", "verge_grass_blue",
+		"verge_grass_red", "paint_textures", "paint_bare_textures", "paint_all", "paint_all_value",
+		"paint_all_shore", "paint_all_shore_from", "paint_all_keep", "paint_steep",
+		"paint_tint", "rock_face_metres",
+		"rock_face_own", "rock_face_colour", "rock_face_stone_from"],
 	"grass": ["root", "tip", "value", "layers", "open", "meadow", "open_green", "flowers"],
 	"sky": ["top", "horizon", "paint", "clear", "haze_warmth", "zenith_depth", "gradient_power",
 		"haze_height", "haze_value_max", "haze_density", "haze_zenith", "horizon_zenith",
@@ -2031,13 +2291,13 @@ const REGION_SECTIONS := {
 }
 const REGION_TABLE_KEYS := ["layers", "decode_albedo", "crown_materials", "tree_words",
 	"shrub_words", "untamed_words", "plain_words", "keep_words", "keep_patches", "hole_words",
-	"class_textures", "kit_paving"]
+	"class_textures", "kit_paving", "paint_textures", "paint_bare_textures"]
 const REGION_META_KEYS := ["id", "schema", "notes"]
 ## Keys whose values are colours: [r, g, b] display (sRGB) components, exactly
 ## as a Color() constant takes them, or "#rrggbb".
 const REGION_COLOUR_KEYS := ["path_tint", "root", "tip", "top", "horizon", "deck_road_colour",
 	"deck_tint", "inland_tint", "keep_tint", "meadow_tint", "paving_tint", "sea_tint",
-	"crown_tint"]
+	"crown_tint", "verge_grass_tint", "rock_face_colour"]
 ## The lists a region's `foliage` section extends, by key.
 const FOLIAGE_DEFAULTS := {"crown_materials": CROWN_MATERIALS, "tree_words": KIT_TREE_WORDS,
 	"shrub_words": KIT_SHRUB_WORDS, "untamed_words": KIT_UNTAMED_WORDS,
@@ -2224,17 +2484,50 @@ static func region_problems(id: String) -> PackedStringArray:
 static func _load_region(id: String) -> Dictionary:
 	var data := {}
 	var path := region_path(id)
+	var problems := PackedStringArray()
+	var parsed: Variant = null
 	if not id.is_empty() and FileAccess.file_exists(path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		var problems := PackedStringArray()
-		if parsed is Dictionary:
-			data = typed_region(parsed as Dictionary, id, problems)
-		else:
+		parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is not Dictionary:
 			problems.append("%s is not a JSON object; the defaults are used" % path)
-		for problem: String in problems:
-			push_warning("look region %s: %s" % [id, problem])
+			parsed = null
+	var trial := _region_trial(id)
+	if not trial.is_empty():
+		var merged: Dictionary = (parsed as Dictionary).duplicate(true) if parsed is Dictionary else {"id": id}
+		for section: Variant in trial:
+			var entries: Variant = merged.get(section)
+			var laid: Dictionary = (entries as Dictionary).duplicate(true) if entries is Dictionary else {}
+			if trial[section] is Dictionary:
+				laid.merge(trial[section] as Dictionary, true)
+			merged[section] = laid
+		parsed = merged
+	if parsed is Dictionary:
+		data = typed_region(parsed as Dictionary, id, problems)
+	for problem: String in problems:
+		push_warning("look region %s: %s" % [id, problem])
 	data.make_read_only()
 	return data
+
+## The trial trims ELORIA_LOOK_REGION_TRIAL lays over `id`'s file ({} without
+## the variable, for an id it does not name, or when its file does not parse).
+## Read once; called under the regions' lock.
+static var _trial_regions: Variant = null
+
+static func _region_trial(id: String) -> Dictionary:
+	if _trial_regions == null:
+		_trial_regions = {}
+		var trial_path := OS.get_environment(REGION_TRIAL_VARIABLE)
+		if not trial_path.is_empty():
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(trial_path)) \
+				if FileAccess.file_exists(trial_path) else null
+			if parsed is Dictionary:
+				_trial_regions = parsed
+				print("look_profile: trial trims from %s for %s" % [trial_path, (parsed as Dictionary).keys()])
+			else:
+				push_warning("look_profile: %s names no readable JSON object: %s"
+					% [REGION_TRIAL_VARIABLE, trial_path])
+	var entries: Variant = (_trial_regions as Dictionary).get(id)
+	return entries if entries is Dictionary else {}
 
 ## A parsed region file as the code reads it: colours made Colors, numbers
 ## floats (JSON gives every number as a float anyway, and an int never
@@ -2293,6 +2586,8 @@ static func _expected(section: String, bare: String) -> String:
 		return "table of numbers"
 	if bare == "class_textures":
 		return "table of %s to class texture names" % [CLASS_TEXTURE_SLOTS]
+	if bare in ["paint_textures", "paint_bare_textures"]:
+		return "list of one to %d class texture names" % PAINT_SET_MAX
 	if section == "foliage" or bare in ["keep_words", "keep_patches", "hole_words", "kit_paving"]:
 		return "list of strings"
 	return "number"
@@ -2335,6 +2630,16 @@ static func _typed_value(section: String, bare: String, value: Variant) -> Varia
 			table[str(word)] = float(weight)
 		table.make_read_only()
 		return table
+	if bare in ["paint_textures", "paint_bare_textures"]:
+		if value is not Array or (value as Array).is_empty() or (value as Array).size() > PAINT_SET_MAX:
+			return null
+		var names: Array = []
+		for texture_name: Variant in value:
+			if texture_name is not String or not CLASS_TEXTURES.has(texture_name):
+				return null
+			names.append(texture_name)
+		names.make_read_only()
+		return names
 	if bare in ["keep_words", "keep_patches", "hole_words", "kit_paving"]:
 		if value is not Array:
 			return null

@@ -9,7 +9,7 @@
 			0.76
 		],
 		"path_chroma_forward": 1.35,
-		"meadow_value_forward": 0.76,
+		"meadow_value_forward": 1.05,
 		"meadow_chroma_forward": 0.95,
 		"meadow_tint_forward": [
 			0.85,
@@ -27,15 +27,39 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
 		"verge_value_green_forward": 0.7,
 		"verge_green_red_forward": 0.5,
-		"verge_earth_red_forward": 0.7
+		"verge_earth_red_forward": 0.7,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.9,
+		"verge_grass_value_forward": 2.0,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.82,
+			0.76,
+			0.62
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"verge_grass_blue_forward": 0.8,
+		"keep_patches": [
+			"painted"
+		],
+		"paint_textures": [
+			"painted_grass_clumps",
+			"painted_chalk_turf",
+			"painted_grass_tussock"
+		],
+		"rock_face_metres": 16
 	},
 	"grass": {
 		"root": [
@@ -95,7 +119,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/warrenmead/content/look-overrides.json",
-			"sha256": "f3ce3d5f40584c20f0718df08bfab3bc61299fdd44a2f83d3e17c785a46f1f26"
+			"sha256": "d8fe7e560415495b4d06fa8a050f298f7ae3a4757f3c6a55d62a121a64fca9d9"
 		}
 	},
 	"grade": {

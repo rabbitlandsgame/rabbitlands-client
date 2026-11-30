@@ -85,6 +85,26 @@ pieces never add up. The visible shape is the union of each piece's own cut cont
   terrain's vertex colour.
 - At runtime a deck is cut with `DECK_RIM` and its lobe and grain. Beyond the cut,
   `EDGE_BAND` darkens a verge strip (a curb inside paving, `EDGE_BAND_PAVING`).
+- Since the road-ground fields (`src/world/road_ground/`), an isle's roads are not
+  decks: each chunk carries the ribbons' coverage as a 4 px/m texture (the maximum
+  of the ribbons' interpolated vertex alpha) and the terrain's material paints the
+  road half with the same deck paint and cut.
+- Country roads (2026-11-29, `LookProfile.PATH_CALM` to `PATH_COVER_KNEE`,
+  `LookGround.set_country_road`): a road field painted as a path, outside pale
+  paving (walk decks are left as they were), calms its texture's grain, is
+  mottled in broad patches with darker damp ones, and has a damp-earth rim inside
+  the cut whose inner outline wanders. The coverage is the only thing that says
+  where a pixel is across a road: with `edge_feather` 0.45 it is 0 on the edge,
+  0.83 one strip in and 1 from two strips in, so the outer two thirds of each half
+  are known and the middle third is not. There is no centre line in the data:
+  wheel tracks at a set inset were tried and dropped (3.5 m apart on an 8-9 m
+  road, a pale stripe beside the rim). They need a centre line or a width in
+  the road field.
+  - Calming the grain shows the terrain's flat 2 m facets on hilly ground;
+    `PATH_CALM` 0.55 is the trade.
+  - Cut plain value noise at a level and its lattice shows: the first damp
+    patches had straight axis-aligned sides. Use `look_path_noise` (turned and
+    warped) for anything thresholded.
 
 ## Grass at paving (`src/world/look/grass_beds.gd`)
 

@@ -4,11 +4,11 @@
 	"ground": {
 		"path_luma_forward": 0.11,
 		"path_tint_forward": [
-			0.74,
-			0.56,
-			0.4
+			0.66,
+			0.58,
+			0.5
 		],
-		"path_chroma_forward": 1.35,
+		"path_chroma_forward": 0.8,
 		"meadow_value_forward": 0.76,
 		"meadow_chroma_forward": 0.95,
 		"meadow_tint_forward": [
@@ -27,13 +27,35 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
 			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
-		"verge_value_green_forward": 0.68
+		"verge_value_green_forward": 0.68,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.6,
+			0.64,
+			0.7
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"paint_textures": [
+			"painted_snow",
+			"painted_frost_scree",
+			"painted_snow"
+		],
+		"paint_tint": 0.0,
+		"verge_grass_tint_forward": [
+			0.84,
+			0.89,
+			0.96
+		],
+		"verge_grass_pull_forward": 0.85,
+		"verge_grass_value_forward": 2.4,
+		"paint_all_forward": 0.85,
+		"paint_all_value_forward": 2.4
 	},
 	"grass": {
 		"root": [
@@ -107,7 +129,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/whitepeak/content/look-overrides.json",
-			"sha256": "5a1b778da6e0531722884a278931448d795746bd2b36f76af2a7939ff4eecd2b"
+			"sha256": "73ffdc43ee3a236fedc62a12781dcfd7bbe05615de08d0664e995eed38389eeb"
 		}
 	},
 	"grade": {

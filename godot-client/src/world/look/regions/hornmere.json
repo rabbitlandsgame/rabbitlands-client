@@ -27,13 +27,37 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
 			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
-		"verge_value_green_forward": 0.68
+		"verge_value_green_forward": 0.68,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.9,
+		"verge_grass_value_forward": 2.6,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.71,
+			0.64,
+			0.59
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"paint_all_forward": 0.8,
+		"paint_bare_textures": [
+			"painted_fell_scree"
+		],
+		"paint_all_value_forward": 1.15,
+		"paint_all_shore_forward": 3.5,
+		"paint_all_shore_from_forward": 2.0,
+		"rock_face_metres": 12.0,
+		"verge_grass_blue_forward": 0.75,
+		"verge_grass_red_forward": 1.05
 	},
 	"grass": {
 		"root": [
@@ -110,7 +134,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/hornmere/content/look-overrides.json",
-			"sha256": "87f6f8cc45c534d10a86a0e6ba9fa36698405ef6a222753c41aefbad4f86918f"
+			"sha256": "6e16346cc75cd71ccbd84702020dbcd3b514deb5955a4f46919d4ed6dec68624"
 		}
 	},
 	"grade": {

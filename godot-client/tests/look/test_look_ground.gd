@@ -112,6 +112,91 @@ func _run() -> void:
 	_expect(deck_paint != null
 		and float(deck_paint.get_shader_parameter(&"look_path_force")) == 1.0,
 		"a walk deck is painted as a path")
+	# The country road (LookProfile.PATH_CALM) is a road field's alone:
+	# RoadGround turns it on with set_country_road, and a walk deck, a patch
+	# and the terrain keep the shader's defaults, which are off.
+	_expect(deck_paint != null and deck_paint.get_shader_parameter(&"look_path_rim") == null
+		and deck_paint.get_shader_parameter(&"look_path_calm") == null
+		and patch_paint.get_shader_parameter(&"look_path_rim") == null
+		and terrain_paint.get_shader_parameter(&"look_path_rim") == null,
+		"a walk deck, a patch and the terrain are not country roads")
+	var field_road := LookGround.painted_source_for(deck_material, LookGround.Kind.DECK, true) as ShaderMaterial
+	if field_road != null:
+		LookGround.set_country_road(field_road)
+	_expect(field_road != null
+		and float(field_road.get_shader_parameter(&"look_path_force")) == 1.0
+		and is_equal_approx(float(field_road.get_shader_parameter(&"look_path_calm")), LookProfile.PATH_CALM)
+		and field_road.get_shader_parameter(&"look_path_mottle") == LookProfile.PATH_MOTTLE
+		and field_road.get_shader_parameter(&"look_path_damp") == LookProfile.PATH_DAMP
+		and field_road.get_shader_parameter(&"look_path_rim") == LookProfile.PATH_RIM
+		and is_equal_approx(float(field_road.get_shader_parameter(&"look_path_knee")),
+			LookProfile.PATH_COVER_KNEE),
+		"a road field's material carries the country road's grain, mottle and rim")
+	var road_ground_code := FileAccess.get_file_as_string("res://src/world/road_ground/road_ground.gd")
+	_expect(road_ground_code.count("LookGround.set_country_road(road)") == 1,
+		"RoadGround paints its road field as a country road")
+	var surface_code := FileAccess.get_file_as_string("res://src/world/look/painted_ground_surface.gdshaderinc")
+	var paint_code := FileAccess.get_file_as_string("res://src/world/look/painted_ground_paint.gdshaderinc")
+	_expect(surface_code.count("ALBEDO = look_path_edge(ALBEDO, COLOR.a, clamp(grain, -1.0, 1.0), look_ground_xz);") == 1
+		and surface_code.find("look_path_edge(") > surface_code.find("float coverage = 1.0;")
+		and surface_code.find("look_path_edge(") < surface_code.find("#ifdef LOOK_GROUND_CUTOUT")
+		and paint_code.contains("float country = look_path_force * (1.0 - paving);")
+		and paint_code.contains("float country = look_path_force * (1.0 - look_paving_at(xz));"),
+		"the road's rim is painted where the coverage is cut (the part a road field copies), "
+			+ "and the country road stops at pale paving")
+	# The region's grass green (`ground.verge_grass_pull`) is off unless a region
+	# asks for it; ground that is vegetation takes it, and so does what a meadow
+	# keeps and part of a forest floor's moss, but never stone, sand or earth.
+	_expect(float(terrain_paint.get_shader_parameter(&"look_verge_grass_pull")) == LookProfile.VERGE_GRASS_PULL
+		and LookProfile.VERGE_GRASS_PULL == 0.0
+		and terrain_paint.get_shader_parameter(&"look_grass_keep") == null
+		and paint_code.contains("float look_vegetation(vec3 colour) {")
+		and paint_code.contains("float vegetated = look_vegetation(reference) * (1.0 - stone) * min(grass_sum.a, 1.0);")
+		and paint_code.contains("painted_raw = look_paint_set(xz, grass_dx, grass_dy, look_grass_metres, 0.0);")
+		and paint_code.contains("bare_painted = look_paint_set(xz, grass_dx, grass_dy, look_bare_metres, look_bare_first);")
+		and surface_code.count("weight -= look_path_tufts(COLOR.a, look_ground_xz);") == 1
+		and paint_code.contains("look_vegetation(kept) * look_grass_keep * min(grass_sum.a, 1.0));")
+		and paint_code.contains("look_grass_yard * min(grass_sum.a, 1.0));"),
+		"the grass green is a region's choice and reaches only vegetation, meadows and forest floor")
+	var meadow_material := patch_material.duplicate() as StandardMaterial3D
+	meadow_material.albedo_color = Color("70b54b")
+	var meadow_only := LookGround.painted_source_for(meadow_material, LookGround.Kind.PATCH, true) as ShaderMaterial
+	_expect(LookGround.is_meadow(meadow_material) and meadow_only != null
+		and float(meadow_only.get_shader_parameter(&"look_grass_keep")) == 1.0
+		and patch_paint.get_shader_parameter(&"look_grass_keep") == null,
+		"a meadow takes its region's grass green on the colour it keeps; a yard patch does not")
+	# A kit lawn laid over the terrain in the region's base material
+	# (Walk_Terrain*, authored_<region>Base) is painted as the base beside it:
+	# no pale ground spared, no road looked for in its colours.
+	var base_lawn_material := terrain_material.duplicate() as StandardMaterial3D
+	base_lawn_material.resource_name = "authored_landfallBase"
+	var base_lawn_paint := LookGround.painted_source_for(base_lawn_material,
+		LookGround.kind_of("Walk_Terrain_lf_cliff_lawn_wg"), true, "landfall") as ShaderMaterial
+	var base_ground_paint := LookGround.painted_source_for(base_lawn_material.duplicate() as StandardMaterial3D,
+		LookGround.kind_of("AuthoredGround_landfallBase_landfall_07_11"), true, "landfall") as ShaderMaterial
+	var plain_ground_paint := LookGround.painted_source_for(terrain_material,
+		LookGround.Kind.TERRAIN, true, "landfall") as ShaderMaterial
+	var base_lawn_matches := base_lawn_paint != null and base_ground_paint != null and base_lawn_paint.shader == base_ground_paint.shader
+	if base_lawn_matches:
+		# What an opaque surface's paint reads (the cut's rim and opacity are a
+		# blended surface's alone).
+		for uniform_name: StringName in [&"look_pale", &"look_road_detect", &"look_yard", &"look_keep",
+				&"look_path_force", &"look_class", &"look_verge_value_green", &"look_verge_value_earth",
+				&"look_verge_saturation", &"look_verge_green_red", &"look_verge_earth_red",
+				&"look_verge_grass_pull", &"look_verge_grass_value", &"look_verge_grass_blue",
+				&"look_verge_grass_red", &"look_grass_textures", &"look_grass_metres", &"look_rock_metres",
+				&"look_rock_own", &"look_rock_own_colour", &"look_rock_stone_up", &"use_vertex_albedo",
+				&"use_vertex_alpha", &"look_local_saturation", &"look_variation"]:
+			if base_lawn_paint.get_shader_parameter(uniform_name) != base_ground_paint.get_shader_parameter(uniform_name):
+				base_lawn_matches = false
+				print("lawn differs from base at ", uniform_name)
+	_expect(LookGround.is_base_lawn(base_lawn_material) and not LookGround.is_base_lawn(terrain_material)
+		and base_lawn_matches and float(base_lawn_paint.get_shader_parameter(&"look_pale")) == 0.0
+		and float(base_lawn_paint.get_shader_parameter(&"look_road_detect")) == 0.0
+		and plain_ground_paint != null
+		and float(plain_ground_paint.get_shader_parameter(&"look_pale")) == 1.0
+		and float(plain_ground_paint.get_shader_parameter(&"look_road_detect")) == 1.0,
+		"a Walk_Terrain lawn in the region's base material is painted exactly as the base")
 	var biome_paint := biome.get_surface_override_material(0) as ShaderMaterial
 	_expect(biome_paint != null and biome_paint != biome_material
 		and biome_paint.shader != biome_material.shader
@@ -233,21 +318,122 @@ func _run() -> void:
 	var earth := isle_deck_paint.get_shader_parameter(&"look_class_texture") as Texture2D
 	_expect(earth != null and earth.get_image().has_mipmaps()
 		and float(isle_deck_paint.get_shader_parameter(&"look_class_metres"))
-			== float(LookProfile.CLASS_TEXTURES["packed_earth"]["metres"])
+			== float(LookProfile.CLASS_TEXTURES["painted_road"]["metres"])
 		and isle_paving_paint.get_shader_parameter(&"look_class_texture")
 			== LookGround.class_texture("flagstone"),
-		"Greenlight's roads take packed earth and its paving flagstone, mipmapped")
-	_expect(LookGround.class_texture("packed_earth") == earth,
+		"Greenlight's roads take the painted road tile and its paving flagstone, mipmapped")
+	_expect(LookGround.class_texture("painted_road") == earth,
 		"each class texture is built once")
+	# The painted grass: three tiles in one array, built once, with mipmaps, and
+	# handed only to a region that takes a grass green.
+	var grass_array := LookGround.grass_textures()
+	_expect(grass_array != null and grass_array == LookGround.grass_textures()
+		and grass_array.get_layers() == LookProfile.GRASS_PAINT_TEXTURES.size()
+		and grass_array.get_width() == LookProfile.GRASS_PAINT_SIZE and grass_array.has_mipmaps()
+		and LookGround.grass_metres() == Vector3(8.0, 9.5, 7.0),
+		"the painted grass tiles are one mipmapped array, built once")
+	var green_isle := LookGround.painted_source_for(terrain_material, LookGround.Kind.TERRAIN, true, "landfall") as ShaderMaterial
+	var themed_isle := LookGround.painted_source_for(terrain_material, LookGround.Kind.TERRAIN, true, "four_gates") as ShaderMaterial
+	var takes_green := float(LookProfile.ground_value("landfall", "verge_grass_pull", 0.0)) > 0.0
+	# Full painted (this test's mode) takes VERGE_GRASS_FULL of the trims;
+	# Painted ground, where they were measured, takes them whole.
+	var whole_pull := clampf(float(LookProfile.ground_value("landfall", "verge_grass_pull", 0.0)), 0.0, 1.0)
+	var whole_value := float(LookProfile.ground_value("landfall", "verge_grass_value", 1.0))
+	var full_pull := LookGround.grass_pull_of("landfall")
+	var full_value := LookGround.grass_value_of("landfall")
+	LookProfile.set_player_mode(LookProfile.Mode.PAINTED_GROUND)
+	var ground_pull := LookGround.grass_pull_of("landfall")
+	var ground_value := LookGround.grass_value_of("landfall")
+	LookProfile.set_player_mode(LookProfile.Mode.FULL_PAINTED)
+	_expect(is_equal_approx(full_pull, whole_pull * LookProfile.VERGE_GRASS_FULL.x)
+		and is_equal_approx(full_value, 1.0 + (whole_value - 1.0) * LookProfile.VERGE_GRASS_FULL.y)
+		and is_equal_approx(ground_pull, whole_pull) and is_equal_approx(ground_value, whole_value)
+		and is_equal_approx(float(green_isle.get_shader_parameter(&"look_verge_grass_pull")), full_pull),
+		"Full painted takes part of the grass green, Painted ground all of it")
+	_expect(green_isle != null and themed_isle != null
+		and (green_isle.get_shader_parameter(&"look_grass_textures") == grass_array) == takes_green
+		and ((green_isle.get_shader_parameter(&"look_grass_metres") as Vector3).x > 0.0) == takes_green
+		and themed_isle.get_shader_parameter(&"look_grass_textures") == null
+		and themed_isle.get_shader_parameter(&"look_grass_metres") == Vector3.ZERO,
+		"only a region with a grass green is handed the painted grass tiles")
+	# A region's own paint set and the paint over the rest of its verge
+	# (`ground.paint_textures`, `paint_all`, `paint_bare_textures`): off unless
+	# its trims ask, one array whatever it names, the bare set in layers 3-5.
+	_expect(themed_isle != null and themed_isle.get_shader_parameter(&"look_bare_paint") == Vector2(0.0, 1.0)
+		and themed_isle.get_shader_parameter(&"look_bare_metres") == Vector3.ZERO
+		and float(themed_isle.get_shader_parameter(&"look_paint_own")) == 0.0
+		and LookGround.paint_set_of("four_gates").is_empty() and LookGround.paint_set_of("no_such_region").is_empty()
+		and green_isle != null and (float(green_isle.get_shader_parameter(&"look_paint_own")) == 0.0
+			or LookProfile.region_value("landfall", "ground", "paint_textures", null) != null),
+		"a region that names no paint set and no paint_all draws none")
+	var one_set_problems := LookProfile.define_region("paint_one_test", {"id": "paint_one_test", "schema": 1,
+		"ground": {"verge_grass_pull": 0.8, "verge_grass_tint": [0.5, 0.4, 0.45], "paint_tint": 0.0,
+			"paint_textures": ["painted_heather", "painted_moorgrass"], "paint_all": 0.8, "paint_all_value": 1.5}})
+	var one_set := LookGround.painted_source_for(terrain_material, LookGround.Kind.TERRAIN, true, "paint_one_test") as ShaderMaterial
+	var one_array: Texture2DArray = one_set.get_shader_parameter(&"look_grass_textures") as Texture2DArray if one_set != null else null
+	var full_share := LookProfile.VERGE_GRASS_FULL
+	_expect(one_set_problems.is_empty() and one_array != null and one_array.get_layers() == 3
+		and one_array == LookGround.paint_array(["painted_heather", "painted_moorgrass", "painted_heather"])
+		and one_array != LookGround.grass_textures()
+		and one_set.get_shader_parameter(&"look_grass_metres") == Vector3(8.0, 7.0, 8.0)
+		and one_set.get_shader_parameter(&"look_bare_metres") == Vector3(8.0, 7.0, 8.0)
+		and float(one_set.get_shader_parameter(&"look_bare_first")) == 0.0
+		and float(one_set.get_shader_parameter(&"look_paint_own")) == 1.0
+		and is_equal_approx((one_set.get_shader_parameter(&"look_grass_paint") as Vector3).y, 0.0)
+		and (one_set.get_shader_parameter(&"look_bare_paint") as Vector2).is_equal_approx(
+			Vector2(0.8 * full_share.x, 1.0 + 0.5 * full_share.y)),
+		"a region's own set of two tiles fills three layers and, with paint_all, covers the rest of its verge too")
+	LookProfile.define_region("paint_two_test", {"id": "paint_two_test", "schema": 1,
+		"ground": {"verge_grass_pull": 0.9, "paint_all": 0.7, "paint_bare_textures": ["painted_fell_scree"],
+			"paint_all_shore": 3.5, "paint_all_shore_from": 2.0, "paint_all_keep": 0.75, "paint_steep": 0.3}})
+	var two_set := LookGround.painted_source_for(terrain_material, LookGround.Kind.TERRAIN, true, "paint_two_test") as ShaderMaterial
+	var two_array: Texture2DArray = two_set.get_shader_parameter(&"look_grass_textures") as Texture2DArray if two_set != null else null
+	_expect(two_array != null and two_array.get_layers() == 6 and two_array.has_mipmaps()
+		and two_set.get_shader_parameter(&"look_grass_metres") == LookGround.grass_metres()
+		and two_set.get_shader_parameter(&"look_bare_metres") == Vector3(7.0, 7.0, 7.0)
+		and float(two_set.get_shader_parameter(&"look_bare_first")) == 3.0
+		and float(two_set.get_shader_parameter(&"look_paint_own")) == 0.0,
+		"a bare set of its own rides in layers 3-5 of the same array, the grass tiles in 0-2")
+	LookProfile.define_region("paint_bare_only_test", {"id": "paint_bare_only_test", "schema": 1,
+		"ground": {"paint_all": 1.0, "paint_textures": ["painted_snow"], "paint_all_shore": 3.0}})
+	var bare_only := LookGround.painted_source_for(terrain_material, LookGround.Kind.TERRAIN, true, "paint_bare_only_test") as ShaderMaterial
+	_expect(bare_only != null and bare_only.get_shader_parameter(&"look_grass_textures") is Texture2DArray
+		and float(bare_only.get_shader_parameter(&"look_verge_grass_pull")) == 0.0
+		and (bare_only.get_shader_parameter(&"look_bare_metres") as Vector3).x == 8.0
+		and (bare_only.get_shader_parameter(&"look_bare_paint") as Vector2).x > 0.0,
+		"paint_all alone, without a grass pull, still hands the region its set")
+	# `ground.paint_all_shore`: the bare set spares the shore, off unless asked.
+	_expect(one_set.get_shader_parameter(&"look_bare_shore") == Vector2.ZERO
+		and themed_isle.get_shader_parameter(&"look_bare_shore") == Vector2.ZERO
+		and (two_set.get_shader_parameter(&"look_bare_shore") as Vector2).is_equal_approx(Vector2(2.0, 3.5))
+		and (bare_only.get_shader_parameter(&"look_bare_shore") as Vector2).is_equal_approx(
+			Vector2(3.0 - LookProfile.PAINT_ALL_SHORE_BAND, 3.0))
+		and paint_code.contains("bare *= smoothstep(look_bare_shore.x, look_bare_shore.y, height);"),
+		"the bare paint set fades out below a region's shore height, and only where its trims ask")
+	_expect(float(one_set.get_shader_parameter(&"look_bare_keep")) == 0.0
+		and is_equal_approx(float(two_set.get_shader_parameter(&"look_bare_keep")), 0.75),
+		"the bare set keeps the ground's own hue only as far as a region's trims ask")
+	_expect(float(one_set.get_shader_parameter(&"look_paint_steep")) == 1.0
+		and is_equal_approx(float(two_set.get_shader_parameter(&"look_paint_steep")), 0.3)
+		and paint_code.count("* mix(1.0, look_paint_steep, rock)") == 2,
+		"a steep rock face keeps a paint set's flat colour unless a region's trims ask for less")
+	_expect(paint_code.count("look_paint_set_flat(xz, ") == 2 and not paint_code.contains("* (1.0 - rock)"),
+		"the paint sets, laid from above, keep their colour and give up their pattern where the steep rock face is drawn")
+	var bad_sets := LookProfile.define_region("paint_bad_test", {"id": "paint_bad_test", "schema": 1,
+		"ground": {"paint_textures": ["no_such_tile"], "paint_bare_textures": ["painted_snow", "painted_snow",
+			"painted_snow", "painted_snow"], "paint_textures_forward": ["painted_snow"]}})
+	_expect(bad_sets.size() == 3 and LookGround.paint_set_of("paint_bad_test").is_empty(),
+		"an unknown tile, a fourth tile and a renderer suffix on a paint set are refused (%s)" % [bad_sets])
+	LookProfile.reload_regions()
 	var patch_detail := func(id: String) -> Variant:
 		return ((isle_patches[id] as MeshInstance3D).get_surface_override_material(0)
 			as ShaderMaterial).get_shader_parameter(&"look_class_texture")
 	var scree_paint := (isle_patches["scree"] as MeshInstance3D).get_surface_override_material(0)
 	_expect(LookGround.is_rock((isle_patches["scree"] as MeshInstance3D).mesh.surface_get_material(0))
-		and patch_detail.call("scree") == LookGround.class_texture("coastal_gravel")
+		and patch_detail.call("scree") == LookGround.class_texture("painted_scree_plain")
 		and float((scree_paint as ShaderMaterial).get_shader_parameter(&"look_class_metres"))
-			== float(LookProfile.CLASS_TEXTURES["coastal_gravel"]["metres"]),
-		"the isles' coastal gravel is rock and takes the seamless gravel")
+			== float(LookProfile.CLASS_TEXTURES["painted_scree_plain"]["metres"]),
+		"the isles' coastal gravel is rock and takes the isle's rock class tile, the hand-painted scree")
 	_expect(patch_detail.call("field") == LookGround.class_texture("tilled_soil")
 		and patch_detail.call("forest") == null,
 		"a ploughed field takes tilled soil; forest floor keeps its own moss")
@@ -570,7 +756,9 @@ func _renderer_family_checks() -> void:
 	var names := ["look_path_luma", "look_path_tint", "look_path_chroma", "look_keep_chroma",
 		"look_verge_value_green", "look_verge_value_earth", "look_verge_saturation",
 		"look_verge_green_red", "look_verge_earth_red", "look_border_path_luma",
-		"look_border_verge", "look_border_verge_earth_red"]
+		"look_border_verge", "look_border_verge_earth_red", "look_verge_grass_tint",
+		"look_verge_grass_pull", "look_verge_grass_value", "look_border_verge_grass",
+		"look_border_verge_grass_value"]
 	var same := true
 	var differs := false
 	for index: int in 2:

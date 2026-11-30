@@ -53,6 +53,35 @@ uniform float look_path_chroma = 1.0;
 uniform float look_path_detail = 1.8;
 uniform float look_path_fine_metres = 1.5;
 uniform float look_path_fine = 0.12;
+// A country road: a road field painted as a path (look_path_force), outside
+// the pale paving (LookProfile.PATH_CALM to PATH_COVER_KNEE; off at these
+// defaults, which every material but a road field's keeps:
+// LookGround.set_country_road). Its interior keeps
+// look_path_calm of the grain's power, so the texture's pebbles stop reading
+// as an even field of specks; it is mottled in broad soft patches
+// (look_path_mottle: value swing, warm/cool swing, metres across) with darker
+// damp ones (look_path_damp: share of look_path_damp_tint they take, the noise
+// level they begin at, metres across); and where its coverage runs out it has
+// a rim of that damp earth with the whole grain back (look_path_edge).
+uniform float look_path_calm = 1.0;
+uniform vec3 look_path_mottle = vec3(0.0, 0.0, 5.0);
+uniform vec3 look_path_damp = vec3(0.0, 0.6, 7.0);
+// Damp earth as a multiplier on the road's linear colour.
+uniform vec3 look_path_damp_tint = vec3(1.0);
+// Grass creeping in over the rim: clumps look_path_tuft.y metres across take
+// up to look_path_tuft.x off the coverage where it is cut, so tufts and
+// patches of the ground beneath overlap the road's edge (look_path_tufts).
+uniform vec2 look_path_tuft = vec2(0.0, 0.8);
+// How much lighter the worn middle of the road is than its sides (the inner
+// third and the half strip beside it; the coverage says no more than that).
+uniform float look_path_worn = 0.0;
+// The rim: its strength, how far in from the road's edge it ends as a share of
+// the road's half-width (look_path_inset), how far broad lobes move that
+// either way, and the lobes' size in metres.
+uniform vec4 look_path_rim = vec4(0.0, 0.4, 0.16, 3.0);
+// The coverage the exporter writes one lateral strip in from a road's edge
+// (LookProfile.PATH_COVER_KNEE): what turns a coverage into an inset.
+uniform float look_path_knee = 0.832;
 // Pale paving in continent space (min x, min z, max x, max z), for roads that
 // run through it and are painted darker than it.
 uniform vec4 look_paving_rects[8];
@@ -84,6 +113,75 @@ uniform float look_verge_green_red = 0.9;
 uniform float look_verge_earth_red = 1.0;
 uniform float look_verge_fine_metres = 4.0;
 uniform float look_verge_fine = 0.12;
+// The vegetated verge's own green (LookProfile.VERGE_GRASS_*; a region's
+// ground.verge_grass_tint, _pull and _value): ground that is vegetation by
+// its mean colour (look_vegetation: green or yellow-olive, never sand, straw,
+// earth, shingle, snow or stone) takes look_verge_grass_pull of the hue of
+// look_verge_grass_tint (a display colour; its own brightness is ignored) at
+// its own luminance times look_verge_grass_value. 0: none, the verge as its
+// other trims leave it. A meadow patch, which keeps its own colour, takes the
+// same pull on it (look_grass_keep 1) so a lawn and the ground round it are
+// one green, and a forest floor's moss look_grass_yard of it, at the square
+// root of the value: greener and a little lighter, still the darker floor.
+// The pulled green is spared the surface's chroma trim
+// (look_local_saturation): the plants it has to sit with never take one.
+uniform vec3 look_verge_grass_tint = vec3(0.41, 0.52, 0.18);
+uniform float look_verge_grass_pull = 0.0;
+uniform float look_verge_grass_value = 1.0;
+uniform float look_grass_keep = 0.0;
+uniform float look_grass_yard = 0.0;
+// The blue to green ratio (linear) where ground stops counting as vegetation
+// (it fades out over the 0.22 below it). Landfall's base terrain carries pale
+// grey-olive drifts (blue about two thirds of green) that are lawn all the
+// same; at the default they kept their own colour and stood in the pulled
+// grass as grey-blue blotches with 2 m squared outlines, the vertex colours'
+// lattice through this threshold (west gate captures, 2026-11-29).
+uniform float look_verge_grass_blue = 0.62;
+// And the red to green ratio where it begins to stop (gone 0.14 above): 1
+// keeps sand, straw and earth out. Landfall's lawn also has faintly
+// red-leading tan drifts, which the earth's red trim turned grey-teal.
+uniform float look_verge_grass_red = 1.0;
+// The painted grass: three hand-painted tiles (layers of one array), each
+// mapped in continent metres at its own repeat and turned its own way, mixed
+// by two broad masks look_grass_paint.z metres across, so no one tile's repeat
+// or slant shows over a field. What is pulled to the grass green takes
+// look_grass_paint.x of their structure (clumps, drifts, clover, a few
+// flowers), in their own colours brought look_grass_paint.y of the way to the
+// region's tint, at the ground's own luminance. look_grass_metres.x 0: none
+// (a flat tint, as the pull was before the tiles).
+uniform sampler2DArray look_grass_textures : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 look_grass_metres = vec3(0.0);
+uniform vec3 look_grass_paint = vec3(1.0, 0.15, 22.0);
+// A region's own paint set (`ground.paint_textures`: heather, snow, ash in
+// place of the grass tiles): 1 fades the tiles' structure out towards the
+// region's border, where the flat tint the neighbours blend with is left. The
+// neighbour draws other tiles, and at full strength the two sets met on the
+// border line.
+uniform float look_paint_own = 0.0;
+// The paint over the rest of the verge (`ground.paint_all`): ground that is
+// not vegetation (heath, lilac ash, snow, grey fell) takes look_bare_paint.x
+// of a set's colours at its own luminance times look_bare_paint.y. The set is
+// three layers of the same array from layer look_bare_first on (0: the
+// vegetated set itself; 3: the region's `paint_bare_textures`), at the repeats
+// look_bare_metres (x 0: none). It fades out towards the region's border.
+uniform vec2 look_bare_paint = vec2(0.0, 1.0);
+uniform vec3 look_bare_metres = vec3(0.0);
+uniform float look_bare_first = 0.0;
+// The bare set spares the shore (`ground.paint_all_shore`): none of it below
+// the continent height x (metres above the sea), all of it from y up; y not
+// above x: no shore fade. A beach in the base ground's colours is bare
+// ground too, and a heath or snow set ran down it to the waterline.
+uniform vec2 look_bare_shore = vec2(0.0);
+// How much of the ground's own hue the bare set keeps (`ground.paint_all_keep`):
+// 0 the tiles' colours, 1 only their light and dark over the region's own
+// palette.
+uniform float look_bare_keep = 0.0;
+// How much of a paint set a steep rock face keeps (`ground.paint_steep`): 1
+// the set's flat colour (look_paint_set_flat), 0 the base ground's, as
+// before paint sets. A region whose painted ground is much brighter than its
+// base needs 1 (dropping the set left unpainted facets); one whose banks
+// should stay rock-coloured beside its set takes less.
+uniform float look_paint_steep = 1.0;
 // How much of its texture's grain the verge keeps around its mean colour.
 uniform float look_verge_grain = 1.0;
 // How much of the texture's grain a steep face keeps (1: as much as flat ground). A planar-mapped detail
@@ -123,6 +221,9 @@ uniform float look_border_path_chroma[4];
 // verge_value_green, verge_value_earth, verge_saturation, verge_green_red
 uniform vec4 look_border_verge[4];
 uniform float look_border_verge_earth_red[4];
+// rgb: verge_grass_tint, a: verge_grass_pull; and verge_grass_value.
+uniform vec4 look_border_verge_grass[4];
+uniform float look_border_verge_grass_value[4];
 
 // 0 paints; 1-4 are the debug views (see look_debug_colour).
 uniform int look_debug = 0;
@@ -157,6 +258,20 @@ float look_variation_at(vec2 xz) {
 	vec2 p = xz / look_variation_metres;
 	return 0.65 * look_value_noise(p)
 		+ 0.35 * look_value_noise(p * 2.7 + vec2(13.1, 7.7)) - 0.5;
+}
+
+// Noise for a country road's patches and rim, roughly 0..1 with its mean at
+// 0.5: two octaves of value noise, turned off the axes and warped by a third.
+// Value noise cut at a level shows its lattice: plain, the damp patches and
+// the rim's tongues came out with straight axis-aligned sides, rectangles of
+// paler road between them (road captures, 2026-11-29).
+float look_path_noise(vec2 p) {
+	vec2 q = vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8);
+	q += (vec2(look_value_noise(p * 0.57 + vec2(19.1, 7.3)),
+		look_value_noise(p * 0.57 + vec2(3.3, 41.7))) - 0.5) * 1.6;
+	return 0.6 * look_value_noise(q)
+		+ 0.4 * look_value_noise(vec2(q.x * 0.6 + q.y * 0.8, q.y * 0.6 - q.x * 0.8) * 2.3
+			+ vec2(31.7, 5.3));
 }
 
 // The steep-face rock layer (LookProfile.ROCK_FACE_*; look_rock_metres 0:
@@ -230,6 +345,32 @@ uniform vec2 look_rock_stone_up = vec2(0.55, 0.4);
 // refuse the stone (y) and refuses it wholly (x).
 uniform vec2 look_rock_stone_flat = vec2(0.97, 0.85);
 uniform float look_rock_moss_hue = 0.5;
+// How much of the stone is drawn in a colour of its own instead of the
+// ground's (LookProfile.ROCK_FACE_OWN; a region's ground.rock_face_own): the
+// rock face recoloured to look_rock_own_colour (linear; all zero: the
+// texture's own mean colour), whatever the ground beside it is, spared the
+// verge's trims and the slope shade and lit like any model. 0: the stone
+// follows the ground, as look_rock_tone has it.
+uniform float look_rock_own = 0.0;
+uniform vec3 look_rock_own_colour = vec3(0.0);
+// The face at a second scale (LookProfile.ROCK_FACE_BROAD): x times the
+// repeat (0: none) over patches y metres across, at strength z.
+uniform vec3 look_rock_broad = vec3(0.0, 26.0, 0.0);
+// A slow drift of the face's value (ROCK_FACE_DRIFT): up to x either way,
+// over y metres.
+uniform vec2 look_rock_drift = vec2(0.0, 40.0);
+// The face's dark texels, its cracks and shaded planes (ROCK_FACE_CRACK): x
+// of their own hue is given up for the stone's, and their luminance against
+// the face's mean is raised to the power y (1: as painted).
+uniform vec2 look_rock_crack = vec2(0.0, 1.0);
+// The face's planes, every texel that is not a crack (ROCK_FACE_PLANE): they
+// keep x of their light and dark against the face's mean and y of their own
+// hue; a texel is wholly a crack at the relative luminance z and not one
+// from 0.2 above it.
+uniform vec3 look_rock_plane = vec3(1.0, 1.0, 0.6);
+// How much of the face's contrast rock that is not stone keeps
+// (ROCK_FACE_BANK): a grassy bank is not fluted like a cliff.
+uniform float look_rock_bank = 1.0;
 
 // The rock face's repeat in metres as drawn: the material's, or 0 where the
 // layer is off for it or at this quality.
@@ -268,6 +409,18 @@ float look_rock_stone(float smooth_up, vec2 xz) {
 
 // How much of a pixel is rock face: 0 on anything less steep than the
 // threshold, and wherever the layer is off.
+// How much of the ground's planar normal map a slope keeps on ground that
+// has the rock layer: all of it up to about 23 degrees, none from where the
+// rock face begins (look_rock_up.x). Smeared down a slope it tips texels
+// into and out of a grazing sun; cut off only where the rock is drawn, the
+// dapple stopped along facet edges just below it (Warrenmead).
+float look_rock_relief(vec3 world_normal) {
+	if (look_rock_repeat() <= 0.0) {
+		return 1.0;
+	}
+	return smoothstep(look_rock_up.x, min(look_rock_up.x + 0.2, 1.0), abs(world_normal.y));
+}
+
 float look_rock_weight(vec3 world_normal, vec2 xz) {
 	if (look_rock_repeat() <= 0.0) {
 		return 0.0;
@@ -366,6 +519,74 @@ float look_green(vec3 colour) {
 	return smoothstep(0.02, 0.12, (colour.g - max(colour.r, colour.b)) / max(colour.g, 0.0001));
 }
 
+// How much a colour (linear) is vegetation: grass green or the yellow-olive of
+// the isles' base terrain. Green has to be at least about level with red and
+// well clear of blue: sand, straw and bare earth lead red, shingle, snow and
+// stone are too grey, sea bed too blue. look_green alone misses the olive
+// (Landfall's ground, red within a tenth of its green) and that is where the
+// isles' grass is.
+float look_vegetation(vec3 colour) {
+	float green = max(colour.g, 0.0001);
+	return (1.0 - smoothstep(look_verge_grass_red, look_verge_grass_red + 0.14, colour.r / green))
+		* (1.0 - smoothstep(look_verge_grass_blue - 0.22, look_verge_grass_blue, colour.b / green));
+}
+
+// One layer of the painted grass at a tile position, over its own mean
+// luminance (so about 1 on average). The gradients are the caller's: the
+// samples are made only where grass is drawn.
+vec3 look_grass_layer(vec2 uv, vec2 uv_dx, vec2 uv_dy, float layer) {
+	vec3 mean = textureLod(look_grass_textures, vec3(0.5, 0.5, layer), 16.0).rgb;
+	return textureGrad(look_grass_textures, vec3(uv, layer), uv_dx, uv_dy).rgb
+		/ max(look_luma(mean), 0.02);
+}
+
+// A paint set at a continent position: three layers of the array from layer
+// `first` on, at the repeats `metres`, mixed by two broad masks, each at its
+// own repeat and turned its own way (the second a quarter turn, the third
+// about 37 degrees), as a colour of luminance about 1.
+vec3 look_paint_set(vec2 xz, vec2 xz_dx, vec2 xz_dy, vec3 metres, float first) {
+	vec2 mask_p = xz / look_grass_paint.z;
+	float second = smoothstep(0.44, 0.6, look_path_noise(mask_p + vec2(8.3, 71.9)));
+	float third = smoothstep(0.5, 0.66, look_path_noise(mask_p * 1.37 + vec2(55.7, 12.1)));
+	vec3 painted = look_grass_layer(xz / metres.x, xz_dx / metres.x, xz_dy / metres.x, first);
+	if (second > 0.0) {
+		float scale = 1.0 / metres.y;
+		painted = mix(painted, look_grass_layer(vec2(xz.y, -xz.x) * scale + vec2(0.31, 0.67),
+			vec2(xz_dx.y, -xz_dx.x) * scale, vec2(xz_dy.y, -xz_dy.x) * scale, first + 1.0), second);
+	}
+	if (third > 0.0) {
+		float scale = 1.0 / metres.z;
+		painted = mix(painted, look_grass_layer(
+			vec2(xz.x * 0.8 - xz.y * 0.6, xz.x * 0.6 + xz.y * 0.8) * scale + vec2(0.73, 0.19),
+			vec2(xz_dx.x * 0.8 - xz_dx.y * 0.6, xz_dx.x * 0.6 + xz_dx.y * 0.8) * scale,
+			vec2(xz_dy.x * 0.8 - xz_dy.y * 0.6, xz_dy.x * 0.6 + xz_dy.y * 0.8) * scale, first + 2.0), third);
+	}
+	return painted;
+}
+
+// The same set without its tiles' pattern: each layer's mean colour (at
+// luminance 1), mixed by the same masks. The tiles are laid from above and
+// each tuft was smeared metres down a steep bank; where the rock face is
+// drawn the set keeps its colour and gives up its pattern. Dropping the set
+// there instead left a sawtooth of unpainted facets between painted ground
+// (Ravenhead, 2026-11-30): the rock's weight follows the facets.
+vec3 look_paint_set_flat(vec2 xz, float first) {
+	vec2 mask_p = xz / look_grass_paint.z;
+	float second = smoothstep(0.44, 0.6, look_path_noise(mask_p + vec2(8.3, 71.9)));
+	float third = smoothstep(0.5, 0.66, look_path_noise(mask_p * 1.37 + vec2(55.7, 12.1)));
+	vec3 flat_colour = textureLod(look_grass_textures, vec3(0.5, 0.5, first), 16.0).rgb;
+	flat_colour /= max(look_luma(flat_colour), 0.02);
+	if (second > 0.0) {
+		vec3 layer = textureLod(look_grass_textures, vec3(0.5, 0.5, first + 1.0), 16.0).rgb;
+		flat_colour = mix(flat_colour, layer / max(look_luma(layer), 0.02), second);
+	}
+	if (third > 0.0) {
+		vec3 layer = textureLod(look_grass_textures, vec3(0.5, 0.5, first + 2.0), 16.0).rgb;
+		flat_colour = mix(flat_colour, layer / max(look_luma(layer), 0.02), third);
+	}
+	return flat_colour;
+}
+
 // The steep-face rock's mean colour as drawn on ground whose mean colour is
 // `ground` (linear, after tint and vertex colour): stone at the ground's
 // luminance times look_rock_value, keeping look_rock_hue of the rock
@@ -386,6 +607,32 @@ float look_rock_stone_share(vec3 world_normal, float smooth_up, vec2 xz) {
 	float stone = look_rock_stone(smooth_up, xz);
 	return stone > 0.0 ? stone * (1.0 - smoothstep(look_rock_stone_flat.y, look_rock_stone_flat.x,
 		abs(world_normal.y))) : 0.0;
+}
+
+// One sample of the rock face in its side projections: each by how far the
+// face points along its axis (`sides`, summing to 1), with the gradients
+// its caller took where the whole quad runs.
+vec3 look_rock_face(vec3 p, vec3 p_dx, vec3 p_dy, vec2 sides) {
+	vec3 face = vec3(0.0);
+	float taken = 0.0;
+	if (sides.x > 0.01) {
+		face += sides.x * textureGrad(look_rock_texture, vec2(p.z, -p.y),
+			vec2(p_dx.z, -p_dx.y), vec2(p_dy.z, -p_dy.y)).rgb;
+		taken += sides.x;
+	}
+	if (sides.y > 0.01) {
+		face += sides.y * textureGrad(look_rock_texture, vec2(p.x, -p.y) + vec2(0.37, 0.61),
+			vec2(p_dx.x, -p_dx.y), vec2(p_dy.x, -p_dy.y)).rgb;
+		taken += sides.y;
+	}
+	return face / max(taken, 0.0001);
+}
+
+// A broad 0..1 pattern on the face, `metres` across, in the planes the
+// face is projected in (so it does not stretch down a cliff).
+float look_rock_patch(vec3 position, vec2 sides, float metres, vec2 offset) {
+	return sides.x * look_path_noise(vec2(position.z, position.y) / metres + offset)
+		+ sides.y * look_path_noise(vec2(position.x, position.y) / metres + offset.yx);
 }
 
 // The albedo with the rock face laid over it where the face is steep, and in
@@ -423,26 +670,50 @@ vec4 look_rock_layer(vec3 albedo, inout vec3 reference, vec3 mean, vec3 tint, ve
 	// sharpened so a corner turns over a narrow band.
 	vec2 sides = pow(abs(world_normal.xz), vec2(4.0));
 	sides /= max(sides.x + sides.y, 0.0001);
-	vec3 face = vec3(0.0);
-	float taken = 0.0;
-	if (sides.x > 0.01) {
-		face += sides.x * textureGrad(look_rock_texture, vec2(p.z, -p.y),
-			vec2(p_dx.z, -p_dx.y), vec2(p_dy.z, -p_dy.y)).rgb;
-		taken += sides.x;
+	vec3 face = look_rock_face(p, p_dx, p_dy, sides);
+	// The same face at a larger scale over broad patches: one repeat over a
+	// whole sea cliff read as an even dapple from afar (Warrenmead).
+	if (look_rock_broad.x > 0.0 && look_rock_broad.z > 0.0) {
+		float broad = look_rock_broad.z * smoothstep(0.42, 0.58,
+			look_rock_patch(position, sides, look_rock_broad.y, vec2(3.7, 11.3)));
+		if (broad > 0.0) {
+			float wide = 1.0 / look_rock_broad.x;
+			face = mix(face, look_rock_face(p * wide + vec3(0.31, 0.17, 0.53), p_dx * wide, p_dy * wide,
+				sides), broad);
+		}
 	}
-	if (sides.y > 0.01) {
-		face += sides.y * textureGrad(look_rock_texture, vec2(p.x, -p.y) + vec2(0.37, 0.61),
-			vec2(p_dx.x, -p_dx.y), vec2(p_dy.x, -p_dy.y)).rgb;
-		taken += sides.y;
-	}
-	face /= max(taken, 0.0001);
 	vec3 face_mean = max(textureLod(look_rock_texture, vec2(0.5), 16.0).rgb, vec3(0.02));
+	// What the face does to the stone's colour: its texel over its mean. A
+	// texel darker than the mean (a crack, a shaded plane) gives up
+	// look_rock_crack.x of its own hue for the stone's, so a crack is the
+	// stone darker, not a blue line, and is deepened by the exponent .y.
+	vec3 detail = face / face_mean;
+	float detail_luma = max(look_luma(face) / look_luma(face_mean), 0.0001);
+	// Its planes are painted cream in the light and blue-grey in the shade:
+	// recoloured and saturated they drew an even cream-and-blue dapple over
+	// a whole cliff, so a plane keeps only part of its own hue and contrast.
+	float crack = 1.0 - smoothstep(look_rock_plane.z, look_rock_plane.z + 0.2, detail_luma);
+	float drawn_luma = mix(1.0 + (detail_luma - 1.0) * look_rock_plane.x,
+		pow(detail_luma, look_rock_crack.y), crack);
+	detail = mix(vec3(1.0), detail / detail_luma, mix(look_rock_plane.y, 1.0 - look_rock_crack.x, crack))
+		* drawn_luma;
+	// A slow drift of value across the face.
+	if (look_rock_drift.x > 0.0) {
+		detail *= 1.0 + (look_rock_patch(position, sides, look_rock_drift.y, vec2(17.9, 5.3)) - 0.5)
+			* 2.0 * look_rock_drift.x;
+	}
 	stone = cliff;
 	vec3 own_hue = face_mean / look_luma(face_mean);
 	vec3 moss = mix(mean, own_hue * look_luma(mean), look_rock_moss_hue) * look_rock_value * tint;
 	vec3 tone = look_rock_tone(reference, face_mean);
+	if (look_rock_own > 0.0) {
+		vec3 own_colour = dot(look_rock_own_colour, vec3(1.0)) > 0.0 ? look_rock_own_colour : face_mean;
+		tone = mix(tone, own_colour, look_rock_own);
+	}
 	reference = mix(reference, tone, stone);
-	return vec4(mix(albedo, face * mix(moss, tone, stone / rock) / face_mean, rock), rock);
+	float stone_share = stone / rock;
+	detail = mix(vec3(1.0), detail, mix(look_rock_bank, 1.0, stone_share));
+	return vec4(mix(albedo, detail * mix(moss, tone, stone_share), rock), rock);
 }
 
 // How far inside the pale paving a continent position is, 0..1 over
@@ -522,9 +793,13 @@ vec3 look_weights(vec3 reference, vec3 vertex_colour, float up) {
 // grain where the planar texture's streaks keep only look_verge_grain_steep.
 // stone: how much of it is that rock drawn as stone (look_rock_layer), which
 // takes none of the verge's grass trims; the mossy rock of a bank takes them.
+// height: the pixel's continent height in metres (look_bare_shore).
 vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
-		vec3 world_normal, float rock, float stone) {
+		vec3 world_normal, float rock, float stone, float height) {
 	float up = abs(world_normal.y);
+	// For the painted grass, taken here where the whole quad runs.
+	vec2 grass_dx = dFdx(xz);
+	vec2 grass_dy = dFdy(xz);
 	albedo = look_to_linear(albedo);
 	reference = look_to_linear(reference);
 	vec3 weights = look_weights(reference, vertex_colour, up);
@@ -570,7 +845,68 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	verge.r *= mix(mix(earth_red, 1.0, stone), verge_trims.w, verge_green);
 	verge *= 1.0 + (look_value_noise(xz / look_verge_fine_metres + vec2(5.3, 2.1))
 		- 0.5) * 2.0 * look_verge_fine;
-	vec3 colour = mix(verge, grained, pale);
+	// The vegetated verge's own green, faded into the neighbours' like the
+	// trims above: each side's tint counts by its pull, so a neighbour with none
+	// only weakens the pull and never drags the hue.
+	vec4 grass_own = vec4(look_verge_grass_tint, 1.0) * look_verge_grass_pull * own;
+	vec4 grass_sum = grass_own + vec4(look_border_verge_grass[0].rgb, 1.0) * look_border_verge_grass[0].a * border.x
+		+ vec4(look_border_verge_grass[1].rgb, 1.0) * look_border_verge_grass[1].a * border.y
+		+ vec4(look_border_verge_grass[2].rgb, 1.0) * look_border_verge_grass[2].a * border.z
+		+ vec4(look_border_verge_grass[3].rgb, 1.0) * look_border_verge_grass[3].a * border.w;
+	vec3 grass_hue = vec3(0.0);
+	float grass_value = 1.0;
+	// How far inside its own region the pixel is: 1, down to 0 on the border
+	// line and beyond it (where a region's own tiles give way).
+	float inside = clamp(own * 2.0 - 1.0, 0.0, 1.0);
+	vec3 painted_raw = vec3(1.0);
+	bool painted_taken = false;
+	float grass_chroma = 1.0 / max(look_local_saturation, 0.5);
+	if (grass_sum.a > 0.0) {
+		grass_value = look_verge_grass_value * own + dot(border, vec4(
+			look_border_verge_grass_value[0], look_border_verge_grass_value[1],
+			look_border_verge_grass_value[2], look_border_verge_grass_value[3]));
+		grass_hue = look_tint(grass_sum.rgb / grass_sum.a, 1.0);
+		float vegetated = look_vegetation(reference) * (1.0 - stone) * min(grass_sum.a, 1.0);
+		// The painted tiles, where anything here takes the grass green: the
+		// verge, a meadow's kept colour, a forest floor's moss.
+		if (look_grass_metres.x > 0.0 && (vegetated > 0.0 || look_grass_keep > 0.0 || look_grass_yard > 0.0)) {
+			painted_raw = look_paint_set(xz, grass_dx, grass_dy, look_grass_metres, 0.0);
+			if (rock > 0.0) {
+				painted_raw = mix(painted_raw, look_paint_set_flat(xz, 0.0), rock);
+			}
+			painted_taken = true;
+			vec3 painted = mix(painted_raw, grass_hue * look_luma(painted_raw), look_grass_paint.y);
+			grass_hue = mix(grass_hue, painted, look_grass_paint.x * mix(1.0, inside, look_paint_own)
+				* mix(1.0, look_paint_steep, rock));
+		}
+		verge = mix(verge, look_saturate(grass_hue * look_luma(verge) * grass_value, grass_chroma),
+			vegetated);
+	}
+	// The rest of the verge in a paint set of its own (`ground.paint_all`).
+	if (look_bare_paint.x > 0.0 && look_bare_metres.x > 0.0) {
+		float bare = look_bare_paint.x * inside * (1.0 - look_vegetation(reference)) * (1.0 - stone)
+			* mix(1.0, look_paint_steep, rock);
+		if (look_bare_shore.y > look_bare_shore.x) {
+			bare *= smoothstep(look_bare_shore.x, look_bare_shore.y, height);
+		}
+		if (bare > 0.0) {
+			vec3 bare_painted = painted_raw;
+			if (look_bare_first > 0.5 || !painted_taken) {
+				bare_painted = look_paint_set(xz, grass_dx, grass_dy, look_bare_metres, look_bare_first);
+				if (rock > 0.0) {
+					bare_painted = mix(bare_painted, look_paint_set_flat(xz, look_bare_first), rock);
+				}
+			}
+			bare_painted = mix(bare_painted, verge / max(look_luma(verge), 0.0001) * look_luma(bare_painted),
+				look_bare_keep);
+			verge = mix(verge, look_saturate(bare_painted * look_luma(verge) * look_bare_paint.y,
+				grass_chroma), bare);
+		}
+	}
+	// Stone in its own colour is spared the verge's trims, as pale ground is,
+	// and the surface's chroma trim, as the kit's stone beside it is.
+	float own_stone = stone * look_rock_own;
+	vec3 colour = mix(mix(verge, grained, pale), look_saturate(grained, grass_chroma), own_stone);
 
 	// Gold, a little darker and richer so the tone curve keeps it gold. Told
 	// by hue and chroma, not by the pale weight: Lantern Reach's trail sits
@@ -591,9 +927,19 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 
 	// Yards keep their own colour and lift a little.
 	float yard_lift = clamp(look_yard_luma / luma, 1.0, look_yard_lift_max);
-	colour = mix(colour, look_saturate(albedo * yard_lift, look_yard_saturation), yard);
+	vec3 yard_colour = look_saturate(albedo * yard_lift, look_yard_saturation);
+	if (look_grass_yard > 0.0 && grass_sum.a > 0.0) {
+		yard_colour = mix(yard_colour, look_saturate(grass_hue * look_luma(yard_colour)
+			* sqrt(max(grass_value, 0.0)), grass_chroma), look_grass_yard * min(grass_sum.a, 1.0));
+	}
+	colour = mix(colour, yard_colour, yard);
 	vec3 kept = max(reference + (albedo - reference) * look_keep_grain, vec3(0.0));
-	colour = mix(colour, look_saturate(kept * look_keep_tint, look_keep_chroma), look_keep);
+	kept = look_saturate(kept * look_keep_tint, look_keep_chroma);
+	if (look_grass_keep > 0.0 && grass_sum.a > 0.0) {
+		kept = mix(kept, look_saturate(grass_hue * look_luma(kept), grass_chroma),
+			look_vegetation(kept) * look_grass_keep * min(grass_sum.a, 1.0));
+	}
+	colour = mix(colour, kept, look_keep);
 
 	// Paths: a set value and hue, the texture's grain, a fine mottle; darker
 	// than the paving where they run through it. A yard inside the paving (a
@@ -602,12 +948,27 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	float paving = look_paving_at(xz);
 	float target = min(mix(path_luma, look_paving_luma, paving),
 		luma * look_path_lift_max);
-	float grain = pow(max(look_luma(albedo) / luma, 0.0), look_path_detail);
+	// A country road (a road field painted as a path, outside the paving) calms
+	// its grain and is mottled in broad patches instead; see look_path_calm.
+	float country = look_path_force * (1.0 - paving);
+	float grain = pow(max(look_luma(albedo) / luma, 0.0),
+		look_path_detail * mix(1.0, look_path_calm, country));
 	float fine = 1.0 + (look_value_noise(xz / look_path_fine_metres + vec2(3.7, 1.9))
 		- 0.5) * 2.0 * look_path_fine;
 	vec3 tint = mix(look_tint(path_tint, path_chroma * look_renderer_chroma()),
 		look_tint(look_paving_tint, look_paving_chroma * look_renderer_chroma()), paving);
-	colour = mix(colour, tint * target * grain * fine, max(path, yard * paving));
+	vec3 path_colour = tint * target * grain * fine;
+	if (country > 0.0 && look_path_mottle.x + look_path_mottle.y + look_path_damp.x > 0.0) {
+		float mottle = look_path_noise(xz / look_path_mottle.z + vec2(17.3, 9.1)) - 0.5;
+		// Bright patches warmer, dark ones cooler, as the variation's are.
+		vec3 worn = path_colour * (1.0 + mottle * 2.0 * look_path_mottle.x)
+			* (vec3(1.0) + vec3(mottle, 0.0, -mottle) * 2.0 * look_path_mottle.y);
+		float damp = smoothstep(look_path_damp.y, look_path_damp.y + 0.16,
+			look_path_noise(xz / look_path_damp.z + vec2(51.7, 13.3))) * look_path_damp.x;
+		worn = mix(worn, worn * look_path_damp_tint, damp);
+		path_colour = mix(path_colour, worn, country);
+	}
+	colour = mix(colour, path_colour, max(path, yard * paving));
 
 	float variation = look_variation_at(xz)
 		* mix(1.0, look_path_variation_share, max(path, max(yard, pale) * 0.5));
@@ -622,14 +983,79 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	float level = smoothstep(look_slope_up.y, look_slope_up.x, up) * (1.0 - stone);
 	float sunward = clamp(dot(world_normal.xz, look_sun_heading)
 		/ max(length(world_normal.xz), 0.0001), 0.0, 1.0);
-	colour *= mix(look_slope_shade, 1.0, max(level, sunward));
+	colour *= mix(look_slope_shade, 1.0, max(max(level, sunward), own_stone));
 	return look_from_linear(look_saturate(colour * look_surface_tint, look_local_saturation));
 }
 
 // look_paint_rock without the rock layer: the biome blend's splice
-// (LookGround.BIOME_PAINTED_LINE) and any surface without it.
+// (LookGround.BIOME_PAINTED_LINE) and any surface without it. It hands a
+// height above any shore: the splice has no bare paint set to fade.
 vec3 look_paint(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz, vec3 world_normal) {
-	return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0);
+	return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0, 1.0e6);
+}
+
+// How far in from a road's edge a coverage is, as a share of the road's
+// half-width: the exporter's ribbon has six lateral strips and writes 0 on the
+// edge, look_path_knee one strip in (a third of the half-width) and 1 from two
+// strips in, linear between; so 0 to 2/3, and 2/3 anywhere further in (the
+// middle third of the road carries no more than "inside").
+float look_path_inset(float cover) {
+	return cover < look_path_knee ? cover / (3.0 * look_path_knee)
+		: (1.0 + (cover - look_path_knee) / max(1.0 - look_path_knee, 0.0001)) / 3.0;
+}
+
+// A country road's edge, over its paint (painted_ground_surface.gdshaderinc
+// calls it where it cuts the coverage; `painted` is look_paint_rock's answer,
+// `cover` the raw coverage, `grain` the texel's luminance relative to its
+// texture's mean, less one). Inside the cut the road ends in a rim of damp
+// earth (look_path_damp_tint) whose inner outline wanders in broad lobes and
+// breaks up along the grain, so it is a broken, tongued band and not an even
+// stripe; and the grain the interior gave up (look_path_calm) comes back
+// towards it, pebbles gathered at the road's sides. Nothing outside a country
+// road is touched: paving, a deck its region paints as ground, a patch.
+vec3 look_path_edge(vec3 painted, float cover, float grain, vec2 xz) {
+	if (look_path_force <= 0.0 || look_path_rim.x <= 0.0) {
+		return painted;
+	}
+	float country = look_path_force * (1.0 - look_paving_at(xz));
+	if (country <= 0.0) {
+		return painted;
+	}
+	float inset = look_path_inset(cover);
+	// The worn middle, lighter: all the coverage can say of it.
+	float worn = 1.0 + smoothstep(0.42, 0.667, inset) * look_path_worn * country;
+	if (cover >= 0.998) {
+		return look_from_linear(look_to_linear(painted) * worn);
+	}
+	float lobe = look_path_noise(xz / look_path_rim.w + vec2(11.9, 47.3)) - 0.5;
+	// Never past 0.62: beyond 2/3 the coverage says nothing more, and a rim
+	// that reached it would flood the middle of the road.
+	float inner = min(look_path_rim.y + lobe * 2.0 * look_path_rim.z, 0.62);
+	float ragged = inset + grain * 0.04
+		+ (look_value_noise(xz / 0.7 + vec2(9.7, 61.1)) - 0.5) * 0.05;
+	float rim = (1.0 - smoothstep(inner - 0.025, inner + 0.025, ragged)) * look_path_rim.x;
+	vec3 colour = look_to_linear(painted);
+	float beside = (1.0 - smoothstep(inner, inner + 0.16, inset)) * min(look_path_rim.x, 1.0);
+	colour *= pow(max(1.0 + grain, 0.05), look_path_detail * (1.0 - look_path_calm) * beside * country);
+	colour = mix(colour, colour * look_path_damp_tint, rim * country);
+	return look_from_linear(colour * worn);
+}
+
+// Grass creeping in over a country road's edge: what clumps take off the
+// coverage before it is cut (painted_ground_surface.gdshaderinc), most at the
+// cut and none beyond the rim's reach, so tufts and patches of the ground
+// beneath stand in the rim and the road's edge is broken by grass, not only
+// by its own lobes. Nothing on any other surface.
+float look_path_tufts(float cover, vec2 xz) {
+	if (look_path_force <= 0.0 || look_path_tuft.x <= 0.0 || cover >= look_path_knee) {
+		return 0.0;
+	}
+	float reach = 1.0 - smoothstep(0.17, look_path_rim.y + 0.06, look_path_inset(cover));
+	if (reach <= 0.0) {
+		return 0.0;
+	}
+	float clump = smoothstep(0.5, 0.7, look_path_noise(xz / look_path_tuft.y + vec2(63.1, 21.7)));
+	return clump * reach * look_path_tuft.x * look_path_force * (1.0 - look_paving_at(xz));
 }
 
 // What the debug views draw as emission (ALBEDO is black): 1, the class as

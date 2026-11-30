@@ -170,16 +170,16 @@ void fragment() {
 	// translation.
 	float look_stone = 0.0;
 	float look_smooth_up = use_vertex_alpha ? 1.0 : COLOR.a;
+	float look_ground_height = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - MODEL_MATRIX[3].y;
 	vec4 look_rock_sample = look_rock_layer(albedo, reference, texel_mean, look_rock_tint, world_normal,
-		look_smooth_up, vec3(look_ground_xz.x, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - MODEL_MATRIX[3].y,
-			look_ground_xz.y), look_stone);
+		look_smooth_up, vec3(look_ground_xz.x, look_ground_height, look_ground_xz.y), look_stone);
 	albedo = look_rock_sample.rgb;
 	if (look_debug > 0) {
 		ALBEDO = vec3(0.0);
 		EMISSION = look_debug_colour(reference, vertex_colour, look_ground_xz);
 	} else {
 		ALBEDO = look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,
-			look_rock_sample.a, look_stone);
+			look_rock_sample.a, look_stone, look_ground_height);
 	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
@@ -187,6 +187,12 @@ void fragment() {
 	if (has_normal_texture) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;
+		// The ground's normal map is laid from above like its albedo: smeared
+		// down a steep face it tips single texels into and out of a grazing
+		// sun, a cream-and-blue dapple over a whole slope (Warrenmead's sea
+		// cliffs). The rock face is drawn without it. (A second assignment, not
+		// a changed first one: road_ground's compositor anchors on that line.)
+		NORMAL_MAP_DEPTH = normal_scale * (1.0 - look_rock_sample.a) * look_rock_relief(world_normal);
 	}
 #ifdef LOOK_GROUND_ALPHA
 	if (look_fade_cut(VERTEX, VIEW_MATRIX, PROJECTION_MATRIX, FRAGCOORD.xy)) {
@@ -203,11 +209,15 @@ void fragment() {
 			- 0.5) * 2.0 * look_rim.z + lobe * 2.0 * look_rim_lobe.x
 			+ clamp(grain, -1.0, 1.0) * look_rim_grain)
 			* look_steep_keep(look_rim_steep, world_normal, look_ground_xz);
+		// Grass creeping in over a country road's edge.
+		weight -= look_path_tufts(COLOR.a, look_ground_xz);
 		coverage = smoothstep(look_rim.x - look_rim.y, look_rim.x + look_rim.y, weight);
 		if (look_debug == 0) {
 			band = mix(look_edge_band, look_edge_band_paving,
 					look_paving_at(look_ground_xz)) * (1.0 - coverage)
 				* smoothstep(look_edge_band_from, look_edge_band_from + 0.1, weight);
+			// A country road's damp-earth rim and the pebbles gathered along it.
+			ALBEDO = look_path_edge(ALBEDO, COLOR.a, clamp(grain, -1.0, 1.0), look_ground_xz);
 		}
 	}
 	float covered = texel.a * albedo_color.a * coverage * look_opacity;

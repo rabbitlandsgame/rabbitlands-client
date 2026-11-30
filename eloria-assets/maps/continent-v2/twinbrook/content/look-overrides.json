@@ -1,5 +1,5 @@
 {
- "about": "Amberwood look (audit 2026-10-20): ochre-tan woodland lanes. Amberwood (Landfall A3 retheme, owner-approved 2026-10-19): autumn amber grass from the Nymara Amberwood look. Earlier: Twinbrook identity (mossy brookwood; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py.. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views.",
+ "about": "Amberwood look (audit 2026-10-20): ochre-tan woodland lanes. Amberwood (Landfall A3 retheme, owner-approved 2026-10-19): autumn amber grass from the Nymara Amberwood look. Earlier: Twinbrook identity (mossy brookwood; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py.. Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): roads take the hand-painted road tile (class_textures.deck painted_road). Isle quality pass (agent B, 2026-11-30): the amber ground takes the isle's own painted set (amber leaf floor and amber grass, paint_bare_textures, keeping 0.3 of its own hue) and the green meadows by the Landfall and eastern borders take the painted grass, so the border blend the base colours carry stays; judged on before/after frames. Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
  "grass": {
   "root": [
    0.13,
@@ -20,10 +20,10 @@
    0.6
   ],
   "class_textures": {
-   "deck": "packed_earth",
+   "deck": "painted_road",
    "paving": "flagstone",
-   "sand": "beach_sand",
-   "rock": "coastal_gravel",
+   "sand": "painted_beach_sand",
+   "rock": "painted_scree_plain",
    "soil": "tilled_soil"
   },
   "path_tint_forward": [
@@ -34,7 +34,21 @@
   "path_luma_forward": 0.12,
   "verge_value_green_forward": 0.68,
   "verge_value_earth_forward": 0.86,
-  "verge_saturation_forward": 1.12
+  "verge_saturation_forward": 1.12,
+  "paint_bare_textures": [
+   "painted_amberfloor",
+   "painted_ambergrass"
+  ],
+  "paint_all_forward": 0.7,
+  "paint_all_value_forward": 1.0,
+  "paint_all_keep_forward": 0.3,
+  "verge_grass_tint_forward": [
+   0.44,
+   0.53,
+   0.14
+  ],
+  "verge_grass_pull_forward": 0.6,
+  "verge_grass_value_forward": 1.4
  },
  "sky": {
   "haze_warmth_forward": 0.04

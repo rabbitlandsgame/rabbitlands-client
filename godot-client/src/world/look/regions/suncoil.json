@@ -27,14 +27,30 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
 		"verge_value_green_forward": 0.68,
-		"verge_green_red_forward": 0.55
+		"verge_green_red_forward": 0.55,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.85,
+		"verge_grass_value_forward": 2.3,
+		"verge_grass_blue_forward": 0.85,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.56,
+			0.54,
+			0.47
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"verge_grass_red_forward": 0.85
 	},
 	"grass": {
 		"root": [
@@ -104,7 +120,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/suncoil/content/look-overrides.json",
-			"sha256": "d4e8bc68161e28d1c67cc2be30eee09c2c6d97a6ab847d6e1da512e7359edd5a"
+			"sha256": "f1805ae97080876509c6896f82974e71052991d28ab0accf14d7b28d40f877d5"
 		}
 	},
 	"grade": {

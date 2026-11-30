@@ -135,6 +135,9 @@ static func rebind(root: Node, manifest: WorldManifest) -> Dictionary:
 	if road == null:
 		return _error("road_painted_source")
 	road.set_shader_parameter(&"look_sun_heading", heading)
+	# A road field's roads are country roads (LookProfile.PATH_CALM).
+	if painted:
+		LookGround.set_country_road(road)
 	var cache: Dictionary = {}
 	var ready: Array[Dictionary] = []
 	for item: Dictionary in source_targets:

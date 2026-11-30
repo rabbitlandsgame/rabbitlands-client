@@ -1,5 +1,5 @@
 {
- "about": "Boarsend identity (oak and chestnut wildwood; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views.",
+ "about": "Boarsend identity (oak and chestnut wildwood; owner-approved biome map, 2026-10-14). Merged over the derived palette by publish_look.py. Continent exterior pass (2026-11-28): a lighter, richer verge and wildflower drifts, judged on before/after frames of this isle's play views. Tone pass (2026-11-29): the ground's grass green pulled to the cliff turf's tone and painted with the hand-painted grass tiles (verge_grass_*), measured in default-look frames against the regenerated plants. Cliffs drawn as pale limestone in a colour of their own (rock_face_own, rock_face_colour) instead of following the ground's luminance. Roads take the hand-painted road tile (class_textures.deck painted_road). Painted ground drifts (agent A, 2026-11-29): patches whose id contains painted (leaf litter under the wood) keep their own hand-painted tile (keep_patches). Sand patches take the hand-painted beach sand tile (class_textures.sand painted_beach_sand; lead's decision 2026-11-30 from in-game pairs). Paint set (agent A, 2026-11-30, trial run agentA-look-t1): the brown wildwood floor takes the hand-painted leaf litter (paint_all, paint_bare_textures); beaches up to 4 m above the sea keep their sand (paint_all_shore). 03:35: the leaf litter keeps 0.35 of the floor's own hue. Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain). agentA 04:40: paint_all keep 0.35 -> 0.6 (the leaf litter's green tufts repeated in rows on open slopes; woods keep the full colours through the painted-litter patches). Lead's instruction 04:52: the cliff tile repeats at 12 m here (the look owner's accepted cliff frames were taken at 12 m).",
  "grass": {
   "root": [
    0.1,
@@ -20,15 +20,40 @@
    0.55
   ],
   "class_textures": {
-   "deck": "packed_earth",
+   "deck": "painted_road",
    "paving": "flagstone",
-   "sand": "beach_sand",
-   "rock": "coastal_gravel",
+   "sand": "painted_beach_sand",
+   "rock": "painted_scree_plain",
    "soil": "tilled_soil"
   },
   "verge_value_green_forward": 0.68,
   "verge_value_earth_forward": 0.86,
   "verge_saturation_forward": 1.05,
-  "verge_green_red_forward": 0.6
+  "verge_green_red_forward": 0.6,
+  "verge_grass_tint_forward": [
+   0.44,
+   0.53,
+   0.14
+  ],
+  "verge_grass_pull_forward": 0.9,
+  "verge_grass_value_forward": 2.0,
+  "rock_face_own_forward": 1.0,
+  "rock_face_colour_forward": [
+   0.64,
+   0.57,
+   0.46
+  ],
+  "rock_face_stone_from_forward": 0.62,
+  "keep_patches": [
+   "painted"
+  ],
+  "paint_all_forward": 0.8,
+  "paint_bare_textures": [
+   "painted_leaf_litter"
+  ],
+  "paint_all_shore_forward": 6.0,
+  "paint_all_shore_from_forward": 4.0,
+  "paint_all_keep_forward": 0.6,
+  "rock_face_metres": 12
  }
 }

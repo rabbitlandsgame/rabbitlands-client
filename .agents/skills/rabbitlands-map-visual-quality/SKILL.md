@@ -54,6 +54,10 @@ distance) to a JSON file and turn them into trailer-camera shots with
 | Edges too crisp or straight within the authored blend; dark outlines on roads | Look constants in `godot-client/src/world/look/look_profile.gd` (`*_RIM`, `*_RIM_LOBE`, `RIM_LOBE_METRES`, `EDGE_BAND`) | Runtime only, all maps |
 | A surface has no structure, or the wrong family (wall masonry as paving) | Runtime class texture: `ground.class_textures` in the map's look overrides | Runtime only, per map |
 | An opaque kit deck (paving drawn as a kit piece) ends on its raw mesh edge | `ground.kit_paving` in the map's look overrides | Runtime only, per map |
+| Ground grass sits off the plants' and cliff turf's green (too dark, grey or blue) | `ground.verge_grass_tint`, `_pull`, `_value` in the map's look overrides: only vegetation is pulled, sand, earth and stone keep their colour | Runtime only, per map |
+| Terrain cliffs draw dark under dark grass, or the wrong stone for the isle | `ground.rock_face_own`, `rock_face_colour`, `rock_face_stone_from` in the map's look overrides | Runtime only, per map |
+| An isle's ground should read as its own biome (heath, snow, steppe, forest floor), not recoloured grass | A paint set: `ground.paint_textures` (one to three hand-painted tiles), `paint_tint`, and `paint_all` for ground that is not vegetation (`paint_bare_textures`, `paint_all_value`, `paint_all_keep` to keep the isle's own hue, `paint_all_shore` to spare beaches, `paint_steep` for steep banks); keys and tile names in `godot-client/src/world/look/regions/README.md` | Runtime only, per map |
+| A cliff reads as an even dapple, or ruled blue lines | Not a per-map lever: the terrain cliff face is one hand-painted tile drawn at two scales with neutral cracks (`ROCK_FACE_*` in `look_profile.gd`); the ground's normal map is not drawn on rock faces. Per map only `ground.rock_face_metres` (the tile's repeat). A cream-and-blue dapple on a sun-grazed slope was the ground normal map, not the cliff texture: check what layer a pattern belongs to (does it follow the tile's repeat?) before tuning the tile | Runtime only, all maps |
 | A patch is a primitive shape; its blend is too narrow; a texture needs to belong to the authored design | Edit the scene's `Ground/Regions` and surfaces | Republish |
 | A road jogs, kinks or hairpins | Edit the scene's `Roads`; re-grade for hairpins | Republish, owner confirmation for reroutes |
 
@@ -115,8 +119,9 @@ gets hard, is in `references/edge-pipeline.md`. Read it before changing a consta
 
 - Re-take every audit view after the change: same views, same hour, one GPU job at a
   time.
-- Look constants apply to every map, so check one map outside the change too (a
-  Nymara region).
+- Look constants apply to every map, so check one served isle outside the change too (a
+  themed isle that should not move, such as Stagheath or Saltsound). The old continent's
+  Nymara maps are not served and are not checked (owner, 2026-11-29).
 - Keep the before/after sheets with the change.
 - Write down anything the next person needs, such as a constant's measured effect or
   a rejected setting, as a comment beside the constant.

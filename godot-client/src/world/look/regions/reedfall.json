@@ -27,14 +27,30 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
 		"verge_value_green_forward": 0.68,
-		"verge_green_red_forward": 0.55
+		"verge_green_red_forward": 0.55,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.9,
+		"verge_grass_value_forward": 2.0,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.74,
+			0.65,
+			0.54
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"verge_grass_blue_forward": 0.72,
+		"verge_grass_red_forward": 1.0
 	},
 	"grass": {
 		"root": [
@@ -108,7 +124,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/reedfall/content/look-overrides.json",
-			"sha256": "b07cd94ba68334f1b9b033a3bceb825631fd53ca33d1c6bfe48f3e578064c11e"
+			"sha256": "331119344339dd6ee0eee59ba19c2b3551028799b30c4fd77a503d8e95695625"
 		}
 	},
 	"grade": {

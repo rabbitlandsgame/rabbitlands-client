@@ -8,8 +8,8 @@
 			0.72,
 			0.53
 		],
-		"path_chroma_forward": 1.35,
-		"meadow_value_forward": 0.76,
+		"path_chroma_forward": 1.7,
+		"meadow_value_forward": 1.05,
 		"meadow_chroma_forward": 0.95,
 		"meadow_tint_forward": [
 			0.72,
@@ -27,10 +27,10 @@
 		"verge_grain_forward": 1.0,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
-			"deck": "packed_earth",
+			"deck": "painted_road",
 			"paving": "flagstone",
-			"sand": "beach_sand",
-			"rock": "coastal_gravel",
+			"sand": "painted_beach_sand",
+			"rock": "painted_scree_plain",
 			"soil": "tilled_soil"
 		},
 		"kit_paving": [
@@ -38,7 +38,23 @@
 		],
 		"verge_value_green_forward": 0.7,
 		"verge_green_red_forward": 0.5,
-		"verge_earth_red_forward": 0.62
+		"verge_earth_red_forward": 0.62,
+		"verge_grass_tint_forward": [
+			0.44,
+			0.53,
+			0.14
+		],
+		"verge_grass_pull_forward": 0.9,
+		"verge_grass_value_forward": 2.2,
+		"rock_face_own_forward": 1.0,
+		"rock_face_colour_forward": [
+			0.73,
+			0.65,
+			0.57
+		],
+		"rock_face_stone_from_forward": 0.62,
+		"verge_grass_blue_forward": 1.25,
+		"verge_grass_red_forward": 1.1
 	},
 	"grass": {
 		"root": [
@@ -117,7 +133,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/landfall/content/look-overrides.json",
-			"sha256": "01bc403a3fe416932f223682e552a95e779046c406023f61cf731e6dd98beed8"
+			"sha256": "2c473d9972c750b7cbfe7aa853a351e495e40ec03e2af2f532a7f7e7dd8e08b0"
 		}
 	},
 	"grade": {

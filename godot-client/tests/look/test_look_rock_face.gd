@@ -76,6 +76,16 @@ func _check_constants() -> void:
 		"the rock face texture loads")
 	var metres := float((entry as Dictionary)["metres"]) if entry is Dictionary else 0.0
 	_expect(metres >= 4.0 and metres <= 16.0, "the rock face repeats every 4-16 m (%.1f)" % metres)
+	# A region may name its own repeat (`ground.rock_face_metres`).
+	LookProfile.define_region("rock_metres_test", {"id": "rock_metres_test", "schema": 1,
+		"ground": {"rock_face_metres": 12.0}})
+	LookProfile.define_region("rock_off_test", {"id": "rock_off_test", "schema": 1,
+		"ground": {"rock_face": 0.0, "rock_face_metres": 12.0}})
+	_expect(is_equal_approx(LookGround.rock_face_metres("rock_metres_test"), 12.0)
+		and is_equal_approx(LookGround.rock_face_metres("four_gates"), metres)
+		and LookGround.rock_face_metres("rock_off_test") == 0.0,
+		"a region's own rock face repeat is used, and never switches a region's layer back on")
+	LookProfile.reload_regions()
 	var up := LookProfile.ROCK_FACE_UP
 	var wobble := LookProfile.ROCK_FACE_WOBBLE
 	_expect(up.x > up.y, "the rock begins on gentler ground (up %.2f) than it is whole (%.2f)"
@@ -174,12 +184,52 @@ func _check_selection() -> void:
 		and (terrain as ShaderMaterial).has_meta(LookGround.ROCK_META),
 		"opaque terrain takes the rock face at its repeat")
 	var painted_terrain := terrain as ShaderMaterial
-	_expect(painted_terrain != null
-		and painted_terrain.get_shader_parameter(&"look_rock_stone_up") == LookProfile.ROCK_FACE_STONE_UP
+	# A region that names nothing of its own (Four Gates) takes the constants;
+	# one may move where its stone begins (`ground.rock_face_stone_from`,
+	# Landfall), and the band keeps its width.
+	var plain_terrain := LookGround.painted_source_for(_standard(BaseMaterial3D.TRANSPARENCY_DISABLED),
+		LookGround.Kind.TERRAIN, true, "four_gates") as ShaderMaterial
+	var own_up: Variant = painted_terrain.get_shader_parameter(&"look_rock_stone_up") if painted_terrain != null else null
+	_expect(painted_terrain != null and plain_terrain != null
+		and plain_terrain.get_shader_parameter(&"look_rock_stone_up") == LookProfile.ROCK_FACE_STONE_UP
+		and own_up is Vector2 and is_equal_approx((own_up as Vector2).x - (own_up as Vector2).y,
+			LookProfile.ROCK_FACE_STONE_UP.x - LookProfile.ROCK_FACE_STONE_UP.y)
 		and painted_terrain.get_shader_parameter(&"look_rock_stone_flat") == LookProfile.ROCK_FACE_STONE_FLAT
 		and is_equal_approx(float(painted_terrain.get_shader_parameter(&"look_rock_moss_hue")),
 			LookProfile.ROCK_FACE_MOSS_HUE),
 		"opaque terrain takes the stone's thresholds and the moss's hue share")
+	# The face's second scale, drift, neutral cracks and calmer banks.
+	_expect(painted_terrain != null
+		and painted_terrain.get_shader_parameter(&"look_rock_broad") == LookProfile.ROCK_FACE_BROAD
+		and painted_terrain.get_shader_parameter(&"look_rock_drift") == LookProfile.ROCK_FACE_DRIFT
+		and painted_terrain.get_shader_parameter(&"look_rock_crack") == LookProfile.ROCK_FACE_CRACK
+		and painted_terrain.get_shader_parameter(&"look_rock_plane") == LookProfile.ROCK_FACE_PLANE
+		and LookProfile.ROCK_FACE_PLANE.x > 0.0 and LookProfile.ROCK_FACE_PLANE.x <= 1.0
+		and LookProfile.ROCK_FACE_PLANE.y >= 0.0 and LookProfile.ROCK_FACE_PLANE.y <= 1.0
+		and is_equal_approx(float(painted_terrain.get_shader_parameter(&"look_rock_bank")), LookProfile.ROCK_FACE_BANK)
+		and LookProfile.ROCK_FACE_BROAD.x > 1.0 and LookProfile.ROCK_FACE_BROAD.z <= 1.0
+		and LookProfile.ROCK_FACE_CRACK.x >= 0.0 and LookProfile.ROCK_FACE_CRACK.x <= 1.0
+		and LookProfile.ROCK_FACE_CRACK.y >= 1.0 and LookProfile.ROCK_FACE_BANK > 0.0
+		and LookProfile.ROCK_FACE_BANK <= 1.0 and LookProfile.ROCK_FACE_DRIFT.x < 0.5,
+		"the rock face is handed its second scale, value drift, crack and bank constants")
+	_expect(FileAccess.get_file_as_string("res://src/world/look/painted_ground_surface.gdshaderinc").contains(
+		"NORMAL_MAP_DEPTH = normal_scale * (1.0 - look_rock_sample.a) * look_rock_relief(world_normal);"),
+		"the ground's planar normal map gives way where the rock face is drawn")
+	# Stone in a colour of its own is a region's choice: off by default, and
+	# its colour arrives linear (black: the rock face's own mean).
+	var own_colour: Variant = painted_terrain.get_shader_parameter(&"look_rock_own_colour") if painted_terrain != null else null
+	var own_share := float(painted_terrain.get_shader_parameter(&"look_rock_own")) if painted_terrain != null else -1.0
+	_expect(plain_terrain != null and float(plain_terrain.get_shader_parameter(&"look_rock_own")) == 0.0
+		and plain_terrain.get_shader_parameter(&"look_rock_own_colour") == Vector3.ZERO
+		and own_share >= 0.0 and own_share <= 1.0 and own_colour is Vector3
+		and (own_share == 0.0 or ((own_colour as Vector3).x > 0.0 and (own_colour as Vector3).x < 1.0)),
+		"stone follows the ground unless its region names a stone of its own")
+	var paint_text := FileAccess.get_file_as_string("res://src/world/look/painted_ground_paint.gdshaderinc")
+	_expect(paint_text.contains("tone = mix(tone, own_colour, look_rock_own);")
+		and paint_text.contains("float own_stone = stone * look_rock_own;")
+		and paint_text.contains("vec3 colour = mix(mix(verge, grained, pale), look_saturate(grained, grass_chroma), own_stone);")
+		and paint_text.contains("colour *= mix(look_slope_shade, 1.0, max(max(level, sunward), own_stone));"),
+		"own stone is the rock face in its set colour, spared the verge's trims, the chroma trim and the slope shade")
 	var base := LookGround.painted_source_for(_standard(BaseMaterial3D.TRANSPARENCY_DISABLED,
 		BaseMaterial3D.CULL_DISABLED), LookGround.Kind.PATCH, true, "landfall")
 	_expect(is_equal_approx(_rock_metres(base), metres),
@@ -566,9 +616,12 @@ func _check_shader_text() -> void:
 	var layer_at := paint.find("vec4 look_rock_layer(")
 	var early_at := paint.find("if (rock <= 0.0) {", layer_at)
 	var gradient_at := paint.find("dFdx(p)", layer_at)
-	var sample_at := paint.find("textureGrad(look_rock_texture", layer_at)
+	var sample_at := paint.find("look_rock_face(p, p_dx, p_dy, sides)", layer_at)
+	var face_at := paint.find("vec3 look_rock_face(")
 	_expect(layer_at >= 0 and gradient_at > layer_at and early_at > gradient_at
 		and sample_at > early_at and not paint.contains("texture(look_rock_texture")
+		and face_at >= 0 and face_at < layer_at and paint.count("textureGrad(look_rock_texture") == 2
+		and paint.find("textureGrad(look_rock_texture", face_at) < layer_at
 		and not surface.contains("look_rock_texture"),
 		"rock samples are taken only where the face is steep, with explicit gradients")
 	# The quality's switch: declared once, behind the guard road_ground's copy
@@ -583,8 +636,8 @@ func _check_shader_text() -> void:
 	for line: String in paint.split("\n"):
 		code.append(line.get_slice("//", 0))
 	var bare := "\n".join(code)
-	_expect(bare.count("look_rock_metres") == 2 and bare.count("look_rock_repeat()") == 3,
-		"look_rock_metres is read only through look_rock_repeat, which both rock functions call")
+	_expect(bare.count("look_rock_metres") == 2 and bare.count("look_rock_repeat()") == 4,
+		"look_rock_metres is read only through look_rock_repeat, which both rock functions and the relief call")
 	_expect(surface.contains("look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,"),
 		"painted ground hands the rock weight to the paint")
 	# The stone reads the smoothed normal the vertex alpha carries, never the
@@ -615,10 +668,10 @@ func _check_shader_text() -> void:
 		var road_names := _uniform_names(road_shader)
 		_expect("look_rock_metres" in road_names and "road_look_rock_metres" in road_names,
 			"the composed road ground shader parses with the rock layer in both halves")
-	_expect(paint.contains("return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0);"),
+	_expect(paint.contains("return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0, 1.0e6);"),
 		"look_paint (the biome blend's splice) is look_paint_rock without rock or stone")
 	_expect(paint.contains("float verge_green = look_green(reference) * (1.0 - stone);")
-		and surface.contains("look_rock_sample.a, look_stone);"),
+		and surface.contains("look_rock_sample.a, look_stone, look_ground_height);"),
 		"the paint takes the stone's share, not the rock's, out of the grass trims")
 	_expect(paint.contains("float level = smoothstep(look_slope_up.y, look_slope_up.x, up) * (1.0 - stone);"),
 		"stone takes the slope shade of the cliff it is part of, not its own facet's level")
