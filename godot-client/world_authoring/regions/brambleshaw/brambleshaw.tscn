@@ -291,6 +291,9 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-flower-meadow-3.glb" id="a3_flower_meadow_3"]
 
 
+[ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/brambleshaw-painted-meadow.png" id="aa_tex_meadow"]
+
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -312,8 +315,8 @@ base_sha256 = "5f99128f87c4019ed0b36e74c9a6762cd5f4db688f3dda1387331070ac3da6ed"
 origin = Vector2(-333.0, -233.0)
 grid_size = Vector2i(334, 234)
 cell_metres = 2.0
-indices = PackedInt32Array()
-deltas = PackedFloat32Array()
+indices = PackedInt32Array(3377, 3378, 3709, 3710, 3711, 3712, 3713, 4042, 4043, 4044, 4045, 4046, 4047, 4048, 4375, 4376, 4377, 4378, 4379, 4380, 4381, 4382, 4383, 4708, 4709, 4710, 4711, 4712, 4713, 4714, 4715, 4716, 5041, 5042, 5043, 5044, 5045, 5046, 5047, 5048, 5049, 5050, 5374, 5375, 5376, 5377, 5378, 5379, 5380, 5381, 5382, 5383, 5384, 5385, 5708, 5709, 5710, 5711, 5712, 5713, 5714, 5715, 5716, 5717, 5718, 5719, 5720, 6041, 6042, 6043, 6044, 6045, 6046, 6047, 6048, 6049, 6050, 6051, 6052, 6053, 6054, 6055, 6374, 6375, 6376, 6377, 6378, 6379, 6380, 6381, 6382, 6383, 6384, 6385, 6386, 6387, 6388, 6389, 6390, 6707, 6708, 6709, 6710, 6711, 6712, 6713, 6714, 6715, 6716, 6717, 6718, 6719, 6720, 6721, 6722, 6723, 7039, 7040, 7041, 7042, 7043, 7044, 7045, 7046, 7047, 7048, 7049, 7050, 7051, 7052, 7053, 7054, 7055, 7056, 7372, 7373, 7374, 7375, 7376, 7377, 7378, 7379, 7380, 7381, 7382, 7383, 7384, 7385, 7386, 7387, 7388, 7389, 7707, 7708, 7709, 7710, 7711, 7712, 7713, 7714, 7715, 7716, 7717, 7718, 7719, 7720, 7721, 7722, 8039, 8040, 8041, 8042, 8043, 8044, 8045, 8046, 8047, 8048, 8049, 8050, 8051, 8052, 8053, 8054, 8372, 8373, 8374, 8375, 8376, 8377, 8378, 8379, 8380, 8381, 8382, 8383, 8384, 8385, 8386, 8387, 8388, 8705, 8706, 8707, 8708, 8709, 8710, 8711, 8712, 8713, 8714, 8715, 8716, 8717, 8718, 8719, 8720, 8721, 9038, 9039, 9040, 9041, 9042, 9043, 9044, 9045, 9046, 9047, 9048, 9049, 9050, 9051, 9052, 9053, 9054, 9371, 9372, 9373, 9374, 9375, 9376, 9377, 9378, 9379, 9380, 9381, 9382, 9383, 9384, 9385, 9386, 9387, 9704, 9705, 9706, 9707, 9708, 9709, 9710, 9711, 9713, 9714, 9715, 9716, 9717, 9718, 9719, 9720, 10037, 10038, 10039, 10040, 10041, 10042, 10043, 10044, 10045, 10046, 10047, 10048, 10049, 10050, 10051, 10052, 10370, 10371, 10372, 10373, 10374, 10375, 10376, 10377, 10379, 10380, 10381, 10382, 10383, 10384, 10385, 10703, 10704, 10705, 10706, 10707, 10708, 10709, 10710, 10711, 10712, 10713, 10714, 10715, 10716, 10717, 10718, 10719, 11036, 11037, 11038, 11039, 11041, 11042, 11043, 11044, 11045, 11046, 11047, 11048, 11049, 11050, 11051, 11052, 11370, 11371, 11372, 11373, 11374, 11375, 11376, 11377, 11378, 11379, 11380, 11381, 11382, 11383, 11384, 11385, 11703, 11704, 11705, 11706, 11707, 11708, 11709, 11710, 11711, 11712, 11713, 11714, 11715, 11716, 11717, 11718, 12036, 12037, 12038, 12039, 12040, 12041, 12042, 12043, 12044, 12045, 12046, 12047, 12048, 12049, 12050, 12051, 12369, 12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 12381, 12382, 12383, 12384, 12702, 12703, 12704, 12706, 12707, 12708, 12709, 12710, 12711, 12712, 12713, 12714, 12715, 12716, 12717, 13036, 13037, 13038, 13039, 13040, 13041, 13042, 13043, 13044, 13045, 13046, 13047, 13048, 13049, 13050, 13051, 13369, 13370, 13371, 13372, 13373, 13374, 13375, 13376, 13377, 13378, 13379, 13380, 13381, 13382, 13383, 13702, 13703, 13704, 13705, 13706, 13707, 13708, 13709, 13710, 13711, 13712, 13713, 13714, 13715, 13716, 14034, 14035, 14036, 14037, 14038, 14039, 14040, 14041, 14042, 14043, 14044, 14045, 14046, 14047, 14048, 14049, 14050, 14368, 14369, 14370, 14371, 14372, 14373, 14374, 14375, 14376, 14377, 14378, 14379, 14380, 14381, 14382, 14383, 14701, 14702, 14703, 14704, 14705, 14706, 14707, 14708, 14709, 14710, 14711, 14712, 14713, 14714, 14715, 14716, 15035, 15036, 15037, 15038, 15039, 15040, 15041, 15042, 15043, 15044, 15045, 15046, 15047, 15048, 15049, 15368, 15369, 15370, 15371, 15372, 15373, 15374, 15375, 15376, 15377, 15378, 15379, 15380, 15381, 15382, 15702, 15703, 15704, 15705, 15706, 15707, 15709, 15710, 15711, 15712, 15713, 15714, 15715, 16035, 16036, 16037, 16038, 16039, 16040, 16041, 16042, 16043, 16044, 16045, 16046, 16047, 16048, 16049, 16368, 16369, 16370, 16371, 16372, 16373, 16374, 16375, 16376, 16377, 16378, 16379, 16380, 16381, 16382, 16702, 16703, 16704, 16705, 16706, 16707, 16708, 16709, 16710, 16711, 16712, 16713, 16714, 16715, 17035, 17036, 17037, 17038, 17039, 17040, 17041, 17042, 17043, 17044, 17045, 17046, 17047, 17048, 17368, 17369, 17370, 17371, 17372, 17373, 17374, 17375, 17376, 17377, 17378, 17379, 17380, 17381, 17382, 17702, 17703, 17704, 17705, 17706, 17707, 17708, 17709, 17710, 17711, 17712, 17713, 17714, 17715, 18036, 18038, 18039, 18040, 18041, 18042, 18043, 18044, 18045, 18046, 18047, 18048, 18049, 18370, 18371, 18372, 18373, 18374, 18375, 18376, 18377, 18378, 18379, 18380, 18381, 18382, 18704, 18705, 18706, 18707, 18708, 18709, 18710, 18711, 18712, 18713, 18714, 18715, 19038, 19039, 19040, 19041, 19042, 19043, 19044, 19045, 19046, 19047, 19048, 19049, 19372, 19373, 19374, 19375, 19376, 19377, 19378, 19379, 19380, 19381, 19382, 19706, 19707, 19708, 19709, 19710, 19711, 19712, 19713, 19714, 19715, 20040, 20041, 20042, 20043, 20044, 20045, 20046, 20047, 20048, 20049, 20374, 20375, 20377, 20378, 20379, 20380, 20381, 20382, 20709, 20712, 20713, 20714, 20715, 20716, 21048, 21049, 26815, 27148, 27149, 27482, 27483, 27813, 27814, 27815, 27816, 27817, 27820, 27821, 28147, 28148, 28149, 28150, 28154, 28482, 28483, 28487, 30797, 30798, 31464, 31468, 31469, 31794, 31796, 31797, 31798, 31799, 31802, 31803, 32129, 32130, 32131, 32132, 32133, 32135, 32136, 32137, 32463, 32464, 32465, 32466, 32467, 32468, 32469, 32470, 32472, 32797, 32798, 32799, 32800, 32801, 32802, 32803, 32804, 32805, 33131, 33132, 33133, 33134, 33135, 33136, 33137, 33138, 33139, 33464, 33465, 33466, 33467, 33468, 33469, 33470, 33471, 33472, 33473, 33799, 33800, 33801, 33802, 33803, 33804, 33805, 33806, 33807, 34133, 34134, 34135, 34136, 34137, 34138, 34139, 34140, 34468, 34471, 34472, 36514, 36515, 36516, 36517, 36847, 37177, 37180, 37184, 37185, 37510, 37511, 37516, 37517, 37518, 37519, 37846, 37847, 37848, 37849, 37850, 37851, 37852, 37853, 38172, 38173, 38174, 38175, 38176, 38178, 38179, 38180, 38181, 38182, 38183, 38184, 38185, 38186, 38187, 38505, 38506, 38507, 38508, 38509, 38510, 38511, 38512, 38513, 38514, 38515, 38516, 38517, 38518, 38519, 38520, 38521, 38838, 38839, 38840, 38841, 38842, 38843, 38844, 38845, 38846, 38847, 38848, 38849, 38850, 38851, 38852, 38853, 38854, 38855, 39172, 39173, 39174, 39175, 39176, 39177, 39178, 39179, 39180, 39181, 39182, 39183, 39184, 39185, 39186, 39187, 39188, 39189, 39506, 39507, 39508, 39509, 39510, 39511, 39512, 39513, 39514, 39515, 39516, 39517, 39521, 39522, 39523, 39841, 39842, 39843, 39844, 39845, 39846, 39847, 39848, 39849, 40174, 40175, 40176, 40177, 40178, 40179, 40180, 40181, 40182, 40183, 40185, 40507, 40508, 40509, 40510, 40511, 40512, 40513, 40514, 40515, 40516, 40517, 40518, 40842, 40843, 40844, 40845, 40846, 40847, 40848, 40849, 40850, 40851, 40852, 40853, 41176, 41177, 41178, 41179, 41180, 41181, 41182, 41183, 41184, 41185, 41186, 41187, 41510, 41511, 41512, 41513, 41514, 41515, 41516, 41517, 41518, 41519, 41520, 41521, 41844, 41845, 41846, 41847, 41848, 41849, 41850, 41851, 41852, 41853, 41854, 42179, 42180, 42181, 42182, 42183, 42184, 42185, 42186, 42187, 42514, 42515, 42516, 42517, 42518, 42519, 42520, 42521, 42849, 42850, 42851, 42852, 42853, 42854, 42890, 43184, 43185, 43186, 43187, 43188, 43223, 43224, 43520, 43557, 46499, 46832, 46833, 46834, 47164, 47165, 47167, 47497, 47498, 49258, 49259, 49592, 49594, 49595, 49596, 49598, 49601, 49925, 49926, 49928, 49929, 49931, 49932, 49933, 49934, 49935, 49936, 50258, 50262, 50263, 50265, 50266, 50267, 50268, 50269, 50270, 50596, 50597, 50599, 50600, 50601, 50602, 50603, 50929, 50930, 50932, 50933, 50934, 50935, 50936, 50937, 51263, 51264, 51265, 51266, 51267, 51268, 51269, 51270, 51601, 51602, 51603, 57587, 57588, 57921, 58257, 58258, 58591, 58592, 58593, 58594, 58926, 58927)
+deltas = PackedFloat32Array(0.216, 0.153, 0.166, 0.223, 0.367, 0.408, 0.207, 0.082, 0.226, 0.403, 0.47, 0.496, 0.444, 0.102, -0.008, 0.118, 0.268, 0.437, 0.619, 0.622, 0.488, 0.27, -0.011, -0.107, 0.021, 0.141, 0.328, 0.492, 0.677, 0.855, 0.852, 0.957, 0.201, 0.168, 0.064, 0.176, 0.379, 0.606, 0.792, 1.096, 1.958, 3.265, 0.234, 0.458, 0.503, 0.417, 0.309, 0.395, 0.68, 0.988, 1.701, 0.869, 1.908, 4.902, 0.43, 0.626, 0.765, 0.779, 0.68, 0.585, 0.648, 1.486, 0.525, 1.396, -11.667, -10.407, -8.883, 0.143, 0.479, 0.785, 0.912, 1.016, 1.036, 0.953, 1.252, -0.061, 1.088, -12.368, -11.18, -9.348, -7.367, -5.525, -0.045, 0.094, 0.363, 0.702, 1.015, 1.114, 1.234, 1.641, 0.22, 0.746, -13.422, -11.69, -9.809, -7.831, -6.032, -3.472, -0.45, -0.315, -0.248, -0.082, 0.176, 0.494, 0.851, 1.192, 1.628, 2.389, 1.125, -13.435, -12.075, -10.236, -8.317, -5.959, -3.122, -0.467, -0.036, -0.153, -0.311, -0.511, -0.32, -0.066, 0.246, 0.594, 1.271, 2.291, 1.011, 1.836, -12.252, -10.329, -8.123, -6.302, -3.426, -0.196, -0.017, -0.057, -0.161, -0.302, -0.439, -0.573, -0.333, -0.035, 0.582, 1.541, 0.521, 1.683, -12.677, -10.65, -8.828, -6.516, -3.321, -0.034, -0.056, -0.157, -0.28, -0.38, -0.499, -0.587, -0.08, 0.787, -0.268, 0.9, -13.215, -10.895, -8.648, -6.151, -3.14, -0.27, -0.028, -0.072, -0.078, -0.13, -0.259, -0.371, -0.422, -0.333, 0.118, -1.052, 0.569, -13.9466, -11.8232, -9.3806, -6.7751, -3.295, -0.03, -0.128, -0.149, -0.163, -0.172, -0.21, -0.347, -0.325, 0.169, -1.362, 0.163, -14.5755, -12.206, -9.8624, -7.1869, -3.8409, -0.1384, -0.05, -0.062, -0.135, -0.203, -0.261, -0.28, -0.279, -0.21, -1.944, -1.45, 0.275, -14.8444, -12.55, -10.214, -7.2744, -4.1578, -0.4617, -0.114, -0.13, -0.14, -0.159, -0.23, -0.271, -0.375, -0.341, 0.071, -1.108, -16.366, -14.8952, -12.5133, -9.971, -7.405, -4.3014, -1.374, -0.076, -0.151, -0.235, -0.223, -0.219, -0.243, -0.315, -0.287, -0.152, -1.252, 0.268, -14.9256, -12.606, -9.8993, -7.2693, -4.2715, -0.2945, -0.041, -0.104, -0.176, -0.244, -0.316, -0.289, -0.273, -0.272, -1.247, 0.066, -15.212, -12.614, -9.839, -7.4, -4.4066, -0.7052, -0.061, -0.102, -0.146, -0.202, -0.24, -0.303, -0.354, -0.298, -0.07, -1.267, 0.104, -15.478, -13.075, -10.385, -7.638, -3.5613, 0.01, -0.047, -0.117, -0.167, -0.223, -0.275, -0.278, -0.312, -1.349, 0.042, -16.093, -13.469, -10.417, -7.473, -3.9414, 0.033, 0.05, 0.011, -0.073, -0.156, -0.217, -0.29, -0.342, -0.101, -1.409, -0.076, -16.735, -14.088, -11.126, -7.777, -4.5188, -0.7364, 0.039, 0.07, 0.073, 0.06, -0.095, -0.189, -0.264, -0.136, -1.393, 0.052, -16.159, -13.52, -11.579, -8.537, -4.6572, -1.197, 0.039, 0.078, 0.1, 0.086, 0.059, -0.005, -0.115, -0.034, -1.385, -0.21, -16.644, -13.864, -11.197, -7.876, -5.874, -1.869, 0.009, 0.022, 0.064, 0.098, 0.114, 0.092, 0.059, 0.167, 0.725, -0.096, -17.139, -14.496, -11.722, -8, -5.179, -1.154, 0.056, 0.039, 0.037, 0.042, 0.079, 0.11, 0.126, 0.264, 0.876, 0.021, 1.641, -15.029, -12.183, -8.878, -5.781, -1.869, -0.031, 0.054, 0.04, 0.052, 0.053, 0.089, 0.254, -1.149, -0.044, 1.499, -15.682, -12.98, -9.818, -6.154, -2.299, -0.018, -0.087, -0.071, 0.069, 0.035, 0.062, 0.175, 0.747, -0.148, -16.446, -14.19, -11.511, -10.12, -6.912, -2.905, -0.044, -0.072, -0.122, -0.088, 0.01, 0.085, 0.114, 0.55, -0.263, 1.343, -14.667, -12.008, -9.082, -5.597, -4.294, -0.494, -0.047, -0.015, -0.042, -0.096, -0.142, -0.097, 0.104, 0.527, -0.474, 1.206, -15.397, -12.482, -9.437, -6.504, -2.213, -0.103, -0.141, -0.121, -0.104, -0.047, -0.117, -0.099, 0.314, -0.518, 1.032, -15.906, -12.981, -10.047, -6.899, -3.281, -0.113, -0.081, -0.146, -0.215, -0.25, -0.24, -0.18, -0.006, 0.247, -0.819, 0.796, -16.28, -13.747, -10.64, -7.828, -3.694, -0.188, -0.125, -0.164, -0.188, -0.255, -0.302, -0.364, -0.336, 0.065, 0.975, 0.526, -15.688, -12.873, -11.03, -8.21, -4.355, -0.648, -0.129, -0.212, -0.259, -0.285, -0.299, -0.35, -0.423, -0.265, 0.326, -0.084, 2.319, -13.677, -10.536, -7.297, -5.055, -1.556, -0.16, -0.283, -0.376, -0.382, -0.38, -0.379, -0.409, -0.064, -0.713, 1.268, -14.674, -11.22, -7.946, -4.32, -1.509, -0.09, -0.217, -0.336, -0.425, -0.464, -0.448, -0.382, -0.253, -1.354, 0.382, -16.106, -12.752, -9.05, -5.331, -1.852, -0.213, -0.334, -0.434, -0.495, -0.537, -0.47, -2.144, -0.528, -17.544, -14.449, -10.812, -6.558, -3.143, -0.205, -0.386, -0.505, -0.582, -0.65, -0.708, -0.718, -2.453, -1.301, -16.965, -16.143, -12.475, -8.439, -4.585, -0.119, -0.281, -0.457, -0.572, -0.667, -0.751, -0.798, -0.877, -0.742, -1.884, -17.873, -15.31, -12.135, -10.391, -6.257, -1.51, -0.27, -0.542, -0.774, -0.826, -0.881, -0.932, -0.862, -2.381, -1.028, -16.576, -13.564, -10.022, -6.403, -3.379, -0.074, -0.266, -0.477, -0.705, -0.932, -1.01, -1, -0.649, -1.671, -17.823, -15.039, -11.73, -7.966, -3.548, -0.036, -0.11, -0.237, -0.392, -0.573, -0.769, -0.991, -0.927, -2.144, -0.548, -16.324, -13.291, -9.767, -5.656, -0.919, -0.026, -0.1, -0.198, -0.324, -0.462, -0.597, -0.697, -2.403, -1.256, -16.053, -14.587, -11.359, -7.711, -2.848, 0.073, -0.109, -0.239, -0.365, -0.483, -0.302, -1.509, -16.873, -14.349, -11.221, -7.911, -4.978, -0.783, 0.163, 0.132, 0.037, -0.077, -0.216, -0.148, -1.699, -0.494, -15.536, -12.544, -8.942, -5.213, -0.885, 0.195, 0.201, 0.196, 0.086, 0.069, 0.433, -0.76, -16.215, -13.7, -10.727, -6.985, -2.434, 0.253, 0.229, 0.221, 0.225, 0.562, -0.902, 0.385, -14.78, -11.928, -8.261, -4.166, -0.222, 0.183, 0.227, 0.24, 0.455, 1.06, 0.016, -14.326, -11.731, -9.682, -6.247, -1.93, 0.094, 0.088, 0.224, 0.835, -0.422, 0.991, -12.802, -10.154, -6.78, -3.272, -0.038, -0.098, 0.251, -0.762, 0.404, -13.846, -11.31, -7.744, -4.756, -1.088, -0.121, -0.247, 1.753, -14.634, -12.448, -9.003, -5.854, -2.652, -0.098, -13.355, -10.426, -7.17, -4.218, -0.486, -5.246, -2.516, 0.031, 0.056, 0.104, 0.048, 0.122, 0.027, 0.044, -0.035, -0.046, 0.027, -0.04, -0.02, -0.024, -0.046, 0.096, -0.059, 0.026, -0.12, -0.238, -0.024, 0.011, -0.006, -0.022, 0.012, -0.022, -0.014, -0.016, -0.027, -0.027, -0.117, 0.01, -0.015, 0.042, 0.035, 0.037, -0.145, -0.198, -0.05, -0.072, -0.025, 0.141, 0.141, 0.14, -0.227, -0.204, -0.09, -0.097, -0.084, -0.019, 0.15, 0.243, 0.087, 0.07, 0.006, -0.212, -0.224, -0.197, 0.007, -0.04, 0.061, 0.051, -0.263, -0.303, -0.862, -0.541, -0.517, -0.134, 0.107, 0.308, 0.509, 0.527, -0.223, -0.378, -0.501, -0.536, -0.468, -0.184, 0.182, 0.458, 0.376, 0.371, 0.074, -0.468, -0.503, -0.343, -0.174, 0.223, 0.344, 0.339, 0.068, 0.068, -0.008, -0.025, 0.069, 0.18, -0.004, -0.006, 0.029, 0.049, 0.074, 0.086, 0.017, 0.061, 0.107, 0.052, 5.93, 0.116, 0.299, 3.1, 7.377, 7.599, 8.651, 7.056, 8.552, 8.594, 5.853, 11.288, 14.486, 10.44, 4.924, -0.042, -0.335, -0.381, -0.228, -0.057, 4.482, 6.898, 16.864, 18.592, 18.438, 17.021, 12.994, 10.08, 7.332, 4.141, -0.242, -0.786, -1.138, -1.445, -0.862, 1.537, 4.828, 14.003, 16.611, 16.265, 15.829, 15.12, 13.933, 12.075, 9.721, 6.993, 3.838, -0.105, -0.701, -1.484, -1.998, -1.529, 1.021, 7.407, 13.949, 15.651, 15.832, 16.204, 16.563, 15.262, 14.025, 12.513, 10.179, 6.87, 3.748, -0.185, -0.901, -1.594, -2.069, 0.315, 7.17, 11.098, 14.491, 15.734, 16.939, 16.412, 13.312, 11.728, 10.746, 9.135, 9.144, 8.383, 4.645, -0.086, -0.79, -0.951, -1.392, 2.81, 11.693, 13.831, 15.726, 16.488, 15.14, 15.84, 0.351, 2.523, 10.319, 5.393, -0.536, -1.58, 3.72, 11.666, 12.769, 14.621, 16.363, 16.851, 0.021, 0.025, -0.317, -2.081, 5.055, 14.57, 13.51, 15.227, 16.724, 17.514, 0.953, 0.028, 0.011, 0.086, -0.15, -2.431, 4.705, 15.821, 15.148, 16.166, 15.346, 1.91, 0.851, 0.243, 0.106, -1.82, 5.363, 13.791, 15.294, 15.907, 17.39, 15.712, -0.032, 1.146, 0.794, 0.353, 0.131, -2.038, 6.605, 15.961, 15.567, 16.48, 18.255, 18.586, 1.431, 1.012, 0.639, 0.3, 0.134, -1.79, 8.057, 19.22, 18.12, 19.344, 17.698, 5.973, 1.889, 0.827, 0.417, 0.063, 0.086, -0.624, 3.913, 8.457, 8.005, 8.566, 7.025, -0.098, 1.219, 0.642, 0.2, 0.163, -0.025, -0.214, 0.095, 0.319, 0.747, 1.618, 0.906, 0.391, 0.113, 0.697, 1.528, 1.859, 1.872, 1.206, 0.629, 0.044, 0.096, 0.866, 1.676, 1.568, 0.955, 0.345, 0.012, 0.083, 0.814, 0.985, 0.611, 0.011, -0.08, 0.099, 0.132, -0.108, 0.062, -0.011, 0.063, -0.028, 0.068, 0.027, -0.086, -0.032, -0.066, 0.158, 0.135, -0.217, 0.012, 0.382, 0.12, 0.011, -0.057, 0.012, -0.013, -0.24, -0.198, -0.041, 0.39, 0.248, 0.941, -0.209, -0.047, -0.014, -0.035, 0.045, -0.48, -0.018, -0.077, 0.128, -0.059, 0.046, 0.012, 0.052, -0.223, -0.15, -0.175, -0.244, 0.013, -0.015, -0.009, 0.006, 0.02, 0.009, -0.062, -0.116, 0.033, -0.033, -0.012, -0.005, -0.015, -0.021, -0.065, -0.087, -0.093, -0.038, -0.028, -0.016, -0.005, 0.022, -0.017, -0.01, 0.043, -0.034, -0.005, 0.169, 0.016, -0.126, -0.132)
 
 [sub_resource type="ORMMaterial3D" id="s0_ORMMaterial3D_tk3s2"]
 cull_mode = 2
@@ -815,6 +818,214 @@ resource_local_to_scene = true
 script = ExtResource("surface")
 texture_preset = "Soil"
 source_material = SubResource("tp_a3_jadestair_s2_ORMMaterial3D_3sdjo")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_01"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_01"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_01")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_02"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_02"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_02")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_03"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_03"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_03")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_04"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_04"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_04")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_05"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_05"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_05")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_06"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_06"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_06")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_07"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_07"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_07")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_08"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_08"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_08")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_09"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_09"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_09")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_10"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_10"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_10")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_11"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_11"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_11")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_12"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_12"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_12")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_13"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_13"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_13")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_14"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_14"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_14")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_15"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_15"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_15")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_meadow_16"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("aa_tex_meadow")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_meadow_16"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_meadow_16")
 
 [node name="brambleshaw" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
@@ -1683,6 +1894,278 @@ priority = 35
 surface = SubResource("tp_a3_jadestair_s2_Resource_2owca")
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -90.818, 95.8703, -75.837)
 source_layer_ordinal = 74
+
+[node name="aa_painted-meadow-01" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-01"
+enabled = true
+size = Vector2(67.5259, 38.9634)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_01")
+transform = Transform3D(-0.9983, 0, -0.0583, 0, 1, 0, 0.0583, 0, -0.9983, 41.5, 78.312, -45.5)
+clip_polygon = PackedVector2Array(324.9549, -169.8434, 155.8271, -189.7377, -218.3673, -231.6252, -186.438, 10.6484, -135.2117, 59.7185, -58.6413, 52.1698, 60.2217, 75.1388, 96.408, 107.3033, 173.1093, 131.8168, 276.6992, 141.8734, 296.5486, 145.036, 303.8946, 19.2504, 319.7078, -79.9965)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-02" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-02"
+enabled = true
+size = Vector2(70.5814, 48.9077)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_02")
+transform = Transform3D(0.8954, 0, -0.4453, 0, 1, 0, 0.4453, 0, 0.8954, 81.5, 86.9052, 105.5)
+clip_polygon = PackedVector2Array(-300.7105, 191.4411, -144.0438, 124.6911, 201.5228, -24.8404, 53.4597, -219.2454, -15.375, -236.3855, -78.0795, -191.797, -192.6494, -152.685, -240.0331, -162.6242, -318.7785, -145.797, -413.6786, -103.0656, -432.4767, -95.95, -376.3668, 16.8671, -340.7889, 110.8575)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-03" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-03"
+enabled = true
+size = Vector2(87.4283, 58.323)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_03")
+transform = Transform3D(-0.77, 0, -0.638, 0, 1, 0, 0.638, 0, -0.77, 55.5, 105.2168, 127.5)
+clip_polygon = PackedVector2Array(262.8437, 197.6505, 138.3188, 81.4887, -138.4519, -173.8033, -256.1527, 40.3521, -243.9195, 110.2259, -177.7412, 149.4743, -95.5459, 238.3558, -85.4251, 285.701, -38.123, 350.8663, 39.408, 420.2993, 53.5326, 434.5995, 133.9217, 337.5759, 205.4229, 266.9531)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-04" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-04"
+enabled = true
+size = Vector2(79.4398, 52.3197)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_04")
+transform = Transform3D(-0.8401, 0, -0.5425, 0, 1, 0, 0.5425, 0, -0.8401, 47.5, 83.7071, 77.5)
+clip_polygon = PackedVector2Array(304.7741, 118.8414, 167.3875, 18.2186, -137.628, -202.5563, -229.1808, 24.014, -208.7714, 91.9512, -138.4165, 123.099, -46.2882, 201.6381, -30.6401, 247.4544, 24.0354, 306.5694, 109.2325, 366.3479, 124.9488, 378.8777, 193.3017, 273.0292, 255.9506, 194.4474)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-05" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-05"
+enabled = true
+size = Vector2(86.0866, 62.0849)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_05")
+transform = Transform3D(-0.5018, 0, -0.865, 0, 1, 0, 0.865, 0, -0.5018, 144.5, 56.448, -58.5)
+clip_polygon = PackedVector2Array(383.8092, 259.9981, 307.1451, 107.9369, 135.7507, -227.3241, -48.7543, -67.0933, -61.4428, 2.6992, -12.9231, 62.4139, 33.459, 174.2383, 26.5803, 222.1621, 48.4251, 299.6657, 97.1571, 391.6286, 105.4641, 409.9315, 214.4488, 346.6991, 305.963, 305.1642)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-06" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-06"
+enabled = true
+size = Vector2(81.8588, 59.866)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_06")
+transform = Transform3D(-0.1501, 0, -0.9887, 0, 1, 0, 0.9887, 0, -0.1501, -129.5, 126.2209, 98.5)
+clip_polygon = PackedVector2Array(65.5288, 135.1979, 49.9065, -34.3779, 13.26, -409.1218, -217.1203, -327.6298, -254.4966, -267.3387, -231.2284, -193.9999, -229.0408, -72.9577, -252.9991, -30.8863, -261.0685, 49.2316, -249.4176, 152.6544, -248.3939, 172.728, -123.8205, 153.8213, -23.4522, 148.7027)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-07" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-07"
+enabled = true
+size = Vector2(79.3497, 36.3213)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_07")
+transform = Transform3D(-0.1858, 0, -0.9826, 0, 1, 0, 0.9826, 0, -0.1858, -185.5, 122.8254, 72.5)
+clip_polygon = PackedVector2Array(85.5284, 72.8792, 63.7717, -96.0191, 13.5703, -469.189, -213.7058, -379.4026, -248.8729, -317.7968, -222.9625, -245.3492, -216.3903, -124.4658, -238.8084, -81.5539, -243.9694, -1.1962, -228.5786, 101.7365, -226.8282, 121.7598, -103.0217, 98.3516, -2.9048, 89.5995)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-08" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-08"
+enabled = true
+size = Vector2(70.5353, 43.2403)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_08")
+transform = Transform3D(0.8424, 0, -0.5388, 0, 1, 0, 0.5388, 0, 0.8424, -202.5, 135.9443, 104.5)
+clip_polygon = PackedVector2Array(-38.6451, 70.4205, 109.9535, -12.7567, 437.4776, -198.5091, 269.407, -375.9021, 199.1304, -385.5562, 141.573, -334.496, 31.862, -283.3149, -16.3146, -288.1117, -92.7995, -262.9311, -182.5658, -210.2622, -200.4918, -201.1704, -132.599, -95.0263, -87.14, -5.3967)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-09" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-09"
+enabled = true
+size = Vector2(68.6815, 33.2889)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_09")
+transform = Transform3D(0.2534, 0, -0.9674, 0, 1, 0, 0.9674, 0, 0.2534, 35.5, 78.1499, -68.5)
+clip_polygon = PackedVector2Array(126.4319, 352.022, 179.1794, 190.1032, 293.7961, -168.5596, 49.9725, -184.8709, -8.2087, -144.2883, -15.8568, -67.7278, -61.7398, 44.3023, -100.3891, 73.461, -139.4998, 143.8482, -169.7204, 243.4409, -176.7226, 262.2816, -54.8343, 294.2069, 39.3688, 329.2182)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-10" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-10"
+enabled = true
+size = Vector2(64.4671, 42.3971)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_10")
+transform = Transform3D(0.224, 0, -0.9746, 0, 1, 0, 0.9746, 0, 0.224, 79.5, 70.0607, 40.5)
+clip_polygon = PackedVector2Array(20.9364, 366.5026, 68.7618, 203.0623, 172.4766, -158.9035, -71.7288, -167.8317, -128.6558, -125.5077, -133.9845, -48.751, -176.4576, 64.6159, -214.2072, 94.9303, -251.1708, 166.4684, -278.3649, 266.9297, -284.794, 285.9735, -161.9957, 314.1972, -66.7767, 346.3429)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-11" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-11"
+enabled = true
+size = Vector2(63.4219, 50.4058)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_11")
+transform = Transform3D(-0.8559, 0, -0.5172, 0, 1, 0, 0.5172, 0, -0.8559, 138.5, 50.9683, 10.5)
+clip_polygon = PackedVector2Array(420.7213, 99.4085, 280.3924, 2.9316, -31.0773, -208.6401, -115.8262, 20.5621, -93.3979, 87.8597, -22.1446, 116.8936, 72.287, 192.6476, 89.2957, 237.9764, 145.7115, 295.433, 232.655, 352.6417, 248.7384, 364.6967, 313.9012, 256.8551, 374.1765, 176.4382)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-12" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-12"
+enabled = true
+size = Vector2(82.3968, 40.0251)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_12")
+transform = Transform3D(0.8583, 0, -0.5131, 0, 1, 0, 0.5131, 0, 0.8583, -85.5, 87.5568, -128.5)
+clip_polygon = PackedVector2Array(-21.6199, 329.2432, 129.4246, 250.5948, 462.4128, 74.8255, 299.7801, -107.5658, 229.8274, -119.3393, 170.7531, -70.042, 59.5455, -22.1998, 11.5358, -28.4504, -65.6751, -5.5928, -156.9922, 44.3391, -175.1847, 52.885, -110.5308, 161.0325, -67.8012, 251.995)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-13" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-13"
+enabled = true
+size = Vector2(84.3829, 54.3344)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_13")
+transform = Transform3D(-0.7259, 0, -0.6877, 0, 1, 0, 0.6877, 0, -0.7259, 107.5, 71.1448, 88.5)
+clip_polygon = PackedVector2Array(313.7056, 222.1246, 197.1719, 97.9477, -62.0295, -175.1652, -193.6958, 30.6988, -186.1311, 101.2309, -122.7061, 144.7885, -46.5963, 238.9336, -39.6428, 286.8466, 3.2261, 355.01, 75.9737, 429.4397, 89.1172, 444.6466, 175.7737, 353.1772, 251.8081, 287.4599)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-14" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-14"
+enabled = true
+size = Vector2(68.6373, 41.5718)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_14")
+transform = Transform3D(-0.76, 0, -0.6499, 0, 1, 0, 0.6499, 0, -0.76, -156.5, 119.5803, 38.5)
+clip_polygon = PackedVector2Array(156.457, -3.7009, 33.7586, -121.7902, -238.9978, -381.3667, -360.0235, -169.0727, -348.8814, -99.0166, -283.3231, -58.7411, -202.5237, 31.4112, -193.1423, 78.9085, -146.8621, 144.8034, -70.4232, 215.4369, -56.5233, 229.9557, 25.3689, 134.1973, 97.9626, 64.698)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-15" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-15"
+enabled = true
+size = Vector2(78.2498, 61.4552)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_15")
+transform = Transform3D(0.8879, 0, -0.46, 0, 1, 0, 0.46, 0, 0.8879, 113.5, 72.9291, -70.5)
+clip_polygon = PackedVector2Array(-244.9855, 367.3508, -89.4365, 298.0363, 253.6273, 142.8485, 102.3908, -49.0981, 33.2838, -65.1052, -28.6799, -19.4927, -142.5918, 21.496, -190.1324, 12.3365, -268.5908, 30.455, -362.7761, 74.7395, -381.4548, 82.1629, -323.4993, 194.043, -286.3823, 287.4364)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-meadow-16" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-16"
+enabled = true
+size = Vector2(87.6643, 69.8006)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("aa_surf_meadow_16")
+transform = Transform3D(0.4199, 0, -0.9076, 0, 1, 0, 0.9076, 0, 0.4199, -189.5, 124.3961, 76.5)
+clip_polygon = PackedVector2Array(25.2869, 103.7067, 105.7527, -46.3775, 281.802, -379.2178, 44.6725, -438.2566, -19.7517, -408.5662, -40.7768, -334.5531, -105.6907, -232.3661, -148.875, -210.4774, -199.7815, -148.0873, -247.0857, -55.3818, -257.2997, -38.0707, -142.9483, 14.8421, -56.3926, 65.9118)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
 
 [node name="s0_Rowing Boat 6" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -5930,7 +6413,7 @@ metadata = {
 "polishStep": "d1-forest"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.865115, 0, 0.298939, 0, 0.915308, 0, -0.298939, 0, 0.865115, -240.9373, 96.104, -125.8108)
+transform = Transform3D(0.865115, 0, 0.298939, 0, 0.915308, 0, -0.298939, 0, 0.865115, -240.937, 96.1958, -125.811)
 
 [node name="Content" parent="AuthoredAssets/s0_Flower Meadow 832" instance=ExtResource("s0_60_7ox6l")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
@@ -12661,7 +13144,7 @@ metadata = {
 "polishStep": "a3-nature"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.511627, 0, 1.32082, 0, 1.41644, 0, -1.32082, 0, -0.511627, -6.192, 82.1624, 68.560)
+transform = Transform3D(-0.511627, 0, 1.32082, 0, 1.41644, 0, -1.32082, 0, -0.511627, -6.192, 82.1935, 68.56)
 
 [node name="Content" parent="AuthoredAssets/s2_Umbrella Pine Tree 137" instance=ExtResource("tp_24")]
 metadata/map_asset_id = "tollholms:kit-umbrella-pine-tree-1"
@@ -14353,7 +14836,7 @@ metadata = {
 "vdWhy": "a village tree, crown clear of every roof"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.96407, 0, 0.265645, 0, 1, 0, -0.265645, 0, -0.96407, -12.991, 85.5597, 63.497)
+transform = Transform3D(-0.96407, 0, 0.265645, 0, 1, 0, -0.265645, 0, -0.96407, -12.991, 85.394, 63.497)
 
 [node name="Content" parent="AuthoredAssets/s2_Lemon Tree 8" instance=ExtResource("tp_28")]
 metadata/map_asset_id = "tollholms:kit-lemon-tree-1"
@@ -15465,7 +15948,7 @@ metadata = {
 "vdWhy": "a yard tree, crown clear of every roof"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.272654, 0, -0.886127, 0, 0.927125, 0, 0.886127, 0, 0.272654, -5.110, 82.4667, 63.713)
+transform = Transform3D(0.272654, 0, -0.886127, 0, 0.927125, 0, 0.886127, 0, 0.272654, -5.11, 82.5329, 63.713)
 
 [node name="Content" parent="AuthoredAssets/s2_Lemon Tree 15" instance=ExtResource("tp_28")]
 metadata/map_asset_id = "tollholms:kit-lemon-tree-1"
@@ -16395,7 +16878,7 @@ metadata = {
 "biomeRule": "tree-swap"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.403274, 0, 1.01583, 0, 1.09295, 0, -1.01583, 0, -0.403274, -126.356, 119.6751, 20.163)
+transform = Transform3D(-0.403274, 0, 1.01583, 0, 1.09295, 0, -1.01583, 0, -0.403274, -126.356, 119.739, 20.163)
 
 [node name="Content" parent="AuthoredAssets/lv_tollholm_Olive Tree 1 16" instance=ExtResource("tp_33")]
 metadata/map_asset_id = "lf_biomes:kit-olive-tree-1"
@@ -16758,46 +17241,6 @@ transform = Transform3D(-0.98012, 0, -0.198406, 0, 0.999999, 0, 0.198406, 0, -0.
 metadata/map_asset_id = "tollholms:kit-crate-stack-1"
 metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb"
 
-[node name="s2_Drystone Dyke 40" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "tollholms-kit-drystone-dyke-1-warm-040"
-node_name = "Authored_tollholms_kit_drystone_dyke_1_warm_040"
-catalog_asset_id = "tollholms:kit-drystone-dyke-1-warm"
-scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-drystone-dyke-1-warm.glb"
-collision_role = "solid"
-metadata = {
-"transplant": "coilmere (-238.0, -111.0), a3-2026-10-20",
-"a3Layer": "farm",
-"a3Piece": "th-field-14-edge-s-0--12",
-"polishStep": "a3-village"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.897934, 0.738826, 0.0244855, -0.442184, 0.27236, 0.903236, 0.880886, -0.616406, 0.428444, -101.746, 103.4713, -72.909)
-
-[node name="Content" parent="AuthoredAssets/s2_Drystone Dyke 40" instance=ExtResource("tp_5")]
-metadata/map_asset_id = "tollholms:kit-drystone-dyke-1-warm"
-metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-drystone-dyke-1-warm.glb"
-
-[node name="s2_Drystone Dyke 41" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "tollholms-kit-drystone-dyke-1-warm-041"
-node_name = "Authored_tollholms_kit_drystone_dyke_1_warm_041"
-catalog_asset_id = "tollholms:kit-drystone-dyke-1-warm"
-scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-drystone-dyke-1-warm.glb"
-collision_role = "solid"
-metadata = {
-"transplant": "coilmere (-230.0, -111.0), a3-2026-10-20",
-"a3Layer": "farm",
-"a3Piece": "th-field-14-edge-s-1--12",
-"polishStep": "a3-village"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.07133, 0.554728, -0.216035, -0.235803, 0.568939, 0.803139, 0.757913, -0.607113, 0.555244, -94.818, 98.4870, -68.909)
-
-[node name="Content" parent="AuthoredAssets/s2_Drystone Dyke 41" instance=ExtResource("tp_5")]
-metadata/map_asset_id = "tollholms:kit-drystone-dyke-1-warm"
-metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-drystone-dyke-1-warm.glb"
-
 [node name="s2_Drystone Dyke 42" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
 asset_id = "tollholms-kit-drystone-dyke-1-warm-042"
@@ -16832,7 +17275,7 @@ metadata = {
 "polishStep": "a3-village"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.467289, 0.205777, -0.819854, -0.270548, 0.855022, 0.416218, 0.687961, 0.476019, -0.393194, -133.343, 107.6881, 8.873)
+transform = Transform3D(0.437277, 0, 0.866025, 0, 1, 0, -0.757386, 0, 0.5, -131.103, 123.701, 16.25)
 
 [node name="Content" parent="AuthoredAssets/s2_Drystone Dyke 5" instance=ExtResource("tp_5")]
 metadata/map_asset_id = "tollholms:kit-drystone-dyke-1-warm"
@@ -16915,26 +17358,6 @@ metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.606569, 0.252633, -0.853942, 0.460068, 0.934015, 0.0924993, 1.09462, -0.252574, -0.51208, -101.210, 97.1693, -81.837)
 
 [node name="Content" parent="AuthoredAssets/s2_Split Rail Fence 48" instance=ExtResource("tp_18")]
-metadata/map_asset_id = "tollholms:kit-split-rail-fence-1"
-metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-split-rail-fence-1.glb"
-
-[node name="s2_Split Rail Fence 49" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "tollholms-kit-split-rail-fence-1-049"
-node_name = "Authored_tollholms_kit_split_rail_fence_1_049"
-catalog_asset_id = "tollholms:kit-split-rail-fence-1"
-scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-split-rail-fence-1.glb"
-collision_role = "solid"
-metadata = {
-"transplant": "coilmere (-242.0, -113.7), a3-2026-10-20",
-"a3Layer": "farm",
-"a3Piece": "th-field-14-edge-w-2--8",
-"polishStep": "a3-village"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.0233614, 0.872963, -0.487471, 0.986832, 0.339124, 0.580701, 0.896327, -0.350614, -0.652041, -103.877, 100.5666, -77.218)
-
-[node name="Content" parent="AuthoredAssets/s2_Split Rail Fence 49" instance=ExtResource("tp_18")]
 metadata/map_asset_id = "tollholms:kit-split-rail-fence-1"
 metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-split-rail-fence-1.glb"
 
@@ -17032,7 +17455,7 @@ metadata = {
 "polishStep": "a3-village"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -138.550, 108.6090, 2.837)
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -135, 123.66, 14)
 
 [node name="Content" parent="AuthoredAssets/s2_Windmill 1" instance=ExtResource("tp_36")]
 metadata/map_asset_id = "tollholms:kit-windmill-1"
@@ -18631,7 +19054,7 @@ metadata = {
 "biomeRule": "hedgerow"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.315135, 0, 0.735316, 0, 0.8, 0, -0.735316, 0, -0.315135, -212.094, 91.9082, -144.817)
+transform = Transform3D(-0.315135, 0, 0.735316, 0, 0.8, 0, -0.735316, 0, -0.315135, -212.094, 92.0106, -144.817)
 
 [node name="Content" parent="AuthoredAssets/a3_brambleshaw_Hawthorn Tree 1 11" instance=ExtResource("lv_hawthorn_tree_1")]
 metadata/map_asset_id = "lf_biomes:kit-hawthorn-tree-1"
@@ -18821,7 +19244,7 @@ metadata = {
 "biomeRule": "hedgerow"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.371391, 0, 0.928477, 0, 1, 0, -0.928477, 0, -0.371391, -215.648, 92.9253, -143.941)
+transform = Transform3D(-0.371391, 0, 0.928477, 0, 1, 0, -0.928477, 0, -0.371391, -215.648, 93.0774, -143.941)
 
 [node name="Content" parent="AuthoredAssets/a3_brambleshaw_Blackthorn Shrub 1 112" instance=ExtResource("lv_blackthorn_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-blackthorn-shrub-1"
@@ -23400,7 +23823,7 @@ metadata = {
 "biomeRule": "field grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.264016, 0, -0.884303, 0, 0.922874, 0, 0.884303, 0, -0.264016, -226.415, 103.3434, -91.937)
+transform = Transform3D(-0.264016, 0, -0.884303, 0, 0.922874, 0, 0.884303, 0, -0.264016, -226.415, 103.43, -91.937)
 
 [node name="Content" parent="AuthoredAssets/a3_brambleshaw_Tussock Grass 1 136" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -23951,7 +24374,7 @@ metadata = {
 "biomeRule": "field grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.280696, 0, -0.902664, 0, 0.9453, 0, 0.902664, 0, 0.280696, -211.861, 98.9318, -115.792)
+transform = Transform3D(0.280696, 0, -0.902664, 0, 0.9453, 0, 0.902664, 0, 0.280696, -211.861, 99.0195, -115.792)
 
 [node name="Content" parent="AuthoredAssets/a3_brambleshaw_Tussock Grass 1 165" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -24217,7 +24640,7 @@ metadata = {
 "designer": "pads2"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.067285, 0, 0.064758, 0, 1.069248, 0, -0.064758, 0, 1.067285, -47.75, 114.6651, 117.75)
+transform = Transform3D(1.06729, 0, 0.064758, 0, 1.06925, 0, -0.064758, 0, 1.06729, -47.75, 114.724, 117.75)
 
 [node name="Content" parent="AuthoredAssets/mq_mq3-brambleshaw-dog-rose-shrub-180" instance=ExtResource("lv_dog_rose_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-dog-rose-shrub-1"
@@ -25623,7 +26046,7 @@ metadata = {
 "designer": "pads6"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.911231, 0, 0.185899, 0, 0.93, 0, -0.185899, 0, -0.911231, -46.75, 113.7278, 116.25)
+transform = Transform3D(-0.911231, 0, 0.185899, 0, 0.93, 0, -0.185899, 0, -0.911231, -46.75, 113.834, 116.25)
 
 [node name="Content" parent="AuthoredAssets/mq_mq3-brambleshaw-bracken-patch-531" instance=ExtResource("lv_bracken_patch_1")]
 metadata/map_asset_id = "lf_biomes:kit-bracken-patch-1"
@@ -28378,7 +28801,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.621946, 0, 0.745705, 0, 0.971026, 0, -0.745705, 0, 0.621946, -227.629005, 99.474249, -112.853389)
+transform = Transform3D(0.621946, 0, 0.745705, 0, 0.971026, 0, -0.745705, 0, 0.621946, -227.629, 99.5667, -112.853)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-4 1" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
@@ -28630,7 +29053,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.932156, 0, 0.690029, 0, 1.159765, 0, -0.690029, 0, -0.932156, -237.120358, 101.500489, -97.979074)
+transform = Transform3D(-0.932156, 0, 0.690029, 0, 1.15976, 0, -0.690029, 0, -0.932156, -237.12, 101.598, -97.9791)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-flower-meadow-3 7" instance=ExtResource("a3_flower_meadow_3")]
 metadata/map_asset_id = "lf_biomes:kit-flower-meadow-3"
@@ -28720,7 +29143,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.040021, 0, -0.342408, 0, 1.094937, 0, 0.342408, 0, 1.040021, -222.749131, 102.260539, -97.981502)
+transform = Transform3D(1.04002, 0, -0.342408, 0, 1.09494, 0, 0.342408, 0, 1.04002, -222.749, 102.371, -97.9815)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-flower-meadow-2 2" instance=ExtResource("a3_flower_meadow_2")]
 metadata/map_asset_id = "lf_biomes:kit-flower-meadow-2"

@@ -9,7 +9,7 @@
  },
  "graded": {
   "path": "base-colors-graded.rgba8",
-  "sha256": "959a5829fade0b88994a5ce1ddf1bc9a2d0702cb0d634af97d0b51f77a9ea149",
+  "sha256": "027b09a5a9e116b06604d75985207aa4c47f014bce60a37df6d22c4384300748",
   "changedVertices": 231187
  },
  "gradeOnly": null,
@@ -429,5 +429,21 @@
    "carriedVertices": 150318,
    "method": "unchanged frozen bytes keep their graded bytes; the rest take a harmonically inpainted per-channel log ratio graded/frozen"
   }
- }
+ },
+ "localPasses": [
+  {
+   "pass": "agentC-ravenhead-basalt-lift-2026-11-30",
+   "tool": "look-yardstick/agents/agentC/regrade_ravenhead_dark.py (local, not in Git)",
+   "about": "Near-black basalt ground lifted: colours whose brightest channel is under 60/255 scaled as a whole (hue kept), +31 at 18 and below tapering to 0 at 60, the lifted colour keeping its hue and 30 % of its saturation; only vertices inside Ravenhead's own authority, none within 10 m of its edge or of another isle's authority, faded in over the next 20 m; sea bed and everything at or above 60/255 unchanged.",
+   "changedVertices": 39496,
+   "before": {
+    "pass": "a3-2026-10-20",
+    "graded": {
+     "path": "base-colors-graded.rgba8",
+     "sha256": "959a5829fade0b88994a5ce1ddf1bc9a2d0702cb0d634af97d0b51f77a9ea149",
+     "changedVertices": 231187
+    }
+   }
+  }
+ ]
 }

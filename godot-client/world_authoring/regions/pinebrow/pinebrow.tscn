@@ -166,6 +166,24 @@
 
 
 
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-3.glb" id="cls1_kit_lf_cliff_sheer_3"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-1.glb" id="cls1_kit_lf_cliff_sheer_1"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-4.glb" id="cls1_kit_lf_cliff_sheer_4"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-2.glb" id="cls1_kit_lf_cliff_sheer_2"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-lawn-s1-pinebrow.glb" id="cls1_it_lf_cliff_lawn_s1_pinebrow"]
+
+
+[ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/pinebrow-painted-needle-duff.png" id="aa_tex_duff"]
+
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -187,8 +205,8 @@ base_sha256 = "706c291c9fc3a295a5b4fbf3ff009b42ebe0273ebbba32fdca583bfb53d463e5"
 origin = Vector2(-435.0, -450.0)
 grid_size = Vector2i(451, 451)
 cell_metres = 2.0
-indices = PackedInt32Array()
-deltas = PackedFloat32Array()
+indices = PackedInt32Array(17109, 17110, 17558, 17559, 17560, 17561, 17562, 18008, 18009, 18010, 18011, 18012, 18013, 18014, 18458, 18459, 18460, 18461, 18462, 18463, 18464, 18465, 18466, 18908, 18909, 18910, 18911, 18912, 18913, 18914, 18915, 18916, 19358, 19359, 19360, 19361, 19362, 19363, 19364, 19365, 19366, 19367, 19808, 19809, 19810, 19811, 19812, 19813, 19814, 19815, 19816, 19817, 19818, 19819, 20259, 20260, 20261, 20262, 20263, 20264, 20265, 20266, 20267, 20268, 20269, 20270, 20271, 20709, 20710, 20711, 20712, 20713, 20714, 20715, 20716, 20717, 20718, 20719, 20720, 20721, 20722, 20723, 21159, 21160, 21161, 21162, 21163, 21164, 21165, 21166, 21167, 21168, 21169, 21170, 21171, 21172, 21173, 21174, 21175, 21609, 21610, 21611, 21612, 21613, 21614, 21615, 21616, 21617, 21618, 21619, 21620, 21621, 21622, 21623, 21624, 21625, 22058, 22059, 22060, 22061, 22062, 22063, 22064, 22065, 22066, 22067, 22068, 22069, 22070, 22071, 22072, 22073, 22074, 22075, 22508, 22509, 22510, 22511, 22512, 22513, 22514, 22515, 22516, 22517, 22518, 22519, 22520, 22521, 22522, 22523, 22524, 22525, 22960, 22961, 22962, 22963, 22964, 22965, 22966, 22967, 22968, 22969, 22970, 22971, 22972, 22973, 22974, 22975, 23409, 23410, 23411, 23412, 23413, 23414, 23415, 23416, 23417, 23418, 23419, 23420, 23421, 23422, 23423, 23424, 23859, 23860, 23861, 23862, 23863, 23864, 23865, 23866, 23867, 23868, 23869, 23870, 23871, 23872, 23873, 23874, 23875, 24309, 24310, 24311, 24312, 24313, 24314, 24315, 24316, 24317, 24318, 24319, 24320, 24321, 24322, 24323, 24324, 24325, 24759, 24760, 24761, 24762, 24763, 24764, 24765, 24766, 24767, 24768, 24769, 24770, 24771, 24772, 24773, 24774, 24775, 25209, 25210, 25211, 25212, 25213, 25214, 25215, 25216, 25217, 25218, 25219, 25220, 25221, 25222, 25223, 25224, 25225, 25659, 25660, 25661, 25662, 25663, 25664, 25665, 25666, 25668, 25669, 25670, 25671, 25672, 25673, 25674, 25675, 26109, 26110, 26111, 26112, 26113, 26114, 26115, 26116, 26117, 26118, 26119, 26120, 26121, 26122, 26123, 26124, 26559, 26560, 26561, 26562, 26563, 26564, 26565, 26566, 26568, 26569, 26570, 26571, 26572, 26573, 26574, 27009, 27010, 27011, 27012, 27013, 27014, 27015, 27016, 27017, 27018, 27019, 27020, 27021, 27022, 27023, 27024, 27025, 27459, 27460, 27461, 27462, 27464, 27465, 27466, 27467, 27468, 27469, 27470, 27471, 27472, 27473, 27474, 27475, 27910, 27911, 27912, 27913, 27914, 27915, 27916, 27917, 27918, 27919, 27920, 27921, 27922, 27923, 27924, 27925, 28360, 28361, 28362, 28363, 28364, 28365, 28366, 28367, 28368, 28369, 28370, 28371, 28372, 28373, 28374, 28375, 28810, 28811, 28812, 28813, 28814, 28815, 28816, 28817, 28818, 28819, 28820, 28821, 28822, 28823, 28824, 28825, 29260, 29262, 29263, 29264, 29265, 29266, 29267, 29268, 29269, 29270, 29271, 29272, 29273, 29274, 29275, 29710, 29711, 29712, 29714, 29715, 29716, 29717, 29718, 29719, 29720, 29721, 29722, 29723, 29724, 29725, 30161, 30162, 30163, 30164, 30165, 30166, 30167, 30168, 30169, 30170, 30171, 30172, 30173, 30174, 30175, 30176, 30611, 30612, 30613, 30614, 30615, 30616, 30617, 30618, 30619, 30620, 30621, 30622, 30623, 30624, 30625, 31061, 31062, 31063, 31064, 31065, 31066, 31067, 31068, 31069, 31070, 31071, 31072, 31073, 31074, 31075, 31510, 31511, 31512, 31513, 31514, 31515, 31516, 31517, 31518, 31519, 31520, 31521, 31522, 31523, 31524, 31525, 31526, 31961, 31962, 31963, 31964, 31965, 31966, 31967, 31968, 31969, 31970, 31971, 31972, 31973, 31974, 31975, 31976, 32411, 32412, 32413, 32414, 32415, 32416, 32417, 32418, 32419, 32420, 32421, 32422, 32423, 32424, 32425, 32426, 32862, 32863, 32864, 32865, 32866, 32867, 32868, 32869, 32870, 32871, 32872, 32873, 32874, 32875, 32876, 33312, 33313, 33314, 33315, 33316, 33317, 33318, 33319, 33320, 33321, 33322, 33323, 33324, 33325, 33326, 33763, 33764, 33765, 33766, 33767, 33768, 33770, 33771, 33772, 33773, 33774, 33775, 33776, 34213, 34214, 34215, 34216, 34217, 34218, 34219, 34220, 34221, 34222, 34223, 34224, 34225, 34226, 34227, 34663, 34664, 34665, 34666, 34667, 34668, 34669, 34670, 34671, 34672, 34673, 34674, 34675, 34676, 34677, 35114, 35115, 35116, 35117, 35118, 35119, 35120, 35121, 35122, 35123, 35124, 35125, 35126, 35127, 35564, 35565, 35566, 35567, 35568, 35569, 35570, 35571, 35572, 35573, 35574, 35575, 35576, 35577, 36014, 36015, 36016, 36017, 36018, 36019, 36020, 36021, 36022, 36023, 36024, 36025, 36026, 36027, 36028, 36465, 36466, 36467, 36468, 36469, 36470, 36471, 36472, 36473, 36474, 36475, 36476, 36477, 36478, 36915, 36916, 36917, 36918, 36919, 36920, 36921, 36922, 36923, 36924, 36925, 36926, 36927, 36928, 36929, 37366, 37367, 37368, 37369, 37370, 37371, 37372, 37373, 37374, 37375, 37376, 37377, 37378, 37379, 37816, 37817, 37818, 37819, 37820, 37821, 37822, 37823, 37824, 37825, 37826, 37827, 37828, 37829, 38267, 38268, 38269, 38270, 38271, 38272, 38273, 38274, 38275, 38276, 38277, 38278, 38279, 38280, 38717, 38718, 38719, 38720, 38721, 38722, 38723, 38724, 38725, 38726, 38727, 38728, 38729, 38730, 39168, 39169, 39170, 39171, 39172, 39173, 39174, 39175, 39176, 39177, 39178, 39179, 39180, 39620, 39621, 39622, 39623, 39624, 39625, 39626, 39627, 39628, 39629, 39630, 39631, 40072, 40073, 40074, 40076, 40077, 40078, 40079, 40080, 40081, 40525, 40528, 40529, 40530, 40531, 40532, 40981, 40982, 42247, 42697, 42698, 43147, 43148, 43149, 43598, 43599, 44046, 44047, 44048, 44049, 44497, 44499, 44950, 45400, 45401, 45403, 45404, 45850, 45854, 45855, 46305, 46306, 46756, 48110, 48560, 48561, 48562, 48563, 49010, 49011, 49012, 49013, 49014, 49460, 49462, 49463, 49464, 49910, 49911, 49913, 49914, 49915, 49916, 50361, 50364, 50365, 50366, 50815, 50817, 50818, 51267, 51268, 51269, 51714, 51718, 51719, 52164, 52165, 52166, 52169, 52603, 52604, 52612, 52615, 52617, 52618, 53052, 53053, 53054, 53055, 53058, 53059, 53062, 53064, 53068, 53069, 53503, 53504, 53505, 53506, 53507, 53508, 53509, 53954, 53955, 53956, 53957, 53958, 53959, 54405, 54406, 54408, 54409, 54856, 56723, 56724, 57175, 58524, 58525, 58975, 58976, 59426, 138603, 140401, 140406, 140857, 140858, 141304, 141305, 141306, 141307, 141308, 141309, 141310, 141755, 141756, 141757, 141758, 141759, 141760, 141761, 142207, 142208, 142209, 142211, 142213, 142663)
+deltas = PackedFloat32Array(0.216, 0.153, 0.166, 0.223, 0.367, 0.408, 0.207, 0.082, 0.226, 0.403, 0.47, 0.496, 0.444, 0.102, -0.008, 0.118, 0.268, 0.437, 0.619, 0.622, 0.488, 0.27, -0.011, -0.107, 0.021, 0.141, 0.328, 0.492, 0.677, 0.855, 0.852, 0.957, 0.201, 0.168, 0.064, 0.176, 0.379, 0.606, 0.792, 1.096, 1.958, 3.265, 0.234, 0.458, 0.503, 0.417, 0.309, 0.395, 0.68, 0.988, 1.701, 0.869, 1.908, 4.902, 0.43, 0.626, 0.765, 0.779, 0.68, 0.585, 0.648, 1.486, 0.525, 1.396, -11.667, -10.407, -8.883, 0.143, 0.479, 0.785, 0.912, 1.016, 1.036, 0.953, 1.252, -0.061, 1.088, -12.368, -11.18, -9.348, -7.367, -5.525, -0.045, 0.094, 0.363, 0.702, 1.015, 1.114, 1.234, 1.641, 0.22, 0.746, -13.422, -11.69, -9.809, -7.831, -6.032, -3.472, -0.45, -0.315, -0.248, -0.082, 0.176, 0.494, 0.851, 1.192, 1.628, 2.389, 1.125, -13.435, -12.075, -10.236, -8.317, -5.959, -3.122, -0.467, -0.036, -0.153, -0.311, -0.511, -0.32, -0.066, 0.246, 0.594, 1.271, 2.291, 1.011, 1.836, -12.252, -10.329, -8.123, -6.302, -3.426, -0.196, -0.017, -0.057, -0.161, -0.302, -0.439, -0.573, -0.333, -0.035, 0.582, 1.541, 0.521, 1.683, -12.677, -10.65, -8.828, -6.516, -3.321, -0.034, -0.056, -0.157, -0.28, -0.38, -0.499, -0.587, -0.08, 0.787, -0.268, 0.9, -13.215, -10.895, -8.648, -6.151, -3.14, -0.27, -0.0286, -0.0725, -0.079, -0.1316, -0.2615, -0.3748, -0.4261, -0.3363, 0.1182, -1.052, 0.5693, -13.9466, -11.8232, -9.3806, -6.771, -3.29, -0.0304, -0.1278, -0.1493, -0.164, -0.1737, -0.2119, -0.3488, -0.3268, 0.169, -1.3623, 0.163, -14.5755, -12.206, -9.8624, -7.1869, -3.8409, -0.135, -0.05, -0.0616, -0.135, -0.203, -0.2612, -0.2808, -0.28, -0.2105, -1.9437, -1.3316, 0.2747, -14.8444, -12.55, -10.214, -7.2744, -4.1578, -0.4617, -0.1142, -0.13, -0.1395, -0.159, -0.23, -0.2713, -0.3755, -0.341, 0.071, -1.1076, -16.8724, -14.8952, -12.5133, -9.971, -7.405, -4.3014, -1.374, -0.0757, -0.1507, -0.2345, -0.223, -0.2184, -0.2428, -0.3146, -0.287, -0.152, -1.2524, 0.2684, -14.9256, -12.606, -9.8993, -7.2693, -4.2715, -0.2945, -0.0414, -0.104, -0.176, -0.244, -0.3156, -0.2881, -0.2727, -0.2708, -1.2467, 0.0656, -15.212, -12.614, -9.839, -7.4, -4.4066, -0.7052, -0.0605, -0.1018, -0.1456, -0.202, -0.24, -0.303, -0.353, -0.2965, -0.0662, -1.267, 0.1044, -15.3608, -13.075, -10.385, -7.638, -3.5613, 0.01, -0.0474, -0.117, -0.1667, -0.2233, -0.275, -0.278, -0.3116, -1.3378, 0.0571, -15.748, -13.227, -10.417, -7.473, -3.9414, 0.0334, 0.05, 0.0106, -0.0732, -0.1556, -0.2165, -0.29, -0.342, -0.1005, -1.409, -0.076, -16.164, -13.619, -10.759, -7.777, -4.5188, -0.7364, 0.0386, 0.07, 0.0735, 0.0596, -0.0955, -0.1886, -0.2638, -0.136, -1.393, 0.052, -16.447, -13.91, -10.985, -8.046, -4.6572, -1.197, 0.039, 0.078, 0.0997, 0.0863, 0.0586, -0.005, -0.115, -0.034, -1.385, -0.21, -16.705, -14.027, -11.4618, -8.242, -5.2576, -1.869, 0.009, 0.0224, 0.064, 0.098, 0.114, 0.0925, 0.059, 0.1673, 0.7246, -0.0956, -16.8617, -14.388, -11.7592, -8.139, -5.42, -1.4967, 0.0564, 0.039, 0.037, 0.0418, 0.079, 0.1095, 0.1262, 0.264, 0.876, 0.0212, 1.641, -14.5427, -11.867, -8.731, -5.795, -1.9843, -0.031, 0.054, 0.0397, 0.0516, 0.053, 0.0894, 0.2536, -1.1494, -0.044, 1.5221, -14.817, -12.2845, -9.292, -5.7983, -2.1128, -0.018, -0.087, -0.0706, 0.0685, 0.0345, 0.062, 0.175, 0.7467, -0.148, -16.8385, -14.7616, -12.262, -9.2154, -6.1773, -2.34, -0.044, -0.0715, -0.1223, -0.0878, 0.0096, 0.0846, 0.1137, 0.55, -0.263, 1.343, -14.8586, -12.379, -9.6326, -6.3264, -3.3504, 0, -0.0474, -0.0147, -0.042, -0.096, -0.142, -0.0968, 0.1035, 0.5274, -0.4744, 1.2056, -15.257, -12.475, -9.6072, -6.8537, -2.742, -0.1034, -0.1407, -0.1214, -0.104, -0.0472, -0.117, -0.099, 0.3137, -0.5184, 1.0322, -15.4834, -12.6913, -9.8913, -6.876, -3.4298, -0.1132, -0.0806, -0.1462, -0.2153, -0.25, -0.24, -0.1804, -0.0064, 0.2468, -0.8195, 0.7964, -15.5745, -13.1753, -10.2016, -7.523, -3.522, -0.149, -0.125, -0.164, -0.1884, -0.2552, -0.3017, -0.364, -0.336, 0.065, 0.975, 0.526, -16.0775, -13.398, -10.3086, -7.622, -3.9, -0.3266, -0.1287, -0.2117, -0.259, -0.2846, -0.2993, -0.35, -0.423, -0.265, 0.326, -0.084, 2.3193, -13.919, -10.914, -7.81, -4.509, -1.654, -0.16, -0.283, -0.3755, -0.382, -0.38, -0.3785, -0.4093, -0.0645, -0.7127, 1.268, -14.611, -11.315, -8.177, -4.6866, -2.0106, -0.0897, -0.217, -0.3364, -0.4252, -0.4638, -0.448, -0.3822, -0.253, -1.354, 0.382, -15.604, -12.461, -8.969, -5.414, -2.0705, -0.2133, -0.334, -0.434, -0.4945, -0.5373, -0.4697, -2.1442, -0.3936, -16.603, -13.719, -10.292, -6.2487, -3.044, -0.205, -0.3864, -0.505, -0.5822, -0.65, -0.708, -0.7176, -2.4533, -1.3005, -17.6393, -15.05, -11.536, -7.69, -4.0467, 0, -0.2821, -0.4579, -0.573, -0.667, -0.7502, -0.7976, -0.877, -0.7422, -1.8843, -18.1235, -15.7144, -12.694, -9.2034, -5.28, -0.7435, -0.272, -0.544, -0.7757, -0.8266, -0.8798, -0.9302, -0.8612, -2.3815, -1.0275, -16.5597, -13.699, -10.3112, -6.8462, -2.174, -0.0766, -0.2699, -0.4806, -0.7078, -0.9323, -1.008, -0.9953, -0.649, -1.5631, -17.4394, -14.7887, -11.6133, -7.9856, -3.722, -0.0392, -0.116, -0.2447, -0.3996, -0.5778, -0.7702, -0.9865, -0.9115, -2.0914, -0.5482, -15.7077, -12.8077, -9.4168, -5.4392, -0.836, -0.033, -0.1111, -0.2113, -0.3368, -0.4713, -0.6015, -0.6975, -2.403, -1.2565, -16.5007, -13.737, -10.642, -7.1376, -2.3975, 0.0933, 0.0604, -0.0132, -0.13, -0.2589, -0.3802, -0.4899, -0.302, -1.5095, -16.9476, -14.5726, -11.5938, -8.4324, -4.262, -0.274, 0.0963, 0.1435, 0.105, 0.004, -0.1093, -0.241, -0.1556, -1.6994, -0.4935, -15.4377, -12.5435, -9.0916, -5.5112, -1.3327, 0.102, 0.1644, 0.1668, 0.1616, 0.1473, 0.0335, 0.0268, 0.4333, -0.7745, -15.871, -13.4543, -10.58, -6.9357, -2.5087, 0.0873, 0.162, 0.216, 0.176, 0.15, 0.139, 0.4688, -0.9874, 0.3812, -14.2997, -11.5396, -7.967, -3.97, -0.1236, 0.0396, 0.082, 0.115, 0.1403, 0.1616, 0.145, 0.3257, 0.9033, -0.1134, -13.7834, -11.9917, -9.1425, -5.805, -1.5864, 0.0164, 0.0436, 0.0635, 0.051, 0.018, 0.11, 0.656, -0.623, 0.8166, -10.1743, -9.9253, -6.9389, -3.322, 0.0216, -0.001, -0.0726, -0.1573, 0.1395, -1.0346, 0.1586, -5.9723, -6.482, -6.6618, -4.0544, -1.209, -0.008, -0.1362, -0.2672, 1.4367, -1.5805, -2.6723, -6.4513, -3.8697, -1.655, -0.1029, -0.093, -0.585, -3.6583, -1.094, -0.191, -0.1036, -0.2114, 0.065, 0.094, 0.068, -0.299, 0.149, 0.046, -0.076, 0.065, -0.005, 0.006, -0.013, -0.006, -0.006, -0.014, 0.012, -0.009, 0.018, -0.005, 0.023, -0.01, -0.018, 0.061, -0.093, 0.088, -0.049, 0.013, -0.01, 0.03, -0.006, 0.017, -0.019, -0.014, 0.01, -0.012, 0.004, 0.009, -0.006, 0.079, 0.091, -0.013, 0.013, -0.145, -0.053, 0.281, 0.017, -0.008, -0.186, 0.108, -0.008, -0.048, -0.006, 0.04, -0.153, 0.094, 0.007, -0.005, -0.095, 0.118, -0.018, 0.008, 0.02, -0.023, -0.055, -0.099, -0.013, 0.015, -0.017, -0.006, 0.047, 0.041, -0.007, -0.046, -0.159, -0.012, 0.006, 0.012, 0.007, 0.014, 0.017, -0.026, -0.13, -0.285, -0.058, -0.097, 0.13, 0.036, 0.032, 0.064, 0.221, 0.082, 0.155, 0.021, 0.03, 0.173, 0.054, 0.038, -0.008, -0.009, -0.036, -0.004, 0.265, -0.211, 0.066, -0.051, 0.013, -0.007, -0.026, -0.642, -0.253, -0.099, -0.08, -0.015, -0.437, 0.532, -0.224, -0.12, 0.142, 0.039, 0.049, 0.253, 0.178, 0.14, -0.009, 0.062, 0.095, 0.079, 0.007, -0.012, 0.009)
 
 [sub_resource type="ORMMaterial3D" id="s0_ORMMaterial3D_vsi2l"]
 cull_mode = 2
@@ -429,6 +447,279 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 336
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_01"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_01"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_01")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_02"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_02"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_02")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_03"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_03"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_03")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_04"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_04"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_04")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_05"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_05"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_05")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_06"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_06"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_06")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_07"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_07"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_07")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_08"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_08"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_08")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_09"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_09"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_09")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_11"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_11"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_11")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_12"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_12"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_12")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_13"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_13"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_13")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_14"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_14"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_14")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_15"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_15"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_15")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_16"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_16"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_16")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_17"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_17"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_17")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_18"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_18"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_18")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_19"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_19"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_19")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_20"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_20"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_20")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_21"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_21"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_21")
+
+[sub_resource type="ORMMaterial3D" id="aa_mat_duff_22"]
+cull_mode = 2
+albedo_color = Color(0.78, 0.84, 0.76, 1)
+albedo_texture = ExtResource("aa_tex_duff")
+uv1_scale = Vector3(0.9804, 0.9804, 0.1667)
+texture_filter = 5
+
+[sub_resource type="Resource" id="aa_surf_duff_22"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Custom"
+source_material = SubResource("aa_mat_duff_22")
 
 [node name="pinebrow" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
@@ -1327,6 +1618,363 @@ clip_polygon = PackedVector2Array(302.706308, -2.393648, -144.950715, -225.11138
 uv_anchor_continent = Vector2(1418, 7270)
 uv_anchor_continent_enabled = true
 source_layer_ordinal = 104
+
+[node name="aa_painted-duff-01" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-01"
+enabled = true
+size = Vector2(83.4576, 58.307)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_01")
+transform = Transform3D(0.6382, 0, -0.7699, 0, 1, 0, 0.7699, 0, 0.6382, 17.5, 154.4909, -103.5)
+clip_polygon = PackedVector2Array(89.1231, -117.7097, 163.0663, -238.2601, 305.1901, -237.3552, 235.8982, -294.789, 165.2887, -366.3033, 68.2801, -446.7106, -24.1409, -341.4758, -126.4517, -296.3924, -162.1057, -222.0366, -482.4996, 148.8377, 110.331, 640.2152, 435.5825, 169.459)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-02" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-02"
+enabled = true
+size = Vector2(69.5912, 32.5982)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_02")
+transform = Transform3D(-0.5171, 0, -0.8559, 0, 1, 0, 0.8559, 0, -0.5171, -0.5, 153.0533, -143.5)
+clip_polygon = PackedVector2Array(-56.9132, -158.9761, -146.4303, -268.4598, -98.8231, -402.3761, -175.8544, -355.8339, -266.6161, -312.6793, -374.4599, -247.5202, -305.4845, -125.6252, -296.5662, -14.1781, -238.0772, 43.9515, 6.7602, 468.5155, 665.8059, 70.3211, 328.2434, -391.6871)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-03" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-03"
+enabled = true
+size = Vector2(70.5805, 37.1087)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_03")
+transform = Transform3D(-0.6001, 0, -0.7999, 0, 1, 0, 0.7999, 0, -0.6001, 75.5, 157.7554, -88.5)
+clip_polygon = PackedVector2Array(-70.9049, -58.6941, -170.9133, -158.6857, -136.9248, -296.6885, -208.9203, -242.6825, -294.916, -190.6753, -395.7096, -115.0669, -314.9001, -0.6737, -294.8909, 109.3247, -230.8865, 161.3193, 55.1468, 559.2954, 671.1081, 97.2438, 289.0725, -328.7242)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-04" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-04"
+enabled = true
+size = Vector2(72.8611, 40.8521)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_04")
+transform = Transform3D(0.8292, 0, -0.559, 0, 1, 0, 0.559, 0, 0.8292, 111.5, 149.6442, -56.5)
+clip_polygon = PackedVector2Array(14.4533, -74.2671, 119.3558, -169.1115, 255.4713, -128.2143, 205.1606, -202.8389, 157.5514, -291.3452, 87.1165, -395.8197, -31.2023, -320.8752, -142.0689, -306.4326, -197.2218, -245.1287, -609.1014, 20.4935, -178.6653, 658.9486, 266.0068, 298.856)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-05" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-05"
+enabled = true
+size = Vector2(73.9115, 39.945)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_05")
+transform = Transform3D(0.0472, 0, -0.9989, 0, 1, 0, 0.9989, 0, 0.0472, 111.5, 157.7993, -177.5)
+clip_polygon = PackedVector2Array(69.9485, -50.2565, 56.5745, -191.044, 170.6974, -275.7551, 80.7976, -280.0005, -18.6194, -294.7063, -144.4792, -300.6497, -155.0785, -160.9943, -209.7399, -63.4641, -193.5357, 17.3903, -226.6379, 506.3731, 542.505, 542.6941, 519.4476, -29.0299)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-06" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-06"
+enabled = true
+size = Vector2(46.5189, 25.4401)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_06")
+transform = Transform3D(0.6071, 0, -0.7946, 0, 1, 0, 0.7946, 0, 0.6071, -13.5, 151.3677, -83.5)
+clip_polygon = PackedVector2Array(87.3109, -157.9282, 156.4132, -281.3173, 298.461, -286.0516, 226.9451, -340.6911, 153.554, -409.3478, 53.4317, -485.8431, -34.7415, -377.0246, -135.1831, -327.9177, -167.8591, -252.2059, -473.287, 131.0875, 138.5714, 598.5587, 444.8904, 115.2692)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-07" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-07"
+enabled = true
+size = Vector2(49.0821, 37.2579)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_07")
+transform = Transform3D(0.0903, 0, -0.9959, 0, 1, 0, 0.9959, 0, 0.0903, 3.5, 153.1685, -185.5)
+clip_polygon = PackedVector2Array(89.7698, -154.0256, 82.4888, -295.2594, 200.1638, -374.9626, 110.5312, -383.0866, 11.8421, -402.0725, -113.6435, -413.4461, -130.2645, -274.3787, -189.0871, -179.3002, -176.3901, -97.8215, -230.5799, 389.2755, 536.2767, 458.7808, 537.9328, -113.4056)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-08" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-08"
+enabled = true
+size = Vector2(54.9035, 30.5471)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_08")
+transform = Transform3D(-0.9723, 0, -0.2337, 0, 1, 0, 0.2337, 0, -0.9723, 34.5, 154.9845, -130.5)
+clip_polygon = PackedVector2Array(-122.0933, -50.4355, -262.8899, -63.7134, -324.6852, -191.703, -345.7219, -104.1962, -378.8191, -9.3037, -408.2706, 113.2059, -273.0838, 149.819, -187.5411, 221.8081, -105.0823, 221.0615, 369.0066, 345.3182, 548.988, -403.3518, -16.9093, -487.9699)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-09" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-09"
+enabled = true
+size = Vector2(42.172, 32.1117)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_09")
+transform = Transform3D(0.2968, 0, -0.9549, 0, 1, 0, 0.9549, 0, 0.2968, -15.5, 152.5281, -61.5)
+clip_polygon = PackedVector2Array(7.2636, -186.7612, 29.7211, -326.388, 161.4781, -379.6806, 75.5344, -406.3952, -16.9904, -445.6275, -137.3117, -483.028, -182.6875, -350.525, -260.117, -269.8734, -264.7647, -187.5424, -419.7604, 277.4053, 315.5361, 505.9639, 436.9823, -53.1879)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-11" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-11"
+enabled = true
+size = Vector2(35.6071, 24.1345)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_11")
+transform = Transform3D(-0.5627, 0, -0.8267, 0, 1, 0, 0.8267, 0, -0.5627, 56.5, 156.6155, -99.5)
+clip_polygon = PackedVector2Array(-69.734, -83.7835, -165.0466, -188.2608, -124.7587, -324.5578, -199.1575, -273.9138, -287.45, -225.9093, -391.6084, -155.0077, -316.1355, -37.0253, -301.1971, 73.7756, -239.6471, 128.6537, 27.8147, 539.3411, 664.3381, 106.0537, 302.2602, -337.0034)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-12" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-12"
+enabled = true
+size = Vector2(57.4633, 27.3732)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_12")
+transform = Transform3D(0.9228, 0, -0.3853, 0, 1, 0, 0.3853, 0, 0.9228, -10.5, 146.8193, 37.5)
+clip_polygon = PackedVector2Array(105.1229, -203.7294, 226.6093, -276.1244, 352.042, -209.2915, 317.3669, -292.3435, 288.0671, -388.4763, 239.522, -504.7492, 108.7888, -454.5014, -2.7551, -462.1135, -68.8736, -412.8352, -524.8985, -233.2767, -228.234, 477.2795, 278.4982, 211.5307)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-13" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-13"
+enabled = true
+size = Vector2(80.5372, 59.0474)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_13")
+transform = Transform3D(-0.861, 0, -0.5085, 0, 1, 0, 0.5085, 0, -0.861, 51.5, 157.5522, -86.5)
+clip_polygon = PackedVector2Array(-109.6793, -37.4827, -240.3965, -91.4549, -261.9534, -231.9373, -307.7205, -154.4429, -367.1832, -73.4233, -431.2571, 35.0688, -312.7444, 109.7062, -252.0657, 203.6109, -173.0113, 227.0718, 243.8172, 484.8584, 635.3798, -178.149, 119.1559, -424.9545)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-14" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-14"
+enabled = true
+size = Vector2(39.8249, 19.4333)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_14")
+transform = Transform3D(-0.9613, 0, -0.2755, 0, 1, 0, 0.2755, 0, -0.9613, 181.5, 131.7173, -365.5)
+clip_polygon = PackedVector2Array(86.2587, -241.0642, -53.8329, -260.4122, -110.0413, -390.9519, -134.8388, -304.4356, -172.0045, -211.0615, -206.721, -89.9386, -73.242, -47.5195, 9.1109, 28.0979, 91.5249, 30.9142, 559.8033, 175.5357, 771.9596, -564.66, 210.2461, -673.6461)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-15" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-15"
+enabled = true
+size = Vector2(77.937, 45.486)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_15")
+transform = Transform3D(0.9956, 0, -0.0935, 0, 1, 0, 0.0935, 0, 0.9956, 121.5, 149.2024, -55.5)
+clip_polygon = PackedVector2Array(38.2116, -58.3299, 175.7271, -91.3372, 275.6215, 9.7623, 267.2032, -79.8432, 267.8058, -180.3401, 256.0202, -305.7877, 116.2599, -296.6751, 12.0215, -337.1023, -65.7571, -309.7071, -554.5442, -273.8306, -482.5215, 492.7936, 80.3028, 389.6973)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-16" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-16"
+enabled = true
+size = Vector2(41.1555, 32.2364)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_16")
+transform = Transform3D(0.6016, 0, -0.7988, 0, 1, 0, 0.7988, 0, 0.6016, -11.5, 153.9006, -174.5)
+clip_polygon = PackedVector2Array(157.7029, -102.1876, 225.9486, -226.0525, 367.9602, -231.771, 296.0674, -285.9137, 222.2023, -354.0602, 121.5524, -429.8599, 34.1353, -320.433, -65.9637, -270.6313, -98.1142, -194.6949, -400.8788, 190.7057, 214.2041, 653.9259, 517.1669, 168.5255)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-17" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-17"
+enabled = true
+size = Vector2(36.805, 27.1213)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_17")
+transform = Transform3D(0.8686, 0, -0.4956, 0, 1, 0, 0.4956, 0, 0.8686, 12.5, 147.549, -242.5)
+clip_polygon = PackedVector2Array(198.1206, 39.506, 309.8066, -47.2479, 442.4917, 3.69, 397.8885, -74.48, 357.0149, -166.2915, 294.5704, -275.7296, 170.9902, -209.821, 59.3551, -203.6897, -0.2176, -146.6712, -430.7659, 87.4829, -49.1606, 756.2709, 421.1367, 430.3561)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-18" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-18"
+enabled = true
+size = Vector2(42.9645, 29.5324)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_18")
+transform = Transform3D(-0.3657, 0, -0.9307, 0, 1, 0, 0.9307, 0, -0.3657, -2.5, 156.6646, -49.5)
+clip_polygon = PackedVector2Array(-117.5692, -133.7684, -187.3866, -256.7543, -117.9237, -380.7499, -201.6884, -347.8337, -298.4177, -320.5673, -415.6882, -274.4846, -368.2081, -142.721, -378.1705, -31.3624, -330.2972, 35.7804, -160.3939, 495.4899, 556.2595, 213.8735, 301.2542, -298.3494)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-19" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-19"
+enabled = true
+size = Vector2(29.2075, 22.8758)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_19")
+transform = Transform3D(0.3205, 0, -0.9473, 0, 1, 0, 0.9473, 0, 0.3205, 5.5, 136.1466, -337.5)
+clip_polygon = PackedVector2Array(266.6166, -78.1799, 292.5377, -217.2055, 425.5786, -267.2066, 340.3254, -296.0492, 248.8044, -337.5691, 129.4499, -377.9487, 80.7947, -246.6145, 1.3845, -167.9124, -5.3083, -85.7224, -171.8127, 375.2291, 557.5756, 621.9935, 692.8825, 66.033)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-20" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-20"
+enabled = true
+size = Vector2(51.5108, 40.4367)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_20")
+transform = Transform3D(-0.971, 0, -0.2392, 0, 1, 0, 0.2392, 0, -0.971, 2.5, 152.4593, -195.5)
+clip_polygon = PackedVector2Array(-137.3309, -121.8882, -278.0507, -135.957, -339.1258, -264.2919, -360.654, -176.9046, -394.2838, -82.1996, -424.4232, 40.1426, -289.4442, 77.5147, -204.3073, 149.9834, -121.8457, 149.7001, 351.5375, 276.6186, 535.7228, -471.0282, -29.6902, -558.8247)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-21" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-21"
+enabled = true
+size = Vector2(34.0763, 27.2546)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_21")
+transform = Transform3D(0.6494, 0, -0.7605, 0, 1, 0, 0.7605, 0, 0.6494, 251.5, 127.9651, -314.5)
+clip_polygon = PackedVector2Array(99.3488, 198.5757, 175.0496, 79.1211, 317.1449, 82.1073, 248.7016, 23.665, 179.147, -48.8758, 83.3264, -130.6951, -10.6259, -26.8252, -113.586, 16.755, -150.3251, 90.5807, -476.1161, 456.723, 109.4546, 956.7299, 441.5655, 490.7875)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
+
+[node name="aa_painted-duff-22" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-duff-22"
+enabled = true
+size = Vector2(67.087, 50.8397)
+blend_width = 8.0
+opacity = 0.92
+priority = 4
+surface = SubResource("aa_surf_duff_22")
+transform = Transform3D(0.9988, 0, -0.0498, 0, 1, 0, 0.0498, 0, 0.9988, 22.5, 154.5516, -126.5)
+clip_polygon = PackedVector2Array(143.1448, 9.3844, 281.9753, -17.5614, 377.3407, 87.821, 372.8595, -2.0674, 377.8681, -102.4412, 371.5945, -228.2849, 231.569, -225.3093, 129.2035, -270.2683, 50.2985, -246.3099, -439.5916, -231.9002, -401.2531, 537.1447, 165.5504, 458.8263)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
 
 [node name="pinebrow--r41-1--1" type="Path3D" parent="Roads"]
 curve = SubResource("s0_road_99b7492f81205251_cut_1")
@@ -3493,7 +4141,7 @@ metadata = {
 "natureZone": "forest-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.285941, 0.284597, 1.31553, 0.290617, 1.326219, -0.223742, -1.314213, 0.231351, -0.335704, 398.86, 97.3191, -330.52)
+transform = Transform3D(-0.285941, 0.284597, 1.31553, 0.290617, 1.32622, -0.223742, -1.31421, 0.231351, -0.335704, 398.86, 97.4685, -330.52)
 
 [node name="Content" parent="AuthoredAssets/s0_Undergrowth 480" instance=ExtResource("s0_116_bwulv")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-2"
@@ -4123,7 +4771,7 @@ metadata = {
 "natureZone": "forest-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.806433, 0.124641, -0.670273, -0.08229, 1.048407, 0.095951, 0.676779, -0.021044, 0.810348, 364.94, 104.2209, -277.63)
+transform = Transform3D(0.806433, 0.124641, -0.670273, -0.08229, 1.04841, 0.095951, 0.676779, -0.021044, 0.810348, 364.94, 104.304, -277.63)
 
 [node name="Content" parent="AuthoredAssets/s0_Undergrowth 734" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
@@ -5641,27 +6289,6 @@ transform = Transform3D(0.861938, 0.46582, 0.643163, -0.259016, 1.062193, -0.422
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-4.glb"
 
-[node name="s0_Undergrowth 961" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-undergrowth-4-182"
-node_name = "Authored_sw_isle_kit_undergrowth_4_182"
-catalog_asset_id = "sw_isle:kit-undergrowth-4"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-4.glb"
-metadata = {
-"natureDesign": "continent-v2 slice 2 nature design",
-"natureKey": "ug4",
-"natureLayer": "understorey",
-"naturePiece": "nature-ug4-5474",
-"natureStep": "3-earthworks",
-"natureZone": "earthworks-fill"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.216515, 0.445445, -1.09851, -0.344641, 1.092101, 0.374918, 1.134182, 0.246818, 0.32363, 344.86, 112.4965, -268.11)
-
-[node name="Content" parent="AuthoredAssets/s0_Undergrowth 961" instance=ExtResource("s0_117_f0g1p")]
-metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-4.glb"
-
 [node name="s0_Undergrowth 965" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
 asset_id = "sw_isle-kit-undergrowth-5-187"
@@ -5677,7 +6304,7 @@ metadata = {
 "natureZone": "earthworks-fill"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.874551, 0.231891, 1.253596, 0.102578, 1.502481, -0.349492, -1.27073, 0.28088, 0.834546, 344.43, 123.3776, -282.8)
+transform = Transform3D(0.874551, 0.231891, 1.2536, 0.102578, 1.50248, -0.349492, -1.27073, 0.28088, 0.834546, 344.43, 124.067, -282.8)
 
 [node name="Content" parent="AuthoredAssets/s0_Undergrowth 965" instance=ExtResource("s0_113_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-5"
@@ -5824,7 +6451,7 @@ metadata = {
 "natureZone": "earthworks-fill"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.085039, 0.529563, -0.737888, 0.259512, 1.282426, 0.538761, 0.870385, 0.277799, -1.080501, 356.27, 121.8967, -298.33)
+transform = Transform3D(-1.08504, 0.529563, -0.737888, 0.259512, 1.28243, 0.538761, 0.870385, 0.277799, -1.0805, 356.27, 122.978, -298.33)
 
 [node name="Content" parent="AuthoredAssets/s0_Undergrowth 1008" instance=ExtResource("s0_113_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-5"
@@ -5850,27 +6477,6 @@ transform = Transform3D(-0.763142, 0.433029, 1.160657, 0.136178, 1.384276, -0.42
 [node name="Content" parent="AuthoredAssets/s0_Undergrowth 1017" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-4.glb"
-
-[node name="s0_Undergrowth 1025" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "sw_isle-kit-undergrowth-1-256"
-node_name = "Authored_sw_isle_kit_undergrowth_1_256"
-catalog_asset_id = "sw_isle:kit-undergrowth-1"
-scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-1.glb"
-metadata = {
-"natureDesign": "continent-v2 slice 2 nature design",
-"natureKey": "ug1",
-"natureLayer": "understorey",
-"naturePiece": "nature-ug1-5619",
-"natureStep": "3-earthworks",
-"natureZone": "earthworks-fill"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.965289, 0.516959, 1.038292, -0.048447, 1.367618, -0.635888, -1.158857, 0.373435, 0.891446, 377.63, 116.1562, -323.17)
-
-[node name="Content" parent="AuthoredAssets/s0_Undergrowth 1025" instance=ExtResource("s0_114_cses0")]
-metadata/map_asset_id = "sw_isle:kit-undergrowth-1"
-metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-1.glb"
 
 [node name="s0_Undergrowth 1030" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -5992,7 +6598,7 @@ metadata = {
 "natureZone": "earthworks-fill"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.406355, 0.542617, -0.377689, 0.404445, 1.408402, 0.517439, 0.522979, 0.36998, -1.415812, 369.24, 119.1696, -316.24)
+transform = Transform3D(-1.40636, 0.542617, -0.377689, 0.404445, 1.4084, 0.517439, 0.522979, 0.36998, -1.41581, 369.24, 120.746, -316.24)
 
 [node name="Content" parent="AuthoredAssets/s0_Undergrowth 1051" instance=ExtResource("s0_114_cses0")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-1"
@@ -8734,7 +9340,7 @@ extras = {
 "yaw": 93.1,
 "zone": "seam"
 }
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 349.5, 107.6420, -265.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 349.5, 107.913, -265.5)
 
 [node name="pinebrow--harvest-2102-flint" type="Marker3D" parent="Gameplay/Harvestables"]
 gizmo_extents = 0.8
@@ -10016,7 +10622,7 @@ metadata = {
 "biomeRule": "tree-swap"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.488439, 0, -0.90722, 0, 1.03035, 0, 0.90722, 0, -0.488439, 381.960, 103.0891, -250.160)
+transform = Transform3D(-0.488439, 0, -0.90722, 0, 1.03035, 0, 0.90722, 0, -0.488439, 381.96, 103.175, -250.16)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Scots Pine Tree 2 18" instance=ExtResource("lv_scots_pine_tree_2")]
 metadata/map_asset_id = "lf_biomes:kit-scots-pine-tree-2"
@@ -12144,7 +12750,7 @@ metadata = {
 "biomeRule": "tree-swap"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.103803, 0, -0.924474, 0, 0.930283, 0, 0.924474, 0, 0.103803, 141.890, 147.2091, -210.370)
+transform = Transform3D(0.103803, 0, -0.924474, 0, 0.930283, 0, 0.924474, 0, 0.103803, 141.89, 147.335, -210.37)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Scots Pine Tree 2 76" instance=ExtResource("lv_scots_pine_tree_2")]
 metadata/map_asset_id = "lf_biomes:kit-scots-pine-tree-2"
@@ -12505,7 +13111,7 @@ metadata = {
 "biomeRule": "tree-swap"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.953801, 0, -0.0270031, 0, 0.954184, 0, 0.0270031, 0, -0.953801, 375.920, 102.4414, -275.820)
+transform = Transform3D(-0.953801, 0, -0.0270031, 0, 0.954184, 0, 0.0270031, 0, -0.953801, 375.92, 102.526, -275.82)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Scots Pine Tree 1 105" instance=ExtResource("lv_scots_pine_tree_1")]
 metadata/map_asset_id = "lf_biomes:kit-scots-pine-tree-1"
@@ -13341,7 +13947,7 @@ metadata = {
 "biomeRule": "tree-swap"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.00996684, 0, -0.921258, 0, 0.921312, 0, 0.921258, 0, -0.00996684, 389.800, 99.7783, -279.820)
+transform = Transform3D(-0.00996684, 0, -0.921258, 0, 0.921312, 0, 0.921258, 0, -0.00996684, 389.8, 99.8685, -279.82)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Scots Pine Tree 1 125" instance=ExtResource("lv_scots_pine_tree_1")]
 metadata/map_asset_id = "lf_biomes:kit-scots-pine-tree-1"
@@ -13398,7 +14004,7 @@ metadata = {
 "biomeRule": "tree-swap"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.533023, 0, 0.824997, 0, 0.982208, 0, -0.824997, 0, -0.533023, 369.910, 104.6611, -259.880)
+transform = Transform3D(-0.533023, 0, 0.824997, 0, 0.982208, 0, -0.824997, 0, -0.533023, 369.91, 104.781, -259.88)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Scots Pine Tree 2 110" instance=ExtResource("lv_scots_pine_tree_2")]
 metadata/map_asset_id = "lf_biomes:kit-scots-pine-tree-2"
@@ -18800,25 +19406,6 @@ transform = Transform3D(0.695442, 0, 0.872456, 0, 1.11571, 0, -0.872456, 0, 0.69
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
 metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
 
-[node name="lv_pinebrow_Juniper Shrub 1 40" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-kit-juniper-shrub-1-pinebrow-0040"
-node_name = "Authored_lf_biomes_kit_juniper_shrub_1_pinebrow_0040"
-catalog_asset_id = "lf_biomes:kit-juniper-shrub-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
-collision_role = "none"
-metadata = {
-"biomeMap": "pinebrow",
-"biomePass": "lv-2026-10-14",
-"biomeRule": "juniper"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.595762, 0, -0.648765, 0, 0.880811, 0, 0.648765, 0, 0.595762, 345.365, 109.5385, -241.983)
-
-[node name="Content" parent="AuthoredAssets/lv_pinebrow_Juniper Shrub 1 40" instance=ExtResource("lv_juniper_shrub_1")]
-metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
-
 [node name="lv_pinebrow_Lichen Stone Mat 3 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
 asset_id = "lf_biomes-kit-lichen-stone-mat-3-pinebrow-0001"
@@ -20751,7 +21338,7 @@ metadata = {
 "biomeRule": "lichen"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.509321, 0.797067, -0.668395, -0.855054, 0.744624, 0.236417, 0.592412, 0.389477, 0.915878, 359.983, 121.2049, -302.898)
+transform = Transform3D(0.509321, 0.797067, -0.668395, -0.855054, 0.744624, 0.236417, 0.592412, 0.389477, 0.915878, 359.983, 123.406, -302.898)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Lichen Stone Mat 3 32" instance=ExtResource("lv_lichen_stone_mat_3")]
 metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-3"
@@ -21568,7 +22155,7 @@ metadata = {
 "biomeRule": "lichen"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.312423, 0.449778, 0.713225, -0.353031, 0.760509, -0.324953, -0.765741, -0.167109, 0.440811, 170.629, 141.0179, -246.644)
+transform = Transform3D(0.312423, 0.449778, 0.713225, -0.353031, 0.760509, -0.324953, -0.765741, -0.167109, 0.440811, 170.629, 140.966, -246.644)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Lichen Stone Mat 2 63" instance=ExtResource("lv_lichen_stone_mat_2")]
 metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-2"
@@ -23924,7 +24511,7 @@ metadata = {
 "biomeRule": "lichen"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.099022, 0.612927, 0.925133, 0.641148, 0.789709, -0.454581, -0.905804, 0.491968, -0.422898, 378.367, 117.7558, -325.433)
+transform = Transform3D(-0.099022, 0.612927, 0.925133, 0.641148, 0.789709, -0.454581, -0.905804, 0.491968, -0.422898, 378.367, 119.718, -325.433)
 
 [node name="Content" parent="AuthoredAssets/lv_pinebrow_Lichen Stone Mat 2 110" instance=ExtResource("lv_lichen_stone_mat_2")]
 metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-2"
@@ -27953,7 +28540,7 @@ metadata = {
 "qualityRule": "gap-tree"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.626556, 0, 0.618518, 0, 0.880418, 0, -0.618518, 0, -0.626556, 343.296654, 123.013493, -311.550496)
+transform = Transform3D(-0.626556, 0, 0.618518, 0, 0.880418, 0, -0.618518, 0, -0.626556, 343.297, 123.127, -311.55)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-tree_kit-lichen-stone-mat-1 2" instance=ExtResource("lv_lichen_stone_mat_1")]
 metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
@@ -29051,7 +29638,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.982955, 0, 0.096631, 0, 0.987694, 0, -0.096631, 0, 0.982955, 393.920015, 100.475477, -264.303691)
+transform = Transform3D(0.982955, 0, 0.096631, 0, 0.987694, 0, -0.096631, 0, 0.982955, 393.92, 100.567, -264.304)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-lichen-stone-mat-1 4" instance=ExtResource("lv_lichen_stone_mat_1")]
 metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
@@ -36665,7 +37252,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.715006, 0, 0.845871, 0, 1.107579, 0, -0.845871, 0, 0.715006, 340.680144, 123.099796, -276.142577)
+transform = Transform3D(0.715006, 0, 0.845871, 0, 1.10758, 0, -0.845871, 0, 0.715006, 340.68, 123.95, -276.143)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-2 64" instance=ExtResource("lv_heather_clump_2")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
@@ -36683,7 +37270,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.150003, 0, -0.623399, 0, 1.308103, 0, 0.623399, 0, -1.150003, 337.83769, 123.881807, -276.175367)
+transform = Transform3D(-1.15, 0, -0.623399, 0, 1.3081, 0, 0.623399, 0, -1.15, 337.838, 123.967, -276.175)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-4 23" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
@@ -36701,7 +37288,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.404119, 0, -0.218577, 0, 1.42103, 0, 0.218577, 0, 1.404119, 340.217878, 123.486568, -277.729938)
+transform = Transform3D(1.40412, 0, -0.218577, 0, 1.42103, 0, 0.218577, 0, 1.40412, 340.218, 123.951, -277.73)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-4 24" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
@@ -37259,29 +37846,11 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.321673, 0, 0.490582, 0, 1.409783, 0, -0.490582, 0, -1.321673, 340.576449, 110.04429, -249.25327)
+transform = Transform3D(-1.32167, 0, 0.490582, 0, 1.40978, 0, -0.490582, 0, -1.32167, 340.576, 110.241, -249.253)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-4 28" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-4.glb"
-
-[node name="cx_gap-plants_kit-heather-clump-2 71" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "lf-biomes-kit-heather-clump-2-cx-pinebrow-071"
-node_name = "Authored_lf_biomes_kit_heather_clump_2_cx_pinebrow_071"
-catalog_asset_id = "lf_biomes:kit-heather-clump-2"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
-collision_role = "none"
-metadata = {
-"qualityPass": "cx2-2026-11-28",
-"qualityRule": "gap-plants"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.960045, 0, 0.132387, 0, 0.96913, 0, -0.132387, 0, 0.960045, 342.795274, 109.762582, -247.539801)
-
-[node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-2 71" instance=ExtResource("lv_heather_clump_2")]
-metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
 
 [node name="cx_gap-plants_kit-lichen-stone-mat-2 35" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -42970,6 +43539,132 @@ transform = Transform3D(0.735739, 0, 0.841936, 0, 1.118109, 0, -0.841936, 0, 0.7
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-dune-grass-1 9" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="cl_s1_a03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-sheer-3-s1-a03"
+node_name = "Authored_sw_isle_kit_lf_cliff_sheer_3_s1_a03"
+catalog_asset_id = "sw_isle:kit-lf-cliff-sheer-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-3.glb"
+collision_role = "solid"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.635309, 0, 0.77587, -0.141776, 1.527, 0, -0.781301, 0, 0.630893, 382.607, 94.6248, -327.353)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_a03" instance=ExtResource("cls1_kit_lf_cliff_sheer_3")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-3.glb"
+
+[node name="cl_s1_a04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-sheer-1-s1-a04"
+node_name = "Authored_sw_isle_kit_lf_cliff_sheer_1_s1_a04"
+catalog_asset_id = "sw_isle:kit-lf-cliff-sheer-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-1.glb"
+collision_role = "solid"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.568404, 0, 0.745631, -0.107087, 1.549, 0, -0.636023, 0, 0.666359, 373.258, 96.0992, -317.648)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_a04" instance=ExtResource("cls1_kit_lf_cliff_sheer_1")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-1.glb"
+
+[node name="cl_s1_a05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-sheer-4-s1-a05"
+node_name = "Authored_sw_isle_kit_lf_cliff_sheer_4_s1_a05"
+catalog_asset_id = "sw_isle:kit-lf-cliff-sheer-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-4.glb"
+collision_role = "solid"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.594175, 0, 0.735515, -0.100825, 1.571, 0, -0.645047, 0, 0.677508, 364.645, 97.4048, -306.88)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_a05" instance=ExtResource("cls1_kit_lf_cliff_sheer_4")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-4.glb"
+
+[node name="cl_s1_a06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-sheer-2-s1-a06"
+node_name = "Authored_sw_isle_kit_lf_cliff_sheer_2_s1_a06"
+catalog_asset_id = "sw_isle:kit-lf-cliff-sheer-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-2.glb"
+collision_role = "solid"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.353804, 0, 0.868197, -0.0541155, 1.44, 0, -0.619025, 0, 0.496219, 356.418, 100.68, -296.476)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_a06" instance=ExtResource("cls1_kit_lf_cliff_sheer_2")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-2.glb"
+
+[node name="cl_s1_a07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-sheer-3-s1-a07"
+node_name = "Authored_sw_isle_kit_lf_cliff_sheer_3_s1_a07"
+catalog_asset_id = "sw_isle:kit-lf-cliff-sheer-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-3.glb"
+collision_role = "solid"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.469797, 0, 0.832077, -0.014403, 1.397, 0, -0.704769, 0, 0.55466, 350.95, 101.881, -287.367)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_a07" instance=ExtResource("cls1_kit_lf_cliff_sheer_3")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-3.glb"
+
+[node name="cl_s1_a08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-sheer-1-s1-a08"
+node_name = "Authored_sw_isle_kit_lf_cliff_sheer_1_s1_a08"
+catalog_asset_id = "sw_isle:kit-lf-cliff-sheer-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-1.glb"
+collision_role = "solid"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.365529, 0, 0.853288, 0.0253745, 1.336, 0, -0.598155, 0, 0.521439, 345.631, 102.753, -277.624)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_a08" instance=ExtResource("cls1_kit_lf_cliff_sheer_1")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-sheer-1.glb"
+
+[node name="cl_s1_lawn" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-lf-cliff-lawn-s1-pinebrow"
+node_name = "Authored_sw_isle_kit_lf_cliff_lawn_s1_pinebrow"
+catalog_asset_id = "sw_isle:kit-lf-cliff-lawn-s1-pinebrow"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-lawn-s1-pinebrow.glb"
+collision_role = "none"
+metadata = {
+"townPass": "cliffline-s1-2026-11-29",
+"townGroup": "cliffline-s1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 383, 0, -334)
+
+[node name="Content" parent="AuthoredAssets/cl_s1_lawn" instance=ExtResource("cls1_it_lf_cliff_lawn_s1_pinebrow")]
+metadata/map_asset_id = "sw_isle:kit-lf-cliff-lawn-s1-pinebrow"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lf-cliff-lawn-s1-pinebrow.glb"
 
 [node name="pinebrow--deep-workings-door" type="Marker3D" parent="RuntimePoints"]
 script = ExtResource("u_marker")
