@@ -2,23 +2,23 @@
  "region": "brambleshaw",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "a51730ff7be30dc66ef1f410fb1096c6ec6000886d0c948fbb9ec6dcba1d3480",
-  "sceneSha256": "4c6c93dd94a7e64fd776f7840819fbf326709865407a47d85e27f20e3c157418",
+  "sha256": "b904c3cd5126384ca7d4531f91ed1b36b70d9d991c705f9b660ddee586a91e3d",
+  "sceneSha256": "8505d5d05e6a7a83808ecaf4bdc5ab2fef7641e1dfb89d09ab5e8497eb081160",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/brambleshaw/brambleshaw.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "02e7570e62962d45d4c02e1b80945d3b850346137dfb18c33fd535254cc413f6",
+  "sidecarSha256": "d741f94068a263a9e6227c81d4c80c4fa9f07207d9d6fb4f3cad9ed96be72f68",
   "collisionSha256": "2a36eee2e27a429885dd3ba604741b2b717819538c1abe46d7edcfb70571ff7d",
   "servedGridSha256": "524272fcacc1893c1e858c4bbf83248a5d7f6226247c121a6d54b995e2a122cd",
   "walkableCells": 465709,
   "openTiles": 114126,
-  "sourceSnapshotSha256": "a51730ff7be30dc66ef1f410fb1096c6ec6000886d0c948fbb9ec6dcba1d3480"
+  "sourceSnapshotSha256": "b904c3cd5126384ca7d4531f91ed1b36b70d9d991c705f9b660ddee586a91e3d"
  },
  "chunks": 26,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 18022908,
+  "total": 18022896,
   "max": 1392196,
   "over100MiB": []
  },
@@ -51,19 +51,19 @@
   "13_12": 10.8
  },
  "timings": {
-  "snapshot_s": 1.7,
+  "snapshot_s": 1.8,
   "terrain_s": 0.0,
   "water_s": 0.0,
-  "overlays_s": 0.5,
+  "overlays_s": 0.4,
   "bridges_s": 0.0,
   "surface_glb_bytes": 151665024,
   "walk_kit_nodes": 0,
-  "library_s": 0.6,
+  "library_s": 0.5,
   "harvest_nodes": 343,
-  "chunks_s": 1.7,
+  "chunks_s": 1.6,
   "space_passes_s": 7.5
  },
- "seconds": 19.6,
+ "seconds": 19.4,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 7,

@@ -3,9 +3,9 @@
   "region": "whitepeak",
   "chunk": "12_09",
   "pixels_per_metre": 4,
-  "source_glb_sha256": "97035b8cf1ff7fede31bb6e65144c9d25e28aaf7780bef374ce34fecb6b9d203",
-  "source_manifest_sha256": "eb8260d958b8cefb6b2fcb9826172ee752defffa3b93f628ffa489b092132379",
-  "authoring_scene_sha256": "2444bc8fc6d6d9f20900dc41192c47677eae0f5907467c1b808735ee0f8673c5",
+  "source_glb_sha256": "17557dab0992210a95d09ab0878a3af3b169f3415a47950e0d903dbee08b5afd",
+  "source_manifest_sha256": "265103342ac77891884b5d2b3c77f93a0db121fc5151b2da1c95e336629de797",
+  "authoring_scene_sha256": "2ed76fb1723f6ecbb5685615aeb09ccef959f9cfa901537751d94bb5586ae0bf",
   "mask_space": "gltf_scene_world_xz",
   "source_frame_node": "AuthoredGround_whitepeakBase_whitepeak_12_09",
   "source_frame_matrix": [
@@ -57,7 +57,14 @@
     "whitepeak--a3-trail-05",
     "whitepeak--a3-trail-12"
   ],
-  "retained_walk_nodes": [],
+  "retained_walk_nodes": [
+    {
+      "name": "Walk_Terrain_lf_cliff_lawn_whitepeak-s240",
+      "role": "retained_asset_walk",
+      "authoring_id": "Authored_sw_isle_kit_lf_cliff_lawn_whitepeak_s240_whitepeak",
+      "node_path": "Authored_sw_isle_kit_lf_cliff_lawn_whitepeak_s240_whitepeak_WorldPlacement/Authored_sw_isle_kit_lf_cliff_lawn_whitepeak_s240_whitepeak/kit-lf-cliff-lawn-whitepeak-s240-whitepeak/Walk_Terrain_lf_cliff_lawn_whitepeak-s240"
+    }
+  ],
   "collision_policy": "retained_terrain_only_for_removed_road_ribbons;structural_walks_unchanged",
   "styles": [
     {
