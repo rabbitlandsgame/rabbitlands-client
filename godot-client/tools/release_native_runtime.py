@@ -30,7 +30,8 @@ MAX_PAYLOAD_BYTES = 256 * 1024**2
 MAX_PREWARM_SOURCE_BYTES = 64 * 1024**2
 SOURCE_SUFFIXES = {".rs", ".h", ".cpp", ".toml", ".lock", ".in", ".json"}
 BUILD_TOOLS = tuple(Path("godot-client/tools") / name for name in (
-    "build_client_runtime.py", "release_native_runtime.py", "client_runtime_package.py"))
+    "build_client_runtime.py", "release_native_runtime.py", "client_runtime_package.py",
+    "linux_abi.py", "linux_native_baseline.py", "linux-native/Dockerfile"))
 
 
 def require(value, message):
@@ -122,7 +123,11 @@ def tool_context(platform, cargo="cargo", cmake="cmake", ninja="ninja", toolchai
     require(platform in {"windows", "linux"}, "desktop release helper supports Windows and Linux only")
     require(builder.host_platform() == platform, "native cache preparation must run on its target OS/architecture")
     env = builder.build_environment(platform)
-    actual = builder.toolchain_identity(platform, cargo, toolchain, cmake, ninja, env)
+    if platform == "linux":
+        import linux_native_baseline
+        actual = linux_native_baseline.toolchain_identity()
+    else:
+        actual = builder.toolchain_identity(platform, cargo, toolchain, cmake, ninja, env)
     version = re.search(r"cmake version (\d+)\.(\d+)", actual["cmake"])
     require(version and tuple(map(int, version.groups())) >= (3, 20), "CMake 3.20 or newer required")
     return env, actual
@@ -439,7 +444,14 @@ def prepare_runtime(repository, commit, platform, cache_dir, out, work_root, che
             args.build_root, args.dependency_dir = workspace / "build", workspace / "godot-cpp"
             args.cargo, args.cmake, args.ninja, args.toolchain = cargo, cmake, ninja, toolchain
             check_budget("native inputs verified")
-            builder.build_payload(args, platform, env, actual, checkpoint=observe_work)
+            if platform == "linux":
+                import linux_native_baseline
+                built = linux_native_baseline.build(repository, commit, workspace / "baseline", jobs=jobs,
+                    run=lambda command: builder.run(command, checkpoint=observe_work, label="Linux baseline"))
+                shutil.copytree(built, args.out)
+                observe_work("baseline native build completed")
+            else:
+                builder.build_payload(args, platform, env, actual, checkpoint=observe_work)
             verified = verify_release_payload(payload, repository, platform, identity)
             require(source_identity(repository, commit) == source, "selected native inputs changed during build")
             record = {"schema": SCHEMA, "identity": identity, "built_for_commit": commit, "files": verified["files"]}

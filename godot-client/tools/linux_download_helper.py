@@ -9,7 +9,7 @@ def bootstrap_script(updater, envelope=None):
         raise ValueError("Invalid Linux updater download.")
     return '''#!/bin/sh
 set -eu
-for tool in curl sha256sum mktemp chmod; do
+for tool in curl sha256sum mktemp chmod tee; do
     command -v "$tool" >/dev/null 2>&1 || { echo "Install $tool and retry." >&2; exit 1; }
 done
 target_parent=${1:-"$HOME/Games"}
@@ -17,7 +17,7 @@ mkdir -p -- "$target_parent"
 target_parent=$(cd -- "$target_parent" && pwd -P)
 install_root="$target_parent/RabbitLands"
 temporary=$(mktemp -d "${TMPDIR:-/tmp}/rabbitlands-install.XXXXXX")
-trap 'rm -f -- "$temporary/updater" "$temporary/manifest.json"; rmdir -- "$temporary"' 0
+trap 'rm -f -- "$temporary/updater" "$temporary/manifest.json" "$temporary/status"; rmdir -- "$temporary"' 0
 trap 'exit 129' 1
 trap 'exit 130' 2
 trap 'exit 143' 15
@@ -28,8 +28,18 @@ printf '%s  %s\\n' '@HASH@' "$temporary/updater" | sha256sum -c -
 chmod 700 "$temporary/updater"
 echo "Installing Rabbit Lands to $install_root"
 @MANIFEST@
-"$temporary/updater" -- --root "$install_root" --install-update @MANIFEST_ARGUMENT@
-printf 'To play again, run:\\n  %s/RabbitLands-updater.x86_64\\n' "$install_root"
+echo "Installer log: $target_parent/RabbitLands-install.log"
+(
+    if "$temporary/updater" --headless -- --root "$install_root" --install-update --graphical-game @MANIFEST_ARGUMENT@; then
+        status=0
+    else
+        status=$?
+    fi
+    printf '%s\\n' "$status" >"$temporary/status"
+) 2>&1 | tee "$target_parent/RabbitLands-install.log"
+status=$(cat "$temporary/status")
+[ "$status" -eq 0 ] || exit "$status"
+printf 'To play again, run:\\n  %s/RabbitLands.sh\\n' "$install_root"
 '''.replace("@URL@", updater["url"]).replace("@HASH@", updater["sha256"]).replace(
         "@MANIFEST@", "cat >\"$temporary/manifest.json\" <<'RABBITLANDS_MANIFEST'\n" + json.dumps(envelope, separators=(",", ":")) + "\nRABBITLANDS_MANIFEST" if envelope else "").replace(
         "@MANIFEST_ARGUMENT@", '--install-manifest "$temporary/manifest.json"' if envelope else "")

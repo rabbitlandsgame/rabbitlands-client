@@ -290,8 +290,8 @@ def test_linux_bootstrap_checks_download_before_executing_and_cleans_temporary_f
     else:
         assert result.returncode == 0, result.stdout + result.stderr
         values = args.read_text().splitlines()
-        assert values[:5] == ["--", "--root", package_client.wsl_path(tmp_path / "Games/RabbitLands"), "--install-update", "--install-manifest"]
-        assert values[5].endswith("/manifest.json") and json.loads(manifest_copy.read_text()) == envelope
+        assert values[:7] == ["--headless", "--", "--root", package_client.wsl_path(tmp_path / "Games/RabbitLands"), "--install-update", "--graphical-game", "--install-manifest"]
+        assert values[7].endswith("/manifest.json") and json.loads(manifest_copy.read_text()) == envelope
 
 
 def test_local_uploader_keeps_shared_files_out_of_the_versioned_draft(tmp_path, monkeypatch):

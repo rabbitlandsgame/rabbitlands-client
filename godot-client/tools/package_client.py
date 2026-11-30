@@ -4891,6 +4891,15 @@ def write_launchers(stage: Path, server: str | None, build_dir: Path, version: s
     (stage / "launcher-defaults.json").write_text(json.dumps({"args": args}), encoding="utf-8")
     write_compatibility_launchers(stage, args, platform, updating)
     if not platform["binary"].endswith(".exe"):
+        if updating and (build_dir / "godot-client/src/updates/linux_launchers.json").is_file():
+            import linux_launchers
+            linux_launchers.write(stage, build_dir / "godot-client")
+            (stage / "README.txt").write_text(
+                README_LINUX.format(version=version, host=shown_host, port=shown_port,
+                                    archive=f"{stage.name}.tar.gz", folder=stage.name, binary=platform["binary"]),
+                encoding="utf-8", newline="\n")
+            append_update_readme(stage, "x86_64")
+            return args
         (stage / "RabbitLands.sh").write_text(
             '#!/bin/sh\n'
             'cd "$(dirname "$0")/app" || exit 1\n'
@@ -5061,7 +5070,8 @@ What is in this folder
 Troubleshooting
 ---------------
 Nothing happens when I start it
-    Run ./RabbitLands-debug.sh from a terminal and read eloria-debug.log.
+    Run ./RabbitLands-debug.sh from a terminal. Keep eloria-debug-startup.log
+    (including early graphics errors) and eloria-debug.log if it was created.
 
 It cannot connect
     Check that outbound TCP to the port above is not blocked by a firewall.

@@ -62,7 +62,7 @@ def helper_sources(*, reader: bool) -> dict:
     declarations (W1a: DESKTOP_ASSETS and the 2000 package limit)."""
     files = {}
     for name in ("release.gd", "launcher.gd", "launch_options.gd", "package_updates.gd", "package_download.gd",
-                 "update_transport.gd", "bootstrap.gd", "uninstall.gd", "startup_update.gd"):
+                 "update_transport.gd", "bootstrap.gd", "uninstall.gd", "startup_update.gd", "linux_launchers.json"):
         data = (GODOT / "src/updates" / name).read_bytes()
         if name == "release.gd":
             text = data.decode("utf-8")
@@ -672,7 +672,8 @@ def fake_native(repo_path: Path, platform: str):
         payload = Path(work) / "native-payload"
         payload.mkdir(parents=True)
         library = payload / client_runtime_package.LIBRARIES[platform_]
-        library.write_bytes((fx.pe_bytes if platform_ == "windows" else fx.elf_bytes)(b"runtime"))
+        from test_linux_abi import elf_with_versions
+        library.write_bytes(fx.pe_bytes(b"runtime") if platform_ == "windows" else elf_with_versions("GLIBC_2.31"))
         descriptor = payload / "client_runtime.gdextension"
         descriptor.write_bytes(b"[configuration]\nentry_symbol = \"client_runtime_init\"\n")
         (payload / "runtime-manifest.json").write_text(json.dumps({
@@ -775,7 +776,8 @@ def test_linux_launchers_start_the_updater_and_are_executable(repo, checkout, ke
     record, _, _, _ = run_executables(repo, checkout, key, tmp_path, "linux")
     root = tmp_path / "exec-linux/root"
     script = (root / "RabbitLands.sh").read_text(encoding="ascii")
-    assert "../RabbitLands-updater.x86_64 -- --launch-only --server=game.rabbitlandsgame.com --port=2001" in script
+    assert "./RabbitLands-updater.x86_64 --headless -- --launch-only --graphical-game" in script
+    assert json.loads((root / "launcher-defaults.json").read_text())["args"] == ["--server=game.rabbitlandsgame.com", "--port=2001"]
     assert (root / "RabbitLands (optimization testing).sh").is_file()
     assert record["helpers"]["updater"]["url"].endswith(".x86_64")
 

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "template": "#!/bin/sh\ncd \"$(dirname \"$0\")\" || exit 1\nlog=\"@LOG@\"\nprintf 'Rabbit Lands startup log: %s/%s\\n' \"$PWD\" \"$log\"\n./RabbitLands-updater.x86_64 --headless -- --launch-only --graphical-game @MODE@ \"$@\" >\"$log\" 2>&1\nstatus=$?\nif [ \"$status\" -ne 0 ]; then\n    cat \"$log\"\nfi\nexit \"$status\"\n",
+  "launchers": [
+    {"name": "RabbitLands.sh", "option": "", "log": "eloria-startup.log"},
+    {"name": "RabbitLands-debug.sh", "option": "--client-debug", "log": "eloria-debug-startup.log"},
+    {"name": "RabbitLands-compatibility.sh", "option": "--client-compatibility", "log": "eloria-compatibility-startup.log"},
+    {"name": "RabbitLands-safe-mode.sh", "option": "--client-safe-mode", "log": "eloria-safe-mode-startup.log"}
+  ]
+}

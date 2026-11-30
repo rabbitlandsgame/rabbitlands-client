@@ -55,6 +55,7 @@ TOOL_VERSION = 2
 KIND = "rabbitlands-helpers-fingerprint"
 HELPER_SCRIPTS = ("release.gd", "launcher.gd", "launch_options.gd", "package_updates.gd",
                   "package_download.gd", "update_transport.gd", "bootstrap.gd", "uninstall.gd")
+HELPER_RESOURCES = ("linux_launchers.json",)
 HELPER_BRANDING = ("rabbitlands-icon.png", "rabbitlands-icon.ico", "rabbitlands-mark-64.png")
 TRUST_FIELDS = ("schema", "platform", "public_key", "repository", "distribution")
 PRESET_NAMES = {"windows": "Windows Desktop", "linux": "Linux"}
@@ -217,6 +218,15 @@ def project_files(source: Path | None, identity: dict, platform: str, *, read=No
         if data is None:
             raise HelperError("helper-script", f"src/updates/{name} is missing")
         files[f"src/updates/{name}"] = data
+    for name in HELPER_RESOURCES:
+        relative = f"src/updates/{name}"
+        data = read(relative)
+        if data is None:
+            # Historical helpers have no launcher resource or reference to it.
+            if any(("res://" + relative).encode() in value for value in files.values()):
+                raise HelperError("helper-resource", relative + " is missing")
+        else:
+            files[relative] = data
     for name in HELPER_BRANDING:
         data = read(f"assets/branding/{name}")
         if data is None:

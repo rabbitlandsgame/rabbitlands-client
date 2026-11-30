@@ -83,10 +83,17 @@ def test_updating_shortcuts_use_restart_launcher_for_both_platforms(tmp_path):
         stage = tmp_path / platform
         stage.mkdir()
         (stage / ("RabbitLands-updater.exe" if platform == "windows" else "RabbitLands-updater.x86_64")).touch()
-        package_client.write_launchers(stage, "play.example.org:2000", tmp_path, "test", package_client.PLATFORMS[platform])
+        package_client.write_launchers(stage, "play.example.org:2000", Path(__file__).resolve().parents[2], "test", package_client.PLATFORMS[platform])
         filename = "RabbitLands.bat" if platform == "windows" else "RabbitLands.sh"
         text = (stage / filename).read_text()
-        assert "RabbitLands-updater" in text and "--server=play.example.org" in text
+        assert "RabbitLands-updater" in text
+        if platform == "windows":
+            assert "--server=play.example.org" in text
+        else:
+            # Server defaults live in launcher-defaults.json; a terminal updater
+            # must still start a graphical game, with a shell-owned startup log.
+            assert "--headless" in text and "--graphical-game" in text
+            assert '>"$log" 2>&1' in text
         assert "--launch-only" in text
         diagnostic = "RabbitLands (debug console).bat" if platform == "windows" else "RabbitLands-debug.sh"
         compatibility = "RabbitLands (compatibility).bat" if platform == "windows" else "RabbitLands-compatibility.sh"
