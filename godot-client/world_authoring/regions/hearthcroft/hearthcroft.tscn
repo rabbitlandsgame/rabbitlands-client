@@ -296,7 +296,7 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-windmill-1.glb" id="qb_kit_windmill_1"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb" id="qb_kit_salt_boiling_hut_1"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb" id="nm_kit_hearth_croft_1"]
 
 
 [sub_resource type="StandardMaterial3D" id="material"]
@@ -7687,12 +7687,14 @@ metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/pr
 
 [node name="lv_hearthcroft_Landmark Croft 0 6B08B292B97B 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-kit-salt-boiling-hut-1-hearthcroft-qb02"
-node_name = "Authored_lf_biomes_kit_salt_boiling_hut_1_hearthcroft_qb02"
-catalog_asset_id = "lf_biomes:kit-salt-boiling-hut-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb"
+asset_id = "sw_isle-kit-hearth-croft-1-hearthcroft-nm-665d"
+node_name = "Authored_sw_isle_kit_hearth_croft_1_hearthcroft_nm_665d"
+catalog_asset_id = "sw_isle:kit-hearth-croft-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-salt-boiling-hut-1",
 "qualityPass": "agentB-2026-11-29",
 "replaces": "landmark-croft-0-6b08b292b97b",
 "biomeMap": "hearthcroft",
@@ -7700,20 +7702,22 @@ metadata = {
 "biomeRule": "croft-hamlet"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.08065, 0, 0.393323, 0, 1.15, 0, -0.393323, 0, 1.08065, -179, 75.503, 183)
+transform = Transform3D(0.926271, 0, 0.337134, 0, 0.985717, 0, -0.337134, 0, 0.926271, -179, 75.6111, 183)
 
-[node name="Content" parent="AuthoredAssets/lv_hearthcroft_Landmark Croft 0 6B08B292B97B 1" instance=ExtResource("qb_kit_salt_boiling_hut_1")]
-metadata/map_asset_id = "lf_biomes:kit-salt-boiling-hut-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb"
+[node name="Content" parent="AuthoredAssets/lv_hearthcroft_Landmark Croft 0 6B08B292B97B 1" instance=ExtResource("nm_kit_hearth_croft_1")]
+metadata/map_asset_id = "sw_isle:kit-hearth-croft-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb"
 
 [node name="lv_hearthcroft_Landmark Croft 2 5Cb7B1C677C5 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-kit-salt-boiling-hut-1-hearthcroft-qb03"
-node_name = "Authored_lf_biomes_kit_salt_boiling_hut_1_hearthcroft_qb03"
-catalog_asset_id = "lf_biomes:kit-salt-boiling-hut-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb"
+asset_id = "sw_isle-kit-hearth-croft-1-hearthcroft-nm-71b6"
+node_name = "Authored_sw_isle_kit_hearth_croft_1_hearthcroft_nm_71b6"
+catalog_asset_id = "sw_isle:kit-hearth-croft-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-salt-boiling-hut-1",
 "qualityPass": "agentB-2026-11-29",
 "replaces": "landmark-croft-2-5cb7b1c677c5",
 "biomeMap": "hearthcroft",
@@ -7721,20 +7725,22 @@ metadata = {
 "biomeRule": "croft-hamlet"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.05246, 0, 0.383063, 0, 1.12, 0, -0.383063, 0, 1.05246, -158.9, 76.1559, 178.9)
+transform = Transform3D(0.902109, 0, 0.32834, 0, 0.960004, 0, -0.32834, 0, 0.902109, -158.9, 76.3093, 178.9)
 
-[node name="Content" parent="AuthoredAssets/lv_hearthcroft_Landmark Croft 2 5Cb7B1C677C5 1" instance=ExtResource("qb_kit_salt_boiling_hut_1")]
-metadata/map_asset_id = "lf_biomes:kit-salt-boiling-hut-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb"
+[node name="Content" parent="AuthoredAssets/lv_hearthcroft_Landmark Croft 2 5Cb7B1C677C5 1" instance=ExtResource("nm_kit_hearth_croft_1")]
+metadata/map_asset_id = "sw_isle:kit-hearth-croft-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb"
 
 [node name="lv_hearthcroft_Landmark Croft 3 3A5Ad5B30301 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-kit-salt-boiling-hut-1-hearthcroft-qb04"
-node_name = "Authored_lf_biomes_kit_salt_boiling_hut_1_hearthcroft_qb04"
-catalog_asset_id = "lf_biomes:kit-salt-boiling-hut-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb"
+asset_id = "sw_isle-kit-hearth-croft-1-hearthcroft-nm-099d"
+node_name = "Authored_sw_isle_kit_hearth_croft_1_hearthcroft_nm_099d"
+catalog_asset_id = "sw_isle:kit-hearth-croft-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-salt-boiling-hut-1",
 "qualityPass": "agentB-2026-11-29",
 "replaces": "landmark-croft-3-3a5ad5b30301",
 "biomeMap": "hearthcroft",
@@ -7742,11 +7748,11 @@ metadata = {
 "biomeRule": "croft-hamlet"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.01487, 0, -0.369381, 0, 1.08, 0, 0.369381, 0, -1.01487, -171, 75.1397, 200)
+transform = Transform3D(-0.869889, 0, -0.316612, 0, 0.925716, 0, 0.316612, 0, -0.869889, -171, 75.2355, 200)
 
-[node name="Content" parent="AuthoredAssets/lv_hearthcroft_Landmark Croft 3 3A5Ad5B30301 1" instance=ExtResource("qb_kit_salt_boiling_hut_1")]
-metadata/map_asset_id = "lf_biomes:kit-salt-boiling-hut-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-salt-boiling-hut-1.glb"
+[node name="Content" parent="AuthoredAssets/lv_hearthcroft_Landmark Croft 3 3A5Ad5B30301 1" instance=ExtResource("nm_kit_hearth_croft_1")]
+metadata/map_asset_id = "sw_isle:kit-hearth-croft-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-hearth-croft-1.glb"
 
 [node name="lv_hearthcroft_Sheepfold 1 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")

@@ -285,40 +285,6 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-dead-thorn-1.glb" id="a3_dead_thorn_1"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-5-1cd6b43331d3.glb" id="a3_crystal_massifspire_5_1cd6b43331d3"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-3-0c605ca201c8.glb" id="a3_crystal_massifspire_3_0c605ca201c8"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-1-515e8709d903.glb" id="a3_crystal_massifspire_1_515e8709d903"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-levitatingshards-0-56d008040c45.glb" id="a3_landmark_levitatingshards_0_56d008040c45"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-levitatingshards-2-1b0c5374d80c.glb" id="a3_landmark_levitatingshards_2_1b0c5374d80c"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-resonantcluster-1-5f12a5aa0bde.glb" id="a3_landmark_resonantcluster_1_5f12a5aa0bde"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-resonantcluster-2-a4b3c2e621e5.glb" id="a3_landmark_resonantcluster_2_a4b3c2e621e5"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-stormruin-0-abd021e3ff94.glb" id="a3_landmark_stormruin_0_abd021e3ff94"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-stonering-5b97a5cce5e9.glb" id="a3_landmark_stonering_5b97a5cce5e9"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb" id="a3_crystal_uplandspire_0_2_a780a08e8168"]
-
-
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb" id="a3_crystal_uplandspire_2_1_403cb8ec1520"]
-
-
-
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb" id="mq_2"]
 
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-3.glb" id="mq_3"]
@@ -348,6 +314,21 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb" id="mq_15"]
 
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cotton-grass-1.glb" id="mq_16"]
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb" id="nm_kit_crystal_spire_1"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-shard-pillar-1.glb" id="nm_kit_barrens_shard_pillar_1"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-resonant-cluster-1.glb" id="nm_t_barrens_resonant_cluster_1"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-storm-ruin-1.glb" id="nm_kit_barrens_storm_ruin_1"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb" id="nm_kit_barrens_standing_stone_1"]
+
 
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
@@ -7643,193 +7624,192 @@ metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/pr
 
 [node name="a3_saltsound_Crystal Massifspire 5 1Cd6B43331D3 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-massifspire-5-1cd6b43331d3-saltsound-0001"
-node_name = "Authored_lf_biomes_crystal_massifspire_5_1cd6b43331d3_saltsound_0001"
-catalog_asset_id = "lf_biomes:crystal-massifspire-5-1cd6b43331d3"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-5-1cd6b43331d3.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-18d1"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_18d1"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-massifspire-5-1cd6b43331d3",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "crater massif"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -215.000, 4.7314, -205.000)
+transform = Transform3D(0.852623, 0, 0.310329, 0, 0.756119, 0, -0.310329, 0, 0.852623, -215, 21.5677, -205)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 5 1Cd6B43331D3 1" instance=ExtResource("a3_crystal_massifspire_5_1cd6b43331d3")]
-metadata/map_asset_id = "lf_biomes:crystal-massifspire-5-1cd6b43331d3"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-5-1cd6b43331d3.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 5 1Cd6B43331D3 1" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Massifspire 3 0C605Ca201C8 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-massifspire-3-0c605ca201c8-saltsound-0001"
-node_name = "Authored_lf_biomes_crystal_massifspire_3_0c605ca201c8_saltsound_0001"
-catalog_asset_id = "lf_biomes:crystal-massifspire-3-0c605ca201c8"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-3-0c605ca201c8.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-f497"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_f497"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-massifspire-3-0c605ca201c8",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "crater massif"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, -80.000, 48.2254, -200.000)
+transform = Transform3D(-0.953296, 0, 0.799911, 0, 1.03703, 0, -0.799911, 0, -0.953296, -80, 52.9957, -200)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 3 0C605Ca201C8 1" instance=ExtResource("a3_crystal_massifspire_3_0c605ca201c8")]
-metadata/map_asset_id = "lf_biomes:crystal-massifspire-3-0c605ca201c8"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-3-0c605ca201c8.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 3 0C605Ca201C8 1" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Massifspire 1 515E8709D903 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-massifspire-1-515e8709d903-saltsound-0001"
-node_name = "Authored_lf_biomes_crystal_massifspire_1_515e8709d903_saltsound_0001"
-catalog_asset_id = "lf_biomes:crystal-massifspire-1-515e8709d903"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-1-515e8709d903.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-0059"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_0059"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-massifspire-1-515e8709d903",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "crater massif"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, -0.173648, -96.000, 26.9068, -82.000)
+transform = Transform3D(-0.168183, 0, -0.953813, 0, 0.807106, 0, 0.953813, 0, -0.168183, -96, 28.1759, -82)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 1 515E8709D903 1" instance=ExtResource("a3_crystal_massifspire_1_515e8709d903")]
-metadata/map_asset_id = "lf_biomes:crystal-massifspire-1-515e8709d903"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-1-515e8709d903.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 1 515E8709D903 1" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Massifspire 1 515E8709D903 2" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-massifspire-1-515e8709d903-saltsound-0002"
-node_name = "Authored_lf_biomes_crystal_massifspire_1_515e8709d903_saltsound_0002"
-catalog_asset_id = "lf_biomes:crystal-massifspire-1-515e8709d903"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-1-515e8709d903.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-51e3"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_51e3"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-massifspire-1-515e8709d903",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "crater massif"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, -197.000, -0.1809, -79.000)
+transform = Transform3D(0.493112, 0, -0.854094, 0, 0.821853, 0, 0.854094, 0, 0.493112, -197, 0.587059, -79)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 1 515E8709D903 2" instance=ExtResource("a3_crystal_massifspire_1_515e8709d903")]
-metadata/map_asset_id = "lf_biomes:crystal-massifspire-1-515e8709d903"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-massifspire-1-515e8709d903.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Massifspire 1 515E8709D903 2" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Landmark Levitatingshards 0 56D008040C45 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-landmark-levitatingshards-0-56d008040c45-saltsound-0001"
-node_name = "Authored_lf_biomes_landmark_levitatingshards_0_56d008040c45_saltsound_0001"
-catalog_asset_id = "lf_biomes:landmark-levitatingshards-0-56d008040c45"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-levitatingshards-0-56d008040c45.glb"
+asset_id = "sw_isle-kit-barrens-shard-pillar-1-saltsound-nm-4f42"
+node_name = "Authored_sw_isle_kit_barrens_shard_pillar_1_saltsound_nm_4f42"
+catalog_asset_id = "sw_isle:kit-barrens-shard-pillar-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-shard-pillar-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-levitatingshards-0-56d008040c45",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "levitating shards"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -300.000, 3.3630, 150.000)
+transform = Transform3D(0.779423, 0, 0.45, 0, 0.9, 0, -0.45, 0, 0.779423, -300, 3.76654, 150)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Levitatingshards 0 56D008040C45 1" instance=ExtResource("a3_landmark_levitatingshards_0_56d008040c45")]
-metadata/map_asset_id = "lf_biomes:landmark-levitatingshards-0-56d008040c45"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-levitatingshards-0-56d008040c45.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Levitatingshards 0 56D008040C45 1" instance=ExtResource("nm_kit_barrens_shard_pillar_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-shard-pillar-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-shard-pillar-1.glb"
 
 [node name="a3_saltsound_Landmark Levitatingshards 2 1B0C5374D80C 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-landmark-levitatingshards-2-1b0c5374d80c-saltsound-0001"
-node_name = "Authored_lf_biomes_landmark_levitatingshards_2_1b0c5374d80c_saltsound_0001"
-catalog_asset_id = "lf_biomes:landmark-levitatingshards-2-1b0c5374d80c"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-levitatingshards-2-1b0c5374d80c.glb"
+asset_id = "sw_isle-kit-barrens-shard-pillar-1-saltsound-nm-3c6d"
+node_name = "Authored_sw_isle_kit_barrens_shard_pillar_1_saltsound_nm_3c6d"
+catalog_asset_id = "sw_isle:kit-barrens-shard-pillar-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-shard-pillar-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-levitatingshards-2-1b0c5374d80c",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "levitating shards"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 150.000, 2.5500, 200.000)
+transform = Transform3D(-0.845723, 0, -0.307818, 0, 0.9, 0, 0.307818, 0, -0.845723, 150.638, 3.88906, 202.153)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Levitatingshards 2 1B0C5374D80C 1" instance=ExtResource("a3_landmark_levitatingshards_2_1b0c5374d80c")]
-metadata/map_asset_id = "lf_biomes:landmark-levitatingshards-2-1b0c5374d80c"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-levitatingshards-2-1b0c5374d80c.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Levitatingshards 2 1B0C5374D80C 1" instance=ExtResource("nm_kit_barrens_shard_pillar_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-shard-pillar-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-shard-pillar-1.glb"
 
 [node name="a3_saltsound_Landmark Resonantcluster 1 5F12A5Aa0Bde 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-landmark-resonantcluster-1-5f12a5aa0bde-saltsound-0001"
-node_name = "Authored_lf_biomes_landmark_resonantcluster_1_5f12a5aa0bde_saltsound_0001"
-catalog_asset_id = "lf_biomes:landmark-resonantcluster-1-5f12a5aa0bde"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-resonantcluster-1-5f12a5aa0bde.glb"
+asset_id = "sw_isle-kit-barrens-resonant-cluster-1-saltsound-nm-fb40"
+node_name = "Authored_sw_isle_kit_barrens_resonant_cluster_1_saltsound_nm_fb40"
+catalog_asset_id = "sw_isle:kit-barrens-resonant-cluster-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-resonant-cluster-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-resonantcluster-1-5f12a5aa0bde",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "resonant clusters"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -40, 2.26561, 60)
+transform = Transform3D(0.290717, 0, 0.798739, 0, 0.85, 0, -0.798739, 0, 0.290717, -40.9803, 1.91802, 60.5625)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Resonantcluster 1 5F12A5Aa0Bde 1" instance=ExtResource("a3_landmark_resonantcluster_1_5f12a5aa0bde")]
-metadata/map_asset_id = "lf_biomes:landmark-resonantcluster-1-5f12a5aa0bde"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-resonantcluster-1-5f12a5aa0bde.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Resonantcluster 1 5F12A5Aa0Bde 1" instance=ExtResource("nm_t_barrens_resonant_cluster_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-resonant-cluster-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-resonant-cluster-1.glb"
 
 [node name="a3_saltsound_Landmark Resonantcluster 2 A4B3C2E621E5 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-landmark-resonantcluster-2-a4b3c2e621e5-saltsound-0001"
-node_name = "Authored_lf_biomes_landmark_resonantcluster_2_a4b3c2e621e5_saltsound_0001"
-catalog_asset_id = "lf_biomes:landmark-resonantcluster-2-a4b3c2e621e5"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-resonantcluster-2-a4b3c2e621e5.glb"
+asset_id = "sw_isle-kit-barrens-resonant-cluster-1-saltsound-nm-8f2f"
+node_name = "Authored_sw_isle_kit_barrens_resonant_cluster_1_saltsound_nm_8f2f"
+catalog_asset_id = "sw_isle:kit-barrens-resonant-cluster-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-resonant-cluster-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-resonantcluster-2-a4b3c2e621e5",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "resonant clusters"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, -0.34202, 100, 6.06564, 120)
+transform = Transform3D(-0.290717, 0, -0.798739, 0, 0.85, 0, 0.798739, 0, -0.290717, 99.9406, 5.94219, 120.108)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Resonantcluster 2 A4B3C2E621E5 1" instance=ExtResource("a3_landmark_resonantcluster_2_a4b3c2e621e5")]
-metadata/map_asset_id = "lf_biomes:landmark-resonantcluster-2-a4b3c2e621e5"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-resonantcluster-2-a4b3c2e621e5.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Resonantcluster 2 A4B3C2E621E5 1" instance=ExtResource("nm_t_barrens_resonant_cluster_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-resonant-cluster-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-resonant-cluster-1.glb"
 
 [node name="a3_saltsound_Landmark Stormruin 0 Abd021E3Ff94 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-landmark-stormruin-0-abd021e3ff94-saltsound-0001"
-node_name = "Authored_lf_biomes_landmark_stormruin_0_abd021e3ff94_saltsound_0001"
-catalog_asset_id = "lf_biomes:landmark-stormruin-0-abd021e3ff94"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-stormruin-0-abd021e3ff94.glb"
+asset_id = "sw_isle-kit-barrens-storm-ruin-1-saltsound-nm-35de"
+node_name = "Authored_sw_isle_kit_barrens_storm_ruin_1_saltsound_nm_35de"
+catalog_asset_id = "sw_isle:kit-barrens-storm-ruin-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-storm-ruin-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stormruin-0-abd021e3ff94",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "storm ruins"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -380, 6.82253, 230)
+transform = Transform3D(0.996756, 0, 0.26708, 0, 1.03192, 0, -0.26708, 0, 0.996756, -382.266, 5.243, 227.462)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Stormruin 0 Abd021E3Ff94 1" instance=ExtResource("a3_landmark_stormruin_0_abd021e3ff94")]
-metadata/map_asset_id = "lf_biomes:landmark-stormruin-0-abd021e3ff94"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-stormruin-0-abd021e3ff94.glb"
-
-[node name="a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1" type="Node3D" parent="AuthoredAssets"]
-script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-landmark-stonering-5b97a5cce5e9-saltsound-0001"
-node_name = "Authored_lf_biomes_landmark_stonering_5b97a5cce5e9_saltsound_0001"
-catalog_asset_id = "lf_biomes:landmark-stonering-5b97a5cce5e9"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-stonering-5b97a5cce5e9.glb"
-collision_role = "none"
-metadata = {
-"biomeMap": "saltsound",
-"biomePass": "a3-2026-10-20",
-"biomeRule": "stone ring"
-}
-metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 5.27275, 190)
-
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1" instance=ExtResource("a3_landmark_stonering_5b97a5cce5e9")]
-metadata/map_asset_id = "lf_biomes:landmark-stonering-5b97a5cce5e9"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/landmark-stonering-5b97a5cce5e9.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Landmark Stormruin 0 Abd021E3Ff94 1" instance=ExtResource("nm_kit_barrens_storm_ruin_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-storm-ruin-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-storm-ruin-1.glb"
 
 [node name="a3_saltsound_Crater Rim Shelf 1 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -8441,174 +8421,192 @@ metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/pr
 
 [node name="a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-0-2-a780a08e8168-saltsound-0001"
-node_name = "Authored_lf_biomes_crystal_uplandspire_0_2_a780a08e8168_saltsound_0001"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-f60a"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_f60a"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-0-2-a780a08e8168",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.00867, 0, -0.180346, 0, 1.02466, 0, 0.180346, 0, -1.00867, 485.580, 2.8801, 6.245)
+transform = Transform3D(-1.16572, 0, -0.208426, 0, 0.98684, 0, 0.208426, 0, -1.16572, 485.58, 3.58708, 6.245)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 1" instance=ExtResource("a3_crystal_uplandspire_0_2_a780a08e8168")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 1" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 2" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-0-2-a780a08e8168-saltsound-0002"
-node_name = "Authored_lf_biomes_crystal_uplandspire_0_2_a780a08e8168_saltsound_0002"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-a7b0"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_a7b0"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-0-2-a780a08e8168",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.550008, 0, 0.586919, 0, 0.804353, 0, -0.586919, 0, -0.550008, -439.501, 0.2818, 265.025)
+transform = Transform3D(-0.629164, 0, 0.671387, 0, 0.766761, 0, -0.671387, 0, -0.629164, -439.501, 0.901496, 265.025)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 2" instance=ExtResource("a3_crystal_uplandspire_0_2_a780a08e8168")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 2" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-2-1-403cb8ec1520-saltsound-0001"
-node_name = "Authored_lf_biomes_crystal_uplandspire_2_1_403cb8ec1520_saltsound_0001"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-c13c"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_c13c"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-2-1-403cb8ec1520",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.52527, 0, 0.824485, 0, 0.977591, 0, -0.824485, 0, -0.52527, -443.720, 0.0315, 179.896)
+transform = Transform3D(-0.525464, 0, 0.824789, 0, 0.814959, 0, -0.824789, 0, -0.525464, -443.72, 0.702598, 179.896)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 1" instance=ExtResource("a3_crystal_uplandspire_2_1_403cb8ec1520")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 1" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 2" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-2-1-403cb8ec1520-saltsound-0002"
-node_name = "Authored_lf_biomes_crystal_uplandspire_2_1_403cb8ec1520_saltsound_0002"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-9086"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_9086"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-2-1-403cb8ec1520",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.511217, 0, 0.800522, 0, 0.94983, 0, -0.800522, 0, 0.511217, -215.957, 0.5899, -22.155)
+transform = Transform3D(0.510738, 0, 0.799771, 0, 0.790783, 0, -0.799771, 0, 0.510738, -215.957, 1.29572, -22.155)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 2" instance=ExtResource("a3_crystal_uplandspire_2_1_403cb8ec1520")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 2" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 3" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-0-2-a780a08e8168-saltsound-0003"
-node_name = "Authored_lf_biomes_crystal_uplandspire_0_2_a780a08e8168_saltsound_0003"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-9726"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_9726"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-0-2-a780a08e8168",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.458222, 0, 0.67052, 0, 0.812136, 0, -0.67052, 0, -0.458222, -372.350, 0.3699, 86.030)
+transform = Transform3D(-0.524395, 0, 0.767352, 0, 0.774516, 0, -0.767352, 0, -0.524395, -372.35, 1.06097, 86.03)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 3" instance=ExtResource("a3_crystal_uplandspire_0_2_a780a08e8168")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 3" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 4" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-0-2-a780a08e8168-saltsound-0004"
-node_name = "Authored_lf_biomes_crystal_uplandspire_0_2_a780a08e8168_saltsound_0004"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-0285"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_0285"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-0-2-a780a08e8168",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.814532, 0, 0.177123, 0, 0.833568, 0, -0.177123, 0, -0.814532, 45.780, 3.4468, 59.025)
+transform = Transform3D(-0.933193, 0, 0.202926, 0, 0.795835, 0, -0.202926, 0, -0.933193, 45.78, 3.9977, 59.025)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 4" instance=ExtResource("a3_crystal_uplandspire_0_2_a780a08e8168")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 4" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 3" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-2-1-403cb8ec1520-saltsound-0003"
-node_name = "Authored_lf_biomes_crystal_uplandspire_2_1_403cb8ec1520_saltsound_0003"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-a010"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_a010"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-2-1-403cb8ec1520",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.647982, 0, -0.530106, 0, 0.837194, 0, 0.530106, 0, 0.647982, -206.059, 6.5076, 163.240)
+transform = Transform3D(0.650154, 0, -0.531883, 0, 0.7, 0, 0.531883, 0, 0.650154, -206.059, 6.82, 163.24)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 3" instance=ExtResource("a3_crystal_uplandspire_2_1_403cb8ec1520")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 3" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 4" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-2-1-403cb8ec1520-saltsound-0004"
-node_name = "Authored_lf_biomes_crystal_uplandspire_2_1_403cb8ec1520_saltsound_0004"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-35b3"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_35b3"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-2-1-403cb8ec1520",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.617561, 0, -0.549072, 0, 0.826354, 0, 0.549072, 0, -0.617561, 728.911, 4.9121, 65.269)
+transform = Transform3D(-0.627759, 0, -0.558139, 0, 0.7, 0, 0.558139, 0, -0.627759, 728.911, 5.3169, 65.269)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 4" instance=ExtResource("a3_crystal_uplandspire_2_1_403cb8ec1520")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-2-1-403cb8ec1520"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-2-1-403cb8ec1520.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 2 1 403Cb8Ec1520 4" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 5" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "lf_biomes-crystal-uplandspire-0-2-a780a08e8168-saltsound-0005"
-node_name = "Authored_lf_biomes_crystal_uplandspire_0_2_a780a08e8168_saltsound_0005"
-catalog_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+asset_id = "sw_isle-kit-crystal-spire-1-saltsound-nm-3213"
+node_name = "Authored_sw_isle_kit_crystal_spire_1_saltsound_nm_3213"
+catalog_asset_id = "sw_isle:kit-crystal-spire-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "crystal-uplandspire-0-2-a780a08e8168",
 "biomeMap": "saltsound",
 "biomePass": "a3-2026-10-20",
 "biomeRule": "upland spires"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.616102, 0, -0.779804, 0, 0.993819, 0, 0.779804, 0, -0.616102, -142.261, 5.7303, 234.611)
+transform = Transform3D(-0.711256, 0, -0.900241, 0, 0.956091, 0, 0.900241, 0, -0.711256, -142.261, 5.96186, 234.611)
 
-[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 5" instance=ExtResource("a3_crystal_uplandspire_0_2_a780a08e8168")]
-metadata/map_asset_id = "lf_biomes:crystal-uplandspire-0-2-a780a08e8168"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/crystal-uplandspire-0-2-a780a08e8168.glb"
+[node name="Content" parent="AuthoredAssets/a3_saltsound_Crystal Uplandspire 0 2 A780A08E8168 5" instance=ExtResource("nm_kit_crystal_spire_1")]
+metadata/map_asset_id = "sw_isle:kit-crystal-spire-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crystal-spire-1.glb"
 
 [node name="a3_saltsound_Heather Clump 1 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
@@ -75996,6 +75994,215 @@ transform = Transform3D(-1.31341, 0, 2.18017, 0, 2.54523, 0, -2.18017, 0, -1.313
 [node name="Content" parent="AuthoredAssets/rs_saltsound_crystal_growth_4_0026_c8a4" instance=ExtResource("a3_crystal_growth_4")]
 metadata/map_asset_id = "lf_biomes:kit-crystal-growth-4"
 metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-crystal-growth-4.glb"
+
+[node name="nm_saltsound_standing_stone_01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-01"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_01"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.286659, 0, 1.02331, 0, 1.0627, 0, -1.02331, 0, -0.286659, 11.3087, 4.80123, 192.272)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_01" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-02"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_02"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.34062, 0, 0.838066, 0, 0.904642, 0, -0.838066, 0, 0.34062, 11.3401, 5.36726, 187.822)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_02" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-03"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_03"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.636313, 0, 0.565107, 0, 0.851023, 0, -0.565107, 0, 0.636313, 14.0682, 5.69931, 183.986)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_03" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-04"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_04"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.647966, 0, 0.575301, 0, 0.866505, 0, -0.575301, 0, -0.647966, 14.081, 4.99047, 196.002)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_04" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-05"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_05"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.7536, 0, 0.268491, 0, 0.8, 0, -0.268491, 0, -0.7536, 18.4175, 5.36602, 198.448)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_05" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-06"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_06"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.777849, 0, 0.186952, 0, 0.8, 0, -0.186952, 0, 0.777849, 18.4239, 5.78138, 181.508)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_06" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-07"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_07"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.701201, 0, -0.38512, 0, 0.8, 0, 0.38512, 0, -0.701201, 23.1854, 5.52903, 197.586)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_07" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-08"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_08"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.815689, 0, -0.215716, 0, 0.843731, 0, 0.215716, 0, 0.815689, 23.1884, 5.72386, 182.42)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_08" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-09"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_09"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.455995, 0, -0.672513, 0, 0.81253, 0, 0.672513, 0, 0.455995, 26.6785, 5.54925, 185.123)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_09" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-10"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_10"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.577744, 0, -0.553364, 0, 0.8, 0, 0.553364, 0, -0.577744, 26.6992, 5.68279, 194.909)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_10" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="nm_saltsound_standing_stone_11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-barrens-standing-stone-1-saltsound-ring-11"
+node_name = "Authored_sw_isle_kit_barrens_standing_stone_1_saltsound_ring_11"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "landmark-stonering-5b97a5cce5e9",
+"ring": "a3_saltsound_Landmark Stonering 5B97A5Cce5E9 1"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.0632021, 0, -0.900659, 0, 0.902874, 0, 0.900659, 0, -0.0632021, 27.9509, 5.44467, 190.002)
+
+[node name="Content" parent="AuthoredAssets/nm_saltsound_standing_stone_11" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
 
 [node name="saltsound--obj-boat-whitepeak" type="Marker3D" parent="Gameplay/Interactives"]
 gizmo_extents = 0.8

@@ -186,7 +186,7 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lens-sign-rack-1.glb" id="rs_kit_lens_sign_rack_1"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb" id="rs_kit_lantern_post_1"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb" id="nm_kit_mirrorhold_plaza_lamp_1"]
 
 
 [sub_resource type="StandardMaterial3D" id="material"]
@@ -15405,7 +15405,7 @@ metadata = {
 "biomeRule": "juniper"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.864217, 0, 0.521782, 0, 1.00952, 0, -0.521782, 0, -0.864217, -227.907, 105.134, -389.649)
+transform = Transform3D(-0.864217, 0, 0.521782, 0, 1.00952, 0, -0.521782, 0, -0.864217, -227.907, 105.047, -389.649)
 
 [node name="Content" parent="AuthoredAssets/a3_hornmere_Juniper Shrub 1 258" instance=ExtResource("a3_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -48622,687 +48622,759 @@ metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/pr
 
 [node name="rs_hornmere_lantern_post_1_0001_88c8" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0001-88c8"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0001_88c8"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-001d"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_001d"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.00563516, 0, 1.29999, 0, 1.3, 0, -1.29999, 0, -0.00563516, -285.254, 102.106, -315.3)
+transform = Transform3D(-0.00433473, 0, 0.999991, 0, 1, 0, -0.999991, 0, -0.00433473, -285.254, 102.041, -315.3)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0001_88c8" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0001_88c8" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0002_d972" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0002-d972"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0002_d972"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-d9d0"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_d9d0"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.131368, 0, -1.25241, 0, 1.25928, 0, 1.25241, 0, 0.131368, -370.944, 101.242, -308.837)
+transform = Transform3D(0.101052, 0, -0.963392, 0, 0.968678, 0, 0.963392, 0, 0.101052, -370.944, 101.091, -308.837)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0002_d972" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0002_d972" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0003_e9e4" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0003-e9e4"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0003_e9e4"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-f7f3"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_f7f3"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.21244, 0, 0.46903, 0, 1.3, 0, -0.46903, 0, 1.21244, -259.534, 98.9537, -257.084)
+transform = Transform3D(0.932646, 0, 0.360792, 0, 1, 0, -0.360792, 0, 0.932646, -259.534, 98.9158, -257.084)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0003_e9e4" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0003_e9e4" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0004_7c47" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0004-7c47"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0004_7c47"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-96ab"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_96ab"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.997212, 0, 0.7976, 0, 1.27695, 0, -0.7976, 0, 0.997212, -251.334, 96.1752, -168.134)
+transform = Transform3D(0.767086, 0, 0.613538, 0, 0.982268, 0, -0.613538, 0, 0.767086, -251.334, 96.0294, -168.134)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0004_7c47" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0004_7c47" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0005_4cd1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0005-4cd1"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0005_4cd1"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-1281"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_1281"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.17982, 0, -0.419097, 0, 1.25205, 0, 0.419097, 0, 1.17982, -435.007, 97.4083, -286.497)
+transform = Transform3D(0.907554, 0, -0.322382, 0, 0.963112, 0, 0.322382, 0, 0.907554, -435.007, 97.2111, -286.497)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0005_4cd1" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0005_4cd1" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0006_1d6b" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0006-1d6b"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0006_1d6b"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-b900"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_b900"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, -0, 0, 1.3, -443.7, 98.698, -250.034)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -443.7, 98.6601, -250.034)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0006_1d6b" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0006_1d6b" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0007_2dfd" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0007-2dfd"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0007_2dfd"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-3d2a"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_3d2a"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.655619, 0, -1.04899, 0, 1.23702, 0, 1.04899, 0, 0.655619, -506.194, 89.6067, -210.139)
+transform = Transform3D(0.504322, 0, -0.806915, 0, 0.951553, 0, 0.806915, 0, 0.504322, -506.194, 89.3445, -210.139)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0007_2dfd" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0007_2dfd" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0008_306c" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0008-306c"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0008_306c"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-a601"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_a601"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.870139, 0, -0.870139, 0, 1.23056, 0, 0.870139, 0, 0.870139, -275.088, 44.3876, -70.963)
+transform = Transform3D(0.669338, 0, -0.669338, 0, 0.946586, 0, 0.669338, 0, 0.669338, -275.088, 44.0931, -70.963)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0008_306c" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0008_306c" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0009_00fa" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0009-00fa"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0009_00fa"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-e632"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_e632"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.912834, 0, -0.912834, 0, 1.29094, 0, 0.912834, 0, 0.912834, -345.874, 44.5904, -53.6102)
+transform = Transform3D(0.70218, 0, -0.70218, 0, 0.993032, 0, 0.70218, 0, 0.70218, -345.874, 44.4853, -53.6102)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0009_00fa" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0009_00fa" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0010_c52b" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0010-c52b"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0010_c52b"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-1703"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_1703"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.445665, 0, -1.15249, 0, 1.23566, 0, 1.15249, 0, 0.445665, -421.365, 47.1453, -39.9576)
+transform = Transform3D(0.342819, 0, -0.886531, 0, 0.950506, 0, 0.886531, 0, 0.342819, -421.365, 46.8824, -39.9576)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0010_c52b" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0010_c52b" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0011_f5bd" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0011-f5bd"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0011_f5bd"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-ccf5"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_ccf5"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.895074, 0, 0.895074, 0, 1.26583, 0, -0.895074, 0, 0.895074, -491.362, 7.16935, 11.688)
+transform = Transform3D(0.688518, 0, 0.688518, 0, 0.973712, 0, -0.688518, 0, 0.688518, -491.362, 6.98705, 11.688)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0011_f5bd" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0011_f5bd" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0012_a407" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0012-a407"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0012_a407"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-d34d"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_d34d"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.909346, 0, 0.909346, 0, 1.28601, 0, -0.909346, 0, 0.909346, -471.391, 3.19398, 46.559)
+transform = Transform3D(0.699497, 0, 0.699497, 0, 0.989238, 0, -0.699497, 0, 0.699497, -471.391, 3.07682, 46.559)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0012_a407" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0012_a407" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0013_9491" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0013-9491"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0013_9491"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-39d9"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_39d9"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.906913, 0, 0.918562, 0, 1.29083, 0, -0.918562, 0, 0.906913, -400.95, 2.98448, 74.6312)
+transform = Transform3D(0.697625, 0, 0.706586, 0, 0.992948, 0, -0.706586, 0, 0.697625, -400.95, 2.87987, 74.6312)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0013_9491" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0013_9491" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0014_0132" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0014-0132"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0014_0132"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-3d30"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_3d30"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.911336, 0, 0.911336, 0, 1.28882, 0, -0.911336, 0, 0.911336, -359.283, 1.78286, 79.767)
+transform = Transform3D(0.701028, 0, 0.701028, 0, 0.991403, 0, -0.701028, 0, 0.701028, -359.283, 1.67734, 79.767)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0014_0132" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0014_0132" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0015_31a4" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0015-31a4"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0015_31a4"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-db98"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_db98"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.642583, 0, 1.10737, 0, 1.2803, 0, -1.10737, 0, -0.642583, -359.692, 3.88812, 62.386)
+transform = Transform3D(-0.494295, 0, 0.851823, 0, 0.98485, 0, -0.851823, 0, -0.494295, -359.692, 3.75488, 62.386)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0015_31a4" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0015_31a4" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0016_601e" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0016-601e"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0016_601e"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-0f05"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_0f05"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.792405, 0, -0.950804, 0, 1.23771, 0, 0.950804, 0, 0.792405, -570.3, 19.7634, 75.311)
+transform = Transform3D(0.609542, 0, -0.731388, 0, 0.952087, 0, 0.731388, 0, 0.609542, -570.3, 19.5047, 75.311)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0016_601e" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0016_601e" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0017_5088" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0017-5088"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0017_5088"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-e54e"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_e54e"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.09255, 0, -0.635979, 0, 1.26417, 0, 0.635979, 0, -1.09255, -646.605, 3.09401, 63.594)
+transform = Transform3D(-0.840423, 0, -0.489215, 0, 0.972441, 0, 0.489215, 0, -0.840423, -646.605, 3.02672, 63.594)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0017_5088" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0017_5088" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0018_4d19" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0018-4d19"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0018_4d19"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-3d4d"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_3d4d"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.847589, 0, -0.977387, 0, 1.29371, 0, 0.977387, 0, -0.847589, -657.978, 2.34595, 25.0014)
+transform = Transform3D(-0.651992, 0, -0.751836, 0, 0.995164, 0, 0.751836, 0, -0.651992, -657.978, 2.25792, 25.0014)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0018_4d19" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0018_4d19" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0019_7d8f" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0019-7d8f"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0019_7d8f"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-b62a"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_b62a"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.645115, 0, -1.10135, 0, 1.27638, 0, 1.10135, 0, -0.645115, -712.498, 3.76112, -24.983)
+transform = Transform3D(-0.496242, 0, -0.847192, 0, 0.981831, 0, 0.847192, 0, -0.496242, -712.498, 3.6253, -24.983)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0019_7d8f" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0019_7d8f" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0020_96e8" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0020-96e8"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0020_96e8"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-2f78"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_2f78"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.905777, 0, -0.905777, 0, 1.28096, 0, 0.905777, 0, -0.905777, -745.261, 3.324, -47.301)
+transform = Transform3D(-0.696752, 0, -0.696752, 0, 0.985355, 0, 0.696752, 0, -0.696752, -745.261, 3.20177, -47.301)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0020_96e8" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0020_96e8" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0021_a67e" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0021-a67e"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0021_a67e"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-c90f"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_c90f"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.905284, 0, -0.905284, 0, 1.28026, 0, 0.905284, 0, -0.905284, -767.903, 1.67758, -80.4799)
+transform = Transform3D(-0.696372, 0, -0.696372, 0, 0.984819, 0, 0.696372, 0, -0.696372, -767.903, 1.55047, -80.4799)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0021_a67e" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0021_a67e" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0022_f7c4" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0022-f7c4"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0022_f7c4"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-101d"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_101d"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.19086, 0, -0.460502, 0, 1.2768, 0, 0.460502, 0, -1.19086, -788.111, 2.88083, -110.552)
+transform = Transform3D(-0.916046, 0, -0.354232, 0, 0.982151, 0, 0.354232, 0, -0.916046, -788.111, 2.73768, -110.552)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0022_f7c4" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0022_f7c4" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0023_c752" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0023-c752"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0023_c752"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-6c6d"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_6c6d"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.25862, 0, 1.54136e-16, 0, 1.25862, 0, -1.54136e-16, 0, -1.25862, -786.7, 4.5172, -138.5)
+transform = Transform3D(-0.968169, 0, 1.18567e-16, 0, 0.968169, 0, -1.18567e-16, 0, -0.968169, -786.7, 4.32169, -138.5)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0023_c752" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0023_c752" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0024_52f1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0024-52f1"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0024_52f1"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-916d"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_916d"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.00097, 0, 0.778626, 0, 1.26815, 0, -0.778626, 0, -1.00097, -768.786, 4.70452, -210.286)
+transform = Transform3D(-0.769977, 0, 0.598943, 0, 0.975498, 0, -0.598943, 0, -0.769977, -768.786, 4.49541, -210.286)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0024_52f1" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0024_52f1" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0025_6267" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0025-6267"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0025_6267"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-1547"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_1547"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.89242, 0, 0.945297, 0, 1.3, 0, -0.945297, 0, -0.89242, -709.519, 3.44529, -255.02)
+transform = Transform3D(-0.686477, 0, 0.727152, 0, 1, 0, -0.727152, 0, -0.686477, -709.519, 3.39132, -255.02)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0025_6267" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0025_6267" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0026_33dd" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0026-33dd"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0026_33dd"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-c274"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_c274"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.916536, 0, 0.916536, 0, 1.29618, 0, -0.916536, 0, -0.916536, -685.972, 4.07912, -283.889)
+transform = Transform3D(-0.705028, 0, 0.705028, 0, 0.99706, 0, -0.705028, 0, -0.705028, -685.972, 4.02545, -283.889)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0026_33dd" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0026_33dd" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0027_034b" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0027-034b"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0027_034b"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-465e"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_465e"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.897386, 0, 0.897386, 0, 1.2691, 0, -0.897386, 0, -0.897386, -652.16, 2.96184, -303.981)
+transform = Transform3D(-0.690297, 0, 0.690297, 0, 0.976227, 0, -0.690297, 0, -0.690297, -652.16, 2.79487, -303.981)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0027_034b" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0027_034b" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0028_1eda" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0028-1eda"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0028_1eda"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-cd02"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_cd02"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.29086, 0, -0.0615926, 0, 1.29233, 0, 0.0615926, 0, -1.29086, -648.258, 2.49105, -379.289)
+transform = Transform3D(-0.992969, 0, -0.0473789, 0, 0.994099, 0, 0.0473789, 0, -0.992969, -648.258, 2.40387, -379.289)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0028_1eda" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0028_1eda" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0029_2e4c" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0029-2e4c"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0029_2e4c"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-8d31"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_8d31"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.257925, 0, 1.27416, 0, 1.3, 0, -1.27416, 0, -0.257925, -610.327, 5.9404, -426.551)
+transform = Transform3D(-0.198403, 0, 0.98012, 0, 1, 0, -0.98012, 0, -0.198403, -610.327, 5.87472, -426.551)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0029_2e4c" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0029_2e4c" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0030_a7a9" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0030-a7a9"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0030_a7a9"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-9c24"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_9c24"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(7.65423e-17, 0, 1.25003, 0, 1.25003, 0, -1.25003, 0, 7.65423e-17, -571.83, 2.58272, -435.3)
+transform = Transform3D(5.88787e-17, 0, 0.961562, 0, 0.961562, 0, -0.961562, 0, 5.88787e-17, -571.83, 2.33267, -435.3)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0030_a7a9" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0030_a7a9" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0031_973f" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0031-973f"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0031_973f"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-1b7f"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_1b7f"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.564955, 0, 1.12949, 0, 1.2629, 0, -1.12949, 0, -0.564955, -540.474, 3.47976, -454.382)
+transform = Transform3D(-0.434581, 0, 0.868838, 0, 0.971463, 0, -0.868838, 0, -0.434581, -540.474, 3.28317, -454.382)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0031_973f" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0031_973f" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0032_c685" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0032-c685"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0032_c685"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-35a5"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_35a5"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.17147, 0, 0.553972, 0, 1.29585, 0, -0.553972, 0, -1.17147, -492.9, 2.41562, -508.371)
+transform = Transform3D(-0.901131, 0, 0.426132, 0, 0.996808, 0, -0.426132, 0, -0.901131, -492.9, 2.36157, -508.371)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0032_c685" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0032_c685" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0033_f613" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0033-f613"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0033_f613"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-084e"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_084e"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(7.76247e-17, 0, 1.26771, 0, 1.26771, 0, -1.26771, 0, 7.76247e-17, -439.524, 10.2647, -536.873)
+transform = Transform3D(5.97114e-17, 0, 0.975162, 0, 0.975162, 0, -0.975162, 0, 5.97114e-17, -439.524, 10.0999, -536.873)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0033_f613" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0033_f613" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0034_63b0" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0034-63b0"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0034_63b0"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-aa92"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_aa92"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.878828, 0, -0.878828, 0, 1.24285, 0, 0.878828, 0, -0.878828, -271.556, 100.932, -243.506)
+transform = Transform3D(-0.676022, 0, -0.676022, 0, 0.956039, 0, 0.676022, 0, -0.676022, -271.556, 100.683, -243.506)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0034_63b0" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0034_63b0" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0035_5326" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0035-5326"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0035_5326"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-2eb8"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_2eb8"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.919239, 0, -0.919239, 0, 1.3, 0, 0.919239, 0, -0.919239, -294.806, 99.0566, -271.857)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -294.806, 99.0191, -271.857)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0035_5326" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0035_5326" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="rs_hornmere_lantern_post_1_0036_029c" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-lantern-post-1-hornmere-rs-0036-029c"
-node_name = "Authored_lf_biomes_kit_lantern_post_1_hornmere_rs_0036_029c"
-catalog_asset_id = "lf_biomes:kit-lantern-post-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+asset_id = "sw_isle-kit-mirrorhold-plaza-lamp-1-hornmere-nm-baa3"
+node_name = "Authored_sw_isle_kit_mirrorhold_plaza_lamp_1_hornmere_nm_baa3"
+catalog_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 collision_role = "solid"
 metadata = {
+"modelPass": "agentD-models-2026-11-30",
+"modelReplaces": "kit-lantern-post-1",
 "qualityPass": "agentD-retired-swap-2026-11-29",
 "replaces": "prop-plazalamp-0-2162a43c35c5",
 "oldScale": 1.0
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(7.9602e-17, 0, -1.3, 0, 1.3, 0, 1.3, 0, 7.9602e-17, -367.391, 98.8287, -270.448)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -367.391, 98.8018, -270.448)
 
-[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0036_029c" instance=ExtResource("rs_kit_lantern_post_1")]
-metadata/map_asset_id = "lf_biomes:kit-lantern-post-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lantern-post-1.glb"
+[node name="Content" parent="AuthoredAssets/rs_hornmere_lantern_post_1_0036_029c" instance=ExtResource("nm_kit_mirrorhold_plaza_lamp_1")]
+metadata/map_asset_id = "sw_isle:kit-mirrorhold-plaza-lamp-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb"
 
 [node name="cl_hornmere_citadel_a00" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
