@@ -331,6 +331,8 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"campaign_bank_v1",
 	"campaign_road_v1",
 	"campaign_lamps_v1",
+	# Optional `pressure` counter/countdown row in any campaign snapshot.
+	"campaign_pressure_v1",
 	"actor16_v1",
 	"adjacent_actors_v1",
 	# Players within 80 tiles as actors, the rest as ELORIA_PRESENCE dots, and
@@ -4336,6 +4338,11 @@ static func decode_campaign(payload: PackedByteArray) -> Dictionary:
 	if str((scene.get("choice", {}) as Dictionary).get("id", "")) == "claims_lead" \
 			and (value.get("inquiry", {}) as Dictionary).is_empty():
 		return {"type": "invalid", "error": "campaign_inquiry_choice"}
+	if value.has("pressure"):
+		var pressure := campaign_pressure(value.pressure)
+		if pressure.is_empty():
+			return {"type": "invalid", "error": "campaign_pressure"}
+		value.pressure = pressure
 	if str(value.get("kind","")) == "contracts":
 		if not ContractsProtocol.valid(value.get("contracts")) or not value.get("board_only",false) is bool:
 			return {"type":"invalid","error":"contracts_shape"}
@@ -4357,6 +4364,27 @@ static func decode_campaign(payload: PackedByteArray) -> Dictionary:
 	elif value.has("contracts") or str((scene.get("choice",{}) as Dictionary).get("id","")) == "contract_retry":
 		return {"type":"invalid","error":"contracts_binding"}
 	return {"type": "campaign", "state": value}
+
+## campaign_pressure_v1: an optional counter and countdown for the current
+## chapter. Returns the normalized row (integers as int), or {} if malformed.
+## `target` 0 shows the count alone; `seconds` 0 means no clock, and then the
+## clock caption must be empty.
+static func campaign_pressure(pressure: Variant) -> Dictionary:
+	if not pressure is Dictionary or not pressure.get("label") is String or not pressure.get("clock") is String:
+		return {}
+	var label := str(pressure.label)
+	var clock := str(pressure.clock)
+	if label.length() < 1 or label.length() > 48 or clock.length() > 32:
+		return {}
+	for field: String in ["current", "target"]:
+		if not _campaign_integer(pressure.get(field), 0, 999):
+			return {}
+	if not _campaign_integer(pressure.get("seconds"), 0, 3600):
+		return {}
+	if int(pressure.seconds) == 0 and not clock.is_empty():
+		return {}
+	return {"label": label, "current": int(pressure.current), "target": int(pressure.target),
+		"seconds": int(pressure.seconds), "clock": clock}
 
 ## One actual held boss may be reconstructed as a collision-free scene visual
 ## outside native creature interest. This never admits a network gameplay actor.

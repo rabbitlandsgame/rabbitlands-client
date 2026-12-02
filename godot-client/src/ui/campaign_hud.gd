@@ -87,6 +87,21 @@ var _map_button: Button
 var _inline_signature := ""
 var _inline_fit_queued := false
 var _instruction_height_limit := 240.0
+## campaign_pressure_v1 row: a counter and an optional countdown, as a
+## two-column ledger (caption left, value right) of at most two lines.
+const PRESSURE_WARNING_SECONDS := 10
+const PRESSURE_CAPTION_COLOR := Color("bac8c2")
+const PRESSURE_WARNING_COLOR := Color("ffb39c")
+var _pressure: GridContainer
+var _pressure_label: Label
+var _pressure_count: Label
+var _pressure_clock: Label
+var _pressure_time: Label
+var _pressure_state: Dictionary = {}
+var _pressure_base_msec := 0
+var _pressure_shown_seconds := -1
+## Monotonic milliseconds; tests replace it to advance the countdown.
+var pressure_clock: Callable = Callable(Time, "get_ticks_msec")
 
 func set_instruction_height_limit(value: float) -> void:
 	_instruction_height_limit = maxf(32,value)
@@ -217,6 +232,7 @@ func _build() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_font_size_override("font_size", 16)
 	column.add_child(_hint)
+	_build_pressure()
 	_inline_content = VBoxContainer.new(); _inline_content.name = "InlineInstructionFacts"
 	_inline_content.add_theme_constant_override("separation",7); column.add_child(_inline_content)
 	_inline_guidance = Label.new(); _inline_guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -414,10 +430,128 @@ func _build() -> void:
 	_reduced.toggled.connect(func(value: bool) -> void: reduced_motion_changed.emit(value))
 	column.add_child(_reduced)
 
+func _build_pressure() -> void:
+	_pressure = GridContainer.new()
+	_pressure.name = "CampaignPressure"
+	_pressure.columns = 2
+	_pressure.add_theme_constant_override("h_separation", 12)
+	_pressure.add_theme_constant_override("v_separation", 2)
+	_pressure_label = _pressure_cell(false)
+	_pressure_count = _pressure_cell(true)
+	_pressure_clock = _pressure_cell(false)
+	_pressure_time = _pressure_cell(true)
+	# Reserve the widest possible time ("60:00") so the countdown never
+	# changes the row's minimum size while it ticks.
+	var font := _pressure_time.get_theme_font("font")
+	var widest := 0.0
+	for sample: String in ["60:00", "00:00", "88:88"]:
+		widest = maxf(widest, font.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x)
+	_pressure_time.custom_minimum_size.x = ceilf(widest) + 2.0
+	_pressure.hide()
+	_column.add_child(_pressure)
+
+func _pressure_cell(value: bool) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", 14)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if value:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		# Captions take the remaining width and trim rather than wrap.
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.clip_text = true
+		label.add_theme_color_override("font_color", PRESSURE_CAPTION_COLOR)
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_pressure.add_child(label)
+	return label
+
+static func pressure_count_text(pressure: Dictionary) -> String:
+	var current := int(pressure.get("current", 0))
+	var target := int(pressure.get("target", 0))
+	return str(current) if target == 0 else "%d / %d" % [current, target]
+
+static func pressure_time_text(seconds: int) -> String:
+	seconds = maxi(0, seconds)
+	return "%d:%02d" % [int(seconds / 60.0), seconds % 60]
+
+## The row as text: "Beavers through · 1 / 3" and, with a clock,
+## "Hold the reading · 0:40". `remaining` is the seconds now left.
+static func pressure_lines(pressure: Dictionary, remaining: int) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if pressure.is_empty(): return lines
+	lines.append(str(pressure.get("label", "")) + " · " + pressure_count_text(pressure))
+	if int(pressure.get("seconds", 0)) > 0:
+		lines.append(str(pressure.get("clock", "")) + " · " + pressure_time_text(remaining))
+	return lines
+
+## Seconds left on the current clock, counted down locally from the snapshot
+## that last re-based it and held at zero; -1 when there is no clock.
+func pressure_remaining() -> int:
+	if _pressure_state.is_empty() or int(_pressure_state.get("seconds", 0)) <= 0:
+		return -1
+	var elapsed := maxi(0, int(pressure_clock.call()) - _pressure_base_msec)
+	return maxi(0, ceili((int(_pressure_state.seconds) * 1000 - elapsed) / 1000.0))
+
+func pressure_text() -> String:
+	return "\n".join(pressure_lines(_pressure_state, pressure_remaining()))
+
+func _apply_pressure(snapshot: Dictionary) -> void:
+	var raw: Variant = snapshot.get("pressure", {})
+	var pressure: Dictionary = {} if raw is Dictionary and raw.is_empty() else EloriaProtocol.campaign_pressure(raw)
+	if pressure.is_empty():
+		_pressure_state = {}
+		_pressure_shown_seconds = -1
+		_pressure.hide()
+		set_process(false)
+		return
+	# The server quantises and resends only on change: keep counting unless the
+	# clock itself (its seconds, label or caption) is new.
+	if _pressure_state.is_empty() or int(_pressure_state.seconds) != int(pressure.seconds) \
+			or str(_pressure_state.label) != str(pressure.label) or str(_pressure_state.clock) != str(pressure.clock):
+		_pressure_base_msec = int(pressure_clock.call())
+	_pressure_shown_seconds = -1
+	_pressure_state = pressure
+	_pressure_label.text = str(pressure.label)
+	_pressure_count.text = pressure_count_text(pressure)
+	var timed := int(pressure.seconds) > 0
+	_pressure_clock.visible = timed
+	_pressure_time.visible = timed
+	_pressure_clock.text = str(pressure.clock)
+	_pressure.show()
+	if not timed: _pressure_time.text = ""
+	_refresh_pressure_time()
+	_pressure_tooltips()
+	set_process(timed)
+
+## Updates the time cell only when the shown second changes.
+func _refresh_pressure_time() -> void:
+	var remaining := pressure_remaining()
+	if remaining < 0 or remaining == _pressure_shown_seconds: return
+	_pressure_shown_seconds = remaining
+	_pressure_time.text = pressure_time_text(remaining)
+	if remaining <= PRESSURE_WARNING_SECONDS:
+		_pressure_time.add_theme_color_override("font_color", PRESSURE_WARNING_COLOR)
+	else:
+		_pressure_time.remove_theme_color_override("font_color")
+
+## Full untrimmed text for a caption the row has to trim.
+func _pressure_tooltips() -> void:
+	var lines := pressure_lines(_pressure_state, 0)
+	_pressure_label.tooltip_text = lines[0] if lines.size() > 0 else ""
+	_pressure_count.tooltip_text = _pressure_label.tooltip_text
+	_pressure_clock.tooltip_text = str(_pressure_state.get("clock", ""))
+	_pressure_time.tooltip_text = _pressure_clock.tooltip_text
+
+func _process(_delta: float) -> void:
+	if _pressure != null and not _pressure_state.is_empty():
+		_refresh_pressure_time()
+
 func apply_state(snapshot: Dictionary, local_tile: Vector2i, current_map: String,
 		reduced_motion := false, blocked := false) -> void:
 	_build()
 	_state = snapshot
+	_apply_pressure(snapshot)
 	_local_tile = local_tile
 	_current_map = EloriaProtocol.map_id_from_reference(current_map)
 	var active := bool(snapshot.get("active", false))
@@ -491,7 +625,7 @@ func apply_state(snapshot: Dictionary, local_tile: Vector2i, current_map: String
 	if complete:
 		_title.text = "Quest complete!"
 		_hint.text = "But maybe you should check in on Liora later to see how she is feeling."
-		for control: Control in [_notice, _field_summary, _recovery_actions, _opening_details, _rescue, _rescue_actions,
+		for control: Control in [_pressure, _notice, _field_summary, _recovery_actions, _opening_details, _rescue, _rescue_actions,
 				_rescue_rewards, _scroll, _guidance, _help, _account, _entry, _join, _own,
 				_bank, _road, _lamps, _prediction_actions, _party, _adoption, _adoption_actions,
 				_companion, _companion_actions, _convoy, _convoy_actions]:
@@ -567,7 +701,8 @@ func _order_instruction_actions() -> void:
 	var required := source.any(func(target: Dictionary) -> bool:
 		return not Guidance.is_support_target(_state,target) and bool(target.get("enabled",true)) \
 			and not bool(target.get("completed",false)))
-	var controls: Array[Control] = [_entry,_lesson_window]
+	# The pressure counter/countdown stays directly under the instruction.
+	var controls: Array[Control] = [_pressure,_entry,_lesson_window]
 	if _recovery_actions.get_parent() == _column: controls.append(_recovery_actions)
 	if not required: controls.append(_map_button)
 	controls.append(_scroll)
