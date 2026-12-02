@@ -66,7 +66,9 @@ func run() -> void:
 	var preview_board: Dictionary = value.contracts.duplicate(true); preview_board.offers = [preview]
 	board.apply_state(preview_board); await settle()
 	var preview_labels: Array = board.columns.Available.get_child(0).find_children("*","Label",true,false)
-	expect(preview_labels.size() == 3 and preview_labels[1].text == str(preview.description) and board.columns.Available.get_child(0).tooltip_text == str(preview.reason),"offers keep only their name, description and start location while explaining locked actions on hover")
+	var preview_pay: String = load("res://src/ui/contracts_board.gd").reward_text(preview.get("reward",{}))
+	expect(preview_labels.size() == (3 if preview_pay.is_empty() else 4) and preview_labels[1].text == str(preview.description) and board.columns.Available.get_child(0).tooltip_text == str(preview.reason),"offers keep only their name, description, start location and pay while explaining locked actions on hover")
+	expect(preview_pay.is_empty() or preview_labels[3].text == "Pays · "+preview_pay,"the pay line is the last line of an offer and repeats the server's own figures")
 	root.size = Vector2i(800,600); board._fit(); await settle()
 	expect(root.get_visible_rect().encloses(board.panel.get_global_rect()),"the preparation board remains bounded in a small window")
 	board.panel.hide()

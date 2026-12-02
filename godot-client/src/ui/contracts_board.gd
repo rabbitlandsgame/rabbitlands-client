@@ -169,7 +169,7 @@ static func reward_text(reward: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for skill: String in reward.get("xp",{}): parts.append("%s %s XP" % [number_text(int(reward.xp[skill])),skill.capitalize()])
 	if int(reward.get("gold",0)): parts.append("%s gold" % number_text(int(reward.gold)))
-	if int(reward.get("marks",0)): parts.append("%s marks" % number_text(int(reward.marks)))
+	if int(reward.get("marks",0)): parts.append("%s %s" % [number_text(int(reward.marks)),"mark" if int(reward.marks) == 1 else "marks"])
 	for item: Dictionary in reward.get("items",[]): parts.append("%s %s" % [number_text(int(item.count)),str(item.name)])
 	return " · ".join(parts)
 
@@ -213,8 +213,12 @@ func _entry(column: Container, entry: Dictionary, accepted: bool) -> void:
 	if description.is_empty(): description = str(entry.description)
 	_text(body,description,INK)
 	_text(body,("Where · " if accepted else "Start · ") + str((step.get("location",entry.location) as Dictionary).label),MUTED_INK)
+	# What the watch pays is the server's own figure for this posting, so a
+	# contract that pays more today (its most wanted) says so here.
+	var pay := reward_text(entry.get("reward",{}))
+	if not pay.is_empty(): _text(body,"Pays · "+pay,MUTED_INK).name = "ContractPay"
 	# The tracker and Instructions retain detailed progress and preparation.
-	# This list keeps only the description, destination and available actions.
+	# This list keeps only the description, destination, pay and available actions.
 	var space := Control.new(); space.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_child(space)
 	var actions := HFlowContainer.new(); actions.add_theme_constant_override("h_separation",8); actions.add_theme_constant_override("v_separation",6); body.add_child(actions)
 	if accepted:

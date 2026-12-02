@@ -99,6 +99,10 @@ func run() -> void:
 	transport.free()
 	var board: Control = Board.new(); root.add_child(board); await settle(); board.apply_state(state); await settle()
 	expect(board.panel.visible and board.columns.Available.get_child_count() >= 2,"the legacy selected discipline and grouped party invitation are visible in the board")
+	for title: String in ["Available","Accepted"]:
+		var pays: Array = board.columns[title].find_children("ContractPay","Label",true,false)
+		expect(pays.size() == 1 and (pays[0] as Label).text == "Pays · 500 Melee XP · 300 gold · 1 mark","an %s contract card says what the watch pays, from the server's own figures" % title.to_lower())
+	expect(Board.reward_text({"xp":{},"gold":0,"marks":2,"items":[]}) == "2 marks" and Board.reward_text({}).is_empty(),"a bonus mark reads as a plural and a card with no pay adds no empty line")
 	var actions: Array = []; board.action_requested.connect(func(action: String,id: String,revision: int) -> void: actions.append([action,id,revision]))
 	var joins: Array = board.columns.Available.find_children("*","Button",true,false).filter(func(button: Button) -> bool: return button.text == "Join Friend")
 	(joins[0] as Button).pressed.emit()
