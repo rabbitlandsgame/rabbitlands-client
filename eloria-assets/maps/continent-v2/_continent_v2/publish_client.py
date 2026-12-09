@@ -542,13 +542,14 @@ def composer_modules(checkout):
     import authoring as A
     import authoring_catalog as C
     import terrain_export as T
+    import terrain_triangulation as TT
     import bridge_export as BX
     import scene_io as S
     from world_layout import triangle_sample
     from amberwood import gltf as G, mesh as M
     if Path(A.CLIENT).resolve() != checkout:
         raise SystemExit(f"composer modules resolve to {A.CLIENT}, not {checkout}")
-    return SimpleNamespace(A=A, C=C, T=T, BX=BX, S=S, G=G, M=M, triangle_sample=triangle_sample)
+    return SimpleNamespace(A=A, C=C, T=T, TT=TT, BX=BX, S=S, G=G, M=M, triangle_sample=triangle_sample)
 
 
 def open_territory(snapshot_path, region, checkout):
@@ -593,10 +594,21 @@ def open_territory(snapshot_path, region, checkout):
                             x0=float(origin[0]), z0=float(origin[1]), x1=float(gx1[-1]), z1=float(gz1[-1]),
                             plan={"seed": 0, "rivers": [], "lakes": [], "sea_level": 0.0})
     world.owner_at = lambda px, pz: np.where(inside_window(px, pz), 0, -1)
-    world.height_at = lambda px, pz: mods.triangle_sample(height, px, pz, world.x0, world.z0)
+    # The per-square diagonals (terrain_triangulation): None keeps the legacy u + v <= 1 split everywhere. The
+    # Terrain_ mesh and the authored overlays and roads draped on it read this one mask. It is DRAWN ONLY: the rule
+    # flips squares whose legacy ground is closed in every collision cell, and export_collision.py keeps the legacy
+    # split, so the served walk grid does not depend on it.
+    rule = mods.TT.rule_for(region)
+    flip = mods.TT.choose(height, rule, cell=CELL)
+    world.terrain_flip = flip
+    if flip is None:
+        world.height_at = lambda px, pz: mods.triangle_sample(height, px, pz, world.x0, world.z0)
+    else:
+        world.height_at = lambda px, pz: mods.TT.sample(height, flip, px, pz, world.x0, world.z0, CELL)[0]
     return SimpleNamespace(modules=mods, snapshot=snapshot, doc=doc, translation=translation, stub=stub,
                            polygon=polygon, inside_window=inside_window, world=world, height=height, gx=gx, gz=gz,
-                           nx=nx, nz=nz, cell_inside=cell_inside, timings=timings)
+                           nx=nx, nz=nz, cell_inside=cell_inside, timings=timings, terrain_flip=flip,
+                           triangulation=mods.TT.record(flip, rule))
 
 
 def bind_certified_texture_aliases(snapshot, checkout, image_paths, addressed_images=None):
@@ -823,8 +835,7 @@ def main():
         if not keep(name):
             continue
         row, col = np.nonzero(keys == key)
-        a_idx = row * nx + col
-        tri = np.stack([a_idx, a_idx + nx, a_idx + 1, a_idx + 1, a_idx + nx, a_idx + nx + 1], axis=1).ravel()
+        tri = mods.TT.cell_triangles(row, col, nx, territory.terrain_flip).ravel()
         unique, inverse = np.unique(tri, return_inverse=True)
         positions = np.c_[gx.ravel()[unique], height.ravel()[unique], gz.ravel()[unique]]
         mesh = M.Mesh(positions=positions, normals=normals.reshape(-1, 3)[unique],
@@ -1064,7 +1075,8 @@ def main():
         "spawnPoints": [spawn_record], "spawns": [spawn_record],
         "collision": collision,
         "navigation": {"surfaceNodePrefixes": ["Terrain_", "Walk_"], "terrainConforming": True,
-                       "authority": "server", "defaultSpawn": spawn["id"]},
+                       "authority": "server", "defaultSpawn": spawn["id"],
+                       **({} if territory.terrain_flip is None else {"terrainTriangulation": territory.triangulation})},
         "landmarks": landmarks,
         "interactives": [{key: mark[key] for key in
                           ("id", "name", "label", "type", "objectId", "position", "serverTile") if key in mark}

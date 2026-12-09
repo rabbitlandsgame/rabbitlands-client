@@ -190,13 +190,34 @@ def world_positions(source, ni, primitive):
     return (source["frames"][ni]@np.column_stack((p,np.ones(len(p)))).T).T[:,:3]
 
 
+def terrain_triangles(source, ni, primitive):
+    """The primitive's drawn triangles as (n, 3, 3) world positions."""
+    p=world_positions(source,ni,primitive)
+    if "indices" not in primitive:return p.reshape(-1,3,3)
+    i=np.asarray(T.accessor(source["document"],source["body"],primitive["indices"],False)).astype(np.int64).ravel()
+    return p[i].reshape(-1,3,3)
+
+
+def lattice_flips(triangles, origin, shape):
+    """The squares the drawn Terrain_ cuts along their a-d diagonal (terrain_triangulation's per-square rule): a
+    triangle with an edge from lattice (ix, iz) to (ix + 1, iz + 1). None when every square keeps the legacy b-c."""
+    address=np.rint((triangles[...,[0,2]]-origin)/2).astype(int)
+    flip=np.zeros((shape[1]-1,shape[0]-1),bool)
+    for i,j in ((0,1),(1,2),(2,0)):
+        d=address[:,j]-address[:,i]
+        diag=(d[:,0]==d[:,1])&(np.abs(d[:,0])==1)
+        lo=np.minimum(address[diag,i],address[diag,j])
+        flip[lo[:,1],lo[:,0]]=True
+    return flip if flip.any() else None
+
+
 def terrain_lattice(sources):
-    pieces=[]
+    pieces=[];triangles=[]
     for source in sources.values():
         for ni,node in enumerate(source["document"]["nodes"]):
             if "mesh" in node and node.get("name","").startswith("Terrain_"):
                 for p in source["document"]["meshes"][node["mesh"]]["primitives"]:
-                    pieces.append(world_positions(source,ni,p))
+                    pieces.append(world_positions(source,ni,p));triangles.append(terrain_triangles(source,ni,p))
     if not pieces:raise ValueError("no retained Terrain geometry")
     p=np.concatenate(pieces);origin=p[:,[0,2]].min(axis=0)
     address=np.rint((p[:,[0,2]]-origin)/2).astype(int)
@@ -205,7 +226,12 @@ def terrain_lattice(sources):
     shape=address.max(axis=0)+1
     grid=np.full((shape[1],shape[0]),np.nan)
     grid[address[:,1],address[:,0]]=p[:,1]
+    _FLIPS[id(grid)]=lattice_flips(np.concatenate(triangles),origin,shape)
     return origin,grid
+
+
+# The per-square diagonals each lattice grid was drawn with (lattice_flips), by the grid object's id.
+_FLIPS={}
 
 
 def sample_lattice(points, origin, grid):
@@ -219,6 +245,13 @@ def sample_lattice(points, origin, grid):
     # have zero weight and must not poison an otherwise exact surface sample.
     weights=np.where((tx+tz<=1)[:,None],np.column_stack((1-tx-tz,tx,tz,np.zeros(len(tx)))),
                      np.column_stack((np.zeros(len(tx)),1-tz,1-tx,tx+tz-1)))
+    flip=_FLIPS.get(id(grid))
+    if flip is not None:
+        # A square the Terrain_ mesh cuts along a-d: (a, b, d) where tx >= tz, else (a, c, d).
+        cut=flip[np.clip(z,0,flip.shape[0]-1),np.clip(x,0,flip.shape[1]-1)]
+        zero=np.zeros(len(tx))
+        flipped=np.where((tx>=tz)[:,None],np.column_stack((1-tx,tx-tz,zero,tz)),np.column_stack((1-tz,zero,tz-tx,tx)))
+        weights=np.where(cut[:,None],flipped,weights)
     heights=np.column_stack((a,b,c,d))
     known=np.all(np.isfinite(heights)|(np.abs(weights)<1e-5),axis=1)
     sampled=np.sum(np.nan_to_num(heights)*weights,axis=1)
@@ -237,15 +270,18 @@ def continent_terrain_lattices(root):
     for region in served_regions(root):
         path=root/f"eloria-assets/maps/continent-v2/{region}/client/world.json"
         manifest=json.loads(path.read_text());pieces=[]
+        triangles=[]
         for chunk in manifest["streamingChunks"]["chunks"]:
             source=load_chunk((path.parent/chunk["manifest"]).parent)
             for ni,node in enumerate(source["document"]["nodes"]):
                 if "mesh" in node and node.get("name","").startswith("Terrain_"):
                     pieces.extend(world_positions(source,ni,p) for p in source["document"]["meshes"][node["mesh"]]["primitives"])
+                    triangles.extend(terrain_triangles(source,ni,p) for p in source["document"]["meshes"][node["mesh"]]["primitives"])
         # Feed just the terrain arrays through the same lattice contract.
         p=np.concatenate(pieces);origin=p[:,[0,2]].min(axis=0);address=np.rint((p[:,[0,2]]-origin)/2).astype(int)
         if np.max(np.abs(origin+address*2-p[:,[0,2]]))>1e-5:raise ValueError("neighbour Terrain has a noncanonical lattice")
         shape=address.max(axis=0)+1;grid=np.full((shape[1],shape[0]),np.nan);grid[address[:,1],address[:,0]]=p[:,1]
+        _FLIPS[id(grid)]=lattice_flips(np.concatenate(triangles),origin,shape)
         result[region]=(origin,grid,np.asarray(manifest["continentGeography"]["translation"])[[0,2]])
     _TERRAIN_CACHE[key]=result
     return result

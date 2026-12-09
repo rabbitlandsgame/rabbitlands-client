@@ -16,8 +16,10 @@ The rule, per map, over the whole server frame at 0.5 m (half-cell (r, c) is cen
 z = z1 - (r + .5) / 2 with (x0, z1) = collisionOriginMetres, and tile (tx, ty) holds half-cells 2tx..2tx+1 by
 2ty..2ty+1: gridAlignment tile-centres-v1, the reshape fold the server's sync checks against):
 
-- ground: the bake's resolved terrain on the two triangles per 2 m square the client's Terrain_ mesh draws
-  (collision_export.terrain_grade's split);
+- ground: the bake's resolved terrain on the two triangles per 2 m square of the fixed b-c split
+  (collision_export.terrain_grade's split). The client's Terrain_ mesh draws the same triangles except on squares
+  no half-cell of which is standable ground (terrain_triangulation.py's steep-diagonal-v2, both triangles steeper
+  than 0.66), which it may cut along the other diagonal: drawn only, this export does not read that choice;
 - walk surfaces lie over it where they stand at or above the ground less 3 cm, faces no steeper than 0.65 only
   (collision_export's rule, glb_reader.rasterise): the saved bridges' deck strips
   (bridge_export's Walk_AuthoredBridge_ tops), each kit model's

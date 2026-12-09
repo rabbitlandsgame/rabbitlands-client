@@ -13,6 +13,7 @@ import landscape as L
 from world_layout import CELL, CHUNK
 from scene_io import TOOLKIT
 import authoring as AUTHORING
+import terrain_triangulation as TRIANGULATION
 if str(TOOLKIT) not in sys.path:sys.path.insert(0,str(TOOLKIT))
 from amberwood import mesh as M, gltf as G
 
@@ -75,7 +76,7 @@ def conform_road_faces(world,faces,uv,colors):
     xz=faces[...,[0,2]]
     if not np.isfinite(attributes).all() or (xz<origin).any() or (xz>extent).any():
         raise ValueError('Authored road lies outside the finite shared terrain field')
-    output=[]
+    output=[];flip=getattr(world,'terrain_flip',None)
     for original in attributes:
         # A zero projected area is not a road surface. Do not discard positive
         # slivers with a size threshold or weld different source-face layers.
@@ -93,7 +94,10 @@ def conform_road_faces(world,faces,uv,colors):
                     polygon=_clip_positive(polygon,values)
                     if len(polygon)<3:break
                 if len(polygon)<3:continue
-                diagonal=x+z+CELL-polygon[:,0]-polygon[:,2]
+                # The square's drawn diagonal: b-c (u + v = 1) unless the world's terrain_flip mask cuts it
+                # along a-d (u = v), terrain_triangulation's per-square rule, so each part lies in one triangle.
+                diagonal=(x+z+CELL-polygon[:,0]-polygon[:,2] if flip is None or not flip[iz,ix] else
+                          (polygon[:,0]-x)-(polygon[:,2]-z))
                 halves=([polygon] if (diagonal>=0).all() or (diagonal<=0).all() else
                         [_clip_positive(polygon,diagonal),_clip_positive(polygon,-diagonal)])
                 for part in halves:
@@ -501,8 +505,9 @@ def ground_region_faces(world, snapshot, ground, owned_triangles, positions, lay
         stop=np.minimum(np.ceil((hi-origin)/CELL).astype(int),[len(world.x)-1,len(world.z)-1])
         if (start>=stop).any():return np.empty((0,3,3)),np.empty((0,3,2)),np.empty((0,3,4))
         rows,cols=np.meshgrid(np.arange(start[1],stop[1]),np.arange(start[0],stop[0]),indexing='ij')
-        nx=len(world.x);a=rows.ravel()*nx+cols.ravel()
-        triangles=np.stack((a,a+nx,a+1,a+1,a+nx,a+nx+1),axis=1).reshape(-1,3)
+        nx=len(world.x)
+        triangles=TRIANGULATION.cell_triangles(rows.ravel(),cols.ravel(),nx,
+                                               getattr(world,'terrain_flip',None)).reshape(-1,3)
     faces=positions[triangles]
     planar=faces.reshape(-1,3).copy();planar[:,1]=0
     # Legacy weights use zero territory-local Y, independently of surface height.
@@ -696,8 +701,8 @@ def authored_overlays(world,builder):
         # Base surface follows this territory's exact owned terrain cells. A
         # slight visual lift avoids depth fighting; collision uses the shared field.
         owner=world.ids.index(region_id);row,col=np.nonzero(world.owner[:-1,:-1]==owner)
-        nx=len(world.x);a=row*nx+col
-        tri=np.stack((a,a+nx,a+1,a+1,a+nx,a+nx+1),axis=1).reshape(-1,3)
+        nx=len(world.x)
+        tri=TRIANGULATION.cell_triangles(row,col,nx,getattr(world,'terrain_flip',None)).reshape(-1,3)
         preview_uv=float(snapshot.document['terrain']['previewUvMetresInverse'])
         local_uv=(positions[tri][...,[0,2]]-translation[[0,2]])*preview_uv
         base_colors=getattr(snapshot,'base_colors',lambda:None)();vertex_colors=None
