@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-ringholm"
+    "defaultSpawn": "generated-arrival-ringholm",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        546,
+        394
+      ],
+      "flippedSquares": 4541,
+      "maskSha256": "7960c0c8d306810875caa6665c49fcc94118673945d5e25045f2e8bfef0625a5"
+    }
   },
   "environment": {
     "sky": {
@@ -806,7 +820,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "ceb57b2d861fd24ebf3c4e94369008872e3a8efcebb7c772264a039c086ea4f6",
+    "sha256": "2a12b8927a2031d50d6a2e7348afbef2581f72265cff992241fc52db36441fd7",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

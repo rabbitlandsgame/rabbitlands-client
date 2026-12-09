@@ -252,7 +252,7 @@
   "groupExport": {
    "maps": {
     "boarsend": {
-     "snapshotSha256": "a9b4c34ca824f45f7fb162e84e6a93e7ef411ff214a0ffb64753dd92a45f20a8",
+     "snapshotSha256": "df99c2aea605e3f4ecb65a5b58321de09f5d9345028783c6aa0dd4d5662499bc",
      "servedGridSha256": "6ffd6d6000fb74f2236304bc2785dc119127dd2bcc3832953b4f347a3ded9149"
     },
     "brambleshaw": {
@@ -260,8 +260,8 @@
      "servedGridSha256": "524272fcacc1893c1e858c4bbf83248a5d7f6226247c121a6d54b995e2a122cd"
     },
     "coilmere": {
-     "snapshotSha256": "3b9e4074368ed38219871e35a9457458fa5b590f35542a02a777d24ffa5c127e",
-     "servedGridSha256": "6d1b5c1f256d02100f6d80d9afa96d46ae8d1d630bb23d8ee017e61c784988e4"
+     "snapshotSha256": "020254a81c471d4dc4e5dd32c94c8cdd1b8070cc185b9083c6df188972cba7bb",
+     "servedGridSha256": "aa55d2b69c6fc72fff3347594141f812aeb7ce449a0f8aaca982ae6fb1e9ae00"
     },
     "greenlight": {
      "snapshotSha256": "e88c80afe995fb9fc56fb8307902b2bb7fe5161e609b1558a3a01aeb9412ab41",
@@ -272,15 +272,15 @@
      "servedGridSha256": "8ef3156df22c08281f74f2815a4e55f283aa7aadaf1173df166638c608f9bc76"
     },
     "hornmere": {
-     "snapshotSha256": "4814ed8c2be3f29338ef4a3adfac963fadd5691de2a8244823f034d12bcc4efe",
-     "servedGridSha256": "9549a3303e975e30f4e49fe3e77f218abf9581ab484a6bf838182dbd3e58e68d"
+     "snapshotSha256": "f2b308a0f74a7e797d6d8e25110a54924be989779af17c3795eef7263ed5034a",
+     "servedGridSha256": "71027f0e73c1b9a6b6739495d372b8d8412152e15f9121208a9586dad9bb2230"
     },
     "landfall": {
-     "snapshotSha256": "bf76dca59837c6164ce0ac44388bb121d94e2149b4988ec5a85b1af4cff0bb10",
-     "servedGridSha256": "ab878c8471a9b0fc999b041894a8a6eeb7eec630328bf5286599084b20dbab57"
+     "snapshotSha256": "74b18f3fdb37b550bdbe3ba6f6f490fd54b7652505d054c4a9179d383000a675",
+     "servedGridSha256": "4abcf9cf7b1c3762d2c9dc12da837505b28a7fb029512592cf08e329107c453e"
     },
     "pinebrow": {
-     "snapshotSha256": "d933c7e078fb32c34059f28ae433a98f89d32da33ea1d1f315b8c8a2b057c058",
+     "snapshotSha256": "bf672957ed4bc7a3cdf3a5710b6922b502b3287505642c483400afa328591eca",
      "servedGridSha256": "a18cd037eac28f732d4fdf2b7ef8287596a914203afb0ecb54a8b97148d8e135"
     },
     "ravenhead": {
@@ -300,12 +300,12 @@
      "servedGridSha256": "0e9bd10b792410d8a104f2877cdd91c03fc880b92b3128a1d0c1c96806c79e40"
     },
     "stagheath": {
-     "snapshotSha256": "1e07e7a17f449e239d0b7a0a628543c24890738690448c43a521fc502b628098",
+     "snapshotSha256": "ec9752e46f72645cb358146b73a7a3fa4863ea3461e30376581b997a612b155c",
      "servedGridSha256": "05c115a8bb4e97a403b924af01f50c572a10c41745c94f403706d395f13678e2"
     },
     "suncoil": {
-     "snapshotSha256": "dcf199642cabfdef9c345d9394de8b3f7ea1fedb54a8d4310d6d865bbba92f43",
-     "servedGridSha256": "1bce26f69d674289fa664ad1801bfdc83707228f4b2d2d2ea4f2e10cf1b1078b"
+     "snapshotSha256": "13dcfe86712b3355a9b6a815064da3f74d88568ce1759dc038045af3f7eb76e3",
+     "servedGridSha256": "50def9c25b283009e23f84b915cb5751d26ef338b33d7a3f7e9cabf661ca57e7"
     },
     "twinbrook": {
      "snapshotSha256": "31f01890036a7468d0b9fe1e6b44db17e996c7cd4ec12d7e3929b6a0c53c69fa",
@@ -342,7 +342,21 @@
   ],
   "terrainConforming": true,
   "authority": "server",
-  "defaultSpawn": "generated-arrival-ravenhead"
+  "defaultSpawn": "generated-arrival-ravenhead",
+  "terrainTriangulation": {
+   "rule": "steep-diagonal-v2",
+   "twistMetres": 0.3,
+   "marginMetres": 0.05,
+   "steepGrade": 0.66,
+   "drawnOnly": true,
+   "collisionSplit": "legacy-uv-v1",
+   "squares": [
+    700,
+    635
+   ],
+   "flippedSquares": 9549,
+   "maskSha256": "4b97bd9ac267b58efde427d07ca049673d9e723f9a40aef9957ca2ccd71fb9e0"
+  }
  },
  "landmarks": [
   {
@@ -5873,11 +5887,11 @@
       223.0
      ]
     },
-    "estimatedResidentBytes": 25536274,
-    "glbBytes": 78188,
-    "geometryResidentBytes": 78188,
+    "estimatedResidentBytes": 25535866,
+    "glbBytes": 77780,
+    "geometryResidentBytes": 77780,
     "placements": 2,
-    "triangles": 4118,
+    "triangles": 4119,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -5992,11 +6006,11 @@
       -161.0
      ]
     },
-    "estimatedResidentBytes": 11299710,
-    "glbBytes": 27516,
-    "geometryResidentBytes": 27516,
+    "estimatedResidentBytes": 11299570,
+    "glbBytes": 27376,
+    "geometryResidentBytes": 27376,
     "placements": 0,
-    "triangles": 376,
+    "triangles": 374,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6018,9 +6032,9 @@
       -65.0
      ]
     },
-    "estimatedResidentBytes": 116056766,
-    "glbBytes": 374224,
-    "geometryResidentBytes": 374224,
+    "estimatedResidentBytes": 116056190,
+    "glbBytes": 373648,
+    "geometryResidentBytes": 373648,
     "placements": 55,
     "triangles": 70542,
     "sharedResourceResidentBytes": {
@@ -6250,15 +6264,15 @@
      ],
      "max": [
       -485.9632304865239,
-      122.81408087158204,
+      122.37614599609375,
       223.0
      ]
     },
-    "estimatedResidentBytes": 211525962,
-    "glbBytes": 642436,
-    "geometryResidentBytes": 642436,
+    "estimatedResidentBytes": 211526342,
+    "glbBytes": 642816,
+    "geometryResidentBytes": 642816,
     "placements": 105,
-    "triangles": 146451,
+    "triangles": 146457,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -6376,11 +6390,11 @@
       319.0
      ]
     },
-    "estimatedResidentBytes": 199710432,
-    "glbBytes": 516536,
-    "geometryResidentBytes": 516536,
+    "estimatedResidentBytes": 199710072,
+    "glbBytes": 516176,
+    "geometryResidentBytes": 516176,
     "placements": 24,
-    "triangles": 61921,
+    "triangles": 61920,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -6456,15 +6470,15 @@
      ],
      "max": [
       -468.38951913543815,
-      46.43621011352539,
+      45.66781182861328,
       415.0
      ]
     },
-    "estimatedResidentBytes": 174102142,
-    "glbBytes": 602520,
-    "geometryResidentBytes": 602520,
+    "estimatedResidentBytes": 174101594,
+    "glbBytes": 601972,
+    "geometryResidentBytes": 601972,
     "placements": 77,
-    "triangles": 91319,
+    "triangles": 91318,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -6548,9 +6562,9 @@
       511.0
      ]
     },
-    "estimatedResidentBytes": 34368834,
-    "glbBytes": 369772,
-    "geometryResidentBytes": 369772,
+    "estimatedResidentBytes": 34366238,
+    "glbBytes": 367176,
+    "geometryResidentBytes": 367176,
     "placements": 3,
     "triangles": 16055,
     "sharedResourceResidentBytes": {
@@ -6614,11 +6628,11 @@
       -63.11269034353587
      ]
     },
-    "estimatedResidentBytes": 180884034,
-    "glbBytes": 408348,
-    "geometryResidentBytes": 408348,
+    "estimatedResidentBytes": 180883386,
+    "glbBytes": 407700,
+    "geometryResidentBytes": 407700,
     "placements": 36,
-    "triangles": 62466,
+    "triangles": 62465,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -6708,9 +6722,9 @@
       32.30202030639445
      ]
     },
-    "estimatedResidentBytes": 79329718,
-    "glbBytes": 878132,
-    "geometryResidentBytes": 878132,
+    "estimatedResidentBytes": 79329590,
+    "glbBytes": 878004,
+    "geometryResidentBytes": 878004,
     "placements": 131,
     "triangles": 136113,
     "sharedResourceResidentBytes": {
@@ -6858,11 +6872,11 @@
       223.8848492082487
      ]
     },
-    "estimatedResidentBytes": 101772040,
-    "glbBytes": 777276,
-    "geometryResidentBytes": 777276,
+    "estimatedResidentBytes": 101772524,
+    "glbBytes": 777760,
+    "geometryResidentBytes": 777760,
     "placements": 144,
-    "triangles": 208557,
+    "triangles": 208559,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6946,11 +6960,11 @@
       319.0
      ]
     },
-    "estimatedResidentBytes": 141828004,
-    "glbBytes": 1093552,
-    "geometryResidentBytes": 1093552,
+    "estimatedResidentBytes": 141825248,
+    "glbBytes": 1090796,
+    "geometryResidentBytes": 1090796,
     "placements": 129,
-    "triangles": 224557,
+    "triangles": 224539,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -7043,11 +7057,11 @@
       415.0
      ]
     },
-    "estimatedResidentBytes": 123305054,
-    "glbBytes": 1165132,
-    "geometryResidentBytes": 1165132,
+    "estimatedResidentBytes": 123301578,
+    "glbBytes": 1161656,
+    "geometryResidentBytes": 1161656,
     "placements": 103,
-    "triangles": 141151,
+    "triangles": 141135,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7136,11 +7150,11 @@
       511.0
      ]
     },
-    "estimatedResidentBytes": 167524404,
-    "glbBytes": 438348,
-    "geometryResidentBytes": 438348,
+    "estimatedResidentBytes": 167523820,
+    "glbBytes": 437764,
+    "geometryResidentBytes": 437764,
     "placements": 17,
-    "triangles": 39648,
+    "triangles": 39647,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7253,9 +7267,9 @@
       -65.0
      ]
     },
-    "estimatedResidentBytes": 70480570,
-    "glbBytes": 46912,
-    "geometryResidentBytes": 46912,
+    "estimatedResidentBytes": 70480634,
+    "glbBytes": 46976,
+    "geometryResidentBytes": 46976,
     "placements": 6,
     "triangles": 9833,
     "sharedResourceResidentBytes": {
@@ -7302,11 +7316,11 @@
       32.00065579492478
      ]
     },
-    "estimatedResidentBytes": 169391263,
-    "glbBytes": 614304,
-    "geometryResidentBytes": 614304,
+    "estimatedResidentBytes": 169390196,
+    "glbBytes": 613236,
+    "geometryResidentBytes": 613236,
     "placements": 95,
-    "triangles": 116088,
+    "triangles": 116093,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7389,7 +7403,7 @@
      "e43658c10e3499bcafd84ce4e1b2ce05d31a6223479608b4a306e2b9ce50b0df": 110528,
      "e496e5d4cf424503a864f2c2605b26049cd79fdb5bac1a40c5da905b38b9bed6": 40536
     },
-    "roadGroundResidentBytes": 887149
+    "roadGroundResidentBytes": 887150
    },
    {
     "id": "06_10",
@@ -7479,11 +7493,11 @@
       224.1776220281023
      ]
     },
-    "estimatedResidentBytes": 126538562,
-    "glbBytes": 829680,
-    "geometryResidentBytes": 829680,
+    "estimatedResidentBytes": 126538634,
+    "glbBytes": 829752,
+    "geometryResidentBytes": 829752,
     "placements": 144,
-    "triangles": 181042,
+    "triangles": 181044,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -7570,9 +7584,9 @@
       322.2225309942868
      ]
     },
-    "estimatedResidentBytes": 149557166,
-    "glbBytes": 664820,
-    "geometryResidentBytes": 664820,
+    "estimatedResidentBytes": 149557038,
+    "glbBytes": 664692,
+    "geometryResidentBytes": 664692,
     "placements": 143,
     "triangles": 203232,
     "sharedResourceResidentBytes": {
@@ -7668,9 +7682,9 @@
       415.0
      ]
     },
-    "estimatedResidentBytes": 83559328,
-    "glbBytes": 993460,
-    "geometryResidentBytes": 993460,
+    "estimatedResidentBytes": 83559260,
+    "glbBytes": 993392,
+    "geometryResidentBytes": 993392,
     "placements": 126,
     "triangles": 200429,
     "sharedResourceResidentBytes": {
@@ -7744,9 +7758,9 @@
       511.0
      ]
     },
-    "estimatedResidentBytes": 136200336,
-    "glbBytes": 380052,
-    "geometryResidentBytes": 380052,
+    "estimatedResidentBytes": 136200112,
+    "glbBytes": 379828,
+    "geometryResidentBytes": 379828,
     "placements": 13,
     "triangles": 41395,
     "sharedResourceResidentBytes": {
@@ -7831,9 +7845,9 @@
       31.0
      ]
     },
-    "estimatedResidentBytes": 102383210,
-    "glbBytes": 168648,
-    "geometryResidentBytes": 168648,
+    "estimatedResidentBytes": 102383018,
+    "glbBytes": 168456,
+    "geometryResidentBytes": 168456,
     "placements": 22,
     "triangles": 30953,
     "sharedResourceResidentBytes": {
@@ -7918,11 +7932,11 @@
       127.58861133320369
      ]
     },
-    "estimatedResidentBytes": 110405130,
-    "glbBytes": 536316,
-    "geometryResidentBytes": 536316,
+    "estimatedResidentBytes": 110404297,
+    "glbBytes": 535484,
+    "geometryResidentBytes": 535484,
     "placements": 110,
-    "triangles": 112438,
+    "triangles": 112430,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7998,7 +8012,7 @@
      "e496e5d4cf424503a864f2c2605b26049cd79fdb5bac1a40c5da905b38b9bed6": 40536,
      "f35e814283630af5d05a021464d7e68334bd14897118bc952714176e920c1239": 19660
     },
-    "roadGroundResidentBytes": 996586
+    "roadGroundResidentBytes": 996585
    },
    {
     "id": "07_11",
@@ -8015,9 +8029,9 @@
       225.92409408920298
      ]
     },
-    "estimatedResidentBytes": 119244691,
-    "glbBytes": 582000,
-    "geometryResidentBytes": 582000,
+    "estimatedResidentBytes": 119244819,
+    "glbBytes": 582128,
+    "geometryResidentBytes": 582128,
     "placements": 96,
     "triangles": 131970,
     "sharedResourceResidentBytes": {
@@ -8103,11 +8117,11 @@
       319.6092256255919
      ]
     },
-    "estimatedResidentBytes": 108770296,
-    "glbBytes": 822784,
-    "geometryResidentBytes": 822784,
+    "estimatedResidentBytes": 108770340,
+    "glbBytes": 822828,
+    "geometryResidentBytes": 822828,
     "placements": 70,
-    "triangles": 98818,
+    "triangles": 98820,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -8180,9 +8194,9 @@
       418.8914425112948
      ]
     },
-    "estimatedResidentBytes": 229849554,
-    "glbBytes": 788160,
-    "geometryResidentBytes": 788160,
+    "estimatedResidentBytes": 229849106,
+    "glbBytes": 787712,
+    "geometryResidentBytes": 787712,
     "placements": 47,
     "triangles": 91891,
     "sharedResourceResidentBytes": {
@@ -8292,9 +8306,9 @@
       511.0
      ]
     },
-    "estimatedResidentBytes": 28596658,
-    "glbBytes": 389092,
-    "geometryResidentBytes": 389092,
+    "estimatedResidentBytes": 28595058,
+    "glbBytes": 387492,
+    "geometryResidentBytes": 387492,
     "placements": 1,
     "triangles": 11062,
     "sharedResourceResidentBytes": {
@@ -8352,9 +8366,9 @@
       147.55829036456726
      ]
     },
-    "estimatedResidentBytes": 63952091,
-    "glbBytes": 253668,
-    "geometryResidentBytes": 253668,
+    "estimatedResidentBytes": 63950651,
+    "glbBytes": 252228,
+    "geometryResidentBytes": 252228,
     "placements": 9,
     "triangles": 25611,
     "sharedResourceResidentBytes": {
@@ -8398,7 +8412,7 @@
     "bounds": {
      "min": [
       -202.0,
-      -15.79650072479248,
+      -14.278035682678222,
       127.0
      ],
      "max": [
@@ -8407,11 +8421,11 @@
       226.009871026954
      ]
     },
-    "estimatedResidentBytes": 184808361,
-    "glbBytes": 555104,
-    "geometryResidentBytes": 555104,
+    "estimatedResidentBytes": 184805736,
+    "glbBytes": 552480,
+    "geometryResidentBytes": 552480,
     "placements": 67,
-    "triangles": 96760,
+    "triangles": 96749,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8514,7 +8528,7 @@
      "e8111b48daa2994a416e01bf59db2ead8fe0d3a18591c95f1263b1a194e540d0": 92924,
      "f35e814283630af5d05a021464d7e68334bd14897118bc952714176e920c1239": 19660
     },
-    "roadGroundResidentBytes": 1469983
+    "roadGroundResidentBytes": 1469982
    },
    {
     "id": "08_12",
@@ -8531,9 +8545,9 @@
       321.3595862790861
      ]
     },
-    "estimatedResidentBytes": 193113958,
-    "glbBytes": 584156,
-    "geometryResidentBytes": 584156,
+    "estimatedResidentBytes": 193113926,
+    "glbBytes": 584124,
+    "geometryResidentBytes": 584124,
     "placements": 62,
     "triangles": 96386,
     "sharedResourceResidentBytes": {
@@ -8642,9 +8656,9 @@
       415.0
      ]
     },
-    "estimatedResidentBytes": 133453464,
-    "glbBytes": 371760,
-    "geometryResidentBytes": 371760,
+    "estimatedResidentBytes": 133453336,
+    "glbBytes": 371632,
+    "geometryResidentBytes": 371632,
     "placements": 26,
     "triangles": 65363,
     "sharedResourceResidentBytes": {
@@ -8731,9 +8745,9 @@
       511.0
      ]
     },
-    "estimatedResidentBytes": 11597036,
-    "glbBytes": 237460,
-    "geometryResidentBytes": 237460,
+    "estimatedResidentBytes": 11596904,
+    "glbBytes": 237328,
+    "geometryResidentBytes": 237328,
     "placements": 0,
     "triangles": 9218,
     "sharedResourceResidentBytes": {
@@ -8785,9 +8799,9 @@
       131.09731547990498
      ]
     },
-    "estimatedResidentBytes": 33896374,
-    "glbBytes": 99436,
-    "geometryResidentBytes": 99436,
+    "estimatedResidentBytes": 33896150,
+    "glbBytes": 99212,
+    "geometryResidentBytes": 99212,
     "placements": 1,
     "triangles": 3593,
     "sharedResourceResidentBytes": {
@@ -8816,11 +8830,11 @@
       228.34758007584128
      ]
     },
-    "estimatedResidentBytes": 81692112,
-    "glbBytes": 525140,
-    "geometryResidentBytes": 525140,
+    "estimatedResidentBytes": 81689836,
+    "glbBytes": 522864,
+    "geometryResidentBytes": 522864,
     "placements": 22,
-    "triangles": 60280,
+    "triangles": 60279,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8863,11 +8877,11 @@
       323.68231917044056
      ]
     },
-    "estimatedResidentBytes": 83011566,
-    "glbBytes": 586964,
-    "geometryResidentBytes": 586964,
+    "estimatedResidentBytes": 83010378,
+    "glbBytes": 585776,
+    "geometryResidentBytes": 585776,
     "placements": 27,
-    "triangles": 65143,
+    "triangles": 65142,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8911,9 +8925,9 @@
       415.0
      ]
     },
-    "estimatedResidentBytes": 34053370,
-    "glbBytes": 256432,
-    "geometryResidentBytes": 256432,
+    "estimatedResidentBytes": 34053206,
+    "glbBytes": 256268,
+    "geometryResidentBytes": 256268,
     "placements": 2,
     "triangles": 12676,
     "sharedResourceResidentBytes": {
@@ -9023,9 +9037,9 @@
       223.0
      ]
     },
-    "estimatedResidentBytes": 11659940,
-    "glbBytes": 300364,
-    "geometryResidentBytes": 300364,
+    "estimatedResidentBytes": 11659108,
+    "glbBytes": 299532,
+    "geometryResidentBytes": 299532,
     "placements": 0,
     "triangles": 9110,
     "sharedResourceResidentBytes": {
@@ -9050,9 +9064,9 @@
       319.0
      ]
     },
-    "estimatedResidentBytes": 92254346,
-    "glbBytes": 371760,
-    "geometryResidentBytes": 371760,
+    "estimatedResidentBytes": 92253674,
+    "glbBytes": 371088,
+    "geometryResidentBytes": 371088,
     "placements": 17,
     "triangles": 50046,
     "sharedResourceResidentBytes": {
@@ -9211,9 +9225,9 @@
       227.4397185375505
      ]
     },
-    "estimatedResidentBytes": 34221598,
-    "glbBytes": 258644,
-    "geometryResidentBytes": 258644,
+    "estimatedResidentBytes": 34220958,
+    "glbBytes": 258004,
+    "geometryResidentBytes": 258004,
     "placements": 1,
     "triangles": 17079,
     "sharedResourceResidentBytes": {
@@ -9242,9 +9256,9 @@
       319.0
      ]
     },
-    "estimatedResidentBytes": 76692092,
-    "glbBytes": 279100,
-    "geometryResidentBytes": 279100,
+    "estimatedResidentBytes": 76691580,
+    "glbBytes": 278588,
+    "geometryResidentBytes": 278588,
     "placements": 16,
     "triangles": 50610,
     "sharedResourceResidentBytes": {
@@ -9353,9 +9367,9 @@
       575.0
      ]
     },
-    "estimatedResidentBytes": 11516108,
-    "glbBytes": 156532,
-    "geometryResidentBytes": 156532,
+    "estimatedResidentBytes": 11515848,
+    "glbBytes": 156272,
+    "geometryResidentBytes": 156272,
     "placements": 0,
     "triangles": 6146,
     "sharedResourceResidentBytes": {
@@ -9558,18 +9572,18 @@
    750
   ],
   "pixelsPerMetre": 1,
-  "imageSha256": "83b9e2afa4077f60680127e93e7bbac95bd7522cc152c4869db66f848d640b92",
+  "imageSha256": "b23c06b72efda1a45290e6e2b1857138ff0fd2ee5c8e195524d1eadd212dc66c",
   "renderedFrom": "the package's chunk GLBs (the shared cartography renderer, window by window)",
   "cartographyRender": {
    "generator": "eloria-assets/maps/continent-v2/_continent_v2/render_minimap.py",
    "styleVersion": 4,
-   "chunksSha256": "89632cb5f40a50986ec5aca8fdf1ab74ee11f02b68a4237094b82daa080b7a37",
+   "chunksSha256": "5909912f31ef88a2b41327d44c111d6599af58d74da986adada1a95bca6611f5",
    "neighbourChunksSha256": {
-    "coilmere": "37c7a2d51f53ab43ac3671cc61e856beb1ae121b41e26ee99e75fcb9cf7de885",
-    "greenlight": "cc66a1fda657e6b0df3b8901c5f87d7a6b76ba653beff04a9f274b5c062a06c3",
-    "hearthcroft": "b465ffc41cb010ee46c0cbd5cf6a66ef4b38fb33585f652bca16ee6ffbe653d7",
-    "reedfall": "4482e31d9c008bdd86aebc2b246d8043bc6a01944f58b8fa5644ddfd58c80eb8",
-    "ringholm": "6c03f2170fa4e631b589c06996c6c25d37cb031e88ec96367bdbe2ae8c6546c2"
+    "coilmere": "d2927e9dd31060b15148e69b0a707ee2c5f62f8d0a539c8fb4f23c283b65035e",
+    "greenlight": "48fa5c562db049ee698b52b92cc7c0ca4fcb5521fa26c3d8ec0fd52ad6841066",
+    "hearthcroft": "c17f359318b16ea4b97b0b4518b854d754335e3f53aa18420b8956886ad049c3",
+    "reedfall": "e0580ba3b68dca5a22e034a2535dfa23fc84f0599a3fbc0a7a8787088236460b",
+    "ringholm": "b2fa8d1cfca04c82054638b01e40485d8c5521c43cb593ad8ddf47fcdf9bc65c"
    },
    "chunkReaderVersion": 3,
    "supersample": 2,
@@ -9594,14 +9608,14 @@
     3000
    ],
    "pixelsPerMetre": 4,
-   "imageSha256": "bbe425a22e5aa2ceecbd4194f9bbcc183d3b8dcf7b4aacc8ab8cbc4a7cfc6e9f",
-   "chunksSha256": "89632cb5f40a50986ec5aca8fdf1ab74ee11f02b68a4237094b82daa080b7a37",
+   "imageSha256": "bff5e177cfacafa4d27b6b6bc5167d292e0634111c22c4d55e93dc45114a2215",
+   "chunksSha256": "5909912f31ef88a2b41327d44c111d6599af58d74da986adada1a95bca6611f5",
    "neighbourChunksSha256": {
-    "coilmere": "37c7a2d51f53ab43ac3671cc61e856beb1ae121b41e26ee99e75fcb9cf7de885",
-    "greenlight": "cc66a1fda657e6b0df3b8901c5f87d7a6b76ba653beff04a9f274b5c062a06c3",
-    "hearthcroft": "b465ffc41cb010ee46c0cbd5cf6a66ef4b38fb33585f652bca16ee6ffbe653d7",
-    "reedfall": "4482e31d9c008bdd86aebc2b246d8043bc6a01944f58b8fa5644ddfd58c80eb8",
-    "ringholm": "6c03f2170fa4e631b589c06996c6c25d37cb031e88ec96367bdbe2ae8c6546c2"
+    "coilmere": "d2927e9dd31060b15148e69b0a707ee2c5f62f8d0a539c8fb4f23c283b65035e",
+    "greenlight": "48fa5c562db049ee698b52b92cc7c0ca4fcb5521fa26c3d8ec0fd52ad6841066",
+    "hearthcroft": "c17f359318b16ea4b97b0b4518b854d754335e3f53aa18420b8956886ad049c3",
+    "reedfall": "e0580ba3b68dca5a22e034a2535dfa23fc84f0599a3fbc0a7a8787088236460b",
+    "ringholm": "b2fa8d1cfca04c82054638b01e40485d8c5521c43cb593ad8ddf47fcdf9bc65c"
    },
    "styleVersion": 4,
    "supersample": 1,

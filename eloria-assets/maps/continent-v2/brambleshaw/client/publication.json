@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/brambleshaw/brambleshaw.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "1ad4ee8c09db9b6d184a7bb7161d8a221a1978fa460870c3a4039b20a6577479",
+  "sidecarSha256": "ac144c72045cb8286ff02767974cef4914e2d4d6631569dd29073e8c4650376b",
   "collisionSha256": "2a36eee2e27a429885dd3ba604741b2b717819538c1abe46d7edcfb70571ff7d",
   "servedGridSha256": "524272fcacc1893c1e858c4bbf83248a5d7f6226247c121a6d54b995e2a122cd",
   "walkableCells": 465709,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 18022896,
-  "max": 1392196,
+  "total": 18020048,
+  "max": 1390808,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -51,19 +51,19 @@
   "13_12": 10.8
  },
  "timings": {
-  "snapshot_s": 2.2,
+  "snapshot_s": 1.4,
   "terrain_s": 0.0,
   "water_s": 0.0,
-  "overlays_s": 0.5,
+  "overlays_s": 0.3,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 151665024,
+  "surface_glb_bytes": 151665212,
   "walk_kit_nodes": 0,
-  "library_s": 0.6,
+  "library_s": 0.3,
   "harvest_nodes": 343,
-  "chunks_s": 2.0,
-  "space_passes_s": 8.3
+  "chunks_s": 1.4,
+  "space_passes_s": 5.5
  },
- "seconds": 22.2,
+ "seconds": 14.0,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 7,
@@ -98,7 +98,7 @@
    -991
   ],
   "maximumPlacements": 217,
-  "maximumTriangles": 412160,
+  "maximumTriangles": 412158,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

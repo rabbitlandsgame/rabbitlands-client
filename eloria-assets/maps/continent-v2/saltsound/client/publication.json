@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/saltsound/saltsound.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "db5e6381bef4ba0c47da293f2c87df629cc4264c9d8a001fc60a2c004d0166ce",
+  "sidecarSha256": "acc00a998a49e2a57eb730fba3d0aca88127d22d2a77cb51109c82a6ea04b24d",
   "collisionSha256": "9407042f277934bfc51adc7aec1c7cea5f883317d3ab35d746725870e965b23d",
   "servedGridSha256": "0e9bd10b792410d8a104f2877cdd91c03fc880b92b3128a1d0c1c96806c79e40",
   "walkableCells": 1425217,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 39131184,
-  "max": 1184280,
+  "total": 39117840,
+  "max": 1183960,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -121,19 +121,19 @@
   "20_12": 71.6
  },
  "timings": {
-  "snapshot_s": 5.2,
-  "terrain_s": 0.3,
+  "snapshot_s": 2.2,
+  "terrain_s": 0.2,
   "water_s": 0.0,
-  "overlays_s": 1.7,
+  "overlays_s": 1.0,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 161810708,
+  "surface_glb_bytes": 161785104,
   "walk_kit_nodes": 4,
-  "library_s": 1.5,
+  "library_s": 0.8,
   "harvest_nodes": 660,
-  "chunks_s": 8.6,
-  "space_passes_s": 47.0
+  "chunks_s": 3.8,
+  "space_passes_s": 24.8
  },
- "seconds": 86.0,
+ "seconds": 44.5,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 4,
@@ -165,7 +165,7 @@
    -1115
   ],
   "maximumPlacements": 104,
-  "maximumTriangles": 183904,
+  "maximumTriangles": 183894,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

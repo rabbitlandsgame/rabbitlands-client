@@ -2,23 +2,23 @@
  "region": "stagheath",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "1e07e7a17f449e239d0b7a0a628543c24890738690448c43a521fc502b628098",
-  "sceneSha256": "3b06efec84633b85f113b456fe24f9661166b4a34708e08cb62dcf72c037bdc0",
+  "sha256": "ec9752e46f72645cb358146b73a7a3fa4863ea3461e30376581b997a612b155c",
+  "sceneSha256": "51f0c5bc5e0da03a304932815894cc3d49ea616fbc263aa784aef3b4526eeb66",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/stagheath/stagheath.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "9a7e603d66affec9c468eef806f7d1645867c3fb5a63ce5a9b1cc9a73e7d1b40",
+  "sidecarSha256": "de549b64c50ff7fc15c1711ea7bcaf73e503330f3ef72ef2dddb7b614d4c0d98",
   "collisionSha256": "1af516c9a13ef94d6b4f360edac2a9145839f358eb700074ef30b9405fcc7480",
   "servedGridSha256": "05c115a8bb4e97a403b924af01f50c572a10c41745c94f403706d395f13678e2",
   "walkableCells": 929027,
   "openTiles": 230026,
-  "sourceSnapshotSha256": "1e07e7a17f449e239d0b7a0a628543c24890738690448c43a521fc502b628098"
+  "sourceSnapshotSha256": "ec9752e46f72645cb358146b73a7a3fa4863ea3461e30376581b997a612b155c"
  },
  "chunks": 87,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 36527112,
+  "total": 36519756,
   "max": 1195576,
   "over100MiB": []
  },
@@ -112,19 +112,19 @@
   "15_12": 55.7
  },
  "timings": {
-  "snapshot_s": 4.7,
+  "snapshot_s": 2.3,
   "terrain_s": 0.2,
   "water_s": 0.0,
-  "overlays_s": 1.4,
+  "overlays_s": 1.0,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 221741492,
+  "surface_glb_bytes": 221740672,
   "walk_kit_nodes": 4,
-  "library_s": 1.1,
+  "library_s": 0.6,
   "harvest_nodes": 417,
-  "chunks_s": 10.1,
-  "space_passes_s": 31.9
+  "chunks_s": 3.0,
+  "space_passes_s": 17.2
  },
- "seconds": 67.2,
+ "seconds": 34.5,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 8,

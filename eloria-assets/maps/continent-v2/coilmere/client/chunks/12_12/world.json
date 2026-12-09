@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "coilmere--arrival-square"
+    "defaultSpawn": "coilmere--arrival-square",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        505,
+        590
+      ],
+      "flippedSquares": 7890,
+      "maskSha256": "11a300a446cab5ac9653891cc0cd2214b1bc5a8b3211f2f482649ee4f2514a76"
+    }
   },
   "environment": {
     "sky": {
@@ -427,8 +441,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "3b9e4074368ed38219871e35a9457458fa5b590f35542a02a777d24ffa5c127e",
-    "sceneSha256": "29da8df1615aeaead4ae445616f4eeaaa110827f4dbac00946c4e225213af8ab"
+    "snapshotSha256": "020254a81c471d4dc4e5dd32c94c8cdd1b8070cc185b9083c6df188972cba7bb",
+    "sceneSha256": "48b2927dac7bb88f6aa04ed7a804c30bf3264f5b3b20457a9cfc1efc8c88be33"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/9c0803c769b52ea4be06765cefd6904d82dedc91c293462d774f73bdb784b4a1.jpg": "9c0803c769b52ea4be06765cefd6904d82dedc91c293462d774f73bdb784b4a1",
@@ -622,7 +636,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "37ce8b280ec499512bc55f1fcb17e6ec63011cbf298a2dfb7744d02689fc3ff7",
+    "sha256": "d56ba85a230f7a7bb857509c15331760f504dbbd9c1149cf58f84654bebc6596",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

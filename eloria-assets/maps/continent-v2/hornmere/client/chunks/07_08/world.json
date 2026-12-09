@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "hornmere--arrival"
+    "defaultSpawn": "hornmere--arrival",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        425,
+        594
+      ],
+      "flippedSquares": 2576,
+      "maskSha256": "0f6bd68e3e3bbabc076512a85d821db2436e553c1a05b38f1da8baadb76b790c"
+    }
   },
   "environment": {
     "sky": {
@@ -375,8 +389,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "4814ed8c2be3f29338ef4a3adfac963fadd5691de2a8244823f034d12bcc4efe",
-    "sceneSha256": "4686b3d220da91449daa062f31f58aadbafedde77a75173cc9f9ccdbae916fe9"
+    "snapshotSha256": "f2b308a0f74a7e797d6d8e25110a54924be989779af17c3795eef7263ed5034a",
+    "sceneSha256": "4c3cf4df3f9f19722d19c12394bb690bcb1e9a82fed70566bc496db8656ec054"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/18234c2fc212c3eae67bf573890a94599e6603402cda52aca6914a2ebabb36b7.jpg": "18234c2fc212c3eae67bf573890a94599e6603402cda52aca6914a2ebabb36b7",
@@ -420,7 +434,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 503612,
+    "glbBytes": 503420,
     "nodes": 162,
     "meshes": 3,
     "externalResources": {
@@ -509,7 +523,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "b029ddf422d248535d2dfe1aae5909ca9727421d0868d97656be8494db1c197a",
+    "sha256": "cd2c1022b419c54bddb655c93ebf8711e9482df0e60f7165306570e3c43496e1",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

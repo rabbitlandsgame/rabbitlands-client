@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-stagheath"
+    "defaultSpawn": "generated-arrival-stagheath",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        590,
+        401
+      ],
+      "flippedSquares": 4277,
+      "maskSha256": "d31bfd80eb8bad0966e4b8ce98f83a583570255ea90b0ddfb9b7254798695877"
+    }
   },
   "environment": {
     "sky": {
@@ -399,8 +413,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "1e07e7a17f449e239d0b7a0a628543c24890738690448c43a521fc502b628098",
-    "sceneSha256": "3b06efec84633b85f113b456fe24f9661166b4a34708e08cb62dcf72c037bdc0"
+    "snapshotSha256": "ec9752e46f72645cb358146b73a7a3fa4863ea3461e30376581b997a612b155c",
+    "sceneSha256": "51f0c5bc5e0da03a304932815894cc3d49ea616fbc263aa784aef3b4526eeb66"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9.jpg": "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9",
@@ -552,7 +566,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "48a9809a96dc777af6a26d520927fa90b6449fc4212f2f40198828bd78d37eb9",
+    "sha256": "85118bc486f1a6d5ef61c7e7f12bbe4632b98ac102910d0e422b7277660c6273",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

@@ -25,7 +25,7 @@
       "max": [
         -146.5051969929377,
         102.14644189453125,
-        -3.526148073494425
+        -3.6328782365918064
       ]
     },
     "playableBounds": {
@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "coilmere--arrival-square"
+    "defaultSpawn": "coilmere--arrival-square",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        505,
+        590
+      ],
+      "flippedSquares": 7890,
+      "maskSha256": "11a300a446cab5ac9653891cc0cd2214b1bc5a8b3211f2f482649ee4f2514a76"
+    }
   },
   "environment": {
     "sky": {
@@ -427,8 +441,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "3b9e4074368ed38219871e35a9457458fa5b590f35542a02a777d24ffa5c127e",
-    "sceneSha256": "29da8df1615aeaead4ae445616f4eeaaa110827f4dbac00946c4e225213af8ab"
+    "snapshotSha256": "020254a81c471d4dc4e5dd32c94c8cdd1b8070cc185b9083c6df188972cba7bb",
+    "sceneSha256": "48b2927dac7bb88f6aa04ed7a804c30bf3264f5b3b20457a9cfc1efc8c88be33"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/d96fd19de17e5a4f76153bffbb920641d7a616d0c8e26e05a816b94d464d492c.jpg": "d96fd19de17e5a4f76153bffbb920641d7a616d0c8e26e05a816b94d464d492c",
@@ -499,11 +513,11 @@
     "max": [
       -146.5051969929377,
       102.14644189453125,
-      -3.526148073494425
+      -3.6328782365918064
     ]
   },
   "performance": {
-    "glbBytes": 596072,
+    "glbBytes": 595044,
     "nodes": 364,
     "meshes": 7,
     "externalResources": {
@@ -633,7 +647,7 @@
       "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
     },
     "roadGroundResidentBytes": 1764566,
-    "roadGroundStoredBytes": 238877
+    "roadGroundStoredBytes": 238882
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -669,7 +683,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "afebe8eda8106937f328a8d131e79b77b9a21783cd7bf1e4a231b51b6e5e5f0d",
+    "sha256": "44529283ed7cbf64b38656fa63a2c5c98dbff8cdf5592770bb6a485b72c22c53",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

@@ -19,7 +19,7 @@
     "bounds": {
       "min": [
         -101.35955032805893,
-        21.36507554626465,
+        21.742433029174805,
         242.0
       ],
       "max": [
@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-warrenmead"
+    "defaultSpawn": "generated-arrival-warrenmead",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        330,
+        450
+      ],
+      "flippedSquares": 11549,
+      "maskSha256": "21ae436598cf2e2d76405b87d4f32bb98ff9097c15f8de9df1bba7dc08efdf42"
+    }
   },
   "environment": {
     "sky": {
@@ -472,7 +486,7 @@
   "bounds": {
     "min": [
       -101.35955032805893,
-      21.36507554626465,
+      21.742433029174805,
       242.0
     ],
     "max": [
@@ -482,7 +496,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 724052,
+    "glbBytes": 723144,
     "nodes": 165,
     "meshes": 6,
     "externalResources": {

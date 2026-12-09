@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/reedfall/reedfall.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "5a10a48f7f0e6b69610721a8afb838fc23521f7fb724fc6b253507a74dd22d1e",
+  "sidecarSha256": "e704740323caa733eebd02a3a639a08c2868e865a9b7cbfb86332144d3402d25",
   "collisionSha256": "bbee9c0d58eb1fddb6adb905250fba83533ce5f5f2770a4e115dfc7f86d5b810",
   "servedGridSha256": "03fef6c2fefe5f8c7debba0d6b0079ce0e9311b8a08d1176f961a7a71d65005e",
   "walkableCells": 481070,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 15658532,
-  "max": 903692,
+  "total": 15681768,
+  "max": 903964,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -41,7 +41,7 @@
   "09_08": 187.7,
   "09_09": 113.6,
   "09_10": 118.0,
-  "09_11": 108.3,
+  "09_11": 108.4,
   "09_12": 49.8,
   "10_07": 76.4,
   "10_08": 150.0,
@@ -63,19 +63,19 @@
   "13_09": 10.9
  },
  "timings": {
-  "snapshot_s": 2.6,
-  "terrain_s": 0.1,
+  "snapshot_s": 1.3,
+  "terrain_s": 0.0,
   "water_s": 0.0,
-  "overlays_s": 0.8,
+  "overlays_s": 0.5,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 188034496,
+  "surface_glb_bytes": 188033652,
   "walk_kit_nodes": 10,
-  "library_s": 0.6,
+  "library_s": 0.3,
   "harvest_nodes": 230,
-  "chunks_s": 2.4,
-  "space_passes_s": 35.4
+  "chunks_s": 1.2,
+  "space_passes_s": 19.3
  },
- "seconds": 55.1,
+ "seconds": 30.6,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 6,
@@ -109,7 +109,7 @@
    -971
   ],
   "maximumPlacements": 124,
-  "maximumTriangles": 234065,
+  "maximumTriangles": 234063,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

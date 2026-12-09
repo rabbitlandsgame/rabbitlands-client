@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-hearthcroft"
+    "defaultSpawn": "generated-arrival-hearthcroft",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        481,
+        325
+      ],
+      "flippedSquares": 5202,
+      "maskSha256": "f793d2b367658d832214c4e08bcd5fab45453cb40eb5bf6b2e31adc4274bcca1"
+    }
   },
   "environment": {
     "sky": {
@@ -540,7 +554,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 619108,
+    "glbBytes": 618744,
     "nodes": 170,
     "meshes": 4,
     "externalResources": {
@@ -611,8 +625,8 @@
       "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832": 5592406,
       "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406
     },
-    "roadGroundResidentBytes": 1298825,
-    "roadGroundStoredBytes": 316723
+    "roadGroundResidentBytes": 1298824,
+    "roadGroundStoredBytes": 316681
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -635,7 +649,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "f59f1fc8cd61f1b764804dcecafbc28c908dba7acfc1daba109265cf4851a89b",
+    "sha256": "a806027bd4a2937912f5c2465ba04844ebf2966f2a52b5e95d3a2473e44e8bb7",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

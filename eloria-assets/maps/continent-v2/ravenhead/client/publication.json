@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/ravenhead/ravenhead.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "2d7d2967e9d8ca02ffb88a70e67e803492a97a579c676eb0fa685c7d8f60417f",
+  "sidecarSha256": "7307d3115cd863312560c50ea4e6327bef372284f65473faedbd4edc61ed441f",
   "collisionSha256": "7342938ff08b3544258ddc75afa28e2ab9d621adc2a3e44bdca4f774b54872e4",
   "servedGridSha256": "b924c09ac2877308f0b421b2ea0982951ab185877985279313600e6a04161661",
   "walkableCells": 442675,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 25606188,
-  "max": 1165132,
+  "total": 25579456,
+  "max": 1161656,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -91,19 +91,19 @@
   "12_15": 10.9
  },
  "timings": {
-  "snapshot_s": 4.2,
-  "terrain_s": 0.3,
+  "snapshot_s": 1.4,
+  "terrain_s": 0.2,
   "water_s": 0.0,
-  "overlays_s": 1.0,
-  "bridges_s": 0.1,
-  "surface_glb_bytes": 195972104,
+  "overlays_s": 0.6,
+  "bridges_s": 0.0,
+  "surface_glb_bytes": 195965100,
   "walk_kit_nodes": 61,
-  "library_s": 1.0,
+  "library_s": 0.5,
   "harvest_nodes": 217,
-  "chunks_s": 4.6,
-  "space_passes_s": 34.4
+  "chunks_s": 2.0,
+  "space_passes_s": 15.5
  },
- "seconds": 61.1,
+ "seconds": 27.8,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 3,
@@ -134,7 +134,7 @@
    -929
   ],
   "maximumPlacements": 144,
-  "maximumTriangles": 229165,
+  "maximumTriangles": 229147,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-reedfall"
+    "defaultSpawn": "generated-arrival-reedfall",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        403,
+        323
+      ],
+      "flippedSquares": 5164,
+      "maskSha256": "5267cc24fbb9aa0187a3aac6339888e7bd90c630d6d66f3526e2fa35f7be5ade"
+    }
   },
   "environment": {
     "sky": {
@@ -599,7 +613,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "dd87dcb378661f1d64a44d908c5a70f6905bb8d3a2b40f4d444367450525587e",
+    "sha256": "8007c392a56f4a3b607742a3854e95597b938c1975649cc934d548e900275cc1",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

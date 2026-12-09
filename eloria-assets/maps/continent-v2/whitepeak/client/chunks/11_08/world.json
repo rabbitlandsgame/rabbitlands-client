@@ -19,7 +19,7 @@
     "bounds": {
       "min": [
         90.0,
-        28.28574510192871,
+        29.310195922851562,
         -240.0
       ],
       "max": [
@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "whitepeak--arrival"
+    "defaultSpawn": "whitepeak--arrival",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        400,
+        594
+      ],
+      "flippedSquares": 3056,
+      "maskSha256": "776711b3fdb03be85367d4fcdff000c5ef0b2b11fb05d8520ce5de555e477db1"
+    }
   },
   "environment": {
     "sky": {
@@ -435,7 +449,7 @@
   "bounds": {
     "min": [
       90.0,
-      28.28574510192871,
+      29.310195922851562,
       -240.0
     ],
     "max": [
@@ -445,7 +459,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 584972,
+    "glbBytes": 584620,
     "nodes": 163,
     "meshes": 2,
     "externalResources": {

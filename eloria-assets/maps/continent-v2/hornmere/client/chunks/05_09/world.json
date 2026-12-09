@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "hornmere--arrival"
+    "defaultSpawn": "hornmere--arrival",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        425,
+        594
+      ],
+      "flippedSquares": 2576,
+      "maskSha256": "0f6bd68e3e3bbabc076512a85d821db2436e553c1a05b38f1da8baadb76b790c"
+    }
   },
   "environment": {
     "sky": {
@@ -375,8 +389,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "4814ed8c2be3f29338ef4a3adfac963fadd5691de2a8244823f034d12bcc4efe",
-    "sceneSha256": "4686b3d220da91449daa062f31f58aadbafedde77a75173cc9f9ccdbae916fe9"
+    "snapshotSha256": "f2b308a0f74a7e797d6d8e25110a54924be989779af17c3795eef7263ed5034a",
+    "sceneSha256": "4c3cf4df3f9f19722d19c12394bb690bcb1e9a82fed70566bc496db8656ec054"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e.jpg": "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e",
@@ -420,7 +434,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 591812,
+    "glbBytes": 592036,
     "nodes": 187,
     "meshes": 2,
     "externalResources": {
@@ -487,8 +501,8 @@
       "701b786b24c29ca9ac389c4a817e866777eae6e7cb9cdcc29d7a08c5e9ec2be9": 5592406,
       "89197802c5397f25a99cc49442bb8e0b9a50c82ea27e5aaf7458d10bea6558e0": 5592406
     },
-    "roadGroundResidentBytes": 1106281,
-    "roadGroundStoredBytes": 204425
+    "roadGroundResidentBytes": 1106282,
+    "roadGroundStoredBytes": 204442
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -510,7 +524,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "80cdc8adcb8e6401d9a1d925f89a3a81de8449a88fb810960bf929f7c5639f00",
+    "sha256": "e32aa8e28b60eea008d49307e438eb161639612f1f3a3dcd3793885c3d06940d",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

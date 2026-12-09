@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/whitepeak/whitepeak.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "c3f570a3e3f95f2eb78cd7bcdb4a669f7cdb64c4c147b41036fee0f59fd6f9d2",
+  "sidecarSha256": "b322f67cef154027f6defa64a335cdd1236aba0de6903d5b6bd1c6b7d67af7ee",
   "collisionSha256": "b11bd3ab79c69d0ce47e42e5744db84efe725d99e20d54b4e06bb5b0bfc4d231",
   "servedGridSha256": "f1fb0fe67cafe148c5b1a29bd34e2db96de17982f892f1bf4c19a92ab27a2dd8",
   "walkableCells": 781602,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 34578944,
-  "max": 1378972,
+  "total": 34574400,
+  "max": 1378076,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -121,19 +121,19 @@
   "17_15": 10.9
  },
  "timings": {
-  "snapshot_s": 2.7,
+  "snapshot_s": 1.6,
   "terrain_s": 0.2,
   "water_s": 0.0,
-  "overlays_s": 1.7,
+  "overlays_s": 1.3,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 146366296,
+  "surface_glb_bytes": 146372176,
   "walk_kit_nodes": 6,
-  "library_s": 0.5,
+  "library_s": 0.3,
   "harvest_nodes": 344,
-  "chunks_s": 5.0,
-  "space_passes_s": 51.7
+  "chunks_s": 2.7,
+  "space_passes_s": 33.3
  },
- "seconds": 84.4,
+ "seconds": 53.7,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 0,

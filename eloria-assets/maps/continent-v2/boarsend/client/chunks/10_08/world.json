@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "boarsend--arrival-plateau"
+    "defaultSpawn": "boarsend--arrival-plateau",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        723,
+        469
+      ],
+      "flippedSquares": 13075,
+      "maskSha256": "e55ed7d9e04f342c16e8749214bb41107d263bf7a60ff46ab6b8073b315b9494"
+    }
   },
   "environment": {
     "sky": {
@@ -427,8 +441,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "a9b4c34ca824f45f7fb162e84e6a93e7ef411ff214a0ffb64753dd92a45f20a8",
-    "sceneSha256": "f6982b0628c5a6f544c8da20de14c48e30ea63bfa92bca9b49f044d0542ffb08"
+    "snapshotSha256": "df99c2aea605e3f4ecb65a5b58321de09f5d9345028783c6aa0dd4d5662499bc",
+    "sceneSha256": "465a03c5095fc97e100c36bd7348539f5a4b2a034854b2e14bcc9c9b80a2d738"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e.jpg": "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e",
@@ -490,7 +504,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 1271836,
+    "glbBytes": 1271980,
     "nodes": 385,
     "meshes": 18,
     "externalResources": {
@@ -617,7 +631,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "8ff228d521bdbcae4f7485c996bdde8c3d967fa4144e2a7c71a632c058ae1911",
+    "sha256": "5f74e069369dc071c805d3611666aa6240d1e6927b7350d606f877140f94b0d4",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

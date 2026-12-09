@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-brambleshaw"
+    "defaultSpawn": "generated-arrival-brambleshaw",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        333,
+        233
+      ],
+      "flippedSquares": 2105,
+      "maskSha256": "abb1a568964360ebd856bbcb8ef6e4229b0aa57b40fe44e5c3a03dd785dd5c4d"
+    }
   },
   "environment": {
     "sky": {
@@ -535,7 +549,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 1185136,
+    "glbBytes": 1184008,
     "nodes": 783,
     "meshes": 19,
     "externalResources": {

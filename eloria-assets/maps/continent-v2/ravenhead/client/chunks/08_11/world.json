@@ -19,7 +19,7 @@
     "bounds": {
       "min": [
         -202.0,
-        -15.79650072479248,
+        -14.278035682678222,
         127.0
       ],
       "max": [
@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-ravenhead"
+    "defaultSpawn": "generated-arrival-ravenhead",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        700,
+        635
+      ],
+      "flippedSquares": 9549,
+      "maskSha256": "4b97bd9ac267b58efde427d07ca049673d9e723f9a40aef9957ca2ccd71fb9e0"
+    }
   },
   "environment": {
     "sky": {
@@ -622,7 +636,7 @@
   "bounds": {
     "min": [
       -202.0,
-      -15.79650072479248,
+      -14.278035682678222,
       127.0
     ],
     "max": [
@@ -632,7 +646,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 555496,
+    "glbBytes": 552872,
     "nodes": 220,
     "meshes": 5,
     "externalResources": {
@@ -787,8 +801,8 @@
       "0d8a52c30fc96c584b2790f06c2f356b2e73d7dafe764125db7a421c58ac2c71": 1398102,
       "3c622920c6d7fc2326bd512a17746ebe859cfa77a7d7c1884e56848b6c7277e2": 1398102
     },
-    "roadGroundResidentBytes": 1469983,
-    "roadGroundStoredBytes": 187402
+    "roadGroundResidentBytes": 1469982,
+    "roadGroundStoredBytes": 187367
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -824,7 +838,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "96dd3bb6c9f482ba7989e4835ff88c0b3a45b08a12bb9d405785088dac7fb869",
+    "sha256": "e302d46512b50ab63709c261cc3bfed9ed6e9719eca3db0d37fd67b52a7fb8cb",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

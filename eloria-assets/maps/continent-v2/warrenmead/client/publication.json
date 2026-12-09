@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/warrenmead/warrenmead.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "4d73d7f26b81ea630600c20227d7b827c8ff1a526856a5d1282aaba93c1a4046",
+  "sidecarSha256": "3277a1022a06aeda5897edfd7eef1d0c020c7be5b277786e244d77cc2105614d",
   "collisionSha256": "04cff3f4a61cd7c5c4944955171bc33ac7c38e71e5b4f0c14e840b682c32dc5c",
   "servedGridSha256": "660b9cd4b3190d47e883fe68919994a40d5fb589cbe63b8fa6af0a517879ce65",
   "walkableCells": 484676,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 28060176,
-  "max": 1504808,
+  "total": 28044320,
+  "max": 1502568,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -76,19 +76,19 @@
   "13_14": 10.8
  },
  "timings": {
-  "snapshot_s": 2.7,
+  "snapshot_s": 1.4,
   "terrain_s": 0.1,
-  "water_s": 0.1,
-  "overlays_s": 0.6,
+  "water_s": 0.0,
+  "overlays_s": 0.4,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 219261516,
+  "surface_glb_bytes": 219248892,
   "walk_kit_nodes": 0,
-  "library_s": 0.8,
+  "library_s": 0.4,
   "harvest_nodes": 195,
-  "chunks_s": 2.7,
-  "space_passes_s": 10.8
+  "chunks_s": 1.5,
+  "space_passes_s": 5.8
  },
- "seconds": 33.3,
+ "seconds": 15.2,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 3,

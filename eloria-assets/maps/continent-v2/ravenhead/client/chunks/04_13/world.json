@@ -24,7 +24,7 @@
       ],
       "max": [
         -468.38951913543815,
-        46.43621011352539,
+        45.66781182861328,
         415.0
       ]
     },
@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-ravenhead"
+    "defaultSpawn": "generated-arrival-ravenhead",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        700,
+        635
+      ],
+      "flippedSquares": 9549,
+      "maskSha256": "4b97bd9ac267b58efde427d07ca049673d9e723f9a40aef9957ca2ccd71fb9e0"
+    }
   },
   "environment": {
     "sky": {
@@ -603,12 +617,12 @@
     ],
     "max": [
       -468.38951913543815,
-      46.43621011352539,
+      45.66781182861328,
       415.0
     ]
   },
   "performance": {
-    "glbBytes": 602912,
+    "glbBytes": 602364,
     "nodes": 256,
     "meshes": 8,
     "externalResources": {

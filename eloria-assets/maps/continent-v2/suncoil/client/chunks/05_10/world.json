@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "suncoil--arrival"
+    "defaultSpawn": "suncoil--arrival",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        509,
+        675
+      ],
+      "flippedSquares": 4629,
+      "maskSha256": "c27a7ba715b408caad22bd636edf9b0954cd53b7463b1f1cc41436d69f715d13"
+    }
   },
   "environment": {
     "sky": {
@@ -389,8 +403,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "dcf199642cabfdef9c345d9394de8b3f7ea1fedb54a8d4310d6d865bbba92f43",
-    "sceneSha256": "2384617502e0951ba2abfe91c0a56a4c8f1dc6775b6acdea260b36ea6169c839"
+    "snapshotSha256": "13dcfe86712b3355a9b6a815064da3f74d88568ce1759dc038045af3f7eb76e3",
+    "sceneSha256": "aa9ea7a4cdbf4cd6e26adf0100146b512add7fe6d1e56f02e82823521133a8db"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/c088fd5dde9c7107b298c68caf66ecf37475b319ca899b04fde4f62ec00104a1.jpg": "c088fd5dde9c7107b298c68caf66ecf37475b319ca899b04fde4f62ec00104a1",
@@ -543,7 +557,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "c0924183729548a7da1883d0f85f3fd2e821ab383856bd54a5a2ba9fb1620c0c",
+    "sha256": "66b5ba149d78808409bc7fd3599326a00ac15e2ce34f34651d1e3dc4945aef24",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

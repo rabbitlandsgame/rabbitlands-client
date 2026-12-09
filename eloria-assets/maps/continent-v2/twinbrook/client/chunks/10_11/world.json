@@ -36,7 +36,7 @@
       ],
       "max": [
         455.0,
-        185.55887170410156,
+        185.56137170410156,
         215.0
       ]
     },
@@ -48,7 +48,7 @@
       ],
       "max": [
         455.0,
-        185.55887170410156,
+        185.56137170410156,
         215.0
       ]
     },
@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-twinbrook"
+    "defaultSpawn": "generated-arrival-twinbrook",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        515,
+        275
+      ],
+      "flippedSquares": 7079,
+      "maskSha256": "991912afc4ef70346e467e208bb977913769353348ee7ed855885c87dc722c63"
+    }
   },
   "environment": {
     "sky": {
@@ -565,7 +579,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 798044,
+    "glbBytes": 797940,
     "nodes": 340,
     "meshes": 8,
     "externalResources": {
@@ -734,7 +748,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "a68369f7e64a0d1b3e9d62c6f30b3db341050e287f762a64544dc15f2ed34441",
+    "sha256": "76984e82890fc148b906db0ef0667253f91729addfe1f285385027ee7dc411ec",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

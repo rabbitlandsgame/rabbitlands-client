@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-hearthcroft"
+    "defaultSpawn": "generated-arrival-hearthcroft",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        481,
+        325
+      ],
+      "flippedSquares": 5202,
+      "maskSha256": "f793d2b367658d832214c4e08bcd5fab45453cb40eb5bf6b2e31adc4274bcca1"
+    }
   },
   "environment": {
     "sky": {
@@ -555,7 +569,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 707708,
+    "glbBytes": 707592,
     "nodes": 378,
     "meshes": 4,
     "externalResources": {
@@ -686,7 +700,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "c87ed534edadc9570706eb7c28f54c1f203322d57ef4b5b56868c2aca9a6f9a0",
+    "sha256": "e99fe0877cbb2bcee03462140d15e5ebd705d7e7716997bf80dbb4e911b57761",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

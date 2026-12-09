@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "generated-arrival-pinebrow"
+    "defaultSpawn": "generated-arrival-pinebrow",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        450,
+        450
+      ],
+      "flippedSquares": 11380,
+      "maskSha256": "b06591ca846c7c164ad2832e5837b6ea24ddc5e4e5e719caaffaec67859a25e1"
+    }
   },
   "environment": {
     "sky": {
@@ -435,8 +449,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "d933c7e078fb32c34059f28ae433a98f89d32da33ea1d1f315b8c8a2b057c058",
-    "sceneSha256": "156f539c8ef7b39f6900c9ba310edbbbfbb0d110f91ac435c60096316961738a"
+    "snapshotSha256": "bf672957ed4bc7a3cdf3a5710b6922b502b3287505642c483400afa328591eca",
+    "sceneSha256": "946d3c6e5c4ac905edce7e17d00d02c0d9a2a05a8096d2b50e2e132e4667df77"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/ddfc20c651a8e228d93c45db77503f0f19326edcaa5decbc9d9cbd546d5cd96a.jpg": "ddfc20c651a8e228d93c45db77503f0f19326edcaa5decbc9d9cbd546d5cd96a",
@@ -478,7 +492,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 375720,
+    "glbBytes": 375696,
     "nodes": 133,
     "meshes": 2,
     "externalResources": {
@@ -562,7 +576,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "2dd6f40baa96deeef1d80854de5487f26407867149ce0f71b2d2dcd1e387e7a1",
+    "sha256": "37bda5864f728040f3cf3c3b485c5ad718b4f23a751d939c3c80da3db2ea659f",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

@@ -2,24 +2,24 @@
  "region": "suncoil",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "dcf199642cabfdef9c345d9394de8b3f7ea1fedb54a8d4310d6d865bbba92f43",
-  "sceneSha256": "2384617502e0951ba2abfe91c0a56a4c8f1dc6775b6acdea260b36ea6169c839",
+  "sha256": "13dcfe86712b3355a9b6a815064da3f74d88568ce1759dc038045af3f7eb76e3",
+  "sceneSha256": "aa9ea7a4cdbf4cd6e26adf0100146b512add7fe6d1e56f02e82823521133a8db",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/suncoil/suncoil.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "287c40d7858115c8324cc12eea3d4a6789c50a9eadb53a2c354f7867cc4be47b",
-  "collisionSha256": "0972c965fbe45ab85e9da8daaae4cba0a45afbab20948aedbc1ad74d3ed55496",
-  "servedGridSha256": "1bce26f69d674289fa664ad1801bfdc83707228f4b2d2d2ea4f2e10cf1b1078b",
-  "walkableCells": 1882892,
-  "openTiles": 459792,
-  "sourceSnapshotSha256": "dcf199642cabfdef9c345d9394de8b3f7ea1fedb54a8d4310d6d865bbba92f43"
+  "sidecarSha256": "e63544b28dedcc785414074ce16ff246eed9d074d72b058cd8cd9ec7fe332164",
+  "collisionSha256": "1b3b0adaeba3188f6bf92918f0fa6a79f59f1cabae84c90ec9f51c9bf6273f45",
+  "servedGridSha256": "50def9c25b283009e23f84b915cb5751d26ef338b33d7a3f7e9cabf661ca57e7",
+  "walkableCells": 1882578,
+  "openTiles": 459704,
+  "sourceSnapshotSha256": "13dcfe86712b3355a9b6a815064da3f74d88568ce1759dc038045af3f7eb76e3"
  },
  "chunks": 130,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 57082476,
-  "max": 1033012,
+  "total": 57074472,
+  "max": 1032628,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -155,19 +155,19 @@
   "14_17": 11.0
  },
  "timings": {
-  "snapshot_s": 8.5,
-  "terrain_s": 0.4,
+  "snapshot_s": 4.2,
+  "terrain_s": 0.3,
   "water_s": 0.0,
-  "overlays_s": 3.1,
+  "overlays_s": 2.8,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 251178400,
+  "surface_glb_bytes": 251178404,
   "walk_kit_nodes": 5,
-  "library_s": 1.5,
+  "library_s": 1.0,
   "harvest_nodes": 810,
-  "chunks_s": 13.2,
-  "space_passes_s": 99.2
+  "chunks_s": 7.7,
+  "space_passes_s": 65.8
  },
- "seconds": 175.0,
+ "seconds": 113.7,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 0,

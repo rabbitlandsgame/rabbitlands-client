@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "coilmere--arrival-square"
+    "defaultSpawn": "coilmere--arrival-square",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        505,
+        590
+      ],
+      "flippedSquares": 7890,
+      "maskSha256": "11a300a446cab5ac9653891cc0cd2214b1bc5a8b3211f2f482649ee4f2514a76"
+    }
   },
   "environment": {
     "sky": {
@@ -427,8 +441,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "3b9e4074368ed38219871e35a9457458fa5b590f35542a02a777d24ffa5c127e",
-    "sceneSha256": "29da8df1615aeaead4ae445616f4eeaaa110827f4dbac00946c4e225213af8ab"
+    "snapshotSha256": "020254a81c471d4dc4e5dd32c94c8cdd1b8070cc185b9083c6df188972cba7bb",
+    "sceneSha256": "48b2927dac7bb88f6aa04ed7a804c30bf3264f5b3b20457a9cfc1efc8c88be33"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250.jpg": "9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250",
@@ -511,7 +525,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 1094620,
+    "glbBytes": 1094492,
     "nodes": 383,
     "meshes": 18,
     "externalResources": {
@@ -651,7 +665,7 @@
       "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102
     },
     "roadGroundResidentBytes": 1561104,
-    "roadGroundStoredBytes": 284055
+    "roadGroundStoredBytes": 284046
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -689,7 +703,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "a5c1b8922a0b4c91860d459a14ea787825aac1ea5a9f4b5acb768581e51b5e13",
+    "sha256": "0c823bc5fa9ced2c74d2ff136be9b9f6baec14041979d35debcf665d68083275",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

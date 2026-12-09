@@ -127,7 +127,21 @@
     ],
     "terrainConforming": true,
     "authority": "server",
-    "defaultSpawn": "hornmere--arrival"
+    "defaultSpawn": "hornmere--arrival",
+    "terrainTriangulation": {
+      "rule": "steep-diagonal-v2",
+      "twistMetres": 0.3,
+      "marginMetres": 0.05,
+      "steepGrade": 0.66,
+      "drawnOnly": true,
+      "collisionSplit": "legacy-uv-v1",
+      "squares": [
+        425,
+        594
+      ],
+      "flippedSquares": 2576,
+      "maskSha256": "0f6bd68e3e3bbabc076512a85d821db2436e553c1a05b38f1da8baadb76b790c"
+    }
   },
   "environment": {
     "sky": {
@@ -375,8 +389,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "4814ed8c2be3f29338ef4a3adfac963fadd5691de2a8244823f034d12bcc4efe",
-    "sceneSha256": "4686b3d220da91449daa062f31f58aadbafedde77a75173cc9f9ccdbae916fe9"
+    "snapshotSha256": "f2b308a0f74a7e797d6d8e25110a54924be989779af17c3795eef7263ed5034a",
+    "sceneSha256": "4c3cf4df3f9f19722d19c12394bb690bcb1e9a82fed70566bc496db8656ec054"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9.jpg": "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9",
@@ -407,7 +421,7 @@
     ]
   },
   "performance": {
-    "glbBytes": 466028,
+    "glbBytes": 465900,
     "nodes": 57,
     "meshes": 3,
     "externalResources": {
@@ -467,7 +481,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "c7d275b855d55db4670a8721cfca394caead9d16046191a588a6380490d50a48",
+    "sha256": "0d542fbd046d3f8d41141fdfa1582d57cc4e1238fb38e588c095db7895a0ec0c",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {
