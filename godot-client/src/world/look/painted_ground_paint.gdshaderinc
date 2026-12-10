@@ -152,12 +152,6 @@ uniform float look_verge_grass_red = 1.0;
 uniform sampler2DArray look_grass_textures : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 look_grass_metres = vec3(0.0);
 uniform vec3 look_grass_paint = vec3(1.0, 0.15, 22.0);
-// A region's own paint set (`ground.paint_textures`: heather, snow, ash in
-// place of the grass tiles): 1 fades the tiles' structure out towards the
-// region's border, where the flat tint the neighbours blend with is left. The
-// neighbour draws other tiles, and at full strength the two sets met on the
-// border line.
-uniform float look_paint_own = 0.0;
 // The paint over the rest of the verge (`ground.paint_all`): ground that is
 // not vegetation (heath, lilac ash, snow, grey fell) takes look_bare_paint.x
 // of a set's colours at its own luminance times look_bare_paint.y. The set is
@@ -224,6 +218,19 @@ uniform float look_border_verge_earth_red[4];
 // rgb: verge_grass_tint, a: verge_grass_pull; and verge_grass_value.
 uniform vec4 look_border_verge_grass[4];
 uniform float look_border_verge_grass_value[4];
+// x: verge_grass_red, y: verge_grass_blue, which decide what counts as
+// vegetation: unblended, the grass green stopped on the border line wherever
+// one side's ground passed for grass and the other's did not.
+uniform vec2 look_border_verge_grass_trim[4];
+// Where the neighbour's ground is painted differently, 1 (x: its vegetated
+// tiles or their share of the tint; y: the paint over the rest of its verge):
+// the paint's structure fades out towards that border and leaves the flat
+// tint the two regions blend, on both sides of the line. A region on the
+// default grass tiles kept them at full strength up to the line, in their own
+// green over the blended tint, against a neighbour whose own tiles had faded
+// (hearthcroft's barley at reedfall, 2026-12-10). A neighbour painted the
+// same keeps the paint: the tiles run on across the line.
+uniform vec2 look_border_paint[4];
 
 // 0 paints; 1-4 are the debug views (see look_debug_colour).
 uniform int look_debug = 0;
@@ -585,10 +592,12 @@ float look_green(vec3 colour) {
 // stone are too grey, sea bed too blue. look_green alone misses the olive
 // (Landfall's ground, red within a tenth of its green) and that is where the
 // isles' grass is.
-float look_vegetation(vec3 colour) {
+// `trims` is (verge_grass_red, verge_grass_blue), the region's blended with its
+// neighbours' near a border.
+float look_vegetation(vec3 colour, vec2 trims) {
 	float green = max(colour.g, 0.0001);
-	return (1.0 - smoothstep(look_verge_grass_red, look_verge_grass_red + 0.14, colour.r / green))
-		* (1.0 - smoothstep(look_verge_grass_blue - 0.22, look_verge_grass_blue, colour.b / green));
+	return (1.0 - smoothstep(trims.x, trims.x + 0.14, colour.r / green))
+		* (1.0 - smoothstep(trims.y - 0.22, trims.y, colour.b / green));
 }
 
 // One layer of the painted grass at a tile position, over its own mean
@@ -929,9 +938,15 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 		+ vec4(look_border_verge_grass[3].rgb, 1.0) * look_border_verge_grass[3].a * border.w;
 	vec3 grass_hue = vec3(0.0);
 	float grass_value = 1.0;
-	// How far inside its own region the pixel is: 1, down to 0 on the border
-	// line and beyond it (where a region's own tiles give way).
-	float inside = clamp(own * 2.0 - 1.0, 0.0, 1.0);
+	// How far the pixel is from a border whose other side is painted
+	// differently: 1, down to 0 on the border line and beyond it (where the
+	// paint gives way to the blended tint). x: the vegetated tiles, y: the
+	// paint over the rest of the verge.
+	vec2 inside = 1.0 - clamp(2.0 * (look_border_paint[0] * border.x + look_border_paint[1] * border.y
+		+ look_border_paint[2] * border.z + look_border_paint[3] * border.w), vec2(0.0), vec2(1.0));
+	vec2 grass_trims = vec2(look_verge_grass_red, look_verge_grass_blue) * own
+		+ look_border_verge_grass_trim[0] * border.x + look_border_verge_grass_trim[1] * border.y
+		+ look_border_verge_grass_trim[2] * border.z + look_border_verge_grass_trim[3] * border.w;
 	vec3 painted_raw = vec3(1.0);
 	bool painted_taken = false;
 	float grass_chroma = 1.0 / max(look_local_saturation, 0.5);
@@ -940,7 +955,7 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 			look_border_verge_grass_value[0], look_border_verge_grass_value[1],
 			look_border_verge_grass_value[2], look_border_verge_grass_value[3]));
 		grass_hue = look_tint(grass_sum.rgb / grass_sum.a, 1.0);
-		float vegetated = look_vegetation(reference) * (1.0 - stone) * min(grass_sum.a, 1.0);
+		float vegetated = look_vegetation(reference, grass_trims) * (1.0 - stone) * min(grass_sum.a, 1.0);
 		// The painted tiles, where anything here takes the grass green: the
 		// verge, a meadow's kept colour, a forest floor's moss.
 		if (look_grass_metres.x > 0.0 && (vegetated > 0.0 || look_grass_keep > 0.0 || look_grass_yard > 0.0)) {
@@ -950,7 +965,7 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 			}
 			painted_taken = true;
 			vec3 painted = mix(painted_raw, grass_hue * look_luma(painted_raw), look_grass_paint.y);
-			grass_hue = mix(grass_hue, painted, look_grass_paint.x * mix(1.0, inside, look_paint_own)
+			grass_hue = mix(grass_hue, painted, look_grass_paint.x * inside.x
 				* mix(1.0, look_paint_steep, rock));
 		}
 		verge = mix(verge, look_saturate(grass_hue * look_luma(verge) * grass_value, grass_chroma),
@@ -958,7 +973,7 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	}
 	// The rest of the verge in a paint set of its own (`ground.paint_all`).
 	if (look_bare_paint.x > 0.0 && look_bare_metres.x > 0.0) {
-		float bare = look_bare_paint.x * inside * (1.0 - look_vegetation(reference)) * (1.0 - stone)
+		float bare = look_bare_paint.x * inside.y * (1.0 - look_vegetation(reference, grass_trims)) * (1.0 - stone)
 			* mix(1.0, look_paint_steep, rock);
 		if (look_bare_shore.y > look_bare_shore.x) {
 			bare *= smoothstep(look_bare_shore.x, look_bare_shore.y, height);
@@ -1011,7 +1026,7 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	kept = look_saturate(kept * look_keep_tint, look_keep_chroma);
 	if (look_grass_keep > 0.0 && grass_sum.a > 0.0) {
 		kept = mix(kept, look_saturate(grass_hue * look_luma(kept), grass_chroma),
-			look_vegetation(kept) * look_grass_keep * min(grass_sum.a, 1.0));
+			look_vegetation(kept, grass_trims) * look_grass_keep * min(grass_sum.a, 1.0));
 	}
 	colour = mix(colour, kept, look_keep);
 

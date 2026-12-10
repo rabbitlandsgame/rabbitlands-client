@@ -592,7 +592,8 @@ const FOREST_FLOOR_GRASS := 0.6
 ## sand, shingle and snow. A region whose base terrain has pale grey-olive
 ## drifts that are lawn all the same (Landfall: blue about two thirds of
 ## green) raises it; at the default those drifts stood in the pulled grass as
-## grey-blue blotches with squared 2 m outlines.
+## grey-blue blotches with squared 2 m outlines. It and `verge_grass_red` fade
+## across a border like the other trims.
 const VERGE_GRASS_BLUE := 0.62
 ## Full painted takes less of the grass green: VERGE_GRASS_FULL.x of a region's
 ## `verge_grass_pull` and .y of what its `verge_grass_value` adds over 1. The
@@ -631,9 +632,13 @@ const GRASS_PAINT_SIZE := 512
 ##   (`verge_grass_pull`); fewer than three are repeated, each layer still at
 ##   its own turn and offset. `ground.paint_tint` is how far the tiles' own
 ##   colours go to `verge_grass_tint` (GRASS_PAINT.y unless named; 0 keeps a
-##   heather tile's purple and olive apart). A region's own tiles fade to the
-##   flat tint over the last half of the border blend, because the neighbour
-##   draws other tiles: name a `verge_grass_tint` near the set's mean colour.
+##   heather tile's purple and olive apart). Towards a neighbour that paints
+##   other tiles, or the same ones at another `paint_tint`, the tiles fade to
+##   the flat tint over the last half of the border blend, on both sides and
+##   for the default tiles too (they drew their own green up to the line over
+##   the blended tint; hearthcroft at reedfall, 2026-12-10): name a
+##   `verge_grass_tint` near the set's mean colour. `paint_all` fades the
+##   same way wherever the neighbour's differs.
 ## - `ground.paint_all` (0..1): ground that is NOT vegetation by its colour
 ##   (heath, ash, snow, grey fell: what the grass test leaves out) takes that
 ##   share of a paint set's colours at its own luminance times

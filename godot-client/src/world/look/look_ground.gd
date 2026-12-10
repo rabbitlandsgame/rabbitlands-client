@@ -1256,8 +1256,7 @@ static func paint_all_shore_of(region: String) -> Vector2:
 ## when it neither pulls its vegetation to a grass green nor paints the rest
 ## of its verge, else `array` (one array texture: the vegetated set's three
 ## layers, then the bare set's three where it is another set), `metres` (the
-## vegetated layers' repeats), `own` (the region named its own
-## `paint_textures`), `bare_metres` (the bare layers' repeats; zero without
+## vegetated layers' repeats), `bare_metres` (the bare layers' repeats; zero without
 ## `paint_all`) and `bare_first` (the bare set's first layer: 0 or 3).
 static func paint_set_of(region: String) -> Dictionary:
 	var all := paint_all_of(region)
@@ -1277,8 +1276,33 @@ static func paint_set_of(region: String) -> Dictionary:
 	var array := paint_array(layers)
 	if array == null:
 		return {}
-	return {"array": array, "metres": _paint_metres(names), "own": named is Array,
+	return {"array": array, "metres": _paint_metres(names),
 		"bare_metres": _paint_metres(bare_names) if all > 0.0 else Vector3.ZERO, "bare_first": bare_first}
+
+## What `region`'s vegetated ground is painted with, to tell two regions'
+## paint apart at their border: its tiles' names and how far they are brought
+## to its tint; [] when it draws none (`paint_set_of`).
+static func grass_paint_of(region: String) -> Array:
+	if paint_set_of(region).is_empty():
+		return []
+	var named: Variant = LookProfile.region_value(region, "ground", "paint_textures", null)
+	return [_paint_layers(named as Array if named is Array else LookProfile.GRASS_PAINT_TEXTURES),
+		clampf(float(_trim(region, "paint_tint", LookProfile.GRASS_PAINT.y)), 0.0, 1.0)]
+
+## And the paint over the rest of its verge (`ground.paint_all`): its tiles'
+## names, its share and value, the shore it rises from, how much of the verge
+## it keeps and its share on rock; [] when it draws none.
+static func bare_paint_of(region: String) -> Array:
+	var all := paint_all_of(region)
+	if all <= 0.0 or paint_set_of(region).is_empty():
+		return []
+	var named: Variant = LookProfile.region_value(region, "ground", "paint_textures", null)
+	var bare: Variant = LookProfile.region_value(region, "ground", "paint_bare_textures", null)
+	var names: Variant = bare if bare is Array else named
+	return [_paint_layers(names as Array if names is Array else LookProfile.GRASS_PAINT_TEXTURES),
+		all, paint_all_value_of(region), paint_all_shore_of(region),
+		clampf(float(_trim(region, "paint_all_keep", LookProfile.PAINT_ALL_KEEP)), 0.0, 1.0),
+		clampf(float(_trim(region, "paint_steep", LookProfile.PAINT_STEEP)), 0.0, 1.0)]
 
 ## The tiles `layers` names (LookProfile.CLASS_TEXTURES) as one array texture
 ## with mipmaps, GRASS_PAINT_SIZE pixels square, or null when one does not
@@ -1462,7 +1486,7 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 	painted.set_shader_parameter(&"look_debug",
 		clampi(OS.get_environment(LookProfile.GROUND_DEBUG_VARIABLE).to_int(), 0, 4))
 	_set_border(painted, LookBorders.near(region, area, LookProfile.BORDER_FEATHER_METRES)
-		if area.has_area() else {})
+		if area.has_area() else {}, region)
 	var deck_path := deck_path_of(region) if kind == Kind.DECK else 0.0
 	painted.set_shader_parameter(&"look_path_force", deck_path)
 	painted.set_shader_parameter(&"look_yard", 1.0 if kind == Kind.PATCH else 0.0)
@@ -1560,7 +1584,6 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 	painted.set_shader_parameter(&"look_grass_paint", Vector3(LookProfile.GRASS_PAINT.x,
 		clampf(float(_trim(region, "paint_tint", LookProfile.GRASS_PAINT.y)), 0.0, 1.0),
 		LookProfile.GRASS_PAINT.z))
-	painted.set_shader_parameter(&"look_paint_own", 1.0 if bool(paint_set.get("own", false)) else 0.0)
 	painted.set_shader_parameter(&"look_bare_paint",
 		Vector2(paint_all_of(region), paint_all_value_of(region)) if not paint_set.is_empty() else Vector2(0.0, 1.0))
 	painted.set_shader_parameter(&"look_bare_metres", paint_set.get("bare_metres", Vector3.ZERO))
@@ -1613,7 +1636,10 @@ static func set_country_road(painted: ShaderMaterial) -> void:
 ## Hands a painted material the region borders near it and each neighbour's
 ## trims, for the paint to fade its own into (LookBorders; `border` is
 ## LookBorders.near's answer, empty away from every border).
-static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
+## `region` is the material's own: where a neighbour's paint differs from
+## its, the paint fades out towards their border (`grass_paint_of`,
+## `bare_paint_of`).
+static func _set_border(painted: ShaderMaterial, border: Dictionary, region := "") -> void:
 	var segments: PackedVector4Array = border.get("segments", PackedVector4Array())
 	var slots: PackedFloat32Array = border.get("slots", PackedFloat32Array())
 	var neighbours: PackedStringArray = border.get("neighbours", PackedStringArray())
@@ -1633,6 +1659,10 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 	var earth_reds := PackedFloat32Array()
 	var grasses := PackedVector4Array()
 	var grass_values := PackedFloat32Array()
+	var grass_trims := PackedVector2Array()
+	var paints := PackedVector2Array()
+	var own_grass := grass_paint_of(region)
+	var own_bare := bare_paint_of(region)
 	for slot: int in LookProfile.BORDER_NEIGHBOURS_MAX:
 		var neighbour := neighbours[slot] if slot < neighbours.size() else ""
 		lumas.append(float(_trim(neighbour, "path_luma", LookProfile.PATH_LUMA)))
@@ -1648,6 +1678,11 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 		var grass_tint: Color = _trim(neighbour, "verge_grass_tint", LookProfile.VERGE_GRASS_TINT)
 		grasses.append(Vector4(grass_tint.r, grass_tint.g, grass_tint.b, grass_pull_of(neighbour)))
 		grass_values.append(grass_value_of(neighbour))
+		grass_trims.append(Vector2(float(_trim(neighbour, "verge_grass_red", LookProfile.VERGE_GRASS_RED)),
+			float(_trim(neighbour, "verge_grass_blue", LookProfile.VERGE_GRASS_BLUE))))
+		paints.append(Vector2.ZERO if neighbour.is_empty() else Vector2(
+			0.0 if grass_paint_of(neighbour) == own_grass else 1.0,
+			0.0 if bare_paint_of(neighbour) == own_bare else 1.0))
 	painted.set_shader_parameter(&"look_border_path_luma", lumas)
 	painted.set_shader_parameter(&"look_border_path_tint", tints)
 	painted.set_shader_parameter(&"look_border_path_chroma", chromas)
@@ -1655,6 +1690,8 @@ static func _set_border(painted: ShaderMaterial, border: Dictionary) -> void:
 	painted.set_shader_parameter(&"look_border_verge_earth_red", earth_reds)
 	painted.set_shader_parameter(&"look_border_verge_grass", grasses)
 	painted.set_shader_parameter(&"look_border_verge_grass_value", grass_values)
+	painted.set_shader_parameter(&"look_border_verge_grass_trim", grass_trims)
+	painted.set_shader_parameter(&"look_border_paint", paints)
 
 static func _trim(region: String, key: String, fallback: Variant) -> Variant:
 	return LookProfile.ground_value(region, key, fallback)

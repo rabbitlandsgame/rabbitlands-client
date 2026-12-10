@@ -150,12 +150,12 @@ func _run() -> void:
 	_expect(float(terrain_paint.get_shader_parameter(&"look_verge_grass_pull")) == LookProfile.VERGE_GRASS_PULL
 		and LookProfile.VERGE_GRASS_PULL == 0.0
 		and terrain_paint.get_shader_parameter(&"look_grass_keep") == null
-		and paint_code.contains("float look_vegetation(vec3 colour) {")
-		and paint_code.contains("float vegetated = look_vegetation(reference) * (1.0 - stone) * min(grass_sum.a, 1.0);")
+		and paint_code.contains("float look_vegetation(vec3 colour, vec2 trims) {")
+		and paint_code.contains("float vegetated = look_vegetation(reference, grass_trims) * (1.0 - stone) * min(grass_sum.a, 1.0);")
 		and paint_code.contains("painted_raw = look_paint_set(xz, grass_dx, grass_dy, look_grass_metres, 0.0);")
 		and paint_code.contains("bare_painted = look_paint_set(xz, grass_dx, grass_dy, look_bare_metres, look_bare_first);")
 		and surface_code.count("weight -= look_path_tufts(COLOR.a, look_ground_xz);") == 1
-		and paint_code.contains("look_vegetation(kept) * look_grass_keep * min(grass_sum.a, 1.0));")
+		and paint_code.contains("look_vegetation(kept, grass_trims) * look_grass_keep * min(grass_sum.a, 1.0));")
 		and paint_code.contains("look_grass_yard * min(grass_sum.a, 1.0));"),
 		"the grass green is a region's choice and reaches only vegetation, meadows and forest floor")
 	var meadow_material := patch_material.duplicate() as StandardMaterial3D
@@ -361,10 +361,9 @@ func _run() -> void:
 	# its trims ask, one array whatever it names, the bare set in layers 3-5.
 	_expect(themed_isle != null and themed_isle.get_shader_parameter(&"look_bare_paint") == Vector2(0.0, 1.0)
 		and themed_isle.get_shader_parameter(&"look_bare_metres") == Vector3.ZERO
-		and float(themed_isle.get_shader_parameter(&"look_paint_own")) == 0.0
 		and LookGround.paint_set_of("four_gates").is_empty() and LookGround.paint_set_of("no_such_region").is_empty()
-		and green_isle != null and (float(green_isle.get_shader_parameter(&"look_paint_own")) == 0.0
-			or LookProfile.region_value("landfall", "ground", "paint_textures", null) != null),
+		and LookGround.grass_paint_of("four_gates").is_empty() and LookGround.bare_paint_of("four_gates").is_empty()
+		and green_isle != null,
 		"a region that names no paint set and no paint_all draws none")
 	var one_set_problems := LookProfile.define_region("paint_one_test", {"id": "paint_one_test", "schema": 1,
 		"ground": {"verge_grass_pull": 0.8, "verge_grass_tint": [0.5, 0.4, 0.45], "paint_tint": 0.0,
@@ -378,7 +377,8 @@ func _run() -> void:
 		and one_set.get_shader_parameter(&"look_grass_metres") == Vector3(8.0, 7.0, 8.0)
 		and one_set.get_shader_parameter(&"look_bare_metres") == Vector3(8.0, 7.0, 8.0)
 		and float(one_set.get_shader_parameter(&"look_bare_first")) == 0.0
-		and float(one_set.get_shader_parameter(&"look_paint_own")) == 1.0
+		and LookGround.grass_paint_of("paint_one_test") == [["painted_heather", "painted_moorgrass", "painted_heather"], 0.0]
+		and LookGround.bare_paint_of("paint_one_test")[0] == ["painted_heather", "painted_moorgrass", "painted_heather"]
 		and is_equal_approx((one_set.get_shader_parameter(&"look_grass_paint") as Vector3).y, 0.0)
 		and (one_set.get_shader_parameter(&"look_bare_paint") as Vector2).is_equal_approx(
 			Vector2(0.8 * full_share.x, 1.0 + 0.5 * full_share.y)),
@@ -392,8 +392,45 @@ func _run() -> void:
 		and two_set.get_shader_parameter(&"look_grass_metres") == LookGround.grass_metres()
 		and two_set.get_shader_parameter(&"look_bare_metres") == Vector3(7.0, 7.0, 7.0)
 		and float(two_set.get_shader_parameter(&"look_bare_first")) == 3.0
-		and float(two_set.get_shader_parameter(&"look_paint_own")) == 0.0,
+		and LookGround.grass_paint_of("paint_two_test")[1] == LookProfile.GRASS_PAINT.y
+		and LookGround.bare_paint_of("paint_two_test")[0] == ["painted_fell_scree", "painted_fell_scree", "painted_fell_scree"],
 		"a bare set of its own rides in layers 3-5 of the same array, the grass tiles in 0-2")
+	# At a border the paint gives way only where the neighbour's differs, and
+	# then on both sides: a region on the default tiles kept them up to the
+	# line against a neighbour whose own tiles had faded (hearthcroft at
+	# reedfall). The vegetation trims blend like the other verge trims.
+	LookProfile.define_region("paint_same_test", {"id": "paint_same_test", "schema": 1,
+		"ground": {"verge_grass_pull": 0.8, "verge_grass_tint": [0.2, 0.4, 0.1], "paint_tint": 0.0,
+			"paint_textures": ["painted_heather", "painted_moorgrass"], "paint_all": 0.8, "paint_all_value": 1.5,
+			"verge_grass_red": 1.1, "verge_grass_blue": 0.8}})
+	LookProfile.define_region("paint_plain_test", {"id": "paint_plain_test", "schema": 1,
+		"ground": {"verge_grass_pull": 0.9}})
+	LookBorders.define({"paint_one_test": [[0, 0], [100, 0], [100, 100], [0, 100]],
+		"paint_two_test": [[100, 0], [200, 0], [200, 100], [100, 100]],
+		"paint_same_test": [[0, 100], [100, 100], [100, 200], [0, 200]],
+		"paint_plain_test": [[200, 0], [300, 0], [300, 100], [200, 100]]})
+	var feather := LookProfile.BORDER_FEATHER_METRES
+	var corner := LookBorders.near("paint_one_test", Rect2(60.0, 60.0, 40.0, 40.0), feather)
+	var corner_paint := ShaderMaterial.new()
+	LookGround._set_border(corner_paint, corner, "paint_one_test")
+	var corner_differs := corner_paint.get_shader_parameter(&"look_border_paint") as PackedVector2Array
+	var corner_trims := corner_paint.get_shader_parameter(&"look_border_verge_grass_trim") as PackedVector2Array
+	var other_slot := (corner.neighbours as PackedStringArray).find("paint_two_test")
+	var same_slot := (corner.neighbours as PackedStringArray).find("paint_same_test")
+	var plain := LookBorders.near("paint_plain_test", Rect2(200.0, 20.0, 40.0, 40.0), feather)
+	var plain_paint := ShaderMaterial.new()
+	LookGround._set_border(plain_paint, plain, "paint_plain_test")
+	var plain_differs := plain_paint.get_shader_parameter(&"look_border_paint") as PackedVector2Array
+	var plain_slot := (plain.neighbours as PackedStringArray).find("paint_two_test")
+	_expect(other_slot >= 0 and same_slot >= 0 and corner_differs.size() == LookProfile.BORDER_NEIGHBOURS_MAX
+		and corner_differs[other_slot] == Vector2.ONE and corner_differs[same_slot] == Vector2.ZERO
+		and corner_trims[same_slot].is_equal_approx(Vector2(1.1, 0.8))
+		and corner_trims[other_slot].is_equal_approx(Vector2(LookProfile.VERGE_GRASS_RED, LookProfile.VERGE_GRASS_BLUE))
+		and plain_slot >= 0 and plain_differs[plain_slot] == Vector2(0.0, 1.0)
+		and paint_code.contains("look_grass_paint.x * inside.x") and paint_code.contains("look_bare_paint.x * inside.y")
+		and not paint_code.contains("look_paint_own"),
+		"paint fades towards a border only where the neighbour is painted differently, from both sides")
+	LookBorders.reload()
 	LookProfile.define_region("paint_bare_only_test", {"id": "paint_bare_only_test", "schema": 1,
 		"ground": {"paint_all": 1.0, "paint_textures": ["painted_snow"], "paint_all_shore": 3.0}})
 	var bare_only := LookGround.painted_source_for(terrain_material, LookGround.Kind.TERRAIN, true, "paint_bare_only_test") as ShaderMaterial
@@ -758,7 +795,7 @@ func _renderer_family_checks() -> void:
 		"look_verge_green_red", "look_verge_earth_red", "look_border_path_luma",
 		"look_border_verge", "look_border_verge_earth_red", "look_verge_grass_tint",
 		"look_verge_grass_pull", "look_verge_grass_value", "look_border_verge_grass",
-		"look_border_verge_grass_value"]
+		"look_border_verge_grass_value", "look_border_verge_grass_trim", "look_border_paint"]
 	var same := true
 	var differs := false
 	for index: int in 2:
