@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/reedfall/reedfall.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "e909833ce2d69d9af87281ae839597d06f5215597f77b0f7c75814dea4944ef7",
+  "sidecarSha256": "1aa8e0830e6621eabf52ba141c6734c502947c1e2345682eefee9fb86e47acb8",
   "collisionSha256": "bbee9c0d58eb1fddb6adb905250fba83533ce5f5f2770a4e115dfc7f86d5b810",
   "servedGridSha256": "03fef6c2fefe5f8c7debba0d6b0079ce0e9311b8a08d1176f961a7a71d65005e",
   "walkableCells": 481070,
@@ -18,8 +18,8 @@
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 15666320,
-  "max": 902752,
+  "total": 15668928,
+  "max": 902804,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -64,18 +64,18 @@
  },
  "timings": {
   "snapshot_s": 1.0,
-  "terrain_s": 0.0,
+  "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.5,
+  "overlays_s": 0.6,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 187823232,
+  "surface_glb_bytes": 187795116,
   "walk_kit_nodes": 10,
-  "library_s": 0.3,
+  "library_s": 0.5,
   "harvest_nodes": 230,
-  "chunks_s": 1.1,
-  "space_passes_s": 17.4
+  "chunks_s": 1.4,
+  "space_passes_s": 21.9
  },
- "seconds": 27.6,
+ "seconds": 36.6,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 6,

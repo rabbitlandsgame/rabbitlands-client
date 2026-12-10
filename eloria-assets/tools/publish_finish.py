@@ -578,12 +578,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*", type=Path, help="packages or GLBs a publisher wrote")
     parser.add_argument("--restamp", action="store_true",
-                        help="only restate recorded GLB figures, over every package")
+                        help="only restate recorded GLB figures: of the packages given, or of every package")
     parser.add_argument("--no-quantise", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     options = parser.parse_args()
     if options.restamp:
-        updated = restamp(every_manifest(), options.dry_run)
+        # A pass that rewrites a published GLB after its publisher ran (image canonicalization changes the
+        # URIs a chunk GLB names) owes exactly those packages their figures again.
+        chosen = [path / "world.json" if path.is_dir() else path for path in options.paths]
+        missing = [str(path) for path in chosen if not path.is_file()]
+        if missing:
+            parser.error("no manifest at " + ", ".join(missing))
+        updated = restamp(chosen or every_manifest(), options.dry_run)
         print(f"{'would restate' if options.dry_run else 'restated'} {len(set(updated))} manifests")
         for path in sorted(set(updated))[:12]:
             print("  " + path)

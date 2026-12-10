@@ -2408,6 +2408,22 @@ uv_anchor_continent_enabled = true
 source_layer_ordinal = 0
 metadata/qualityPass = "agentA-painted-ground-2026-11-29"
 
+[node name="forest-23" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "forest-23"
+enabled = true
+size = Vector2(159.1, 108.6)
+blend_width = 8.0
+opacity = 0.4
+priority = 10
+surface = SubResource("s0_Resource_kf467")
+transform = Transform3D(-0.781194, 0, 0.624289, 0, 1, 0, -0.624289, 0, -0.781194, 98.87, 144.30312, -442.31)
+clip_polygon = PackedVector2Array(-259.117723, -218.314258, -355.999064, -115.289963, -494.978254, -145.035283, -438.792269, -74.727852, -384.175334, 9.634403, -305.514955, 108.064807, -193.650685, 23.78916, -84.316881, 0.419972, -34.307161, -65.146999, 354.720628, -363.236537, -125.981688, -964.755669, -540.047649, -569.851413)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 22
+
 [node name="pinebrow--r41-1--1" type="Path3D" parent="Roads"]
 curve = SubResource("s0_road_99b7492f81205251_cut_1")
 script = ExtResource("s0_15_tch1l")

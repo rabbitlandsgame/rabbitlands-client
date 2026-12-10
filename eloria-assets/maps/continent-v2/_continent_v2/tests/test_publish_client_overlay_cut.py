@@ -78,3 +78,19 @@ def test_a_road_keeps_one_ring_of_cells_past_the_border():
     for row, col in zip(rows, cols):
         assert not cell_inside[max(row - 1, 0):row + 2, max(col - 1, 0):col + 2].any(), (row, col)
     assert not cell_inside.all() and not PC.cells_and_neighbours(np.zeros((4, 4), bool)).any()
+
+
+def test_ground_regions_lose_their_clip_only_while_the_overlays_are_built():
+    """A patch is painted on whole owned cells: its clip polygon (the ownership line) would cut every border cell
+    in two, and the half beyond the line is nobody else's to paint."""
+    clip = [[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]]
+    document = {"groundRegions": [{"id": "sand", "clipPolygon": clip}, {"id": "court"}]}
+    with PC.ground_cut_by_cells(document):
+        assert all("clipPolygon" not in region for region in document["groundRegions"])
+    assert document == {"groundRegions": [{"id": "sand", "clipPolygon": clip}, {"id": "court"}]}
+    try:
+        with PC.ground_cut_by_cells(document):
+            raise RuntimeError("export failed")
+    except RuntimeError:
+        pass
+    assert document["groundRegions"][0]["clipPolygon"] is clip

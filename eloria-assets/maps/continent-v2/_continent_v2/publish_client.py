@@ -569,6 +569,29 @@ def cell_owner_at(owner, origin, px, pz):
     return out
 
 
+class ground_cut_by_cells:
+    """While open, the snapshot's ground regions carry no clip polygon, so terrain_export paints each on the
+    territory's owned cells whole. A region's clip is its territory's ownership polygon, and the exporter cut the
+    patch exactly on that line; the publisher then keeps whole cells (cell_owner_at). Along a border at a slant
+    through the lattice that left the part of every owned border cell beyond the line without the patch, and the
+    neighbour, who paints the same region up to the line, has no cell there: a row of 2 m teeth in the base
+    ground's colour through any patch that crosses the border (the beach where warrenmead meets twinbrook,
+    2026-12-10). The cells are the ownership; the polygon adds nothing they do not already decide."""
+
+    def __init__(self, document):
+        self.regions = document["groundRegions"]
+        self.clips = []
+
+    def __enter__(self):
+        self.clips = [(region, region.pop("clipPolygon")) for region in self.regions if "clipPolygon" in region]
+        return self
+
+    def __exit__(self, *exc):
+        for region, clip in self.clips:
+            region["clipPolygon"] = clip
+        return False
+
+
 def cells_and_neighbours(cell_inside):
     """The territory's cells and the ring of cells around them (eight neighbours). A road's faces are kept that
     one cell past the territory's own: the road field baked from them (road_terrain_blend, which verifies such
@@ -821,7 +844,8 @@ def main():
     budget_points.extend(terrain_centres)
     budget_placements.extend(np.zeros(len(terrain_centres)))
     budget_triangles.extend(np.full(len(terrain_centres), 4))
-    overlays = T.authored_overlays(world, builder)
+    with ground_cut_by_cells(snapshot.document):
+        overlays = T.authored_overlays(world, builder)
     for item in overlays:
         mesh = item["mesh"]
         centres = np.asarray(mesh.positions, float)[np.asarray(mesh.indices).reshape(-1, 3)].mean(axis=1)

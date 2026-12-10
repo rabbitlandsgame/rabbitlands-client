@@ -2,24 +2,24 @@
  "region": "hearthcroft",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "3107abb44dc063eab50a578925309d1c1deb1c64e879be8a9764a10bee85c32c",
-  "sceneSha256": "49fe4778362d26ed435b309a4fdf95d8f5ed7957232620e1f78ed6af9ffc491f",
+  "sha256": "396bde40950ba026f7cb5e113b2cbfde8638c08380d5406b0673f7a32cb41843",
+  "sceneSha256": "ebd71a62c5d654f83cc4d85ca2d0e18cb03c87b5f000d1170fd7a86f62b052a8",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/hearthcroft/hearthcroft.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "8a5eabbe3aee01e3ae16a1ee4b1762314d15807bc22017ff579fe12e87499755",
+  "sidecarSha256": "7bb7f49c7785ef97253629174cfb682155aa17652dce70dca0ea57046e819a7a",
   "collisionSha256": "020747659276e4671365680645838a5c9b0a4b80138f1ed62b68d0e8ce11dbed",
   "servedGridSha256": "8ef3156df22c08281f74f2815a4e55f283aa7aadaf1173df166638c608f9bc76",
   "walkableCells": 753224,
   "openTiles": 186201,
-  "sourceSnapshotSha256": "3107abb44dc063eab50a578925309d1c1deb1c64e879be8a9764a10bee85c32c"
+  "sourceSnapshotSha256": "396bde40950ba026f7cb5e113b2cbfde8638c08380d5406b0673f7a32cb41843"
  },
  "chunks": 41,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 18106560,
-  "max": 2118816,
+  "total": 18112736,
+  "max": 2119108,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -69,16 +69,16 @@
   "snapshot_s": 1.5,
   "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.8,
+  "overlays_s": 0.7,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 124311056,
+  "surface_glb_bytes": 126121844,
   "walk_kit_nodes": 12,
-  "library_s": 0.5,
+  "library_s": 0.8,
   "harvest_nodes": 462,
-  "chunks_s": 1.4,
-  "space_passes_s": 25.8
+  "chunks_s": 1.7,
+  "space_passes_s": 29.1
  },
- "seconds": 41.7,
+ "seconds": 47.6,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 5,
@@ -111,7 +111,7 @@
    -968
   ],
   "maximumPlacements": 200,
-  "maximumTriangles": 219853,
+  "maximumTriangles": 219830,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

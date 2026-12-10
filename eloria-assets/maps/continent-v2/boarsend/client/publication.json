@@ -2,24 +2,24 @@
  "region": "boarsend",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "5b97672a9872301c97057ab3326d3e1bcf625338766a2c44e9136499e7e8d7d5",
-  "sceneSha256": "f0c63d3e8f0bd3d4d2047c7a318d4346e86ce9bd03be6fce2786be84f997de64",
+  "sha256": "cd09c609e554443dadb0be51cfb3544fd3e02b563b941f77a631297e88f2eeb6",
+  "sceneSha256": "3e26a0b5877d4da475ee163e053805a300a687a2cf6113f9de9082effdc62c5d",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/boarsend/boarsend.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "cdc00f81dea74fbd0986a102de7ed97100233e7c944507d8fe077d0d1603524e",
+  "sidecarSha256": "de9ef6dea05b8d5a8efece420095f0f2778187667815412f85e425d43d1ccab9",
   "collisionSha256": "485bdec0bd853ccce040c8ee3d361e3917a2c19b0a3bb4b2b44ead6755c537e9",
   "servedGridSha256": "6ffd6d6000fb74f2236304bc2785dc119127dd2bcc3832953b4f347a3ded9149",
   "walkableCells": 714236,
   "openTiles": 173852,
-  "sourceSnapshotSha256": "5b97672a9872301c97057ab3326d3e1bcf625338766a2c44e9136499e7e8d7d5"
+  "sourceSnapshotSha256": "cd09c609e554443dadb0be51cfb3544fd3e02b563b941f77a631297e88f2eeb6"
  },
  "chunks": 106,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 50213312,
-  "max": 1568840,
+  "total": 50242692,
+  "max": 1569332,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -131,23 +131,24 @@
   "16_10": 10.9
  },
  "timings": {
-  "snapshot_s": 2.4,
+  "snapshot_s": 1.7,
   "terrain_s": 0.2,
   "water_s": 0.0,
   "overlays_s": 1.1,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 414957072,
+  "surface_glb_bytes": 419036464,
   "walk_kit_nodes": 3,
-  "library_s": 0.5,
+  "library_s": 0.7,
   "harvest_nodes": 261,
-  "chunks_s": 3.7,
-  "space_passes_s": 20.2
+  "chunks_s": 4.2,
+  "space_passes_s": 22.8
  },
- "seconds": 41.0,
+ "seconds": 58.3,
  "imagePolicy": {
   "surface": {
-   "imagesResampled": 7,
+   "imagesResampled": 8,
    "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
     "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
     "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
     "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",

@@ -14614,6 +14614,22 @@ uv_anchor_continent_enabled = true
 source_layer_ordinal = 71
 metadata/qualityPass = "agentA-sand-fill-2026-11-30"
 
+[node name="forest-11" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "forest-11"
+enabled = true
+size = Vector2(259.3, 105.6)
+blend_width = 8.0
+opacity = 0.4
+priority = 10
+surface = SubResource("s0_Resource_kubm6")
+transform = Transform3D(-0.456322, 0, -0.889815, 0, 1, 0, 0.889815, 0, -0.456322, 494.93, 67.69922, -412.7)
+clip_polygon = PackedVector2Array(682.398215, 327.637739, 986.992227, 812.016158, 1280.631144, 661.430056, 764.075184, -345.840413, 415.267742, -166.962378, 313.051721, -366.280916, 34.653798, -212.272523, 188.434391, 131.42431, 257.1109, 287.256059, 200.300198, 417.534768, 281.981509, 532.982424)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 10
+
 [node name="s1_Coastal Boulders 2" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s1_7_1urfv")
 asset_id = "gull_skerries-kit-coastal-boulders-2-noplate-warm-001"

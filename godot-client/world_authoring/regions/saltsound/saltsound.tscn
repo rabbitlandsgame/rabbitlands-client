@@ -3193,6 +3193,22 @@ uv_anchor_continent = Vector2(1418, 7270)
 uv_anchor_continent_enabled = true
 source_layer_ordinal = 105
 
+[node name="th-sand2-03-p01" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "th-sand2-03-p01"
+enabled = true
+size = Vector2(50.2, 23.8)
+blend_width = 6.0
+opacity = 0.78
+priority = 25
+surface = SubResource("s0_Resource_meiwo")
+transform = Transform3D(-0.6375, 0, 0.77045, 0, 1, 0, -0.77045, 0, -0.6375, 602.206, 1.4444, 137.723)
+clip_polygon = PackedVector2Array(378.948225, -649.784318, 313.807611, -677.725337, 211.506927, -347.031262, 293.174639, -279.456229, 275.645027, -239.447321, 270.38812, -204.858812, 242.924403, -149.706801, 196.969884, -109.854798, 144.851763, -75.102797, 98.897244, -35.250793, 42.156423, -4.323794, -20.747999, 21.503202, -91.356922, 40.955196, -121.41855, 158.854724, -193.930093, 293.547249, -225.805108, 332.069755, -179.578102, 370.319773, -33.192581, 491.444831, 515.057683, -171.142262, 699.965709, -18.142188, 1172.990937, -589.816169, 687.607368, -991.441362, 649.084863, -1023.316377, 628.630356, -1014.282378, 526.630307, -891.010361)
+uv_anchor_continent = Vector2(2800, 7398)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 35
+
 [node name="saltsound--r26-1--1" type="Path3D" parent="Roads"]
 curve = SubResource("s0_road_354ea7f3054e6839_cut_1")
 script = ExtResource("s0_15_tch1l")

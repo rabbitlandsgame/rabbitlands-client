@@ -1450,6 +1450,22 @@ uv_anchor_continent = Vector2(1418, 7270)
 uv_anchor_continent_enabled = true
 source_layer_ordinal = 105
 
+[node name="meadow-11-p05" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "meadow-11-p05"
+enabled = true
+size = Vector2(45.1, 26.9)
+blend_width = 8.0
+opacity = 0.66
+priority = 15
+surface = SubResource("s0_Resource_plbg1")
+transform = Transform3D(0.195324, 0, -0.980739, 0, 1, 0, 0.980739, 0, 0.195324, 63.808, 80.2344, 207.462)
+clip_polygon = PackedVector2Array(-313.250655, -37.091935, -383.847373, -30.75922, -399.308657, 251.660586, -430.56056, 408.578775, -340.340835, 416.350584, -285.444169, 396.694643, -191.359123, 333.861501, -81.524624, 345.539797, -65.898672, 267.080703, -9.048762, 237.617376, 53.537379, 25.761354, -238.730982, -42.643352, -221.110619, -79.919655, -189.369266, -116.422895, -140.381733, -167.844888, -85.509767, -218.094936, -36.522233, -269.51693, -11.44661, -303.26916, -380.204354, -376.711133)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 47
+
 [node name="hearthcroft--r32-2--0" type="Path3D" parent="Roads"]
 curve = SubResource("s0_road_041e81d5422c9020_cut_0")
 script = ExtResource("s0_15_tch1l")

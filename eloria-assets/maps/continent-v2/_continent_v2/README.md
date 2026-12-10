@@ -309,8 +309,11 @@ runs steps 2-4 and takes `A3_CLI`, `A3_SRV` and `A3_OUT`):
 4. Image canonicalization. Plan it with `eloria-assets/tools/canonicalize_map_images.py --plan <plan>
    --images-from <selection>` limited to the images this run wrote. Then `--apply <plan> --recovery <dir>`.
    A whole-tree plan is refused while any older GLB names an unsafe policy directory. It would also rewrite thousands
-   of unrelated files. Canonicalizing changes chunk GLB URIs, so repeat step 3's minimap, cartography and details
-   steps after it.
+   of unrelated files. Canonicalizing changes chunk GLB URIs, so each chunk GLB changes size by up to a few
+   kilobytes: restate the figures the packages record about them with
+   `eloria-assets/tools/publish_finish.py --restamp <map>/client ...` (one path per published map; without it
+   `test_a_package_published_with_the_factor_carries_it` fails for every map), then repeat step 3's minimap,
+   cartography and details steps.
 5. `eloria-assets/tools/render_map_backgrounds.py --apply`, then `--check`. The renderer is not bit-exact: when a
    map's inputs did not change, restore its images and catalog row from HEAD instead of committing pixel noise.
 6. Checks: each step's `--check`, `publish_look.py --check`, `retarget_underground.py --check --server <server>`
