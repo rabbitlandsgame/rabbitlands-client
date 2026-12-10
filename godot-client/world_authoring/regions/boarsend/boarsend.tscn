@@ -319,6 +319,7 @@
 
 
 [ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/boarsend-painted-leaf-litter.png" id="aa_tex_litter"]
+[ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/brambleshaw-painted-meadow.png" id="tw_brambleshaw_painted_meadow_png"]
 
 
 [sub_resource type="StandardMaterial3D" id="material"]
@@ -1163,6 +1164,19 @@ resource_local_to_scene = true
 script = ExtResource("s1_surface")
 texture_preset = "Custom"
 source_material = SubResource("aa_mat_litter_26")
+
+[sub_resource type="ORMMaterial3D" id="tw_mat_painted_meadow_03"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("tw_brambleshaw_painted_meadow_png")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="tw_surf_painted_meadow_03"]
+resource_local_to_scene = true
+script = ExtResource("surface")
+texture_preset = "Custom"
+source_material = SubResource("tw_mat_painted_meadow_03")
 
 [node name="boarsend" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
@@ -14629,6 +14643,23 @@ clip_polygon = PackedVector2Array(682.398215, 327.637739, 986.992227, 812.016158
 uv_anchor_continent = Vector2(1418, 7270)
 uv_anchor_continent_enabled = true
 source_layer_ordinal = 10
+
+[node name="painted-meadow-03" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-meadow-03"
+enabled = true
+size = Vector2(87.4283, 58.323)
+blend_width = 8.0
+opacity = 0.8
+priority = 4
+surface = SubResource("tw_surf_painted_meadow_03")
+transform = Transform3D(-0.77, 0, -0.638, 0, 1, 0, 0.638, 0, -0.77, 450.5, 105.2168, -330.5)
+clip_polygon = PackedVector2Array(669.6515, 67.191763, 1140.477867, 392.369973, 1351.029658, 138.255742, 479.340843, -584.000704, 229.230837, -282.1438, 56.741178, -425.063804, -138.453753, -173.809733, 138.321746, 81.492564, 262.84872, 197.659069, 261.96867, 339.787028, 382.535422, 413.711168)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
 
 [node name="s1_Coastal Boulders 2" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s1_7_1urfv")

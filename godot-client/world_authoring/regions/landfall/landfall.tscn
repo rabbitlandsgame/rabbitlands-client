@@ -468,6 +468,8 @@
 
 
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-causeway-arch-span-wg-road.glb" id="wgroad_w_causeway_arch_span_wg_road"]
+[ext_resource type="Texture2D" path="res://src/dev/map_authoring_pilot/style/texture_packs/coastal-limestone-gravel/coastal-limestone-gravel-v002.png" id="tw_coastal_limestone_gravel_v002_png"]
+[ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/warrenmead-painted-chalk-turf.png" id="tw_warrenmead_painted_chalk_turf_png"]
 
 
 [sub_resource type="StandardMaterial3D" id="material"]
@@ -1130,6 +1132,36 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 33
+
+[sub_resource type="ORMMaterial3D" id="tw_mat_rock_19_p02"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.81, 0.85, 1)
+albedo_texture = ExtResource("tw_coastal_limestone_gravel_v002_png")
+orm_texture = ExtResource("s0_9_6dpil")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("s0_8_ysh08")
+uv1_scale = Vector3(1.4705882, 1.4705882, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="tw_surf_rock_19_p02"]
+resource_local_to_scene = true
+script = ExtResource("surface")
+texture_preset = "Coastal limestone gravel"
+source_material = SubResource("tw_mat_rock_19_p02")
+
+[sub_resource type="ORMMaterial3D" id="tw_mat_painted_chalk_29"]
+cull_mode = 2
+albedo_color = Color(0.75, 0.77, 0.73, 1)
+albedo_texture = ExtResource("tw_warrenmead_painted_chalk_turf_png")
+uv1_scale = Vector3(0.7353, 0.7353, 0.125)
+texture_filter = 5
+
+[sub_resource type="Resource" id="tw_surf_painted_chalk_29"]
+resource_local_to_scene = true
+script = ExtResource("surface")
+texture_preset = "Custom"
+source_material = SubResource("tw_mat_painted_chalk_29")
 
 [node name="landfall" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
@@ -3178,6 +3210,39 @@ priority = 35
 surface = SubResource("lvs_s2_Resource_new22")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.000, 121.4794, -131.500)
 source_layer_ordinal = 60
+
+[node name="rock-19-p02" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "rock-19-p02"
+enabled = true
+size = Vector2(45.21, 22.75)
+blend_width = 8.0
+opacity = 0.55
+priority = 30
+surface = SubResource("tw_surf_rock_19_p02")
+transform = Transform3D(0.810262, 0, -0.586067, 0, 1, 0, 0.586067, 0, 0.810262, -220.373417, 119.27539, -224.958302)
+clip_polygon = PackedVector2Array(233.49766, 335.833384, 343.827316, 317.739766, 459.608375, 238.931358, 476.985766, 228.830533, 563.597365, 171.120557, 493.756766, -0.513716, 439.563196, -82.263739, 485.252384, -179.487755, 394.235116, -237.07133, 306.765854, -245.386112, 31.276509, -46.12314, -7.655223, 53.618182, 52.328305, 170.673695, 127.51799, 264.388823)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 96
+
+[node name="painted-chalk-29" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "painted-chalk-29"
+enabled = true
+size = Vector2(37.2485, 29.571)
+blend_width = 8.0
+opacity = 0.7
+priority = 4
+surface = SubResource("tw_surf_painted_chalk_29")
+transform = Transform3D(0.9684, 0, -0.2493, 0, 1, 0, 0.2493, 0, 0.9684, -288.5, 146.6104, -66.5)
+clip_polygon = PackedVector2Array(121.044017, 227.513142, 230.354587, 251.004339, 366.934745, 219.974358, 386.802358, 216.925002, 488.51834, 194.870279, 486.253825, 9.579638, 465.694977, -86.325648, 543.764955, -160.120408, 480.095711, -246.992834, 401.717918, -286.708258, 72.445141, -201.941939, -0.255163, -123.333734, 12.786501, 7.550935, 48.514722, 122.26898)
+uv_anchor_continent = Vector2(1418, 7270)
+uv_anchor_continent_enabled = true
+source_layer_ordinal = 0
+metadata/qualityPass = "agentA-painted-ground-2026-11-29"
 
 [node name="landfall--r29-3--0" type="Path3D" parent="Roads"]
 curve = SubResource("s0_road_8d7e4158a33a35e3_cut_0")
