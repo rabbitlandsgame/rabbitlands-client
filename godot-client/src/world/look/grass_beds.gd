@@ -90,6 +90,12 @@ static var _tuft_meshes: Array[ArrayMesh] = []
 
 var _active: Node3D
 var _continent := false
+# The tile being placed: its area in the grass frame, the borders near it
+# per region (LookBorders.near), and the world-to-grass-frame transform, for
+# the trims that fade across a region border (`_trim`).
+var _tile_area := Rect2()
+var _tile_borders := {}
+var _tile_inverse := Transform3D.IDENTITY
 var _region := ""
 var _frame_node: Node3D
 var _frame_retry_msec := 0
@@ -687,6 +693,9 @@ func _place_tile(key: Vector2i) -> void:
 	var area := Rect2(key.x * LookProfile.GRASS_TILE_METRES, key.y * LookProfile.GRASS_TILE_METRES,
 		LookProfile.GRASS_TILE_METRES, LookProfile.GRASS_TILE_METRES)
 	var borders := {}
+	_tile_area = area
+	_tile_borders = borders
+	_tile_inverse = inverse
 	for i: int in cells:
 		for j: int in cells:
 			var cell := Vector2i(key.x * cells + i, key.y * cells + j)
@@ -786,13 +795,12 @@ func _classify(hit: Dictionary, up: Vector3, patches: Array[Dictionary],
 	verge = verge or int(cover.x) == 2
 	# A meadow patch is as grassy as its region's file says its meadows are
 	# (`grass.meadow`, 1 unless it says otherwise).
-	var meadow := cover.z * float(LookProfile.region_value(_classified_region, "grass",
-		"meadow", 1.0))
+	var meadow := cover.z * _trim("meadow", 1.0, point)
 	var open := _biome_grass(point, cell_hash)
 	# `grass.open_green`: where no biome blend covers the terrain, open ground
 	# is as grassy as its vertex colour is green (sw_isle's opaque base also
 	# covers its beaches and grey cut faces, which grew tufts at grass.open).
-	var green_share := float(LookProfile.region_value(_classified_region, "grass", "open_green", 0.0))
+	var green_share := _trim("open_green", 0.0, point)
 	if green_share > 0.0 and kind == Surface.TERRAIN and not _has_biome(point):
 		open *= lerpf(1.0, open_green(_vertex_colour(body, hit), bool(body.srgb)), green_share)
 	var grass := maxf(open * cover.y, meadow) * slope
@@ -1273,7 +1281,35 @@ func _biome_grass(point: Vector3, cell_hash: int) -> float:
 		return grass / total if total > 0.01 else LookProfile.GRASS_LAYER_DEFAULT
 	# No biome blend here: as grassy as the region's file says its open ground
 	# is (`grass.open`, 1 unless it says otherwise).
-	return float(LookProfile.region_value(_classified_region, "grass", "open", 1.0))
+	return _trim("open", 1.0, point)
+
+## The classified region's `grass.<key>` at `point`: its own away from every
+## border, and near one mixed with each neighbour's by the border weights the
+## ground paint and the blade tint use, so both sides of a border grow the
+## same grass on the line. Each region grew its own up to it: Pinebrow's thin
+## open ground (0.4) met Landfall's full beds (1.0) on a ruled line.
+func _trim(key: String, fallback: float, point: Vector3) -> float:
+	var region := _classified_region
+	if not _continent or region.is_empty():
+		return float(LookProfile.region_value(region, "grass", key, fallback))
+	if not _tile_borders.has(region):
+		_tile_borders[region] = LookBorders.near(region, _tile_area, LookProfile.BORDER_FEATHER_METRES)
+	var local := _tile_inverse * point
+	return blended_trim(region, key, fallback, Vector2(local.x, local.z), _tile_borders[region])
+
+## `region`'s `grass.<key>` at `xz` (the continent frame), given the borders
+## near it (`selection`, from LookBorders.near).
+static func blended_trim(region: String, key: String, fallback: float, xz: Vector2,
+		selection: Dictionary) -> float:
+	var own := float(LookProfile.region_value(region, "grass", key, fallback))
+	var neighbours: PackedStringArray = selection.get("neighbours", PackedStringArray())
+	if neighbours.is_empty():
+		return own
+	var weights := LookBorders.weights(xz, selection)
+	var value := own
+	for slot: int in weights.size():
+		value += weights[slot] * (float(LookProfile.region_value(neighbours[slot], "grass", key, fallback)) - own)
+	return value
 
 ## The pale paving patches among `patches` whose bounds come within `step`
 ## of `point`: a candidate's tufts spread half a cell about it, so beside

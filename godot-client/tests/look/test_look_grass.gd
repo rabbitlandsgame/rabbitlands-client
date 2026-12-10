@@ -121,6 +121,27 @@ func _run() -> void:
 		and LookGrassBeds.grassiness(tussock_texture) == LookProfile.GRASS_LAYER_DEFAULT
 		and LookProfile.grass_palette("test_grass_region").is_empty(),
 		"a region's own layer words come first and only for it; words alone are no palette")
+	# The density trims fade across a region border: both sides grow the mean
+	# on the line, each its own a feather away.
+	LookProfile.define_region("thin_grass_test", {"id": "thin_grass_test", "grass": {"open": 0.4, "meadow": 0.5}})
+	LookProfile.define_region("full_grass_test", {"id": "full_grass_test", "grass": {"open_green": 0.6}})
+	LookBorders.define({"thin_grass_test": [[0, 0], [100, 0], [100, 100], [0, 100]],
+		"full_grass_test": [[100, 0], [200, 0], [200, 100], [100, 100]]})
+	var feather := LookProfile.BORDER_FEATHER_METRES
+	var thin_side := LookBorders.near("thin_grass_test", Rect2(60.0, 30.0, 40.0, 40.0), feather)
+	var full_side := LookBorders.near("full_grass_test", Rect2(100.0, 30.0, 40.0, 40.0), feather)
+	var on_line := Vector2(100.0, 50.0)
+	_expect(is_equal_approx(LookGrassBeds.blended_trim("thin_grass_test", "open", 1.0, on_line, thin_side), 0.7)
+		and is_equal_approx(LookGrassBeds.blended_trim("full_grass_test", "open", 1.0, on_line, full_side), 0.7)
+		and is_equal_approx(LookGrassBeds.blended_trim("thin_grass_test", "meadow", 1.0, on_line, thin_side), 0.75)
+		and is_equal_approx(LookGrassBeds.blended_trim("full_grass_test", "open_green", 0.0, on_line, full_side), 0.3)
+		and is_equal_approx(LookGrassBeds.blended_trim("thin_grass_test", "open", 1.0,
+			Vector2(100.0 - feather, 50.0), thin_side), 0.4)
+		and is_equal_approx(LookGrassBeds.blended_trim("full_grass_test", "open", 1.0,
+			Vector2(100.0 + feather, 50.0), full_side), 1.0)
+		and LookGrassBeds.blended_trim("thin_grass_test", "open", 1.0, on_line, {}) == 0.4,
+		"a region's grass density trims meet its neighbour's halfway on their border")
+	LookBorders.reload()
 	# Palette slots: 0 is the default palette, a region with its own palette
 	# takes the next slot once and keeps it.
 	var slotted := LookGrassBeds.new()
