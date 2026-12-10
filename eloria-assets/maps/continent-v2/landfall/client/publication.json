@@ -2,24 +2,24 @@
  "region": "landfall",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "74b18f3fdb37b550bdbe3ba6f6f490fd54b7652505d054c4a9179d383000a675",
-  "sceneSha256": "3ef49f502634de26725e332329793e10d01cb4e88816704db6dffa1562c1f14f",
+  "sha256": "b254b841ce1367af7454de1bedcffb1940b2cc1e55ee8c168cdbf78e92a24408",
+  "sceneSha256": "8bc325bc940f0917e6270cbed1a0ab08abf3a85eb6adffc9604e26df95568353",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/landfall/landfall.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "000d87f2107185e9992e07deebafa81ae9f6297b4f5d1eec939903a92f9b8e4d",
-  "collisionSha256": "ed9db1d506419cf7d64e40173e4e0617668a5abf674006978a572804e0ac9e3a",
-  "servedGridSha256": "4abcf9cf7b1c3762d2c9dc12da837505b28a7fb029512592cf08e329107c453e",
-  "walkableCells": 725357,
-  "openTiles": 175442,
-  "sourceSnapshotSha256": "74b18f3fdb37b550bdbe3ba6f6f490fd54b7652505d054c4a9179d383000a675"
+  "sidecarSha256": "6d2ffec8853af0ed4964f86beaa3a87137f7c4035844333bf842cf6a54ace3c3",
+  "collisionSha256": "e2be0e1a61e489618a0d154971faf1d17040f12a0a785f7d3a4fb3ea998fbbec",
+  "servedGridSha256": "c15913c14c3dc3a7f65f16d59f2ddfac2a6b8019638347f3be9f4d1cb9e7c912",
+  "walkableCells": 725006,
+  "openTiles": 175339,
+  "sourceSnapshotSha256": "b254b841ce1367af7454de1bedcffb1940b2cc1e55ee8c168cdbf78e92a24408"
  },
  "chunks": 32,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 1,
  "chunkGlbBytes": {
-  "total": 19294724,
-  "max": 2038792,
+  "total": 19273792,
+  "max": 2034996,
   "over100MiB": []
  },
  "estimatedResidentMiB": {
@@ -45,7 +45,7 @@
   "10_10": 167.7,
   "10_11": 279.9,
   "10_12": 226.5,
-  "10_13": 96.9,
+  "10_13": 96.8,
   "11_08": 209.3,
   "11_09": 196.5,
   "11_10": 271.6,
@@ -53,23 +53,23 @@
   "11_12": 162.7,
   "11_13": 41.8,
   "12_08": 77.2,
-  "12_09": 174.0,
+  "12_09": 174.1,
   "12_10": 16.2
  },
  "timings": {
-  "snapshot_s": 2.5,
+  "snapshot_s": 2.0,
   "terrain_s": 0.0,
   "water_s": 0.0,
-  "overlays_s": 0.7,
+  "overlays_s": 0.8,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 205256520,
+  "surface_glb_bytes": 205335928,
   "walk_kit_nodes": 17,
-  "library_s": 0.6,
+  "library_s": 0.7,
   "harvest_nodes": 359,
   "chunks_s": 2.1,
-  "space_passes_s": 25.4
+  "space_passes_s": 28.1
  },
- "seconds": 43.1,
+ "seconds": 46.4,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 7,

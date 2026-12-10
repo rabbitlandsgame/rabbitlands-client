@@ -939,6 +939,40 @@ const ROCK_FACE_VALUE := 1.0
 const ROCK_FACE_GRAIN := 1.0
 const ROCK_FACE_STONE_UP := Vector2(0.55, 0.4)
 const ROCK_FACE_STONE_FLAT := Vector2(0.97, 0.85)
+## A sheer facet of ground that carries a smoothed normal is stone whatever that
+## normal says: all of it where the facet's own up component is under .x (about
+## 78 degrees), none from .y (about 70). A drop one cell wide between two level
+## grounds smooths to a bank, and its face was mossy rock in the grass's green:
+## a green wall under Landfall's bailey at the curtain revetment's west end
+## (cohesion round, 2026-12-09). Cliffs and banks on five isles drew the same
+## with it (findings-20261209 stone sheets).
+const ROCK_FACE_STONE_SHEER := Vector2(0.2, 0.35)
+## Where the base ground carries its smoothed up component, the mossy rock of a
+## bank follows that value too (the band ROCK_FACE_UP and its wobble, refused by
+## level facets as the stone is), not each facet's own normal: read per facet,
+## every facet steeper than its neighbours was a ruled triangle of mossy rock in
+## the grass, a patchwork over rough hillsides and a dark parallelogram along a
+## 2 m step in Hearthcroft's field (hearthcroft (-42, 1); cohesion round,
+## 2026-12-09). A facet steeper than ROCK_FACE_SHEER (whole from .x, about 73
+## degrees; none at .y, about 63) is still rock wherever it stands: the ground's
+## texture, laid from above, streaks down a face that steep. Ground that carries
+## no smoothed normal keeps the per-facet rule.
+## No blended surface (a lawn, a sand or paving patch) keeps its coverage on a
+## facet that steep either (look_sheer_keep): the base ground shows there as the
+## rock it is, where Landfall's bailey lawn ran down the 8-10 m drop at the
+## curtain revetment's west end as a green wall.
+const ROCK_FACE_SHEER := Vector2(0.3, 0.45)
+## The same for the ground's paint. The worn road's levelness (ROAD_SLOPE_UP),
+## the texture's grain on a slope and the slope shade (SLOPE_UP) read the larger
+## of the facet's own up component and the smoothed one, so a facet is painted
+## no steeper than the ground around it: Brambleshaw's rough hilltop
+## (brambleshaw (-190, -60): facets of 0.62-0.95 side by side, smoothed
+## 0.72-0.92) drew its worn earth on the leveller facets only and the rest as
+## flat, darker triangles with ruled edges. A riser keeps its own slope (facets
+## steeper than GROUND_RISER_UP.x, about 60 degrees, fading to .y, about 52): no
+## vertex value sees a step one facet wide, and the road's paint must not run
+## down the faces beside a lane (ROAD_SLOPE_UP's gm_border_wh note).
+const GROUND_RISER_UP := Vector2(0.5, 0.62)
 const ROCK_FACE_MOSS_HUE := 0.5
 ## The painted face is one tile: at one repeat a 60 m sea cliff was an even
 ## dapple from afar and thin ruled cracks close by (Warrenmead, 2026-11-30).

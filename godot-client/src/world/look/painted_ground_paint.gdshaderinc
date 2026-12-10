@@ -344,6 +344,9 @@ uniform vec2 look_rock_stone_up = vec2(0.55, 0.4);
 // The facet's own world-up normal component where level ground begins to
 // refuse the stone (y) and refuses it wholly (x).
 uniform vec2 look_rock_stone_flat = vec2(0.97, 0.85);
+// The facet's own up component under which it is stone whatever the smoothed
+// slope (look_rock_stone_share): whole below x, none from y.
+uniform vec2 look_rock_stone_sheer = vec2(0.2, 0.35);
 uniform float look_rock_moss_hue = 0.5;
 // How much of the stone is drawn in a colour of its own instead of the
 // ground's (LookProfile.ROCK_FACE_OWN; a region's ground.rock_face_own): the
@@ -421,11 +424,36 @@ float look_rock_relief(vec3 world_normal) {
 	return smoothstep(look_rock_up.x, min(look_rock_up.x + 0.2, 1.0), abs(world_normal.y));
 }
 
-float look_rock_weight(vec3 world_normal, vec2 xz) {
+// On ground that carries its smoothed up component (`smooth_up`, the base
+// ground's vertex alpha; over 0.998: none) the rock is read from that, not
+// from the facet: the same band (look_rock_up) and the same wobble on a value
+// that is one per lattice vertex, so the mossy rock of a bank fades across
+// facet edges as the stone does. Read per facet it drew every facet steeper
+// than its neighbours as a ruled triangle of mossy rock in the grass: a
+// patchwork over Brambleshaw's rough hillsides (facets of 0.62-0.95 side by
+// side) and a dark parallelogram along a 2 m step in Hearthcroft's field
+// (cohesion round, 2026-12-09). Level facets refuse it as they refuse the
+// stone (look_rock_stone_flat), and a facet steeper than look_rock_sheer.y
+// (whole from .x) is rock whatever lies around it: the surface texture, laid
+// from above, streaks down a face that steep.
+uniform vec2 look_rock_sheer = vec2(0.3, 0.45);
+float look_rock_weight(vec3 world_normal, float smooth_up, vec2 xz) {
 	if (look_rock_repeat() <= 0.0) {
 		return 0.0;
 	}
-	return look_rock_steep(world_normal, xz);
+	if (smooth_up > 0.998) {
+		return look_rock_steep(world_normal, xz);
+	}
+	float facet_up = abs(world_normal.y);
+	float sheer = 1.0 - smoothstep(look_rock_sheer.x, look_rock_sheer.y, facet_up);
+	if (smooth_up >= look_rock_up.x + look_rock_wobble.x) {
+		return sheer;
+	}
+	float up = smooth_up + (look_value_noise(xz / look_rock_wobble.y
+		+ vec2(23.1, 4.7)) - 0.5) * 2.0 * look_rock_wobble.x;
+	float slope = (1.0 - smoothstep(look_rock_up.y, look_rock_up.x, up))
+		* (1.0 - smoothstep(look_rock_stone_flat.y, look_rock_stone_flat.x, facet_up));
+	return max(slope, sheer);
 }
 
 // What a blended patch keeps of its coverage on a steep face: 1 where
@@ -433,6 +461,38 @@ float look_rock_weight(vec3 world_normal, vec2 xz) {
 // to 1 - amount where the rock layer is whole.
 float look_steep_keep(float amount, vec3 world_normal, vec2 xz) {
 	return amount > 0.0 ? 1.0 - amount * look_rock_steep(world_normal, xz) : 1.0;
+}
+
+// What a blended surface keeps of its coverage on a sheer facet: none where
+// the facet is steeper than look_rock_sheer.x, all from .y. A lawn or a paving
+// patch that runs over a drop one cell wide drew its texture, laid from above,
+// down the whole face: lawn on the 8-10 m drop under Landfall's bailey at the
+// curtain revetment's west end (landfall (-140, 108); cohesion round,
+// 2026-12-09). The base ground shows there instead, as stone
+// (look_rock_stone_sheer in look_rock_stone_share: without that the base drew
+// the same face as mossy rock, as green as the lawn). Only a facet that steep:
+// cut by the rock layer's whole band, a floor lost one facet at a time on
+// gentle banks (look_rim_steep).
+float look_sheer_keep(vec3 world_normal) {
+	return smoothstep(look_rock_sheer.x, look_rock_sheer.y, abs(world_normal.y));
+}
+
+// The slope a facet of ground is painted by (the worn road's levelness, the
+// texture's grain, the slope shade): its own world-up component `up`, or on
+// ground that carries its smoothed one (`smooth_up`, the base ground's vertex
+// alpha; over 0.998: none) the larger of the two. A facet is then painted no
+// steeper than the ground around it: rough ground whose facets tilt 20-50
+// degrees side by side (Brambleshaw (-190, -60): facets of 0.62-0.95, smoothed
+// 0.72-0.92) drew its worn earth on the leveller facets only, and its steeper
+// ones as flat, darker triangles with ruled edges (cohesion round,
+// 2026-12-09). A riser keeps its own slope (look_riser: facets steeper than
+// .x, fading to .y): no vertex value sees a step one facet wide, and the road's
+// paint must not run down it. A level facet inside a cliff keeps its own too,
+// being the larger.
+uniform vec2 look_riser = vec2(0.5, 0.62);
+float look_ground_up(float up, float smooth_up) {
+	return smooth_up > 0.998 ? up
+		: mix(up, max(up, smooth_up), smoothstep(look_riser.x, look_riser.y, up));
 }
 
 // How much of a terrain pixel is the exporter's worn road. The terrain mixes
@@ -602,11 +662,23 @@ vec3 look_rock_tone(vec3 ground, vec3 face_mean) {
 
 // How much of a base ground pixel is cliff stone: look_rock_stone on the
 // smoothed up `smooth_up`, refused by level facets (look_rock_stone_flat on
-// the facet normal). It never reads the facet's rock weight.
+// the facet normal). It never reads the facet's rock weight. A sheer facet is
+// stone whatever the smoothed slope says (look_rock_stone_sheer: all of it on
+// a facet steeper than .x, none from .y, about 78 and 70 degrees): a drop one
+// cell wide between two level grounds smooths to a bank (0.5-0.8), so its
+// face was mossy rock in the grass's green, a green wall 8-10 m high under
+// Landfall's bailey at the curtain revetment's west end (cohesion round,
+// 2026-12-09). Steeper than any grassy escarpment's facets (53-65 degrees),
+// so it draws none of the tan triangles the stone per facet once did there.
 float look_rock_stone_share(vec3 world_normal, float smooth_up, vec2 xz) {
+	float facet_up = abs(world_normal.y);
 	float stone = look_rock_stone(smooth_up, xz);
-	return stone > 0.0 ? stone * (1.0 - smoothstep(look_rock_stone_flat.y, look_rock_stone_flat.x,
-		abs(world_normal.y))) : 0.0;
+	stone = stone > 0.0 ? stone * (1.0 - smoothstep(look_rock_stone_flat.y, look_rock_stone_flat.x,
+		facet_up)) : 0.0;
+	if (smooth_up <= 0.998) {
+		stone = max(stone, 1.0 - smoothstep(look_rock_stone_sheer.x, look_rock_stone_sheer.y, facet_up));
+	}
+	return stone;
 }
 
 // One sample of the rock face in its side projections: each by how far the
@@ -662,7 +734,7 @@ vec4 look_rock_layer(vec3 albedo, inout vec3 reference, vec3 mean, vec3 tint, ve
 	// ledge facet inside a cliff fades into its stone along the smoothed
 	// contour instead of stopping it on the facet's edge.
 	float cliff = look_rock_stone_share(world_normal, smooth_up, position.xz);
-	float rock = max(look_rock_weight(world_normal, position.xz), cliff);
+	float rock = max(look_rock_weight(world_normal, smooth_up, position.xz), cliff);
 	if (rock <= 0.0) {
 		return vec4(albedo, 0.0);
 	}
@@ -794,9 +866,11 @@ vec3 look_weights(vec3 reference, vec3 vertex_colour, float up) {
 // stone: how much of it is that rock drawn as stone (look_rock_layer), which
 // takes none of the verge's grass trims; the mossy rock of a bank takes them.
 // height: the pixel's continent height in metres (look_bare_shore).
+// smooth_up: the ground's smoothed up component where it carries one (1: none;
+// look_ground_up).
 vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
-		vec3 world_normal, float rock, float stone, float height) {
-	float up = abs(world_normal.y);
+		vec3 world_normal, float rock, float stone, float height, float smooth_up) {
+	float up = look_ground_up(abs(world_normal.y), smooth_up);
 	// For the painted grass, taken here where the whole quad runs.
 	vec2 grass_dx = dFdx(xz);
 	vec2 grass_dy = dFdy(xz);
@@ -991,7 +1065,7 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 // (LookGround.BIOME_PAINTED_LINE) and any surface without it. It hands a
 // height above any shore: the splice has no bare paint set to fade.
 vec3 look_paint(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz, vec3 world_normal) {
-	return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0, 1.0e6);
+	return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0, 1.0e6, 1.0);
 }
 
 // How far in from a road's edge a coverage is, as a share of the road's

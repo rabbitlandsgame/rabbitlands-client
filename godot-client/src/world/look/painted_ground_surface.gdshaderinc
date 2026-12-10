@@ -179,7 +179,7 @@ void fragment() {
 		EMISSION = look_debug_colour(reference, vertex_colour, look_ground_xz);
 	} else {
 		ALBEDO = look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,
-			look_rock_sample.a, look_stone, look_ground_height);
+			look_rock_sample.a, look_stone, look_ground_height, look_smooth_up);
 	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
@@ -209,6 +209,8 @@ void fragment() {
 			- 0.5) * 2.0 * look_rim.z + lobe * 2.0 * look_rim_lobe.x
 			+ clamp(grain, -1.0, 1.0) * look_rim_grain)
 			* look_steep_keep(look_rim_steep, world_normal, look_ground_xz);
+		// No blended surface runs down a sheer facet (look_sheer_keep).
+		weight *= look_sheer_keep(world_normal);
 		// Grass creeping in over a country road's edge.
 		weight -= look_path_tufts(COLOR.a, look_ground_xz);
 		coverage = smoothstep(look_rim.x - look_rim.y, look_rim.x + look_rim.y, weight);

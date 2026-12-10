@@ -552,6 +552,38 @@ def composer_modules(checkout):
     return SimpleNamespace(A=A, C=C, T=T, TT=TT, BX=BX, S=S, G=G, M=M, triangle_sample=triangle_sample)
 
 
+def cell_owner_at(owner, origin, px, pz):
+    """The owner of the 2 m cell an overlay face lies in: the cell's, as the Terrain_ mesh is cut, not the
+    ownership polygon's at the face's centre. Cut by the polygon, a border running at a slant through the
+    lattice split every border cell in two: the half beyond the line went to the neighbour, who has no cell
+    there and draws nothing, so the base ground had a row of triangular holes along the border, the bare
+    terrain showed through them in its own paint, and a road crossing the border lost its bed in each hole
+    (pinebrow R41 at landfall, 2026-12-09). `owner` is the (rows, columns) cell grid whose first cell starts at
+    `origin` (x, z); points outside it get -1."""
+    owner = np.asarray(owner)
+    col = np.floor((np.asarray(px, float) - origin[0]) / CELL).astype(int)
+    row = np.floor((np.asarray(pz, float) - origin[1]) / CELL).astype(int)
+    ok = (col >= 0) & (row >= 0) & (col < owner.shape[1]) & (row < owner.shape[0])
+    out = np.full(col.shape, -1, int)
+    out[ok] = owner[row[ok], col[ok]]
+    return out
+
+
+def cells_and_neighbours(cell_inside):
+    """The territory's cells and the ring of cells around them (eight neighbours). A road's faces are kept that
+    one cell past the territory's own: the road field baked from them (road_terrain_blend, which verifies such
+    faces on the neighbour's terrain) then still covers the road at the last owned ground. Ending with the
+    ground, the field fell to nothing along the border and the paint drew the road's damp rim across the road
+    there, a dark line from verge to verge at every crossing (2026-12-09)."""
+    cell_inside = np.asarray(cell_inside, bool)
+    nz, nx = cell_inside.shape
+    near = cell_inside.copy()
+    for d_row, d_col in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        near[max(d_row, 0):nz + min(d_row, 0), max(d_col, 0):nx + min(d_col, 0)] |= \
+            cell_inside[max(-d_row, 0):nz + min(-d_row, 0), max(-d_col, 0):nx + min(-d_col, 0)]
+    return near
+
+
 def open_territory(snapshot_path, region, checkout):
     """Steps 1 and 2 of the publish: the snapshot, the stub's ownership polygon and the one-territory facade world
     the composer's exporters take. export_collision.py opens a bake the same way, so the walk surfaces it rasterises
@@ -594,6 +626,13 @@ def open_territory(snapshot_path, region, checkout):
                             x0=float(origin[0]), z0=float(origin[1]), x1=float(gx1[-1]), z1=float(gz1[-1]),
                             plan={"seed": 0, "rivers": [], "lakes": [], "sea_level": 0.0})
     world.owner_at = lambda px, pz: np.where(inside_window(px, pz), 0, -1)
+
+    # Overlay faces are cut by whole cells, as the Terrain_ mesh is (cell_owner_at); a road's one cell further
+    # (cells_and_neighbours).
+    world.face_owner = lambda px, pz: cell_owner_at(world.owner, origin, px, pz)
+    near = np.where(cells_and_neighbours(cell_inside), 0, -1)
+    near[-1, :] = near[:, -1] = -1
+    world.road_owner = lambda px, pz: cell_owner_at(near, origin, px, pz)
     # The per-square diagonals (terrain_triangulation): None keeps the legacy u + v <= 1 split everywhere. The
     # Terrain_ mesh and the authored overlays and roads draped on it read this one mask. It is DRAWN ONLY: the rule
     # flips squares whose legacy ground is closed in every collision cell, and export_collision.py keeps the legacy
@@ -786,7 +825,7 @@ def main():
     for item in overlays:
         mesh = item["mesh"]
         centres = np.asarray(mesh.positions, float)[np.asarray(mesh.indices).reshape(-1, 3)].mean(axis=1)
-        centres = centres[inside_window(centres[:, 0], centres[:, 2])]
+        centres = centres[world.face_owner(centres[:, 0], centres[:, 2]) >= 0]
         budget_points.extend(centres[:, [0, 2]]-translation[[0, 2]])
         budget_placements.extend(np.zeros(len(centres)))
         budget_triangles.extend(np.ones(len(centres)))
@@ -830,6 +869,7 @@ def main():
     ccx, ccz = chunk_key(local_cx, local_cz)
     owned = cell_inside[:-1, :-1]
     keys = np.where(owned, ccx * 1000 + ccz, -1)
+    terrain_chunks = np.unique(keys[keys >= 0])
     for key in np.unique(keys[keys >= 0]):
         name = chunk_name(key // 1000, key % 1000)
         if not keep(name):
@@ -922,9 +962,13 @@ def main():
         mesh = item["mesh"]
         faces = np.asarray(mesh.indices).reshape(-1, 3)
         cent = np.asarray(mesh.positions, float)[faces].mean(axis=1)
-        ok = inside_window(cent[:, 0], cent[:, 2])
+        road = item["name"].startswith("Walk_")
+        # Whole cells, as the terrain (face_owner); a road one cell further (road_owner), in the cells' chunks.
+        ok = (world.road_owner if road else world.face_owner)(cent[:, 0], cent[:, 2]) >= 0
         cx_, cz_ = chunk_key(cent[:, 0] - translation[0], cent[:, 2] - translation[2])
         key = np.where(ok, cx_ * 1000 + cz_, -1)
+        if road:
+            key[~np.isin(key, terrain_chunks)] = -1
         order = np.argsort(key, kind="stable")
         sorted_keys = key[order]
         starts = np.flatnonzero(np.r_[True, sorted_keys[1:] != sorted_keys[:-1]])

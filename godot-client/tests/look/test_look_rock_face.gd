@@ -57,6 +57,7 @@ func _run() -> void:
 	_check_flat_ground()
 	_check_stone()
 	_check_stone_share()
+	_check_smoothed_slope()
 	_check_region_switch()
 	_check_shader_text()
 	LookProfile.set_player_quality(LookProfile.QUALITY_DEFAULT)
@@ -526,22 +527,46 @@ func _check_stone() -> void:
 		"a bank's mossy rock is drawn as before the stone tone (%s against %s, hue share %.2f)"
 			% [str(now), str(before), hue])
 
-## look_rock_weight on a facet whose own normal has world-up component `up`,
-## with the noise given.
+## look_rock_steep on a facet whose own normal has world-up component `up`,
+## with the noise given: the rock of ground that carries no smoothed normal.
 func _facet_rock(up: float, noise: float) -> float:
 	var wobbled := up + (noise - 0.5) * 2.0 * LookProfile.ROCK_FACE_WOBBLE.x
 	return 1.0 - _glsl_smoothstep(LookProfile.ROCK_FACE_UP.y, LookProfile.ROCK_FACE_UP.x, wobbled)
+
+## look_rock_weight: the facet's own rock where no smoothed normal is carried,
+## else the band on the smoothed one (refused by a level facet) or a sheer
+## facet's own.
+func _rock_weight(up: float, smooth_up: float, noise: float) -> float:
+	if smooth_up > 0.998:
+		return _facet_rock(up, noise)
+	var sheer_band := LookProfile.ROCK_FACE_SHEER
+	var sheer := 1.0 - _glsl_smoothstep(sheer_band.x, sheer_band.y, up)
+	if smooth_up >= LookProfile.ROCK_FACE_UP.x + LookProfile.ROCK_FACE_WOBBLE.x:
+		return sheer
+	var flat := LookProfile.ROCK_FACE_STONE_FLAT
+	return maxf(_facet_rock(smooth_up, noise) * (1.0 - _glsl_smoothstep(flat.y, flat.x, up)), sheer)
+
+## look_ground_up: the slope a facet is painted by.
+func _ground_up(up: float, smooth_up: float) -> float:
+	if smooth_up > 0.998:
+		return up
+	var riser := LookProfile.GROUND_RISER_UP
+	return lerpf(up, maxf(up, smooth_up), _glsl_smoothstep(riser.x, riser.y, up))
 
 ## look_rock_stone_share: the stone on the smoothed up component, refused by a
 ## level facet (ROCK_FACE_STONE_FLAT on its own normal), never by its rock.
 func _stone_share(up: float, smooth_up: float, noise: float) -> float:
 	var flat := LookProfile.ROCK_FACE_STONE_FLAT
-	return _stone(smooth_up, noise) * (1.0 - _glsl_smoothstep(flat.y, flat.x, up))
+	var stone := _stone(smooth_up, noise) * (1.0 - _glsl_smoothstep(flat.y, flat.x, up))
+	if smooth_up <= 0.998:
+		var sheer := LookProfile.ROCK_FACE_STONE_SHEER
+		stone = maxf(stone, 1.0 - _glsl_smoothstep(sheer.x, sheer.y, up))
+	return stone
 
 ## look_rock_layer's rock and stone on a facet (rock at least the stone).
 func _layer(up: float, smooth_up: float, rock_noise: float, stone_noise: float) -> Vector2:
 	var stone := _stone_share(up, smooth_up, stone_noise)
-	return Vector2(maxf(_facet_rock(up, rock_noise), stone), stone)
+	return Vector2(maxf(_rock_weight(up, smooth_up, rock_noise), stone), stone)
 
 ## Not capped by the facet: the Spindle lip wedge and the knob's ledges.
 func _check_stone_share() -> void:
@@ -555,9 +580,13 @@ func _check_stone_share() -> void:
 		"a ledge facet with no rock inside a cliff takes the cliff's stone (least %.2f)" % wedge_least)
 	# Two facets meeting at an edge share its vertices' smoothed values: whatever
 	# their own steepness (a whole-rock face beside a grass ledge or lip), they
-	# draw the same stone there, and the rock is never less than the stone.
+	# draw the same stone there, and the rock is never less than the stone. A
+	# sheer facet (ROCK_FACE_STONE_SHEER) is the one exception: it is stone
+	# whatever the edge says, so never less stone than the facet beside it.
 	var step := 0.0
 	var below := 0.0
+	var sheer_less := 0.0
+	var sheer_up := LookProfile.ROCK_FACE_STONE_SHEER
 	var pairs := [[0.29, 0.76], [0.605, 0.739], [0.689, 0.736], [0.1, 0.84], [0.17, 0.78]]
 	for pair: Array in pairs:
 		for smooth: float in [0.32, 0.4, 0.43, 0.47, 0.5, 0.54, 0.58, 0.997]:
@@ -565,9 +594,15 @@ func _check_stone_share() -> void:
 				for rock_noise: float in [0.0, 0.5, 0.9999]:
 					var a := _layer(float(pair[0]), smooth, rock_noise, noise)
 					var b := _layer(float(pair[1]), smooth, rock_noise, noise)
-					step = maxf(step, absf(a.y - b.y))
+					if float(pair[0]) >= sheer_up.y:
+						step = maxf(step, absf(a.y - b.y))
+					else:
+						sheer_less = maxf(sheer_less, b.y - a.y)
+						if _stone(smooth, noise) == 1.0:
+							step = maxf(step, absf(a.y - b.y))
 					below = maxf(below, maxf(a.y - a.x, b.y - b.x))
 	_expect(step == 0.0, "facets of unlike steepness draw the same stone at their shared edge (step %.4f)" % step)
+	_expect(sheer_less == 0.0, "a sheer facet never draws less stone than the facet beside it (%.4f)" % sheer_less)
 	_expect(below <= 0.0, "the rock is never less than the stone")
 	# A mesh that carries no smoothed normal draws the rock as before the stone.
 	var unchanged := true
@@ -587,6 +622,21 @@ func _check_stone_share() -> void:
 			steep_least = minf(steep_least, _stone_share(reach, smooth, noise) / maxf(_stone(smooth, noise), 0.0001))
 	_expect(level_worst == 0.0, "a level facet is never stone, however cliff-like around it (worst %.4f)"
 		% level_worst)
+	# A sheer facet is stone whatever the smoothed slope says (a drop one cell
+	# wide between level grounds), and no facet of a grassy escarpment is.
+	var sheer := LookProfile.ROCK_FACE_STONE_SHEER
+	var sheer_least := 1.0
+	var bank_most := 0.0
+	for smooth: float in [0.62, 0.8, 0.95, 0.997]:
+		for noise: float in [0.0, 0.5, 0.9999]:
+			sheer_least = minf(sheer_least, _stone_share(sheer.x, smooth, noise))
+			sheer_least = minf(sheer_least, _stone_share(0.0, smooth, noise))
+			for degrees: float in [53.0, 60.0, 65.0]:
+				bank_most = maxf(bank_most, _stone_share(cos(deg_to_rad(degrees)), smooth, noise))
+	_expect(sheer_least == 1.0, "a sheer facet is wholly stone on ground that smooths to a bank (least %.3f)" % sheer_least)
+	_expect(bank_most == 0.0 and sheer.y <= cos(deg_to_rad(65.0)) and sheer.x < sheer.y,
+		"a 53-65 degree facet on a smoothed bank takes no stone of its own (most %.3f)" % bank_most)
+	_expect(_stone_share(0.1, 1.0, 0.5) == 0.0, "ground that carries no smoothed normal takes no sheer stone")
 	_expect(is_equal_approx(steep_least, 1.0),
 		"every facet the rock reaches takes its whole stone share (least %.3f)" % steep_least)
 	# Facets of like slope take like shares: the refusal changes by at most this
@@ -599,6 +649,72 @@ func _check_stone_share() -> void:
 		last = value
 	print("rock stone: level refusal at most %.3f per 0.01 of the facet's up component" % flat_steepest)
 	_expect(flat_steepest <= 0.13, "level facets refuse the stone gradually (%.3f per 0.01)" % flat_steepest)
+
+## The mossy rock and the ground's paint follow the smoothed slope where the
+## ground carries one (cohesion round, 2026-12-09).
+func _check_smoothed_slope() -> void:
+	# Brambleshaw's rough hillside (-190, -60): facets of 0.62-0.95 side by side
+	# on ground smoothed 0.78-0.92 take no mossy rock at all, where each steeper
+	# facet took its own.
+	var rough := 0.0
+	var before := 0.0
+	for up: float in [0.62, 0.66, 0.7, 0.8, 0.95]:
+		for smooth: float in [0.78, 0.84, 0.92]:
+			for noise: float in [0.0, 0.5, 0.9999]:
+				rough = maxf(rough, _rock_weight(up, smooth, noise))
+				before = maxf(before, _facet_rock(up, noise))
+	_expect(rough == 0.0 and before > 0.9,
+		"rough ground on a gentle slope takes no mossy rock (%.3f; per facet it took %.2f)" % [rough, before])
+	# Facets that share an edge share its smoothed values and its noise: unless
+	# one is level (the stone's refusal) or sheer, their rock is the same there.
+	var step := 0.0
+	for smooth: float in [0.5, 0.6, 0.66, 0.7, 0.74, 0.8]:
+		for noise: float in [0.0, 0.5, 0.9999]:
+			step = maxf(step, absf(_rock_weight(0.5, smooth, noise) - _rock_weight(0.8, smooth, noise)))
+	_expect(step == 0.0, "facets of unlike steepness draw the same mossy rock at their shared edge (step %.4f)" % step)
+	# A steep bank is still rock, a sheer facet is rock wherever it stands, and a
+	# level facet inside a bank is not.
+	var bank := 1.0
+	var sheer := 1.0
+	var level := 0.0
+	for noise: float in [0.0, 0.5, 0.9999]:
+		bank = minf(bank, _rock_weight(0.5, 0.5, noise))
+		sheer = minf(sheer, _rock_weight(LookProfile.ROCK_FACE_SHEER.x, 0.95, noise))
+		level = maxf(level, _rock_weight(1.0, 0.5, noise))
+	_expect(bank == 1.0 and sheer == 1.0 and level == 0.0,
+		"a 60 degree bank and a sheer facet are rock, a level facet in a bank is not (%.2f, %.2f, %.2f)"
+			% [bank, sheer, level])
+	_expect(LookProfile.ROCK_FACE_SHEER.x < LookProfile.ROCK_FACE_SHEER.y
+		and LookProfile.ROCK_FACE_SHEER.y <= LookProfile.ROCK_FACE_UP.y,
+		"only a facet steeper than the rock's whole band is rock by itself")
+	# The paint's slope: a facet is painted no steeper than the ground around it,
+	# so the worn road's levelness (ROAD_SLOPE_UP) is whole across that rough
+	# ground; a riser and ground with no smoothed normal keep their own.
+	var road := LookProfile.ROAD_SLOPE_UP
+	var least := 1.0
+	var facet_least := 1.0
+	for up: float in [0.66, 0.7, 0.8, 0.95]:
+		least = minf(least, _glsl_smoothstep(road.x, road.y, _ground_up(up, 0.86)))
+		facet_least = minf(facet_least, _glsl_smoothstep(road.x, road.y, up))
+	_expect(least == 1.0 and facet_least == 0.0,
+		"rough ground smoothed level is worn road on every facet (least %.2f; per facet %.2f)" % [least, facet_least])
+	var riser := LookProfile.GROUND_RISER_UP
+	_expect(riser.x < riser.y and riser.y <= LookProfile.ROAD_SLOPE_UP.x
+		and _ground_up(riser.x, 0.95) == riser.x and _ground_up(0.3, 0.95) == 0.3
+		and is_equal_approx(_ground_up(riser.y, 0.95), 0.95),
+		"a riser is painted by its own slope, a facet at the band's top by the ground's")
+	_expect(_ground_up(0.7, 1.0) == 0.7 and _ground_up(0.95, 0.4) == 0.95,
+		"ground with no smoothed normal, and a level facet inside a cliff, keep their own slope")
+	# A blended surface gives way on a sheer facet and nowhere else.
+	var surface := FileAccess.get_file_as_string("res://src/world/look/painted_ground_surface.gdshaderinc")
+	var paint := FileAccess.get_file_as_string("res://src/world/look/painted_ground_paint.gdshaderinc")
+	_expect(surface.contains("		weight *= look_sheer_keep(world_normal);")
+		and paint.contains("return smoothstep(look_rock_sheer.x, look_rock_sheer.y, abs(world_normal.y));"),
+		"a blended surface keeps none of its coverage on a sheer facet")
+	var ground := FileAccess.get_file_as_string("res://src/world/look/look_ground.gd")
+	_expect(ground.contains("set_shader_parameter(&\"look_rock_sheer\", LookProfile.ROCK_FACE_SHEER)")
+		and ground.contains("set_shader_parameter(&\"look_riser\", LookProfile.GROUND_RISER_UP)"),
+		"the sheer and riser bands reach the painted material")
 
 func _check_region_switch() -> void:
 	var problems := PackedStringArray()
@@ -638,8 +754,10 @@ func _check_shader_text() -> void:
 	var bare := "\n".join(code)
 	_expect(bare.count("look_rock_metres") == 2 and bare.count("look_rock_repeat()") == 4,
 		"look_rock_metres is read only through look_rock_repeat, which both rock functions and the relief call")
-	_expect(surface.contains("look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,"),
-		"painted ground hands the rock weight to the paint")
+	_expect(surface.contains("look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,")
+		and surface.contains("look_rock_sample.a, look_stone, look_ground_height, look_smooth_up);")
+		and paint.contains("float up = look_ground_up(abs(world_normal.y), smooth_up);"),
+		"painted ground hands the rock weight and the smoothed slope to the paint")
 	# The stone reads the smoothed normal the vertex alpha carries, never the
 	# facet's own; a blended surface's alpha is its coverage, so it hands 1.
 	_expect(surface.contains("float look_smooth_up = use_vertex_alpha ? 1.0 : COLOR.a;")
@@ -647,7 +765,7 @@ func _check_shader_text() -> void:
 		and paint.contains("float look_rock_stone(float smooth_up, vec2 xz) {")
 		and paint.contains("float stone = look_rock_stone(smooth_up, xz);")
 		and paint.contains("float cliff = look_rock_stone_share(world_normal, smooth_up, position.xz);")
-		and paint.contains("float rock = max(look_rock_weight(world_normal, position.xz), cliff);")
+		and paint.contains("float rock = max(look_rock_weight(world_normal, smooth_up, position.xz), cliff);")
 		and paint.contains("\tstone = cliff;\n")
 		and not paint.contains("stone = rock * look_rock_stone")
 		and not paint.contains("look_rock_mottle"),
@@ -668,10 +786,10 @@ func _check_shader_text() -> void:
 		var road_names := _uniform_names(road_shader)
 		_expect("look_rock_metres" in road_names and "road_look_rock_metres" in road_names,
 			"the composed road ground shader parses with the rock layer in both halves")
-	_expect(paint.contains("return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0, 1.0e6);"),
+	_expect(paint.contains("return look_paint_rock(albedo, reference, vertex_colour, xz, world_normal, 0.0, 0.0, 1.0e6, 1.0);"),
 		"look_paint (the biome blend's splice) is look_paint_rock without rock or stone")
 	_expect(paint.contains("float verge_green = look_green(reference) * (1.0 - stone);")
-		and surface.contains("look_rock_sample.a, look_stone, look_ground_height);"),
+		and surface.contains("look_rock_sample.a, look_stone, look_ground_height, look_smooth_up);"),
 		"the paint takes the stone's share, not the rock's, out of the grass trims")
 	_expect(paint.contains("float level = smoothstep(look_slope_up.y, look_slope_up.x, up) * (1.0 - stone);"),
 		"stone takes the slope shade of the cliff it is part of, not its own facet's level")
@@ -686,7 +804,7 @@ func _check_shader_text() -> void:
 		var names := _uniform_names(load(path) as Shader)
 		_expect("look_rock_metres" in names and "look_rock_texture" in names
 			and "look_rock_grain" in names and "look_rock_stone_up" in names
-			and "look_rock_stone_flat" in names
+			and "look_rock_stone_flat" in names and "look_rock_stone_sheer" in names
 			and "look_rock_moss_hue" in names and not "look_rock_mottle" in names,
 			"%s declares the rock layer" % path.get_file())
 
