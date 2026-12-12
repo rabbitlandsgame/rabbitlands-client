@@ -89,6 +89,54 @@ func _run() -> void:
 		and LookBorders.neighbours_of("v2_east").is_empty(),
 		"a region of another continent frame on the same ground borders nothing there")
 
+	# --- An exact border's open end, and a chunk's cut-off piece of it ------
+	# Three continent-v2 regions meet at a peak (100, 70): north's border
+	# with south-west rises to it and its border with south-east falls from
+	# it. Past the peak, north's ground lies on the wrong side of the rising
+	# border's line, which said "inside south-west" for all of it (map audit
+	# 2026-12-12: Boarsend, Ravenhead and others took a neighbour's whole look
+	# out to the edge of a chunk, a hard straight step at its seam).
+	var v2 := "continent-v2"
+	LookBorders.define({
+		"north": [[0, 50], [100, 70], [200, 50], [200, 100], [0, 100]],
+		"south_west": [[0, 0], [100, 0], [100, 70], [0, 50]],
+		"south_east": [[100, 0], [200, 0], [200, 50], [100, 70]],
+	}, {"north": v2, "south_west": v2, "south_east": v2})
+	var chunk := Rect2(120, 55, 46, 45)
+	var north := LookBorders.near("north", chunk, feather)
+	_expect((north.neighbours as PackedStringArray).has("south_west"),
+		"a chunk near the peak is handed the end of the rising border")
+	_expect(_named(Vector2(160, 70), north, "south_west") < 0.0001,
+		"a neighbour a feather or more from its nearest segment takes nothing (%.3f)"
+		% _named(Vector2(160, 70), north, "south_west"))
+	var near_peak := LookBorders.near("north", Rect2(110, 60, 10, 10), feather)
+	var past_end := _named(Vector2(115, 68), near_peak, "south_west")
+	_expect(past_end > 0.0 and past_end < 0.5,
+		"past an open end of the border its own region's side holds (%.3f)" % past_end)
+	worst = 0.0
+	for x: float in range(121, 166, 4):
+		for z: float in range(56, 100, 4):
+			var here := Vector2(x, z)
+			if not Geometry2D.is_point_in_polygon(here, LookBorders._polygons["north"]):
+				continue
+			var own_pick := LookBorders.near("north", Rect2(here, Vector2.ZERO), feather)
+			for name: String in ["south_west", "south_east"]:
+				worst = maxf(worst, absf(_named(here, north, name) - _named(here, own_pick, name)))
+	_expect(worst < 0.0001, "a chunk's pixels take what each would pick for itself (worst %.5f)"
+		% worst)
+	var south_west := LookBorders.near("south_west", Rect2(30, 30, 40, 40), feather)
+	north = LookBorders.near("north", Rect2(30, 30, 40, 40), feather)
+	worst = 0.0
+	for along: float in [0.2, 0.5, 0.8]:
+		var on_line := Vector2(0, 50).lerp(Vector2(100, 70), along)
+		var up := Vector2(-20, 100).normalized()
+		for offset: float in [-15.0, -5.0, 5.0, 15.0]:
+			var here := on_line + up * offset
+			worst = maxf(worst, absf(_named(here, north, "south_west")
+				+ _named(here, south_west, "north") - 1.0))
+	_expect(worst < 0.0001, "an exact border still blends the same from both sides (worst %.5f)"
+		% worst)
+
 	# --- The continent's own regions ----------------------------------------
 	LookBorders.reload()
 	var neighbours := LookBorders.neighbours_of("four_gates")
@@ -101,6 +149,7 @@ func _run() -> void:
 	_expect(LookBorders.neighbours_of("lantern_reach").is_empty(),
 		"Lantern Reach, an island off the continent, borders nothing")
 	_test_partition_borders()
+	_test_chunk_agreement()
 
 	print("test_look_borders: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(1 if failures > 0 else 0)
@@ -191,6 +240,60 @@ func _test_partition_borders() -> void:
 		_expect(LookBorders.neighbours_of(retired).is_empty(), "retired %s has no active Look borders" % retired)
 
 
+## On the continent-v2 isles, every chunk-sized piece of ground near a border
+## gives each of its points the weights that point would pick for itself
+## (map audit 2026-12-12: a chunk handed a cut-off piece of a border gave its
+## far pixels a whole neighbour, a hard straight step at the chunk's seam).
+func _test_chunk_agreement() -> void:
+	var feather := LookProfile.BORDER_FEATHER_METRES
+	var size := 46.0
+	var step := 6.0
+	var isles := 0
+	var points := 0
+	var worst := 0.0
+	var worst_at := ""
+	for id: String in LookBorders._components:
+		if str(LookBorders._frames.get(id, "")) != "continent-v2":
+			continue
+		isles += 1
+		var rings: Array = LookBorders._components[id]
+		var box := Rect2((rings[0] as PackedVector2Array)[0], Vector2.ZERO)
+		for ring: PackedVector2Array in rings:
+			for point: Vector2 in ring:
+				box = box.expand(point)
+		var x := box.position.x
+		while x < box.end.x:
+			var z := box.position.y
+			while z < box.end.y:
+				var chunk := Rect2(x, z, size, size)
+				var selection := LookBorders.near(id, chunk, feather)
+				var names: PackedStringArray = selection.neighbours
+				if not names.is_empty():
+					var px := x + step * 0.5
+					while px < chunk.end.x:
+						var pz := z + step * 0.5
+						while pz < chunk.end.y:
+							var here := Vector2(px, pz)
+							var inside := false
+							for ring: PackedVector2Array in rings:
+								inside = inside or Geometry2D.is_point_in_polygon(here, ring)
+							if inside:
+								points += 1
+								var own_pick := LookBorders.near(id, Rect2(here, Vector2.ZERO), feather)
+								for name: String in names:
+									var gap := absf(_named(here, selection, name) - _named(here, own_pick, name))
+									if gap > worst:
+										worst = gap
+										worst_at = "%s at %s (%s)" % [id, here, name]
+							pz += step
+						px += step
+				z += size
+			x += size
+	_expect(isles > 0 and points > 0 and worst < 0.0001,
+		"each isle's chunks give their points the border weights each would pick (%d isles, %d points, worst %.4f %s)"
+		% [isles, points, worst, worst_at])
+
+
 func _directed_edge_key(a: Vector2, b: Vector2) -> String:
 	return "%.3f,%.3f/%.3f,%.3f" % [a.x, a.y, b.x, b.y]
 
@@ -227,6 +330,12 @@ func _shared_edges(first: Array, second: Array) -> PackedStringArray:
 	result.sort()
 	return result
 
+
+## How much of neighbour `name` the look takes at `xz` from `selection`.
+func _named(xz: Vector2, selection: Dictionary, name: String) -> float:
+	var at := (selection.get("neighbours", PackedStringArray()) as PackedStringArray).find(name)
+	var weights := LookBorders.weights(xz, selection)
+	return weights[at] if at >= 0 and at < weights.size() else 0.0
 
 ## How much of the (one) neighbour `selection` holds the look takes at `xz`.
 func _weight(xz: Vector2, selection: Dictionary) -> float:

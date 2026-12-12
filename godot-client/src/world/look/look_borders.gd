@@ -33,6 +33,12 @@ extends RefCounted
 ## first use, on whichever thread paints first, behind a lock.
 
 const REGISTRY_PATH := "res://data/maps/registry.json"
+## What a selection's `slots` carry (`near`, `weights`, the paint's
+## look_border_weights): the neighbour's index in the low two bits, and
+## whether the border is an exact one (the continent-v2 partition's shared
+## polygon edges, which the isles' meshes end on).
+const SLOT_MASK := 3
+const SLOT_EXACT := 4
 const OWNERSHIP_GEOMETRY := preload("res://addons/map_authoring_workspace/ownership_geometry.gd")
 
 static var _mutex := Mutex.new()
@@ -55,6 +61,7 @@ static var _borders: Dictionary = {}
 ## more) and LookProfile.BORDER_NEIGHBOURS_MAX neighbours.
 ##   segments  PackedVector4Array, oriented with `region` on the left
 ##   slots     PackedFloat32Array, the index into `neighbours` of each segment
+##             (SLOT_MASK), plus SLOT_EXACT on an exact border (see `weights`)
 ##   neighbours PackedStringArray
 ## Empty arrays away from every border, and off the continent.
 static func near(region: String, rect: Rect2, margin: float) -> Dictionary:
@@ -71,6 +78,7 @@ static func near(region: String, rect: Rect2, margin: float) -> Dictionary:
 	var found: Array[Dictionary] = []
 	for border: Dictionary in borders:
 		var neighbour := String(border.neighbour)
+		var exact := SLOT_EXACT if bool(border.get("exact", false)) else 0
 		for segment: Vector4 in (border.segments as PackedVector4Array):
 			var a := Vector2(segment.x, segment.y)
 			var b := Vector2(segment.z, segment.w)
@@ -78,7 +86,7 @@ static func near(region: String, rect: Rect2, margin: float) -> Dictionary:
 			if not box.grow(0.01).intersects(area):
 				continue
 			found.append({"segment": segment, "neighbour": neighbour,
-				"distance": _distance(centre, a, b)})
+				"distance": _distance(centre, a, b), "flags": exact})
 	if found.is_empty():
 		return result
 	found.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
@@ -99,7 +107,7 @@ static func near(region: String, rect: Rect2, margin: float) -> Dictionary:
 			neighbours.append(neighbour)
 			slot = neighbours.size() - 1
 		segments.append(entry.segment)
-		slots.append(float(slot))
+		slots.append(float(slot | int(entry.flags)))
 	result.segments = segments
 	result.slots = slots
 	result.neighbours = neighbours
@@ -109,6 +117,21 @@ static func near(region: String, rect: Rect2, margin: float) -> Dictionary:
 ## `xz`, as the paint shader works it out (look_border_weights): per
 ## neighbour, 1 - smoothstep(-feather, feather, signed distance to its
 ## border), scaled down together when they add up to more than 1.
+##
+## The side is the nearest segment's, except on an exact border, whose
+## region's meshes end on it: there a point whose nearest point is a
+## segment's end is on its own region's side, and a neighbour whose nearest
+## segment is a feather or more away takes nothing. A region's ground can be
+## nearest a segment's end only past the border's open end (the coast, or a
+## third region's border) or in the corner where the border turns away from
+## it; the end segment's line says nothing about the first, and the two
+## segments at the corner disagree about the second, so the side went with
+## whichever came first in the material's list. And a material is handed
+## only the segments near its own meshes, so a pixel far from them found its
+## nearest among a cut-off piece of the border, often on the wrong side of
+## its line. Either way a chunk took the whole neighbour out to its edge, a
+## hard straight step at its seam (Boarsend, Ravenhead, Landfall,
+## Hearthcroft, Greenlight, Reedfall; map audit 2026-12-12).
 static func weights(xz: Vector2, selection: Dictionary,
 		feather := LookProfile.BORDER_FEATHER_METRES) -> PackedFloat32Array:
 	var neighbours: PackedStringArray = selection.get("neighbours", PackedStringArray())
@@ -118,8 +141,10 @@ static func weights(xz: Vector2, selection: Dictionary,
 		return result
 	var best := PackedFloat32Array()
 	var side := PackedFloat32Array()
+	var exact := PackedByteArray()
 	best.resize(neighbours.size())
 	side.resize(neighbours.size())
+	exact.resize(neighbours.size())
 	best.fill(INF)
 	side.fill(1.0)
 	var segments: PackedVector4Array = selection.segments
@@ -127,15 +152,23 @@ static func weights(xz: Vector2, selection: Dictionary,
 	for index: int in segments.size():
 		var segment := segments[index]
 		var a := Vector2(segment.x, segment.y)
-		var b := Vector2(segment.z, segment.w)
-		var slot := int(slots[index])
-		var distance := _distance(xz, a, b)
+		var ab := Vector2(segment.z, segment.w) - a
+		var ap := xz - a
+		var code := int(slots[index] + 0.5)
+		var slot := code & SLOT_MASK
+		if slot >= neighbours.size():
+			continue
+		var t := clampf(ap.dot(ab) / maxf(ab.dot(ab), 0.000001), 0.0, 1.0)
+		var distance := (ap - ab * t).length()
+		if code & SLOT_EXACT:
+			exact[slot] = 1
 		if distance < best[slot]:
 			best[slot] = distance
-			side[slot] = 1.0 if (b - a).cross(xz - a) >= 0.0 else -1.0
+			var own_end := (code & SLOT_EXACT) != 0 and (t <= 0.0 or t >= 1.0)
+			side[slot] = 1.0 if own_end or ab.cross(ap) >= 0.0 else -1.0
 	var total := 0.0
 	for slot: int in neighbours.size():
-		if best[slot] == INF:
+		if best[slot] == INF or (exact[slot] == 1 and best[slot] >= feather):
 			continue
 		result[slot] = 1.0 - smoothstep(-feather, feather, side[slot] * best[slot])
 		total += result[slot]
@@ -366,8 +399,8 @@ static func _build_exact_components() -> void:
 							own.append(Vector4(start.x,start.y,finish.x,finish.y))
 							theirs.append(Vector4(finish.x,finish.y,start.x,start.y))
 			if not own.is_empty():
-				(_borders[first] as Array).append({"neighbour":second,"segments":own})
-				(_borders[second] as Array).append({"neighbour":first,"segments":theirs})
+				(_borders[first] as Array).append({"neighbour":second,"segments":own,"exact":true})
+				(_borders[second] as Array).append({"neighbour":first,"segments":theirs,"exact":true})
 
 static func _key(point: Vector2) -> Vector2i:
 	return Vector2i(roundi(point.x * 2.0), roundi(point.y * 2.0))

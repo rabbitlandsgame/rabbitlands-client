@@ -896,9 +896,16 @@ float look_paving_at(vec2 xz) {
 // distance to its border, positive on this region's side), scaled down
 // together where they add up to more than 1. The neighbour's own material
 // sees the same segments reversed, so the two meet exactly (LookBorders).
+// look_border_neighbour carries the neighbour's index in its low two bits
+// and 4 on an exact border, where a point nearest a segment's end is on this
+// region's side and a neighbour a feather or more away takes nothing
+// (LookBorders.weights: past an open end, in a corner turning away, or from
+// a cut-off piece of the border, a chunk's pixels otherwise took the whole
+// neighbour out to the chunk's edge, a step at its seam).
 vec4 look_border_weights(vec2 xz) {
 	float best[4] = float[4](1e9, 1e9, 1e9, 1e9);
 	float side[4] = float[4](1.0, 1.0, 1.0, 1.0);
+	float exact[4] = float[4](0.0, 0.0, 0.0, 0.0);
 	for (int index = 0; index < 32; index++) {
 		if (index >= look_border_count) {
 			break;
@@ -909,15 +916,21 @@ vec4 look_border_weights(vec2 xz) {
 		vec2 ap = xz - a;
 		float t = clamp(dot(ap, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);
 		float gap = length(ap - ab * t);
-		int slot = clamp(int(look_border_neighbour[index] + 0.5), 0, 3);
+		int code = int(look_border_neighbour[index] + 0.5);
+		int slot = clamp(code & 3, 0, 3);
+		bool exact_border = (code & 4) != 0;
+		if (exact_border) {
+			exact[slot] = 1.0;
+		}
 		if (gap < best[slot]) {
 			best[slot] = gap;
-			side[slot] = (ab.x * ap.y - ab.y * ap.x) >= 0.0 ? 1.0 : -1.0;
+			bool own_end = exact_border && (t <= 0.0 || t >= 1.0);
+			side[slot] = (own_end || (ab.x * ap.y - ab.y * ap.x) >= 0.0) ? 1.0 : -1.0;
 		}
 	}
 	float taken[4] = float[4](0.0, 0.0, 0.0, 0.0);
 	for (int slot = 0; slot < 4; slot++) {
-		if (best[slot] < 1e8) {
+		if (best[slot] < 1e8 && (exact[slot] < 0.5 || best[slot] < look_border_feather)) {
 			taken[slot] = 1.0 - smoothstep(-look_border_feather, look_border_feather,
 				side[slot] * best[slot]);
 		}
