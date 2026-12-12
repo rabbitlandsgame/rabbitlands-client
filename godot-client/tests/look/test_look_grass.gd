@@ -198,8 +198,10 @@ func _run() -> void:
 	var on_stones := true
 	var under_paint := true
 	var wander := Vector2(1.0, 0.0)
-	for step: int in 400:
-		var xz := Vector2(float(step % 20) * 2.3 - 604.0, float(step / 20) * 1.9 + 822.0)
+	# 92 x 76 m: enough lobes that the range does not hang on where the noise's
+	# extremes happen to fall (46 x 38 m reached 0.63 once the hash changed).
+	for step: int in 1600:
+		var xz := Vector2(float(step % 40) * 2.3 - 604.0, float(step / 40) * 1.9 + 822.0)
 		on_stones = on_stones and LookGrassBeds.paving_share(0.6, xz) == 0.0
 		for coverage: float in [0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.3]:
 			if _paint_coverage(coverage, xz) > 0.0 and LookGrassBeds.paving_share(coverage, xz) > 0.0:

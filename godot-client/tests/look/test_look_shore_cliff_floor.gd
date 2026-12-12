@@ -711,6 +711,24 @@ func _check_rock_shader_text() -> void:
 	var layer_at := surface.find("look_rock_layer(albedo, reference, texel_mean, look_rock_tint, world_normal,")
 	_expect(vertex_at > 0 and layer_at > vertex_at,
 		"the rock is laid over the albedo after the vertex colour that would green it")
+	# Map audit 2026-12-12: the ground's value noise hashes its integer cell, as
+	# the water's does. The float hash stepped along cell lines at continent
+	# coordinates, and the forest floor it cuts drew ruled 8-15 m blocks.
+	_expect(paint.contains("float look_hash(ivec2 cell) {")
+		and paint.contains("uint h = (uint(cell.x) * 1597334677u) ^ (uint(cell.y) * 3812015801u);")
+		and paint.contains("look_hash(cell + ivec2(1, 1))")
+		and not paint.contains("fract(vec3(p.xyx) * 0.1031)"),
+		"the ground noise hashes integer lattice cells, never a float product")
+	# The grass beds' CPU mirror gives the shader's corner values bit for bit:
+	# the expected 24-bit values are the shader's uint arithmetic worked in
+	# 32-bit Python, continent-scale and negative cells included.
+	var corners_ok := true
+	var expected := {Vector2i(0, 0): 0, Vector2i(1, 0): 1327613, Vector2i(-1, -1): 4859902,
+		Vector2i(4135, 7021): 3858928, Vector2i(-2048, 9000): 10382840}
+	for cell: Vector2i in expected:
+		corners_ok = corners_ok and LookGrassBeds.paint_hash(cell.x, cell.y) \
+			== float(expected[cell]) / 16777216.0
+	_expect(corners_ok, "the grass beds' paint hash matches the shader's integer hash bit for bit")
 
 # --- The forest floor ---------------------------------------------------------
 
@@ -757,23 +775,10 @@ func _check_forest_floor_selection() -> void:
 	_expect(LookProfile.FOREST_FLOOR_RIM.x < 0.4 and LookProfile.PATCH_RIM.x > 0.4,
 		"the forest floor's cut sits under its 0.4 interior; PATCH_RIM's sat over it")
 
-func _hash(p: Vector2) -> float:
-	var p3 := Vector3(p.x, p.y, p.x) * 0.1031
-	p3 = Vector3(p3.x - floorf(p3.x), p3.y - floorf(p3.y), p3.z - floorf(p3.z))
-	var d := p3.dot(Vector3(p3.y, p3.z, p3.x) + Vector3.ONE * 33.33)
-	p3 += Vector3.ONE * d
-	var v := (p3.x + p3.y) * p3.z
-	return v - floorf(v)
-
+## The ground paint's look_value_noise (its integer lattice hash), as the
+## grass beds mirror it bit for bit.
 func _noise(p: Vector2) -> float:
-	var cell := Vector2(floorf(p.x), floorf(p.y))
-	var f := p - cell
-	var u := f * f * (Vector2.ONE * 3.0 - 2.0 * f)
-	var a := _hash(cell)
-	var b := _hash(cell + Vector2(1.0, 0.0))
-	var c := _hash(cell + Vector2(0.0, 1.0))
-	var d := _hash(cell + Vector2(1.0, 1.0))
-	return lerpf(lerpf(a, b, u.x), lerpf(c, d, u.x), u.y)
+	return LookGrassBeds.paint_noise(p)
 
 ## The coverage painted_ground_surface.gdshaderinc cuts a patch's vertex
 ## alpha to, as GDScript, with the texture's grain as a value noise of about

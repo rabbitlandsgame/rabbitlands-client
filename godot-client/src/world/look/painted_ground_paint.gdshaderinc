@@ -241,22 +241,33 @@ float look_luma(vec3 colour) {
 	return dot(colour, vec3(0.2126, 0.7152, 0.0722));
 }
 
-// Dave Hoskins' sine-free hash: stable at continent coordinates in the
-// thousands of metres, where fract(sin()) bands.
-float look_hash(vec2 p) {
-	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-	p3 += dot(p3, p3.yzx + 33.33);
-	return fract((p3.x + p3.y) * p3.z);
+// A lattice corner's value in [0, 1), from its integer cell alone: integer
+// arithmetic, so every fragment that reaches a corner (from either side of a
+// cell's edge) gets the same bits at any coordinate, as continent_water_hash.
+// The float hash it replaces (fract(p * 0.1031)...) was chaotic at continent-
+// scale cells: one rounding of `cell + offset` moved it by up to 0.5, so the
+// noise stepped along cell lines, and a forest floor, whose coverage the
+// noise decides, drew 8-15 m blocks with ruled edges (Pinebrow, Boarsend,
+// Brambleshaw; map audit 2026-12-12).
+float look_hash(ivec2 cell) {
+	uint h = (uint(cell.x) * 1597334677u) ^ (uint(cell.y) * 3812015801u);
+	h ^= h >> 16u;
+	h *= 2246822519u;
+	h ^= h >> 13u;
+	h *= 3266489917u;
+	h ^= h >> 16u;
+	return float(h >> 8u) / 16777216.0;
 }
 
 float look_value_noise(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 f = fract(p);
+	vec2 corner = floor(p);
+	vec2 f = p - corner;
+	ivec2 cell = ivec2(corner);
 	vec2 u = f * f * (3.0 - 2.0 * f);
 	float a = look_hash(cell);
-	float b = look_hash(cell + vec2(1.0, 0.0));
-	float c = look_hash(cell + vec2(0.0, 1.0));
-	float d = look_hash(cell + vec2(1.0, 1.0));
+	float b = look_hash(cell + ivec2(1, 0));
+	float c = look_hash(cell + ivec2(0, 1));
+	float d = look_hash(cell + ivec2(1, 1));
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 

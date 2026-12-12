@@ -1421,26 +1421,34 @@ static func ground_mottle(xz: Vector2) -> Color:
 			pow(maxf(mottle.b, 0.0), encode))
 	return mottle
 
-## The paint's value noise (look_value_noise): Dave Hoskins' hash on the
-## lattice, smoothly interpolated. Matches the shader to within its float
-## precision.
+## The paint's value noise (look_value_noise): an integer hash of each
+## lattice corner, smoothly interpolated. The corners match the shader bit for
+## bit at any coordinate.
 static func paint_noise(p: Vector2) -> float:
-	var cell := p.floor()
-	var f := p - cell
+	var corner := p.floor()
+	var f := p - corner
 	var u := f * f * (Vector2(3.0, 3.0) - 2.0 * f)
-	var a := paint_hash(cell)
-	var b := paint_hash(cell + Vector2(1.0, 0.0))
-	var c := paint_hash(cell + Vector2(0.0, 1.0))
-	var d := paint_hash(cell + Vector2(1.0, 1.0))
+	var x := int(corner.x)
+	var y := int(corner.y)
+	var a := paint_hash(x, y)
+	var b := paint_hash(x + 1, y)
+	var c := paint_hash(x, y + 1)
+	var d := paint_hash(x + 1, y + 1)
 	return lerpf(lerpf(a, b, u.x), lerpf(c, d, u.x), u.y)
 
-## The paint's look_hash.
-static func paint_hash(p: Vector2) -> float:
-	var p3 := Vector3(fposmod(p.x * 0.1031, 1.0), fposmod(p.y * 0.1031, 1.0),
-		fposmod(p.x * 0.1031, 1.0))
-	var lift := p3.dot(Vector3(p3.y + 33.33, p3.z + 33.33, p3.x + 33.33))
-	p3 += Vector3(lift, lift, lift)
-	return fposmod((p3.x + p3.y) * p3.z, 1.0)
+## The paint's look_hash, bit for bit (32-bit unsigned arithmetic).
+static func paint_hash(x: int, y: int) -> float:
+	var h := _mul32(x & 0xFFFFFFFF, 1597334677) ^ _mul32(y & 0xFFFFFFFF, 3812015801)
+	h ^= h >> 16
+	h = _mul32(h, 2246822519)
+	h ^= h >> 13
+	h = _mul32(h, 3266489917)
+	h ^= h >> 16
+	return float(h >> 8) / 16777216.0
+
+## The low 32 bits of a * b for a, b below 2^32, without overflowing an int.
+static func _mul32(a: int, b: int) -> int:
+	return (a * (b & 0xFFFF) + (((a * (b >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
 
 ## Fills the MultiMeshes from the tiles nearest the focus until the budget.
 func _assemble(now: int) -> void:
