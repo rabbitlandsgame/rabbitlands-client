@@ -199,11 +199,15 @@ func _check_selection() -> void:
 		and is_equal_approx(float(painted_terrain.get_shader_parameter(&"look_rock_moss_hue")),
 			LookProfile.ROCK_FACE_MOSS_HUE),
 		"opaque terrain takes the stone's thresholds and the moss's hue share")
-	# Map audit 2026-12-12: the stone is cut at a wandering threshold, not
-	# faded (a faded brink drew grass over grey stone as a see-through sheet).
+	# Map audit 2026-12-12: where its region asks (`ground.rock_face_stone_cut`,
+	# Landfall), the stone is cut at a wandering threshold, not faded (a faded
+	# brink drew grass over grey stone as a see-through sheet); elsewhere
+	# (Four Gates) it keeps its fade.
 	var cut_text := FileAccess.get_file_as_string("res://src/world/look/painted_ground_paint.gdshaderinc")
+	var plain_cut: Variant = plain_terrain.get_shader_parameter(&"look_rock_stone_cut") if plain_terrain != null else null
 	_expect(painted_terrain != null
 		and painted_terrain.get_shader_parameter(&"look_rock_stone_cut") == LookProfile.ROCK_FACE_STONE_CUT
+		and plain_cut is Vector4 and (plain_cut as Vector4).x == 0.0
 		and LookProfile.ROCK_FACE_STONE_CUT.x > 0.0 and LookProfile.ROCK_FACE_STONE_CUT.x < 0.15
 		and cut_text.contains("uniform vec4 look_rock_stone_cut = vec4(0.0);")
 		and cut_text.contains("0.1 + look_rock_stone_cut.x, 0.9 - look_rock_stone_cut.x);")

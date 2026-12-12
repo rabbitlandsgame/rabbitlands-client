@@ -185,13 +185,12 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = look_debug_colour(reference, vertex_colour, look_ground_xz);
 		if (look_debug == 5) {
-			// The rock layer (map audit 2026-12-12): red how partial the rock
-			// is (brightest at a half, a fade), green the stone, blue stone
-			// the level-facet rule refused.
-			float smooth_stone = look_rock_stone(look_smooth_up, look_ground_xz);
-			float partial = look_rock_sample.a;
-			EMISSION = vec3(4.0 * partial * (1.0 - partial), look_stone * 0.6,
-				max(smooth_stone - look_stone, 0.0)) * 0.6;
+			// The rock layer (map audit 2026-12-12): red the rock's cover of
+			// the ground as drawn, green the mossy rock's cover by slope
+			// alone, blue the stone's share before any cut.
+			EMISSION = vec3(look_rock_sample.a,
+				look_rock_weight(world_normal, look_smooth_up, look_ground_xz),
+				look_rock_stone_share(world_normal, look_smooth_up, look_ground_xz)) * 0.6;
 		}
 	} else {
 		ALBEDO = look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,

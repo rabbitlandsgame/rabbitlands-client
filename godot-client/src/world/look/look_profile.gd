@@ -1019,6 +1019,14 @@ const ROCK_FACE_BANK := 0.6
 ## it (bright planes stay stone, dark joints give way first). The mossy rock
 ## of a bank keeps its fade: it is the ground's own colour, and cut it drew
 ## the facets' edges as steps. x 0: the fade as before.
+## A region's choice (`ground.rock_face_stone_cut` 1; off by default): judged
+## on front-on views of every isle's cliffs it cleared the sheet where a
+## narrow moss rim rings the stone (Hornmere, Hearthcroft, Landfall,
+## Coilmere), but where a whole face sits at a partial share (Brambleshaw,
+## Boarsend, Greenlight, Warrenmead, Ringholm) any threshold drew cream or
+## grey islands and bands across it. A cut gated by how fast the share
+## changes would tell the two apart, but on these meshes that rate is constant
+## per triangle and would draw the triangles.
 const ROCK_FACE_STONE_CUT := Vector4(0.07, 0.7, 5.0, 0.25)
 ## The base ground's own texture on a facet steeper than about 35 degrees
 ## (up component GROUND_STEEP_SIDE.x, whole from .y at about 53) is mapped
@@ -1341,8 +1349,9 @@ const BORDER_NEIGHBOURS_MAX := 4
 ## =2 its weights (path red, yard green, pale blue) and =3 its reference
 ## luminance in steps (above 0.08, 0.12, 0.2), for checking what a metric box
 ## is measuring and what the shader sees. =4 the isle-border weights, =5 the
-## rock layer: red how partial the rock is (brightest at half: a fade), green
-## the stone, blue stone the level-facet rule refused.
+## rock layer: red the rock's cover of the ground as drawn, green the mossy
+## rock's cover by slope alone, blue the stone's share before any cut (yellow:
+## mossy rock, white: stone).
 const GROUND_DEBUG_VARIABLE := "ELORIA_LOOK_GROUND_DEBUG"
 
 # --- Foliage and fade (layer L3) ---------------------------------------------
@@ -2340,7 +2349,7 @@ const REGION_SECTIONS := {
 		"verge_grass_red", "paint_textures", "paint_bare_textures", "paint_all", "paint_all_value",
 		"paint_all_shore", "paint_all_shore_from", "paint_all_keep", "paint_steep",
 		"paint_tint", "rock_face_metres",
-		"rock_face_own", "rock_face_colour", "rock_face_stone_from"],
+		"rock_face_own", "rock_face_colour", "rock_face_stone_from", "rock_face_stone_cut"],
 	"grass": ["root", "tip", "value", "layers", "open", "meadow", "open_green", "flowers"],
 	"sky": ["top", "horizon", "paint", "clear", "haze_warmth", "zenith_depth", "gradient_power",
 		"haze_height", "haze_value_max", "haze_density", "haze_zenith", "horizon_zenith",
