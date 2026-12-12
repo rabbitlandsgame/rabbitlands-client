@@ -705,6 +705,50 @@ float look_rock_stone_share(vec3 world_normal, float smooth_up, vec2 xz) {
 	return stone;
 }
 
+// The ground's own texture on a steep facet (LookProfile.GROUND_STEEP_SIDE):
+// from look_steep_side.x of the facet's up component, whole at .y, it is
+// mapped from the side as well as from above. Mapped from above alone, a
+// facet steeper than the ground around it (a mesa's rim, a terrace's riser:
+// steep facets whose smoothed slope stays under the rock band) drew it
+// streaked down the slope (map audit 2026-12-12: Landfall's mesa,
+// Hearthcroft's terraces). Only on ground that carries its smoothed slope
+// (the base ground, mapped from above at a scale the derivatives give), and
+// only where the rock layer runs. The gradients are taken before any test.
+uniform vec2 look_steep_side = vec2(0.0);
+vec4 look_steep_texel(sampler2D source, vec4 texel, vec2 uv, vec3 position, vec3 world_normal,
+		float smooth_up) {
+	vec2 uv_dx = dFdx(uv);
+	vec2 uv_dy = dFdy(uv);
+	vec3 p_dx = dFdx(position);
+	vec3 p_dy = dFdy(position);
+	if (look_steep_side.x <= 0.0 || smooth_up > 0.998 || look_rock_repeat() <= 0.0) {
+		return texel;
+	}
+	float side = 1.0 - smoothstep(look_steep_side.y, look_steep_side.x, abs(world_normal.y));
+	if (side <= 0.0) {
+		return texel;
+	}
+	// The texture's repeat as laid (uv = k * xz + offset), from the same
+	// pixel's steps in uv and in metres.
+	float k = sqrt((dot(uv_dx, uv_dx) + dot(uv_dy, uv_dy))
+		/ max(dot(p_dx.xz, p_dx.xz) + dot(p_dy.xz, p_dy.xz), 0.0000000001));
+	vec2 sides = pow(abs(world_normal.xz), vec2(4.0));
+	sides /= max(sides.x + sides.y, 0.0001);
+	vec4 face = vec4(0.0);
+	float taken = 0.0;
+	if (sides.x > 0.01) {
+		face += sides.x * textureGrad(source, k * vec2(position.z, -position.y),
+			k * vec2(p_dx.z, -p_dx.y), k * vec2(p_dy.z, -p_dy.y));
+		taken += sides.x;
+	}
+	if (sides.y > 0.01) {
+		face += sides.y * textureGrad(source, k * vec2(position.x, -position.y) + vec2(0.37, 0.61),
+			k * vec2(p_dx.x, -p_dx.y), k * vec2(p_dy.x, -p_dy.y));
+		taken += sides.y;
+	}
+	return mix(texel, face / max(taken, 0.0001), side);
+}
+
 // One sample of the rock face in its side projections: each by how far the
 // face points along its axis (`sides`, summing to 1), with the gradients
 // its caller took where the whole quad runs.

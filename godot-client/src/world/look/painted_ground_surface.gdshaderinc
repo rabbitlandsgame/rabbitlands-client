@@ -143,6 +143,16 @@ void fragment() {
 		texel = vec4(mix(recoloured, own_hue, look_class_hue), detail.a);
 	}
 	vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	// The ground's smoothed up component (the opaque base ground's vertex
+	// alpha; 1: none) and its continent height (the world height less the
+	// wrapper's translation), for the rock layer and the steep facets.
+	float look_smooth_up = use_vertex_alpha ? 1.0 : COLOR.a;
+	float look_ground_height = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - MODEL_MATRIX[3].y;
+	// A steep facet's texture mapped from the side too (look_steep_texel).
+	if (look_class_metres <= 0.0) {
+		texel = look_steep_texel(albedo_texture, texel, UV,
+			vec3(look_ground_xz.x, look_ground_height, look_ground_xz.y), world_normal, look_smooth_up);
+	}
 	vec3 albedo = texel.rgb * albedo_color.rgb;
 	vec3 vertex_colour = COLOR.rgb;
 	if (vertex_albedo_srgb) {
@@ -166,11 +176,8 @@ void fragment() {
 	// it never stops on a facet's edge). What is a cliff comes from the
 	// ground's smoothed up component, which the exporter carries in the opaque
 	// base ground's vertex alpha (1: none; a blended surface's alpha is its
-	// coverage). The continent height is the world height less the wrapper's
-	// translation.
+	// coverage).
 	float look_stone = 0.0;
-	float look_smooth_up = use_vertex_alpha ? 1.0 : COLOR.a;
-	float look_ground_height = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - MODEL_MATRIX[3].y;
 	vec4 look_rock_sample = look_rock_layer(albedo, reference, texel_mean, look_rock_tint, world_normal,
 		look_smooth_up, vec3(look_ground_xz.x, look_ground_height, look_ground_xz.y), look_stone);
 	albedo = look_rock_sample.rgb;

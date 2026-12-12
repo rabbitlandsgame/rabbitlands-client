@@ -210,6 +210,19 @@ func _check_selection() -> void:
 		and cut_text.contains("cliff = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);")
 		and cut_text.find("cliff = smoothstep(threshold") < cut_text.find("stone = cliff;"),
 		"opaque terrain cuts the stone at a wandering threshold before it is drawn")
+	# Map audit 2026-12-12: a steep facet's own texture is mapped from the side
+	# too (from above alone it streaked down a mesa's rim and terrace risers),
+	# before the albedo is taken from it, on ground carrying its smoothed slope.
+	var surface_text := FileAccess.get_file_as_string("res://src/world/look/painted_ground_surface.gdshaderinc")
+	_expect(painted_terrain != null
+		and painted_terrain.get_shader_parameter(&"look_steep_side") == LookProfile.GROUND_STEEP_SIDE
+		and LookProfile.GROUND_STEEP_SIDE.x > LookProfile.GROUND_STEEP_SIDE.y
+		and LookProfile.GROUND_STEEP_SIDE.y > LookProfile.ROCK_FACE_SHEER.y
+		and cut_text.contains("uniform vec2 look_steep_side = vec2(0.0);")
+		and cut_text.contains("smooth_up > 0.998 || look_rock_repeat() <= 0.0")
+		and surface_text.contains("texel = look_steep_texel(albedo_texture, texel, UV,")
+		and surface_text.find("texel = look_steep_texel(") < surface_text.find("vec3 albedo = texel.rgb * albedo_color.rgb;"),
+		"a steep facet of base ground takes its texture from the side as well")
 	# The face's second scale, drift, neutral cracks and calmer banks.
 	_expect(painted_terrain != null
 		and painted_terrain.get_shader_parameter(&"look_rock_broad") == LookProfile.ROCK_FACE_BROAD
@@ -763,8 +776,8 @@ func _check_shader_text() -> void:
 	for line: String in paint.split("\n"):
 		code.append(line.get_slice("//", 0))
 	var bare := "\n".join(code)
-	_expect(bare.count("look_rock_metres") == 2 and bare.count("look_rock_repeat()") == 4,
-		"look_rock_metres is read only through look_rock_repeat, which both rock functions and the relief call")
+	_expect(bare.count("look_rock_metres") == 2 and bare.count("look_rock_repeat()") == 5,
+		"look_rock_metres is read only through look_rock_repeat, which both rock functions, the relief and the steep facets' texture call")
 	_expect(surface.contains("look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,")
 		and surface.contains("look_rock_sample.a, look_stone, look_ground_height, look_smooth_up);")
 		and paint.contains("float up = look_ground_up(abs(world_normal.y), smooth_up);"),

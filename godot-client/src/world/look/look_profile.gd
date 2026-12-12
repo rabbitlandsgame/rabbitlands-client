@@ -1020,6 +1020,13 @@ const ROCK_FACE_BANK := 0.6
 ## of a bank keeps its fade: it is the ground's own colour, and cut it drew
 ## the facets' edges as steps. x 0: the fade as before.
 const ROCK_FACE_STONE_CUT := Vector4(0.07, 0.7, 5.0, 0.25)
+## The base ground's own texture on a facet steeper than about 35 degrees
+## (up component GROUND_STEEP_SIDE.x, whole from .y at about 53) is mapped
+## from the side as well as from above. Laid from above alone it streaked down
+## every facet steeper than the ground around it, where the smoothed slope
+## stays under the rock band: a mesa's rim, a terrace's riser (map audit
+## 2026-12-12). x 0: from above only.
+const GROUND_STEEP_SIDE := Vector2(0.82, 0.6)
 ## Stone in a colour of its own (`ground.rock_face_own`, `rock_face_colour`).
 ## Following the ground's luminance, the isles' cliffs drew dark cool grey
 ## (L 19-38 in frames) where the new cliff pieces' limestone is L 68 C 10 h 69

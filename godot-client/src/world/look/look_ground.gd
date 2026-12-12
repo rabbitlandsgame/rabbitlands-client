@@ -1198,6 +1198,7 @@ static func set_rock_face(painted: ShaderMaterial, region: String) -> void:
 	painted.set_shader_parameter(&"look_rock_plane", LookProfile.ROCK_FACE_PLANE)
 	painted.set_shader_parameter(&"look_rock_bank", LookProfile.ROCK_FACE_BANK)
 	painted.set_shader_parameter(&"look_rock_stone_cut", LookProfile.ROCK_FACE_STONE_CUT)
+	painted.set_shader_parameter(&"look_steep_side", LookProfile.GROUND_STEEP_SIDE)
 	# `ground.rock_face_own`, `rock_face_colour`: stone in a colour of its own
 	# (LookProfile.ROCK_FACE_OWN); black: the rock face's own mean colour.
 	painted.set_shader_parameter(&"look_rock_own", clampf(float(LookProfile.region_value(region,
