@@ -9,7 +9,7 @@
  },
  "graded": {
   "path": "base-colors-graded.rgba8",
-  "sha256": "5b2e1e88a098849ab88ded588d3d62fe72dc58f8b29a38c6400b587a2247ae0c",
+  "sha256": "753b11af576a1cbf7ad3f6a2289ec8d0544ed5d2e374e790b444e638a17263d2",
   "changedVertices": 164677
  },
  "gradeOnly": null,
@@ -413,5 +413,21 @@
    ],
    "about": "the isle rasters come from the Meshy continent model, whose vertex colours are stored ~3x brighter than the Landfall ground's"
   }
- }
+ },
+ "localPasses": [
+  {
+   "pass": "mfC-suncoil-west-teal-blend-2026-12-12",
+   "tool": "look-yardstick/agents/mfC (local, not in Git)",
+   "about": "West-coast teal grass (x -440..-355, z -195..-35) blended toward the isle's grass colour keeping 70 % of each vertex's variation (agents/mfC/teal.py); Coilmere's border band untouched, the blend fading in over 30 m from it.",
+   "changedVertices": 1658,
+   "before": {
+    "pass": "a3-2026-10-20",
+    "graded": {
+     "path": "base-colors-graded.rgba8",
+     "sha256": "5b2e1e88a098849ab88ded588d3d62fe72dc58f8b29a38c6400b587a2247ae0c",
+     "changedVertices": 164677
+    }
+   }
+  }
+ ]
 }

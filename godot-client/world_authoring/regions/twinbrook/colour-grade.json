@@ -9,7 +9,7 @@
  },
  "graded": {
   "path": "base-colors-graded.rgba8",
-  "sha256": "528ffd22cb9c704f232a4d639399282228635a07f4bb939ef2262a613e87d6f4",
+  "sha256": "49624326767c16e7610f888453ac5d01becab3b8598ad456f7e338fa082721df",
   "changedVertices": 132782
  },
  "gradeOnly": null,
@@ -429,5 +429,21 @@
    "carriedVertices": 3710,
    "method": "unchanged frozen bytes keep their graded bytes; the rest take a harmonically inpainted per-channel log ratio graded/frozen"
   }
- }
+ },
+ "localPasses": [
+  {
+   "pass": "mfC-twinbrook-castle-brook-bed-2026-12-12",
+   "tool": "look-yardstick/agents/mfC (local, not in Git)",
+   "about": "Castle brook (east): the blue-grey bed tint on vertices that stand dry after the brook's new channel (agents/mfC/brook.py) repainted with the median of their untinted own neighbours within 5 cells (half-way in the first metre outside the water's edge); only own vertices 10 m or more from any other ownership border.",
+   "changedVertices": 73,
+   "before": {
+    "pass": "a3-2026-10-20",
+    "graded": {
+     "path": "base-colors-graded.rgba8",
+     "sha256": "528ffd22cb9c704f232a4d639399282228635a07f4bb939ef2262a613e87d6f4",
+     "changedVertices": 132782
+    }
+   }
+  }
+ ]
 }
