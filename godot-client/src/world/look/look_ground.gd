@@ -1197,6 +1197,7 @@ static func set_rock_face(painted: ShaderMaterial, region: String) -> void:
 	painted.set_shader_parameter(&"look_rock_crack", LookProfile.ROCK_FACE_CRACK)
 	painted.set_shader_parameter(&"look_rock_plane", LookProfile.ROCK_FACE_PLANE)
 	painted.set_shader_parameter(&"look_rock_bank", LookProfile.ROCK_FACE_BANK)
+	painted.set_shader_parameter(&"look_rock_stone_cut", LookProfile.ROCK_FACE_STONE_CUT)
 	# `ground.rock_face_own`, `rock_face_colour`: stone in a colour of its own
 	# (LookProfile.ROCK_FACE_OWN); black: the rock face's own mean colour.
 	painted.set_shader_parameter(&"look_rock_own", clampf(float(LookProfile.region_value(region,
@@ -1484,7 +1485,7 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 		1.0 if LookProfile.full_painted() else LookProfile.GROUND_LOCAL_SATURATION)
 	painted.set_shader_parameter(&"look_class", int(kind))
 	painted.set_shader_parameter(&"look_debug",
-		clampi(OS.get_environment(LookProfile.GROUND_DEBUG_VARIABLE).to_int(), 0, 4))
+		clampi(OS.get_environment(LookProfile.GROUND_DEBUG_VARIABLE).to_int(), 0, 5))
 	_set_border(painted, LookBorders.near(region, area, LookProfile.BORDER_FEATHER_METRES)
 		if area.has_area() else {}, region)
 	var deck_path := deck_path_of(region) if kind == Kind.DECK else 0.0

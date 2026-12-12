@@ -199,6 +199,17 @@ func _check_selection() -> void:
 		and is_equal_approx(float(painted_terrain.get_shader_parameter(&"look_rock_moss_hue")),
 			LookProfile.ROCK_FACE_MOSS_HUE),
 		"opaque terrain takes the stone's thresholds and the moss's hue share")
+	# Map audit 2026-12-12: the stone is cut at a wandering threshold, not
+	# faded (a faded brink drew grass over grey stone as a see-through sheet).
+	var cut_text := FileAccess.get_file_as_string("res://src/world/look/painted_ground_paint.gdshaderinc")
+	_expect(painted_terrain != null
+		and painted_terrain.get_shader_parameter(&"look_rock_stone_cut") == LookProfile.ROCK_FACE_STONE_CUT
+		and LookProfile.ROCK_FACE_STONE_CUT.x > 0.0 and LookProfile.ROCK_FACE_STONE_CUT.x < 0.15
+		and cut_text.contains("uniform vec4 look_rock_stone_cut = vec4(0.0);")
+		and cut_text.contains("0.1 + look_rock_stone_cut.x, 0.9 - look_rock_stone_cut.x);")
+		and cut_text.contains("cliff = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);")
+		and cut_text.find("cliff = smoothstep(threshold") < cut_text.find("stone = cliff;"),
+		"opaque terrain cuts the stone at a wandering threshold before it is drawn")
 	# The face's second scale, drift, neutral cracks and calmer banks.
 	_expect(painted_terrain != null
 		and painted_terrain.get_shader_parameter(&"look_rock_broad") == LookProfile.ROCK_FACE_BROAD

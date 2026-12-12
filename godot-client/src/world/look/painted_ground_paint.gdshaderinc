@@ -392,6 +392,10 @@ uniform vec3 look_rock_plane = vec3(1.0, 1.0, 0.6);
 // How much of the face's contrast rock that is not stone keeps
 // (ROCK_FACE_BANK): a grassy bank is not fluted like a cliff.
 uniform float look_rock_bank = 1.0;
+// The stone's share cut at a wandering threshold instead of faded
+// (ROCK_FACE_STONE_CUT): x the step's half-width, y the lobes' reach, z their
+// size in metres, w the grain's reach. x 0: faded.
+uniform vec4 look_rock_stone_cut = vec4(0.0);
 
 // The rock face's repeat in metres as drawn: the material's, or 0 where the
 // layer is off for it or at this quality.
@@ -793,6 +797,26 @@ vec4 look_rock_layer(vec3 albedo, inout vec3 reference, vec3 mean, vec3 tint, ve
 	if (look_rock_drift.x > 0.0) {
 		detail *= 1.0 + (look_rock_patch(position, sides, look_rock_drift.y, vec2(17.9, 5.3)) - 0.5)
 			* 2.0 * look_rock_drift.x;
+	}
+	// The stone's share is cut, not faded (ROCK_FACE_STONE_CUT): between 0
+	// and 1 it becomes ground or stone at a threshold that wanders in broad
+	// lobes and with the face's grain, so a brink turns from grass to stone
+	// along a broken edge instead of through a see-through mix. The mossy
+	// rock beside it keeps its fade.
+	if (look_rock_stone_cut.x > 0.0 && cliff > 0.0 && cliff < 1.0) {
+		vec2 lobe_p = position.xz / look_rock_stone_cut.z;
+		float lobe = 0.65 * look_value_noise(lobe_p + vec2(13.7, 5.1))
+			+ 0.35 * look_value_noise(lobe_p * 2.7 + vec2(3.3, 19.9)) - 0.5;
+		// Kept a step's width clear of 0 and 1, so a trace of stone never
+		// becomes a stone spot and a whole cliff never opens a grass hole.
+		float threshold = clamp(0.5 + lobe * look_rock_stone_cut.y
+			- clamp(detail_luma - 1.0, -1.0, 1.0) * look_rock_stone_cut.w,
+			0.1 + look_rock_stone_cut.x, 0.9 - look_rock_stone_cut.x);
+		cliff = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);
+		rock = max(look_rock_weight(world_normal, smooth_up, position.xz), cliff);
+		if (rock <= 0.0) {
+			return vec4(albedo, 0.0);
+		}
 	}
 	stone = cliff;
 	vec3 own_hue = face_mean / look_luma(face_mean);

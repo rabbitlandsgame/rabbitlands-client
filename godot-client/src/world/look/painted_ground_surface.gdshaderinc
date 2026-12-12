@@ -177,6 +177,15 @@ void fragment() {
 	if (look_debug > 0) {
 		ALBEDO = vec3(0.0);
 		EMISSION = look_debug_colour(reference, vertex_colour, look_ground_xz);
+		if (look_debug == 5) {
+			// The rock layer (map audit 2026-12-12): red how partial the rock
+			// is (brightest at a half, a fade), green the stone, blue stone
+			// the level-facet rule refused.
+			float smooth_stone = look_rock_stone(look_smooth_up, look_ground_xz);
+			float partial = look_rock_sample.a;
+			EMISSION = vec3(4.0 * partial * (1.0 - partial), look_stone * 0.6,
+				max(smooth_stone - look_stone, 0.0)) * 0.6;
+		}
 	} else {
 		ALBEDO = look_paint_rock(albedo, reference, vertex_colour, look_ground_xz, world_normal,
 			look_rock_sample.a, look_stone, look_ground_height, look_smooth_up);

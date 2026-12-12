@@ -1007,6 +1007,19 @@ const ROCK_FACE_CRACK := Vector2(0.8, 1.3)
 ## Warrenmead was the base ground's normal map, see the surface include.)
 const ROCK_FACE_PLANE := Vector3(1.0, 0.65, 0.62)
 const ROCK_FACE_BANK := 0.6
+## Where a slope turns from ground to stone, the stone is cut, not faded. Its
+## share runs from 0 to 1 over ROCK_FACE_STONE_UP (about ten degrees of slope),
+## which on a cliff's brink is several metres; drawn as a fade there, the grass
+## lay over the grey stone like a see-through sheet, its facets' edges showing
+## (the "veil" over rock tops on 13 of the 17 isles, map audit 2026-12-12). So
+## a share between 0 and 1 becomes ground or stone at a threshold that wanders
+## in broad lobes and with the face's grain, as the paving's edge does: x the
+## half-width of the step (in share), y how far the lobes move the threshold
+## from a half, z the lobes' size in metres, w how far the face's grain moves
+## it (bright planes stay stone, dark joints give way first). The mossy rock
+## of a bank keeps its fade: it is the ground's own colour, and cut it drew
+## the facets' edges as steps. x 0: the fade as before.
+const ROCK_FACE_STONE_CUT := Vector4(0.07, 0.7, 5.0, 0.25)
 ## Stone in a colour of its own (`ground.rock_face_own`, `rock_face_colour`).
 ## Following the ground's luminance, the isles' cliffs drew dark cool grey
 ## (L 19-38 in frames) where the new cliff pieces' limestone is L 68 C 10 h 69
@@ -1320,7 +1333,9 @@ const BORDER_NEIGHBOURS_MAX := 4
 ## (terrain red, biome blend green, authored patch blue, walk deck magenta),
 ## =2 its weights (path red, yard green, pale blue) and =3 its reference
 ## luminance in steps (above 0.08, 0.12, 0.2), for checking what a metric box
-## is measuring and what the shader sees.
+## is measuring and what the shader sees. =4 the isle-border weights, =5 the
+## rock layer: red how partial the rock is (brightest at half: a fade), green
+## the stone, blue stone the level-facet rule refused.
 const GROUND_DEBUG_VARIABLE := "ELORIA_LOOK_GROUND_DEBUG"
 
 # --- Foliage and fade (layer L3) ---------------------------------------------
