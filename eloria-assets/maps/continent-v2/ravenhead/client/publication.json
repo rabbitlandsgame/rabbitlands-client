@@ -2,23 +2,23 @@
  "region": "ravenhead",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "d3560ce05e4a8befa79b321becca680bd0adf1bb62cfb1ebb39f458c4d45db4d",
-  "sceneSha256": "d17cd786371546b1e4dd20dcada63c66725130a1d3330a3b1f2e4fc102212794",
+  "sha256": "e1b120104b056a9fb04683081b23878c107972ef339293a37a13d487bf706ba9",
+  "sceneSha256": "9308aeba0ebaac50d48be965ae7b345a7dc35a1bc7772e46e75e067b35332c34",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/ravenhead/ravenhead.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "7886522467aa0e720d613a43e8569f3cb373deff696feaf7f8d32ad5cd5a7739",
+  "sidecarSha256": "8f8a53fd9be67156440597c537c739ff973a3cbdfd8d57efd581549157d9346a",
   "collisionSha256": "7342938ff08b3544258ddc75afa28e2ab9d621adc2a3e44bdca4f774b54872e4",
   "servedGridSha256": "b924c09ac2877308f0b421b2ea0982951ab185877985279313600e6a04161661",
   "walkableCells": 442675,
   "openTiles": 108680,
-  "sourceSnapshotSha256": "d3560ce05e4a8befa79b321becca680bd0adf1bb62cfb1ebb39f458c4d45db4d"
+  "sourceSnapshotSha256": "e1b120104b056a9fb04683081b23878c107972ef339293a37a13d487bf706ba9"
  },
  "chunks": 66,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 25597544,
+  "total": 25597592,
   "max": 1162244,
   "over100MiB": []
  },
@@ -91,19 +91,19 @@
   "12_15": 10.9
  },
  "timings": {
-  "snapshot_s": 1.5,
-  "terrain_s": 0.2,
+  "snapshot_s": 1.9,
+  "terrain_s": 0.3,
   "water_s": 0.0,
-  "overlays_s": 0.6,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 196035080,
+  "overlays_s": 0.9,
+  "bridges_s": 0.1,
+  "surface_glb_bytes": 196035128,
   "walk_kit_nodes": 61,
-  "library_s": 0.5,
+  "library_s": 0.9,
   "harvest_nodes": 217,
-  "chunks_s": 2.0,
-  "space_passes_s": 15.5
+  "chunks_s": 3.1,
+  "space_passes_s": 26.5
  },
- "seconds": 32.7,
+ "seconds": 50.7,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 3,

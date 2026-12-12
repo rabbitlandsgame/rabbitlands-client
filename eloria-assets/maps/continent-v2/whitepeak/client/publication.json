@@ -2,17 +2,17 @@
  "region": "whitepeak",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "22fe801543ad7501c04cd0d9402365d7a615c477e0add899741679e0b8483d2e",
-  "sceneSha256": "2ed76fb1723f6ecbb5685615aeb09ccef959f9cfa901537751d94bb5586ae0bf",
+  "sha256": "7a9ace812fcb3803ed0330f176d7c48caead103445ec3b2e43cd3ec972daeb94",
+  "sceneSha256": "f987620c7c95bc44120b68594bfd1443c99c67be722b5147f0163b6d658caef0",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/whitepeak/whitepeak.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "6976e276501bebbece5777fb5138a48424d91a9cd3b5e475a477f305053f8eb9",
-  "collisionSha256": "b11bd3ab79c69d0ce47e42e5744db84efe725d99e20d54b4e06bb5b0bfc4d231",
-  "servedGridSha256": "f1fb0fe67cafe148c5b1a29bd34e2db96de17982f892f1bf4c19a92ab27a2dd8",
-  "walkableCells": 781602,
-  "openTiles": 188589,
-  "sourceSnapshotSha256": "22fe801543ad7501c04cd0d9402365d7a615c477e0add899741679e0b8483d2e"
+  "sidecarSha256": "7be95b459d2a2bae24ca034876446451d0e13a6e561ead030db06b3f4851b098",
+  "collisionSha256": "4cbf6932477ddb41f3f2cbdf287c20bdc783b78bb8156866a58d3d1e6e650bff",
+  "servedGridSha256": "f4ea8ae22092e094c38f7169d0f6dd56edc9d943fe1dc15b67e830e9a9f21b26",
+  "walkableCells": 781587,
+  "openTiles": 188584,
+  "sourceSnapshotSha256": "7a9ace812fcb3803ed0330f176d7c48caead103445ec3b2e43cd3ec972daeb94"
  },
  "chunks": 96,
  "kitPlacementsOutsideWindow": 0,
@@ -121,19 +121,19 @@
   "17_15": 10.9
  },
  "timings": {
-  "snapshot_s": 1.6,
-  "terrain_s": 0.2,
+  "snapshot_s": 3.3,
+  "terrain_s": 0.3,
   "water_s": 0.0,
-  "overlays_s": 1.3,
+  "overlays_s": 1.8,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 146372176,
+  "surface_glb_bytes": 146279164,
   "walk_kit_nodes": 6,
-  "library_s": 0.4,
+  "library_s": 0.6,
   "harvest_nodes": 344,
-  "chunks_s": 4.5,
-  "space_passes_s": 31.4
+  "chunks_s": 4.2,
+  "space_passes_s": 54.5
  },
- "seconds": 55.1,
+ "seconds": 90.6,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 0,
@@ -156,7 +156,7 @@
    -1008
   ],
   "maximumPlacements": 109,
-  "maximumTriangles": 262448,
+  "maximumTriangles": 262142,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

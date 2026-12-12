@@ -2,23 +2,23 @@
  "region": "twinbrook",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "99cad5b2f05362ccddb8df3088abb6470b0fe4b5aa33d6a4228a94f8053186bb",
-  "sceneSha256": "c36949af1d70cf0014edbc90018e954bcfef079a329f067f72dc4bd6bfd8de73",
+  "sha256": "f3d8656ffa93fba70d7830892b23a355d712846d6ff77a4f4456ea21713f349f",
+  "sceneSha256": "620073b78be67b841b247819c6bf32e594d7a979b2e566e64e7c260315f47dfd",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/twinbrook/twinbrook.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "1d33bf983397749a20c058d7e1f7150b355600520fddac88f62da2fa141ce6b9",
-  "collisionSha256": "3a4544a12612b2b745904906f8d168d95352ff475bee590754657251cb686c81",
-  "servedGridSha256": "bc21eb2c271308b78d6e7340fcdac2f8065fc2ef483717a7c2a87e00b8c90e44",
-  "walkableCells": 897137,
-  "openTiles": 220149,
-  "sourceSnapshotSha256": "99cad5b2f05362ccddb8df3088abb6470b0fe4b5aa33d6a4228a94f8053186bb"
+  "sidecarSha256": "7d8d0de2ec8872f4168d69857dbd43a4f9464f209310cd5f6a196760d0ddf81b",
+  "collisionSha256": "c21de4289d1a9a41f3129c76d10d8185349a16abd311bc20fbda413173e5b083",
+  "servedGridSha256": "a161ed8acc229ebed30b3e19db62d21c0621a0010d733dc18670bf9ac7394d5d",
+  "walkableCells": 897346,
+  "openTiles": 220198,
+  "sourceSnapshotSha256": "f3d8656ffa93fba70d7830892b23a355d712846d6ff77a4f4456ea21713f349f"
  },
  "chunks": 48,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 28802948,
+  "total": 28805556,
   "max": 1399584,
   "over100MiB": []
  },
@@ -73,19 +73,19 @@
   "15_12": 40.3
  },
  "timings": {
-  "snapshot_s": 2.0,
+  "snapshot_s": 5.4,
   "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.8,
+  "overlays_s": 1.1,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 252988140,
+  "surface_glb_bytes": 252987124,
   "walk_kit_nodes": 0,
-  "library_s": 0.6,
+  "library_s": 1.0,
   "harvest_nodes": 465,
-  "chunks_s": 3.2,
-  "space_passes_s": 28.2
+  "chunks_s": 4.0,
+  "space_passes_s": 70.7
  },
- "seconds": 51.0,
+ "seconds": 108.5,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 8,

@@ -2,23 +2,23 @@
  "region": "suncoil",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "8f49f1b8e2f8ee91d856679aa82ed88dd81609d2b9e179ee49c9454380e70116",
-  "sceneSha256": "5764d6ab5e3e27e6bb5d04cb1884428c46a6dad8674df52ccafe3991072456b2",
+  "sha256": "95b4e2468db812c2084d59fd403eb2d373c57e9d5ff675afdbd364d88f80aecb",
+  "sceneSha256": "2ba3ea1ae938b22161d6643b948964cd29e70ef1fe839cd32e29a33dd8cf5819",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/suncoil/suncoil.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "02c4e46c7a0a1184a9492c6deaada9f90d61e505bb2e078bcf67d5d2c2e7200c",
+  "sidecarSha256": "8dae006b9fb75afbc5db9e363fcd1acf9b35a8174b89d1124a1f8e667fc2fd99",
   "collisionSha256": "3963e0d3e2204523b21c8b8366c51eefa745e3360121eef66854adb5970614d5",
   "servedGridSha256": "37ff1623a400fd67d2bd3b6ffb394101a557ddd5fc5e111fe4d8344505dca021",
   "walkableCells": 1882665,
   "openTiles": 459726,
-  "sourceSnapshotSha256": "8f49f1b8e2f8ee91d856679aa82ed88dd81609d2b9e179ee49c9454380e70116"
+  "sourceSnapshotSha256": "95b4e2468db812c2084d59fd403eb2d373c57e9d5ff675afdbd364d88f80aecb"
  },
  "chunks": 130,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 57107192,
+  "total": 57107196,
   "max": 1032804,
   "over100MiB": []
  },
@@ -29,7 +29,7 @@
   "05_08": 91.9,
   "05_09": 84.0,
   "05_10": 67.9,
-  "05_11": 127.3,
+  "05_11": 127.4,
   "05_12": 69.2,
   "05_13": 63.8,
   "05_14": 85.3,
@@ -39,10 +39,10 @@
   "06_05": 11.1,
   "06_06": 145.5,
   "06_07": 104.4,
-  "06_08": 189.7,
+  "06_08": 189.8,
   "06_09": 101.1,
   "06_10": 121.5,
-  "06_11": 214.2,
+  "06_11": 214.3,
   "06_12": 116.0,
   "06_13": 118.4,
   "06_14": 101.6,
@@ -57,7 +57,7 @@
   "07_10": 137.2,
   "07_11": 109.8,
   "07_12": 205.2,
-  "07_13": 116.1,
+  "07_13": 116.0,
   "07_14": 80.1,
   "07_15": 69.3,
   "07_16": 87.2,
@@ -155,19 +155,19 @@
   "14_17": 11.0
  },
  "timings": {
-  "snapshot_s": 4.1,
-  "terrain_s": 0.3,
+  "snapshot_s": 12.4,
+  "terrain_s": 0.4,
   "water_s": 0.0,
-  "overlays_s": 2.4,
+  "overlays_s": 3.4,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 251178404,
+  "surface_glb_bytes": 251651176,
   "walk_kit_nodes": 5,
-  "library_s": 0.9,
+  "library_s": 2.1,
   "harvest_nodes": 810,
-  "chunks_s": 7.9,
-  "space_passes_s": 58.6
+  "chunks_s": 12.7,
+  "space_passes_s": 116.8
  },
- "seconds": 103.4,
+ "seconds": 200.1,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 0,
@@ -190,7 +190,7 @@
    -977
   ],
   "maximumPlacements": 150,
-  "maximumTriangles": 282586,
+  "maximumTriangles": 282621,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96

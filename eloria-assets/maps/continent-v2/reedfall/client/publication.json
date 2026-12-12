@@ -2,23 +2,23 @@
  "region": "reedfall",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "99925c18ba3a59f897941d0200629f5f72e173461622f15c7f75f4d11db762b7",
-  "sceneSha256": "c31f8433ec0e9ce184b94916873700f4d789a36180743582aca7d4726ef4034e",
+  "sha256": "86c87db69c3df25b27eb925d56190d31064f2927b20645684d6daaea79426163",
+  "sceneSha256": "706dce5d4c2687cf06fe221e7c5ecf0874868a8fd7eb4648d8ba2eb79e399b3d",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/reedfall/reedfall.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "4d0a2247df6da6b6deb6043c07161b0dc01fa4e924f87e34aae1ff0797c8fb4c",
-  "collisionSha256": "bbee9c0d58eb1fddb6adb905250fba83533ce5f5f2770a4e115dfc7f86d5b810",
-  "servedGridSha256": "03fef6c2fefe5f8c7debba0d6b0079ce0e9311b8a08d1176f961a7a71d65005e",
-  "walkableCells": 481070,
-  "openTiles": 118182,
-  "sourceSnapshotSha256": "99925c18ba3a59f897941d0200629f5f72e173461622f15c7f75f4d11db762b7"
+  "sidecarSha256": "3ea3f75d48b84d9658d81e07d3243517e24bf5cd40c8414674bcdfb2e105e868",
+  "collisionSha256": "dd60d6018075af4c80c79bbc4c43b2cb262cfebab9a1fd119481c39719f7b16d",
+  "servedGridSha256": "fa6cb2f788bbfb993159ae25d1ccd85e437cf28d59ffaa4b2d553e3baea5c4d8",
+  "walkableCells": 481203,
+  "openTiles": 118215,
+  "sourceSnapshotSha256": "86c87db69c3df25b27eb925d56190d31064f2927b20645684d6daaea79426163"
  },
  "chunks": 38,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 15668928,
+  "total": 15659064,
   "max": 902804,
   "over100MiB": []
  },
@@ -63,19 +63,19 @@
   "13_09": 10.9
  },
  "timings": {
-  "snapshot_s": 1.2,
-  "terrain_s": 0.0,
+  "snapshot_s": 1.8,
+  "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.5,
+  "overlays_s": 0.6,
   "bridges_s": 0.0,
-  "surface_glb_bytes": 187795116,
-  "walk_kit_nodes": 10,
-  "library_s": 0.3,
+  "surface_glb_bytes": 187685468,
+  "walk_kit_nodes": 12,
+  "library_s": 0.8,
   "harvest_nodes": 230,
-  "chunks_s": 1.2,
-  "space_passes_s": 18.9
+  "chunks_s": 2.0,
+  "space_passes_s": 35.7
  },
- "seconds": 32.9,
+ "seconds": 56.0,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 6,
@@ -109,7 +109,7 @@
    -971
   ],
   "maximumPlacements": 124,
-  "maximumTriangles": 234162,
+  "maximumTriangles": 233994,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96
