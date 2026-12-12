@@ -124,9 +124,25 @@ uniform vec3 uv1_offset = vec3(0.0);
 // does not slide it under the player.
 varying vec2 look_ground_xz;
 
+// The ground's depth, pushed this fraction of its distance away from the
+// eye along the view ray: its silhouette, lighting and shadows stay where
+// they are, but a surface laid flush on it wins the depth test instead of
+// fighting it. Decks whose land end lies in ground at their own height drew
+// as a sawtooth of planks and paving (Coilmere's Boat to Greenlight pier,
+// Greenlight's trestle; map audit 2026-12-12), and raising them makes their
+// end faces block the walk grid. A thousandth is 3 cm at the play camera's
+// distance; elsewhere it shows only as a hair more of a prop's base.
+uniform float look_depth_push = 0.001;
+
 void vertex() {
 	UV = UV * uv1_scale.xy + uv1_offset.xy;
 	look_ground_xz = VERTEX.xz;
+	// Written on every path (a shader that writes POSITION anywhere draws
+	// from it everywhere). Not pushed in an orthographic pass (the sun's
+	// shadow), where scaling about the eye would move the ground sideways.
+	vec4 view_position = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	float push = PROJECTION_MATRIX[3][3] < 0.5 ? look_depth_push : 0.0;
+	POSITION = PROJECTION_MATRIX * vec4(view_position.xyz * (1.0 + push), 1.0);
 }
 
 void fragment() {
