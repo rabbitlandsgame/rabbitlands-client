@@ -110331,6 +110331,63 @@ transform = Transform3D(0.530201, 0, 0.866025, 0, 1, 0, -0.918334, 0, 0.5, -199.
 metadata/map_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
 metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
 
+[node name="a3_coilmere_Jade Terrace Wall 1 109" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "lf_biomes-kit-jade-terrace-wall-1-coilmere-0109"
+node_name = "Authored_lf_biomes_kit_jade_terrace_wall_1_coilmere_0109"
+catalog_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
+collision_role = "solid"
+metadata = {
+"biomeMap": "coilmere",
+"biomePass": "map-audit-2026-12-12",
+"biomeRule": "retaining wall (house pad)"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0, 0, 1, 0, 1.23607, 0, -0.7, 0, 0, -178, 69.0806, 5.75)
+
+[node name="Content" parent="AuthoredAssets/a3_coilmere_Jade Terrace Wall 1 109" instance=ExtResource("a3_jade_terrace_wall_1")]
+metadata/map_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
+
+[node name="a3_coilmere_Jade Terrace Wall 1 110" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "lf_biomes-kit-jade-terrace-wall-1-coilmere-0110"
+node_name = "Authored_lf_biomes_kit_jade_terrace_wall_1_coilmere_0110"
+catalog_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
+collision_role = "solid"
+metadata = {
+"biomeMap": "coilmere",
+"biomePass": "map-audit-2026-12-12",
+"biomeRule": "retaining wall (house pad)"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0, 0, -1, 0, 1.59459, 0, 0.7, 0, 0, -161.9, 54.1722, -37.1)
+
+[node name="Content" parent="AuthoredAssets/a3_coilmere_Jade Terrace Wall 1 110" instance=ExtResource("a3_jade_terrace_wall_1")]
+metadata/map_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
+
+[node name="a3_coilmere_Jade Terrace Wall 1 111" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "lf_biomes-kit-jade-terrace-wall-1-coilmere-0111"
+node_name = "Authored_lf_biomes_kit_jade_terrace_wall_1_coilmere_0111"
+catalog_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
+collision_role = "solid"
+metadata = {
+"biomeMap": "coilmere",
+"biomePass": "map-audit-2026-12-12",
+"biomeRule": "retaining wall (house pad)"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.35, 0, 0.866025, 0, 0.755802, 0, -0.606218, 0, -0.5, -116.268, 37.0546, -69.254)
+
+[node name="Content" parent="AuthoredAssets/a3_coilmere_Jade Terrace Wall 1 111" instance=ExtResource("a3_jade_terrace_wall_1")]
+metadata/map_asset_id = "lf_biomes:kit-jade-terrace-wall-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb"
+
 [node name="coilmere--obj-boat-greenlight" type="Marker3D" parent="Gameplay/Interactives"]
 gizmo_extents = 0.8
 script = ExtResource("s2_marker")
