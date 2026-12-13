@@ -48,10 +48,19 @@
      8.0,
      7.79
     ],
-    "colourPull": [
-     0.9,
-     0.95
-    ],
+    "colourPull": {
+     "mode": "leaf",
+     "kind": "red",
+     "target": [
+      172,
+      70,
+      40
+     ],
+     "keep": 0.3,
+     "rel_max": 1.45,
+     "contrast": 1.4,
+     "why": "owner 12-13 card: the new maples read a flat saturated red beside the old orange-red maples; leaves toward the old maples' rendered colour (more orange), leaf mottling deepened (contrast 1.4), highlights capped at 1.45x the leaf mean. Trunk untouched; replaces the earlier 0.9/0.95 saturation/value pull."
+    },
     "texturePixels": 1024,
     "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
    },
@@ -61,18 +70,18 @@
     7.79
    ],
    "model": {
-    "sha256": "2953990f02d8133cfd8424761db186df96e6534efb4294288d6afe3297542c9e",
+    "sha256": "21416e7425388bd6ac13455bf2e21287c05a9b68d1e2b32976432f6b3e37e047",
     "triangles": 3390,
     "bytes": 213720
    },
    "textures": [
     {
-     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/f427d013dcb9db0e5097145193a5d6d8435f9bb5d222b276a57c82b0c4c0cbaa.jpg",
-     "sha256": "f427d013dcb9db0e5097145193a5d6d8435f9bb5d222b276a57c82b0c4c0cbaa",
-     "bytes": 199445
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/095717f4bd644ff95b632b949061b8939bd4928fa9f43336de9e844f390449de.jpg",
+     "sha256": "095717f4bd644ff95b632b949061b8939bd4928fa9f43336de9e844f390449de",
+     "bytes": 277389
     }
    ],
-   "review": "accept: full red-orange crown of closed leaf masses on a split trunk; 3,390 tris (6,000 asked); pulled 0.9/0.95",
+   "review": "accept: full red-orange crown of closed leaf masses on a split trunk; 3,390 tris (6,000 asked); leaves pulled toward the old maples' rendered colour (owner 12-13; first fitted with a 0.9/0.95 saturation/value pull)",
    "use": {
     "twinbrook": 110
    }
@@ -839,7 +848,19 @@
      9.69
     ],
     "texturePixels": 1024,
-    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms",
+    "colourPull": {
+     "mode": "leaf",
+     "kind": "green",
+     "target": [
+      62,
+      88,
+      38
+     ],
+     "keep": 0.2,
+     "rel_max": 1.4,
+     "why": "owner 12-13 card: the new oaks read bright lime beside the old dark olive oaks; leaves toward the old oaks' rendered colour, highlights capped at 1.4x the leaf mean. Trunk untouched."
+    }
    },
    "sizeMetres": [
     14.94,
@@ -847,18 +868,18 @@
     13.08
    ],
    "model": {
-    "sha256": "266153b9a8c9d37b91368c20bbe0cf7d7af4cf4cd198c0f630ee1dc1f3780adc",
+    "sha256": "5aecc7310bbc72e6362a7254e0c632d66830b8e5bbcd4ae7ae897f5b4f41c145",
     "triangles": 6959,
     "bytes": 334104
    },
    "textures": [
     {
-     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/900d618730ef49bbaf477ba89c7a96e10bbc33cae2134d1bff79dae2c43ce40f.jpg",
-     "sha256": "900d618730ef49bbaf477ba89c7a96e10bbc33cae2134d1bff79dae2c43ce40f",
-     "bytes": 280760
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/ad8487daf092ac08bab028c6fa529c9ed87c4315c81572eda489cb262924f299.jpg",
+     "sha256": "ad8487daf092ac08bab028c6fa529c9ed87c4315c81572eda489cb262924f299",
+     "bytes": 228340
     }
    ],
-   "review": "accept: pilot: closed leaf masses, no see-through shards, gnarled trunk; 6,959 tris against the old 3,172 (Boarsend 123 copies: measure frame cost)",
+   "review": "accept: pilot: closed leaf masses, no see-through shards, gnarled trunk; 6,959 tris against the old 3,172 (Boarsend 123 copies: measure frame cost); leaves pulled toward the old oaks' rendered colour (owner 12-13)",
    "use": {
     "boarsend": 123
    }
