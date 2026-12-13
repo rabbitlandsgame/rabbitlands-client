@@ -2,23 +2,23 @@
  "region": "warrenmead",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "55baeff59920f2edff6664e8e1887c4e1fd4e5e7b63fdb596b18a86f1c31376f",
-  "sceneSha256": "c4b8eae8ec65e58fdef0efefbc4d43942b28a0a26df1da88ecc01485d0008a4e",
+  "sha256": "d4daf866aada4fb72660f21554ad4325c4a7708c98870a4e5e5be60064c9553d",
+  "sceneSha256": "a657bbe86816b99b044aa0b1c298082092c9e5c88859baca3f87ce3a763cb84c",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/warrenmead/warrenmead.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "f656a7543e5bf84eb85e50304857268230d27120cc8ce710b62977067672edd2",
-  "collisionSha256": "154e456c48860615d12284141e2b09e1d791ea7a87aede82641ed27674edafc1",
-  "servedGridSha256": "b416ece508b264a9c070bf55356fdb27fe3f9d7d67072c6c6b82ac113f30a744",
-  "walkableCells": 485728,
-  "openTiles": 119249,
-  "sourceSnapshotSha256": "55baeff59920f2edff6664e8e1887c4e1fd4e5e7b63fdb596b18a86f1c31376f"
+  "sidecarSha256": "8133e94f4c5859d4dacfe0089810226a761f6d149c97bafde50de8a4b2af265e",
+  "collisionSha256": "3b8c26e34e424c8b324ea798ffd8733235e7610f80a5bcc4198d91345fd70bef",
+  "servedGridSha256": "565db728e3a027cb68aac5d05da59d7c422d4ff429dcdfcb90d927649695e4c3",
+  "walkableCells": 484662,
+  "openTiles": 118962,
+  "sourceSnapshotSha256": "d4daf866aada4fb72660f21554ad4325c4a7708c98870a4e5e5be60064c9553d"
  },
  "chunks": 51,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 28098556,
+  "total": 28106592,
   "max": 1502960,
   "over100MiB": []
  },
@@ -76,19 +76,19 @@
   "13_14": 10.8
  },
  "timings": {
-  "snapshot_s": 2.2,
+  "snapshot_s": 1.4,
   "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.7,
+  "overlays_s": 0.5,
   "bridges_s": 0.0,
   "surface_glb_bytes": 226591308,
   "walk_kit_nodes": 0,
-  "library_s": 0.8,
+  "library_s": 0.6,
   "harvest_nodes": 195,
-  "chunks_s": 2.9,
-  "space_passes_s": 10.8
+  "chunks_s": 1.9,
+  "space_passes_s": 7.1
  },
- "seconds": 29.0,
+ "seconds": 20.3,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 3,

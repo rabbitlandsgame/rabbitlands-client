@@ -2,23 +2,23 @@
  "region": "hornmere",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "f56ea3537bd19acfd070c3fd56b4e74f05527daf17e6610246e33e142ea7e9aa",
-  "sceneSha256": "315544b2c336f8e11f48e1c6dea4b23099906c58577981361782f46eb644d92e",
+  "sha256": "6208d24f1218db172ab1a065fd2f84446e7c33a5f34d53ee68cbb60af9169a9b",
+  "sceneSha256": "5cf6c00f06d73c3f9d71ec54fcc22e4d3a3195229995f2fd1b81371d69c510e2",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/hornmere/hornmere.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "a12f88fe61c55a1495ff3c901a717bfb6dbd9cfb41cabcefeaf5be9f153ba280",
-  "collisionSha256": "f14b3ffab5eea050f9bebfc219237030503caa4f09bdff8fdc37c7b81f8c22a9",
-  "servedGridSha256": "d8b865857bfd412589511c091e13fd393e954dca1f8d6e6269344ec2d5884df2",
-  "walkableCells": 813568,
-  "openTiles": 196311,
-  "sourceSnapshotSha256": "f56ea3537bd19acfd070c3fd56b4e74f05527daf17e6610246e33e142ea7e9aa"
+  "sidecarSha256": "7690efcfaf3970d51e114c224af196782dba619f7e0b5be70f9d362846b7418f",
+  "collisionSha256": "7241877cba01ce13491cb9d68e846fc49f4d7c3288a8a3338670a865924b686e",
+  "servedGridSha256": "3561f6934150584326fcef19661a6739951aa839f7cdf57978731e5efc511703",
+  "walkableCells": 813558,
+  "openTiles": 196305,
+  "sourceSnapshotSha256": "6208d24f1218db172ab1a065fd2f84446e7c33a5f34d53ee68cbb60af9169a9b"
  },
  "chunks": 117,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 35692696,
+  "total": 35717180,
   "max": 1277324,
   "over100MiB": []
  },
@@ -120,7 +120,7 @@
   "07_04": 94.7,
   "07_05": 73.1,
   "07_06": 146.1,
-  "07_07": 112.5,
+  "07_07": 101.9,
   "07_08": 120.3,
   "07_09": 135.7,
   "07_10": 39.6,
@@ -142,19 +142,19 @@
   "08_13": 10.8
  },
  "timings": {
-  "snapshot_s": 2.4,
-  "terrain_s": 0.3,
+  "snapshot_s": 1.9,
+  "terrain_s": 0.2,
   "water_s": 0.0,
-  "overlays_s": 2.1,
+  "overlays_s": 1.4,
   "bridges_s": 0.0,
   "surface_glb_bytes": 151837784,
   "walk_kit_nodes": 7,
-  "library_s": 0.7,
+  "library_s": 0.4,
   "harvest_nodes": 329,
-  "chunks_s": 4.9,
-  "space_passes_s": 57.4
+  "chunks_s": 3.4,
+  "space_passes_s": 39.2
  },
- "seconds": 94.7,
+ "seconds": 68.4,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 0,

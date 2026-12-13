@@ -2,23 +2,23 @@
  "region": "hearthcroft",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "00457ecfa75ab696a3bd583328473beb9176c52603288617a9c916ea449aa514",
+  "sha256": "b858a5109ade85d6fcb21c534299369720e31c34affb146bc1e86020603321d7",
   "sceneSha256": "38ace952155edfa89ea5031fb47ac657d3f1367ecf71626bb50e5f978612f6a9",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/hearthcroft/hearthcroft.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "d39a3f5161a888c5070650dad5c0320cdf3e5624016660ba71dc5db5a9846e25",
+  "sidecarSha256": "d9b5261b42873279b7189fbe97c3455181735c61fad65c083d0fdaa74390076a",
   "collisionSha256": "020747659276e4671365680645838a5c9b0a4b80138f1ed62b68d0e8ce11dbed",
   "servedGridSha256": "8ef3156df22c08281f74f2815a4e55f283aa7aadaf1173df166638c608f9bc76",
   "walkableCells": 753224,
   "openTiles": 186201,
-  "sourceSnapshotSha256": "00457ecfa75ab696a3bd583328473beb9176c52603288617a9c916ea449aa514"
+  "sourceSnapshotSha256": "b858a5109ade85d6fcb21c534299369720e31c34affb146bc1e86020603321d7"
  },
  "chunks": 41,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 18112736,
+  "total": 18112648,
   "max": 2119108,
   "over100MiB": []
  },
@@ -63,22 +63,22 @@
   "13_08": 34.1,
   "13_09": 30.0,
   "13_10": 30.0,
-  "13_11": 33.8
+  "13_11": 31.1
  },
  "timings": {
-  "snapshot_s": 1.8,
+  "snapshot_s": 1.6,
   "terrain_s": 0.1,
   "water_s": 0.0,
-  "overlays_s": 0.8,
+  "overlays_s": 0.7,
   "bridges_s": 0.0,
   "surface_glb_bytes": 125481976,
   "walk_kit_nodes": 12,
-  "library_s": 1.2,
+  "library_s": 0.8,
   "harvest_nodes": 462,
-  "chunks_s": 2.3,
-  "space_passes_s": 39.5
+  "chunks_s": 1.8,
+  "space_passes_s": 30.6
  },
- "seconds": 62.2,
+ "seconds": 49.1,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 5,

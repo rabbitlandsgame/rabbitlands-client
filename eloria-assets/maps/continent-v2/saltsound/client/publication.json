@@ -2,23 +2,23 @@
  "region": "saltsound",
  "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
  "snapshot": {
-  "sha256": "6268f3b0e22a19ac570a17204a0f677de7b0c59c6808d07b136ed1545cf13ccf",
-  "sceneSha256": "8c71dcee01c5999a8674c6acce315e04380cdfb894401a46f6e23da723d330ab",
+  "sha256": "b0b9ea59d8f6662250af2d54c94f33ae4a4041a681f9f1b5dee23eae7e92e76f",
+  "sceneSha256": "407d79cb941a8f368ea6db4c226473789e6d42ef9d4cf22a6d193e179aeda7d0",
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/saltsound/saltsound.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "12e26d8f1f559570828bac20b83fbd4ecae1effdede60e666697edbaeea52b26",
+  "sidecarSha256": "0f3b6a6c2093a3b2ddc20fb0dcb3ff19d115ccbee2e5c7578758cda01c464042",
   "collisionSha256": "9407042f277934bfc51adc7aec1c7cea5f883317d3ab35d746725870e965b23d",
   "servedGridSha256": "0e9bd10b792410d8a104f2877cdd91c03fc880b92b3128a1d0c1c96806c79e40",
   "walkableCells": 1425217,
   "openTiles": 351049,
-  "sourceSnapshotSha256": "6268f3b0e22a19ac570a17204a0f677de7b0c59c6808d07b136ed1545cf13ccf"
+  "sourceSnapshotSha256": "b0b9ea59d8f6662250af2d54c94f33ae4a4041a681f9f1b5dee23eae7e92e76f"
  },
  "chunks": 96,
  "kitPlacementsOutsideWindow": 0,
  "lightingMarkers": 0,
  "chunkGlbBytes": {
-  "total": 39141048,
+  "total": 39132000,
   "max": 1184252,
   "over100MiB": []
  },
@@ -26,17 +26,17 @@
   "04_07": 10.9,
   "04_08": 11.1,
   "04_09": 120.2,
-  "04_10": 199.7,
-  "04_11": 176.1,
-  "04_12": 189.9,
-  "04_13": 135.2,
-  "04_14": 112.8,
+  "04_10": 197.0,
+  "04_11": 173.4,
+  "04_12": 187.1,
+  "04_13": 132.4,
+  "04_14": 110.0,
   "05_07": 10.9,
   "05_08": 11.0,
   "05_09": 11.1,
   "05_10": 77.2,
-  "05_11": 215.6,
-  "05_12": 217.6,
+  "05_11": 212.9,
+  "05_12": 214.9,
   "05_13": 234.1,
   "05_14": 191.7,
   "06_07": 10.9,
@@ -121,19 +121,19 @@
   "20_12": 71.6
  },
  "timings": {
-  "snapshot_s": 4.2,
-  "terrain_s": 0.4,
+  "snapshot_s": 2.0,
+  "terrain_s": 0.2,
   "water_s": 0.0,
-  "overlays_s": 1.9,
+  "overlays_s": 1.0,
   "bridges_s": 0.0,
   "surface_glb_bytes": 163425864,
   "walk_kit_nodes": 4,
-  "library_s": 2.3,
+  "library_s": 1.1,
   "harvest_nodes": 660,
-  "chunks_s": 7.5,
-  "space_passes_s": 48.9
+  "chunks_s": 4.9,
+  "space_passes_s": 34.9
  },
- "seconds": 89.5,
+ "seconds": 60.4,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 4,
@@ -149,10 +149,6 @@
    "resampledImages": []
   }
  },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/saltsound/content/arrival.json",
-  "sha256": "70898f4102f29692c77abe33268fdcb3fd6980ff30b7a6d68502cd4c50b18151"
- },
  "geometryResidentFactor": 1.0,
  "chunkBudget": {
   "algorithm": "whole-metre-budget-phase-v1",
@@ -165,7 +161,7 @@
    -1115
   ],
   "maximumPlacements": 104,
-  "maximumTriangles": 183144,
+  "maximumTriangles": 165400,
   "placementLimit": 240,
   "triangleLimit": 450000,
   "cellMetres": 96
