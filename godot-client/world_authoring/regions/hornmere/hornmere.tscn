@@ -69,9 +69,6 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-basin-1.glb" id="a3_mirror_basin_1"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-obelisk-1.glb" id="a3_mirror_obelisk_1"]
-
-
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-mirror-1.glb" id="a3_sun_mirror_1"]
 
 
@@ -187,6 +184,9 @@
 
 
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-mirrorhold-plaza-lamp-1.glb" id="nm_kit_mirrorhold_plaza_lamp_1"]
+
+
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-spire-1.glb" id="mar_kit_mirror_spire_1"]
 
 
 [sub_resource type="StandardMaterial3D" id="material"]
@@ -1714,10 +1714,10 @@ metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/pr
 
 [node name="a3_hornmere_Mirror Obelisk 1 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")
-asset_id = "lf_biomes-kit-mirror-obelisk-1-hornmere-0001"
-node_name = "Authored_lf_biomes_kit_mirror_obelisk_1_hornmere_0001"
-catalog_asset_id = "lf_biomes:kit-mirror-obelisk-1"
-scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-obelisk-1.glb"
+asset_id = "lf_biomes-kit-mirror-spire-1-hornmere-0001"
+node_name = "Authored_lf_biomes_kit_mirror_spire_1_hornmere_0001"
+catalog_asset_id = "lf_biomes:kit-mirror-spire-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-spire-1.glb"
 collision_role = "solid"
 metadata = {
 "biomeMap": "hornmere",
@@ -1727,9 +1727,9 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -322.000, 99.3456, -264.000)
 
-[node name="Content" parent="AuthoredAssets/a3_hornmere_Mirror Obelisk 1 1" instance=ExtResource("a3_mirror_obelisk_1")]
-metadata/map_asset_id = "lf_biomes:kit-mirror-obelisk-1"
-metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-obelisk-1.glb"
+[node name="Content" parent="AuthoredAssets/a3_hornmere_Mirror Obelisk 1 1" instance=ExtResource("mar_kit_mirror_spire_1")]
+metadata/map_asset_id = "lf_biomes:kit-mirror-spire-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-spire-1.glb"
 
 [node name="a3_hornmere_Sun Mirror 1 1" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("bn_asset_script")

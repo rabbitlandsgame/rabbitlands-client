@@ -1,0 +1,1804 @@
+{
+ "schema": "rabbitlands-world-object-provenance-v1",
+ "purpose": "Map-audit replacements (2026-12-12): new Meshy models for the continent isles' weakest kit pieces - in-place swaps (summer oak, autumn maple, heather, blackthorn, dog rose, Scots pine, saxaul 1 and 2, cabbage bed) and new prototypes for re-pointed placements (Suncoil causeway pillars and jungle ruins, Ringholm acacias, waystones, menhirs and dead trees, Hornmere mirror spire, the jungle fern that replaces the woodland-floor clumps on Suncoil and Coilmere, regional tall cliff blocks, and Coilmere's plain drystone terrace wall)",
+ "request": "owner, 2026-12-12 cards: map audit replacement models (17 tasks), round 2 (6 tasks), the drystone wall (1 task)",
+ "stage": ".local/asset-authoring/workspace/generate_models/map_audit_replacements_20261212 (plan, concepts and gate verdicts, Meshy inputs and ledgers, raw models, fitted kits, swap plans, review renders, captures; ignored, private)",
+ "route": "Meshy Image to 3D, smart topology (meshy-t2), 2k base colour, no PBR; fitted per prototype (fit_replacements.py / prep_cliffs.py), base colour re-encoded as a content-addressed JPEG under the kit's ../textures",
+ "credits": {
+  "spent": 360,
+  "tasks": 24,
+  "note": "every task of the stage, including the two first takes (dog rose, Scots pine) the retries superseded, the unused low cliff block and the tall cliff block (tried on Pinebrow and Whitepeak, not kept)"
+ },
+ "assets": [
+  {
+   "id": "kit-autumn-maple-tree-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-maple-tree-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "0b23f44f25df6c6d6af707dc344fe05173aa969d3558f06f20bb961f1b2e8785",
+   "concept": {
+    "file": "kit-autumn-maple-tree-1__a1.png",
+    "sha256": "1235266f434927131fc395c23fa23b98e2c5a453ad1f3b10936038d4957146d9",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c0b-eb1c-70e3-acb1-3fd8232259f0",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 6000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "52ba264c2a2b62e8d3175b061ffaeb907ec965880f01b2169b4329f54c464af4",
+    "rawTriangles": 3390
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 110,
+    "scale": 8.0,
+    "sx": 0.955592249913735,
+    "sz": 0.9590986522729964,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-autumn-maple-tree-1.glb",
+    "old_size": [
+     7.98,
+     8.0,
+     7.79
+    ],
+    "colourPull": [
+     0.9,
+     0.95
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    7.98,
+    8.0,
+    7.79
+   ],
+   "model": {
+    "sha256": "2953990f02d8133cfd8424761db186df96e6534efb4294288d6afe3297542c9e",
+    "triangles": 3390,
+    "bytes": 213720
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/f427d013dcb9db0e5097145193a5d6d8435f9bb5d222b276a57c82b0c4c0cbaa.jpg",
+     "sha256": "f427d013dcb9db0e5097145193a5d6d8435f9bb5d222b276a57c82b0c4c0cbaa",
+     "bytes": 199445
+    }
+   ],
+   "review": "accept: full red-orange crown of closed leaf masses on a split trunk; 3,390 tris (6,000 asked); pulled 0.9/0.95",
+   "use": {
+    "twinbrook": 110
+   }
+  },
+  {
+   "id": "kit-blackthorn-shrub-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-blackthorn-shrub-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "7b7ceb348de35febd75c5aec6d6523bb933645dea3c4a78650cc26ca905a5558",
+   "concept": {
+    "file": "kit-blackthorn-shrub-1__a1.png",
+    "sha256": "815e6822237982eaf03c42c0e79291b64821de10dbacc37b602a5067ea679eab",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c07-c81d-74a0-b199-f1c885c4c39a",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 3000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "4ca67b966826ffc552c3fb81727ef4006ee951db54052fc73323f0fc96db49cc",
+    "rawTriangles": 1751
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 355,
+    "scale": 2.5395458369028603,
+    "sx": 1.073688058673828,
+    "sz": 1.0497622804366518,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-blackthorn-shrub-1.glb",
+    "old_size": [
+     2.7,
+     2.5,
+     2.66
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.7,
+    2.5,
+    2.66
+   ],
+   "model": {
+    "sha256": "8dbf68863c4201ad70771fff3fefde39c65ceb9a64ea305a3c3263df24fb5a29",
+    "triangles": 1751,
+    "bytes": 117728
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/1821e52fb9c1ffc543d2e5ea3b0023009948ddb91f674216c62c48b733d1cad2.jpg",
+     "sha256": "1821e52fb9c1ffc543d2e5ea3b0023009948ddb91f674216c62c48b733d1cad2",
+     "bytes": 203919
+    }
+   ],
+   "review": "conditional: clear green with red-brown stems (the navy fault is gone); sloes barely visible; triangle leaf cards; better than the old at play distance",
+   "use": {
+    "brambleshaw": 110,
+    "reedfall": 12
+   }
+  },
+  {
+   "id": "kit-cabbage-rows-1",
+   "scene": "res://world_authoring/regions/tollholms/assets/prototypes/kit-cabbage-rows-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "1e793fabec6125523c30153066a766bf1937b838867dc66a41e164a43fcb193d",
+   "concept": {
+    "file": "kit-cabbage-rows-1__a2.png",
+    "sha256": "fe463ee0ce4dd5e4d5ea72045c0d8ba7358b3ed2bd0a383fe36fcbb52e178fb9",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c08-e772-75dd-8b1d-f1f6b0abc0de",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "35f972c9bdcf20d35391c5751a9703d1fea922964242b667a96c039cdb53f385",
+    "rawTriangles": 4038
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "native",
+    "scale": [
+     6.0,
+     6.0,
+     6.0
+    ],
+    "native_target": {
+     "long": 6.0
+    },
+    "texturePixels": 1024,
+    "method": "own proportions at the stated size, base centre on the origin, y = 0 at the foot: placements re-seated"
+   },
+   "sizeMetres": [
+    6.0,
+    1.04,
+    3.32
+   ],
+   "model": {
+    "sha256": "c77966169329ddaae9bc1a1cfedb1f3aa2ab97cd4b0083079d48e69cd63c2cb8",
+    "triangles": 4038,
+    "bytes": 149200
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/regions/tollholms/assets/textures/e716ea420c5f13e888f4c4a8044b9755c12a25cd8ccf482d3fa4bc8274a34da3.jpg",
+     "sha256": "e716ea420c5f13e888f4c4a8044b9755c12a25cd8ccf482d3fa4bc8274a34da3",
+     "bytes": 292796
+    }
+   ],
+   "review": "accept: timber raised bed with three rows of cabbages (the concept's leek row became cabbages); natively 6.0 x 1.04 x 3.32 m",
+   "use": {
+    "brambleshaw": 38
+   }
+  },
+  {
+   "id": "kit-coil-drystone-terrace-wall-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-coil-drystone-terrace-wall-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-coil-drystone-terrace-wall-1__a1.png",
+    "sha256": "826476dff9aaecc8913d044f0aa3c5e75c2451ba71da251b4df31d10030d05a4",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26d5b-22c4-73f8-986f-8687c770b70b",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 5000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "cba9c69ddeeea94d823bdc5e8032524d6765f5bd0c064b042c2f0173b4ee0739",
+    "rawTriangles": 5552
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "box",
+    "yaw": 0,
+    "axis_scale": [
+     10.0,
+     10.2646,
+     4.5813
+    ],
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-jade-terrace-wall-1.glb",
+    "old_size": [
+     10.0,
+     3.092,
+     1.689
+    ],
+    "texturePixels": 1024,
+    "method": "the old prototype's exact bounding box per axis (same base, pivot and faces): placements keep their transforms"
+   },
+   "sizeMetres": [
+    10.0,
+    3.09,
+    1.69
+   ],
+   "model": {
+    "sha256": "223d68b2e3f3dde7f91cc820af0e0e9701547db2651d39cbe687c1db67f60b64",
+    "triangles": 5552,
+    "bytes": 166564
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/9549d756dbd5aca7fd8d6cc9b14c6d883781b6c8316be5c609c4c93457f66e3c.jpg",
+     "sha256": "9549d756dbd5aca7fd8d6cc9b14c6d883781b6c8316be5c609c4c93457f66e3c",
+     "bytes": 260848
+    }
+   ],
+   "review": "accept: wall round (owner card 12-12), concept a1: plain rough stacked fieldstones, moss in the joints and along the foot, pale lichen, warm earth-and-moss top, both long faces finished with a slight batter, square ends, no carving or posts; raw 1.0 x 0.30 x 0.37 came back about twice the asked thickness, so the exact-box fit squeezes depth to 0.46 of the length scale (batter steeper, end stones narrower); fitted to the jade wall's exact box 10 x 3.092 x 1.689 m, base y=0, centred; 5,552 tris (jade 3,779)",
+   "use": "held: scene swap not applied in this round"
+  },
+  {
+   "id": "kit-dog-rose-shrub-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-dog-rose-shrub-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "fad185e984b017339bf988971b1abe9f1043cfb064c41b10fe1c847f803d17b8",
+   "concept": {
+    "file": "kit-dog-rose-shrub-1__a2.png",
+    "sha256": "59c9fb018d716c4f10a6cc6ded9d73e4a364339692d0c8085130cf67577f88d6",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c22-7b96-7707-89b2-f29d222b05a8",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 6000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "316aee07e3d81981bf07a206ebfa2a054b2a1cc8c5ba44b71fc269aafefcbeab",
+    "rawTriangles": 4536
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 105,
+    "scale": 2.0,
+    "sx": 1.3095026601116064,
+    "sz": 1.3197505450273137,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-dog-rose-shrub-1.glb",
+    "old_size": [
+     2.64,
+     2.0,
+     2.62
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.64,
+    2.0,
+    2.62
+   ],
+   "model": {
+    "sha256": "efa2a1f2259e70cfa01ffd48aa8fb6f06db7ff2beb3205a4b5d68aca1655af61",
+    "triangles": 4536,
+    "bytes": 241476
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/365fa8c6e882e098ea47d04e0b06c88a2cca3e8d2fa7b7048bf863bff4d94812.jpg",
+     "sha256": "365fa8c6e882e098ea47d04e0b06c88a2cca3e8d2fa7b7048bf863bff4d94812",
+     "bytes": 295916
+    }
+   ],
+   "review": "accept: round 2 (owner 12-12), concept a2: large saturated pink flowers with golden centres all round the bush and on top, red hips visible between them; flowers are flat pink discs up close but read clearly at play distance; 4,536 tris (old 1,216; Brambleshaw's rose patch thinned 140 -> 126 (owner 12-12) to keep its worst 96 m chunk at 434,539 triangles)",
+   "use": {
+    "brambleshaw": 126
+   }
+  },
+  {
+   "id": "kit-heather-clump-2",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "6fcd25c20836052983fab67a99b1423a13d6e2f961f6b0e6ce3bd5df47b3424b",
+   "concept": {
+    "file": "kit-heather-clump-2__a1.png",
+    "sha256": "30c5fba1be6fe71fb7644c8e4322c3d1876b2941ce331053475d000218130508",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c07-559d-7040-9816-0ba1529fa840",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 2000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "dcc6d93e49c7e4eb24e8fbc2d7bea1d0ed1f6691d97463cd3449918d8c790fa8",
+    "rawTriangles": 1027
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 135,
+    "scale": 1.9597543545920795,
+    "sx": 1.6,
+    "sz": 1.5300153068739866,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb",
+    "old_size": [
+     3.5,
+     0.5,
+     2.98
+    ],
+    "colourPull": {
+     "mode": "heath",
+     "mauve": [
+      122,
+      88,
+      112
+     ],
+     "brown": [
+      96,
+      80,
+      58
+     ],
+     "foliage": [
+      84,
+      88,
+      50
+     ],
+     "mix": 0.7,
+     "keep": 0.1
+    },
+    "texturePixels": 512,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    3.12,
+    0.5,
+    2.98
+   ],
+   "model": {
+    "sha256": "f3ef1207ad10f085f666c3f3ce6ae1bf19ad20b50abfbd31640ff9712b5da611",
+    "triangles": 1027,
+    "bytes": 71216
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/937f360d137e3fba59181fb30adca21e721821745790b2712be5ff57524eb443.jpg",
+     "sha256": "937f360d137e3fba59181fb30adca21e721821745790b2712be5ff57524eb443",
+     "bytes": 80292
+    }
+   ],
+   "review": "accept (after the heath pull): reads as a low heather cushion with a green rim (no pebbles or biscuits); the raw magenta was muted at fitting (owner 12-12) to a dusty mauve with brown-green shade and an olive-brown rim: review/heather_pull_before_after.jpg",
+   "use": {
+    "hearthcroft": 1,
+    "pinebrow": 188,
+    "ravenhead": 235,
+    "saltsound": 104,
+    "stagheath": 895
+   }
+  },
+  {
+   "id": "kit-mirror-spire-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mirror-spire-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-mirror-spire-1__a1.png",
+    "sha256": "98e4b603631c5ab1efae1d90678d9396418ee25fceec8692f1d8a9a2f4da27de",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c0a-b31f-7140-ac4d-d3fd88b53c43",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 5000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "554e587095f8c42442733ee48edd3bb7bbebc66c6f1670096ea84fca4d53f036",
+    "rawTriangles": 5489
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 5.0,
+    "sx": 1.0534794850820954,
+    "sz": 1.0053474810788656,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-mirror-obelisk-1.glb",
+    "old_size": [
+     2.06,
+     5.0,
+     2.08
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.06,
+    5.0,
+    2.08
+   ],
+   "model": {
+    "sha256": "b39bf0956db1a285092d2f05506b272e03d1bcb0131844eb027060a7fbf11629",
+    "triangles": 5489,
+    "bytes": 179592
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/afdedab5ed27c81af8f7c3ad71c1cb3c34350acf104416cbfd50d90e46d19516.jpg",
+     "sha256": "afdedab5ed27c81af8f7c3ad71c1cb3c34350acf104416cbfd50d90e46d19516",
+     "bytes": 205677
+    }
+   ],
+   "review": "accept: marble shaft, gilded frames round four mirror panels, orb crown: matches the concept closely; fitted 2.06 x 5.0 x 2.08 m",
+   "use": {
+    "hornmere": 1
+   }
+  },
+  {
+   "id": "kit-saxaul-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-saxaul-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "af2353d1fa55d8a35a01155fb64da0b3e83ca1abc12d69dcdd4428e7485eb4d5",
+   "concept": {
+    "file": "kit-saxaul-1__a2.png",
+    "sha256": "bf3391cec8f189f138a924fbf9bb4d3cc876ef0b622fd31b72c7a88f84788a84",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c26-99da-75f1-8aa3-344be79314ec",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 6000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "bf7e332c1cabaf5b5eb72d1c6d4dfb99130e7bf0da229988cdd361fdf2197d84",
+    "rawTriangles": 5976
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 170,
+    "scale": 6.585793209462191,
+    "sx": 0.8,
+    "sz": 1.3858152330137592,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-saxaul-1.glb",
+    "old_size": [
+     4.67,
+     4.5,
+     4.66
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    5.46,
+    4.5,
+    4.66
+   ],
+   "model": {
+    "sha256": "686dfedc614d12e5119435d9796bfef2e1be259c5cd28b11e79f12cc54e31602",
+    "triangles": 5976,
+    "bytes": 254340
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/6b25ab9380f7e5e0fc6f933401f079adb749171381241901465036fdb860d0e3.jpg",
+     "sha256": "6b25ab9380f7e5e0fc6f933401f079adb749171381241901465036fdb860d0e3",
+     "bytes": 267919
+    }
+   ],
+   "review": "accept: round 2, Ringholm, concept a2: low wide gnarled silver-grey limbs with sparse grey-green spiky twig rosettes, clearly unlike the acacias; rosettes read a little like yucca rather than broom; fitted to saxaul-1/2/3 (5.5/4.8/4.0 m wide: 0.8 squeeze limit); 5,976 tris",
+   "use": {
+    "ringholm": 28
+   }
+  },
+  {
+   "id": "kit-saxaul-2",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-saxaul-2.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "6a3d84f0d4e33b7fb6ca2904f80048f19d4398ae33f17629505057393be9846b",
+   "concept": {
+    "file": "kit-saxaul-1__a2.png",
+    "sha256": "bf3391cec8f189f138a924fbf9bb4d3cc876ef0b622fd31b72c7a88f84788a84",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c26-99da-75f1-8aa3-344be79314ec",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 6000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "bf7e332c1cabaf5b5eb72d1c6d4dfb99130e7bf0da229988cdd361fdf2197d84",
+    "rawTriangles": 5976
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 175,
+    "scale": 5.854038408410837,
+    "sx": 0.8,
+    "sz": 0.9074957392987496,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-saxaul-2.glb",
+    "old_size": [
+     3.26,
+     4.0,
+     2.8
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    4.79,
+    4.0,
+    2.8
+   ],
+   "model": {
+    "sha256": "84cf0f432df721a7fff7211ea6c18770ccf8935fb9c886f2744a6edcf0d53acb",
+    "triangles": 5976,
+    "bytes": 254340
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/6b25ab9380f7e5e0fc6f933401f079adb749171381241901465036fdb860d0e3.jpg",
+     "sha256": "6b25ab9380f7e5e0fc6f933401f079adb749171381241901465036fdb860d0e3",
+     "bytes": 267919
+    }
+   ],
+   "review": "accept: round 2, Ringholm, concept a2: low wide gnarled silver-grey limbs with sparse grey-green spiky twig rosettes, clearly unlike the acacias; rosettes read a little like yucca rather than broom; fitted to saxaul-1/2/3 (5.5/4.8/4.0 m wide: 0.8 squeeze limit); 5,976 tris",
+   "use": {
+    "ringholm": 24
+   }
+  },
+  {
+   "id": "kit-scots-pine-tree-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-scots-pine-tree-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "673ab53128b1cc593aba3f690cfc77c021a0c2f3da5066d8026168dbd75cb613",
+   "concept": {
+    "file": "kit-scots-pine-tree-1__a3.png",
+    "sha256": "cd2bb0e6061fbe089284f9793832369744c053659d66f8f1b6defe8ba2227ab3",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c23-6727-7374-a00d-5e87437fe77c",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 8000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "7ef5cab30c7d850ced3fed85771f75b2c3f0dc780c8118f3a8e315a2561b0c2a",
+    "rawTriangles": 4338
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 185,
+    "scale": 17.0,
+    "sx": 0.8,
+    "sz": 0.8,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-scots-pine-tree-1.glb",
+    "old_size": [
+     10.39,
+     17.0,
+     6.69
+    ],
+    "colourPull": {
+     "mode": "foliage",
+     "target": [
+      48,
+      75,
+      56
+     ],
+     "keep": 0.1,
+     "highlightCap": 1.3,
+     "why": "owner 12-12: needles darker and less teal, toward the old dark pines' in-game green (the old pine renders darker through its occlusion and normal maps, which the new one lacks); trunk kept; replaces the first pull (target 50,86,68)"
+    },
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    11.1,
+    17.0,
+    11.1
+   ],
+   "model": {
+    "sha256": "c63fddd0ec313096f3111227a95d3600807c7b68a981bb013e1e4acb08da7ca6",
+    "triangles": 4338,
+    "bytes": 257792
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/eabda4f7889f402fa189058e14d45ead6947caa36eb119e17601ecfa183f43b1.jpg",
+     "sha256": "eabda4f7889f402fa189058e14d45ead6947caa36eb119e17601ecfa183f43b1",
+     "bytes": 256723
+    }
+   ],
+   "review": "accept: round 2 (owner 12-12), concept a3: tall bare orange trunk with a crown of stacked needle tiers in spiky shards, clearly a conifer and never a broadleaf ball; the open gaps between tiers came back mostly filled, so it reads as a bell-shaped tiered conifer rather than an irregular umbrella Scots pine; fitted 11.1 x 17 x 11.1 m (old 10.4 x 17 x 6.7: the 0.8 squeeze limit), darkened (pull 0.78/0.8); 4,338 tris",
+   "use": {
+    "pinebrow": 164
+   }
+  },
+  {
+   "id": "kit-steppe-acacia-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-steppe-acacia-1__a2.png",
+    "sha256": "7a8d48bfc8e284395988358b7c81e8f4a2f07370b9ae52b68d82f0679cffd5f6",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c0b-0d9b-73ec-9661-f21bd2e62b37",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 5000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "e2069fe20763c8a04c36c56be2c05d499c53e6647a80164c27030f506db6e838",
+    "rawTriangles": 4023
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 220,
+    "scale": 6.58967857215718,
+    "sx": 0.851985701604706,
+    "sz": 0.8521377230560844,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-steppe-tree-0.glb",
+    "old_size": [
+     6.21,
+     5.21,
+     5.89
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    6.21,
+    5.21,
+    5.89
+   ],
+   "model": {
+    "sha256": "c852012fc0c0a69e924d641cd4d2653031df26dd07baf5dc5c2db508b5066a55",
+    "triangles": 4023,
+    "bytes": 212660
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/8188a84ca3274fdf9bab452f8a983c5886da0aa3de913a48f372a6f18f0a0b97.jpg",
+     "sha256": "8188a84ca3274fdf9bab452f8a983c5886da0aa3de913a48f372a6f18f0a0b97",
+     "bytes": 153619
+    }
+   ],
+   "review": "accept: dry sage-olive umbrella crown on a twisted trunk; closed leaf masses",
+   "use": {
+    "ringholm": 12
+   }
+  },
+  {
+   "id": "kit-steppe-acacia-2",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-steppe-acacia-2__a2.png",
+    "sha256": "434bae35744d00d02da29b217ff6798b2b92a060351a5624c92102e52a1f6434",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c0b-7b99-7438-ac14-138643ca0330",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 5000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "1f30b2287f300200a929b88deec73b633b3a84b69ee1e575b76b10c406bb1261",
+    "rawTriangles": 3828
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 285,
+    "scale": 7.034337394760366,
+    "sx": 0.9342928327883541,
+    "sz": 0.8844455155705812,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-steppe-tree-1.glb",
+    "old_size": [
+     6.14,
+     6.11,
+     6.41
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    6.14,
+    6.11,
+    6.41
+   ],
+   "model": {
+    "sha256": "31596326e22a0eda8eb23f1fba7f05396f2c760e43ea0c2be5058c70386f895b",
+    "triangles": 3828,
+    "bytes": 206960
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/0d92ddc5f65d8fd06dcc33a5e1f4572b8b40d196670ef29c285ff9f629fc491a.jpg",
+     "sha256": "0d92ddc5f65d8fd06dcc33a5e1f4572b8b40d196670ef29c285ff9f629fc491a",
+     "bytes": 179080
+    }
+   ],
+   "review": "accept: dry olive/straw crown, twisted trunk; the puffball flowers are mostly lost",
+   "use": {
+    "ringholm": 12
+   }
+  },
+  {
+   "id": "kit-summer-oak-tree-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-summer-oak-tree-1.glb",
+   "action": "replaces the prototype file in place (same path, every placement follows)",
+   "previousSha256": "d130dfba4eca395ed3ee4fda786bc1b7c9895e6a8bb4fc38035a9ee3cb5db0d0",
+   "concept": {
+    "file": "kit-summer-oak-tree-1__a1.png",
+    "sha256": "f5a43397adbc088c71cab2ce0e8585530b55e454f187fed787126cddb44512a5",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c05-482d-764b-b553-1493c8df8e5a",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 8000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "996002fb0bc8fe0171c3bc17f46500a705102701aa225eba8722db41238ebe81",
+    "rawTriangles": 6959
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 315,
+    "scale": 15.123706103140226,
+    "sx": 0.9414219224010233,
+    "sz": 0.8,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-summer-oak-tree-1.glb",
+    "old_size": [
+     14.94,
+     14.0,
+     9.69
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    14.94,
+    14.0,
+    13.08
+   ],
+   "model": {
+    "sha256": "266153b9a8c9d37b91368c20bbe0cf7d7af4cf4cd198c0f630ee1dc1f3780adc",
+    "triangles": 6959,
+    "bytes": 334104
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/900d618730ef49bbaf477ba89c7a96e10bbc33cae2134d1bff79dae2c43ce40f.jpg",
+     "sha256": "900d618730ef49bbaf477ba89c7a96e10bbc33cae2134d1bff79dae2c43ce40f",
+     "bytes": 280760
+    }
+   ],
+   "review": "accept: pilot: closed leaf masses, no see-through shards, gnarled trunk; 6,959 tris against the old 3,172 (Boarsend 123 copies: measure frame cost)",
+   "use": {
+    "boarsend": 123
+   }
+  },
+  {
+   "id": "kit-sun-causeway-pillar-1-0",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-causeway-pillar-1-0.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-causeway-pillar-1__a2.png",
+    "sha256": "434ea1770939d069a6e104b0c9cff9dbe68fae2d5b261e9792551836e8feae7b",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c04-ac64-779e-991b-c8d0f6627540",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "a75467d80adca67ba3714125fe0642b85ac3eb0057095ea8462ae7c1acf4875f",
+    "rawTriangles": 3947
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 6.892899990081787,
+    "sx": 0.9130135865341682,
+    "sz": 0.9100080235572033,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/obelisk-street-market-0-d324d268e0a6.glb",
+    "old_size": [
+     2.08,
+     6.89,
+     2.08
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.08,
+    6.89,
+    2.08
+   ],
+   "model": {
+    "sha256": "df36e3bf0bd2686f279aa913b96d1e315f49bb8ef5f8c99463c91cb4fe25c33d",
+    "triangles": 3947,
+    "bytes": 141972
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/97999d3eb9069bea12856d0fa505e726241f438c0c4a6da1a365ed91ed6a5354.jpg",
+     "sha256": "97999d3eb9069bea12856d0fa505e726241f438c0c4a6da1a365ed91ed6a5354",
+     "bytes": 172710
+    }
+   ],
+   "review": "accept: jade shaft, carved serpent, gold bands, gilded pyramidion and sandstone base as drawn; fitted three times at the old 6.9/7.8/8.7 m heights, quarter-turn fit, 0.81-0.91 horizontal squeeze",
+   "use": {
+    "suncoil": 15
+   }
+  },
+  {
+   "id": "kit-sun-causeway-pillar-1-128",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-causeway-pillar-1-128.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-causeway-pillar-1__a2.png",
+    "sha256": "434ea1770939d069a6e104b0c9cff9dbe68fae2d5b261e9792551836e8feae7b",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c04-ac64-779e-991b-c8d0f6627540",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "a75467d80adca67ba3714125fe0642b85ac3eb0057095ea8462ae7c1acf4875f",
+    "rawTriangles": 3947
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 8.665360450744629,
+    "sx": 0.8112969391946888,
+    "sz": 0.8086262187588356,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/obelisk-street-market-128-bd7a5760d4bf.glb",
+    "old_size": [
+     2.32,
+     8.67,
+     2.32
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.32,
+    8.67,
+    2.32
+   ],
+   "model": {
+    "sha256": "d329af91910882f8592ac00f2314431b0789f5f739baa5e4ee80fc33205bd32a",
+    "triangles": 3947,
+    "bytes": 141976
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/97999d3eb9069bea12856d0fa505e726241f438c0c4a6da1a365ed91ed6a5354.jpg",
+     "sha256": "97999d3eb9069bea12856d0fa505e726241f438c0c4a6da1a365ed91ed6a5354",
+     "bytes": 172710
+    }
+   ],
+   "review": "accept: jade shaft, carved serpent, gold bands, gilded pyramidion and sandstone base as drawn; fitted three times at the old 6.9/7.8/8.7 m heights, quarter-turn fit, 0.81-0.91 horizontal squeeze",
+   "use": {
+    "suncoil": 16
+   }
+  },
+  {
+   "id": "kit-sun-causeway-pillar-1-64",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-causeway-pillar-1-64.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-causeway-pillar-1__a2.png",
+    "sha256": "434ea1770939d069a6e104b0c9cff9dbe68fae2d5b261e9792551836e8feae7b",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c04-ac64-779e-991b-c8d0f6627540",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "a75467d80adca67ba3714125fe0642b85ac3eb0057095ea8462ae7c1acf4875f",
+    "rawTriangles": 3947
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 7.779129981994629,
+    "sx": 0.8118712681330102,
+    "sz": 0.8091986570552004,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/obelisk-street-market-64-db3ae54f9e53.glb",
+    "old_size": [
+     2.08,
+     7.78,
+     2.08
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.08,
+    7.78,
+    2.08
+   ],
+   "model": {
+    "sha256": "a7b8cc63809f86b5c2982d67466c5bc24830941b7773235d35f2fd075bd860ea",
+    "triangles": 3947,
+    "bytes": 141972
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/97999d3eb9069bea12856d0fa505e726241f438c0c4a6da1a365ed91ed6a5354.jpg",
+     "sha256": "97999d3eb9069bea12856d0fa505e726241f438c0c4a6da1a365ed91ed6a5354",
+     "bytes": 172710
+    }
+   ],
+   "review": "accept: jade shaft, carved serpent, gold bands, gilded pyramidion and sandstone base as drawn; fitted three times at the old 6.9/7.8/8.7 m heights, quarter-turn fit, 0.81-0.91 horizontal squeeze",
+   "use": {
+    "suncoil": 21
+   }
+  },
+  {
+   "id": "kit-sun-jungle-fern-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-jungle-fern-1__a1.png",
+    "sha256": "f2beb70aecd7e4b908b1ecf31e2bbf8dbe191bd8ce0ad400f79830352dc3463f",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c0e-a0f0-748f-bcd5-7520b87c9edd",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 3000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "f734e33e7b0fa017184fe77c1883aec249262412ce69df8f251ec9242bfde8db",
+    "rawTriangles": 2367
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "native",
+    "scale": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "native_target": {
+     "wide": 3.0,
+     "max_h": 1.7
+    },
+    "colourPull": [
+     0.85,
+     0.92
+    ],
+    "texturePixels": 512,
+    "method": "own proportions at the stated size, base centre on the origin, y = 0 at the foot: placements re-seated"
+   },
+   "sizeMetres": [
+    3.0,
+    1.34,
+    2.92
+   ],
+   "model": {
+    "sha256": "8fc6db28aa8d95bf148b49e24faf875ab8d7a8e15ede6ef3a29c73bd45fb42dd",
+    "triangles": 2367,
+    "bytes": 94664
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/fef0d89c938632867824c6627bc08c301edc7e744234e224e475d36d2ec56b1f.jpg",
+     "sha256": "fef0d89c938632867824c6627bc08c301edc7e744234e224e475d36d2ec56b1f",
+     "bytes": 67112
+    }
+   ],
+   "review": "accept: low broad fern: cupped fronds, fiddleheads, brown crown as drawn; 2,367 tris; fitted 3.0 x 1.34 x 2.92 m, pulled 0.85/0.92",
+   "use": {
+    "coilmere": 122,
+    "suncoil": 327
+   }
+  },
+  {
+   "id": "kit-sun-jungle-ruin-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-ruin-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-jungle-ruin-1__a1.png",
+    "sha256": "79c7d5650feacca2afd969f899c13421957250d9fede300f169a053ef20cc668",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c09-40d7-74ab-9790-7541d30fcdda",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "b5019cb4c9a6e04e7b5aba843a6f5213480d0b41a0da03e465357b7468fa2b18",
+    "rawTriangles": 4185
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 2.1994493390925,
+    "sx": 1.25,
+    "sz": 0.8,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/ruin-deep-jungle-00-1eae1a4a8507.glb",
+    "old_size": [
+     2.95,
+     1.51,
+     1.28
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.75,
+    1.46,
+    1.38
+   ],
+   "model": {
+    "sha256": "d565a765e51017c9a51cb2b5a4ae5b902ca39151f72c3ef80171c2894a6dbd74",
+    "triangles": 4185,
+    "bytes": 157972
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/076c6347af23cd5c8a131156db0ed6287aeb2bcd6edcff4c552fe24e4de75a91.jpg",
+     "sha256": "076c6347af23cd5c8a131156db0ed6287aeb2bcd6edcff4c552fe24e4de75a91",
+     "bytes": 185256
+    }
+   ],
+   "review": "accept: sandstone wall with jade fret inlay and vines as drawn; fitted by footprint area: 2.75 x 1.46 x 1.38 m (old 2.95 x 1.51 x 1.28)",
+   "use": {
+    "coilmere": 4,
+    "suncoil": 13
+   }
+  },
+  {
+   "id": "kit-sun-jungle-ruin-2",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-ruin-2.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-jungle-ruin-2__a1.png",
+    "sha256": "b865bf767bd38f28dc9e41602c5ac5d33a0cc65f2b82a3ae94e8b54b0dbc9d7e",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c09-c1ff-7628-b3a9-0df4dd85287a",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "398ff3a80867a2b273a5445445a41d106ccc0e8f16a6247b17c579ed26e3b928",
+    "rawTriangles": 3870
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 90,
+    "scale": 2.0870738459973404,
+    "sx": 1.0315106434364723,
+    "sz": 0.9694519454191042,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/ruin-deep-jungle-01-87f85e9f8c24.glb",
+    "old_size": [
+     2.15,
+     2.41,
+     1.38
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.15,
+    1.95,
+    1.38
+   ],
+   "model": {
+    "sha256": "c87da3cc56a6b7ff742738ad15c0931a0b2e85146288f860db302e9ed864068e",
+    "triangles": 3870,
+    "bytes": 157264
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/7641af3b8f14b54e2a7491251e05037b2b169ddf7fd96044e8752cc4f0c860c8.jpg",
+     "sha256": "7641af3b8f14b54e2a7491251e05037b2b169ddf7fd96044e8752cc4f0c860c8",
+     "bytes": 226102
+    }
+   ],
+   "review": "accept: corner pillar with serpent-head capital, jade panel and vines; fitted by footprint area: 2.15 x 1.95 x 1.38 m (old 2.4 m tall)",
+   "use": {
+    "coilmere": 6,
+    "suncoil": 9
+   }
+  },
+  {
+   "id": "kit-sun-jungle-ruin-3",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-ruin-3.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-jungle-ruin-3__a1.png",
+    "sha256": "24f72af29e1e0bbf356ab450d6d3827c44ccd954919476e16604f073343ee43a",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c0a-2e0e-765b-ace1-c465b26b7a14",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "650ed996366276fcd2c473e8f4ed7d7521df433b24740f505081174ca3de7eaa",
+    "rawTriangles": 3840
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 3.4623298927369044,
+    "sx": 1.1486762394083172,
+    "sz": 0.8705673241009144,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/ruin-deep-jungle-02-2bd650381a73.glb",
+    "old_size": [
+     3.98,
+     1.61,
+     3.01
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    3.98,
+    2.23,
+    3.01
+   ],
+   "model": {
+    "sha256": "132fee3519819796b33fc52c73a73fa41e3952b8512fca137e6cf7ab8bac6f3e",
+    "triangles": 3840,
+    "bytes": 154728
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/bd800c26a533e02b9cb15df3cd11d467dbcc072ab040895d0af470fca36030ae.jpg",
+     "sha256": "bd800c26a533e02b9cb15df3cd11d467dbcc072ab040895d0af470fca36030ae",
+     "bytes": 225336
+    }
+   ],
+   "review": "accept: stepped shrine foundation with carved serpent head, broken back wall; fitted by footprint area: 3.98 x 2.23 x 3.01 m (old 1.61 m tall; walk-through)",
+   "use": {
+    "coilmere": 2,
+    "suncoil": 19
+   }
+  },
+  {
+   "id": "kit-sun-steppe-deadtree-1-0",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-deadtree-1-0.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-deadtree-1__a1.png",
+    "sha256": "c2845b15d2552fb4a23632f0f6d57ee2838d7f240f6384666802eb0e277010d2",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c25-9a1a-70a5-bb97-cef323e1d050",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 8000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "4a83ed7a264b2bcbfe0cf794ee2b51df1be3cc5725dc4f909abfe6a41bb03870",
+    "rawTriangles": 8162
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 175,
+    "scale": 16.46340823173523,
+    "sx": 1.130452480984752,
+    "sz": 0.892192385805067,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/landmark-deadtree-0-84b68975f065.glb",
+    "old_size": [
+     18.14,
+     16.46,
+     14.41
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    18.14,
+    16.46,
+    14.41
+   ],
+   "model": {
+    "sha256": "18deb2f1c63c4c398583342efd3cdb7e3715b052c4eac4d7df3e0219027a25a1",
+    "triangles": 8162,
+    "bytes": 304696
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/a9b1089d1548e9e8d0a288ecf325e4e5dad99975ed8d19a2cf9ffb7f450eb0de.jpg",
+     "sha256": "a9b1089d1548e9e8d0a288ecf325e4e5dad99975ed8d19a2cf9ffb7f450eb0de",
+     "bytes": 273626
+    }
+   ],
+   "review": "accept: round 2, Ringholm: bleached gnarled dead tree with twisted limbs and snapped ends; reads narrower from the side; fitted to both old landmarks (18.1 x 16.5 x 14.4 and 12.6 x 15.2 x 14.6 m); 8,162 tris, 5 parts",
+   "use": {
+    "ringholm": 2
+   }
+  },
+  {
+   "id": "kit-sun-steppe-deadtree-1-3",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-deadtree-1-3.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-deadtree-1__a1.png",
+    "sha256": "c2845b15d2552fb4a23632f0f6d57ee2838d7f240f6384666802eb0e277010d2",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c25-9a1a-70a5-bb97-cef323e1d050",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 8000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "4a83ed7a264b2bcbfe0cf794ee2b51df1be3cc5725dc4f909abfe6a41bb03870",
+    "rawTriangles": 8162
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 225,
+    "scale": 15.212092518806458,
+    "sx": 0.8,
+    "sz": 0.9226665152765637,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/landmark-deadtree-3-fbe54348e7e6.glb",
+    "old_size": [
+     11.67,
+     15.21,
+     14.62
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    12.6,
+    15.21,
+    14.62
+   ],
+   "model": {
+    "sha256": "ef223af331bffdc9308d63957760388632c5ca40d30936ef487008e2d899054c",
+    "triangles": 8162,
+    "bytes": 304696
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/a9b1089d1548e9e8d0a288ecf325e4e5dad99975ed8d19a2cf9ffb7f450eb0de.jpg",
+     "sha256": "a9b1089d1548e9e8d0a288ecf325e4e5dad99975ed8d19a2cf9ffb7f450eb0de",
+     "bytes": 273626
+    }
+   ],
+   "review": "accept: round 2, Ringholm: bleached gnarled dead tree with twisted limbs and snapped ends; reads narrower from the side; fitted to both old landmarks (18.1 x 16.5 x 14.4 and 12.6 x 15.2 x 14.6 m); 8,162 tris, 5 parts",
+   "use": {
+    "ringholm": 6
+   }
+  },
+  {
+   "id": "kit-sun-steppe-menhir-1-0",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-menhir-1-0.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-menhir-1__a1.png",
+    "sha256": "d788e4b83dae292986df960e816e75a2653b04c8f6975cffa312e0d48377af96",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c24-d84e-74e1-9d53-c8b2df632437",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "69b667704276ee9e6961c0cc0d4fed4a32ab1bf74c429e7bb2e24ed6cb8bb1e8",
+    "rawTriangles": 4028
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 4.778865547081612,
+    "sx": 0.8,
+    "sz": 0.8,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-standing-stone-0.glb",
+    "old_size": [
+     2.0,
+     4.85,
+     2.03
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.47,
+    4.85,
+    2.37
+   ],
+   "model": {
+    "sha256": "79f8eebfc1e20a8eb9490a7c095b7f8d1e4aee6fedb9ced447c6b9662c29b326",
+    "triangles": 4028,
+    "bytes": 141960
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/795a01a03d9d83ff5cfa794614aad1b8be811dc96f13e975f27cff076daa2684.jpg",
+     "sha256": "795a01a03d9d83ff5cfa794614aad1b8be811dc96f13e975f27cff076daa2684",
+     "bytes": 183594
+    }
+   ],
+   "review": "accept: round 2, Ringholm: rough lichen-spotted standing stone with a carved spiral sun and packing stones; fitted three times at the old heights, footprint 2.5-3.4 m (old 2.0-2.65: the packing stones widen it; 0.8 squeeze limit)",
+   "use": {
+    "ringholm": 3
+   }
+  },
+  {
+   "id": "kit-sun-steppe-menhir-1-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-menhir-1-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-menhir-1__a1.png",
+    "sha256": "d788e4b83dae292986df960e816e75a2653b04c8f6975cffa312e0d48377af96",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c24-d84e-74e1-9d53-c8b2df632437",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "69b667704276ee9e6961c0cc0d4fed4a32ab1bf74c429e7bb2e24ed6cb8bb1e8",
+    "rawTriangles": 4028
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 5.715513561869416,
+    "sx": 0.8,
+    "sz": 0.8,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-standing-stone-1.glb",
+    "old_size": [
+     2.26,
+     5.8,
+     2.02
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    2.95,
+    5.8,
+    2.83
+   ],
+   "model": {
+    "sha256": "4537f6c1729f467fbca5ee4b910c02561788746f4200e4347721650a87fa6aeb",
+    "triangles": 4028,
+    "bytes": 141960
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/795a01a03d9d83ff5cfa794614aad1b8be811dc96f13e975f27cff076daa2684.jpg",
+     "sha256": "795a01a03d9d83ff5cfa794614aad1b8be811dc96f13e975f27cff076daa2684",
+     "bytes": 183594
+    }
+   ],
+   "review": "accept: round 2, Ringholm: rough lichen-spotted standing stone with a carved spiral sun and packing stones; fitted three times at the old heights, footprint 2.5-3.4 m (old 2.0-2.65: the packing stones widen it; 0.8 squeeze limit)",
+   "use": {
+    "ringholm": 3
+   }
+  },
+  {
+   "id": "kit-sun-steppe-menhir-1-2",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-menhir-1-2.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-menhir-1__a1.png",
+    "sha256": "d788e4b83dae292986df960e816e75a2653b04c8f6975cffa312e0d48377af96",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c24-d84e-74e1-9d53-c8b2df632437",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "69b667704276ee9e6961c0cc0d4fed4a32ab1bf74c429e7bb2e24ed6cb8bb1e8",
+    "rawTriangles": 4028
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 6.666101602234305,
+    "sx": 0.8,
+    "sz": 0.8,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-standing-stone-2.glb",
+    "old_size": [
+     2.65,
+     6.76,
+     2.61
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    3.44,
+    6.76,
+    3.3
+   ],
+   "model": {
+    "sha256": "baa1115014822553ca400b1ce50cbd9b0e5ec7da37bcf609cfa010e78a21fc0c",
+    "triangles": 4028,
+    "bytes": 141956
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/795a01a03d9d83ff5cfa794614aad1b8be811dc96f13e975f27cff076daa2684.jpg",
+     "sha256": "795a01a03d9d83ff5cfa794614aad1b8be811dc96f13e975f27cff076daa2684",
+     "bytes": 183594
+    }
+   ],
+   "review": "accept: round 2, Ringholm: rough lichen-spotted standing stone with a carved spiral sun and packing stones; fitted three times at the old heights, footprint 2.5-3.4 m (old 2.0-2.65: the packing stones widen it; 0.8 squeeze limit)",
+   "use": {
+    "ringholm": 3
+   }
+  },
+  {
+   "id": "kit-sun-steppe-waystone-1-0",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-0.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-waystone-1__a2.png",
+    "sha256": "999b75170bc7499158c4466e28a88574b9edbbba9659f0099986973b19771b76",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c24-2b47-7227-a636-36f9d7a9a280",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "bbbbb9055c06765850a76e65bbfba5cc701ef4703337d4cd573beaf8f2b8e4f0",
+    "rawTriangles": 4294
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 3.5,
+    "sx": 1.0423882872437715,
+    "sz": 0.9607846424704284,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-desert-waystone-0.glb",
+    "old_size": [
+     1.69,
+     3.5,
+     1.54
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    1.69,
+    3.5,
+    1.54
+   ],
+   "model": {
+    "sha256": "6aecf444409f02d05183d0e6cef83ddd596a0bf6b7c83ea271f9a0fc8b11cdf8",
+    "triangles": 4294,
+    "bytes": 154632
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/4a406905f355b13fd735047684a946173707886166285c3ed432159247b22adb.jpg",
+     "sha256": "4a406905f355b13fd735047684a946173707886166285c3ed432159247b22adb",
+     "bytes": 217712
+    }
+   ],
+   "review": "accept: round 2, Ringholm: pale stone with the carved sun-and-horse disc, timber bar, horse skull and red-ochre banners as drawn; front (banners) on +Z like the old waystones; fitted three times (3.5/3.9/4.3 m)",
+   "use": {
+    "ringholm": 2
+   }
+  },
+  {
+   "id": "kit-sun-steppe-waystone-1-1",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-1.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-waystone-1__a2.png",
+    "sha256": "999b75170bc7499158c4466e28a88574b9edbbba9659f0099986973b19771b76",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c24-2b47-7227-a636-36f9d7a9a280",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "bbbbb9055c06765850a76e65bbfba5cc701ef4703337d4cd573beaf8f2b8e4f0",
+    "rawTriangles": 4294
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 3.9000000953674316,
+    "sx": 0.9383483684818651,
+    "sz": 0.8505021423915008,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-desert-waystone-1.glb",
+    "old_size": [
+     1.7,
+     3.9,
+     1.52
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    1.7,
+    3.9,
+    1.52
+   ],
+   "model": {
+    "sha256": "d597897086e899087f4cc7f7a9eac219458b5e7f0b85791d21f5c9119d42b002",
+    "triangles": 4294,
+    "bytes": 154648
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/4a406905f355b13fd735047684a946173707886166285c3ed432159247b22adb.jpg",
+     "sha256": "4a406905f355b13fd735047684a946173707886166285c3ed432159247b22adb",
+     "bytes": 217712
+    }
+   ],
+   "review": "accept: round 2, Ringholm: pale stone with the carved sun-and-horse disc, timber bar, horse skull and red-ochre banners as drawn; front (banners) on +Z like the old waystones; fitted three times (3.5/3.9/4.3 m)",
+   "use": {
+    "ringholm": 10
+   }
+  },
+  {
+   "id": "kit-sun-steppe-waystone-1-2",
+   "scene": "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-2.glb",
+   "action": "new prototype",
+   "concept": {
+    "file": "kit-sun-steppe-waystone-1__a2.png",
+    "sha256": "999b75170bc7499158c4466e28a88574b9edbbba9659f0099986973b19771b76",
+    "generator": "gpt-image-bridge (gpt-image-2)"
+   },
+   "meshy": {
+    "generator": "Meshy Image to 3D",
+    "taskId": "01a26c24-2b47-7227-a636-36f9d7a9a280",
+    "consumedCredits": 15,
+    "settings": {
+     "model_type": "smart-topology",
+     "ai_model": "meshy-t2",
+     "target_polycount": 4000,
+     "texture_resolution": "2k",
+     "enable_pbr": false,
+     "pose": "none"
+    },
+    "rawModelSha256": "bbbbb9055c06765850a76e65bbfba5cc701ef4703337d4cd573beaf8f2b8e4f0",
+    "rawTriangles": 4294
+   },
+   "preparation": {
+    "tool": "map_audit_replacements fit_replacements.py",
+    "mode": "fit",
+    "yaw": 0,
+    "scale": 4.300000190734863,
+    "sx": 0.8138431312118743,
+    "sz": 0.8413750723455353,
+    "old_prototype": "continent-v2/kits/lf-biomes/prototypes/kit-desert-waystone-2.glb",
+    "old_size": [
+     1.62,
+     4.3,
+     1.66
+    ],
+    "texturePixels": 1024,
+    "method": "turned to the yaw whose footprint best matches the old prototype, scaled to its height and (0.8-1.6) its width and depth, base seated where the old base is: placements keep their transforms"
+   },
+   "sizeMetres": [
+    1.62,
+    4.3,
+    1.66
+   ],
+   "model": {
+    "sha256": "126e4643d7dcf89a6c577ea7c14850db173b5dc594fa0d1a1fca717cb0631cd0",
+    "triangles": 4294,
+    "bytes": 154648
+   },
+   "textures": [
+    {
+     "res": "res://world_authoring/continent-v2/kits/lf-biomes/textures/4a406905f355b13fd735047684a946173707886166285c3ed432159247b22adb.jpg",
+     "sha256": "4a406905f355b13fd735047684a946173707886166285c3ed432159247b22adb",
+     "bytes": 217712
+    }
+   ],
+   "review": "accept: round 2, Ringholm: pale stone with the carved sun-and-horse disc, timber bar, horse skull and red-ochre banners as drawn; front (banners) on +Z like the old waystones; fitted three times (3.5/3.9/4.3 m)",
+   "use": {
+    "ringholm": 4
+   }
+  }
+ ]
+}
