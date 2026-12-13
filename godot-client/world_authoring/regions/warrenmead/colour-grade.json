@@ -9,7 +9,7 @@
  },
  "graded": {
   "path": "base-colors-graded.rgba8",
-  "sha256": "d020e4e13e9acd76b3a3a6e225d1326ffbfd1aebc24f144df0e4d2b469f5fded",
+  "sha256": "0a9efac81cfae4a945a08514385a04eb565a490fc72c7f7ce224c59e2210c893",
   "changedVertices": 91966
  },
  "gradeOnly": null,
@@ -422,5 +422,35 @@
    "changedVertices": 92062
   },
   "carried": null
- }
+ },
+ "localPasses": [
+  {
+   "pass": "mfc-r2-west-creek",
+   "tool": "look-yardstick/agents/mfC (local, not in Git)",
+   "about": "owner 2026-12-12: west creek carved below the sea plane; dry teal bed paint repainted to the surrounding ground, wet channel bed by depth",
+   "changedVertices": 223,
+   "before": {
+    "pass": "a3-2026-10-20",
+    "graded": {
+     "path": "base-colors-graded.rgba8",
+     "sha256": "d020e4e13e9acd76b3a3a6e225d1326ffbfd1aebc24f144df0e4d2b469f5fded",
+     "changedVertices": 91966
+    }
+   }
+  },
+  {
+   "pass": "mfc-r2-west-creek-banks",
+   "tool": "look-yardstick/agents/mfC (local, not in Git)",
+   "about": "owner 2026-12-12: the bed paint's dry fringe on the creek banks Laplace-filled from the sand and meadow around it (no stair-stepped edge), damp darkening at the waterline",
+   "changedVertices": 196,
+   "before": {
+    "pass": "a3-2026-10-20",
+    "graded": {
+     "path": "base-colors-graded.rgba8",
+     "sha256": "98740959dc5ebf3a7a57ae3e2d03ebf4f65c248dd003eca9dfc1ffca3e809600",
+     "changedVertices": 91966
+    }
+   }
+  }
+ ]
 }

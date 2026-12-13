@@ -2970,6 +2970,19 @@ enabled = true
 
 [node name="Spawns" type="Node3D" parent="Gameplay"]
 
+[node name="saltsound--arrival-trail" type="Marker3D" parent="Gameplay/Spawns"]
+gizmo_extents = 0.8
+script = ExtResource("s0_marker")
+record_id = "saltsound--arrival-trail"
+kind = "spawn"
+label = "Salt trail (map start)"
+default_spawn = true
+extras = {
+"moved": "owner 2026-12-12: from the generated beach arrival at local (-391.5, 100.5), server tile (212, 490), 57 m from any trail, to beside a3-trail-09 at local (-444.5, 100.5), server tile (159, 490), 2.2 m outside the trail edge, facing north up the trail to the a3 junction",
+"note": "this map's default start (replaces generatedArrival); 4 m or more from every tree and rock, 3 m or more from every marker"
+}
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -444.5, 3.69, 100.5)
+
 
 [node name="Portals" type="Node3D" parent="Gameplay"]
 
