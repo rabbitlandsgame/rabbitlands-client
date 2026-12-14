@@ -67,6 +67,12 @@ func run() -> void:
 	expect(JSON.stringify(board.state) == frozen and board.state.accepted.size() == 1 and board.state.tracked_id == "daily_melee","loading another page never edits accepted work or tracking")
 	var magic := Contracts.expanded_board("magic");board.apply_state(magic);await settle()
 	expect(not board._discipline_buttons.magic.disabled and board._discipline_buttons.magic.button_pressed and board._offer_count.text == "10 offers","the returned server page settles the radio selection and ten available routes")
+	# Servers since 2026-11-24 send two-offer pages, so the ten-offer layout is checked on this synthetic page.
+	var window_size := root.size;board.tabs.current_tab = 0
+	for dimensions: Vector2i in [Vector2i(1280,720),Vector2i(800,600)]:
+		root.size = dimensions;board._fit();await settle()
+		expect(root.get_visible_rect().encloses(board.panel.get_global_rect()) and board._discipline_row.size.y <= 48,"legacy ten-offer pages fit both supported window sizes with the compact card layout")
+	root.size = window_size;board._fit();await settle()
 	board.panel.hide();board.apply_state(magic,false)
 	expect(not board.panel.visible,"a passive snapshot does not reopen a closed board")
 	# Exercise the same synchronous transport-failure fallback as ExtensionWindows.
@@ -84,13 +90,18 @@ func run() -> void:
 			expect(decoded.type in ["campaign","contracts_board"],"actual difficulty packet decodes: "+str(record.get("label",""))+" "+str(decoded.get("error","")))
 			var native: Dictionary = dto.contracts
 			if not native.has("offer_skill"):continue
-			expect(native.offers.size() == 10 and (native.offers as Array).all(func(entry: Dictionary) -> bool:return str(entry.skill) == str(native.offer_skill)),"native offers stay within their authoritative discipline page")
-			for entry: Dictionary in native.offers:registry[str(entry.template_id)] = true
+			# A page that names its offer_limit (the daily board: two postings per discipline since 2026-11-24) holds
+			# exactly that many; a page from an older server holds ten.
+			var page_size := int(native.get("offer_limit",10))
+			expect(native.offers.size() == page_size and (native.offers as Array).all(func(entry: Dictionary) -> bool:return str(entry.skill) == str(native.offer_skill)),"native offers fill their authoritative discipline page and stay within it")
+			for entry: Dictionary in native.offers:registry[str(entry.template_id)] = str(entry.skill)
 			board.apply_state(native,false);board.panel.show();board.tabs.current_tab = 0
 			for dimensions: Vector2i in [Vector2i(1280,720),Vector2i(800,600)]:
 				root.size = dimensions;board._fit();await settle()
-				expect(root.get_visible_rect().encloses(board.panel.get_global_rect()) and board._discipline_row.size.y <= 48,"legacy ten-offer pages fit both supported window sizes with the compact card layout")
-		if registry.size() > 0:expect(registry.size() == 30,"the captured six pages collectively expose all thirty template identities")
+				expect(root.get_visible_rect().encloses(board.panel.get_global_rect()) and board._discipline_row.size.y <= 48,"native discipline pages fit both supported window sizes with the compact card layout")
+		# Two-offer pages cannot show all thirty templates (the synthetic page above covers the registry), but every
+		# captured identity must be a registered template of the discipline it was offered on.
+		if registry.size() > 0:expect(registry.keys().all(func(id: String) -> bool:return Codec.TEMPLATES.has(id) and str(Codec.TEMPLATES[id][0]) == str(registry[id])),"every captured native template identity is a registered template of its own discipline")
 	board.queue_free();await settle()
 	print("Contract difficulty: ",checks," checks; ",failures," failures")
 	quit(1 if failures else 0)
