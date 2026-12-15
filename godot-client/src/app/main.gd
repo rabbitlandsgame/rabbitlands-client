@@ -15666,9 +15666,14 @@ func _track_effect(node: Node, kind: StringName) -> void:
 ## layout has put them.
 func _quest_notice_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
-	if hud_workspace == null:
-		return rects
-	for part: Control in hud_workspace.part_controls():
+	var controls: Array[Control] = []
+	if hud_workspace != null:
+		controls = hud_workspace.part_controls()
+	if extension_windows != null:
+		# The combat readout and what hangs under it: top centre by default.
+		controls.append_array([extension_windows.combat_panel,
+			extension_windows.gauntlet_progress_hud.panel, extension_windows.descent_status_hud.panel])
+	for part: Control in controls:
 		if is_instance_valid(part) and part.is_visible_in_tree():
 			rects.append(part.get_global_rect())
 	return rects

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Finishing a quest is an event: what the server's own sentences and packets
 ## become on the way to the "Quest complete" banner, and that the banner is
-## something to glance at, never something to answer.
+## something to glance at, never something to answer. A line of progress is
+## a notice that fades by itself, not a window that stops play.
 
 const QuestSentences := preload("res://src/state/quest_sentences.gd")
 const QuestNoticesScript := preload("res://src/ui/quest_notices.gd")
@@ -55,7 +56,9 @@ func _run() -> void:
 	app.quest_completed.connect(func(event: Dictionary) -> void: completed.append(event))
 	app.notice_requested.connect(func(notice: Dictionary) -> void: noticed.append(notice))
 	await _completions()
+	_progress_lines()
 	await _banner()
+	await _notice_strip()
 	await _in_game()
 	print("quest notices: %d checks; %d failures" % [checks, failures])
 	print("quest notice tests: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
@@ -183,6 +186,41 @@ func _completions() -> void:
 	_expect(completed.size() == 1 and str(completed[0].title).is_empty(),
 		"a finish with no sentence at all is still announced")
 	completed.clear()
+
+## One line of progress is a notice; a lesson and a moderator still get the
+## window.
+func _progress_lines() -> void:
+	noticed.clear()
+	app.call("close_popup")
+	_say("The Salt Road: 3 of 10 wolves.", 0, 1)
+	_expect(noticed.is_empty() and not bool(app.popup.open), "a count said in chat stays in chat")
+	_say("The Salt Road: The wolves are thinned. Return to Mara Vell.", 255, 6)
+	_expect(noticed.size() == 1 and noticed[0].text == "The Salt Road: The wolves are thinned. Return to Mara Vell."
+		and not bool(app.popup.open), "one line of progress is a notice, not a window: " + str(noticed))
+	_expect(str((app.chat_lines.back() as Dictionary).text).begins_with("The Salt Road: The wolves"),
+		"and it is in the chat log")
+	app.call("_on_packet", EloriaProtocol.ServerMessage.HERE_IS_QUEST_ID, PackedByteArray([41, 0]))
+	_say("The Cairn Road started. Walk east to the cairn. About 12 minutes left.", 255, 6)
+	_expect(noticed.size() == 2 and not bool(app.popup.open), "an accepted quest's first step is a notice too")
+	_expect(app.quest_titles.get(41) == "The Cairn Road", "and the quest the person spoke of has its title")
+	noticed.clear()
+	_say("The Gate Warden\n\nWalk close and click Gate Warden Ilyon to talk.", 255, 6)
+	_expect(noticed.is_empty() and bool(app.popup.open) and app.popup.title == "The Gate Warden",
+		"a titled lesson of several lines is still a window")
+	app.call("close_popup")
+	_say("[Mod PM from Ann: please answer me]", 255, 6)
+	_expect(noticed.is_empty() and bool(app.popup.open), "a moderator's message is still a window")
+	app.call("close_popup")
+	_say("You were warned by moderator Ann. Review rule 3.", 255, 1)
+	_expect(noticed.is_empty() and bool(app.popup.open), "and so is a warning")
+	app.call("close_popup")
+	# A question waiting for its answer is not touched by a line of progress.
+	app.popup = {"open": true, "popup_id": 4001, "title": "Halfway", "text": "Keep going?", "options": []}
+	_say("The Salt Road: 4 of 10 wolves. Keep at it.", 255, 6)
+	_expect(int(app.popup.popup_id) == 4001 and noticed.size() == 1 and app._pending_text_popups.is_empty(),
+		"a notice neither replaces a question nor queues behind it")
+	app.popup = app._empty_popup_state()
+	noticed.clear()
 
 func _journal(titles: Array) -> PackedByteArray:
 	var payload := PackedByteArray([titles.size() & 0xff, titles.size() >> 8])
@@ -319,6 +357,13 @@ func _banner() -> void:
 	_expect(rect.position.y >= 104.0 and rect.end.y < 330.0,
 		"it steps below a HUD part at top centre: " + str(rect))
 	notices.clear()
+	# A chat window whose edge reaches under one end of it is no reason to move.
+	notices.obstacles = func() -> Array[Rect2]: return [Rect2(20, 56, 490, 220)]
+	notices.show_completion({"title": "Beside The Chat", "rewards": ["1 A"]})
+	await _frames()
+	_expect(notices.banner.get_global_rect().position.y <= 60.0,
+		"a part off to one side does not push it down: " + str(notices.banner.get_global_rect()))
+	notices.clear()
 	_expect(not notices.banner.visible, "clearing (a logout) takes it down")
 	notices.queue_free()
 	await _frames()
@@ -354,9 +399,34 @@ func _in_game() -> void:
 	_expect(hit == null or not notices.is_ancestor_of(hit), "a click on it goes to what is under it")
 	_expect(notices.z_index > WindowStack.WINDOW_Z and notices.z_index < WindowStack.MODAL_Z,
 		"it draws over the HUD and under anything modal")
+	# In a fight the combat readout takes top centre; the banner goes under it.
+	app.combat_state["active"] = true
+	app.state_changed.emit(&"combat_state")
+	await _frames(6)
+	var readout: Control = main.extension_windows.combat_panel
+	_expect(readout.is_visible_in_tree()
+		and not readout.get_global_rect().intersects(notices.banner.get_global_rect())
+		and notices.banner.get_global_rect().end.y <= 720.0 * 0.34 + 1.0,
+		"in a fight it clears the combat readout and the middle: %s under %s" % [
+			notices.banner.get_global_rect(), readout.get_global_rect()])
+	app.combat_state["active"] = false
+	app.state_changed.emit(&"combat_state")
+	await _frames(2)
+	# A line of progress while the banner is up: a notice above it, and
+	# still no window and no closed ring.
+	_say("The Cairn Road: 2 of 5 marks read.", 255, 6)
+	await _frames(4)
+	_expect(notices.notice_texts().size() == 1 and not main.popup_panel.visible and bool(main._ring_allowed()),
+		"a line of progress shows without a window, and the rings stay open")
+	_say("The Gate Warden\n\nWalk close and click Gate Warden Ilyon to talk.", 255, 6)
+	await _frames(4)
+	_expect(main.popup_panel.visible and main.popup_title.text == "The Gate Warden",
+		"a titled lesson still opens its window")
+	app.call("close_popup")
+	await _frames(2)
 	app.call("_on_connection_state_changed", "disconnected")
 	await _frames(2)
-	_expect(not notices.banner.visible, "a disconnect takes it down")
+	_expect(not notices.banner.visible and notices.notice_texts().is_empty(), "a disconnect takes both down")
 	main.queue_free()
 	await _frames(2)
 
@@ -374,6 +444,74 @@ func _control_at(node: Node, point: Vector2) -> Control:
 			and (node as Control).get_global_rect().has_point(point):
 		return node as Control
 	return null
+
+## The strip of notices on its own.
+func _notice_strip() -> void:
+	root.size = Vector2i(1280, 720)
+	var notices: Control = QuestNoticesScript.new()
+	var audio := FakeAudio.new()
+	var sent: Array[String] = []
+	notices.audio = audio
+	notices.sender = func(command: String) -> void: sent.append(command)
+	notices.notice_hold = 0.3
+	root.add_child(notices)
+	await _frames()
+	app.notice_requested.emit({"text": "The Salt Road: The wolves are thinned. Return to Mara Vell."})
+	await _frames()
+	_expect(notices.notice_texts() == PackedStringArray(["The Salt Road: The wolves are thinned. Return to Mara Vell."]),
+		"a notice shows its line")
+	var rect: Rect2 = notices.notices.get_global_rect()
+	_expect(absf(rect.get_center().x - 640.0) <= 1.0 and rect.position.y >= 8.0 and rect.end.y <= 120.0
+		and rect.size.y < 60.0, "top centre, one line high: " + str(rect))
+	_expect(_takes_no_input(notices), "it stops no click and takes no focus")
+	_expect(not notices.is_processing() and audio.played.is_empty(), "no per-frame script, no sound of its own")
+	await create_timer(1.4).timeout
+	_expect(notices.notice_texts().is_empty() and not notices.notices.visible, "it fades by itself")
+
+	# A long line wraps inside the strip instead of running off it.
+	notices.notice_hold = 30.0
+	notices.show_notice({"text": "The Cairn Road started. Walk the salt road east past the drowned mill, "
+		+ "cross at the second ford and read the marks cut into the cairn before the tide turns. About 12 minutes left."})
+	await _frames(4)
+	rect = notices.notices.get_global_rect()
+	_expect(rect.size.x <= notices.NOTICE_WIDTH + 1.0 and rect.size.y > 40.0 and rect.end.y <= 720.0 * 0.34,
+		"a long line wraps and stays in the top band: " + str(rect))
+	# The newest goes under the others; a fourth takes the oldest's place.
+	notices.show_notice({"text": "two"})
+	notices.show_notice({"text": "three"})
+	notices.show_notice({"text": "four"})
+	await _frames()
+	_expect(notices.notice_texts() == PackedStringArray(["two", "three", "four"]),
+		"three at most, oldest out first: " + str(notices.notice_texts()))
+	notices.show_notice({"text": "three"})
+	_expect(notices.notice_texts().size() == 3, "a line said twice is shown once")
+	# Under a banner the strip keeps the top and the banner sits below it.
+	notices.banner_hold = 30.0
+	notices.show_completion({"title": "The Salt Road", "rewards": ["250 Gold Coins"]})
+	await _frames(4)
+	_expect(notices.banner.get_global_rect().position.y >= notices.notices.get_global_rect().end.y,
+		"the banner sits under the notices, not on them")
+	notices.clear()
+	await _frames()
+	_expect(notices.notice_texts().is_empty() and not notices.banner.visible, "clearing takes both down")
+
+	# A notice may carry one button (a title to wear). It is the only thing
+	# that takes a click, and never the keyboard.
+	audio.played.clear()
+	notices.show_notice({"text": "Title earned: the Wolfsbane", "kind": "title", "sound": "level_up", "pitch": 1.2,
+		"action": {"label": "Wear", "command": "#title the Wolfsbane", "done": "Wearing: the Wolfsbane"}})
+	await _frames(4)
+	var button := notices.notices.find_child("Action", true, false) as Button
+	_expect(button != null and button.text == "Wear" and button.focus_mode == Control.FOCUS_NONE
+		and button.size.y >= 32.0, "the button is there, big enough for a finger, out of the keyboard's way")
+	_expect(audio.played.size() == 1 and audio.played[0][0] == "level_up", "a notice can ask for a sound")
+	if button != null:
+		button.pressed.emit()
+		_expect(sent == ["#title the Wolfsbane"] and button.disabled
+			and notices.notice_texts() == PackedStringArray(["Wearing: the Wolfsbane"]),
+			"pressing it sends the command once and says so: " + str(sent))
+	notices.queue_free()
+	await _frames()
 
 func _takes_no_input(node: Node) -> bool:
 	if node is Control:

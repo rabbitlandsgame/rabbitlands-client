@@ -16,7 +16,7 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const QuestSentences := preload("res://src/state/quest_sentences.gd")
 
 const BANNER_WIDTH := 400.0
-const NOTICE_WIDTH := 440.0
+const NOTICE_WIDTH := 480.0
 ## The most notices on screen at once; a fourth replaces the oldest.
 const NOTICE_LIMIT := 3
 ## Finished quests waiting their turn; more than this and the oldest is left
@@ -312,7 +312,7 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.max_lines_visible = 3
+	label.max_lines_visible = 4
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	label.add_theme_font_size_override("font_size", 14)
 	label.add_theme_color_override("font_color",
@@ -344,9 +344,7 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 
 ## Show a notice (again) and let it fade after `seconds`.
 func _run_notice(row: Control, seconds: float) -> void:
-	var running: Variant = row.get_meta("tween", null)
-	if running is Tween and (running as Tween).is_valid():
-		(running as Tween).kill()
+	_stop_notice(row)
 	var tween := create_tween()
 	row.set_meta("tween", tween)
 	if row.modulate.a < 1.0:
@@ -355,12 +353,17 @@ func _run_notice(row: Control, seconds: float) -> void:
 	tween.tween_property(row, "modulate:a", 0.0, 0.2 if _calm() else 0.6)
 	tween.tween_callback(_drop_notice.bind(row))
 
+func _stop_notice(row: Control) -> void:
+	if row.has_meta("tween"):
+		var running := row.get_meta("tween") as Tween
+		if running != null and running.is_valid():
+			running.kill()
+		row.remove_meta("tween")
+
 func _drop_notice(row: Control) -> void:
 	if not is_instance_valid(row) or row.is_queued_for_deletion():
 		return
-	var running: Variant = row.get_meta("tween", null)
-	if running is Tween and (running as Tween).is_valid():
-		(running as Tween).kill()
+	_stop_notice(row)
 	notices.remove_child(row)
 	row.queue_free()
 	_queue_layout()
@@ -408,10 +411,11 @@ func _layout() -> void:
 		banner.pivot_offset = banner.size * 0.5
 
 ## The highest place at or below `from` where a centred box of this size
-## covers no HUD part, or the lowest place allowed when there is none.
+## covers no HUD part, or the lowest place allowed when there is none. Only a
+## part under the middle half of the box counts: a chat window whose edge
+## reaches under one end is no reason to move.
 func _clear_top(width: float, height: float, from: float) -> float:
 	var limit := maxf(from, size.y * TOP_SHARE - height)
-	var left := (size.x - width) * 0.5
 	var y := from
 	if not obstacles.is_valid():
 		return y
@@ -423,10 +427,11 @@ func _clear_top(width: float, height: float, from: float) -> float:
 		if part.size.x > 0.0 and part.size.y > 0.0 \
 				and (part.size.x < size.x * 0.7 or part.size.y < size.y * 0.25):
 			parts.append(part)
+	var core_left := (size.x - width * 0.5) * 0.5
 	for _pass: int in parts.size() + 1:
 		var moved := false
 		for part: Rect2 in parts:
-			if Rect2(left, y, width, height).grow(GAP * 0.5).intersects(part):
+			if Rect2(core_left, y, width * 0.5, height).grow(GAP * 0.5).intersects(part):
 				y = part.end.y + GAP
 				moved = true
 		if not moved:

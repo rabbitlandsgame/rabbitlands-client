@@ -108,6 +108,10 @@ const QUEST_FINISH_SETTLE_SEC := 0.45
 const QUEST_FINISH_COVER_MSEC := 1500
 ## A claimed contract leaves the board within this of the server saying so.
 const CONTRACT_CLAIM_MSEC := 5000
+## The colour the server gives a quest's own lines on the popup channel
+## (`quest_progress_popup`, c_blue2). A moderator's message there is bracketed
+## or in another colour, and stays a window.
+const QUEST_POPUP_COLOUR := 6
 var _quest_finish: Dictionary = {}
 var _quest_finish_serial := 0
 var _quest_detail: Dictionary = {}
@@ -1812,7 +1816,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			# Channel 255 is the server's read-only popup channel. Tutorial
 			# lessons arrive here, not through DISPLAY_POPUP's choice packet.
 			if int(event.channel) == 255:
-				_show_popup_line(str(event.text))
+				_show_popup_line(str(event.text), int(event.get("colour", 0)))
 			else:
 				_hear_quest_line(str(event.text))
 		"npc_info":
@@ -2320,8 +2324,12 @@ func close_popup() -> void:
 	state_changed.emit(&"popup")
 
 ## A line on the server's popup channel. The sentence that says a quest is
-## finished goes to the banner; everything else is a window, as it was.
-func _show_popup_line(message: String) -> void:
+## finished goes to the banner. One line of a quest's progress ("3 of 10",
+## the next step, where to report) is a notice that fades by itself: a
+## window with an OK button for it stopped play, and refused the spell wheel
+## and the technique ring until it was dismissed. A titled lesson of several
+## lines is still a window, and so is anything a moderator sends.
+func _show_popup_line(message: String, colour: int = QUEST_POPUP_COLOUR) -> void:
 	var done: Dictionary = QuestSentences.completion(message)
 	if not done.is_empty():
 		_tell_quest_completion(str(done.title), done.rewards, "quest", true)
@@ -2330,6 +2338,11 @@ func _show_popup_line(message: String) -> void:
 	if not started.is_empty() and current_quest_id > 0 \
 			and Time.get_ticks_msec() - _quest_named_msec <= QUEST_FINISH_COVER_MSEC:
 		_learn_quest_title(current_quest_id, started)
+	var line := message.strip_edges()
+	if colour == QUEST_POPUP_COLOUR and not line.is_empty() and not line.contains("\n") \
+			and not line.begins_with("["):
+		notice_requested.emit({"text": line, "kind": "progress"})
+		return
 	_show_text_popup(message)
 
 ## A line of ordinary server text that may be about a quest: a lesson's

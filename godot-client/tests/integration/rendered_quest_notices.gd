@@ -98,13 +98,33 @@ func _run() -> void:
 		_expect(root.get_visible_rect().encloses(notices.banner.get_global_rect()),
 			"the banner is inside the canvas at " + tag)
 		await _capture("banner-%s.png" % tag)
-		# The same banner while a fight is on: the short one in the top band.
+		notices.clear()
+		await _frames(4)
+		# Lines of progress: a short one and one that has to wrap.
+		_say("The Salt Road: The wolves are thinned. Return to Mara Vell.", 255, 6)
+		_say("The Cairn Road started. Walk the salt road east past the drowned mill, cross at the second ford "
+			+ "and read the marks cut into the cairn. About 12 minutes left.", 255, 6)
+		await create_timer(0.5).timeout
+		_expect(notices.notice_texts().size() == 2 and not _main.popup_panel.visible,
+			"two notices are up and no window is, at " + tag)
+		_expect(root.get_visible_rect().encloses(notices.notices.get_global_rect()),
+			"the notices are inside the canvas at " + tag)
+		await _capture("notice-%s.png" % tag)
+		notices.clear()
+		await _frames(4)
+		# A quest finished in a fight: the short banner, under the combat readout.
 		_app.combat_state["active"] = true
 		_app.state_changed.emit(&"combat_state")
 		await _frames(6)
+		_finish(41)
+		_say("The Cairn Road complete. Reward: 900 Ranging experience, 120 Gold Coins, 2 Bandage, Torch.", 255, 6)
+		await create_timer(0.7).timeout
 		await _capture("banner-fight-%s.png" % tag)
 		_app.combat_state["active"] = false
 		_app.state_changed.emit(&"combat_state")
+		# The readout lingers a few seconds after a fight; the next size
+		# starts without it.
+		_main.extension_windows.combat_panel.hide()
 		notices.clear()
 		await _frames(4)
 	print("rendered quest notices: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
