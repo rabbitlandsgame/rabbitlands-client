@@ -79,6 +79,7 @@ func _init() -> void:
 		"leaderboards_v1": EloriaProtocol.ServerMessage.ELORIA_LEADERBOARD_STATE,
 		"actor_titles_v1": EloriaProtocol.ServerMessage.ELORIA_ACTOR_TITLES,
 		"quest_offers_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_OFFERS,
+		"quest_handins_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_HANDINS,
 		"actor_occupations_v1":
 			EloriaProtocol.ServerMessage.ELORIA_ACTOR_OCCUPATIONS,
 		"adjacent_actors_v1": EloriaProtocol.ServerMessage.ELORIA_ADJACENT_MAPS,
@@ -194,6 +195,8 @@ func _init() -> void:
 		EloriaProtocol.ServerMessage.ELORIA_ACTOR_OCCUPATIONS:
 			"01005b00" + "47726f76652d4b6565706572" + "00",
 		EloriaProtocol.ServerMessage.ELORIA_QUEST_OFFERS: "01005b00",
+		# One NPC on the map who can take a hand-in.
+		EloriaProtocol.ServerMessage.ELORIA_QUEST_HANDINS: "01005b00",
 		# One distant player at (100, 200), with three players and two
 		# creatures near by held back by a cap of 160.
 		EloriaProtocol.ServerMessage.ELORIA_PRESENCE:

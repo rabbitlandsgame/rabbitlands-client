@@ -345,6 +345,9 @@ var actor_mounts: Dictionary = {}
 var _mount_handoffs: Dictionary = {}
 ## NPCs with a new quest this player can accept, stated by the server.
 var quest_offer_actors: Dictionary = {}
+## NPCs this player can hand a quest in to now, stated by the server
+## (quest_handins_v1). Empty for a server that does not say.
+var quest_handin_actors: Dictionary = {}
 ## True lifetime experience per skill, keyed by skill name, and what it has
 ## bought past the level ceiling. Held separately from `stats` because the
 ## legacy stats packet carries the same numbers through a 32-bit window and
@@ -1061,6 +1064,7 @@ func _on_connection_state_changed(value: String) -> void:
 		server_clock.reset()
 		_frame_stamps_seen = false
 		quest_offer_actors.clear()
+		quest_handin_actors.clear()
 		experience64.clear()
 		# Per profile rather than per character, but a different server may
 		# size its creatures differently, so it is cleared with the rest.
@@ -1269,6 +1273,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				actor_mounts.erase(removed_actor_id)
 				_mount_handoffs.erase(removed_actor_id)
 				quest_offer_actors.erase(removed_actor_id)
+				quest_handin_actors.erase(removed_actor_id)
 				if selected_actor_id == removed_actor_id:
 					selected_actor_id = -1
 					state_changed.emit(&"selection")
@@ -1285,6 +1290,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			# presence follows its introductions.
 			presence.clear_map(current_map)
 			quest_offer_actors.clear()
+			quest_handin_actors.clear()
 			state_changed.emit(&"actors")
 		"actor_commands":
 			for raw_command_event: Variant in event.commands:
@@ -1923,6 +1929,11 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for offered_id: int in event.actor_ids:
 				quest_offer_actors[offered_id] = true
 			state_changed.emit(&"quest_offers")
+		"quest_handins":
+			quest_handin_actors.clear()
+			for handin_id: int in event.actor_ids:
+				quest_handin_actors[handin_id] = true
+			state_changed.emit(&"quest_handins")
 		"map_digest":
 			# Which package the server was built against. Recorded rather than
 			# acted on: the map cache is keyed on the package this machine

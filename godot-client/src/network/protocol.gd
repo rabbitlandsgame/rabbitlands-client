@@ -156,6 +156,9 @@ enum ServerMessage {
 	ELORIA_STORAGE_INSTANCES = 187,
 	ELORIA_ENCHANTING_RECOVERY = 186,
 	ELORIA_ENCHANTING = 185,
+	## quest_handins_v1: the NPCs this player can hand a quest in to now. The
+	## layout of ELORIA_QUEST_OFFERS; a whole snapshot, an empty one clears.
+	ELORIA_QUEST_HANDINS = 184,
 	# Which map package the server was built against. Continues the same
 	# downward run below 211.
 	ELORIA_MAP_DIGEST = 209,
@@ -398,6 +401,9 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	# deadlines (mount_delta_state.gd).
 	"mount_deltas_v1",
 	"quest_offers_v1",
+	# ELORIA_QUEST_HANDINS: who can take a hand-in, drawn as "?" where an
+	# offer is "!". A server without it sends nothing and nothing is drawn.
+	"quest_handins_v1",
 	"actor_footprints_v1",
 	"actor_wardrobe_v1",
 	"actor_customization_v1",
@@ -1348,6 +1354,13 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 			for index: int in range(u16(payload)):
 				offered_ids.append(u16(payload, 2 + index * 2))
 			return {"type": "quest_offers", "actor_ids": offered_ids}
+		ServerMessage.ELORIA_QUEST_HANDINS:
+			if payload.size() < 2 or payload.size() != 2 + u16(payload) * 2:
+				return {"type": "invalid", "error": "quest_handins_length"}
+			var handin_ids: Array[int] = []
+			for index: int in range(u16(payload)):
+				handin_ids.append(u16(payload, 2 + index * 2))
+			return {"type": "quest_handins", "actor_ids": handin_ids}
 		ServerMessage.ELORIA_ADJACENT_MAPS:
 			return decode_adjacent_maps(payload)
 		ServerMessage.ELORIA_MAP_DIGEST:

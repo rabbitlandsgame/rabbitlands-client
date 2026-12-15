@@ -7023,7 +7023,7 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_counters()
 		&"actor_titles":
 			_sync_actor_titles()
-		&"quest_offers":
+		&"quest_offers", &"quest_handins":
 			_sync_quest_offers()
 		&"actor_occupations":
 			_sync_actor_occupations()
@@ -8800,7 +8800,7 @@ func _spawn_actor(id: Variant, build := true,
 	_apply_actor_banner_options(int(id), node)
 	node.set_title(str(AppState.actor_titles.get(int(id), "")))
 	node.set_occupation(str(AppState.actor_occupations.get(int(id), "")))
-	node.set_quest_available(AppState.quest_offer_actors.has(int(id)))
+	node.set_quest_marker(_quest_marker_for(int(id)))
 	_apply_actor_mount(id, true)
 	_place_actor_on_surface(node, true, actor_adapter.fallback_height())
 	node.adopt_presentation_from(previous)
@@ -8845,7 +8845,7 @@ func _revive_actor(id: Variant, node: ReplicatedActor3D, dto: Dictionary,
 	_apply_actor_banner_options(int(id), node)
 	node.set_title(str(AppState.actor_titles.get(int(id), "")))
 	node.set_occupation(str(AppState.actor_occupations.get(int(id), "")))
-	node.set_quest_available(AppState.quest_offer_actors.has(int(id)))
+	node.set_quest_marker(_quest_marker_for(int(id)))
 	# Parked bodies were absent from live quality changes. Reconcile before
 	# mount/tack attachment so every returned visual inherits current policy.
 	node.apply_render_quality(LookProfile.quality(), int(id) == AppState.local_actor_id)
@@ -9151,7 +9151,15 @@ func _sync_quest_offers() -> void:
 	for id: Variant in actor_nodes:
 		var node := actor_nodes[id] as ReplicatedActor3D
 		if is_instance_valid(node):
-			node.set_quest_available(AppState.quest_offer_actors.has(int(id)))
+			node.set_quest_marker(_quest_marker_for(int(id)))
+
+## Which mark an actor wears: somebody who can take a hand-in shows the "?"
+## even when they also have something new, because the finished work is the
+## nearer business.
+func _quest_marker_for(actor_id: int) -> String:
+	if AppState.quest_handin_actors.has(actor_id):
+		return "handin"
+	return "offer" if AppState.quest_offer_actors.has(actor_id) else ""
 
 func _sync_actor_titles() -> void:
 	for id: Variant in actor_nodes:

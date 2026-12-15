@@ -422,6 +422,8 @@ var _title_line: Label3D
 var _occupation_line: Label3D
 var _occupation := ""
 var _quest_marker: Label3D
+## "" for none, "offer" for the "!" or "handin" for the "?".
+var _quest_marker_kind := ""
 var _quest_marker_tween: Tween
 var _speech_bubble: Label3D
 var _speech_bubble_expiry_msec := 0
@@ -2412,8 +2414,9 @@ func _on_text_colors_changed(_role: String) -> void:
 	if is_instance_valid(_speech_bubble):
 		_speech_bubble.modulate = TextColors.color("world_speech") if TextColors.is_overridden("world_speech") else _speech_color
 	if is_instance_valid(_quest_marker) and not _quest_marker.text.is_empty():
-		set_quest_available(false)
-		set_quest_available(true)
+		var shown_kind := _quest_marker_kind
+		set_quest_marker("")
+		set_quest_marker(shown_kind)
 	var previous := _health_current
 	_health_current = -1
 	apply_vitals(previous, _health_maximum)
@@ -2845,15 +2848,28 @@ func set_title(title: String) -> void:
 ## and size. It fades, hides and declutters with the rest of the block, and
 ## the translucent backing grows to hold it.
 func set_quest_available(available: bool) -> void:
-	if not available:
+	set_quest_marker("offer" if available else "")
+
+## The mark over somebody who has quest business with this player: "offer"
+## is the gold "!" of a quest to take, "handin" the blue "?" of one that can
+## be reported here, "" neither. One mark at a time; the caller decides
+## which when both are true.
+func set_quest_marker(kind: String) -> void:
+	if kind != "offer" and kind != "handin":
+		kind = ""
+	if kind.is_empty():
+		_quest_marker_kind = ""
 		if is_instance_valid(_quest_marker):
 			_quest_marker.text = ""
 			_quest_marker.hide()
 		if is_instance_valid(_quest_marker_tween):
 			_quest_marker_tween.kill()
 		return
-	if is_instance_valid(_quest_marker) and not _quest_marker.text.is_empty():
+	if kind == _quest_marker_kind and is_instance_valid(_quest_marker) and not _quest_marker.text.is_empty():
 		return
+	_quest_marker_kind = kind
+	if is_instance_valid(_quest_marker_tween):
+		_quest_marker_tween.kill()
 	if not is_instance_valid(_quest_marker):
 		_quest_marker = Label3D.new()
 		_quest_marker.name = "QuestOfferMarker"
@@ -2864,10 +2880,11 @@ func set_quest_available(available: bool) -> void:
 		_quest_marker.fixed_size = true
 		_quest_marker.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		WORLD_LABEL_STYLE.apply(_quest_marker, 30, OVERHEAD_PIXEL, 2)
-		_quest_marker.outline_modulate = Color(0.28, 0.13, 0.01)
 		add_child(_quest_marker)
-	_quest_marker.text = "!"
-	var marker_color := TextColors.color("world_quest")
+	var handin := kind == "handin"
+	_quest_marker.text = "?" if handin else "!"
+	_quest_marker.outline_modulate = Color(0.02, 0.1, 0.24) if handin else Color(0.28, 0.13, 0.01)
+	var marker_color := TextColors.color("world_quest_handin" if handin else "world_quest")
 	_quest_marker.modulate = marker_color
 	_quest_marker_tween = create_tween().set_loops()
 	_quest_marker_tween.tween_property(_quest_marker, "modulate", marker_color.lightened(0.35), 0.8)
