@@ -1,7 +1,7 @@
 extends SceneTree
 ## Rendered frames of the "Quest complete" banner and the fading notices in
 ## the production main scene, at 1280x720 and 800x600, for a person to look
-## at. The server's own packets drive them; no server is involved.
+## at, then one of an achievement's notices and one of the journal at 150%. The server's own packets drive them; no server is involved.
 ##
 ## Run windowed (one GPU render at a time) with ELORIA_ARTIFACT_DIR set:
 ##   --audio-driver Dummy --rendering-method gl_compatibility
@@ -43,8 +43,60 @@ func _capture(file_name: String) -> void:
 	if image != null and not image.is_empty():
 		_expect(image.save_png(_artifacts.path_join(file_name)) == OK, file_name + " saved")
 
+## One frame each of the rest of the round: an achievement with a title to
+## wear, and the journal with its record strip at a 150% interface scale.
+func _extras(notices: Control) -> void:
+	root.size = Vector2i(1280, 720)
+	await _frames(8)
+	var before := [["wolf_100", 99, 100, "the Wolfsbane"], ["isle_stories_all", 12, 20, ""],
+		["long_hunt_all", 9, 75, ""], ["contracts_fixture", 31, 120, ""]]
+	_app.call("_on_packet", 219, _catalogue(before))
+	var after := before.duplicate(true)
+	after[0][1] = 100
+	_app.call("_on_packet", 219, _catalogue(after))
+	await create_timer(0.5).timeout
+	_expect(notices.notice_texts().size() == 2, "the achievement and its title are both said")
+	await _capture("notice-achievement-1280x720.png")
+	notices.clear()
+	_app.call("_on_packet", 224, _journal([["The Cairn Road", 2, 5], ["The Salt Road", 4, 10],
+		["The Long Hunt: The Bailiff", 0, 1]]))
+	root.content_scale_factor = 1.5
+	await _frames(6)
+	var windows: Control = _main.extension_windows
+	if not windows.quest_panel.visible:
+		windows.toggle_quest_journal()
+	await _frames(8)
+	_expect(Rect2(Vector2.ZERO, windows.get_viewport_rect().size).encloses(windows.quest_panel.get_global_rect()),
+		"the journal is inside the 150% canvas")
+	await _capture("journal-1280x720-150pct.png")
+	windows.quest_panel.hide()
+	root.content_scale_factor = 1.0
+	await _frames(4)
+
+## The achievements catalogue (219): rows of [key, progress, target, title].
+func _catalogue(rows: Array) -> PackedByteArray:
+	var payload := PackedByteArray([0, rows.size() & 0xff, rows.size() >> 8])
+	for row: Array in rows:
+		for number: int in [int(row[1]), int(row[2])]:
+			payload.append_array(PackedByteArray([number & 0xff, (number >> 8) & 0xff, 0, 0]))
+		payload.append(1 if int(row[1]) >= int(row[2]) else 0)
+		for text: String in [str(row[0]), "Wolfsbane", "Combat", "A hundred wolves.", str(row[3])]:
+			payload.append_array(text.to_utf8_buffer())
+			payload.append(0)
+	return payload
+
+## The quest journal (224): rows of [title, current, target].
+func _journal(rows: Array) -> PackedByteArray:
+	var payload := PackedByteArray([rows.size() & 0xff, rows.size() >> 8])
+	for row: Array in rows:
+		payload.append_array(PackedByteArray([0, int(row[1]), 0, 0, 0, int(row[2]), 0, 0, 0]))
+		for text: String in [str(row[0]), "Read the marks cut into the cairn at the second ford.", "Landfall"]:
+			payload.append_array(text.to_utf8_buffer())
+			payload.append(0)
+	return payload
+
 func _run() -> void:
-	create_timer(120).timeout.connect(func() -> void: quit(99))
+	create_timer(150).timeout.connect(func() -> void: quit(99))
 	_artifacts = OS.get_environment("ELORIA_ARTIFACT_DIR")
 	if _artifacts.is_empty():
 		_artifacts = ProjectSettings.globalize_path("res://test-artifacts/quest-notices")
@@ -127,6 +179,7 @@ func _run() -> void:
 		_main.extension_windows.combat_panel.hide()
 		notices.clear()
 		await _frames(4)
+	await _extras(notices)
 	print("rendered quest notices: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	_main.queue_free()
 	await _frames(2)

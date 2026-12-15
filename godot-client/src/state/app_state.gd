@@ -97,6 +97,8 @@ signal quest_completed(event: Dictionary)
 ## button and "sound"/"pitch"/"gain" for a sound. An event, not state; the
 ## line itself is in the chat log.
 signal notice_requested(notice: Dictionary)
+## The server said "<Title> started.": a quest was accepted just now.
+signal quest_started(title: String)
 ## The server put a line over an actor's head for everyone near them (an
 ## achievement just earned, a rare mix). `colour` is the wire colour index,
 ## 0 when it named none.
@@ -2399,6 +2401,8 @@ func _show_popup_line(message: String, colour: int = QUEST_POPUP_COLOUR) -> void
 	if not started.is_empty() and current_quest_id > 0 \
 			and Time.get_ticks_msec() - _quest_named_msec <= QUEST_FINISH_COVER_MSEC:
 		_learn_quest_title(current_quest_id, started)
+	if not started.is_empty():
+		quest_started.emit(started)
 	var line := message.strip_edges()
 	if colour == QUEST_POPUP_COLOUR and not line.is_empty() and not line.contains("\n") \
 			and not line.begins_with("["):

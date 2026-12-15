@@ -38,6 +38,8 @@ const PARTY_ETHER := Color("4287ac")
 const HUD_STYLE = preload("res://src/ui/compact_hud_style.gd")
 const PARTY_MEDALLION = preload("res://src/ui/party_medallion.gd")
 const QUEST_JOURNAL_SIZE := Vector2(540.0, 650.0)
+## How long a quest just accepted waits for the journal to list it.
+const QUEST_PIN_WAIT_MSEC := 10000
 const QUEST_TRACKER_SIZE := Vector2(292.0, 124.0)
 const QUEST_TRACKER_MAX_HEIGHT := 320.0
 const QUEST_STONE := Color(0.135, 0.125, 0.12, 0.98)
@@ -104,6 +106,14 @@ var quest_guide: Control
 var quest_active_button: Button
 var quest_done_button: Button
 var quest_count: Label
+## One line under the journal's header: how far the isles' stories, the Long
+## Hunt and the contracts have been carried, from the achievements catalogue.
+var quest_record_strip: Label
+var _quest_record_heading: Label
+## A quest accepted a moment ago, to be pinned when the journal lists it and
+## nothing else is pinned.
+var _quest_pin_wanted := ""
+var _quest_pin_wanted_msec := 0
 ## Which half of the journal is showing. The player's choice about their own
 ## window, so it is kept here; both lists are the server's own state.
 var _quest_showing_archive := false
@@ -427,11 +437,17 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_party()
 		&"achievements_catalog":
 			_sync_achievements()
+			_sync_quest_record()
+		&"quest_offers", &"quest_handins":
+			# Only the empty journal names who has work, and only while open.
+			if quest_panel.visible and _quest_entries.is_empty() and not _quest_showing_archive:
+				_sync_quests()
 		&"connection":
 			if AppState.connection_state == "disconnected":
 				_sync_contracts()
 				_field_tracking_title = ""
 				_tracked_quest_title = ""
+				_quest_pin_wanted = ""
 				# A dropped session is not a fight that just ended: nothing
 				# from it should linger, pinned or not.
 				combat_panel.hide()
@@ -630,6 +646,8 @@ func _sync_quests() -> void:
 				_quest_entries.append(campaign)
 	quest_count.text = ("%d COMPLETE" % AppState.quest_archive.size()
 		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
+	_sync_quest_record()
+	_pin_accepted_quest()
 	if _quest_showing_archive:
 		_sync_quest_archive()
 		_sync_tracked_quest()
@@ -650,8 +668,7 @@ func _sync_quests() -> void:
 			selected = row
 		quest_list.set_item_custom_fg_color(row, TextColors.color("quest_active"))
 	if _quest_entries.is_empty():
-		quest_detail.text = ("[center][font_size=16]"
-			+ "%s[/font_size][/center]" % tr("ELORIA_QUEST_NONE"))
+		quest_detail.text = _quest_empty_text()
 		quest_track_button.disabled = true
 		quest_track_button.text = "Track"
 		quest_show_button.hide()
@@ -663,6 +680,131 @@ func _sync_quests() -> void:
 	quest_list.select(index)
 	_sync_tracked_quest()
 	_show_quest(index)
+
+## What the journal says with nothing in it: who in view has work, by name,
+## or the plain "No active quests." when nobody does. The lists are the
+## server's own (the "!" and "?" over people's heads).
+func _quest_empty_text() -> String:
+	var waiting := _quest_people(AppState.quest_handin_actors, {})
+	var offering := _quest_people(AppState.quest_offer_actors, AppState.quest_handin_actors)
+	if waiting.is_empty() and offering.is_empty():
+		return "[center][font_size=16]%s[/font_size][/center]" % tr("ELORIA_QUEST_NONE")
+	var lines: Array[String] = ["[center][font_size=16]Nothing in hand.[/font_size]"]
+	if not waiting.is_empty():
+		lines.append("\nWaiting to hear from you nearby:\n[b]%s[/b]" % _quest_people_line(waiting))
+	if not offering.is_empty():
+		lines.append("\nNearby with work for you:\n[b]%s[/b]" % _quest_people_line(offering))
+	return "\n".join(lines) + "[/center]"
+
+func _quest_people(listed: Dictionary, without: Dictionary) -> Array[String]:
+	var names: Array[String] = []
+	for id: Variant in listed:
+		if without.has(id) or not AppState.actors.has(id):
+			continue
+		var person := str((AppState.actors[id] as Dictionary).get("name", "")).strip_edges()
+		if not person.is_empty() and not names.has(person):
+			names.append(person)
+	names.sort()
+	return names
+
+static func _quest_people_line(names: Array[String]) -> String:
+	var shown: Array[String] = []
+	for person: String in names.slice(0, 6):
+		shown.append(person.replace("[", "[lb]"))
+	return ", ".join(shown) + (" and %d more" % (names.size() - 6) if names.size() > 6 else "")
+
+## "Isle stories 12 / 20 · Long Hunt 9 / 75 · Contracts 31", from the
+## achievements catalogue: each family's entry with the highest target holds
+## the count and what it is out of, so nothing here is a number of ours.
+## Hidden until a catalogue with those rows has arrived.
+func _sync_quest_record() -> void:
+	if quest_record_strip == null:
+		return
+	var parts: Array[String] = []
+	var stories := _record_family("isle_stories_")
+	if not stories.is_empty():
+		parts.append("Isle stories %d / %d" % [stories.progress, stories.target])
+	var hunt := _record_family("long_hunt_")
+	if not hunt.is_empty():
+		parts.append("Long Hunt %d / %d" % [hunt.progress, hunt.target])
+	var contracts := _record_family("contracts_")
+	if not contracts.is_empty():
+		# The server stops counting at the last rung's target.
+		parts.append("Contracts %d%s" % [contracts.progress, "+" if contracts.progress >= contracts.target else ""])
+	var text := " · ".join(parts)
+	quest_record_strip.text = text
+	quest_record_strip.tooltip_text = text
+	quest_record_strip.visible = not text.is_empty()
+
+func _record_family(prefix: String) -> Dictionary:
+	var best: Dictionary = {}
+	for raw: Variant in AppState.achievements_catalog.get("entries", []) as Array:
+		var entry: Dictionary = raw as Dictionary
+		if str(entry.get("key", "")).begins_with(prefix) \
+				and int(entry.get("target", 0)) > int(best.get("target", 0)):
+			best = entry
+	if best.is_empty():
+		return {}
+	return {"progress": int(best.get("progress", 0)), "target": int(best.get("target", 1))}
+
+## A quest accepted a moment ago is pinned by itself when nothing else is:
+## the player asked for the work, so its count should be where they can see
+## it without opening the journal. Anything already pinned stays pinned.
+func _on_quest_started(title: String) -> void:
+	_quest_pin_wanted = title
+	_quest_pin_wanted_msec = Time.get_ticks_msec()
+	if _pin_accepted_quest():
+		_sync_quests()
+
+func _pin_accepted_quest() -> bool:
+	if _quest_pin_wanted.is_empty():
+		return false
+	if Time.get_ticks_msec() - _quest_pin_wanted_msec > QUEST_PIN_WAIT_MSEC or _quest_something_pinned():
+		_quest_pin_wanted = ""
+		return false
+	for entry: Dictionary in AppState.quest_journal:
+		if str(entry.get("title", "")) != _quest_pin_wanted:
+			continue
+		# The guide's own quests keep their own tracking.
+		if str(entry.get("location", "")) == "Main world":
+			break
+		_tracked_quest_title = _quest_pin_wanted
+		_hidden_tracked_quests.erase(_tracked_quest_title)
+		_quest_pin_wanted = ""
+		return true
+	return false
+
+func _quest_something_pinned() -> bool:
+	if not _tracked_quest_title.is_empty() or not _field_tracking_title.is_empty():
+		return true
+	if not str(AppState.contracts_board.get("tracked_id", "")).is_empty():
+		return true
+	if quest_guide == null:
+		return false
+	if quest_guide.has_method("using_campaign") and quest_guide.using_campaign():
+		return true
+	return quest_guide.has_method("is_quest_tracked") and quest_guide.is_quest_tracked()
+
+## Fit the journal to the canvas as the contracts board fits: at a 150%
+## interface scale the canvas is 853 by 480, and a 650-high window put its
+## Track button off the bottom.
+func _fit_quest_journal() -> void:
+	if quest_panel == null or not quest_panel.visible or not is_inside_tree():
+		return
+	var available := get_viewport_rect().size
+	var wanted := Vector2(minf(QUEST_JOURNAL_SIZE.x, available.x - 24.0),
+		minf(QUEST_JOURNAL_SIZE.y, available.y - 24.0))
+	var short := wanted.y < QUEST_JOURNAL_SIZE.y
+	# The list and the page share what height there is; both scroll.
+	quest_list.custom_minimum_size.y = clampf(wanted.y * 0.16, 64.0, 170.0) if short else 170.0
+	_quest_record_heading.visible = not short
+	_window_body(quest_panel).add_theme_constant_override("separation", 6 if short else 10)
+	(quest_panel.get_node("Body/QuestColumns") as VBoxContainer).add_theme_constant_override("separation", 6 if short else 10)
+	quest_panel.custom_minimum_size = wanted
+	quest_panel.size = wanted
+	var room := (available - quest_panel.size).max(Vector2.ZERO)
+	var edge := Vector2(minf(12.0, room.x * 0.5), minf(12.0, room.y * 0.5))
+	quest_panel.position = quest_panel.position.clamp(edge, (room - edge).max(edge))
 
 func _quest_is_tracked(title: String) -> bool:
 	if quest_guide != null and quest_guide.quest_title() == title:
@@ -2547,6 +2689,14 @@ func _build() -> void:
 	quest_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	quest_header.add_child(quest_count)
 	quest_header.move_child(quest_count, quest_close.get_index())
+	quest_record_strip = Label.new()
+	quest_record_strip.name = "QuestRecordStrip"
+	quest_record_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quest_record_strip.clip_text = true
+	quest_record_strip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	quest_record_strip.mouse_filter = Control.MOUSE_FILTER_PASS
+	quest_record_strip.hide()
+	_window_body(quest_panel).add_child(quest_record_strip)
 	var quest_views := HBoxContainer.new()
 	quest_views.name = "QuestViews"
 	quest_views.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2590,6 +2740,7 @@ func _build() -> void:
 	quest_record_heading.name = "QuestRecordHeading"
 	quest_record_heading.text = "ADVENTURER'S RECORD"
 	quest_side.add_child(quest_record_heading)
+	_quest_record_heading = quest_record_heading
 	var quest_parchment := PanelContainer.new()
 	quest_parchment.name = "QuestParchment"
 	quest_parchment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2636,6 +2787,9 @@ func _build() -> void:
 	quest_actions.add_child(quest_replay_button)
 	_style_quest_journal(quest_views, quest_parchment,
 		quest_parchment_surface, quest_record_heading)
+	quest_panel.visibility_changed.connect(_fit_quest_journal)
+	get_viewport().size_changed.connect(_fit_quest_journal)
+	AppState.quest_started.connect(_on_quest_started)
 
 	# This is a pinned HUD note, not another modal window. It sits immediately
 	# left of the fixed 96-pixel resource rail and leaves the centre view clear.
@@ -2931,6 +3085,10 @@ func _style_quest_journal(quest_views: HBoxContainer,
 	quest_count.add_theme_constant_override("outline_size", 2)
 	quest_count.add_theme_font_size_override("font_size", 12)
 	quest_count.custom_minimum_size.x = 92.0
+	TextColors.bind(quest_record_strip, "quest_heading", "font_color")
+	quest_record_strip.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+	quest_record_strip.add_theme_constant_override("outline_size", 2)
+	quest_record_strip.add_theme_font_size_override("font_size", 12)
 	_style_quest_button(header.get_node("Close") as Button, true)
 	for child: Node in quest_views.get_children():
 		if child is Button:

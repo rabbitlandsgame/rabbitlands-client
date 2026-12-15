@@ -83,13 +83,26 @@ func _run() -> void:
 	main.call("_sync_dialogue")
 	await process_frame
 	await process_frame
-	_expect(panel.visible and speaker.text == "Warden Elowen  [Quest 17]",
-		"quest dialogue identifies both speaker and quest without changing its path")
+	_expect(panel.visible and speaker.text == "Warden Elowen",
+		"quest dialogue names its speaker, without the server's quest number")
 	var kicker := main.get_node("%DialogueKicker") as Label
-	_expect(kicker.text.contains("QUEST MISSIVE") and kicker.text.contains("17")
+	_expect(kicker.text == "QUEST MISSIVE"
 		and kicker.get_theme_color(
 		"font_color").is_equal_approx(TextColors.color("npc_footer")),
-		"quest state keeps its identifier and customizable instruction text")
+		"a quest whose title is not known is marked as a quest, with no number: " + kicker.text)
+	# The title, once this session has learned it, is what identifies the quest.
+	var app := root.get_node("AppState")
+	app.authenticated = true
+	app.call("_learn_quest_title", 17, "The Lantern Road")
+	await process_frame
+	_expect(kicker.text == "QUEST MISSIVE  |  THE LANTERN ROAD" and speaker.text == "Warden Elowen",
+		"a learned title replaces the number while the giver is still talking: " + kicker.text)
+	app.call("_learn_quest_title", 17, "The Very Long Road That Runs From The Drowned Mill To The Second Ford")
+	await process_frame
+	_expect(kicker.text.length() <= 18 + 44 and kicker.text.ends_with("…"),
+		"a very long title is cut rather than widening the header: " + kicker.text)
+	app.quest_titles.clear()
+	app.authenticated = false
 	_expect(options.get_child_count() == 2,
 		"the response list keeps every server-authored option")
 	var primary := options.get_child(0) as Button

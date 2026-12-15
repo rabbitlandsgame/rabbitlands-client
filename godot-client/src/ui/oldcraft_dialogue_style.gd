@@ -1,6 +1,8 @@
 class_name OldcraftDialogueStyle
 extends RefCounted
 const TextColors := preload("res://src/ui/text_colors.gd")
+## The longest quest title the line above the speaker shows whole.
+const KICKER_TITLE_LENGTH := 44
 ## Event-driven fantasy styling for the one NPC dialogue window.
 ##
 ## One parchment surface carries the speaker, copy and compact response rows.
@@ -184,15 +186,20 @@ static func layout_content(main: Control) -> void:
 			options.get_combined_minimum_size().y, room * 0.45)
 
 
-static func update_state(main: Control, quest: bool, quest_id: int,
-		has_options: bool) -> void:
+## `quest_title` is the quest's own name when the client knows it. The
+## server's quest number is deliberately not shown: it tells a player nothing.
+static func update_state(main: Control, quest: bool, _quest_id: int,
+		has_options: bool, quest_title := "") -> void:
 	var kicker := main.get_node_or_null("%DialogueKicker") as Label
 	var instruction := main.get_node_or_null("%DialogueInstruction") as Label
 	var footer := main.get_node_or_null("%DialogueFooter") as Label
 	var options_scroll := main.get_node_or_null("%DialogueOptionsScroll") as ScrollContainer
 	if kicker != null:
-		kicker.text = (("QUEST MISSIVE  |  %d" % quest_id
-			if quest_id > 0 else "QUEST MISSIVE") if quest
+		var named := quest_title.strip_edges().to_upper()
+		if named.length() > KICKER_TITLE_LENGTH:
+			named = named.left(KICKER_TITLE_LENGTH - 1).strip_edges() + "…"
+		kicker.text = (("QUEST MISSIVE  |  " + named
+			if not named.is_empty() else "QUEST MISSIVE") if quest
 			else "A VOICE OF ELORIA")
 		TextColors.bind(kicker, "npc_footer")
 	if instruction != null:

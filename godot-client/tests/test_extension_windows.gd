@@ -226,6 +226,7 @@ func _run() -> void:
 	await process_frame
 	_expect(not windows.tracked_quest.visible,
 		"the readout does not come back on its own when the quest returns")
+	await _journal_round(app_state, windows)
 	if "--quest-tracker-only" in OS.get_cmdline_user_args():
 		print("Extension quest tracker subset: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 		main.queue_free(); await process_frame; quit(failures); return
@@ -573,6 +574,168 @@ func _row_text(row: Control) -> String:
 		elif child is Container:
 			parts.append(_row_text(child as Control))
 	return " ".join(parts)
+
+## The journal as somewhere to look: a record strip from the achievements
+## catalogue, people with work when nothing is in hand, a newly accepted
+## quest pinned by itself, and a window that fits a 150% interface scale.
+func _journal_round(app_state: Node, windows: Control) -> void:
+	var strip: Label = windows.quest_record_strip
+	if not windows.quest_panel.visible:
+		windows.toggle_quest_journal()
+	await process_frame
+	_expect(strip != null and not strip.visible, "no record strip before a catalogue has arrived")
+	var rows := [["errand_run", 1, 1], ["isle_stories_three", 3, 3], ["isle_stories_all", 12, 20],
+		["long_hunt_first", 1, 1], ["long_hunt_bailiff", 1, 1], ["long_hunt_column_1", 9, 15],
+		["long_hunt_all", 9, 75], ["contracts_first", 1, 1], ["contracts_hand", 31, 40],
+		["contracts_fixture", 31, 120]]
+	app_state.call("_on_packet", 219, _catalogue(rows))
+	await process_frame
+	_expect(strip.visible and strip.text == "Isle stories 12 / 20 · Long Hunt 9 / 75 · Contracts 31",
+		"the record strip states the three counts: " + strip.text)
+	_expect(strip.get_index() == windows.quest_panel.get_node("Body/Header").get_index() + 1,
+		"it sits directly under the journal's header")
+	# What a count is out of is the catalogue's number, not the client's.
+	rows[2] = ["isle_stories_all", 13, 23]
+	rows[6] = ["long_hunt_all", 10, 90]
+	rows[9] = ["contracts_fixture", 120, 120]
+	app_state.call("_on_packet", 219, _catalogue(rows))
+	await process_frame
+	_expect(strip.text == "Isle stories 13 / 23 · Long Hunt 10 / 90 · Contracts 120+",
+		"the totals follow the catalogue, and a count at its last rung says it may be more: " + strip.text)
+	app_state.call("_on_packet", 219, _catalogue([["errand_run", 1, 1], ["contracts_first", 1, 1]]))
+	await process_frame
+	_expect(strip.visible and strip.text == "Contracts 1+", "a catalogue with one family shows one: " + strip.text)
+	app_state.call("_on_packet", 219, _catalogue([["errand_run", 1, 1]]))
+	await process_frame
+	_expect(not strip.visible, "and one with none shows no strip")
+	app_state.call("_on_packet", 219, _catalogue(rows))
+
+	# Nothing in hand: the people in view who have work, by name.
+	app_state.call("_on_packet", 224, _hex("0000"))
+	await process_frame
+	_expect(windows.quest_detail.text.contains("No active quests."), "an empty journal with nobody about says so")
+	var actors: Dictionary = app_state.get("actors")
+	actors[10] = {"name": "Nash", "kind": 2}
+	actors[11] = {"name": "Mara [Vell]", "kind": 2}
+	app_state.call("_on_packet", 199, PackedByteArray([3, 0, 10, 0, 11, 0, 12, 0]))
+	await process_frame
+	_expect(windows.quest_detail.text.contains("Nearby with work for you")
+		and windows.quest_detail.text.contains("Mara [lb]Vell], Nash")
+		and not windows.quest_detail.text.contains("No active quests."),
+		"it names the people in view who have work, and nobody out of view: " + windows.quest_detail.text)
+	app_state.call("_on_packet", 184, PackedByteArray([1, 0, 11, 0]))
+	await process_frame
+	_expect(windows.quest_detail.text.contains("Waiting to hear from you")
+		and windows.quest_detail.text.find("Mara") < windows.quest_detail.text.find("Nash")
+		and windows.quest_detail.text.count("Mara") == 1,
+		"somebody waiting for a report is named first, and once: " + windows.quest_detail.text)
+	_expect(windows.quest_track_button.disabled, "with nothing listed there is nothing to track")
+	app_state.call("_on_packet", 199, PackedByteArray([0, 0]))
+	app_state.call("_on_packet", 184, PackedByteArray([0, 0]))
+	await process_frame
+	_expect(windows.quest_detail.text.contains("No active quests."), "and it is the plain line again when they are gone")
+	actors.erase(10)
+	actors.erase(11)
+
+	# A quest just accepted is pinned by itself when nothing else is.
+	_expect(not windows.tracked_quest.visible and windows._tracked_quest_title.is_empty(), "nothing is pinned")
+	app_state.call("_on_packet", 93, PackedByteArray([41, 0]))
+	app_state.call("_on_packet", 0, _popup_line("The Cairn Road started. Read the marks on the cairn."))
+	app_state.call("_on_packet", 224, _journal(["The Cairn Road"]))
+	await process_frame
+	await process_frame
+	_expect(windows.tracked_quest.visible and windows._tracked_quest_title == "The Cairn Road"
+		and windows.tracked_quest.get("heading").text == "The Cairn Road",
+		"a quest accepted with nothing pinned is pinned by itself")
+	_expect(windows.quest_track_button.text == "Untrack", "and the journal's button says so")
+	# The journal first, the sentence second: the same.
+	windows._on_quest_untrack_pressed()
+	await process_frame
+	app_state.call("_on_packet", 224, _journal(["The Cairn Road", "The Salt Road"]))
+	await process_frame
+	_expect(not windows.tracked_quest.visible, "a quest that is merely listed is not pinned")
+	app_state.call("_on_packet", 0, _popup_line("The Salt Road started. Thin the wolves."))
+	await process_frame
+	await process_frame
+	_expect(windows.tracked_quest.visible and windows._tracked_quest_title == "The Salt Road",
+		"the sentence arriving after the journal pins it too")
+	# Something already pinned keeps the pin.
+	app_state.call("_on_packet", 0, _popup_line("The Ford Road started. Cross at the second ford."))
+	app_state.call("_on_packet", 224, _journal(["The Cairn Road", "The Salt Road", "The Ford Road"]))
+	await process_frame
+	await process_frame
+	_expect(windows._tracked_quest_title == "The Salt Road" and windows._quest_pin_wanted.is_empty(),
+		"a quest accepted while another is pinned does not take the pin")
+	# A line of progress is not an acceptance.
+	windows._on_quest_untrack_pressed()
+	app_state.call("_on_packet", 0, _popup_line("The Ford Road: 2 of 5 marks read."))
+	app_state.call("_on_packet", 224, _journal(["The Cairn Road", "The Salt Road", "The Ford Road"]))
+	await process_frame
+	_expect(not windows.tracked_quest.visible, "progress on a quest does not pin it")
+	app_state.call("_on_packet", 224, _hex("0000"))
+	await process_frame
+
+	# The window fits the canvas a 150% interface scale leaves (853 by 480,
+	# and 853 by 640 in an 800 by 600 window), buttons and all.
+	app_state.call("_on_packet", 224, _journal(["The Cairn Road", "The Salt Road", "The Ford Road"]))
+	for case: Array in [[Vector2i(1280, 720), 1.5], [Vector2i(800, 600), 1.5], [Vector2i(800, 600), 1.0]]:
+		root.size = case[0]
+		root.content_scale_factor = case[1]
+		for index in 4:
+			await process_frame
+		if not windows.quest_panel.visible:
+			windows.toggle_quest_journal()
+		for index in 4:
+			await process_frame
+		var canvas := Rect2(Vector2.ZERO, windows.get_viewport_rect().size)
+		var tag := "%s at %d%%" % [case[0], int(case[1] * 100.0)]
+		_expect(canvas.encloses(windows.quest_panel.get_global_rect()),
+			"the journal is inside the canvas (%s): %s in %s" % [tag, windows.quest_panel.get_global_rect(), canvas])
+		_expect(canvas.encloses(windows.quest_track_button.get_global_rect())
+			and windows.quest_panel.get_global_rect().encloses(windows.quest_track_button.get_global_rect()),
+			"its Track button is on screen and inside it (%s): %s" % [tag, windows.quest_track_button.get_global_rect()])
+		_expect(windows.quest_list.size.y >= 60.0 and windows.quest_detail.size.y >= 60.0,
+			"the list and the page both keep room (%s): %.0f and %.0f" % [tag, windows.quest_list.size.y, windows.quest_detail.size.y])
+		_expect(canvas.encloses((windows.quest_panel.get_node("Body/Header/Close") as Control).get_global_rect()),
+			"and it can be closed (%s)" % tag)
+	root.content_scale_factor = 1.0
+	root.size = Vector2i(1280, 720)
+	for index in 4:
+		await process_frame
+	_expect(is_equal_approx(windows.quest_panel.size.y, windows.QUEST_JOURNAL_SIZE.y)
+		and windows.quest_panel.size.x >= windows.QUEST_JOURNAL_SIZE.x and windows.quest_panel.position.x <= 32.0
+		and windows.quest_list.custom_minimum_size.y == 170.0,
+		"on a full canvas it is the tall journal it was: " + str(windows.quest_panel.size))
+	app_state.call("_on_packet", 224, _hex("0000"))
+	app_state.call("_on_packet", 219, _hex("000000"))
+	await process_frame
+
+## A line on the server's popup channel in the quest colour.
+func _popup_line(text: String) -> PackedByteArray:
+	var payload := PackedByteArray([255, 127 + 6])
+	payload.append_array(text.to_utf8_buffer())
+	return payload
+
+func _journal(titles: Array) -> PackedByteArray:
+	var payload := PackedByteArray([titles.size() & 0xff, titles.size() >> 8])
+	for title: String in titles:
+		payload.append_array(PackedByteArray([0, 1, 0, 0, 0, 3, 0, 0, 0]))
+		for text: String in [title, "Do the thing.", "Landfall"]:
+			payload.append_array(text.to_utf8_buffer())
+			payload.append(0)
+	return payload
+
+## The achievements catalogue (219): rows of [key, progress, target].
+func _catalogue(rows: Array) -> PackedByteArray:
+	var payload := PackedByteArray([0, rows.size() & 0xff, rows.size() >> 8])
+	for row: Array in rows:
+		for number: int in [int(row[1]), int(row[2])]:
+			payload.append_array(PackedByteArray([number & 0xff, (number >> 8) & 0xff, 0, 0]))
+		payload.append(1 if int(row[1]) >= int(row[2]) else 0)
+		for text: String in [str(row[0]), str(row[0]).capitalize(), "Quests", "Do it.", ""]:
+			payload.append_array(text.to_utf8_buffer())
+			payload.append(0)
+	return payload
 
 func _hex(value: String) -> PackedByteArray:
 	var bytes := PackedByteArray()

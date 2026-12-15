@@ -7104,6 +7104,10 @@ func _on_state_changed(path: StringName) -> void:
 			_rescue_health_actor = mother
 		&"npc_dialogue":
 			_sync_dialogue()
+		&"quest_titles":
+			# A title learned while its giver is still talking.
+			if bool(AppState.npc_dialogue.get("open", false)):
+				_sync_dialogue()
 		&"popup":
 			_sync_popup()
 		&"trade":
@@ -19507,9 +19511,9 @@ func _sync_dialogue() -> void:
 		AppState.actor_occupations)
 	if not occupation.is_empty():
 		speaker += "  <%s>" % occupation
-	dialogue_name.text = ("%s  [Quest %d]" % [speaker,
-		quest_id] if is_quest and quest_id > 0
-		else speaker)
+	# The quest's number means nothing to a player; its title, when this
+	# session has learned it, is said once in the line above the speaker.
+	dialogue_name.text = speaker
 	dialogue_text.text = str(dialogue.get("text", ""))
 	for child: Node in dialogue_options.get_children():
 		dialogue_options.remove_child(child)
@@ -19522,7 +19526,8 @@ func _sync_dialogue() -> void:
 				continue
 			valid_options.append(raw_option as Dictionary)
 	OldcraftDialogueStyleScript.update_state(self, is_quest, quest_id,
-		not valid_options.is_empty())
+		not valid_options.is_empty(),
+		str(AppState.quest_titles.get(quest_id, "")) if is_quest and quest_id > 0 else "")
 	for option_index: int in range(valid_options.size()):
 		var option: Dictionary = valid_options[option_index]
 		var button: Button = Button.new()

@@ -192,9 +192,9 @@ func _assert_quest_state() -> void:
 	var instruction := _main.get_node("%DialogueInstruction") as Label
 	var choices := _main.get_node("%DialogueOptions") as VBoxContainer
 	_expect(panel.visible and speaker.text.contains("Warden Elowen")
-		and speaker.text.contains("Quest 17"),
-		"quest offer identifies the giver and server quest id")
-	_expect(kicker.text.contains("QUEST MISSIVE") and kicker.text.contains("17")
+		and not speaker.text.contains("Quest 17"),
+		"quest offer identifies the giver, without the server's quest number")
+	_expect(kicker.text.contains("QUEST MISSIVE") and not kicker.text.contains("17")
 		and kicker.get_theme_color("font_color").is_equal_approx(
 			DialogueStyle.QUEST_YELLOW),
 		"quest offers receive their distinct bright-gold state hierarchy")
