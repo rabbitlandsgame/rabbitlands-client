@@ -298,7 +298,7 @@ func _load_catalog() -> void:
 ## no way of knowing - what somebody else is doing, and what the map sounds
 ## like - so they arrive on the wire instead.
 func _on_sound_requested(sound: Dictionary) -> void:
-	play(str(sound.get("name", "")), 1.0, float(sound.get("gain", 1.0)))
+	play(str(sound.get("name", "")), float(sound.get("pitch", 1.0)), float(sound.get("gain", 1.0)))
 
 func _on_music_requested(track: String) -> void:
 	play_music(track)

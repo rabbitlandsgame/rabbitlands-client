@@ -15,6 +15,20 @@ signal replay_requested()
 signal hide_requested()
 signal untrack_requested()
 signal encounter_leave_requested()
+## The count on the card went up; `complete` when it reached its target.
+signal progress_ticked(complete: bool)
+
+const BORDER := Color("9f8a53")
+const GROUND := Color("13282cf5")
+## What the counter flashes to when it ticks, and the card when it completes.
+const TICK_FLASH := Color("ffd24a")
+const DONE_BORDER := Color("ffe08a")
+const DONE_GROUND := Color("274a3ef5")
+const TICK_SOUND := "ui_click"
+## The player's reduced-motion preference, shared by every card: the bar
+## then jumps to its value instead of sliding. Main keeps it current.
+static var reduced_motion := false
+static var _tick_sound_msec := -1000000
 
 var heading: Label
 var objective: Label
@@ -56,6 +70,13 @@ var _minimap: Control
 var _automatic_placement := false
 var _preferred_origin := Vector2.INF
 var _last_placed_origin := Vector2.INF
+var _panel_style: StyleBoxFlat
+var _shown_title := ""
+var _shown_ratio := -1.0
+var _shown_count := -1
+var _bar_target := -1.0
+var _bar_tween: Tween
+var _flash_tween: Tween
 
 func _ready() -> void:
 	configure()
@@ -66,12 +87,13 @@ func configure() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("13282cf5")
-	style.border_color = Color("9f8a53")
+	style.bg_color = GROUND
+	style.border_color = BORDER
 	style.set_border_width_all(1); style.set_corner_radius_all(6)
 	style.content_margin_left = 11; style.content_margin_right = 11
 	style.content_margin_top = 8; style.content_margin_bottom = 8
 	add_theme_stylebox_override("panel",style)
+	_panel_style = style
 	_column = VBoxContainer.new(); _column.add_theme_constant_override("separation",5)
 	add_child(_column)
 	var header := HBoxContainer.new(); header.add_theme_constant_override("separation",5)
@@ -243,7 +265,7 @@ func apply_presentation(title: String, summary: Dictionary, compact: bool, detai
 	_ribbon_counter.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_ribbon_counter.size_flags_horizontal = Control.SIZE_SHRINK_END
 	progress.visible = not _compact and not complete and float(summary.get("progress",-1)) >= 0
-	progress.value = clampf(float(summary.get("progress",0)),0,1) * 100
+	_show_progress(title,float(summary.get("progress",-1)),amount)
 	progress.tooltip_text = shipment
 	alert_label.text = str(summary.get("alert","")); alert_label.visible = not complete and not alert_label.text.is_empty()
 	details.visible = _details_open
@@ -264,6 +286,66 @@ func apply_presentation(title: String, summary: Dictionary, compact: bool, detai
 	if signature != _signature:
 		_signature = signature; reset_size(); _queue_fit()
 	if _menu.visible: _place_more()
+
+## Set the bar, and make a count that went up felt: the bar slides to its new
+## value, the counter flashes, a soft tick sounds, and the card pulses once
+## when the count is complete. Only a rise on the quest already showing
+## counts; a card that has just appeared, or changed quest, simply shows
+## where things stand. A card that states no ratio is judged by the first
+## number of its counter ("3 / 10", "3 of 5 braces").
+func _show_progress(title: String, ratio: float, amount: String) -> void:
+	ratio = clampf(ratio,-1,1)
+	var count := _first_number(amount)
+	var rose := title == _shown_title and not title.is_empty() and (
+		ratio > _shown_ratio + 0.0001 if ratio >= 0 and _shown_ratio >= 0
+		else count > _shown_count and _shown_count >= 0 and ratio < 0 and _shown_ratio < 0)
+	var done := ratio >= 1.0 if ratio >= 0 else false
+	_shown_title = title; _shown_ratio = ratio; _shown_count = count
+	var target := maxf(ratio,0) * 100
+	if rose and is_visible_in_tree():
+		_tick(target,done)
+	elif not is_equal_approx(target,_bar_target):
+		# Not a rise: no slide. An unchanged value leaves a slide to finish.
+		if _bar_tween != null and _bar_tween.is_valid(): _bar_tween.kill()
+		progress.value = target
+	_bar_target = target
+
+func _tick(target: float, done: bool) -> void:
+	if _bar_tween != null and _bar_tween.is_valid(): _bar_tween.kill()
+	if reduced_motion or not progress.visible:
+		progress.value = target
+	else:
+		_bar_tween = create_tween()
+		_bar_tween.tween_property(progress,"value",target,0.35) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if _flash_tween != null and _flash_tween.is_valid(): _flash_tween.kill()
+	_flash_tween = create_tween().set_parallel(true)
+	for label: Label in [counter,_ribbon_counter]:
+		label.modulate = TICK_FLASH
+		_flash_tween.tween_property(label,"modulate",Color.WHITE,0.7)
+	if done:
+		# One pulse of the whole card: colour, not size, so the card stays put
+		# wherever the layout has placed and scaled it.
+		_panel_style.border_color = DONE_BORDER; _panel_style.bg_color = DONE_GROUND
+		_flash_tween.tween_property(_panel_style,"border_color",BORDER,0.9)
+		_flash_tween.tween_property(_panel_style,"bg_color",GROUND,0.9)
+	progress_ticked.emit(done)
+	# Two cards may show the same quest (the journal's and the HUD's): one tick.
+	var now := Time.get_ticks_msec()
+	if now - _tick_sound_msec < 150: return
+	_tick_sound_msec = now
+	var app := get_node_or_null("/root/AppState")
+	if app != null and app.has_signal("sound_requested"):
+		app.emit_signal("sound_requested",{"name":TICK_SOUND,"gain":0.6,"pitch":1.5 if done else 1.25})
+
+static func _first_number(text: String) -> int:
+	var digits := ""
+	for index: int in text.length():
+		var letter := text[index]
+		if letter >= "0" and letter <= "9": digits += letter
+		elif letter == "," and not digits.is_empty(): continue
+		elif not digits.is_empty(): break
+	return int(digits) if not digits.is_empty() else -1
 
 func _queue_fit() -> void:
 	if _fit_queued: return

@@ -184,6 +184,7 @@ const HarvestGlintScript := preload("res://src/world/harvest_glint.gd")
 const InvasionAssistantScript := preload("res://src/ui/invasion_assistant.gd")
 const ExtensionWindowsScript := preload("res://src/ui/extension_windows.gd")
 const QuestNoticesScript := preload("res://src/ui/quest_notices.gd")
+const CompactQuestTrackerScript := preload("res://src/ui/compact_quest_tracker.gd")
 const MapViewScript := preload("res://src/world/map_view.gd")
 const MapMarkerOverlayScript := preload("res://src/ui/map_marker_overlay.gd")
 const ContinentMapScript := preload("res://src/ui/continent_map.gd")
@@ -1700,6 +1701,10 @@ func _ready() -> void:
 	campaign_hud.transcript_requested.connect(campaign_scene.show_transcript)
 	campaign_hud.replay_requested.connect(_on_campaign_replay)
 	campaign_hud.reduced_motion_changed.connect(campaign_scene.set_reduced_motion)
+	# The quest cards slide their bars unless the player asked for less motion.
+	CompactQuestTrackerScript.reduced_motion = campaign_scene.reduced_motion
+	campaign_hud.reduced_motion_changed.connect(func(value: bool) -> void:
+		CompactQuestTrackerScript.reduced_motion = value)
 	character_intro.conversation_requested.connect(_request_arrival_conversation)
 	character_intro.conversation_ended.connect(_end_arrival_conversation)
 	Diagnostics.record("main_scene_initializing")
