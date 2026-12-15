@@ -1,0 +1,434 @@
+extends Control
+## The "Quest complete" banner and the small notices that fade by themselves.
+##
+## Both are for a glance: neither takes a click, a key or the focus, so the
+## spell wheel, the technique ring and a fight carry on underneath. The banner
+## says a quest is finished and lists what the server said it paid, one line a
+## reward. A notice is one line of news (a count that moved, the next step, an
+## achievement) that used to stop play in a window with an OK button. Whatever
+## is shown here is in the chat log as well, so nothing is lost when it fades.
+##
+## Nothing runs per frame: a tween shows and removes each one, and this node
+## never processes. Main places it over the HUD and hands it the audio
+## director, the reduced-motion preference and the HUD parts to keep clear of.
+
+const TextColors := preload("res://src/ui/text_colors.gd")
+const QuestSentences := preload("res://src/state/quest_sentences.gd")
+
+const BANNER_WIDTH := 400.0
+const NOTICE_WIDTH := 440.0
+## The most notices on screen at once; a fourth replaces the oldest.
+const NOTICE_LIMIT := 3
+## Finished quests waiting their turn; more than this and the oldest is left
+## to the chat log.
+const BANNER_QUEUE_LIMIT := 4
+## A canvas shorter than this (a small window, a large interface scale) has no
+## room above the character for the tall banner, so it keeps the short one.
+const SHORT_CANVAS := 560.0
+const EDGE := 12.0
+const GAP := 6.0
+## Nothing is pushed below this share of the canvas height: the character
+## stands in the middle, and a fight is fought there.
+const TOP_SHARE := 0.34
+const SOUND_COMPLETE := "level_up"
+
+var banner: PanelContainer
+var banner_heading: Label
+var banner_title: Label
+var banner_rule: HSeparator
+var banner_rewards: VBoxContainer
+var notices: VBoxContainer
+## The audio director, or anything with its `play(name, pitch, gain)`.
+var audio: Object
+## Returns true when the player asked for less motion.
+var reduced_motion: Callable
+## Returns the rectangles (global) of the HUD parts on screen.
+var obstacles: Callable
+## Sends a chat command: a notice's button uses it.
+var sender: Callable
+## Seconds a banner or a notice stays at full strength. Tests shorten them.
+var banner_hold := 3.4
+var notice_hold := 5.0
+var _app: Node
+var _queue: Array[Dictionary] = []
+var _showing: Dictionary = {}
+var _banner_tween: Tween
+var _banner_short := false
+var _layout_queued := false
+var _serif: SystemFont
+
+func _ready() -> void:
+	name = "QuestNotices"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build()
+	set_process(false)
+	get_viewport().size_changed.connect(_queue_layout)
+	_app = get_node_or_null("/root/AppState")
+	if _app != null:
+		_app.quest_completed.connect(show_completion)
+		_app.notice_requested.connect(show_notice)
+		_app.state_changed.connect(_on_state_changed)
+
+func _build() -> void:
+	_serif = SystemFont.new()
+	_serif.font_names = PackedStringArray(["Georgia", "Liberation Serif", "Noto Serif", "serif"])
+	notices = VBoxContainer.new()
+	notices.name = "Notices"
+	notices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notices.add_theme_constant_override("separation", 4)
+	notices.minimum_size_changed.connect(_queue_layout)
+	add_child(notices)
+	banner = PanelContainer.new()
+	banner.name = "QuestCompleteBanner"
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("29251ff2")
+	frame.border_color = Color("aa8a50")
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(4)
+	frame.content_margin_left = 18
+	frame.content_margin_right = 18
+	frame.content_margin_top = 10
+	frame.content_margin_bottom = 12
+	banner.add_theme_stylebox_override("panel", frame)
+	banner.minimum_size_changed.connect(_queue_layout)
+	add_child(banner)
+	var body := VBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_theme_constant_override("separation", 3)
+	banner.add_child(body)
+	banner_heading = _line(body, "Heading", 21)
+	banner_heading.add_theme_font_override("font", _serif)
+	TextColors.bind(banner_heading, "ready_title")
+	banner_title = _line(body, "Title", 16)
+	banner_title.add_theme_color_override("font_color", Color("f4ead0"))
+	banner_rule = HSeparator.new()
+	banner_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rule := StyleBoxLine.new()
+	rule.color = Color("aa8a5088")
+	rule.thickness = 1
+	banner_rule.add_theme_stylebox_override("separator", rule)
+	body.add_child(banner_rule)
+	banner_rewards = VBoxContainer.new()
+	banner_rewards.name = "Rewards"
+	banner_rewards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner_rewards.add_theme_constant_override("separation", 1)
+	body.add_child(banner_rewards)
+	banner.hide()
+
+func _line(parent: Control, node_name: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	parent.add_child(label)
+	return label
+
+func _on_state_changed(path: StringName) -> void:
+	if path == &"combat_state":
+		# A fight that starts under the tall banner shrinks it out of the way.
+		if banner.visible and _short_form() != _banner_short:
+			_fill_banner()
+			_layout()
+	elif path == &"authentication" or path == &"connection":
+		if _app != null and not bool(_app.get("authenticated")):
+			clear()
+
+## A finished quest: {"title", "rewards": Array of lines, "kind"}. Shown at
+## once, or after the one already on screen.
+func show_completion(event: Dictionary) -> void:
+	_queue.append(event.duplicate(true))
+	while _queue.size() > BANNER_QUEUE_LIMIT:
+		_queue.pop_front()
+	if not banner.visible:
+		_next_banner()
+
+## One line of news: {"text", "kind", "action": {"label", "command"},
+## "sound", "pitch", "gain"}. Only "text" is needed.
+func show_notice(notice: Dictionary) -> void:
+	var text := str(notice.get("text", "")).strip_edges()
+	if text.is_empty():
+		return
+	for row: Node in _live_notices():
+		# The server says some lines twice; the one showing simply stays longer.
+		if str(row.get_meta("text", "")) == text:
+			_run_notice(row as Control, _notice_seconds(text, notice))
+			return
+	var live := _live_notices()
+	while live.size() >= NOTICE_LIMIT:
+		_drop_notice(live.pop_front() as Control)
+	var row := _notice_row(text, notice)
+	notices.add_child(row)
+	_layout()
+	_run_notice(row, _notice_seconds(text, notice))
+	if notice.has("sound"):
+		_play(str(notice.sound), float(notice.get("pitch", 1.0)), float(notice.get("gain", 1.0)))
+
+## Forget everything on screen and waiting (a logout).
+func clear() -> void:
+	_queue.clear()
+	_showing = {}
+	if _banner_tween != null:
+		_banner_tween.kill()
+		_banner_tween = null
+	banner.hide()
+	for row: Node in _live_notices():
+		_drop_notice(row as Control)
+
+func notice_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for row: Node in _live_notices():
+		texts.append(str(row.get_meta("text", "")))
+	return texts
+
+func reward_lines() -> PackedStringArray:
+	var lines := PackedStringArray()
+	for child: Node in banner_rewards.get_children():
+		if child is Label and not child.is_queued_for_deletion():
+			lines.append((child as Label).text)
+	return lines
+
+func _calm() -> bool:
+	return reduced_motion.is_valid() and bool(reduced_motion.call())
+
+func _in_fight() -> bool:
+	return _app != null and bool((_app.get("combat_state") as Dictionary).get("active", false))
+
+func _short_form() -> bool:
+	return _in_fight() or size.y < SHORT_CANVAS
+
+func _play(sound: String, pitch: float, gain: float) -> void:
+	if audio != null and audio.has_method("play"):
+		audio.call("play", sound, pitch, gain)
+
+func _next_banner() -> void:
+	if _banner_tween != null:
+		_banner_tween.kill()
+		_banner_tween = null
+	if _queue.is_empty():
+		_showing = {}
+		banner.hide()
+		return
+	_showing = _queue.pop_front()
+	_fill_banner()
+	banner.show()
+	_layout()
+	_play(SOUND_COMPLETE, 0.84, 0.9)
+	var grows := not _banner_short and not _calm()
+	banner.modulate.a = 0.0
+	banner.scale = Vector2(0.86, 0.86) if grows else Vector2.ONE
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(banner, "modulate:a", 1.0, 0.18)
+	if grows:
+		_banner_tween.parallel().tween_property(banner, "scale", Vector2.ONE, 0.34) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Another finish is waiting: give this one a shorter turn.
+	var lines := banner_rewards.get_child_count()
+	_banner_tween.tween_interval(banner_hold * (0.5 if not _queue.is_empty() else 1.0)
+		+ 0.3 * maxf(0.0, lines - 3))
+	_banner_tween.tween_property(banner, "modulate:a", 0.0, 0.2 if _calm() else 0.6)
+	_banner_tween.tween_callback(_next_banner)
+
+## Write the banner for the quest in `_showing`, tall or short as the moment
+## allows. The short one is three single lines in the top band.
+func _fill_banner() -> void:
+	_banner_short = _short_form()
+	var rewards: Array[String] = []
+	for raw: Variant in _showing.get("rewards", []):
+		if not str(raw).strip_edges().is_empty():
+			rewards.append(str(raw).strip_edges())
+	var title := str(_showing.get("title", "")).strip_edges()
+	banner_heading.text = "QUEST COMPLETE"
+	banner_heading.add_theme_font_size_override("font_size", 14 if _banner_short else 21)
+	banner_title.text = title
+	banner_title.visible = not title.is_empty()
+	banner_title.add_theme_font_size_override("font_size", 14 if _banner_short else 16)
+	banner_title.autowrap_mode = TextServer.AUTOWRAP_OFF if _banner_short else TextServer.AUTOWRAP_WORD_SMART
+	banner_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if _banner_short \
+		else TextServer.OVERRUN_NO_TRIMMING
+	banner_title.clip_text = _banner_short
+	for child: Node in banner_rewards.get_children():
+		banner_rewards.remove_child(child)
+		child.queue_free()
+	var lines: Array[String] = []
+	if _banner_short:
+		if not rewards.is_empty():
+			var more := rewards.size() - 3
+			lines.append(" · ".join(PackedStringArray(rewards.slice(0, 3)))
+				+ ("  +%d more" % more if more > 0 else ""))
+	else:
+		var limit := QuestSentences.REWARD_LINES
+		lines = rewards.slice(0, limit if rewards.size() <= limit else limit - 1)
+		if rewards.size() > limit:
+			lines.append("and %d more" % (rewards.size() - limit + 1))
+	for text: String in lines:
+		var label := _line(banner_rewards, "Reward", 12 if _banner_short else 14)
+		label.text = text
+		label.add_theme_color_override("font_color", Color("d9e7c4"))
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	banner_rule.visible = not _banner_short and not lines.is_empty()
+	banner_rewards.visible = not lines.is_empty()
+
+func _live_notices() -> Array[Node]:
+	var live: Array[Node] = []
+	for child: Node in notices.get_children():
+		if not child.is_queued_for_deletion():
+			live.append(child)
+	return live
+
+func _notice_seconds(text: String, notice: Dictionary) -> float:
+	# Long lines and a line with a button to press need longer to read.
+	return notice_hold + clampf((text.length() - 60) / 30.0, 0.0, 4.0) \
+		+ (4.0 if notice.has("action") else 0.0)
+
+func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
+	var kind := str(notice.get("kind", "progress"))
+	var row := PanelContainer.new()
+	row.name = "Notice"
+	row.set_meta("text", text)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("14262bec")
+	style.border_color = Color("e9c36f") if kind in ["achievement", "title"] else Color("9f8a53")
+	style.set_border_width_all(1)
+	style.border_width_left = 3
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 11
+	style.content_margin_right = 10
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	row.add_theme_stylebox_override("panel", style)
+	var line := HBoxContainer.new()
+	line.name = "Line"
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_constant_override("separation", 10)
+	row.add_child(line)
+	var label := Label.new()
+	label.name = "Text"
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.max_lines_visible = 3
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color",
+		Color("f1d58c") if kind in ["achievement", "title"] else Color("e6ece4"))
+	line.add_child(label)
+	var action: Dictionary = notice.get("action", {})
+	if not str(action.get("command", "")).is_empty():
+		var button := Button.new()
+		button.name = "Action"
+		button.text = str(action.get("label", "OK"))
+		button.tooltip_text = str(action.get("tooltip", ""))
+		# Reachable by mouse and by touch, never by the keys that play the game.
+		button.focus_mode = Control.FOCUS_NONE
+		button.custom_minimum_size = Vector2(64, 32)
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.add_theme_font_size_override("font_size", 13)
+		var command := str(action.command)
+		var done := str(action.get("done", ""))
+		button.pressed.connect(func() -> void:
+			if sender.is_valid():
+				sender.call(command)
+			button.disabled = true
+			if not done.is_empty():
+				label.text = done
+				row.set_meta("text", done)
+			_run_notice(row, 1.6))
+		line.add_child(button)
+	return row
+
+## Show a notice (again) and let it fade after `seconds`.
+func _run_notice(row: Control, seconds: float) -> void:
+	var running: Variant = row.get_meta("tween", null)
+	if running is Tween and (running as Tween).is_valid():
+		(running as Tween).kill()
+	var tween := create_tween()
+	row.set_meta("tween", tween)
+	if row.modulate.a < 1.0:
+		tween.tween_property(row, "modulate:a", 1.0, 0.15)
+	tween.tween_interval(seconds)
+	tween.tween_property(row, "modulate:a", 0.0, 0.2 if _calm() else 0.6)
+	tween.tween_callback(_drop_notice.bind(row))
+
+func _drop_notice(row: Control) -> void:
+	if not is_instance_valid(row) or row.is_queued_for_deletion():
+		return
+	var running: Variant = row.get_meta("tween", null)
+	if running is Tween and (running as Tween).is_valid():
+		(running as Tween).kill()
+	notices.remove_child(row)
+	row.queue_free()
+	_queue_layout()
+
+func _queue_layout() -> void:
+	if _layout_queued or not is_inside_tree():
+		return
+	_layout_queued = true
+	_layout.call_deferred()
+
+## Notices take the top band, centred; the banner sits under them, a little
+## lower when it is the tall one. Both step down past a HUD part in the way,
+## but never as far as the middle of the screen.
+func _layout() -> void:
+	_layout_queued = false
+	if not is_inside_tree() or size.x <= 0.0:
+		return
+	var top := EDGE
+	var live := _live_notices()
+	notices.visible = not live.is_empty()
+	if not live.is_empty():
+		var width := minf(NOTICE_WIDTH, size.x - EDGE * 2.0)
+		for row: Node in live:
+			var action := row.get_node_or_null("Line/Action") as Control
+			var taken := 24.0 + (action.get_combined_minimum_size().x + 10.0 if action != null else 0.0)
+			(row.get_node("Line/Text") as Label).custom_minimum_size.x = maxf(80.0, width - taken)
+		notices.custom_minimum_size.x = width
+		notices.reset_size()
+		notices.position = Vector2(roundf((size.x - width) * 0.5),
+			roundf(_clear_top(width, notices.size.y, EDGE)))
+		top = notices.position.y + notices.size.y + GAP
+	if banner.visible:
+		if _short_form() != _banner_short:
+			_fill_banner()
+		var width := minf(BANNER_WIDTH, size.x - EDGE * 2.0)
+		var inner := width - 36.0
+		banner_title.custom_minimum_size.x = inner
+		for child: Node in banner_rewards.get_children():
+			(child as Control).custom_minimum_size.x = inner
+		banner.custom_minimum_size.x = width
+		banner.reset_size()
+		var from := top if _banner_short else maxf(top, roundf(size.y * 0.06))
+		banner.position = Vector2(roundf((size.x - width) * 0.5),
+			roundf(_clear_top(width, banner.size.y, from)))
+		banner.pivot_offset = banner.size * 0.5
+
+## The highest place at or below `from` where a centred box of this size
+## covers no HUD part, or the lowest place allowed when there is none.
+func _clear_top(width: float, height: float, from: float) -> float:
+	var limit := maxf(from, size.y * TOP_SHARE - height)
+	var left := (size.x - width) * 0.5
+	var y := from
+	if not obstacles.is_valid():
+		return y
+	var to_local := get_global_transform().affine_inverse()
+	var parts: Array[Rect2] = []
+	for raw: Variant in obstacles.call():
+		var part: Rect2 = to_local * (raw as Rect2)
+		# A part that spans the screen is a layer, not something to step around.
+		if part.size.x > 0.0 and part.size.y > 0.0 \
+				and (part.size.x < size.x * 0.7 or part.size.y < size.y * 0.25):
+			parts.append(part)
+	for _pass: int in parts.size() + 1:
+		var moved := false
+		for part: Rect2 in parts:
+			if Rect2(left, y, width, height).grow(GAP * 0.5).intersects(part):
+				y = part.end.y + GAP
+				moved = true
+		if not moved:
+			break
+	return minf(y, limit)

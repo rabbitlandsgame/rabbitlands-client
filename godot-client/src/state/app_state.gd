@@ -5,6 +5,7 @@ const ServerTimePacing := preload("res://src/actors/server_time_pacing.gd")
 const PresenceStateScript := preload("res://src/state/presence_state.gd")
 const MountDeltaStateScript := preload("res://src/mounts/mount_delta_state.gd")
 const NativeCrowd := preload("res://src/runtime/native_crowd.gd")
+const QuestSentences := preload("res://src/state/quest_sentences.gd")
 ## A stamp times the steps read within this long of it. Every write a
 ## stamping server makes opens with a stamp, so a step read later than a few
 ## frames after the last one came from a send that carried none.
@@ -78,6 +79,42 @@ var weather_state: Dictionary = {}
 var quest_dialogue := false
 var current_quest_id := 0
 var finished_quests: Array[int] = []
+## A quest was finished: {"title", "rewards", "kind"}, the rewards worded by
+## the server and split one to a line. An event, not state: the banner shows
+## it once (quest_notices.gd) and nothing keeps it.
+##
+## The server says a finish several ways and this is where they meet. Isle
+## stories and the Long Hunt send the finished packet (94) and the sentence
+## "<Title> complete. Reward: ..."; a tutorial dispatch sends "Lesson
+## complete: <title>. +N Skill XP" and then the packet; some chapters send
+## the packet alone and restate the journal; a Measure quest sends no packet,
+## only its receipt "You received ..."; a daily contract says "Contract
+## complete!" and leaves the board. Whichever arrives first waits a moment
+## for the other, so one finish is one event with its title and rewards.
+signal quest_completed(event: Dictionary)
+## One line of news to show for a moment and let fade (quest_notices.gd):
+## {"text", "kind"}, with an optional "action" {"label", "command"} for a
+## button and "sound"/"pitch"/"gain" for a sound. An event, not state; the
+## line itself is in the chat log.
+signal notice_requested(notice: Dictionary)
+## Quest titles by quest number, learned from what the server says: the wire
+## carries the number (93, 94) and the title only in sentences.
+var quest_titles: Dictionary = {}
+## How long a finished packet waits for the sentence that names the quest
+## before the event goes out with what is known.
+const QUEST_FINISH_SETTLE_SEC := 0.45
+## A sentence that told a finish covers the packet that follows it this long,
+## and a lesson's line waits this long for its packet.
+const QUEST_FINISH_COVER_MSEC := 1500
+## A claimed contract leaves the board within this of the server saying so.
+const CONTRACT_CLAIM_MSEC := 5000
+var _quest_finish: Dictionary = {}
+var _quest_finish_serial := 0
+var _quest_detail: Dictionary = {}
+var _quest_told_msec := -1000000
+var _quest_named_msec := -1000000
+var _contract_claim_msec := -1000000
+var _journal_left: Dictionary = {}
 
 ## The player's buddy list, as {name: online}. The server owns the list and
 ## states all of it at login, so this is a view of what arrived rather than a
@@ -1031,6 +1068,11 @@ func _on_connection_state_changed(value: String) -> void:
 		quest_dialogue = false
 		current_quest_id = 0
 		finished_quests = []
+		quest_titles.clear()
+		_quest_finish = {}
+		_quest_finish_serial += 1
+		_quest_detail = {}
+		_journal_left = {}
 		buddies = {}
 		world_objects = {}
 		teleporters = []
@@ -1645,8 +1687,10 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				if current_quest_id == done:
 					current_quest_id = 0
 				state_changed.emit(&"quest_dialogue")
+				_quest_finished(done)
 			else:
 				current_quest_id = int(event.quest_id)
+				_quest_named_msec = Time.get_ticks_msec()
 				state_changed.emit(&"quest_dialogue")
 		"weather":
 			weather = {"kind": int(event.kind),
@@ -1768,7 +1812,9 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			# Channel 255 is the server's read-only popup channel. Tutorial
 			# lessons arrive here, not through DISPLAY_POPUP's choice packet.
 			if int(event.channel) == 255:
-				_show_text_popup(str(event.text))
+				_show_popup_line(str(event.text))
+			else:
+				_hear_quest_line(str(event.text))
 		"npc_info":
 			npc_dialogue["open"] = true
 			npc_dialogue["name"] = event.name
@@ -1948,6 +1994,17 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				"items": (event.items as Array).duplicate(true)}
 			state_changed.emit(&"merchant")
 		"quest_journal":
+			var listed: Dictionary = {}
+			for raw_quest: Variant in event.entries:
+				listed[str((raw_quest as Dictionary).get("title", ""))] = true
+			var left: Array[String] = []
+			for entry: Dictionary in quest_journal:
+				if not listed.has(str(entry.get("title", ""))):
+					left.append(str(entry.get("title", "")))
+			# One quest leaving the journal beside a finish is the quest that
+			# finished: it titles a finish no sentence names.
+			if left.size() == 1 and not left[0].is_empty():
+				_journal_left = {"title": left[0], "msec": Time.get_ticks_msec()}
 			quest_journal.clear()
 			for raw_quest: Variant in event.entries:
 				quest_journal.append((raw_quest as Dictionary).duplicate(true))
@@ -2262,6 +2319,109 @@ func close_popup() -> void:
 		else _empty_popup_state())
 	state_changed.emit(&"popup")
 
+## A line on the server's popup channel. The sentence that says a quest is
+## finished goes to the banner; everything else is a window, as it was.
+func _show_popup_line(message: String) -> void:
+	var done: Dictionary = QuestSentences.completion(message)
+	if not done.is_empty():
+		_tell_quest_completion(str(done.title), done.rewards, "quest", true)
+		return
+	var started := QuestSentences.started_title(message)
+	if not started.is_empty() and current_quest_id > 0 \
+			and Time.get_ticks_msec() - _quest_named_msec <= QUEST_FINISH_COVER_MSEC:
+		_learn_quest_title(current_quest_id, started)
+	_show_text_popup(message)
+
+## A line of ordinary server text that may be about a quest: a lesson's
+## reward line, a campaign quest's receipt, a claimed contract.
+func _hear_quest_line(message: String) -> void:
+	var lesson: Dictionary = QuestSentences.lesson(message)
+	if not lesson.is_empty():
+		# Every paid step of a tutorial says this; only the one a finished
+		# packet stands beside is a quest finished.
+		_tell_quest_completion(str(lesson.title), lesson.rewards, "lesson", false)
+		return
+	var received: Array[String] = QuestSentences.receipt(message)
+	if not received.is_empty():
+		_tell_quest_completion(str(campaign.get("title", "")), received, "campaign", true)
+		return
+	if message.strip_edges().begins_with(QuestSentences.CONTRACT_MARK):
+		# The board comes back without the row a moment later
+		# (`_store_contracts_board`), and its posted pay with it.
+		_contract_claim_msec = Time.get_ticks_msec()
+		_flush_quest_finish()
+		_hold_quest_finish({"id": 0, "title": "", "rewards": [], "kind": "contract"})
+
+func _learn_quest_title(quest_id: int, title: String) -> void:
+	if quest_id <= 0 or title.is_empty() or str(quest_titles.get(quest_id, "")) == title:
+		return
+	quest_titles[quest_id] = title
+	state_changed.emit(&"quest_titles")
+
+## The server finished a quest (94). The sentence that names it and its
+## rewards is sent beside it, before or after.
+func _quest_finished(quest_id: int) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _quest_told_msec <= QUEST_FINISH_COVER_MSEC:
+		# The sentence came first and has already been announced.
+		_quest_told_msec = -1000000
+		return
+	_flush_quest_finish()
+	var event := {"id": quest_id, "title": str(quest_titles.get(quest_id, "")),
+		"rewards": [], "kind": "quest"}
+	if not _quest_detail.is_empty() and now - int(_quest_detail.msec) <= QUEST_FINISH_COVER_MSEC:
+		event.merge(_quest_detail, true)
+		event.erase("msec")
+		_quest_detail = {}
+		_learn_quest_title(quest_id, str(event.title))
+		quest_completed.emit(event)
+		return
+	_hold_quest_finish(event)
+
+func _hold_quest_finish(event: Dictionary) -> void:
+	_quest_finish = event
+	_quest_finish_serial += 1
+	var serial := _quest_finish_serial
+	get_tree().create_timer(QUEST_FINISH_SETTLE_SEC).timeout.connect(func() -> void:
+		if serial == _quest_finish_serial:
+			_flush_quest_finish())
+
+## Announce a finish that is still waiting, with what is known about it.
+func _flush_quest_finish() -> void:
+	if _quest_finish.is_empty():
+		return
+	var event := _quest_finish
+	_quest_finish = {}
+	_quest_finish_serial += 1
+	if str(event.title).is_empty() and not _journal_left.is_empty() \
+			and Time.get_ticks_msec() - int(_journal_left.msec) <= QUEST_FINISH_COVER_MSEC:
+		event.title = _journal_left.title
+	_journal_left = {}
+	quest_completed.emit(event)
+
+## A sentence that names a finished quest and what it paid. It completes the
+## finish that is waiting for it. With none waiting, a sentence that
+## `stands_alone` is the event itself and covers the packet that may follow;
+## any other waits for its packet.
+func _tell_quest_completion(title: String, rewards: Array, kind: String, stands_alone: bool) -> void:
+	if not _quest_finish.is_empty():
+		var event := _quest_finish
+		_quest_finish = {}
+		_quest_finish_serial += 1
+		if not title.is_empty():
+			event.title = title
+		event.rewards = rewards
+		if str(event.kind) == "quest":
+			event.kind = kind
+		_learn_quest_title(int(event.get("id", 0)), str(event.title))
+		quest_completed.emit(event)
+	elif stands_alone:
+		_quest_told_msec = Time.get_ticks_msec()
+		quest_completed.emit({"id": 0, "title": title, "rewards": rewards, "kind": kind})
+	else:
+		_quest_detail = {"title": title, "rewards": rewards, "kind": kind,
+			"msec": Time.get_ticks_msec()}
+
 func _show_text_popup(message: String) -> void:
 	message = message.strip_edges()
 	if message.is_empty():
@@ -2301,6 +2461,18 @@ func close_marketplace() -> void:
 
 func _store_contracts_board(value: Dictionary) -> void:
 	var changed := not contracts_board.is_empty() and int(value.get("reset_token",0)) != int(contracts_board.get("reset_token",0))
+	if Time.get_ticks_msec() - _contract_claim_msec <= CONTRACT_CLAIM_MSEC:
+		# The contract the server has just said is complete is the row that
+		# left; a row given up or expired leaves without that sentence.
+		var kept: Dictionary = {}
+		for row: Variant in value.get("accepted", []):
+			if row is Dictionary: kept[str((row as Dictionary).get("id", ""))] = true
+		for row: Variant in contracts_board.get("accepted", []):
+			if row is Dictionary and not kept.has(str((row as Dictionary).get("id", ""))):
+				_contract_claim_msec = -1000000
+				_tell_quest_completion(str((row as Dictionary).get("title", "")),
+					QuestSentences.contract_rewards((row as Dictionary).get("reward", {})), "contract", true)
+				break
 	contracts_board = value.duplicate(true)
 	if changed:
 		var affected: Array = contracts_board.get("reset_skills",[])

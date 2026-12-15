@@ -183,6 +183,7 @@ const UndergroundSceneryScript := preload("res://src/world/underground_scenery.g
 const HarvestGlintScript := preload("res://src/world/harvest_glint.gd")
 const InvasionAssistantScript := preload("res://src/ui/invasion_assistant.gd")
 const ExtensionWindowsScript := preload("res://src/ui/extension_windows.gd")
+const QuestNoticesScript := preload("res://src/ui/quest_notices.gd")
 const MapViewScript := preload("res://src/world/map_view.gd")
 const MapMarkerOverlayScript := preload("res://src/ui/map_marker_overlay.gd")
 const ContinentMapScript := preload("res://src/ui/continent_map.gd")
@@ -234,6 +235,8 @@ var occluder_fade: RefCounted = OccluderFadeScript.new()
 var camera_shader_warmup: RefCounted = CameraShaderWarmup.new()
 var invasion_assistant_window
 var extension_windows: Control
+## The "Quest complete" banner and the fading notices (quest_notices.gd).
+var quest_notices: Control
 @onready var gameplay_camera: Camera3D = %Camera
 @onready var world_loader: WorldLoader = %WorldLoader
 var exterior_stream: ExteriorRegionStream
@@ -1857,6 +1860,15 @@ func _ready() -> void:
 	extension_windows.gauntlet_loot_window.configure(item_atlas, model_registry, equipment_config)
 	extension_windows.gauntlet_loot_window.configure_completion_wait(_gauntlet_creature_deaths_pending)
 	extension_windows.combat_hud_preference_changed.connect(_save_hud_settings)
+	# Over the HUD and the windows, under anything modal, and never in the
+	# way of the mouse: it is only ever looked at.
+	quest_notices = QuestNoticesScript.new()
+	quest_notices.z_as_relative = false
+	quest_notices.z_index = WindowStack.MODAL_Z - 20
+	quest_notices.audio = audio_director
+	quest_notices.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
+	quest_notices.obstacles = _quest_notice_obstacles
+	game_view.add_child(quest_notices)
 	window_started = _record_startup_window("extensions", window_started)
 	invasion_assistant_window = InvasionAssistantScript.new()
 	add_child(invasion_assistant_window)
@@ -15648,6 +15660,18 @@ func _track_effect(node: Node, kind: StringName) -> void:
 		world_effects = world_effects.filter(func(effect: Variant) -> bool:
 			return is_instance_valid(effect))
 		_world_effects_compact_at = world_effects.size() * 2 + 32
+
+## What the quest banner and notices step around: the HUD parts on screen
+## (the target frame, the compass, the readouts), wherever the player's
+## layout has put them.
+func _quest_notice_obstacles() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if hud_workspace == null:
+		return rects
+	for part: Control in hud_workspace.part_controls():
+		if is_instance_valid(part) and part.is_visible_in_tree():
+			rects.append(part.get_global_rect())
+	return rects
 
 func _on_floating_feedback_requested(feedback: Dictionary) -> void:
 	# Gains that land together (a skill plus the overall total, or several stats
