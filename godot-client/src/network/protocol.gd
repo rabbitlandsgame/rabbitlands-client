@@ -159,6 +159,9 @@ enum ServerMessage {
 	## quest_handins_v1: the NPCs this player can hand a quest in to now. The
 	## layout of ELORIA_QUEST_OFFERS; a whole snapshot, an empty one clears.
 	ELORIA_QUEST_HANDINS = 184,
+	## quest_clocks_v1: the seconds left on each timed stage this player has
+	## showing, by journal title. A whole snapshot; an empty one stops them.
+	ELORIA_QUEST_CLOCKS = 183,
 	# Which map package the server was built against. Continues the same
 	# downward run below 211.
 	ELORIA_MAP_DIGEST = 209,
@@ -404,6 +407,9 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	# ELORIA_QUEST_HANDINS: who can take a hand-in, drawn as "?" where an
 	# offer is "!". A server without it sends nothing and nothing is drawn.
 	"quest_handins_v1",
+	# ELORIA_QUEST_CLOCKS: a live clock on the pinned quest's card. A server
+	# without it sends nothing and the time is told in words, as before.
+	"quest_clocks_v1",
 	"actor_footprints_v1",
 	"actor_wardrobe_v1",
 	"actor_customization_v1",
@@ -1361,6 +1367,8 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 			for index: int in range(u16(payload)):
 				handin_ids.append(u16(payload, 2 + index * 2))
 			return {"type": "quest_handins", "actor_ids": handin_ids}
+		ServerMessage.ELORIA_QUEST_CLOCKS:
+			return decode_quest_clocks(payload)
 		ServerMessage.ELORIA_ADJACENT_MAPS:
 			return decode_adjacent_maps(payload)
 		ServerMessage.ELORIA_MAP_DIGEST:
@@ -1449,6 +1457,27 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 ## A NUL-terminated UTF-8 string at `offset`. Returns the value and the offset
 ## just past the terminator, or an empty dictionary when the payload does not
 ## contain one.
+## Command 183. u16 count, then per timed stage a u32 of seconds left (from
+## the moment of sending; 0 once the time has run out) and the quest's
+## journal title to its NUL. Nothing may follow the last row.
+static func decode_quest_clocks(payload: PackedByteArray) -> Dictionary:
+	var refused := {"type": "invalid", "error": "quest_clocks_length"}
+	if payload.size() < 2:
+		return refused
+	var clocks: Array[Dictionary] = []
+	var offset := 2
+	for _index: int in range(u16(payload)):
+		if offset + 5 > payload.size():
+			return refused
+		var title: Dictionary = _nul_at(payload, offset + 4)
+		if title.is_empty():
+			return refused
+		clocks.append({"title": str(title.value), "seconds": u32(payload, offset)})
+		offset = int(title.offset)
+	if offset != payload.size():
+		return refused
+	return {"type": "quest_clocks", "clocks": clocks}
+
 static func _nul_at(payload: PackedByteArray, offset: int) -> Dictionary:
 	if offset >= payload.size():
 		return {}

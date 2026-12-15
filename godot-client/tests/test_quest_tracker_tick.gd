@@ -29,6 +29,65 @@ func summary(current: int, target: int, noun := "wolves") -> Dictionary:
 	return {"objective": "Thin the %s." % noun, "counter": "%d / %d" % [current, target],
 		"progress": float(current) / float(target)}
 
+## A timed stage counts down on the pinned card (quest_clocks_v1, message
+## 183): seconds left and the journal title, a whole snapshot.
+func clock(app: Node, windows: Control, quest: Dictionary) -> void:
+	expect(EloriaProtocol.CLIENT_CAPABILITIES.has("quest_clocks_v1")
+		and int(EloriaProtocol.ServerMessage.ELORIA_QUEST_CLOCKS) == 183, "the clock capability and message 183")
+	# Made by hand from the wire spec: The Salt Road, 95 seconds.
+	var salt := PackedByteArray([0x01, 0x00, 0x5f, 0x00, 0x00, 0x00,
+		0x54, 0x68, 0x65, 0x20, 0x53, 0x61, 0x6c, 0x74, 0x20, 0x52, 0x6f, 0x61, 0x64, 0x00])
+	var decoded := EloriaProtocol.decode_server(183, salt)
+	expect(decoded.get("type") == "quest_clocks" and decoded.clocks == [{"title": "The Salt Road", "seconds": 95}],
+		"a clock row decodes: " + str(decoded))
+	expect(EloriaProtocol.decode_server(183, PackedByteArray([0, 0])).get("clocks") == [], "no clocks decodes")
+	for bad: PackedByteArray in [PackedByteArray(), PackedByteArray([1, 0]), salt.slice(0, salt.size() - 1),
+			salt.slice(0, 5), salt + PackedByteArray([0x7a])]:
+		var refused := EloriaProtocol.decode_server(183, bad)
+		expect(refused.type == "invalid" and refused.error == "quest_clocks_length",
+			"a clock packet cut short or overlong is refused: %d bytes" % bad.size())
+	expect(windows.clock_text(95) == "1:35" and windows.clock_text(5) == "0:05" and windows.clock_text(3723) == "1:02:03",
+		"the time reads as a clock")
+
+	var pinned: PanelContainer = windows.tracked_quest
+	var timer: Timer = windows.get_node("QuestClock")
+	var line: Label = pinned.get("secondary")
+	expect(pinned.visible and line.text == "Ready to turn in · Landfall" and timer.is_stopped(),
+		"without a clock the card's line is what it was and nothing ticks: " + line.text)
+	expect(app.quest_seconds_left("A useful delivery") == -1, "a quest without a clock has none")
+	var row := PackedByteArray([0x01, 0x00, 0x5f, 0x00, 0x00, 0x00])
+	row.append_array("A useful delivery".to_utf8_buffer()); row.append(0)
+	app.call("_on_packet", 183, row); await settle()
+	expect(app.quest_seconds_left("A useful delivery") in [94, 95] and line.text.begins_with("1:3")
+		and line.text.ends_with(" left · Ready to turn in · Landfall") and not timer.is_stopped(),
+		"a clock for the pinned quest shows on its card and starts ticking: " + line.text)
+	# Time passes: the server's figure is counted down from when it arrived.
+	app.quest_clocks["A useful delivery"] = Time.get_ticks_msec() + 61400
+	windows._tick_quest_clock()
+	expect(line.text.begins_with("1:02 left"), "it counts down: " + line.text)
+	var before := line.text
+	await create_timer(1.25).timeout
+	expect(line.text != before and line.text.begins_with("1:0"), "by itself, once a second: %s then %s" % [before, line.text])
+	app.quest_clocks["A useful delivery"] = Time.get_ticks_msec() - 10
+	windows._tick_quest_clock()
+	expect(line.text.begins_with("Time is up · ") and timer.is_stopped(), "at zero it says so and stops ticking: " + line.text)
+	# A clock for some other quest does not touch this card.
+	app.call("_on_packet", 183, salt); await settle()
+	expect(line.text == "Ready to turn in · Landfall" and timer.is_stopped(), "another quest's clock is not this card's")
+	app.call("_on_packet", 183, row); await settle()
+	app.call("_on_packet", 183, salt.slice(0, 5)); await settle()
+	expect(not timer.is_stopped(), "a refused packet leaves the clock running")
+	app.call("_on_packet", 183, PackedByteArray([0, 0])); await settle()
+	expect(line.text == "Ready to turn in · Landfall" and timer.is_stopped() and app.quest_clocks.is_empty(),
+		"an empty snapshot stops every clock")
+	app.call("_on_packet", 183, row); await settle()
+	quest.current = 3
+	app.quest_journal.clear(); app.state_changed.emit(&"quest_journal"); await settle(6)
+	expect(not pinned.visible and timer.is_stopped(), "a quest that leaves the journal takes its ticking with it")
+	app.call("_on_packet", 183, row)
+	app.call("_on_connection_state_changed", "disconnected")
+	expect(app.quest_clocks.is_empty(), "a new login starts without clocks")
+
 func run() -> void:
 	create_timer(90).timeout.connect(func() -> void: push_error("FAIL: tracker tick timed out"); quit(99))
 	root.size = Vector2i(1280, 720)
@@ -142,6 +201,7 @@ func run() -> void:
 	quest.current = 3; quest.ready = true
 	app.quest_journal.assign([quest.duplicate(true)]); app.state_changed.emit(&"quest_journal"); await settle(6)
 	expect(pinned_ticks == [false, true], "and the last one completes it: " + str(pinned_ticks))
+	await clock(app, windows, quest)
 	windows.queue_free(); guide.queue_free()
 	await settle()
 	print("quest tracker tick: %d checks; %d failures" % [checks, failures])

@@ -80,6 +80,7 @@ func _init() -> void:
 		"actor_titles_v1": EloriaProtocol.ServerMessage.ELORIA_ACTOR_TITLES,
 		"quest_offers_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_OFFERS,
 		"quest_handins_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_HANDINS,
+		"quest_clocks_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_CLOCKS,
 		"actor_occupations_v1":
 			EloriaProtocol.ServerMessage.ELORIA_ACTOR_OCCUPATIONS,
 		"adjacent_actors_v1": EloriaProtocol.ServerMessage.ELORIA_ADJACENT_MAPS,
@@ -197,6 +198,9 @@ func _init() -> void:
 		EloriaProtocol.ServerMessage.ELORIA_QUEST_OFFERS: "01005b00",
 		# One NPC on the map who can take a hand-in.
 		EloriaProtocol.ServerMessage.ELORIA_QUEST_HANDINS: "01005b00",
+		# The Salt Road with 95 seconds left.
+		EloriaProtocol.ServerMessage.ELORIA_QUEST_CLOCKS:
+			"01005f000000" + "5468652053616c7420526f6164" + "00",
 		# One distant player at (100, 200), with three players and two
 		# creatures near by held back by a cap of 160.
 		EloriaProtocol.ServerMessage.ELORIA_PRESENCE:

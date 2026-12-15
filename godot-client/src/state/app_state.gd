@@ -350,6 +350,10 @@ var quest_offer_actors: Dictionary = {}
 ## NPCs this player can hand a quest in to now, stated by the server
 ## (quest_handins_v1). Empty for a server that does not say.
 var quest_handin_actors: Dictionary = {}
+## When each timed quest stage runs out, by journal title, on this client's
+## own clock in milliseconds (quest_clocks_v1). Empty for a server that
+## tells the time only in words.
+var quest_clocks: Dictionary = {}
 ## True lifetime experience per skill, keyed by skill name, and what it has
 ## bought past the level ceiling. Held separately from `stats` because the
 ## legacy stats packet carries the same numbers through a 32-bit window and
@@ -1067,6 +1071,7 @@ func _on_connection_state_changed(value: String) -> void:
 		_frame_stamps_seen = false
 		quest_offer_actors.clear()
 		quest_handin_actors.clear()
+		quest_clocks.clear()
 		experience64.clear()
 		# Per profile rather than per character, but a different server may
 		# size its creatures differently, so it is cleared with the rest.
@@ -1936,6 +1941,14 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for handin_id: int in event.actor_ids:
 				quest_handin_actors[handin_id] = true
 			state_changed.emit(&"quest_handins")
+		"quest_clocks":
+			# The server says how long is left as it sends; the count runs
+			# from here on, so no clock has to agree with another.
+			quest_clocks.clear()
+			var clocks_at := Time.get_ticks_msec()
+			for clock: Dictionary in event.clocks:
+				quest_clocks[str(clock.title)] = clocks_at + int(clock.seconds) * 1000
+			state_changed.emit(&"quest_clocks")
 		"map_digest":
 			# Which package the server was built against. Recorded rather than
 			# acted on: the map cache is keyed on the package this machine
@@ -2348,6 +2361,13 @@ func close_popup() -> void:
 	popup = (_pending_text_popups.pop_front() if not _pending_text_popups.is_empty()
 		else _empty_popup_state())
 	state_changed.emit(&"popup")
+
+## Whole seconds left on a quest's timed stage: 0 once it has run out, -1
+## when the quest has no clock.
+func quest_seconds_left(title: String) -> int:
+	if not quest_clocks.has(title):
+		return -1
+	return maxi(0, ceili((int(quest_clocks[title]) - Time.get_ticks_msec()) / 1000.0))
 
 ## The entries of a new catalogue that the one before it did not have done.
 ## The first catalogue after a login is where things stand, not news.

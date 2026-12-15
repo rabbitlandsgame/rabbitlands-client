@@ -113,6 +113,10 @@ var _quest_record_heading: Label
 ## A quest accepted a moment ago, to be pinned when the journal lists it and
 ## nothing else is pinned.
 var _quest_pin_wanted := ""
+## Ticks once a second while the pinned quest runs against a clock, and at
+## no other time.
+var _quest_clock_timer: Timer
+var _tracked_quest_entry: Dictionary = {}
 var _quest_pin_wanted_msec := 0
 ## Which half of the journal is showing. The player's choice about their own
 ## window, so it is kept here; both lists are the server's own state.
@@ -402,6 +406,8 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_events()
 		&"quest_journal", &"quest_archive":
 			_sync_quests()
+		&"quest_clocks":
+			_sync_tracked_quest()
 		&"lantern_tutorial":
 			var guide: Dictionary = AppState.lantern_tutorial
 			if str(guide.get("tutorial", "")) == "field_dispatch" or not _field_tracking_title.is_empty():
@@ -935,6 +941,8 @@ func report_quest_tracking() -> void:
 	Network.report_quest_tracking(tracked_quest_titles())
 
 func _sync_tracked_quest() -> void:
+	_quest_clock_timer.stop()
+	_tracked_quest_entry = {}
 	report_quest_tracking()
 	if quest_guide != null and quest_guide.has_method("using_campaign") and quest_guide.using_campaign():
 		tracked_quest.hide()
@@ -976,13 +984,44 @@ func _sync_tracked_quest() -> void:
 		"full_objective":full_objective,
 		"counter":"%d / %d" % [current, target] if target > 0 else "",
 		"progress":clampf(float(current) / float(target), 0.0, 1.0) if target > 0 else -1.0,
-		"secondary":("Ready to turn in · " if bool(tracked.get("ready", false)) else "") \
-			+ str(tracked.get("location", "unknown")), "alert":""}
+		"secondary":_tracked_quest_secondary(tracked), "alert":""}
 	tracked_quest.call("apply_presentation", _tracked_quest_title, summary,
 		_tracked_quest_compact, _tracked_quest_details_open)
 	tracked_quest.show()
 	_tracked_quest_layout_revision += 1
 	_fit_tracked_quest_to_content(_tracked_quest_layout_revision)
+	if AppState.quest_seconds_left(_tracked_quest_title) > 0:
+		_tracked_quest_entry = tracked
+		_quest_clock_timer.start()
+
+## The line under the pinned quest's objective: the time left when its stage
+## runs against a clock, whether it can be handed in, and where it is.
+func _tracked_quest_secondary(tracked: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	var left: int = AppState.quest_seconds_left(str(tracked.get("title", "")))
+	if left > 0:
+		parts.append(clock_text(left) + " left")
+	elif left == 0:
+		parts.append("Time is up")
+	if bool(tracked.get("ready", false)):
+		parts.append("Ready to turn in")
+	parts.append(str(tracked.get("location", "unknown")))
+	return " · ".join(parts)
+
+func _tick_quest_clock() -> void:
+	if _tracked_quest_entry.is_empty() or not tracked_quest.visible:
+		_quest_clock_timer.stop()
+		return
+	(tracked_quest.get("secondary") as Label).text = _tracked_quest_secondary(_tracked_quest_entry)
+	if AppState.quest_seconds_left(str(_tracked_quest_entry.get("title", ""))) <= 0:
+		_quest_clock_timer.stop()
+
+## "1:35", or "1:02:03" above an hour.
+static func clock_text(seconds: int) -> String:
+	seconds = maxi(0, seconds)
+	if seconds >= 3600:
+		return "%d:%02d:%02d" % [seconds / 3600, seconds % 3600 / 60, seconds % 60]
+	return "%d:%02d" % [seconds / 60, seconds % 60]
 
 func _on_tracked_quest_compact(value: bool) -> void:
 	_tracked_quest_compact = value
@@ -2801,6 +2840,11 @@ func _build() -> void:
 	add_child(tracked_quest)
 	tracked_quest.call("configure")
 	tracked_quest.z_index = 20
+	_quest_clock_timer = Timer.new()
+	_quest_clock_timer.name = "QuestClock"
+	_quest_clock_timer.wait_time = 1.0
+	_quest_clock_timer.timeout.connect(_tick_quest_clock)
+	add_child(_quest_clock_timer)
 	tracked_quest.set_meta(&"visual_style", "compact_quest_tracker")
 	tracked_quest.connect("compact_toggled", _on_tracked_quest_compact)
 	tracked_quest.connect("instructions_toggled", _on_tracked_quest_instructions)
