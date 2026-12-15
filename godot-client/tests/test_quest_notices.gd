@@ -497,7 +497,12 @@ func _notice_strip() -> void:
 
 	# A notice may carry one button (a title to wear). It is the only thing
 	# that takes a click, and never the keyboard.
+	# Its chime straight after the banner's is the same moment: not doubled.
 	audio.played.clear()
+	notices.show_notice({"text": "Achievement unlocked: Road Warden", "sound": "level_up", "pitch": 1.2})
+	_expect(audio.played.is_empty(), "a chime on the heels of another is left out")
+	await create_timer(notices.CHIME_GAP_MSEC / 1000.0 + 0.1).timeout
+	notices.clear()
 	notices.show_notice({"text": "Title earned: the Wolfsbane", "kind": "title", "sound": "level_up", "pitch": 1.2,
 		"action": {"label": "Wear", "command": "#title the Wolfsbane", "done": "Wearing: the Wolfsbane"}})
 	await _frames(4)

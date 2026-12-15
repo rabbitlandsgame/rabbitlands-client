@@ -88,6 +88,7 @@ enum ServerMessage {
 	GET_ACTOR_DAMAGE = 47, GET_ACTOR_HEAL = 48, SEND_PARTIAL_STAT = 49,
 	ADD_NEW_ENHANCED_ACTOR = 51, ACTOR_WEAR_ITEM = 52, ACTOR_UNWEAR_ITEM = 53,
 	GET_KNOWLEDGE_LIST = 55, GET_NEW_KNOWLEDGE = 56, GET_KNOWLEDGE_TEXT = 57,
+	NPC_SAY_OVERTEXT = 58,
 	STORAGE_LIST = 67, STORAGE_ITEMS = 68, STORAGE_TEXT = 69,
 	PING_REQUEST = 60, SPELL_CAST = 70, GET_ACTIVE_CHANNELS = 71, GET_ACTOR_HEALTH = 73,
 	GET_ITEMS_COOLDOWN = 77, SEND_BUFFS = 78, SEND_SPECIAL_EFFECT = 79,
@@ -940,6 +941,19 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 			if payload.is_empty():
 				return {"type": "invalid", "error": "knowledge_text_length"}
 			return {"type": "knowledge_text", "text": nul_string(payload)}
+		ServerMessage.NPC_SAY_OVERTEXT:
+			# A line shown over one actor's head to everyone who can see them:
+			# u16 actor id, then text that may open with a colour marker and
+			# ends at a NUL. The server sends it for an achievement just
+			# earned and for a rare mix.
+			if payload.size() < 3:
+				return {"type": "invalid", "error": "overtext_length"}
+			var over_bytes: PackedByteArray = payload.slice(2)
+			var over_text := ""
+			for over_run: Dictionary in legacy_colored_runs(over_bytes):
+				over_text += str(over_run.text)
+			return {"type": "actor_overtext", "actor_id": u16(payload),
+				"text": over_text.strip_edges(), "colour": leading_text_colour(over_bytes)}
 		ServerMessage.GET_ITEMS_COOLDOWN:
 			return decode_item_cooldowns(payload)
 		ServerMessage.GET_TRADE_PARTNER_NAME:

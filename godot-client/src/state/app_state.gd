@@ -97,6 +97,10 @@ signal quest_completed(event: Dictionary)
 ## button and "sound"/"pitch"/"gain" for a sound. An event, not state; the
 ## line itself is in the chat log.
 signal notice_requested(notice: Dictionary)
+## The server put a line over an actor's head for everyone near them (an
+## achievement just earned, a rare mix). `colour` is the wire colour index,
+## 0 when it named none.
+signal actor_overtext(actor_id: int, text: String, colour: int)
 ## Quest titles by quest number, learned from what the server says: the wire
 ## carries the number (93, 94) and the title only in sentences.
 var quest_titles: Dictionary = {}
@@ -119,6 +123,8 @@ var _quest_told_msec := -1000000
 var _quest_named_msec := -1000000
 var _contract_claim_msec := -1000000
 var _journal_left: Dictionary = {}
+## False until this login's first achievement catalogue has arrived.
+var _achievements_known := false
 
 ## The player's buddy list, as {name: online}. The server owns the list and
 ## states all of it at login, so this is a view of what arrived rather than a
@@ -1034,6 +1040,7 @@ func _on_connection_state_changed(value: String) -> void:
 		worn_slots_mask = 0
 		achievements_state = {"counters": [], "completed": []}
 		achievements_catalog = {"worn_title": "", "entries": []}
+		_achievements_known = false
 		leaderboard.clear()
 		gauntlet_ready.clear()
 		gauntlet_loot.clear()
@@ -1857,9 +1864,15 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				"completed": event.completed}
 			state_changed.emit(&"achievements_state")
 		"achievements_catalog":
+			var earned: Array[Dictionary] = _newly_earned_achievements(event.entries as Array)
 			achievements_catalog = {"worn_title": str(event.worn_title),
 				"entries": (event.entries as Array).duplicate()}
+			_achievements_known = true
 			state_changed.emit(&"achievements_catalog")
+			_tell_achievements(earned)
+		"actor_overtext":
+			if not str(event.text).is_empty():
+				actor_overtext.emit(int(event.actor_id), str(event.text), int(event.colour))
 		"leaderboard":
 			leaderboard = (event.data as Dictionary).duplicate(true)
 			state_changed.emit(&"leaderboard")
@@ -2322,6 +2335,43 @@ func close_popup() -> void:
 	popup = (_pending_text_popups.pop_front() if not _pending_text_popups.is_empty()
 		else _empty_popup_state())
 	state_changed.emit(&"popup")
+
+## The entries of a new catalogue that the one before it did not have done.
+## The first catalogue after a login is where things stand, not news.
+func _newly_earned_achievements(entries: Array) -> Array[Dictionary]:
+	var earned: Array[Dictionary] = []
+	if not _achievements_known:
+		return earned
+	var had: Dictionary = {}
+	for raw: Variant in achievements_catalog.get("entries", []) as Array:
+		var before: Dictionary = raw as Dictionary
+		had[str(before.get("key", ""))] = bool(before.get("done", false))
+	for raw: Variant in entries:
+		var entry: Dictionary = raw as Dictionary
+		var key := str(entry.get("key", ""))
+		# An entry the last catalogue did not list at all is a catalogue that
+		# grew, not something this player just did.
+		if bool(entry.get("done", false)) and had.has(key) and not bool(had[key]):
+			earned.append(entry)
+	return earned
+
+## An achievement is said where it is seen, with a sound, and a title it
+## carries can be worn from the notice: the command is the one the
+## achievements window's title picker sends.
+func _tell_achievements(earned: Array[Dictionary]) -> void:
+	for entry: Dictionary in earned:
+		var achievement := str(entry.get("name", "")).strip_edges()
+		if not achievement.is_empty():
+			notice_requested.emit({"text": "Achievement unlocked: " + achievement, "kind": "achievement",
+				"sound": "level_up", "pitch": 1.19, "gain": 0.8})
+		var title := str(entry.get("title", "")).strip_edges()
+		if title.is_empty():
+			continue
+		var notice := {"text": "Title earned: " + title, "kind": "title"}
+		if title != str(achievements_catalog.get("worn_title", "")):
+			notice["action"] = {"label": "Wear", "command": "#title " + title,
+				"done": "Wearing: " + title, "tooltip": "Wear this title under your name"}
+		notice_requested.emit(notice)
 
 ## A line on the server's popup channel. The sentence that says a quest is
 ## finished goes to the banner. One line of a quest's progress ("3 of 10",

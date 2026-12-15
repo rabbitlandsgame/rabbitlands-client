@@ -1873,7 +1873,9 @@ func _ready() -> void:
 	quest_notices.audio = audio_director
 	quest_notices.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
 	quest_notices.obstacles = _quest_notice_obstacles
+	quest_notices.sender = func(command: String) -> void: Network.send_chat(command)
 	game_view.add_child(quest_notices)
+	AppState.actor_overtext.connect(_on_actor_overtext)
 	window_started = _record_startup_window("extensions", window_started)
 	invasion_assistant_window = InvasionAssistantScript.new()
 	add_child(invasion_assistant_window)
@@ -6009,6 +6011,16 @@ func _capture_speech_bubble_from_chat() -> void:
 			(node_value as ReplicatedActor3D).show_speech_bubble(
 				spoken, SPEECH_BUBBLE_MSEC, _speech_body_color(line, separator + 2))
 		return
+
+## A line the server puts over one actor's head for everyone near them: the
+## achievement somebody has just earned, a rare mix. It is the server's own
+## announcement, not chat, so the chat-bubble option does not hide it.
+func _on_actor_overtext(actor_id: int, text: String, colour: int) -> void:
+	var node_value: Variant = actor_nodes.get(actor_id)
+	if not node_value is ReplicatedActor3D or not is_instance_valid(node_value as ReplicatedActor3D):
+		return
+	(node_value as ReplicatedActor3D).show_speech_bubble(text, SPEECH_BUBBLE_MSEC,
+		EloriaProtocol.el_text_colour(colour, TextColors.color("world_speech")))
 
 func _speech_body_color(line: Dictionary, start: int) -> Color:
 	var offset := 0
@@ -15712,6 +15724,12 @@ func _flush_floating_feedback() -> void:
 			experience_rows[key] = merged.size()
 			merged.append(feedback.duplicate())
 	pending = merged
+	# A level gained is heard, once however many skills it lifted together.
+	if is_instance_valid(quest_notices) and quest_notices.is_visible_in_tree():
+		for feedback: Dictionary in pending:
+			if str(feedback.get("kind", "")) == "level":
+				quest_notices.chime()
+				break
 	var has_skill_experience := false
 	for feedback: Dictionary in pending:
 		if _is_skill_experience(feedback):

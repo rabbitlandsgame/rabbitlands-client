@@ -31,6 +31,9 @@ const GAP := 6.0
 ## stands in the middle, and a fight is fought there.
 const TOP_SHARE := 0.34
 const SOUND_COMPLETE := "level_up"
+## Things that land together are one moment: a quest that pays a level and
+## an achievement chimes once, not three times on top of itself.
+const CHIME_GAP_MSEC := 700
 
 var banner: PanelContainer
 var banner_heading: Label
@@ -54,6 +57,7 @@ var _queue: Array[Dictionary] = []
 var _showing: Dictionary = {}
 var _banner_tween: Tween
 var _banner_short := false
+var _chime_msec := -1000000
 var _layout_queued := false
 var _serif: SystemFont
 
@@ -199,9 +203,20 @@ func _in_fight() -> bool:
 func _short_form() -> bool:
 	return _in_fight() or size.y < SHORT_CANVAS
 
-func _play(sound: String, pitch: float, gain: float) -> void:
-	if audio != null and audio.has_method("play"):
-		audio.call("play", sound, pitch, gain)
+## The chime on its own (a level gained). False when one has only just rung.
+func chime(pitch := 1.0, gain := 1.0) -> bool:
+	return _play(SOUND_COMPLETE, pitch, gain)
+
+func _play(sound: String, pitch: float, gain: float) -> bool:
+	if audio == null or not audio.has_method("play"):
+		return false
+	if sound == SOUND_COMPLETE:
+		var now := Time.get_ticks_msec()
+		if now - _chime_msec < CHIME_GAP_MSEC:
+			return false
+		_chime_msec = now
+	audio.call("play", sound, pitch, gain)
+	return true
 
 func _next_banner() -> void:
 	if _banner_tween != null:
