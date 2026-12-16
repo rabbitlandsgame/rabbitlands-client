@@ -302,6 +302,15 @@ func _shops() -> void:
 		expect(obj.trade == trade and int(silk.get_shader_parameter("trade")) == Art.TRADES[trade][0],
 			"correct " + trade + " device")
 		expect(obj.sailing.is_empty(), "a shop is never a ship")
+		var pick := obj.get_node("SignPick") as CollisionShape3D
+		expect(not obj.shop_host.is_empty(), "every sign has a building")
+		obj.set_sign_fade(.65)
+		expect(canvas.material_override != silk and pick.disabled, "half-hidden shop keeps its private fade")
+		obj.set_sign_fade(1.)
+		expect(not canvas.is_visible_in_tree() and pick.disabled, "no floating sign or invisible target")
+		obj.set_sign_fade(0.)
+		expect(canvas.material_override == silk and canvas.is_visible_in_tree() and not pick.disabled,
+			"the sign and its pick shape return with the building")
 		await _use(obj, canvas, "landfall/" + trade)
 		_remove(obj)
 

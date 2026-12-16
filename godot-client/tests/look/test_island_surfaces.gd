@@ -63,6 +63,8 @@ func _run() -> void:
 	_check_sea_switch(chunk, directory, PackedByteArray([0, 24, 36, 135, 91, 246, 255, 255]))
 	await _check_sky(island)
 	LookFade.bind(island)
+	_check_sign_socket()
+	_check_near_branches()
 	_check_alpine_pines()
 	_check_road_depth()
 	OS.set_environment(LookProfile.ENABLE_VARIABLE, "painted_ground")
@@ -186,6 +188,62 @@ func _test_canopy_cutaway(tree: MeshInstance3D, option: StringName) -> void:
 	occluder.restore()
 	_expect(tree.get_active_material(0) == crown and not tree.has_meta(LookFade.MODE_META),
 		"Restore the resting crown and shadow state")
+
+
+func _check_near_branches() -> void:
+	# A low branch across the upper third. The lens is inside the
+	# crown's bounds, with the player's centre line clear below it.
+	var eye := Camera3D.new()
+	eye.position = Vector3(0., -.6, 2.)
+	root.add_child(eye)
+	var canopy := MeshInstance3D.new()
+	var limb := BoxMesh.new()
+	limb.size = Vector3(5., .4, 1.)
+	limb.surface_set_material(0, StandardMaterial3D.new())
+	canopy.mesh = limb
+	canopy.name = "kit-umbrella-pine-tree-17"
+	var block := OccluderFade.Occluder.new()
+	block.node = canopy
+	block.box = AABB(Vector3(-3, -3, -3), Vector3(6, 6, 6))
+	var trace := OccluderFade.new()
+	var start := eye.position
+	var target := start + Vector3.FORWARD * 19.
+	_expect(trace._blocks_body(block, Transform3D.IDENTITY, start, target, eye),
+		"close branches clear even when the player is visible through the middle")
+	block.box = limb.get_aabb()
+	_expect(not trace._blocks_body(block, Transform3D.IDENTITY, start, target, eye),
+		"a tree framing the view stays put outside the lens")
+	block.box = block.box.grow(3.)
+	canopy.name = "kit-wood-bridge"
+	_expect(not trace._blocks_body(block, Transform3D.IDENTITY, start, target, eye),
+		"the wider crown test leaves a bridge alone")
+	eye.free()
+	canopy.free()
+
+
+func _check_sign_socket() -> void:
+	var eye := Camera3D.new()
+	root.add_child(eye)
+	var facade := MeshInstance3D.new()
+	facade.mesh = BoxMesh.new()
+	root.add_child(facade)
+	var block := OccluderFade.Occluder.new()
+	block.node = facade
+	block.fade = 1.
+	facade.set_meta(LookFade.MODE_META, LookFade.Mode.HOLE)
+	var saved := LookFade.focus
+	LookFade.focus = Vector3(0, 0, -20)
+	_expect(block.fitting_fade(Vector3(0, 0, -5), eye) == 1., "a hidden hook takes the sign with it")
+	_expect(block.fitting_fade(Vector3(1, 0, -5), eye) == 0., "adjacent sign stays visible in perspective")
+	_expect(block.fitting_fade(Vector3(0, 0, -21), eye) == 0., "shop behind the player stays whole")
+	eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_expect(block.fitting_fade(Vector3(1, 0, -5), eye) == 1., "no perspective correction in an orthographic view")
+	facade.set_meta(LookFade.MODE_META, LookFade.Mode.VANISH)
+	block.fade = .41
+	_expect(is_equal_approx(block.fitting_fade(Vector3(6, 0, -5), eye), .41), "whole building fades together")
+	LookFade.focus = saved
+	facade.free()
+	eye.free()
 
 
 func _check_alpine_pines() -> void:

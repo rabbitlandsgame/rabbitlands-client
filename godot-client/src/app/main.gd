@@ -20169,7 +20169,7 @@ func _sync_map_objects() -> void:
 		_fit_lantern_map_marker(map_object, "MapMarker")
 		world_root.add_child(map_object)
 		map_object_nodes[object_id] = map_object
-		if map_object.cave_entrance:
+		if map_object.cave_entrance or not map_object.trade.is_empty():
 			_entrance_occluders[object_id] = map_object
 		_paint_map_object_look(map_object)
 		map_object.set_cave_glint(_cave_glint_here())

@@ -190,6 +190,9 @@ var _label_point := Vector3.ZERO
 var _hover_title: Label3D
 var sailing: Dictionary
 var trade := ""
+var shop_host := &""
+var _sign_fade := 0.
+var _sign_finishes: Dictionary = {}
 var _boat_flag: Node3D
 # The tutorial boat owns its mast and can depart without this object.
 var _rescue_flag: Node3D
@@ -300,6 +303,7 @@ func _dress_frontage(region: String) -> void:
 		var shop := Heraldry.shop(region, object_id, _door_point)
 		if not shop.is_empty():
 			trade = shop.trade
+			shop_host = shop.host
 			var bracket := Heraldry.signboard(region, trade)
 			bracket.position = shop.at
 			bracket.rotation_degrees.y = shop.yaw
@@ -320,6 +324,30 @@ func _dress_frontage(region: String) -> void:
 	bound_node_name = sailing.node
 	presentation["bind"] = {"chunk": sailing.chunk, "node": bound_node_name}
 	_passage_title("Boat to %s\nClick to board" % sailing.destination)
+
+## A projecting sign belongs to the shop even when the camera obscures it.
+## The door stays usable. Only the cloth's own pick shape disappears.
+func set_sign_fade(amount: float) -> void:
+	if amount == _sign_fade or trade.is_empty():
+		return
+	_sign_fade = amount
+	var board := get_node("TradeSign") as Node3D
+	board.visible = amount < 1.
+	(get_node("SignPick") as CollisionShape3D).disabled = amount >= .5
+	if _sign_finishes.is_empty():
+		# The fittings and embroidered materials are shared between shops.
+		# Keep private copies for the duration of this door's life.
+		for piece: MeshInstance3D in board.get_children():
+			var faded := LookFade.dither_copy(piece.material_override)
+			if faded != null:
+				faded.set_shader_parameter(LookFade.WHOLE_PARAMETER, 1.)
+				_sign_finishes[piece] = [piece.material_override, faded]
+	for piece: MeshInstance3D in _sign_finishes:
+		var finishes: Array = _sign_finishes[piece]
+		piece.material_override = finishes[0] if amount == 0. else finishes[1]
+		if amount > 0.:
+			LookFade.write(finishes[1], 1. - amount, amount)
+
 
 ## The private rescue ferry has a state-dependent return point and a
 ## confirmation dialogue. Keep its invitation tied to the departure step.
@@ -510,7 +538,10 @@ func update_label_focus(hovered: bool, camera: Camera3D = null, hud: Array[Rect2
 		_hover_title.position = Vector3.UP * 2.7
 		_hover_title.offset = Vector2.ZERO
 	elif not trade.is_empty():
-		cloth = get_node("TradeSign/canvas_awning") as MeshInstance3D
+		if _sign_fade < .5:
+			cloth = get_node("TradeSign/canvas_awning") as MeshInstance3D
+		else:
+			_hover_title.offset = Vector2.ZERO
 	if cloth != null and camera != null and camera.is_inside_tree() and cloth.is_inside_tree():
 		_clear_emblem(camera, cloth, hud)
 

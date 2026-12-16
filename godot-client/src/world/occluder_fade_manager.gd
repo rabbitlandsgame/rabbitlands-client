@@ -8,6 +8,8 @@ const FadeScript := preload("res://src/world/occluder_fade.gd")
 
 var _worlds: Dictionary = {}
 var _enabled := false
+var _shop_signs: Array[MapObject3D] = []
+var _facades := {}
 
 func sync_worlds(manifest: WorldManifest, imported_world: Variant, residents: Dictionary,
 		entrances: Dictionary = {}) -> int:
@@ -17,9 +19,14 @@ func sync_worlds(manifest: WorldManifest, imported_world: Variant, residents: Di
 		_include(wanted, resident.get("root"), resident.get("manifest") as WorldManifest)
 	# The mill and other cave approaches arrive separately as server objects.
 	# Never index the complete object population on a per-frame probe.
+	_shop_signs.clear()
 	for door: Variant in entrances.values():
-		if is_instance_valid(door) and door is MapObject3D and door.cave_entrance:
+		if not is_instance_valid(door) or not door is MapObject3D:
+			continue
+		if door.cave_entrance:
 			_include(wanted, door, manifest)
+		elif door.shop_host != &"":
+			_shop_signs.append(door)
 	for identity: int in _worlds.keys():
 		if not wanted.has(identity):
 			_remove(identity)
@@ -49,12 +56,20 @@ func _remove(identity: int) -> void:
 	_worlds.erase(identity)
 
 func reset() -> void:
+	_restore_signs()
+	_shop_signs.clear()
 	for identity: int in _worlds.keys():
 		_remove(identity)
 
-## Every root's faded meshes back to rest at once, the indexes kept (see
-## OccluderFade.release).
+func _restore_signs() -> void:
+	_facades.clear()
+	for door in _shop_signs:
+		if is_instance_valid(door):
+			door.set_sign_fade(0.)
+
+## Every root's faded meshes back to rest at once, the indexes kept.
 func release() -> void:
+	_restore_signs()
 	for entry: Dictionary in _worlds.values():
 		entry.fade.release()
 
@@ -73,9 +88,20 @@ func set_enabled(enabled: bool) -> void:
 		entry.fade.set_enabled(enabled)
 
 func update(delta: float, camera: Camera3D, player: Node3D) -> void:
+	_facades.clear()
 	for identity: int in _worlds.keys():
 		var entry: Dictionary = _worlds[identity]
 		if not is_instance_valid(entry.root) or not entry.root.is_inside_tree() or entry.root.is_queued_for_deletion():
 			_remove(identity)
 		else:
 			entry.fade.update(delta, camera, player)
+			if not _shop_signs.is_empty() and entry.fade.is_active():
+				entry.fade.collect_facades(_facades)
+	for door in _shop_signs:
+		if is_instance_valid(door):
+			var wall: Variant = _facades.get(door.shop_host)
+			var amount := 0.
+			if wall != null and door.is_inside_tree():
+				var hook := door.get_node("TradeSign") as Node3D
+				amount = wall.fitting_fade(hook.global_position, camera)
+			door.set_sign_fade(amount)

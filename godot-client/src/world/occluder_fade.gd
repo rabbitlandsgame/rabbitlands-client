@@ -78,6 +78,7 @@ class Occluder extends RefCounted:
 	var applied := false
 	var faded_alpha := FADED_ALPHA
 	var release_hold := 0.0
+	var close_canopy := false
 
 	var _saved_override: Material
 	var _saved_surfaces: Array[Material] = []
@@ -119,6 +120,7 @@ class Occluder extends RefCounted:
 		# or roof handing its shadow to a solid twin, taken before the faded
 		# copies go in.
 		if LookFade.handles_obstruction(node):
+			close_canopy = LookFade.island_camera_canopy(node)
 			_shadow = LookFade.hold_shadow(node)
 		if node.material_override is BaseMaterial3D:
 			var original: BaseMaterial3D = node.material_override as BaseMaterial3D
@@ -178,6 +180,7 @@ class Occluder extends RefCounted:
 		if not applied:
 			return
 		applied = false
+		close_canopy = false
 		if is_instance_valid(node):
 			if _saved_surfaces.is_empty():
 				node.material_override = _saved_override
@@ -200,6 +203,25 @@ class Occluder extends RefCounted:
 		_shadow = null
 		if batch != null:
 			_return_to_batch()
+
+	## Match look_fade_cut at a wall fitting. Its full sign stays intact
+	## alongside a peephole and dissolves as that opening reaches the hook.
+	func fitting_fade(anchor: Vector3, camera: Camera3D) -> float:
+		if not is_instance_valid(node) or not is_instance_valid(camera):
+			return 0.
+		if node.get_meta(LookFade.MODE_META, -1) == LookFade.Mode.VANISH:
+			return fade
+		var view := camera.get_camera_transform().affine_inverse()
+		var centre := view * LookFade.focus
+		var pin := view * anchor
+		if pin.z < centre.z - LookProfile.FADE_BEHIND_METRES or pin.z >= 0.:
+			return 0.
+		if camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
+			pin *= centre.z / minf(pin.z, -.001)
+		var radius := LookFade.hole_metres(node)
+		var rim := maxf(LookProfile.FADE_RIM_METRES, radius * LookProfile.FADE_RIM_SHARE)
+		var separation := Vector2(pin.x - centre.x, pin.y - centre.y).length()
+		return smoothstep(-rim, rim, radius * fade - separation) * smoothstep(0., .2, fade)
 
 	## Pushes the current fade onto the duplicated materials.
 	func write_alpha() -> void:
@@ -420,6 +442,24 @@ func _blocks_body(occluder: Occluder, into_local: Transform3D,
 		if not triangles.intersect_segment(into_local * from,
 				into_local * (to + offset)).is_empty():
 			return true
+	# A branch inside the near field can fill half the screen even
+	# when the centre ray just misses between leaves. Only probe actual
+	# island crowns enclosing the lens. Keep isolated twigs and edge
+	# foliage intact, and ignore branches near or behind the player.
+	if not occluder.box.has_point(into_local * from):
+		return false
+	if not occluder.close_canopy and not LookFade.island_camera_canopy(occluder.node, occluder.placement):
+		return false
+	var extent := camera.get_viewport().get_visible_rect().size
+	var reach := minf(4., from.distance_to(to) * .35)
+	var hits := 0
+	for y: float in [.33, .67]:
+		for x: float in [.5, .33, .67]:
+			var ray := camera.project_ray_normal(extent * Vector2(x, y))
+			if not triangles.intersect_segment(into_local * from, into_local * (from + ray * reach)).is_empty():
+				hits += 1
+				if hits == 2:
+					return true
 	return false
 
 ## Every mesh registered in a grid cell the segment's footprint covers. The
@@ -443,6 +483,14 @@ func _candidates(from: Vector3, to: Vector3) -> Array[Occluder]:
 				seen[occluder] = true
 				found.append(occluder)
 	return found
+
+## Only a painted building casting a cutaway contributes a sign fade.
+func collect_facades(supports: Dictionary) -> void:
+	for occluder: Occluder in _active:
+		var wall := occluder.node
+		if is_instance_valid(wall) and wall.is_inside_tree() and not occluder._dithered.is_empty():
+			supports[wall.get_parent().name] = occluder
+
 
 ## Moves every fade towards its target and retires the ones that reached solid.
 func _advance(delta: float) -> void:

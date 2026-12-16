@@ -118,6 +118,27 @@ static func bind(manifest: WorldManifest) -> void:
 		# The summer chestnuts are the one kit canopy whose name omits "tree".
 		_isle_trees.tree_words = (_isle_trees.tree_words as Array) + ["chestnut"]
 
+## A camera inside the crown can see through a gap in the middle.
+## For a prepared batch inspect the source mesh before restoring a node.
+static func island_camera_canopy(node: MeshInstance3D, placement = null) -> bool:
+	if _isle_trees.is_empty() or not LookProfile.enabled():
+		return false
+	if is_instance_valid(node):
+		return is_crown(node)
+	if placement == null:
+		return false
+	var source: Mesh = placement.mesh()
+	if source != null:
+		for surface: int in source.get_surface_count():
+			var material := source.surface_get_material(surface)
+			if material == null:
+				continue
+			if material.has_meta(LookFoliage.PAINTED_META) or LookFoliage.kind_of(
+					str(placement.row.name), material, _isle_trees) in [LookFoliage.Kind.KIT_TREE, LookFoliage.Kind.CROWN]:
+				return true
+	return false
+
+
 ## Several layers of translucent leaf cards can still hide the entire trail.
 ## Use the existing crown cutaway on the islands' original tree materials in
 ## Painted ground. Leave interiors and shrubs on their usual fade.
