@@ -292,6 +292,10 @@ func _harbours() -> void:
 
 
 func _shops() -> void:
+	var holes := LookProfile.hole_words("landfall")
+	expect(holes.has("kit-sw-palace-keep") and not holes.has("kit-sw-townhouse-dome"),
+		"street shops clear the camera while the keep remains visible")
+	var rear_doors := 0
 	for id: int in Heraldry.LANDFALL_SHOPS:
 		var record: Dictionary = catalog.authoredObjects[str(id)]
 		var tile := Vector2i(record.exteriorTile[0], record.exteriorTile[1])
@@ -302,6 +306,14 @@ func _shops() -> void:
 		expect(obj.trade == trade and int(silk.get_shader_parameter("trade")) == Art.TRADES[trade][0],
 			"correct " + trade + " device")
 		expect(obj.sailing.is_empty(), "a shop is never a ship")
+		var arch := obj.get_node_or_null("DoorArch") as MeshInstance3D
+		if arch != null:
+			rear_doors += 1
+			expect(not arch.visible, "no floating outline behind a signed shop")
+			obj.update_label_focus(true)
+			expect(arch.visible, "the outline points to the targeted rear entrance")
+			obj.update_label_focus(false)
+			expect(not arch.visible, "the outline clears with the title")
 		var pick := obj.get_node("SignPick") as CollisionShape3D
 		expect(not obj.shop_host.is_empty(), "every sign has a building")
 		obj.set_sign_fade(.65)
@@ -313,6 +325,7 @@ func _shops() -> void:
 			"the sign and its pick shape return with the building")
 		await _use(obj, canvas, "landfall/" + trade)
 		_remove(obj)
+	expect(rear_doors == 2, "rear shops at Calloway's and Mara's")
 
 
 func _hover_only() -> void:

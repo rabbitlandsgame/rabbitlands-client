@@ -1,5 +1,5 @@
 {
- "about": "Landfall look overrides (map visuals audit, 2026-10-17; kit paving edges, 2026-10-17). Merged over the derived palette by publish_look.py. Look yardstick round 3 (2026-11-27): a lighter, greener, more saturated verge, pale stone paving, lighter paths and a greener grass palette, measured on this isle's fixed views against owner-approved target pictures. Round 4: the earthy verge loses red (verge_earth_red 0.62), because the isle's yellow-olive base terrain read mustard; measured the same way. Round 5: grass on all open ground with wildflower drifts (open 1, open_green 0.4, flowers 0.6), darker greener crowns; measured the same way. Tone pass (2026-11-29): the ground's grass green pulled to the cliff turf's tone and painted with the hand-painted grass tiles (verge_grass_*), measured in default-look frames against the regenerated plants. Cliffs drawn as pale limestone in a colour of their own (rock_face_own, rock_face_colour) instead of following the ground's luminance. Roads take the hand-painted road tile (class_textures.deck painted_road). Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain).",
+ "about": "Landfall look overrides (map visuals audit, 2026-10-17; kit paving edges, 2026-10-17). Merged over the derived palette by publish_look.py. Look yardstick round 3 (2026-11-27): a lighter, greener, more saturated verge, pale stone paving, lighter paths and a greener grass palette, measured on this isle's fixed views against owner-approved target pictures. Round 4: the earthy verge loses red (verge_earth_red 0.62), because the isle's yellow-olive base terrain read mustard; measured the same way. Round 5: grass on all open ground with wildflower drifts (open 1, open_green 0.4, flowers 0.6), darker greener crowns; measured the same way. Tone pass (2026-11-29): the ground's grass green pulled to the cliff turf's tone and painted with the hand-painted grass tiles (verge_grass_*), measured in default-look frames against the regenerated plants. Cliffs drawn as pale limestone in a colour of their own (rock_face_own, rock_face_colour) instead of following the ground's luminance. Roads take the hand-painted road tile (class_textures.deck painted_road). Lead's decisions (2026-11-30): bare rock patches take the hand-painted scree tile (class_textures.rock painted_scree_plain). At street level both kinds of townhouse can dissolve when they block the camera. The keep, temple, gate and round towers stay visible around the player.",
  "props": {
   "keep_words": [
    "crownwater_gilt",
@@ -13,6 +13,12 @@
    "kit-sw-plaza-rosette",
    "kit-sw-townhouse",
    "kit-sw-wall-bastion",
+   "kit-sw-wall-tower-round"
+  ],
+  "hole_words": [
+   "kit-sw-domed-temple",
+   "kit-sw-gatehouse",
+   "kit-sw-palace-keep",
    "kit-sw-wall-tower-round"
   ],
   "keep_chroma_compat": 1.01,

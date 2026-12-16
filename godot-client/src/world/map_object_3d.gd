@@ -96,7 +96,7 @@ const BUILDING_LABEL_RANGE := 45.0
 ## house's faded roof at the back of the door wall (buildings review
 ## 2026-11-27, Mara's Capes, Calloway's Books, the temple). Such a door draws
 ## a door-shaped outline at the painted door, through the house, out to
-## BUILDING_LABEL_RANGE; seen from in front it draws nothing.
+## BUILDING_LABEL_RANGE. A signed shop lights this outline only on hover.
 const DOOR_ARCH_SIZE := Vector2(1.6, 2.5)
 const EXIT_LABEL_HEIGHT := 2.3
 ## The gap a label lifted clear of the bottom HUD bar keeps above it, in the
@@ -191,6 +191,7 @@ var _hover_title: Label3D
 var sailing: Dictionary
 var trade := ""
 var shop_host := &""
+var _shop_arch: MeshInstance3D
 var _sign_fade := 0.
 var _sign_finishes: Dictionary = {}
 var _boat_flag: Node3D
@@ -304,6 +305,11 @@ func _dress_frontage(region: String) -> void:
 		if not shop.is_empty():
 			trade = shop.trade
 			shop_host = shop.host
+			# A rear outline through a faded building can cover the avatar or
+			# float in the road. Show it only to identify a targeted shop.
+			_shop_arch = get_node_or_null("DoorArch") as MeshInstance3D
+			if _shop_arch != null:
+				_shop_arch.hide()
 			var bracket := Heraldry.signboard(region, trade)
 			bracket.position = shop.at
 			bracket.rotation_degrees.y = shop.yaw
@@ -527,6 +533,8 @@ func update_label_focus(hovered: bool, camera: Camera3D = null, hud: Array[Rect2
 	if _hover_title == null:
 		return
 	_hover_title.visible = hovered and wants_label_focus()
+	if _shop_arch != null:
+		_shop_arch.visible = _hover_title.visible
 	if not _hover_title.visible:
 		return
 	var cloth: MeshInstance3D
