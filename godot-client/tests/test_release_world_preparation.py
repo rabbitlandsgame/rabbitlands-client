@@ -69,6 +69,32 @@ def generation(tmp_path):
     return project, plan, {"ok": True, "release_metadata": meta}, native, raw
 
 
+def test_post_load_files_and_map_pair_are_locked_to_the_export(generation, tmp_path):
+    project, plan, report, *_ = generation
+    flags = put(project / "data/world/boats.json", b"[]")
+    plan.update(runtime_inputs=[{"path": "res://data/world/boats.json", "sha256": world.digest(flags)}],
+                source_closure_sha256="a" * 64, map_publication_sha256="b" * 64)
+    catalog = tmp_path / "generation/catalog.json"
+    world.collect(project, plan, report, catalog.parent)
+    world.validate(project, catalog, plan=plan)
+    for field in ("runtime_inputs", "map_publication_sha256", "source_closure_sha256"):
+        stale = {**plan, field: [] if field == "runtime_inputs" else "c" * 64}
+        with pytest.raises(ValueError, match=field):
+            world.validate(project, catalog, plan=stale)
+
+    class BrokenExport:
+        def runtime_hash(self, name):
+            if name == "godot-client/data/world/boats.json":
+                return "0" * 64
+            return world.digest(project.parent / name)
+
+    with pytest.raises(ValueError, match="boats.json"):
+        world.validate(project, catalog, plan=plan, runtime_view=BrokenExport())
+    flags.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="boats.json"):
+        world.validate(project, catalog, plan=plan)
+
+
 def test_complete_generation_is_portable_and_native_bytes_unchanged(generation, tmp_path):
     project, plan, report, native, _ = generation
     output = tmp_path / "generation"

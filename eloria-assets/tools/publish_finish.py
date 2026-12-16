@@ -100,8 +100,7 @@ def _index() -> dict:
 
 def _save_index(index: dict) -> None:
     POOL.mkdir(parents=True, exist_ok=True)
-    SM.INDEX.write_text(json.dumps({"schema": SM.SCHEMA, "prototypes": dict(sorted(index.items()))},
-                                   indent=2) + "\n", encoding="utf-8")
+    SM.save_index(SM.INDEX, index)
 
 
 def _document(path: Path) -> dict:

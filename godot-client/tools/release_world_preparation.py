@@ -262,6 +262,9 @@ def collect(project, plan, report, output, *, links=False):
                "scope_sha256": meta["scope_sha256"], "registry_sha256": meta["registry_sha256"],
                "producer_sha256": plan["producer_sha256"], "target_keys": expected,
                "targets": targets, "files": dict(sorted(files.items()))}
+    for key in ("source_closure_sha256", "runtime_inputs", "map_publication_sha256"):
+        if key in plan:
+            catalog[key] = plan[key]
     write_json(output / "catalog.json", catalog)
     return catalog
 
@@ -295,6 +298,17 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
         expected = sorted(target_key(row) for row in plan["targets"])
         require(keys == expected and catalog["producer_sha256"] == plan["producer_sha256"],
                 "Installed world catalog does not cover this producer and full scope")
+        for field in ("source_closure_sha256", "runtime_inputs", "map_publication_sha256"):
+            require(catalog.get(field) == plan.get(field), "Installed world differs from plan: " + field)
+    for field in ("source_closure_sha256", "map_publication_sha256"):
+        if field in catalog:
+            require(HASH.fullmatch(str(catalog[field])), "Invalid installed world digest: " + field)
+    # Post-load fields have no mesh cache entry. Check them once against
+    # the exact PCK and loose map bytes from this export.
+    if "runtime_inputs" in catalog:
+        require(isinstance(catalog["runtime_inputs"], list), "Invalid runtime input table")
+        if catalog["runtime_inputs"]:
+            _verify_inputs(project, {"inputs": catalog["runtime_inputs"]}, {}, runtime_view)
     root, total = catalog_path.parent, 0
     for relative, row in files.items():
         path = regular(root, relative)
@@ -372,7 +386,9 @@ def install(project, stage, catalog_path, *, plan, platform, links=False):
     return {key: value for key, value in staged.items() if key != "catalog"} | {
         "compatibility": catalog["compatibility"], "targets": len(catalog["target_keys"]),
         "path": str(target / "catalog.json"), "renderer": catalog["renderer"],
-        "producer_sha256": catalog["producer_sha256"]}
+        "producer_sha256": catalog["producer_sha256"],
+        "map_publication_sha256": catalog.get("map_publication_sha256"),
+        "source_closure_sha256": catalog.get("source_closure_sha256")}
 
 
 def _claim_build(project):

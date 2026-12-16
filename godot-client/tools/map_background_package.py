@@ -15,6 +15,7 @@ import struct
 import map_geometry_cache as geometry
 
 CATALOG = "godot-client/data/maps/map-backgrounds.json"
+DETAILS = "godot-client/data/maps/map-details.json"
 REGISTRY = "godot-client/data/maps/registry.json"
 POLICY = "prerendered-map-background-v1"
 GENERATOR = "eloria-assets/tools/render_map_backgrounds.py"
@@ -166,11 +167,7 @@ def source_inputs(root: Path, manifest_path: Path | str) -> dict[str, str]:
                     pending.append(geometry.relative_source(project, path.parent, chunk.get("manifest", ""), chunk=True))
     except geometry.PlanError as error:
         raise BackgroundError(str(error)) from error
-    result = {}
-    for source, record in closure.files.items():
-        physical = resource_path(root, source)
-        result[physical.relative_to(root).as_posix()] = record["sha256"]
-    return dict(sorted(result.items()))
+    return closure.picture_inputs()
 
 
 def image_size(path: Path) -> tuple[int, int]:
@@ -232,11 +229,24 @@ def _image_errors(root: Path, label: str, row: dict, verify_images: bool) -> lis
     return errors
 
 
+def matches_detail(row, detail):
+    """The regional detail is an input of just the background showing that picture."""
+    if not row:
+        return False
+    if not detail:
+        return not str(row.get("path", "")).endswith("/map-detail.webp")
+    return row.get("path") == detail.get("texture") and all(
+        k in detail and row.get(k) == detail[k] for k in ("worldMin", "worldMax", "imageSize", "sha256"))
+
+
 def validate_catalog(root: Path, catalog=None, verify_sources=True, verify_images=True) -> list[str]:
     root = root.resolve()
     try:
         catalog = read_json(root / CATALOG) if catalog is None else catalog
         expected = inventory(root)
+        details = read_json(root / DETAILS).get("regions") if verify_sources and (root / DETAILS).exists() else {}
+        if not isinstance(details, dict):
+            raise BackgroundError("Invalid regional detail index")
         if not isinstance(catalog, dict) or catalog.get("schemaVersion") != 1 or not isinstance(catalog.get("maps"), dict):
             raise BackgroundError("Unsupported map-background catalog")
     except (BackgroundError, OSError) as error:
@@ -259,6 +269,8 @@ def validate_catalog(root: Path, catalog=None, verify_sources=True, verify_image
             errors.append(f"{identity}: Missing background")
             continue
         manifest = definition["document"]
+        if verify_sources and not matches_detail(row, details.get(identity)):
+            errors.append(f"{identity}: regional detail index differs from background")
         if runtime_pictures(manifest):
             try:
                 if row.get("runtime") != runtime_pictures(manifest) or row.get("path") or row.get("sections"):

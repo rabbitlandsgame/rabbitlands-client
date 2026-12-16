@@ -129,6 +129,19 @@ class MandatoryMapBackgrounds(unittest.TestCase):
         path.write_bytes(png(4, 8))
         self.assertTrue(any("source closure is stale" in e for e in self.errors()))
 
+    def test_only_the_depicted_detail_can_invalidate_a_background(self):
+        row = self.catalog["maps"]["field"]
+        detail = {key: row[key] for key in ("worldMin", "worldMax", "imageSize", "sha256")}
+        detail["texture"] = row["path"]
+        write(self.root, backgrounds.DETAILS, {"regions": {"field": detail, "other": {"unused": True}}})
+        self.assertEqual(self.errors(), [])
+        for key in detail:
+            with self.subTest(key=key):
+                stale = {**detail, key: None}
+                write(self.root, backgrounds.DETAILS, {"regions": {"field": stale}})
+                self.assertTrue(any("regional detail index differs" in e for e in self.errors()))
+        self.assertFalse(backgrounds.matches_detail({"path": "missing/map-detail.webp"}, None))
+
     def test_changed_renderer_or_retirement_policy_invalidates_catalog(self):
         path = self.root / "godot-client/data/assets/retired_procedural_models.json"
         path.write_bytes(b"changed retirement policy")

@@ -95,6 +95,35 @@ def test_streamed_root_uses_declared_leaves_and_never_opens_preview_glb(project)
     assert leaf.is_file()
 
 
+def test_late_runtime_fields_require_exact_inputs_without_creating_mesh_jobs(project):
+    root, source = world(project, "lesson")
+    field = root.parent / "practice-ground.bin"
+    field.write_bytes(b"grass")
+    write_json(root, dict(cache.read_json(root), practiceGround={"sha256": hashlib.sha256(b"grass").hexdigest()}))
+    _, primary = world(project, "isle")
+    setup_scope(project, {"isle": {"manifest": primary}, "lesson": {"manifest": source}}, ["isle"])
+    index = write_json(project / "data/world/light.json", {"isle": {"sha256": hashlib.sha256(b"lit").hexdigest()}})
+    light = index.parent / "isle-light.bin"
+    light.write_bytes(b"lit")
+    flags = write_json(index.parent / "flags.json", {})
+    write_json(project / cache.SCOPE, dict(cache.read_json(project / cache.SCOPE), runtime_data={
+        "files": ["res://data/world/flags.json"], "practice": ["lesson"],
+        "interior_light": "res://data/world/light.json"}))
+    plan = cache.plan(project)
+    assert [t["id"] for t in plan["targets"]] == ["isle"]
+    assert {r["path"] for r in plan["runtime_inputs"]} == {
+        cache.logical(project, p) for p in (root, field, index, light, flags)}
+    for path in (field, light):
+        before = path.read_bytes()
+        path.write_bytes(b"corrupt")
+        with pytest.raises(cache.PlanError, match="digest differs"):
+            cache.plan(project)
+        path.write_bytes(before)
+    flags.unlink()
+    with pytest.raises(cache.PlanError, match="missing"):
+        cache.plan(project)
+
+
 def test_trail_ground_is_verified_once_across_tiers(project):
     root, source = world(project, "trail")
     data = b"two trail pages"
@@ -211,6 +240,38 @@ def test_closure_preserves_verification_and_prototype_image_path_aliases(project
     actual.write_bytes(b"changed after manifest publication")
     with pytest.raises(cache.PlanError, match="digest differs"):
         cache.plan(project)
+
+
+def test_pictures_bind_used_mesh_entries_but_export_binds_the_full_index(project):
+    path, source = world(project, "map")
+    proto = glb(path.parent.parent / "_shared" / "street.glb")
+    digest = hashlib.sha256(proto.read_bytes()).hexdigest()
+    world_data = {"asset": {"id": "map", "glb": "world.glb"},
+                  "externalMeshes": {"../_shared/street.glb": digest}}
+    write_json(path, world_data)
+    setup_scope(project, {"map": {"manifest": source}}, ["map"])
+    index = proto.parent / "index.json"
+
+    def inputs(table):
+        write_json(index, {"prototypes": table})
+        closure = cache.Closure(project)
+        closure.world(path, world_data)
+        picture = closure.picture_inputs()
+        assert any(key.endswith("index.json#used-prototypes") for key in picture)
+        release = cache.plan(project)["source_closure"]
+        return picture, next(row["sha256"] for row in release if "prototype_index" in row["kinds"])
+
+    table = {"street": {"sha256": digest}}
+    entry, release = inputs(table)
+    table["other"] = {"sha256": "0" * 64}
+    new_entry, new_release = inputs(table)
+    assert entry == new_entry
+    assert release != new_release == hashlib.sha256(index.read_bytes()).hexdigest()
+    table["street"]["scale"] = 4
+    assert inputs(table)[0] != entry
+    table["street"]["sha256"] = "0" * 64
+    with pytest.raises(cache.PlanError, match="Prototype index digest differs"):
+        inputs(table)
 
 
 def test_overlay_adds_only_used_asset_sources_once(project):

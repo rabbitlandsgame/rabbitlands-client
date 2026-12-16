@@ -46,7 +46,7 @@ def renderer_inputs(root: Path) -> dict[str, str]:
              "eloria-assets/maps/nymara-regions/_toolkit/amberwood/render.py",
              "eloria-assets/maps/nymara-regions/_toolkit/amberwood/mesh.py",
              "godot-client/src/world/soft_ground.gdshader",
-             "godot-client/data/assets/retired_procedural_models.json", DETAILS]
+             "godot-client/data/assets/retired_procedural_models.json"]
     return {name: sha(root / name) for name in names}
 
 
@@ -287,9 +287,10 @@ def main(argv=None):
             catalog["maps"][identity] = Contract.runtime_row(definition["document"], inputs)
             print(f"{identity}: drawn at runtime ({Contract.runtime_pictures(definition['document'])})", flush=True)
             continue
-        if not args.force and previous.get("renderSettings") == settings and _current(
-                catalog["maps"].get(identity), definition, inputs, ROOT,
-                previous.get("rendererInputs"), current_renderer):
+        row = catalog["maps"].get(identity)
+        if (not args.force and previous.get("renderSettings") == settings
+                and Contract.matches_detail(row, details.get(identity))
+                and _current(row, definition, inputs, ROOT, previous.get("rendererInputs"), current_renderer)):
             print(f"{identity}: current", flush=True)
             continue
         if identity in details:

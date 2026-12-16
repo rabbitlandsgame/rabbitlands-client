@@ -133,6 +133,7 @@ class Closure:
         self._gltf_seen: set[str] = set()
         self._sources: dict[Path, str] = {}
         self._prototype_indexes: dict[Path, dict] = {}
+        self.used_prototypes: dict[Path, dict] = {}
         self._dependencies: dict[Path, Path] = {}
 
     def dependency(self, parent: Path, value: str) -> Path:
@@ -179,6 +180,56 @@ class Closure:
             else:
                 raise PlanError(f"Unsupported GLB image descriptor: {source}")
 
+    def picture_inputs(self):
+        """A map drawing depends on just its own entries of each mesh pool.
+
+        The runtime/export plan still hashes the complete shipped index once.
+        A picture binds every individual GLB, texture and referenced index row.
+        All paths have already passed allowed_path in add().
+        """
+        result = {}
+        for path, source in self._sources.items():
+            name = path.relative_to(self.project.parent).as_posix()
+            if path in self.used_prototypes:
+                used = {**self._prototype_indexes[path], "prototypes": self.used_prototypes[path]}
+                data = json.dumps(used, sort_keys=True, separators=(",", ":")).encode()
+                result[name + "#used-prototypes"] = hashlib.sha256(data).hexdigest()
+            else:
+                result[name] = self.files[source]["sha256"]
+        return dict(sorted(result.items()))
+
+    def runtime_data(self, config: dict, registry: dict) -> None:
+        """Data loaded after scene creation. It must ship even when no GLB mentions it."""
+        if not isinstance(config, dict) or set(config) - {"files", "practice", "interior_light"}:
+            raise PlanError("Invalid runtime map data scope")
+        for key in ("files", "practice"):
+            if not isinstance(config.get(key, []), list):
+                raise PlanError(f"Invalid runtime map data: {key}")
+        for source in config.get("files", []):
+            path = source_path(self.project, source)
+            if path.suffix not in (".bin", ".json"):
+                raise PlanError(f"Expected plain runtime map data: {source}")
+            self.add(path, "runtime_data")
+        for identity in config.get("practice", []):
+            root = resolve_alias(registry, identity)
+            path = source_path(self.project, registry[root]["manifest"])
+            field = read_json(path).get("practiceGround")
+            if not isinstance(field, dict) or not isinstance(field.get("sha256"), str):
+                raise PlanError(f"Invalid practice ground: {identity}")
+            self.add(path, "runtime_data")
+            self.add(path.parent / "practice-ground.bin", "practice_field", field["sha256"])
+        if "interior_light" in config:
+            index = source_path(self.project, config["interior_light"])
+            self.add(index, "runtime_data")
+            lights = read_json(index)
+            if not lights:
+                raise PlanError("Empty interior light table")
+            for identity, item in lights.items():
+                if (not re.fullmatch("[a-z0-9_]+", identity) or identity not in registry
+                        or not isinstance(item, dict) or not isinstance(item.get("sha256"), str)):
+                    raise PlanError(f"Invalid interior light: {identity}")
+                self.add(index.parent / f"{identity}-light.bin", "interior_field", item["sha256"])
+
     def world(self, path: Path, manifest: dict) -> None:
         self.add(path, "world_manifest")
         try:
@@ -209,6 +260,9 @@ class Closure:
                 index = self._prototype_indexes[index_path].get("prototypes", {}).get(dep.stem)
                 if not isinstance(index, dict):
                     raise PlanError(f"Prototype index entry is missing: {dep}")
+                if index.get("sha256", digest) != digest:
+                    raise PlanError(f"Prototype index digest differs: {dep}")
+                self.used_prototypes.setdefault(index_path, {})[dep.stem] = index
                 for image_uri, image_digest in index.get("images", {}).items():
                     self.add(self.dependency(dep.parent, image_uri), "image", image_digest)
         # Only portable runtime biome inputs, never source/provenance records.
@@ -242,6 +296,7 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
         resolve_alias(registry, identity)
     roots = list(dict.fromkeys(resolve_alias(registry, identity) for identity in scope["maps"]))
     closure = Closure(project)
+    closure.runtime_data(scope.get("runtime_data", {}), registry)
     targets = []
     used_sources, used_ids = set(), set()
     root_rows = []
@@ -328,10 +383,16 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
                 closure.gltf(path, "overlay_asset")
 
     files = [dict(row, kinds=sorted(row["kinds"])) for _, row in sorted(closure.files.items())]
+    # These bytes are checked against the final export separately from the
+    # native mesh entries. They do not create extra scenery or GLB jobs.
+    field_kinds = {"runtime_data", "interior_field", "practice_field", "trail_field",
+                   "island_field", "streaming_manifest", "overlay_config"}
+    runtime = [{"path": row["source"], "sha256": row["sha256"]}
+               for row in files if field_kinds.intersection(row["kinds"])]
     fingerprint = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return {"schema": SCHEMA, "scope_version": scope.get("version"), "project": str(project),
             "scope": str(scope_file), "roots": root_rows, "targets": targets,
-            "source_closure": files, "source_closure_sha256": fingerprint,
+            "source_closure": files, "source_closure_sha256": fingerprint, "runtime_inputs": runtime,
             "summary": {"canonical_maps": len(roots),
                         "world_targets": sum(row["kind"] == "world" for row in targets),
                         "asset_targets": sum(row["kind"] == "asset" for row in targets),

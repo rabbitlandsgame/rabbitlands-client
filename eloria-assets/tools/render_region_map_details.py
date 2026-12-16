@@ -8,6 +8,7 @@ Run with --work <ignored-folder> --apply; --check verifies every published detai
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -31,6 +32,22 @@ def regions():
         yield from B.load_json(ROOT / "godot-client/data/maps" / name)["regions"]
 
 
+# The last published full-policy hash before streamed details got their
+# own input digest. Both digests came from the same retirement file.
+# Unrelated gauntlets and actor models must not invalidate streamed terrain.
+PRIOR_STREAM_DIGESTS = {
+    "b62bdbc7ff3a5a48e263e53a5a342172ffd57f50fc5a8c72e258ad6f188ae1dd":
+        "2afed9a901c62ab5ba147eac7079d2eff4f88eb972b6b42f5b2801b1ec2125f7",
+}
+
+
+def stream_digest(policy):
+    # These are the two lookups read_chunk makes for a streamed GLB.
+    copies = {k: row for k, row in policy["mapMeshCopies"].items() if "/chunks/" in k}
+    data = json.dumps([policy["retiredMapPrototypes"], copies], sort_keys=True).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
 def current(region, ppm=4, supersample=1):
     package = RM.package_of(ROOT, region["serverMap"])
     manifest = B.load_json(package / "world.json")
@@ -42,7 +59,9 @@ def current(region, ppm=4, supersample=1):
         return False
     if detail.get("styleVersion") != RC.STYLE_VERSION or detail.get("supersample") != supersample:
         return False
-    if detail.get("retirementSha256") != RM.PC.sha(ROOT / RM.RETIREMENT):
+    recorded = detail.get("retirementSha256")
+    if (recorded != RM.PC.sha(ROOT / RM.RETIREMENT)
+            and PRIOR_STREAM_DIGESTS.get(recorded, recorded) != stream_digest(B.load_json(ROOT / RM.RETIREMENT))):
         return False
     if detail.get("worldMin") != tab["worldMin"] or detail.get("worldMax") != tab["worldMax"]:
         return False
@@ -67,13 +86,16 @@ def publish(region, work, report):
     source = work / identity / RM.PC.MINIMAP
     if RM.PC.sha(source) != report["imageSha256"]:
         raise RM.MinimapError(f"{identity}: rendered detail changed before publication")
+    if report["retirementSha256"] != RM.PC.sha(ROOT / RM.RETIREMENT):
+        raise RM.MinimapError(f"{identity}: retirement policy changed during render")
     (package / IMAGE).write_bytes(source.read_bytes())
     manifest = B.load_json(package / "world.json")
     manifest["minimap"]["detail"] = {key: report[key] for key in (
         "worldMin", "worldMax", "imageSize", "pixelsPerMetre", "imageSha256",
         "chunksSha256", "neighbourChunksSha256", "styleVersion", "supersample",
         "chunkReaderVersion", "retirementSha256")}
-    manifest["minimap"]["detail"].update({"image": IMAGE, "generator": GENERATOR})
+    manifest["minimap"]["detail"].update({"image": IMAGE, "generator": GENERATOR,
+                                           "retirementSha256": stream_digest(B.load_json(ROOT / RM.RETIREMENT))})
     path = package / "world.json"
     raw = path.read_bytes()
     indent = re.search(rb'\n( +)"', raw).group(1)

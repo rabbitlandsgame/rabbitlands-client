@@ -996,6 +996,19 @@ def repo_relative(path: Path) -> str:
         return str(path)
 
 
+def save_index(path: Path, index: dict) -> None:
+    """One stable byte stream across platforms, including republishing unchanged maps."""
+    data = (json.dumps({"schema": SCHEMA, "prototypes": dict(sorted(index.items()))}, indent=2) + "\n").encode()
+    if path.is_file() and path.read_bytes() == data:
+        return
+    staged = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        staged.write_bytes(data)
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--reconcile", action="store_true",
@@ -1049,8 +1062,7 @@ def main() -> int:
                   flush=True)
     if not options.dry_run:
         POOL.mkdir(parents=True, exist_ok=True)
-        INDEX.write_text(json.dumps({"schema": SCHEMA, "prototypes": dict(sorted(index.items()))},
-                                    indent=2) + "\n", encoding="utf-8")
+        save_index(INDEX, index)
     pool_bytes = sum(entry["bytes"] for entry in index.values())
     print(f"{'would move' if options.dry_run else 'moved'} {moved} mesh references out of {touched} files; "
           f"packages {saved / 1e6:.0f} MB smaller, pool {len(index)} prototypes / {pool_bytes / 1e6:.0f} MB")
