@@ -471,16 +471,44 @@ def minimap_block(manifest: dict, report: dict) -> dict:
                                   "windowMetres": report["windowMetres"], "waterRGB": report["waterRGB"]}}
 
 
-def drawn_from(checkout: Path, region: str, own: str | None, neighbours: dict) -> list[str]:
-    """Which packages hold other chunks now than the picture of `region` was drawn from ([] when none)."""
+def drawn_from(checkout: Path, region: str, own: str | None, neighbours: dict, *,
+               frame=None, digests=None) -> list[str]:
+    """Check the exact packages that reach the renderer's padded picture frame.
+
+    Share a digest table only within one read-only check of finished geometry.
+    The renderer and publication still take fresh hashes before and after a draw.
+    """
     stale = []
-    for source in sources(checkout, region):
-        recorded = own if source["region"] == region else neighbours.get(source["region"])
-        if recorded is None and source["region"] != region:
-            continue
-        if PC.chunks_digest(source["package"], source["chunks"]) != recorded:
-            stale.append(source["region"])
-    return stale
+    drawn = sources(checkout, region)
+    missing = set(neighbours)
+    for source in drawn:
+        name = source["region"]
+        package = source["package"]
+        recorded = own if name == region else neighbours.get(name)
+        if name != region:
+            if frame is not None and package.parents[1].name == "continent-v2":
+                low, high = frame
+                dx, dz = source["offset"]
+                intersects = any(
+                    b["min"][0] + dx <= high[0] + MARGIN_METRES and b["max"][0] + dx >= low[0] - MARGIN_METRES
+                    and b["min"][2] + dz <= high[1] + MARGIN_METRES and b["max"][2] + dz >= low[1] - MARGIN_METRES
+                    for b in (chunk["bounds"] for chunk in source["chunks"]))
+                if intersects != (name in neighbours):
+                    stale.append(name)
+                    missing.discard(name)
+                    continue
+            if recorded is None:
+                continue
+        missing.discard(name)
+        if digests is None:
+            actual = PC.chunks_digest(package, source["chunks"])
+        else:
+            if package not in digests:
+                digests[package] = PC.chunks_digest(package, source["chunks"])
+            actual = digests[package]
+        if actual != recorded:
+            stale.append(name)
+    return stale + sorted(missing)
 
 
 def apply(checkout: Path, region: str, work: Path, report: dict) -> None:
@@ -488,7 +516,8 @@ def apply(checkout: Path, region: str, work: Path, report: dict) -> None:
     package = package_of(checkout, region)
     path = package / "world.json"
     manifest = read_json(path)
-    stale = drawn_from(checkout, region, report["chunksSha256"], report["neighbourChunksSha256"])
+    stale = drawn_from(checkout, region, report["chunksSha256"], report["neighbourChunksSha256"],
+                       frame=(report["worldMin"], report["worldMax"]))
     if stale:
         raise MinimapError(f"{region}: the picture in {work} was drawn from other chunks of {stale}; draw it again")
     image = (Path(work) / region / PC.MINIMAP).read_bytes()
@@ -502,6 +531,7 @@ def apply(checkout: Path, region: str, work: Path, report: dict) -> None:
 def check(checkout: Path, regions: list[str]) -> list[str]:
     """Why a package's picture is missing or stale, or []."""
     problems = []
+    digests = {}
     for region in regions:
         try:
             package = package_of(checkout, region)
@@ -519,7 +549,8 @@ def check(checkout: Path, regions: list[str]) -> list[str]:
         render = block.get("cartographyRender") or {}
         if render.get("chunkReaderVersion", CHUNK_READER_VERSION) != reader_version_for(checkout, region):
             problems.append(f"{region}: the map reader version is stale")
-        stale = drawn_from(checkout, region, render.get("chunksSha256"), render.get("neighbourChunksSha256") or {})
+        stale = drawn_from(checkout, region, render.get("chunksSha256"), render.get("neighbourChunksSha256") or {},
+                           frame=frame_of(manifest)[:2], digests=digests)
         if stale:
             problems.append(f"{region}: the picture was drawn from other chunks than {stale} hold now; run "
                             f"render_minimap.py --region {region} --apply")

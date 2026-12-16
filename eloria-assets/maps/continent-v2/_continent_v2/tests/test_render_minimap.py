@@ -124,6 +124,27 @@ def test_check_reports_a_missing_changed_or_stale_picture(tmp_path):
                                         "render_minimap.py --region isle --apply"]
 
 
+def test_new_or_retired_neighbour_and_one_digest_per_source(tmp_path, monkeypatch):
+    root = fixture_checkout(tmp_path / "checkout")
+    own, neighbour = RM.sources(root, "isle")
+    frame = ([-20, -20], [20, 20])
+    digests = {}
+    calls = []
+    original = PC.chunks_digest
+
+    def measure(folder, chunks):
+        calls.append(folder)
+        return original(folder, chunks)
+
+    monkeypatch.setattr(PC, "chunks_digest", measure)
+    a, b = (original(source["package"], source["chunks"]) for source in (own, neighbour))
+    assert RM.drawn_from(root, "isle", a, {}, frame=frame, digests=digests) == ["holm"]
+    assert RM.drawn_from(root, "isle", a, {"holm": b}, frame=frame, digests=digests) == []
+    assert RM.drawn_from(root, "holm", b, {"isle": a}, frame=frame, digests=digests) == []
+    assert RM.drawn_from(root, "isle", a, {"holm": b, "gone": b}, frame=frame, digests=digests) == ["gone"]
+    assert calls == [own["package"], neighbour["package"]]
+
+
 def compiler_available() -> bool:
     sys.path.insert(0, str(CHECKOUT / "eloria-assets" / "tools"))
     try:

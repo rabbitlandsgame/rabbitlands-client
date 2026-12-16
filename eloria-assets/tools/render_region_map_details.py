@@ -48,7 +48,7 @@ def stream_digest(policy):
     return hashlib.sha256(data).hexdigest()
 
 
-def current(region, ppm=4, supersample=1):
+def current(region, ppm=4, supersample=1, *, digests=None):
     package = RM.package_of(ROOT, region["serverMap"])
     manifest = B.load_json(package / "world.json")
     detail = manifest.get("minimap", {}).get("detail", {})
@@ -75,12 +75,14 @@ def current(region, ppm=4, supersample=1):
         if list(opened.size) != size:
             return False
     return not RM.drawn_from(ROOT, region["serverMap"], detail.get("chunksSha256"),
-                             detail.get("neighbourChunksSha256", {}))
+                             detail.get("neighbourChunksSha256", {}), digests=digests,
+                             frame=(tab["worldMin"], tab["worldMax"]))
 
 
 def publish(region, work, report):
     identity = region["serverMap"]
-    if RM.drawn_from(ROOT, identity, report["chunksSha256"], report["neighbourChunksSha256"]):
+    if RM.drawn_from(ROOT, identity, report["chunksSha256"], report["neighbourChunksSha256"],
+                     frame=(report["worldMin"], report["worldMax"])):
         raise RM.MinimapError(f"{identity}: geometry changed during render")
     package = RM.package_of(ROOT, identity)
     source = work / identity / RM.PC.MINIMAP
@@ -138,9 +140,10 @@ def main():
     if args.work and args.work.resolve().is_relative_to(ROOT / "eloria-assets/maps"):
         ap.error("render intermediates must be outside the published map folders")
     stale = []
+    digests = {} if args.check else None
     for row in rows:
         identity = row["serverMap"]
-        if current(row, args.pixels_per_metre, args.supersample):
+        if current(row, args.pixels_per_metre, args.supersample, digests=digests):
             print(f"{identity}: detail current", flush=True)
             continue
         if args.check:
