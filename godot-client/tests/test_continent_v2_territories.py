@@ -191,6 +191,31 @@ def test_unmirrored_and_moved_seam_patch_are_caught(territories,lattice,monkeypa
     assert any("declared differently" in p for p in T.check_seams([a,b],lattice)[0])
 
 
+def test_mirrored_patch_still_checks_sculpt_beyond_the_shared_line(territories, lattice, monkeypatch):
+    a, b, x, z = shared_pair(territories, lattice)
+    overlap = T.authority(a, lattice) & T.authority(b, lattice)
+    on_a = T.authority(a, lattice) & ~overlap & T._covered(a, lattice)
+    rows, cols = np.nonzero(on_a)
+    xs, zs = lattice.xz()
+    near = np.argmin((xs[cols] - x) ** 2 + (zs[rows] - z) ** 2)
+    ex, ez = xs[cols[near]], zs[rows[near]]
+    patch = dict(T.patches(by_id(territories, "ravenhead"))[0], id="shared-quay",
+                 continentOrigin=[x, 2., z], basis=np.eye(3).ravel().tolist(), size=[60., 60.])
+    monkeypatch.setattr(T, "patches", lambda t: [patch])
+
+    def sculpted(t):
+        field = np.zeros(t.heights.shape, np.float32)
+        if t.id == a.id:
+            field[vertex_index(t, ex, ez)] = 0.1
+        return field, []
+
+    monkeypatch.setattr(T, "sculpt_deltas", sculpted)
+    problems, report = T.check_seams([a, b], lattice)
+    assert len(problems) == 1 and f"under seam patch shared-quay, e.g. ({ex:.0f}, {ez:.0f})" in problems[0]
+    entry = report[f"{a.id}|{b.id}"]
+    assert entry[f"sculptedShared_{a.id}"] == 0 and entry[f"sculptUnderMoles_{a.id}"] == 1
+
+
 def test_water_near_shared_vertices_is_caught(territories,lattice,monkeypatch):
     a,b,x,z=shared_pair(territories,lattice); original=T.water_features
     monkeypatch.setattr(T,"water_features",lambda t: original(t)+([{"kind":"river","path":"Rivers/test","xz":np.array([[x,z]]),"reach":1}] if t.id==b.id else []))
@@ -204,6 +229,20 @@ def test_a_changed_ownership_ring_and_overlapping_ownership_are_caught(territori
     a,b,_,_=shared_pair(territories,lattice)
     changed=dataclasses.replace(b,polygons=a.polygons,polygon=a.polygon)
     assert any("overlap" in p for p in T.check_ownership([a,changed],lattice)[0])
+
+
+@pytest.mark.parametrize("offset", [0, T.CELL / 2])
+def test_ring_windows_preserve_multiring_and_outside_ownership(territories, offset):
+    x = np.arange(-14., 23., T.CELL) + offset
+    z = np.arange(-18., 17., T.CELL) + offset
+    islands = dataclasses.replace(territories[0], polygons=[
+        [[-6, 0], [-1, -7], [6, 0], [0, 6]],
+        [[-5, 0], [0, 0], [0, 5], [-5, 5]],
+        [[16, -21], [30, -20], [31, 4], [16, 3]],
+        [[30, 40], [80, 40], [75, 45]],
+    ])
+    full = T.territory_classify(x[None, :], z[:, None], islands)
+    np.testing.assert_array_equal(T._grid_classify(x, z, islands), full)
 
 
 def test_classify_counts_edges_as_owned_and_interiors_strictly():

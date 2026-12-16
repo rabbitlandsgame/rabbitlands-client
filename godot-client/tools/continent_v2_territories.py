@@ -352,13 +352,37 @@ class Lattice:
         return self.first[0] + CELL * np.arange(self.width), self.first[1] + CELL * np.arange(self.height)
 
 
+def _grid_classify(x: np.ndarray, z: np.ndarray, territory: Territory) -> np.ndarray:
+    """Classify a regular lattice without testing every vertex against every island.
+
+    Crop each ring independently. Bounds come from its vertices, never from
+    the terrain crop being audited, so out-of-crop ownership is still caught.
+    Both ends are inclusive for shared vertices and exact edge hits.
+    """
+    result = np.zeros((z.size, x.size), np.uint8)
+    rings = territory.polygons if territory.polygons is not None else [territory.polygon]
+    for ring in rings:
+        if not len(ring):
+            continue
+        points = np.asarray(ring, np.float64)
+        first_x, first_z = points.min(axis=0)
+        last_x, last_z = points.max(axis=0)
+        columns = slice(x.searchsorted(first_x), x.searchsorted(last_x, side="right"))
+        rows = slice(z.searchsorted(first_z), z.searchsorted(last_z, side="right"))
+        local = result[rows, columns]
+        if local.size:
+            labels = classify(x[None, columns], z[rows, None], ring)
+            np.maximum(local, labels.astype(np.uint8), out=local)
+    return result
+
+
 def authority(t: Territory, lattice: Lattice) -> np.ndarray:
     """Owned cells' vertices plus one 3x3 ring, on the lattice (authoring.required_terrain_vertices). Cells are owned
     when their centre is inside the polygon or on its edge."""
     from scipy.ndimage import binary_dilation
 
     x, z = lattice.xz()
-    owned_cells = territory_classify((x[:-1] + CELL / 2)[None, :], (z[:-1] + CELL / 2)[:, None], t) > 0
+    owned_cells = _grid_classify(x[:-1] + CELL / 2, z[:-1] + CELL / 2, t) > 0
     vertices = np.zeros((lattice.height, lattice.width), bool)
     vertices[:-1, :-1] |= owned_cells
     vertices[1:, :-1] |= owned_cells
@@ -474,9 +498,12 @@ def water_features(t: Territory) -> list[dict]:
     for path, section in scene.nodes.items():
         script = scene.script_of(section)
         props = section.properties
+        river = script == PATH_SCRIPT and json.loads(props.get("kind", '"road"')) == "river"
+        if not river and script != WATER_SCRIPT:
+            continue
         matrix = scene.world(path)
         matrix[:3, 3] += t.translation
-        if script == PATH_SCRIPT and json.loads(props.get("kind", '"road"')) == "river":
+        if river:
             match = re.fullmatch(r'SubResource\("([^"]+)"\)', props.get("curve", "").strip())
             if match is None:
                 continue
@@ -574,13 +601,17 @@ def check_ownership(territories: list[Territory], lattice: Lattice) -> tuple[lis
 
     problems = []
     x, z = lattice.xz()
-    cx, cz = (x[:-1] + CELL / 2)[None, :], (z[:-1] + CELL / 2)[:, None]
-    strictly = {t.id: territory_classify(cx, cz, t) == 1 for t in territories}
-    count = sum(mask.astype(np.int32) for mask in strictly.values())
+    cx, cz = x[:-1] + CELL / 2, z[:-1] + CELL / 2
+    strictly = {t.id: _grid_classify(cx, cz, t) == 1 for t in territories}
+    any_owner = np.zeros((cz.size, cx.size), bool)
+    overlap = False
+    for inside in strictly.values():
+        overlap = overlap or (any_owner & inside).any()
+        any_owner |= inside
     overlaps = {}
     for i, a in enumerate(territories):
         for b in territories[i + 1:]:
-            both = int((strictly[a.id] & strictly[b.id]).sum())
+            both = int(np.count_nonzero(strictly[a.id] & strictly[b.id])) if overlap else 0
             overlaps[f"{a.id}|{b.id}"] = both
             if both:
                 problems.append(f"{a.id} and {b.id} overlap on {both} cells")
@@ -594,7 +625,7 @@ def check_ownership(territories: list[Territory], lattice: Lattice) -> tuple[lis
     edge_labels = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))) - {0}
     owned = np.zeros_like(land)
     for t in territories:
-        owned |= territory_classify(x[None, :], z[:, None], t) > 0
+        owned |= _grid_classify(x, z, t) > 0
     island = land & ~np.isin(labels, list(edge_labels))
     unowned = island & ~owned
     if unowned.any():
@@ -604,7 +635,7 @@ def check_ownership(territories: list[Territory], lattice: Lattice) -> tuple[lis
     mainland = land & np.isin(labels, list(edge_labels))
     report = {
         "overlappingCells": overlaps,
-        "cellsInNoPolygonShare": round(float((count == 0).mean()), 4),
+        "cellsInNoPolygonShare": round(float((~any_owner).mean()), 4),
         "landComponents": int(components),
         "islandLandM2": int(island.sum() * CELL * CELL),
         "unownedIslandLandM2": int(unowned.sum() * CELL * CELL),
@@ -618,17 +649,25 @@ def check_ownership(territories: list[Territory], lattice: Lattice) -> tuple[lis
 def check_seams(territories: list[Territory], lattice: Lattice) -> tuple[list[str], dict]:
     problems, report = [], {}
     x, z = lattice.xz()
-    authorities = {t.id: authority(t, lattice) for t in territories}
+    # Keep only the authority masks on the joint lattice. Heights and
+    # sculpts already have native grids, sample them at the shared indices.
+    authorities = {}
     for t in territories:
-        missing = authorities[t.id] & ~_covered(t, lattice)
-        if missing.any():
-            problems.append(f"{t.id}: its terrain grid omits {int(missing.sum())} owned or ring vertices")
-    bits = {t.id: _on_lattice(t, lattice, t.heights.view(np.uint32), np.uint32(0)) for t in territories}
-    sculpt = {}
+        mask = authority(t, lattice)
+        covered = _covered(t, lattice)
+        missing = np.count_nonzero(mask & ~covered)
+        if missing:
+            problems.append(f"{t.id}: its terrain grid omits {missing} owned or ring vertices")
+        authorities[t.id] = mask & covered
+    sculpt, edited = {}, {}
     for t in territories:
         deltas, binding = sculpt_deltas(t)
         problems += binding
-        sculpt[t.id] = _on_lattice(t, lattice, deltas, np.float32(0))
+        sculpt[t.id] = deltas != 0
+        rows, cols = np.nonzero(sculpt[t.id])
+        rr, cc = lattice.window(t)
+        edited[t.id] = x[cols + cc.start], z[rows + rr.start]
+    water = {t.id: water_features(t) for t in territories}
     patch_records = {t.id: patches(t) for t in territories}
     for t in territories:
         for path in shaping_paths(t):
@@ -636,30 +675,35 @@ def check_seams(territories: list[Territory], lattice: Lattice) -> tuple[list[st
     for i, a in enumerate(territories):
         for b in territories[i + 1:]:
             pair = f"{a.id}|{b.id}"
-            shared = authorities[a.id] & authorities[b.id] & _covered(a, lattice) & _covered(b, lattice)
-            entry = {"sharedVertices": int(shared.sum())}
-            if not shared.any():
+            shared = authorities[a.id] & authorities[b.id]
+            entry = {"sharedVertices": int(np.count_nonzero(shared))}
+            if not entry["sharedVertices"]:
                 report[pair] = entry
                 continue
             rows, cols = np.nonzero(shared)
-            entry["sharedLandVertices"] = int((_on_lattice(a, lattice, a.heights, np.float32(np.nan))[shared]
-                                               > 0).sum())
-            entry["x"] = [float(x[cols].min()), float(x[cols].max())]
-            entry["z"] = [float(z[rows].min()), float(z[rows].max())]
-            differing = shared & (bits[a.id] != bits[b.id])
+            sx, sz = x[cols], z[rows]
+            local = {}
+            for t in (a, b):
+                rr, cc = lattice.window(t)
+                local[t.id] = rows - rr.start, cols - cc.start
+            first = a.heights[local[a.id]]
+            second = b.heights[local[b.id]]
+            entry["sharedLandVertices"] = int((first > 0).sum())
+            entry["x"] = [float(sx.min()), float(sx.max())]
+            entry["z"] = [float(sz.min()), float(sz.max())]
+            differing = first.view(np.uint32) != second.view(np.uint32)
             entry["baseDifferences"] = int(differing.sum())
             if differing.any():
-                r, c = np.argwhere(differing)[0]
+                index = np.argmax(differing)
                 problems.append(f"{pair}: {int(differing.sum())} shared vertices differ in the base, e.g. "
-                                f"({x[c]:.0f}, {z[r]:.0f})")
+                                f"({sx[index]:.0f}, {sz[index]:.0f})")
             for t in (a, b):
-                touched = shared & (sculpt[t.id] != 0)
+                touched = sculpt[t.id][local[t.id]]
                 entry[f"sculptedShared_{t.id}"] = int(touched.sum())
                 if touched.any():
-                    r, c = np.argwhere(touched)[0]
+                    index = np.argmax(touched)
                     problems.append(f"{pair}: {t.id} sculpts {int(touched.sum())} shared vertices, e.g. "
-                                    f"({x[c]:.0f}, {z[r]:.0f})")
-            sx, sz = x[cols], z[rows]
+                                    f"({sx[index]:.0f}, {sz[index]:.0f})")
             touching = {}
             for t in (a, b):
                 touching[t.id] = {record["id"]: record for record in patch_records[t.id]
@@ -677,17 +721,19 @@ def check_seams(territories: list[Territory], lattice: Lattice) -> tuple[list[st
             entry["mirroredPatches"] = mirrored
             for t in (a, b):
                 entry[f"sculptUnderMoles_{t.id}"] = 0
+                # Inspect all edits in the territory, even those away from the
+                # shared line but within the footprint of a mirrored patch.
+                ex, ez = edited[t.id]
                 for patch_id in mirrored:
-                    under = (patch_weight(touching[t.id][patch_id], x[None, :], z[:, None]) > 0.0) & \
-                        (sculpt[t.id] != 0)
+                    under = patch_weight(touching[t.id][patch_id], ex, ez) > 0.0
                     entry[f"sculptUnderMoles_{t.id}"] += int(under.sum())
                     if under.any():
-                        r, c = np.argwhere(under)[0]
+                        index = np.argmax(under)
                         problems.append(f"{pair}: {t.id} sculpts {int(under.sum())} vertices under seam patch "
-                                        f"{patch_id}, e.g. ({x[c]:.0f}, {z[r]:.0f})")
+                                        f"{patch_id}, e.g. ({ex[index]:.0f}, {ez[index]:.0f})")
             near_water = []
             for t in (a, b):
-                for feature in water_features(t):
+                for feature in water[t.id]:
                     distance = _distance_to_water(feature, sx, sz)
                     if distance.min() < SEAM_WATER_CLEARANCE:
                         near_water.append(feature["path"])
