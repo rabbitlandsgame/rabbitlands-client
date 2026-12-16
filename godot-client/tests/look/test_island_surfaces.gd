@@ -239,6 +239,13 @@ func _check_sky(island: WorldManifest) -> void:
 	_expect(is_equal_approx(sun.light_energy, noon), "Island sunlight never compounds")
 	LookGrade.revert_key(sun)
 	_expect(is_equal_approx(sun.light_energy, 1.3), "Restore the sun on appearance change")
+	for field: String in ["practiceGround", "trailGround"]:
+		inland.data[field] = {}
+		for step: int in 3:
+			LookGrade.apply(inland, environment, sun)
+		_expect(is_equal_approx(sun.light_energy, noon), field + " keeps detail in bright surfaces")
+		LookGrade.revert_key(sun)
+		inland.data.erase(field)
 	sun.light_energy = 0.1
 	LookGrade.apply(island, environment, sun)
 	_expect(is_equal_approx(sun.light_energy, 0.1), "Keep dim light unchanged")

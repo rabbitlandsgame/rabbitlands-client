@@ -3,6 +3,7 @@ extends StaticBody3D
 const WORLD_LABEL_STYLE := preload("res://src/ui/world_label_style.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const STORAGE_GLOW_SHADER := preload("res://src/world/storage_glow.gdshader")
+const EntranceLight := preload("res://src/world/look/entrance_light.gd")
 const DOOR_ARCH_SHADER := preload("res://src/world/door_arch.gdshader")
 const SPELL_MATERIALS := preload("res://src/world/spell_visual_material.gd")
 const HARVEST_GLINT := preload("res://src/world/harvest_glint.gd")
@@ -167,6 +168,7 @@ var building_door := false
 var building_exit := false
 ## An authored cave mouth on its exterior tile uses the same approach as a door.
 var cave_entrance := false
+var _entrance_light: MeshInstance3D
 ## The name a building door or exit gives itself (the record's `label` or
 ## `exitLabel`), without the "Click to enter" line.
 var door_label := ""
@@ -1097,6 +1099,15 @@ func _add_entrance_visual(authored: Dictionary) -> void:
 		model.position = Vector3(float(offset[0]), float(offset[1]), float(offset[2]))
 	add_child(model)
 	model_id = "underground_entrance_" + str(object_id)
+	_entrance_light = EntranceLight.fit(scene, model, GAMEPLAY_LAYER)
+	if _entrance_light != null:
+		add_child(_entrance_light)
+
+
+func sync_entrance_light() -> void:
+	if is_instance_valid(_entrance_light):
+		_entrance_light.visible = LookProfile.enabled()
+
 
 ## Whether a door standing `door_point` from its street tile shows the default
 ## camera (which looks north, along -Z) only its back: the facade faces from

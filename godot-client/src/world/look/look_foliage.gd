@@ -44,6 +44,7 @@ extends RefCounted
 ## material it stands in for (LookProfile.SOURCE_META), so LookSwitch can put
 ## that back, and clear a batch's override, when the look is switched off.
 
+const Waymarks := preload("res://src/world/look/island_waymarks.gd")
 const SHADER_OPAQUE := preload("res://src/world/look/painted_foliage.gdshader")
 const SHADER_CUTOUT := preload("res://src/world/look/painted_foliage_cutout.gdshader")
 const SHADER_OPAQUE_FADED := preload("res://src/world/look/painted_foliage_faded.gdshader")
@@ -105,7 +106,7 @@ static func _paint_region(region: String) -> bool:
 	return LookProfile.full_painted() or (LookProfile.enabled() and (
 		not LookProfile.foliage_words(region, "frost_words").is_empty()
 		or not LookProfile.foliage_words(region, "leaf_words").is_empty()
-		or _island_highlights(region)))
+		or LookProfile.grade_group(region) == "landfall_isles"))
 
 
 static func _island_highlights(region: String) -> bool:
@@ -252,6 +253,7 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 	if root == null or not _paint_region(region):
 		return 0
 	var full := LookProfile.full_painted()
+	var isles := LookProfile.grade_group(region) == "landfall_isles"
 	var frost_words := LookProfile.foliage_words(region, "frost_words")
 	var leaf_words := LookProfile.foliage_words(region, "leaf_words")
 	var words := words_for(region)
@@ -266,7 +268,8 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 		var node_name := _plain_name(String(mesh_instance.name))
 		var frost := not frost_words.is_empty() and _named_with(node_name, frost_words)
 		var leaves := not leaf_words.is_empty() and _named_with(node_name, leaf_words)
-		if not full and not frost and not leaves:
+		var waymark := Waymarks.style(node_name, region) if isles else ""
+		if not full and not frost and not leaves and waymark.is_empty():
 			continue
 		if LookGround.kind_of(node_name) != LookGround.Kind.NONE:
 			continue
@@ -278,6 +281,20 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 					or mesh_instance.mesh.get_surface_count() != 1:
 				continue
 			batch = batch_value as MultiMeshInstance3D
+		if not waymark.is_empty() and mesh_instance.mesh.get_surface_count() == 1:
+			# Keep the batch and its temporarily lifted member identical.
+			var original := mesh_instance.get_active_material(0) as BaseMaterial3D
+			if original != null and original.albedo_texture != null:
+				var art_key := "waymark:%s:%d" % [waymark, original.get_instance_id()]
+				if not made.has(art_key):
+					made[art_key] = Waymarks.finish(waymark, region, original)
+				var replacement := made[art_key] as ShaderMaterial
+				mesh_instance.set_surface_override_material(0, replacement)
+				surfaces += 1
+				if batch != null and _replaceable_batch_override(batch):
+					batch.material_override = replacement
+					batches += 1
+			continue
 		var seed := _crown_seed(mesh_instance, root, batch)
 		var untamed := _untamed(node_name, words)
 		# A batch's members take its tint, as they take its seeds: lifted out
@@ -579,5 +596,5 @@ static func _untamed(node_name: String, words: Dictionary) -> bool:
 ## A neighbour's preview copy is named StreamView_<n>__<original>.
 static func _plain_name(node_name: String) -> String:
 	if node_name.begins_with("StreamView_"):
-		return node_name.get_slice("__", 1)
+		return node_name.substr(node_name.find("__") + 2) if node_name.contains("__") else node_name
 	return node_name

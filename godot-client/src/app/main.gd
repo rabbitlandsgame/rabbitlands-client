@@ -475,6 +475,8 @@ var ground_bag_nodes: Dictionary = {}
 ## Each marker frees itself when its half second is up.
 var walk_highlight_markers: Dictionary = {}
 var map_object_nodes: Dictionary = {}
+# Small subset with actual exterior architecture, kept as objects arrive and retire.
+var _entrance_occluders: Dictionary = {}
 ## How the current map's own package presents its world objects
 ## (`_bind_map_presentation`): {"map": the server map it was read for,
 ## "nodes": object id -> MapObject3D.presentation, "groupings": the package's
@@ -5286,6 +5288,7 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 		if is_instance_valid(raw_object_node):
 			(raw_object_node as Node).queue_free()
 	map_object_nodes.clear()
+	_entrance_occluders.clear()
 	if not retain_map_resources:
 		_map_presentation = {}
 	_ungrounded_map_objects.clear()
@@ -7380,6 +7383,7 @@ func _load_server_map() -> void:
 		if is_instance_valid(object_node_value):
 			(object_node_value as Node).queue_free()
 	map_object_nodes.clear()
+	_entrance_occluders.clear()
 	_map_presentation = {}
 	_ungrounded_map_objects.clear()
 	var manifest_resource: String = str(entry.get("manifest", ""))
@@ -11081,12 +11085,12 @@ func _manufacturing_queue_row(position: int) -> Control:
 		row.add_child(remove)
 	return row
 
-## Anything the camera has to look through to see the player is blended towards
-## glass. Only actual imported active/resident roots are indexed, so actors,
-## ground bags and the camera rig are never candidates. Promotion retains the
-## same root's materials and fade progress.
+## Probe the active and resident scenery and freestanding entrance models.
+## Actors, ground bags and the camera rig are never candidates. Promotion
+## retains the same root's materials and fade progress.
 func _configure_occluder_fade(manifest: WorldManifest) -> void:
-	var count: int = occluder_fade.sync_worlds(manifest, world_loader.world_root, exterior_stream.residents)
+	var count: int = occluder_fade.sync_worlds(manifest, world_loader.world_root,
+		exterior_stream.residents, _entrance_occluders)
 	occluder_fade.set_enabled(_show_through_obstacles)
 	print_debug("occluder_fade stage=indexed map=", AppState.current_map,
 		" meshes=", count)
@@ -11095,7 +11099,8 @@ func _configure_occluder_fade(manifest: WorldManifest) -> void:
 ## between a map change and the first actor list, so a frame without one simply
 ## lets whatever is faded blend back to solid.
 func _update_occluder_fade(delta: float) -> void:
-	occluder_fade.sync_worlds(world_loader.manifest, world_loader.world_root, exterior_stream.residents)
+	occluder_fade.sync_worlds(world_loader.manifest, world_loader.world_root,
+		exterior_stream.residents, _entrance_occluders)
 	var target_value: Variant = actor_nodes.get(AppState.local_actor_id)
 	var target: Node3D = target_value as Node3D if target_value is Node3D else null
 	if campaign_scene.playing:
@@ -19731,6 +19736,7 @@ func _sync_map_objects() -> void:
 			if is_instance_valid(stale):
 				(stale as Node).queue_free()
 			map_object_nodes.erase(object_id)
+			_entrance_occluders.erase(object_id)
 	for raw_id: Variant in AppState.map_objects:
 		var object_id: int = int(raw_id)
 		var dto_value: Variant = AppState.map_objects.get(object_id)
@@ -19754,6 +19760,8 @@ func _sync_map_objects() -> void:
 		_fit_lantern_map_marker(map_object, "MapMarker")
 		world_root.add_child(map_object)
 		map_object_nodes[object_id] = map_object
+		if map_object.cave_entrance:
+			_entrance_occluders[object_id] = map_object
 		_paint_map_object_look(map_object)
 		map_object.set_cave_glint(_cave_glint_here())
 		_place_map_object_on_surface(map_object)
@@ -19916,6 +19924,7 @@ func _bind_map_presentation(manifest: WorldManifest) -> void:
 		if is_instance_valid(raw_object):
 			(raw_object as Node).queue_free()
 	map_object_nodes.clear()
+	_entrance_occluders.clear()
 
 ## A lantern map's authored pick shapes by object id (its layout.json
 ## `presentation.pickShapes`), or {}.
@@ -20020,6 +20029,8 @@ func _paint_map_object_look(map_object: MapObject3D) -> int:
 		return 0
 	# Seasonal stand-ins may be on an object even in Original mode.
 	var changed := LookSwitch.revert(map_object)
+	if map_object.cave_entrance:
+		map_object.sync_entrance_light()
 	if LookProfile.full_painted():
 		var translation: Array = (manifest.data.continentGeography as Dictionary).get(
 			"translation", [0.0, 0.0, 0.0]) as Array

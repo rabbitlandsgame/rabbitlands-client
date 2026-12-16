@@ -96,6 +96,7 @@ static var focus := Vector3.ZERO
 ## fades as develop fades it.
 static var blend_only := false
 static var _isle_trees := {}
+static var _practice := false
 
 ## Called as each map binds. On an interior - a map that declares no enabled
 ## sun, or any map whose asset names an interiorClass (a secrets tower, a
@@ -110,6 +111,7 @@ static func bind(manifest: WorldManifest) -> void:
 		or not str((manifest.data.get("asset", {}) as Dictionary).get("interiorClass", "")).is_empty())
 	var region := "" if manifest == null else LookGround.region_of(manifest)
 	hole_words = [] if manifest == null else LookProfile.hole_words(region)
+	_practice = not blend_only and manifest != null and manifest.data.has("practiceGround")
 	_isle_trees = {}
 	if not blend_only and LookProfile.grade_group(region) == "landfall_isles":
 		_isle_trees = LookFoliage.words_for(region)
@@ -118,7 +120,7 @@ static func bind(manifest: WorldManifest) -> void:
 
 ## Several layers of translucent leaf cards can still hide the entire trail.
 ## Use the existing crown cutaway on the islands' original tree materials in
-## Painted ground. Leave interiors, shelters and shrubs on their usual fade.
+## Painted ground. Leave interiors and shrubs on their usual fade.
 static func isle_canopy(node: MeshInstance3D) -> bool:
 	if _isle_trees.is_empty() or LookProfile.mode() != LookProfile.Mode.PAINTED_GROUND \
 			or node == null or node.mesh == null:
@@ -199,6 +201,29 @@ static func keeps_named_hole(node_name: String) -> bool:
 		if lowered.contains(str(word)):
 			return true
 	return false
+
+## A layered thatch roof is still almost opaque when each face draws
+## at half opacity. Let the coverage test dissolve a building near the
+## lens in one piece. A more distant obstacle gets a small opening.
+static func _shelter(node: MeshInstance3D) -> bool:
+	if node == null or node.mesh == null or blend_only:
+		return false
+	if _practice:
+		return String(node.name).begins_with("Roof_")
+	if _isle_trees.is_empty() or is_water(node):
+		return false
+	var size := world_box(node).size
+	return size.y >= 2.0 and maxf(size.x, size.z) >= 3.0
+
+
+## Use the dithered path for the full look, island canopies, layered
+## shelter roofs and surfaces that provide their own fading shader.
+static func handles_obstruction(node: MeshInstance3D) -> bool:
+	# Thresholds and water on a prop can also use a shader stand-in
+	# in Painted Ground. A generic alpha copy cannot fade these.
+	return LookProfile.full_painted() or (LookProfile.enabled() \
+		and (isle_canopy(node) or _stands_in(node) or _shelter(node)))
+
 
 ## True when one of `node`'s surfaces draws with a look stand-in that names
 ## its dithered variant.

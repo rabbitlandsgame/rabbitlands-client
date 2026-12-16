@@ -1,19 +1,25 @@
 extends RefCounted
 
 ## Fade state belongs to actual scenery roots, not the authoritative map ID.
-## Reconciliation visits only the active root and the bounded resident list;
-## each root's mesh index is built once and survives promotion and rebasing.
+## Visit the active root, bounded resident list and the few live entrances.
+## Each root's mesh index is built once and survives promotion and rebasing.
 ## Actor models, including large bosses, stay opaque on the player's sight line.
 const FadeScript := preload("res://src/world/occluder_fade.gd")
 
 var _worlds: Dictionary = {}
 var _enabled := false
 
-func sync_worlds(manifest: WorldManifest, imported_world: Variant, residents: Dictionary) -> int:
+func sync_worlds(manifest: WorldManifest, imported_world: Variant, residents: Dictionary,
+		entrances: Dictionary = {}) -> int:
 	var wanted: Dictionary = {}
 	_include(wanted, imported_world, manifest)
 	for resident: Dictionary in residents.values():
 		_include(wanted, resident.get("root"), resident.get("manifest") as WorldManifest)
+	# The mill and other cave approaches arrive separately as server objects.
+	# Never index the complete object population on a per-frame probe.
+	for door: Variant in entrances.values():
+		if is_instance_valid(door) and door is MapObject3D and door.cave_entrance:
+			_include(wanted, door, manifest)
 	for identity: int in _worlds.keys():
 		if not wanted.has(identity):
 			_remove(identity)

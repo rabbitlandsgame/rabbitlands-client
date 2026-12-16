@@ -118,7 +118,7 @@ class Occluder extends RefCounted:
 		# Look pass (not with the look off): the faded mesh stops casting, a wall
 		# or roof handing its shadow to a solid twin, taken before the faded
 		# copies go in.
-		if LookProfile.full_painted() or LookFade.isle_canopy(node):
+		if LookFade.handles_obstruction(node):
 			_shadow = LookFade.hold_shadow(node)
 		if node.material_override is BaseMaterial3D:
 			var original: BaseMaterial3D = node.material_override as BaseMaterial3D
@@ -293,7 +293,14 @@ func configure(manifest: WorldManifest, imported_world: Node3D) -> int:
 		if bool(collision.get("nodesAreProxies", false)):
 			for node_name: String in collision.get("nodeNames", []):
 				proxy_names[node_name] = true
+	# A portal also owns a ring, map marker and labels. Only the actual
+	# scenery and its inset light can obstruct the gameplay camera.
+	var entrance := imported_world as MapObject3D
+	var model := entrance.get_node_or_null("EntranceModel") if entrance != null else null
 	for node: Node in imported_world.find_children("*", "MeshInstance3D", true, false):
+		if entrance != null and node.name != &"EntranceLight" \
+				and (model == null or (node != model and not model.is_ancestor_of(node))):
+			continue
 		if proxy_names.has(str(node.name)):
 			continue
 		var occluder := _index(node as MeshInstance3D)
