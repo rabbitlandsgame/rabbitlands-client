@@ -25,6 +25,10 @@ ingredients and quantity, then choose **Mix now**. For dispatches you can
 mix in the field, the watch provides five attempts. You carry up to three
 sets of ingredients. Ressa keeps the spares and anything too heavy for you.
 
+When you hand in a quest, look for **↑ Level** beside each XP award in the
+full **Quest complete** banner. The number is the new level you reached.
+Your Overall XP already includes the XP earned in individual skills.
+
 Open **Statistics → Training**, or right-click a skill on the side of the screen.
 Select a skill to see your progress, a job and a way to practise. **Watch XP**
 puts that skill on your experience bar. **Ask Nash** shows the offer if you're

@@ -16160,6 +16160,8 @@ func _spawn_floating_feedback(feedback: Dictionary) -> void:
 	label.position = Vector2(screen_position.x - label.size.x * 0.5,
 		_floating_feedback_row(floor_y - FLOATING_FEEDBACK_ROW_HEIGHT, floor_y))
 	_active_floating_labels.append(label)
+	if is_instance_valid(quest_notices):
+		quest_notices.track_gain(label, feedback)
 	var tween: Tween = create_tween().set_parallel(true)
 	tween.tween_property(label, "position",
 		label.position - Vector2(0.0, FLOATING_FEEDBACK_RISE),

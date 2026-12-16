@@ -59,6 +59,9 @@ var notice_hold := 5.0
 var _app: Node
 var _queue: Array[Dictionary] = []
 var _showing: Dictionary = {}
+var _recent_gains: Array[Dictionary] = []
+var _paid_xp: Dictionary = {}
+var _sheet_levels: Dictionary = {}
 var _banner_tween: Tween
 var _banner_short := false
 var _chime_msec := -1000000
@@ -77,6 +80,7 @@ func _ready() -> void:
 	_app = get_node_or_null("/root/AppState")
 	if _app != null:
 		_app.quest_completed.connect(show_completion)
+		_app.sheet_replaced.connect(_sheet_replaced)
 		_app.notice_requested.connect(show_notice)
 		_app.state_changed.connect(_on_state_changed)
 
@@ -161,7 +165,9 @@ func _on_state_changed(path: StringName) -> void:
 ## once, or after the one already on screen.
 func show_completion(event: Dictionary) -> void:
 	_retire_progress(str(event.get("title", "")))
-	_queue.append(event.duplicate(true))
+	var receipt := event.duplicate(true)
+	receipt.arrived = Time.get_ticks_msec()
+	_queue.append(receipt)
 	while _queue.size() > BANNER_QUEUE_LIMIT:
 		_queue.pop_front()
 	if not banner.visible:
@@ -210,6 +216,9 @@ func show_notice(notice: Dictionary) -> void:
 ## Forget everything on screen and waiting (a logout).
 func clear() -> void:
 	_queue.clear()
+	_recent_gains.clear()
+	_sheet_levels.clear()
+	_paid_xp.clear()
 	_showing = {}
 	if _banner_tween != null:
 		_banner_tween.kill()
@@ -264,6 +273,7 @@ func _next_banner() -> void:
 		banner.hide()
 		return
 	_showing = _queue.pop_front()
+	_paid_xp.clear()
 	_fill_banner()
 	banner.show()
 	_layout()
@@ -324,6 +334,90 @@ func _fill_banner() -> void:
 	banner_rule.visible = not _banner_short and not lines.is_empty()
 	banner_rewards.visible = not lines.is_empty()
 	_update_visit()
+	if not _banner_short:
+		if _paid_xp.is_empty():
+			_paid_xp = QuestSentences.xp_rows(lines)
+		_match_gains()
+
+## Each float keeps its usual tween and lifetime. Bring a matching XP
+## gain and level onto the receipt when the two packets arrive either way
+## round. Other gains, including practice, keep floating over the player.
+func track_gain(label: Label, feedback: Dictionary) -> void:
+	if not is_visible_in_tree() or feedback.get("kind") not in ["experience", "level"]:
+		return
+	_recent_gains.append({"at": Time.get_ticks_msec(), "label": label, "gain": feedback})
+	if _recent_gains.size() > 16:
+		_recent_gains.pop_front()
+	if banner.visible:
+		_match_gains()
+
+## Some stories replace the character sheet in one packet. Those never
+## float XP. Keep only increases to trained levels with their exact XP
+## deltas, for the same brief window as a partial update.
+func _sheet_replaced(before: Dictionary, after: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	for skill: String in EloriaProtocol.STATS_SKILL_LEVEL_SLOTS:
+		var base := skill + "_base"
+		var xp := skill + "_exp"
+		if not before.has(base) or not before.has(xp):
+			continue
+		var level := int(after[base])
+		var amount := int(after[xp]) - int(before[xp])
+		if level > int(before[base]) and amount > 0:
+			_sheet_levels[skill] = {"at": now, "amount": amount, "level": level}
+	if banner.visible:
+		_match_gains()
+
+func _match_gains() -> void:
+	if _banner_short or _paid_xp.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(_showing.arrived) <= CHIME_GAP_MSEC:
+		for skill: String in _paid_xp:
+			var earned: Dictionary = _sheet_levels.get(skill, {})
+			if not earned.is_empty() and now - int(earned.at) <= CHIME_GAP_MSEC \
+					and int(earned.amount) == int(_paid_xp[skill].amount):
+				_paid_xp[skill].level = earned.level
+				_sheet_levels.erase(skill)
+		_match_floats(now)
+	for child: Label in banner_rewards.get_children():
+		for row: Dictionary in _paid_xp.values():
+			if int(row.level) > 0 and child.text == row.text:
+				child.text = "%s    ↑ Level %d" % [child.text.replace(" experience", " XP"), row.level]
+				child.add_theme_color_override("font_color", Color("ffda83"))
+
+func _match_floats(now: int) -> void:
+	var levels: Array[Dictionary] = []
+	for entry: Dictionary in _recent_gains:
+		if now - int(entry.at) > CHIME_GAP_MSEC or not is_instance_valid(entry.label):
+			continue
+		var label: Label = entry.label
+		if not label.visible or label.is_queued_for_deletion():
+			continue
+		var gain: Dictionary = entry.gain
+		var row: Dictionary = _paid_xp.get(gain.skill, {})
+		if row.is_empty():
+			continue
+		if gain.kind == "level":
+			levels.append(entry)
+			continue
+		var amount := int(row.get("extra", row.amount) if gain.get("bonus", false) else row.amount)
+		if amount > 0 and int(gain.amount) == amount and not row.matched:
+			row.matched = true
+			label.hide()
+	# A skill-only lesson has no separate Overall float. Its exact
+	# component gains already account for the whole Overall line.
+	if _paid_xp.has("overall") and int(_paid_xp.overall.extra) == 0:
+		var all_skills := true
+		for skill: String in _paid_xp:
+			if skill != "overall" and not _paid_xp[skill].matched:
+				all_skills = false
+		_paid_xp.overall.matched = all_skills
+	for entry: Dictionary in levels:
+		var row: Dictionary = _paid_xp[entry.gain.skill]
+		if row.matched and int(entry.gain.level) > 0:
+			row.level = maxi(int(row.level), int(entry.gain.level))
+			entry.label.hide()
 
 func _update_visit() -> void:
 	banner_visit.hide()

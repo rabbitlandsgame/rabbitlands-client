@@ -45,6 +45,8 @@ signal login_failed(message: String)
 signal character_created
 signal character_creation_failed(message: String)
 signal floating_feedback_requested(feedback: Dictionary)
+## A full stats refresh can pay a story without a partial XP message.
+signal sheet_replaced(before: Dictionary, after: Dictionary)
 ## Something the server said happened in the world, at an actor and sometimes
 ## towards another. It is an event rather than state - there is nothing to be
 ## true a moment later - so it is announced and not stored.
@@ -1385,7 +1387,10 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 					stats["health"] = int(health_actor.get("health", 0))
 					state_changed.emit(&"stats")
 		"stats":
+			var previous := stats
 			stats = (event.values as Dictionary).duplicate(true)
+			if not previous.is_empty():
+				sheet_replaced.emit(previous, stats)
 			_refresh_reading()
 			state_changed.emit(&"stats")
 		"partial_stats":
