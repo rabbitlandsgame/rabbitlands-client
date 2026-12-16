@@ -112,6 +112,37 @@ func _run() -> void:
 		"all parts of a skill-only award cover a derived Overall gain")
 	ui.clear()
 
+	root.content_scale_factor = 1.5
+	await process_frame
+	await process_frame
+	var conversation := Panel.new()
+	root.add_child(conversation)
+	conversation.position = Vector2(32, 6)
+	conversation.size = Vector2(560, 432)
+	ui.avoid_window(conversation)
+	_xp("potion", 100, true)
+	var small := _level("potion", 1)
+	ui.show_completion(POST)
+	_check(ui.reward_lines().size() == 3 and ui.reward_lines()[2].ends_with("Level 1") and not small.visible,
+		"compact text can show all three awards beside the journal")
+	await process_frame
+	await process_frame
+	var receipt := ui.banner.get_global_rect()
+	_check(receipt.position.x > conversation.get_global_rect().end.x and receipt.end.x <= ui.size.x,
+		"at 150% the full payment still fits beside the conversation")
+	app.combat_state.active = true
+	app.state_changed.emit(&"combat_state")
+	_check(ui.reward_lines().size() == 1, "switch to combat even when the heading was already small")
+	app.combat_state.active = false
+	app.state_changed.emit(&"combat_state")
+	_check(ui.reward_lines().size() == 3 and ui.reward_lines()[2].ends_with("Level 1"),
+		"restore the lines when play is calm")
+	ui.clear()
+	conversation.queue_free()
+	root.content_scale_factor = 1.0
+	await process_frame
+	await process_frame
+
 	# Ordinary stories send the full sheet instead of individual floats.
 	# Actual wire offsets for Summoning, Engineering and Overall.
 	var sheet := PackedByteArray()

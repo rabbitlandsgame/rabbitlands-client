@@ -67,6 +67,7 @@ var _paid_xp: Dictionary = {}
 var _sheet_levels: Dictionary = {}
 var _banner_tween: Tween
 var _banner_short := false
+var _single_line := false
 var _chime_msec := -1000000
 var _layout_queued := false
 var _reading_windows: Array[Control] = []
@@ -150,8 +151,6 @@ func _line(parent: Control, node_name: String, font_size: int) -> Label:
 func _on_state_changed(path: StringName) -> void:
 	if path == &"combat_state":
 		# A fight that starts under the tall banner shrinks it out of the way.
-		if banner.visible and _short_form() != _banner_short:
-			_fill_banner()
 		_layout()
 	elif path in [&"quest_visits", &"rumour_link"] and banner.visible:
 		# The archive may arrive just after the reward. No second toast or chime.
@@ -270,6 +269,12 @@ func _in_fight() -> bool:
 func _short_form() -> bool:
 	return _in_fight() or size.y < SHORT_CANVAS
 
+## Large type can leave a narrow gap beside the dialogue. At 150%
+## there's still height for individual rewards, even when the heading
+## must be small. A fight keeps the whole payout on one line.
+func _single_reward_line() -> bool:
+	return _in_fight() or size.y < 430.0
+
 ## The chime on its own (a level gained). False when one has only just rung.
 func chime(pitch := 1.0, gain := 1.0) -> bool:
 	return _play(SOUND_COMPLETE, pitch, gain)
@@ -315,9 +320,10 @@ func _next_banner() -> void:
 	_banner_tween.tween_callback(_next_banner)
 
 ## Write the banner for the quest in `_showing`, tall or short as the moment
-## allows. The short one is three single lines in the top band.
+## allows. Combat leaves the most room for play.
 func _fill_banner() -> void:
 	_banner_short = _short_form()
+	_single_line = _single_reward_line()
 	var rewards: Array[String] = []
 	for raw: Variant in _showing.get("rewards", []):
 		if not str(raw).strip_edges().is_empty():
@@ -336,13 +342,13 @@ func _fill_banner() -> void:
 		banner_rewards.remove_child(child)
 		child.queue_free()
 	var lines: Array[String] = []
-	if _banner_short:
+	if _single_line:
 		if not rewards.is_empty():
 			var more := rewards.size() - 3
 			lines.append(" · ".join(PackedStringArray(rewards.slice(0, 3)))
 				+ ("  +%d more" % more if more > 0 else ""))
 	else:
-		var limit := QuestSentences.REWARD_LINES
+		var limit := 4 if _banner_short else QuestSentences.REWARD_LINES
 		lines = rewards.slice(0, limit if rewards.size() <= limit else limit - 1)
 		if rewards.size() > limit:
 			lines.append("and %d more" % (rewards.size() - limit + 1))
@@ -355,7 +361,7 @@ func _fill_banner() -> void:
 	banner_rule.visible = not _banner_short and not lines.is_empty()
 	banner_rewards.visible = not lines.is_empty()
 	_update_visit()
-	if not _banner_short:
+	if not _single_line:
 		if _paid_xp.is_empty():
 			_paid_xp = QuestSentences.xp_rows(lines)
 		_match_gains()
@@ -390,7 +396,7 @@ func _sheet_replaced(before: Dictionary, after: Dictionary) -> void:
 		_match_gains()
 
 func _match_gains() -> void:
-	if _banner_short or _paid_xp.is_empty():
+	if _single_line or _paid_xp.is_empty():
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(_showing.arrived) <= CHIME_GAP_MSEC:
@@ -609,7 +615,7 @@ func _top_band() -> Rect2:
 						free.append(Rect2(bounds.end.x + GAP, 0, right, slot.size.y))
 	if not center.intersects(occupied):
 		return band
-	var minimum := maxf(248.0, banner_heading.get_combined_minimum_size().x + 36.0)
+	var minimum := maxf(220.0 if _short_form() else 248.0, banner_heading.get_combined_minimum_size().x + 36.0)
 	var best := Rect2()
 	for slot: Rect2 in free:
 		if slot.size.x > best.size.x:
@@ -658,7 +664,7 @@ func _layout() -> void:
 		notices.position = Vector2(x, roundf(_clear_top(x, width, notices.size.y, EDGE)))
 		top = notices.position.y + notices.size.y + GAP
 	if banner.visible:
-		if _short_form() != _banner_short:
+		if _short_form() != _banner_short or _single_line != _single_reward_line():
 			_fill_banner()
 		var width := minf(BANNER_WIDTH, band.size.x)
 		var inner := width - 36.0

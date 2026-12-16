@@ -758,7 +758,15 @@ func _quest_empty_text() -> String:
 				+ "Ask [b]Nash[/b] by the beacon for a kit. Gather Sage and make a Bandage for Ilyon.\n\n"
 				+ "[color=#bce5ad]%s[/color][/center]" % pay)
 		var hints: Array[String] = []
-		if MapMarker3D.training_marked(AppState):
+		var training := MapMarker3D.training_marked(AppState)
+		if get_viewport_rect().size.y < 590.0 and not int(link.get("marked", 0)):
+			if _landing_contact >= 0:
+				var lead := ("Click [b]Nash - Training[/b] on the map to walk there." if training
+					else "[b]A dockworker is trapped on the pier.[/b]")
+				return "[center]%s\nAsk [b]%s[/b] about helping Odo at the landing.[/center]" % [lead, _landing_name()]
+			if training:
+				return "[center]Click [b]Nash - Training[/b] on your map.\nTalk to Nash when you reach the beacon.[/center]"
+		if training:
 			hints.append("[color=#ffda83][b]Nash is by the beacon[/b][/color]\nClick [b]Nash - Training[/b] on the map to walk there.")
 		if int(link.get("marked", 0)) > 0:
 			var where := "Talk to %s." % str(link.who) if link.via == link.who else str(link.via)
@@ -900,8 +908,10 @@ func _fit_quest_journal() -> void:
 	_fit_quest_list()
 	_quest_record_heading.visible = not short and _reading_notes.is_empty() and not _isle_invitation.visible
 	_isle_invitation.custom_minimum_size.y = 76 if short else 116
-	if _isle_invitation.visible and _first_job_offered():
-		quest_detail.text = _quest_empty_text()
+	if _isle_invitation.visible:
+		var invitation := _quest_empty_text()
+		if quest_detail.text != invitation:
+			quest_detail.text = invitation
 	rumours.fit(wanted.y < 565.0)
 	_window_body(quest_panel).add_theme_constant_override("separation", 6 if short else 10)
 	(quest_panel.get_node("Body/QuestColumns") as VBoxContainer).add_theme_constant_override("separation", 6 if short else 10)
