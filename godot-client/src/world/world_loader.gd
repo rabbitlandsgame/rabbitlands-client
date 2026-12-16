@@ -248,7 +248,7 @@ func release_world(detach := true, publish_prepared := true, admission_token: Di
 				(world_root as ContinentChunkStream).publish_prepared_roads()
 		elif not _road_ground_bound and manifest != null and not manifest.road_ground_config().is_empty():
 			# A raw territory preload primes its private child chunks on its
-			# worker too. Keep their geometry there; only road publication needs
+			# worker too. Keep geometry there and publish roads and standards on
 			# Main. The owning stream retains these private field Resources until
 			# its main-thread release (or drops them with a stale private tree).
 			pending_road_ground = _road_ground_prepared.duplicate()

@@ -91,6 +91,23 @@ func _lifecycle(data: Dictionary, source: Node3D) -> void:
 		_expect(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no distant shadows")
 		_expect(mesh.material_override != null, "resident material bound")
 		_expect(mesh.position.is_equal_approx((original.get_parent() as Node3D).position), "territory frame")
+	# Exercise the real terrain-first queue, asynchronous model handoff
+	# and a live quality change with no cell changes.
+	if DisplayServer.get_name() != "headless":
+		OS.set_environment("ELORIA_LOOK_QUALITY", "high")
+		backdrop.configure("hearthcroft", {})
+		deadline = Time.get_ticks_msec() + 5000
+		var scenery := backdrop._scenery
+		while scenery != null and scenery.batches < 2 and Time.get_ticks_msec() < deadline:
+			backdrop.update(stream, false)
+			await process_frame
+		_expect(scenery != null and scenery.batches == 2, "worker adds both visible stands")
+		OS.set_environment("ELORIA_LOOK_QUALITY", "medium")
+		_expect(backdrop.sync_quality() and backdrop._scenery == null, "quality downgrade while standing still")
+		await process_frame
+		await process_frame
+		_expect(stream.get_child_count() == 2 and backdrop.bytes > 0, "demotion keeps terrain and water")
+		OS.unset_environment("ELORIA_LOOK_QUALITY")
 	for i in 36:
 		backdrop._attach(stream, "test_%d" % i, data)
 	_expect(backdrop.bytes <= Backdrop.RESERVE and backdrop._drawn.size() < 37, "memory limit stops additions")
@@ -119,12 +136,14 @@ func _check_horizon() -> void:
 		coast.free()
 		return
 	var surface := coast.mesh as PlaneMesh
-	_expect(surface != null and surface.size.x > 2.0 * 452.0
+	_expect(surface != null and surface.size.x >= 2.0 * (Backdrop.Relief.reach() + 100.0)
 		and is_equal_approx(surface.size.x / (surface.subdivide_width + 1), 10.0),
 		"the plane covers the view on the 10 m lattice")
 	_expect(coast.layers == 2 and coast.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		and coast.get_child_count() == 0, "play camera only, no physics or shadow casters")
 	var material := coast.material_override as ShaderMaterial
+	_expect(material.render_priority < 0 and material.get_shader_parameter(&"reach") == Backdrop.Relief.reach(),
+		"mist gives way to the sky behind transparent shores")
 	var field := material.get_shader_parameter(&"relief") as Texture2D
 	_expect(field != null and field.get_size() == Vector2(Backdrop.Relief.SIZE), "relief atlas shape")
 	coast.align_to(Vector3(245, 170, 54), Vector3(-614, 0, -7171))

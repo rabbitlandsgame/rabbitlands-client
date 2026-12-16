@@ -160,17 +160,17 @@ func _manifest(id: String, sun_enabled := true, fog := true) -> WorldManifest:
 	return manifest
 
 func _check_binder_marks(world_environment: WorldEnvironment) -> void:
-	WorldEnvironmentBinder.apply(_manifest("boarsend"), world_environment, null)
+	_bind(_manifest("boarsend"), world_environment)
 	expect(ViewReach.horizon_fog(world_environment.environment),
 		"an outdoor map with fog may have its far plane fitted")
 	expect(world_environment.environment.duplicate(true).has_meta(ViewReach.OUTDOOR_META),
 		"the mark survives the look switch's copy of develop's environment")
-	WorldEnvironmentBinder.apply(_manifest("amberwood_amber_hall", false), world_environment, null)
+	_bind(_manifest("amberwood_amber_hall", false), world_environment)
 	expect(not ViewReach.horizon_fog(world_environment.environment), "an interior may not")
-	WorldEnvironmentBinder.apply(_manifest("sunmane_insides"), world_environment, null)
+	_bind(_manifest("sunmane_insides"), world_environment)
 	expect(not ViewReach.horizon_fog(world_environment.environment),
 		"nor an insides map whose void is meant dark (its region file keeps the sky unpainted)")
-	WorldEnvironmentBinder.apply(_manifest("bellwatch", true, false), world_environment, null)
+	_bind(_manifest("bellwatch", true, false), world_environment)
 	expect(not ViewReach.horizon_fog(world_environment.environment),
 		"nor an outdoor map without fog, in the appearances that keep the map's fog")
 
@@ -185,7 +185,7 @@ func _fog(environment: Environment) -> Dictionary:
 	return values
 
 func _check_far_and_fog(camera: Camera3D, world_environment: WorldEnvironment) -> void:
-	WorldEnvironmentBinder.apply(_manifest("boarsend"), world_environment, null)
+	_bind(_manifest("boarsend"), world_environment)
 	var environment := world_environment.environment
 	var bound := _fog(environment)
 	var reach := ViewReach.new(camera)
@@ -221,8 +221,11 @@ func _check_far_and_fog(camera: Camera3D, world_environment: WorldEnvironment) -
 		"MEDIUM gives back the scene's far plane and the fog as its writers left it")
 	# Full painted: the sky's haze is rewritten every 100 ms over the fit.
 	LookProfile.set_player_mode(LookProfile.Mode.FULL_PAINTED)
-	# An island has a nearer horizon. Reapplying the low-quality cut must
-	# keep each landscape's own starting distance and curve.
+	_check_island_reach()
+	# The sky now reads the graphics tier too. The haze and the camera
+	# must both use Low when testing the near cut on a rendered client.
+	var selected := LookProfile.player_quality()
+	LookProfile.set_player_quality(LOW)
 	var haze: Dictionary
 	for profile: Array in [["amberwood", LookProfile.HAZE_BEGIN, LookProfile.HAZE_CURVE],
 			["boarsend", 57.0, 1.87]]:
@@ -240,20 +243,21 @@ func _check_far_and_fog(camera: Camera3D, world_environment: WorldEnvironment) -
 		reach.fit(26.0, HIGH)
 		expect(_fog(environment) == haze and camera.far == SCENE_FAR,
 			"HIGH gives %s its haze back exactly" % profile[0])
+	LookProfile.set_player_quality(selected)
 	LookProfile.set_player_mode(LookProfile.MODE_DEFAULT)
 	# A new map binds a new environment; the old one gets its fog back.
 	reach.fit(26.0, LOW)
 	var old := environment
-	WorldEnvironmentBinder.apply(_manifest("brambleshaw"), world_environment, null)
+	_bind(_manifest("brambleshaw"), world_environment)
 	reach.fit(26.0, LOW)
 	expect(_fog(old) == haze and is_equal_approx(world_environment.environment.fog_density, 1.0),
 		"a newly bound environment is fitted and the one it replaced given back")
-	WorldEnvironmentBinder.apply(_manifest("amberwood_amber_hall", false), world_environment, null)
+	_bind(_manifest("amberwood_amber_hall", false), world_environment)
 	var indoor := _fog(world_environment.environment)
 	reach.fit(26.0, LOW)
 	expect(camera.far == SCENE_FAR and _fog(world_environment.environment) == indoor,
 		"an interior on LOW keeps the scene's far plane and its fog")
-	WorldEnvironmentBinder.apply(_manifest("boarsend"), world_environment, null)
+	_bind(_manifest("boarsend"), world_environment)
 	reach.fit(26.0, LOW)
 	world_environment.environment.fog_enabled = false
 	reach.fit(26.0, LOW)
@@ -289,7 +293,7 @@ func _check_far_and_fog(camera: Camera3D, world_environment: WorldEnvironment) -
 	reach.release()
 
 func _check_ownership(camera: Camera3D, world_environment: WorldEnvironment) -> void:
-	WorldEnvironmentBinder.apply(_manifest("boarsend"), world_environment, null)
+	_bind(_manifest("boarsend"), world_environment)
 	var environment := world_environment.environment
 	var reach := ViewReach.new(camera)
 	reach.fit(26.0, LOW)
@@ -393,7 +397,7 @@ func _check_sampler(camera: Camera3D, stage: Node3D) -> void:
 	_frame(camera, -60.0, 26.0)
 
 func _check_ground_fit(camera: Camera3D, world_environment: WorldEnvironment) -> void:
-	WorldEnvironmentBinder.apply(_manifest("boarsend"), world_environment, null)
+	_bind(_manifest("boarsend"), world_environment)
 	var reach := ViewReach.new(camera)
 	reach.mode = "ground"
 	_frame(camera, -60.0, 26.0)
@@ -431,7 +435,7 @@ func _check_ground_fit(camera: Camera3D, world_environment: WorldEnvironment) ->
 	reach.release()
 
 func _check_rig(viewport: SubViewport, world_environment: WorldEnvironment) -> void:
-	WorldEnvironmentBinder.apply(_manifest("boarsend"), world_environment, null)
+	_bind(_manifest("boarsend"), world_environment)
 	var rig := IsometricCameraController.new()
 	var camera := Camera3D.new()
 	camera.name = "Camera"
@@ -480,3 +484,30 @@ func _frame(camera: Camera3D, pitch_degrees: float, distance: float) -> void:
 	var pitch := deg_to_rad(pitch_degrees)
 	camera.look_at_from_position(Vector3(0.0, -sin(pitch), cos(pitch)) * distance,
 		Vector3.UP * 1.2, Vector3.UP)
+
+# Exercise each sky before this test replaces it. Several simulated map
+# changes happen within a single frame. On Compatibility an undrawn sky
+# can leave its radiance textures pending at shutdown.
+func _bind(manifest: WorldManifest, target: WorldEnvironment) -> void:
+	WorldEnvironmentBinder.apply(manifest, target, null)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		RenderingServer.force_draw(false)
+
+func _check_island_reach() -> void:
+	var selected := LookProfile.player_quality()
+	var sky := Environment.new()
+	var lighting := _manifest("boarsend")
+	var native := DisplayServer.get_name() != "headless" and not OS.has_feature("web")
+	for level: int in [LOW, MEDIUM, HIGH]:
+		LookProfile.set_player_quality(level)
+		LookSky._haze(sky, lighting, Color.GRAY)
+		var expected := 248.0
+		if native and level != LOW:
+			expected = 915.0 if level == HIGH else 615.0
+		expect(is_equal_approx(sky.fog_depth_end, expected),
+			"an island's clear-weather fog matches the reach of tier %d" % level)
+		var storm := WeatherSky.weathered_look(lighting, {"fog": 1.0})
+		LookSky._haze(sky, storm, Color.GRAY)
+		expect(is_equal_approx(sky.fog_depth_end, LookProfile.WEATHER_HAZE_END),
+			"heavy fog closes the horizon at tier %d" % level)
+	LookProfile.set_player_quality(selected)

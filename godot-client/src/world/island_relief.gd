@@ -8,9 +8,15 @@ const RELIEF := "res://../eloria-assets/maps/continent-v2/_continent_v2/island-r
 const SHADER := preload("res://src/world/island_relief.gdshader")
 const SIZE := Vector2i(448, 416)
 const STEP := 10.0
-const SPAN := 112
-# Two atlas copies, 113 x 113 vertices and their indices.
-const RESERVE := 4 * 1024 * 1024
+const HIGH_REACH := 915.0
+const MEDIUM_REACH := 615.0
+# The translucent edge of the skyline belongs behind the ground glazes,
+# the shoreline and all foreground effects.
+const SKYLINE_PRIORITY := -125
+# Margin for orbiting the focus, step snapping and the last veil of fog.
+const MARGIN := 115.0
+# Two atlas copies and at most 207 x 207 vertices plus indices.
+const RESERVE := 6 * 1024 * 1024
 
 var _at := Vector2.INF
 var _offset := Vector3.INF
@@ -19,6 +25,10 @@ var _offset := Vector3.INF
 static func enabled() -> bool:
 	return LookProfile.enabled() and LookProfile.quality() != LookProfile.Quality.LOW \
 		and DisplayServer.get_name() != "headless" and not OS.has_feature("web")
+
+
+static func reach() -> float:
+	return HIGH_REACH if LookProfile.quality() == LookProfile.Quality.HIGH else MEDIUM_REACH
 
 
 func build() -> bool:
@@ -33,11 +43,14 @@ func build() -> bool:
 	var field := Image.create_from_data(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8, data)
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
+	material.render_priority = SKYLINE_PRIORITY
+	material.set_shader_parameter(&"reach", reach())
 	material.set_shader_parameter(&"relief", ImageTexture.create_from_image(field))
 	var surface := PlaneMesh.new()
-	surface.size = Vector2.ONE * STEP * SPAN
-	surface.subdivide_width = SPAN - 1
-	surface.subdivide_depth = SPAN - 1
+	var span := 2 * ceili((reach() + MARGIN) / STEP)
+	surface.size = Vector2.ONE * STEP * span
+	surface.subdivide_width = span - 1
+	surface.subdivide_depth = span - 1
 	name = "DistantCoast"
 	custom_aabb = AABB(Vector3(-surface.size.x / 2.0, -48.0, -surface.size.y / 2.0),
 		Vector3(surface.size.x, 305.0, surface.size.y))

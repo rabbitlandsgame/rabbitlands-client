@@ -1,5 +1,6 @@
 class_name ContinentChunkStream
 extends Node3D
+const RegionHeraldry := preload("res://src/world/look/region_heraldry.gd")
 const IslandBackdrop := preload("res://src/world/island_backdrop.gd")
 const ResourceAdmission := preload("res://src/runtime/resource_admission.gd")
 
@@ -241,8 +242,7 @@ func configure(source: WorldManifest, cache_enabled: bool) -> void:
 	var fields := LookGround.GroundShade.resident_costs(source)
 	if IslandBackdrop.supports(source):
 		_backdrop = IslandBackdrop.new()
-		fields["backdrop:" + source.asset_id()] = IslandBackdrop.RESERVE
-		fields["landfall_horizon"] = IslandBackdrop.Relief.RESERVE
+		_backdrop.configure(source.asset_id(), fields)
 	for value: Dictionary in config.chunks:
 		var entry := value.duplicate(true)
 		if not fields.is_empty():
@@ -465,14 +465,17 @@ func prime(position: Vector3) -> void:
 		var builder := WorldLoader.prepare_detached(str(entry.path), _cache_enabled)
 		_install(requested, builder)
 
-## Raw territory preloads build these cells on their worker. Their road
-## Resources stay private until the owning territory is published on Main.
+## Finish work that needs the main thread when a raw territory preload
+## is published. The shared flag scene and materials are never touched
+## by detached builds, including those that get discarded before arrival.
 ## Visit only resident cells, rather than walking every scenery Node again.
 func publish_prepared_roads() -> void:
 	for identity: String in cells.keys():
 		var resident: Dictionary = cells[identity]
 		var result := WorldLoader.publish_resident_roads(resident)
 		if bool(result.get("ok", false)):
+			if resident.erase("pending_standards"):
+				RegionHeraldry.dress_cell(resident.root, territory.asset_id(), identity)
 			continue
 		var imported := resident.root as Node3D
 		if is_instance_valid(imported):
@@ -695,6 +698,9 @@ func _process(_delta: float) -> void:
 		_retirement_scheduled = true
 		_drain_retired_deferred.call_deferred()
 	if has_focus and not _paused:
+		if _backdrop != null and _backdrop.sync_quality():
+			_update_resident_bytes()
+			_next_update = 0
 		update_focus(focus)
 		if _backdrop != null:
 			_backdrop.update(self, _physics_enabled)
@@ -753,6 +759,10 @@ func _install(entry: Dictionary, builder: WorldLoader) -> void:
 	ExteriorRegionStream._set_collision(imported, _physics_enabled, _preview_enabled, "", true)
 	ResourceDiagnostics.record(_resource_timings, &"collision_activation", operation_began)
 	operation_began = Time.get_ticks_usec()
+	if OS.get_thread_caller_id() == OS.get_main_thread_id():
+		RegionHeraldry.dress_cell(imported, territory.asset_id(), str(entry.id))
+	else:
+		resident["pending_standards"] = true
 	add_child(imported)
 	ResourceDiagnostics.record(_resource_timings, &"scene_attach", operation_began, true)
 	resident.entry = entry
@@ -903,6 +913,10 @@ func diagnostic_snapshot() -> Dictionary:
 	result["paused"] = _paused
 	if _backdrop != null:
 		result["distant_surface_bytes"] = _backdrop.bytes
+		if _backdrop._scenery != null:
+			result["distant_scenery_bytes"] = _backdrop._scenery.bytes
+			result["distant_scenery_batches"] = _backdrop._scenery.batches
+			result["distant_scenery_triangles"] = _backdrop._scenery.triangles
 	result["timings"] = ResourceDiagnostics.snapshot(_resource_timings)
 	result["last_preparation"] = _last_preparation.duplicate(true)
 	return result

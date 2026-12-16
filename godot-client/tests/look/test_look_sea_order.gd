@@ -31,6 +31,7 @@ func _run() -> void:
 	_check_glazes(sea)
 	_check_glaze_priority_range(sea)
 	_check_road_composite(sea)
+	_check_horizon(sea)
 	_check_effects_after(sea)
 	LookProfile.set_player_quality(LookProfile.QUALITY_DEFAULT)
 	LookGround.apply_quality()
@@ -204,7 +205,18 @@ func _check_road_composite(sea: int) -> void:
 		_expect("look_rim_steep" in names and "road_look_rim_steep" in names,
 			"the composite parses with both halves' steep-face cut")
 
-## Nothing outside the painted ground and the sea sorts under the default
+## The very distant coast fades into the sky behind both the ground and
+## the soft edge of the sea. Check the effective material here too.
+func _check_horizon(sea: int) -> void:
+	var relief := preload("res://src/world/island_relief.gd").new()
+	_expect(relief.build(), "the distant coast is available")
+	var surface := relief.material_override as ShaderMaterial
+	_expect(surface != null and surface.render_priority < LookGround.glaze_priority(0)
+		and surface.render_priority < sea, "the horizon blends behind painted land and sea")
+	relief.free()
+
+
+## Nothing outside the skyline, ground and sea sorts under the default
 ## priority: every runtime render_priority the client assigns is a copy of a
 ## source's, a positive constant or 0. (The authoring pilot under src/dev
 ## orders its own regions from -128 and never meets the continent sea.)
@@ -221,7 +233,7 @@ func _check_effects_after(sea: int) -> void:
 		for line: String in text.split("\n"):
 			if negative.search(line) != null:
 				found.append("%s: %s" % [path, line.strip_edges()])
-	_expect(found.is_empty(), "no runtime surface sorts under the sea: %s" % str(found))
+	_expect(found.is_empty(), "no unclassified effect uses a negative render priority: %s" % str(found))
 	var glint := FileAccess.get_file_as_string("res://src/world/harvest_sparkle_3d.gd")
 	var weather := FileAccess.get_file_as_string("res://src/world/weather_3d.gd")
 	_expect(glint.contains("render_priority = 1") and not weather.contains("render_priority"),

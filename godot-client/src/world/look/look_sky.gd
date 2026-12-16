@@ -29,6 +29,7 @@ extends RefCounted
 ## in test_look_sky.gd) and gives them to the radiance pass unchanged.
 
 const SHADER := preload("res://src/world/look/painted_sky.gdshader")
+const Relief := preload("res://src/world/island_relief.gd")
 ## The environment's painted sky material, set once it is installed.
 const PAINTED_META := &"look_painted_sky"
 
@@ -321,10 +322,14 @@ static func _haze(environment: Environment, lighting: WorldManifest, haze: Color
 	# A view from the high passes reaches well below the horizon. Bring the
 	# island ground into the sky's haze while its distant cells still draw.
 	if LookProfile.grade_group(lighting.asset_id()) == "landfall_isles":
-		environment.fog_depth_begin = lerpf(57.0, LookProfile.WEATHER_HAZE_BEGIN, weather_fog)
-		var reach := preload("res://src/world/island_relief.gd").enabled()
-		environment.fog_depth_end = lerpf(452.0 if reach else 248.0, LookProfile.WEATHER_HAZE_END, weather_fog)
-		environment.fog_depth_curve = lerpf(1.0 if reach else 1.87, 1.0, weather_fog)
+		var distant := Relief.enabled()
+		var end := Relief.reach() if distant else 248.0
+		# Keep the treeline in haze when the high setting opens a longer view.
+		# A full fog bank closes every tier down to the same horizon.
+		var curve := (0.69 if end == Relief.HIGH_REACH else 0.79) if distant else 1.87
+		environment.fog_depth_begin = lerpf(60.0 if distant else 57.0, LookProfile.WEATHER_HAZE_BEGIN, weather_fog)
+		environment.fog_depth_end = lerpf(end, LookProfile.WEATHER_HAZE_END, weather_fog)
+		environment.fog_depth_curve = lerpf(curve, 1.0, weather_fog)
 		environment.fog_density = 1.0
 	elif lighting.data.has("trailGround") or lighting.data.has("practiceGround"):
 		# Trails are self-contained, share no streamed neighbours and

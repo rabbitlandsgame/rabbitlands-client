@@ -6,12 +6,16 @@ extends RefCounted
 ## satisfy an arrival, cast shadows or hold a collision shape.
 
 const Relief := preload("res://src/world/island_relief.gd")
+const Scenery := preload("res://src/world/island_scenery.gd")
 const Reader := preload("res://src/world/island_surface_arrays.gd")
 const Roads := preload("res://src/world/road_ground/road_ground.gd")
 const RESERVE := 6 * 1024 * 1024
 const REACH := 220.0
 const MAX_CELLS := 28
 
+var _scenery: Scenery
+var _fields := {}
+var _reserve_key := ""
 var _relief: Relief
 var _no_field := false
 var _wanted := {}
@@ -41,10 +45,39 @@ static func supports(source: WorldManifest) -> bool:
 		and DisplayServer.get_name() != "headless" and not OS.has_feature("web")
 
 
+## The stream shares one field-cost table across all of its entries.
+## Changing the graphics tier must also change the scenery reservation.
+func configure(identity: String, fields: Dictionary) -> void:
+	_fields = fields
+	_reserve_key = "backdrop:" + identity
+	_fields[_reserve_key] = RESERVE
+	_fields["landfall_horizon"] = Relief.RESERVE
+	sync_quality()
+
+
+func sync_quality() -> bool:
+	var draw := Scenery.enabled()
+	if _reserve_key.is_empty() or draw == (_scenery != null):
+		return false
+	# The horizon's radius and the sky's clear-weather haze change together.
+	release_horizon()
+	if draw:
+		_scenery = Scenery.new()
+	else:
+		_scenery.clear()
+		_scenery = null
+	_fields[_reserve_key] = RESERVE + (Scenery.RESERVE if draw else 0)
+	return true
+
+
 ## Never ask the worker to access a Node or a rendering resource. The only
 ## handoff is through the pool's completion barrier, one cell per stream.
 static func _decode(path: String, suffix: String, slot: Dictionary) -> void:
 	slot.surfaces = Reader.read(path, suffix)
+
+
+static func _details(path: String, suffix: String, slot: Dictionary, archive: RefCounted, cached: Array) -> void:
+	slot.groups = archive.read(path, suffix, cached)
 
 
 func _horizon(stream: ContinentChunkStream, active: bool) -> void:
@@ -88,23 +121,40 @@ func update(stream: ContinentChunkStream, active := true) -> void:
 			_generation = generation
 			_bind(stream)
 	_horizon(stream, active)
+	if _scenery != null:
+		_scenery.upload(stream)
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		if _wanted.has(_request) and not stream.cells.has(_request):
-			_attach(stream, _request, _pending.surfaces)
+			if _pending.has("surfaces"):
+				_attach(stream, _request, _pending.surfaces)
+			elif _scenery != null and _drawn.has(_request):
+				_scenery.accept(_request, _pending.groups)
 		_pending = {}
 		_request = ""
-	if _queue.is_empty() or not _materials.has("terrain"):
+	if not _materials.has("terrain"):
 		return
-	var identity: String = _queue.pop_front()
-	var entry: Dictionary = _wanted[identity]
-	_request = identity
+	# Ground always gets the worker first. Only decorate a cell with a
+	# surface, and only when there is room for another upload.
+	var terrain := not _queue.is_empty()
+	if terrain:
+		_request = _queue.pop_front()
+	elif _scenery != null:
+		_request = _scenery.next(_wanted, _drawn)
+	if _request.is_empty():
+		return
+	var entry: Dictionary = _wanted[_request]
+	var path := str(entry.path).get_base_dir().path_join("world.glb")
+	var suffix := stream.territory.asset_id() + "_" + _request
 	_pending = {}
-	_task = WorkerThreadPool.add_task(_decode.bind(str(entry.path).get_base_dir().path_join("world.glb"),
-		stream.territory.asset_id() + "_" + identity, _pending), false, "Distant island ground")
+	if terrain:
+		_task = WorkerThreadPool.add_task(_decode.bind(path, suffix, _pending), false, "Distant island ground")
+	else:
+		_task = WorkerThreadPool.add_task(_details.bind(path, suffix, _pending, _scenery.archive,
+			_scenery.cached()), false, "Distant island scenery")
 
 
 func _select(stream: ContinentChunkStream) -> void:
@@ -119,9 +169,11 @@ func _select(stream: ContinentChunkStream) -> void:
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.distance < b.distance)
 	_wanted.clear()
 	_queue.clear()
+	var distances := {}
 	for candidate: Dictionary in candidates:
 		var entry: Dictionary = candidate.entry
 		_wanted[entry.id] = entry
+		distances[entry.id] = candidate.distance
 		if not _drawn.has(entry.id) and entry.id != _request:
 			_queue.append(entry.id)
 		if _wanted.size() >= MAX_CELLS:
@@ -129,6 +181,8 @@ func _select(stream: ContinentChunkStream) -> void:
 	for identity: String in _drawn.keys():
 		if not _wanted.has(identity):
 			remove(identity)
+	if _scenery != null:
+		_scenery.prioritize(distances)
 
 
 ## All of a territory's terrain surfaces use the same continental ground
@@ -197,6 +251,8 @@ func remove(identity: String) -> void:
 	if not _drawn.has(identity):
 		return
 	var cell: Dictionary = _drawn[identity]
+	if _scenery != null:
+		_scenery.remove(identity)
 	_drawn.erase(identity)
 	bytes -= int(cell.bytes)
 	for mesh: MeshInstance3D in cell.meshes.values():
@@ -204,7 +260,7 @@ func remove(identity: String) -> void:
 		mesh.queue_free()
 
 
-## The detached task owns only its path and arrays. Never synchronously
+## The detached task owns only its path and CPU data. Never synchronously
 ## join a worker that could be queued behind an import waiting on the GPU.
 func leave() -> void:
 	if _task >= 0:
