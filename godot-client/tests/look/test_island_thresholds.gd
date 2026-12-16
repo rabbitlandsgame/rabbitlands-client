@@ -23,6 +23,7 @@ func _run() -> void:
 	_entrances()
 	_basin()
 	_waymarks()
+	_quayside()
 	if previous.is_empty():
 		OS.unset_environment(LookProfile.ENABLE_VARIABLE)
 	else:
@@ -146,7 +147,7 @@ func _waymarks() -> void:
 				_expect(painted.get_meta(LookProfile.SOURCE_META) == original, "Keep the shared source")
 				_expect(painted.get_meta(LookFade.FADED_SHADER_META) == shader, "Supports fade " + label)
 				if flag:
-					_expect(painted.get_shader_parameter(&"dye_colour") == Color(Signs.CLOTH[region]),
+					_expect(painted.get_shader_parameter(&"dye_colour") == Color(Signs.CLOTH[region][1]),
 						"Use the source island's flag")
 			_expect(LookFoliage.paint(world, region) == 0, "A second pass is safe")
 			OS.set_environment(LookProfile.ENABLE_VARIABLE, "original")
@@ -156,6 +157,50 @@ func _waymarks() -> void:
 			world.free()
 	_expect(Signs.style("Prop_Banner_Harbour_0__dark_iron", "landfall").is_empty(),
 		"Leave the banner standard solid")
+
+
+## Load two references to the game's harbour model into a static batch.
+## Changing the look must preserve their shared material and shape.
+func _quayside() -> void:
+	const Kit := preload("res://assets/world/heraldry/harbour.glb")
+	var world := Node3D.new()
+	root.add_child(world)
+	var kit := Kit.instantiate()
+	var source := (kit.find_child("*canvas_awning*", true, false) as MeshInstance3D).mesh.duplicate() as ArrayMesh
+	kit.free()
+	var canvas := StandardMaterial3D.new()
+	canvas.albedo_texture = GradientTexture1D.new()
+	source.surface_set_material(0, canvas)
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = MultiMesh.new()
+	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	batch.multimesh.mesh = source
+	batch.multimesh.instance_count = 2
+	world.add_child(batch)
+	var members: Array[MeshInstance3D] = []
+	for i in 2:
+		var flag := MeshInstance3D.new()
+		flag.name = "Prop_Banner_Harbour_%d__canvas_awning" % i
+		flag.mesh = source
+		flag.set_meta(LookFoliage.BATCH_META, batch)
+		world.add_child(flag)
+		members.append(flag)
+	OS.set_environment(LookProfile.ENABLE_VARIABLE, "painted_ground")
+	LookFoliage.paint(world, "suncoil")
+	var wave := batch.multimesh.mesh as ArrayMesh
+	_expect(wave != source and wave.surface_get_array_len(0) > 100, "Travelling ripples in a harbour batch")
+	_expect(source.surface_get_array_len(0) == 24, "Leave the imported mesh alone")
+	for member in members:
+		_expect(member.mesh == wave and member.get_active_material(0) == batch.material_override,
+			"The cloth and its lifted members match")
+	OS.set_environment(LookProfile.ENABLE_VARIABLE, "original")
+	LookSwitch.revert(world)
+	_expect(batch.material_override == null and wave.surface_get_material(0) == canvas, "Restore batch canvas")
+	_expect(members[0].get_active_material(0) == canvas, "Restore lifted canvas")
+	OS.set_environment(LookProfile.ENABLE_VARIABLE, "full_painted")
+	LookFoliage.paint(world, "suncoil")
+	_expect(batch.multimesh.mesh == wave, "Switching styles does not subdivide the cloth twice")
+	world.free()
 
 
 func _basin() -> void:

@@ -289,6 +289,18 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 				if not made.has(art_key):
 					made[art_key] = Waymarks.finish(waymark, region, original)
 				var replacement := made[art_key] as ShaderMaterial
+				if waymark == "harbour":
+					# Keep the same mesh on both a static batch and any member
+					# lifted from it. Never change the imported mesh in place.
+					var key := "cloth:%d" % mesh_instance.mesh.get_instance_id()
+					if not made.has(key):
+						made[key] = Waymarks.refine_cloth(mesh_instance.mesh)
+					var cloth := made[key] as Mesh
+					mesh_instance.mesh = cloth
+					mesh_instance.extra_cull_margin = maxf(mesh_instance.extra_cull_margin, .35)
+					if batch != null and batch.multimesh != null:
+						batch.multimesh.mesh = cloth
+						batch.extra_cull_margin = maxf(batch.extra_cull_margin, .35)
 				mesh_instance.set_surface_override_material(0, replacement)
 				surfaces += 1
 				if batch != null and _replaceable_batch_override(batch):

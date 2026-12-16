@@ -29,6 +29,8 @@ godot-client/Godot_v*
 # in a fresh checkout, so none of them belong in the tree.
 godot-client/.godot/
 *.import
+# The woven crest atlas needs lossless mipmaps at gameplay camera distances.
+!godot-client/assets/world/heraldry/emblems.svg.import
 # Effect glyphs retain authored 96 px import limits and lossless mipmaps.
 !godot-client/assets/ui/item-effects/*.png.import
 # Shared ground-class textures ship their full lossless mip chains.
