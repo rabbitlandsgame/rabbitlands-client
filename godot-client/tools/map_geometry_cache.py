@@ -57,13 +57,27 @@ def _portable(value: str, label: str, *, parent: bool = True) -> PurePosixPath:
     return path
 
 
-def allowed_path(project: Path, path: Path) -> Path:
+def _runtime_uri(project: Path, assets: Path, path: Path) -> str:
+    """All three paths must be canonical before checking containment."""
+    for root, prefix in ((project, "res://"), (assets, "res://../eloria-assets/")):
+        try:
+            relative = path.relative_to(root)
+        except ValueError:
+            continue
+        return prefix + relative.as_posix()
+    raise PlanError(f"Runtime source escaped the project asset scope: {path}")
+
+
+def _reference(project: Path, assets: Path, path: Path) -> tuple[Path, str]:
     path = path.resolve()
-    if not any(path.is_relative_to(base) for base in (project, (project.parent / "eloria-assets").resolve())):
-        raise PlanError(f"Runtime source escaped the project asset scope: {path}")
+    uri = _runtime_uri(project, assets, path)
     if not path.is_file():
         raise PlanError(f"Runtime source is missing: {path}")
-    return path
+    return path, uri
+
+
+def allowed_path(project: Path, path: Path) -> Path:
+    return _reference(project, (project.parent / "eloria-assets").resolve(), path)[0]
 
 
 def source_path(project: Path, source: str) -> Path:
@@ -77,13 +91,7 @@ def relative_source(project: Path, parent: Path, value: str, *, chunk: bool = Fa
 
 
 def logical(project: Path, path: Path) -> str:
-    path = path.resolve()
-    if path.is_relative_to(project):
-        return "res://" + path.relative_to(project).as_posix()
-    assets = (project.parent / "eloria-assets").resolve()
-    if path.is_relative_to(assets):
-        return "res://../eloria-assets/" + path.relative_to(assets).as_posix()
-    raise PlanError(f"Cannot express runtime source: {path}")
+    return _runtime_uri(project, (project.parent / "eloria-assets").resolve(), path.resolve())
 
 
 def resolve_alias(maps: dict, identity: str) -> str:
@@ -134,27 +142,33 @@ class Closure:
         self._sources: dict[Path, str] = {}
         self._prototype_indexes: dict[Path, dict] = {}
         self.used_prototypes: dict[Path, dict] = {}
-        self._dependencies: dict[Path, Path] = {}
+        self._assets = (project.parent / "eloria-assets").resolve()
+        self._references: dict[Path, tuple[Path, str]] = {}
+
+    def reference(self, path: Path) -> tuple[Path, str]:
+        # A pooled image can be used in hundreds of chunks. Both its lexical
+        # and resolved paths use one checked URI, local to this read-only pass.
+        if path not in self._references:
+            entry = _reference(self.project, self._assets, path)
+            self._references[path] = self._references[entry[0]] = entry
+        return self._references[path]
 
     def dependency(self, parent: Path, value: str) -> Path:
-        # The same pooled image is named by hundreds of chunks. Resolve and
-        # validate each physical path once per readonly planning pass.
         path = Path(os.path.normpath(str(parent / _portable(value, "dependency"))))
-        if path not in self._dependencies:
-            self._dependencies[path] = allowed_path(self.project, path)
-        return self._dependencies[path]
+        return self.reference(path)[0]
 
     def add(self, path: Path, kind: str, expected: str | None = None) -> str:
-        source = self._sources.get(path)
-        if source is None:
-            path = allowed_path(self.project, path)
-            source = logical(self.project, path)
-            self._sources[path] = source
+        return self._register(path, kind, expected, verified=None)
+
+    def _register(self, path: Path, kind: str, expected: str | None, *, verified: str | None) -> str:
+        path, source = self.reference(path)
         if source not in self.files:
-            with path.open("rb") as stream:
-                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            if verified is None:
+                with path.open("rb") as stream:
+                    verified = hashlib.file_digest(stream, "sha256").hexdigest()
+            self._sources[path] = source
             self.files[source] = {"source": source, "bytes": path.stat().st_size,
-                                  "sha256": digest, "kinds": []}
+                                  "sha256": verified, "kinds": []}
         record = self.files[source]
         if expected is not None and record["sha256"] != expected:
             raise PlanError(f"Declared content digest differs: {source}")
@@ -234,7 +248,9 @@ class Closure:
         self.add(path, "world_manifest")
         try:
             for dependency, digest in road_dependencies(self.project.parent, path, manifest.get("roadGround")).items():
-                self.add(dependency, "road_ground", digest)
+                # The road reader has just hashed these bytes, including the
+                # metadata. Still compare every declaration with prior uses.
+                self._register(dependency, "road_ground", digest, verified=digest)
         except RoadGroundDependencyError as exc:
             raise PlanError(str(exc)) from exc
         glb = self.dependency(path.parent, manifest.get("asset", {}).get("glb", ""))
@@ -302,7 +318,7 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
     root_rows = []
 
     def target(kind: str, identity: str, path: Path, owner: str) -> None:
-        source = logical(project, path)
+        _, source = closure.reference(path)
         if source in used_sources:
             raise PlanError(f"Duplicate scene leaf/source: {source}")
         if not isinstance(identity, str) or not identity or identity in used_ids:
@@ -340,7 +356,8 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
             for chunk in chunks["chunks"]:
                 if not isinstance(chunk, dict):
                     raise PlanError(f"Invalid streaming chunk: {identity}")
-                leaf = relative_source(project, root_path.parent, chunk.get("manifest", ""), chunk=True)
+                child_path = _portable(chunk.get("manifest", ""), "chunk", parent=False)
+                leaf, _ = closure.reference(root_path.parent / child_path)
                 child = read_json(leaf)
                 for key in fields:
                     if child.get(key) != manifest.get(key):
@@ -351,7 +368,7 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
         for leaf, child in leaves:
             target("world", child.get("asset", {}).get("id"), leaf, identity)
             closure.world(leaf, child)
-        root_rows.append({"id": identity, "source": logical(project, root_path),
+        root_rows.append({"id": identity, "source": closure.reference(root_path)[1],
                           "scene_leaves": len(leaves),
                           "aliases": [key for key in registry if key != identity and resolve_alias(registry, key) == identity]})
 

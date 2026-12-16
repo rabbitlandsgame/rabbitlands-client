@@ -194,7 +194,34 @@ def test_external_image_cannot_escape_runtime_asset_scope(project):
         cache.plan(project)
 
 
-def test_road_metadata_and_fields_are_verified_native_source_inputs(project):
+def test_references_are_local_to_one_pass_and_check_every_declared_digest(project, monkeypatch):
+    path, _ = world(project, "map")
+    image = path.parent / "leaf.png"
+    image.write_bytes(b"leaf")
+    digest = hashlib.sha256(b"leaf").hexdigest()
+    resolve = Path.resolve
+    lookups = []
+
+    def counted(self, *args, **kwargs):
+        if self == image:
+            lookups.append(self)
+        return resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", counted)
+    closure = cache.Closure(project)
+    for _ in range(20):
+        leaf = closure.dependency(path.parent, "../map/leaf.png")
+        assert closure.add(leaf, "image", digest).endswith("/map/leaf.png")
+    assert len(lookups) == 1
+    with pytest.raises(cache.PlanError, match="digest differs"):
+        closure.add(leaf, "image", "0" * 64)
+    image.write_bytes(b"edited")
+    with pytest.raises(cache.PlanError, match="digest differs"):
+        cache.Closure(project).add(image, "image", digest)
+    assert len(lookups) == 2
+
+
+def test_road_metadata_and_fields_are_verified_native_source_inputs(project, monkeypatch):
     path, source = world(project, "map")
     field = path.parent / "ids.zst"
     field.write_bytes(b"compact road field")
@@ -206,7 +233,17 @@ def test_road_metadata_and_fields_are_verified_native_source_inputs(project):
                               "sha256": hashlib.sha256(metadata.read_bytes()).hexdigest()}
     write_json(path, manifest)
     setup_scope(project, {"map": {"manifest": source}}, ["map"])
+    file_digest = hashlib.file_digest
+    reads = []
+
+    def counted(stream, *args, **kwargs):
+        if Path(stream.name) == field:
+            reads.append(stream.name)
+        return file_digest(stream, *args, **kwargs)
+
+    monkeypatch.setattr(hashlib, "file_digest", counted)
     result = cache.plan(project)
+    assert len(reads) == 1
     roads = [row for row in result["source_closure"] if "road_ground" in row["kinds"]]
     assert {Path(row["source"]).name for row in roads} == {"roads.json", "ids.zst"}
     field.write_bytes(b"changed after preparation")
