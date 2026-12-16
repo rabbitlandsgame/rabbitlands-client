@@ -1121,15 +1121,27 @@ func _resolve_shared_meshes(package: WorldManifest, root: Node) -> int:
 		var parent: Node = node.get_parent()
 		var at: int = node.get_index()
 		var name: StringName = node.name
+		# Pier spans and other shared groups can own walkable children.
+		# Keep the import root an ancestor during the transfer, including
+		# in detached builds where removing a child leaves its owner set.
+		var group := parent != null and node.get_child_count() > 0
+		if group:
+			parent.add_child(instance)
 		for child: Node in node.get_children():
+			var retained_owner := child.owner
+			if retained_owner != null:
+				child.owner = null
 			node.remove_child(child)
 			instance.add_child(child)
+			if retained_owner != null:
+				child.owner = instance if retained_owner == node else retained_owner
 		if parent != null:
 			parent.remove_child(node)
 		_dispose_import_node(node)
 		instance.name = name
 		if parent != null:
-			parent.add_child(instance)
+			if not group:
+				parent.add_child(instance)
 			parent.move_child(instance, at)
 		placed += 1
 	if not missing.is_empty():
