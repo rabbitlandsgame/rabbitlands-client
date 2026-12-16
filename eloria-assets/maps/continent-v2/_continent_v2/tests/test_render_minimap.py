@@ -109,6 +109,7 @@ def test_check_reports_a_missing_changed_or_stale_picture(tmp_path):
     assert RM.check(root, ["isle"]) == ["isle: the package has no minimap block; run render_minimap.py --apply"]
     found = RM.sources(root, "isle")
     report = {"worldMin": [-20.0, -20.0], "worldMax": [20.0, 20.0], "imageSize": [40, 40], "styleVersion": 4,
+              "chunkReaderVersion": RM.reader_version_for(root, "isle"),
               "imageSha256": RM.sha_bytes(b"RIFF isle"), "supersample": 2, "windowMetres": 256, "waterRGB": [1, 2, 3],
               "chunksSha256": PC.chunks_digest(found[0]["package"], found[0]["chunks"]),
               "neighbourChunksSha256": {"holm": PC.chunks_digest(found[1]["package"], found[1]["chunks"])}}

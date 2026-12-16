@@ -85,7 +85,7 @@ def server_block(frame):
 # --- the server fixture ------------------------------------------------------------------------------------------------
 
 PROFILE_FILES = ("maps.txt", "npcs.txt", "harvesting.txt", "interactives.txt", "spawns.txt", "questlines.txt",
-                 "exterior_connections.json", "creatures.txt", "client_content_manifest.json")
+                 "exterior_connections.json", "creatures.txt", "client_content_manifest.json", "magic_book.json")
 REGISTER = """
 
 # test_publish_server.py: the fixture isles, as the server workflow registers the real ones before --apply
@@ -887,9 +887,15 @@ def test_a_boat_without_its_way_back_is_refused(tree):
     def change(doc):
         doc["maps"]["coilmere"]["interactives"]["th-obj-boat"]["portal"]["returnBy"] = "obj-desk"
     add_boats(tree, change_rows=change)
-    # landfall's boat names th-obj-boat, which names the desk back: the pair is broken, whichever end is read first
-    refused(publish(tree, "--check"), "portal.returnBy 'th-obj-boat' is not a boat on coilmere that sails back to "
-                                      "landfall and names obj-boat as its way back")
+    # Both ends violate the round trip. The territory order decides which the publisher visits first.
+    result = publish(tree, "--check")
+    assert result.returncode == 1, result.stdout
+    assert result.stderr.strip() in {
+        "refused: obj-boat: portal.returnBy 'th-obj-boat' is not a boat on coilmere that sails back to "
+        "landfall and names obj-boat as its way back",
+        "refused: th-obj-boat: portal.returnBy 'obj-desk' is not a boat on landfall that sails back to "
+        "coilmere and names th-obj-boat as its way back",
+    }, result.stderr
 
 
 def test_a_boat_needs_its_landing_point(tree):
