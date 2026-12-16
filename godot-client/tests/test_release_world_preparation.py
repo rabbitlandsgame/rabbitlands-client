@@ -103,7 +103,10 @@ def test_compare_installed_builds_with_the_source_tree_absent(generation, tmp_pa
         name: {"catalog": name + "/catalog.json", "sha256": world.digest(cooked / "catalog.json")}}})
     metadata = app / "client-release.json"
     world.write_json(metadata, {"platform": "windows", "map_publication_sha256": key})
+    flags = project / "data/world/boat-pennants.json"
+    world.write_json(flags, {"shore": {"9": {"tile": [2, 1], "region": "harbor"}}})
     pck.write_pack(app / "RabbitLands.pck", {n: pck.Source(data=p.read_bytes()) for n, p in [
+        ("data/world/boat-pennants.json", flags),
         (world.geometry.SCOPE, project / world.geometry.SCOPE), (world.geometry.REGISTRY, registry),
         (world.DESCRIPTOR, staged), ("data/client_release.json", metadata)]}, fmt=4, version=(4, 7, 2))
     project.parent.rename(tmp_path / "unavailable")
@@ -115,6 +118,16 @@ def test_compare_installed_builds_with_the_source_tree_absent(generation, tmp_pa
                   "maps": {"shore": {"gridSha256": grid, "bytes": 5, "elmSha256": world.digest(elm)}}}
     world.write_json(seal, signed_off)
     assert map_release.check_installed(base, server) == key
+    record = tmp_path / "requested.json"
+    row = {"map": "shore", "object": 9, "trigger": [2, 1], "destination": "harbor"}
+    publication = {"boats": [row], "server": {"vendored": {"shore": grid},
+                   "stages": {"m4": {"manifestBlockSha256": key}}}}
+    world.write_json(record, publication)
+    assert map_release.check_installed(base, server, record=record) == key
+    for routes in ([row, row], [dict(row, trigger=[1, 2])], [dict(row, destination="river")]):
+        world.write_json(record, dict(publication, boats=routes))
+        with pytest.raises(ValueError, match="Boat pennants"):
+            map_release.check_installed(base, server, record=record)
     world.write_json(seal, dict(signed_off, publicationSha256="1" * 64))
     with pytest.raises(ValueError, match="different map"):
         map_release.check_installed(base, server)

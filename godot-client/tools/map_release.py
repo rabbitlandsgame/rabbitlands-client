@@ -156,9 +156,11 @@ def check_installed(package, server_data, *, record=None, stage="m4"):
         raise ValueError("Installed builds have different map publications")
     grids = {name: item["gridSha256"] for name, item in seal["maps"].items()}
     if record is not None:
-        expected = _json(record)["server"]
+        publication = _json(record)
+        expected = publication["server"]
         if expected["stages"][stage]["manifestBlockSha256"] != key or expected["vendored"] != grids:
             raise ValueError("Installed builds differ from the requested publication")
+        _check_boats(publication, json.loads(view.read("data/world/boat-pennants.json")))
     registry = json.loads(view.read("data/maps/registry.json"))["maps"]
     shipped = {}
     for name, row in registry.items():
