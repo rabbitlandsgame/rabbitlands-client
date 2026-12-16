@@ -163,6 +163,37 @@ class ScopedInventory(unittest.TestCase):
             self.assertEqual(set(by_path), {first.resolve(), second.resolve()})
             self.assertEqual(by_path[second.resolve()]["roles"], {("normal", "OPAQUE")})
 
+    def test_blended_road_keeps_material_roles_and_its_policy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            maps, manifest, leaf, first, _ = self._tree(Path(temporary))
+            data = json.loads(leaf.read_text())
+            uri, digest = next(iter(data.pop("externalResources").items()))
+            source = leaf.parent / "roads.json"
+            material = tool.glb_json(leaf.with_suffix(".glb"))
+            material["images"][0]["extras"] = {tool.POLICY_DIRECTORY_EXTRA: "."}
+            source.write_text(json.dumps({
+                "styles": [{"material_document": material, "externalResources": {uri: digest}}],
+                tool.POLICY_COLLECTION: {uri: ["."]},
+                "resources": {"coverage-mip0.png": "a" * 64},
+            }))
+            data["roadGround"] = {"metadata": source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+            leaf.write_text(json.dumps(data))
+            found = tool.inventory([maps], manifests=[manifest])
+            self.assertEqual(len(found), 2)
+            record = found[leaf.parent.resolve(), digest]
+            self.assertEqual(record["path"], first.resolve())
+            self.assertEqual(record["roles"], tool.image_roles(material)[0])
+            self.assertEqual(record["maps"], {str(leaf.parent.relative_to(maps))})
+            data["roadGround"]["metadata"] = "../roads.json"
+            leaf.write_text(json.dumps(data))
+            with self.assertRaisesRegex(tool.BuildError, "invalid road metadata reference"):
+                tool.inventory([maps], manifests=[manifest])
+            data["roadGround"]["metadata"] = source.name
+            leaf.write_text(json.dumps(data))
+            source.write_text("{}")
+            with self.assertRaisesRegex(tool.BuildError, "declared SHA256"):
+                tool.inventory([maps], manifests=[manifest])
+
     def test_dependencies_cannot_escape_maps_tree(self):
         with tempfile.TemporaryDirectory() as temporary:
             maps, manifest, leaf, _, _ = self._tree(Path(temporary))

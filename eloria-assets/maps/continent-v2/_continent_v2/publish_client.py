@@ -222,10 +222,28 @@ def territory_resources(out, names):
         chunk_dir = Path(out) / "chunks" / name
         chunk = json.loads((chunk_dir / "world.json").read_text(encoding="utf-8"))
         glb_dir = (chunk_dir / chunk.get("asset", {}).get("glb", "world.glb")).parent
-        for uri, digest in (chunk.get("externalResources") or {}).items():
-            rebased = os.path.relpath(os.path.normpath(glb_dir / uri), Path(out)).replace("\\", "/")
-            if resources.setdefault(rebased, digest) != digest:
-                raise ValueError(f"{rebased}: chunk {name} names sha {digest}, another chunk {resources[rebased]}")
+        inputs = [(glb_dir, chunk.get("externalResources") or {})]
+        # After blending, the retained ground draws the road styles.
+        # Count their textures too, excluding coverage and coefficient fields.
+        if "roadGround" in chunk:
+            road = chunk["roadGround"]
+            if not isinstance(road, dict) or road.get("metadata") != "roads.json":
+                raise ValueError(f"{name}: invalid road metadata reference")
+            metadata = (chunk_dir / "roads.json").read_bytes()
+            if hashlib.sha256(metadata).hexdigest() != road.get("sha256"):
+                raise ValueError(f"{name}: stale road metadata")
+            plan = json.loads(metadata)
+            if not isinstance(plan, dict) or not isinstance(plan.get("styles"), list):
+                raise ValueError(f"{name}: invalid road styles")
+            for style in plan["styles"]:
+                if not isinstance(style, dict) or not isinstance(style.get("externalResources"), dict):
+                    raise ValueError(f"{name}: invalid road material")
+                inputs.append((chunk_dir, style["externalResources"]))
+        for directory, images in inputs:
+            for uri, digest in images.items():
+                rebased = os.path.relpath(os.path.normpath(directory / uri), Path(out)).replace("\\", "/")
+                if resources.setdefault(rebased, digest) != digest:
+                    raise ValueError(f"{rebased}: chunk {name} names sha {digest}, another chunk {resources[rebased]}")
     return dict(sorted(resources.items()))
 
 

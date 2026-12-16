@@ -64,6 +64,35 @@ def test_union_rebased_to_the_territory(tmp_path):
         assert os.path.normpath(out / uri) == os.path.normpath(out / "chunks" / "05_11" / chunk_uri)
 
 
+def test_blended_road_images_are_part_of_the_territory(tmp_path):
+    out = layout(tmp_path)
+    write_chunk(out, "05_11", [])
+    chunk = out / "chunks" / "05_11"
+    digest = "b" * 64
+    images = {CHUNK_URI.format(digest, "png"): digest}
+    roads = chunk / "roads.json"
+    manifest = chunk / "world.json"
+    data = json.loads(manifest.read_bytes())
+
+    def install(styles):
+        roads.write_text(json.dumps({"styles": styles, "resources": {"fields.png": "a" * 64}}))
+        data["roadGround"] = {"metadata": roads.name, "sha256": hashlib.sha256(roads.read_bytes()).hexdigest()}
+        manifest.write_text(json.dumps(data))
+
+    install([{"externalResources": images}] * 2)
+    assert PC.territory_resources(out, ["05_11"]) == {TERRITORY_URI.format(digest, "png"): digest}
+    roads.write_text("{}")
+    with pytest.raises(ValueError, match="stale road metadata"):
+        PC.territory_resources(out, ["05_11"])
+    install([{}])
+    with pytest.raises(ValueError, match="invalid road material"):
+        PC.territory_resources(out, ["05_11"])
+    data["roadGround"]["metadata"] = "../roads.json"
+    manifest.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="invalid road metadata reference"):
+        PC.territory_resources(out, ["05_11"])
+
+
 def test_only_the_named_cells(tmp_path):
     out = layout(tmp_path)
     write_chunk(out, "05_11", [("a" * 64, "png")])
@@ -111,16 +140,16 @@ def test_committed_package_lists_its_cells_images(manifest_path):
 @pytest.mark.parametrize("manifest_path", packages())
 def test_sidecar_tool_plans_the_territory_into_the_pool(manifest_path):
     tool = pytest.importorskip("build_vram_textures")
-    found = tool.inventory([manifest_path.parents[2]])
-    directories = {directory for directory, _ in found}
-    # The cells' own images are planned into the territory's pool. A shared
-    # prototype names its textures relative to the prototype pool, so the
-    # global image pool is reached through them as well; it carries no
-    # sidecars of its own, and the packager says so rather than guessing
-    # (package_client.py passes --skip-dir _shared/images, and the records it
-    # checks read excluded_by_caller). Nothing else may appear.
-    expected = {(manifest_path.parents[2] / "_continent_v2" / "shared-assets").resolve()}
-    images = (manifest_path.parents[3] / "_shared" / "images").resolve()
-    if images.is_dir():
-        expected.add(images)
-    assert directories == expected
+    maps = manifest_path.parents[3]
+    found = tool.inventory([maps], manifests=[manifest_path])
+    # A deduplicated image can live in a different directory from its
+    # sidecar policy. A pooled prototype can also request the same image
+    # under its own policy. Both directories must be available to the client.
+    pools = {(maps / "continent-v2/_continent_v2/shared-assets").resolve(),
+             (maps / "nymara-regions/_continent/shared-assets").resolve()}
+    assert {directory for directory, _ in found} == pools
+    listed = json.loads(manifest_path.read_bytes())["externalResources"]
+    assert {sha for _, sha in found} == set(listed.values())
+    assert {record["path"] for record in found.values()} == {
+        (manifest_path.parent / uri).resolve() for uri in listed
+    }

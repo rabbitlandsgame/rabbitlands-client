@@ -599,6 +599,29 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                 raise BuildError(f"scoped image is missing: {path}")
         return found.setdefault((policy_directory or path.parent, sha), {"path": path, "roles": set(), "maps": set(), "cutoffs": set()})
 
+    def collect(package: str, source: Path, owner: dict, document: dict, resources: dict) -> None:
+        roles = image_roles(document)
+        cutoffs = image_cutoffs(document)
+        by_uri: dict[str, list[int]] = {}
+        for index, image in enumerate(document.get("images", [])):
+            if image.get("uri"): by_uri.setdefault(str(image["uri"]), []).append(index)
+        for uri, sha in resources.items():
+            if not isinstance(sha, str) or len(sha) != 64:
+                continue
+            declared = declared_policy_directories(owner, uri, source, maps_roots)
+            indices = by_uri.get(uri, [])
+            if not indices:
+                for directory in declared: record_for(source.parent / uri, sha, directory)
+            for index in indices:
+                image = document["images"][index]
+                directory = image_policy_directory(image, source, maps_roots)
+                if directory not in declared:
+                    raise BuildError(f"undeclared texture policy in {source}: {uri}")
+                record = record_for(source.parent / uri, sha, directory)
+                record["roles"] |= roles.get(index, set())
+                record["cutoffs"] |= cutoffs.get(index, set())
+                record["maps"].add(package)
+
     for root in maps_roots:
         paths = ([path for path in selected[0] if _containing_root(maps_roots, path.parent) == root]
                  if selected is not None else sorted(root.rglob("world.json")))
@@ -611,6 +634,28 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                 if selected is not None:
                     raise BuildError(f"cannot read scoped manifest {manifest_path}: {error}") from error
                 continue
+            # Road ribbons become fields before shipping. Their glTF
+            # materials still use the sidecar loader, but the chunk GLB no
+            # longer names them. Coverage and coefficient data stay raw.
+            package = str(manifest_path.parent.relative_to(root))
+            if "roadGround" in manifest:
+                road = manifest["roadGround"]
+                if not isinstance(road, dict) or road.get("metadata") != "roads.json":
+                    raise BuildError(f"invalid road metadata reference in {manifest_path}")
+                source = (manifest_path.parent / "roads.json").resolve()
+                _containing_root(maps_roots, source.parent)
+                try:
+                    _check_source_sha(source, road.get("sha256"), image_hashes)
+                    metadata = json.loads(source.read_bytes())
+                except (OSError, ValueError) as error:
+                    raise BuildError(f"cannot read road metadata {source}: {error}") from error
+                if not isinstance(metadata, dict) or not isinstance(metadata.get("styles"), list):
+                    raise BuildError(f"invalid road styles in {source}")
+                for style in metadata["styles"]:
+                    if (not isinstance(style, dict) or not isinstance(style.get("material_document"), dict)
+                            or not isinstance(style.get("externalResources"), dict)):
+                        raise BuildError(f"invalid road material in {source}")
+                    collect(package, source, metadata, style["material_document"], style["externalResources"])
             resources = manifest.get("externalResources") or {}
             if not isinstance(resources, dict) or not resources:
                 continue
@@ -631,27 +676,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                     raise BuildError(f"cannot read scoped GLB {glb}: {error}") from error
                 continue
             manifest_count += 1
-            roles = image_roles(document)
-            cutoffs = image_cutoffs(document)
-            by_uri: dict[str, list[int]] = {}
-            for index, image in enumerate(document.get("images", [])):
-                if image.get("uri"): by_uri.setdefault(str(image["uri"]), []).append(index)
-            for uri, sha in resources.items():
-                if not isinstance(sha, str) or len(sha) != 64:
-                    continue
-                declared = declared_policy_directories(manifest, uri, glb, maps_roots)
-                indices = by_uri.get(uri, [])
-                if not indices:
-                    for directory in declared: record_for(glb.parent / uri, sha, directory)
-                for index in indices:
-                    image = document["images"][index]
-                    directory = image_policy_directory(image, glb, maps_roots)
-                    if directory not in declared:
-                        raise BuildError(f"undeclared texture policy in {glb}: {uri}")
-                    record = record_for(glb.parent / uri, sha, directory)
-                    record["roles"] |= roles.get(index, set())
-                    record["cutoffs"] |= cutoffs.get(index, set())
-                    record["maps"].add(str(manifest_path.parent.relative_to(root)))
+            collect(package, glb, manifest, document, resources)
     # Prototypes (shared_meshes.py) draw the same shared images, and since the
     # prop moved out of the chunk the chunk's GLB no longer names them: without
     # this the roles come back empty and the image loses its sidecar, which is
