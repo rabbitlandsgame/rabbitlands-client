@@ -89,7 +89,15 @@ func _shortcuts(app: Node, main: Control, book: ManufacturingCatalog) -> void:
 	card.erase("recipe_skill")
 	_send(app, card)
 	_expect(not shortcut.visible, "old guides with ambiguous recipes are still accepted")
-	card.control = "inventory"
+	card.merge({"key":"sage", "control":"world", "item":"Sage", "required":2, "count":0,
+		"hint":"Follow the marker to the Sage meadow by Ilyon. Click a plant to gather."}, true)
+	_send(app, card)
+	_expect(shortcut.visible and shortcut.text == "View map" and objective.text == "Gather 2 Sage in the marked meadow."
+		and objective.tooltip_text == card.hint, "the first gathering action fits on the tracker")
+	card.count = 1
+	_send(app, card)
+	_expect(objective.text == "Gather 1 more Sage in the marked meadow.", "count what is still needed")
+	card.merge({"key":"t06_0", "required":1, "count":0, "control":"inventory"}, true)
 	_send(app, card)
 	_expect(shortcut.visible and shortcut.text == "Inventory", "equipment step opens the pack")
 	card.tutorial = "field_dispatch"
@@ -259,8 +267,25 @@ func _run() -> void:
 	_send(app, page)
 	_expect(training._title.text == "Help for the Watchpost" and training._reward.text.contains("100 Potion XP")
 		and training._job.text == "Ask Nash", "show the first job and its own reward")
+	var route := {"event":"isle_rumours", "version":1, "view":"link", "enabled":true, "marked":0, "who":"", "via":""}
+	_send(app, route)
+	var win: Control = main.extension_windows
+	win.toggle_quest_journal()
+	await process_frame
+	_expect(win._invitation_action.text == "Ask Nash" and win._isle_invitation.show_case
+		and win.quest_detail.get_parsed_text().contains(page.opening.reward)
+		and win.quest_detail.get_parsed_text().contains("Ilyon") and win._draw_rumour.visible,
+		"first journal offers the kit, its live rewards and a different adventure")
+	_send(app, route.merged({"marked":145, "who":"Ostrid Hollin", "via":"Ostrid Hollin"}, true))
+	_expect(not win._isle_invitation.show_case and win._invitation_action.text == "View map"
+		and win.quest_detail.get_parsed_text().contains("Ostrid Hollin"),
+		"a deliberately marked adventure wins over the first job")
+	_send(app, route)
 	page.opening.status = "skipped"
 	_send(app, page)
+	_expect(not win._invitation_action.visible and not win._isle_invitation.show_case,
+		"skipping leaves the first job out of the way")
+	win.quest_panel.hide()
 	_expect(training._objective.text.contains("skipped"), "skipped work has a way back")
 	page.opening.status = "active"
 	app.set("lantern_tutorial", {"active":true, "tutorial":"watchpost", "title":"Gather fresh Sage",
@@ -271,6 +296,20 @@ func _run() -> void:
 	_expect(training._job.text == "Show guide" and training._objective.text.contains("2 Sage"), "live opening hint")
 	training._job.pressed.emit()
 	_expect(main.lantern_guide.is_quest_tracked() and not main.stats_panel.visible, "restore the opening guide locally")
+	app.quest_journal.append({"title":"Help for the Watchpost", "objective":"Gather 2 Sage by the gate.",
+		"location":"Landfall", "current":1, "target":4, "ready":false})
+	app.state_changed.emit(&"quest_journal")
+	win.toggle_quest_journal()
+	await process_frame
+	_expect(win.quest_list.custom_minimum_size.y < 60 and win.quest_detail.get_parsed_text().contains(page.opening.reward)
+		and not win._isle_invitation.visible, "a single active job makes room for directions and pay")
+	for i in 9:
+		app.quest_journal.append({"title":"Story %d" % i, "objective":"Ask at the quay."})
+	app.state_changed.emit(&"quest_journal")
+	_expect(win.quest_list.custom_minimum_size.y >= 64, "the list grows for a full journal")
+	win.quest_panel.hide()
+	app.quest_journal.clear()
+	app.state_changed.emit(&"quest_journal")
 	main.call("_show_training", "tailoring")
 	page.erase("opening")
 	for mode in ["away", "open"]:
@@ -278,6 +317,15 @@ func _run() -> void:
 		_send(app, page)
 		_expect(not training._job.visible and not training._reward.visible and training._tip.text == "Spin Cotton",
 			"no stale offer in " + mode)
+	main.stats_panel.hide()
+	win.toggle_quest_journal()
+	await process_frame
+	_expect(win._invitation_action.visible and win._invitation_action.text == "Train a skill",
+		"an empty journal leads to training after the watchpost")
+	win._invitation_action.pressed.emit()
+	await process_frame
+	_expect(training.is_visible_in_tree() and training.selected == "tailoring" and not win.quest_panel.visible,
+		"Training returns to the selected skill without choosing a job")
 	main.stats_panel.hide()
 	_shortcuts(app, main, book)
 	app.call("_on_connection_state_changed", "disconnected")

@@ -118,6 +118,15 @@ func _run() -> void:
 	await create_timer(state.MAP_MARKER_REFRESH_GRACE + 0.1).timeout
 	_expect(not markers.has(560) and markers.has(520), "clearing a story at a riddle leaves other beacons alone")
 
+	for guide_id in [534, 535, 536, 537]:
+		state.call("_on_packet", 90, _marker(guide_id, 7, 7))
+		_expect(not markers[guide_id].has_node("Pin"), "a training pin uses one fixed-size glyph")
+		for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
+			_expect(view.any(func(mark: Dictionary) -> bool: return mark.get("glyph") == "!" \
+				and mark.get("label") == "Protect the runner"), "training labels on both maps")
+		state.call("_on_packet", 91, PackedByteArray([guide_id & 255, guide_id >> 8]))
+		await create_timer(state.MAP_MARKER_REFRESH_GRACE + 0.1).timeout
+
 	# Refreshes preserve particles and can retarget before the new actor spawns.
 	state.call("_on_packet", 90, _marker(520, 8, 9, 60001))
 	_expect(marker.server_tile == Vector2i(8, 9) and _same_horizontal(marker.global_position, adapter.tile_center(8, 9)),

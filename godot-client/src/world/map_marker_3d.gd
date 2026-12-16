@@ -15,6 +15,8 @@ const MAP_MARKER_LAYER := 4
 ## be shown. Riddles and quarry grounds have no marker.
 const STORY_ID := 560
 const RUMOUR_ID := 561
+## Signed Ashore, Watchpost, Nash, field dispatch, tracked story and rumour.
+const QUEST_PINS := [534, 535, 536, 537, STORY_ID, RUMOUR_ID]
 const RUMOUR_SYMBOL := "✦"
 const RUMOUR_COLOUR := Color("83efe0")
 const MARKER_COLOUR := Color(0.98, 0.78, 0.22)
@@ -43,15 +45,15 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	if _world_label == null:
 		_build_world_visual()
 	# Tracked stories use the fixed-size quest glyph at every map zoom.
-	if draw_map_pin and marker_id not in [STORY_ID, RUMOUR_ID] and not has_node("Pin"):
+	if draw_map_pin and marker_id not in QUEST_PINS and not has_node("Pin"):
 		_build_map_pin()
-	var symbol := "!  " if marker_id == STORY_ID else RUMOUR_SYMBOL + "  " if marker_id == RUMOUR_ID else ""
+	var symbol := RUMOUR_SYMBOL + "  " if marker_id == RUMOUR_ID else "!  " if marker_id in QUEST_PINS else ""
 	_world_label.text = symbol + (label if not label.is_empty() else "Marker")
 
 ## Once the player reaches a story, leave the glow at their feet and
 ## give the NPC, character bars and any local scenery the space above it.
 func clear_nearby_label(viewer: Vector3, unit: float) -> void:
-	if marker_id != STORY_ID and marker_id != RUMOUR_ID:
+	if marker_id not in QUEST_PINS:
 		return
 	var distance := viewer - global_position
 	distance.y = 0.0

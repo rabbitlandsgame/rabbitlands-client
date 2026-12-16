@@ -9,6 +9,8 @@ const ContractsBoard := preload("res://src/ui/contracts_board.gd")
 const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
 signal quest_emote_requested(gesture: String)
+const QuestWalk := preload("res://src/world/quest_conversation.gd")
+signal journal_training_requested(walk_to: int)
 var contracts_board: Control
 ## The nine Eloria extension windows, built here rather than in main.gd.
 ##
@@ -109,8 +111,11 @@ var quest_active_button: Button
 var button_run_link: Button
 var quest_notes_button: Button
 var rumour_button: Button
-var _isle_invitation: Control
+var _isle_invitation: Rumours.Coast
+var _invitation_title: Label
 var _draw_rumour: Button
+var _invitation_action: Button
+var _offer_walk := -1
 var rumours: Rumours
 var _reading_notes := ""
 var quest_done_button: Button
@@ -373,6 +378,9 @@ func close_all() -> void:
 		pass
 
 func toggle_quest_journal() -> void:
+	# Nearby jobs and training can change while the journal is packed away.
+	if not quest_panel.visible and not _quest_showing_archive:
+		_sync_quests()
 	_toggle(quest_panel)
 
 func toggle_mail() -> void:
@@ -468,6 +476,9 @@ func _on_state_changed(path: StringName) -> void:
 		&"achievements_catalog":
 			_sync_achievements()
 			_sync_quest_record()
+		&"skill_training":
+			if quest_panel.visible and not _quest_showing_archive:
+				_sync_quests()
 		&"quest_offers", &"quest_handins":
 			# Only the empty journal names who has work, and only while open.
 			if quest_panel.visible and _quest_entries.is_empty() and not _quest_showing_archive:
@@ -714,6 +725,11 @@ func _sync_quests() -> void:
 	_sync_tracked_quest()
 	_show_quest(index)
 
+func _first_job_offered() -> bool:
+	return AppState.skill_training.get("opening", {}).get("status") == "offered" \
+		and not int(AppState.rumour_link.get("marked", 0)) and AppState.quest_handin_actors.is_empty()
+
+
 ## What the journal says with nothing in it: who in view has work, by name,
 ## or the plain "No active quests." when nobody does. The lists are the
 ## server's own (the "!" and "?" over people's heads).
@@ -722,6 +738,14 @@ func _quest_empty_text() -> String:
 	var offering := _quest_people(AppState.quest_offer_actors, AppState.quest_handin_actors)
 	if rumour_button.visible:
 		var link: Dictionary = AppState.rumour_link
+		if _first_job_offered():
+			var pay := str(AppState.skill_training.opening.reward).replace("[", "[lb]")
+			if get_viewport_rect().size.y < 590.0:
+				return ("[center]Help [b]Nash[/b] make Ilyon a Bandage.\n"
+					+ "[color=#bce5ad]%s[/color][/center]" % pay)
+			return ("[center][b]Ilyon says he slipped.[/b]\nWhat left four long scratches on his case?\n\n"
+				+ "Ask [b]Nash[/b] by the beacon for a kit. Gather Sage and make a Bandage for Ilyon.\n\n"
+				+ "[color=#bce5ad]%s[/color][/center]" % pay)
 		var hints: Array[String] = []
 		if int(link.get("marked", 0)) > 0:
 			var where := "Talk to %s." % str(link.who) if link.via == link.who else str(link.via)
@@ -850,9 +874,11 @@ func _fit_quest_journal() -> void:
 		minf(QUEST_JOURNAL_SIZE.y, available.y - 24.0))
 	var short := wanted.y < QUEST_JOURNAL_SIZE.y
 	# The list and the page share what height there is; both scroll.
-	quest_list.custom_minimum_size.y = clampf(wanted.y * 0.16, 64.0, 170.0) if short else 170.0
+	_fit_quest_list()
 	_quest_record_heading.visible = not short and _reading_notes.is_empty() and not _isle_invitation.visible
 	_isle_invitation.custom_minimum_size.y = 76 if short else 116
+	if _isle_invitation.visible and _first_job_offered():
+		quest_detail.text = _quest_empty_text()
 	rumours.fit(wanted.y < 565.0)
 	_window_body(quest_panel).add_theme_constant_override("separation", 6 if short else 10)
 	(quest_panel.get_node("Body/QuestColumns") as VBoxContainer).add_theme_constant_override("separation", 6 if short else 10)
@@ -867,9 +893,33 @@ func _sync_quest_count() -> void:
 		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
 
 
+func _fit_quest_list() -> void:
+	# Leave room for the objective when there are only one or two stories.
+	# A longer list keeps its own scroll, including in a short window.
+	var height := get_viewport_rect().size.y - 24.0
+	var cap := clampf(height * 0.16, 64.0, 170.0) if height < QUEST_JOURNAL_SIZE.y else 170.0
+	quest_list.custom_minimum_size.y = minf(cap, 20.0 + 26.0 * quest_list.item_count)
+
+
 func _quest_page_space() -> void:
+	_fit_quest_list()
 	var invite := rumour_button.visible and not _quest_showing_archive and _quest_entries.is_empty()
 	var list_needed := not invite and _reading_notes.is_empty()
+	# The offer, a route and an open Training page can change while the
+	# journal is already empty. Update the invitation before skipping layout.
+	var first := invite and _first_job_offered()
+	var marked := invite and int(AppState.rumour_link.get("marked", 0)) > 0
+	_isle_invitation.show_case = first
+	_invitation_title.text = "Help for the\nWatchpost" if first else "Stories from\nthe isles"
+	_invitation_action.visible = invite and (first or marked or AppState.skill_training.get("mode") == "open")
+	if _invitation_action.visible:
+		_offer_walk = QuestWalk.nash_on_plaza() if first else -1
+		_invitation_action.text = ("View map" if marked else "Walk to Nash" if _offer_walk >= 0
+			else "Ask Nash" if first else "Train a skill")
+		_invitation_action.tooltip_text = ("See the route marked by the star." if marked
+			else "Walk to Nash and hear his offer." if _offer_walk >= 0
+			else "Hear the offer nearby or mark Nash on your map." if first
+			else "See the jobs and practice available for each skill.")
 	if _isle_invitation.visible == invite and quest_list.visible == list_needed:
 		return
 	_isle_invitation.visible = invite
@@ -1335,6 +1385,9 @@ func _show_quest(index: int) -> void:
 		"",
 		"[font_size=11][color={quest_heading}][b]LOCATION[/b][/color][/font_size]",
 		"%s" % str(entry.get("location", "unknown"))]
+	var opening: Dictionary = AppState.skill_training.get("opening", {})
+	if entry.get("title") == "Help for the Watchpost" and opening.get("status") == "active":
+		lines.insert(3, "[color=#bce5ad]%s at hand-in[/color]" % str(opening.reward).replace("[", "[lb]"))
 	if bool(entry.get("ready", false)):
 		lines.append("\n[color={quest_ready}][b]%s[/b][/color]"
 			% tr("ELORIA_QUEST_READY"))
@@ -3051,6 +3104,7 @@ func _build() -> void:
 	_isle_invitation.hide()
 	quest_columns.add_child(_isle_invitation)
 	var invitation := Label.new()
+	_invitation_title = invitation
 	invitation.text = "Stories from\nthe isles"
 	invitation.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	invitation.add_theme_color_override("font_color", Color("ffda83"))
@@ -3100,9 +3154,19 @@ func _build() -> void:
 	_draw_rumour.text = "Surprise me"
 	_draw_rumour.tooltip_text = "Read a random rumour without taking a job."
 	_draw_rumour.hide()
-	_style_quest_button(_draw_rumour, true)
+	_style_quest_button(_draw_rumour, false)
 	_draw_rumour.pressed.connect(_toggle_rumours.bind(true))
 	quest_actions.add_child(_draw_rumour)
+	_invitation_action = Button.new()
+	_invitation_action.name = "InvitationAction"
+	_invitation_action.hide()
+	_style_quest_button(_invitation_action, true)
+	_invitation_action.pressed.connect(func() -> void:
+		if int(AppState.rumour_link.get("marked", 0)):
+			rumours.map_requested.emit()
+		else:
+			journal_training_requested.emit(_offer_walk))
+	quest_actions.add_child(_invitation_action)
 	quest_notes_button = Button.new()
 	quest_notes_button.name = "QuestFieldNotes"
 	quest_notes_button.hide()

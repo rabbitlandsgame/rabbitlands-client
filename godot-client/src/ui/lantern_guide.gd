@@ -391,6 +391,13 @@ func _refresh() -> void:
 	var standard := TrackerSummary.guide(state)
 	if (field or watchpost) and not bool(state.get("paused", false)):
 		match str(state.get("control", "")):
+			"world":
+				if watchpost and state.get("key") == "sage" and needed > int(state.get("count", 0)):
+					var left := needed - int(state.get("count", 0))
+					standard.objective = "Gather %d%s Sage in the marked meadow." % [
+						left, " more" if left < needed else ""]
+					standard.shortcut = "View map"
+					standard.shortcut_tip = "Find the Sage meadow by Ilyon's post."
 			"manufacture":
 				if state.has("recipe_skill") and not str(state.get("item", "")).is_empty():
 					standard.shortcut = "Open recipe"

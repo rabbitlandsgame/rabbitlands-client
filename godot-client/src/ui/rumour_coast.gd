@@ -12,6 +12,11 @@ const GOLD := Color("ffe39c")
 const DARK := Color("121b29")
 var seed_id := 0
 var coast := 0
+var show_case := false:
+	set(value):
+		if show_case != value:
+			show_case = value
+			queue_redraw()
 
 
 func set_isle(story: int, evening: bool) -> void:
@@ -104,7 +109,41 @@ func _draw() -> void:
 	var edge := Color(DARK,0.0)
 	draw_polygon(PackedVector2Array([Vector2(72,0),Vector2(254,0),Vector2(254,108),Vector2(72,108)]),
 		PackedColorArray([DARK,edge,edge,DARK]))
+	if show_case:
+		_dispatch_case()
 	draw_line(Vector2(0,107),Vector2(428,107),Color("bb8744"),2)
+
+
+## Four scores on a worn leather dispatch case, the first clue on the plaza.
+func _dispatch_case() -> void:
+	var edge := Color("48241c")
+	var leather := Color("99412b")
+	var rim := Color("d57839")
+	var brass := Color("e3a249")
+	_shape([Vector2(145,108),Vector2(182,88),Vector2(223,85),Vector2(257,108)], DARK)
+	# Handle, concertina sides and flap.
+	_shape([Vector2(182,47),Vector2(185,29),Vector2(211,25),Vector2(219,44),
+		Vector2(211,44),Vector2(207,33),Vector2(192,35),Vector2(191,47)], edge)
+	draw_polyline(PackedVector2Array([Vector2(184,40),Vector2(186,30),Vector2(210,26),Vector2(215,37)]),rim,2,true)
+	_shape([Vector2(151,47),Vector2(246,35),Vector2(256,89),Vector2(164,103)],DARK)
+	_shape([Vector2(154,47),Vector2(241,37),Vector2(254,87),Vector2(166,100)],edge)
+	_shape([Vector2(164,51),Vector2(244,38),Vector2(253,86),Vector2(172,98)],leather)
+	_shape([Vector2(156,48),Vector2(244,36),Vector2(248,61),Vector2(234,72),
+		Vector2(184,79),Vector2(169,74)],edge)
+	_shape([Vector2(155,47),Vector2(243,36),Vector2(247,57),Vector2(232,68),
+		Vector2(183,75),Vector2(169,70)],Color("bf6237"))
+	draw_line(Vector2(156,47), Vector2(242,36), Color("ffc172"), 2, true)
+	_shape([Vector2(182,44),Vector2(194,43),Vector2(200,82),Vector2(188,84)],edge)
+	draw_rect(Rect2(187,67,13,11),brass)
+	draw_rect(Rect2(190,69,7,7),edge)
+	draw_circle(Vector2(193,71),2,GOLD)
+	for i in 4:
+		var a := Vector2(212+8*i,45+i%2*2)
+		var b := a + Vector2(-12,35-i%2*4)
+		draw_line(a+Vector2.RIGHT,b+Vector2.RIGHT,Color("f4be79"),3,true)
+		_shape([a, a+Vector2(-3,15), b, a+Vector2(-8,14)],DARK)
+	for nail in [Vector2(171,53),Vector2(237,44),Vector2(176,92),Vector2(247,82)]:
+		draw_circle(nail,1.7,brass)
 
 
 func _house(p: Vector2, wall: Color) -> void:

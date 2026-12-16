@@ -127,6 +127,8 @@ const DOOR_REACH_TILES := 7
 const DOOR_APPROACH_SLACK_TILES := 6
 const DOOR_APPROACH_TIMEOUT_MSEC := 20000
 var _door_approach: Dictionary = {}
+const QuestWalk := preload("res://src/world/quest_conversation.gd")
+var _quest_walk := QuestWalk.new()
 @onready var quest_trail := preload("res://src/world/quest_trail_3d.gd").new()
 @onready var beacon_moth := preload("res://src/world/beacon_moth_3d.gd").new()
 
@@ -1756,6 +1758,8 @@ func _ready() -> void:
 	add_child(world_park)
 	world_park.configure(map_registry)
 	if OS.has_feature("web"): world_park.budget_bytes = mini(world_park.budget_bytes, 512 * 1024 * 1024)
+	_quest_walk.locked = func() -> bool: return _movement_locked(false)
+	add_child(_quest_walk)
 	Network.movement_requested.connect(_on_door_movement_requested)
 	Network.coordinate_route_cancelled.connect(func() -> void:
 		exterior_stream.pending_walk.clear()
@@ -1865,6 +1869,22 @@ func _ready() -> void:
 	extension_windows = ExtensionWindowsScript.new()
 	game_view.add_child(extension_windows)
 	extension_windows.configure(item_atlas, lantern_guide)
+	extension_windows.journal_training_requested.connect(func(walk_to: int) -> void:
+		if _training == null or _world_input_blocked() or bool(AppState.trade.get("open", false)) \
+				or bool(AppState.storage.get("open", false)):
+			return
+		if AppState.skill_training.get("opening", {}).get("status") == "offered":
+			# The same in-person offer as Training. No automatic acceptance.
+			var walking := walk_to >= 0 and walk_to == QuestWalk.nash_on_plaza() and _quest_walk.begin(walk_to)
+			if not walking and Network.send_chat("#tutorial train") != OK:
+				AppState.append_local_message("Could not reach Nash. Reconnect and try again.")
+				return
+		elif AppState.skill_training.get("mode") == "open":
+			_show_training(_training.selected)
+		else:
+			return
+		extension_windows.quest_panel.hide()
+		_sync_hud_button_states(true))
 	extension_windows.quest_emote_requested.connect(func(gesture: String) -> void:
 		if not _world_input_blocked():
 			emotes_window.perform_emote(gesture))
@@ -2757,6 +2777,7 @@ func _update_keyboard_movement() -> void:
 func _update_keyboard_intent(direction: Vector2i, run: bool, now: int) -> void:
 	if direction != Vector2i.ZERO:
 		_door_approach.clear()
+		_quest_walk.cancel()
 	if _keyboard_moving and _keyboard_intent_epoch == Network.move_intent_epoch \
 			and direction == _keyboard_direction and run == _keyboard_running \
 			and now < _keyboard_refresh_msec:
@@ -6826,7 +6847,7 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 				if trade_error != OK:
 					push_warning("TRADE_WITH failed: " + error_string(trade_error))
 			"talk":
-				if _try_rescue_conversation(picked_actor_id):
+				if _try_rescue_conversation(picked_actor_id) or _quest_walk.begin(picked_actor_id, event.shift_pressed):
 					return
 				var touch_error: Error = Network.touch_actor(picked_actor_id)
 				if touch_error != OK:
@@ -13289,7 +13310,7 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			continue
 		if not _within_minimap_reach(marker.global_position):
 			continue
-		if marker.marker_id in [MapMarker3D.STORY_ID, MapMarker3D.RUMOUR_ID]:
+		if marker.marker_id in MapMarker3D.QUEST_PINS:
 			marks.append(_quest_destination_mark(marker.global_position, marker.label, marker.marker_id))
 			continue
 		marks.append({"position": marker.global_position, "type": &"marker",
@@ -14764,6 +14785,10 @@ func _on_guide_shortcut() -> void:
 			or guide.get("tutorial") not in ["watchpost", "field_dispatch"]:
 		return
 	match str(guide.get("control", "")):
+		"world":
+			if guide.get("tutorial") == "watchpost" and guide.get("key") == "sage" \
+					and not full_map.visible and not _map_input_blocked():
+				_on_map_button_pressed()
 		"inventory":
 			if not inventory_panel.visible:
 				_on_inventory_button_pressed()
@@ -20444,7 +20469,7 @@ func _sync_map_marker_list() -> void:
 		if count > 0: map_marker_list.add_text("\n")
 		var rumour := pin.marker_id == MapMarker3D.RUMOUR_ID
 		map_marker_list.push_color(MapMarker3D.RUMOUR_COLOUR if rumour else Color("fac638"))
-		map_marker_list.add_text(MapMarker3D.RUMOUR_SYMBOL + "  " if rumour else "!  " if pin.marker_id == MapMarker3D.STORY_ID else "◆ ")
+		map_marker_list.add_text(MapMarker3D.RUMOUR_SYMBOL + "  " if rumour else "!  " if pin.marker_id in MapMarker3D.QUEST_PINS else "◆ ")
 		map_marker_list.pop()
 		map_marker_list.push_color(TextColors.color("map_server"))
 		map_marker_list.add_text("%s  (%d, %d)" % [
@@ -20496,7 +20521,7 @@ func _current_map_markers() -> Array[Dictionary]:
 			var node: Variant = map_marker_nodes.get(int(marker.marker_id))
 			if is_instance_valid(node):
 				projected["position"] = (node as MapMarker3D).global_position
-			if int(marker.marker_id) in [MapMarker3D.STORY_ID, MapMarker3D.RUMOUR_ID]:
+			if int(marker.marker_id) in MapMarker3D.QUEST_PINS:
 				var point: Vector3 = projected.get("position", adapter.tile_center(int(marker.x), int(marker.y)))
 				projected.merge(_quest_destination_mark(point, str(marker.label), int(marker.marker_id)), true)
 			markers.append(projected)

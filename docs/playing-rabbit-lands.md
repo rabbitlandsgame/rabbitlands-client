@@ -3,6 +3,10 @@
 ## Your first job in Landfall
 
 Talk to **Nash** by the beacon and take the field kit for **Help for the Watchpost**.
+You can also open **Quests** and choose **Walk to Nash** on the plaza.
+**Ask Nash** opens his offer within talking distance or marks him on your map
+from farther away. When you finish, **Train a skill** in an empty journal
+takes you to the jobs in **Statistics → Training**.
 Equip your starting weapon and follow the guide to the meadow by Ilyon's gate.
 Pick two Sage. In **Mixing**, choose **Potion** and make a Bandage with the Sage,
 one Cloth Roll and your Mortar and Pestle. Give it to Gate Warden Ilyon.
@@ -86,6 +90,10 @@ crossings. Use **View map** to check the route or **Clear** to remove it.
 Your tracked quest stays put. You start the story and any timer when you
 accept the offer in person. The rumour star goes away when you take the job,
 leave the isles or sign out.
+
+Click a nearby person with a quest or a marked question to walk up and
+talk. A new movement order cancels the conversation. You still choose
+what to say when you arrive.
 
 Track a story in **Quests**. Look for its gold **!** and name on the map.
 When the trail turns into a riddle, follow the clues. For example, Marta Quell
