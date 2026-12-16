@@ -523,9 +523,11 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb" id="bn_kit_harbour_banner_1"]
 
 
-[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-market-canopy-1.glb" id="trail_ext00"]
-[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb" id="trail_ext01"]
-[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb" id="trail_ext02"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-terracotta-pots-1.glb" id="trail_ext00"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fish-trap-basket-1.glb" id="trail_ext01"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb" id="trail_ext02"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-market-canopy-1.glb" id="trail_ext03"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb" id="trail_ext04"]
 
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
@@ -1197,10 +1199,10 @@ source_material = SubResource("bn_support_surface_material")
 [sub_resource type="Curve3D" id="trail_lightkeepers_walk"]
 resource_local_to_scene = true
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 21.0, 2.5, 151.0, 0, 0, 0, 0, 0, 0, 22.20962, 2.5, 150.73237, 0, 0, 0, 0, 0, 0, 23.4238, 2.5, 150.47362, 0, 0, 0, 0, 0, 0, 24.64708, 2.5, 150.23263, 0, 0, 0, 0, 0, 0, 25.884, 2.5, 150.01828, 0, 0, 0, 0, 0, 0, 27.1373, 2.5, 149.84054, 0, 0, 0, 0, 0, 0, 28.39999, 2.5, 149.7151, 0, 0, 0, 0, 0, 0, 29.66191, 2.5, 149.65957, 0, 0, 0, 0, 0, 0, 30.91286, 2.5, 149.69155, 0, 0, 0, 0, 0, 0, 32.14269, 2.5, 149.82862, 0, 0, 0, 0, 0, 0, 33.34126, 2.5, 150.08825, 0, 0, 0, 0, 0, 0, 34.50266, 2.5, 150.47674, 0, 0, 0, 0, 0, 0, 35.62834, 2.5, 150.98073, 0, 0, 0, 0, 0, 0, 36.72052, 2.5, 151.58495, 0, 0, 0, 0, 0, 0, 37.78138, 2.5, 152.27407, 0, 0, 0, 0, 0, 0, 38.81314, 2.5, 153.03279, 0, 0, 0, 0, 0, 0, 39.81799, 2.5, 153.84581, 0, 0, 0, 0, 0, 0, 40.79885, 2.5, 154.69719, 0, 0, 0, 0, 0, 0, 41.76351, 2.5, 155.56653, 0, 0, 0, 0, 0, 0, 42.72188, 2.5, 156.4315, 0, 0, 0, 0, 0, 0, 43.68389, 2.5, 157.26979, 0, 0, 0, 0, 0, 0, 44.65943, 2.5, 158.05907, 0, 0, 0, 0, 0, 0, 45.65844, 2.5, 158.77702, 0, 0, 0, 0, 0, 0, 46.69082, 2.5, 159.40132, 0, 0, 0, 0, 0, 0, 47.76649, 2.5, 159.90963, 0, 0, 0, 0, 0, 0, 48.89385, 2.5, 160.28375, 0, 0, 0, 0, 0, 0, 50.06977, 2.5, 160.5368, 0, 0, 0, 0, 0, 0, 51.28578, 2.5, 160.69644, 0, 0, 0, 0, 0, 0, 52.53336, 2.5, 160.79038, 0, 0, 0, 0, 0, 0, 53.80401, 2.5, 160.84636, 0, 0, 0, 0, 0, 0, 55.08923, 2.5, 160.89209, 0, 0, 0, 0, 0, 0, 56.38051, 2.5, 160.95531, 0, 0, 0, 0, 0, 0, 57.66925, 2.5, 161.06334, 0, 0, 0, 0, 0, 0, 58.94476, 2.5, 161.23555, 0, 0, 0, 0, 0, 0, 60.19441, 2.5, 161.48367, 0, 0, 0, 0, 0, 0, 61.40547, 2.5, 161.81916, 0, 0, 0, 0, 0, 0, 62.56522, 2.5, 162.25347, 0, 0, 0, 0, 0, 0, 63.66093, 2.5, 162.79806, 0, 0, 0, 0, 0, 0, 64.68127, 2.5, 163.46264, 0, 0, 0, 0, 0, 0, 65.63052, 2.5, 164.23752, 0, 0, 0, 0, 0, 0, 66.52276, 2.5, 165.1008, 0, 0, 0, 0, 0, 0, 67.37226, 2.5, 166.03037, 0, 0, 0, 0, 0, 0, 68.19325, 2.5, 167.00413, 0, 0, 0, 0, 0, 0, 69.0, 2.5, 168.0),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 4.5, 2.5, 143.5, 0, 0, 0, 0, 0, 0, 5.73802, 2.5, 143.7616, 0, 0, 0, 0, 0, 0, 6.90912, 2.5, 144.1575, 0, 0, 0, 0, 0, 0, 7.96438, 2.5, 144.78658, 0, 0, 0, 0, 0, 0, 8.94703, 2.5, 145.56631, 0, 0, 0, 0, 0, 0, 9.92972, 2.5, 146.35626, 0, 0, 0, 0, 0, 0, 10.97819, 2.5, 147.02932, 0, 0, 0, 0, 0, 0, 12.09485, 2.5, 147.58053, 0, 0, 0, 0, 0, 0, 13.24804, 2.5, 148.07062, 0, 0, 0, 0, 0, 0, 14.40696, 2.5, 148.55773, 0, 0, 0, 0, 0, 0, 15.56571, 2.5, 149.03439, 0, 0, 0, 0, 0, 0, 16.74172, 2.5, 149.43154, 0, 0, 0, 0, 0, 0, 17.95082, 2.5, 149.68672, 0, 0, 0, 0, 0, 0, 19.18964, 2.5, 149.80763, 0, 0, 0, 0, 0, 0, 20.4458, 2.5, 149.83488, 0, 0, 0, 0, 0, 0, 21.70684, 2.5, 149.80922, 0, 0, 0, 0, 0, 0, 22.96156, 2.5, 149.76887, 0, 0, 0, 0, 0, 0, 24.20879, 2.5, 149.73094, 0, 0, 0, 0, 0, 0, 25.45231, 2.5, 149.70219, 0, 0, 0, 0, 0, 0, 26.69596, 2.5, 149.68929, 0, 0, 0, 0, 0, 0, 27.94355, 2.5, 149.69893, 0, 0, 0, 0, 0, 0, 29.19708, 2.5, 149.73934, 0, 0, 0, 0, 0, 0, 30.45018, 2.5, 149.82598, 0, 0, 0, 0, 0, 0, 31.69411, 2.5, 149.97635, 0, 0, 0, 0, 0, 0, 32.92012, 2.5, 150.20794, 0, 0, 0, 0, 0, 0, 34.11944, 2.5, 150.53827, 0, 0, 0, 0, 0, 0, 35.2846, 2.5, 150.97825, 0, 0, 0, 0, 0, 0, 36.41183, 2.5, 151.51927, 0, 0, 0, 0, 0, 0, 37.49806, 2.5, 152.14915, 0, 0, 0, 0, 0, 0, 38.54023, 2.5, 152.85568, 0, 0, 0, 0, 0, 0, 39.53618, 2.5, 153.62578, 0, 0, 0, 0, 0, 0, 40.50136, 2.5, 154.42958, 0, 0, 0, 0, 0, 0, 41.46686, 2.5, 155.22221, 0, 0, 0, 0, 0, 0, 42.46433, 2.5, 155.95831, 0, 0, 0, 0, 0, 0, 43.52443, 2.5, 156.59371, 0, 0, 0, 0, 0, 0, 44.65399, 2.5, 157.11412, 0, 0, 0, 0, 0, 0, 45.83507, 2.5, 157.53627, 0, 0, 0, 0, 0, 0, 47.04856, 2.5, 157.8783, 0, 0, 0, 0, 0, 0, 48.27541, 2.5, 158.15837, 0, 0, 0, 0, 0, 0, 49.50252, 2.5, 158.39494, 0, 0, 0, 0, 0, 0, 50.72921, 2.5, 158.6071, 0, 0, 0, 0, 0, 0, 51.95633, 2.5, 158.81401, 0, 0, 0, 0, 0, 0, 53.18475, 2.5, 159.03483, 0, 0, 0, 0, 0, 0, 54.41228, 2.5, 159.28774, 0, 0, 0, 0, 0, 0, 55.62892, 2.5, 159.58833, 0, 0, 0, 0, 0, 0, 56.82345, 2.5, 159.95183, 0, 0, 0, 0, 0, 0, 57.98463, 2.5, 160.39345, 0, 0, 0, 0, 0, 0, 59.10542, 2.5, 160.92175, 0, 0, 0, 0, 0, 0, 60.19615, 2.5, 161.51773, 0, 0, 0, 0, 0, 0, 61.2717, 2.5, 162.15517, 0, 0, 0, 0, 0, 0, 62.34694, 2.5, 162.80787, 0, 0, 0, 0, 0, 0, 63.43097, 2.5, 163.45682, 0, 0, 0, 0, 0, 0, 64.49757, 2.5, 164.12729, 0, 0, 0, 0, 0, 0, 65.50707, 2.5, 164.86133, 0, 0, 0, 0, 0, 0, 66.41976, 2.5, 165.70105, 0, 0, 0, 0, 0, 0, 67.19636, 2.5, 166.68172, 0, 0, 0, 0, 0, 0, 67.8007, 2.5, 167.78566, 0, 0, 0, 0, 0, 0, 68.19884, 2.5, 168.97048, 0, 0, 0, 0, 0, 0, 68.411, 2.5, 170.19914, 0, 0, 0, 0, 0, 0, 68.54696, 2.5, 171.44379, 0, 0, 0, 0, 0, 0, 68.70425, 2.5, 172.68284, 0, 0, 0, 0, 0, 0, 68.95002, 2.5, 173.90254, 0, 0, 0, 0, 0, 0, 69.3, 2.5, 175.1),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 44
+point_count = 63
 
 [node name="greenlight" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
@@ -1245,8 +1247,8 @@ properties = {
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 4.036
-point_widths = PackedFloat32Array(0.615, 2.113, 2.995, 3.709, 3.859, 4.11, 4.25, 4.136, 3.845, 3.609, 3.658, 3.955, 4.234, 4.301, 4.233, 4.245, 4.391, 4.482, 4.321, 3.962, 3.684, 3.689, 3.89, 4.04, 4.032, 4.011, 4.163, 4.445, 4.604, 4.46, 4.123, 3.877, 3.864, 3.95, 3.931, 3.802, 3.775, 4.004, 4.365, 4.571, 4.48, 4.241, 4.105, 4.126)
+default_width = 4.528
+point_widths = PackedFloat32Array(3.25, 3.354, 3.458, 3.5, 3.5, 3.5, 3.5, 3.598, 3.698, 3.914, 4.132, 4.351, 4.405, 4.411, 4.417, 4.424, 4.43, 4.436, 4.442, 4.448, 4.466, 4.486, 4.507, 4.528, 4.549, 4.57, 4.59, 4.611, 4.632, 4.645, 4.61, 4.574, 4.538, 4.503, 4.467, 4.456, 4.469, 4.481, 4.494, 4.506, 4.519, 4.531, 4.544, 4.55, 4.55, 4.55, 4.55, 4.55, 4.55, 4.566, 4.762, 4.958, 5.154, 5.35, 5.546, 5.761, 5.998, 6.235, 6.472, 6.709, 6.946, 7.183, 7.42)
 surface = SubResource("s0_Resource_0vuwl")
 
 [node name="Rivers" type="Node3D" parent="."]
@@ -1261,10 +1263,520 @@ surface = SubResource("s0_Resource_0vuwl")
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
 
-[node name="greenlight-quay-market-market-canopy-1-01" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-harbour-sundries-net-drying-frame-1-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-market-canopy-1-01"
-node_name = "Authored_greenlight_quay_market_market_canopy_1_01"
+asset_id = "greenlight-harbour-sundries-net-drying-frame-1-01"
+node_name = "Authored_greenlight_harbour_sundries_net_drying_frame_1_01"
+catalog_asset_id = "sw_isle:kit-net-drying-frame-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-net-drying-frame-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43983, 0, 0.70388, 0, 0.83, 0, -0.70388, 0, 0.43983, 31.45, 2.48008, 143.15)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-net-drying-frame-1-01" instance=ExtResource("s0_78_l022p")]
+metadata/map_asset_id = "sw_isle:kit-net-drying-frame-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-net-drying-frame-1.glb"
+
+[node name="greenlight-harbour-sundries-lobster-pots-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-lobster-pots-1-02"
+node_name = "Authored_greenlight_harbour_sundries_lobster_pots_1_02"
+catalog_asset_id = "sw_isle:kit-lobster-pots-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lobster-pots-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.29756, 0, 0.81753, 0, 0.87, 0, -0.81753, 0, -0.29756, 30.5, 2.47912, 145.1)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-lobster-pots-1-02" instance=ExtResource("s0_72_xwb5x")]
+metadata/map_asset_id = "sw_isle:kit-lobster-pots-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lobster-pots-1.glb"
+
+[node name="greenlight-harbour-sundries-rope-coils-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-rope-coils-1-03"
+node_name = "Authored_greenlight_harbour_sundries_rope_coils_1_03"
+catalog_asset_id = "sw_isle:kit-rope-coils-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-rope-coils-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.7795, 0, -0.17996, 0, 0.8, 0, 0.17996, 0, -0.7795, 33.7, 2.4808, 145.9)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-rope-coils-1-03" instance=ExtResource("s0_71_5hqgd")]
+metadata/map_asset_id = "sw_isle:kit-rope-coils-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-rope-coils-1.glb"
+
+[node name="greenlight-harbour-sundries-terracotta-pots-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-terracotta-pots-1-04"
+node_name = "Authored_greenlight_harbour_sundries_terracotta_pots_1_04"
+catalog_asset_id = "tollholms:kit-terracotta-pots-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-terracotta-pots-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.65818, 0, 0.38, 0, 0.76, 0, -0.38, 0, -0.65818, 14.1, 2.48176, 141.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-terracotta-pots-1-04" instance=ExtResource("trail_ext00")]
+metadata/map_asset_id = "tollholms:kit-terracotta-pots-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-terracotta-pots-1.glb"
+
+[node name="greenlight-harbour-sundries-fish-trap-basket-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-fish-trap-basket-1-05"
+node_name = "Authored_greenlight_harbour_sundries_fish_trap_basket_1_05"
+catalog_asset_id = "lf_biomes:kit-fish-trap-basket-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fish-trap-basket-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.64359, 0, 0.60016, 0, 0.88, 0, -0.60016, 0, -0.64359, 21.2, 2.47888, 143.5)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-fish-trap-basket-1-05" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-fish-trap-basket-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fish-trap-basket-1.glb"
+
+[node name="greenlight-harbour-sundries-citrus-planter-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-citrus-planter-1-06"
+node_name = "Authored_greenlight_harbour_sundries_citrus_planter_1_06"
+catalog_asset_id = "tollholms:kit-citrus-planter-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.0767, 0, 0.87665, 0, 0.88, 0, -0.87665, 0, -0.0767, 21.4, 2.47888, 155.8)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-citrus-planter-1-06" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "tollholms:kit-citrus-planter-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
+
+[node name="greenlight-harbour-sundries-stone-bench-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-stone-bench-1-07"
+node_name = "Authored_greenlight_harbour_sundries_stone_bench_1_07"
+catalog_asset_id = "sw_isle:kit-stone-bench-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-stone-bench-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.87899, 0, 0.23553, 0, 0.91, 0, -0.23553, 0, 0.87899, 48.3, 2.47816, 152.6)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-stone-bench-1-07" instance=ExtResource("s0_35_j0gv7")]
+metadata/map_asset_id = "sw_isle:kit-stone-bench-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-stone-bench-1.glb"
+
+[node name="greenlight-harbour-sundries-citrus-planter-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-citrus-planter-1-08"
+node_name = "Authored_greenlight_harbour_sundries_citrus_planter_1_08"
+catalog_asset_id = "tollholms:kit-citrus-planter-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 46.3, 2.47936, 152.3)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-citrus-planter-1-08" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "tollholms:kit-citrus-planter-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
+
+[node name="greenlight-harbour-sundries-lantern-post-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-lantern-post-1-09"
+node_name = "Authored_greenlight_harbour_sundries_lantern_post_1_09"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-1.0343, 0, -0.10871, 0, 1.04, 0, 0.10871, 0, -1.0343, 51.0, 2.47504, 152.9)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-lantern-post-1-09" instance=ExtResource("s0_26_tch1l")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="greenlight-harbour-sundries-harbour-banner-2-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-harbour-sundries-harbour-banner-2-10"
+node_name = "Authored_greenlight_harbour_sundries_harbour_banner_2_10"
+catalog_asset_id = "sw_isle:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "harbour-sundries"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.56687, 0, -0.47566, 0, 0.74, 0, 0.47566, 0, -0.56687, 62.0, 2.48224, 168.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-harbour-sundries-harbour-banner-2-10" instance=ExtResource("s0_125_r22dp")]
+metadata/map_asset_id = "sw_isle:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-11"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_11"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 35.0, 2.4649, 143.8)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-11" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-12"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_12"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11067, 0, 0.56934, 0, 0.58, 0, -0.56934, 0, 0.11067, 35.96, 2.4739, 143.3)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-12" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-garden-flower-meadow-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-meadow-1-13"
+node_name = "Authored_greenlight_quay_garden_flower_meadow_1_13"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58413, 0, 0.236, 0, 0.63, 0, -0.236, 0, -0.58413, 34.52, 2.47165, 142.68)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-meadow-1-13" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-14"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_14"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26143, 0, -0.40256, 0, 0.48, 0, 0.40256, 0, -0.26143, 36.87, 2.4784, 143.94)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-14" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-15"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_15"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35967, 0, -0.34733, 0, 0.5, 0, 0.34733, 0, 0.35967, 33.5, 2.4775, 144.04)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-15" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-garden-flower-meadow-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-meadow-1-16"
+node_name = "Authored_greenlight_quay_garden_flower_meadow_1_16"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57046, 0, 0.53196, 0, 0.78, 0, -0.53196, 0, -0.57046, 44.0, 2.4649, 151.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-meadow-1-16" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-17"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_17"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46923, 0, -0.34092, 0, 0.58, 0, 0.34092, 0, -0.46923, 43.67044, 2.4739, 149.96898)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-17" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-18"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_18"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26625, 0, -0.57097, 0, 0.63, 0, 0.57097, 0, 0.26625, 42.81471, 2.47165, 151.28265)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-18" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-garden-flower-meadow-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-meadow-1-19"
+node_name = "Authored_greenlight_quay_garden_flower_meadow_1_19"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46574, 0, 0.11612, 0, 0.48, 0, -0.11612, 0, 0.46574, 44.4558, 2.4784, 149.181)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-meadow-1-19" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-20"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_20"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02617, 0, 0.49931, 0, 0.5, 0, -0.49931, 0, -0.02617, 43.98156, 2.4775, 152.51897)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-20" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-21"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_21"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.05441, 0, -0.7781, 0, 0.78, 0, 0.7781, 0, 0.05441, 49.0, 2.4649, 151.55)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-21" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-garden-flower-meadow-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-meadow-1-22"
+node_name = "Authored_greenlight_quay_garden_flower_meadow_1_22"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57568, 0, -0.07068, 0, 0.58, 0, 0.07068, 0, 0.57568, 47.67797, 2.4739, 151.69952)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-meadow-1-22" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-23"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_23"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19468, 0, 0.59917, 0, 0.63, 0, -0.59917, 0, 0.19468, 49.32708, 2.47165, 153.01608)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-23" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-24"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_24"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41982, 0, 0.23271, 0, 0.48, 0, -0.23271, 0, -0.41982, 47.28494, 2.4784, 151.04166)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-24" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-garden-flower-meadow-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-meadow-1-25"
+node_name = "Authored_greenlight_quay_garden_flower_meadow_1_25"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.32139, 0, -0.38302, 0, 0.5, 0, 0.38302, 0, -0.32139, 50.49373, 2.4775, 152.07635)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-meadow-1-25" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-26"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_26"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49087, 0, 0.60617, 0, 0.78, 0, -0.60617, 0, 0.49087, 60.0, 2.4649, 166.7)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-26" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-27"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_27"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37282, 0, 0.44431, 0, 0.58, 0, -0.44431, 0, -0.37282, 59.96514, 2.4739, 167.78184)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-27" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-garden-flower-meadow-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-meadow-1-28"
+node_name = "Authored_greenlight_quay_garden_flower_meadow_1_28"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55101, 0, -0.30543, 0, 0.63, 0, 0.30543, 0, -0.55101, 61.21149, 2.47165, 166.83074)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-meadow-1-28" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="greenlight-quay-garden-flower-shrub-2-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-flower-shrub-2-29"
+node_name = "Authored_greenlight_quay_garden_flower_shrub_2_29"
+catalog_asset_id = "sw_isle:kit-flower-shrub-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14833, 0, -0.45651, 0, 0.48, 0, 0.45651, 0, 0.14833, 58.96119, 2.4784, 168.26121)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-flower-shrub-2-29" instance=ExtResource("s0_29_aq2a8")]
+metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
+
+[node name="greenlight-quay-garden-beach-flower-mat-1-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-garden-beach-flower-mat-1-30"
+node_name = "Authored_greenlight_quay_garden_beach_flower_mat_1_30"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quay-garden"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49627, 0, 0.06093, 0, 0.5, 0, -0.06093, 0, 0.49627, 60.52621, 2.4775, 165.27497)
+
+[node name="Content" parent="AuthoredAssets/greenlight-quay-garden-beach-flower-mat-1-30" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-quay-market-market-canopy-1-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-quay-market-market-canopy-1-31"
+node_name = "Authored_greenlight_quay_market_market_canopy_1_31"
 catalog_asset_id = "tollholms:kit-market-canopy-1"
 scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-market-canopy-1.glb"
 collision_role = "solid"
@@ -1274,14 +1786,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.85948, 0, -0.03001, 0, 0.86, 0, 0.03001, 0, -0.85948, 19.0, 2.47936, 139.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-market-canopy-1-01" instance=ExtResource("trail_ext00")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-market-canopy-1-31" instance=ExtResource("trail_ext03")]
 metadata/map_asset_id = "tollholms:kit-market-canopy-1"
 metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-market-canopy-1.glb"
 
-[node name="greenlight-quay-market-crate-stack-1-02" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-crate-stack-1-32" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-crate-stack-1-02"
-node_name = "Authored_greenlight_quay_market_crate_stack_1_02"
+asset_id = "greenlight-quay-market-crate-stack-1-32"
+node_name = "Authored_greenlight_quay_market_crate_stack_1_32"
 catalog_asset_id = "sw_isle:kit-crate-stack-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crate-stack-1.glb"
 collision_role = "solid"
@@ -1291,14 +1803,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.66193, 0, 0.51716, 0, 0.84, 0, -0.51716, 0, 0.66193, 16.0, 2.47984, 142.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-crate-stack-1-02" instance=ExtResource("s0_127_a6ow2")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-crate-stack-1-32" instance=ExtResource("s0_127_a6ow2")]
 metadata/map_asset_id = "sw_isle:kit-crate-stack-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-crate-stack-1.glb"
 
-[node name="greenlight-quay-market-barrel-stack-1-03" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-barrel-stack-1-33" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-barrel-stack-1-03"
-node_name = "Authored_greenlight_quay_market_barrel_stack_1_03"
+asset_id = "greenlight-quay-market-barrel-stack-1-33"
+node_name = "Authored_greenlight_quay_market_barrel_stack_1_33"
 catalog_asset_id = "sw_isle:kit-barrel-stack-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrel-stack-1.glb"
 collision_role = "solid"
@@ -1306,16 +1818,16 @@ metadata = {
 "landmarkGroup": "quay-market"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.25359, 0, 0.88436, 0, 0.92, 0, -0.88436, 0, 0.25359, 15.0, 2.47792, 140.0)
+transform = Transform3D(0.25359, 0, 0.88436, 0, 0.92, 0, -0.88436, 0, 0.25359, 15.25, 2.47792, 139.5)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-barrel-stack-1-03" instance=ExtResource("s0_126_tqgvb")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-barrel-stack-1-33" instance=ExtResource("s0_126_tqgvb")]
 metadata/map_asset_id = "sw_isle:kit-barrel-stack-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrel-stack-1.glb"
 
-[node name="greenlight-quay-market-fish-crates-1-04" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-fish-crates-1-34" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-fish-crates-1-04"
-node_name = "Authored_greenlight_quay_market_fish_crates_1_04"
+asset_id = "greenlight-quay-market-fish-crates-1-34"
+node_name = "Authored_greenlight_quay_market_fish_crates_1_34"
 catalog_asset_id = "sw_isle:kit-fish-crates-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-fish-crates-1.glb"
 collision_role = "solid"
@@ -1325,14 +1837,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.42262, 0, 0.90631, 0, 1.0, 0, -0.90631, 0, -0.42262, 21.0, 2.476, 142.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-fish-crates-1-04" instance=ExtResource("s0_48_hok4q")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-fish-crates-1-34" instance=ExtResource("s0_48_hok4q")]
 metadata/map_asset_id = "sw_isle:kit-fish-crates-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-fish-crates-1.glb"
 
-[node name="greenlight-quay-market-feed-sacks-1-05" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-feed-sacks-1-35" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-feed-sacks-1-05"
-node_name = "Authored_greenlight_quay_market_feed_sacks_1_05"
+asset_id = "greenlight-quay-market-feed-sacks-1-35"
+node_name = "Authored_greenlight_quay_market_feed_sacks_1_35"
 catalog_asset_id = "sw_isle:kit-feed-sacks-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-feed-sacks-1.glb"
 collision_role = "none"
@@ -1342,14 +1854,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.9132, 0, 0.26186, 0, 0.95, 0, -0.26186, 0, 0.9132, 23.0, 2.4772, 141.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-feed-sacks-1-05" instance=ExtResource("s0_128_vc74y")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-feed-sacks-1-35" instance=ExtResource("s0_128_vc74y")]
 metadata/map_asset_id = "sw_isle:kit-feed-sacks-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-feed-sacks-1.glb"
 
-[node name="greenlight-quay-market-lantern-post-1-06" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-lantern-post-1-36" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-lantern-post-1-06"
-node_name = "Authored_greenlight_quay_market_lantern_post_1_06"
+asset_id = "greenlight-quay-market-lantern-post-1-36"
+node_name = "Authored_greenlight_quay_market_lantern_post_1_36"
 catalog_asset_id = "sw_isle:kit-lantern-post-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 collision_role = "solid"
@@ -1359,14 +1871,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.36596, 0, -1.00547, 0, 1.07, 0, 1.00547, 0, -0.36596, 23.0, 2.47432, 144.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-lantern-post-1-06" instance=ExtResource("s0_26_tch1l")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-lantern-post-1-36" instance=ExtResource("s0_26_tch1l")]
 metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 
-[node name="greenlight-quay-market-harbour-banner-2-07" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-harbour-banner-2-37" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-harbour-banner-2-07"
-node_name = "Authored_greenlight_quay_market_harbour_banner_2_07"
+asset_id = "greenlight-quay-market-harbour-banner-2-37"
+node_name = "Authored_greenlight_quay_market_harbour_banner_2_37"
 catalog_asset_id = "sw_isle:kit-harbour-banner-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-2.glb"
 collision_role = "none"
@@ -1376,14 +1888,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.58985, 0, 0.49495, 0, 0.77, 0, -0.49495, 0, 0.58985, 14.0, 2.48152, 138.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-harbour-banner-2-07" instance=ExtResource("s0_125_r22dp")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-harbour-banner-2-37" instance=ExtResource("s0_125_r22dp")]
 metadata/map_asset_id = "sw_isle:kit-harbour-banner-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-2.glb"
 
-[node name="greenlight-quay-market-harbour-banner-1-08" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-harbour-banner-1-38" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-harbour-banner-1-08"
-node_name = "Authored_greenlight_quay_market_harbour_banner_1_08"
+asset_id = "greenlight-quay-market-harbour-banner-1-38"
+node_name = "Authored_greenlight_quay_market_harbour_banner_1_38"
 catalog_asset_id = "sw_isle:kit-harbour-banner-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb"
 collision_role = "solid"
@@ -1393,14 +1905,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.66684, 0, -0.385, 0, 0.77, 0, 0.385, 0, -0.66684, 24.8, 2.48152, 138.5)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-harbour-banner-1-08" instance=ExtResource("s0_124_w27gg")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-harbour-banner-1-38" instance=ExtResource("s0_124_w27gg")]
 metadata/map_asset_id = "sw_isle:kit-harbour-banner-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb"
 
-[node name="greenlight-quay-market-stone-bench-1-09" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-stone-bench-1-39" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-stone-bench-1-09"
-node_name = "Authored_greenlight_quay_market_stone_bench_1_09"
+asset_id = "greenlight-quay-market-stone-bench-1-39"
+node_name = "Authored_greenlight_quay_market_stone_bench_1_39"
 catalog_asset_id = "sw_isle:kit-stone-bench-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-stone-bench-1.glb"
 collision_role = "solid"
@@ -1408,16 +1920,16 @@ metadata = {
 "landmarkGroup": "quay-market"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.96593, 0, 0.25882, 0, 1.0, 0, -0.25882, 0, 0.96593, 21.0, 2.476, 156.0)
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1.0, 0, -0.25882, 0, 0.96593, 19.5, 2.476, 156.5)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-stone-bench-1-09" instance=ExtResource("s0_35_j0gv7")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-stone-bench-1-39" instance=ExtResource("s0_35_j0gv7")]
 metadata/map_asset_id = "sw_isle:kit-stone-bench-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-stone-bench-1.glb"
 
-[node name="greenlight-quay-market-citrus-planter-1-10" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-citrus-planter-1-40" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-citrus-planter-1-10"
-node_name = "Authored_greenlight_quay_market_citrus_planter_1_10"
+asset_id = "greenlight-quay-market-citrus-planter-1-40"
+node_name = "Authored_greenlight_quay_market_citrus_planter_1_40"
 catalog_asset_id = "tollholms:kit-citrus-planter-1"
 scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
 collision_role = "solid"
@@ -1425,16 +1937,16 @@ metadata = {
 "landmarkGroup": "quay-market"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.93695, 0, 0.25105, 0, 0.97, 0, -0.25105, 0, 0.93695, 18.85, 2.47672, 156.7)
+transform = Transform3D(0.93695, 0, 0.25105, 0, 0.97, 0, -0.25105, 0, 0.93695, 17.35, 2.47672, 155.95)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-citrus-planter-1-10" instance=ExtResource("trail_ext01")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-citrus-planter-1-40" instance=ExtResource("trail_ext02")]
 metadata/map_asset_id = "tollholms:kit-citrus-planter-1"
 metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
 
-[node name="greenlight-quay-market-lantern-post-1-11" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-lantern-post-1-41" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-lantern-post-1-11"
-node_name = "Authored_greenlight_quay_market_lantern_post_1_11"
+asset_id = "greenlight-quay-market-lantern-post-1-41"
+node_name = "Authored_greenlight_quay_market_lantern_post_1_41"
 catalog_asset_id = "sw_isle:kit-lantern-post-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 collision_role = "solid"
@@ -1444,14 +1956,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.90797, 0, 0.24329, 0, 0.94, 0, -0.24329, 0, 0.90797, 23.4, 2.47744, 155.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-lantern-post-1-11" instance=ExtResource("s0_26_tch1l")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-lantern-post-1-41" instance=ExtResource("s0_26_tch1l")]
 metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 
-[node name="greenlight-quay-market-citrus-planter-1-12" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-citrus-planter-1-42" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-citrus-planter-1-12"
-node_name = "Authored_greenlight_quay_market_citrus_planter_1_12"
+asset_id = "greenlight-quay-market-citrus-planter-1-42"
+node_name = "Authored_greenlight_quay_market_citrus_planter_1_42"
 catalog_asset_id = "tollholms:kit-citrus-planter-1"
 scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
 collision_role = "solid"
@@ -1461,14 +1973,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.86153, 0, 0.12108, 0, 0.87, 0, -0.12108, 0, 0.86153, 28.0, 2.47912, 154.6)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-citrus-planter-1-12" instance=ExtResource("trail_ext01")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-citrus-planter-1-42" instance=ExtResource("trail_ext02")]
 metadata/map_asset_id = "tollholms:kit-citrus-planter-1"
 metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-citrus-planter-1.glb"
 
-[node name="greenlight-quay-market-windbent-pine-tree-1-13" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-windbent-pine-tree-1-43" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-windbent-pine-tree-1-13"
-node_name = "Authored_greenlight_quay_market_windbent_pine_tree_1_13"
+asset_id = "greenlight-quay-market-windbent-pine-tree-1-43"
+node_name = "Authored_greenlight_quay_market_windbent_pine_tree_1_43"
 catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
 scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
 collision_role = "solid"
@@ -1478,14 +1990,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-1.45544, 0, -0.36288, 0, 1.5, 0, 0.36288, 0, -1.45544, 58.0, 2.464, 155.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-windbent-pine-tree-1-13" instance=ExtResource("trail_ext02")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-windbent-pine-tree-1-43" instance=ExtResource("trail_ext04")]
 metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
 metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
 
-[node name="greenlight-quay-market-harbour-banner-1-14" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-harbour-banner-1-44" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-harbour-banner-1-14"
-node_name = "Authored_greenlight_quay_market_harbour_banner_1_14"
+asset_id = "greenlight-quay-market-harbour-banner-1-44"
+node_name = "Authored_greenlight_quay_market_harbour_banner_1_44"
 catalog_asset_id = "sw_isle:kit-harbour-banner-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb"
 collision_role = "solid"
@@ -1493,16 +2005,16 @@ metadata = {
 "landmarkGroup": "quay-market"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.72444, 0, -0.19411, 0, 0.75, 0, 0.19411, 0, -0.72444, 62.0, 2.482, 159.0)
+transform = Transform3D(-0.72444, 0, -0.19411, 0, 0.75, 0, 0.19411, 0, -0.72444, 62.25, 2.482, 159.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-harbour-banner-1-14" instance=ExtResource("s0_124_w27gg")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-harbour-banner-1-44" instance=ExtResource("s0_124_w27gg")]
 metadata/map_asset_id = "sw_isle:kit-harbour-banner-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb"
 
-[node name="greenlight-quay-market-lantern-post-1-15" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-market-lantern-post-1-45" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-market-lantern-post-1-15"
-node_name = "Authored_greenlight_quay_market_lantern_post_1_15"
+asset_id = "greenlight-quay-market-lantern-post-1-45"
+node_name = "Authored_greenlight_quay_market_lantern_post_1_45"
 catalog_asset_id = "sw_isle:kit-lantern-post-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 collision_role = "solid"
@@ -1510,16 +2022,16 @@ metadata = {
 "landmarkGroup": "quay-market"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.49, 0, 0.8487, 0, 0.98, 0, -0.8487, 0, -0.49, 65.0, 2.47648, 169.0)
+transform = Transform3D(-0.49, 0, 0.8487, 0, 0.98, 0, -0.8487, 0, -0.49, 64.0, 2.47648, 169.25)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-market-lantern-post-1-15" instance=ExtResource("s0_26_tch1l")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-market-lantern-post-1-45" instance=ExtResource("s0_26_tch1l")]
 metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-16" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-46" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-16"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_16"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-46"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_46"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1529,14 +2041,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 41.0, 2.4649, 144.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-16" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-46" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-17" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-47" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-17"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_17"
+asset_id = "greenlight-quay-edge-dune-grass-2-47"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_47"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1546,14 +2058,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.11067, 0, 0.56934, 0, 0.58, 0, -0.56934, 0, 0.11067, 41.96, 2.4739, 143.5)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-17" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-47" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-18" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-48" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-18"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_18"
+asset_id = "greenlight-quay-edge-flower-shrub-2-48"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_48"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1563,14 +2075,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.58413, 0, 0.236, 0, 0.63, 0, -0.236, 0, -0.58413, 40.52, 2.47165, 142.88)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-18" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-48" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-19" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-49" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-19"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_19"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-49"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_49"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1580,14 +2092,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.26143, 0, -0.40256, 0, 0.48, 0, 0.40256, 0, -0.26143, 42.87, 2.4784, 144.14)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-19" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-49" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-20" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-50" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-20"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_20"
+asset_id = "greenlight-quay-edge-dune-grass-2-50"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_50"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1597,14 +2109,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.35967, 0, -0.34733, 0, 0.5, 0, 0.34733, 0, 0.35967, 39.5, 2.4775, 144.24)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-20" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-50" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-21" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-51" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-21"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_21"
+asset_id = "greenlight-quay-edge-flower-shrub-2-51"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_51"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1612,16 +2124,16 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.57046, 0, 0.53196, 0, 0.78, 0, -0.53196, 0, -0.57046, 43.0, 2.4649, 150.0)
+transform = Transform3D(-0.57046, 0, 0.53196, 0, 0.78, 0, -0.53196, 0, -0.57046, 42.75, 2.4649, 150.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-21" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-51" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-22" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-52" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-22"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_22"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-52"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_52"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1631,14 +2143,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.46923, 0, -0.34092, 0, 0.58, 0, 0.34092, 0, -0.46923, 42.67044, 2.4739, 148.96898)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-22" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-52" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-23" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-53" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-23"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_23"
+asset_id = "greenlight-quay-edge-dune-grass-2-53"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_53"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1648,14 +2160,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.26625, 0, -0.57097, 0, 0.63, 0, 0.57097, 0, 0.26625, 41.81471, 2.47165, 150.28265)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-23" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-53" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-24" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-54" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-24"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_24"
+asset_id = "greenlight-quay-edge-flower-shrub-2-54"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_54"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1665,14 +2177,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.46574, 0, 0.11612, 0, 0.48, 0, -0.11612, 0, 0.46574, 43.4558, 2.4784, 148.181)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-24" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-54" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-25" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-55" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-25"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_25"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-55"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_55"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1680,16 +2192,16 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.02617, 0, 0.49931, 0, 0.5, 0, -0.49931, 0, -0.02617, 42.98156, 2.4775, 151.51897)
+transform = Transform3D(-0.02617, 0, 0.49931, 0, 0.5, 0, -0.49931, 0, -0.02617, 43.23156, 2.4775, 151.76897)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-25" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-55" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-26" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-56" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-26"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_26"
+asset_id = "greenlight-quay-edge-dune-grass-2-56"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_56"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1697,16 +2209,16 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.05441, 0, -0.7781, 0, 0.78, 0, 0.7781, 0, 0.05441, 48.75, 2.4649, 163.0)
+transform = Transform3D(0.05441, 0, -0.7781, 0, 0.78, 0, 0.7781, 0, 0.05441, 49.0, 2.4649, 163.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-26" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-56" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-27" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-57" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-27"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_27"
+asset_id = "greenlight-quay-edge-flower-shrub-2-57"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_57"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1716,14 +2228,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.57568, 0, -0.07068, 0, 0.58, 0, 0.07068, 0, 0.57568, 47.92797, 2.4739, 163.14952)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-27" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-57" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-28" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-58" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-28"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_28"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-58"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_58"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1733,14 +2245,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.19468, 0, 0.59917, 0, 0.63, 0, -0.59917, 0, 0.19468, 49.07708, 2.47165, 164.21608)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-28" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-58" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-29" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-59" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-29"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_29"
+asset_id = "greenlight-quay-edge-dune-grass-2-59"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_59"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1748,16 +2260,16 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.41982, 0, 0.23271, 0, 0.48, 0, -0.23271, 0, -0.41982, 47.28494, 2.4784, 162.49166)
+transform = Transform3D(-0.41982, 0, 0.23271, 0, 0.48, 0, -0.23271, 0, -0.41982, 47.28494, 2.4784, 162.24166)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-29" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-59" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-30" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-60" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-30"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_30"
+asset_id = "greenlight-quay-edge-flower-shrub-2-60"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_60"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1767,14 +2279,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.32139, 0, -0.38302, 0, 0.5, 0, 0.38302, 0, -0.32139, 50.49373, 2.4775, 163.27635)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-30" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-60" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-31" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-61" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-31"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_31"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-61"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_61"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1782,16 +2294,16 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.49087, 0, 0.60617, 0, 0.78, 0, -0.60617, 0, 0.49087, 62.0, 2.4649, 158.25)
+transform = Transform3D(0.49087, 0, 0.60617, 0, 0.78, 0, -0.60617, 0, 0.49087, 61.5, 2.4649, 158.75)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-31" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-61" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-32" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-62" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-32"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_32"
+asset_id = "greenlight-quay-edge-dune-grass-2-62"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_62"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1801,14 +2313,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.37282, 0, 0.44431, 0, 0.58, 0, -0.44431, 0, -0.37282, 62.46514, 2.4739, 159.58184)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-32" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-62" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-33" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-63" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-33"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_33"
+asset_id = "greenlight-quay-edge-flower-shrub-2-63"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_63"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1818,14 +2330,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.55101, 0, -0.30543, 0, 0.63, 0, 0.30543, 0, -0.55101, 63.21149, 2.47165, 159.13074)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-33" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-63" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-34" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-64" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-34"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_34"
+asset_id = "greenlight-quay-edge-dune-grass-2-64"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_64"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1835,14 +2347,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.49627, 0, 0.06093, 0, 0.5, 0, -0.06093, 0, 0.49627, 62.52621, 2.4775, 157.57497)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-34" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-64" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-35" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-65" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-35"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_35"
+asset_id = "greenlight-quay-edge-flower-shrub-2-65"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_65"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1852,14 +2364,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(-0.77241, 0, -0.10856, 0, 0.78, 0, 0.10856, 0, -0.77241, 63.0, 2.4649, 169.0)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-35" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-65" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-36" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-66" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-36"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_36"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-66"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_66"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1867,16 +2379,16 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.03035, 0, -0.57921, 0, 0.58, 0, 0.57921, 0, -0.03035, 64.06018, 2.4739, 169.21823)
+transform = Transform3D(-0.03035, 0, -0.57921, 0, 0.58, 0, 0.57921, 0, -0.03035, 64.56018, 2.4739, 169.71823)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-36" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-66" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
-[node name="greenlight-quay-edge-dune-grass-2-37" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-dune-grass-2-67" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-dune-grass-2-37"
-node_name = "Authored_greenlight_quay_edge_dune_grass_2_37"
+asset_id = "greenlight-quay-edge-dune-grass-2-67"
+node_name = "Authored_greenlight_quay_edge_dune_grass_2_67"
 catalog_asset_id = "sw_isle:kit-dune-grass-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 collision_role = "none"
@@ -1886,14 +2398,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.61129, 0, -0.15241, 0, 0.63, 0, 0.15241, 0, 0.61129, 63.33475, 2.47165, 167.82836)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-37" instance=ExtResource("s0_105_d0k22")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-dune-grass-2-67" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
-[node name="greenlight-quay-edge-flower-shrub-2-38" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-flower-shrub-2-68" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-flower-shrub-2-38"
-node_name = "Authored_greenlight_quay_edge_flower_shrub_2_38"
+asset_id = "greenlight-quay-edge-flower-shrub-2-68"
+node_name = "Authored_greenlight_quay_edge_flower_shrub_2_68"
 catalog_asset_id = "sw_isle:kit-flower-shrub-2"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 collision_role = "none"
@@ -1903,14 +2415,14 @@ metadata = {
 metadata/map_authoring_asset_wrapper = true
 transform = Transform3D(0.20286, 0, 0.43503, 0, 0.48, 0, -0.43503, 0, 0.20286, 64.36193, 2.4784, 170.28905)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-38" instance=ExtResource("s0_29_aq2a8")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-flower-shrub-2-68" instance=ExtResource("s0_29_aq2a8")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-2"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-shrub-2.glb"
 
-[node name="greenlight-quay-edge-beach-flower-mat-1-39" type="Node3D" parent="AuthoredAssets"]
+[node name="greenlight-quay-edge-beach-flower-mat-1-69" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
-asset_id = "greenlight-quay-edge-beach-flower-mat-1-39"
-node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_39"
+asset_id = "greenlight-quay-edge-beach-flower-mat-1-69"
+node_name = "Authored_greenlight_quay_edge_beach_flower_mat_1_69"
 catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
 scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 collision_role = "none"
@@ -1918,9 +2430,9 @@ metadata = {
 "landmarkGroup": "quay-edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.40451, 0, 0.29389, 0, 0.5, 0, -0.29389, 0, -0.40451, 61.68515, 2.4775, 168.23924)
+transform = Transform3D(-0.40451, 0, 0.29389, 0, 0.5, 0, -0.29389, 0, -0.40451, 61.43515, 2.4775, 168.23924)
 
-[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-39" instance=ExtResource("s0_106_6lw0k")]
+[node name="Content" parent="AuthoredAssets/greenlight-quay-edge-beach-flower-mat-1-69" instance=ExtResource("s0_106_6lw0k")]
 metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
@@ -15245,7 +15757,7 @@ metadata = {
 "polishStep": "d1-life"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.964861, 0, 0.262759, 0, 1, 0, -0.262759, 0, 0.964861, 10.5, 2.4231, 148.5)
+transform = Transform3D(0.964861, 0, 0.262759, 0, 1, 0, -0.262759, 0, 0.964861, 8.25, 2.5, 150.5)
 
 [node name="Content" parent="AuthoredAssets/s0_Barrel Stack 1" instance=ExtResource("s0_126_tqgvb")]
 metadata/map_asset_id = "sw_isle:kit-barrel-stack-1"
