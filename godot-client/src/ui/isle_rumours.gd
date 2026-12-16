@@ -5,7 +5,7 @@ extends VBoxContainer
 signal map_requested
 const Coast := preload("res://src/ui/rumour_coast.gd")
 const FILTERS := ["All stories", "Follow clues", "Gather or mix", "Hunts", "No hunting", "Decisions", "Skill choices"]
-const TAGS := {"clues":"Clues", "timed":"Timed", "watch":"Keep watch", "emote":"Emotes",
+const TAGS := {"clues":"Clues", "timed":"Timed", "watch":"Watch", "emote":"Emotes",
 	"ranged":"Ranging", "hunt":"Hunting", "harvest":"Gathering", "mix":"Mixing",
 	"choice":"Decisions", "errand":"Errand"}
 const INK := Color("f6e5c3")
@@ -307,11 +307,12 @@ func _present() -> void:
 	var title := "[color=#ffda83][font_size=%d][b]%s[/b][/font_size][/color]\n" % [
 		17 if _short else 21, _plain(row.title)]
 	var activity := "[color=#93ecdf][font_size=%d]%s[/font_size][/color]" % [
-		13 if _short else 14, "   ·   ".join(activities)]
+		13 if _short else 14, "  ·  ".join(activities)]
 	var story := _plain(row.summary)
 	var trade := str(row.get("trade", ""))
-	var hint := "" if trade.is_empty() else "\n\n[color=#ffda83]%s[/color]" % _plain(trade)
-	page.text = title + (story + "\n" + activity if _short else activity + "\n\n" + story) + hint
+	var gap := "\n\n" if trade.is_empty() else "\n"
+	var hint := "" if trade.is_empty() else "\n[color=#ffda83][font_size=14]%s[/font_size][/color]" % _plain(trade)
+	page.text = title + (story + "\n" + activity if _short else activity + gap + story) + hint
 	page.scroll_to_line(0)
 
 

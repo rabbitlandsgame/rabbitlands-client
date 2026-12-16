@@ -152,11 +152,22 @@ func _on_state_changed(path: StringName) -> void:
 ## A finished quest: {"title", "rewards": Array of lines, "kind"}. Shown at
 ## once, or after the one already on screen.
 func show_completion(event: Dictionary) -> void:
+	_retire_progress(str(event.get("title", "")))
 	_queue.append(event.duplicate(true))
 	while _queue.size() > BANNER_QUEUE_LIMIT:
 		_queue.pop_front()
 	if not banner.visible:
 		_next_banner()
+
+## Retire only the obsolete objective for this story. The clue stays
+## available to read, and messages about other quests keep their turn.
+func _retire_progress(title: String) -> void:
+	if title.is_empty():
+		return
+	for row: Node in _live_notices():
+		if row.get_meta("progress_for", "") == title:
+			_drop_notice(row as Control)
+
 
 ## One line of news: {"text", "kind", "action": {"label", "command"},
 ## "sound", "pitch", "gain"}. Only "text" is needed.
@@ -164,6 +175,9 @@ func show_notice(notice: Dictionary) -> void:
 	var text := str(notice.get("text", "")).strip_edges()
 	if text.is_empty():
 		return
+	var title := str(notice.get("title", ""))
+	if notice.get("kind") in ["find", "progress"]:
+		_retire_progress(title)
 	for row: Node in _live_notices():
 		# Two clues in quick succession still leave both in the journal.
 		if notice.get("kind") == "find" and row.has_meta("story"):
@@ -177,6 +191,8 @@ func show_notice(notice: Dictionary) -> void:
 	while live.size() >= NOTICE_LIMIT:
 		_drop_notice(live.pop_front() as Control)
 	var row := _notice_row(text, notice)
+	if notice.get("kind") == "progress" and not title.is_empty():
+		row.set_meta("progress_for", title)
 	notices.add_child(row)
 	_layout()
 	_run_notice(row, _notice_seconds(text, notice))
@@ -430,24 +446,36 @@ func _top_band() -> Rect2:
 	var to_local := get_global_transform().affine_inverse()
 	var center := Rect2((size.x - NOTICE_WIDTH) * 0.5, 0, NOTICE_WIDTH, band.size.y)
 	var occupied := Rect2()
+	var free: Array[Rect2] = [band]
 	for window: Control in _reading_windows:
 		if is_instance_valid(window) and window.is_visible_in_tree():
 			var bounds: Rect2 = to_local * window.get_global_rect()
 			if band.intersects(bounds):
 				occupied = occupied.merge(bounds) if occupied.has_area() else bounds
+				# A journal on the left and the tracker on the right can
+				# still leave a readable column between them.
+				for i in range(free.size() - 1, -1, -1):
+					var slot := free[i]
+					if not slot.intersects(bounds):
+						continue
+					free.remove_at(i)
+					var left := bounds.position.x - GAP - slot.position.x
+					var right := slot.end.x - bounds.end.x - GAP
+					if left > 0.0:
+						free.append(Rect2(slot.position.x, 0, left, slot.size.y))
+					if right > 0.0:
+						free.append(Rect2(bounds.end.x + GAP, 0, right, slot.size.y))
 	if not center.intersects(occupied):
 		return band
-	var left := occupied.position.x - GAP - band.position.x
-	var right := band.end.x - occupied.end.x - GAP
-	# If neither side fits, let the window stay in front of the rewards.
-	# They are also in the dialogue and chat history.
 	var minimum := maxf(248.0, banner_heading.get_combined_minimum_size().x + 36.0)
-	if maxf(left, right) < minimum:
+	var best := Rect2()
+	for slot: Rect2 in free:
+		if slot.size.x > best.size.x:
+			best = slot
+	if best.size.x < minimum:
 		z_index = WindowStack.WINDOW_Z - 1
 		return band
-	if right > left:
-		band.position.x = occupied.end.x + GAP
-	band.size.x = maxf(left, right)
+	band = best
 	# Leave the outside column of shortcuts free when space allows.
 	if obstacles.is_valid():
 		for raw: Variant in obstacles.call():

@@ -8,6 +8,7 @@ const CompactQuestTracker := preload("res://src/ui/compact_quest_tracker.gd")
 const ContractsBoard := preload("res://src/ui/contracts_board.gd")
 const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
+signal quest_emote_requested(gesture: String)
 var contracts_board: Control
 ## The nine Eloria extension windows, built here rather than in main.gd.
 ##
@@ -424,7 +425,7 @@ func _on_state_changed(path: StringName) -> void:
 			_on_quest_selected(_selected_index(quest_list))
 			if tracked_quest.visible and _tracked_quest_details_open:
 				_sync_tracked_quest()
-		&"quest_clocks":
+		&"quest_clocks", &"quest_actions":
 			_sync_tracked_quest()
 		&"lantern_tutorial":
 			var guide: Dictionary = AppState.lantern_tutorial
@@ -1099,14 +1100,35 @@ func _sync_tracked_quest() -> void:
 		"counter":"%d / %d" % [current, target] if target > 0 else "",
 		"progress":clampf(float(current) / float(target), 0.0, 1.0) if target > 0 else -1.0,
 		"secondary":_tracked_quest_secondary(tracked), "alert":""}
+	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
+	if not gesture.is_empty():
+		summary.shortcut = gesture.capitalize()
+		summary.shortcut_tip = "Perform %s here. Nearby players can see you." % gesture.capitalize()
+		summary.ribbon_objective = "%s here · Expand to perform" % gesture.capitalize()
+	elif AppState.quest_watches.has(_tracked_quest_title):
+		summary.ribbon_objective = _watch_text(_tracked_quest_title)
 	tracked_quest.call("apply_presentation", _tracked_quest_title, summary,
 		_tracked_quest_compact, _tracked_quest_details_open)
 	tracked_quest.show()
 	_tracked_quest_layout_revision += 1
 	_fit_tracked_quest_to_content(_tracked_quest_layout_revision)
-	if AppState.quest_seconds_left(_tracked_quest_title) > 0:
+	if AppState.quest_seconds_left(_tracked_quest_title) > 0 or AppState.quest_watches.has(_tracked_quest_title):
 		_tracked_quest_entry = tracked
 		_quest_clock_timer.start()
+
+func _on_quest_emote_pressed() -> void:
+	var button := tracked_quest.get("shortcut") as Button
+	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
+	if button.is_visible_in_tree() and not gesture.is_empty() and button.text == gesture.capitalize():
+		quest_emote_requested.emit(gesture)
+
+
+## Only the server can say the watch was kept. Do not count a slow reply
+## or a late interruption as a discovery.
+func _watch_text(title: String) -> String:
+	var left := ceili((int(AppState.quest_watches[title]) - Time.get_ticks_msec()) / 1000.0)
+	return "Keep watch · " + clock_text(left) if left > 0 else "Stay here…"
+
 
 ## The journal has an approximate clock on a separate line. Here the
 ## countdown already runs in the status bar, including with Instructions open.
@@ -1129,7 +1151,10 @@ func _tracked_objective(entry: Dictionary) -> String:
 ## runs against a clock, whether it can be handed in, and where it is.
 func _tracked_quest_secondary(tracked: Dictionary) -> String:
 	var parts: PackedStringArray = []
-	var left: int = AppState.quest_seconds_left(str(tracked.get("title", "")))
+	var title := str(tracked.get("title", ""))
+	if AppState.quest_watches.has(title):
+		parts.append(_watch_text(title))
+	var left: int = AppState.quest_seconds_left(title)
 	if left > 0:
 		parts.append(clock_text(left) + " left")
 	elif left == 0:
@@ -1144,7 +1169,10 @@ func _tick_quest_clock() -> void:
 		_quest_clock_timer.stop()
 		return
 	(tracked_quest.get("secondary") as Label).text = _tracked_quest_secondary(_tracked_quest_entry)
-	if AppState.quest_seconds_left(str(_tracked_quest_entry.get("title", ""))) <= 0:
+	var title := str(_tracked_quest_entry.get("title", ""))
+	if _tracked_quest_compact and AppState.quest_watches.has(title):
+		(tracked_quest.get("heading") as Label).text = _watch_text(title)
+	if AppState.quest_seconds_left(title) <= 0 and int(AppState.quest_watches.get(title, 0)) <= Time.get_ticks_msec():
 		_quest_clock_timer.stop()
 
 ## "1:35", or "1:02:03" above an hour.
@@ -3100,6 +3128,9 @@ func _build() -> void:
 	_quest_clock_timer.timeout.connect(_tick_quest_clock)
 	add_child(_quest_clock_timer)
 	tracked_quest.set_meta(&"visual_style", "compact_quest_tracker")
+	var gesture_button := tracked_quest.get("shortcut") as Button
+	_style_quest_button(gesture_button, true)
+	gesture_button.pressed.connect(_on_quest_emote_pressed)
 	tracked_quest.connect("compact_toggled", _on_tracked_quest_compact)
 	tracked_quest.connect("instructions_toggled", _on_tracked_quest_instructions)
 	tracked_quest.connect("hide_requested", _on_quest_hide_pressed)

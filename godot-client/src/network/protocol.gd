@@ -322,7 +322,10 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"skill_training_v1",
 	"button_run_v1",
 	"quest_notes_v1",
+	"quest_actions_v1",
+	"quest_choices_v1",
 	"isle_rumours_v1",
+	"beacon_moth_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
 	"landfall_contracts_v1",
@@ -4030,6 +4033,10 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 	if value.has("event"):
 		if value.event is String and value.event == "isle_rumours":
 			return _decode_isle_rumours(value)
+		if value.event is String and value.event == "quest_choices":
+			return _decode_quest_choices(value)
+		if value.event is String and value.event == "quest_actions":
+			return _decode_quest_actions(value)
 		if value.event is String and value.event == "quest_notes":
 			return _decode_quest_notes(value)
 		if value.event is String and value.event == "button_run":
@@ -5118,6 +5125,56 @@ static func _decode_isle_rumours(value: Dictionary) -> Dictionary:
 					tags.append(tag)
 			return event
 	return invalid
+
+
+static func _decode_quest_choices(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"quest_choices"}
+	if not _campaign_integer(value.get("version"), 1, 1) \
+			or not _campaign_integer(value.get("quest_id"), 1, 65535) \
+			or not _campaign_integer(value.get("actor_id"), 0, 65535) \
+			or not value.get("rows") is Array or not value.get("locked") is Array \
+			or value.rows.is_empty() or value.rows.size() + value.locked.size() > 6:
+		return invalid
+	var seen := {}
+	for row: Variant in value.rows:
+		if not row is Dictionary or not _campaign_integer(row.get("id"), 1, 65535) \
+				or seen.has(int(row.id)) or not row.get("xp") is Dictionary:
+			return invalid
+		seen[int(row.id)] = true
+		for skill: String in row.xp:
+			if skill not in TRAINING_SKILLS or not _campaign_integer(row.xp[skill], 1, 4294967295):
+				return invalid
+	for gate: Variant in value.locked:
+		if not gate is Array or gate.is_empty() or gate.size() > TRAINING_SKILLS.size():
+			return invalid
+		var needs := {}
+		for req: Variant in gate:
+			if not req is Dictionary or req.get("skill") not in TRAINING_SKILLS or needs.has(req.skill) \
+					or not _campaign_integer(req.get("level"), 1, 1000) \
+					or not _campaign_integer(req.get("need"), 0, 4294967295):
+				return invalid
+			needs[req.skill] = true
+	return {"type":"quest_choices", "state":value}
+
+
+## A prompt can only offer a gesture or show a running watch. Nothing here
+## can perform an emote, finish an objective or run a chat command.
+static func _decode_quest_actions(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"quest_actions"}
+	if not _campaign_integer(value.get("version"), 1, 1) or not value.get("rows") is Array \
+			or value.rows.size() > 32:
+		return invalid
+	var seen := {}
+	for row: Variant in value.rows:
+		if not row is Dictionary or not _journal_text(row.get("title"), 160) or seen.has(row.title):
+			return invalid
+		seen[row.title] = true
+		if row.has("emote"):
+			if row.has("seconds") or row.emote not in ["greet", "dance", "cheer"]:
+				return invalid
+		elif not _campaign_integer(row.get("seconds"), 0, 120):
+			return invalid
+	return {"type":"quest_actions", "rows":value.rows}
 
 
 static func _decode_quest_notes(value: Dictionary) -> Dictionary:

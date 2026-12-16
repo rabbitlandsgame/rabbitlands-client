@@ -128,6 +128,7 @@ const DOOR_APPROACH_SLACK_TILES := 6
 const DOOR_APPROACH_TIMEOUT_MSEC := 20000
 var _door_approach: Dictionary = {}
 @onready var quest_trail := preload("res://src/world/quest_trail_3d.gd").new()
+@onready var beacon_moth := preload("res://src/world/beacon_moth_3d.gd").new()
 
 @onready var login_panel: Control = %LoginPanel
 @onready var game_view: Control = %GameView
@@ -1670,6 +1671,7 @@ func _ready() -> void:
 	animation_gate.one_shot_tier = (AnimationGate.Tier.QUARTER if crowd.quarter
 		else AnimationGate.Tier.HALF)
 	world_root.add_child(quest_trail)
+	world_root.add_child(beacon_moth)
 	add_child(character_intro)
 	add_child(arrival_curtain)
 	add_child(campaign_scene)
@@ -1863,6 +1865,9 @@ func _ready() -> void:
 	extension_windows = ExtensionWindowsScript.new()
 	game_view.add_child(extension_windows)
 	extension_windows.configure(item_atlas, lantern_guide)
+	extension_windows.quest_emote_requested.connect(func(gesture: String) -> void:
+		if not _world_input_blocked():
+			emotes_window.perform_emote(gesture))
 	extension_windows.contract_map_requested.connect(func(identity: String) -> void:
 		if str(AppState.campaign.get("kind","")) == "contracts" and str(AppState.campaign.get("run_id","")) == identity:
 			_on_campaign_action("quest_map"))
@@ -1891,6 +1896,7 @@ func _ready() -> void:
 			_sync_hud_button_states(true))
 	game_view.add_child(quest_notices)
 	quest_notices.avoid_window(dialogue_panel)
+	quest_notices.avoid_window(extension_windows.quest_panel)
 	quest_notices.avoid_window(stats_panel)
 	quest_notices.avoid_window(extension_windows.tracked_quest)
 	AppState.actor_overtext.connect(_on_actor_overtext)
@@ -2425,6 +2431,8 @@ func _process(delta: float) -> void:
 		var trail_actor: Variant = actor_nodes.get(AppState.local_actor_id)
 		if is_instance_valid(trail_actor):
 			quest_trail.update_trail(delta, (trail_actor as Node3D).global_position)
+			if not AppState.beacon_moth.is_empty():
+				beacon_moth.follow(delta, (trail_actor as Node3D).global_position, campaign_scene.reduced_motion)
 		_update_map_walk_target()
 		if AppState.actors.has(AppState.local_actor_id):
 			_update_exterior_focus()
@@ -5076,7 +5084,7 @@ func _exit_tree() -> void:
 		for helper: Variant in [remote_presentation, character_intro, campaign_scene,
 				campaign_guidance, campaign_crossing, campaign_cart, campaign_rescue, campaign_cutaway,
 				campaign_hud, campaign_works, campaign_bank_works, campaign_road_works, campaign_shelves_works, campaign_fire_works, campaign_water_works,
-				campaign_lamps_works, arrival_curtain, quest_trail, mount_status]:
+				campaign_lamps_works, arrival_curtain, quest_trail, beacon_moth, mount_status]:
 			if is_instance_valid(helper) and helper is Node and helper.get_parent() == null:
 				helper.free()
 
@@ -5275,6 +5283,7 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 		gauntlet_prewarm.discard()
 		shelves_prewarm.discard()
 	quest_trail.clear()
+	beacon_moth.clear()
 	character_intro.cancel()
 	_clear_map_walk_target()
 	exterior_stream.pending_walk.clear()
@@ -6944,6 +6953,8 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_descent_fog()
 		&"descent_layout":
 			_sync_descent_floors()
+		&"beacon_moth":
+			beacon_moth.apply(AppState.beacon_moth, adapter, AppState.current_map, _campaign_surface_height)
 		&"button_run":
 			_receive_button_run(AppState.button_run)
 		&"skill_training":
@@ -19705,6 +19716,7 @@ func _sync_dialogue() -> void:
 		or not (dialogue.get("options", []) as Array).is_empty())
 	OldcraftDialogueStyleScript.sync_visibility(self, dialogue_panel.visible)
 	if not dialogue_panel.visible:
+		OldcraftDialogueStyleScript.show_comparison(self, {})
 		return
 	# Dialogue the server flagged as belonging to a quest is marked as such,
 	# which is the whole point of the flag: a player could not previously tell
@@ -19743,7 +19755,20 @@ func _sync_dialogue() -> void:
 		button.pressed.connect(_on_dialogue_option.bind(
 			int(option.get("actor_id", -1)), int(option.get("response_id", -1))))
 		dialogue_options.add_child(button)
+	var comparison: Dictionary = dialogue.get("comparison", {})
+	var study := _study_before_choice.bind(comparison) if _training != null else Callable()
+	OldcraftDialogueStyleScript.show_comparison(self, comparison, study)
 	OldcraftDialogueStyleScript.layout_content(self)
+
+func _study_before_choice(skill: String, question: Dictionary) -> void:
+	if not dialogue_panel.visible or not is_same(AppState.npc_dialogue.get("comparison"), question) \
+			or bool(AppState.trade.get("open", false)) or bool(AppState.storage.get("open", false)):
+		return
+	_show_training(skill)
+	# As with Esc, leave the choice open on the server. No response,
+	# dispatch or quest tracking change is sent by opening the book.
+	if _training != null and _training.is_visible_in_tree() and _training.selected == skill:
+		AppState.close_dialogue()
 
 func _on_dialogue_option(actor_id: int, response_id: int) -> void:
 	if actor_id < 0 or response_id < 0:
@@ -20325,6 +20350,7 @@ func _fit_lantern_map_marker(node: Node3D, marker_name: String) -> void:
 ## withdraws one because the player walked elsewhere, so a marker for another
 ## map is held and hidden rather than discarded and guessed at again later.
 func _sync_map_markers() -> void:
+	beacon_moth.apply(AppState.beacon_moth, adapter, AppState.current_map, _campaign_surface_height)
 	quest_trail.apply_state(AppState.lantern_tutorial, adapter, AppState.current_map)
 	# Both sides are reduced the same way: the marker names its map as the
 	# server's own file reference, and CHANGE_MAP names the current one the
@@ -20363,10 +20389,13 @@ func _sync_map_markers() -> void:
 	_request_map_redraw()
 
 func _update_attached_map_markers() -> void:
+	var viewer: Variant = actor_nodes.get(AppState.local_actor_id)
 	for raw_marker: Variant in map_marker_nodes.values():
 		if not is_instance_valid(raw_marker):
 			continue
 		var marker := raw_marker as MapMarker3D
+		if is_instance_valid(viewer):
+			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile)
 		marker.visible = not character_intro.owns_guide_beacon(marker.target_actor_id)
 		if marker.target_actor_id < 0:
 			continue

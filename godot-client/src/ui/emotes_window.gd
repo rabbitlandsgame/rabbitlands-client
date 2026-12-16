@@ -106,18 +106,18 @@ func _on_emote_selected(index: int) -> void:
 	do_button.disabled = false
 
 func _on_emote_activated(index: int) -> void:
-	_perform_emote(str(emote_list.get_item_metadata(index)))
+	perform_emote(str(emote_list.get_item_metadata(index)))
 
 func _on_do_pressed() -> void:
 	var selected: PackedInt32Array = emote_list.get_selected_items()
 	if selected.is_empty():
 		return
-	_perform_emote(str(emote_list.get_item_metadata(selected[0])))
+	perform_emote(str(emote_list.get_item_metadata(selected[0])))
 
 ## One perform a second. An attempt inside the cooldown does nothing: it is
 ## not queued, because the legacy client drops it too.
-func _perform_emote(wire: String) -> void:
-	if not _perform.is_valid():
+func perform_emote(wire: String) -> void:
+	if wire not in _emotes or not _perform.is_valid():
 		return
 	var now: int = Time.get_ticks_msec()
 	if now - _last_perform_msec < PERFORM_COOLDOWN_MSEC:

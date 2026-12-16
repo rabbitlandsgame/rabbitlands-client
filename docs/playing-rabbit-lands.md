@@ -102,6 +102,28 @@ For a contract away from Landfall, check the last step before you head home.
 If it says **Report here**, you can collect your pay at the muster or patch
 for the same reward as at the watch house.
 
+### A first mystery on Landfall
+
+Twelve people came home by the beacon. Thirteen signed the book. Ask
+**Ostrid Hollin** at the temple about **The Smallest Signature**. To find
+her, pick **Skill choices** under **Quests → Rumours** and mark the story.
+You can finish it without a fight or a trained skill.
+
+When **Compare skills** appears in a conversation, use it to see the skill
+XP still to come from each answer. Practice and Overall XP are extra. If
+another answer needs training, choose its XP gap to open that skill's
+**Training** page. You can also choose **I need to think about it** and
+come back later. On Landfall, picking olives north of the plaza is one
+way to bring Harvesting up to level 2.
+
+For a gesture, track the story and look for the action on the quest card
+when you reach the spot. You can also use **Emotes**. When a story asks
+you to keep watch, stay there through the countdown. Leaving the spot
+starts that watch over.
+
+After Ostrid pays you, ask **Hemmen** about the thirteenth signature.
+Next time you pass the beacon, look for a familiar face.
+
 ## Seasons and the clock
 
 Each season lasts one real calendar month. Winter, spring, summer and autumn repeat every four months, giving three full seasonal years in one real year. Seasons change at midnight UTC on the first of the month, shared by everyone.

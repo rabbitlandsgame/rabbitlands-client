@@ -303,6 +303,9 @@ var contracts_board: Dictionary = {}
 var quest_archive: Array[Dictionary] = []
 ## Actual finds by journal title, kept after the last hand-in.
 var quest_notes: Dictionary = {}
+## Only gestures and watches at the current spot. Each packet replaces these.
+var quest_gestures: Dictionary = {}
+var quest_watches: Dictionary = {}
 var rumour_link: Dictionary = {}
 signal rumour_page(state: Dictionary)
 ## Worn goods, stated two ways because the two wires carry different identity.
@@ -646,6 +649,9 @@ var player_info: Dictionary = {"open": false, "actor_id": -1, "name": "",
 ## Map markers the server placed, keyed by its marker id. Purely server-stated:
 ## the client never invents one and never removes one the server still holds.
 var map_markers: Dictionary = {}
+## A private cosmetic uses marker coordinates without adding a pin to either map.
+const BEACON_MOTH_MARKER := 562
+var beacon_moth: Dictionary = {}
 ## Older servers refresh a marker with REMOVE followed by ADD. Allow those
 ## packets to cross frames without tearing down the marker's live animation.
 ## A removal with no replacement still takes effect promptly.
@@ -1054,6 +1060,8 @@ func _on_connection_state_changed(value: String) -> void:
 		contracts_board.clear()
 		quest_archive.clear()
 		quest_notes.clear()
+		quest_gestures.clear()
+		quest_watches.clear()
 		rumour_link.clear()
 		# The catalog half is per-profile and the mask is per-character, so a
 		# logout clears both rather than carrying one into the next session.
@@ -1118,6 +1126,7 @@ func _on_connection_state_changed(value: String) -> void:
 		special_events.clear()
 		map_objects.clear()
 		map_markers.clear()
+		beacon_moth.clear()
 		_pending_map_marker_removals.clear()
 		player_info = _empty_player_info()
 		spell_power.clear()
@@ -1852,10 +1861,12 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			else:
 				_hear_quest_line(str(event.text))
 		"npc_info":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["name"] = event.name
 			state_changed.emit(&"npc_dialogue")
 		"npc_text":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["text"] = event.text
 			# The flag describes exactly one line, so it is spent here rather
@@ -1865,11 +1876,17 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			npc_dialogue["quest_id"] = current_quest_id if quest_dialogue else 0
 			quest_dialogue = false
 			state_changed.emit(&"npc_dialogue")
+		"quest_choices":
+			if _matches_quest_choices(event.state):
+				npc_dialogue["comparison"] = event.state
+				state_changed.emit(&"npc_dialogue")
 		"npc_options":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["options"] = event.options
 			state_changed.emit(&"npc_dialogue")
 		"npc_close":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = false
 			npc_dialogue["options"] = []
 			state_changed.emit(&"npc_dialogue")
@@ -1959,6 +1976,16 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				state_changed.emit(&"rumour_link")
 			else:
 				rumour_page.emit(event.state)
+		"quest_actions":
+			quest_gestures.clear()
+			quest_watches.clear()
+			var started_at := Time.get_ticks_msec()
+			for action: Dictionary in event.rows:
+				if action.has("emote"):
+					quest_gestures[action.title] = action.emote
+				else:
+					quest_watches[action.title] = started_at + int(action.seconds) * 1000
+			state_changed.emit(&"quest_actions")
 		"quest_notes":
 			var story := str(event.title)
 			var rows := event.rows as Array
@@ -2242,12 +2269,21 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				"label": str(event.label)}
 			if event.has("actor_id"):
 				marker["actor_id"] = int(event.actor_id)
+			if marker_id == BEACON_MOTH_MARKER:
+				if beacon_moth != marker:
+					beacon_moth = marker
+					state_changed.emit(&"beacon_moth")
+				return
 			if map_markers.get(marker_id) == marker:
 				return
 			map_markers[marker_id] = marker
 			state_changed.emit(&"map_markers")
 		"remove_map_marker":
-			_queue_map_marker_removal(int(event.marker_id))
+			if int(event.marker_id) == BEACON_MOTH_MARKER:
+				beacon_moth.clear()
+				state_changed.emit(&"beacon_moth")
+			else:
+				_queue_map_marker_removal(int(event.marker_id))
 		"map_objects":
 			# The list arrives in chunks; only the first clears what was there.
 			if bool(event.first):
@@ -2466,7 +2502,14 @@ func _show_popup_line(message: String, colour: int = QUEST_POPUP_COLOUR) -> void
 	var line := message.strip_edges()
 	if colour == QUEST_POPUP_COLOUR and not line.is_empty() and not line.contains("\n") \
 			and not line.begins_with("["):
-		notice_requested.emit({"text": line, "kind": "progress"})
+		# Use the actual journal names. Some titles include a colon.
+		var progress_for := started
+		if progress_for.is_empty():
+			for entry: Dictionary in quest_journal:
+				var title := str(entry.get("title", ""))
+				if title.length() > progress_for.length() and line.begins_with(title + ": "):
+					progress_for = title
+		notice_requested.emit({"text": line, "kind": "progress", "title": progress_for})
 		return
 	_show_text_popup(message)
 
@@ -2686,7 +2729,23 @@ func _empty_harvest_state() -> Dictionary:
 func _empty_popup_state() -> Dictionary:
 	return {"open": false, "popup_id": -1, "title": "", "text": "", "options": []}
 
+## A comparison is only a decoration for the open question. It must
+## match all of the original replies, in order, plus the exit at the end.
+func _matches_quest_choices(card: Dictionary) -> bool:
+	var options: Array = npc_dialogue.get("options", [])
+	if not npc_dialogue.get("open", false) or not npc_dialogue.get("quest", false) \
+			or int(npc_dialogue.get("quest_id", 0)) != int(card.quest_id) \
+			or options.size() != card.rows.size() + 1:
+		return false
+	for i in options.size():
+		var expected := 900 if i == card.rows.size() else int(card.rows[i].id)
+		if int(options[i].actor_id) != int(card.actor_id) or int(options[i].response_id) != expected:
+			return false
+	return true
+
+
 func close_dialogue() -> void:
+	npc_dialogue.erase("comparison")
 	npc_dialogue["open"] = false
 	npc_dialogue["options"] = []
 	state_changed.emit(&"npc_dialogue")

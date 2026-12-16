@@ -48,6 +48,17 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	var symbol := "!  " if marker_id == STORY_ID else RUMOUR_SYMBOL + "  " if marker_id == RUMOUR_ID else ""
 	_world_label.text = symbol + (label if not label.is_empty() else "Marker")
 
+## Once the player reaches a story, leave the glow at their feet and
+## give the NPC, character bars and any local scenery the space above it.
+func clear_nearby_label(viewer: Vector3, unit: float) -> void:
+	if marker_id != STORY_ID and marker_id != RUMOUR_ID:
+		return
+	var distance := viewer - global_position
+	distance.y = 0.0
+	var limit := unit * (5.0 if _world_label.visible else 6.0)
+	_world_label.visible = distance.length_squared() > limit * limit
+
+
 func set_surface_height(height: float) -> void:
 	global_position.y = height
 	_ground_glow.position.y = 0.0

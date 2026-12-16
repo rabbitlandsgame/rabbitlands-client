@@ -1,6 +1,7 @@
 class_name OldcraftDialogueStyle
 extends RefCounted
 const TextColors := preload("res://src/ui/text_colors.gd")
+const Choices := preload("res://src/ui/quest_choice_comparison.gd")
 ## The longest quest title the line above the speaker shows whole.
 const KICKER_TITLE_LENGTH := 44
 ## Event-driven fantasy styling for the one NPC dialogue window.
@@ -126,6 +127,17 @@ static func apply(main: Control) -> void:
 		instruction.add_theme_constant_override("outline_size", 0)
 	if footer != null:
 		TextColors.bind(footer, "npc_footer")
+	var compare := main.get_node_or_null("%CompareQuestSkills") as Button
+	if compare != null and not compare.has_meta(&"comparison_ready"):
+		style_option(compare, false, 0)
+		compare.size_flags_horizontal = Control.SIZE_SHRINK_END
+		compare.autowrap_mode = TextServer.AUTOWRAP_OFF
+		compare.add_theme_font_size_override("font_size", 13)
+		compare.tooltip_text = "Compare the skill XP for finishing each way. You can still choose any answer."
+		compare.toggled.connect(func(_value: bool) -> void:
+			Choices.refresh(main, compare)
+			layout_content(main))
+		compare.set_meta(&"comparison_ready", true)
 	layout(main)
 	main.set_meta(STYLE_META, true)
 
@@ -168,6 +180,16 @@ static func layout(main: Control) -> void:
 	layout_content(main)
 
 
+static func show_comparison(main: Control, card: Dictionary, study := Callable()) -> void:
+	var compare := main.get_node_or_null("%CompareQuestSkills") as Button
+	if compare != null:
+		Choices.present(main, compare, card, study)
+		for link: Button in main.get_node("%DialogueLessons").get_children():
+			style_option(link, false, 0)
+			link.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			link.add_theme_font_size_override("font_size", 13)
+
+
 static func layout_content(main: Control) -> void:
 	var panel := main.get_node_or_null("%DialoguePanel") as PanelContainer
 	var body := main.get_node_or_null("%DialogueText") as RichTextLabel
@@ -176,14 +198,25 @@ static func layout_content(main: Control) -> void:
 	if panel == null:
 		return
 	var room := maxf(1.0, panel.size.y - 132.0)
+	var compare := main.get_node_or_null("%CompareQuestSkills") as Button
+	if compare != null and compare.visible:
+		room -= 20.0
+		var training := main.get_node("%DialogueTraining") as Label
+		if training.visible:
+			room = maxf(1.0, room - training.get_combined_minimum_size().y - 6.0)
+		var lessons := main.get_node("%DialogueLessons") as HBoxContainer
+		if lessons.visible:
+			room = maxf(1.0, room - lessons.get_combined_minimum_size().y - 6.0)
 	if body != null:
 		body.custom_minimum_size.y = minf(80.0, room * 0.3)
 	if options_scroll != null and options != null:
-		# Short choice lists use only their actual height. Longer lists can use
-		# almost half the available space; the text receives the remaining room.
+		# Let longer lists use the space below a short speech. Keep a
+		# scrollable reading area even with the skill comparison expanded.
+		var budget := room * 0.45
+		if body != null and panel.size.y >= 500.0 and main.get_window().size.y >= 600:
+			budget = maxf(budget, room - maxf(room * 0.30, body.get_content_height() + 10.0))
 		options_scroll.size_flags_vertical = Control.SIZE_FILL
-		options_scroll.custom_minimum_size.y = minf(
-			options.get_combined_minimum_size().y, room * 0.45)
+		options_scroll.custom_minimum_size.y = minf(options.get_combined_minimum_size().y, budget)
 
 
 ## `quest_title` is the quest's own name when the client knows it. The
@@ -215,6 +248,8 @@ static func update_state(main: Control, quest: bool, _quest_id: int,
 
 
 static func sync_visibility(main: Control, visible: bool) -> void:
+	if not visible:
+		show_comparison(main, {})
 	var frame_art := main.get_node_or_null("%DialogueFrameTexture") as TextureRect
 	var panel := main.get_node_or_null("%DialoguePanel") as PanelContainer
 	var backdrop := main.get_node_or_null("%DialogueBackdrop") as Panel

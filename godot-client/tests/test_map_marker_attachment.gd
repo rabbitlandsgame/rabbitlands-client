@@ -100,6 +100,13 @@ func _run() -> void:
 			and destinations[0].label == story.label and destinations[0].position.is_equal_approx(actor.global_position),
 			"both maps show the attached quest's name and position")
 	_expect(main.map_marker_list.get_parsed_text().contains("!  Protect the runner"), "the map key matches the glyph")
+	story.clear_nearby_label(actor.global_position, 1.0)
+	_expect(not story.get_node("WorldLabel").visible and story.visible,
+		"the glow stays on reaching the character, without a duplicate label")
+	story.clear_nearby_label(actor.global_position + Vector3.RIGHT * 5.5, 1.0)
+	_expect(not story.get_node("WorldLabel").visible, "no flicker at the edge")
+	story.clear_nearby_label(actor.global_position + Vector3.RIGHT * 7.0, 1.0)
+	_expect(story.get_node("WorldLabel").visible, "the quest name comes back as you leave")
 	state.call("_on_packet", 90, _marker(561, 7, 7))
 	for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
 		var leads := view.filter(func(mark: Dictionary) -> bool: return mark.get("glyph") == MapMarker3D.RUMOUR_SYMBOL)

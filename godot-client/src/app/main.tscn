@@ -323,11 +323,36 @@ custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DialogueInstruction" type="Label" parent="GameView/DialoguePanel/DialogueContent"]
+[node name="DialogueTraining" type="Label" parent="GameView/DialoguePanel/DialogueContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="DialogueLessons" type="HBoxContainer" parent="GameView/DialoguePanel/DialogueContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DialogueQuestion" type="HBoxContainer" parent="GameView/DialoguePanel/DialogueContent"]
+layout_mode = 2
+
+[node name="DialogueInstruction" type="Label" parent="GameView/DialoguePanel/DialogueContent/DialogueQuestion"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "CHOOSE YOUR RESPONSE"
+vertical_alignment = 1
+
+[node name="CompareQuestSkills" type="Button" parent="GameView/DialoguePanel/DialogueContent/DialogueQuestion"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+toggle_mode = true
+text = "Compare skills"
 
 [node name="DialogueOptionsScroll" type="ScrollContainer" parent="GameView/DialoguePanel/DialogueContent"]
 unique_name_in_owner = true

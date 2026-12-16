@@ -131,6 +131,20 @@ func _run() -> void:
 	_check(page.contains(night.text) and page.find(night.text) < page.find(day.text) and page.contains("The thicket  ·  Night"),
 		"The latest clue leads on an active trail with literal brackets.")
 	_check(feed.notice_texts().is_empty(), "Reading retires the notice.")
+	app.call("_show_popup_line", TITLE + " started. Look beside the light.")
+	app.call("_show_popup_line", TITLE + ": 100 Overall experience. Next: Read the trail.")
+	await _wait()
+	_check(feed.notice_texts().size() == 1 and feed.notice_texts()[0].contains("Read the trail"),
+		"The latest objective replaces its own start text.")
+	app.call("_show_popup_line", "Another errand: Count the parcels.")
+	feed.show_completion({"title":TITLE, "rewards":["2 Bread", "400 Magic XP", "1,200 Overall XP"]})
+	await _wait()
+	_check(feed.notice_texts() == PackedStringArray(["Another errand: Count the parcels."]),
+		"Finishing retires just this story's old progress.")
+	_check(not feed.banner.get_global_rect().intersects(win.quest_panel.get_global_rect())
+		and not feed.banner.get_global_rect().intersects(win.tracked_quest.get_global_rect()),
+		"Rewards leave the open journal and the tracker readable.")
+	feed.clear()
 	win.quest_notes_button.pressed.emit()
 	_check(win.quest_list.visible and win.quest_detail.text.contains("Find the brambles."), "Back to the same objective.")
 	win.quest_notes_button.pressed.emit()
