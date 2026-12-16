@@ -1,5 +1,6 @@
 class_name EloriaProtocol
 extends RefCounted
+const ButtonTrail := preload("res://src/state/button_trail.gd")
 const ContractsProtocol := preload("res://src/network/contracts_protocol.gd")
 const CONTRACT_JOURNEYS_CAPABILITY := "landfall_contract_journeys_v1"
 
@@ -319,6 +320,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"followup_tutorials_v1",
 	"field_dispatch_v1",
 	"skill_training_v1",
+	"button_run_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
 	"landfall_contracts_v1",
@@ -4024,6 +4026,8 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"lantern_json"}
 	var value: Dictionary = parsed
 	if value.has("event"):
+		if value.event is String and value.event == "button_run":
+			return _decode_button_run(value)
 		if value.event is String and value.event == "skill_training":
 			return _decode_skill_training(value)
 		return decode_tutorial_experience(value)
@@ -5067,6 +5071,65 @@ const TRAINING_SKILLS: Array[String] = [
 
 static func _training_text(value: Variant, limit: int) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
+
+static func _decode_button_run(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"button_run"}
+	var event := {"type":"button_run", "state":value}
+	if not _campaign_integer(value.get("version"), 1, 1):
+		return invalid
+	match value.get("view"):
+		"link":
+			if not _campaign_integer(value.get("available"), 0, 5) \
+					or not _campaign_integer(value.get("cleared"), 0, value.available):
+				return invalid
+			return event
+		"error":
+			return event if _training_text(value.get("message"), 160) else invalid
+		"open", "saved":
+			if not value.get("pages") is Array or value.pages.size() != ButtonTrail.KEYS.size() \
+					or not value.get("focus") is String:
+				return invalid
+		_:
+			return invalid
+	var focus_ok: bool = value.view == "open" and value.focus == ""
+	for index in ButtonTrail.KEYS.size():
+		var page: Variant = value.pages[index]
+		if not page is Dictionary or not page.get("key") is String or page.key != ButtonTrail.KEYS[index] \
+				or not _training_text(page.get("title"), 48) or not _training_text(page.get("job"), 80):
+			return invalid
+		if not _training_text(page.get("story"), 240) or not page.get("exits") is Dictionary:
+			return invalid
+		var trail: ButtonTrail
+		if page.has("grid"):
+			if not ButtonTrail.valid_grid(page.grid) or page.get("chosen") not in ["", "a", "b"]:
+				return invalid
+			trail = ButtonTrail.new(page.grid)
+		elif index == 0 or page.has("chosen") or not page.get("active") is bool \
+				or not page.get("reward") is String or page.reward.length() > 100:
+			return invalid
+		var known := false
+		for side: String in ["a", "b"]:
+			var option: Variant = page.exits.get(side)
+			if not option is Dictionary or not _training_text(option.get("name"), 26) \
+					or not _training_text(option.get("effect"), 80) or not option.get("path") is String \
+					or not option.get("ending") is String:
+				return invalid
+			if option.path.is_empty():
+				if page.get("chosen", "") == side or not option.ending.is_empty():
+					return invalid
+				continue
+			if trail == null or option.path.length() >= trail.cells.length() or not trail.restore(option.path) \
+					or trail.exit_id() != side or not _training_text(option.ending, 240):
+				return invalid
+			known = true
+		if trail == null:
+			continue
+		if known == page.chosen.is_empty():
+			return invalid
+		if page.key == value.focus:
+			focus_ok = value.view == "open" or known
+	return event if focus_ok else invalid
+
 
 static func _decode_skill_training(value: Dictionary) -> Dictionary:
 	var invalid := {"type":"invalid", "error":"skill_training"}

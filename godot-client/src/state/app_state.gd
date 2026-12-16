@@ -154,6 +154,8 @@ var current_map := ""
 var adjacent_maps: Dictionary = {}
 var lantern_tutorial: Dictionary = {}
 var skill_training: Dictionary = {}
+var button_run_link: Dictionary = {}
+var button_run: Dictionary = {}
 ## Authoritative field objectives and optional per-view story presentation.
 var campaign: Dictionary = {}
 var actors: Dictionary = {}
@@ -1024,6 +1026,8 @@ func _on_connection_state_changed(value: String) -> void:
 		adjacent_maps.clear()
 		lantern_tutorial.clear()
 		skill_training.clear()
+		button_run_link.clear()
+		button_run.clear()
 		campaign.clear()
 		selected_actor_id = -1
 		techniques.clear()
@@ -2054,6 +2058,13 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for raw_quest: Variant in event.entries:
 				quest_journal.append((raw_quest as Dictionary).duplicate(true))
 			state_changed.emit(&"quest_journal")
+		"button_run":
+			if event.state.view == "link":
+				button_run_link = (event.state as Dictionary).duplicate(true)
+				state_changed.emit(&"button_run_link")
+			else:
+				button_run = (event.state as Dictionary).duplicate(true)
+				state_changed.emit(&"button_run")
 		"skill_training":
 			skill_training = (event.state as Dictionary).duplicate(true)
 			state_changed.emit(&"skill_training")

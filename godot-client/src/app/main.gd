@@ -19,6 +19,8 @@ const CrowdAnimationLibrary = preload("res://src/actors/crowd_animation_library.
 var _gate_slice_tiers: Dictionary = {}
 const ExperienceCurve = preload("res://src/state/experience_curve.gd")
 const SkillProgressScript = preload("res://src/ui/hud_skill_progress.gd")
+const ButtonRun := preload("res://src/ui/button_run.gd")
+var _button_run: ButtonRun
 const SkillTraining = preload("res://src/ui/skill_training.gd")
 var _training: SkillTraining
 var _training_recipe_open := false
@@ -2607,6 +2609,8 @@ func _text_entry_active() -> bool:
 ## `count_curtain` false asks whether anything but the loading curtain does
 ## (`_curtained_arrival_ungrounded`).
 func _world_input_blocked(count_curtain := true) -> bool:
+	if _button_run != null and _button_run.visible:
+		return true
 	if is_instance_valid(appearance_editor) and appearance_editor.is_visible_in_tree():
 		return true
 	return _disconnect_console_active or character_intro.blocks_input() or campaign_scene.blocks_input() \
@@ -5133,6 +5137,8 @@ func _on_login_failed(message: String) -> void:
 func _on_connection_state_changed(value: String) -> void:
 	TextColors.bind(status_label, "login_status")
 	if value == "disconnected":
+		if _button_run != null:
+			_button_run.clear_session()
 		if _training != null:
 			stats_tabs.remove_child(_training)
 			_training.queue_free()
@@ -5390,6 +5396,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if arrival_curtain.blocks_input():
 		return
+	if _button_run != null and _button_run.visible:
+		if event is InputEventKey and _button_run.handle_key(event):
+			get_viewport().set_input_as_handled()
+		return # The journal owns input until it closes.
 	if campaign_scene.blocks_input():
 		if campaign_scene.handle_input(event):
 			get_viewport().set_input_as_handled()
@@ -6898,6 +6908,11 @@ func _show_walk_highlight(tile: Vector2i, ground_height: float) -> void:
 	walk_highlight_markers[tile] = marker
 
 func _on_state_changed(path: StringName) -> void:
+	if _button_run != null:
+		if path == &"button_run_link":
+			_button_run.sync_link(AppState.button_run_link)
+		elif path in [&"map", &"death", &"popup"] or (path == &"combat_state" and AppState.combat_state.get("active", false)):
+			_button_run.close()
 	if _actor_hud_menu != null and (not AppState.authenticated \
 			or path in [&"map", &"npc_dialogue", &"trade", &"storage", &"popup", &"death"]):
 		_actor_hud_menu.close()
@@ -6919,6 +6934,8 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_descent_fog()
 		&"descent_layout":
 			_sync_descent_floors()
+		&"button_run":
+			_receive_button_run(AppState.button_run)
 		&"skill_training":
 			_receive_skill_training()
 		&"lantern_tutorial":
@@ -14625,6 +14642,34 @@ static func _perk_price(perk: Dictionary) -> String:
 	if gold > 0:
 		parts.append("%s G" % _grouped(gold))
 	return "  \u2022  ".join(parts)
+
+func _receive_button_run(value: Dictionary) -> void:
+	if value.view == "error":
+		if _button_run != null and _button_run.visible:
+			_button_run.failed(value.message)
+		else:
+			AppState.append_local_message(value.message)
+		return
+	if value.view == "open" and (AppState.combat_state.get("active", false) or _world_input_blocked() \
+			or trade_panel.visible or popup_panel.visible or purchase_confirm.visible):
+		AppState.append_local_message("Finish what you're doing first. Button's Run will wait in Quests.")
+		return
+	if _button_run == null:
+		_button_run = ButtonRun.new()
+		_button_run.sender = Network.send_chat
+		_button_run.audio = audio_director
+		_button_run.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
+		game_view.add_child(_button_run)
+		window_stack.register(_button_run, true)
+	if value.view == "open":
+		_stop_keyboard_movement()
+		_set_attack_modifier(false)
+		extension_windows.quest_panel.hide()
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus != null:
+			focus.release_focus()
+	_button_run.receive(value)
+
 
 ## A server that does not offer training keeps the original five tabs.
 func _receive_skill_training() -> void:

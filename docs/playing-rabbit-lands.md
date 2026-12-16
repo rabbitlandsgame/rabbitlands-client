@@ -49,6 +49,28 @@ from the guide to see the spell and its cost. Cast Fire Bolt at a creature,
 then step out of melee and use Restore Ether. If you're hurt, Heal also
 counts. You can do the two casts in either order. Return to Ilka for your pay.
 
+## Button's Run
+
+After you give Ilyon the Bandage, follow the rabbit or come back later through
+**Quests → Button's Run**. Your pay is already in your pack. You can skip every
+trail and still finish the watch.
+
+Tap a lit square or use the arrow keys to hop. Pick up everything on the page,
+then reach either flag. Each square is good for one visit. Jump a low rail in
+one hop. A burrow brings you out of its twin and uses both holes.
+
+- Tap a paw print to go back, or press **Backspace** to undo one hop.
+- Choose **Hint A** or **Hint B** for one step towards that flag. A gold ring
+  on your trail shows where to rewind. **H** repeats the hint and **R** restarts.
+- **Next** or **N** takes you to another trail or shows which job opens one.
+  Use **Ask Nash** on a closed page to see the job. **Esc** closes the book.
+
+Hand in the first job in each of the four lines to open more trails. Each has
+two endings. Your exit sets a plan for one wave of **The Watch Between Lights**.
+Find both exits and you can switch between them. Ilyon explains your choices
+before you light the signal. Choose **Light it with Button's help** to use them,
+or hold the post on your own. Your choices stay put during that attempt.
+
 ## Seasons and the clock
 
 Each season lasts one real calendar month. Winter, spring, summer and autumn repeat every four months, giving three full seasonal years in one real year. Seasons change at midnight UTC on the first of the month, shared by everyone.

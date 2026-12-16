@@ -104,6 +104,7 @@ var quest_replay_button: Button
 var _quest_entries: Array[Dictionary] = []
 var quest_guide: Control
 var quest_active_button: Button
+var button_run_link: Button
 var quest_done_button: Button
 var quest_count: Label
 ## One line under the journal's header: how far the isles' stories, the Long
@@ -404,6 +405,8 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_combat()
 		&"special_events":
 			_sync_events()
+		&"button_run_link":
+			_sync_button_run()
 		&"quest_journal", &"quest_archive":
 			_sync_quests()
 		&"quest_clocks":
@@ -451,6 +454,7 @@ func _on_state_changed(path: StringName) -> void:
 		&"connection":
 			if AppState.connection_state == "disconnected":
 				_sync_contracts()
+				_sync_button_run()
 				_field_tracking_title = ""
 				_tracked_quest_title = ""
 				_quest_pin_wanted = ""
@@ -811,6 +815,20 @@ func _fit_quest_journal() -> void:
 	var room := (available - quest_panel.size).max(Vector2.ZERO)
 	var edge := Vector2(minf(12.0, room.x * 0.5), minf(12.0, room.y * 0.5))
 	quest_panel.position = quest_panel.position.clamp(edge, (room - edge).max(edge))
+
+func _sync_button_run() -> void:
+	var data: Dictionary = AppState.button_run_link
+	button_run_link.visible = int(data.get("available", 0)) > 0
+	button_run_link.tooltip_text = ("Guide Button through the herb beds. %d of %d open trails finished."
+		% [int(data.get("cleared", 0)), int(data.get("available", 0))])
+	for tab: Button in button_run_link.get_parent().get_children():
+		tab.custom_minimum_size.x = 0 if button_run_link.visible else 142
+		if button_run_link.visible:
+			tab.add_theme_font_size_override("font_size", 14)
+		else:
+			tab.remove_theme_font_size_override("font_size")
+	_fit_quest_journal()
+
 
 func _quest_is_tracked(title: String) -> bool:
 	if quest_guide != null and quest_guide.quest_title() == title:
@@ -2760,6 +2778,14 @@ func _build() -> void:
 		if Network.contract_request("board") == OK: quest_panel.hide()
 		else: AppState.append_local_message("Could not open the contracts board. Reconnect and try again."))
 	quest_views.add_child(contracts_button)
+	button_run_link = Button.new()
+	button_run_link.name = "OpenButtonRun"
+	button_run_link.text = "Button's Run"
+	button_run_link.hide()
+	button_run_link.pressed.connect(func() -> void:
+		if Network.send_chat("#tutorial button") != OK:
+			AppState.append_local_message("Could not open Button's Run. Reconnect and try again."))
+	quest_views.add_child(button_run_link)
 	var quest_columns := VBoxContainer.new()
 	quest_columns.name = "QuestColumns"
 	quest_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
