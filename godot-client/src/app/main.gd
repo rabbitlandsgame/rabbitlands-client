@@ -1662,6 +1662,7 @@ func _ready() -> void:
 			or not MapMeshExtension.ensure_registered():
 		push_error("Main could not initialize runtime glTF extensions")
 		return
+	MapObject3D.Heraldry.prepare()
 	client_runtime.initialize()
 	add_child(remote_presentation)
 	animation_gate = remote_presentation.initialize(client_runtime, animation_gate)

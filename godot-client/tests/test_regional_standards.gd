@@ -63,11 +63,16 @@ func send_frame(frame: PackedByteArray, _sensitive := false) -> Error:
 	state.actors = {1: {"x": 0, "y": 0, "health": 40, "sitting": false}}
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
+	Heraldry.prepare()
+	var prepared := Heraldry._silks.duplicate()
+	for fabric: ShaderMaterial in prepared.values():
+		expect(fabric.get_rid().is_valid(), "woven standard has a live material")
 	_preloaded_cell()
 	_towns()
 	await _harbours()
 	await _shops()
 	_hover_only()
+	expect(not prepared.is_empty() and Heraldry._silks == prepared, "ships and shops reused the prepared fabrics")
 	main.queue_free()
 	await process_frame
 	print("Regional standards: %d failures" % failures)

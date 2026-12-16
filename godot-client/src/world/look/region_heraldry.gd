@@ -71,16 +71,35 @@ static func _piece(parent: Node3D, part: StringName, material: Material, at: Vec
 	return piece
 
 
-static func _canvas(rig: Node3D, region: String, anchor: Vector3, size: Vector2,
-		trade := "", pennant := false) -> void:
+## Material overrides allocate their render handles lazily. Do this on the
+## main thread before any scenery worker can be loading an adjacent island.
+## A just-arrived vessel can then use its destination's cloth immediately.
+static func prepare() -> void:
+	_fittings()
+	_iron.get_rid()
+	_gold.get_rid()
+	for region: String in Waymarks.CLOTH:
+		_fabric(region, "", false).get_rid()
+		_fabric(region, "", true).get_rid()
+	for trade: String in Waymarks.TRADES:
+		_fabric("landfall", trade, false).get_rid()
+	_fabric("rabbit_lands", "", true).get_rid()
+
+
+static func _fabric(region: String, trade: String, pennant: bool) -> ShaderMaterial:
 	var key := "%s/%s/%s" % [region, trade, pennant]
 	if not _silks.has(key):
 		var dye := ShaderMaterial.new()
 		Waymarks.embroider(dye, region, trade, pennant)
 		dye.set_meta(LookFade.FADED_SHADER_META, Waymarks.BANNER)
 		_silks[key] = dye
+	return _silks[key]
+
+
+static func _canvas(rig: Node3D, region: String, anchor: Vector3, size: Vector2,
+		trade := "", pennant := false) -> void:
 	var scale := Vector3(1., size.y / CLOTH_SIZE.y, size.x / CLOTH_SIZE.x)
-	var panel := _piece(rig, CANVAS, _silks[key], anchor - CLOTH_MIN * scale, scale)
+	var panel := _piece(rig, CANVAS, _fabric(region, trade, pennant), anchor - CLOTH_MIN * scale, scale)
 	if pennant:
 		panel.set_meta(&"passage_cloth", true)
 
@@ -151,25 +170,30 @@ static func flag(voyage: Dictionary) -> Node3D:
 	var size := Vector2(2.38, 1.48)
 	var length := 3.22
 	var weight := .62
-	var yaw := -86.
+	var yaw := 0.
+	var cant := 0.
 	match str(voyage.vessel):
-		"lake":
-			rig.position = Vector3(-1.01, 1.89, 0.)
-		"packet":
-			rig.position = Vector3(-.89, 2.31, -.16)
+		"lake", "packet":
+			# Keep the near flag across the hull and angle the other away
+			# from the pier standards at the paired berths.
+			size = Vector2(2.76, 1.72)
+			length = 3.04
+			yaw = -4. if voyage.side > 0 else 140.
+			rig.position = Vector3(-1.01, 1.89, 0.) if voyage.vessel == "lake" else Vector3(-.89, 2.31, -.16)
 		"ship":
-			# Fly out over the rail, clear of the cross-sails. The oblique
-			# face is legible both up the pier and broadside at the berth.
+			# Lean the staff out over the rail. The mainsail overlaps the
+			# near side more from the path down to the mooring.
 			var side := float(voyage.side)
 			rig.position = Vector3(-.62, 1.81, 3.04 * side)
 			size = Vector2(3.54, 2.21)
 			length = 6.14
 			weight = .93
-			yaw = 90. - 36. * side
+			yaw = 82. if side > 0 else 130.
+			cant = 8. if side > 0 else -2.
 		"rescue":
 			rig.position = Vector3(0., 5.74, 0.)
 			yaw = 80.
-	rig.rotation.y = deg_to_rad(yaw)
+	rig.basis = Basis(Vector3.RIGHT, deg_to_rad(cant)) * Basis(Vector3.UP, deg_to_rad(yaw))
 	_spar(rig, length, weight)
 	_canvas(rig, voyage.region, Vector3(0., length - size.y - .13, .04), size, "", true)
 	return rig
