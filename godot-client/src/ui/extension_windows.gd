@@ -6,7 +6,14 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const InstanceTiers := preload("res://src/state/item_instance_tiers.gd")
 const CompactQuestTracker := preload("res://src/ui/compact_quest_tracker.gd")
 const ContractsBoard := preload("res://src/ui/contracts_board.gd")
+const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
+signal quest_emote_requested(gesture: String)
+signal story_contact_requested(action: Dictionary)
+signal forge_requested(saved: Dictionary)
+const QuestWalk := preload("res://src/world/quest_conversation.gd")
+signal journal_training_requested(walk_to: int)
+signal landing_requested(actor_id: int)
 var contracts_board: Control
 ## The nine Eloria extension windows, built here rather than in main.gd.
 ##
@@ -104,6 +111,19 @@ var quest_replay_button: Button
 var _quest_entries: Array[Dictionary] = []
 var quest_guide: Control
 var quest_active_button: Button
+var button_run_link: Button
+var quest_notes_button: Button
+var quest_song_button: Button
+var _song_title := ""
+var rumour_button: Button
+var _isle_invitation: Rumours.Coast
+var _invitation_title: Label
+var _draw_rumour: Button
+var _invitation_action: Button
+var _offer_walk := -1
+var _landing_contact := -1
+var rumours: Rumours
+var _reading_notes := ""
 var quest_done_button: Button
 var quest_count: Label
 ## One line under the journal's header: how far the isles' stories, the Long
@@ -117,6 +137,9 @@ var _quest_pin_wanted := ""
 ## no other time.
 var _quest_clock_timer: Timer
 var _tracked_quest_entry: Dictionary = {}
+var _story_contact: Dictionary = {}
+var _pressed_contact: Dictionary = {}
+var _contact_check := 0
 var _quest_pin_wanted_msec := 0
 ## Which half of the journal is showing. The player's choice about their own
 ## window, so it is kept here; both lists are the server's own state.
@@ -299,6 +322,8 @@ func _ready() -> void:
 	if item_atlas != null: descent_reward_window.configure_atlas(item_atlas)
 	gauntlet_loot_window.call("_style_dialog", market_price_dialog)
 	AppState.state_changed.connect(_on_state_changed)
+	AppState.rumour_page.connect(rumours.receive)
+	_sync_rumours()
 	TextColors.events().changed.connect(_on_text_colors_changed)
 	_bind_party_labels(party_panel)
 	sync_all()
@@ -362,6 +387,9 @@ func close_all() -> void:
 		pass
 
 func toggle_quest_journal() -> void:
+	# Nearby jobs and training can change while the journal is packed away.
+	if not quest_panel.visible and not _quest_showing_archive:
+		_sync_quests()
 	_toggle(quest_panel)
 
 func toggle_mail() -> void:
@@ -404,9 +432,24 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_combat()
 		&"special_events":
 			_sync_events()
+		&"rumour_link":
+			_sync_rumours()
+		&"quest_visits":
+			if rumours.visiting:
+				_leave_rumours()
+			if _quest_showing_archive:
+				_sync_quest_archive()
+		&"button_run_link":
+			_sync_button_run()
 		&"quest_journal", &"quest_archive":
 			_sync_quests()
-		&"quest_clocks":
+		&"quest_notes":
+			_on_quest_selected(_selected_index(quest_list))
+			if tracked_quest.visible and _tracked_quest_details_open:
+				_sync_tracked_quest()
+		&"quest_clocks", &"quest_actions":
+			if path == &"quest_actions":
+				_sync_song_button(_song_title)
 			_sync_tracked_quest()
 		&"lantern_tutorial":
 			var guide: Dictionary = AppState.lantern_tutorial
@@ -444,14 +487,20 @@ func _on_state_changed(path: StringName) -> void:
 		&"achievements_catalog":
 			_sync_achievements()
 			_sync_quest_record()
-		&"quest_offers", &"quest_handins":
+		&"skill_training":
+			if quest_panel.visible and not _quest_showing_archive:
+				_sync_quests()
+		&"quest_offers", &"quest_handins", &"map_markers":
 			# Only the empty journal names who has work, and only while open.
 			if quest_panel.visible and _quest_entries.is_empty() and not _quest_showing_archive:
 				_sync_quests()
 		&"connection":
 			if AppState.connection_state == "disconnected":
 				_sync_contracts()
+				_sync_button_run()
+				_sync_rumours()
 				_field_tracking_title = ""
+				_reading_notes = ""
 				_tracked_quest_title = ""
 				_quest_pin_wanted = ""
 				# A dropped session is not a fight that just ended: nothing
@@ -506,9 +555,25 @@ func _sync_combat() -> void:
 	combat_panel.show()
 	_combat_expiry_msec = Time.get_ticks_msec() + COMBAT_HOLD_MSEC
 
+func _story_destination() -> Dictionary:
+	var title := _tracked_quest_title
+	if _can_play_nails(title) or AppState.quest_gestures.has(title) or AppState.quest_watches.has(title):
+		return {}
+	return QuestWalk.story_action(title)
+
+
+func story_contact() -> Dictionary:
+	return _story_destination() if tracked_quest.is_visible_in_tree() else {}
+
+
 ## The box holds for five seconds after the last thing combat said and then
 ## fades. A pinned one is left alone, and a dismissed one is already hidden.
 func _process(_delta: float) -> void:
+	if tracked_quest.is_visible_in_tree() and Time.get_ticks_msec() >= _contact_check:
+		_contact_check = Time.get_ticks_msec() + 150
+		var button := tracked_quest.get("shortcut") as Button
+		if not button.button_pressed and _story_contact != story_contact():
+			_sync_tracked_quest()
 	if not combat_panel.visible or combat_hud_pinned or _combat_dragging:
 		return
 	var past: int = Time.get_ticks_msec() - _combat_expiry_msec
@@ -638,7 +703,10 @@ func _sync_quests() -> void:
 		for entry: Dictionary in _quest_entries:
 			if str(entry.get("title","")) == str(row.title): entry.merge(row,true); found = true; break
 		if not found: _quest_entries.append(row)
+	_landing_contact = -1
 	if quest_guide != null and quest_guide.has_method("campaign_entry"):
+		if _quest_entries.is_empty() and quest_guide.has_method("landing_offer") and quest_guide.landing_offer():
+			_landing_contact = QuestWalk.landing_contact()
 		var campaign: Dictionary = quest_guide.campaign_entry()
 		if not campaign.is_empty():
 			var matched := false
@@ -650,8 +718,7 @@ func _sync_quests() -> void:
 						break
 			if not matched:
 				_quest_entries.append(campaign)
-	quest_count.text = ("%d COMPLETE" % AppState.quest_archive.size()
-		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
+	_sync_quest_count()
 	_sync_quest_record()
 	_pin_accepted_quest()
 	if _quest_showing_archive:
@@ -674,6 +741,7 @@ func _sync_quests() -> void:
 			selected = row
 		quest_list.set_item_custom_fg_color(row, TextColors.color("quest_active"))
 	if _quest_entries.is_empty():
+		_set_notes_page("")
 		quest_detail.text = _quest_empty_text()
 		quest_track_button.disabled = true
 		quest_track_button.text = "Track"
@@ -687,12 +755,62 @@ func _sync_quests() -> void:
 	_sync_tracked_quest()
 	_show_quest(index)
 
+func _first_job_offered() -> bool:
+	return AppState.skill_training.get("opening", {}).get("status") == "offered" \
+		and not int(AppState.rumour_link.get("marked", 0)) and AppState.quest_handin_actors.is_empty() \
+		and not MapMarker3D.training_marked(AppState)
+
+
 ## What the journal says with nothing in it: who in view has work, by name,
 ## or the plain "No active quests." when nobody does. The lists are the
 ## server's own (the "!" and "?" over people's heads).
 func _quest_empty_text() -> String:
 	var waiting := _quest_people(AppState.quest_handin_actors, {})
 	var offering := _quest_people(AppState.quest_offer_actors, AppState.quest_handin_actors)
+	if rumour_button.visible:
+		var link: Dictionary = AppState.rumour_link
+		if _first_job_offered():
+			var pay := str(AppState.skill_training.opening.reward).replace("[", "[lb]")
+			if get_viewport_rect().size.y < 590.0:
+				return ("[center]Help [b]Nash[/b] make Ilyon a Bandage.\n"
+					+ "[color=#bce5ad]%s[/color][/center]" % pay)
+			return ("[center][b]Ilyon says he slipped.[/b]\nWhat left four long scratches on his case?\n\n"
+				+ "Ask [b]Nash[/b] by the beacon for a kit. Gather Sage and make a Bandage for Ilyon.\n\n"
+				+ "[color=#bce5ad]%s[/color][/center]" % pay)
+		var hints: Array[String] = []
+		var training := MapMarker3D.training_marked(AppState)
+		if get_viewport_rect().size.y < 590.0 and not int(link.get("marked", 0)):
+			if _landing_contact >= 0:
+				var lead := ("Click [b]Nash - Training[/b] on the map to walk there." if training
+					else "[b]A dockworker is trapped on the pier.[/b]")
+				return "[center]%s\nAsk [b]%s[/b] about helping Odo at the landing.[/center]" % [lead, _landing_name()]
+			if training:
+				return "[center]Click [b]Nash - Training[/b] on your map.\nTalk to Nash when you reach the beacon.[/center]"
+		if training:
+			hints.append("[color=#ffda83][b]Nash is by the beacon[/b][/color]\nClick [b]Nash - Training[/b] on the map to walk there.")
+		if int(link.get("marked", 0)) > 0:
+			var where := "Talk to %s." % str(link.who) if link.via == link.who else str(link.via)
+			hints.append("[color=#93ecdf][b]Follow the turquoise star[/b][/color]\n" + where.replace("[", "[lb]"))
+			var visit := false
+			for rows: Array in AppState.quest_visits.values():
+				if not rows.is_empty() and int(rows[0].id) == int(link.marked):
+					visit = true
+					break
+			hints.append("Open [b]Completed[/b] and choose [b]Revisit[/b] to see the question." if visit
+				else "Open [b]Rumours[/b] to view or clear the route.")
+		if _landing_contact >= 0:
+			var ask := _landing_name()
+			if hints.is_empty():
+				hints.append("[b]A cart has tipped on the pier.[/b]\nA dockworker is trapped under the load.")
+			hints.append("[color=#ffda83]Available nearby  ·  The Missing Measure[/color]\nAsk [b]%s[/b] about helping Odo at the landing." % ask)
+			return "[center]" + "\n\n".join(hints) + "[/center]"
+		if hints.is_empty():
+			hints.append("Open [b]Rumours[/b] to find a story.\nFollow clues, learn a trade or join a hunt.")
+		if not waiting.is_empty():
+			hints.append("Waiting to hear from you nearby\n[b]%s[/b]" % _quest_people_line(waiting))
+		if not offering.is_empty() and not int(link.get("marked", 0)):
+			hints.append("Ask about work nearby\n[b]%s[/b]" % _quest_people_line(offering))
+		return "[center]" + "\n\n".join(hints) + "[/center]"
 	if waiting.is_empty() and offering.is_empty():
 		return "[center][font_size=16]%s[/font_size][/center]" % tr("ELORIA_QUEST_NONE")
 	var lines: Array[String] = ["[center][font_size=16]Nothing in hand.[/font_size]"]
@@ -701,6 +819,10 @@ func _quest_empty_text() -> String:
 	if not offering.is_empty():
 		lines.append("\nNearby with work for you:\n[b]%s[/b]" % _quest_people_line(offering))
 	return "\n".join(lines) + "[/center]"
+
+func _landing_name() -> String:
+	var contact := str(AppState.actors.get(_landing_contact, {}).get("name", "the crew"))
+	return contact.split(" ")[-1]
 
 func _quest_people(listed: Dictionary, without: Dictionary) -> Array[String]:
 	var names: Array[String] = []
@@ -741,6 +863,7 @@ func _sync_quest_record() -> void:
 	quest_record_strip.text = text
 	quest_record_strip.tooltip_text = text
 	quest_record_strip.visible = not text.is_empty()
+	quest_record_strip.get_parent().visible = quest_record_strip.visible or rumour_button.visible
 
 func _record_family(prefix: String) -> Dictionary:
 	var best: Dictionary = {}
@@ -802,8 +925,14 @@ func _fit_quest_journal() -> void:
 		minf(QUEST_JOURNAL_SIZE.y, available.y - 24.0))
 	var short := wanted.y < QUEST_JOURNAL_SIZE.y
 	# The list and the page share what height there is; both scroll.
-	quest_list.custom_minimum_size.y = clampf(wanted.y * 0.16, 64.0, 170.0) if short else 170.0
-	_quest_record_heading.visible = not short
+	_fit_quest_list()
+	_quest_record_heading.visible = not short and _reading_notes.is_empty() and not _isle_invitation.visible
+	_isle_invitation.custom_minimum_size.y = 76 if short else 116
+	if _isle_invitation.visible:
+		var invitation := _quest_empty_text()
+		if quest_detail.text != invitation:
+			quest_detail.text = invitation
+	rumours.fit(wanted.y < 565.0)
 	_window_body(quest_panel).add_theme_constant_override("separation", 6 if short else 10)
 	(quest_panel.get_node("Body/QuestColumns") as VBoxContainer).add_theme_constant_override("separation", 6 if short else 10)
 	quest_panel.custom_minimum_size = wanted
@@ -812,26 +941,146 @@ func _fit_quest_journal() -> void:
 	var edge := Vector2(minf(12.0, room.x * 0.5), minf(12.0, room.y * 0.5))
 	quest_panel.position = quest_panel.position.clamp(edge, (room - edge).max(edge))
 
+func _sync_quest_count() -> void:
+	quest_count.text = ("REVISIT" if rumours.visiting else "RUMOURS" if rumours.visible else "%d COMPLETE" % AppState.quest_archive.size()
+		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
+
+
+func _fit_quest_list() -> void:
+	# Leave room for the objective when there are only one or two stories.
+	# A longer list keeps its own scroll, including in a short window.
+	var height := get_viewport_rect().size.y - 24.0
+	var cap := clampf(height * 0.16, 64.0, 170.0) if height < QUEST_JOURNAL_SIZE.y else 170.0
+	var count := quest_list.item_count
+	quest_list.custom_minimum_size.y = minf(cap, 20.0 + 26.0 * count) if count <= 2 else cap
+
+
+func _quest_page_space() -> void:
+	_fit_quest_list()
+	var invite := rumour_button.visible and not _quest_showing_archive and _quest_entries.is_empty()
+	var list_needed := not invite and _reading_notes.is_empty()
+	# The offer, a route and an open Training page can change while the
+	# journal is already empty. Update the invitation before skipping layout.
+	var first := invite and _first_job_offered()
+	var training := invite and MapMarker3D.training_marked(AppState)
+	var marked := training or (invite and int(AppState.rumour_link.get("marked", 0)) > 0)
+	_isle_invitation.show_case = first
+	var landing := invite and _landing_contact >= 0 and not first
+	_invitation_title.text = ("Help for the\nWatchpost" if first else "Return to\nthe beacon" if training
+		else "The Missing\nMeasure" if landing and not marked else "Stories from\nthe isles")
+	_draw_rumour.text = "Ask " + _landing_name() if landing else "Surprise me"
+	_draw_rumour.tooltip_text = ("Talk about the landing before deciding." if landing
+		else "Read a random rumour without taking a job.")
+	_invitation_action.visible = invite and (first or marked or AppState.skill_training.get("mode") == "open")
+	if _invitation_action.visible:
+		_offer_walk = QuestWalk.nash_on_plaza() if first else -1
+		_invitation_action.text = ("View map" if marked else "Walk to Nash" if _offer_walk >= 0
+			else "Ask Nash" if first else "Train a skill")
+		_invitation_action.tooltip_text = ("See Nash at the gold ! by the beacon." if training
+			else "See the route marked by the star." if marked
+			else "Walk to Nash and hear his offer." if _offer_walk >= 0
+			else "Hear the offer nearby or mark Nash on your map." if first
+			else "See the jobs and practice available for each skill.")
+	if _isle_invitation.visible == invite and quest_list.visible == list_needed:
+		return
+	_isle_invitation.visible = invite
+	_draw_rumour.visible = invite
+	quest_track_button.visible = not invite
+	quest_list.visible = list_needed
+	_fit_quest_journal()
+
+
+func _sync_rumours() -> void:
+	var link: Dictionary = AppState.rumour_link
+	var was_enabled := rumour_button.visible
+	rumour_button.visible = bool(link.get("enabled", false))
+	if not rumour_button.visible:
+		_leave_rumours()
+	rumours.update_link(link)
+	if was_enabled != rumour_button.visible and _quest_showing_archive:
+		_sync_quest_archive()
+	if _quest_entries.is_empty() and not _quest_showing_archive:
+		quest_detail.text = _quest_empty_text()
+	_quest_page_space()
+	rumour_button.tooltip_text = ("Following the star to %s. Open to change or clear the route." % link.who
+		if int(link.get("marked", 0)) else "Find an island story by activity and mark a route to the giver.")
+	_sync_quest_record()
+
+
+func find_skill_story(skill: String) -> void:
+	if not rumour_button.visible or not AppState.rumour_link.get("awards", false):
+		return
+	if not quest_panel.visible:
+		toggle_quest_journal()
+	_leave_rumours()
+	_toggle_rumours(false, {}, skill)
+
+
+func _toggle_rumours(random_first := false, finished: Dictionary = {}, skill := "") -> void:
+	if rumours.visible:
+		_leave_rumours()
+		return
+	if not rumour_button.visible:
+		return
+	quest_list.get_parent().hide()
+	quest_active_button.get_parent().hide()
+	rumour_button.text = "Back to quests"
+	if finished.is_empty():
+		rumours.browse(random_first, skill)
+	else:
+		rumours.browse_visits(AppState.quest_visits[finished.title], str(finished.get("detail", "")))
+	_sync_quest_count()
+	_fit_quest_journal()
+
+
+func _leave_rumours() -> void:
+	if not rumours.visible:
+		return
+	rumours.dismiss()
+	quest_list.get_parent().show()
+	quest_active_button.get_parent().show()
+	rumour_button.text = "Rumours"
+	_sync_quest_count()
+	_fit_quest_journal()
+
+
+func _sync_button_run() -> void:
+	var data: Dictionary = AppState.button_run_link
+	button_run_link.visible = int(data.get("available", 0)) > 0
+	button_run_link.tooltip_text = ("Guide Button through the herb beds. %d of %d open trails finished."
+		% [int(data.get("cleared", 0)), int(data.get("available", 0))])
+	for tab: Button in button_run_link.get_parent().get_children():
+		tab.custom_minimum_size.x = 0 if button_run_link.visible else 142
+		if button_run_link.visible:
+			tab.add_theme_font_size_override("font_size", 14)
+		else:
+			tab.remove_theme_font_size_override("font_size")
+	_fit_quest_journal()
+
+
 func _quest_is_tracked(title: String) -> bool:
 	if quest_guide != null and quest_guide.quest_title() == title:
 		return quest_guide.is_quest_tracked()
 	return not title.is_empty() and title == _tracked_quest_title
 
-## The finished half of the same window. Tracking is meaningless here - there
-## is nothing left to do - so the button is disabled rather than removed, which
-## would move everything else when the view changes.
+## A finished story can name someone who remembers it. Reuse the Track
+## button's space without changing active tracking or touching the payout.
 func _sync_quest_archive() -> void:
 	quest_replay_button.hide()
 	quest_show_button.hide()
 	var selected: int = _selected_index(quest_list)
 	quest_list.clear()
 	for entry: Dictionary in AppState.quest_archive:
-		quest_list.add_item("✓  %s  [%s]" % [str(entry.get("title", "")),
+		var title := str(entry.get("title", ""))
+		var visits := rumour_button.visible and AppState.quest_visits.has(title)
+		quest_list.add_item("✓  %s%s  [%s]" % [title, "  ·  Revisit" if visits else "",
 			str(entry.get("location", ""))])
 		quest_list.set_item_custom_fg_color(quest_list.item_count - 1,
 			TextColors.color("quest_completed"))
 	quest_track_button.disabled = true
+	quest_track_button.text = "Track"
 	if AppState.quest_archive.is_empty():
+		_set_notes_page("")
 		quest_detail.text = ("[center][font_size=16]"
 			+ "You have not finished any quests yet.[/font_size][/center]")
 		return
@@ -840,6 +1089,8 @@ func _sync_quest_archive() -> void:
 	_show_archived_quest(index)
 
 func _on_quest_view(archive: bool) -> void:
+	if not _reading_notes.is_empty():
+		_toggle_notes()
 	if _quest_showing_archive == archive:
 		# Both are toggle buttons, so pressing the one already down would
 		# otherwise un-press it and leave the window showing neither view.
@@ -853,9 +1104,13 @@ func _on_quest_view(archive: bool) -> void:
 ## Pins the selected quest to the screen, or unpins it when it is already the
 ## tracked one.
 func _on_quest_track_pressed() -> void:
-	if _quest_showing_archive:
-		return
 	var index: int = _selected_index(quest_list)
+	if _quest_showing_archive:
+		if index >= 0 and index < AppState.quest_archive.size():
+			var finished: Dictionary = AppState.quest_archive[index]
+			if rumour_button.visible and AppState.quest_visits.has(finished.title):
+				_toggle_rumours(false, finished)
+		return
 	if index < 0 or index >= _quest_entries.size():
 		return
 	var title: String = str(
@@ -943,6 +1198,7 @@ func report_quest_tracking() -> void:
 func _sync_tracked_quest() -> void:
 	_quest_clock_timer.stop()
 	_tracked_quest_entry = {}
+	_story_contact = {}
 	report_quest_tracking()
 	if quest_guide != null and quest_guide.has_method("using_campaign") and quest_guide.using_campaign():
 		tracked_quest.hide()
@@ -966,13 +1222,16 @@ func _sync_tracked_quest() -> void:
 		tracked_quest.hide()
 		return
 	var target: int = int(tracked.get("target", 0))
-	var full_objective := str(tracked.get("objective", ""))
+	var full_objective := _tracked_objective(tracked)
 	var facts: PackedStringArray = []
 	if target > 0:
 		facts.append("Progress: %d / %d" % [int(tracked.get("current", 0)), target])
 	var location := str(tracked.get("location", ""))
 	if not location.is_empty(): facts.append("Location: " + location)
 	if bool(tracked.get("ready", false)): facts.append("Ready to turn in.")
+	var finds: Array = AppState.quest_notes.get(_tracked_quest_title, [])
+	if not finds.is_empty():
+		facts.append("\nLast find  ·  " + str(finds.back().text))
 	if _tracked_quest_presented_title != _tracked_quest_title:
 		_tracked_quest_presented_title = _tracked_quest_title
 		_tracked_quest_details_open = false
@@ -985,24 +1244,84 @@ func _sync_tracked_quest() -> void:
 		"counter":"%d / %d" % [current, target] if target > 0 else "",
 		"progress":clampf(float(current) / float(target), 0.0, 1.0) if target > 0 else -1.0,
 		"secondary":_tracked_quest_secondary(tracked), "alert":""}
+	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
+	if _can_play_nails(_tracked_quest_title):
+		summary.shortcut = "Play nails"
+		summary.shortcut_tip = "Play Pim’s three nails here. Use numbers or sound."
+		summary.ribbon_objective = "Play nails here · Expand to play"
+	elif not gesture.is_empty():
+		summary.shortcut = gesture.capitalize()
+		summary.shortcut_tip = "Perform %s here. Nearby players can see you." % gesture.capitalize()
+		summary.ribbon_objective = "%s here · Expand to perform" % gesture.capitalize()
+	elif AppState.quest_watches.has(_tracked_quest_title):
+		summary.ribbon_objective = _watch_text(_tracked_quest_title)
+	else:
+		_story_contact = QuestWalk.story_action(_tracked_quest_title)
+		if not _story_contact.is_empty():
+			summary.shortcut = _story_contact.label
+			summary.shortcut_tip = _story_contact.tip
 	tracked_quest.call("apply_presentation", _tracked_quest_title, summary,
 		_tracked_quest_compact, _tracked_quest_details_open)
 	tracked_quest.show()
 	_tracked_quest_layout_revision += 1
 	_fit_tracked_quest_to_content(_tracked_quest_layout_revision)
-	if AppState.quest_seconds_left(_tracked_quest_title) > 0:
+	if AppState.quest_seconds_left(_tracked_quest_title) > 0 or AppState.quest_watches.has(_tracked_quest_title):
 		_tracked_quest_entry = tracked
 		_quest_clock_timer.start()
+
+func _on_quest_shortcut_pressed() -> void:
+	var button := tracked_quest.get("shortcut") as Button
+	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
+	var contact := _pressed_contact
+	_pressed_contact = {}
+	if not button.is_visible_in_tree() or contact != _story_contact:
+		return
+	if not contact.is_empty():
+		if contact == story_contact() and button.text == contact.label:
+			story_contact_requested.emit(contact)
+		return
+	if _can_play_nails(_tracked_quest_title) and button.text == "Play nails":
+		forge_requested.emit({})
+	elif not gesture.is_empty() and button.text == gesture.capitalize():
+		quest_emote_requested.emit(gesture)
+
+
+## Only the server can say the watch was kept. Do not count a slow reply
+## or a late interruption as a discovery.
+func _watch_text(title: String) -> String:
+	var left := ceili((int(AppState.quest_watches[title]) - Time.get_ticks_msec()) / 1000.0)
+	return "Keep watch · " + clock_text(left) if left > 0 else "Stay here…"
+
+
+## The journal has an approximate clock on a separate line. Here the
+## countdown already runs in the status bar, including with Instructions open.
+func _tracked_objective(entry: Dictionary) -> String:
+	var objective := str(entry.get("objective", ""))
+	if AppState.quest_seconds_left(str(entry.title)) < 0:
+		return objective
+	var parts := objective.rsplit("\n", true, 1)
+	if parts.size() == 2:
+		var note := parts[1].strip_edges()
+		if note in ["Under two minutes left.", "Under a minute left."] or (
+				note.begins_with("About ") and note.ends_with(" minutes left.")):
+			return parts[0]
+		if note == "Out of time; finish it anyway.":
+			return parts[0] + "\nYou can still finish."
+	return objective
+
 
 ## The line under the pinned quest's objective: the time left when its stage
 ## runs against a clock, whether it can be handed in, and where it is.
 func _tracked_quest_secondary(tracked: Dictionary) -> String:
 	var parts: PackedStringArray = []
-	var left: int = AppState.quest_seconds_left(str(tracked.get("title", "")))
+	var title := str(tracked.get("title", ""))
+	if AppState.quest_watches.has(title):
+		parts.append(_watch_text(title))
+	var left: int = AppState.quest_seconds_left(title)
 	if left > 0:
 		parts.append(clock_text(left) + " left")
 	elif left == 0:
-		parts.append("Time is up")
+		parts.append("Time is up · Keep going")
 	if bool(tracked.get("ready", false)):
 		parts.append("Ready to turn in")
 	parts.append(str(tracked.get("location", "unknown")))
@@ -1013,7 +1332,10 @@ func _tick_quest_clock() -> void:
 		_quest_clock_timer.stop()
 		return
 	(tracked_quest.get("secondary") as Label).text = _tracked_quest_secondary(_tracked_quest_entry)
-	if AppState.quest_seconds_left(str(_tracked_quest_entry.get("title", ""))) <= 0:
+	var title := str(_tracked_quest_entry.get("title", ""))
+	if _tracked_quest_compact and AppState.quest_watches.has(title):
+		(tracked_quest.get("heading") as Label).text = _watch_text(title)
+	if AppState.quest_seconds_left(title) <= 0 and int(AppState.quest_watches.get(title, 0)) <= Time.get_ticks_msec():
 		_quest_clock_timer.stop()
 
 ## "1:35", or "1:02:03" above an hour.
@@ -1050,10 +1372,104 @@ func _on_quest_selected(index: int) -> void:
 	else:
 		_show_quest(index)
 
+## A notice can lead straight to the right page, even if this discovery
+## just finished the story. Reading never changes what the player tracks.
+func read_field_notes(title: String) -> void:
+	if not AppState.quest_notes.has(title):
+		return
+	_leave_rumours()
+	for archive: bool in [false, true]:
+		var entries: Array = AppState.quest_archive if archive else _quest_entries
+		for index in entries.size():
+			if entries[index].get("title") != title:
+				continue
+			if _quest_showing_archive != archive:
+				_on_quest_view(archive)
+			if not quest_panel.visible:
+				_toggle(quest_panel)
+			quest_list.select(index)
+			quest_list.ensure_current_is_visible()
+			_reading_notes = title
+			_on_quest_selected(index)
+			quest_detail.scroll_to_line(0)
+			return
+
+
+func _toggle_notes() -> void:
+	var index := _selected_index(quest_list)
+	var entries: Array = AppState.quest_archive if _quest_showing_archive else _quest_entries
+	if index < 0 or index >= entries.size():
+		return
+	_reading_notes = "" if _reading_notes else str(entries[index].title)
+	_on_quest_selected(index)
+	quest_detail.scroll_to_line(0)
+
+
+func _can_play_nails(title: String) -> bool:
+	return AppState.forge_score.get("title") == title and AppState.forge_score.get("part") in ["brass", "flock"]
+
+
+func _recorded_song(title: String) -> Dictionary:
+	var notes: Array = AppState.quest_notes.get(title, [])
+	return notes.back().get("song", {}) if not notes.is_empty() else {}
+
+
+func _sync_song_button(title: String) -> void:
+	_song_title = title
+	var play := _can_play_nails(title)
+	quest_song_button.visible = play or not _recorded_song(title).is_empty()
+	quest_song_button.text = "Play nails" if play else "Play tune"
+	quest_song_button.tooltip_text = ("Answer Pim here, or let him play." if play else
+		"Hear the tune you taught the birds. Play along without changing it.")
+
+
+func _set_notes_page(title: String) -> bool:
+	_sync_song_button(title)
+	var rows: Array = AppState.quest_notes.get(title, [])
+	quest_notes_button.visible = not rows.is_empty()
+	quest_track_button.custom_minimum_size.x = 154.0 if rows.is_empty() else 92.0
+	# A trail has its own page. Give it the room normally used by the list,
+	# leaving both journal tabs and the return button within reach.
+	var reading := _reading_notes == title and not rows.is_empty()
+	if not reading:
+		_reading_notes = ""
+	_quest_page_space()
+	if not reading:
+		quest_notes_button.text = "Field notes (%d)" % rows.size()
+		return false
+	quest_notes_button.text = "Chronicle" if _quest_showing_archive else "Objectives"
+	var lines: Array[String] = [
+		"[font_size=22][color={quest_heading}][b]%s[/b][/color][/font_size]" % title.replace("[", "[lb]"),
+		"[font_size=11][color={quest_heading}][b]FIELD NOTES[/b][/color][/font_size]"]
+	# Lead with the latest clue while following a trail. Read a finished
+	# tale in the order it happened, from the first find to the last.
+	for i in rows.size():
+		var index := i if _quest_showing_archive else rows.size() - 1 - i
+		var note: Dictionary = rows[index]
+		lines.append("\n[color={quest_heading}][b]%02d   %s  ·  %s[/b][/color]" % [
+			index + 1, str(note.place).replace("[", "[lb]"), str(note.sky).capitalize()])
+		lines.append(str(note.text).replace("[", "[lb]"))
+		if note.has("song"):
+			var beats := PackedStringArray()
+			for digit: String in note.song.tune:
+				beats.append(digit)
+			lines.append("[color={quest_heading}]Your tune   ·   %s[/color]" % "   ".join(beats))
+	var page := _quest_markup("\n".join(lines))
+	if quest_detail.text != page:
+		quest_detail.text = page
+		quest_detail.scroll_to_line(0)
+	return true
+
+
 func _show_archived_quest(index: int) -> void:
 	if index < 0 or index >= AppState.quest_archive.size():
 		return
 	var entry: Dictionary = AppState.quest_archive[index]
+	var visits: Array = AppState.quest_visits.get(entry.title, []) if rumour_button.visible else []
+	quest_track_button.disabled = visits.is_empty()
+	quest_track_button.text = "Track" if visits.is_empty() else "Revisit" if visits.size() == 1 else "Revisit (%d)" % visits.size()
+	if _set_notes_page(str(entry.title)):
+		return
 	quest_detail.text = _quest_markup(("[font_size=22][color={quest_heading}][b]%s[/b][/color][/font_size]"
 		+ "\n[font_size=11][color={quest_heading}][b]COMPLETED IN[/b][/color][/font_size]"
 		+ "\n%s\n\n"
@@ -1072,6 +1488,8 @@ func _show_quest(index: int) -> void:
 	quest_show_button.visible = _quest_window_hidden(entry)
 	quest_replay_button.visible = campaign
 	sync_campaign_replay()
+	if _set_notes_page(str(entry.get("title", ""))):
+		return
 	var target: int = int(entry.get("target", 0))
 	var lines: Array[String] = [
 		"[font_size=22][color={quest_heading}][b]%s[/b][/color][/font_size]"
@@ -1081,6 +1499,9 @@ func _show_quest(index: int) -> void:
 		"",
 		"[font_size=11][color={quest_heading}][b]LOCATION[/b][/color][/font_size]",
 		"%s" % str(entry.get("location", "unknown"))]
+	var opening: Dictionary = AppState.skill_training.get("opening", {})
+	if entry.get("title") == "Help for the Watchpost" and opening.get("status") == "active":
+		lines.insert(3, "[color=#bce5ad]%s at hand-in[/color]" % str(opening.reward).replace("[", "[lb]"))
 	if bool(entry.get("ready", false)):
 		lines.append("\n[color={quest_ready}][b]%s[/b][/color]"
 			% tr("ELORIA_QUEST_READY"))
@@ -2735,7 +3156,19 @@ func _build() -> void:
 	quest_record_strip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	quest_record_strip.mouse_filter = Control.MOUSE_FILTER_PASS
 	quest_record_strip.hide()
-	_window_body(quest_panel).add_child(quest_record_strip)
+	var record := HBoxContainer.new()
+	record.name = "QuestRecord"
+	_window_body(quest_panel).add_child(record)
+	quest_record_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	record.add_child(quest_record_strip)
+	rumour_button = Button.new()
+	rumour_button.name = "Rumours"
+	rumour_button.text = "Rumours"
+	_style_quest_button(rumour_button, false)
+	rumour_button.add_theme_font_size_override("font_size", 14)
+	rumour_button.custom_minimum_size.y = 32
+	rumour_button.pressed.connect(_toggle_rumours)
+	record.add_child(rumour_button)
 	var quest_views := HBoxContainer.new()
 	quest_views.name = "QuestViews"
 	quest_views.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2755,11 +3188,19 @@ func _build() -> void:
 	quest_done_button.pressed.connect(_on_quest_view.bind(true))
 	quest_views.add_child(quest_done_button)
 	var contracts_button := Button.new(); contracts_button.name = "OpenLandfallContracts"; contracts_button.text = "Contracts"
-	contracts_button.tooltip_text = "Browse Landfall contracts anywhere. Visit Batu Ensh to accept, report or redeem marks."
+	contracts_button.tooltip_text = "Browse anywhere. Visit Batu Ensh to accept, report or redeem marks. Away from Landfall, you can also report at the muster or patch."
 	contracts_button.pressed.connect(func() -> void:
 		if Network.contract_request("board") == OK: quest_panel.hide()
 		else: AppState.append_local_message("Could not open the contracts board. Reconnect and try again."))
 	quest_views.add_child(contracts_button)
+	button_run_link = Button.new()
+	button_run_link.name = "OpenButtonRun"
+	button_run_link.text = "Button's Run"
+	button_run_link.hide()
+	button_run_link.pressed.connect(func() -> void:
+		if Network.send_chat("#tutorial button") != OK:
+			AppState.append_local_message("Could not open Button's Run. Reconnect and try again."))
+	quest_views.add_child(button_run_link)
 	var quest_columns := VBoxContainer.new()
 	quest_columns.name = "QuestColumns"
 	quest_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2770,6 +3211,21 @@ func _build() -> void:
 	quest_list.custom_minimum_size = Vector2(0.0, 170.0)
 	quest_list.item_selected.connect(_on_quest_selected)
 	quest_columns.add_child(quest_list)
+	_isle_invitation = Rumours.Coast.new()
+	_isle_invitation.name = "IsleInvitation"
+	_isle_invitation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_isle_invitation.clip_contents = true
+	_isle_invitation.hide()
+	quest_columns.add_child(_isle_invitation)
+	var invitation := Label.new()
+	_invitation_title = invitation
+	invitation.text = "Stories from\nthe isles"
+	invitation.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	invitation.add_theme_color_override("font_color", Color("ffda83"))
+	invitation.add_theme_font_size_override("font_size", 21)
+	_isle_invitation.add_child(invitation)
+	invitation.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	invitation.offset_left = 18
 	var quest_side := VBoxContainer.new()
 	quest_side.name = "QuestDetailSide"
 	quest_side.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2808,6 +3264,42 @@ func _build() -> void:
 	quest_actions.add_theme_constant_override("h_separation", 8)
 	quest_side.add_child(quest_actions)
 	quest_actions.add_child(quest_track_button)
+	_draw_rumour = Button.new()
+	_draw_rumour.text = "Surprise me"
+	_draw_rumour.tooltip_text = "Read a random rumour without taking a job."
+	_draw_rumour.hide()
+	_style_quest_button(_draw_rumour, false)
+	_draw_rumour.pressed.connect(func() -> void:
+		if _landing_contact >= 0 and not _first_job_offered():
+			landing_requested.emit(_landing_contact)
+		else:
+			_toggle_rumours(true))
+	quest_actions.add_child(_draw_rumour)
+	_invitation_action = Button.new()
+	_invitation_action.name = "InvitationAction"
+	_invitation_action.hide()
+	_style_quest_button(_invitation_action, true)
+	_invitation_action.pressed.connect(func() -> void:
+		if int(AppState.rumour_link.get("marked", 0)) or MapMarker3D.training_marked(AppState):
+			rumours.map_requested.emit()
+		else:
+			journal_training_requested.emit(_offer_walk))
+	quest_actions.add_child(_invitation_action)
+	quest_notes_button = Button.new()
+	quest_notes_button.name = "QuestFieldNotes"
+	quest_notes_button.hide()
+	quest_notes_button.pressed.connect(_toggle_notes)
+	quest_actions.add_child(quest_notes_button)
+	quest_song_button = Button.new()
+	quest_song_button.name = "ForgeSong"
+	quest_song_button.hide()
+	_style_quest_button(quest_song_button, false)
+	quest_song_button.pressed.connect(func() -> void:
+		if _can_play_nails(_song_title):
+			forge_requested.emit({})
+		elif not _recorded_song(_song_title).is_empty():
+			forge_requested.emit(_recorded_song(_song_title)))
+	quest_actions.add_child(quest_song_button)
 	quest_show_button = Button.new()
 	quest_show_button.name = "QuestShow"
 	quest_show_button.text = "Show quest"
@@ -2826,7 +3318,15 @@ func _build() -> void:
 	quest_actions.add_child(quest_replay_button)
 	_style_quest_journal(quest_views, quest_parchment,
 		quest_parchment_surface, quest_record_heading)
+	rumours = Rumours.new()
+	_window_body(quest_panel).add_child(rumours)
+	rumours.sender = Network.send_chat
+	rumours.build(_style_quest_button)
+	quest_panel.hidden.connect(_leave_rumours)
 	quest_panel.visibility_changed.connect(_fit_quest_journal)
+	quest_panel.hidden.connect(func() -> void:
+		if not _reading_notes.is_empty():
+			_toggle_notes())
 	get_viewport().size_changed.connect(_fit_quest_journal)
 	AppState.quest_started.connect(_on_quest_started)
 
@@ -2846,6 +3346,10 @@ func _build() -> void:
 	_quest_clock_timer.timeout.connect(_tick_quest_clock)
 	add_child(_quest_clock_timer)
 	tracked_quest.set_meta(&"visual_style", "compact_quest_tracker")
+	var gesture_button := tracked_quest.get("shortcut") as Button
+	_style_quest_button(gesture_button, true)
+	gesture_button.button_down.connect(func() -> void: _pressed_contact = _story_contact)
+	gesture_button.pressed.connect(_on_quest_shortcut_pressed)
 	tracked_quest.connect("compact_toggled", _on_tracked_quest_compact)
 	tracked_quest.connect("instructions_toggled", _on_tracked_quest_instructions)
 	tracked_quest.connect("hide_requested", _on_quest_hide_pressed)
@@ -3173,6 +3677,7 @@ func _style_quest_journal(quest_views: HBoxContainer,
 	quest_detail.add_theme_font_size_override("normal_font_size", 15)
 	_style_quest_button(quest_track_button, true)
 	_style_quest_button(quest_show_button, false)
+	_style_quest_button(quest_notes_button, false)
 	_style_quest_button(quest_replay_button, false)
 	quest_track_button.custom_minimum_size.x = 154.0
 	quest_track_button.size_flags_horizontal = Control.SIZE_SHRINK_END

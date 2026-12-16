@@ -11,6 +11,15 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 
 ## The visual layer the full-map camera renders, shared with world objects.
 const MAP_MARKER_LAYER := 4
+## Server questline_marker.MARKER. Only the server knows if a stage can
+## be shown. Riddles and quarry grounds have no marker.
+const STORY_ID := 560
+const RUMOUR_ID := 561
+const TRAINING_ID := 536
+## Signed Ashore, Watchpost, Nash, field dispatch, tracked story and rumour.
+const QUEST_PINS := [534, 535, TRAINING_ID, 537, STORY_ID, RUMOUR_ID]
+const RUMOUR_SYMBOL := "✦"
+const RUMOUR_COLOUR := Color("83efe0")
 const MARKER_COLOUR := Color(0.98, 0.78, 0.22)
 const GAMEPLAY_LAYER := 2
 const WORLD_COLOUR := Color(0.4, 1.0, 0.08)
@@ -27,6 +36,14 @@ var _flat_glow: ArrayMesh
 var _world_label: Label3D
 var _draped_at := Vector3(NAN, NAN, NAN)
 
+## This pin is a one-visit offer. Only show a route while the player
+## can actually click its destination on the current map.
+static func training_marked(state: Node) -> bool:
+	var pin: Dictionary = state.map_markers.get(TRAINING_ID, {})
+	return not pin.is_empty() and not str(state.current_map).is_empty() \
+		and str(pin.get("map_id", "")) == EloriaProtocol.map_id_from_reference(state.current_map)
+
+
 func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true) -> void:
 	marker_id = int(dto.get("marker_id", -1))
 	server_tile = Vector2i(int(dto.get("x", 0)), int(dto.get("y", 0)))
@@ -36,9 +53,22 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	position = adapter.tile_center(server_tile.x, server_tile.y)
 	if _world_label == null:
 		_build_world_visual()
-	if draw_map_pin and not has_node("Pin"):
+	# Tracked stories use the fixed-size quest glyph at every map zoom.
+	if draw_map_pin and marker_id not in QUEST_PINS and not has_node("Pin"):
 		_build_map_pin()
-	_world_label.text = label if not label.is_empty() else "Marker"
+	var symbol := RUMOUR_SYMBOL + "  " if marker_id == RUMOUR_ID else "!  " if marker_id in QUEST_PINS else ""
+	_world_label.text = symbol + (label if not label.is_empty() else "Marker")
+
+## Once the player reaches a story, leave the glow at their feet and
+## give the NPC, character bars and any local scenery the space above it.
+func clear_nearby_label(viewer: Vector3, unit: float) -> void:
+	if marker_id not in QUEST_PINS:
+		return
+	var distance := viewer - global_position
+	distance.y = 0.0
+	var limit := unit * (5.0 if _world_label.visible else 6.0)
+	_world_label.visible = distance.length_squared() > limit * limit
+
 
 func set_surface_height(height: float) -> void:
 	global_position.y = height

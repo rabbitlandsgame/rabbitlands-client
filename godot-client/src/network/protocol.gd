@@ -1,5 +1,6 @@
 class_name EloriaProtocol
 extends RefCounted
+const ButtonTrail := preload("res://src/state/button_trail.gd")
 const ContractsProtocol := preload("res://src/network/contracts_protocol.gd")
 const CONTRACT_JOURNEYS_CAPABILITY := "landfall_contract_journeys_v1"
 
@@ -318,6 +319,16 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"spell_ring_v1",
 	"followup_tutorials_v1",
 	"field_dispatch_v1",
+	"skill_training_v1",
+	"button_run_v1",
+	"quest_notes_v1",
+	"quest_actions_v1",
+	"quest_choices_v1",
+	"isle_rumours_v1",
+	"quest_visits_v1",
+	"beacon_moth_v1",
+	"story_awards_v1",
+	"forge_song_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
 	"landfall_contracts_v1",
@@ -4023,6 +4034,18 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"lantern_json"}
 	var value: Dictionary = parsed
 	if value.has("event"):
+		if value.event is String and value.event == "isle_rumours":
+			return _decode_isle_rumours(value)
+		if value.event is String and value.event == "quest_choices":
+			return _decode_quest_choices(value)
+		if value.event is String and value.event == "quest_actions":
+			return _decode_quest_actions(value)
+		if value.event is String and value.event == "quest_notes":
+			return _decode_quest_notes(value)
+		if value.event is String and value.event == "button_run":
+			return _decode_button_run(value)
+		if value.event is String and value.event == "skill_training":
+			return _decode_skill_training(value)
 		return decode_tutorial_experience(value)
 	if typeof(value.get("version")) not in [TYPE_INT, TYPE_FLOAT] or value.version != 1 or not value.get("active") is bool:
 		return {"type":"invalid", "error":"lantern_version"}
@@ -4030,6 +4053,16 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"ring_training"}
 	if value.has("tutorial") and value.tutorial not in ["second_bell", "borrowed_sky", "followup", "signed_ashore", "watchpost", "field_dispatch"]:
 		return {"type":"invalid", "error":"tutorial_kind"}
+	if value.has("recipe_skill") and (str(value.get("tutorial")) not in ["field_dispatch", "watchpost"] \
+			or str(value.get("control")) != "manufacture" or not value.recipe_skill is String \
+			or value.recipe_skill not in ["alchemy", "potion", "manufacturing", "tailoring", "crafting", "engineering"]):
+		return {"type":"invalid", "error":"tutorial_recipe"}
+	if value.has("equipment_slot"):
+		var slot: Variant = value.equipment_slot
+		if str(value.get("tutorial")) != "field_dispatch" or str(value.get("control")) != "inventory" \
+				or typeof(slot) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(slot)) \
+				or slot < 36 or slot > 43 or slot != int(slot):
+			return {"type":"invalid", "error":"tutorial_equipment_slot"}
 	# Signed Ashore, the landing isle's chapter: its four countersigns
 	# (grove/temple/gate/light) stand in for the Lantern's flags below. The
 	# type test comes first: != between a String and a number, array,
@@ -5044,6 +5077,266 @@ static func _campaign_tile(tile: Variant) -> bool:
 static func _campaign_integer(value: Variant, minimum: float, maximum: float) -> bool:
 	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)) \
 		and float(value) == floor(float(value)) and float(value) >= minimum and float(value) <= maximum
+
+## The list also determines the order in the Training tab. Overall has no
+## jobs of its own. It receives the usual credit from every skill.
+const TRAINING_SKILLS: Array[String] = [
+	"attack", "defense", "ranging", "magic", "summoning", "harvesting",
+	"alchemy", "potion", "manufacturing", "tailoring", "crafting", "engineering",
+]
+
+static func _journal_text(value: Variant, limit: int) -> bool:
+	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
+
+const RUMOUR_TAGS := ["harvest", "mix", "choice", "watch", "emote", "hunt", "ranged", "clues", "timed", "errand", "music"]
+
+static func _decode_isle_rumours(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"isle_rumours"}
+	var event := {"type":"isle_rumours", "state":value}
+	if not _campaign_integer(value.get("version"), 1, 1):
+		return invalid
+	match value.get("view"):
+		"link":
+			if not value.get("enabled") is bool or not value.get("awards", false) is bool \
+					or not _campaign_integer(value.get("marked"), 0, 65535):
+				return invalid
+			if value.marked == 0:
+				return event if value.get("who") == "" and value.get("via") == "" else invalid
+			return event if value.enabled and _journal_text(value.get("who"), 72) and _journal_text(value.get("via"), 120) else invalid
+		"message":
+			return event if _journal_text(value.get("text"), 160) else invalid
+		"visits":
+			if not value.get("rows") is Array or value.rows.size() > 64:
+				return invalid
+			var identities := {}
+			for row: Variant in value.rows:
+				if not row is Dictionary or not _campaign_integer(row.get("id"), 1, 65535) \
+						or not _campaign_integer(row.get("actor"), 1, 65535) \
+						or not _journal_text(row.get("title"), 80) or not _journal_text(row.get("who"), 72) \
+						or not _journal_text(row.get("place"), 80) or not _journal_text(row.get("ask"), 160):
+					return invalid
+				var pair := Vector2i(int(row.id), int(row.actor))
+				if identities.has(pair):
+					return invalid
+				identities[pair] = true
+			return event
+		"cards":
+			if not _campaign_integer(value.get("offset"), 0, 127) or not value.get("more") is bool \
+					or not value.get("later") is String or value.later.length() > 240 \
+					or not value.get("rows") is Array or value.rows.size() > 12 \
+					or value.offset + value.rows.size() > 128 \
+					or (value.rows.is_empty() and (value.more or value.offset != 0)):
+				return invalid
+			var seen := {}
+			for row: Variant in value.rows:
+				if not row is Dictionary or not _campaign_integer(row.get("id"), 1, 65535) \
+						or seen.has(int(row.id)) or not _campaign_integer(row.get("far"), 0, 1024) \
+						or not _journal_text(row.get("title"), 80) or not _journal_text(row.get("who"), 72) \
+						or not _journal_text(row.get("place"), 80) or not _journal_text(row.get("summary"), 220) \
+						or not row.get("trade", "") is String or str(row.get("trade", "")).length() > 180 \
+						or not row.get("tags") is Array or row.tags.is_empty() or row.tags.size() > RUMOUR_TAGS.size():
+					return invalid
+				var awards: Variant = row.get("xp", {})
+				if not awards is Dictionary or awards.size() > TRAINING_SKILLS.size():
+					return invalid
+				for key: Variant in awards:
+					var span: Variant = awards[key]
+					if key not in TRAINING_SKILLS or not span is Array or span.size() != 2 \
+							or not _campaign_integer(span[1], 1, 4294967295) or not _campaign_integer(span[0], 0, span[1]):
+						return invalid
+				seen[int(row.id)] = true
+				var tags := []
+				for tag: Variant in row.tags:
+					if not tag is String or tag not in RUMOUR_TAGS or tag in tags:
+						return invalid
+					tags.append(tag)
+			return event
+	return invalid
+
+
+static func _decode_quest_choices(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"quest_choices"}
+	if not _campaign_integer(value.get("version"), 1, 1) \
+			or not _campaign_integer(value.get("quest_id"), 1, 65535) \
+			or not _campaign_integer(value.get("actor_id"), 0, 65535) \
+			or not value.get("rows") is Array or not value.get("locked") is Array \
+			or value.rows.is_empty() or value.rows.size() + value.locked.size() > 6:
+		return invalid
+	var seen := {}
+	for row: Variant in value.rows:
+		if not row is Dictionary or not _campaign_integer(row.get("id"), 1, 65535) \
+				or seen.has(int(row.id)) or not row.get("xp") is Dictionary:
+			return invalid
+		seen[int(row.id)] = true
+		for skill: String in row.xp:
+			if skill not in TRAINING_SKILLS or not _campaign_integer(row.xp[skill], 1, 4294967295):
+				return invalid
+	for gate: Variant in value.locked:
+		if not gate is Array or gate.is_empty() or gate.size() > TRAINING_SKILLS.size():
+			return invalid
+		var needs := {}
+		for req: Variant in gate:
+			if not req is Dictionary or req.get("skill") not in TRAINING_SKILLS or needs.has(req.skill) \
+					or not _campaign_integer(req.get("level"), 1, 1000) \
+					or not _campaign_integer(req.get("need"), 0, 4294967295):
+				return invalid
+			needs[req.skill] = true
+	return {"type":"quest_choices", "state":value}
+
+
+## A prompt can only offer a gesture or show a running watch. Nothing here
+## can perform an emote, finish an objective or run a chat command.
+static func _decode_quest_actions(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"quest_actions"}
+	if not _campaign_integer(value.get("version"), 1, 1) or not value.get("rows") is Array \
+			or value.rows.size() > 32:
+		return invalid
+	var seen := {}
+	for row: Variant in value.rows:
+		if not row is Dictionary or not _journal_text(row.get("title"), 160) or seen.has(row.title):
+			return invalid
+		seen[row.title] = true
+		if row.has("emote"):
+			if row.has("seconds") or row.emote not in ["greet", "dance", "cheer"]:
+				return invalid
+		elif not _campaign_integer(row.get("seconds"), 0, 120):
+			return invalid
+		if row.has("forge"):
+			var music: Variant = row.forge
+			if not music is Dictionary or not _valid_nails(music.get("call")):
+				return invalid
+			if row.has("emote"):
+				if row.emote != "cheer" or music.get("part") not in ["brass", "flock"]:
+					return invalid
+			elif music.get("part") != "listen":
+				return invalid
+	return {"type":"quest_actions", "rows":value.rows}
+
+
+static func _valid_nails(notes: Variant) -> bool:
+	if not notes is String or notes.length() != 4:
+		return false
+	for digit: String in notes:
+		if digit not in ["1", "2", "3"]:
+			return false
+	return true
+
+
+static func _decode_quest_notes(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"quest_notes"}
+	if not _campaign_integer(value.get("version"), 1, 1) or not _journal_text(value.get("title"), 160) \
+			or not value.get("fresh") is bool or not value.get("rows") is Array \
+			or value.rows.size() > 32 or (value.fresh and value.rows.is_empty()):
+		return invalid
+	var last := 0
+	for note: Variant in value.rows:
+		if not note is Dictionary or not _campaign_integer(note.get("step"), last + 1, 1024) \
+				or note.get("sky") not in ["day", "night"] or not _journal_text(note.get("place"), 180) \
+				or not _journal_text(note.get("text"), 1024):
+			return invalid
+		if note.has("song"):
+			if not note.song is Dictionary or note.song.get("part") not in ["brass", "flock"] \
+					or not _valid_nails(note.song.get("tune")):
+				return invalid
+		last = int(note.step)
+	return {"type":"quest_notes", "title":value.title, "rows":value.rows, "fresh":value.fresh}
+
+
+static func _decode_button_run(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"button_run"}
+	var event := {"type":"button_run", "state":value}
+	if not _campaign_integer(value.get("version"), 1, 1):
+		return invalid
+	match value.get("view"):
+		"link":
+			if not _campaign_integer(value.get("available"), 0, 5) \
+					or not _campaign_integer(value.get("cleared"), 0, value.available):
+				return invalid
+			return event
+		"error":
+			return event if _journal_text(value.get("message"), 160) else invalid
+		"open", "saved":
+			if not value.get("pages") is Array or value.pages.size() != ButtonTrail.KEYS.size() \
+					or not value.get("focus") is String:
+				return invalid
+		_:
+			return invalid
+	var focus_ok: bool = value.view == "open" and value.focus == ""
+	for index in ButtonTrail.KEYS.size():
+		var page: Variant = value.pages[index]
+		if not page is Dictionary or not page.get("key") is String or page.key != ButtonTrail.KEYS[index] \
+				or not _journal_text(page.get("title"), 48) or not _journal_text(page.get("job"), 80):
+			return invalid
+		if not _journal_text(page.get("story"), 240) or not page.get("exits") is Dictionary:
+			return invalid
+		var trail: ButtonTrail
+		if page.has("grid"):
+			if not ButtonTrail.valid_grid(page.grid) or page.get("chosen") not in ["", "a", "b"]:
+				return invalid
+			trail = ButtonTrail.new(page.grid)
+		elif index == 0 or page.has("chosen") or not page.get("active") is bool \
+				or not page.get("reward") is String or page.reward.length() > 100:
+			return invalid
+		var known := false
+		for side: String in ["a", "b"]:
+			var option: Variant = page.exits.get(side)
+			if not option is Dictionary or not _journal_text(option.get("name"), 26) \
+					or not _journal_text(option.get("effect"), 80) or not option.get("path") is String \
+					or not option.get("ending") is String:
+				return invalid
+			if option.path.is_empty():
+				if page.get("chosen", "") == side or not option.ending.is_empty():
+					return invalid
+				continue
+			if trail == null or option.path.length() >= trail.cells.length() or not trail.restore(option.path) \
+					or trail.exit_id() != side or not _journal_text(option.ending, 240):
+				return invalid
+			known = true
+		if trail == null:
+			continue
+		if known == page.chosen.is_empty():
+			return invalid
+		if page.key == value.focus:
+			focus_ok = value.view == "open" or known
+	return event if focus_ok else invalid
+
+
+static func _decode_skill_training(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"skill_training"}
+	if not _campaign_integer(value.get("version"), 1, 1) \
+			or value.get("mode") not in ["opening", "open", "away"] \
+			or not value.get("skills") is Dictionary or value.skills.size() != TRAINING_SKILLS.size():
+		return invalid
+	if value.mode == "opening":
+		var opening: Variant = value.get("opening")
+		if not opening is Dictionary or opening.get("status") not in ["offered", "active", "skipped"] \
+				or not _journal_text(opening.get("reward"), 120):
+			return invalid
+	elif value.has("opening"):
+		return invalid
+	for skill: String in TRAINING_SKILLS:
+		var row: Variant = value.skills.get(skill)
+		if not row is Dictionary or not _journal_text(row.get("tip"), 384) \
+				or not row.get("project") is String or row.project.length() > 80:
+			return invalid
+		if not row.has("id"):
+			if row.size() != 2:
+				return invalid
+			continue
+		# An accepted job can become a track command. Only plain, bounded
+		# dispatch ids are valid, even if the title contains punctuation.
+		if value.mode != "open" or not row.id is String or row.id.length() != 3 \
+				or row.id[0] != "T" or row.id[1] not in "0123456789" or row.id[2] not in "0123456789" \
+				or row.id == "T00" or not _journal_text(row.get("title"), 120) \
+				or not _campaign_integer(row.get("xp"), 0, 4294967295) \
+				or not row.get("active") is bool or not row.get("side") is bool:
+			return invalid
+		if row.active:
+			if not _journal_text(row.get("objective"), 512) or row.has("goal"):
+				return invalid
+		elif row.has("objective") or (row.has("goal") and not _journal_text(row.goal, 160)):
+			return invalid
+	return {"type":"skill_training", "state":value}
 
 static func decode_tutorial_experience(value: Dictionary) -> Dictionary:
 	if typeof(value.get("version")) not in [TYPE_INT, TYPE_FLOAT] or value.version != 1 \

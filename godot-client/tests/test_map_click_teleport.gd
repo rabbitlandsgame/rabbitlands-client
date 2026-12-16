@@ -153,6 +153,61 @@ func _check_map(control: TextureRect, viewport: SubViewport, camera: Camera3D) -
 	_button(control, at, false, true, true)
 	_expect(network.outgoing.is_empty(), label + " a modal trade window still blocks map input")
 	main.trade_panel.hide()
+	_check_quest_walk(control, label, target, at)
+
+
+func _check_quest_walk(control: TextureRect, label: String, target: Vector2i, across: Vector2) -> void:
+	var state := root.get_node("AppState")
+	var full: bool = control == main.map_image
+	var overlay: Control = main.map_marker_overlay if full else main.minimap_marker_overlay
+	var id := MapMarker3D.RUMOUR_ID if full else MapMarker3D.STORY_ID
+	state.map_markers[id] = {"map_id":"four_gates", "marker_id":id, "x":target.x, "y":target.y, "label":"Pim"}
+	main.cartography_regions[0]["entranceMarkers"] = [
+		{"kind":"building", "serverTile":[20.0, 40.0], "label":"Hild's Forge"}]
+	_expect(main._quest_door(target) == "Hild's Forge" and main._quest_door(target + Vector2i.ONE).is_empty(),
+		label + " door name is tied to the exact tile in the cartography")
+	var pin: Dictionary = main._current_map_markers()[0]
+	# Headless rendering does not draw controls. Supply a finished label over
+	# the neighbouring region and click it through the production GUI handlers.
+	var icon := across - Vector2(45, 0)
+	overlay._destinations._targets.append({"mark":pin, "point":icon, "size":27,
+		"area":Rect2(across - Vector2(16, 9), Vector2(32, 18))})
+	_button(control, across, true)
+	_button(control, across, false)
+	_expect_frame(EloriaProtocol.move_to(target.x, target.y, false),
+		label + " the label follows its pin even across a region seam")
+	_button(control, icon + Vector2(2, 5), true, false, true)
+	_button(control, icon + Vector2(2, 5), false, false, true)
+	_expect_frame(EloriaProtocol.move_to(target.x, target.y, true), label + " Shift runs to the icon")
+	_expect(overlay.quest_at(icon + Vector2(18, 0)).is_empty(), label + " bare ground remains clickable")
+	if full:
+		main._update_full_map_cursor(across)
+		_expect(control.tooltip_text.contains("Hild's Forge") and main.map_coordinates.text.contains("20, 40")
+			and not main.map_cursor_coordinates.visible, label + " name and coordinates agree without overlapping")
+	else:
+		overlay.set_enabled_types({&"marker":false})
+		_expect(overlay.quest_at(across).is_empty(), label + " disabled marks do not catch input")
+		overlay.set_enabled_types({})
+	_button(control, across, true, true, true)
+	_button(control, across, false, true, true)
+	_expect_frame(EloriaProtocol.chat("#tp 105 -61 grey_moors"), label + " explicit teleport still uses raw ground")
+	var magic := {"op":"cast", "id":1, "power":1}
+	network.begin_magic_selection(magic, "location")
+	_button(control, icon, true)
+	_button(control, icon, false)
+	_expect_frame(EloriaProtocol.encode(202, JSON.stringify(magic.merged({"x":24, "y":40})).to_utf8_buffer()),
+		label + " location selection still targets the ground under the cursor")
+	state.map_markers[id].x = target.x + 1
+	_expect(main._quest_walk_goal(control, across).get("tile") == target + Vector2i.RIGHT,
+		label + " current position wins when the speaker moved")
+	state.map_markers[id].label = "Nash"
+	_expect(main._quest_walk_goal(control, across).is_empty(), label + " ignore a replaced destination")
+	state.map_markers.erase(id)
+	_expect(main._quest_walk_goal(control, across).is_empty(), label + " cleared objective cannot be used")
+	overlay._destinations.clear()
+	_expect(overlay.quest_at(across).is_empty(), label + " a new drawing forgets old names")
+	main.cartography_regions[0].erase("entranceMarkers")
+
 
 func _check_unmapped_interior() -> void:
 	var state: Node = root.get_node("AppState")

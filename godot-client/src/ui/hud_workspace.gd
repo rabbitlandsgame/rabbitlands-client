@@ -2003,9 +2003,33 @@ func _pack_chat() -> void:
 		system.position.y = maxf(6, chat.position.y - system.size.y * system.scale.y - 8)
 
 
+## In the Classic bottom strip the meters and the status indicators both
+## dock to the rail. The saved offset makes room for one row of shortcuts.
+## Measure after the grid wraps so a second row doesn't put Quests (and
+## the other buttons) under the meters. Keep the saved layout untouched.
+func _fit_menu_rows() -> void:
+	var config: Dictionary = model.working.parts
+	var meters: Dictionary = config.resources
+	var menu: Dictionary = config.utilities
+	if meters.dock_target != "rail_panel" or config.status.dock_target != "rail_panel" \
+			or menu.dock_target != "status" or not meters.extend_to_edge or not menu.extend_to_edge \
+			or meters.dock_offset.y >= 0:
+		return
+	for part: String in ["resources", "utilities", "status", "rail_panel"]:
+		if not _root(part).is_visible_in_tree():
+			return
+		if part != "rail_panel" and (config[part].dock_side != "left" or config[part].dock_align != "end"):
+			return
+	var bar := _visual_rect("resources")
+	var buttons := _visual_rect("utilities")
+	if bar.intersects(buttons):
+		_root("resources").position.y -= bar.end.y - buttons.position.y
+
+
 func _apply_docking() -> void:
 	var resolved: Dictionary = {}
 	for key: String in Presets.PARTS: _dock_part(key, resolved)
+	_fit_menu_rows()
 	# Clamp connected groups together; never separate a seam at screen edges.
 	for key: String in Presets.PARTS:
 		if key == "nameplate": continue

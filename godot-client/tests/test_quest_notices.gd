@@ -266,6 +266,15 @@ func _banner() -> void:
 	var rect: Rect2 = notices.banner.get_global_rect()
 	_expect(absf(rect.get_center().x - 640.0) <= 1.0 and rect.end.y < 330.0 and rect.position.y >= 8.0,
 		"it sits top centre, above the middle of the screen: " + str(rect))
+	_expect(not notices.banner_visit.visible, "no invitation without a story follow-up")
+	app.quest_visits["The Salt Road"] = [{"who":"Hemmen"}]
+	app.state_changed.emit(&"quest_visits")
+	_expect(not notices.banner_visit.visible, "no invitation while the route is unavailable")
+	app.rumour_link = {"enabled":true}
+	app.state_changed.emit(&"rumour_link")
+	_expect(notices.banner_visit.visible and notices.banner_visit.text.ends_with("Revisit Hemmen")
+		and audio.played.size() == 1 and notices.reward_lines().size() == 3,
+		"a late invitation is separate from pay and doesn't chime again")
 	_expect(_takes_no_input(notices), "nothing in it stops the mouse or takes the focus")
 	_expect(root.gui_get_focus_owner() == null, "it does not take the keyboard")
 	_expect(notices.banner.scale.x < 1.0 or notices.banner.modulate.a < 1.0, "it arrives with a short scale and fade")
@@ -278,6 +287,7 @@ func _banner() -> void:
 	notices.show_completion({"title": "Reed Cutting", "rewards": []})
 	_expect(notices.banner.visible and is_equal_approx(notices.banner.scale.x, 1.0),
 		"reduced motion drops the scale")
+	_expect(not notices.banner_visit.visible, "a previous story cannot lend its invitation to another")
 	_expect(notices.reward_lines().is_empty() and not notices.banner_rule.visible,
 		"a quest with nothing to list shows its title alone")
 	await create_timer(0.9).timeout
@@ -297,7 +307,10 @@ func _banner() -> void:
 	var many: Array[String] = []
 	for index: int in 9:
 		many.append("%d Thing %d" % [index + 1, index])
+	app.quest_visits["A Generous Quest"] = [{"who":"Oyun Tarag"}, {"who":"Corbin Lask"}]
 	notices.show_completion({"title": "A Generous Quest", "rewards": many})
+	_expect(notices.banner_visit.visible and notices.banner_visit.text.ends_with("Revisit 2 people"),
+		"two speakers still take only one line")
 	await _frames()
 	_expect(notices.reward_lines().size() == QuestSentences.REWARD_LINES
 		and notices.reward_lines()[QuestSentences.REWARD_LINES - 1] == "and 5 more",
@@ -309,6 +322,9 @@ func _banner() -> void:
 	app.state_changed.emit(&"combat_state")
 	await _frames()
 	rect = notices.banner.get_global_rect()
+	_expect(not notices.banner_visit.visible, "a fight leaves invitations in the journal")
+	app.quest_visits.clear()
+	app.rumour_link = {}
 	_expect(notices.reward_lines().size() == 1 and rect.end.y <= 120.0,
 		"a fight shrinks it to the top band: " + str(rect) + " " + str(notices.reward_lines()))
 	_expect(notices.reward_lines()[0].contains("1 Thing 0") and notices.reward_lines()[0].contains("+6 more"),
@@ -333,6 +349,17 @@ func _banner() -> void:
 	rect = notices.banner.get_global_rect()
 	_expect(canvas.y < 500.0 and Rect2(Vector2.ZERO, canvas).encloses(rect) and rect.end.y <= 140.0,
 		"at 150%% interface scale it fits inside and keeps to the top: %s in %s" % [rect, canvas])
+	notices.clear()
+	app.quest_visits["The Smallest Signature"] = [{"who":"Hemmen"}]
+	app.rumour_link = {"enabled":true}
+	notices.show_completion({"title":"The Smallest Signature", "rewards":[
+		"400 Crafting experience", "1,200 Overall experience", "200 Gold Coins", "2 Bread"]})
+	await _frames()
+	_expect(notices.banner_visit.visible and notices.banner_visit.text == "Completed  ·  Revisit Hemmen"
+		and notices.reward_lines().size() == 4 and notices.banner.get_global_rect().end.y < canvas.y * 0.5,
+		"the short multi-line receipt keeps the visit and all four rewards")
+	app.quest_visits.clear()
+	app.rumour_link = {}
 	notices.clear()
 	# 800x600 at the same scale is 853x640: room for the tall one, inside.
 	root.size = Vector2i(800, 600)
@@ -365,6 +392,36 @@ func _banner() -> void:
 		"a part off to one side does not push it down: " + str(notices.banner.get_global_rect()))
 	notices.clear()
 	_expect(not notices.banner.visible, "clearing (a logout) takes it down")
+
+	var window := Control.new()
+	root.add_child(window)
+	window.position = Vector2(32, 114)
+	window.size = Vector2(560, 560)
+	notices.z_index = WindowStack.MODAL_Z - 20
+	notices.avoid_window(window)
+	notices.obstacles = func() -> Array[Rect2]: return [Rect2(1196, 0, 84, 640)]
+	notices.show_notice({"text": "Achievement unlocked: First Mix"})
+	notices.show_completion({"title": "Help for the Watchpost", "rewards": ["100 Potion XP"]})
+	await _frames(5)
+	for panel: Control in [notices.banner, notices.notices]:
+		_expect(panel.get_global_rect().position.x > window.get_global_rect().end.x
+			and panel.get_global_rect().end.x < 1196, "hand-in leaves dialogue and shortcuts clear")
+	window.position = Vector2(183, 6)
+	window.size = Vector2(690, 545)
+	await _frames(5)
+	for panel: Control in [notices.banner, notices.notices]:
+		_expect(panel.get_global_rect().position.x > window.get_global_rect().end.x
+			and panel.get_global_rect().end.x < 1196, "Training stays readable beside rewards")
+	window.size.x = 1000.0
+	await _frames()
+	_expect(notices.z_index < WindowStack.WINDOW_Z, "a window fills the canvas and stays on top")
+	window.hide()
+	await _frames(5)
+	_expect(notices.z_index == WindowStack.MODAL_Z - 20
+		and is_equal_approx(notices.banner.get_global_rect().get_center().x, 640.0),
+		"closing the window restores the normal banner position and depth")
+	window.queue_free()
+	notices.clear()
 	notices.queue_free()
 	await _frames()
 

@@ -593,15 +593,16 @@ static func _free_side(centre: Vector2, avoid: Rect2, margin: Vector2,
 				distance = d
 	return best
 
-## Keeps a shown exit label clear of the bottom HUD: when the label would
+## Keeps a named door clear of the player's banner. For interior exits, also
+## keep the label clear of the bottom HUD. When the label would
 ## reach below `floor_y` (the top of the bottom HUD under the label's width,
 ## Main._label_floor_y of its `label_span`, in `camera`'s viewport pixels),
 ## it is lifted on screen just far enough (Label3D.offset, which a fixed-size
 ## billboard draws in screen space); its anchor stays at the door. Returns the
 ## lift in viewport pixels (0 for none).
-func keep_label_above(camera: Camera3D, floor_y: float) -> float:
+func keep_label_above(camera: Camera3D, floor_y: float, banner := Rect2()) -> float:
 	var title := get_node_or_null("EntranceLabel") as Label3D
-	if title == null or not building_exit:
+	if title == null or not (building_exit or building_door):
 		return 0.0
 	var lift := 0.0
 	var per_unit := 0.0
@@ -610,7 +611,17 @@ func keep_label_above(camera: Camera3D, floor_y: float) -> float:
 		per_unit = screen_pixels_per_unit(camera)
 		var anchor := camera.unproject_position(title.global_position)
 		var half := label_half_height(title) * per_unit
-		lift = label_lift(anchor.y, half, floor_y, float(camera.get_viewport().get_visible_rect().size.y))
+		var bottom := float(camera.get_viewport().get_visible_rect().size.y)
+		if building_exit:
+			lift = label_lift(anchor.y, half, floor_y, bottom)
+		# Measure the unshifted anchor every time, so moving the label clear
+		# of the banner cannot make it oscillate at the next refresh.
+		if banner.has_area() and absf(anchor.y - lift - banner.get_center().y) < half + banner.size.y * 0.5:
+			var width := label_half_width(title) * per_unit
+			if anchor.x + width > banner.position.x and anchor.x - width < banner.end.x:
+				var above := banner.position.y - LABEL_HUD_MARGIN - half
+				if above >= half:
+					lift = anchor.y - above
 	var offset_y := lift / (per_unit * title.pixel_size) if lift > 0.0 and per_unit > 0.0 else 0.0
 	if not is_equal_approx(title.offset.y, offset_y):
 		title.offset.y = offset_y

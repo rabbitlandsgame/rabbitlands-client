@@ -82,6 +82,25 @@ func run() -> void:
 	row.preparation.reason = ""; value = snapshot(row)
 	hud.apply_state(value,Vector2i(178,26),"landfall_town"); hud._entry.pressed.emit()
 	expect(not hud._entry.disabled and requests == ["contract_begin"],"prepared work keeps the existing explicit Start action")
+	var muster := Contracts.offer("harvesting")
+	muster.status = "ready"
+	muster.eligible = true
+	muster.next_step = {"action":"Report here", "detail":"Report here at the sage beds for the same pay as at the watch house.",
+		"location":muster.location, "objective_id":"gather", "current":10, "target":10}
+	var finished := snapshot(muster)
+	hud.apply_state(finished,Vector2i(178,26),"landfall_town")
+	hud._entry.pressed.emit()
+	expect(hud._entry.tooltip_text == muster.next_step.detail and requests == ["contract_begin", "contract_claim"],
+		"A nearby island report shows the server's local directions and claims normally.")
+	board.apply_state(finished.contracts)
+	await settle()
+	var local_claims: Array = board.columns.Accepted.find_children("*","Button",true,false).filter(func(button: Button) -> bool:return button.text == "Report contract")
+	expect(local_claims.size() == 1 and local_claims[0].tooltip_text == muster.next_step.detail,
+		"The Accepted tab offers the same hand-in directions.")
+	muster.erase("next_step")
+	expect(Summary.campaign(snapshot(muster)).objective == "Report here", "A ready older posting keeps the same local objective.")
+	hud.apply_state(snapshot(muster),Vector2i(178,26),"landfall_town")
+	expect(hud._entry.tooltip_text.contains("here"), "An older server can still offer a report at this location.")
 	var stock := mixing_row(); stock.template_id = "alchemy_stock"; stock.quest_id = 1111
 	stock.status = "ready"; stock.eligible = false; stock.reason = "Bring ordinary Life Essence for the handover."
 	stock.next_step.objective_id = "handover_0"; stock.next_step.action = "Prepare 3 ordinary Life Essence"

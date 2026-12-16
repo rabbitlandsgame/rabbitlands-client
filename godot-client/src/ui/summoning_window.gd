@@ -32,9 +32,10 @@ const NAME_WIDTH := 150.0
 const RESERVED_RIGHT_RAIL := 96.0
 
 ## EL dims what you cannot do rather than hiding it, so it can still be read.
-const BLOCKED_ALPHA := 0.45
+const BLOCKED_ALPHA := 0.72
 const ICON_SIZE := Vector2(32.0, 32.0)
-const ROW_HEIGHT := 44.0
+const ROW_HEIGHT := 54.0
+const DEFAULT_HINT := "Choose a companion while out of combat. Use Behaviour to give it orders."
 
 var catalog: ManufacturingCatalog
 var atlas: ItemAtlas
@@ -84,6 +85,14 @@ func toggle() -> void:
 func close() -> void:
 	panel.hide()
 
+func training_target(creature: String) -> Control:
+	if creature.is_empty():
+		return behavior_button
+	for index: int in _rows:
+		if catalog.recipe(index).output == creature:
+			return _rows[index]
+	return panel
+
 ## Every recipe in the compiled catalog that summons something, in the order
 ## the server declared them - which is also cheapest first.
 func summon_recipes() -> Array[int]:
@@ -119,6 +128,8 @@ func blocking_reasons(index: int) -> Array[String]:
 		var nexus: int = int(definition.get("animalNexus", 0))
 		if nexus > 0 and int(stats.get("animal_nexus", 0)) < nexus:
 			reasons.append("Needs Animal Nexus %d" % nexus)
+	if bool(AppState.combat_state.get("active", false)):
+		reasons.append("Leave combat before summoning")
 	var availability: Dictionary = catalog.availability(
 		index, AppState.inventory, AppState.known_knowledge, stats,
 		AppState.inventory_names)
@@ -127,14 +138,27 @@ func blocking_reasons(index: int) -> Array[String]:
 	return reasons
 
 func _on_state_changed(path: StringName) -> void:
-	if path == &"inventory" or path == &"stats" or path == &"knowledge":
+	if path in [&"inventory", &"stats", &"knowledge", &"combat_state"]:
 		sync()
+	elif path == &"lantern_tutorial" and is_open():
+		_show_instructions()
+
+func _show_instructions() -> void:
+	var guide := AppState.lantern_tutorial
+	if guide.get("active", false) and not guide.get("paused", false) \
+			and guide.get("tutorial") == "field_dispatch" and guide.get("control") == "summoning":
+		status_label.text = guide.get("hint", DEFAULT_HINT)
+	elif AppState.combat_state.get("active", false):
+		status_label.text = "You can give orders in combat. Wait until the fight ends to call another companion."
+	else:
+		status_label.text = DEFAULT_HINT
 
 ## Re-asks what blocks every summon, dims accordingly and rewrites the costs.
 ## Everything it reads is the server's last word held in AppState.
 func sync() -> void:
 	if not panel.visible or catalog == null:
 		return
+	_show_instructions()
 	_reasons.clear()
 	_selections.clear()
 	for index: int in summon_recipes():
@@ -178,11 +202,11 @@ func _cost_line(definition: Dictionary) -> String:
 	var nexus: int = int(definition.get("animalNexus", 0))
 	if nexus > 0:
 		parts.append("Animal Nexus %d" % nexus)
-	parts.append("Mana %d" % int(definition.get("mana", 0)))
+	parts.append("Ether %d" % int(definition.get("mana", 0)))
 	var food: int = int(definition.get("food", 0))
 	if food > 0:
 		parts.append("Food %d" % food)
-	parts.append("%d xp" % int(definition.get("experience", 0)))
+	parts.append("%d XP" % int(definition.get("experience", 0)))
 	return "   ".join(parts)
 
 ## Only asks. The server owns the ingredients, the ether and the roll, so it
@@ -201,12 +225,12 @@ func _on_row_pressed(index: int) -> void:
 		if selection_value is Dictionary:
 			typed_selection.append(selection_value as Dictionary)
 	_summon.call(typed_selection)
-	status_label.text = "Summon requested; awaiting the server."
+	status_label.text = "Calling %s…" % catalog.recipe(index).output
 
 func _on_behavior_pressed() -> void:
 	if _behavior.is_valid():
 		_behavior.call()
-		status_label.text = "Asked the server for the behaviour popup."
+		_show_instructions()
 
 ## One row per summon: icon and name on the left, what it asks for on the
 ## right. The row is the button, so the whole line is the click target.
@@ -238,6 +262,8 @@ func _populate() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_theme_constant_override("separation", 8)
 		row.add_child(line)
+		line.offset_left = 8
+		line.offset_right = -8
 
 		var icon := TextureRect.new()
 		icon.name = "Icon"
@@ -286,14 +312,14 @@ func _populate() -> void:
 		TextColors.bind(cost, "summon_cost")
 		asks.add_child(cost)
 
-## A summon leaves no item behind, so its recipe carries no output image and
-## the client has no picture of the creature. The atlas keeps one glyph for
-## exactly this, and the name is right beside it.
+## A companion leaves no item behind. Match the Training tab's skill icon
+## when a recipe has no inventory picture.
 func _icon_for(definition: Dictionary) -> Texture2D:
-	if atlas == null:
-		return null
-	var icon: Texture2D = atlas.icon_for(int(definition.get("outputImageId", -1)))
-	return icon if icon != null else atlas.placeholder_icon()
+	if atlas != null and int(definition.get("outputImageId", -1)) >= 0:
+		var icon := atlas.icon_for(int(definition.outputImageId))
+		if icon != null:
+			return icon
+	return SubjectIcons.icon_for("summoning")
 
 func _build() -> void:
 	panel = PanelContainer.new()
@@ -345,7 +371,8 @@ func _build() -> void:
 
 	status_label = Label.new()
 	status_label.name = "SummoningStatus"
-	status_label.text = "Click a summon to call it. The server decides."
+	status_label.text = DEFAULT_HINT
+	TextColors.bind(status_label, "party_text")
 	status_label.custom_minimum_size.x = PANEL_SIZE.x - 32.0
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

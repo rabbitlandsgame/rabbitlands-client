@@ -7,7 +7,60 @@ const OUTLINE := Color(0.03, 0.035, 0.045, 0.98)
 const BACKGROUND := Color(0.035, 0.055, 0.07, 0.9)
 const EntranceLabels := preload("res://src/ui/entrance_map_overlay.gd")
 
-static func draw_icon(canvas: Control, point: Vector2, colour: Color, glyph_size: int) -> void:
+# The text often sits many tiles away from the world position it describes.
+# Record the actual layout of each frame, including clamping and collision
+# avoidance. Resolve the mark against live quest state before starting a walk.
+var _targets: Array[Dictionary] = []
+
+
+func clear() -> void:
+	_targets.clear()
+
+
+func place(canvas: Control, mark: Dictionary, point: Vector2, colour: Color,
+		glyph_size: int, occupied: Array[Rect2]) -> void:
+	draw_icon(canvas, point, colour, glyph_size, str(mark.get("glyph", "!")))
+	_targets.append({"mark":mark, "point":point, "colour":colour, "size":glyph_size})
+	occupied.append(Rect2(point - Vector2.ONE * glyph_size * 0.5, Vector2.ONE * glyph_size))
+
+
+func draw_names(canvas: Control, occupied: Array[Rect2], compact := false, round_mask := false) -> void:
+	for target: Dictionary in _targets:
+		var area := draw_label(canvas, target.point, str(target.mark.get("label", "")), target.colour,
+			target.size, compact, round_mask, occupied)
+		target["area"] = area
+		occupied.append(area)
+
+
+func at(point: Vector2) -> Dictionary:
+	# Labels render over icons. In a tight group the last drawn label wins.
+	for i in range(_targets.size() - 1, -1, -1):
+		var area: Rect2 = _targets[i].get("area", Rect2())
+		if area.has_point(point):
+			return _targets[i].mark
+	var best: Dictionary = {}
+	var nearest := INF
+	for i in range(_targets.size() - 1, -1, -1):
+		var target := _targets[i]
+		var d := point.distance_to(target.point)
+		if d < nearest and d <= target.size * 0.46:
+			best = target.mark
+			nearest = d
+	return best
+
+
+static func draw_icon(canvas: Control, point: Vector2, colour: Color, glyph_size: int, glyph := "!") -> void:
+	# A rumour is a prospect, not the player's tracked objective. A four-point
+	# star stays distinct from the exclamation mark even without colour.
+	if glyph == MapMarker3D.RUMOUR_SYMBOL:
+		var star := PackedVector2Array()
+		for i in 8:
+			star.append(point + Vector2.from_angle(i * PI / 4) * glyph_size * (0.44 if i % 2 == 0 else 0.16))
+		canvas.draw_colored_polygon(star, colour)
+		star.append(star[0])
+		canvas.draw_polyline(star, OUTLINE, 2.0, true)
+		canvas.draw_circle(point, glyph_size * 0.06, OUTLINE)
+		return
 	var font := canvas.get_theme_default_font()
 	if font == null:return
 	var extent := font.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, glyph_size)

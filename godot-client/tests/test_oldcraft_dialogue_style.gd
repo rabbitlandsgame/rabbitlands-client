@@ -134,6 +134,31 @@ func _run() -> void:
 	_expect(not options_scroll.visible,
 		"an empty response list does not reserve a flat response well")
 
+	# A tracked report can be beside a shop, a reminder and ordinary
+	# conversation. The response id, not a phrase in a label, tells them apart.
+	var report := "The Smallest Signature: Pip waved. A traveller put both bags down to wave back."
+	app_state.set("npc_dialogue", {"open": true, "name": "Ostrid Hollin",
+		"text": "I saw somebody waving at the beacon.", "quest": false,
+		"quest_id": 0, "options": [
+			{"label": "Shop", "actor_id": 81, "response_id": 100},
+			{"label": report, "actor_id": 81, "response_id": 2284},
+			{"label": "Report to the warden?", "actor_id": 81, "response_id": 2088},
+			{"label": "Another story", "actor_id": 81, "response_id": 2320}]})
+	main.call("_sync_dialogue")
+	await process_frame
+	var ready := options.get_child(1) as Button
+	_expect(ready.text == "!  " + report
+		and (ready.get_theme_stylebox("normal") as StyleBoxFlat).border_width_left == 4
+		and ready.pressed.is_connected(Callable(main, "_on_dialogue_option").bind(81, 2284))
+		and ready.get_combined_minimum_size().y <= ready.size.y,
+		"a wrapped report carries the map's gold mark and keeps its original response")
+	_expect((options.get_child(0) as Button).text.begins_with("›")
+		and (options.get_child(2) as Button).text.begins_with("›")
+		and (options.get_child(3) as Button).text.begins_with("◆"),
+		"only a ready report gets the exclamation mark")
+	DialogueStyle.prepare_reply(ready, {"label": "revisit", "response_id": 2391}, 1, false, true)
+	_expect(ready.text.begins_with("✦"), "a marked visit keeps its star")
+
 	# A short viewport and a branchy server response must stay within the frame;
 	# the response list scrolls instead of pushing the HUD below the screen.
 	root.size = Vector2i(800, 480)

@@ -57,6 +57,11 @@ static func preset(id: String) -> Dictionary:
 		value.parts.minimap.direction_offset = 12.0
 		_place(value, "minimap", "top_right", Vector2(-30, 56))
 	elif id == "heritage":
+		# On a fresh Classic HUD, Track should actually show the quest and
+		# its live clock. A saved part's own enabled flag still wins on load.
+		value.parts.objectives.enabled = true
+		value.parts.objectives.compact = false
+		_place(value, "objectives", "top_right", Vector2(-96, 56))
 		for key: String in PARTS:
 			value.parts[key].dock_target = "none"
 			value.parts[key].dock_offset = Vector2.ZERO

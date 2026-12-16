@@ -1,8 +1,18 @@
 class_name OldcraftDialogueStyle
 extends RefCounted
 const TextColors := preload("res://src/ui/text_colors.gd")
+const Choices := preload("res://src/ui/quest_choice_comparison.gd")
 ## The longest quest title the line above the speaker shows whole.
 const KICKER_TITLE_LENGTH := 44
+
+# The dialogue protocol reserves these rows inside an ordinary NPC menu.
+# A response is a report only in the advance block. Its words are free text.
+const QUEST_BOARD := 2190
+const QUEST_OFFER_BASE := 2200
+const QUEST_ADVANCE_BASE := 2280
+const QUEST_ABOUT_BASE := 2320
+const QUEST_BLOCK_END := 2400
+enum ReplyMark { NONE, RUMOUR, REPORT }
 ## Event-driven fantasy styling for the one NPC dialogue window.
 ##
 ## One parchment surface carries the speaker, copy and compact response rows.
@@ -126,6 +136,17 @@ static func apply(main: Control) -> void:
 		instruction.add_theme_constant_override("outline_size", 0)
 	if footer != null:
 		TextColors.bind(footer, "npc_footer")
+	var compare := main.get_node_or_null("%CompareQuestSkills") as Button
+	if compare != null and not compare.has_meta(&"comparison_ready"):
+		style_option(compare, false, 0)
+		compare.size_flags_horizontal = Control.SIZE_SHRINK_END
+		compare.autowrap_mode = TextServer.AUTOWRAP_OFF
+		compare.add_theme_font_size_override("font_size", 13)
+		compare.tooltip_text = "Compare the skill XP for finishing each way. You can still choose any answer."
+		compare.toggled.connect(func(_value: bool) -> void:
+			Choices.refresh(main, compare)
+			layout_content(main))
+		compare.set_meta(&"comparison_ready", true)
 	layout(main)
 	main.set_meta(STYLE_META, true)
 
@@ -168,22 +189,40 @@ static func layout(main: Control) -> void:
 	layout_content(main)
 
 
+static func show_comparison(main: Control, card: Dictionary, study := Callable()) -> void:
+	var compare := main.get_node_or_null("%CompareQuestSkills") as Button
+	if compare != null:
+		Choices.present(main, compare, card, study)
+		for link: Button in main.get_node("%DialogueLessons").get_children():
+			style_option(link, false, 0)
+			link.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			link.add_theme_font_size_override("font_size", 13)
+
+
 static func layout_content(main: Control) -> void:
 	var panel := main.get_node_or_null("%DialoguePanel") as PanelContainer
 	var body := main.get_node_or_null("%DialogueText") as RichTextLabel
 	var options_scroll := main.get_node_or_null("%DialogueOptionsScroll") as ScrollContainer
 	var options := main.get_node_or_null("%DialogueOptions") as VBoxContainer
-	if panel == null:
+	if panel == null or body == null or options_scroll == null or options == null:
 		return
-	var room := maxf(1.0, panel.size.y - 132.0)
-	if body != null:
-		body.custom_minimum_size.y = minf(80.0, room * 0.3)
-	if options_scroll != null and options != null:
-		# Short choice lists use only their actual height. Longer lists can use
-		# almost half the available space; the text receives the remaining room.
-		options_scroll.size_flags_vertical = Control.SIZE_FILL
-		options_scroll.custom_minimum_size.y = minf(
-			options.get_combined_minimum_size().y, room * 0.45)
+	# Split only the space left by the visible header, lessons and footer.
+	# At 150% a three-line question, both answers and the exit can just fit.
+	var column := body.get_parent() as VBoxContainer
+	var gap := column.get_theme_constant("separation")
+	var room := panel.size.y - panel.get_theme_stylebox("panel").get_minimum_size().y - gap
+	for row: Control in column.get_children():
+		if row.visible and row != body and row != options_scroll:
+			room -= row.get_combined_minimum_size().y + gap
+	room = maxf(1.0, room)
+	body.custom_minimum_size.y = minf(80.0, room * 0.3)
+	# Both halves still scroll independently for long exchanges and small screens.
+	var budget := room * 0.45
+	if main.get_window().size.y >= 600:
+		var page := body.get_content_height() + body.get_theme_stylebox("normal").get_minimum_size().y + 2.0
+		budget = maxf(budget, room - maxf(body.custom_minimum_size.y, page))
+	options_scroll.size_flags_vertical = Control.SIZE_FILL
+	options_scroll.custom_minimum_size.y = minf(options.get_combined_minimum_size().y, budget)
 
 
 ## `quest_title` is the quest's own name when the client knows it. The
@@ -215,6 +254,8 @@ static func update_state(main: Control, quest: bool, _quest_id: int,
 
 
 static func sync_visibility(main: Control, visible: bool) -> void:
+	if not visible:
+		show_comparison(main, {})
 	var frame_art := main.get_node_or_null("%DialogueFrameTexture") as TextureRect
 	var panel := main.get_node_or_null("%DialoguePanel") as PanelContainer
 	var backdrop := main.get_node_or_null("%DialogueBackdrop") as Panel
@@ -229,11 +270,25 @@ static func sync_visibility(main: Control, visible: bool) -> void:
 		backdrop.visible = visible
 
 
-static func option_label(label: String, quest: bool) -> String:
-	return ("◆  " if quest else "›  ") + label
+static func prepare_reply(button: Button, option: Dictionary, index: int,
+		quest: bool, marked: bool) -> void:
+	var response := int(option.get("response_id", -1))
+	var mark := ReplyMark.NONE
+	if marked:
+		mark = ReplyMark.RUMOUR
+	elif not quest and response >= QUEST_ADVANCE_BASE and response < QUEST_ABOUT_BASE:
+		mark = ReplyMark.REPORT
+	var work := quest or response == QUEST_BOARD or (response >= QUEST_OFFER_BASE and response < QUEST_BLOCK_END)
+	var glyph := "◆" if work else "›"
+	if mark == ReplyMark.RUMOUR:
+		glyph = MapMarker3D.RUMOUR_SYMBOL
+	elif mark == ReplyMark.REPORT:
+		glyph = "!"
+	button.text = glyph + "  " + str(option.get("label", "Continue"))
+	style_option(button, work, index, mark)
 
 
-static func style_option(button: Button, quest: bool, index: int) -> void:
+static func style_option(button: Button, quest: bool, index: int, mark := ReplyMark.NONE) -> void:
 	if button == null:
 		return
 	var primary := quest and index == 0
@@ -244,6 +299,14 @@ static func style_option(button: Button, quest: bool, index: int) -> void:
 		Color(0.72, 0.48, 0.16, 1.0), 2, 4, 5.0)
 	for box: StyleBoxFlat in [normal, hover, pressed]:
 		box.border_blend = true
+		if mark == ReplyMark.RUMOUR:
+			box.bg_color = Color("153e3a" if box == normal else "235853")
+			box.border_color = MapMarker3D.RUMOUR_COLOUR
+			box.border_width_left = 4
+		elif mark == ReplyMark.REPORT:
+			box.bg_color = Color("392719" if box == normal else "553818")
+			box.border_color = MapMarker3D.MARKER_COLOUR
+			box.border_width_left = 4
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)

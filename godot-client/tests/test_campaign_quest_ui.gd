@@ -21,6 +21,48 @@ func show_state(state: Dictionary, map := "greenlight") -> void:
 	hud.apply_state(state,Vector2i(450,308),map,false,false)
 	guide.apply_campaign(state)
 	await settle()
+func landing_at_the_gate() -> void:
+	app.current_map = "landfall"
+	app.local_actor_id = 9
+	app.actors[9] = {"name":"Traveller", "kind":1, "x":61, "y":254}
+	app.actors[22] = {"name":"Gate Warden Ilyon", "kind":2, "x":62, "y":255}
+	app.rumour_link = {"enabled":true, "marked":0}
+	app.skill_training = {"mode":"open"}
+	app.state_changed.emit(&"rumour_link")
+	var available := {"version":1, "active":false, "available":true, "party":{"role":"eligible"}}
+	guide.apply_campaign(available)
+	windows.toggle_quest_journal()
+	await settle()
+	expect(windows.quest_count.text == "0 ACTIVE" and not guide.has_campaign()
+		and windows._quest_entries.is_empty(), "The gate is offering an expedition, not reporting one in progress")
+	expect(windows._draw_rumour.text == "Ask Ilyon" and windows._invitation_action.text == "Train a skill"
+		and windows.quest_detail.get_parsed_text().contains("Odo"), "Show the contact and a choice after the Watchpost")
+	var requests := []
+	windows.landing_requested.connect(func(id: int) -> void: requests.append(id))
+	windows._draw_rumour.pressed.emit()
+	expect(requests == [22], "Ask the current contact without accepting a quest")
+	app.map_markers[536] = {"map_id":"landfall", "actor_id":44}
+	app.state_changed.emit(&"map_markers")
+	await settle()
+	expect(windows._invitation_action.text == "View map" and windows._draw_rumour.text == "Ask Ilyon"
+		and windows.quest_detail.get_parsed_text().contains("Nash - Training"), "Keep the selected trip alongside the offer")
+	app.map_markers.clear()
+	app.state_changed.emit(&"map_markers")
+	guide.apply_campaign(available.merged({"party":{"can_join":true}}, true))
+	await settle()
+	expect(guide.has_campaign() and campaign_row() == 0, "A party invitation keeps its controls")
+	guide.apply_campaign(available.merged({"started":true, "run_id":"existing"}, true))
+	await settle()
+	expect(guide.has_campaign() and campaign_row() == 0, "An existing run keeps its place")
+	guide.apply_campaign({})
+	windows.quest_panel.hide()
+	app.rumour_link.clear()
+	app.skill_training.clear()
+	app.actors.clear()
+	app.local_actor_id = -1
+	app.state_changed.emit(&"rumour_link")
+	await settle()
+
 func campaign_row() -> int:
 	for index: int in windows._quest_entries.size():
 		if bool(windows._quest_entries[index].get("_campaign",false)): return index
@@ -49,6 +91,7 @@ func run() -> void:
 	guide=(load("res://src/ui/lantern_guide.gd") as GDScript).new();root.add_child(guide);guide.configure(owner);guide.set_process(false)
 	hud=Hud.new();root.add_child(hud);guide.attach_campaign(hud)
 	windows=(load("res://src/ui/extension_windows.gd") as GDScript).new();root.add_child(windows);windows.configure(null,guide)
+	await landing_at_the_gate()
 	app.quest_journal.clear();app.quest_journal.append({"title":"Ordinary work","objective":"Find the lost bundle.","location":"Four Gates","current":0,"target":1,"ready":false})
 	app.state_changed.emit(&"quest_journal")
 	var state:=sample();state.active=false;state.started=false;state.available=true;state.erase("run_id")

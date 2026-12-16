@@ -45,6 +45,8 @@ signal login_failed(message: String)
 signal character_created
 signal character_creation_failed(message: String)
 signal floating_feedback_requested(feedback: Dictionary)
+## A full stats refresh can pay a story without a partial XP message.
+signal sheet_replaced(before: Dictionary, after: Dictionary)
 ## Something the server said happened in the world, at an actor and sometimes
 ## towards another. It is an event rather than state - there is nothing to be
 ## true a moment later - so it is announced and not stored.
@@ -104,7 +106,7 @@ signal quest_started(title: String)
 ## 0 when it named none.
 signal actor_overtext(actor_id: int, text: String, colour: int)
 ## Quest titles by quest number, learned from what the server says: the wire
-## carries the number (93, 94) and the title only in sentences.
+## carries the number (93, 94) and names the quest in sentences or rumours.
 var quest_titles: Dictionary = {}
 ## How long a finished packet waits for the sentence that names the quest
 ## before the event goes out with what is known.
@@ -153,6 +155,9 @@ var current_map := ""
 ## carry in the stock "z" field (ELORIA_ADJACENT_MAPS); 0 is the current map.
 var adjacent_maps: Dictionary = {}
 var lantern_tutorial: Dictionary = {}
+var skill_training: Dictionary = {}
+var button_run_link: Dictionary = {}
+var button_run: Dictionary = {}
 ## Authoritative field objectives and optional per-view story presentation.
 var campaign: Dictionary = {}
 var actors: Dictionary = {}
@@ -298,6 +303,16 @@ var contracts_board: Dictionary = {}
 ## the two answer different questions and arrive in different packets: the
 ## journal is what is open now, this is the record that outlives the machine.
 var quest_archive: Array[Dictionary] = []
+## Actual finds by journal title, kept after the last hand-in.
+var quest_notes: Dictionary = {}
+## Only gestures and watches at the current spot. Each packet replaces these.
+var quest_gestures: Dictionary = {}
+var forge_score: Dictionary = {}
+var quest_watches: Dictionary = {}
+var rumour_link: Dictionary = {}
+## Conversations earned by the current character, grouped by completed story.
+var quest_visits: Dictionary = {}
+signal rumour_page(state: Dictionary)
 ## Worn goods, stated two ways because the two wires carry different identity.
 ## `degraded_item_names` serves every window that knows an item's name; the
 ## inventory grid knows only an image id, and a worn item shares its artwork
@@ -639,6 +654,9 @@ var player_info: Dictionary = {"open": false, "actor_id": -1, "name": "",
 ## Map markers the server placed, keyed by its marker id. Purely server-stated:
 ## the client never invents one and never removes one the server still holds.
 var map_markers: Dictionary = {}
+## A private cosmetic uses marker coordinates without adding a pin to either map.
+const BEACON_MOTH_MARKER := 562
+var beacon_moth: Dictionary = {}
 ## Older servers refresh a marker with REMOVE followed by ADD. Allow those
 ## packets to cross frames without tearing down the marker's live animation.
 ## A removal with no replacement still takes effect promptly.
@@ -1022,6 +1040,9 @@ func _on_connection_state_changed(value: String) -> void:
 		current_map = ""
 		adjacent_maps.clear()
 		lantern_tutorial.clear()
+		skill_training.clear()
+		button_run_link.clear()
+		button_run.clear()
 		campaign.clear()
 		selected_actor_id = -1
 		techniques.clear()
@@ -1043,6 +1064,12 @@ func _on_connection_state_changed(value: String) -> void:
 		quest_journal.clear()
 		contracts_board.clear()
 		quest_archive.clear()
+		quest_notes.clear()
+		quest_gestures.clear()
+		forge_score.clear()
+		quest_watches.clear()
+		rumour_link.clear()
+		quest_visits.clear()
 		# The catalog half is per-profile and the mask is per-character, so a
 		# logout clears both rather than carrying one into the next session.
 		degraded_item_names.clear()
@@ -1106,6 +1133,7 @@ func _on_connection_state_changed(value: String) -> void:
 		special_events.clear()
 		map_objects.clear()
 		map_markers.clear()
+		beacon_moth.clear()
 		_pending_map_marker_removals.clear()
 		player_info = _empty_player_info()
 		spell_power.clear()
@@ -1359,7 +1387,10 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 					stats["health"] = int(health_actor.get("health", 0))
 					state_changed.emit(&"stats")
 		"stats":
+			var previous := stats
 			stats = (event.values as Dictionary).duplicate(true)
+			if not previous.is_empty():
+				sheet_replaced.emit(previous, stats)
 			_refresh_reading()
 			state_changed.emit(&"stats")
 		"partial_stats":
@@ -1840,10 +1871,12 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			else:
 				_hear_quest_line(str(event.text))
 		"npc_info":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["name"] = event.name
 			state_changed.emit(&"npc_dialogue")
 		"npc_text":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["text"] = event.text
 			# The flag describes exactly one line, so it is spent here rather
@@ -1853,11 +1886,17 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			npc_dialogue["quest_id"] = current_quest_id if quest_dialogue else 0
 			quest_dialogue = false
 			state_changed.emit(&"npc_dialogue")
+		"quest_choices":
+			if _matches_quest_choices(event.state):
+				npc_dialogue["comparison"] = event.state
+				state_changed.emit(&"npc_dialogue")
 		"npc_options":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["options"] = event.options
 			state_changed.emit(&"npc_dialogue")
 		"npc_close":
+			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = false
 			npc_dialogue["options"] = []
 			state_changed.emit(&"npc_dialogue")
@@ -1941,6 +1980,52 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for handin_id: int in event.actor_ids:
 				quest_handin_actors[handin_id] = true
 			state_changed.emit(&"quest_handins")
+		"isle_rumours":
+			if event.state.view == "link":
+				rumour_link = event.state
+				state_changed.emit(&"rumour_link")
+			elif event.state.view == "visits":
+				quest_visits.clear()
+				for row: Dictionary in event.state.rows:
+					if not quest_visits.has(row.title):
+						quest_visits[row.title] = []
+					quest_visits[row.title].append(row)
+				state_changed.emit(&"quest_visits")
+			else:
+				if event.state.view == "cards":
+					var learned := false
+					for row: Dictionary in event.state.rows:
+						if quest_titles.get(int(row.id)) != row.title:
+							quest_titles[int(row.id)] = row.title
+							learned = true
+					if learned:
+						state_changed.emit(&"quest_titles")
+				rumour_page.emit(event.state)
+		"quest_actions":
+			quest_gestures.clear()
+			forge_score.clear()
+			quest_watches.clear()
+			var started_at := Time.get_ticks_msec()
+			for action: Dictionary in event.rows:
+				if action.has("forge"):
+					forge_score = {"part":action.forge.part, "call":action.forge.call, "title":action.title}
+				if action.has("emote"):
+					quest_gestures[action.title] = action.emote
+				else:
+					quest_watches[action.title] = started_at + int(action.seconds) * 1000
+			state_changed.emit(&"quest_actions")
+		"quest_notes":
+			var story := str(event.title)
+			var rows := event.rows as Array
+			if rows.is_empty():
+				quest_notes.erase(story)
+			else:
+				quest_notes[story] = rows.duplicate(true)
+			state_changed.emit(&"quest_notes")
+			if event.fresh:
+				var latest: Dictionary = rows.back()
+				notice_requested.emit({"kind":"find", "title":story, "text":latest.text,
+					"sky":latest.sky, "place":latest.place, "sound":"item_pickup", "gain":0.4})
 		"quest_clocks":
 			# The server says how long is left as it sends; the count runs
 			# from here on, so no clock has to agree with another.
@@ -2052,6 +2137,16 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for raw_quest: Variant in event.entries:
 				quest_journal.append((raw_quest as Dictionary).duplicate(true))
 			state_changed.emit(&"quest_journal")
+		"button_run":
+			if event.state.view == "link":
+				button_run_link = (event.state as Dictionary).duplicate(true)
+				state_changed.emit(&"button_run_link")
+			else:
+				button_run = (event.state as Dictionary).duplicate(true)
+				state_changed.emit(&"button_run")
+		"skill_training":
+			skill_training = (event.state as Dictionary).duplicate(true)
+			state_changed.emit(&"skill_training")
 		"tutorial_experience":
 			# Overall includes the skill awards. Only float its additional bonus,
 			# while leaving the active (possibly borrowed) character's stats alone.
@@ -2202,12 +2297,21 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				"label": str(event.label)}
 			if event.has("actor_id"):
 				marker["actor_id"] = int(event.actor_id)
+			if marker_id == BEACON_MOTH_MARKER:
+				if beacon_moth != marker:
+					beacon_moth = marker
+					state_changed.emit(&"beacon_moth")
+				return
 			if map_markers.get(marker_id) == marker:
 				return
 			map_markers[marker_id] = marker
 			state_changed.emit(&"map_markers")
 		"remove_map_marker":
-			_queue_map_marker_removal(int(event.marker_id))
+			if int(event.marker_id) == BEACON_MOTH_MARKER:
+				beacon_moth.clear()
+				state_changed.emit(&"beacon_moth")
+			else:
+				_queue_map_marker_removal(int(event.marker_id))
 		"map_objects":
 			# The list arrives in chunks; only the first clears what was there.
 			if bool(event.first):
@@ -2426,7 +2530,14 @@ func _show_popup_line(message: String, colour: int = QUEST_POPUP_COLOUR) -> void
 	var line := message.strip_edges()
 	if colour == QUEST_POPUP_COLOUR and not line.is_empty() and not line.contains("\n") \
 			and not line.begins_with("["):
-		notice_requested.emit({"text": line, "kind": "progress"})
+		# Use the actual journal names. Some titles include a colon.
+		var progress_for := started
+		if progress_for.is_empty():
+			for entry: Dictionary in quest_journal:
+				var title := str(entry.get("title", ""))
+				if title.length() > progress_for.length() and line.begins_with(title + ": "):
+					progress_for = title
+		notice_requested.emit({"text": line, "kind": "progress", "title": progress_for})
 		return
 	_show_text_popup(message)
 
@@ -2646,7 +2757,41 @@ func _empty_harvest_state() -> Dictionary:
 func _empty_popup_state() -> Dictionary:
 	return {"open": false, "popup_id": -1, "title": "", "text": "", "options": []}
 
+## Decoration only. Keep the original order, labels and response IDs.
+## A different topic from the same person must never inherit their star.
+func marked_rumour_reply(option: Dictionary) -> bool:
+	var marked := int(rumour_link.get("marked", 0))
+	if marked == 0 or npc_dialogue.get("name") != rumour_link.who:
+		return false
+	var label: String = option.get("label", "")
+	var title: String = quest_titles.get(marked, "")
+	if not title.is_empty() and label == "Is there work? (%s)" % title:
+		return true
+	for people: Array in quest_visits.values():
+		for visit: Dictionary in people:
+			if int(visit.id) == marked and int(visit.actor) == int(option.get("actor_id", -1)) \
+					and visit.who == rumour_link.who and visit.ask == label:
+				return true
+	return false
+
+
+## A comparison is only a decoration for the open question. It must
+## match all of the original replies, in order, plus the exit at the end.
+func _matches_quest_choices(card: Dictionary) -> bool:
+	var options: Array = npc_dialogue.get("options", [])
+	if not npc_dialogue.get("open", false) or not npc_dialogue.get("quest", false) \
+			or int(npc_dialogue.get("quest_id", 0)) != int(card.quest_id) \
+			or options.size() != card.rows.size() + 1:
+		return false
+	for i in options.size():
+		var expected := 900 if i == card.rows.size() else int(card.rows[i].id)
+		if int(options[i].actor_id) != int(card.actor_id) or int(options[i].response_id) != expected:
+			return false
+	return true
+
+
 func close_dialogue() -> void:
+	npc_dialogue.erase("comparison")
 	npc_dialogue["open"] = false
 	npc_dialogue["options"] = []
 	state_changed.emit(&"npc_dialogue")

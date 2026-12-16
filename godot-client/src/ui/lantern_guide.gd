@@ -3,11 +3,13 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const FieldReadout := preload("res://src/ui/campaign_field_readout.gd")
 const CompactTracker := preload("res://src/ui/compact_quest_tracker.gd")
 const TrackerSummary := preload("res://src/ui/quest_tracker_summary.gd")
+const QuestWalk := preload("res://src/world/quest_conversation.gd")
 ## This overlay teaches the existing UI. It cannot perform gameplay actions
 ## or locally advance a quest. Tracking changes only its presentation; skipping
 ## or leaving still requires the server's existing prompt.
 
 signal tracking_changed()
+signal shortcut_requested()
 signal window_visibility_changed()
 
 var main: Control
@@ -39,6 +41,9 @@ var _pending_campaign_kind := ""
 var _pending_campaign_msec := 0
 var _rescue_return_tracking: Dictionary = {}
 var _tracker
+var field_action: Dictionary = {}
+var _next_contact_check := 0
+var _pressed_action: Dictionary = {}
 var _details_open := false
 var _standard_scroll: ScrollContainer
 var _standard_body: VBoxContainer
@@ -75,7 +80,7 @@ func apply_campaign(snapshot: Dictionary) -> void:
 		_prefer_campaign = bool(_rescue_return_tracking.get("prefer", false))
 		_rescue_return_tracking.clear()
 	var entry := campaign_entry()
-	var signature := JSON.stringify(entry)
+	var signature := JSON.stringify([entry, landing_offer()])
 	_refresh()
 	if signature != _campaign_signature:
 		_campaign_signature = signature
@@ -95,7 +100,21 @@ func reset_contracts(skills: Array) -> void:
 		_campaign = {}; _prefer_campaign = false; _details_open = false; _campaign_signature = ""
 	_refresh(); tracking_changed.emit()
 
+## The server sends availability near the landing contacts before the
+## player accepts. This has no expedition, stage or objective to track.
+func landing_offer() -> bool:
+	if not _campaign.get("available", false) or _campaign.get("kind", "opening") != "opening":
+		return false
+	var party: Dictionary = _campaign.get("party", {})
+	return not (_campaign.get("active", false) or _campaign.get("started", false)
+		or party.get("can_join", false) or party.get("can_start_own", false)) \
+		and str(_campaign.get("run_id", "")).is_empty() and str(_campaign.get("title", "")).is_empty() \
+		and str(_campaign.get("hint", "")).is_empty() and _campaign.get("travel", {}).is_empty() \
+		and _campaign.get("scene", {}).is_empty()
+
 func has_campaign() -> bool:
+	if landing_offer():
+		return false
 	if str(_campaign.get("kind","")) == "contracts" \
 			and str((_campaign.get("contracts",{}) as Dictionary).get("tracked_id","")) != str(_campaign.get("run_id","")) \
 			and ((_campaign.get("contracts",{}) as Dictionary).get("encounter",{}) as Dictionary).is_empty() \
@@ -179,6 +198,13 @@ func show_window() -> void:
 	_refresh()
 	window_visibility_changed.emit()
 
+## A job picked explicitly in Training can have been hidden on an earlier
+## visit. The server still chooses and sends the actual guide and marker.
+func follow_dispatch(title: String) -> void:
+	_hidden_windows.erase("quest:" + title)
+	prefer_standard_quest()
+	window_visibility_changed.emit()
+
 func prefer_standard_quest() -> void:
 	_prefer_campaign = false
 	if str(_campaign.get("kind", "")) == "rescue" and not _rescue_return_tracking.is_empty():
@@ -231,6 +257,11 @@ func configure(owner_ui: Control) -> void:
 	_tracker.encounter_leave_requested.connect(func() -> void:
 		if is_instance_valid(campaign_content): campaign_content.call("request_contract_leave"))
 	_tracker.hide_requested.connect(hide_window)
+	_tracker.shortcut.button_down.connect(func() -> void: _pressed_action = field_action)
+	_tracker.shortcut.pressed.connect(func() -> void:
+		if _pressed_action == field_action:
+			shortcut_requested.emit()
+	)
 	_tracker.untrack_requested.connect(func() -> void:
 		set_campaign_tracked(false) if using_campaign() else set_quest_tracked(false))
 	_standard_scroll = ScrollContainer.new()
@@ -379,7 +410,38 @@ func _refresh() -> void:
 	if needed > 1 and (road or field or watchpost or signed_ashore or str(state.get("key", "")) in ["reed", "quartz", "take_reed", "attribute", "sage"]):
 		instruction.text += "\nProgress: %d / %d" % [int(state.get("count", 0)), needed]
 	instruction.show()
-	_tracker.apply_presentation(quest_title(),TrackerSummary.guide(state),compact,_details_open)
+	var standard := TrackerSummary.guide(state)
+	field_action = QuestWalk.guide_action(state)
+	if not field_action.is_empty():
+		standard.shortcut = field_action.label
+		standard.shortcut_tip = field_action.tip
+	if (field or watchpost) and not bool(state.get("paused", false)):
+		match str(state.get("control", "")):
+			"world":
+				if watchpost and state.get("key") == "sage" and needed > int(state.get("count", 0)):
+					var left := needed - int(state.get("count", 0))
+					standard.objective = "Gather %d%s Sage in the marked meadow." % [
+						left, " more" if left < needed else ""]
+					standard.shortcut = "View map"
+					standard.shortcut_tip = "Find the Sage meadow by Ilyon's post."
+			"manufacture":
+				if state.has("recipe_skill") and not str(state.get("item", "")).is_empty():
+					standard.shortcut = "Open recipe"
+					if watchpost:
+						standard.objective = "Mix 2 Sage and 1 Cloth Roll into a Bandage using Potion."
+					standard.shortcut_tip = "Fill in the remaining quantity in Mixing. You choose when to mix."
+			"inventory": standard.shortcut = "Inventory"
+			"spells": standard.shortcut = "Spellbook"
+			"summoning": standard.shortcut = "Summoning"
+		# Keep one complete action in the compact card and the rest of
+		# the instructions, including supply advice, in its tooltip.
+		if field and (state.get("control") in ["spells", "summoning"] or (
+				state.has("recipe_skill") and str(state.get("target_id", "")).is_empty())):
+			var hint := str(state.get("hint", ""))
+			var end := hint.find(". ")
+			if end > 0:
+				standard.objective = hint.left(end + 1)
+	_tracker.apply_presentation(quest_title(),standard,compact,_details_open)
 
 func _node(name: String) -> Control:
 	# The native manufacturing builder moves these nodes into its side pane,
@@ -395,6 +457,13 @@ func _visible(node: Control) -> bool:
 	return is_instance_valid(node) and node.is_visible_in_tree()
 
 func _item_button() -> Control:
+	# Equipped positions are allocated by the server and depend on what
+	# was worn first. Backpack names don't include equipped items.
+	if state.has("equipment_slot"):
+		var equipment: Array = main.get("equipment_slot_buttons")
+		var index := int(state.equipment_slot) - 36
+		if index >= 0 and index < equipment.size():
+			return equipment[index] as Control
 	var wanted := str(state.get("item", ""))
 	var buttons: Array = main.get("inventory_slot_buttons")
 	for raw: Variant in AppState.inventory_names:
@@ -409,7 +478,11 @@ func _selected_item(list: ItemList) -> String:
 
 func control_for_step() -> Control:
 	match str(state.get("control", "world")):
-		"summoning": return _node("SummoningButton")
+		"summoning":
+			var summons: Control = main.get("summoning_window")
+			if state.get("tutorial") == "field_dispatch" and summons != null and summons.is_open():
+				return summons.training_target(str(state.get("item", "")))
+			return _node("SummoningButton")
 		"perks":
 			if not _visible(_node("StatsPanel")): return _node("StatsButton")
 			var rows: Control = main.get("perk_rows")
@@ -526,6 +599,13 @@ func _process(_delta: float) -> void:
 		hide()
 		return
 	if not visible: return
+	# A map walk can bring the giver into reach without a new guide packet.
+	# Keep the original action under a held pointer until it is released.
+	if state.get("control") in ["world", "dialogue"] and not _tracker.shortcut.button_pressed \
+			and Time.get_ticks_msec() >= _next_contact_check:
+		_next_contact_check = Time.get_ticks_msec() + 150
+		if field_action != QuestWalk.guide_action(state):
+			_refresh()
 	highlighted = control_for_step()
 	if docked:
 		_set_tracker_width(340 if compact else 300)
@@ -611,7 +691,11 @@ func _highlight_rect(control: Control) -> Rect2:
 	var parent := control.get_parent()
 	while parent != null:
 		if parent is Control and (parent as Control).clip_contents:
-			rect = rect.intersection((parent as Control).get_global_rect().grow(-1.5))
+			# A freshly opened dialogue may not have sized its scroll area yet.
+			var clip := (parent as Control).get_global_rect().grow(-1.5)
+			if not clip.has_area():
+				return Rect2()
+			rect = rect.intersection(clip)
 		parent = parent.get_parent()
 	return rect.intersection(get_viewport_rect())
 

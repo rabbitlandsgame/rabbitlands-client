@@ -148,6 +148,29 @@ static func _merged(parts: Array[String]) -> Array[String]:
 		rewards.append(what if total == 1 else "%s %s" % [grouped(total), what])
 	return rewards
 
+## The two spellings used by lessons and story receipts. A match still
+## needs the corresponding XP change before any level can be shown.
+static func xp_rows(lines: Array) -> Dictionary:
+	var rows := {}
+	var skill_total := 0
+	for raw: Variant in lines:
+		var text := str(raw).strip_edges()
+		var words := text.split(" ", false)
+		if words.size() != 3 or words[2] not in ["XP", "experience"]:
+			continue
+		var digits := words[0].replace(",", "")
+		if not digits.is_valid_int() or int(digits) <= 0:
+			continue
+		var skill := words[1].to_lower()
+		rows[skill] = {"text": text, "amount": int(digits), "matched": false, "level": 0}
+		if skill != "overall":
+			skill_total += int(digits)
+	if rows.has("overall"):
+		# Lesson feedback floats just the extra Overall, while the
+		# receipt already includes the individual skill awards in it.
+		rows.overall["extra"] = int(rows.overall.amount) - skill_total
+	return rows
+
 ## A contract's posted pay (the board's own `reward` row), one line a part.
 static func contract_rewards(reward: Dictionary) -> Array[String]:
 	var rewards: Array[String] = []

@@ -36,6 +36,7 @@ var collapse: Button
 var more: Button
 var counter: Label
 var secondary: Label
+var shortcut: Button
 var cargo: Label
 var progress: ProgressBar
 var details: VBoxContainer
@@ -131,6 +132,12 @@ func configure() -> void:
 	_meta.add_child(counter)
 	secondary = Label.new(); secondary.add_theme_font_size_override("font_size",12)
 	secondary.add_theme_color_override("font_color",Color("bac8c2")); _meta.add_child(secondary)
+	shortcut = Button.new()
+	shortcut.name = "QuestShortcut"
+	shortcut.add_theme_font_size_override("font_size",13)
+	shortcut.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	shortcut.hide()
+	_meta.add_child(shortcut)
 	cargo = Label.new(); cargo.name = "QuestCarriedCargo"
 	cargo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cargo.add_theme_font_size_override("font_size",12)
@@ -257,7 +264,10 @@ func apply_presentation(title: String, summary: Dictionary, compact: bool, detai
 	secondary.text = str(summary.get("secondary","")); secondary.visible = not secondary.text.is_empty()
 	cargo.text = carried; cargo.visible = not _compact and not complete and not carried.is_empty()
 	cargo.tooltip_text = carried + "\nIn transit. Only deliveries count as secured stock."
-	_meta.visible = not _compact and not complete and (counter.visible or secondary.visible)
+	shortcut.text = str(summary.get("shortcut",""))
+	shortcut.visible = not shortcut.text.is_empty()
+	shortcut.tooltip_text = str(summary.get("shortcut_tip",""))
+	_meta.visible = not _compact and not complete and (counter.visible or secondary.visible or shortcut.visible)
 	_ribbon_counter.text = str(summary.get("ribbon_counter",amount)); _ribbon_counter.tooltip_text = shipment
 	_ribbon_counter.visible = _compact and not amount.is_empty()
 	# Allow a useful objective to keep room even with a long resource counter.

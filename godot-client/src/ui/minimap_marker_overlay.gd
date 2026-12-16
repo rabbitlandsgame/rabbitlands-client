@@ -207,13 +207,20 @@ func draw_order(marks: Array[Dictionary]) -> Array[Dictionary]:
 			others.append(mark)
 	return others + quests + own
 
+var _destinations := QuestMarker.new()
+
+
+func quest_at(point: Vector2) -> Dictionary:
+	return _destinations.at(point) if _within_mask(point) and type_enabled(&"marker") else {}
+
+
 func _draw() -> void:
+	_destinations.clear()
 	_drawn_view = _view_key()
 	_drawn_marks = _marks.duplicate(true)
 	if not is_instance_valid(_camera):
 		return
 	_draw_boundaries()
-	var quest_labels: Array[Dictionary] = []
 	var occupied: Array[Rect2] = []
 	for mark: Dictionary in draw_order(_marks):
 		var type: StringName = mark.get("type", &"") as StringName
@@ -229,9 +236,7 @@ func _draw() -> void:
 		if bool(mark.get("quest",false)):
 			_flush_dots()
 			var glyph_size := maxi(18,roundi(QuestMarker.MINIMAP_GLYPH_SIZE*_marker_scale))
-			QuestMarker.draw_icon(self,point,colour,glyph_size)
-			quest_labels.append({"point":point,"label":str(mark.get("label","")),"colour":colour,"glyph_size":glyph_size})
-			occupied.append(Rect2(point-Vector2.ONE*glyph_size*0.5,Vector2.ONE*glyph_size))
+			_destinations.place(self, mark, point, colour, glyph_size, occupied)
 		elif type == &"entrance" and EntranceOverlayScript.is_building(mark):
 			# main.gd gives a building's door DOOR_RADIUS and its shop's colour.
 			_queue_dot(point, radius, colour)
@@ -248,8 +253,7 @@ func _draw() -> void:
 			_queue_dot(point, radius, colour)
 		if type == &"self":occupied.append(Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2))
 	_flush_dots()
-	for quest: Dictionary in quest_labels:
-		occupied.append(QuestMarker.draw_label(self,quest.point,quest.label,quest.colour,quest.glyph_size,true,_round,occupied))
+	_destinations.draw_names(self, occupied, true, _round)
 	var target: Variant = walk_target_point()
 	if target is Vector2:
 		draw_walk_target(self, target as Vector2, _marker_scale)

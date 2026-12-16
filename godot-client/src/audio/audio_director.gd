@@ -159,13 +159,23 @@ func sound_names() -> Array[String]:
 func play(name: String, pitch := 1.0, gain := 1.0) -> bool:
 	if not enabled or not _streams.has(name):
 		return false
+	var mixed_gain: float = gain * (FOOTSTEP_GAIN if name.begins_with("footstep") else 1.0)
+	return _play_voice(_streams[name], AudioMix.bus_for_sound(name), pitch, mixed_gain)
+
+## Synthesized instruments use the same voice pool, category and mute
+## controls as the other things the player can interact with in the world.
+func play_activity(stream: AudioStream, pitch: float, gain: float) -> bool:
+	if not enabled or stream == null:
+		return false
+	return _play_voice(stream, AudioMix.CATEGORIES.activity.bus, pitch, gain)
+
+func _play_voice(stream: AudioStream, bus: StringName, pitch: float, gain: float) -> bool:
 	var player: AudioStreamPlayer = _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % _voices.size()
-	player.stream = _streams[name] as AudioStream
-	var mixed_gain: float = gain * (FOOTSTEP_GAIN if name.begins_with("footstep") else 1.0)
-	player.set_meta("gain", mixed_gain)
-	player.bus = AudioMix.bus_for_sound(name)
-	player.volume_db = linear_to_db(maxf(0.0001, mixed_gain))
+	player.stream = stream
+	player.set_meta("gain", gain)
+	player.bus = bus
+	player.volume_db = linear_to_db(maxf(0.0001, gain))
 	player.pitch_scale = pitch
 	player.play()
 	return true

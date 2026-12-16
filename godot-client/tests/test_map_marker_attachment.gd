@@ -88,6 +88,45 @@ func _run() -> void:
 	_expect(pins.size() == 1 and pins[0].position.is_equal_approx(actor.global_position),
 		"the minimap follows the same creature")
 
+	# The Isle story marker uses the server's own label, follows its actor and
+	# appears as a single named quest even alongside an ordinary marker.
+	state.call("_on_packet", 90, _marker(560, 2, 3, 60000))
+	var story: MapMarker3D = markers[560]
+	_expect(not story.has_node("Pin") and story.get_node("WorldLabel").text == "!  Protect the runner"
+		and marker.has_node("Pin"), "one story glyph without an oversized second pin")
+	for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
+		var destinations := view.filter(func(mark: Dictionary) -> bool: return mark.get("quest", false))
+		_expect(destinations.size() == 1 and destinations[0].glyph == "!"
+			and destinations[0].label == story.label and destinations[0].position.is_equal_approx(actor.global_position),
+			"both maps show the attached quest's name and position")
+	_expect(main.map_marker_list.get_parsed_text().contains("!  Protect the runner"), "the map key matches the glyph")
+	story.clear_nearby_label(actor.global_position, 1.0)
+	_expect(not story.get_node("WorldLabel").visible and story.visible,
+		"the glow stays on reaching the character, without a duplicate label")
+	story.clear_nearby_label(actor.global_position + Vector3.RIGHT * 5.5, 1.0)
+	_expect(not story.get_node("WorldLabel").visible, "no flicker at the edge")
+	story.clear_nearby_label(actor.global_position + Vector3.RIGHT * 7.0, 1.0)
+	_expect(story.get_node("WorldLabel").visible, "the quest name comes back as you leave")
+	state.call("_on_packet", 90, _marker(561, 7, 7))
+	for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
+		var leads := view.filter(func(mark: Dictionary) -> bool: return mark.get("glyph") == MapMarker3D.RUMOUR_SYMBOL)
+		_expect(leads.size() == 1 and leads[0].colour == MapMarker3D.RUMOUR_COLOUR
+			and view.any(func(mark: Dictionary) -> bool: return mark.get("glyph") == "!"),
+			"the turquoise star coexists with the tracked quest on each map")
+	state.call("_on_packet", 91, PackedByteArray([49, 2]))
+	state.call("_on_packet", 91, PackedByteArray([48, 2]))
+	await create_timer(state.MAP_MARKER_REFRESH_GRACE + 0.1).timeout
+	_expect(not markers.has(560) and markers.has(520), "clearing a story at a riddle leaves other beacons alone")
+
+	for guide_id in [534, 535, 536, 537]:
+		state.call("_on_packet", 90, _marker(guide_id, 7, 7))
+		_expect(not markers[guide_id].has_node("Pin"), "a training pin uses one fixed-size glyph")
+		for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
+			_expect(view.any(func(mark: Dictionary) -> bool: return mark.get("glyph") == "!" \
+				and mark.get("label") == "Protect the runner"), "training labels on both maps")
+		state.call("_on_packet", 91, PackedByteArray([guide_id & 255, guide_id >> 8]))
+		await create_timer(state.MAP_MARKER_REFRESH_GRACE + 0.1).timeout
+
 	# Refreshes preserve particles and can retarget before the new actor spawns.
 	state.call("_on_packet", 90, _marker(520, 8, 9, 60001))
 	_expect(marker.server_tile == Vector2i(8, 9) and _same_horizontal(marker.global_position, adapter.tile_center(8, 9)),

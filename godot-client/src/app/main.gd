@@ -19,6 +19,13 @@ const CrowdAnimationLibrary = preload("res://src/actors/crowd_animation_library.
 var _gate_slice_tiers: Dictionary = {}
 const ExperienceCurve = preload("res://src/state/experience_curve.gd")
 const SkillProgressScript = preload("res://src/ui/hud_skill_progress.gd")
+const ButtonRun := preload("res://src/ui/button_run.gd")
+var _button_run: ButtonRun
+const ForgeSong := preload("res://src/ui/forge_song.gd")
+var _forge_song: ForgeSong
+const SkillTraining = preload("res://src/ui/skill_training.gd")
+var _training: SkillTraining
+var _training_recipe_open := false
 const ItemNames = preload("res://src/state/item_names.gd")
 const SeasonSky = preload("res://src/world/season_sky.gd")
 const SeasonSurfaces = preload("res://src/world/season_surfaces.gd")
@@ -120,7 +127,11 @@ const DOOR_REACH_TILES := 7
 const DOOR_APPROACH_SLACK_TILES := 6
 const DOOR_APPROACH_TIMEOUT_MSEC := 20000
 var _door_approach: Dictionary = {}
+const QuestWalk := preload("res://src/world/quest_conversation.gd")
+@onready var _quest_walk := QuestWalk.new()
 @onready var quest_trail := preload("res://src/world/quest_trail_3d.gd").new()
+@onready var _quest_harvest := preload("res://src/ui/quest_harvest.gd").new()
+@onready var beacon_moth := preload("res://src/world/beacon_moth_3d.gd").new()
 
 @onready var login_panel: Control = %LoginPanel
 @onready var game_view: Control = %GameView
@@ -1665,6 +1676,7 @@ func _ready() -> void:
 	animation_gate.one_shot_tier = (AnimationGate.Tier.QUARTER if crowd.quarter
 		else AnimationGate.Tier.HALF)
 	world_root.add_child(quest_trail)
+	world_root.add_child(beacon_moth)
 	add_child(character_intro)
 	add_child(arrival_curtain)
 	add_child(campaign_scene)
@@ -1715,6 +1727,7 @@ func _ready() -> void:
 	lantern_guide = LanternGuideScript.new()
 	game_view.add_child(lantern_guide)
 	lantern_guide.configure(self)
+	lantern_guide.shortcut_requested.connect(_on_guide_shortcut)
 	lantern_guide.attach_campaign(campaign_hud)
 	actor_resource_overlay.get_node("Rows").add_child(mount_status)
 	mount_status.display_changed.connect(_layout_actor_resource_overlay)
@@ -1748,6 +1761,8 @@ func _ready() -> void:
 	add_child(world_park)
 	world_park.configure(map_registry)
 	if OS.has_feature("web"): world_park.budget_bytes = mini(world_park.budget_bytes, 512 * 1024 * 1024)
+	_quest_walk.locked = func() -> bool: return _movement_locked(false)
+	add_child(_quest_walk)
 	Network.movement_requested.connect(_on_door_movement_requested)
 	Network.coordinate_route_cancelled.connect(func() -> void:
 		exterior_stream.pending_walk.clear()
@@ -1857,9 +1872,44 @@ func _ready() -> void:
 	extension_windows = ExtensionWindowsScript.new()
 	game_view.add_child(extension_windows)
 	extension_windows.configure(item_atlas, lantern_guide)
+	extension_windows.landing_requested.connect(func(id: int) -> void:
+		if not extension_windows.quest_panel.is_visible_in_tree() or _world_input_blocked():
+			return
+		if lantern_guide.landing_offer() and _quest_walk.ask_about_landing(id):
+			extension_windows.quest_panel.hide()
+			_sync_hud_button_states(true)
+		else:
+			extension_windows._sync_quests())
+	extension_windows.journal_training_requested.connect(func(walk_to: int) -> void:
+		if _training == null or _world_input_blocked() or bool(AppState.trade.get("open", false)) \
+				or bool(AppState.storage.get("open", false)):
+			return
+		if AppState.skill_training.get("opening", {}).get("status") == "offered":
+			# The same in-person offer as Training. No automatic acceptance.
+			var walking := walk_to >= 0 and walk_to == QuestWalk.nash_on_plaza() and _quest_walk.begin(walk_to)
+			if not walking and Network.send_chat("#tutorial train") != OK:
+				AppState.append_local_message("Could not reach Nash. Reconnect and try again.")
+				return
+		elif AppState.skill_training.get("mode") == "open":
+			_show_training(_training.selected)
+		else:
+			return
+		extension_windows.quest_panel.hide()
+		_sync_hud_button_states(true))
+	_quest_walk.story_contact = extension_windows.story_contact
+	extension_windows.story_contact_requested.connect(_use_quest_contact)
+	extension_windows.forge_requested.connect(_open_forge)
+	extension_windows.quest_emote_requested.connect(func(gesture: String) -> void:
+		if not _world_input_blocked():
+			emotes_window.perform_emote(gesture))
 	extension_windows.contract_map_requested.connect(func(identity: String) -> void:
 		if str(AppState.campaign.get("kind","")) == "contracts" and str(AppState.campaign.get("run_id","")) == identity:
 			_on_campaign_action("quest_map"))
+	extension_windows.rumours.map_requested.connect(func() -> void:
+		if not _world_input_blocked() and extension_windows.quest_panel.is_visible_in_tree():
+			extension_windows.quest_panel.hide()
+			if not full_map.visible:
+				_on_map_button_pressed())
 	extension_windows.set_dock_rail(right_rail)
 	_configure_service_buttons()
 	extension_windows.gauntlet_loot_window.configure(item_atlas, model_registry, equipment_config)
@@ -1874,7 +1924,21 @@ func _ready() -> void:
 	quest_notices.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
 	quest_notices.obstacles = _quest_notice_obstacles
 	quest_notices.sender = func(command: String) -> void: Network.send_chat(command)
+	quest_notices.training_map = func() -> bool:
+		if _map_input_blocked() or _map_spell_pending():
+			return false
+		if not full_map.visible:
+			_on_map_button_pressed()
+		return full_map.visible
+	quest_notices.read_field_notes.connect(func(title: String) -> void:
+		if not _world_input_blocked() and not AppState.combat_state.get("active", false):
+			extension_windows.read_field_notes(title)
+			_sync_hud_button_states(true))
 	game_view.add_child(quest_notices)
+	quest_notices.avoid_window(dialogue_panel)
+	quest_notices.avoid_window(extension_windows.quest_panel)
+	quest_notices.avoid_window(stats_panel)
+	quest_notices.avoid_window(extension_windows.tracked_quest)
 	AppState.actor_overtext.connect(_on_actor_overtext)
 	window_started = _record_startup_window("extensions", window_started)
 	invasion_assistant_window = InvasionAssistantScript.new()
@@ -2034,6 +2098,9 @@ func _ready() -> void:
 	game_view.add_child(_world_text_overlay)
 	game_view.move_child(_world_text_overlay, viewport_container.get_index() + 1)
 	_world_text_overlay.configure(main_viewport)
+	game_view.add_child(_quest_harvest)
+	game_view.move_child(_quest_harvest, _world_text_overlay.get_index() + 1)
+	_quest_harvest.setup(self)
 	minimap.texture = null
 	map_image.texture = null
 	full_map.hide()
@@ -2412,6 +2479,8 @@ func _process(delta: float) -> void:
 		_update_attached_map_markers()
 		if is_instance_valid(trail_actor):
 			quest_trail.update_trail(delta, (trail_actor as Node3D).global_position)
+			if not AppState.beacon_moth.is_empty():
+				beacon_moth.follow(delta, (trail_actor as Node3D).global_position, campaign_scene.reduced_motion)
 		_update_map_walk_target()
 		if AppState.actors.has(AppState.local_actor_id):
 			_update_exterior_focus()
@@ -2468,6 +2537,7 @@ func _process(delta: float) -> void:
 		_update_session_distance()
 		_update_legacy_clock_and_compass()
 		_update_actor_resource_overlay()
+		_quest_harvest.sync()
 		_update_cooldown_overlays()
 		_update_magic_preview()
 		_update_hud_timer()
@@ -2605,6 +2675,8 @@ func _text_entry_active() -> bool:
 ## `count_curtain` false asks whether anything but the loading curtain does
 ## (`_curtained_arrival_ungrounded`).
 func _world_input_blocked(count_curtain := true) -> bool:
+	if _button_run != null and _button_run.visible or _forge_song != null and _forge_song.visible:
+		return true
 	if is_instance_valid(appearance_editor) and appearance_editor.is_visible_in_tree():
 		return true
 	return _disconnect_console_active or character_intro.blocks_input() or campaign_scene.blocks_input() \
@@ -2733,6 +2805,7 @@ func _update_keyboard_movement() -> void:
 func _update_keyboard_intent(direction: Vector2i, run: bool, now: int) -> void:
 	if direction != Vector2i.ZERO:
 		_door_approach.clear()
+		_quest_walk.cancel()
 	if _keyboard_moving and _keyboard_intent_epoch == Network.move_intent_epoch \
 			and direction == _keyboard_direction and run == _keyboard_running \
 			and now < _keyboard_refresh_msec:
@@ -5060,7 +5133,7 @@ func _exit_tree() -> void:
 		for helper: Variant in [remote_presentation, character_intro, campaign_scene,
 				campaign_guidance, campaign_crossing, campaign_cart, campaign_rescue, campaign_cutaway,
 				campaign_hud, campaign_works, campaign_bank_works, campaign_road_works, campaign_shelves_works, campaign_fire_works, campaign_water_works,
-				campaign_lamps_works, arrival_curtain, quest_trail, mount_status]:
+				campaign_lamps_works, arrival_curtain, quest_trail, beacon_moth, mount_status]:
 			if is_instance_valid(helper) and helper is Node and helper.get_parent() == null:
 				helper.free()
 
@@ -5131,6 +5204,14 @@ func _on_login_failed(message: String) -> void:
 func _on_connection_state_changed(value: String) -> void:
 	TextColors.bind(status_label, "login_status")
 	if value == "disconnected":
+		if _button_run != null:
+			_button_run.clear_session()
+		if _forge_song != null:
+			_forge_song.clear_session()
+		if _training != null:
+			stats_tabs.remove_child(_training)
+			_training.queue_free()
+			_training = null
 		character_intro.cancel()
 		campaign_scene.cancel("disconnected")
 		_clear_campaign_cutaway()
@@ -5254,6 +5335,8 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 		gauntlet_prewarm.discard()
 		shelves_prewarm.discard()
 	quest_trail.clear()
+	_quest_harvest.reset()
+	beacon_moth.clear()
 	character_intro.cancel()
 	_clear_map_walk_target()
 	exterior_stream.pending_walk.clear()
@@ -5386,6 +5469,14 @@ func _input(event: InputEvent) -> void:
 		return
 	if arrival_curtain.blocks_input():
 		return
+	if _forge_song != null and _forge_song.visible:
+		if event is InputEventKey and _forge_song.handle_key(event):
+			get_viewport().set_input_as_handled()
+		return
+	if _button_run != null and _button_run.visible:
+		if event is InputEventKey and _button_run.handle_key(event):
+			get_viewport().set_input_as_handled()
+		return # The journal owns input until it closes.
 	if campaign_scene.blocks_input():
 		if campaign_scene.handle_input(event):
 			get_viewport().set_input_as_handled()
@@ -6396,6 +6487,19 @@ func _update_full_map_cursor(at: Vector2) -> void:
 		map_coordinates.text = "Coordinates: outside map image"
 		return
 	var tile: Variant = _map_target_tile(full_map_camera, pixel)
+	var teleport := Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
+	if not teleport and not _map_spell_pending():
+		var goal := _quest_walk_goal(map_image, at)
+		if not goal.is_empty():
+			tile = goal.tile
+			var door := _quest_door(tile)
+			var caption := str(goal.label)
+			if not door.is_empty() and door != caption:
+				caption = "%s  ·  %s" % [door, caption]
+			map_image.tooltip_text = "Walk to " + caption
+			map_image.set("tooltip_text_color", goal.colour)
+			map_coordinates.text = "Coordinates: %d, %d" % [tile.x, tile.y]
+			return
 	if tile is Vector2i:
 		map_coordinates.text = "Coordinates: %d, %d" % [tile.x, tile.y]
 		_show_map_cursor_coordinates(map_image, at, tile)
@@ -6481,6 +6585,41 @@ func _local_actor_server_tile() -> Variant:
 func _map_input_blocked() -> bool:
 	return _world_input_blocked() or not game_view.visible or trade_panel.visible
 
+func _quest_door(tile: Vector2i) -> String:
+	for entry: Dictionary in _current_entrance_records():
+		if not EntranceOverlayScript.is_building(entry):
+			continue
+		var at: Array = entry.get("serverTile", [])
+		if at.size() == 2 and Vector2i(int(at[0]), int(at[1])) == tile:
+			return str(entry.get("label", ""))
+	return ""
+
+
+func _map_spell_pending() -> bool:
+	return not Network.magic_pending.is_empty() and Network.magic_scope in ["burst", "location"]
+
+
+## Text is offset from its pin and can even sit over a different map.
+## Follow the live point, including a moving speaker. A removed or replaced
+## pin must never walk the player back to an obsolete objective.
+func _quest_walk_goal(control: Control, at: Vector2) -> Dictionary:
+	var overlay := map_marker_overlay if control == map_image else minimap_marker_overlay
+	var picked: Dictionary = overlay.quest_at(at)
+	if picked.is_empty():
+		return {}
+	var id := int(picked.marker_id)
+	var candidates := _campaign_destination_marks() if id < 0 else _current_map_markers()
+	for mark: Dictionary in candidates:
+		if not mark.get("quest", false) or mark.marker_id != id:
+			continue
+		if mark.map_id != picked.map_id or mark.label != picked.label:
+			continue
+		if id < 0 and mark.position != picked.position:
+			continue
+		return {"tile":adapter.godot_to_server(mark.position), "label":mark.label, "colour":mark.colour}
+	return {}
+
+
 func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_render_viewport: SubViewport, camera: Camera3D, source: String) -> void:
 	if _map_input_blocked():
@@ -6491,7 +6630,7 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 	if not mouse_button.pressed or mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var teleport := mouse_button.ctrl_pressed and mouse_button.shift_pressed
-	var selecting_spell := not Network.magic_pending.is_empty() and Network.magic_scope in ["burst", "location"]
+	var selecting_spell := _map_spell_pending()
 	if not teleport and not selecting_spell and _movement_locked(mouse_button.ctrl_pressed):
 		map_control.accept_event()
 		return
@@ -6501,7 +6640,8 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_control.accept_event()
 		return
 	var viewport_position: Vector2 = viewport_position_value as Vector2
-	var target_value: Variant = _map_target_tile(camera, viewport_position)
+	var goal := {} if teleport or selecting_spell else _quest_walk_goal(map_control, mouse_button.position)
+	var target_value: Variant = goal.tile if not goal.is_empty() else _map_target_tile(camera, viewport_position)
 	print_debug("map_input source=", source, " local_click=", mouse_button.position,
 		" viewport=", viewport_position, " server_tile=", target_value,
 		" command=", "#tp" if teleport else ("RUN_TO" if mouse_button.shift_pressed else "MOVE_TO"))
@@ -6531,7 +6671,7 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 			_request_map_teleport(str(destination.map), destination.tile as Vector2i)
 		map_control.accept_event()
 		return
-	if target_value is Vector2i and elsewhere:
+	if goal.is_empty() and target_value is Vector2i and elsewhere:
 		# Past the seam: the neighbour that owns the ground is walked to in legs,
 		# the way a world click on its resident ground is.
 		_map_click_beyond(camera, viewport_position, mouse_button.shift_pressed, source, owner)
@@ -6793,7 +6933,7 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 				if trade_error != OK:
 					push_warning("TRADE_WITH failed: " + error_string(trade_error))
 			"talk":
-				if _try_rescue_conversation(picked_actor_id):
+				if _try_rescue_conversation(picked_actor_id) or _quest_walk.begin(picked_actor_id, event.shift_pressed):
 					return
 				var touch_error: Error = Network.touch_actor(picked_actor_id)
 				if touch_error != OK:
@@ -6894,6 +7034,14 @@ func _show_walk_highlight(tile: Vector2i, ground_height: float) -> void:
 	walk_highlight_markers[tile] = marker
 
 func _on_state_changed(path: StringName) -> void:
+	if _button_run != null:
+		if path == &"button_run_link":
+			_button_run.sync_link(AppState.button_run_link)
+		elif path in [&"map", &"death", &"popup"] or (path == &"combat_state" and AppState.combat_state.get("active", false)):
+			_button_run.close()
+	if _forge_song != null and (path in [&"map", &"popup", &"death"] \
+			or path == &"combat_state" and AppState.combat_state.get("active", false)):
+		_forge_song.close()
 	if _actor_hud_menu != null and (not AppState.authenticated \
 			or path in [&"map", &"npc_dialogue", &"trade", &"storage", &"popup", &"death"]):
 		_actor_hud_menu.close()
@@ -6915,6 +7063,15 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_descent_fog()
 		&"descent_layout":
 			_sync_descent_floors()
+		&"beacon_moth":
+			beacon_moth.apply(AppState.beacon_moth, adapter, AppState.current_map, _campaign_surface_height)
+		&"button_run":
+			_receive_button_run(AppState.button_run)
+		&"quest_actions":
+			if _forge_song != null or not AppState.forge_score.is_empty():
+				_sync_forge()
+		&"skill_training":
+			_receive_skill_training()
 		&"lantern_tutorial":
 			quest_trail.apply_state(AppState.lantern_tutorial, adapter, AppState.current_map)
 			if AppState.lantern_tutorial.get("active", false) and AppState.lantern_tutorial.get("ring_training", false):
@@ -6922,6 +7079,8 @@ func _on_state_changed(path: StringName) -> void:
 			if bool(AppState.lantern_tutorial.get("active", false)) and int(AppState.popup.get("popup_id", -1)) in [4000, 4001, 4002]:
 				AppState.close_popup()
 			lantern_guide.apply_state(AppState.lantern_tutorial)
+			if AppState.skill_training.get("mode") == "opening":
+				_refresh_training()
 			if is_instance_valid(lantern_scene): lantern_scene.apply_state(AppState.lantern_tutorial)
 		&"map":
 			campaign_scene.cancel("map_changed")
@@ -7110,8 +7269,9 @@ func _on_state_changed(path: StringName) -> void:
 			_rescue_health_actor = mother
 		&"npc_dialogue":
 			_sync_dialogue()
-		&"quest_titles":
-			# A title learned while its giver is still talking.
+		&"quest_titles", &"rumour_link", &"quest_visits":
+			_refresh_training()
+			# A title learned or a star changed while its giver is still talking.
 			if bool(AppState.npc_dialogue.get("open", false)):
 				_sync_dialogue()
 		&"popup":
@@ -10568,7 +10728,9 @@ func _build_manufacturing_window() -> void:
 	manufacturing_ready_only.name = "ManufacturingReadyOnly"
 	manufacturing_ready_only.text = "Has ingredients only"
 	manufacturing_ready_only.button_pressed = manufacturing_ready_preference
+	manufacturing_panel.hidden.connect(func() -> void: _training_recipe_open = false)
 	manufacturing_ready_only.toggled.connect(func(pressed: bool) -> void:
+		_training_recipe_open = false
 		manufacturing_ready_preference = pressed
 		_sync_manufacturing())
 	content.add_child(manufacturing_ready_only)
@@ -10975,7 +11137,7 @@ func _sync_manufacturing_source() -> void:
 		if near else "Stand next to a storage keeper to mix from storage")
 	if manufacturing_ready_only != null:
 		manufacturing_ready_only.disabled = false
-		manufacturing_ready_only.set_pressed_no_signal(manufacturing_ready_preference)
+		manufacturing_ready_only.set_pressed_no_signal(manufacturing_ready_preference and not _training_recipe_open)
 		manufacturing_ready_only.tooltip_text = "Show all recipes or only recipes with ingredients for one mix in the selected source. Tools, food, mana and books are checked separately."
 
 ## One row per tool, and a way to fix a missing one without leaving.
@@ -13243,6 +13405,9 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			continue
 		if not _within_minimap_reach(marker.global_position):
 			continue
+		if marker.marker_id in MapMarker3D.QUEST_PINS:
+			marks.append(_quest_destination_mark(marker.global_position, marker.label, marker.marker_id))
+			continue
 		marks.append({"position": marker.global_position, "type": &"marker",
 			"colour": MapMarker3D.MARKER_COLOUR,
 			"radius": MinimapMarkerOverlayScript.PIN_RADIUS})
@@ -13377,14 +13542,22 @@ static func _minimap_object_type(map_object: MapObject3D) -> StringName:
 		return &"portal"
 	return &"interactive"
 
-## Waygates and exits use glyphs on the full map, with names on hover.
+## Story pins and campaign destinations use the same fixed-size symbol
+## on both maps. Only actual destinations have their names shown in full.
+func _quest_destination_mark(point: Vector3, label: String, id := -1) -> Dictionary:
+	var rumour := id == MapMarker3D.RUMOUR_ID
+	return {"position":point, "type":&"marker", "quest":true, "marker_id":id,
+		"map_id":EloriaProtocol.map_id_from_reference(AppState.current_map),
+		"glyph":MapMarker3D.RUMOUR_SYMBOL if rumour else "!",
+		"colour":MapMarker3D.RUMOUR_COLOUR if rumour else CampaignGuidanceScript.NEXT_COLOUR,
+		"radius":MinimapMarkerOverlayScript.QuestMarker.RADIUS, "label":label}
+
 func _campaign_destination_marks() -> Array[Dictionary]:
 	var result:Array[Dictionary]=[]
 	for pin:Dictionary in CampaignGuidanceScript.navigation_targets(AppState.campaign,AppState.current_map,lantern_guide.is_campaign_tracked()):
 		var tile:Array=pin.tile
-		result.append({"position":adapter.server_to_godot(float(tile[0])+0.5,float(tile[1])+0.5),
-			"type":&"marker","glyph":"!","quest":true,"colour":CampaignGuidanceScript.NEXT_COLOUR,
-			"radius":MinimapMarkerOverlayScript.QuestMarker.RADIUS,"label":str(pin.label)})
+		result.append(_quest_destination_mark(
+			adapter.server_to_godot(float(tile[0])+0.5,float(tile[1])+0.5), str(pin.label)))
 	return result
 
 func _collect_map_waypoints() -> Array[Dictionary]:
@@ -13751,6 +13924,7 @@ func _sync_stats_window(stats: Dictionary) -> void:
 		_stats_window_stale = true
 		return
 	_stats_window_stale = false
+	_refresh_training()
 	_sync_statistics_document(stats)
 	_sync_session_experience()
 	_sync_counters()
@@ -14617,6 +14791,205 @@ static func _perk_price(perk: Dictionary) -> String:
 		parts.append("%s G" % _grouped(gold))
 	return "  \u2022  ".join(parts)
 
+func _sync_forge() -> void:
+	if _forge_song == null:
+		_forge_song = ForgeSong.new()
+		_forge_song.sender = Network.send_chat
+		_forge_song.audio = audio_director
+		_forge_song.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
+		_forge_song.cheer_requested.connect(func() -> void: emotes_window.perform_emote("cheer"))
+		game_view.add_child(_forge_song)
+		window_stack.register(_forge_song, true)
+	var end := int(AppState.quest_watches.get(AppState.forge_score.get("title", ""), 0))
+	_forge_song.sync_score(AppState.forge_score, (end - Time.get_ticks_msec()) / 1000.0)
+
+
+func _open_forge(saved: Dictionary) -> void:
+	if not AppState.authenticated or _world_input_blocked() or AppState.combat_state.get("active", false) \
+			or trade_panel.visible or popup_panel.visible or purchase_confirm.visible:
+		return
+	_sync_forge()
+	_stop_keyboard_movement()
+	_set_attack_modifier(false)
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null:
+		focus.release_focus()
+	if saved.is_empty():
+		_forge_song.open_score()
+	else:
+		_forge_song.replay(saved)
+
+
+func _receive_button_run(value: Dictionary) -> void:
+	if value.view == "error":
+		if _button_run != null and _button_run.visible:
+			_button_run.failed(value.message)
+		else:
+			AppState.append_local_message(value.message)
+		return
+	if value.view == "open" and (AppState.combat_state.get("active", false) or _world_input_blocked() \
+			or trade_panel.visible or popup_panel.visible or purchase_confirm.visible):
+		AppState.append_local_message("Finish what you're doing first. Button's Run will wait in Quests.")
+		return
+	if _button_run == null:
+		_button_run = ButtonRun.new()
+		_button_run.sender = Network.send_chat
+		_button_run.audio = audio_director
+		_button_run.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
+		game_view.add_child(_button_run)
+		window_stack.register(_button_run, true)
+	if value.view == "open":
+		_stop_keyboard_movement()
+		_set_attack_modifier(false)
+		extension_windows.quest_panel.hide()
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus != null:
+			focus.release_focus()
+	_button_run.receive(value)
+
+
+## A server that does not offer training keeps the original five tabs.
+func _receive_skill_training() -> void:
+	if _training == null:
+		_training = SkillTraining.new()
+		_training.configure(manufacturing_catalog, _grouped)
+		if _selected_experience_skill in EloriaProtocol.TRAINING_SKILLS:
+			_training.selected = _selected_experience_skill
+		_training.selection_changed.connect(_refresh_training)
+		_training.watch_requested.connect(_watch_skill)
+		_training.job_requested.connect(_training_job)
+		_training.story_requested.connect(_training_story)
+		_training.practice_requested.connect(_training_practice)
+		stats_tabs.add_child(_training)
+		_sync_skill_rows(AppState.stats)
+	_refresh_training()
+
+func _refresh_training() -> void:
+	if _training == null or not _training.is_visible_in_tree() or AppState.skill_training.is_empty():
+		return
+	_training.refresh(AppState.skill_training, AppState.stats,
+		_experience_total(_training.selected, AppState.stats), _selected_experience_skill, AppState.lantern_tutorial,
+		AppState.rumour_link.get("enabled", false) and AppState.rumour_link.get("awards", false))
+
+func _show_training(key: String) -> void:
+	if _training == null or key not in EloriaProtocol.TRAINING_SKILLS \
+			or bool(AppState.trade.get("open", false)) or bool(AppState.storage.get("open", false)):
+		return
+	if not stats_panel.visible:
+		_on_stats_button_pressed()
+	stats_tabs.current_tab = _training.get_index()
+	_training.select_skill(key)
+	_sync_hud_button_states(true)
+
+func _training_story(skill: String) -> void:
+	if skill not in EloriaProtocol.TRAINING_SKILLS or not AppState.rumour_link.get("enabled", false) \
+			or not AppState.rumour_link.get("awards", false) or _world_input_blocked() \
+			or bool(AppState.trade.get("open", false)) or bool(AppState.storage.get("open", false)):
+		return
+	stats_panel.hide()
+	extension_windows.find_skill_story(skill)
+	_sync_hud_button_states(true)
+
+func _training_job(skill: String) -> void:
+	if skill not in EloriaProtocol.TRAINING_SKILLS:
+		return
+	var row: Dictionary = AppState.skill_training.get("skills", {}).get(skill, {})
+	var opening: Dictionary = AppState.skill_training.get("opening", {})
+	var command := ""
+	if not opening.is_empty():
+		if opening.status != "active":
+			command = "#tutorial train"
+		elif AppState.lantern_tutorial.get("tutorial") == "watchpost":
+			lantern_guide.set_quest_tracked(true)
+		else:
+			command = "#tutorial help"
+	elif row.has("id"):
+		command = "#quests track " + str(row.id) if row.active else "#tutorial train " + skill
+	else:
+		return
+	if not command.is_empty() and Network.send_chat(command) != OK:
+		AppState.append_local_message("Could not reach Nash's dispatch board. Reconnect and try again.")
+		return
+	if row.get("active", false):
+		lantern_guide.follow_dispatch(row.title)
+	stats_panel.hide()
+	_sync_hud_button_states(true)
+
+func _use_quest_contact(action: Dictionary) -> void:
+	if full_map.visible or _map_input_blocked() or _has_carry():
+		return
+	if action.kind == "map":
+		_on_map_button_pressed()
+	elif not _quest_walk.ask_guide(action):
+		AppState.append_local_message("Finish your current action before speaking to %s." % action.name)
+
+
+func _on_guide_shortcut() -> void:
+	var guide := AppState.lantern_tutorial
+	if not guide.get("active", false) or guide.get("paused", false) or bool(AppState.trade.get("open", false)) \
+			or guide.get("tutorial") not in ["watchpost", "field_dispatch"]:
+		return
+	var field: Dictionary = lantern_guide.field_action
+	if not field.is_empty():
+		if field == QuestWalk.guide_action(guide):
+			_use_quest_contact(field)
+		return
+	match str(guide.get("control", "")):
+		"world":
+			if guide.get("tutorial") == "watchpost" and guide.get("key") == "sage" \
+					and not full_map.visible and not _map_input_blocked():
+				_on_map_button_pressed()
+		"inventory":
+			if not inventory_panel.visible:
+				_on_inventory_button_pressed()
+		"spells": _training_practice("magic", -1)
+		"summoning": _training_practice("summoning", -1)
+		"manufacture":
+			var skill := str(guide.get("recipe_skill", ""))
+			var index := SkillTraining.recipe_for(manufacturing_catalog, skill, str(guide.get("item", "")))
+			if index >= 0:
+				_training_practice(skill, index)
+			else:
+				AppState.append_local_message("This recipe is missing from your Mixing book.")
+
+func _training_practice(skill: String, index: int) -> void:
+	if bool(AppState.trade.get("open", false)):
+		return
+	match skill:
+		"magic":
+			stats_panel.hide()
+			var state := AppState.lantern_tutorial
+			var lesson := str(state.get("item", "")) if state.get("tutorial") == "field_dispatch" \
+				and state.get("control") == "spells" and state.get("active", false) else ""
+			spells_window.show_training_spell(lesson)
+		"summoning":
+			stats_panel.hide()
+			if not bool(summoning_window.call("is_open")):
+				_on_summoning_button_pressed()
+		_:
+			var recipe := manufacturing_catalog.recipe(index)
+			if recipe.is_empty() or recipe.skill != skill:
+				return
+			# Reveal a missing-ingredient recipe for this visit only. Leave
+			# the user's filter preference, source and queue alone.
+			_training_recipe_open = true
+			manufacturing_filter.text = ""
+			manufacturing_skill = skill
+			selected_manufacturing_recipe = index
+			var guide := AppState.lantern_tutorial
+			var quantity := 1
+			if guide.get("active", false) and not guide.get("paused", false) \
+					and guide.get("recipe_skill") == skill and guide.get("item") == recipe.output:
+				quantity = maxi(1, int(guide.get("required", 1)) - int(guide.get("count", 0)))
+			_set_manufacturing_quantity(quantity)
+			if not manufacturing_panel.visible:
+				_on_manufacturing_button_pressed()
+			else:
+				stats_panel.hide()
+				_sync_manufacturing()
+			manufacturing_list.ensure_current_is_visible()
+	_sync_hud_button_states(true)
+
 func _on_stats_tab_changed(tab: int) -> void:
 	if tab == 1:
 		_sync_knowledge()
@@ -14626,6 +14999,8 @@ func _on_stats_tab_changed(tab: int) -> void:
 			Network.tutorial_ui(4)
 	elif tab == 3:
 		_sync_session_experience()
+	elif _training != null and tab == _training.get_index():
+		_refresh_training()
 
 func _track_experience() -> void:
 	for skill: String in EXPERIENCE_SKILLS:
@@ -14947,6 +15322,8 @@ func _sync_experience_meter(stats: Dictionary) -> void:
 	experience_skill_label.text = skill.capitalize()
 	var experience_tooltip: String = "%s experience: %s" % [skill.capitalize(),
 		_experience_text(skill, stats)]
+	if not capped and next_experience > level_floor:
+		experience_tooltip += "\n%s XP to level %d" % [experience_bottom_text.text, level + 1]
 	experience_bottom_text.tooltip_text = experience_tooltip
 	experience_bottom.tooltip_text = experience_tooltip
 	experience_skill_label.tooltip_text = experience_tooltip
@@ -15029,13 +15406,20 @@ func _sync_skill_rows(stats: Dictionary) -> void:
 			_grouped(current_experience)] if capped else "%s %d - %s experience to go" % [
 			key.capitalize(), level, _grouped(maxi(0, next_experience - current_experience))])
 		row.tooltip_text += "\nClick to watch this skill on the experience bar"
+		if _training != null and key != "overall":
+			row.tooltip_text += "\nRight-click for jobs and training"
 
 func _on_skill_row_gui_input(event: InputEvent, key: String) -> void:
-	if not (event is InputEventMouseButton
-			and (event as InputEventMouseButton).pressed
-			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
+	if not event is InputEventMouseButton or not event.pressed:
 		return
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		_show_training(key)
+	elif event.button_index == MOUSE_BUTTON_LEFT:
+		_watch_skill(key)
+
+func _watch_skill(key: String) -> void:
 	_selected_experience_skill = key
+	_refresh_training()
 	_sync_experience_meter(AppState.stats)
 	_sync_skill_rows(AppState.stats)
 	_save_hud_layout()
@@ -15814,6 +16198,8 @@ func _spawn_floating_feedback(feedback: Dictionary) -> void:
 	label.position = Vector2(screen_position.x - label.size.x * 0.5,
 		_floating_feedback_row(floor_y - FLOATING_FEEDBACK_ROW_HEIGHT, floor_y))
 	_active_floating_labels.append(label)
+	if is_instance_valid(quest_notices):
+		quest_notices.track_gain(label, feedback)
 	var tween: Tween = create_tween().set_parallel(true)
 	tween.tween_property(label, "position",
 		label.position - Vector2(0.0, FLOATING_FEEDBACK_RISE),
@@ -19189,8 +19575,7 @@ func _sync_selection() -> void:
 ## stray click in a crowd must not open a fight with one.
 func _actor_click_action(actor_id: int, dto: Dictionary,
 		alt_pressed: bool, mode := "") -> String:
-	if mode.is_empty():
-		mode = _interaction_mode
+	mode = _actor_mode(actor_id, _interaction_mode if mode.is_empty() else mode)
 	if dto.is_empty():
 		return "none"
 	# A spell waiting for an actor claims whoever is under the pointer, you
@@ -19231,6 +19616,12 @@ func _is_creature_actor(dto: Dictionary) -> bool:
 func _can_inspect_creature(actor_id: int, dto: Dictionary) -> bool:
 	return _is_creature_actor(dto) and _is_attackable_actor(actor_id, dto) \
 		and int(dto.get("health", 1)) > 0 and not ReplicatedActor3D.is_summon(dto)
+
+## A companion in The Borrowed Sky is a speaker even if a tool from
+## the last encounter is still selected. Keep the cursor and click in sync.
+func _actor_mode(actor_id: int, mode: String) -> String:
+	return "talk" if mode in ["attack", "trade"] and _is_tutorial_companion(actor_id) else mode
+
 
 func _is_tutorial_companion(actor_id: int) -> bool:
 	var tutorial: Dictionary = AppState.lantern_tutorial
@@ -19507,6 +19898,7 @@ func _sync_dialogue() -> void:
 		or not (dialogue.get("options", []) as Array).is_empty())
 	OldcraftDialogueStyleScript.sync_visibility(self, dialogue_panel.visible)
 	if not dialogue_panel.visible:
+		OldcraftDialogueStyleScript.show_comparison(self, {})
 		return
 	# Dialogue the server flagged as belonging to a quest is marked as such,
 	# which is the whole point of the flag: a player could not previously tell
@@ -19539,13 +19931,30 @@ func _sync_dialogue() -> void:
 	for option_index: int in range(valid_options.size()):
 		var option: Dictionary = valid_options[option_index]
 		var button: Button = Button.new()
-		button.text = OldcraftDialogueStyleScript.option_label(
-			str(option.get("label", "Continue")), is_quest)
-		OldcraftDialogueStyleScript.style_option(button, is_quest, option_index)
+		var marked := AppState.marked_rumour_reply(option)
+		# The landing is offered inside ordinary conversation. Keep
+		# every reply in order and give the quest its usual diamond.
+		var quest_reply: bool = is_quest or (option.get("response_id") == QuestWalk.HELP_ODO
+			and int(option.get("actor_id", -1)) >= 0 and lantern_guide.landing_offer()
+			and QuestWalk.landing_contact() == option.actor_id)
+		OldcraftDialogueStyleScript.prepare_reply(button, option, option_index, quest_reply, marked)
 		button.pressed.connect(_on_dialogue_option.bind(
 			int(option.get("actor_id", -1)), int(option.get("response_id", -1))))
 		dialogue_options.add_child(button)
+	var comparison: Dictionary = dialogue.get("comparison", {})
+	var study := _study_before_choice.bind(comparison) if _training != null else Callable()
+	OldcraftDialogueStyleScript.show_comparison(self, comparison, study)
 	OldcraftDialogueStyleScript.layout_content(self)
+
+func _study_before_choice(skill: String, question: Dictionary) -> void:
+	if not dialogue_panel.visible or not is_same(AppState.npc_dialogue.get("comparison"), question) \
+			or bool(AppState.trade.get("open", false)) or bool(AppState.storage.get("open", false)):
+		return
+	_show_training(skill)
+	# As with Esc, leave the choice open on the server. No response,
+	# dispatch or quest tracking change is sent by opening the book.
+	if _training != null and _training.is_visible_in_tree() and _training.selected == skill:
+		AppState.close_dialogue()
 
 func _on_dialogue_option(actor_id: int, response_id: int) -> void:
 	if actor_id < 0 or response_id < 0:
@@ -19780,12 +20189,23 @@ func _focus_interactive(target: MapObject3D) -> void:
 	if not is_instance_valid(target):
 		return
 	if target.is_boarding_point() or not target.trade.is_empty():
+		# A flag or sign can choose another side of its emblem to clear
+		# the player's banner as well as other movable HUD panels.
 		target.update_label_focus(true, gameplay_camera, _label_hud_rects(false))
-	else:
-		target.update_label_focus(true, gameplay_camera)
+		return
+	target.update_label_focus(true, gameplay_camera)
+	if not (target.building_door or target.building_exit):
+		return
+	var banner := Rect2()
+	if is_instance_valid(actor_resource_overlay) and actor_resource_overlay.is_visible_in_tree():
+		var panel := actor_resource_overlay.get_global_rect()
+		var start := _viewport_position(panel.position)
+		banner = Rect2(start, _viewport_position(panel.end) - start)
+	var floor_y := INF
 	if target.building_exit:
 		var span := target.label_span(gameplay_camera)
-		target.keep_label_above(gameplay_camera, _label_floor_y(span.x, span.y, _bottom_hud_rects()))
+		floor_y = _label_floor_y(span.x, span.y, _bottom_hud_rects())
+	target.keep_label_above(gameplay_camera, floor_y, banner)
 
 ## How far up from the 3D view's bottom edge (a share of its height) a HUD
 ## part's bottom edge may stand and still be part of the bottom HUD.
@@ -20131,6 +20551,7 @@ func _fit_lantern_map_marker(node: Node3D, marker_name: String) -> void:
 ## withdraws one because the player walked elsewhere, so a marker for another
 ## map is held and hidden rather than discarded and guessed at again later.
 func _sync_map_markers() -> void:
+	beacon_moth.apply(AppState.beacon_moth, adapter, AppState.current_map, _campaign_surface_height)
 	quest_trail.apply_state(AppState.lantern_tutorial, adapter, AppState.current_map)
 	# Both sides are reduced the same way: the marker names its map as the
 	# server's own file reference, and CHANGE_MAP names the current one the
@@ -20169,10 +20590,13 @@ func _sync_map_markers() -> void:
 	_request_map_redraw()
 
 func _update_attached_map_markers() -> void:
+	var viewer: Variant = actor_nodes.get(AppState.local_actor_id)
 	for raw_marker: Variant in map_marker_nodes.values():
 		if not is_instance_valid(raw_marker):
 			continue
 		var marker := raw_marker as MapMarker3D
+		if is_instance_valid(viewer):
+			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile)
 		marker.visible = not character_intro.owns_guide_beacon(marker.target_actor_id)
 		if marker.target_actor_id < 0:
 			continue
@@ -20218,13 +20642,18 @@ func _sync_map_marker_list() -> void:
 			continue
 		var pin: MapMarker3D = marker as MapMarker3D
 		if count > 0: map_marker_list.add_text("\n")
-		map_marker_list.push_color(Color("fac638"))
-		map_marker_list.add_text("◆ ")
+		var rumour := pin.marker_id == MapMarker3D.RUMOUR_ID
+		map_marker_list.push_color(MapMarker3D.RUMOUR_COLOUR if rumour else Color("fac638"))
+		map_marker_list.add_text(MapMarker3D.RUMOUR_SYMBOL + "  " if rumour else "!  " if pin.marker_id in MapMarker3D.QUEST_PINS else "◆ ")
 		map_marker_list.pop()
 		map_marker_list.push_color(TextColors.color("map_server"))
 		map_marker_list.add_text("%s  (%d, %d)" % [
 			pin.label if not pin.label.is_empty() else "Marker",
 			pin.server_tile.x, pin.server_tile.y])
+		if pin.marker_id in MapMarker3D.QUEST_PINS:
+			var door := _quest_door(pin.server_tile)
+			if not door.is_empty() and door != pin.label:
+				map_marker_list.add_text("\n    " + door)
 		map_marker_list.pop()
 		count += 1
 	for mark: Dictionary in console_commands.marks:
@@ -20271,6 +20700,9 @@ func _current_map_markers() -> Array[Dictionary]:
 			var node: Variant = map_marker_nodes.get(int(marker.marker_id))
 			if is_instance_valid(node):
 				projected["position"] = (node as MapMarker3D).global_position
+			if int(marker.marker_id) in MapMarker3D.QUEST_PINS:
+				var point: Vector3 = projected.get("position", adapter.tile_center(int(marker.x), int(marker.y)))
+				projected.merge(_quest_destination_mark(point, str(marker.label), int(marker.marker_id)), true)
 			markers.append(projected)
 	return markers
 
@@ -20660,6 +21092,7 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 			context["target"] = "self"
 		elif kind == 2 or _is_tutorial_companion(actor_id):
 			context["target"] = "npc"
+			context["mode"] = _actor_mode(actor_id, _interaction_mode)
 		elif ReplicatedActor3D.is_summon(dto):
 			context["target"] = "summon"
 		elif _is_creature_actor(dto):

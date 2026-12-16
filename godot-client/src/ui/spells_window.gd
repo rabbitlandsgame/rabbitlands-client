@@ -68,6 +68,7 @@ var _tabs: HBoxContainer
 var _filter_buttons: Dictionary = {}
 var _favorites: Array = []
 var _filter := "learned"
+var _lesson_filters: Dictionary = {}
 var _profile := ""
 var _empty_label: Label
 var _quote_request := ""
@@ -102,6 +103,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_item_atlas.configure(JSON.parse_string(FileAccess.get_file_as_string("res://data/items/atlases.json")))
 	_build()
+	panel.visibility_changed.connect(_restore_lesson_filters)
 	AppState.magic_state_received.connect(_quote_state)
 	AppState.state_changed.connect(_on_state_changed)
 	get_viewport().size_changed.connect(_fit_panel)
@@ -121,6 +123,7 @@ func set_loadout(value) -> void:
 
 func _on_loadout_changed() -> void:
 	if _profile != loadout.profile:
+		_lesson_filters.clear()
 		_restore_preferences()
 		search.clear()
 		_last_quote.clear()
@@ -137,7 +140,7 @@ func _restore_preferences() -> void:
 
 func _save_preferences() -> void:
 	if loadout == null: return
-	loadout.book_preferences["magic"] = {"filter": _filter, "favorites": _favorites.duplicate()}
+	loadout.book_preferences["magic"] = {"filter": _lesson_filters.get("filter", _filter), "favorites": _favorites.duplicate()}
 	loadout.save_book_preferences()
 
 func reserve_bottom_hud(control: Control) -> void:
@@ -166,6 +169,33 @@ func open_tab(tab: String) -> void:
 	set_tab(tab)
 	if not panel.visible: toggle()
 	else: panel.move_to_front()
+
+## Show the inspector only. The player still chooses the power, target and cast.
+func show_training_spell(spell_name: String) -> void:
+	open_tab("magic")
+	if spell_name.is_empty() or catalog == null:
+		return
+	for id: int in catalog.spell_ids():
+		if catalog.spell(id).name != spell_name:
+			continue
+		if not _matches(id):
+			_lesson_filters = {"search": search.text, "scope": scope_filter.selected, "filter": _filter}
+			search.clear()
+			scope_filter.select(0)
+			set_filter("all", false)
+		_on_spell_pressed(id)
+		_content_scroll.ensure_control_visible.call_deferred(_buttons[id])
+		return
+
+func _restore_lesson_filters() -> void:
+	if panel.visible or _lesson_filters.is_empty():
+		return
+	# Leave a new search or filter the player deliberately chose alone.
+	if search.text.is_empty() and scope_filter.selected == 0:
+		search.text = _lesson_filters.search
+		scope_filter.select(_lesson_filters.scope)
+		set_filter(_lesson_filters.filter, false)
+	_lesson_filters.clear()
 
 func set_tab(tab: String) -> void:
 	current_tab = tab if tab in ["magic", "techniques", "tactics"] else "magic"
@@ -286,6 +316,8 @@ func _refresh_availability() -> void:
 			if not reasons.is_empty(): button.tooltip_text += "\n" + "\n".join(reasons)
 
 func set_filter(value: String, save := true) -> void:
+	if save:
+		_lesson_filters.clear()
 	_filter = value if value in _filter_buttons else "all"
 	for key in _filter_buttons:
 		(_filter_buttons[key] as Button).set_pressed_no_signal(key == _filter)

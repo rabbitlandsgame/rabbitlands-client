@@ -15,6 +15,7 @@ extends SceneTree
 ## and the window says so rather than guessing.
 
 const SCREEN_SIZE := Vector2i(1280, 720)
+const ExitDrain := preload("res://src/runtime/exit_drain.gd")
 
 var _artifacts := ""
 var _failures := 0
@@ -26,6 +27,8 @@ func _init() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	create_timer(120).timeout.connect(func() -> void: ExitDrain.quit(self, 99, "summoning_timeout"))
+	root.get_node("Network").block_for_hud_preview()
 	_artifacts = OS.get_environment("ELORIA_ARTIFACT_DIR")
 	if _artifacts.is_empty():
 		_artifacts = ProjectSettings.globalize_path("res://test-artifacts/summoning")
@@ -37,7 +40,7 @@ func _run() -> void:
 	# A novice summoner: the skill for the otter, none of the nexus the turtle
 	# wants, and nothing on hand for the stag. All three rows are drawn; two
 	# are dimmed and say why where their ingredients would be.
-	_stats({"summoning": 5, "animal_nexus": 0, "food": 40, "ether": 60})
+	_stats({"summoning": 0, "animal_nexus": 0, "food": 40, "ether": 5})
 	# The otter's reagents only, taken from the catalog rather than written
 	# out: the server has renumbered its image ids before now, and a fixture
 	# that spells them out keeps passing against artwork nobody uses.
@@ -45,9 +48,16 @@ func _run() -> void:
 	_main.call("_on_summoning_button_pressed")
 	await _settle()
 	_expect(bool(_window.call("is_open")), "the summoning window opened")
-	var rows: VBoxContainer = _window.get_node(
-		"SummoningWindow/SummoningBody/SummoningScroll/SummonRows") as VBoxContainer
-	_expect(rows.get_child_count() == 3, "all three summons are drawn")
+	# The desktop window manager can move the panel out of the controller.
+	var rows := _window.get("rows_box") as VBoxContainer
+	if not _expect(is_instance_valid(rows) and rows.is_visible_in_tree() and rows.get_child_count() == 3,
+			"all three summons are drawn"):
+		ExitDrain.quit(self, 1, "summoning_rows")
+		return
+	_expect(not (rows.get_child(0) as Button).disabled and (rows.get_child(1) as Button).disabled
+		and (rows.get_child(2) as Button).disabled, "only the Otter is available at level zero")
+	_expect((rows.get_child(0).get_node("Row/Asks/Cost") as Label).text.contains("Ether 5"),
+		"the first call uses the same resource name as the HUD")
 	await _capture("summoning-window.png",
 		"three summons: the otter affordable and lit, the stag and the turtle"
 			+ " dimmed with the reason where their ingredients would be")
@@ -98,11 +108,14 @@ func _run() -> void:
 			+ " one picture")
 
 	_app_state.set("authenticated", false)
-	_main.queue_free()
-	await process_frame
 	print("rendered summoning window: ",
 		"PASS" if _failures == 0 else "FAIL (%d)" % _failures)
-	quit(_failures)
+	# The preview can finish while the login screen is still preparing actors.
+	# Use the client's normal close so worker threads can finish between frames.
+	if _failures == 0:
+		await _main._close_client()
+	else:
+		ExitDrain.quit(self, _failures, "summoning_failed")
 
 func _open_client() -> void:
 	_main = (load("res://src/app/main.tscn") as PackedScene).instantiate() as Control

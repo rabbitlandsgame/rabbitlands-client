@@ -1,5 +1,207 @@
 # Playing Rabbit Lands
 
+## Your first job in Landfall
+
+Talk to **Nash** by the beacon and take the field kit for **Help for the Watchpost**.
+You can also open **Quests** and choose **Walk to Nash** on the plaza.
+**Ask Nash** opens his offer within talking distance or marks him on your map
+from farther away. When you finish, **Train a skill** in an empty journal
+takes you to the jobs in **Statistics → Training**.
+Equip your starting weapon and follow the guide to the meadow by Ilyon's gate.
+Pick two Sage. In **Mixing**, choose **Potion** and make a Bandage with the Sage,
+one Cloth Roll and your Mortar and Pestle. Give it to Gate Warden Ilyon.
+If a mix fails, try again with the ingredients you kept. The guide shows how
+much Sage to replace if you lost some. Nash has more cloth. You can also ask
+him to resume the errand if you skipped it.
+
+After you help Ilyon, open **Quests** while you're still by his gate.
+Choose **Ask Ilyon** to hear about **The Missing Measure**. You can
+also choose **Train a skill**. Talking to Ilyon leaves your route to
+Nash in place.
+
+By the meadow, look for **Pick Sage** above a plant. Click the plant
+or its name to start. When you have two Sage, click **Stop gathering**
+or walk away. Tracked gathering jobs in Signed Ashore and the field
+dispatches also label a nearby resource at the marked patch.
+
+During **Help for the Watchpost** and Nash's field jobs, follow the card as
+you travel. Choose **View map** and click the gold quest label to walk to
+the next stop. When the person you need is nearby, **Walk to** approaches
+them and opens the conversation. Press **Esc** on the way to cancel the
+request to talk. In speaking range, **Talk to** works even if a nameplate
+hides the person. You still choose what to say or hand over.
+
+When a job calls for mixing, **Open recipe** on the quest card selects the
+right method and fills in how many you still need for this step. Check the
+ingredients and quantity, then choose **Mix now**. For dispatches you can
+mix in the field, the watch provides five attempts. You carry up to three
+sets of ingredients. Ressa keeps the spares and anything too heavy for you.
+
+When you hand in a quest, look for **↑ Level** beside each XP award in the
+full **Quest complete** banner. The number is the new level you reached.
+Your Overall XP already includes the XP earned in individual skills.
+
+Open **Statistics → Training**, or right-click a skill on the side of the screen.
+Select a skill to see your progress, a job and a way to practise. **Watch XP**
+puts that skill on your experience bar. **Ask Nash** shows the offer if you're
+beside him or marks him on your map. In Landfall, choose **View map** on
+the prompt or in an empty quest journal. Click **Nash - Training** to walk
+to the beacon, then talk to Nash. You choose whether to accept. **Track job**
+puts a job you've already accepted back on the guide.
+
+| What you want to train | What to ask Nash about |
+| --- | --- |
+| Attack and Defense | Hold the Herb Road |
+| Harvesting, Alchemy and Potion | A Remedy That Lasts |
+| Manufacturing | Light for the Late Patrol |
+| Magic | A Little Fire |
+| Ranging | A Clear Shot |
+| Summoning | A Companion on the Road |
+| Tailoring | A Cap for Cold Ears |
+| Crafting | A Lens for the Watch |
+| Engineering | The Spare That Matters |
+
+The last five are optional side jobs. Ask **Which job will help me train a skill?**
+to take one straight after helping Ilyon. If you want to bring the relief caravan
+in, finish two dispatches in each of the four lines to earn the seals.
+
+**A Cap for Cold Ears** pays 300 Tailoring XP. Make three Thread to earn 120 of
+that XP right away, on top of the normal recipe XP. **Open recipe** takes you
+to the method for the next step. Make two Cloth Rolls, then a Wool Cap.
+Put it on, inspect it and make another for the watch. Hand in the second cap
+to collect the remaining 180 Tailoring XP.
+
+For **A Little Fire**, talk to Ilka Tarn in Landfall Town. Open **Spellbook**
+from the guide to see the spell and its cost. Cast Fire Bolt at a creature,
+then step out of melee and use Restore Ether. If you're hurt, Heal also
+counts. You can do the two casts in either order. Return to Ilka for your pay.
+
+## Button's Run
+
+After you give Ilyon the Bandage, follow the rabbit or come back later through
+**Quests → Button's Run**. Your pay is already in your pack. You can skip every
+trail and still finish the watch.
+
+Tap a lit square or use the arrow keys to hop. Pick up everything on the page,
+then reach either flag. Each square is good for one visit. Jump a low rail in
+one hop. A burrow brings you out of its twin and uses both holes.
+
+- Tap a paw print to go back, or press **Backspace** to undo one hop.
+- Choose **Hint A** or **Hint B** for one step towards that flag. A gold ring
+  on your trail shows where to rewind. **H** repeats the hint and **R** restarts.
+- **Next** or **N** takes you to another trail or shows which job opens one.
+  Use **Ask Nash** on a closed page to see the job. **Esc** closes the book.
+
+Hand in the first job in each of the four lines to open more trails. Each has
+two endings. Your exit sets a plan for one wave of **The Watch Between Lights**.
+Find both exits and you can switch between them. Ilyon explains your choices
+before you light the signal. Choose **Light it with Button's help** to use them,
+or hold the post on your own. Your choices stay put during that attempt.
+
+Find both flags on all five pages and look for a letter from Ilyon.
+
+## Following an island story
+
+On the isles, open **Quests → Rumours** to browse open stories, nearest
+first. **Surprise me** picks one from your selection. Try **Follow clues**
+for a mystery or **Skill choices** to see where your training can open up
+another answer. **No hunting** filters out stories with a hunting objective.
+You can still meet wild animals on the road.
+
+Choose a skill under **Story XP** to see matching stories and how much
+XP you could earn from each one. You can also go straight there from
+**Statistics → Training → Find a story**. A range means your choices
+can change the reward. If it says **up to**, some paths give no XP in
+that skill. You earn practice and Overall XP separately.
+
+Choose **Mark giver** and follow the turquoise star through doors and
+crossings. Use **View map** to check the route or **Clear** to remove it.
+Your tracked quest stays put. You start the story and any timer when you
+accept the offer in person. The rumour star goes away when you take the job,
+leave the isles or sign out.
+
+Click a nearby person with a quest or a marked question to walk up and
+talk. A new movement order cancels the conversation. You still choose
+what to say when you arrive.
+
+In a conversation, look for the gold **!** when you have news to share.
+The first line of a report might mention a clue you found or something
+you made. A diamond marks other quest replies. A turquoise star marks
+the offer or follow-up you came to hear. If several stories lead to
+the same person, track the one you want and talk to them again.
+
+Click the turquoise star, a gold **!** or its name on either map to
+walk there. Hold **Shift** as you click to run. If the marker points
+to a building, check the name under **Markers** and use the door when
+you arrive. The marker will move inside.
+
+Track a story in **Quests**. Look for its gold **!** and name on the map.
+When the card offers **View map**, click the gold label to walk there.
+For a marked speaker, the card changes to **Walk to** and then **Talk to**.
+You can open a conversation even if someone is standing in front of them.
+When the trail turns into a riddle, follow the clues. For example, Marta Quell
+on Stagheath has lost a dog. Watch where the prints turn and what he brushes
+past. If the dew dries, keep going. You can still find him.
+
+Choose **Read** when a field note appears, or open **Quests → Field notes**
+on that story later. The newest find comes first. **More → Instructions**
+on the tracker also shows the last clue. Once the story is finished, open
+**Completed** to read your finds in order. The words you saw at night stay
+the same in daylight.
+
+Some people will have more to say once you know how the story ends.
+In **Quests → Completed**, select the story and choose **Revisit**.
+Use the arrows to see who remembers and what to ask. **Mark visit** puts
+the turquoise star on your route and beside the question in conversation.
+It replaces the star for a rumour and leaves your tracked quest alone.
+The star goes away when you ask. Come back any time to hear the answer
+again. These visits give no items or XP.
+
+For a contract away from Landfall, check the last step before you head home.
+If it says **Report here**, you can collect your pay at the muster or patch
+for the same reward as at the watch house.
+
+### A first mystery on Landfall
+
+Twelve people came home by the beacon. Thirteen signed the book. Ask
+**Ostrid Hollin** at the temple about **The Smallest Signature**. To find
+her, pick **Skill choices** under **Quests → Rumours** and mark the story.
+You can finish it without a fight or a trained skill.
+
+When **Compare skills** appears in a conversation, use it to see the skill
+XP still to come from each answer. Practice and Overall XP are extra. If
+another answer needs training, choose its XP gap to open that skill's
+**Training** page. You can also choose **I need to think about it** and
+come back later. On Landfall, picking olives north of the plaza is one
+way to bring Harvesting up to level 2.
+
+For a gesture, track the story and look for the action on the quest card
+when you reach the spot. You can also use **Emotes**. When a story asks
+you to keep watch, stay there through the countdown. Leaving the spot
+starts that watch over.
+
+After Ostrid pays you, ask **Hemmen** about the thirteenth signature.
+Next time you pass the beacon, look for a familiar face.
+
+### The Fourth Knock
+
+Three nails. Four notes. Find **Pim** in **Hild's Forge** northwest of
+the plaza. Try the **Engineering XP** or **Summoning XP** filter to
+find him on the map. Either way, you get to choose which skill earns
+450 XP and which earns 150.
+
+* Listen by the bellows, then talk to Pim. Choose **Play nails** on
+  the quest card or in the journal when you're ready.
+* Click the nails or use **1**, **2** and **3**. Follow the order
+  shown for your part. **R** repeats the tune. **H** shows the notes.
+  Take your time. A missed note leaves the ones you got right in place.
+* Make up four notes of your own. **Backspace** takes back one note.
+  Choose **Finish duet** and talk to Pim. Open **Field notes → Play tune**
+  to hear your song again or play along. Ask Hild what she heard.
+
+You can also **Let Pim play** during either round or use **Cheer**
+by the bellows. You get the same reward without saving a tune.
+
 ## Seasons and the clock
 
 Each season lasts one real calendar month. Winter, spring, summer and autumn repeat every four months, giving three full seasonal years in one real year. Seasons change at midnight UTC on the first of the month, shared by everyone.
@@ -29,7 +231,7 @@ The quest journal lets you track a dispatch again after stopping its guide. Stop
 
 Automatic area quests wait while another quest is tracked. A system message names that quest; finish it or choose **Untrack**, then leave and re-enter the area to begin the new quest. **Hide** keeps a quest tracked, even while its window is closed.
 
-For the medicine errand, gather the Sage, Hearthroot and Bramble in one trip, in any order. You can make both medicine bottles together; keep the spare for the second delivery. Issued supplies that do not fit in your pack go into storage, and the guide identifies them.
+For **A Remedy That Lasts**, pick two Sage, three Hearthroot and one Bramble in any order. The guide crosses each herb off as you go. Mix Life Essence in Alchemy, then switch to Potion. You can make both bottles together. Take one to Ostrid and save the other for Nash.
 
 The crafting filter **Has ingredients only** checks ingredients. You may still need food, ether, a tool, knowledge or a higher skill. The recipe details explain those requirements, and an unsuccessful attempt shows a red result.
 
