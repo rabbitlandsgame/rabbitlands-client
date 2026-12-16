@@ -340,6 +340,14 @@ _data = {
 }
 point_count = 372
 
+[sub_resource type="Curve3D" id="trail_shrine_trace"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 138.0, 112.78609, 50.0, 0, 0, 0, 0, 0, 0, 136.80316, 112.7854, 50.09854, 0, 0, 0, 0, 0, 0, 135.59586, 112.78032, 50.17761, 0, 0, 0, 0, 0, 0, 134.36765, 112.76604, 50.21775, 0, 0, 0, 0, 0, 0, 133.10807, 112.75678, 50.19949, 0, 0, 0, 0, 0, 0, 131.80668, 112.75068, 50.10336, 0, 0, 0, 0, 0, 0, 130.454, 112.75511, 49.90997, 0, 0, 0, 0, 0, 0, 129.07925, 112.75953, 49.60256, 0, 0, 0, 0, 0, 0, 127.76201, 112.7631, 49.16784, 0, 0, 0, 0, 0, 0, 126.58527, 112.76685, 48.59276, 0, 0, 0, 0, 0, 0, 125.63201, 112.76978, 47.86425, 0, 0, 0, 0, 0, 0, 124.98518, 112.76619, 46.96924, 0, 0, 0, 0, 0, 0, 124.69144, 112.75971, 45.90508, 0, 0, 0, 0, 0, 0, 124.66515, 112.75572, 44.70693, 0, 0, 0, 0, 0, 0, 124.79055, 112.75732, 43.41856, 0, 0, 0, 0, 0, 0, 124.95192, 112.76695, 42.08377, 0, 0, 0, 0, 0, 0, 125.03351, 112.77874, 40.74631, 0, 0, 0, 0, 0, 0, 124.92157, 112.78377, 39.44955, 0, 0, 0, 0, 0, 0, 124.56738, 112.78221, 38.22274, 0, 0, 0, 0, 0, 0, 124.00021, 112.76929, 37.0783, 0, 0, 0, 0, 0, 0, 123.25397, 112.7615, 36.0276, 0, 0, 0, 0, 0, 0, 122.36255, 112.76101, 35.08204, 0, 0, 0, 0, 0, 0, 121.35984, 112.75857, 34.25302, 0, 0, 0, 0, 0, 0, 120.27893, 112.75896, 33.55098, 0, 0, 0, 0, 0, 0, 119.14332, 112.75349, 32.97522, 0, 0, 0, 0, 0, 0, 117.97025, 112.74841, 32.51772, 0, 0, 0, 0, 0, 0, 116.77681, 112.76629, 32.17031, 0, 0, 0, 0, 0, 0, 115.57988, 112.8017, 31.92397, 0, 0, 0, 0, 0, 0, 114.38369, 112.8629, 31.72392, 0, 0, 0, 0, 0, 0, 113.17375, 112.95077, 31.44778, 0, 0, 0, 0, 0, 0, 111.93412, 113.07296, 30.96776, 0, 0, 0, 0, 0, 0, 110.74847, 113.27427, 30.20165, 0, 0, 0, 0, 0, 0, 110.04126, 113.46878, 29.22327, 0, 0, 0, 0, 0, 0, 110.21953, 113.55927, 28.13475, 0, 0, 0, 0, 0, 0, 111.0, 113.57439, 27.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 35
+
 [node name="whitepeak" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "whitepeak"
@@ -874,6 +882,19 @@ feather = 0.0
 
 [node name="Roads" type="Node3D" parent="."]
 
+[node name="whitepeak--shrine-trace" type="Path3D" parent="Roads"]
+curve = SubResource("trail_shrine_trace")
+script = ExtResource("a3t_path")
+path_id = "whitepeak--shrine-trace"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.67
+point_widths = PackedFloat32Array(2.65, 2.864, 2.916, 2.817, 2.719, 2.719, 2.747, 2.67, 2.48, 2.33, 2.369, 2.564, 2.741, 2.779, 2.734, 2.747, 2.843, 2.896, 2.782, 2.547, 2.376, 2.391, 2.524, 2.614, 2.603, 2.595, 2.704, 2.888, 2.976, 2.803, 2.427, 2.13, 1.664, 1.221, 0.38)
+surface = SubResource("a3t_worn_surface")
+
 [node name="Rivers" type="Node3D" parent="."]
 
 [node name="WaterRegions" type="Node3D" parent="."]
@@ -881,6 +902,635 @@ feather = 0.0
 [node name="Bridges" type="Node3D" parent="."]
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
+
+[node name="whitepeak-rime-crossing-horn-waystone-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-horn-waystone-1-01"
+node_name = "Authored_whitepeak_rime_crossing_horn_waystone_1_01"
+catalog_asset_id = "lf_biomes:kit-horn-waystone-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-horn-waystone-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.75491, 0, 1.1192, 0, 1.35, 0, -1.1192, 0, 0.75491, 128.0, 112.69179, 44.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-horn-waystone-1-01" instance=ExtResource("a3_horn_waystone_1")]
+metadata/map_asset_id = "lf_biomes:kit-horn-waystone-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-horn-waystone-1.glb"
+
+[node name="whitepeak-rime-crossing-trail-lantern-post-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-trail-lantern-post-1-02"
+node_name = "Authored_whitepeak_rime_crossing_trail_lantern_post_1_02"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.43095, 0, 1.18401, 0, 1.26, 0, -1.18401, 0, -0.43095, 127.0, 112.74142, 52.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-trail-lantern-post-1-02" instance=ExtResource("a3_trail_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="whitepeak-rime-crossing-trail-lantern-post-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-trail-lantern-post-1-03"
+node_name = "Authored_whitepeak_rime_crossing_trail_lantern_post_1_03"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.94202, 0, 0.65961, 0, 1.15, 0, -0.65961, 0, -0.94202, 135.0, 112.74387, 47.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-trail-lantern-post-1-03" instance=ExtResource("a3_trail_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="whitepeak-rime-crossing-cairn-tower-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-cairn-tower-1-04"
+node_name = "Authored_whitepeak_rime_crossing_cairn_tower_1_04"
+catalog_asset_id = "lf_biomes:kit-cairn-tower-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.47, 0, 0.81406, 0, 0.94, 0, -0.81406, 0, 0.47, 135.25, 112.76003, 54.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-cairn-tower-1-04" instance=ExtResource("a3_cairn_tower_1")]
+metadata/map_asset_id = "lf_biomes:kit-cairn-tower-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-05"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_05"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63302, -0.00082, 0.6113, -0.00133, 0.88, 0.00256, -0.6113, -0.00276, 0.63302, 130.0, 112.68198, 45.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-05" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-windbent-pine-tree-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-windbent-pine-tree-1-06"
+node_name = "Authored_whitepeak_rime_crossing_windbent_pine_tree_1_06"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.45154, 0, 1.17631, 0, 1.26, 0, -1.17631, 0, -0.45154, 136.0, 112.71644, 42.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-windbent-pine-tree-1-06" instance=ExtResource("a3_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="whitepeak-rime-crossing-trail-lantern-post-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-trail-lantern-post-1-07"
+node_name = "Authored_whitepeak_rime_crossing_trail_lantern_post_1_07"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.88297, 0, 0.22015, 0, 0.91, 0, -0.22015, 0, 0.88297, 122.0, 112.80469, 39.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-trail-lantern-post-1-07" instance=ExtResource("a3_trail_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="whitepeak-rime-crossing-horn-waystone-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-horn-waystone-1-08"
+node_name = "Authored_whitepeak_rime_crossing_horn_waystone_1_08"
+catalog_asset_id = "lf_biomes:kit-horn-waystone-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-horn-waystone-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.72244, 0, 0.74811, 0, 1.04, 0, -0.74811, 0, 0.72244, 107.0, 114.17365, 26.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-horn-waystone-1-08" instance=ExtResource("a3_horn_waystone_1")]
+metadata/map_asset_id = "lf_biomes:kit-horn-waystone-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-horn-waystone-1.glb"
+
+[node name="whitepeak-rime-crossing-trail-lantern-post-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-trail-lantern-post-1-09"
+node_name = "Authored_whitepeak_rime_crossing_trail_lantern_post_1_09"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.91591, 0, 0.21145, 0, 0.94, 0, -0.21145, 0, -0.91591, 115.0, 113.05567, 26.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-trail-lantern-post-1-09" instance=ExtResource("a3_trail_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-10"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_10"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77996, 0.00814, -1e-05, -0.00814, 0.77995, -0.00276, -1e-05, 0.00276, 0.78, 127.0, 112.70294, 43.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-10" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-11"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_11"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11067, 0.00572, 0.56932, -0.0004, 0.57997, -0.00575, -0.56934, 0.0007, 0.11067, 127.96, 112.70252, 42.5)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-11" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-12"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_12"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58407, 0.00841, 0.23599, 0.00853, 0.62994, -0.00132, -0.23599, 0.00198, -0.58413, 127.02, 112.71332, 41.88)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-12" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-13"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_13"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26142, 0.00294, -0.40256, 0.00202, 0.47999, 0.0022, 0.40256, -0.00049, -0.26143, 128.87, 112.70051, 43.14)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-13" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-14"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_14"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57045, -0.00176, 0.53196, -0.00489, 0.77998, -0.00267, -0.53194, -0.00529, -0.57045, 123.0, 112.74301, 48.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-14" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-15"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_15"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46923, -0.00135, -0.34091, 0.00167, 0.57998, -0.0046, 0.34091, -0.0047, -0.46921, 122.67044, 112.74291, 46.96898)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-15" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-16"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_16"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26624, -0.003, -0.57097, 0.00573, 0.62997, -0.00064, 0.57095, -0.00492, 0.26625, 121.81471, 112.74852, 48.28265)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-16" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-17"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_17"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46574, -0.00114, 0.11612, 0.00016, 0.47998, 0.00404, -0.11612, -0.00388, 0.46573, 122.9558, 112.74372, 46.431)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-17" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-18"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_18"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02617, 0.00046, 0.49931, -0.00273, 0.49999, -0.0006, -0.49931, -0.00276, -0.02617, 122.98156, 112.76394, 49.51897)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-18" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-19"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_19"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.05436, -0.01015, -0.77804, 0.00796, 0.7799, -0.00962, 0.77806, -0.00727, 0.05445, 134.0, 112.70558, 43.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-19" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-20"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_20"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57564, -0.00644, -0.07071, 0.007, 0.57994, 0.00417, 0.07065, -0.005, 0.57566, 132.92797, 112.70406, 43.14952)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-20" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-21"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_21"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19469, -0.00827, 0.5991, -0.00215, 0.62993, 0.00939, -0.59916, -0.00495, 0.19464, 134.07708, 112.72435, 44.21608)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-21" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-22"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_22"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41979, -0.00434, 0.23271, -0.00563, 0.47997, -0.0012, -0.23269, -0.00379, -0.41981, 132.28494, 112.69399, 42.24166)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-22" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-23"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_23"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.32138, -0.00743, -0.38296, -0.00153, 0.49993, -0.00842, 0.38303, -0.00424, -0.32136, 135.49373, 112.74296, 43.27635)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-23" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-24"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_24"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49087, 0.003, 0.60616, 0.00166, 0.77998, -0.00521, -0.60617, 0.00457, 0.49085, 134.0, 112.75053, 55.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-24" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-25"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_25"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37279, 0.00315, 0.44432, 0.00908, 0.57992, 0.0035, -0.44423, 0.00921, -0.37279, 133.96514, 112.75195, 56.08184)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-25" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-26"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_26"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55101, 0.0036, -0.30541, 0.00046, 0.62997, 0.00659, 0.30543, 0.00554, -0.55098, 135.21149, 112.7496, 55.13074)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-26" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-27"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_27"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14831, 0.00177, -0.45651, -0.01085, 0.47987, -0.00166, 0.45638, 0.01083, 0.14831, 132.96119, 112.74928, 56.56121)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-27" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-28"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_28"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49627, 0.00037, 0.06094, -0.00083, 0.49999, 0.00377, -0.06093, -0.00384, 0.49626, 134.52621, 112.76416, 53.57497)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-28" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-29"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_29"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77232, 0.01185, -0.10854, 0.01174, 0.77991, 0.00161, 0.10855, -4e-05, -0.77241, 122.75, 112.78581, 39.5)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-29" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-30"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_30"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61118, 0.01222, -0.15236, -0.01131, 0.62988, 0.00514, 0.15243, -0.00225, 0.61128, 122.58475, 112.79448, 38.32836)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-30" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-31"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_31"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20288, 0.00605, 0.43498, 0.0029, 0.47992, -0.00803, -0.43501, 0.00602, 0.20281, 123.11193, 112.79069, 40.28905)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-31" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-32"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_32"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40446, 0.0082, 0.29385, 0.00605, 0.49993, -0.00563, -0.2939, -0.001, -0.4045, 121.68515, 112.81686, 38.23924)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-32" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-33"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_33"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.62982, 0.10769, -0.44736, -0.13113, 0.7689, 0.00048, 0.44106, 0.07482, 0.63896, 108.0, 114.00793, 27.0)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-33" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-34"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_34"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41586, 0.08021, 0.39626, -0.01943, 0.57178, -0.09535, -0.40383, 0.05509, 0.41266, 108.39525, 114.05893, 25.99234)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-34" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+
+[node name="whitepeak-rime-crossing-alpine-flower-cushion-1-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-alpine-flower-cushion-1-35"
+node_name = "Authored_whitepeak_rime_crossing_alpine_flower_cushion_1_35"
+catalog_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.33855, 0.07433, 0.52608, 0.07708, 0.62408, -0.03857, -0.52568, 0.04363, -0.34446, 106.6523, 114.20234, 26.72098)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-alpine-flower-cushion-1-35" instance=ExtResource("a3_alpine_flower_cushion_1")]
+metadata/map_asset_id = "lf_biomes:kit-alpine-flower-cushion-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alpine-flower-cushion-1.glb"
+
+[node name="whitepeak-rime-crossing-snowy-juniper-shrub-1-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snowy-juniper-shrub-1-36"
+node_name = "Authored_whitepeak_rime_crossing_snowy_juniper_shrub_1_36"
+catalog_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.4422, 0.06591, -0.17469, 0.04121, 0.47248, 0.07395, 0.18211, 0.05313, -0.44092, 109.50178, 113.91948, 25.87698)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snowy-juniper-shrub-1-36" instance=ExtResource("a3_snowy_juniper_shrub_1")]
+metadata/map_asset_id = "lf_biomes:kit-snowy-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snowy-juniper-shrub-1.glb"
+
+[node name="whitepeak-rime-crossing-snow-drift-1-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("bn_asset_script")
+asset_id = "whitepeak-rime-crossing-snow-drift-1-37"
+node_name = "Authored_whitepeak_rime_crossing_snow_drift_1_37"
+catalog_asset_id = "lf_biomes:kit-snow-drift-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "rime-crossing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.0914, 0.07279, -0.48616, -0.05456, 0.49294, 0.06355, 0.48854, 0.04143, 0.09806, 107.02682, 114.04999, 28.16642)
+
+[node name="Content" parent="AuthoredAssets/whitepeak-rime-crossing-snow-drift-1-37" instance=ExtResource("a3_snow_drift_1")]
+metadata/map_asset_id = "lf_biomes:kit-snow-drift-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-snow-drift-1.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 

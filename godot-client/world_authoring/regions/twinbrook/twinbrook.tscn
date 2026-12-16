@@ -839,6 +839,14 @@ _data = {
 }
 point_count = 86
 
+[sub_resource type="Curve3D" id="trail_maple_path"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -9.0, 121.10463, -24.0, 0, 0, 0, 0, 0, 0, -10.17888, 121.1124, -24.23477, 0, 0, 0, 0, 0, 0, -11.36664, 121.13656, -24.40945, 0, 0, 0, 0, 0, 0, -12.57217, 121.19277, -24.46396, 0, 0, 0, 0, 0, 0, -13.80437, 121.2925, -24.33821, 0, 0, 0, 0, 0, 0, -15.07212, 121.43108, -23.97211, 0, 0, 0, 0, 0, 0, -16.37175, 121.56735, -23.35551, 0, 0, 0, 0, 0, 0, -17.65719, 121.67176, -22.64711, 0, 0, 0, 0, 0, 0, -18.87338, 121.73596, -22.0413, 0, 0, 0, 0, 0, 0, -19.96529, 121.7835, -21.73247, 0, 0, 0, 0, 0, 0, -20.87785, 121.80302, -21.915, 0, 0, 0, 0, 0, 0, -21.5556, 121.81582, -22.72973, 0, 0, 0, 0, 0, 0, -21.94026, 121.77006, -23.97395, 0, 0, 0, 0, 0, 0, -21.97287, 121.6778, -25.31007, 0, 0, 0, 0, 0, 0, -21.64558, 121.54941, -26.51663, 0, 0, 0, 0, 0, 0, -21.05302, 121.42882, -27.6053, 0, 0, 0, 0, 0, 0, -20.30201, 121.30969, -28.61556, 0, 0, 0, 0, 0, 0, -19.49935, 121.17766, -29.58687, 0, 0, 0, 0, 0, 0, -18.75189, 121.02614, -30.5587, 0, 0, 0, 0, 0, 0, -18.16643, 120.86583, -31.57053, 0, 0, 0, 0, 0, 0, -17.84456, 120.70659, -32.65926, 0, 0, 0, 0, 0, 0, -17.80813, 120.55463, -33.82278, 0, 0, 0, 0, 0, 0, -18.01694, 120.43097, -35.02861, 0, 0, 0, 0, 0, 0, -18.42911, 120.36071, -36.24345, 0, 0, 0, 0, 0, 0, -19.0028, 120.3069, -37.43403, 0, 0, 0, 0, 0, 0, -19.69614, 120.22868, -38.56706, 0, 0, 0, 0, 0, 0, -20.46846, 120.1682, -39.61091, 0, 0, 0, 0, 0, 0, -21.2973, 120.16607, -40.5592, 0, 0, 0, 0, 0, 0, -22.17424, 120.25421, -41.42514, 0, 0, 0, 0, 0, 0, -23.09128, 120.38762, -42.22246, 0, 0, 0, 0, 0, 0, -24.04039, 120.52813, -42.96488, 0, 0, 0, 0, 0, 0, -25.01356, 120.64392, -43.66613, 0, 0, 0, 0, 0, 0, -26.00277, 120.75669, -44.33993, 0, 0, 0, 0, 0, 0, -27.0, 120.82983, -45.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 34
+
 [node name="twinbrook" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "twinbrook"
@@ -2039,6 +2047,19 @@ enabled = true
 [node name="Roads" type="Node3D" parent="."]
 
 
+[node name="twinbrook--maple-path" type="Path3D" parent="Roads"]
+curve = SubResource("trail_maple_path")
+script = ExtResource("s0_15_tch1l")
+path_id = "twinbrook--maple-path"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 3.1525
+point_widths = PackedFloat32Array(3.1, 3.345, 3.414, 3.309, 3.189, 3.174, 3.213, 3.155, 2.957, 2.755, 2.733, 2.918, 3.15, 3.253, 3.22, 3.192, 3.268, 3.376, 3.351, 3.136, 2.873, 2.759, 2.847, 3.001, 3.064, 3.035, 3.053, 3.209, 3.413, 3.476, 3.32, 3.069, 2.918, 2.931)
+surface = SubResource("s0_Resource_sw2p7")
+
 [node name="Rivers" type="Node3D" parent="."]
 
 
@@ -2050,6 +2071,584 @@ enabled = true
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="twinbrook-amber-copse-amber-lantern-post-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-amber-lantern-post-1-01"
+node_name = "Authored_twinbrook_amber_copse_amber_lantern_post_1_01"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.545, 0, 0.94397, 0, 1.09, 0, -0.94397, 0, 0.545, -14.0, 120.93748, -27.25)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-amber-lantern-post-1-01" instance=ExtResource("qb_kit_amber_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="twinbrook-amber-copse-amber-lantern-post-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-amber-lantern-post-1-02"
+node_name = "Authored_twinbrook_amber_copse_amber_lantern_post_1_02"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.51932, 0, -0.83109, 0, 0.98, 0, 0.83109, 0, 0.51932, -15.0, 121.64668, -20.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-amber-lantern-post-1-02" instance=ExtResource("qb_kit_amber_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="twinbrook-amber-copse-forest-shrine-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-forest-shrine-1-03"
+node_name = "Authored_twinbrook_amber_copse_forest_shrine_1_03"
+catalog_asset_id = "lf_biomes:kit-forest-shrine-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.26033, 0, 0.4838, 0, 1.35, 0, -0.4838, 0, 1.26033, -15.25, 119.592, -37.25)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-forest-shrine-1-03" instance=ExtResource("a3_forest_shrine_1")]
+metadata/map_asset_id = "lf_biomes:kit-forest-shrine-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb"
+
+[node name="twinbrook-amber-copse-amber-lantern-post-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-amber-lantern-post-1-04"
+node_name = "Authored_twinbrook_amber_copse_amber_lantern_post_1_04"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.37622, 0, 1.03366, 0, 1.1, 0, -1.03366, 0, 0.37622, -23.0, 120.85355, -36.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-amber-lantern-post-1-04" instance=ExtResource("qb_kit_amber_lantern_post_1")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="twinbrook-amber-copse-moor-standing-stone-2-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-moor-standing-stone-2-05"
+node_name = "Authored_twinbrook_amber_copse_moor_standing_stone_2_05"
+catalog_asset_id = "lf_biomes:kit-moor-standing-stone-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.67175, 0, 0.67175, 0, 0.95, 0, -0.67175, 0, 0.67175, -13.0, 119.22082, -38.25)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-moor-standing-stone-2-05" instance=ExtResource("lvr57")]
+metadata/map_asset_id = "lf_biomes:kit-moor-standing-stone-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb"
+
+[node name="twinbrook-amber-copse-moor-standing-stone-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-moor-standing-stone-1-06"
+node_name = "Authored_twinbrook_amber_copse_moor_standing_stone_1_06"
+catalog_asset_id = "lf_biomes:kit-moor-standing-stone-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57502, 0, 0.43331, 0, 0.72, 0, -0.43331, 0, 0.57502, -15.0, 119.3624, -41.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-moor-standing-stone-1-06" instance=ExtResource("qb_kit_moor_standing_stone_1")]
+metadata/map_asset_id = "lf_biomes:kit-moor-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-1.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-07"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_07"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77789, 0.05728, 0.00301, -0.05728, 0.7736, 0.08162, 0.00301, -0.08162, 0.77571, -14.5, 121.08604, -26.5)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-07" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-08"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_08"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.10878, 0.03794, 0.56844, -0.05762, 0.57648, -0.02745, -0.56679, -0.05133, 0.11189, -13.04, 120.89363, -27.5)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-08" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-09"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_09"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58362, 0.04257, 0.23339, 0.01485, 0.62511, -0.0769, -0.23678, -0.06574, -0.5801, -14.73, 120.91577, -28.37)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-09" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-10"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_10"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.25971, 0.03023, -0.40254, 0.05448, 0.4769, 0.00066, 0.39998, -0.04533, -0.26146, -12.13, 120.87491, -27.11)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-10" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-11"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_11"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35986, 0.04317, -0.34444, 0.00428, 0.49553, 0.06658, 0.34711, -0.05087, 0.35627, -15.5, 121.15083, -26.76)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-11" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-12"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_12"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57049, 0.00197, 0.53192, -0.02798, 0.7788, -0.03289, -0.53118, -0.04314, -0.56955, -16.0, 121.70405, -19.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-12" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-13"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_13"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46891, 0.01976, -0.34078, 0.01852, 0.57965, 0.00813, 0.34085, -0.0043, -0.46926, -16.57956, 121.70441, -20.28102)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-13" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-14"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_14"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26651, 0.0209, -0.57047, 0.0156, 0.62908, 0.03033, 0.57064, -0.02696, 0.2656, -17.43529, 121.74362, -18.71735)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-14" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-15"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_15"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46508, 0.02326, 0.11646, -0.02747, 0.47901, 0.01403, -0.11554, -0.02026, 0.46545, -15.5442, 121.65544, -20.819)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-15" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-16"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_16"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02516, -0.02244, 0.49886, -0.04493, 0.49757, 0.02012, -0.49734, -0.04381, -0.02705, -16.01844, 121.85041, -17.48103)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-16" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-17"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_17"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.05576, 0.04148, -0.7769, 0.05076, 0.77704, 0.04514, 0.77635, -0.05378, 0.05285, -18.0, 121.38435, -26.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-17" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-18"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_18"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57509, 0.02848, -0.0697, -0.02379, 0.57814, 0.03991, 0.07144, -0.03671, 0.57441, -19.07203, 121.48742, -25.35048)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-18" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-19"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_19"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19356, 0.02598, 0.59897, -0.05445, 0.62757, -0.00963, -0.59705, -0.04881, 0.19505, -17.92292, 121.45477, -25.03392)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-19" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-20"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_20"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41974, 0.02016, 0.23198, 0.00377, 0.47872, -0.03478, -0.23282, -0.02859, -0.41878, -19.21506, 121.4303, -26.50834)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-20" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-21"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_21"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.31933, 0.03625, -0.38304, 0.05684, 0.49676, -0.00037, 0.38053, -0.04378, -0.32138, -16.50627, 121.30782, -25.97365)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-21" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-22"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_22"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.48215, 0.1098, 0.60322, -0.12304, 0.76911, -0.04165, -0.60066, -0.06941, 0.49274, -16.75, 119.89312, -38.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-22" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-23"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_23"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37283, 0.07819, 0.43736, -0.00012, 0.57093, -0.10217, -0.4443, -0.06577, -0.36698, -16.28486, 120.04894, -35.91816)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-23" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-24"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_24"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49064, 0.07231, 0.06357, -0.07731, 0.49266, 0.03624, -0.0574, -0.0454, 0.49462, -16.47379, 119.80426, -38.67503)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-24" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-25"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_25"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.76604, 0.09742, -0.10994, 0.10148, 0.77305, -0.02208, 0.1062, -0.03598, -0.7719, -24.5, 121.09049, -36.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-25" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-26"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_26"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02811, 0.05325, -0.57687, 0.04882, 0.57571, 0.05077, 0.57726, -0.04609, -0.03238, -22.68982, 120.9293, -35.28177)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-26" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-27"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_27"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.60456, 0.09935, -0.14675, -0.08462, 0.62021, 0.07129, 0.15571, -0.0487, 0.60851, -23.66525, 120.90901, -37.17164)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-27" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-28"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_28"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20092, 0.04038, 0.43405, -0.04587, 0.47724, -0.02316, -0.4335, -0.03179, 0.20363, -22.63807, 121.00536, -34.21095)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-28" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-29"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_29"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40245, 0.05587, 0.29139, 0.03664, 0.49666, -0.04462, -0.29443, -0.01456, -0.40386, -25.56485, 121.20608, -36.76076)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-29" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-30"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_30"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63875, 0.05481, -0.4443, -0.00546, 0.77503, 0.08776, 0.44763, -0.06875, 0.63506, -25.0, 121.55866, -28.0)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-30" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-31"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_31"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41609, 0.02742, 0.40314, -0.04773, 0.57795, 0.00996, -0.40124, -0.04032, 0.41687, -23.85475, 121.42425, -29.00766)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-31" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+
+[node name="twinbrook-amber-copse-autumn-fern-1-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-autumn-fern-1-32"
+node_name = "Authored_twinbrook_amber_copse_autumn_fern_1_32"
+catalog_asset_id = "lf_biomes:kit-autumn-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.34407, 0.05302, 0.52508, -0.02231, 0.62479, -0.0777, -0.52728, -0.06103, -0.33934, -26.0977, 121.61163, -28.52902)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-autumn-fern-1-32" instance=ExtResource("a3_autumn_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-autumn-fern-1.glb"
+
+[node name="twinbrook-amber-copse-leaf-pile-1-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-leaf-pile-1-33"
+node_name = "Authored_twinbrook_amber_copse_leaf_pile_1_33"
+catalog_asset_id = "lf_biomes:kit-leaf-pile-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44416, 0.0249, -0.18029, 0.03432, 0.47841, -0.01849, 0.17874, -0.03, -0.44447, -22.99822, 121.34954, -29.62302)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-leaf-pile-1-33" instance=ExtResource("a3_leaf_pile_1")]
+metadata/map_asset_id = "lf_biomes:kit-leaf-pile-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-leaf-pile-1.glb"
+
+[node name="twinbrook-amber-copse-fallen-leaves-2-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "twinbrook-amber-copse-fallen-leaves-2-34"
+node_name = "Authored_twinbrook_amber_copse_fallen_leaves_2_34"
+catalog_asset_id = "lf_biomes:kit-fallen-leaves-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "amber-copse"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.0973, 0.04801, -0.48809, 0.03932, 0.49523, 0.05655, 0.48886, -0.04939, 0.0926, -25.97318, 121.77163, -26.83358)
+
+[node name="Content" parent="AuthoredAssets/twinbrook-amber-copse-fallen-leaves-2-34" instance=ExtResource("a3_fallen_leaves_2")]
+metadata/map_asset_id = "lf_biomes:kit-fallen-leaves-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fallen-leaves-2.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 

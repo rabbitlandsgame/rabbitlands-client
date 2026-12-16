@@ -184,6 +184,15 @@
 [ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/pinebrow-painted-needle-duff.png" id="aa_tex_duff"]
 
 
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb" id="trail_ext00"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb" id="trail_ext01"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb" id="trail_ext02"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb" id="trail_ext03"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-1.glb" id="trail_ext04"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb" id="trail_ext05"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb" id="trail_ext06"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb" id="trail_ext07"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -721,6 +730,14 @@ script = ExtResource("s0_surface")
 texture_preset = "Custom"
 source_material = SubResource("aa_mat_duff_22")
 
+[sub_resource type="Curve3D" id="trail_pine_saddle"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -23.0, 157.5607, 126.0, 0, 0, 0, 0, 0, 0, -22.8199, 158.02537, 124.73313, 0, 0, 0, 0, 0, 0, -22.56951, 158.41967, 123.50755, 0, 0, 0, 0, 0, 0, -22.17855, 158.68912, 122.36455, 0, 0, 0, 0, 0, 0, -21.58321, 158.74203, 121.34151, 0, 0, 0, 0, 0, 0, -20.79736, 158.6052, 120.42891, 0, 0, 0, 0, 0, 0, -19.88614, 158.3319, 119.58627, 0, 0, 0, 0, 0, 0, -18.91559, 157.97652, 118.77256, 0, 0, 0, 0, 0, 0, -17.95179, 157.59201, 117.94674, 0, 0, 0, 0, 0, 0, -17.06078, 157.24185, 117.06778, 0, 0, 0, 0, 0, 0, -16.29663, 156.95886, 116.10243, 0, 0, 0, 0, 0, 0, -15.65357, 156.73792, 115.05625, 0, 0, 0, 0, 0, 0, -15.10722, 156.55862, 113.94689, 0, 0, 0, 0, 0, 0, -14.63317, 156.37787, 112.792, 0, 0, 0, 0, 0, 0, -14.20705, 156.20788, 111.60923, 0, 0, 0, 0, 0, 0, -13.80513, 156.02414, 110.41586, 0, 0, 0, 0, 0, 0, -13.41989, 155.84806, 109.22056, 0, 0, 0, 0, 0, 0, -13.06051, 155.6881, 108.02307, 0, 0, 0, 0, 0, 0, -12.73694, 155.55853, 106.82275, 0, 0, 0, 0, 0, 0, -12.4591, 155.45148, 105.61894, 0, 0, 0, 0, 0, 0, -12.23692, 155.36423, 104.411, 0, 0, 0, 0, 0, 0, -12.08036, 155.30313, 103.19828, 0, 0, 0, 0, 0, 0, -11.99934, 155.2805, 101.98013, 0, 0, 0, 0, 0, 0, -12.00114, 155.31266, 100.75655, 0, 0, 0, 0, 0, 0, -12.08293, 155.38722, 99.53006, 0, 0, 0, 0, 0, 0, -12.23948, 155.49586, 98.30379, 0, 0, 0, 0, 0, 0, -12.46553, 155.6095, 97.08084, 0, 0, 0, 0, 0, 0, -12.75585, 155.73886, 95.86435, 0, 0, 0, 0, 0, 0, -13.10515, 155.88543, 94.65739, 0, 0, 0, 0, 0, 0, -13.50306, 156.04968, 93.46125, 0, 0, 0, 0, 0, 0, -13.93031, 156.21195, 92.274, 0, 0, 0, 0, 0, 0, -14.36671, 156.3606, 91.09337, 0, 0, 0, 0, 0, 0, -14.79207, 156.49289, 89.91711, 0, 0, 0, 0, 0, 0, -15.1862, 156.59676, 88.74295, 0, 0, 0, 0, 0, 0, -15.52891, 156.64429, 87.56863, 0, 0, 0, 0, 0, 0, -15.8, 156.61732, 86.39189, 0, 0, 0, 0, 0, 0, -15.97929, 156.53284, 85.21048, 0, 0, 0, 0, 0, 0, -16.05048, 156.39164, 84.02224, 0, 0, 0, 0, 0, 0, -16.0241, 156.19996, 82.82576, 0, 0, 0, 0, 0, 0, -15.92193, 155.96903, 81.61999, 0, 0, 0, 0, 0, 0, -15.76583, 155.6983, 80.40382, 0, 0, 0, 0, 0, 0, -15.57764, 155.44306, 79.17619, 0, 0, 0, 0, 0, 0, -15.37918, 155.2043, 77.93602, 0, 0, 0, 0, 0, 0, -15.19231, 155.05304, 76.68223, 0, 0, 0, 0, 0, 0, -15.03887, 154.92607, 75.41374, 0, 0, 0, 0, 0, 0, -14.94056, 154.82491, 74.13053, 0, 0, 0, 0, 0, 0, -14.91771, 154.69269, 72.84443, 0, 0, 0, 0, 0, 0, -14.98972, 154.54608, 71.57474, 0, 0, 0, 0, 0, 0, -15.17603, 154.36395, 70.34087, 0, 0, 0, 0, 0, 0, -15.49603, 154.20384, 69.16221, 0, 0, 0, 0, 0, 0, -15.96914, 154.08493, 68.05818, 0, 0, 0, 0, 0, 0, -16.60852, 154.04863, 67.04471, 0, 0, 0, 0, 0, 0, -17.39782, 154.05901, 66.12126, 0, 0, 0, 0, 0, 0, -18.31197, 154.08851, 65.2825, 0, 0, 0, 0, 0, 0, -19.32593, 154.12842, 64.52306, 0, 0, 0, 0, 0, 0, -20.41464, 154.1655, 63.83758, 0, 0, 0, 0, 0, 0, -21.55305, 154.20905, 63.22069, 0, 0, 0, 0, 0, 0, -22.71699, 154.23542, 62.66756, 0, 0, 0, 0, 0, 0, -23.89483, 154.18776, 62.1804, 0, 0, 0, 0, 0, 0, -25.08424, 154.10275, 61.76672, 0, 0, 0, 0, 0, 0, -26.28312, 154.04061, 61.43411, 0, 0, 0, 0, 0, 0, -27.48934, 154.0164, 61.19021, 0, 0, 0, 0, 0, 0, -28.70081, 154.05643, 61.04263, 0, 0, 0, 0, 0, 0, -29.9154, 154.12102, 60.99897, 0, 0, 0, 0, 0, 0, -31.13126, 154.21611, 61.06279, 0, 0, 0, 0, 0, 0, -32.34783, 154.29353, 61.21753, 0, 0, 0, 0, 0, 0, -33.56493, 154.3949, 61.44047, 0, 0, 0, 0, 0, 0, -34.78237, 154.51517, 61.70887, 0, 0, 0, 0, 0, 0, -36.0, 154.65086, 62.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 69
+
 [node name="pinebrow" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "pinebrow"
@@ -1187,6 +1204,19 @@ feather = 0.0
 [node name="Roads" type="Node3D" parent="."]
 
 
+[node name="pinebrow--pine-saddle" type="Path3D" parent="Roads"]
+curve = SubResource("trail_pine_saddle")
+script = ExtResource("s0_15_tch1l")
+path_id = "pinebrow--pine-saddle"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 3.146
+point_widths = PackedFloat32Array(0.48, 1.642, 2.325, 2.88, 3.007, 3.196, 3.317, 3.24, 3.02, 2.825, 2.84, 3.059, 3.286, 3.359, 3.311, 3.304, 3.407, 3.498, 3.41, 3.146, 2.902, 2.86, 3.0, 3.138, 3.156, 3.126, 3.204, 3.412, 3.581, 3.536, 3.297, 3.065, 3.002, 3.065, 3.087, 3.003, 2.934, 3.039, 3.305, 3.533, 3.548, 3.384, 3.23, 3.205, 3.232, 3.157, 2.964, 2.821, 2.896, 3.152, 3.383, 3.433, 3.353, 3.314, 3.38, 3.43, 3.31, 3.046, 2.838, 2.852, 3.041, 3.208, 3.236, 3.126, 2.997, 2.918, 2.355, 1.646, 0.479)
+surface = SubResource("s0_Resource_gw2n1")
+
 [node name="Rivers" type="Node3D" parent="."]
 
 
@@ -1198,6 +1228,771 @@ feather = 0.0
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="pinebrow-watchers-rest-cairn-tower-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-cairn-tower-1-01"
+node_name = "Authored_pinebrow_watchers_rest_cairn_tower_1_01"
+catalog_asset_id = "lf_biomes:kit-cairn-tower-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.96874, 0, 0.96874, 0, 1.37, 0, -0.96874, 0, 0.96874, -12.0, 153.80107, 116.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-cairn-tower-1-01" instance=ExtResource("trail_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-cairn-tower-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+
+[node name="pinebrow-watchers-rest-moor-standing-stone-2-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-moor-standing-stone-2-02"
+node_name = "Authored_pinebrow_watchers_rest_moor_standing_stone_2_02"
+catalog_asset_id = "lf_biomes:kit-moor-standing-stone-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09384, 0, 0.76426, 0, 0.77, 0, -0.76426, 0, 0.09384, -10.05, 152.82274, 117.25)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-moor-standing-stone-2-02" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-moor-standing-stone-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb"
+
+[node name="pinebrow-watchers-rest-windbent-pine-tree-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-windbent-pine-tree-1-03"
+node_name = "Authored_pinebrow_watchers_rest_windbent_pine_tree_1_03"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.535, 0, -0.92665, 0, 1.07, 0, 0.92665, 0, 0.535, -10.5, 153.39603, 112.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-windbent-pine-tree-1-03" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="pinebrow-watchers-rest-windbent-pine-tree-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-windbent-pine-tree-1-04"
+node_name = "Authored_pinebrow_watchers_rest_windbent_pine_tree_1_04"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.25353, 0, 1.43782, 0, 1.46, 0, -1.43782, 0, -0.25353, -11.8, 153.24939, 124.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-windbent-pine-tree-1-04" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="pinebrow-watchers-rest-trail-lantern-post-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-trail-lantern-post-1-05"
+node_name = "Authored_pinebrow_watchers_rest_trail_lantern_post_1_05"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.3032, 0, 1.05739, 0, 1.1, 0, -1.05739, 0, 0.3032, -17.0, 156.45688, 121.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-trail-lantern-post-1-05" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="pinebrow-watchers-rest-scots-pine-tree-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-scots-pine-tree-1-06"
+node_name = "Authored_pinebrow_watchers_rest_scots_pine_tree_1_06"
+catalog_asset_id = "lf_biomes:kit-scots-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-scots-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.10359, 0, 0.84366, 0, 0.85, 0, -0.84366, 0, 0.10359, -5.0, 150.90608, 103.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-scots-pine-tree-1-06" instance=ExtResource("lv_scots_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-scots-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-scots-pine-tree-1.glb"
+
+[node name="pinebrow-watchers-rest-moor-standing-stone-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-moor-standing-stone-1-07"
+node_name = "Authored_pinebrow_watchers_rest_moor_standing_stone_1_07"
+catalog_asset_id = "lf_biomes:kit-moor-standing-stone-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.02325, 0, 0.31284, 0, 1.07, 0, -0.31284, 0, 1.02325, -8.0, 152.35437, 105.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-moor-standing-stone-1-07" instance=ExtResource("trail_ext04")]
+metadata/map_asset_id = "lf_biomes:kit-moor-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-1.glb"
+
+[node name="pinebrow-watchers-rest-trail-lantern-post-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-trail-lantern-post-1-08"
+node_name = "Authored_pinebrow_watchers_rest_trail_lantern_post_1_08"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.72774, 0, -0.61065, 0, 0.95, 0, 0.61065, 0, -0.72774, -15.0, 156.83792, 99.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-trail-lantern-post-1-08" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="pinebrow-watchers-rest-cairn-tower-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-cairn-tower-1-09"
+node_name = "Authored_pinebrow_watchers_rest_cairn_tower_1_09"
+catalog_asset_id = "lf_biomes:kit-cairn-tower-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19346, 0, -0.83796, 0, 0.86, 0, 0.83796, 0, 0.19346, -12.5, 154.13591, 80.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-cairn-tower-1-09" instance=ExtResource("trail_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-cairn-tower-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+
+[node name="pinebrow-watchers-rest-trail-lantern-post-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-trail-lantern-post-1-10"
+node_name = "Authored_pinebrow_watchers_rest_trail_lantern_post_1_10"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.83963, 0, 0.46542, 0, 0.96, 0, -0.46542, 0, -0.83963, -21.0, 154.80797, 67.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-trail-lantern-post-1-10" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="pinebrow-watchers-rest-forest-shrine-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-forest-shrine-1-11"
+node_name = "Authored_pinebrow_watchers_rest_forest_shrine_1_11"
+catalog_asset_id = "lf_biomes:kit-forest-shrine-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.14971, 0, 0.46451, 0, 1.24, 0, -0.46451, 0, 1.14971, -39.0, 155.09117, 64.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-forest-shrine-1-11" instance=ExtResource("trail_ext05")]
+metadata/map_asset_id = "lf_biomes:kit-forest-shrine-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-12"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_12"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.67869, 0.38391, -0.01974, -0.38391, 0.67485, -0.07482, -0.01974, 0.07482, 0.77615, -13.75, 155.46219, 116.25)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-12" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-13"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_13"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.10742, 0.29908, 0.48519, -0.01169, 0.49479, -0.3024, -0.56985, 0.04623, 0.09766, -12.04, 154.63649, 114.5)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-13" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-14"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_14"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.49648, 0.32197, 0.21619, 0.3182, 0.53896, -0.07192, -0.22171, 0.05252, -0.58736, -12.98, 155.18976, 114.63)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-14" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-15"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_15"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.23167, 0.24865, -0.33897, 0.10641, 0.40912, 0.22738, 0.4067, 0.03459, -0.25258, -10.63, 153.62037, 116.39)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-15" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-16"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_16"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.30426, 0.24411, -0.31279, -0.21183, 0.43323, 0.13204, 0.33549, 0.05217, 0.36705, -14.5, 155.84245, 116.74)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-16" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-17"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_17"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.47861, 0.40209, 0.46653, 0.33035, 0.66625, -0.23533, -0.51981, 0.05319, -0.57911, -9.0, 152.56665, 117.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-17" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-18"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_18"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40809, 0.30071, -0.28184, 0.21839, 0.49415, 0.21101, 0.34952, 0.04234, -0.46091, -9.32956, 152.8591, 115.96898)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-18" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-19"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_19"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.21819, 0.32124, -0.49608, -0.17508, 0.54021, 0.27281, 0.56448, 0.04338, 0.27636, -10.93529, 153.68045, 117.78265)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-19" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-20"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_20"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.40154, 0.24724, 0.08965, -0.23105, 0.4098, -0.09528, -0.12562, 0.03656, 0.46183, -8.5442, 152.45878, 115.181)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-20" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-21"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_21"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.01473, 0.25756, 0.4283, 0.04119, 0.42766, -0.25576, -0.49808, 0.02775, -0.03382, -9.01844, 152.47687, 118.51897)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-21" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-22"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_22"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.03071, 0.21811, -0.74825, -0.16449, 0.73378, 0.20714, 0.76184, 0.14964, 0.07489, -17.25, 156.45292, 124.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-22" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-23"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_23"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.55497, 0.14509, -0.08578, -0.16055, 0.5449, -0.11705, 0.05131, 0.13575, 0.56155, -18.07203, 156.63649, 124.14952)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-23" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-24"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_24"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20867, 0.14322, 0.57693, 0.11909, 0.58897, -0.18928, -0.58238, 0.17176, 0.16801, -16.92292, 155.93666, 125.46608)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-24" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-25"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_25"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39061, 0.14937, 0.23561, 0.18075, 0.44431, 0.01797, -0.2125, 0.10335, -0.41781, -18.71506, 157.02919, 123.24166)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-25" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-26"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_26"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.42991, 0.3931, 0.5187, -0.22534, 0.6731, -0.32335, -0.61057, 0.02836, 0.48456, -9.5, 153.69654, 105.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-26" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-27"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_27"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.317, 0.29092, 0.38894, 0.20742, 0.50105, -0.20572, -0.43919, 0.02666, -0.37789, -9.03486, 153.38511, 106.08184)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-27" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-28"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_28"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.48365, 0.30918, -0.25958, 0.25667, 0.54818, 0.1747, 0.31161, 0.02836, -0.5468, -6.78851, 152.13628, 105.38074)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-28" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-29"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_29"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.12167, 0.24328, -0.39549, -0.09785, 0.41309, 0.22401, 0.4539, 0.02383, 0.15431, -10.03881, 153.9522, 106.56121)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-29" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-30"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_30"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43319, 0.24484, 0.04901, -0.24108, 0.43567, -0.04556, -0.06502, 0.01584, 0.4955, -8.47379, 153.17837, 103.57497)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-30" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-31"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_31"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.17785, 0.24951, 0.36948, -0.08917, 0.40966, -0.23372, -0.43683, 0.01796, 0.19814, -14.63807, 156.74989, 105.53905)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-31" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-32"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_32"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.60346, 0.27458, -0.4109, -0.19486, 0.72819, 0.20043, 0.45416, -0.05241, 0.63197, -11.5, 154.08518, 81.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-32" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-33"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_33"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.38983, 0.19021, 0.38504, -0.16223, 0.5467, -0.10582, -0.39764, -0.03658, 0.42065, -11.35475, 153.97023, 79.99234)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-33" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-34"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_34"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.33039, 0.2316, 0.48385, 0.06663, 0.58157, -0.23288, -0.53226, -0.07095, -0.32949, -13.3477, 154.77265, 80.72098)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-34" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-35"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_35"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.42794, 0.1274, -0.17617, 0.12652, 0.46224, 0.02693, 0.1768, -0.02243, -0.44569, -10.49822, 153.70406, 79.87698)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-35" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-36"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_36"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.172, 0.08984, 0.75548, -0.1675, 0.75107, -0.12745, -0.74213, -0.19034, -0.14633, -23.0, 154.92803, 66.0)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-36" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-37"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_37"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57741, 0.05231, -0.01622, 0.05464, 0.56185, -0.13317, 0.0037, -0.13411, -0.56427, -23.92582, 154.90026, 65.43923)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-37" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-38" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-38"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_38"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.09787, 0.07431, -0.6179, 0.19064, 0.599, 0.04184, 0.59243, -0.18048, -0.11554, -23.70789, 155.30782, 66.99181)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-38" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-39" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-39"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_39"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44842, 0.03256, -0.16809, 0.00889, 0.46618, 0.11401, 0.17099, -0.10963, 0.43491, -23.85143, 154.63462, 64.3292)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-39" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-40" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-40"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_40"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.25291, 0.07989, 0.42386, -0.14753, 0.47773, -0.00201, -0.40531, -0.12405, 0.26521, -22.01596, 155.10888, 67.15727)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-40" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-41" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-41"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_41"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40021, 0.00746, -0.66946, 0.30129, 0.69852, -0.17233, 0.59788, -0.34701, -0.36128, -37.5, 155.46395, 63.75)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-41" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-feather-grass-1-42" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-feather-grass-1-42"
+node_name = "Authored_pinebrow_watchers_rest_feather_grass_1_42"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43466, 0.02428, -0.38326, 0.16334, 0.51218, 0.21769, 0.34756, -0.27107, 0.37699, -38.45997, 156.30774, 65.31703)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-feather-grass-1-42" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-1-43" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-1-43"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_1_43"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49973, 0.02189, 0.383, -0.18608, 0.56385, 0.21057, -0.33548, -0.28016, 0.45373, -37.14294, 156.01903, 64.86617)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-1-43" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="pinebrow-watchers-rest-heather-clump-2-44" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-heather-clump-2-44"
+node_name = "Authored_pinebrow_watchers_rest_heather_clump_2_44"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.21271, 0.00985, 0.43019, -0.20844, 0.41746, -0.11262, -0.37644, -0.23671, -0.18071, -40.0412, 156.08464, 64.80506)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-heather-clump-2-44" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="pinebrow-watchers-rest-tussock-grass-1-45" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "pinebrow-watchers-rest-tussock-grass-1-45"
+node_name = "Authored_pinebrow_watchers_rest_tussock_grass_1_45"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "watchers-rest"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.48262, 0.00541, -0.13059, 0.06115, 0.45087, -0.20732, 0.11551, -0.21608, -0.43585, -36.69232, 155.21454, 63.22698)
+
+[node name="Content" parent="AuthoredAssets/pinebrow-watchers-rest-tussock-grass-1-45" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 

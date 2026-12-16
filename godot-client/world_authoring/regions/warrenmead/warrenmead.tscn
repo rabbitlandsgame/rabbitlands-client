@@ -220,6 +220,11 @@
 [ext_resource type="Texture2D" path="res://world_authoring/regions/sw_isle/assets/textures/warrenmead-painted-chalk-turf.png" id="aa_tex_chalk"]
 
 
+[ext_resource type="Shader" path="res://src/dev/map_authoring_pilot/style/worn_path.gdshader" id="trail_ext00"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb" id="trail_ext01"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb" id="trail_ext02"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-lantern-post-1.glb" id="trail_ext03"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -850,6 +855,41 @@ script = ExtResource("s1_surface")
 texture_preset = "Custom"
 source_material = SubResource("aa_mat_chalk_29")
 
+[sub_resource type="ShaderMaterial" id="trail_material"]
+render_priority = 1
+shader = ExtResource("trail_ext00")
+shader_parameter/ground_albedo = ExtResource("s0_13_gptof")
+shader_parameter/ground_normal = ExtResource("s0_ground_normal")
+shader_parameter/ground_orm = ExtResource("s0_12_y6v6c")
+shader_parameter/worn_tint = Color(0.6, 0.48, 0.31, 1)
+shader_parameter/texture_scale = 1.0
+shader_parameter/roughness_multiplier = 1.0
+shader_parameter/normal_strength = 0.72
+shader_parameter/edge_feather = 0.45
+
+[sub_resource type="Resource" id="trail_earth"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+material_mode = 1
+texture_preset = "Worn earth"
+source_material = SubResource("trail_material")
+
+[sub_resource type="Curve3D" id="trail_warren_trace"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -31.0, 135.31723, 69.0, 0, 0, 0, 0, 0, 0, -29.7876, 135.56898, 68.68633, 0, 0, 0, 0, 0, 0, -28.58414, 135.77363, 68.35399, 0, 0, 0, 0, 0, 0, -27.39856, 135.92855, 67.98431, 0, 0, 0, 0, 0, 0, -26.23979, 136.04639, 67.55863, 0, 0, 0, 0, 0, 0, -25.11676, 136.11184, 67.05828, 0, 0, 0, 0, 0, 0, -24.03504, 136.18862, 66.47135, 0, 0, 0, 0, 0, 0, -22.98148, 136.26265, 65.82324, 0, 0, 0, 0, 0, 0, -21.93658, 136.31689, 65.15212, 0, 0, 0, 0, 0, 0, -20.88079, 136.35961, 64.49619, 0, 0, 0, 0, 0, 0, -19.79462, 136.32873, 63.89352, 0, 0, 0, 0, 0, 0, -18.67048, 136.32366, 63.3604, 0, 0, 0, 0, 0, 0, -17.52831, 136.30644, 62.86246, 0, 0, 0, 0, 0, 0, -16.39193, 136.29416, 62.35816, 0, 0, 0, 0, 0, 0, -15.28519, 136.27239, 61.80598, 0, 0, 0, 0, 0, 0, -14.23192, 136.23871, 61.16439, 0, 0, 0, 0, 0, 0, -13.25512, 136.18347, 60.3965, 0, 0, 0, 0, 0, 0, -12.37092, 136.08048, 59.5032, 0, 0, 0, 0, 0, 0, -11.59211, 135.95074, 58.50379, 0, 0, 0, 0, 0, 0, -10.93147, 135.7939, 57.41768, 0, 0, 0, 0, 0, 0, -10.40178, 135.61324, 56.26428, 0, 0, 0, 0, 0, 0, -10.0158, 135.44376, 55.063, 0, 0, 0, 0, 0, 0, -9.77432, 135.26451, 53.83283, 0, 0, 0, 0, 0, 0, -9.62209, 135.0969, 52.59074, 0, 0, 0, 0, 0, 0, -9.48755, 134.89879, 51.35311, 0, 0, 0, 0, 0, 0, -9.2991, 134.67846, 50.13633, 0, 0, 0, 0, 0, 0, -8.98517, 134.46828, 48.95677, 0, 0, 0, 0, 0, 0, -8.49258, 134.28921, 47.83001, 0, 0, 0, 0, 0, 0, -7.83399, 134.20972, 46.76867, 0, 0, 0, 0, 0, 0, -7.03679, 134.16842, 45.78469, 0, 0, 0, 0, 0, 0, -6.12835, 134.11511, 44.89004, 0, 0, 0, 0, 0, 0, -5.13603, 134.07451, 44.09668, 0, 0, 0, 0, 0, 0, -4.08538, 134.03319, 43.41284, 0, 0, 0, 0, 0, 0, -2.99097, 134.02399, 42.82438, 0, 0, 0, 0, 0, 0, -1.86331, 134.0537, 42.30893, 0, 0, 0, 0, 0, 0, -0.71291, 134.06317, 41.8441, 0, 0, 0, 0, 0, 0, 0.44973, 134.03897, 41.4075, 0, 0, 0, 0, 0, 0, 1.61411, 133.98576, 40.97675, 0, 0, 0, 0, 0, 0, 2.76971, 133.9145, 40.52945, 0, 0, 0, 0, 0, 0, 3.90603, 133.8515, 40.0432, 0, 0, 0, 0, 0, 0, 5.01383, 133.79359, 39.49886, 0, 0, 0, 0, 0, 0, 6.09047, 133.82882, 38.89387, 0, 0, 0, 0, 0, 0, 7.13539, 133.856, 38.23104, 0, 0, 0, 0, 0, 0, 8.14805, 133.8695, 37.51315, 0, 0, 0, 0, 0, 0, 9.12789, 133.83657, 36.74301, 0, 0, 0, 0, 0, 0, 10.07436, 133.74048, 35.92341, 0, 0, 0, 0, 0, 0, 10.98692, 133.67596, 35.05714, 0, 0, 0, 0, 0, 0, 11.86503, 133.59505, 34.147, 0, 0, 0, 0, 0, 0, 12.71039, 133.47986, 33.19877, 0, 0, 0, 0, 0, 0, 13.53942, 133.32531, 32.2375, 0, 0, 0, 0, 0, 0, 14.37435, 133.17895, 31.29588, 0, 0, 0, 0, 0, 0, 15.23741, 133.08018, 30.40664, 0, 0, 0, 0, 0, 0, 16.15087, 133.05512, 29.6025, 0, 0, 0, 0, 0, 0, 17.13693, 133.07995, 28.91614, 0, 0, 0, 0, 0, 0, 18.20629, 133.06535, 28.36083, 0, 0, 0, 0, 0, 0, 19.33851, 133.04337, 27.89754, 0, 0, 0, 0, 0, 0, 20.50797, 132.97867, 27.47851, 0, 0, 0, 0, 0, 0, 21.68906, 132.92244, 27.05599, 0, 0, 0, 0, 0, 0, 22.85618, 132.88276, 26.58223, 0, 0, 0, 0, 0, 0, 23.9837, 132.84694, 26.00949, 0, 0, 0, 0, 0, 0, 25.04644, 132.76084, 25.30065, 0, 0, 0, 0, 0, 0, 26.02101, 132.64435, 24.46315, 0, 0, 0, 0, 0, 0, 26.8845, 132.50824, 23.5161, 0, 0, 0, 0, 0, 0, 27.614, 132.33933, 22.47856, 0, 0, 0, 0, 0, 0, 28.18658, 132.19813, 21.36963, 0, 0, 0, 0, 0, 0, 28.57947, 132.05734, 20.20836, 0, 0, 0, 0, 0, 0, 28.7889, 131.95152, 19.01008, 0, 0, 0, 0, 0, 0, 28.84811, 131.8659, 17.78288, 0, 0, 0, 0, 0, 0, 28.79466, 131.83577, 16.53397, 0, 0, 0, 0, 0, 0, 28.66611, 131.81671, 15.2706, 0, 0, 0, 0, 0, 0, 28.5, 131.80415, 14.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 71
+
+[sub_resource type="Curve3D" id="trail_meadow_fork"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -10.0, 135.43481, 55.0, 0, 0, 0, 0, 0, 0, -9.33208, 135.71351, 56.05493, 0, 0, 0, 0, 0, 0, -8.63599, 136.00405, 57.08348, 0, 0, 0, 0, 0, 0, -7.88354, 136.28924, 58.05925, 0, 0, 0, 0, 0, 0, -7.04654, 136.55432, 58.95586, 0, 0, 0, 0, 0, 0, -6.10336, 136.86555, 59.75008, 0, 0, 0, 0, 0, 0, -5.06283, 137.18409, 60.43339, 0, 0, 0, 0, 0, 0, -3.94273, 137.4694, 61.0016, 0, 0, 0, 0, 0, 0, -2.76083, 137.70743, 61.45051, 0, 0, 0, 0, 0, 0, -1.5349, 137.83125, 61.77591, 0, 0, 0, 0, 0, 0, -0.28271, 137.90022, 61.97361, 0, 0, 0, 0, 0, 0, 0.97889, 137.92795, 62.04338, 0, 0, 0, 0, 0, 0, 2.24041, 137.9756, 62.01671, 0, 0, 0, 0, 0, 0, 3.4959, 137.99586, 61.94029, 0, 0, 0, 0, 0, 0, 4.73943, 137.98678, 61.86094, 0, 0, 0, 0, 0, 0, 5.96508, 137.95126, 61.82544, 0, 0, 0, 0, 0, 0, 7.16691, 137.93478, 61.88061, 0, 0, 0, 0, 0, 0, 8.33906, 138.00464, 62.07287, 0, 0, 0, 0, 0, 0, 9.48168, 138.12245, 62.41827, 0, 0, 0, 0, 0, 0, 10.60532, 138.2685, 62.88022, 0, 0, 0, 0, 0, 0, 11.72154, 138.40615, 63.4169, 0, 0, 0, 0, 0, 0, 12.84192, 138.54897, 63.98649, 0, 0, 0, 0, 0, 0, 13.97803, 138.65438, 64.54718, 0, 0, 0, 0, 0, 0, 15.14144, 138.7431, 65.05715, 0, 0, 0, 0, 0, 0, 16.33858, 138.79869, 65.48294, 0, 0, 0, 0, 0, 0, 17.5615, 138.84884, 65.81452, 0, 0, 0, 0, 0, 0, 18.79972, 138.89163, 66.04593, 0, 0, 0, 0, 0, 0, 20.04278, 138.94409, 66.17118, 0, 0, 0, 0, 0, 0, 21.28022, 138.96646, 66.18433, 0, 0, 0, 0, 0, 0, 22.50157, 138.94307, 66.0794, 0, 0, 0, 0, 0, 0, 23.69688, 138.85402, 65.85127, 0, 0, 0, 0, 0, 0, 24.8644, 138.71257, 65.50821, 0, 0, 0, 0, 0, 0, 26.00891, 138.54577, 65.06915, 0, 0, 0, 0, 0, 0, 27.13536, 138.36535, 64.55335, 0, 0, 0, 0, 0, 0, 28.24874, 138.17713, 63.98006, 0, 0, 0, 0, 0, 0, 29.35399, 137.99521, 63.3685, 0, 0, 0, 0, 0, 0, 30.45609, 137.79887, 62.73803, 0, 0, 0, 0, 0, 0, 31.5601, 137.59057, 62.11116, 0, 0, 0, 0, 0, 0, 32.67123, 137.38777, 61.51439, 0, 0, 0, 0, 0, 0, 33.79467, 137.23261, 60.97448, 0, 0, 0, 0, 0, 0, 34.93563, 137.11147, 60.5182, 0, 0, 0, 0, 0, 0, 36.09931, 137.05006, 60.1723, 0, 0, 0, 0, 0, 0, 37.29089, 137.01966, 59.96336, 0, 0, 0, 0, 0, 0, 38.51087, 137.02122, 59.89463, 0, 0, 0, 0, 0, 0, 39.75052, 137.01965, 59.92304, 0, 0, 0, 0, 0, 0, 41.0, 137.011, 60.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 46
+
 [node name="warrenmead" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "warrenmead"
@@ -984,6 +1024,32 @@ enabled = true
 [node name="Roads" type="Node3D" parent="."]
 
 
+[node name="warrenmead--warren-trace" type="Path3D" parent="Roads"]
+curve = SubResource("trail_warren_trace")
+script = ExtResource("s0_15_tch1l")
+path_id = "warrenmead--warren-trace"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 3.401
+point_widths = PackedFloat32Array(0.51, 1.747, 2.476, 3.067, 3.197, 3.401, 3.525, 3.437, 3.2, 2.998, 3.024, 3.262, 3.5, 3.568, 3.515, 3.514, 3.629, 3.717, 3.608, 3.32, 3.071, 3.046, 3.203, 3.342, 3.349, 3.322, 3.423, 3.651, 3.813, 3.735, 3.468, 3.238, 3.194, 3.265, 3.273, 3.175, 3.119, 3.264, 3.557, 3.774, 3.751, 3.563, 3.417, 3.411, 3.432, 3.324, 3.111, 2.993, 3.119, 3.407, 3.622, 3.636, 3.545, 3.528, 3.611, 3.634, 3.462, 3.172, 2.996, 3.067, 3.283, 3.429, 3.43, 3.413, 3.522, 3.623, 3.467, 3.064, 2.194, 1.487, 0.472)
+surface = SubResource("trail_earth")
+
+[node name="warrenmead--meadow-fork" type="Path3D" parent="Roads"]
+curve = SubResource("trail_meadow_fork")
+script = ExtResource("s0_15_tch1l")
+path_id = "warrenmead--meadow-fork"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.4825
+point_widths = PackedFloat32Array(2.5, 2.7, 2.752, 2.662, 2.568, 2.563, 2.592, 2.531, 2.359, 2.207, 2.219, 2.39, 2.568, 2.624, 2.587, 2.581, 2.662, 2.733, 2.664, 2.458, 2.267, 2.235, 2.344, 2.452, 2.465, 2.442, 2.504, 2.666, 2.798, 2.762, 2.575, 2.394, 2.346, 2.394, 2.412, 2.345, 2.292, 2.375, 2.584, 2.761, 2.701, 2.418, 2.132, 1.653, 1.2, 0.37)
+surface = SubResource("trail_earth")
+
 [node name="Rivers" type="Node3D" parent="."]
 
 
@@ -995,6 +1061,1281 @@ enabled = true
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-01"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_01"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.64238, 0, 1.37759, 0, 1.52, 0, -1.37759, 0, 0.64238, -24.0, 134.30461, 60.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-01" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-burrow-hollow-warren-mound-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-warren-mound-1-02"
+node_name = "Authored_warrenmead_burrow_hollow_warren_mound_1_02"
+catalog_asset_id = "lf_biomes:kit-warren-mound-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.96788, 0, -0.35228, 0, 1.03, 0, 0.35228, 0, 0.96788, -21.0, 134.59283, 59.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-warren-mound-1-02" instance=ExtResource("lv_warren_mound_1")]
+metadata/map_asset_id = "lf_biomes:kit-warren-mound-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-1.glb"
+
+[node name="warrenmead-burrow-hollow-warren-mound-2-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-warren-mound-2-03"
+node_name = "Authored_warrenmead_burrow_hollow_warren_mound_2_03"
+catalog_asset_id = "lf_biomes:kit-warren-mound-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.73231, 0, 0.23794, 0, 0.77, 0, -0.23794, 0, 0.73231, -27.0, 134.40096, 62.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-warren-mound-2-03" instance=ExtResource("lv_warren_mound_2")]
+metadata/map_asset_id = "lf_biomes:kit-warren-mound-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-2.glb"
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-04"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_04"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.4806, 0, 1.13222, 0, 1.23, 0, -1.13222, 0, -0.4806, -11.0, 137.19005, 65.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-04" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-burrow-hollow-warren-mound-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-warren-mound-1-05"
+node_name = "Authored_warrenmead_burrow_hollow_warren_mound_1_05"
+catalog_asset_id = "lf_biomes:kit-warren-mound-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.80369, 0, 0.27673, 0, 0.85, 0, -0.27673, 0, -0.80369, -8.5, 137.09639, 64.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-warren-mound-1-05" instance=ExtResource("lv_warren_mound_1")]
+metadata/map_asset_id = "lf_biomes:kit-warren-mound-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-1.glb"
+
+[node name="warrenmead-burrow-hollow-gorse-bush-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-gorse-bush-1-06"
+node_name = "Authored_warrenmead_burrow_hollow_gorse_bush_1_06"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.99992, -0.14293, 0.40967, 0.05159, 1.06103, 0.24426, -0.43081, -0.20469, 0.98011, -8.0, 136.92934, 62.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-gorse-bush-1-06" instance=ExtResource("lv_gorse_bush_1")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="warrenmead-burrow-hollow-shrine-cairn-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-shrine-cairn-1-07"
+node_name = "Authored_warrenmead_burrow_hollow_shrine_cairn_1_07"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.15843, 0, 1.29031, 0, 1.3, 0, -1.29031, 0, 0.15843, -13.8, 134.52699, 54.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-shrine-cairn-1-07" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb"
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-08"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_08"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.92691, 0, 0.77777, 0, 1.21, 0, -0.77777, 0, -0.92691, -16.0, 133.96962, 52.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-08" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-burrow-hollow-warren-mound-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-warren-mound-1-09"
+node_name = "Authored_warrenmead_burrow_hollow_warren_mound_1_09"
+catalog_asset_id = "lf_biomes:kit-warren-mound-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.70064, 0, -0.83499, 0, 1.09, 0, 0.83499, 0, 0.70064, -6.0, 135.23717, 54.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-warren-mound-1-09" instance=ExtResource("lv_warren_mound_1")]
+metadata/map_asset_id = "lf_biomes:kit-warren-mound-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-1.glb"
+
+[node name="warrenmead-burrow-hollow-forest-shrine-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-forest-shrine-1-10"
+node_name = "Authored_warrenmead_burrow_hollow_forest_shrine_1_10"
+catalog_asset_id = "lf_biomes:kit-forest-shrine-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.40463, 0, 0.12289, 0, 1.41, 0, -0.12289, 0, 1.40463, 41.0, 136.09639, 56.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-forest-shrine-1-10" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "lf_biomes:kit-forest-shrine-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-forest-shrine-1.glb"
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-11"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_11"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-1.11251, 0, 0.59153, 0, 1.26, 0, -0.59153, 0, -1.11251, 37.0, 135.91698, 56.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-11" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-12"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_12"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.97717, 0, -0.58714, 0, 1.14, 0, 0.58714, 0, 0.97717, 44.0, 135.95163, 56.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-12" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-13"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_13"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.10851, 0, 0.64, 0, 1.28, 0, -0.64, 0, 1.10851, 8.0, 132.95854, 31.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-13" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-burrow-hollow-warren-mound-2-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-warren-mound-2-14"
+node_name = "Authored_warrenmead_burrow_hollow_warren_mound_2_14"
+catalog_asset_id = "lf_biomes:kit-warren-mound-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.13462, 0, -0.39068, 0, 1.2, 0, 0.39068, 0, 1.13462, 13.75, 133.88919, 37.75)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-warren-mound-2-14" instance=ExtResource("lv_warren_mound_2")]
+metadata/map_asset_id = "lf_biomes:kit-warren-mound-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-warren-mound-2.glb"
+
+[node name="warrenmead-burrow-hollow-lantern-post-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-lantern-post-1-15"
+node_name = "Authored_warrenmead_burrow_hollow_lantern_post_1_15"
+catalog_asset_id = "tollholms:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.71242, 0, 0.59779, 0, 0.93, 0, -0.59779, 0, -0.71242, 25.2, 132.16992, 19.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-lantern-post-1-15" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "tollholms:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="warrenmead-burrow-hollow-windbent-pine-tree-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-burrow-hollow-windbent-pine-tree-1-16"
+node_name = "Authored_warrenmead_burrow_hollow_windbent_pine_tree_1_16"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "burrow-hollow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.96677, 0, -0.60411, 0, 1.14, 0, 0.60411, 0, 0.96677, 33.8, 131.48915, 17.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-burrow-hollow-windbent-pine-tree-1-16" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-17"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_17"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77402, -0.09561, -0.01212, 0.09561, 0.74943, 0.19393, -0.01212, -0.19393, 0.75541, -19.75, 135.43114, 60.5)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-17" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-18"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_18"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.1178, -0.06066, 0.56466, -0.13369, 0.55751, 0.08778, -0.55195, -0.14799, 0.09925, -19.04, 135.26742, 59.5)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-18" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-19"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_19"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57738, -0.07026, 0.24206, -0.11897, 0.60936, -0.10691, -0.22221, -0.14369, -0.57173, -19.48, 134.8508, 58.13)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-19" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-20"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_20"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26468, -0.03863, -0.39856, 0.07951, 0.46318, -0.0977, 0.39246, -0.11989, -0.24901, -18.13, 135.51882, 60.14)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-20" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-21"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_21"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.34729, -0.08476, -0.34958, 0.14294, 0.47843, 0.02601, 0.33009, -0.11801, 0.35653, -21.75, 135.14886, 60.49)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-21" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-22"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_22"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55272, -0.12955, 0.5349, -0.20953, 0.75053, -0.03474, -0.50892, -0.1683, -0.56664, -24.0, 135.09584, 62.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-22" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-23"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_23"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46908, -0.09365, -0.32801, -0.00178, 0.55838, -0.15689, 0.34111, -0.12588, -0.45188, -24.82956, 134.84194, 61.46898)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-23" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-24"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_24"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.25364, -0.10187, -0.56762, 0.15341, 0.60967, -0.04086, 0.5559, -0.12177, 0.27026, -25.18529, 134.95482, 62.28265)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-24" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-25"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_25"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46107, -0.08237, 0.10504, 0.05336, 0.45995, 0.12648, -0.12236, -0.10981, 0.45097, -22.5442, 135.05465, 60.681)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-25" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-26"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_26"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.01486, -0.10087, 0.48949, -0.10973, 0.47842, 0.09526, -0.48758, -0.10459, -0.03635, -24.01844, 135.43731, 63.51897)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-26" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-27"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_27"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.0498, -0.03805, -0.77748, 0.18633, 0.757, -0.02511, 0.75578, -0.18413, 0.05742, -11.0, 136.92807, 63.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-27" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-28"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_28"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57464, -0.02665, -0.07399, 0.04421, 0.56075, 0.14142, 0.06504, -0.14576, 0.55761, -12.07203, 136.92251, 63.14952)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-28" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-29"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_29"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19756, -0.02607, 0.59765, -0.1372, 0.61065, 0.07199, -0.58227, -0.15273, 0.18582, -10.42292, 137.13363, 63.71608)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-29" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-30"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_30"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41721, -0.0287, 0.23561, -0.08564, 0.46259, -0.09529, -0.22136, -0.12486, -0.40719, -12.71506, 136.78637, 62.74166)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-30" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-31"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_31"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.3231, -0.02454, -0.38079, 0.06875, 0.48706, -0.08972, 0.37534, -0.11034, -0.31136, -9.50627, 137.02236, 63.02635)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-31" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-32"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_32"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49466, -0.06908, 0.59912, -0.08437, 0.75932, 0.15721, -0.59716, -0.16451, 0.47407, -14.5, 134.97013, 55.5)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-32" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-33"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_33"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.36705, -0.05418, 0.4458, -0.12198, 0.56615, -0.03162, -0.4322, -0.11377, -0.36968, -14.03486, 135.19565, 56.33184)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-33" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-34"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_34"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55093, -0.07311, -0.29671, -0.00142, 0.61231, -0.14823, 0.30558, -0.12895, -0.53562, -12.78851, 135.06024, 55.13074)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-34" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-35"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_35"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14282, -0.05427, -0.45504, 0.09639, 0.46952, -0.02574, 0.44801, -0.08371, 0.1506, -15.03881, 135.14383, 56.56121)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-35" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-36"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_36"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49121, -0.07578, 0.05446, 0.06597, 0.48837, 0.08448, -0.066, -0.07581, 0.48979, -12.72379, 134.69409, 53.07497)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-36" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-37"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_37"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77241, -0.02033, -0.10665, -0.00022, 0.76649, -0.14455, 0.10858, -0.14312, -0.75903, -7.25, 135.17973, 52.5)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-37" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-38" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-38"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_38"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.03073, -0.00387, -0.57917, 0.11194, 0.56901, -0.00974, 0.56827, -0.11229, -0.0294, -6.43982, 135.14767, 52.21823)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-38" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-39" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-39"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_39"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61089, -0.0116, -0.15356, 0.04265, 0.61638, 0.12313, 0.14797, -0.12979, 0.59846, -7.16525, 135.0069, 51.57836)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-39" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-40" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-40"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_40"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20507, -0.0296, 0.43298, -0.07096, 0.47015, 0.06575, -0.42815, -0.0921, 0.19648, -7.63807, 135.55523, 54.53905)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-40" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-41" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-41"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_41"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63629, -0.03746, -0.44959, 0.10933, 0.76694, 0.09083, 0.4377, -0.13712, 0.63089, -6.0, 133.24913, 39.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-41" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-42" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-42"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_42"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41815, -0.01783, 0.40153, -0.06043, 0.57005, 0.08824, -0.39736, -0.10545, 0.40913, -5.60475, 133.09028, 37.99234)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-42" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-43" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-43"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_43"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.34014, -0.03625, 0.52905, -0.10289, 0.62109, -0.0236, -0.52021, -0.09914, -0.34125, -7.0977, 133.1149, 38.47098)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-43" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-44" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-44"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_44"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44507, -0.03391, -0.17652, 0.00075, 0.47103, -0.09236, 0.17974, -0.08592, -0.4367, -4.49822, 133.12931, 37.87698)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-44" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-45" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-45"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_45"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09236, -0.0394, -0.48981, 0.07685, 0.49342, -0.02519, 0.48535, -0.07063, 0.0972, -6.97318, 133.3984, 40.16642)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-45" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-46" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-46"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_46"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16232, 0.00218, 0.76292, -0.10374, 0.77269, -0.02428, -0.75584, -0.10652, -0.16051, 11.0, 133.14165, 31.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-46" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-47" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-47"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_47"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57991, 0.00224, -0.01025, 0.00339, 0.57623, -0.06591, 0.00993, -0.06596, -0.57615, 10.07418, 133.07694, 30.43923)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-47" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-48" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-48"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_48"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.11061, -0.02212, -0.61982, 0.0689, 0.62526, -0.03462, 0.61637, -0.07386, -0.10736, 10.29211, 133.26009, 31.99181)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-48" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-49" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-49"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_49"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44816, 0.01166, -0.17151, 0.00351, 0.47817, 0.0417, 0.17187, -0.04019, 0.44637, 10.14857, 132.97366, 29.3292)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-49" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-50" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-50"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_50"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26538, -0.00865, 0.42367, -0.04858, 0.49598, 0.04055, -0.42097, -0.06268, 0.26241, 10.98404, 133.31067, 32.15727)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-50" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-51" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-51"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_51"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39915, 0.03421, -0.66926, 0.11707, 0.77056, -0.03043, 0.65983, -0.11602, -0.39945, 16.0, 133.8362, 36.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-51" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-52" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-52"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_52"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43176, 0.03059, -0.38607, 0.0278, 0.57425, 0.07659, 0.38628, -0.07552, 0.42601, 15.54003, 133.97306, 36.81703)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-52" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-53" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-53"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_53"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49995, 0.04844, 0.38027, -0.08269, 0.62386, 0.02925, -0.37432, -0.07313, 0.50143, 16.85706, 133.90642, 36.86617)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-53" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-54" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-54"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_54"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.20977, -0.00912, 0.43164, -0.06798, 0.4746, -0.02301, -0.42635, -0.07119, -0.2087, 14.7088, 133.89313, 36.05506)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-54" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-55" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-55"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_55"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.47994, 0.04552, -0.13261, 0.06579, 0.49073, -0.06965, 0.12381, -0.08431, -0.47704, 17.30768, 133.63602, 35.22698)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-55" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-56" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-56"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_56"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.74946, -0.02368, 0.21483, 0.0215, 0.77963, 0.01093, -0.21506, -0.00458, 0.74975, 23.0, 132.13204, 20.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-56" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-57" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-57"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_57"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.04999, -0.01984, 0.5775, -0.03291, 0.57881, 0.01703, -0.5769, -0.0313, -0.05101, 23.68447, 132.20679, 20.83851)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-57" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-58" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-58"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_58"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.62644, -0.01282, 0.06568, -0.01109, 0.62967, 0.0171, -0.06599, 0.01585, -0.62633, 23.99924, 132.18612, 19.30263)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-58" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-59" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-59"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_59"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.14098, -0.01821, -0.45847, 0.03355, 0.47793, -0.0293, 0.4576, -0.04065, -0.1391, 23.24253, 132.24894, 21.85948)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-59" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-60" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-60"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_60"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44125, -0.02104, -0.23421, 0.01049, 0.49926, -0.02507, 0.23492, 0.01721, 0.44104, 22.46049, 132.17687, 18.57995)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-60" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-61" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-61"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_61"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.69382, 0.04562, 0.35345, 0.03973, 0.77866, -0.02252, -0.35416, -0.00202, -0.69496, 32.75, 131.60175, 16.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-61" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-62" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-62"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_62"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.35591, 0.04655, -0.45559, 0.02913, 0.57813, 0.03631, 0.45703, -0.0006, -0.3571, 33.94265, 131.52268, 15.468)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-62" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-63" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-63"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_63"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41293, 0.02791, -0.47498, -0.01735, 0.62938, 0.0219, 0.47548, -0.00127, 0.4133, 32.48261, 131.61975, 14.89677)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-63" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-64" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-64"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_64"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41411, 0.03916, 0.23954, -0.03864, 0.47831, -0.01138, -0.23962, -0.00947, 0.4158, 34.87365, 131.45618, 16.07705)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-64" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-65" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-65"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_65"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16268, 0.02581, 0.47209, 0.00387, 0.49931, -0.02596, -0.47278, -0.00479, -0.16266, 31.50892, 131.67986, 16.2903)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-65" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-66" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-66"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_66"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26719, 0.005, -0.73279, 0.12798, 0.76768, 0.0519, 0.72155, -0.13801, 0.26215, 40.0, 136.61959, 58.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-66" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-67" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-67"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_67"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57291, -0.00705, 0.09011, -0.00901, 0.5709, 0.10196, -0.08993, -0.10211, 0.56381, 39.63596, 136.44864, 56.98065)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-67" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-68" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-68"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_68"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.02315, -0.01207, 0.62946, -0.12024, 0.6182, 0.01628, -0.61799, -0.12074, 0.02041, 38.82489, 136.68959, 58.32235)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-68" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-69" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-69"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_69"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46725, -0.01307, 0.1091, -0.0323, 0.47187, -0.0818, -0.10503, -0.08697, -0.46022, 39.39438, 136.30094, 56.16671)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-69" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-70" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-70"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_70"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.20283, 0.00622, -0.45697, 0.08593, 0.49156, -0.03145, 0.44886, -0.09129, -0.20047, 40.28264, 136.81957, 59.01873)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-70" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-71" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-71"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_71"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.30587, -0.01156, 0.71743, -0.14667, 0.76242, 0.07482, -0.70238, -0.16425, 0.2968, 10.0, 138.67122, 65.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-71" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-4-72" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-4-72"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_4_72"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.4803, -0.00819, 0.32503, -0.07619, 0.5665, -0.09832, -0.31608, -0.12412, -0.4702, 8.93361, 138.70474, 65.18548)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-4-72" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-1-73" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-1-73"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_1_73"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44606, -0.00762, -0.44483, 0.09452, 0.6139, -0.1053, 0.43474, -0.1413, -0.43352, 10.11792, 138.94492, 66.2128)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-1-73" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-drifts-feather-grass-2-74" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-feather-grass-2-74"
+node_name = "Authored_warrenmead_warren_drifts_feather_grass_2_74"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26782, -0.00629, -0.39829, 0.08934, 0.46866, 0.05267, 0.38819, -0.10351, 0.26267, 8.26041, 138.50614, 64.29976)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-feather-grass-2-74" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-drifts-flower-meadow-3-75" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-drifts-flower-meadow-3-75"
+node_name = "Authored_warrenmead_warren_drifts_flower_meadow_3_75"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-drifts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4606, -0.0113, 0.19423, -0.03007, 0.48902, 0.09977, -0.19222, -0.10359, 0.4498, 11.50218, 138.75844, 65.22597)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-drifts-flower-meadow-3-75" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 

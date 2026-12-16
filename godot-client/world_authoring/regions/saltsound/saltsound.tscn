@@ -330,6 +330,9 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb" id="nm_kit_barrens_standing_stone_1"]
 
 
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb" id="trail_ext00"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb" id="trail_ext01"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -2964,6 +2967,550 @@ enabled = true
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="saltsound-prospectors-way-barrens-standing-stone-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-barrens-standing-stone-1-01"
+node_name = "Authored_saltsound_prospectors_way_barrens_standing_stone_1_01"
+catalog_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4353, 0, 0.9335, 0, 1.03, 0, -0.9335, 0, 0.4353, -443.0, 4.16445, 92.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-barrens-standing-stone-1-01" instance=ExtResource("nm_kit_barrens_standing_stone_1")]
+metadata/map_asset_id = "sw_isle:kit-barrens-standing-stone-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-barrens-standing-stone-1.glb"
+
+[node name="saltsound-prospectors-way-cairn-tower-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-cairn-tower-1-02"
+node_name = "Authored_saltsound_prospectors_way_cairn_tower_1_02"
+catalog_asset_id = "lf_biomes:kit-cairn-tower-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.74543, 0, -0.52195, 0, 0.91, 0, 0.52195, 0, 0.74543, -445.0, 3.82363, 97.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-cairn-tower-1-02" instance=ExtResource("lvx125")]
+metadata/map_asset_id = "lf_biomes:kit-cairn-tower-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+
+[node name="saltsound-prospectors-way-ore-cart-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ore-cart-1-03"
+node_name = "Authored_saltsound_prospectors_way_ore_cart_1_03"
+catalog_asset_id = "lf_biomes:kit-ore-cart-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ore-cart-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-1.12225, 0, 0.36464, 0, 1.18, 0, -0.36464, 0, -1.12225, -441.0, 3.86238, 96.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ore-cart-1-03" instance=ExtResource("a3_ore_cart_1")]
+metadata/map_asset_id = "lf_biomes:kit-ore-cart-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ore-cart-1.glb"
+
+[node name="saltsound-prospectors-way-crate-stack-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-crate-stack-1-04"
+node_name = "Authored_saltsound_prospectors_way_crate_stack_1_04"
+catalog_asset_id = "tollholms:kit-crate-stack-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.79874, 0, 0.29072, 0, 0.85, 0, -0.29072, 0, 0.79874, -438.5, 4.043, 94.75)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-crate-stack-1-04" instance=ExtResource("trail_ext00")]
+metadata/map_asset_id = "tollholms:kit-crate-stack-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb"
+
+[node name="saltsound-prospectors-way-lantern-post-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-lantern-post-1-05"
+node_name = "Authored_saltsound_prospectors_way_lantern_post_1_05"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.63191, 0, 0.83857, 0, 1.05, 0, -0.83857, 0, -0.63191, -443.0, 3.62146, 104.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-lantern-post-1-05" instance=ExtResource("lvx123")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="saltsound-prospectors-way-windbent-pine-tree-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-windbent-pine-tree-1-06"
+node_name = "Authored_saltsound_prospectors_way_windbent_pine_tree_1_06"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.08735, 0, 0.3744, 0, 1.15, 0, -0.3744, 0, 1.08735, -453.0, 3.9808, 100.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-windbent-pine-tree-1-06" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="saltsound-prospectors-way-moor-standing-stone-2-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-moor-standing-stone-2-07"
+node_name = "Authored_saltsound_prospectors_way_moor_standing_stone_2_07"
+catalog_asset_id = "lf_biomes:kit-moor-standing-stone-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.85932, 0, -0.92151, 0, 1.26, 0, 0.92151, 0, 0.85932, -454.0, 3.73011, 103.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-moor-standing-stone-2-07" instance=ExtResource("lvx127")]
+metadata/map_asset_id = "lf_biomes:kit-moor-standing-stone-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-moor-standing-stone-2.glb"
+
+[node name="saltsound-prospectors-way-harbour-banner-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-harbour-banner-1-08"
+node_name = "Authored_saltsound_prospectors_way_harbour_banner_1_08"
+catalog_asset_id = "tollholms:kit-harbour-banner-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.67959, 0, -0.02373, 0, 0.68, 0, 0.02373, 0, -0.67959, -453.0, 4.31693, 89.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-harbour-banner-1-08" instance=ExtResource("bn_kit_harbour_banner_1")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-09"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_09"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.7794, 0.03056, -3e-05, -0.03056, 0.7794, -0.00169, -3e-05, 0.00169, 0.78, -442.0, 4.16286, 91.5)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-09" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-10"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_10"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11045, 0.02686, 0.56875, -0.00929, 0.57936, -0.02556, -0.56931, -0.00424, 0.11076, -441.79, 4.1613, 90.75)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-10" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-11"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_11"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58289, 0.03901, 0.23584, 0.03991, 0.62871, -0.00536, -0.23569, 0.00998, -0.58417, -443.48, 4.25975, 90.88)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-11" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-12"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_12"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26147, 0.00436, -0.40251, -0.00891, 0.47979, 0.01099, 0.40244, 0.01346, -0.26127, -441.13, 4.15892, 92.14)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-12" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-13"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_13"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35879, 0.02023, -0.34765, -0.04349, 0.49785, -0.01592, 0.34551, 0.04166, 0.35901, -444.5, 4.26812, 92.24)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-13" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-14"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_14"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57049, -0.00125, 0.53192, 0.03765, 0.77795, 0.0422, -0.53059, 0.05654, -0.56892, -445.0, 3.77074, 98.25)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-14" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-15"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_15"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46948, 0.01054, -0.3404, -0.02785, 0.57659, 0.05626, 0.33943, 0.06188, -0.46622, -446.07956, 3.90843, 96.96898)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-15" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-16"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_16"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26612, 0.00348, -0.57102, -0.04672, 0.62801, -0.01795, 0.56912, 0.04993, 0.26554, -445.93529, 3.7736, 98.28265)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-16" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-17"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_17"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46559, 0.0171, 0.11547, -0.00845, 0.47851, -0.03679, -0.11642, 0.03365, 0.46445, -444.2942, 3.92948, 96.181)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-17" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-18"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_18"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.0263, -0.00385, 0.49929, 0.03352, 0.49884, 0.00562, -0.49818, 0.03377, -0.02598, -445.01844, 3.71433, 99.26897)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-18" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-19"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_19"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57503, 0.02379, -0.07193, -0.03143, 0.57595, -0.06076, 0.06894, 0.06414, 0.57231, -454.32203, 4.09249, 100.14952)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-19" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-20"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_20"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19527, 0.01623, 0.59875, 0.04578, 0.62752, -0.03194, -0.59722, 0.05341, 0.19332, -452.92292, 3.93218, 101.46608)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-20" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-21"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_21"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41879, 0.02049, 0.23365, 0.04783, 0.47558, 0.04402, -0.22962, 0.06169, -0.41698, -454.71506, 4.22965, 99.24166)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-21" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-22"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_22"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.32152, 0.03585, -0.38123, -0.00349, 0.49751, 0.04973, 0.3829, 0.03464, -0.31967, -451.50627, 3.97649, 100.27635)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-22" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-23"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_23"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.48746, 0.08454, 0.60302, -0.06279, 0.77531, -0.05793, -0.60568, -0.01234, 0.49133, -454.0, 4.24809, 86.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-23" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-24"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_24"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37158, 0.07439, 0.43908, 0.01913, 0.57399, -0.08105, -0.44493, -0.03744, -0.37019, -454.03486, 4.33367, 87.08184)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-24" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-25"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_25"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55027, 0.03101, -0.30519, 0.03007, 0.62921, 0.00971, 0.30528, -0.00609, -0.55106, -452.78851, 4.20365, 86.13074)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-25" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-26"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_26"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14876, 0.08387, -0.44859, 0.00495, 0.4715, 0.08979, 0.45634, -0.03245, 0.14527, -455.03881, 4.54802, 87.56121)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-26" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-27"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_27"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49576, 0.02375, 0.06048, -0.02158, 0.49917, -0.01905, -0.06129, 0.01628, 0.49596, -453.47379, 4.28307, 84.57497)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-27" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-28"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_28"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77239, -0.00366, -0.10866, -0.00999, 0.77865, 0.04478, 0.10826, 0.04573, -0.7711, -441.0, 3.66387, 103.0)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-28" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-29"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_29"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02971, -0.01434, -0.57906, -0.0517, 0.57757, -0.01165, 0.57693, 0.05102, -0.03087, -439.93982, 3.66105, 103.21823)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-29" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-3-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-3-30"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_3_30"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61103, -0.02279, -0.15175, 0.01435, 0.62877, -0.03665, 0.15278, 0.03209, 0.61035, -440.66525, 3.74813, 101.82836)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-3-30" instance=ExtResource("a3_ashen_brush_3")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-3.glb"
+
+[node name="saltsound-prospectors-way-dune-grass-1-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-dune-grass-1-31"
+node_name = "Authored_saltsound_prospectors_way_dune_grass_1_31"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20256, -0.01433, 0.43493, 0.02017, 0.47953, 0.0064, -0.4347, 0.01558, 0.20296, -439.63807, 3.60212, 104.28905)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-dune-grass-1-31" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="saltsound-prospectors-way-ashen-brush-1-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "saltsound-prospectors-way-ashen-brush-1-32"
+node_name = "Authored_saltsound_prospectors_way_ashen_brush_1_32"
+catalog_asset_id = "lf_biomes:kit-ashen-brush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "prospectors-way"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40451, -0.00915, 0.29375, 0.00029, 0.49974, 0.01597, -0.29389, 0.0131, -0.4043, -442.31485, 3.68873, 102.23924)
+
+[node name="Content" parent="AuthoredAssets/saltsound-prospectors-way-ashen-brush-1-32" instance=ExtResource("a3_ashen_brush_1")]
+metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ashen-brush-1.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 

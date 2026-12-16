@@ -306,6 +306,10 @@
 
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb" id="mq_6"]
 
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb" id="trail_ext00"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb" id="trail_ext01"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb" id="trail_ext02"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -1004,6 +1008,210 @@ enabled = true
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="ravenhead-packet-landing-lantern-post-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-lantern-post-1-01"
+node_name = "Authored_ravenhead_packet_landing_lantern_post_1_01"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 14.5, 2.515, 232.45)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-01" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-landing-lantern-post-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-lantern-post-1-02"
+node_name = "Authored_ravenhead_packet_landing_lantern_post_1_02"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.94, 0, 0, 0, 0.94, 0, 0, 0, -0.94, 14.65, 2.515, 237.52)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-02" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-landing-harbour-banner-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-harbour-banner-1-03"
+node_name = "Authored_ravenhead_packet_landing_harbour_banner_1_03"
+catalog_asset_id = "tollholms:kit-harbour-banner-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.78699, 0, -0.06885, 0, 0.79, 0, 0.06885, 0, -0.78699, 18.0, 2.515, 232.1)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-harbour-banner-1-03" instance=ExtResource("bn_kit_harbour_banner_1")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+
+[node name="ravenhead-packet-landing-harbour-banner-2-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-harbour-banner-2-04"
+node_name = "Authored_ravenhead_packet_landing_harbour_banner_2_04"
+catalog_asset_id = "tollholms:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.78699, 0, 0.06885, 0, 0.79, 0, -0.06885, 0, 0.78699, 18.2, 2.515, 237.78)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-harbour-banner-2-04" instance=ExtResource("trail_ext00")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="ravenhead-packet-landing-fish-crates-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-fish-crates-1-05"
+node_name = "Authored_ravenhead_packet_landing_fish_crates_1_05"
+catalog_asset_id = "tollholms:kit-fish-crates-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-fish-crates-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.65749, 0, 0.05752, 0, 0.66, 0, -0.05752, 0, 0.65749, 21.6, 2.515, 236.85)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-fish-crates-1-05" instance=ExtResource("s2_28_ny42v")]
+metadata/map_asset_id = "tollholms:kit-fish-crates-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-fish-crates-1.glb"
+
+[node name="ravenhead-packet-landing-barrel-stack-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-barrel-stack-1-06"
+node_name = "Authored_ravenhead_packet_landing_barrel_stack_1_06"
+catalog_asset_id = "tollholms:kit-barrel-stack-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.54002, 0, 0.32447, 0, 0.63, 0, -0.32447, 0, -0.54002, 23.2, 2.515, 236.89)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-barrel-stack-1-06" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "tollholms:kit-barrel-stack-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb"
+
+[node name="ravenhead-packet-landing-lantern-post-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-lantern-post-1-07"
+node_name = "Authored_ravenhead_packet_landing_lantern_post_1_07"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 31.0, 2.515, 231.99)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-07" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-landing-lantern-post-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-lantern-post-1-08"
+node_name = "Authored_ravenhead_packet_landing_lantern_post_1_08"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.94, 0, 0, 0, 0.94, 0, 0, 0, -0.94, 31.1, 2.515, 236.94)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-08" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-landing-crate-stack-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-crate-stack-1-09"
+node_name = "Authored_ravenhead_packet_landing_crate_stack_1_09"
+catalog_asset_id = "tollholms:kit-crate-stack-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.65683, 0, 0.176, 0, 0.68, 0, -0.176, 0, 0.65683, 37.4, 2.515, 232.4)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-crate-stack-1-09" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "tollholms:kit-crate-stack-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb"
+
+[node name="ravenhead-packet-landing-fish-crates-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-fish-crates-1-10"
+node_name = "Authored_ravenhead_packet_landing_fish_crates_1_10"
+catalog_asset_id = "tollholms:kit-fish-crates-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-fish-crates-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.6277, 0, -0.20395, 0, 0.66, 0, 0.20395, 0, 0.6277, 39.2, 2.515, 232.3)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-fish-crates-1-10" instance=ExtResource("s2_28_ny42v")]
+metadata/map_asset_id = "tollholms:kit-fish-crates-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-fish-crates-1.glb"
+
+[node name="ravenhead-packet-landing-lantern-post-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-lantern-post-1-11"
+node_name = "Authored_ravenhead_packet_landing_lantern_post_1_11"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.93, 0, 0, 0, 0.93, 0, 0, 0, 0.93, 48.0, 2.515, 231.31)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-11" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-landing-lantern-post-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-landing-lantern-post-1-12"
+node_name = "Authored_ravenhead_packet_landing_lantern_post_1_12"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.93, 0, 0, 0, 0.93, 0, 0, 0, -0.93, 48.15, 2.515, 236.41)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-12" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 
