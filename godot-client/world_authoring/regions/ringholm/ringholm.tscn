@@ -519,6 +519,8 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-ore-cart-1.glb" id="trail_ext02"]
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-rope-coils-1.glb" id="trail_ext03"]
 
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb" id="court_ext00"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -1345,6 +1347,46 @@ script = ExtResource("s2_surface")
 texture_preset = "Coastal limestone gravel"
 source_material = SubResource("verge_grit_material")
 
+[sub_resource type="Curve3D" id="trail_assembly_road"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 280.5, 7.86944, -40.5, 0, 0, 0, 0, 0, 0, 280.09311, 7.5847, -41.67555, 0, 0, 0, 0, 0, 0, 279.69238, 7.27341, -42.85254, 0, 0, 0, 0, 0, 0, 279.30397, 6.92681, -44.03241, 0, 0, 0, 0, 0, 0, 278.93403, 6.67377, -45.2166, 0, 0, 0, 0, 0, 0, 278.58872, 6.48094, -46.40656, 0, 0, 0, 0, 0, 0, 278.27421, 6.35792, -47.60371, 0, 0, 0, 0, 0, 0, 277.99293, 6.25024, -48.80874, 0, 0, 0, 0, 0, 0, 277.73593, 6.15705, -50.02002, 0, 0, 0, 0, 0, 0, 277.49202, 6.05799, -51.23545, 0, 0, 0, 0, 0, 0, 277.25003, 5.97391, -52.45293, 0, 0, 0, 0, 0, 0, 276.99876, 5.88671, -53.67038, 0, 0, 0, 0, 0, 0, 276.72705, 5.80447, -54.8857, 0, 0, 0, 0, 0, 0, 276.42807, 5.71577, -56.09736, 0, 0, 0, 0, 0, 0, 276.11819, 5.63382, -57.30681, 0, 0, 0, 0, 0, 0, 275.82141, 5.57099, -58.51648, 0, 0, 0, 0, 0, 0, 275.56177, 5.52474, -59.72882, 0, 0, 0, 0, 0, 0, 275.3633, 5.50805, -60.94625, 0, 0, 0, 0, 0, 0, 275.24911, 5.5, -62.17106, 0, 0, 0, 0, 0, 0, 275.22523, 5.5, -63.40296, 0, 0, 0, 0, 0, 0, 275.28261, 5.5, -64.63932, 0, 0, 0, 0, 0, 0, 275.41166, 5.5, -65.87745, 0, 0, 0, 0, 0, 0, 275.60279, 5.5, -67.11466, 0, 0, 0, 0, 0, 0, 275.84643, 5.5, -68.34823, 0, 0, 0, 0, 0, 0, 276.133, 5.5, -69.5755, 0, 0, 0, 0, 0, 0, 276.45291, 5.5, -70.79375, 0, 0, 0, 0, 0, 0, 276.79693, 5.5, -72.00161, 0, 0, 0, 0, 0, 0, 277.1567, 5.5, -73.20098, 0, 0, 0, 0, 0, 0, 277.52399, 5.5, -74.39427, 0, 0, 0, 0, 0, 0, 277.89059, 5.5, -75.58387, 0, 0, 0, 0, 0, 0, 278.24826, 5.5, -76.77219, 0, 0, 0, 0, 0, 0, 278.58878, 5.5, -77.96164, 0, 0, 0, 0, 0, 0, 278.90392, 5.5, -79.15462, 0, 0, 0, 0, 0, 0, 279.18547, 5.5, -80.35354, 0, 0, 0, 0, 0, 0, 279.42518, 5.5, -81.56079, 0, 0, 0, 0, 0, 0, 279.61553, 5.5, -82.77858, 0, 0, 0, 0, 0, 0, 279.75767, 5.5, -84.00654, 0, 0, 0, 0, 0, 0, 279.85886, 5.5, -85.24248, 0, 0, 0, 0, 0, 0, 279.92646, 5.5, -86.48419, 0, 0, 0, 0, 0, 0, 279.96785, 5.5, -87.72946, 0, 0, 0, 0, 0, 0, 279.99039, 5.5, -88.97607, 0, 0, 0, 0, 0, 0, 280.00145, 5.5, -90.22181, 0, 0, 0, 0, 0, 0, 280.00675, 5.5, -91.46523, 0, 0, 0, 0, 0, 0, 280.00811, 5.5, -92.70669, 0, 0, 0, 0, 0, 0, 280.00678, 5.5, -93.94682, 0, 0, 0, 0, 0, 0, 280.00401, 5.5, -95.18623, 0, 0, 0, 0, 0, 0, 280.00107, 5.5, -96.42556, 0, 0, 0, 0, 0, 0, 279.99917, 5.5, -97.6654, 0, 0, 0, 0, 0, 0, 279.99862, 5.5, -98.90591, 0, 0, 0, 0, 0, 0, 279.99895, 5.5, -100.14687, 0, 0, 0, 0, 0, 0, 279.99966, 5.5, -101.38801, 0, 0, 0, 0, 0, 0, 280.00026, 5.5, -102.6291, 0, 0, 0, 0, 0, 0, 280.00054, 5.5, -103.87002, 0, 0, 0, 0, 0, 0, 280.00057, 5.5, -105.11083, 0, 0, 0, 0, 0, 0, 280.00044, 5.5, -106.35155, 0, 0, 0, 0, 0, 0, 280.00023, 5.5, -107.59223, 0, 0, 0, 0, 0, 0, 280.00002, 5.5, -108.83292, 0, 0, 0, 0, 0, 0, 279.9999, 5.5, -110.07364, 0, 0, 0, 0, 0, 0, 279.99985, 5.5, -111.31441, 0, 0, 0, 0, 0, 0, 279.99986, 5.5, -112.5552, 0, 0, 0, 0, 0, 0, 279.99991, 5.5, -113.79601, 0, 0, 0, 0, 0, 0, 279.99997, 5.5, -115.03683, 0, 0, 0, 0, 0, 0, 280.00001, 5.5, -116.27764, 0, 0, 0, 0, 0, 0, 280.00002, 5.5, -117.51843, 0, 0, 0, 0, 0, 0, 280.00002, 5.5, -118.75922, 0, 0, 0, 0, 0, 0, 280.0, 5.5, -120.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 66
+
+[sub_resource type="Curve3D" id="trail_caravan_road"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 190.5, 4.97687, -125.5, 0, 0, 0, 0, 0, 0, 191.76357, 4.97421, -125.66543, 0, 0, 0, 0, 0, 0, 193.02349, 4.9437, -125.80611, 0, 0, 0, 0, 0, 0, 194.27612, 4.88668, -125.89728, 0, 0, 0, 0, 0, 0, 195.51782, 4.83183, -125.91419, 0, 0, 0, 0, 0, 0, 196.74494, 4.78153, -125.83208, 0, 0, 0, 0, 0, 0, 197.95454, 4.76328, -125.63047, 0, 0, 0, 0, 0, 0, 199.14896, 4.7492, -125.32135, 0, 0, 0, 0, 0, 0, 200.333, 4.76733, -124.93168, 0, 0, 0, 0, 0, 0, 201.51148, 4.78083, -124.48852, 0, 0, 0, 0, 0, 0, 202.68919, 4.79631, -124.0189, 0, 0, 0, 0, 0, 0, 203.87096, 4.85384, -123.54986, 0, 0, 0, 0, 0, 0, 205.06093, 4.93234, -123.10579, 0, 0, 0, 0, 0, 0, 206.25967, 5.03365, -122.69632, 0, 0, 0, 0, 0, 0, 207.4665, 5.16678, -122.32601, 0, 0, 0, 0, 0, 0, 208.68074, 5.31482, -121.99938, 0, 0, 0, 0, 0, 0, 209.9017, 5.39368, -121.72097, 0, 0, 0, 0, 0, 0, 211.12871, 5.44921, -121.49533, 0, 0, 0, 0, 0, 0, 212.36107, 5.46118, -121.32699, 0, 0, 0, 0, 0, 0, 213.59811, 5.48021, -121.2205, 0, 0, 0, 0, 0, 0, 214.83911, 5.49285, -121.17981, 0, 0, 0, 0, 0, 0, 216.0829, 5.49727, -121.20262, 0, 0, 0, 0, 0, 0, 217.32803, 5.5, -121.28262, 0, 0, 0, 0, 0, 0, 218.57305, 5.5, -121.41345, 0, 0, 0, 0, 0, 0, 219.8165, 5.5, -121.58876, 0, 0, 0, 0, 0, 0, 221.05694, 5.5, -121.80217, 0, 0, 0, 0, 0, 0, 222.29292, 5.5, -122.04735, 0, 0, 0, 0, 0, 0, 223.52302, 5.5, -122.31786, 0, 0, 0, 0, 0, 0, 224.7473, 5.5, -122.60553, 0, 0, 0, 0, 0, 0, 225.96755, 5.5, -122.90004, 0, 0, 0, 0, 0, 0, 227.1857, 5.5, -123.19092, 0, 0, 0, 0, 0, 0, 228.40366, 5.5, -123.46772, 0, 0, 0, 0, 0, 0, 229.62335, 5.5, -123.71997, 0, 0, 0, 0, 0, 0, 230.84669, 5.5, -123.93723, 0, 0, 0, 0, 0, 0, 232.07558, 5.5, -124.10904, 0, 0, 0, 0, 0, 0, 233.31131, 5.5, -124.22916, 0, 0, 0, 0, 0, 0, 234.55308, 5.5, -124.30549, 0, 0, 0, 0, 0, 0, 235.79965, 5.5, -124.34883, 0, 0, 0, 0, 0, 0, 237.04977, 5.5, -124.37, 0, 0, 0, 0, 0, 0, 238.30221, 5.5, -124.3798, 0, 0, 0, 0, 0, 0, 239.55571, 5.5, -124.38904, 0, 0, 0, 0, 0, 0, 240.80905, 5.5, -124.40855, 0, 0, 0, 0, 0, 0, 242.06097, 5.5, -124.44912, 0, 0, 0, 0, 0, 0, 243.31024, 5.5, -124.5215, 0, 0, 0, 0, 0, 0, 244.55642, 5.5, -124.62698, 0, 0, 0, 0, 0, 0, 245.80059, 5.5, -124.74848, 0, 0, 0, 0, 0, 0, 247.04401, 5.5, -124.86677, 0, 0, 0, 0, 0, 0, 248.28794, 5.5, -124.96265, 0, 0, 0, 0, 0, 0, 249.53364, 5.5, -125.01741, 0, 0, 0, 0, 0, 0, 250.78148, 5.5, -125.02945, 0, 0, 0, 0, 0, 0, 252.03084, 5.5, -125.01774, 0, 0, 0, 0, 0, 0, 253.28103, 5.5, -125.0025, 0, 0, 0, 0, 0, 0, 254.53137, 5.5, -125.00321, 0, 0, 0, 0, 0, 0, 255.78099, 5.5, -125.01417, 0, 0, 0, 0, 0, 0, 257.02882, 5.5, -124.99907, 0, 0, 0, 0, 0, 0, 258.27409, 5.5, -124.92939, 0, 0, 0, 0, 0, 0, 259.51724, 5.5, -124.8125, 0, 0, 0, 0, 0, 0, 260.75897, 5.5, -124.66412, 0, 0, 0, 0, 0, 0, 262.0, 5.5, -124.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 59
+
+[sub_resource type="Curve3D" id="trail_east_court"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 280.0, 5.5, -116.3, 0, 0, 0, 0, 0, 0, 281.28741, 5.5, -116.36085, 0, 0, 0, 0, 0, 0, 282.55329, 5.5, -116.47453, 0, 0, 0, 0, 0, 0, 283.77611, 5.5, -116.69387, 0, 0, 0, 0, 0, 0, 284.93434, 5.5, -117.07171, 0, 0, 0, 0, 0, 0, 286.0109, 5.5, -117.64682, 0, 0, 0, 0, 0, 0, 287.00997, 5.5, -118.39095, 0, 0, 0, 0, 0, 0, 287.94208, 5.5, -119.25585, 0, 0, 0, 0, 0, 0, 288.81775, 5.5, -120.19325, 0, 0, 0, 0, 0, 0, 289.64611, 5.5, -121.15943, 0, 0, 0, 0, 0, 0, 290.42558, 5.5, -122.14581, 0, 0, 0, 0, 0, 0, 291.14957, 5.5, -123.16025, 0, 0, 0, 0, 0, 0, 291.81144, 5.5, -124.21068, 0, 0, 0, 0, 0, 0, 292.40458, 5.5, -125.30507, 0, 0, 0, 0, 0, 0, 292.92201, 5.5, -126.4496, 0, 0, 0, 0, 0, 0, 293.35446, 5.5, -127.6384, 0, 0, 0, 0, 0, 0, 293.69168, 5.5, -128.86062, 0, 0, 0, 0, 0, 0, 293.92344, 5.5, -130.10537, 0, 0, 0, 0, 0, 0, 294.03948, 5.5, -131.36176, 0, 0, 0, 0, 0, 0, 294.02957, 5.5, -132.61893, 0, 0, 0, 0, 0, 0, 293.8847, 5.5, -133.86617, 0, 0, 0, 0, 0, 0, 293.60884, 5.5, -135.09478, 0, 0, 0, 0, 0, 0, 293.21367, 5.5, -136.29723, 0, 0, 0, 0, 0, 0, 292.711, 5.5, -137.466, 0, 0, 0, 0, 0, 0, 292.11264, 5.5, -138.59359, 0, 0, 0, 0, 0, 0, 291.43039, 5.5, -139.67247, 0, 0, 0, 0, 0, 0, 290.67604, 5.5, -140.69515, 0, 0, 0, 0, 0, 0, 289.86139, 5.5, -141.6541, 0, 0, 0, 0, 0, 0, 288.99061, 5.5, -142.53964, 0, 0, 0, 0, 0, 0, 288.04921, 5.5, -143.33679, 0, 0, 0, 0, 0, 0, 287.01987, 5.5, -144.02976, 0, 0, 0, 0, 0, 0, 285.88527, 5.5, -144.60278, 0, 0, 0, 0, 0, 0, 284.62809, 5.5, -145.04006, 0, 0, 0, 0, 0, 0, 283.25047, 5.5, -145.34177, 0, 0, 0, 0, 0, 0, 281.8856, 5.5, -145.61549, 0, 0, 0, 0, 0, 0, 280.72072, 5.5, -146.0131, 0, 0, 0, 0, 0, 0, 279.94317, 5.5, -146.68658, 0, 0, 0, 0, 0, 0, 279.65548, 5.5, -147.72193, 0, 0, 0, 0, 0, 0, 279.71044, 5.5, -149.01081, 0, 0, 0, 0, 0, 0, 279.91512, 5.5, -150.40931, 0, 0, 0, 0, 0, 0, 280.08375, 5.5, -151.77892, 0, 0, 0, 0, 0, 0, 280.14903, 5.5, -153.07043, 0, 0, 0, 0, 0, 0, 280.14071, 5.5, -154.30782, 0, 0, 0, 0, 0, 0, 280.09141, 5.5, -155.51719, 0, 0, 0, 0, 0, 0, 280.03374, 5.5, -156.72467, 0, 0, 0, 0, 0, 0, 280.00033, 5.5, -157.95638, 0, 0, 0, 0, 0, 0, 280.01148, 5.5, -159.23011, 0, 0, 0, 0, 0, 0, 280.03289, 5.5, -160.52667, 0, 0, 0, 0, 0, 0, 280.0151, 5.5, -161.81663, 0, 0, 0, 0, 0, 0, 279.90865, 5.5, -163.07054, 0, 0, 0, 0, 0, 0, 279.66407, 5.5, -164.25897, 0, 0, 0, 0, 0, 0, 279.23249, 5.5, -165.35282, 0, 0, 0, 0, 0, 0, 278.60007, 5.5, -166.34438, 0, 0, 0, 0, 0, 0, 277.80724, 5.5, -167.25904, 0, 0, 0, 0, 0, 0, 276.89909, 5.5, -168.12501, 0, 0, 0, 0, 0, 0, 275.92074, 5.5, -168.97052, 0, 0, 0, 0, 0, 0, 274.91726, 5.5, -169.82379, 0, 0, 0, 0, 0, 0, 273.93376, 5.5, -170.71305, 0, 0, 0, 0, 0, 0, 273.00122, 5.5, -171.65246, 0, 0, 0, 0, 0, 0, 272.1047, 5.5, -172.61048, 0, 0, 0, 0, 0, 0, 271.21994, 5.5, -173.54627, 0, 0, 0, 0, 0, 0, 270.32268, 5.5, -174.41897, 0, 0, 0, 0, 0, 0, 269.38863, 5.5, -175.18776, 0, 0, 0, 0, 0, 0, 268.39355, 5.5, -175.81178, 0, 0, 0, 0, 0, 0, 267.31482, 5.5, -176.25332, 0, 0, 0, 0, 0, 0, 266.15255, 5.5, -176.51695, 0, 0, 0, 0, 0, 0, 264.92315, 5.5, -176.63771, 0, 0, 0, 0, 0, 0, 263.6434, 5.5, -176.65134, 0, 0, 0, 0, 0, 0, 262.33009, 5.5, -176.59353, 0, 0, 0, 0, 0, 0, 261.0, 5.5, -176.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 70
+
+[sub_resource type="Curve3D" id="trail_sunrise_row"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 292.5, 5.5, -125.5, 0, 0, 0, 0, 0, 0, 293.68617, 5.5, -125.43085, 0, 0, 0, 0, 0, 0, 294.87243, 5.5, -125.36299, 0, 0, 0, 0, 0, 0, 296.05883, 5.5, -125.29774, 0, 0, 0, 0, 0, 0, 297.24547, 5.5, -125.23638, 0, 0, 0, 0, 0, 0, 298.43241, 5.5, -125.18022, 0, 0, 0, 0, 0, 0, 299.61969, 5.5, -125.13029, 0, 0, 0, 0, 0, 0, 300.80724, 5.5, -125.08726, 0, 0, 0, 0, 0, 0, 301.99502, 5.5, -125.05177, 0, 0, 0, 0, 0, 0, 303.18297, 5.5, -125.02447, 0, 0, 0, 0, 0, 0, 304.37103, 5.5, -125.00599, 0, 0, 0, 0, 0, 0, 305.55915, 5.5, -124.99694, 0, 0, 0, 0, 0, 0, 306.74729, 5.5, -124.99679, 0, 0, 0, 0, 0, 0, 307.93545, 5.5, -125.00382, 0, 0, 0, 0, 0, 0, 309.12363, 5.5, -125.01622, 0, 0, 0, 0, 0, 0, 310.31181, 5.5, -125.03222, 0, 0, 0, 0, 0, 0, 311.5, 5.5, -125.05),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 17
+
+[sub_resource type="Curve3D" id="trail_well_row"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 280.0, 5.5, -116.1, 0, 0, 0, 0, 0, 0, 278.76894, 5.5, -116.21645, 0, 0, 0, 0, 0, 0, 277.5397, 5.5, -116.35005, 0, 0, 0, 0, 0, 0, 276.3141, 5.5, -116.51795, 0, 0, 0, 0, 0, 0, 275.09396, 5.5, -116.73732, 0, 0, 0, 0, 0, 0, 273.88259, 5.5, -117.02524, 0, 0, 0, 0, 0, 0, 272.69594, 5.5, -117.39836, 0, 0, 0, 0, 0, 0, 271.55633, 5.5, -117.87307, 0, 0, 0, 0, 0, 0, 270.48488, 5.5, -118.46494, 0, 0, 0, 0, 0, 0, 269.4924, 5.5, -119.18261, 0, 0, 0, 0, 0, 0, 268.58467, 5.5, -120.03134, 0, 0, 0, 0, 0, 0, 267.76741, 5.5, -121.01637, 0, 0, 0, 0, 0, 0, 267.04094, 5.5, -122.13303, 0, 0, 0, 0, 0, 0, 266.3375, 5.5, -123.25203, 0, 0, 0, 0, 0, 0, 265.54278, 5.5, -124.15883, 0, 0, 0, 0, 0, 0, 264.54447, 5.5, -124.64294, 0, 0, 0, 0, 0, 0, 263.32846, 5.5, -124.6854, 0, 0, 0, 0, 0, 0, 262.0, 5.5, -124.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 18
+
 [node name="ringholm" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "ringholm"
@@ -1385,6 +1427,110 @@ enabled = true
 
 [node name="Regions" type="Node3D" parent="Ground"]
 
+
+[node name="ringholm--guest-lawn" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--guest-lawn"
+enabled = true
+shape = 0
+size = Vector2(15.0, 16.0)
+blend_width = 4.0
+opacity = 0.67
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1.0, 0, 0.57358, 0, 0.81915, 247.0, 5.5, -117.8)
+
+[node name="ringholm--council-court" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--council-court"
+enabled = true
+shape = 0
+size = Vector2(31.0, 23.0)
+blend_width = 5.0
+opacity = 0.66
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1.0, 0, -0.08716, 0, 0.99619, 280.0, 5.5, -115.0)
+
+[node name="ringholm--merchants" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--merchants"
+enabled = true
+shape = 0
+size = Vector2(15.0, 14.0)
+blend_width = 4.0
+opacity = 0.61
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1.0, 0, 0.08716, 0, 0.99619, 287.7, 5.5, -112.0)
+
+[node name="ringholm--north-bastion" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--north-bastion"
+enabled = true
+shape = 0
+size = Vector2(20.0, 24.0)
+blend_width = 4.0
+opacity = 0.45
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 280.0, 5.5, -153.0)
+
+[node name="ringholm--outer-rut" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--outer-rut"
+enabled = true
+shape = 0
+size = Vector2(18.0, 19.0)
+blend_width = 6.0
+opacity = 0.42
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.97437, 0, -0.22495, 0, 1.0, 0, 0.22495, 0, 0.97437, 274.0, 5.5, -68.0)
+
+[node name="ringholm--cattle-ground" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--cattle-ground"
+enabled = true
+shape = 0
+size = Vector2(19.0, 20.0)
+blend_width = 5.5
+opacity = 0.52
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.9563, 0, -0.29237, 0, 1.0, 0, 0.29237, 0, 0.9563, 265.0, 5.5, -83.5)
+
+[node name="ringholm--parched-earth" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--parched-earth"
+enabled = true
+shape = 0
+size = Vector2(32.0, 15.0)
+blend_width = 5.0
+opacity = 0.49
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.97437, 0, 0.22495, 0, 1.0, 0, -0.22495, 0, 0.97437, 203.0, 4.99635, -125.0)
+
+[node name="ringholm--blind-wall" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s2_8_ce08r")
+region_id = "ringholm--blind-wall"
+enabled = true
+shape = 0
+size = Vector2(19.0, 21.0)
+blend_width = 4.0
+opacity = 0.54
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.86603, 0, 0.5, 0, 1.0, 0, -0.5, 0, 0.86603, 302.0, 5.5, -125.0)
 
 [node name="ringholm--sun-temenos" type="Marker3D" parent="Ground/Regions"]
 gizmo_extents = 0.7
@@ -1441,6 +1587,74 @@ transform = Transform3D(0.98163, 0, 0.19081, 0, 1.0, 0, -0.19081, 0, 0.98163, 38
 [node name="Roads" type="Node3D" parent="."]
 
 
+[node name="ringholm--assembly-road" type="Path3D" parent="Roads"]
+curve = SubResource("trail_assembly_road")
+script = ExtResource("s2_12_827k4")
+path_id = "ringholm--assembly-road"
+routing_role = "decorative"
+properties = {
+"endFadeMetres": 4.8,
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 3.3915
+point_widths = PackedFloat32Array(3.5, 3.781, 3.852, 3.725, 3.593, 3.589, 3.628, 3.536, 3.291, 3.084, 3.116, 3.363, 3.606, 3.673, 3.617, 3.619, 3.739, 3.827, 3.706, 3.407, 3.156, 3.14, 3.305, 3.443, 3.446, 3.421, 3.532, 3.77, 3.927, 3.834, 3.555, 3.325, 3.291, 3.365, 3.366, 3.261, 3.214, 3.377, 3.682, 3.891, 2.981, 2.85, 2.85, 2.85, 3.53, 3.406, 3.185, 2.85, 2.85, 2.85, 2.85, 2.85, 3.475, 3.637, 3.725, 3.734, 3.537, 3.238, 3.079, 3.177, 3.35, 3.346, 3.179, 2.702, 1.85, 1.652)
+surface = SubResource("s0_Resource_i7wvp")
+
+[node name="ringholm--caravan-road" type="Path3D" parent="Roads"]
+curve = SubResource("trail_caravan_road")
+script = ExtResource("s2_12_827k4")
+path_id = "ringholm--caravan-road"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.85
+point_widths = PackedFloat32Array(2.85, 3.08, 3.136, 3.03, 2.924, 2.924, 2.954, 2.872, 2.668, 2.507, 2.547, 2.756, 2.947, 2.989, 2.941, 2.953, 3.057, 3.115, 2.994, 2.742, 2.556, 2.57, 2.713, 2.811, 2.8, 2.79, 2.905, 3.103, 3.201, 3.085, 2.848, 2.688, 2.69, 2.749, 2.726, 2.636, 2.631, 2.806, 3.056, 3.18, 3.098, 2.932, 2.851, 2.871, 2.859, 2.721, 2.55, 2.525, 2.706, 2.947, 2.953, 2.85, 2.85, 2.85, 2.85, 3.001, 2.789, 2.565, 2.515)
+surface = SubResource("s0_Resource_i7wvp")
+
+[node name="ringholm--east-court" type="Path3D" parent="Roads"]
+curve = SubResource("trail_east_court")
+script = ExtResource("s2_12_827k4")
+path_id = "ringholm--east-court"
+routing_role = "decorative"
+properties = {
+"endFadeMetres": 4.8,
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.239
+point_widths = PackedFloat32Array(2.23, 2.41, 2.454, 2.371, 2.288, 2.287, 2.312, 2.248, 2.089, 1.962, 1.991, 2.154, 2.304, 2.339, 2.302, 2.31, 2.39, 2.438, 2.346, 2.15, 2.002, 2.009, 2.12, 2.199, 2.192, 2.182, 2.269, 2.423, 2.505, 2.419, 2.235, 2.106, 2.103, 2.15, 2.135, 2.065, 2.056, 2.187, 2.384, 2.488, 2.43, 2.3, 2.232, 2.245, 2.24, 2.137, 2.0, 1.972, 2.106, 2.297, 2.394, 2.364, 2.311, 2.331, 2.386, 2.355, 2.195, 2.016, 1.965, 2.069, 2.207, 2.258, 2.238, 2.259, 2.335, 2.345, 2.214, 1.752, 1.264, 0.878)
+surface = SubResource("s0_Resource_i7wvp")
+
+[node name="ringholm--sunrise-row" type="Path3D" parent="Roads"]
+curve = SubResource("trail_sunrise_row")
+script = ExtResource("s2_12_827k4")
+path_id = "ringholm--sunrise-row"
+routing_role = "decorative"
+properties = {
+"endFadeMetres": 4.8,
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.367
+point_widths = PackedFloat32Array(2.45, 2.641, 2.699, 2.622, 2.525, 2.506, 2.537, 2.508, 2.367, 2.2, 2.148, 2.21, 2.301, 2.267, 1.936, 1.223, 1.098)
+surface = SubResource("s0_Resource_i7wvp")
+
+[node name="ringholm--well-row" type="Path3D" parent="Roads"]
+curve = SubResource("trail_well_row")
+script = ExtResource("s2_12_827k4")
+path_id = "ringholm--well-row"
+routing_role = "decorative"
+properties = {
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.4225
+point_widths = PackedFloat32Array(2.35, 2.538, 2.587, 2.502, 2.413, 2.409, 2.436, 2.377, 2.214, 2.073, 2.089, 2.252, 2.417, 2.466, 2.43, 2.428, 2.506, 2.569)
+surface = SubResource("s0_Resource_i7wvp")
+
 [node name="ringholm--menhir-walk" type="Path3D" parent="Roads"]
 curve = SubResource("trail_menhir_walk")
 script = ExtResource("s2_12_827k4")
@@ -1494,6 +1708,1621 @@ surface = SubResource("s0_Resource_i7wvp")
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="ringholm-caravan-stop-steppe-acacia-2-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-2-01"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_2_01"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77987, 0, -0.25339, 0, 0.82, 0, 0.25339, 0, 0.77987, 240.6, 5.48032, -116.15)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-2-01" instance=ExtResource("mar_kit_steppe_acacia_2")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+
+[node name="ringholm-caravan-stop-hitching-rail-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-hitching-rail-1-02"
+node_name = "Authored_ringholm_caravan_stop_hitching_rail_1_02"
+catalog_asset_id = "lf_biomes:kit-hitching-rail-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-hitching-rail-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61495, 0, 0.4634, 0, 0.77, 0, -0.4634, 0, 0.61495, 251.0, 5.48152, -119.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-hitching-rail-1-02" instance=ExtResource("a3_hitching_rail_1")]
+metadata/map_asset_id = "lf_biomes:kit-hitching-rail-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-hitching-rail-1.glb"
+
+[node name="ringholm-caravan-stop-feed-sacks-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-feed-sacks-1-03"
+node_name = "Authored_ringholm_caravan_stop_feed_sacks_1_03"
+catalog_asset_id = "lf_biomes:kit-feed-sacks-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feed-sacks-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.85713, 0, 0.47511, 0, 0.98, 0, -0.47511, 0, 0.85713, 245.1, 5.47648, -117.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-feed-sacks-1-03" instance=ExtResource("a3_feed_sacks_1")]
+metadata/map_asset_id = "lf_biomes:kit-feed-sacks-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feed-sacks-1.glb"
+
+[node name="ringholm-caravan-stop-saddle-rack-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-saddle-rack-1-04"
+node_name = "Authored_ringholm_caravan_stop_saddle_rack_1_04"
+catalog_asset_id = "lf_biomes:kit-saddle-rack-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-saddle-rack-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.08989, 0, 0.85529, 0, 0.86, 0, -0.85529, 0, 0.08989, 250.2, 5.47936, -116.6)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-saddle-rack-1-04" instance=ExtResource("a3_saddle_rack_1")]
+metadata/map_asset_id = "lf_biomes:kit-saddle-rack-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-saddle-rack-1.glb"
+
+[node name="ringholm-caravan-stop-wooden-pail-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-wooden-pail-1-05"
+node_name = "Authored_ringholm_caravan_stop_wooden_pail_1_05"
+catalog_asset_id = "lf_biomes:kit-wooden-pail-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.84646, 0, 0.43129, 0, 0.95, 0, -0.43129, 0, -0.84646, 245.0, 5.4772, -115.1)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-wooden-pail-1-05" instance=ExtResource("a3_wooden_pail_1")]
+metadata/map_asset_id = "lf_biomes:kit-wooden-pail-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-1-06"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_1_06"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.42923, 0, -0.68692, 0, 0.81, 0, 0.68692, 0, -0.42923, 269.15, 5.48056, -72.8)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-1-06" instance=ExtResource("mar_kit_steppe_acacia_1")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-1-07"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_1_07"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.6391, 0, -0.57545, 0, 0.86, 0, 0.57545, 0, 0.6391, 290.45, 5.47936, -95.1)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-1-07" instance=ExtResource("mar_kit_steppe_acacia_1")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-2-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-2-08"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_2_08"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.33387, 0, 0.71598, 0, 0.79, 0, -0.71598, 0, -0.33387, 284.7, 5.48934, -60.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-2-08" instance=ExtResource("mar_kit_steppe_acacia_2")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+
+[node name="ringholm-caravan-stop-sun-steppe-waystone-1-2-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-sun-steppe-waystone-1-2-09"
+node_name = "Authored_ringholm_caravan_stop_sun_steppe_waystone_1_2_09"
+catalog_asset_id = "lf_biomes:kit-sun-steppe-waystone-1-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.4466, 0, 0.68771, 0, 0.82, 0, -0.68771, 0, -0.4466, 282.0, 6.30611, -49.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-sun-steppe-waystone-1-2-09" instance=ExtResource("mar_kit_sun_steppe_waystone_1_2")]
+metadata/map_asset_id = "lf_biomes:kit-sun-steppe-waystone-1-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-2.glb"
+
+[node name="ringholm-caravan-stop-sun-steppe-waystone-1-2-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-sun-steppe-waystone-1-2-10"
+node_name = "Authored_ringholm_caravan_stop_sun_steppe_waystone_1_2_10"
+catalog_asset_id = "lf_biomes:kit-sun-steppe-waystone-1-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.30851, 0, 0.6616, 0, 0.73, 0, -0.6616, 0, 0.30851, 205.3, 5.73538, -129.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-sun-steppe-waystone-1-2-10" instance=ExtResource("mar_kit_sun_steppe_waystone_1_2")]
+metadata/map_asset_id = "lf_biomes:kit-sun-steppe-waystone-1-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-steppe-waystone-1-2.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-2-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-2-11"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_2_11"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.28121, 0, -0.86546, 0, 0.91, 0, 0.86546, 0, 0.28121, 221.6, 5.47816, -115.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-2-11" instance=ExtResource("mar_kit_steppe_acacia_2")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-1-12"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_1_12"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.64308, 0, 0.14847, 0, 0.66, 0, -0.14847, 0, -0.64308, 216.9, 5.48345, -128.9)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-1-12" instance=ExtResource("mar_kit_steppe_acacia_1")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-2-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-2-13"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_2_13"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.12676, 0, 0.71891, 0, 0.73, 0, -0.71891, 0, 0.12676, 267.7, 5.48248, -150.25)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-2-13" instance=ExtResource("mar_kit_steppe_acacia_2")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-2.glb"
+
+[node name="ringholm-caravan-stop-steppe-acacia-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-caravan-stop-steppe-acacia-1-14"
+node_name = "Authored_ringholm_caravan_stop_steppe_acacia_1_14"
+catalog_asset_id = "lf_biomes:kit-steppe-acacia-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "caravan-stop"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.12828, 0, 0.8099, 0, 0.82, 0, -0.8099, 0, 0.12828, 289.0, 5.48032, -169.4)
+
+[node name="Content" parent="AuthoredAssets/ringholm-caravan-stop-steppe-acacia-1-14" instance=ExtResource("mar_kit_steppe_acacia_1")]
+metadata/map_asset_id = "lf_biomes:kit-steppe-acacia-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-steppe-acacia-1.glb"
+
+[node name="ringholm-merchants-milk-churn-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-milk-churn-1-15"
+node_name = "Authored_ringholm_merchants_milk_churn_1_15"
+catalog_asset_id = "lf_biomes:kit-milk-churn-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-milk-churn-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1.0, 0, -0.34202, 0, 0.93969, 288.0, 5.476, -111.9)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-milk-churn-1-15" instance=ExtResource("a3_milk_churn_1")]
+metadata/map_asset_id = "lf_biomes:kit-milk-churn-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-milk-churn-1.glb"
+
+[node name="ringholm-merchants-feed-sacks-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-feed-sacks-1-16"
+node_name = "Authored_ringholm_merchants_feed_sacks_1_16"
+catalog_asset_id = "lf_biomes:kit-feed-sacks-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feed-sacks-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.50137, 0, 0.59751, 0, 0.78, 0, -0.59751, 0, 0.50137, 288.2, 5.48128, -110.6)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-feed-sacks-1-16" instance=ExtResource("a3_feed_sacks_1")]
+metadata/map_asset_id = "lf_biomes:kit-feed-sacks-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feed-sacks-1.glb"
+
+[node name="ringholm-merchants-horse-blanket-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-horse-blanket-1-17"
+node_name = "Authored_ringholm_merchants_horse_blanket_1_17"
+catalog_asset_id = "lf_biomes:kit-horse-blanket-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-horse-blanket-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.76296, 0, 0.16217, 0, 0.78, 0, -0.16217, 0, 0.76296, 271.85, 5.48128, -113.0)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-horse-blanket-1-17" instance=ExtResource("a3_horse_blanket_1")]
+metadata/map_asset_id = "lf_biomes:kit-horse-blanket-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-horse-blanket-1.glb"
+
+[node name="ringholm-merchants-hitching-rail-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-hitching-rail-1-18"
+node_name = "Authored_ringholm_merchants_hitching_rail_1_18"
+catalog_asset_id = "lf_biomes:kit-hitching-rail-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-hitching-rail-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63912, 0, 0.46435, 0, 0.79, 0, -0.46435, 0, 0.63912, 287.3, 5.48104, -121.75)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-hitching-rail-1-18" instance=ExtResource("a3_hitching_rail_1")]
+metadata/map_asset_id = "lf_biomes:kit-hitching-rail-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-hitching-rail-1.glb"
+
+[node name="ringholm-merchants-wooden-pail-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-wooden-pail-1-19"
+node_name = "Authored_ringholm_merchants_wooden_pail_1_19"
+catalog_asset_id = "lf_biomes:kit-wooden-pail-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.93, 0, 0, 0, 0.93, 0, 0, 0, 0.93, 268.0, 5.47768, -113.6)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-wooden-pail-1-19" instance=ExtResource("a3_wooden_pail_1")]
+metadata/map_asset_id = "lf_biomes:kit-wooden-pail-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+
+[node name="ringholm-merchants-saddle-rack-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-saddle-rack-1-20"
+node_name = "Authored_ringholm_merchants_saddle_rack_1_20"
+catalog_asset_id = "lf_biomes:kit-saddle-rack-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-saddle-rack-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.86719, 0, 0.20021, 0, 0.89, 0, -0.20021, 0, -0.86719, 267.6, 5.47864, -110.25)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-saddle-rack-1-20" instance=ExtResource("a3_saddle_rack_1")]
+metadata/map_asset_id = "lf_biomes:kit-saddle-rack-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-saddle-rack-1.glb"
+
+[node name="ringholm-merchants-feed-sacks-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-merchants-feed-sacks-1-21"
+node_name = "Authored_ringholm_merchants_feed_sacks_1_21"
+catalog_asset_id = "lf_biomes:kit-feed-sacks-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feed-sacks-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "merchants"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.8999, 0, -0.19128, 0, 0.92, 0, 0.19128, 0, 0.8999, 269.15, 5.47792, -111.05)
+
+[node name="Content" parent="AuthoredAssets/ringholm-merchants-feed-sacks-1-21" instance=ExtResource("a3_feed_sacks_1")]
+metadata/map_asset_id = "lf_biomes:kit-feed-sacks-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feed-sacks-1.glb"
+
+[node name="ringholm-lightposts-amber-lantern-post-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-lightposts-amber-lantern-post-1-22"
+node_name = "Authored_ringholm_lightposts_amber_lantern_post_1_22"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "lightposts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.96, 0, 0, 0, 0.96, 0, 0, 0, 0.96, 275.6, 5.47696, -106.8)
+
+[node name="Content" parent="AuthoredAssets/ringholm-lightposts-amber-lantern-post-1-22" instance=ExtResource("court_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="ringholm-lightposts-amber-lantern-post-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-lightposts-amber-lantern-post-1-23"
+node_name = "Authored_ringholm_lightposts_amber_lantern_post_1_23"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "lightposts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.96, 0, 0, 0, 0.96, 0, 0, 0, -0.96, 284.4, 5.47696, -106.8)
+
+[node name="Content" parent="AuthoredAssets/ringholm-lightposts-amber-lantern-post-1-23" instance=ExtResource("court_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="ringholm-lightposts-amber-lantern-post-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-lightposts-amber-lantern-post-1-24"
+node_name = "Authored_ringholm_lightposts_amber_lantern_post_1_24"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "lightposts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.86099, 0, 0.40149, 0, 0.95, 0, -0.40149, 0, -0.86099, 290.5, 5.4772, -133.5)
+
+[node name="Content" parent="AuthoredAssets/ringholm-lightposts-amber-lantern-post-1-24" instance=ExtResource("court_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="ringholm-lightposts-amber-lantern-post-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-lightposts-amber-lantern-post-1-25"
+node_name = "Authored_ringholm_lightposts_amber_lantern_post_1_25"
+catalog_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "lightposts"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.08628, 0, -0.98623, 0, 0.99, 0, 0.98623, 0, 0.08628, 250.0, 5.47624, -127.7)
+
+[node name="Content" parent="AuthoredAssets/ringholm-lightposts-amber-lantern-post-1-25" instance=ExtResource("court_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-amber-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-amber-lantern-post-1.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-26"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_26"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.45714, 0, 0.45175, 0, 0.64269, 0, -0.45175, 0, -0.45714, 244.06941, 5.48458, -114.20957)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-26" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-27"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_27"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.79377, 0, -0.35799, 0, 0.87076, 0, 0.35799, 0, -0.79377, 239.75093, 5.4791, -114.49817)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-27" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-28"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_28"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.64226, 0, -0.41468, 0, 0.7645, 0, 0.41468, 0, -0.64226, 239.13333, 5.48165, -115.52006)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-28" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-29"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_29"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.10521, 0, 0.59435, 0, 0.60359, 0, -0.59435, 0, -0.10521, 241.7101, 5.47284, -117.25468)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-29" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-30"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_30"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.47519, 0, -0.55936, 0, 0.73396, 0, 0.55936, 0, 0.47519, 249.08484, 5.48239, -114.28387)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-30" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-31"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_31"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.12222, 0, 0.8551, 0, 0.8638, 0, -0.8551, 0, -0.12222, 248.88508, 5.46113, -117.58752)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-31" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-32"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_32"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.70093, 0, -0.35094, 0, 0.78387, 0, 0.35094, 0, -0.70093, 249.61157, 5.46473, -118.39811)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-32" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-33"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_33"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.90958, 0, 0.03393, 0, 0.91022, 0, -0.03393, 0, 0.90958, 251.47862, 5.45904, -117.90389)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-33" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-34"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_34"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.51634, 0, -0.41238, 0, 0.66081, 0, 0.41238, 0, -0.51634, 270.56668, 5.48414, -71.08623)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-34" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-35"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_35"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61088, 0, 0.00021, 0, 0.61088, 0, -0.00021, 0, 0.61088, 270.79871, 5.47251, -73.55426)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-35" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-36"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_36"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.20356, 0, 0.65595, 0, 0.68681, 0, -0.65595, 0, -0.20356, 268.91854, 5.48352, -70.41953)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-36" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-37"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_37"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.63843, 0, -0.46846, 0, 0.79186, 0, 0.46846, 0, -0.63843, 271.49992, 5.481, -71.28981)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-37" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-38" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-38"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_38"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.91533, -0.00027, -0.02991, 0.00048, 0.9158, 0.00651, 0.02991, -0.00652, 0.91531, 283.02024, 5.46318, -61.4266)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-38" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-39" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-39"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_39"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63855, 0, -0.63589, 0, 0.90117, 0, 0.63589, 0, 0.63855, 284.28679, 5.47857, -61.83174)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-39" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-40" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-40"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_40"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.50343, -0.03022, 0.43622, -0.06972, 0.66226, -0.03458, -0.43167, -0.07172, -0.50315, 280.58053, 6.35211, -48.33323)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-40" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-41" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-41"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_41"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.51116, 0, 0.49142, 0, 0.70907, 0, -0.49142, 0, -0.51116, 280.34231, 6.2124, -49.29008)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-41" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-42" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-42"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_42"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58697, -0.00191, 0.44844, -0.00152, 0.73867, 0.00116, -0.44844, 0, -0.58697, 219.27545, 5.46676, -113.71221)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-42" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-43" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-43"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_43"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41812, 0, -0.64576, 0, 0.76931, 0, 0.64576, 0, -0.41812, 219.86662, 5.46538, -114.50544)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-43" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-44" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-44"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_44"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.5619, 0, 0.70012, 0, 0.89772, 0, -0.70012, 0, -0.5619, 223.05766, 5.4596, -116.30237)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-44" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-45" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-45"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_45"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.12271, 0, -0.69898, 0, 0.70967, 0, 0.69898, 0, 0.12271, 220.72676, 5.48297, -113.53463)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-45" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-46" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-46"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_46"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.87535, 0, -0.13104, 0, 0.8851, 0, 0.13104, 0, -0.87535, 219.44747, 5.46017, -128.72298)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-46" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-47" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-47"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_47"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11885, -0.00026, -0.90541, -0.00036, 0.91318, -0.00031, 0.90541, 0.00039, 0.11885, 216.13849, 5.45858, -130.15818)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-47" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-48" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-48"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_48"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57653, 0, 0.57465, 0, 0.81401, 0, -0.57465, 0, 0.57653, 218.35877, 5.46337, -128.84045)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-48" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-49" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-49"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_49"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.22016, 0, 0.79309, 0, 0.82308, 0, -0.79309, 0, 0.22016, 218.41094, 5.48025, -127.81491)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-49" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-50" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-50"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_50"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.52993, 0, -0.3607, 0, 0.64103, 0, 0.3607, 0, -0.52993, 269.63774, 5.47115, -149.31422)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-50" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-51" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-51"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_51"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.84202, 0, -0.17187, 0, 0.85938, 0, 0.17187, 0, 0.84202, 267.89833, 5.46133, -148.45086)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-51" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-52" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-52"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_52"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.10483, 0, 0.76795, 0, 0.77507, 0, -0.76795, 0, 0.10483, 270.45076, 5.46512, -149.02126)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-52" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-53" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-53"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_53"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.39843, 0, 0.52748, 0, 0.66105, 0, -0.52748, 0, 0.39843, 287.95735, 5.47025, -170.526)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-53" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-54" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-54"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_54"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57041, 0, 0.29628, 0, 0.64276, 0, -0.29628, 0, -0.57041, 287.02238, 5.47108, -171.48674)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-54" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-55" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-55"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_55"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39834, 0, 0.54889, 0, 0.6782, 0, -0.54889, 0, -0.39834, 287.35824, 5.46948, -169.98327)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-55" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-56" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-56"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_56"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.31066, 0, -0.71725, 0, 0.78164, 0, 0.71725, 0, -0.31066, 285.60433, 5.48124, -93.56456)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-56" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-57" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-57"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_57"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41846, 0, -0.48674, 0, 0.64189, 0, 0.48674, 0, -0.41846, 284.10094, 5.47111, -95.33218)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-57" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-58" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-58"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_58"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.48479, 0, 0.52341, 0, 0.71343, 0, -0.52341, 0, 0.48479, 273.84731, 5.4679, -89.86467)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-58" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-59" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-59"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_59"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.51227, 0, -0.49813, 0, 0.71453, 0, 0.49813, 0, 0.51227, 276.53475, 5.46785, -89.602)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-59" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-60" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-60"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_60"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.65438, 0, 0.57008, 0, 0.86787, 0, -0.57008, 0, -0.65438, 277.63107, 5.47917, -89.7835)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-60" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-61" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-61"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_61"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.70068, 0, -0.37203, 0, 0.79332, 0, 0.37203, 0, -0.70068, 273.94294, 5.4643, -88.90926)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-61" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-62" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-62"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_62"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.08035, 0, -0.63963, 0, 0.64466, 0, 0.63963, 0, 0.08035, 270.97109, 5.47099, -80.26392)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-62" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-63" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-63"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_63"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.50599, 0, 0.46228, 0, 0.68537, 0, -0.46228, 0, 0.50599, 273.71969, 5.46916, -78.29084)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-63" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-64" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-64"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_64"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.75961, 0, 0.17713, 0, 0.77999, 0, -0.17713, 0, -0.75961, 265.83845, 5.48128, -103.78853)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-64" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-65" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-65"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_65"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.48083, 0, 0.49304, 0, 0.68868, 0, -0.49304, 0, 0.48083, 265.48262, 5.46901, -101.98594)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-65" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-66" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-66"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_66"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.3441, 0, 0.62939, 0, 0.71731, 0, -0.62939, 0, -0.3441, 266.69846, 5.48278, -102.98989)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-66" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-67" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-67"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_67"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.61786, 0, 0.53547, 0, 0.8176, 0, -0.53547, 0, -0.61786, 263.24157, 5.46321, -103.27855)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-67" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-68" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-68"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_68"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.61872, 0, -0.16131, 0, 0.6394, 0, 0.16131, 0, -0.61872, 289.95997, 5.48465, -116.79656)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-68" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-69" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-69"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_69"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44733, 0, -0.4533, 0, 0.63686, 0, 0.4533, 0, 0.44733, 291.86211, 5.47134, -116.79852)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-69" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-70" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-70"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_70"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43017, 0, -0.43281, 0, 0.61023, 0, 0.43281, 0, 0.43017, 291.00991, 5.48535, -116.56756)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-70" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-thrift-clump-1-71" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-thrift-clump-1-71"
+node_name = "Authored_ringholm_dry_sward_thrift_clump_1_71"
+catalog_asset_id = "lf_biomes:kit-thrift-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.78378, 0, -0.46672, 0, 0.91222, 0, 0.46672, 0, 0.78378, 290.76794, 5.47811, -115.54902)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-thrift-clump-1-71" instance=ExtResource("lv_thrift_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-thrift-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-thrift-clump-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-72" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-72"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_72"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4804, 0, -0.54917, 0, 0.72964, 0, 0.54917, 0, 0.4804, 270.44231, 5.46717, -113.44406)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-72" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-73" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-73"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_73"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.70899, 0, -0.17289, 0, 0.72977, 0, 0.17289, 0, 0.70899, 269.56163, 5.48249, -112.43952)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-73" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-74" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-74"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_74"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.05062, 0, 0.79749, 0, 0.79909, 0, -0.79749, 0, -0.05062, 270.74706, 5.46404, -111.25257)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-74" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-75" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-75"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_75"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.6105, 0, 0.49354, 0, 0.78504, 0, -0.49354, 0, -0.6105, 268.03261, 5.46467, -111.93552)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-75" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-76" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-76"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_76"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.47742, 0, 0.46702, 0, 0.66786, 0, -0.46702, 0, 0.47742, 285.08845, 5.46995, -113.72669)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-76" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-77" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-77"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_77"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.48606, 0, -0.41246, 0, 0.63748, 0, 0.41246, 0, -0.48606, 286.65251, 5.47131, -113.86865)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-77" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-78" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-78"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_78"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.2456, 0, 0.55298, 0, 0.60506, 0, -0.55298, 0, -0.2456, 286.02725, 5.47277, -114.42231)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-78" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-79" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-79"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_79"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.08641, 0, 0.66708, 0, 0.67265, 0, -0.66708, 0, -0.08641, 292.10118, 5.46973, -129.81407)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-79" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-80" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-80"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_80"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.75252, 0, -0.33203, 0, 0.82251, 0, 0.33203, 0, 0.75252, 290.68438, 5.48026, -128.37353)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-80" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-81" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-81"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_81"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.52579, 0, 0.7246, 0, 0.89526, 0, -0.7246, 0, 0.52579, 290.61745, 5.45971, -126.67909)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-81" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-82" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-82"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_82"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39737, 0, 0.59795, 0, 0.71795, 0, -0.59795, 0, -0.39737, 248.8922, 5.46769, -128.95429)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-82" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-83" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-83"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_83"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.50722, 0, 0.38086, 0, 0.63429, 0, -0.38086, 0, -0.50722, 247.8702, 5.47146, -127.22974)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-83" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-84" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-84"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_84"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.29875, 0, -0.76553, 0, 0.82176, 0, 0.76553, 0, -0.29875, 249.2649, 5.48028, -127.07761)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-84" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-85" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-85"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_85"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.84331, 0, -0.11805, 0, 0.85153, 0, 0.11805, 0, -0.84331, 274.35553, 5.46168, -165.09861)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-85" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-86" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-86"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_86"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.79869, 0, -0.37237, 0, 0.88123, 0, 0.37237, 0, -0.79869, 274.70294, 5.46034, -164.04975)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-86" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-87" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-87"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_87"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.38552, 0, -0.66537, 0, 0.76899, 0, 0.66537, 0, 0.38552, 284.82376, 5.4654, -161.09836)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-87" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-88" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-88"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_88"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.56399, 0, 0.3843, 0, 0.68247, 0, -0.3843, 0, -0.56399, 286.07755, 5.46929, -161.78231)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-88" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-89" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-89"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_89"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.75442, 0.06907, 0.14937, 0.07789, 0.76725, 0.03861, -0.14497, 0.05279, -0.75659, 208.34563, 5.63533, -130.31176)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-89" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-feather-grass-2-90" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-feather-grass-2-90"
+node_name = "Authored_ringholm_dry_sward_feather_grass_2_90"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.80402, 0.0112, 0.16906, 0.01858, 0.82077, 0.03399, -0.16841, 0.03708, -0.80338, 209.91261, 5.41799, -128.12258)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-feather-grass-2-90" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="ringholm-dry-sward-lichen-stone-mat-1-91" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-lichen-stone-mat-1-91"
+node_name = "Authored_ringholm_dry_sward_lichen_stone_mat_1_91"
+catalog_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.08746, 0, -0.73631, 0, 0.74148, 0, 0.73631, 0, 0.08746, 208.12243, 5.44311, -127.79264)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-lichen-stone-mat-1-91" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-lichen-stone-mat-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-lichen-stone-mat-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-2-92" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-2-92"
+node_name = "Authored_ringholm_dry_sward_dune_grass_2_92"
+catalog_asset_id = "tollholms:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.62311, 0, 0.45027, 0, 0.76877, 0, -0.45027, 0, -0.62311, 281.01106, 5.4654, -68.82987)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-2-92" instance=ExtResource("s2_108_2p37i")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-93" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-93"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_93"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.68099, 0, -0.27679, 0, 0.73509, 0, 0.27679, 0, 0.68099, 282.42505, 5.46692, -71.95033)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-93" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-dune-grass-1-94" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-dune-grass-1-94"
+node_name = "Authored_ringholm_dry_sward_dune_grass_1_94"
+catalog_asset_id = "tollholms:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.22898, 0, 0.75191, 0, 0.78601, 0, -0.75191, 0, 0.22898, 280.67218, 5.46463, -69.71355)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-dune-grass-1-94" instance=ExtResource("s2_107_3exuu")]
+metadata/map_asset_id = "tollholms:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="ringholm-dry-sward-tussock-grass-1-95" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_hearthcroft_s0_19_jaile")
+asset_id = "ringholm-dry-sward-tussock-grass-1-95"
+node_name = "Authored_ringholm_dry_sward_tussock_grass_1_95"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "dry-sward"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.60229, 0, -0.25652, 0, 0.65464, 0, 0.25652, 0, 0.60229, 279.67135, 5.47054, -71.34631)
+
+[node name="Content" parent="AuthoredAssets/ringholm-dry-sward-tussock-grass-1-95" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
 
 [node name="ringholm-sun-dial-sun-steppe-waystone-1-2-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("a3_hearthcroft_s0_19_jaile")
@@ -14829,7 +16658,7 @@ metadata = {
 "biomeRule": "sunmane camp core"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.978509, 0, -0.206204, 0, 1, 0, 0.206204, 0, -0.978509, 260.000, 5.3500, -126.000)
+transform = Transform3D(-0.978509, 0, -0.206204, 0, 1, 0, 0.206204, 0, -0.978509, 247.0, 5.35, -116.8)
 
 [node name="Content" parent="AuthoredAssets/a3_ringholm_Fire Pit 3" instance=ExtResource("a3_fire_pit")]
 metadata/map_asset_id = "lf_biomes:kit-fire-pit"
@@ -35140,7 +36969,7 @@ metadata = {
 "biomeRule": "tumbleweed"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.251544, 0, 1.28286, 0, 1.30729, 0, -1.28286, 0, 0.251544, 208.558, 5.2422, -121.645)
+transform = Transform3D(0.251544, 0, 1.28286, 0, 1.30729, 0, -1.28286, 0, 0.251544, 209.0, 5.11168, -117.8)
 
 [node name="Content" parent="AuthoredAssets/a3_ringholm_Tumbleweed 1 128" instance=ExtResource("a3_tumbleweed_1")]
 metadata/map_asset_id = "lf_biomes:kit-tumbleweed-1"
