@@ -58,10 +58,38 @@ def test_the_publisher_writes_that_figure_into_every_cell():
     assert '"geometryResidentBytes": geometry' in source
     assert '"estimatedResidentBytes": geometry + sum(stats["sharedResourceResidentBytes"].values())' in source
     assert 'record["geometryResidentFactor"] = GEOMETRY_RESIDENT_FACTOR' in source
-    # The prototype figures come from the space passes, at the v2 factor, before the record reads the manifest.
-    assert source.index("PF.finish([out], factor=GEOMETRY_RESIDENT_FACTOR,") < source.index(
-        'manifest = json.loads((out / "world.json").read_text(encoding="utf-8"))')
+    assert "finish_package(out, record," in source
     assert '["glbBytes"] * 5' not in source
+
+
+@pytest.mark.parametrize("staged", [False, True])
+def test_both_publish_modes_account_for_the_finished_prototypes(tmp_path, monkeypatch, staged):
+    # The shared finisher must account for the updated manifest and GLB,
+    # regardless of whether it runs on a single export or in a paired stage.
+    out = tmp_path / "isle/client"
+    glb = out / "chunks/02_04/world.glb"
+    glb.parent.mkdir(parents=True)
+    glb.write_bytes(b"unfinished")
+    inherited = {"oak"}
+
+    def finish(folders, *, factor, inherited_prototypes, road_root):
+        assert folders == [out]
+        assert factor == PC.GEOMETRY_RESIDENT_FACTOR
+        assert inherited_prototypes == inherited
+        assert road_root == (tmp_path if staged else None)
+        glb.write_bytes(b"done")
+        PC.json_write(out / "world.json", {
+            "lighting": {"markers": [{}]},
+            "streamingChunks": {"chunks": [{"id": "02_04", "estimatedResidentBytes": 3 * 1048576}]},
+        })
+
+    monkeypatch.setattr(PC.PF, "finish", finish)
+    options = {"road_root": tmp_path} if staged else {}
+    PC.finish_package(out, {"region": "isle"}, inherited, **options)
+    record = json.loads((out / "publication.json").read_bytes())
+    assert record["chunkGlbBytes"] == {"total": 4, "max": 4, "over100MiB": []}
+    assert record["estimatedResidentMiB"] == {"02_04": 3.0}
+    assert record["lightingMarkers"] == 1
 
 
 def test_the_legacy_exporters_count_their_glb_once():
