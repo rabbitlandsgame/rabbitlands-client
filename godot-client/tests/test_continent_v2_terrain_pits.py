@@ -70,14 +70,39 @@ def test_reported_warrenmead_hole_is_a_walkable_hillside(repaired):
 def test_scenery_follows_repaired_ground_without_changing_its_embedding(repaired):
     base, fixed, _, _, territories, _ = repaired
     report = json.loads((ROOT / "eloria-assets/maps/continent-v2/_continent_v2/terrain-pit-repair.json").read_text())
-    assert sum(len(v["groundedAssets"]) for v in report["maps"].values()) > 100
+    # The repair report is historical. Check its full displacement record,
+    # then verify every surviving root in today's source. Only the listed
+    # vegetation passes removed wrappers. One Saltsound thrift survives.
+    retired = {"saltsound": 35, "twinbrook": 93}
+    # Two later landscaping edits re-seated their roots. Keep their
+    # continent coordinates and depth below the repaired slope explicit.
+    reseated = {
+        ("boarsend", "AuthoredAssets/s0_Olive Tree 64"): (1190.78, 7996.51, .500),
+        ("landfall", "AuthoredAssets/s0_Coastal Rock 411"): (1260.8624, 7193.1377, .666),
+    }
+    assert sum(len(v["groundedAssets"]) for v in report["maps"].values()) == 204
+    missing = {}
     for t in territories:
         for asset in report["maps"].get(t.id, {}).get("groundedAssets", []):
-            matrix = t.scene.world(asset["node"])
+            assert asset["afterY"] - asset["beforeY"] == pytest.approx(asset["terrainDelta"], abs=1e-6)
+            node = asset["node"]
+            if node not in t.scene.nodes:
+                assert t.id in retired and node.startswith(f"AuthoredAssets/lv_{t.id}_")
+                assert node != "AuthoredAssets/lv_saltsound_Thrift Clump 1 95"
+                missing[t.id] = missing.get(t.id, 0) + 1
+                continue
+            matrix = t.scene.world(node)
             x, y, z = matrix[:3, 3] + t.translation
+            if (t.id, node) in reseated:
+                at_x, at_z, depth = reseated.pop((t.id, node))
+                assert (x, z) == pytest.approx((at_x, at_z), abs=1e-6)
+                assert R.sample(fixed, x, z) - y == pytest.approx(depth, abs=.001)
+                continue
             expected_delta = R.sample(fixed - base, x, z)
             assert y == pytest.approx(asset["afterY"], abs=1e-6)
             assert y - asset["beforeY"] == pytest.approx(expected_delta, abs=1e-6)
+    assert missing == retired
+    assert not reseated
 
 
 def test_replaying_the_repair_does_not_move_scenery_twice(repaired):

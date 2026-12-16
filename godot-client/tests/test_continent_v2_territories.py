@@ -121,12 +121,19 @@ def test_shared_border_vertices_are_byte_equal(territories,lattice):
     # and Brambleshaw, its north road with Twinbrook, Hornmere's citadel wall with Whitepeak). Their shared vertices
     # carry no sculpt; each is shaped by ONE one-vertex Set patch, seam-cl-<continent x>-<continent z>, declared
     # identically in every isle that shares the vertex (check_seams: mirrored, nothing sculpted under it). No other
-    # patch may span a border.
-    mirrored=[i for entry in report.values() for i in entry.get("mirroredPatches",[])]
-    assert all(re.fullmatch(r"seam-cl-\d+-\d+",i) for i in mirrored),sorted(i for i in mirrored if not re.fullmatch(r"seam-cl-\d+-\d+",i))
+    # cliff patch may span a border.
+    # The west slope of Pine Knoll has six more Set vertices on its ridge.
+    # Keep the exception to those exact points, mirrored on both sides.
+    knoll = {f"seam-pine-knoll-863-{z}": [863, z] for z in range(7221, 7232, 2)}
+    mirrored = {i for entry in report.values() for i in entry.get("mirroredPatches", [])}
+    assert {i for i in mirrored if not re.fullmatch(r"seam-cl-\d+-\d+", i)} == set(knoll)
     for t in territories:
+        local = {p["id"]: p for p in T.patches(t) if p["id"].startswith("seam-pine-knoll-")}
+        assert set(local) == (set(knoll) if t.id in {"landfall", "warrenmead"} else set())
+        for key, patch in local.items():
+            assert patch["continentOrigin"][::2] == knoll[key]
         for patch in T.patches(t):
-            if patch["id"].startswith("seam-cl-"):
+            if patch["id"].startswith("seam-cl-") or patch["id"] in knoll:
                 assert patch["id"] in mirrored,patch["id"]
                 assert (patch["shape"],patch["operation"],patch["size"],patch["feather"],patch["enabled"])==(1,1,[1.0,1.0],0.0,True),patch
     assert [p["id"] for p in T.patches(by_id(territories,"ravenhead"))]==["seam-mole-pier"]
@@ -140,7 +147,7 @@ def test_shared_border_vertices_are_byte_equal(territories,lattice):
     others=[p["id"] for t in territories for p in T.patches(t) if p["id"] not in seam]
     assert sum(len(T.patches(t)) for t in territories)==2+len(others)
     kinds=r"(mq-pad-|mq4-bank-|pt[2-5]?-|seam-cl-\d+-\d+$)"
-    assert all(re.match(kinds,i) for i in others),sorted(i for i in others if not re.match(kinds,i))
+    assert not [i for i in others if i not in knoll and not re.match(kinds, i)]
 
 
 def shared_pair(territories,lattice):

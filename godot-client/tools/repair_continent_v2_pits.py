@@ -250,11 +250,15 @@ def prepare_scene(t, expected: np.ndarray, base: np.ndarray, fixed: np.ndarray):
     installed = np.array_equal(current[touched], expected[touched])
     if not installed and np.any(current[touched]):
         raise ValueError(f"{t.id}: an existing sculpt overlaps this repair")
+    path = t.scene.path
+    text = path.read_text(encoding="utf-8")
+    # Re-serialising a later sculpt with the repair tool's float format
+    # would dirty the scene even though the entire repair is installed.
+    if installed:
+        return path, text, True, []
     desired = current.copy()
     desired[touched] = expected[touched]
     indices = np.flatnonzero(desired)
-    path = t.scene.path
-    text = path.read_text(encoding="utf-8")
     blocks = re.split(r"(?m)(?=^\[)", text)
     reference = re.fullmatch(r'SubResource\("([^"]+)"\)',
                              t.scene.node("Terrain").properties["sculpt_layer"])[1]
@@ -268,7 +272,7 @@ def prepare_scene(t, expected: np.ndarray, base: np.ndarray, fixed: np.ndarray):
             block = re.sub(r"(?m)^deltas = .*", "deltas = PackedFloat32Array(" +
                            ", ".join(format(float(v), ".9g") for v in desired.flat[indices]) + ")", block)
         node_path = section_path(header)
-        if not installed and node_path and node_path.startswith("AuthoredAssets/") and \
+        if node_path and node_path.startswith("AuthoredAssets/") and \
                 node_path.count("/") == 1:
             node = t.scene.nodes[node_path]
             matrix = t.scene.world(node_path)
