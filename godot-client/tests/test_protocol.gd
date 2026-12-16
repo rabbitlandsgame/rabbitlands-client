@@ -42,6 +42,7 @@ func _init() -> void:
 		# whose package and registry row this client ships.
 		"landfall_town_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
 		"tutorial_rewards_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
+		"skill_training_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"spell_ring_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"magic_book_v2": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
 		"techniques_v1": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,

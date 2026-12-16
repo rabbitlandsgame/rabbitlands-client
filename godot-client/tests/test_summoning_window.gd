@@ -80,17 +80,17 @@ func _run() -> void:
 
 	# The row reads left to right: icon, name, then what it asks for.
 	var icon: TextureRect = otter.get_node("Row/Icon") as TextureRect
-	_expect(icon.texture is Texture2D,
-		"a summon leaves no item behind, so the row falls back to the atlas glyph")
+	_expect(icon.texture is Texture2D and icon.texture == SubjectIcons.icon_for("summoning"),
+		"summons use the same skill icon as Training")
 	_expect(str((otter.get_node("Row/Name") as Label).text)
 		== "Otter", "the name sits beside the icon")
 	var otter_cost: Label = otter.get_node("Row/Asks/Cost") as Label
-	_expect(otter_cost.text.contains("Mana 5")
+	_expect(otter_cost.text.contains("Ether 5") and otter_cost.text.contains("6 XP")
 		and otter_cost.text.contains("Summoning 0"),
 		"the costs are written to the right: " + otter_cost.text)
 	var turtle_cost: Label = turtle.get_node("Row/Asks/Cost") as Label
 	_expect(turtle_cost.text.contains("Animal Nexus 2")
-		and turtle_cost.text.contains("Mana 14"),
+		and turtle_cost.text.contains("Ether 14"),
 		"a nexus requirement is stated where there is one: " + turtle_cost.text)
 	_expect(not otter_cost.text.contains("Animal Nexus"),
 		"and left off where there is none: " + otter_cost.text)
@@ -108,11 +108,11 @@ func _run() -> void:
 	_expect(summoned.is_empty(),
 		"a blocked row asks for nothing: %s" % str(summoned))
 
-	# The server grants the skill and the ingredients; the window follows.
-	stats["summoning"] = 20
+	# Nash's first Otter needs no training or nexus.
+	stats["summoning"] = 0
 	stats["animal_nexus"] = 0
 	stats["food"] = 40
-	stats["ether"] = 60
+	stats["ether"] = 4
 	# Stocked from the catalog's own image ids rather than from a list written
 	# out here. The ids are the server's, and it renumbered 43 of them once
 	# already: a fixture that spells them out goes on passing against artwork
@@ -120,12 +120,31 @@ func _run() -> void:
 	# to hunt for an Aether Salt nobody had.
 	var slot_of_ingredient: Dictionary = _stock(inventory, slot_names, catalog, listed)
 	window.call("sync")
+	_expect(otter.disabled and otter_note.text == "Need 5 ethereal points",
+		"tell a beginner how much ether an Otter needs: " + otter_note.text)
+	stats["ether"] = 5
+	window.call("sync")
+	_expect(turtle.disabled and (rows.get_node("SummonRow%d" % listed[1]) as Button).disabled,
+		"a new summoner has just one choice")
 	_expect(not otter.disabled and is_equal_approx(otter.modulate.a, 1.0),
 		"a summon the client can see no obstacle to is lit and clickable")
 	_expect(otter_note.text.contains("Bones x1")
 		and otter_note.text.contains("Reed x2"),
 		"and lists what it will spend: " + otter_note.text)
 
+	app_state.combat_state.active = true
+	app_state.state_changed.emit(&"combat_state")
+	_expect(otter.disabled and otter_note.text == "Leave combat before summoning"
+		and not window.behavior_button.disabled, "combat blocks new calls but leaves orders available")
+	otter.pressed.emit()
+	_expect(summoned.is_empty(), "an unavailable call spends no ingredients")
+	app_state.combat_state.active = false
+	app_state.state_changed.emit(&"combat_state")
+	_expect(not otter.disabled, "leaving combat restores the ready Otter")
+
+	stats["summoning"] = 20
+	stats["ether"] = 60
+	window.call("sync")
 	# The nexus is the requirement the manufacture window never asked about,
 	# and the server refuses the mix without it.
 	var turtle_note: Label = turtle.get_node("Row/Asks/Requirements") as Label
@@ -167,6 +186,12 @@ func _run() -> void:
 	# no honest way to pick either, and the window refused. With the names it
 	# is an ordinary summon.
 	var stag: Button = rows.get_node("SummonRow%d" % listed[1]) as Button
+	stats["summoning"] = 24
+	window.call("sync")
+	_expect(stag.disabled and (stag.get_node("Row/Asks/Requirements") as Label).text == "Needs summoning level 25",
+		"the Crown Stag needs more training than the tortoise")
+	stats["summoning"] = 25
+	window.call("sync")
 	_expect(not stag.disabled,
 		"the server's slot names make the stag summonable: %s"
 			% str(window.call("blocking_reasons", listed[1])))

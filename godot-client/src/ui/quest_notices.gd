@@ -59,6 +59,8 @@ var _banner_tween: Tween
 var _banner_short := false
 var _chime_msec := -1000000
 var _layout_queued := false
+var _reading_windows: Array[Control] = []
+var _normal_z: int
 var _serif: SystemFont
 
 func _ready() -> void:
@@ -389,6 +391,54 @@ func _queue_layout() -> void:
 	_layout_queued = true
 	_layout.call_deferred()
 
+## A hand-in opens dialogue, and a player may open Training before the rewards
+## fade. Keep both readable as windows open, move or close.
+func avoid_window(window: Control) -> void:
+	if _reading_windows.is_empty():
+		_normal_z = z_index
+	_reading_windows.append(window)
+	window.visibility_changed.connect(_queue_layout)
+	window.item_rect_changed.connect(_queue_layout)
+
+func _top_band() -> Rect2:
+	var band := Rect2(EDGE, 0, size.x - EDGE * 2.0, size.y * TOP_SHARE)
+	if _reading_windows.is_empty():
+		return band
+	z_index = _normal_z
+	var to_local := get_global_transform().affine_inverse()
+	var center := Rect2((size.x - NOTICE_WIDTH) * 0.5, 0, NOTICE_WIDTH, band.size.y)
+	var occupied := Rect2()
+	for window: Control in _reading_windows:
+		if is_instance_valid(window) and window.is_visible_in_tree():
+			var bounds: Rect2 = to_local * window.get_global_rect()
+			if band.intersects(bounds):
+				occupied = occupied.merge(bounds) if occupied.has_area() else bounds
+	if not center.intersects(occupied):
+		return band
+	var left := occupied.position.x - GAP - band.position.x
+	var right := band.end.x - occupied.end.x - GAP
+	# If neither side fits, let the window stay in front of the rewards.
+	# They are also in the dialogue and chat history.
+	var minimum := maxf(248.0, banner_heading.get_combined_minimum_size().x + 36.0)
+	if maxf(left, right) < minimum:
+		z_index = WindowStack.WINDOW_Z - 1
+		return band
+	if right > left:
+		band.position.x = occupied.end.x + GAP
+	band.size.x = maxf(left, right)
+	# Leave the outside column of shortcuts free when space allows.
+	if obstacles.is_valid():
+		for raw: Variant in obstacles.call():
+			var part: Rect2 = to_local * (raw as Rect2)
+			if not band.intersects(part):
+				continue
+			if part.position.x - GAP >= band.position.x + NOTICE_WIDTH or (
+					part.end.x >= band.end.x and part.position.x - GAP >= band.position.x + minimum):
+				band.end.x = part.position.x - GAP
+			elif part.position.x <= band.position.x and part.end.x + GAP <= band.end.x - minimum:
+				band = band.intersection(Rect2(part.end.x + GAP, 0, band.size.x, band.size.y))
+	return band
+
 ## Notices take the top band, centred; the banner sits under them, a little
 ## lower when it is the tall one. Both step down past a HUD part in the way,
 ## but never as far as the middle of the screen.
@@ -396,24 +446,25 @@ func _layout() -> void:
 	_layout_queued = false
 	if not is_inside_tree() or size.x <= 0.0:
 		return
+	var band := _top_band()
 	var top := EDGE
 	var live := _live_notices()
 	notices.visible = not live.is_empty()
 	if not live.is_empty():
-		var width := minf(NOTICE_WIDTH, size.x - EDGE * 2.0)
+		var width := minf(NOTICE_WIDTH, band.size.x)
 		for row: Node in live:
 			var action := row.get_node_or_null("Line/Action") as Control
 			var taken := 24.0 + (action.get_combined_minimum_size().x + 10.0 if action != null else 0.0)
 			(row.get_node("Line/Text") as Label).custom_minimum_size.x = maxf(80.0, width - taken)
 		notices.custom_minimum_size.x = width
 		notices.reset_size()
-		notices.position = Vector2(roundf((size.x - width) * 0.5),
-			roundf(_clear_top(width, notices.size.y, EDGE)))
+		var x := roundf(band.get_center().x - width * 0.5)
+		notices.position = Vector2(x, roundf(_clear_top(x, width, notices.size.y, EDGE)))
 		top = notices.position.y + notices.size.y + GAP
 	if banner.visible:
 		if _short_form() != _banner_short:
 			_fill_banner()
-		var width := minf(BANNER_WIDTH, size.x - EDGE * 2.0)
+		var width := minf(BANNER_WIDTH, band.size.x)
 		var inner := width - 36.0
 		banner_title.custom_minimum_size.x = inner
 		for child: Node in banner_rewards.get_children():
@@ -421,15 +472,15 @@ func _layout() -> void:
 		banner.custom_minimum_size.x = width
 		banner.reset_size()
 		var from := top if _banner_short else maxf(top, roundf(size.y * 0.06))
-		banner.position = Vector2(roundf((size.x - width) * 0.5),
-			roundf(_clear_top(width, banner.size.y, from)))
+		var x := roundf(band.get_center().x - width * 0.5)
+		banner.position = Vector2(x, roundf(_clear_top(x, width, banner.size.y, from)))
 		banner.pivot_offset = banner.size * 0.5
 
-## The highest place at or below `from` where a centred box of this size
+## The highest place at or below `from` where a box of this size
 ## covers no HUD part, or the lowest place allowed when there is none. Only a
 ## part under the middle half of the box counts: a chat window whose edge
 ## reaches under one end is no reason to move.
-func _clear_top(width: float, height: float, from: float) -> float:
+func _clear_top(x: float, width: float, height: float, from: float) -> float:
 	var limit := maxf(from, size.y * TOP_SHARE - height)
 	var y := from
 	if not obstacles.is_valid():
@@ -442,7 +493,7 @@ func _clear_top(width: float, height: float, from: float) -> float:
 		if part.size.x > 0.0 and part.size.y > 0.0 \
 				and (part.size.x < size.x * 0.7 or part.size.y < size.y * 0.25):
 			parts.append(part)
-	var core_left := (size.x - width * 0.5) * 0.5
+	var core_left := x + width * 0.25
 	for _pass: int in parts.size() + 1:
 		var moved := false
 		for part: Rect2 in parts:

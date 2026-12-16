@@ -67,7 +67,12 @@ func _process(_delta: float) -> void:
 		if bar == null: continue
 		var values := _values(key, bar)
 		signature.append(values)
-		lines.append(_caption(key) + ": %d / %d" % [values.x, values.y])
+		if key == "experience" and not bar.tooltip_text.is_empty():
+			# Two skills can have identical XP, especially at the start.
+			signature.append(bar.tooltip_text)
+			lines.append(bar.tooltip_text)
+		else:
+			lines.append(_caption(key) + ": %d / %d" % [values.x, values.y])
 	if signature != _signature:
 		_signature = signature
 		tooltip_text = "\n".join(lines)
@@ -76,6 +81,22 @@ func _process(_delta: float) -> void:
 func _caption(key: String) -> String:
 	if key == "load" and config.get("load_display") == "carried": return "Load"
 	return {"mana":"Ether", "food":"Food", "health":"Health", "load":"Free load", "action":"Action", "experience":"XP"}.get(key, key)
+
+## Fit the watched skill beside its progress on both large and compact presets.
+## Keep the precise counts in the tooltip even on a very narrow strip.
+func _experience_text(font: Font, width: float, values: Vector2, stacked: bool) -> Array[String]:
+	var skill: String = source.experience_skill_label.text
+	var caption := skill + " XP"
+	var capped: bool = source._skill_is_capped(source._selected_experience_skill, AppState.stats)
+	var progress := "Max level" if capped else "%d / %d" % [values.x, values.y]
+	if font.get_string_size(progress, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x > width:
+		progress = "Max" if capped else "%d%%" % floori(100.0 * values.x / maxf(1, values.y))
+	if config.show_values and not stacked:
+		width -= font.get_string_size(progress, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6
+	for candidate: String in [caption, skill, "XP"]:
+		if font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x <= width:
+			return [candidate, progress]
+	return ["", progress]
 
 func _values(key: String, bar: ProgressBar) -> Vector2:
 	if key == "load" and config.get("load_display") == "carried":
@@ -119,9 +140,15 @@ func _draw() -> void:
 		origin.x += icon_width
 		var content_width := cell.x - icon_width
 		var stack_text: bool = grid.stacked
-		if config.show_labels: _draw_text(font, origin + Vector2(0, 12), _caption(key), HORIZONTAL_ALIGNMENT_LEFT, content_width - 8, 11, config.text_color)
+		var caption := _caption(key)
+		var amount := "%d / %d" % [values.x, values.y]
+		if key == "experience":
+			var xp := _experience_text(font, content_width - 8, values, stack_text)
+			caption = xp[0]
+			amount = xp[1]
+		if config.show_labels: _draw_text(font, origin + Vector2(0, 12), caption, HORIZONTAL_ALIGNMENT_LEFT, content_width - 8, 11, config.text_color)
 		if config.show_values:
-			_draw_text(font, origin + Vector2(0, 25 if stack_text else 12), "%d / %d" % [values.x, values.y], HORIZONTAL_ALIGNMENT_RIGHT, content_width - 8, 10, config.text_color)
+			_draw_text(font, origin + Vector2(0, 25 if stack_text else 12), amount, HORIZONTAL_ALIGNMENT_RIGHT, content_width - 8, 10, config.text_color)
 		var bar_y: float = grid.bar_y
 		var rect := Rect2(origin + Vector2(0, bar_y), Vector2(maxf(2, content_width - 8), 7))
 		draw_rect(rect, Color("101413"))

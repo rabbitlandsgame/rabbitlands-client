@@ -8,6 +8,7 @@ const TrackerSummary := preload("res://src/ui/quest_tracker_summary.gd")
 ## or leaving still requires the server's existing prompt.
 
 signal tracking_changed()
+signal shortcut_requested()
 signal window_visibility_changed()
 
 var main: Control
@@ -179,6 +180,13 @@ func show_window() -> void:
 	_refresh()
 	window_visibility_changed.emit()
 
+## A job picked explicitly in Training can have been hidden on an earlier
+## visit. The server still chooses and sends the actual guide and marker.
+func follow_dispatch(title: String) -> void:
+	_hidden_windows.erase("quest:" + title)
+	prefer_standard_quest()
+	window_visibility_changed.emit()
+
 func prefer_standard_quest() -> void:
 	_prefer_campaign = false
 	if str(_campaign.get("kind", "")) == "rescue" and not _rescue_return_tracking.is_empty():
@@ -231,6 +239,7 @@ func configure(owner_ui: Control) -> void:
 	_tracker.encounter_leave_requested.connect(func() -> void:
 		if is_instance_valid(campaign_content): campaign_content.call("request_contract_leave"))
 	_tracker.hide_requested.connect(hide_window)
+	_tracker.shortcut.pressed.connect(func() -> void: shortcut_requested.emit())
 	_tracker.untrack_requested.connect(func() -> void:
 		set_campaign_tracked(false) if using_campaign() else set_quest_tracked(false))
 	_standard_scroll = ScrollContainer.new()
@@ -379,7 +388,27 @@ func _refresh() -> void:
 	if needed > 1 and (road or field or watchpost or signed_ashore or str(state.get("key", "")) in ["reed", "quartz", "take_reed", "attribute", "sage"]):
 		instruction.text += "\nProgress: %d / %d" % [int(state.get("count", 0)), needed]
 	instruction.show()
-	_tracker.apply_presentation(quest_title(),TrackerSummary.guide(state),compact,_details_open)
+	var standard := TrackerSummary.guide(state)
+	if (field or watchpost) and not bool(state.get("paused", false)):
+		match str(state.get("control", "")):
+			"manufacture":
+				if state.has("recipe_skill") and not str(state.get("item", "")).is_empty():
+					standard.shortcut = "Open recipe"
+					if watchpost:
+						standard.objective = "Mix 2 Sage and 1 Cloth Roll into a Bandage using Potion."
+					standard.shortcut_tip = "Fill in the remaining quantity in Mixing. You choose when to mix."
+			"inventory": standard.shortcut = "Inventory"
+			"spells": standard.shortcut = "Spellbook"
+			"summoning": standard.shortcut = "Summoning"
+		# Keep one complete action in the compact card and the rest of
+		# the instructions, including supply advice, in its tooltip.
+		if field and (state.get("control") in ["spells", "summoning"] or (
+				state.has("recipe_skill") and str(state.get("target_id", "")).is_empty())):
+			var hint := str(state.get("hint", ""))
+			var end := hint.find(". ")
+			if end > 0:
+				standard.objective = hint.left(end + 1)
+	_tracker.apply_presentation(quest_title(),standard,compact,_details_open)
 
 func _node(name: String) -> Control:
 	# The native manufacturing builder moves these nodes into its side pane,
@@ -395,6 +424,13 @@ func _visible(node: Control) -> bool:
 	return is_instance_valid(node) and node.is_visible_in_tree()
 
 func _item_button() -> Control:
+	# Equipped positions are allocated by the server and depend on what
+	# was worn first. Backpack names don't include equipped items.
+	if state.has("equipment_slot"):
+		var equipment: Array = main.get("equipment_slot_buttons")
+		var index := int(state.equipment_slot) - 36
+		if index >= 0 and index < equipment.size():
+			return equipment[index] as Control
 	var wanted := str(state.get("item", ""))
 	var buttons: Array = main.get("inventory_slot_buttons")
 	for raw: Variant in AppState.inventory_names:
@@ -409,7 +445,11 @@ func _selected_item(list: ItemList) -> String:
 
 func control_for_step() -> Control:
 	match str(state.get("control", "world")):
-		"summoning": return _node("SummoningButton")
+		"summoning":
+			var summons: Control = main.get("summoning_window")
+			if state.get("tutorial") == "field_dispatch" and summons != null and summons.is_open():
+				return summons.training_target(str(state.get("item", "")))
+			return _node("SummoningButton")
 		"perks":
 			if not _visible(_node("StatsPanel")): return _node("StatsButton")
 			var rows: Control = main.get("perk_rows")
@@ -611,7 +651,11 @@ func _highlight_rect(control: Control) -> Rect2:
 	var parent := control.get_parent()
 	while parent != null:
 		if parent is Control and (parent as Control).clip_contents:
-			rect = rect.intersection((parent as Control).get_global_rect().grow(-1.5))
+			# A freshly opened dialogue may not have sized its scroll area yet.
+			var clip := (parent as Control).get_global_rect().grow(-1.5)
+			if not clip.has_area():
+				return Rect2()
+			rect = rect.intersection(clip)
 		parent = parent.get_parent()
 	return rect.intersection(get_viewport_rect())
 

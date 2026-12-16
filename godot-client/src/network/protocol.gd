@@ -318,6 +318,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"spell_ring_v1",
 	"followup_tutorials_v1",
 	"field_dispatch_v1",
+	"skill_training_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
 	"landfall_contracts_v1",
@@ -4023,6 +4024,8 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"lantern_json"}
 	var value: Dictionary = parsed
 	if value.has("event"):
+		if value.event is String and value.event == "skill_training":
+			return _decode_skill_training(value)
 		return decode_tutorial_experience(value)
 	if typeof(value.get("version")) not in [TYPE_INT, TYPE_FLOAT] or value.version != 1 or not value.get("active") is bool:
 		return {"type":"invalid", "error":"lantern_version"}
@@ -4030,6 +4033,16 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"ring_training"}
 	if value.has("tutorial") and value.tutorial not in ["second_bell", "borrowed_sky", "followup", "signed_ashore", "watchpost", "field_dispatch"]:
 		return {"type":"invalid", "error":"tutorial_kind"}
+	if value.has("recipe_skill") and (str(value.get("tutorial")) not in ["field_dispatch", "watchpost"] \
+			or str(value.get("control")) != "manufacture" or not value.recipe_skill is String \
+			or value.recipe_skill not in ["alchemy", "potion", "manufacturing", "tailoring", "crafting", "engineering"]):
+		return {"type":"invalid", "error":"tutorial_recipe"}
+	if value.has("equipment_slot"):
+		var slot: Variant = value.equipment_slot
+		if str(value.get("tutorial")) != "field_dispatch" or str(value.get("control")) != "inventory" \
+				or typeof(slot) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(slot)) \
+				or slot < 36 or slot > 43 or slot != int(slot):
+			return {"type":"invalid", "error":"tutorial_equipment_slot"}
 	# Signed Ashore, the landing isle's chapter: its four countersigns
 	# (grove/temple/gate/light) stand in for the Lantern's flags below. The
 	# type test comes first: != between a String and a number, array,
@@ -5044,6 +5057,53 @@ static func _campaign_tile(tile: Variant) -> bool:
 static func _campaign_integer(value: Variant, minimum: float, maximum: float) -> bool:
 	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)) \
 		and float(value) == floor(float(value)) and float(value) >= minimum and float(value) <= maximum
+
+## The list also determines the order in the Training tab. Overall has no
+## jobs of its own. It receives the usual credit from every skill.
+const TRAINING_SKILLS: Array[String] = [
+	"attack", "defense", "ranging", "magic", "summoning", "harvesting",
+	"alchemy", "potion", "manufacturing", "tailoring", "crafting", "engineering",
+]
+
+static func _training_text(value: Variant, limit: int) -> bool:
+	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
+
+static func _decode_skill_training(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"skill_training"}
+	if not _campaign_integer(value.get("version"), 1, 1) \
+			or value.get("mode") not in ["opening", "open", "away"] \
+			or not value.get("skills") is Dictionary or value.skills.size() != TRAINING_SKILLS.size():
+		return invalid
+	if value.mode == "opening":
+		var opening: Variant = value.get("opening")
+		if not opening is Dictionary or opening.get("status") not in ["offered", "active", "skipped"] \
+				or not _training_text(opening.get("reward"), 120):
+			return invalid
+	elif value.has("opening"):
+		return invalid
+	for skill: String in TRAINING_SKILLS:
+		var row: Variant = value.skills.get(skill)
+		if not row is Dictionary or not _training_text(row.get("tip"), 384) \
+				or not row.get("project") is String or row.project.length() > 80:
+			return invalid
+		if not row.has("id"):
+			if row.size() != 2:
+				return invalid
+			continue
+		# An accepted job can become a track command. Only plain, bounded
+		# dispatch ids are valid, even if the title contains punctuation.
+		if value.mode != "open" or not row.id is String or row.id.length() != 3 \
+				or row.id[0] != "T" or row.id[1] not in "0123456789" or row.id[2] not in "0123456789" \
+				or row.id == "T00" or not _training_text(row.get("title"), 120) \
+				or not _campaign_integer(row.get("xp"), 0, 4294967295) \
+				or not row.get("active") is bool or not row.get("side") is bool:
+			return invalid
+		if row.active:
+			if not _training_text(row.get("objective"), 512) or row.has("goal"):
+				return invalid
+		elif row.has("objective") or (row.has("goal") and not _training_text(row.goal, 160)):
+			return invalid
+	return {"type":"skill_training", "state":value}
 
 static func decode_tutorial_experience(value: Dictionary) -> Dictionary:
 	if typeof(value.get("version")) not in [TYPE_INT, TYPE_FLOAT] or value.version != 1 \

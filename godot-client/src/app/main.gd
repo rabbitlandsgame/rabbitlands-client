@@ -19,6 +19,9 @@ const CrowdAnimationLibrary = preload("res://src/actors/crowd_animation_library.
 var _gate_slice_tiers: Dictionary = {}
 const ExperienceCurve = preload("res://src/state/experience_curve.gd")
 const SkillProgressScript = preload("res://src/ui/hud_skill_progress.gd")
+const SkillTraining = preload("res://src/ui/skill_training.gd")
+var _training: SkillTraining
+var _training_recipe_open := false
 const ItemNames = preload("res://src/state/item_names.gd")
 const SeasonSky = preload("res://src/world/season_sky.gd")
 const SeasonSurfaces = preload("res://src/world/season_surfaces.gd")
@@ -1715,6 +1718,7 @@ func _ready() -> void:
 	lantern_guide = LanternGuideScript.new()
 	game_view.add_child(lantern_guide)
 	lantern_guide.configure(self)
+	lantern_guide.shortcut_requested.connect(_on_guide_shortcut)
 	lantern_guide.attach_campaign(campaign_hud)
 	actor_resource_overlay.get_node("Rows").add_child(mount_status)
 	mount_status.display_changed.connect(_layout_actor_resource_overlay)
@@ -1875,6 +1879,8 @@ func _ready() -> void:
 	quest_notices.obstacles = _quest_notice_obstacles
 	quest_notices.sender = func(command: String) -> void: Network.send_chat(command)
 	game_view.add_child(quest_notices)
+	quest_notices.avoid_window(dialogue_panel)
+	quest_notices.avoid_window(stats_panel)
 	AppState.actor_overtext.connect(_on_actor_overtext)
 	window_started = _record_startup_window("extensions", window_started)
 	invasion_assistant_window = InvasionAssistantScript.new()
@@ -5127,6 +5133,10 @@ func _on_login_failed(message: String) -> void:
 func _on_connection_state_changed(value: String) -> void:
 	TextColors.bind(status_label, "login_status")
 	if value == "disconnected":
+		if _training != null:
+			stats_tabs.remove_child(_training)
+			_training.queue_free()
+			_training = null
 		character_intro.cancel()
 		campaign_scene.cancel("disconnected")
 		_clear_campaign_cutaway()
@@ -6909,6 +6919,8 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_descent_fog()
 		&"descent_layout":
 			_sync_descent_floors()
+		&"skill_training":
+			_receive_skill_training()
 		&"lantern_tutorial":
 			quest_trail.apply_state(AppState.lantern_tutorial, adapter, AppState.current_map)
 			if AppState.lantern_tutorial.get("active", false) and AppState.lantern_tutorial.get("ring_training", false):
@@ -6916,6 +6928,8 @@ func _on_state_changed(path: StringName) -> void:
 			if bool(AppState.lantern_tutorial.get("active", false)) and int(AppState.popup.get("popup_id", -1)) in [4000, 4001, 4002]:
 				AppState.close_popup()
 			lantern_guide.apply_state(AppState.lantern_tutorial)
+			if AppState.skill_training.get("mode") == "opening":
+				_refresh_training()
 			if is_instance_valid(lantern_scene): lantern_scene.apply_state(AppState.lantern_tutorial)
 		&"map":
 			campaign_scene.cancel("map_changed")
@@ -10561,7 +10575,9 @@ func _build_manufacturing_window() -> void:
 	manufacturing_ready_only.name = "ManufacturingReadyOnly"
 	manufacturing_ready_only.text = "Has ingredients only"
 	manufacturing_ready_only.button_pressed = manufacturing_ready_preference
+	manufacturing_panel.hidden.connect(func() -> void: _training_recipe_open = false)
 	manufacturing_ready_only.toggled.connect(func(pressed: bool) -> void:
+		_training_recipe_open = false
 		manufacturing_ready_preference = pressed
 		_sync_manufacturing())
 	content.add_child(manufacturing_ready_only)
@@ -10968,7 +10984,7 @@ func _sync_manufacturing_source() -> void:
 		if near else "Stand next to a storage keeper to mix from storage")
 	if manufacturing_ready_only != null:
 		manufacturing_ready_only.disabled = false
-		manufacturing_ready_only.set_pressed_no_signal(manufacturing_ready_preference)
+		manufacturing_ready_only.set_pressed_no_signal(manufacturing_ready_preference and not _training_recipe_open)
 		manufacturing_ready_only.tooltip_text = "Show all recipes or only recipes with ingredients for one mix in the selected source. Tools, food, mana and books are checked separately."
 
 ## One row per tool, and a way to fix a missing one without leaving.
@@ -13743,6 +13759,7 @@ func _sync_stats_window(stats: Dictionary) -> void:
 		_stats_window_stale = true
 		return
 	_stats_window_stale = false
+	_refresh_training()
 	_sync_statistics_document(stats)
 	_sync_session_experience()
 	_sync_counters()
@@ -14609,6 +14626,119 @@ static func _perk_price(perk: Dictionary) -> String:
 		parts.append("%s G" % _grouped(gold))
 	return "  \u2022  ".join(parts)
 
+## A server that does not offer training keeps the original five tabs.
+func _receive_skill_training() -> void:
+	if _training == null:
+		_training = SkillTraining.new()
+		_training.configure(manufacturing_catalog, _grouped)
+		if _selected_experience_skill in EloriaProtocol.TRAINING_SKILLS:
+			_training.selected = _selected_experience_skill
+		_training.selection_changed.connect(_refresh_training)
+		_training.watch_requested.connect(_watch_skill)
+		_training.job_requested.connect(_training_job)
+		_training.practice_requested.connect(_training_practice)
+		stats_tabs.add_child(_training)
+		_sync_skill_rows(AppState.stats)
+	_refresh_training()
+
+func _refresh_training() -> void:
+	if _training == null or not _training.is_visible_in_tree() or AppState.skill_training.is_empty():
+		return
+	_training.refresh(AppState.skill_training, AppState.stats,
+		_experience_total(_training.selected, AppState.stats), _selected_experience_skill, AppState.lantern_tutorial)
+
+func _show_training(key: String) -> void:
+	if _training == null or key not in EloriaProtocol.TRAINING_SKILLS \
+			or bool(AppState.trade.get("open", false)) or bool(AppState.storage.get("open", false)):
+		return
+	if not stats_panel.visible:
+		_on_stats_button_pressed()
+	stats_tabs.current_tab = _training.get_index()
+	_training.select_skill(key)
+	_sync_hud_button_states(true)
+
+func _training_job(skill: String) -> void:
+	if skill not in EloriaProtocol.TRAINING_SKILLS:
+		return
+	var row: Dictionary = AppState.skill_training.get("skills", {}).get(skill, {})
+	var opening: Dictionary = AppState.skill_training.get("opening", {})
+	var command := ""
+	if not opening.is_empty():
+		if opening.status != "active":
+			command = "#tutorial train"
+		elif AppState.lantern_tutorial.get("tutorial") == "watchpost":
+			lantern_guide.set_quest_tracked(true)
+		else:
+			command = "#tutorial help"
+	elif row.has("id"):
+		command = "#quests track " + str(row.id) if row.active else "#tutorial train " + skill
+	else:
+		return
+	if not command.is_empty() and Network.send_chat(command) != OK:
+		AppState.append_local_message("Could not reach Nash's dispatch board. Reconnect and try again.")
+		return
+	if row.get("active", false):
+		lantern_guide.follow_dispatch(row.title)
+	stats_panel.hide()
+	_sync_hud_button_states(true)
+
+func _on_guide_shortcut() -> void:
+	var guide := AppState.lantern_tutorial
+	if not guide.get("active", false) or guide.get("paused", false) or bool(AppState.trade.get("open", false)) \
+			or guide.get("tutorial") not in ["watchpost", "field_dispatch"]:
+		return
+	match str(guide.get("control", "")):
+		"inventory":
+			if not inventory_panel.visible:
+				_on_inventory_button_pressed()
+		"spells": _training_practice("magic", -1)
+		"summoning": _training_practice("summoning", -1)
+		"manufacture":
+			var skill := str(guide.get("recipe_skill", ""))
+			var index := SkillTraining.recipe_for(manufacturing_catalog, skill, str(guide.get("item", "")))
+			if index >= 0:
+				_training_practice(skill, index)
+			else:
+				AppState.append_local_message("This recipe is missing from your Mixing book.")
+
+func _training_practice(skill: String, index: int) -> void:
+	if bool(AppState.trade.get("open", false)):
+		return
+	match skill:
+		"magic":
+			stats_panel.hide()
+			var state := AppState.lantern_tutorial
+			var lesson := str(state.get("item", "")) if state.get("tutorial") == "field_dispatch" \
+				and state.get("control") == "spells" and state.get("active", false) else ""
+			spells_window.show_training_spell(lesson)
+		"summoning":
+			stats_panel.hide()
+			if not bool(summoning_window.call("is_open")):
+				_on_summoning_button_pressed()
+		_:
+			var recipe := manufacturing_catalog.recipe(index)
+			if recipe.is_empty() or recipe.skill != skill:
+				return
+			# Reveal a missing-ingredient recipe for this visit only. Leave
+			# the user's filter preference, source and queue alone.
+			_training_recipe_open = true
+			manufacturing_filter.text = ""
+			manufacturing_skill = skill
+			selected_manufacturing_recipe = index
+			var guide := AppState.lantern_tutorial
+			var quantity := 1
+			if guide.get("active", false) and not guide.get("paused", false) \
+					and guide.get("recipe_skill") == skill and guide.get("item") == recipe.output:
+				quantity = maxi(1, int(guide.get("required", 1)) - int(guide.get("count", 0)))
+			_set_manufacturing_quantity(quantity)
+			if not manufacturing_panel.visible:
+				_on_manufacturing_button_pressed()
+			else:
+				stats_panel.hide()
+				_sync_manufacturing()
+			manufacturing_list.ensure_current_is_visible()
+	_sync_hud_button_states(true)
+
 func _on_stats_tab_changed(tab: int) -> void:
 	if tab == 1:
 		_sync_knowledge()
@@ -14618,6 +14748,8 @@ func _on_stats_tab_changed(tab: int) -> void:
 			Network.tutorial_ui(4)
 	elif tab == 3:
 		_sync_session_experience()
+	elif _training != null and tab == _training.get_index():
+		_refresh_training()
 
 func _track_experience() -> void:
 	for skill: String in EXPERIENCE_SKILLS:
@@ -14939,6 +15071,8 @@ func _sync_experience_meter(stats: Dictionary) -> void:
 	experience_skill_label.text = skill.capitalize()
 	var experience_tooltip: String = "%s experience: %s" % [skill.capitalize(),
 		_experience_text(skill, stats)]
+	if not capped and next_experience > level_floor:
+		experience_tooltip += "\n%s XP to level %d" % [experience_bottom_text.text, level + 1]
 	experience_bottom_text.tooltip_text = experience_tooltip
 	experience_bottom.tooltip_text = experience_tooltip
 	experience_skill_label.tooltip_text = experience_tooltip
@@ -15021,13 +15155,20 @@ func _sync_skill_rows(stats: Dictionary) -> void:
 			_grouped(current_experience)] if capped else "%s %d - %s experience to go" % [
 			key.capitalize(), level, _grouped(maxi(0, next_experience - current_experience))])
 		row.tooltip_text += "\nClick to watch this skill on the experience bar"
+		if _training != null and key != "overall":
+			row.tooltip_text += "\nRight-click for jobs and training"
 
 func _on_skill_row_gui_input(event: InputEvent, key: String) -> void:
-	if not (event is InputEventMouseButton
-			and (event as InputEventMouseButton).pressed
-			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
+	if not event is InputEventMouseButton or not event.pressed:
 		return
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		_show_training(key)
+	elif event.button_index == MOUSE_BUTTON_LEFT:
+		_watch_skill(key)
+
+func _watch_skill(key: String) -> void:
 	_selected_experience_skill = key
+	_refresh_training()
 	_sync_experience_meter(AppState.stats)
 	_sync_skill_rows(AppState.stats)
 	_save_hud_layout()

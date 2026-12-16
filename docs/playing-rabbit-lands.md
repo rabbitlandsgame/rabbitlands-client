@@ -1,5 +1,54 @@
 # Playing Rabbit Lands
 
+## Your first job in Landfall
+
+Talk to **Nash** by the beacon and take the field kit for **Help for the Watchpost**.
+Equip your starting weapon and follow the guide to the meadow by Ilyon's gate.
+Pick two Sage. In **Mixing**, choose **Potion** and make a Bandage with the Sage,
+one Cloth Roll and your Mortar and Pestle. Give it to Gate Warden Ilyon.
+If a mix fails, try again with the ingredients you kept. The guide shows how
+much Sage to replace if you lost some. Nash has more cloth. You can also ask
+him to resume the errand if you skipped it.
+
+When a job calls for mixing, **Open recipe** on the quest card selects the
+right method and fills in how many you still need for this step. Check the
+ingredients and quantity, then choose **Mix now**. For dispatches you can
+mix in the field, the watch provides five attempts. You carry up to three
+sets of ingredients. Ressa keeps the spares and anything too heavy for you.
+
+Open **Statistics → Training**, or right-click a skill on the side of the screen.
+Select a skill to see your progress, a job and a way to practise. **Watch XP**
+puts that skill on your experience bar. **Ask Nash** shows the offer if you're
+beside him or marks him on your map. You choose whether to accept. **Track job**
+puts a job you've already accepted back on the guide.
+
+| What you want to train | What to ask Nash about |
+| --- | --- |
+| Attack and Defense | Hold the Herb Road |
+| Harvesting, Alchemy and Potion | A Remedy That Lasts |
+| Manufacturing | Light for the Late Patrol |
+| Magic | A Little Fire |
+| Ranging | A Clear Shot |
+| Summoning | A Companion on the Road |
+| Tailoring | A Cap for Cold Ears |
+| Crafting | A Lens for the Watch |
+| Engineering | The Spare That Matters |
+
+The last five are optional side jobs. Ask **Which job will help me train a skill?**
+to take one straight after helping Ilyon. If you want to bring the relief caravan
+in, finish two dispatches in each of the four lines to earn the seals.
+
+**A Cap for Cold Ears** pays 300 Tailoring XP. Make three Thread to earn 120 of
+that XP right away, on top of the normal recipe XP. **Open recipe** takes you
+to the method for the next step. Make two Cloth Rolls, then a Wool Cap.
+Put it on, inspect it and make another for the watch. Hand in the second cap
+to collect the remaining 180 Tailoring XP.
+
+For **A Little Fire**, talk to Ilka Tarn in Landfall Town. Open **Spellbook**
+from the guide to see the spell and its cost. Cast Fire Bolt at a creature,
+then step out of melee and use Restore Ether. If you're hurt, Heal also
+counts. You can do the two casts in either order. Return to Ilka for your pay.
+
 ## Seasons and the clock
 
 Each season lasts one real calendar month. Winter, spring, summer and autumn repeat every four months, giving three full seasonal years in one real year. Seasons change at midnight UTC on the first of the month, shared by everyone.
@@ -29,7 +78,7 @@ The quest journal lets you track a dispatch again after stopping its guide. Stop
 
 Automatic area quests wait while another quest is tracked. A system message names that quest; finish it or choose **Untrack**, then leave and re-enter the area to begin the new quest. **Hide** keeps a quest tracked, even while its window is closed.
 
-For the medicine errand, gather the Sage, Hearthroot and Bramble in one trip, in any order. You can make both medicine bottles together; keep the spare for the second delivery. Issued supplies that do not fit in your pack go into storage, and the guide identifies them.
+For **A Remedy That Lasts**, pick two Sage, three Hearthroot and one Bramble in any order. The guide crosses each herb off as you go. Mix Life Essence in Alchemy, then switch to Potion. You can make both bottles together. Take one to Ostrid and save the other for Nash.
 
 The crafting filter **Has ingredients only** checks ingredients. You may still need food, ether, a tool, knowledge or a higher skill. The recipe details explain those requirements, and an unsuccessful attempt shows a red result.
 

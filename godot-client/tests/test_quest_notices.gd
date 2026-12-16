@@ -365,6 +365,36 @@ func _banner() -> void:
 		"a part off to one side does not push it down: " + str(notices.banner.get_global_rect()))
 	notices.clear()
 	_expect(not notices.banner.visible, "clearing (a logout) takes it down")
+
+	var window := Control.new()
+	root.add_child(window)
+	window.position = Vector2(32, 114)
+	window.size = Vector2(560, 560)
+	notices.z_index = WindowStack.MODAL_Z - 20
+	notices.avoid_window(window)
+	notices.obstacles = func() -> Array[Rect2]: return [Rect2(1196, 0, 84, 640)]
+	notices.show_notice({"text": "Achievement unlocked: First Mix"})
+	notices.show_completion({"title": "Help for the Watchpost", "rewards": ["100 Potion XP"]})
+	await _frames(5)
+	for panel: Control in [notices.banner, notices.notices]:
+		_expect(panel.get_global_rect().position.x > window.get_global_rect().end.x
+			and panel.get_global_rect().end.x < 1196, "hand-in leaves dialogue and shortcuts clear")
+	window.position = Vector2(183, 6)
+	window.size = Vector2(690, 545)
+	await _frames(5)
+	for panel: Control in [notices.banner, notices.notices]:
+		_expect(panel.get_global_rect().position.x > window.get_global_rect().end.x
+			and panel.get_global_rect().end.x < 1196, "Training stays readable beside rewards")
+	window.size.x = 1000.0
+	await _frames()
+	_expect(notices.z_index < WindowStack.WINDOW_Z, "a window fills the canvas and stays on top")
+	window.hide()
+	await _frames(5)
+	_expect(notices.z_index == WindowStack.MODAL_Z - 20
+		and is_equal_approx(notices.banner.get_global_rect().get_center().x, 640.0),
+		"closing the window restores the normal banner position and depth")
+	window.queue_free()
+	notices.clear()
 	notices.queue_free()
 	await _frames()
 

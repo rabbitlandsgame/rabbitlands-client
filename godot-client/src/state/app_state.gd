@@ -153,6 +153,7 @@ var current_map := ""
 ## carry in the stock "z" field (ELORIA_ADJACENT_MAPS); 0 is the current map.
 var adjacent_maps: Dictionary = {}
 var lantern_tutorial: Dictionary = {}
+var skill_training: Dictionary = {}
 ## Authoritative field objectives and optional per-view story presentation.
 var campaign: Dictionary = {}
 var actors: Dictionary = {}
@@ -1022,6 +1023,7 @@ func _on_connection_state_changed(value: String) -> void:
 		current_map = ""
 		adjacent_maps.clear()
 		lantern_tutorial.clear()
+		skill_training.clear()
 		campaign.clear()
 		selected_actor_id = -1
 		techniques.clear()
@@ -2052,6 +2054,9 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for raw_quest: Variant in event.entries:
 				quest_journal.append((raw_quest as Dictionary).duplicate(true))
 			state_changed.emit(&"quest_journal")
+		"skill_training":
+			skill_training = (event.state as Dictionary).duplicate(true)
+			state_changed.emit(&"skill_training")
 		"tutorial_experience":
 			# Overall includes the skill awards. Only float its additional bonus,
 			# while leaving the active (possibly borrowed) character's stats alone.
