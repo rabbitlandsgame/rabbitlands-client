@@ -93,6 +93,7 @@ func _horizon(stream: ContinentChunkStream, active: bool) -> void:
 			coast.free()
 			return
 		_relief = coast
+		coast.bind_sea(_materials.get("water") as ShaderMaterial)
 		stream.add_child(coast)
 	_relief.align_to(stream.focus, _position)
 
@@ -214,6 +215,8 @@ func _bind(stream: ContinentChunkStream) -> void:
 		water.shader = preload("res://src/world/continent_water.gdshader")
 		water.set_shader_parameter(&"water_to_continent", Transform3D.IDENTITY)
 		_materials.water = water
+	if is_instance_valid(_relief):
+		_relief.bind_sea(_materials.water as ShaderMaterial)
 	for cell: Dictionary in _drawn.values():
 		for key: String in cell.meshes:
 			cell.meshes[key].material_override = _materials.get(key)

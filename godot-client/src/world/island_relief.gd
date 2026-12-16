@@ -62,6 +62,18 @@ func build() -> bool:
 	return true
 
 
+## The stream owns the real water. Reuse its textures and palette, never
+## the scene-depth shader or an extra copy of its shoreline field.
+func bind_sea(source: ShaderMaterial) -> void:
+	var material := material_override as ShaderMaterial
+	var have_sea := source != null and source.get_shader_parameter(&"look_sea_bed") != null
+	material.set_shader_parameter(&"has_sea", have_sea)
+	for key: StringName in [&"wave_texture", &"has_wave_texture", &"flow_strength", &"reduced_motion",
+			&"look_decode_albedo", &"look_sea_value", &"look_sea_chroma", &"look_sea_tint",
+			&"look_sea_bed", &"look_bed_bounds"]:
+		material.set_shader_parameter(key, source.get_shader_parameter(key) if have_sea else null)
+
+
 func align_to(focus: Vector3, offset: Vector3) -> void:
 	# The lattice is in continent space. The active territory's origin
 	# changes at a crossing. Its view of the coast does not.

@@ -146,6 +146,24 @@ func _check_horizon() -> void:
 		"mist gives way to the sky behind transparent shores")
 	var field := material.get_shader_parameter(&"relief") as Texture2D
 	_expect(field != null and field.get_size() == Vector2(Backdrop.Relief.SIZE), "relief atlas shape")
+	var sea := ShaderMaterial.new()
+	sea.shader = preload("res://src/world/continent_water.gdshader")
+	sea.set_shader_parameter(&"wave_texture", field)
+	sea.set_shader_parameter(&"look_sea_bed", field)
+	sea.set_shader_parameter(&"look_bed_bounds", Vector4(811, 7565, .001, .002))
+	sea.set_shader_parameter(&"look_decode_albedo", true)
+	coast.bind_sea(sea)
+	_expect(material.get_shader_parameter(&"has_sea") == true
+		and material.get_shader_parameter(&"look_decode_albedo") == true
+		and material.get_shader_parameter(&"look_bed_bounds") == Vector4(811, 7565, .001, .002)
+		and material.get_shader_parameter(&"look_sea_bed") == field
+		and material.get_shader_parameter(&"wave_texture") == field,
+		"beyond the dock, reuse the water, bed and colour settings of the resident island")
+	coast.bind_sea(null)
+	_expect(material.get_shader_parameter(&"has_sea") == false
+		and material.get_shader_parameter(&"look_sea_bed") == null
+		and material.get_shader_parameter(&"wave_texture") == null,
+		"a dry arrival releases all references to the last sea")
 	coast.align_to(Vector3(245, 170, 54), Vector3(-614, 0, -7171))
 	var snapped: Vector2 = material.get_shader_parameter(&"centre")
 	_expect(snapped == Vector2(861, 7221) and coast.position == Vector3(247, 0, 50),

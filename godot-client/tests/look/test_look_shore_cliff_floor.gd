@@ -48,7 +48,7 @@ func _run() -> void:
 	LookProfile.set_player_quality(LookProfile.Quality.HIGH)
 	LookGround.apply_quality()
 	_check_shore_constants()
-	_check_shore_global()
+	await _check_shore_global()
 	_check_shore_decode()
 	_check_shore_shaders()
 	_check_shore_model()
@@ -124,13 +124,40 @@ func _check_shore_global() -> void:
 	_expect(setting is Dictionary and str((setting as Dictionary).get("type", "")) == "float"
 		and float((setting as Dictionary).get("value", 0.0)) == 1.0,
 		"project.godot declares %s as a float global, 1 by default" % name)
+	# A running renderer reserves the list getter for the editor. Read
+	# the value as a shader actually sees it after each quality change.
+	var probe: SubViewport
+	if DisplayServer.get_name() != "headless":
+		probe = SubViewport.new()
+		probe.size = Vector2i(8, 8)
+		probe.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(probe)
+		var swatch := ColorRect.new()
+		var material := ShaderMaterial.new()
+		material.shader = Shader.new()
+		material.shader.code = """
+shader_type canvas_item;
+global uniform float rl_water_shore;
+void fragment() { COLOR = vec4(rl_water_shore, 0.0, 0.0, 1.0); }
+"""
+		swatch.material = material
+		swatch.size = Vector2(probe.size)
+		probe.add_child(swatch)
 	for level: int in [LookProfile.Quality.LOW, LookProfile.Quality.MEDIUM, LookProfile.Quality.HIGH]:
 		LookProfile.set_player_quality(level)
 		LookGround.apply_quality()
 		var wanted := 0.0 if level == LookProfile.Quality.LOW else 1.0
-		_expect(LookGround.water_shore_switch() == wanted
-			and LookGround.WATER_SHORE_GLOBAL in RenderingServer.global_shader_parameter_get_list(),
+		var present: bool
+		if probe != null:
+			await RenderingServer.frame_post_draw
+			var actual := probe.get_texture().get_image().get_pixel(4, 4)
+			present = absf(actual.r - wanted) < .01
+		else:
+			present = LookGround.WATER_SHORE_GLOBAL in RenderingServer.global_shader_parameter_get_list()
+		_expect(LookGround.water_shore_switch() == wanted and present,
 			"%s gives the water's global %.0f" % [LookProfile.quality_name(level), wanted])
+	if probe != null:
+		probe.queue_free()
 	LookProfile.set_player_quality(LookProfile.Quality.HIGH)
 	LookGround.apply_quality()
 
@@ -245,12 +272,17 @@ func _check_shore_shaders() -> void:
 		and include.count("continent_water_scene(") == 3
 		and include.count("= continent_water_chord_end(water_world,") == 4,
 		"one depth read per water pixel, four more inside the sea's fade")
+	var shared_path := "res://src/world/continent_water_surface.gdshaderinc"
+	var shared := FileAccess.get_file_as_string(shared_path)
+	_expect(include.contains(shared_path) and FileAccess.get_file_as_string(
+		"res://src/world/island_relief.gdshader").contains(shared_path),
+		"the near sea and distant coast share their wave phase, tint and texture")
 	# Round 6: the noise hashes its integer cell (the float hash stepped along
 	# cell lines at continent coordinates: ruled lines in the wash and the rim).
-	_expect(include.contains("float continent_water_hash(ivec2 cell) {")
-		and include.contains("uint h = (uint(cell.x) * 1597334677u) ^ (uint(cell.y) * 3812015801u);")
-		and include.contains("continent_water_hash(cell + ivec2(1, 1))")
-		and not include.contains("fract(vec3(p.xyx) * 0.1031)"),
+	_expect(shared.contains("float continent_water_hash(ivec2 cell) {")
+		and shared.contains("uint h = (uint(cell.x) * 1597334677u) ^ (uint(cell.y) * 3812015801u);")
+		and shared.contains("continent_water_hash(cell + ivec2(1, 1))")
+		and not shared.contains("fract(vec3(p.xyx) * 0.1031)"),
 		"the shore noise hashes integer lattice cells, never a float product")
 	# Round 6: a silhouette's resolved depth in front of the water is deep water.
 	_expect(include.contains("if (shore_depth < -(0.05 + 0.004 * length(VERTEX))) {")

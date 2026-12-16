@@ -1,5 +1,14 @@
 shader_type spatial;
-render_mode depth_prepass_alpha, diffuse_lambert, specular_disabled;
+render_mode depth_prepass_alpha;
+
+#include "res://src/world/continent_water_surface.gdshaderinc"
+
+// Reuse the active island's water up to the mist bank. The relief is
+// intentionally below the real mesh, so evaluate the same camera ray at
+// sea level for a continuous wave phase across an irregular cut edge.
+uniform bool has_sea = false;
+varying vec3 from_eye;
+varying float eye_level;
 
 // See bake_island_relief.py. This field is data, including the colour
 // multipliers, already linear. No sRGB texture decoding.
@@ -45,6 +54,12 @@ void vertex() {
 	float range_xz = length(VERTEX.xz - eye);
 	range_m = range_xz;
 	VERTEX.y = shelf - .9 - 35. * (1. - smoothstep(62., 163., range_xz));
+	// Leave more depth than the full shoreline fade. A depressed ocean
+	// close to the camera would move its fog much farther out than the
+	// adjoining water and expose the boundary during an orbit.
+	VERTEX.y = mix(-1.4, VERTEX.y, smoothstep(0., 2.3, shelf));
+	eye_level = CAMERA_POSITION_WORLD.y - MODEL_MATRIX[3].y;
+	from_eye = VERTEX - vec3(eye.x, eye_level, eye.y);
 }
 
 void fragment() {
@@ -70,4 +85,18 @@ void fragment() {
 	ALBEDO = OUTPUT_IS_SRGB ? sqrt(colour) : colour;
 	ROUGHNESS = 1.;
 	SPECULAR = 0.;
+	if (has_sea && shore < 1. && eye_level > 0. && from_eye.y < -.001) {
+		vec2 hit = from_eye.xz * clamp(-eye_level / from_eye.y, 0., 1.);
+		float tide = (1. - shore) * (1. - smoothstep(238., 410., length(hit)));
+		if (tide > 0.) {
+			vec2 point = continent - from_eye.xz + hit;
+			vec3 wave;
+			float wave_time = reduced_motion ? 0. : TIME * flow_strength;
+			vec3 water = continent_water_colour(point, 0., wave_time, wave);
+			ALBEDO = mix(ALBEDO, water, tide);
+			NORMAL = normalize(mix(NORMAL, mat3(VIEW_MATRIX) * wave, tide));
+			ROUGHNESS = mix(1., .64, tide);
+			SPECULAR = .16 * tide;
+		}
+	}
 }
