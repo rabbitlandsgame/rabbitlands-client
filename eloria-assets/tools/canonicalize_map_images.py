@@ -247,8 +247,10 @@ def glb_bytes(document: dict, rest: bytes) -> bytes:
     return struct.pack("<4sIII4s", b"glTF", 2, 20 + len(raw) + len(rest), len(raw), b"JSON") + raw + rest
 
 
-def policy_inventory(root: Path) -> dict[str, dict]:
-    public_inputs = {root / name for name in tracked_files(root) if name.endswith("/world.json") or (name.startswith("eloria-assets/maps/_shared/meshes/") and name.endswith(".glb"))}
+def policy_inventory(root: Path, *, scope=None) -> dict[str, dict]:
+    """A staged map bake supplies its exact input list because scratch folders are ignored by Git."""
+    names = tracked_files(root) if scope is None else scope
+    public_inputs = {root / name for name in names if name.endswith("/world.json") or (name.startswith("eloria-assets/maps/_shared/meshes/") and name.endswith(".glb"))}
     try:
         found = vram.inventory([(root / "eloria-assets/maps").resolve()], input_files=public_inputs)
     except vram.BuildError as error:
@@ -488,7 +490,7 @@ def make_plan(root: Path, plan_path: Path, *, files: list[str] | None = None,
     return plan
 
 
-def apply_plan(root: Path, plan_path: Path, recovery: Path, *, verify_policy=True) -> dict:
+def apply_plan(root: Path, plan_path: Path, recovery: Path, *, verify_policy=True, policy_scope=None) -> dict:
     root=root.resolve();plan=json.loads(plan_path.read_text(encoding="utf-8"));stage=Path(plan["stage"])
     if plan.get("schema") != SCHEMA or Path(plan.get("root", "")).resolve() != root:
         raise CanonicalizationError("plan schema/root mismatch")
@@ -510,7 +512,7 @@ def apply_plan(root: Path, plan_path: Path, recovery: Path, *, verify_policy=Tru
             shutil.copyfile(inside(stage,item["path"]),inside(root,item["path"]))
         verify_graph(root,plan["files"],plan["aliases"])
         if verify_policy:
-            current=policy_inventory(root)
+            current=policy_inventory(root) if policy_scope is None else policy_inventory(root, scope=policy_scope)
             expected_records = {}
             for key, before in plan["policies"].items():
                 expected = dict(before)

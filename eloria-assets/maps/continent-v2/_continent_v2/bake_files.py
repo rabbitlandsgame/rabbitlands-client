@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import hashlib
 import os
+import time
 from pathlib import Path
 import tempfile
 
@@ -33,15 +35,43 @@ def read(path: Path):
     return path.read_bytes() if path.exists() else None
 
 
+def _digest(path: Path):
+    if path.is_symlink():
+        raise ValueError(f"Linked publication target: {path}")
+    try:
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").digest()
+    except FileNotFoundError:
+        return None
+
+
+def _swap(path: Path, staged: Path | None):
+    """A Windows reader can briefly deny delete/rename access. Never truncate in place."""
+    original = _digest(path)
+    for attempt in range(8):
+        try:
+            if attempt and _digest(path) != original:
+                raise ValueError(f"Publication target changed while locked: {path}")
+            if staged is None:
+                path.unlink(missing_ok=True)
+            else:
+                staged.replace(path)
+            return
+        except OSError as exc:
+            if attempt == 7 or getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(.01 * (2 ** attempt))
+
+
 def replace(path: Path, payload: bytes | None):
     if payload is None:
-        path.unlink(missing_ok=True)
+        _swap(path, None)
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=path.parent) as work:
             staged = Path(work) / path.name
             staged.write_bytes(payload)
-            staged.replace(path)
+            _swap(path, staged)
 
 
 def install(outputs: dict[Path, bytes | None]):

@@ -36,3 +36,33 @@ def test_reconcile_preserves_index_format_and_updates_consumers(tmp_path, monkey
     assert json.loads(manifest.read_bytes())['externalMeshes']['../_shared/meshes/prop.glb'] == digest
     raw = index.read_bytes()
     assert (b'\r\n' in raw) == (newline == '\r\n')
+
+
+@pytest.mark.parametrize("transient", [True, False])
+def test_locked_replacement_keeps_existing_glb_and_parts_until_success(tmp_path, monkeypatch, transient):
+    path = tmp_path / "world.glb"
+    part = tmp_path / "world.part1.bin"
+    path.write_bytes(b"original")
+    part.write_bytes(b"sidecar")
+    replace = Path.replace
+    attempts = []
+
+    def lock(source, destination):
+        assert path.read_bytes() == b"original" and part.read_bytes() == b"sidecar"
+        attempts.append(source.read_bytes())
+        if not transient or len(attempts) < 3:
+            raise OSError(22, "busy")
+        return replace(source, destination)
+
+    monkeypatch.setattr(Path, "replace", lock)
+    monkeypatch.setattr(sm.time, "sleep", lambda _delay: None)
+    if transient:
+        sm.write_package_glb(path, b"new")
+        assert len(attempts) == 3 and path.read_bytes() == b"new"
+        assert not part.exists()
+    else:
+        with pytest.raises(OSError):
+            sm.write_package_glb(path, b"new")
+        assert len(attempts) == 8 and path.read_bytes() == b"original"
+        assert part.read_bytes() == b"sidecar"
+    assert {p.name for p in tmp_path.iterdir()} <= {path.name, part.name}

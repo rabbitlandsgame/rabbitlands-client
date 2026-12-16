@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from functools import lru_cache
 import hashlib
 import json
@@ -118,20 +118,31 @@ class Bake:
         self.env.update(APPDATA=profile, LOCALAPPDATA=profile, XDG_DATA_HOME=profile, XDG_CONFIG_HOME=profile,
                         XDG_CACHE_HOME=profile)
 
-    def run(self, label, tool, *args):
+    def run(self, label, tool, *args, maps_root=None):
         command = [str(self.engine)] if tool == self.engine else [sys.executable, "-B", str(tool)]
         started = time.monotonic()
         print(f"Building {label}", flush=True)
         self.logs.mkdir(parents=True, exist_ok=True)
         path = self.logs / (label + ".log")
         with path.open("wb") as log:
-            result = subprocess.run(command + list(map(str, args)), env=self.env, cwd=ROOT,
+            env = self.env if maps_root is None else dict(self.env, ELORIA_MAPS_ROOT=str(maps_root))
+            result = subprocess.run(command + list(map(str, args)), env=env, cwd=ROOT,
                                     stdout=log, stderr=subprocess.STDOUT)
         elapsed = round(time.monotonic() - started, 2)
         self.summary["steps"][label] = elapsed
         if result.returncode:
             raise ValueError(f"{label} failed. See {path}\n" + path.read_text(errors="replace")[-900:])
-        print(f"Finished {label} in {elapsed:g}s", flush=True)
+        print(f"Completed {label} in {elapsed:g}s", flush=True)
+
+    @contextmanager
+    def phase(self, label):
+        """Account for work inside this process as well as child commands."""
+        start = time.monotonic()
+        print(f"Starting {label}", flush=True)
+        yield
+        elapsed = round(time.monotonic() - start, 2)
+        self.summary.setdefault("phases", {})[label] = elapsed
+        print(f"Completed {label} in {elapsed:g}s", flush=True)
 
     def snapshot(self, region):
         return self.scenes / region / SCENE
@@ -190,7 +201,7 @@ class Bake:
         tools.extend(TOOLS / f"{name}.py" for name in ("publish_finish", "shared_meshes", "shared_images",
                  "canonicalize_map_images", "apply_road_terrain_blend", "road_terrain_blend", "road_texture_trial",
                  "road_terrain_blend_trial"))
-        tools.append(HERE / "image_policy.json")
+        tools.extend((HERE / "image_policy.json", PROJECT / "src/audio/footstep_surface.gd"))
         return fingerprint({p.relative_to(ROOT).as_posix(): code_hash(p) for p in tools})
 
     def collision_sources(self):
@@ -294,10 +305,10 @@ class Bake:
         return fingerprint([producer, self.digest(PACKAGE / name / "world.json"),
                             self.digest(ROOT / frames.CATALOG), own])
 
-    def art_proof(self, name, producer, collision, world):
+    def art_proof(self, name, producer, collision, folder, world):
         import map_release
         return {"publisherSha256": self.art_input(name, producer, collision),
-                "geometrySha256": map_release.geometry_digest(PACKAGE / name / "client", world)}
+                "geometrySha256": map_release.geometry_digest(folder, world)}
 
     def packages(self):
         producer = self.geometry_sources()
@@ -318,7 +329,7 @@ class Bake:
                 if ((self.args.rebuild and not self.args.check) or name in self.args.region
                         or old.get("groupExport") is None
                         or dict(old, groupExport=block["groupExport"]) != block
-                        or previous.get("bake") != self.art_proof(name, producer, block, data)):
+                        or previous.get("bake") != self.art_proof(name, producer, block, folder, data)):
                     dirty.append(name)
                     continue
             except (KeyError, OSError, TypeError, ValueError):
@@ -351,82 +362,117 @@ class Bake:
         else:
             bake_files.install(outputs)
 
+    def raw_package(self, name, producer, block):
+        # No shared writer during parallel export. Each worker gets the same
+        # relative layout and its own temporary pool of content-addressed images.
+        import bake_stage
+        source = self.binary_dir(name)
+        key = fingerprint([self.art_input(name, producer, block), block])
+        directory = self.work / "raw" / name
+        index = directory / "receipt.json"
+        try:
+            saved = load(index)
+            slot = saved["slot"]
+            if (not self.args.rebuild and name not in self.args.region
+                    and saved["key"] == key and isinstance(slot, str)
+                    and slot.isdecimal() and not (directory / slot).is_symlink()):
+                cached = directory / slot / "continent-v2"
+                if saved["files"] and saved["files"] == bake_stage.files(cached):
+                    print(f"Reusing unfinished {name}", flush=True)
+                    return name, cached, saved["files"]
+        except (KeyError, TypeError, OSError, ValueError):
+            pass
+        slot = str(time.time_ns())
+        raw = directory / slot / "continent-v2"
+        client = raw / name / "client"
+        client.mkdir(parents=True)
+        for filename in ("collision.bin", "served-grid.escg.gz"):
+            shutil.copyfile(source / filename, client / filename)
+        self.run("package-" + name, HERE / "publish_client.py", "--region", name, "--snapshot",
+                 self.snapshot(name), "--out", client, "--work", directory / slot / "work",
+                 "--shared", raw / "_continent_v2/shared-assets", "--defer-finish",
+                 "--collision", self.collision / f"{name}.collision.json")
+        files = bake_stage.files(raw)
+        if f"{name}/client/pending.json" not in files:
+            raise ValueError(f"{name}: missing raw package receipt")
+        save(index, {"key": key, "slot": slot, "files": files})
+        return name, raw, files
+
     def render_packages(self, dirty, outputs, blocks, producer):
-        # publish_finish resolves shared mesh and road references relative
-        # to the real package path. Retain the previous package locally until
-        # the new image aliases, chunk budgets and map figures all pass.
+        import bake_stage
         import publish_client as client
-        import shared_meshes
-        shared = HERE / "shared-assets"
-        recovery = self.work / "recovery" / str(time.time_ns())
-        recovery.mkdir(parents=True)
-        previous_images = set(shared.iterdir())
-        previous_meshes = set(shared_meshes.POOL.glob("*.glb"))
-        folders = [PACKAGE / name / "client" for name in dirty]
-        for folder in folders:
-            shutil.copytree(folder, recovery / folder.parent.name, ignore=shutil.ignore_patterns(".local"))
-        shutil.copyfile(shared_meshes.INDEX, recovery / "index.json")
-        bake_files.install(outputs)
-        for name, folder in zip(dirty, folders):
-            self.run("package-" + name, HERE / "publish_client.py", "--region", name, "--snapshot",
-                     self.snapshot(name), "--out", folder, "--work", self.work / "client" / name,
-                     "--shared", shared, "--collision", self.collision / f"{name}.collision.json")
-        self.consolidate(folders, recovery, set(shared.iterdir()) - previous_images,
-                         set(shared_meshes.POOL.glob("*.glb")) - previous_meshes)
-        self.run("restamp", TOOLS / "publish_finish.py", "--restamp", *folders)
-        records = {}
-        for name, folder in zip(dirty, folders):
-            path = folder / "publication.json"
-            world, record = load(folder / "world.json"), load(path)
-            block, stamp = blocks[name]
-            if world["collision"] != block or record["collision"] != stamp:
-                raise ValueError(f"{name}: published collision changed during render")
-            # The space and image passes run after the first minimap check.
-            # Reuse a previous image only if the final GLBs are identical.
-            if "minimap" not in world:
-                saved = recovery / name
-                old = load(saved / "world.json").get("minimap")
-                if old and (folder / client.MINIMAP).is_file():
+        import tempfile
+        # The stage mirrors the final URI layout and allows the road pass to
+        # inspect neighbouring terrain. Keep live packages readable throughout.
+        with tempfile.TemporaryDirectory(prefix="isles-", dir=self.work) as scratch:
+            root = Path(scratch)
+            stage = bake_stage.Stage(ROOT, root, dirty)
+            with self.phase("stage island inputs"):
+                stage.seed(self.regions, outputs)
+            with ThreadPoolExecutor(max_workers=min(self.args.package_jobs, len(dirty))) as pool:
+                jobs = [pool.submit(self.raw_package, name, producer, blocks[name][0]) for name in dirty]
+                for job in jobs:
+                    stage.assemble(*job.result())
+            self.run("finish", HERE / "bake_stage.py", root, *dirty)
+            folders = [root / bake_stage.ISLANDS / name / "client" for name in dirty]
+            with self.phase("consolidate shared textures"):
+                self.consolidate(root, folders, stage.new_files(bake_stage.IMAGES),
+                                 stage.new_files(bake_stage.MESHES))
+            self.run("restamp", TOOLS / "publish_finish.py", "--restamp", *folders,
+                     maps_root=root / bake_stage.MAPS)
+            for name, folder in zip(dirty, folders):
+                path = folder / "publication.json"
+                world, record = load(folder / "world.json"), load(path)
+                block, stamp = blocks[name]
+                if world["collision"] != block or record["collision"] != stamp:
+                    raise ValueError(f"{name}: published collision changed during render")
+                saved = PACKAGE / name / "client"
+                # Pictures do not belong to the geometry stage. Preserve them
+                # only if the final GLBs and road fields match the drawing.
+                previous = saved / "world.json"
+                old = load(previous).get("minimap") if previous.is_file() else None
+                if old and (saved / client.MINIMAP).is_file():
                     chunks = world["streamingChunks"]["chunks"]
-                    if (sha(folder / client.MINIMAP) == old["imageSha256"] and
+                    if (sha(saved / client.MINIMAP) == old["imageSha256"] and
                             client.chunks_digest(folder, chunks) == old["cartographyRender"]["chunksSha256"]):
                         world["minimap"] = old
-                        records[folder / "world.json"] = serialise(world)
-            record["bake"] = self.art_proof(name, producer, block, world)
-            records[path] = serialise(record)
-        bake_files.install(records)
+                        (folder / "world.json").write_bytes(serialise(world))
+                record["bake"] = self.art_proof(name, producer, block, folder, world)
+                path.write_bytes(serialise(record))
+            recovery = self.work / "recovery" / str(time.time_ns())
+            with self.phase("install verified scenery"):
+                self.summary["installed_files"] = stage.install(outputs, recovery)
 
-    def consolidate(self, folders, recovery, images, fresh):
-        """Only newly emitted, byte-identical, policy-compatible images can move.
-
-        Never run a whole-tree canonicalisation as part of an island bake.
-        Verify policy, rewrite references before rendering the maps and keep
-        the previous GLBs in the same recovery folder as the packages.
-        """
+    def consolidate(self, root, folders, images, fresh):
+        """Restrict consolidation and both policy checks to this fresh, untracked stage."""
         import canonicalize_map_images as canonical
-        import shared_meshes
+        import bake_stage
 
         def relative(path):
-            return path.relative_to(ROOT).as_posix()
+            return path.relative_to(root).as_posix()
 
-        pool = PACKAGE.parent / "nymara-regions/_continent/shared-assets"
+        pool = root / bake_stage.CANONICAL
         twins = {relative(p): relative(pool / p.name) for p in images
                  if canonical.candidate_image(relative(p)) and (pool / p.name).is_file()
                  and sha(pool / p.name) == sha(p)}
         if not twins:
             return
         selected = set(twins) | set(twins.values())
-        paths = {relative(p) for p in fresh} | {relative(shared_meshes.INDEX)}
+        paths = {relative(p) for p in fresh} | {bake_stage.INDEX.as_posix()}
         for folder in folders:
-            paths.update(relative(p) for p in folder.rglob("*") if p.is_file() and ".local" not in p.parts
+            paths.update(relative(p) for p in folder.rglob("*") if p.is_file()
+                         and ".local" not in p.relative_to(folder).parts
                          and p.suffix.lower() in (".json", ".glb", ".gltf"))
-        path = recovery / "image-plan.json"
-        plan = canonical.make_plan(ROOT, path, files=sorted(paths | selected), images=sorted(selected))
+        path = root / "image-plan.json"
+        files = sorted(paths | selected)
+        scope = bake_stage.policy_scope(root, files)
+        policies = canonical.policy_inventory(root, scope=scope)
+        plan = canonical.make_plan(root, path, files=files, images=sorted(selected), policies=policies)
         if (any(twins.get(k) != v for k, v in plan["aliases"].items())
                 or any(row["path"] not in paths for row in plan["changes"])
                 or any(row["path"] not in twins for row in plan["deletes"])):
-            raise ValueError(f"Unexpected image changes. See {path}")
-        canonical.apply_plan(ROOT, path, recovery / "images")
+            raise ValueError("Unexpected image changes in staged packages")
+        canonical.apply_plan(root, path, root / "images", policy_scope=scope)
         self.summary["reused_images"] = len(plan["aliases"])
 
     def crossings(self):
@@ -561,13 +607,15 @@ class Bake:
                  "--client-record", HERE / "publication.json")
 
     def execute(self):
-        self.snapshots()
+        with self.phase("verify scenes"):
+            self.snapshots()
         if self.args.plan and "bake" in self.summary["scenes"].values():
             self.summary["collision"] = "pending snapshots"
             return
         if not self.export():
             return
-        self.packages()
+        with self.phase("island packages"):
+            self.packages()
         if not (self.args.plan or self.args.prepare):
             self.shared()
             self.pair()
@@ -585,10 +633,14 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     parser.add_argument("--region", action="append", default=[], choices=frames.regions(ROOT),
                         help="also force a geometry refresh for this island when applying")
+    parser.add_argument("--package-jobs", type=int, default=1,
+                        help="concurrent island geometry workers, one by default")
     parser.add_argument("--picture-jobs", type=int, default=1,
                         help="concurrent cartography workers for changed images, one by default")
     parser.add_argument("--rebuild", action="store_true", help="bypass bake receipts")
     args = parser.parse_args()
+    if args.package_jobs < 1:
+        parser.error("--package-jobs must be positive")
     if args.picture_jobs < 1:
         parser.error("--picture-jobs must be positive")
     if os.environ.get("ELORIA_MAPS_ROOT"):

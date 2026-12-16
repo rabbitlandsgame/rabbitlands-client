@@ -610,8 +610,14 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                 continue
             declared = declared_policy_directories(owner, uri, source, maps_roots)
             indices = by_uri.get(uri, [])
-            if not indices:
-                for directory in declared: record_for(source.parent / uri, sha, directory)
+            # A chunk can refer to the same bytes both inline and through
+            # a pooled mesh. Deduplication then leaves a single URI but
+            # multiple declared policies. Keep the other declarations even
+            # when that mesh is outside a partial rebuild. Its own descriptor
+            # supplies its roles, never the inline material's roles.
+            if not indices or len(declared) > 1:
+                for directory in declared:
+                    record_for(source.parent / uri, sha, directory)
             for index in indices:
                 image = document["images"][index]
                 directory = image_policy_directory(image, source, maps_roots)

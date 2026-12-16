@@ -42,6 +42,60 @@ def test_batch_skips_equal_records_and_rolls_back_on_locked_manifest(tmp_path, m
     assert not stamp.exists()
 
 
+@pytest.mark.parametrize("retire", [False, True])
+def test_short_windows_lock_is_retried_without_altering_old_bytes(tmp_path, monkeypatch, retire):
+    target = tmp_path / "world.json"
+    target.write_bytes(b"old")
+    method = "unlink" if retire else "replace"
+    action = getattr(Path, method)
+    attempts = []
+    monkeypatch.setattr(bake_files.time, "sleep", lambda seconds: None)
+
+    def transient(path, *args, **kwargs):
+        if (path if retire else args[0]) == target:
+            attempts.append(target.read_bytes())
+            if len(attempts) < 3:
+                error = PermissionError("brief lock")
+                error.winerror = 5 if retire else 32
+                raise error
+        return action(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, method, transient)
+    bake_files.install({target: None if retire else b"ready"})
+    assert attempts == [b"old"] * 3
+    assert bake_files.read(target) == (None if retire else b"ready")
+
+
+@pytest.mark.parametrize("other_writer", [False, True])
+def test_lock_cannot_override_an_edit_or_prevent_rollback(tmp_path, monkeypatch, other_writer):
+    first, second = tmp_path / "grid", tmp_path / "manifest"
+    first.write_bytes(b"before")
+    second.write_bytes(b"old")
+    move = Path.replace
+    delays = []
+
+    def wait(seconds):
+        delays.append(seconds)
+        if other_writer:
+            second.write_bytes(b"new")
+
+    def blocked(path, dest):
+        if dest == second:
+            error = PermissionError("share denied")
+            error.winerror = 33
+            raise error
+        return move(path, dest)
+
+    monkeypatch.setattr(Path, "replace", blocked)
+    monkeypatch.setattr(bake_files.time, "sleep", wait)
+    with pytest.raises(ValueError if other_writer else PermissionError,
+                       match="changed while locked" if other_writer else "share denied"):
+        bake_files.install({first: b"after", second: b"ready"})
+    assert len(delays) == (1 if other_writer else 7)
+    assert first.read_bytes() == b"before"
+    assert second.read_bytes() == (b"new" if other_writer else b"old")
+
+
 def test_pictures_finish_reading_before_any_publication(tmp_path):
     from types import SimpleNamespace
     worker = bake_maps.Bake.__new__(bake_maps.Bake)
@@ -114,6 +168,28 @@ def test_partial_or_corrupt_receipts_are_not_cache_hits(tmp_path):
     bake_maps.save(path, record)
     assert bake_maps.current(path, record)
     assert not bake_maps.current(path, dict(record, inputs="b"))
+
+
+def test_publication_hash_reads_the_candidate_not_superseded_road_fields(tmp_path, monkeypatch):
+    import map_release
+
+    live = tmp_path / "mill/client"
+    stage = tmp_path / ".local/mill/client"
+    worker = bake_maps.Bake.__new__(bake_maps.Bake)
+    monkeypatch.setattr(bake_maps, "PACKAGE", tmp_path)
+    monkeypatch.setattr(worker, "art_input", lambda *_: "source")
+    for folder in (live, stage):
+        chunk = folder / "chunks/00_01"
+        chunk.mkdir(parents=True)
+        (chunk / "world.json").write_bytes(b"{}")
+        (chunk / "world.glb").write_bytes(b"geometry")
+        (folder / "ground-shade.bin").write_bytes(b"lighting")
+    (live / "chunks/00_01/coverage-mip6.png").write_bytes(b"abandoned mask")
+    world = {"streamingChunks": {"chunks": [{"id": "00_01", "manifest": "chunks/00_01/world.json"}]},
+             "groundShade": {"sha256": bake_maps.sha(stage / "ground-shade.bin")}}
+    result = worker.art_proof("mill", "publisher", {}, stage, world)
+    assert result["geometrySha256"] == map_release.geometry_digest(stage, world)
+    assert result["geometrySha256"] != map_release.geometry_digest(live, world)
 
 
 def test_neighbor_provenance_is_not_part_of_own_geometry(tmp_path, monkeypatch):

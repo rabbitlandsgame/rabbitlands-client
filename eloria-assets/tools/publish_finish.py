@@ -494,7 +494,7 @@ def package_manifests(files: list[Path]) -> list[Path]:
 # --- what a publisher calls --------------------------------------------------
 
 def finish(paths, *, dry_run: bool = False, quantise_pass: bool = True,
-           factor: float | None = None, inherited_prototypes=None, log=print) -> dict:
+           factor: float | None = None, inherited_prototypes=None, log=print, road_root=None) -> dict:
     """Finish sharing, images, precision and exact vertices, then restate figures.
 
     `factor` is the resident bytes a byte of GLB is taken to cost, for a
@@ -550,7 +550,7 @@ def finish(paths, *, dry_run: bool = False, quantise_pass: bool = True,
                 # Room-shell packages share the map pipeline, but have no
                 # outdoor authoring scene or road terrain to convert.
                 continue
-            road_reports.append(road_publish.finish_region(REPO, region, apply=not dry_run))
+            road_reports.append(road_publish.finish_region(road_root or REPO, region, apply=not dry_run))
     reconciled = sorted(set(reconciled) | set(SM.reconcile(dry_run, prototypes={path.stem for path in fresh},
                                                              manifests=manifests)))
     restated = restamp(manifests, dry_run, factor)

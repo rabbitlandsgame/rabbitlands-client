@@ -805,6 +805,7 @@ def main():
     ap.add_argument("--snapshot", type=Path, help="the bake (required unless --environment)")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--shared", type=Path, help="the shared image pool (required unless --environment)")
+    ap.add_argument("--defer-finish", action="store_true", help="build the raw stage of a paired bake")
     ap.add_argument("--environment", action="store_true",
                     help="publish only the stub's environment block into the package at --out")
     ap.add_argument("--check", action="store_true", help="with --environment: write nothing, exit 1 on a difference")
@@ -818,6 +819,11 @@ def main():
                     help="export_collision.py's <region>.collision.json for this bake (stamps the served grid)")
     a = ap.parse_args()
     REGION = a.region
+    if a.defer_finish:
+        scratch = DEFAULT_CHECKOUT / ".local"
+        if (a.environment or a.chunks or a.master or not a.work or not a.shared
+                or any(not p.resolve().is_relative_to(scratch) for p in (a.work, a.out, a.shared))):
+            ap.error("--defer-finish requires separate scratch folders for the whole territory")
     if a.environment:
         changed = environment_restamp(a.out, REGION, a.checkout.resolve(), write=not a.check)
         verb = "differ from" if a.check else "now carry"
@@ -1287,31 +1293,12 @@ def main():
         trim_extensions(master)
         master.write()
         timings["master_s"] = round(time.time() - t, 1)
-    # Published as baked, every cell carries its own copy of each repeated kit
-    # prop and its normals at 32 bits. The space passes settle that, and the
-    # figures the manifests record about their own GLBs with it, including the
-    # pooled prototypes each cell now draws (sharedMeshResidentBytes) - so they
-    # run before the record below measures what shipped. GEOMETRY_RESIDENT_FACTOR
-    # goes with them: on a territory's first publish there is no
-    # publication.json yet to read it from, and the prototypes count at it too.
-    t = time.time()
-    PF.finish([out], factor=GEOMETRY_RESIDENT_FACTOR,
-              inherited_prototypes=PF.published_prototypes(out) | continent_inherited_prototypes())
-    timings["space_passes_s"] = round(time.time() - t, 1)
-    manifest = json.loads((out / "world.json").read_text(encoding="utf-8"))
-    glbs = sorted((out / "chunks").glob("*/world.glb"))
-    sizes = [p.stat().st_size for p in glbs]
     record = {"region": REGION, "tool": TOOL,
               "snapshot": {"sha256": snapshot_sha, "sceneSha256": doc["sources"]["scene"]["sha256"],
                            "recipe": "region_bake_cli.gd --scene %s --output <bake>/continent-authoring.json"
                                      % doc["sources"]["scene"]["path"]},
               "collision": collision_record,
-              "chunks": len(names), "kitPlacementsOutsideWindow": outside,
-              "lightingMarkers": len(manifest["lighting"]["markers"]),
-              "chunkGlbBytes": {"total": sum(sizes), "max": max(sizes) if sizes else 0,
-                                "over100MiB": [str(p) for p, s in zip(glbs, sizes) if s > 100 * 2 ** 20]},
-              "estimatedResidentMiB": {c["id"]: round(c["estimatedResidentBytes"] / 1048576, 1)
-                                       for c in manifest["streamingChunks"]["chunks"]}}
+              "chunks": len(names), "kitPlacementsOutsideWindow": outside}
     record["imagePolicy"] = {"surface": surface_policy, "library": library_policy}
     if doc.get("sources", {}).get("generatedArrival"):
         record["generatedArrival"] = doc["sources"]["generatedArrival"]
@@ -1319,10 +1306,32 @@ def main():
     record["chunkBudget"] = chunk_budget_record
     if texture_aliases:
         record["certifiedTextureAliases"] = texture_aliases
-    json_write(out / "publication.json", record)
+    if a.defer_finish:
+        # Only this ignored scratch package may contain unpooled, full precision
+        # geometry. Finish all raw regions together so border terrain is current.
+        json_write(out / "pending.json", record)
+    else:
+        t = time.time()
+        finish_package(out, record, PF.published_prototypes(out) | continent_inherited_prototypes())
+        timings["space_passes_s"] = round(time.time() - t, 1)
     # Timing belongs in the build log. Identical inputs should publish identical records.
     print(json.dumps({**{k: v for k, v in record.items() if k != "estimatedResidentMiB"},
                       "timings": timings, "seconds": round(time.time() - t_start, 1)}, indent=1))
+
+
+def finish_package(out, record, inherited, *, road_root=None):
+    """Finish the shared meshes, image policy, precision and road surfaces before accounting."""
+    PF.finish([out], factor=GEOMETRY_RESIDENT_FACTOR, inherited_prototypes=inherited, road_root=road_root)
+    manifest = json.loads((out / "world.json").read_text(encoding="utf-8"))
+    glbs = sorted((out / "chunks").glob("*/world.glb"))
+    sizes = [p.stat().st_size for p in glbs]
+    record.update({
+        "lightingMarkers": len(manifest["lighting"]["markers"]),
+        "chunkGlbBytes": {"total": sum(sizes), "max": max(sizes) if sizes else 0,
+                          "over100MiB": [str(p) for p, s in zip(glbs, sizes) if s > 100 * 2 ** 20]},
+        "estimatedResidentMiB": {c["id"]: round(c["estimatedResidentBytes"] / 1048576, 1)
+                                 for c in manifest["streamingChunks"]["chunks"]}})
+    json_write(out / "publication.json", record)
 
 
 if __name__ == "__main__":

@@ -53,12 +53,15 @@ from __future__ import annotations
 
 import argparse
 import base64
+import errno
 import functools
 import hashlib
 import json
 import os
 import struct
 import sys
+import tempfile
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -189,6 +192,22 @@ def _flatten_buffers(path: Path, document: dict, first: bytes) -> bytes:
     return bytes(packed)
 
 
+def replace_bytes(path: Path, data: bytes) -> None:
+    """A transient Windows scanner lock must not truncate an existing mesh."""
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / path.name
+        staged.write_bytes(data)
+        for attempt in range(8):
+            try:
+                staged.replace(path)
+                return
+            except OSError as exc:
+                if attempt == 7 or (getattr(exc, "winerror", None) not in (5, 32, 33)
+                                    and exc.errno not in (errno.EACCES, errno.EBUSY, errno.EINVAL)):
+                    raise
+                time.sleep(.01 * (2 ** attempt))
+
+
 def write_package_glb(path: Path, data: bytes) -> None:
     """Write a package GLB, and drop the part files it no longer continues in.
 
@@ -200,7 +219,7 @@ def write_package_glb(path: Path, data: bytes) -> None:
     if len(data) > PACKAGE_FILE_BYTES:
         raise ValueError(f"{path}: {len(data)} bytes exceeds the {PACKAGE_FILE_BYTES}-byte file limit; "
                          "it needs re-splitting through scene_io.dump_glb")
-    path.write_bytes(data)
+    replace_bytes(path, data)
     for stale in path.parent.glob(f"{path.stem}.part*.bin"):
         stale.unlink()
 
@@ -1001,12 +1020,7 @@ def save_index(path: Path, index: dict) -> None:
     data = (json.dumps({"schema": SCHEMA, "prototypes": dict(sorted(index.items()))}, indent=2) + "\n").encode()
     if path.is_file() and path.read_bytes() == data:
         return
-    staged = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    try:
-        staged.write_bytes(data)
-        staged.replace(path)
-    finally:
-        staged.unlink(missing_ok=True)
+    replace_bytes(path, data)
 
 
 def main() -> int:

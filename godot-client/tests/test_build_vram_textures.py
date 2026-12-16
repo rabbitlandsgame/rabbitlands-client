@@ -124,6 +124,24 @@ class ScopedInventory(unittest.TestCase):
         path.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, len(payload) + 20, len(payload), b"JSON") + payload)
         return uri
 
+    def test_shared_uri_does_not_erase_the_other_directory_in_a_partial_bake(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            maps = Path(tmp).resolve() / "maps"
+            leaf = maps / "island/chunk/world.json"
+            image = maps / "pixels/stone.png"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"stone")
+            digest = hashlib.sha256(image.read_bytes()).hexdigest()
+            uri = self._glb(leaf.with_suffix(".glb"), image, "normal")
+            leaf.write_text(json.dumps({"externalResources": {uri: digest},
+                                        "externalImagePolicies": {uri: ["../../pixels", "../../inherited"]}}))
+            records = tool.inventory([maps], input_files={leaf})
+            self.assertEqual(records[image.parent, digest]["roles"], {("normal", "OPAQUE")})
+            other = records[maps / "inherited", digest]
+            self.assertEqual(other["path"], image)
+            self.assertEqual(other["roles"], set())
+            self.assertEqual(tool.recipe_for(other), (None, "no_material_role"))
+
     def _tree(self, root: Path):
         maps = root / "maps"
         images = maps / "_shared" / "images"
