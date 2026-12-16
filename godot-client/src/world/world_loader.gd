@@ -192,6 +192,11 @@ var geometry_capture := false
 var _skip_prepared_lookup := false
 var _deferred_stream_arrival := Vector3.INF
 var _main_stream_prime_requested := false
+# The headless renderer's dummy mesh and material stores cannot safely
+# allocate handles concurrently. Keep verification on the worker and
+# materialize streamed graphics only when a live result reaches Main.
+var _headless_cell_path := ""
+var _headless_visual_paths := PackedStringArray()
 ## True when a worker build left the interior's placed scenery to its
 ## publisher (`_apply_underground_scenery`); carried by `release_world`.
 var scenery_pending := false
@@ -199,19 +204,36 @@ var scenery_pending := false
 static func prepare_detached(path: String, cache_enabled: bool, visual_paths := PackedStringArray(), arrival := Vector3.INF, defer_stream_prime := false) -> WorldLoader:
 	var builder := WorldLoader.new()
 	builder.detached_build = true
-	builder._main_stream_prime_requested = defer_stream_prime or PreparedContent.selected_mode() != "raw" \
+	var dummy_worker := DisplayServer.get_name() == "headless" and OS.get_thread_caller_id() != OS.get_main_thread_id()
+	builder._main_stream_prime_requested = defer_stream_prime or dummy_worker or PreparedContent.selected_mode() != "raw" \
 		or (cache_enabled and OS.get_environment("ELORIA_NO_GEOMETRY_CACHE") != "1" \
 			and OS.get_environment("ELORIA_GEOMETRY_BACKGROUND_CHUNKS") == "1" and GeometryCache.scoped_map(path))
 	builder.detached_cache_enabled = cache_enabled
 	builder.load_world(path, arrival)
 	if builder.world_root != null or not builder._prepared_native.is_empty() or not builder._geometry_native.is_empty():
-		var start := Time.get_ticks_usec()
-		builder._prepared_visuals = GlbSceneCache.prepare(visual_paths)
-		builder.load_phases[&"visualPreload"] = Time.get_ticks_usec() - start
-		builder.load_phases[&"total"] += builder.load_phases[&"visualPreload"]
+		if dummy_worker and builder.world_root is ContinentChunkStream:
+			builder._headless_visual_paths = visual_paths
+		else:
+			builder._prepare_visuals(visual_paths)
 	return builder
 
+func _prepare_visuals(paths: PackedStringArray) -> void:
+	var start := Time.get_ticks_usec()
+	_prepared_visuals = GlbSceneCache.prepare(paths)
+	load_phases[&"visualPreload"] = Time.get_ticks_usec() - start
+	load_phases[&"total"] += load_phases[&"visualPreload"]
+
 func release_world(detach := true, publish_prepared := true, admission_token: Dictionary = {}) -> Dictionary:
+	if not _headless_cell_path.is_empty():
+		var path := _headless_cell_path
+		_headless_cell_path = ""
+		if publish_prepared:
+			var now := Time.get_ticks_usec()
+			_import_glb(path, now - int(load_phases[&"total"]), now)
+	if not _headless_visual_paths.is_empty():
+		if publish_prepared:
+			_prepare_visuals(_headless_visual_paths)
+		_headless_visual_paths = PackedStringArray()
 	# Capture only weak Resource carriers while the exact prepared primary is
 	# still owned. Stale/failed materialization must not acknowledge physical
 	# release while a CACHE_MODE_REUSE alias survives. Never instantiate here.
@@ -523,6 +545,14 @@ func load_world(manifest_path: String, arrival := Vector3.INF, wait_for_arrival 
 		load_phases[&"pavingAcquireSchemaUs"] = int(paving_inputs.get("schema_us",0))
 		load_phases[&"pavingAcquirePathsUs"] = int(paving_inputs.get("paths_us",0))
 
+	if detached_build and manifest.asset_id().contains("__chunk_") \
+			and OS.get_thread_caller_id() != OS.get_main_thread_id() and DisplayServer.get_name() == "headless":
+		_headless_cell_path = resolved_glb_path
+		load_phases[&"total"] = Time.get_ticks_usec() - began
+		return
+	_import_glb(resolved_glb_path, began, mark)
+
+func _import_glb(resolved_glb_path: String, began: int, mark: int) -> void:
 	var document: GLTFDocument = GLTFDocument.new()
 	var state: GLTFState = GLTFState.new()
 	# The already-registered map image extension prepares the package's
@@ -1697,6 +1727,8 @@ static func _is_authored_base_terrain(node_name: StringName,
 	return false
 
 func unload_world() -> void:
+	_headless_cell_path = ""
+	_headless_visual_paths = PackedStringArray()
 	_road_ground_prepared.clear()
 	_road_ground_bound = false
 	_prepared_native.clear()

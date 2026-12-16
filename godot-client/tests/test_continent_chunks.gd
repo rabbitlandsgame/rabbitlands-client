@@ -244,11 +244,38 @@ func _test_async_arrival_and_prefetch() -> void:
 	loader.queue_free()
 	await process_frame
 
+func _test_headless_chunk_publication() -> void:
+	if DisplayServer.get_name() != "headless":
+		return
+	var fixture := _write_chunk("isle__chunk_5_3", 0)
+	var path := SCRATCH.path_join(str(fixture.manifest))
+	for publish: bool in [false, true]:
+		var worker := Thread.new()
+		var started := worker.start(WorldLoader.prepare_detached.bind(path, false))
+		_expect(started == OK, "start detached island cell")
+		if started != OK:
+			return
+		while worker.is_alive():
+			await process_frame
+		var builder := worker.wait_to_finish() as WorldLoader
+		_expect(builder != null and builder.world_root == null and builder.manifest != null \
+			and not builder._headless_cell_path.is_empty(), "headless worker verified the cell without allocating graphics")
+		if builder == null:
+			return
+		var resident := builder.release_world(true, publish)
+		_expect(builder._headless_cell_path.is_empty(), "consuming a result clears its pending GLB")
+		_expect(publish == (resident.root != null) and publish == resident.phases.has(&"generateScene"),
+			"only a live cell imports its GLB on publication (publish=%s)" % publish)
+		if resident.root != null:
+			resident.root.free()
+		builder.free()
+
 func _run() -> void:
 	await _test_shared_memory_accounting()
 	_test_framed_cells_outlast_budget()
 	DirAccess.make_dir_recursive_absolute(SCRATCH)
 	await _test_async_arrival_and_prefetch()
+	await _test_headless_chunk_publication()
 	# A low-budget arrival half a metre from a boundary used to load only
 	# this side, then synchronously re-prime on the first movement packet.
 	var warm := _manifest("fixture_first_steps")
