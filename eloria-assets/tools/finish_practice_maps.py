@@ -3,8 +3,8 @@
 Inputs beside each world's existing package are layout.json and source/landscape.json.
 Coordinates are metres east and north. Placement rows give a kit name, east,
 north, elevation, counterclockwise degrees and uniform scale. Only references to
-existing shared prototypes are appended to the GLB. Rooted trees and rock groups replace
-the old placeholder stands and hollow shore shells. Fit the static stonework
+existing shared prototypes are appended to the GLB. Rooted trees, rock groups and a mill
+replace the old placeholder stands, hollow shore shells and flat mill block. Fit the static stonework
 without changing original buffers, gate actions, navigation or collision.
 
 Run python eloria-assets/tools/finish_practice_maps.py --check (or --apply,
@@ -468,6 +468,24 @@ def wrap_eaves(doc, tail, grid):
             nodes.append(wing)
 
 
+def extend_outskirts(node, points, size):
+    """Widen the original non-walkable slab about the centre of the
+    lesson, leaving its height, walk faces and every playable tile alone.
+    Store this on the node so Original and Painted see the same ground."""
+    centre = size * 0.5
+    xz = points[:, [0, 2]]
+    if not np.allclose(xz.min(0) + xz.max(0), [size, -size]) or np.any(np.ptp(xz, axis=0) < size):
+        raise ValueError("Unrecognised practice meadow")
+    extension = {
+        "scale": [1.75, 1, 1.75],
+        "translation": [-0.75 * centre, 0, 0.75 * centre],
+    }
+    old = {k: node[k] for k in ("translation", "rotation", "scale", "matrix") if k in node}
+    if old and old != extension:
+        raise ValueError("Unexpected transform on practice meadow")
+    node.update(extension)
+
+
 def seat_prop(node, points):
     """Fit suspended stonework to its existing footprint. Keep the source
     buffers intact and write the same node transforms on every rebuild."""
@@ -531,12 +549,17 @@ def build(folder, kits):
     # source meshes intact, but draw the rooted kit trees in their place.
     # On Lantern Reach the inverted shore shells are open from above.
     replaced = {
-        "bellwatch": {"Scenery_Tree_5", "Scenery_Tree_12"},
+        "bellwatch": {"Scenery_Tree_5", "Scenery_Tree_12", "Scenery_Mill_2", "Scenery_Mill_8"},
+        "reedway": {"Scenery_Woodland_5", "Scenery_Woodland_10", "Scenery_Woodland_12"},
         "lantern-reach": {"Scenery_WindPines_5", "Scenery_WindPines_12", "Scenery_ShoreRocks_2"},
     }.get(folder.name, set())
     roots = doc["scenes"][doc.get("scene", 0)]["nodes"]
     stamps = []
     for i, node in enumerate(doc["nodes"]):
+        if node["name"] in ("Scenery_Foundation_0", "Scenery_Landscape_17", "Scenery_WoodlandGround_0"):
+            points = np.concatenate([p for p, _ in vertices(doc, tail, node["mesh"])])
+            extend_outskirts(node, points, n)
+            continue
         if node["name"] in replaced:
             if i in roots:
                 roots.remove(i)

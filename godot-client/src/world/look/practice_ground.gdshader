@@ -30,12 +30,9 @@ varying vec3 position;
 varying vec3 face;
 
 void vertex() {
-	if (kind == MEADOW) {
-		// The flat ground below the rooms can finish under the haze.
-		vec2 centre = vec2(.5, -.5) / bounds.zw;
-		VERTEX.xz = (VERTEX.xz - centre) * 1.73 + centre;
-	}
-	position = VERTEX;
+	// The meadow extends under the treeline beyond the lesson. Its
+	// transform is on the slab, not on the walk and court meshes.
+	position = kind == MEADOW ? (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz : VERTEX;
 	face = NORMAL;
 }
 
@@ -43,6 +40,10 @@ void fragment() {
 	vec2 p = vec2(position.x, -position.z);
 	vec2 local = (p - bounds.xy) * bounds.zw;
 	vec4 mask = texture(field, local);
+	if (kind == MEADOW) {
+		vec2 outside = max(vec2(0.), max(-local, local - 1.)) / bounds.zw;
+		mask *= 1. - smoothstep(.0, 1.8, length(outside));
+	}
 	float wide = brush(p * .057);
 	float mid = brush(p * .37 + wide);
 	float broken = brush(p * 1.64 + .89 * mid);
@@ -129,7 +130,10 @@ void fragment() {
 		colour = mix(colour, bright * (.47 + .72 * relief + .10 * mid), polish);
 		colour *= 1. - mask.a * vec3(.78, .73, .64);
 	}
-	vec4 mist = trail_mist(p, bounds, mid, kind == MEADOW ? 0. : 1.);
+	// Keep the trunks seated in the ground all the way to the
+	// outlying crags. Haze starts beyond the last line of trees.
+	vec4 horizon = vec4(bounds.xy - 39., 1. / (1. / bounds.zw + 78.));
+	vec4 mist = trail_mist(p, horizon, mid, kind == MEADOW ? 0. : 1.);
 	ALBEDO = colour * (1. - mist.a);
 	EMISSION = mist.rgb * mist.a;
 	ROUGHNESS = .94 - .43 * polish;

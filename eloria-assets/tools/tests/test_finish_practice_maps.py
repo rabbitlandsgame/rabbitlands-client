@@ -91,3 +91,37 @@ def test_practice_package(name):
     assert world["externalMeshes"] == {
         "../_shared/meshes/" + key + ".glb": art.model(key)[0] for key in set(expected)
     }
+
+
+@pytest.mark.parametrize("name", ["bellwatch", "cinderbank", "reedway"])
+def test_distant_scenery_keeps_its_ground_in_original(name):
+    folder = art.MAPS / name
+    n = json.loads((folder / "layout.json").read_bytes())["size"]
+    doc, tail = art.read((folder / "world.glb").read_bytes())
+    visible = [doc["nodes"][i] for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
+    names = {node["name"] for node in visible}
+    assert not names.intersection({"Scenery_Mill_2", "Scenery_Mill_8", "Scenery_Woodland_10", "Scenery_Woodland_12"})
+    meadow, = [node for node in visible if node["name"] in {
+        "Scenery_Foundation_0", "Scenery_Landscape_17", "Scenery_WoodlandGround_0"
+    }]
+    points = np.concatenate([v for v, _ in art.vertices(doc, tail, meadow["mesh"])])
+    before = dict(meadow)
+    art.extend_outskirts(meadow, points, n)
+    assert meadow == before
+    world = points * meadow["scale"] + meadow["translation"]
+    np.testing.assert_allclose(world[:, 1], points[:, 1])
+    np.testing.assert_allclose(world.min(0)[[0, 2]] + world.max(0)[[0, 2]], [n, -n])
+    plan = json.loads((folder / "source/landscape.json").read_bytes())
+    if name == "bellwatch":
+        assert any(asset == "windmill-1" and x > 120 and z > 90 for asset, x, z, *_ in plan["placements"])
+    for _, x, north, y, *_ in plan["placements"]:
+        if 0 <= x < n and 0 <= north < n:
+            continue
+        assert world[:, 0].min() < x < world[:, 0].max()
+        assert world[:, 2].min() < -north < world[:, 2].max()
+        assert y <= world[:, 1].max() + 0.001
+
+
+def test_outskirts_never_replace_a_foreign_transform():
+    with pytest.raises(ValueError, match="Unexpected transform"):
+        art.extend_outskirts({"rotation": [0, 0, 0, 1]}, np.array([[0, 0, -120], [120, 1, 0]]), 120)

@@ -209,7 +209,10 @@ static func _shelter(node: MeshInstance3D) -> bool:
 	if node == null or node.mesh == null or blend_only:
 		return false
 	if _practice:
-		return String(node.name).begins_with("Roof_")
+		var label := String(node.name)
+		# The crossbar is separate from the gate leaf, so it can hide
+		# the player from above even after the gate swings open.
+		return label.begins_with("Roof_") or (label.begins_with("Scenery_Gate_") and label.ends_with("_6"))
 	if _isle_trees.is_empty() or is_water(node):
 		return false
 	var size := world_box(node).size
