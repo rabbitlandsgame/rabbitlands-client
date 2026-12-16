@@ -64,6 +64,8 @@ func run() -> void:
 	state = root.get_node("AppState")
 	network = root.get_node("Network")
 	network.set_process(false)
+	# This fixture connects only to the local plain TCP listener below.
+	network._secure = false
 	expect(server.listen(0, "127.0.0.1") == OK, "loopback listener starts")
 	network._peer.connect_to_host("127.0.0.1", server.get_local_port())
 	var deadline := Time.get_ticks_msec() + 2000
@@ -98,12 +100,31 @@ func run() -> void:
 	await settle()
 	check_pick(lantern.boat.global_position + Vector3(.7, 4.2, .6), Vector3(0, 0, 1), false, "offshore boat")
 	expect(not ferry.offers_map_change(), "boarding point does not promise early departure")
+	var flag: MeshInstance3D = lantern.passage_flag.get_node("canvas_awning")
+	var middle := flag.get_aabb().get_center()
+	var broadside := flag.global_basis.x.normalized()
+	check_pick(flag.to_global(middle), broadside, false, "offshore flag")
+	expect(not ferry.wants_label_focus(), "unavailable flag has no hover title")
 
 	lantern.apply_state({"active": true, "key": "depart", "flags": {"lit": true}})
 	await settle()
 	check_pick(lantern.boat.global_position + Vector3(.7, 4.2, .6), Vector3(0, 0, 1), false, "boat still approaching")
 	lantern._process(30.0)
 	await settle()
+	var flag_screen := check_pick(flag.to_global(middle), broadside, true, "docked flag")
+	await click_and_check(flag_screen, "docked flag")
+	var invitation := ferry.get_node("PassageLabel") as Label3D
+	expect(not invitation.visible, "arrival alone keeps the title hidden")
+	main._focus_interactive(main._cursor_context_at(flag_screen).get("interactive"))
+	expect(invitation.visible, "the flag shows its own invitation on hover")
+	expect(invitation.global_position.is_equal_approx(flag.to_global(middle) + Vector3.UP * 1.5),
+		"the rescue invitation follows the flag, clear of players standing on shore")
+	main._focus_interactive(null)
+	expect(not invitation.visible, "leaving the flag hides its invitation")
+	check_pick(flag.to_global(middle), -broadside, true, "reverse of docked flag")
+	# A grazing ray crossing the billowed fly, clear of the rest mesh.
+	var tip := flag.to_global(middle + Vector3(.29, .86, .48))
+	check_pick(tip, (broadside * .08 - flag.global_basis.z.normalized()).normalized(), true, "windward fly")
 	var sail: Vector3 = lantern.boat.global_position + Vector3(.7, 4.2, .6)
 	var hull: Vector3 = lantern.boat.global_position + Vector3(1.8, 1.0, -1.0)
 	await click_and_check(check_pick(sail, Vector3(0, 0, 1), true, "sail front"), "sail front")
@@ -126,6 +147,8 @@ func run() -> void:
 	lantern.apply_state({"active": true, "key": "buy", "flags": {"lit": true}})
 	await settle()
 	check_pick(sail, Vector3(0, 0, 1), false, "unfinished dock lesson")
+	check_pick(flag.to_global(middle), broadside, false, "flag on locked return")
+	expect(not ferry.wants_label_focus(), "locked return cannot show a stale invitation")
 	lantern.apply_state({"active": false, "key": "depart", "flags": {"lit": true}})
 	await settle()
 	check_pick(sail, Vector3(0, 0, 1), false, "inactive tutorial")

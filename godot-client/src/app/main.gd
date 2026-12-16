@@ -110,10 +110,8 @@ var _world_park_settled := ""
 ## The live minimap's span on the bound map when its manifest states one
 ## (`minimap.liveSpanMetres`, an interior's rooms), else 0: the player's own.
 var _map_minimap_span := 0.0
-## Building doors name themselves near the player or under the pointer
-## (MapObject3D.update_label_focus), refreshed this often.
-const DOOR_LABEL_REFRESH_MSEC := 100
-var _door_label_refresh_msec := 0
+## At most one location name, using the same pick and priority as a click.
+var _hovered_interactive: MapObject3D
 ## A building door clicked from afar is walked to, then used: the server's
 ## reach in tiles (one inside its portal_activation_distance of 8, for the
 ## step the client's record may lag), how far the walk may stray from its
@@ -2419,7 +2417,6 @@ func _process(delta: float) -> void:
 			_update_exterior_focus()
 			# Background travel preparation continues through reading/choices.
 			_observe_world_park()
-		_update_door_labels()
 		_update_door_approach()
 		# Look pass: a chunk or neighbour finished under the switch's old
 		# answer follows the new one as it arrives, before anything fades it.
@@ -5232,6 +5229,7 @@ func _on_reconnect_progress(attempt: int, _total: int, delay_msec: int) -> void:
 	_sync_connection_banner()
 
 func _clear_world_presentation(retain_map_resources := false) -> void:
+	_focus_interactive(null)
 	_clear_boss_mechanic_cues()
 	lantern_mine_lighting.clear()
 	_clear_descent_fog()
@@ -19597,22 +19595,10 @@ func _pick_actor(viewport_position: Vector2) -> int:
 func _pick_map_object(viewport_position: Vector2) -> MapObject3D:
 	if gameplay_world == null:
 		return null
-	# A door's visible instructions remain clickable when their billboard
-	# reaches past the physical doorway or is lifted clear of the bottom HUD.
-	var named_door: MapObject3D = null
-	var nearest := INF
-	for value: Variant in map_object_nodes.values():
-		if not is_instance_valid(value) or not value is MapObject3D:
-			continue
-		var door := value as MapObject3D
-		if not door.door_label_rect(gameplay_camera).has_point(viewport_position):
-			continue
-		var distance := gameplay_camera.global_position.distance_squared_to(door.global_position)
-		if distance < nearest:
-			nearest = distance
-			named_door = door
-	if named_door != null:
-		return named_door
+	# A shown door label is part of its target, even when lifted clear of the HUD.
+	if is_instance_valid(_hovered_interactive) and not _hovered_interactive.is_queued_for_deletion() \
+			and _hovered_interactive.door_label_rect(gameplay_camera).has_point(viewport_position):
+		return _hovered_interactive
 	var origin: Vector3 = camera_rig.ray_origin(viewport_position)
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		origin, origin + camera_rig.ray_direction(viewport_position) * 2000.0,
@@ -19662,14 +19648,15 @@ func _activate_map_object(map_object: MapObject3D, inspect: bool) -> void:
 		if harvest_error != OK:
 			push_warning("HARVEST failed: " + error_string(harvest_error))
 		return
-	if (map_object.building_door or map_object.building_exit or map_object.cave_entrance or map_object.is_stair_end()) \
+	if (map_object.building_door or map_object.building_exit or map_object.cave_entrance \
+			or map_object.is_stair_end() or map_object.is_boarding_point()) \
 			and _approach_door(map_object):
 		return
 	var use_error: Error = Network.use_map_object(map_object.object_id)
 	if use_error != OK:
 		push_warning("USE_MAP_OBJECT failed: " + error_string(use_error))
 
-## A building's door, its interior exit or a stair end inside it
+## A boat's boarding point, a building door, its interior exit or a stair
 ## (MapObject3D.is_stair_end) clicked from beyond the server's reach (its
 ## portal_activation_distance, 8 tiles, answered "You are too far away to use
 ## that."): walk to the door first, and use it once within reach
@@ -19684,12 +19671,14 @@ func _approach_door(map_object: MapObject3D) -> bool:
 	_stop_keyboard_movement()
 	var at := Vector2i(int(local.get("x", 0)), int(local.get("y", 0)))
 	var reach := maxi(absi(at.x - map_object.server_tile.x), absi(at.y - map_object.server_tile.y))
-	if reach <= DOOR_REACH_TILES:
+	var limit := 3 if map_object.departure_available else DOOR_REACH_TILES
+	if reach <= limit:
 		return false
 	if Network.move_to(map_object.server_tile, false) != OK:
 		return false
 	_door_approach = {"object_id": map_object.object_id, "map": AppState.current_map,
-		"tile": map_object.server_tile, "closest": reach,
+		"tile": map_object.server_tile, "closest": reach, "limit": limit,
+		"rescue": map_object.departure_available,
 		"until_msec": Time.get_ticks_msec() + DOOR_APPROACH_TIMEOUT_MSEC}
 	return true
 
@@ -19709,13 +19698,24 @@ func _update_door_approach() -> void:
 		AppState.append_local_message("Could not reach the entrance. Move closer or choose another route.")
 		return
 	var door: Vector2i = _door_approach.tile
+	# A refresh can reuse the same object id. Only finish the walk if the
+	# selected boarding point or entrance is still on the original tile.
+	var current: Dictionary = AppState.map_objects[object_id]
+	if Vector2i(int(current.get("x", -1)), int(current.get("y", -1))) != door:
+		_door_approach = {}
+		return
 	var reach := maxi(absi(int(local.get("x", 0)) - door.x), absi(int(local.get("y", 0)) - door.y))
 	if reach > int(_door_approach.closest) + DOOR_APPROACH_SLACK_TILES:
 		_door_approach = {}
 		return
 	_door_approach["closest"] = mini(reach, int(_door_approach.closest))
-	if reach > DOOR_REACH_TILES:
+	if reach > int(_door_approach.get("limit", DOOR_REACH_TILES)):
 		return
+	if _door_approach.get("rescue", false):
+		var dock := map_object_nodes.get(object_id) as MapObject3D
+		if not is_instance_valid(dock) or not dock.departure_available:
+			_door_approach = {}
+			return
 	_door_approach = {}
 	var use_error: Error = Network.use_map_object(object_id)
 	if use_error != OK:
@@ -19755,7 +19755,7 @@ func _sync_map_objects() -> void:
 		var region_entry: Dictionary = map_registry.get(AppState.current_map, {})
 		var landscape_crossing: bool = bool(region_entry.get("landscapeTransitions", false)) and str(dto_value.get("label", "")) == "Portal"
 		map_object.configure(dto_value as Dictionary, adapter, catalog, landscape_crossing,
-			_object_presentation(object_id))
+			_object_presentation(object_id), EloriaProtocol.map_id_from_reference(AppState.current_map))
 		map_object.set_particles_enabled(_effects_enabled)
 		_fit_lantern_map_marker(map_object, "MapMarker")
 		world_root.add_child(map_object)
@@ -19771,38 +19771,21 @@ func _sync_map_objects() -> void:
 	map_marker_overlay.set_waypoints(_collect_map_waypoints())
 	_request_map_redraw()
 	_sync_harvest_indicator()
-	_door_label_refresh_msec = 0
+	_cursor_refresh_msec = 0
 
-## Building doors (and their interior exits) show their name only while the
-## local character stands within MapObject3D.BUILDING_LABEL_METRES or the
-## pointer is on them, so a street of doors is not a wall of labels. Ten
-## refreshes a second, one extra pick ray each.
-func _update_door_labels() -> void:
-	var now := Time.get_ticks_msec()
-	if now < _door_label_refresh_msec:
+func _focus_interactive(target: MapObject3D) -> void:
+	if is_instance_valid(_hovered_interactive) and _hovered_interactive != target:
+		_hovered_interactive.update_label_focus(false)
+	_hovered_interactive = target
+	if not is_instance_valid(target):
 		return
-	_door_label_refresh_msec = now + DOOR_LABEL_REFRESH_MSEC
-	var doors: Array[MapObject3D] = []
-	for value: Variant in map_object_nodes.values():
-		if is_instance_valid(value) and (value as MapObject3D).wants_label_focus():
-			doors.append(value as MapObject3D)
-	if doors.is_empty():
-		return
-	var player := Vector3.INF
-	var local_value: Variant = actor_nodes.get(AppState.local_actor_id)
-	if is_instance_valid(local_value):
-		player = (local_value as Node3D).global_position
-	var hovered: MapObject3D = null
-	if get_viewport().gui_get_hovered_control() == viewport_container:
-		hovered = _pick_map_object(_local_viewport_position(viewport_container.get_local_mouse_position()))
-	var hud := _bottom_hud_rects()
-	for door: MapObject3D in doors:
-		door.update_label_focus(player, door == hovered)
-		# An interior's way out, named at its door, is lifted on screen when a
-		# camera-side door would put it under the bottom HUD.
-		if door.building_exit:
-			var span := door.label_span(gameplay_camera)
-			door.keep_label_above(gameplay_camera, _label_floor_y(span.x, span.y, hud))
+	if target.is_boarding_point() or not target.trade.is_empty():
+		target.update_label_focus(true, gameplay_camera, _label_hud_rects(false))
+	else:
+		target.update_label_focus(true, gameplay_camera)
+	if target.building_exit:
+		var span := target.label_span(gameplay_camera)
+		target.keep_label_above(gameplay_camera, _label_floor_y(span.x, span.y, _bottom_hud_rects()))
 
 ## How far up from the 3D view's bottom edge (a share of its height) a HUD
 ## part's bottom edge may stand and still be part of the bottom HUD.
@@ -19826,16 +19809,29 @@ func _label_floor_y(left := -INF, right := INF, hud: Variant = null) -> float:
 ## A window standing clear of them (the system chat, a free-standing box above
 ## the strip) is not one, nor a rail running the view's height.
 func _bottom_hud_rects() -> Array[Rect2]:
+	return _label_hud_rects(true)
+
+## The minimap can be freely positioned. Use the player's actual layout
+## (including their overhead meters) while pointing at a flag or shop sign.
+func _label_hud_rects(bottom_only: bool) -> Array[Rect2]:
 	var view := viewport_container.get_global_rect()
 	var rects: Array[Rect2] = []
 	if view.size.x <= 0.0 or view.size.y <= 0.0:
 		return rects
-	for control: Control in _hud_part_controls():
+	var controls := _hud_part_controls()
+	if not bottom_only:
+		if not controls.has(actor_resource_overlay):
+			controls.append(actor_resource_overlay)
+		if not controls.has(minimap_frame):
+			controls.append(minimap_frame)
+	for control: Control in controls:
 		if not is_instance_valid(control) or not control.is_visible_in_tree():
 			continue
 		var rect := control.get_global_rect().intersection(view)
-		if rect.size.x <= 0.0 or rect.size.y <= 0.0 or rect.position.y < view.get_center().y \
-				or rect.end.y < view.end.y - view.size.y * BOTTOM_HUD_BAND:
+		if not rect.has_area():
+			continue
+		if bottom_only and (rect.position.y < view.get_center().y \
+				or rect.end.y < view.end.y - view.size.y * BOTTOM_HUD_BAND):
 			continue
 		var top_left := _viewport_position(rect.position)
 		rects.append(Rect2(top_left, _viewport_position(rect.end) - top_left))
@@ -20545,13 +20541,16 @@ func _pick_ground_bag(viewport_position: Vector2) -> int:
 ## enough to feel immediate and keeps the three pick rays off the per-motion
 ## path; the apply call itself is free when the answer has not changed.
 func _update_action_cursor() -> void:
-	if not mouse_cursors.loaded():
-		return
 	var now: int = Time.get_ticks_msec()
 	if now < _cursor_refresh_msec:
 		return
 	_cursor_refresh_msec = now + ACTION_CURSOR_REFRESH_MSEC
-	mouse_cursors.apply(MouseCursors.choose(_cursor_context()))
+	# Reuse this hit even if the platform has no custom cursor set. HUD,
+	# actors and bags all take precedence over an object behind them.
+	var context := _cursor_context()
+	_focus_interactive(context.get("interactive") as MapObject3D)
+	if mouse_cursors.loaded():
+		mouse_cursors.apply(MouseCursors.choose(context))
 
 ## What the pointer is over, in the terms the cursor table decides on. Empty
 ## means "not over the world" - the login screen, a window, the HUD - which
@@ -20676,6 +20675,8 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 		return context
 	var map_object: MapObject3D = _pick_map_object(viewport_position)
 	if map_object != null:
+		if map_object.wants_label_focus():
+			context["interactive"] = map_object
 		if map_object.is_harvestable():
 			context["target"] = "harvest"
 		elif map_object.offers_map_change():

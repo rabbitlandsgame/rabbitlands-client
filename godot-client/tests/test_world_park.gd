@@ -1313,15 +1313,13 @@ func _test_building_doors() -> void:
 		and is_equal_approx(pick.position.z, -1.0) and door.collision_layer == MapObject3D.PICK_LAYER,
 		"its pick reaches from the step to the painted door")
 	_expect(door.destination() == "The Unlit Boat", "its hover name is the building's")
-	_expect(door.wants_label_focus(), "main keeps its label in step with the player")
-	door.update_label_focus(door.global_position + Vector3(30, 0, 0), false)
-	_expect(not title.visible, "the label stays hidden for a player 30 m away")
-	door.update_label_focus(door.global_position + Vector3(8, 0, -2), false)
-	_expect(title.visible, "the label shows within 12 m of the door")
-	door.update_label_focus(Vector3.INF, true)
+	_expect(door.wants_label_focus(), "the cursor can reveal a door name")
+	door.update_label_focus(false)
+	_expect(not title.visible, "a door stays unnamed without hover")
+	door.update_label_focus(true)
 	_expect(title.visible, "the label shows under the pointer")
-	door.update_label_focus(Vector3.INF, false)
-	_expect(not title.visible, "and hides again when neither holds")
+	door.update_label_focus(false)
+	_expect(not title.visible, "and hides again on pointer exit")
 	var exit := MapObject3D.new()
 	exit.configure({"object_id": DOOR, "kind": EloriaProtocol.MAP_OBJECT_INTERACTIVE, "x": 40, "y": 40,
 		"label": "Portal", "detail": "The avenue."}, adapter, catalog)
@@ -1335,18 +1333,23 @@ func _test_building_doors() -> void:
 		and is_equal_approx(exit_title.position.y, MapObject3D.EXIT_LABEL_HEIGHT)
 		and MapObject3D.EXIT_LABEL_HEIGHT >= 2.2 and MapObject3D.EXIT_LABEL_HEIGHT <= 2.4,
 		"the exit's label stands at its door in the wall (exitOffset), at lintel height")
-	exit.update_label_focus(exit.global_position + Vector3(0, 0, 1.0 - 5.5), false)
-	_expect(exit_title.visible, "the exit names itself within 6 m of its door")
-	exit.update_label_focus(exit.global_position + Vector3(0, 0, 1.0 - 6.5), false)
-	_expect(not exit_title.visible, "but not from farther than 6 m")
+	exit.update_label_focus(true)
+	_expect(exit_title.visible, "hovering names the exit")
+	exit.update_label_focus(false)
+	_expect(not exit_title.visible, "the exit name hides on pointer exit")
 	await _test_exit_label_screen(catalog, adapter)
 	var cave := MapObject3D.new()
 	cave.configure({"object_id": 59001, "kind": EloriaProtocol.MAP_OBJECT_INTERACTIVE, "x": 30, "y": 30,
 		"label": "Portal", "detail": "Beyond it lies Lantern Mine. Safe."}, adapter, catalog)
 	stage.add_child(cave)
-	_expect(not cave.building_door and not cave.wants_label_focus()
-		and (cave.get_node("EntranceLabel") as Label3D).visible and cave.get_node_or_null("Ring") != null,
-		"a cave mouth keeps its permanent label and ring")
+	var cave_title := cave.get_node("EntranceLabel") as Label3D
+	_expect(not cave.building_door and cave.wants_label_focus()
+		and not cave_title.visible and cave.get_node_or_null("Ring") != null,
+		"a cave mouth keeps its ring and begins with no name shown")
+	cave.update_label_focus(true)
+	_expect(cave_title.visible, "hovering names the cave mouth")
+	cave.update_label_focus(false)
+	_expect(not cave_title.visible, "the cave name clears when the pointer leaves")
 	_expect(cave.destination() == "Lantern Mine", "a cave mouth still hovers as where it leads")
 	# A lore object (pickOnly): no ring, no model, no map mark; a pick centred
 	# on the prop the room already stands, named under the pointer.
@@ -1371,9 +1374,9 @@ func _test_building_doors() -> void:
 	var lore_title := lore.get_node_or_null("ObjectLabel") as Label3D
 	_expect(lore_title != null and lore_title.text == "The unlit boat" and not lore_title.visible
 		and lore.wants_label_focus(), "it carries its short name, hidden until pointed at")
-	lore.update_label_focus(lore.global_position, false)
+	lore.update_label_focus(false)
 	_expect(not lore_title.visible, "standing beside it does not name it")
-	lore.update_label_focus(Vector3.INF, true)
+	lore.update_label_focus(true)
 	_expect(lore_title.visible, "the pointer names it")
 	var stair := MapObject3D.new()
 	stair.configure({"object_id": 59221, "kind": EloriaProtocol.MAP_OBJECT_INTERACTIVE, "x": 35, "y": 28,

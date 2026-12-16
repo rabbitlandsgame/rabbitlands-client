@@ -47,7 +47,8 @@ func run() -> void:
 	var title := exit.get_node("EntranceLabel") as Label3D
 	var door := exit.global_position + Vector3(0,0,1)
 	var player := door + Vector3(0,0,-5.5)
-	exit.update_label_focus(player, false)
+	expect(not title.visible, "standing near an exit keeps its name hidden")
+	main._focus_interactive(exit)
 	var camera: Camera3D = main.gameplay_camera
 	camera.fov = 50.0
 	var pitch := deg_to_rad(-50.0)
@@ -92,7 +93,8 @@ func run() -> void:
 	main.world_root.add_child(entrance)
 	main.map_object_nodes[59204] = entrance
 	title = entrance.get_node("EntranceLabel") as Label3D
-	entrance.update_label_focus(entrance.global_position, false)
+	expect(not title.visible, "standing in a doorway keeps the street clear")
+	main._focus_interactive(entrance)
 	camera.global_position = entrance.global_position + Vector3(0,3,10)
 	camera.look_at(entrance.global_position + Vector3.UP * 1.2, Vector3.UP)
 	await physics_frame

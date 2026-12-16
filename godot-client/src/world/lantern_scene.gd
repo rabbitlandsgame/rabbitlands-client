@@ -15,6 +15,7 @@ var initialized := false
 var departure_ready := false
 var boarding_point: MapObject3D
 var boat_pick_body: StaticBody3D
+var passage_flag: Node3D
 
 func configure(imported: Node3D, _manifest: WorldManifest) -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"layout.json"))
@@ -57,6 +58,9 @@ func configure(imported: Node3D, _manifest: WorldManifest) -> void:
 	if boat:
 		boat.position = Vector3(116,-.6,-48)
 		add_child(boat)
+		passage_flag = preload("res://src/world/look/region_heraldry.gd").flag({
+			"vessel": "rescue", "region": "rabbit_lands"})
+		boat.add_child(passage_flag)
 	beacon.hide()
 	beam.hide()
 
@@ -89,7 +93,7 @@ func bind_map_objects(objects: Dictionary) -> void:
 	var target := objects.get(target_id) as MapObject3D
 	if target != boarding_point or not is_instance_valid(boat_pick_body):
 		if is_instance_valid(boarding_point):
-			boarding_point.departure_available = false
+			boarding_point.set_rescue_departure(false)
 		if is_instance_valid(boat_pick_body):
 			boat_pick_body.collision_layer = 0
 			boat_pick_body.queue_free()
@@ -100,9 +104,10 @@ func bind_map_objects(objects: Dictionary) -> void:
 func _sync_boat_picking() -> void:
 	var available := departure_ready and lit and is_instance_valid(boat) and boat.position.is_equal_approx(BOAT_DOCK)
 	if is_instance_valid(boarding_point):
-		boarding_point.departure_available = available
-	if is_instance_valid(boat_pick_body):
-		boat_pick_body.collision_layer = MapObject3D.PICK_LAYER if available else 0
+		boarding_point.set_rescue_departure(available, passage_flag)
+	var layer := MapObject3D.PICK_LAYER if available else 0
+	if is_instance_valid(boat_pick_body) and boat_pick_body.collision_layer != layer:
+		boat_pick_body.collision_layer = layer
 
 func _process(delta: float) -> void:
 	if lit:

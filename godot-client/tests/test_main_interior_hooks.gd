@@ -116,7 +116,7 @@ func _test_exit_lift(main: Control, strip_top: float) -> void:
 	await process_frame
 	var title := exit.get_node("EntranceLabel") as Label3D
 	var player := exit.global_position + Vector3(0.0, 0.0, 1.0 - 5.5)
-	exit.update_label_focus(player, false)
+	exit.update_label_focus(true)
 	var pitch := deg_to_rad(-50.0)
 	camera.global_position = player + Vector3(0.0, -sin(pitch), cos(pitch)) * 12.0
 	camera.look_at(player + Vector3.UP * 1.2, Vector3.UP)

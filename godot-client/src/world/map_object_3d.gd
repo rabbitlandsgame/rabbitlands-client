@@ -1,5 +1,6 @@
 class_name MapObject3D
 extends StaticBody3D
+const Heraldry := preload("res://src/world/look/region_heraldry.gd")
 const WORLD_LABEL_STYLE := preload("res://src/ui/world_label_style.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const STORAGE_GLOW_SHADER := preload("res://src/world/storage_glow.gdshader")
@@ -77,26 +78,19 @@ const PASSAGE_DESTINATION_PHRASE := "A way leads on into "
 ## object the registry could not place a model for.
 const RING_INNER_RADIUS := 0.62
 const RING_OUTER_RADIUS := 0.78
-## A building's street door (objects.json `building: true`, Landfall Town)
-## names itself within this many metres of the player, or under the pointer:
-## six doors stand within 45 m along one avenue, and labels drawn to 80 m
-## through the walls covered the street. Its interior exit follows the same
-## rule. Cave mouths keep their permanent labels.
-const BUILDING_LABEL_METRES := 12.0
+## Door names appear only on hover, including in a crowded street.
 ## A building door's label never draws beyond this distance from the camera,
-## whatever the player's distance: it is a door's name, not a landmark.
+## even when its pick surface is visible from across the town.
 const BUILDING_LABEL_RANGE := 45.0
 ## An interior's way out names itself at its door - the record's `exitOffset`,
 ## where the door stands in the wall - at the door's lintel
-## (EXIT_LABEL_HEIGHT), and only within EXIT_LABEL_METRES of the door (or
-## under the pointer). Drawn in the wall at 12 m a camera-side label sat under
+## (EXIT_LABEL_HEIGHT), under the pointer. A camera-side label once sat under
 ## the bottom HUD bar (review 2026-10-27, market-a-game); lifted 1.4 m above a
 ## 3 m wall over the exit tile it looked ~3.7 m farther off than its door at
 ## the town's -50 degree pitch and floated over the room (magic_shop, smithy,
 ## clerk_house, weaver_house). A label that would still fall under the HUD
 ## bar is lifted in screen space only (`keep_label_above`, Main), so it never
 ## leaves its door in the world.
-const EXIT_LABEL_METRES := 6.0
 ## A building door whose facade faces away from the default camera (north) is
 ## never seen from the street side of the play view: the camera looks over the
 ## house's faded roof at the back of the door wall (buildings review
@@ -160,8 +154,7 @@ var _model_yaw := 0.0
 ## node, whose model is set back into the rock face (`presentation.inset`).
 var _model_offset := Vector3.ZERO
 var _bound_body: WeakRef = null
-## A building's street door, standing on its exterior tile: picked, named near
-## the player or under the pointer, no ring (`BUILDING_LABEL_METRES`).
+## The building's street door on its exterior tile. Hover to see the name.
 var building_door := false
 ## The same door object on the interior's exit tile (one object id serves both
 ## ends): named by the record's `exitLabel` under the same rule.
@@ -194,6 +187,12 @@ var object_label := ""
 ## Where a building door's, an exit's or a lore object's own label stands,
 ## relative to the tile's centre.
 var _label_point := Vector3.ZERO
+var _hover_title: Label3D
+var sailing: Dictionary
+var trade := ""
+var _boat_flag: Node3D
+# The tutorial boat owns its mast and can depart without this object.
+var _rescue_flag: Node3D
 
 ## The smallest side a footprint pick box is given, so a thin hedge or a kelp
 ## strand is still a target a player can hit.
@@ -260,7 +259,7 @@ var _seated_at := NAN
 ## `presentation`); empty when the map's package states none.
 func configure(dto: Dictionary, adapter: CoordinateAdapter,
 		catalog: Dictionary, authored_presentation: bool = false,
-		map_presentation: Dictionary = {}) -> void:
+		map_presentation: Dictionary = {}, region: String = "") -> void:
 	object_id = int(dto.get("object_id", -1))
 	kind = int(dto.get("kind", 0))
 	server_tile = Vector2i(int(dto.get("x", 0)), int(dto.get("y", 0)))
@@ -275,6 +274,64 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	grouping = str(presentation.get("grouping", ""))
 	grouped = bool(presentation.get("grouped", false)) and not grouping.is_empty()
 	_build_visual(catalog)
+	_dress_frontage(region)
+
+func is_boarding_point() -> bool:
+	return not sailing.is_empty() or departure_available
+
+func _passage_title(text: String) -> void:
+	var title := Label3D.new()
+	title.name = "PassageLabel"
+	title.text = text
+	title.position.y = 2.7
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	title.fixed_size = true
+	WORLD_LABEL_STYLE.apply(title, 15, .0012953, 5)
+	TextColors.bind_property(title, "world_entrance", "modulate")
+	title.no_depth_test = true
+	title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
+	title.visibility_range_end = 100.
+	_add_hover_title(title)
+
+func _dress_frontage(region: String) -> void:
+	if region.is_empty() or is_harvestable() or not is_portal():
+		return
+	if building_door:
+		var shop := Heraldry.shop(region, object_id, _door_point)
+		if not shop.is_empty():
+			trade = shop.trade
+			var bracket := Heraldry.signboard(region, trade)
+			bracket.position = shop.at
+			bracket.rotation_degrees.y = shop.yaw
+			add_child(bracket)
+			# Only the hanging cloth extends the pick. The open space under
+			# it remains available to walkers on the pavement.
+			var pick := CollisionShape3D.new()
+			pick.name = "SignPick"
+			var box := BoxShape3D.new()
+			box.size = Vector3(.39, 1.95, 1.5) * bracket.scale
+			pick.shape = box
+			pick.transform = bracket.transform.translated_local(Vector3(.078, -1.12, 1.17)).orthonormalized()
+			add_child(pick)
+			return
+	sailing = Heraldry.sailing(region, object_id, server_tile)
+	if sailing.is_empty():
+		return
+	bound_node_name = sailing.node
+	presentation["bind"] = {"chunk": sailing.chunk, "node": bound_node_name}
+	_passage_title("Boat to %s\nClick to board" % sailing.destination)
+
+## The private rescue ferry has a state-dependent return point and a
+## confirmation dialogue. Keep its invitation tied to the departure step.
+func set_rescue_departure(ready_to_leave: bool, flag: Node3D = null) -> void:
+	_rescue_flag = flag if ready_to_leave else null
+	if departure_available == ready_to_leave:
+		return
+	departure_available = ready_to_leave
+	if ready_to_leave and _hover_title == null:
+		_passage_title("The boat you saved\nClick to board")
+	if not ready_to_leave and _hover_title != null:
+		_hover_title.hide()
 
 func is_harvestable() -> bool:
 	return kind == EloriaProtocol.MAP_OBJECT_HARVEST
@@ -283,9 +340,7 @@ func is_harvestable() -> bool:
 func is_wall_placed() -> bool:
 	return is_harvestable() and str(presentation.get("placement", "")) == "wall"
 
-## A way off the map the server stated from its portal tiles. Nothing stands
-## on the tile and nothing is clicked; the tiles do the work when a player
-## walks onto them, and the maps draw the X.
+## A walk-on exit. The server changes maps on reaching the marked tile.
 func is_exit() -> bool:
 	return kind == EloriaProtocol.MAP_OBJECT_EXIT
 
@@ -297,7 +352,7 @@ func is_storage() -> bool:
 	return not is_harvestable() and not is_exit() and (label == "Storage" or model_id == "storage")
 
 func offers_map_change() -> bool:
-	return is_portal() or departure_available
+	return is_portal() or is_boarding_point()
 
 ## Bind authored scenery to this object's normal server action. Exact mesh
 ## shapes include thin sails without making the empty space around a boat
@@ -315,6 +370,8 @@ func bind_pick_model(model: Node3D) -> StaticBody3D:
 	for node: Node in meshes:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh == null or not _drawn(mesh_instance):
+			continue
+		if Heraldry.fit_pennant_pick(body, mesh_instance):
 			continue
 		var shape := mesh_instance.mesh.create_trimesh_shape()
 		if shape == null:
@@ -347,6 +404,10 @@ func bind_placement(model: Node3D) -> bool:
 	if model == null or bound_node_name.is_empty():
 		return false
 	release_placement()
+	if not sailing.is_empty():
+		_boat_flag = Heraldry.flag(sailing)
+		model.add_child(_boat_flag)
+		tree_exiting.connect(_boat_flag.queue_free)
 	var body := bind_pick_model(model)
 	body.collision_layer = PICK_LAYER
 	_bound_body = weakref(body)
@@ -361,6 +422,10 @@ func placement_bound() -> bool:
 
 ## Lets go of the placed kit node, as its chunk streams out.
 func release_placement() -> void:
+	if is_instance_valid(_boat_flag):
+		_boat_flag.hide()
+		_boat_flag.queue_free()
+	_boat_flag = null
 	if not placement_bound():
 		_bound_body = null
 		return
@@ -385,6 +450,8 @@ static func from_pick_collider(collider: Variant) -> MapObject3D:
 ## a fixed phrase; a building door and a town stair end are named by their
 ## objects.json records. Empty when none of these applies.
 func destination() -> String:
+	if not sailing.is_empty():
+		return sailing.destination
 	if is_exit():
 		return label
 	if is_portal():
@@ -416,31 +483,115 @@ func is_passage_end() -> bool:
 func is_stair_end() -> bool:
 	return _passage_end and _stair_point != Vector3.ZERO
 
-## Whether main should keep this object's label in step with the player's
-## distance and the pointer (`update_label_focus`): a building door or exit,
-## or a lore object.
-func wants_label_focus() -> bool:
-	return ((building_door or building_exit) and get_node_or_null("EntranceLabel") != null) \
-		or (pick_only and get_node_or_null("ObjectLabel") != null)
+## Only the interactive that won the action cursor pick can display a name.
+## A title is hidden before it enters the tree, including after a map change.
+func _add_hover_title(title: Label3D) -> void:
+	title.visible = false
+	_hover_title = title
+	add_child(title)
 
-## Shows a building door's name while the player stands within
-## BUILDING_LABEL_METRES of the door (measured flat, from the painted door), an
-## exit's within EXIT_LABEL_METRES of its door in the wall, and either while
-## the pointer is on it; a lore object's only under the pointer.
-## `player_position` is the local character's world position (INF when there
-## is none).
-func update_label_focus(player_position: Vector3, hovered: bool) -> void:
-	var title := get_node_or_null("ObjectLabel" if pick_only else "EntranceLabel") as Label3D
-	if title == null:
+func wants_label_focus() -> bool:
+	if _hover_title == null:
+		return false
+	return _hover_title.name != &"PassageLabel" or offers_map_change()
+
+func update_label_focus(hovered: bool, camera: Camera3D = null, hud: Array[Rect2] = []) -> void:
+	if _hover_title == null:
 		return
-	var near := false
-	if player_position.is_finite() and is_inside_tree() and not pick_only:
-		var door := global_position + _door_point
-		near = Vector2(player_position.x - door.x, player_position.z - door.z).length() \
-			<= (EXIT_LABEL_METRES if building_exit else BUILDING_LABEL_METRES)
-	var shown := hovered or near
-	if title.visible != shown:
-		title.visible = shown
+	_hover_title.visible = hovered and wants_label_focus()
+	if not _hover_title.visible:
+		return
+	var cloth: MeshInstance3D
+	var pennant := _rescue_flag if departure_available else _boat_flag
+	if is_instance_valid(pennant) and pennant.is_inside_tree() and is_inside_tree():
+		cloth = pennant.get_node("canvas_awning") as MeshInstance3D
+		_hover_title.global_position = cloth.to_global(cloth.get_aabb().get_center()) + Vector3.UP * 1.5
+	elif is_boarding_point():
+		_hover_title.position = Vector3.UP * 2.7
+		_hover_title.offset = Vector2.ZERO
+	elif not trade.is_empty():
+		cloth = get_node("TradeSign/canvas_awning") as MeshInstance3D
+	if cloth != null and camera != null and camera.is_inside_tree() and cloth.is_inside_tree():
+		_clear_emblem(camera, cloth, hud)
+
+## At street height the projecting sign can sit right in front of the door
+## label. Keep its picture legible from either side of the street, and keep
+## the destination above (or alongside) a ship's flag even at high zoom.
+func _clear_emblem(camera: Camera3D, cloth: MeshInstance3D, hud: Array[Rect2]) -> void:
+	var title := _hover_title
+	var panel := cloth.get_aabb()
+	var field := Rect2()
+	for i in 8:
+		var corner := cloth.to_global(panel.get_endpoint(i))
+		if camera.is_position_behind(corner):
+			title.offset = Vector2.ZERO
+			return
+		var point := camera.unproject_position(corner)
+		field = Rect2(point, Vector2.ZERO) if i == 0 else field.expand(point)
+	var factor := screen_pixels_per_unit(camera)
+	if factor <= 0. or camera.is_position_behind(title.global_position):
+		return
+	var anchor := camera.unproject_position(title.global_position)
+	var half := Vector2(label_half_width(title), label_half_height(title)) * factor
+	var view := camera.get_viewport().get_visible_rect().size
+	var margin := half + Vector2.ONE * LABEL_HUD_MARGIN
+	var low := margin.min(view * .5)
+	var high := view - low
+	var centre := anchor.clamp(low, high)
+	var avoid := field.grow_individual(margin.x, margin.y, margin.x, margin.y)
+	if avoid.has_point(centre):
+		var left := avoid.position.x
+		var right := avoid.end.x
+		if is_boarding_point() and avoid.position.y >= low.y:
+			centre.y = avoid.position.y
+		elif left >= low.x and (right > high.x or centre.x < field.get_center().x):
+			centre.x = left
+		elif right <= high.x:
+			centre.x = right
+		elif avoid.position.y >= low.y:
+			centre.y = avoid.position.y
+		else:
+			centre.y = minf(avoid.end.y, high.y)
+	if _over_hud(centre, margin, hud):
+		centre = _free_side(centre, avoid, margin, low, high, hud)
+	if is_boarding_point():
+		# A tall mast can put the original anchor outside the camera's
+		# frustum while the boat is still under the pointer. Label3D's
+		# pixel offset alone cannot prevent that anchor from being culled.
+		title.global_position = camera.project_position(centre, -camera.to_local(title.global_position).z)
+		title.offset = Vector2.ZERO
+	else:
+		title.offset = (centre - anchor) * Vector2(1., -1.) / (factor * title.pixel_size)
+
+static func _over_hud(point: Vector2, margin: Vector2, hud: Array[Rect2]) -> bool:
+	var bounds := Rect2(point - margin, margin * 2.)
+	for rect: Rect2 in hud:
+		if rect.intersects(bounds):
+			return true
+	return false
+
+## Try the four sides of the cloth and the edges of any overlapping
+## panels. Keep the nearest clear spot, or the original placement if a
+## crowded HUD leaves no room near the flag.
+static func _free_side(centre: Vector2, avoid: Rect2, margin: Vector2,
+		low: Vector2, high: Vector2, hud: Array[Rect2]) -> Vector2:
+	var best := centre
+	var distance := INF
+	var obstacles: Array[Rect2] = [avoid]
+	var bounds := Rect2(centre - margin, margin * 2.)
+	for rect: Rect2 in hud:
+		if rect.intersects(bounds):
+			obstacles.append(rect.grow_individual(margin.x, margin.y, margin.x, margin.y))
+	for edge: Rect2 in obstacles:
+		for point: Vector2 in [Vector2(edge.position.x - 1., centre.y), Vector2(edge.end.x + 1., centre.y),
+				Vector2(centre.x, edge.position.y - 1.), Vector2(centre.x, edge.end.y + 1.)]:
+			if point != point.clamp(low, high) or avoid.has_point(point) or _over_hud(point, margin, hud):
+				continue
+			var d := avoid.get_center().distance_squared_to(point)
+			if d < distance:
+				best = point
+				distance = d
+	return best
 
 ## Keeps a shown exit label clear of the bottom HUD: when the label would
 ## reach below `floor_y` (the top of the bottom HUD under the label's width,
@@ -1017,7 +1168,7 @@ func _build_visual(catalog: Dictionary) -> void:
 			if building_door:
 				title.position = _label_point + Vector3.UP * maxf(1.8, standing + .35)
 			else:
-				# At the door in the wall, at its lintel (EXIT_LABEL_METRES).
+				# At the lintel of the door in the wall.
 				title.position = _label_point + Vector3.UP * EXIT_LABEL_HEIGHT
 		else:
 			title.text = str(authored.get("label", "Underground entrance")) + "\nClick to enter"
@@ -1029,10 +1180,7 @@ func _build_visual(catalog: Dictionary) -> void:
 		title.no_depth_test = true
 		title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		title.visibility_range_end = BUILDING_LABEL_RANGE if building_door or building_exit else 80.0
-		# Named only near the player or under the pointer (main keeps it in
-		# step: update_label_focus).
-		title.visible = not (building_door or building_exit)
-		add_child(title)
+		_add_hover_title(title)
 		if building_door and faces_away_from_play_camera(_door_point):
 			_add_door_arch()
 	elif pick_only and not object_label.is_empty():
@@ -1050,8 +1198,7 @@ func _build_visual(catalog: Dictionary) -> void:
 		title.no_depth_test = true
 		title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		title.visibility_range_end = BUILDING_LABEL_RANGE
-		title.visible = false
-		add_child(title)
+		_add_hover_title(title)
 	elif label == "Cache":
 		var title := Label3D.new()
 		title.name = "CacheLabel"
@@ -1064,7 +1211,7 @@ func _build_visual(catalog: Dictionary) -> void:
 		title.no_depth_test = true
 		title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		title.visibility_range_end = 80
-		add_child(title)
+		_add_hover_title(title)
 	elif is_harvestable() and (model_id.is_empty() or entry.has("resourcePalette")):
 		# Name both unmodelled resources and reused mineral forms explicitly;
 		# the resource material and the server label must agree.
@@ -1150,7 +1297,7 @@ func _add_storage_visual(height: float) -> void:
 	title.no_depth_test = true
 	title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 	title.visibility_range_end = STORAGE_WORLD_RANGE
-	add_child(title)
+	_add_hover_title(title)
 
 	var material := ShaderMaterial.new()
 	material.shader = STORAGE_GLOW_SHADER
