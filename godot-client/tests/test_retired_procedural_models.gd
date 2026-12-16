@@ -66,7 +66,17 @@ func _run() -> void:
 		checked += 1
 	var adapter := CoordinateAdapter.new({"walkingHeight": 0.0})
 	for identity: String in retired_index.retiredActorModels:
-		check(not registry.models.has(identity), identity + " definition removed")
+		# The current mount shares a name with the archived creature.
+		if identity == "giant_rat":
+			var mount: Dictionary = registry.models.get(identity, {})
+			check(mount.get("scene") == "res://assets/actors/native/mounts/giant_rat.glb"
+				and mount.get("animationLibrary") == mount.get("scene")
+				and not ArchivedModelPolicy.is_retired_path(str(mount.get("scene", ""))),
+				"giant_rat can only resolve to the active native mount")
+			check(ArchivedModelPolicy.is_retired_path("res://assets/actors/native/creatures/giant_rat.glb"),
+				"old giant_rat creature stays retired")
+		else:
+			check(not registry.models.has(identity), identity + " definition removed")
 	for identity: Variant in retired_index.retiredActorTypes:
 		check(not registry.actorTypes.has(str(int(identity))), "retired actor mapping removed")
 	for identity: String in retired_index.retiredEquipmentKeys:
@@ -99,8 +109,13 @@ func _run() -> void:
 	var object := MapObject3D.new()
 	root.add_child(object)
 	var height: float = object.call("_add_model", {"id": "retired_prop", "retired": true, "height": 2.0})
-	check(is_equal_approx(height, 2.0), "retired service retains pick extent")
-	check(object.get_child_count() == 0, "retired service has no model visual")
+	check(is_zero_approx(height) and object.get_child_count() == 0, "retired service has no model visual")
+	object.call("_add_pick_shape", height)
+	object.call("_add_ring")
+	var cylinder := object.get_node("PickShape").shape as CylinderShape3D
+	check(cylinder != null and is_equal_approx(cylinder.height, 1.2)
+		and is_equal_approx(cylinder.radius, .9), "retired service retains its default pick extent")
+	check(object.get_node("Ring").visible, "retired service keeps its interaction ring")
 	object.free()
 	# Parse a real baked copy, then verify scene generation has no retired mesh.
 	var inline_checked := false
@@ -139,7 +154,7 @@ func _run() -> void:
 	plaza.detached_build = true
 	plaza.detached_cache_enabled = false
 	root.add_child(plaza)
-	plaza.load_world("res://../eloria-assets/maps/continent-v2/landfall/client/chunks/08_11/world.json")
+	plaza.load_world("res://../eloria-assets/maps/continent-v2/landfall/client/chunks/08_10/world.json")
 	check(plaza.world_root != null, "Landfall plaza chunk loads")
 	if plaza.world_root != null:
 		var rosette := plaza.world_root.find_child("Walk_landfall_plaza_rosette", true, false) as MeshInstance3D
@@ -149,6 +164,9 @@ func _run() -> void:
 			check(material != null and material.albedo_texture != null, "arrival mosaic retains original texture")
 			if material != null and material.albedo_texture != null:
 				check(material.albedo_texture.get_size() == Vector2(1024, 1024), "arrival mosaic retains full 1024-pixel resolution")
+	plaza.load_world("res://../eloria-assets/maps/continent-v2/landfall/client/chunks/08_11/world.json")
+	check(plaza.world_root != null, "adjoining plaza paving chunk loads")
+	if plaza.world_root != null:
 		var paving := plaza.world_root.find_child("Walk_landfall_garden_paving_6_12", true, false) as MeshInstance3D
 		check(paving != null and paving.mesh != null, "restored plaza paving renders beside the mosaic")
 	plaza.free()

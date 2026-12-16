@@ -30,6 +30,37 @@ from ground_shade import _inland_depth, _soften, _stamp  # noqa: E402
 DENSITY = 2
 GROUP = "Dress_landscape"
 FILE = "trail-ground.bin"
+PROJECT = HERE.parents[3]
+RETIREMENT = PROJECT / "godot-client/data/assets/retired_procedural_models.json"
+
+
+def retirement(path, blob):
+    """An embedded exclusion belongs to an exact GLB, never just its name."""
+    raw = RETIREMENT.read_bytes()
+    key = path.resolve().relative_to(PROJECT).as_posix()
+    entry = json.loads(raw)["mapMeshCopies"].get(key)
+    if entry is None:
+        return set(), None
+    digest = hashlib.sha256(blob).hexdigest()
+    if entry["sha256"] != digest or raw.count(digest.encode()) != 1:
+        raise ValueError(f"Verify the original retired mesh index before dressing {key}")
+    return set(entry["meshes"]), raw
+
+
+def refreshed_index(raw, before, after):
+    """Only nodes have moved. The mesh table and binary must be identical
+    before rebinding the existing exclusions to the new file hash."""
+    if raw is None or before == after:
+        return None
+    old, old_payload = glb_parts(before)
+    new, new_payload = glb_parts(after)
+    old.pop("nodes")
+    new.pop("nodes")
+    if old_payload != new_payload or old != new:
+        raise ValueError("Landscape pass changed the indexed geometry")
+    src = hashlib.sha256(before).hexdigest().encode()
+    dst = hashlib.sha256(after).hexdigest().encode()
+    return raw.replace(src, dst, 1)
 
 
 def glb_parts(blob):
@@ -63,11 +94,11 @@ def movement(raw, layout):
     return np.frombuffer(raw[16:], np.uint8).reshape(layout.H * 2, layout.W * 2)[::-1] != 0
 
 
-def contact(doc, body, heights):
+def contact(doc, body, heights, retired):
     field = np.zeros(((len(heights) - 1) * 2, (heights.shape[1] - 1) * 2), np.float32)
     clouds = {}
     for node in doc["nodes"]:
-        if "mesh" not in node or not node["name"].startswith("Kit_"):
+        if "mesh" not in node or node["mesh"] in retired or not node["name"].startswith("Kit_"):
             continue
         matrix = _node_matrix(node)
         for prim in doc["meshes"][node["mesh"]]["primitives"]:
@@ -247,7 +278,7 @@ def check_clear(cells, at, scale, limits, angle):
             raise ValueError(f"Scenery at {at} could overhang the walk lattice")
 
 
-def dress(doc, plan, cells):
+def dress(doc, plan, cells, retired):
     """Only the last, explicitly owned group can be updated on a repeat bake."""
     nodes = doc["nodes"]
     root = nodes[0]["children"]
@@ -263,6 +294,8 @@ def dress(doc, plan, cells):
     kits = kit_index(doc)
     for move in plan.get("relocations", []):
         node, = [node for node in nodes if node["name"] == move["node"]]
+        if node["mesh"] in retired:
+            raise ValueError(f"Cannot move retired mesh {move['node']}")
         if node["translation"][::2] not in (move["from"], move["at"][::2]):
             raise ValueError(f"Scenery has moved: {node['name']}")
         frame = _node_matrix(node)
@@ -275,6 +308,8 @@ def dress(doc, plan, cells):
         nodes.append({"name": GROUP, "children": members})
         for i, place in enumerate(plan["placements"]):
             meshes = kits[place["kit"]]
+            if retired.intersection(meshes):
+                raise ValueError(f"Landscape kit {place['kit']} contains a retired mesh")
             scale = place["scale"]
             at = place["at"]
             check_clear(cells, at, scale, bounds(doc, meshes), math.radians(place['rot']))
@@ -299,12 +334,14 @@ def finish(route, check):
         raise ValueError("Walk lattice hash differs")
     cells = movement(grid, layout)
     glb = (client / "world.glb").read_bytes()
+    retired, index = retirement(client / "world.glb", glb)
     doc, tail = glb_parts(glb)
     body = memoryview(tail)[8:]
     heights = lattice(doc, body, layout.W, layout.H)
-    dress(doc, plan, cells)
+    dress(doc, plan, cells, retired)
     result = {'world.glb': pack_glb(doc, tail)}
-    field, stamps = paint(layout, plan, cells, contact(doc, body, heights), doc, body, heights)
+    new_index = refreshed_index(index, glb, result["world.glb"])
+    field, stamps = paint(layout, plan, cells, contact(doc, body, heights, retired), doc, body, heights)
     result[FILE] = field
     manifest["trailGround"] = {
         "origin": [0, 0], "extent": [layout.W, layout.H],
@@ -315,6 +352,8 @@ def finish(route, check):
     manifest["provenance"]["landscape"] = f"gauntlets/{route.name}/source/landscape.json"
     manifest["provenance"]["landscapeSha256"] = hashlib.sha256(design).hexdigest()
     result["world.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
+    if new_index is not None and RETIREMENT.read_bytes() != index:
+        raise ValueError("Retirement index changed during bake")
     for name, data in result.items():
         path = client / name
         if path.exists() and data == path.read_bytes():
@@ -322,6 +361,8 @@ def finish(route, check):
         if check:
             raise ValueError(f"Stale {path}")
         path.write_bytes(data)
+    if new_index is not None:
+        RETIREMENT.write_bytes(new_index)
     print(f"{route.name}: {len(plan['placements'])} placements, {len(field):,} ground bytes", flush=True)
 
 

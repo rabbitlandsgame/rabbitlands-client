@@ -193,6 +193,8 @@ class TrailGauntletPackages(unittest.TestCase):
                 self.assertTrue(grid.open(*side["nodeTile"]) and grid.open(*side["plaqueTile"]), side["id"])
 
     def test_landscape_matches_the_walk_lattice_and_the_retained_kits(self):
+        policy = ROOT / "godot-client/data/assets/retired_procedural_models.json"
+        retirements = json.loads(policy.read_bytes())["mapMeshCopies"]
         for route in ROUTES:
             manifest, _ = self.load(route)
             client = GAUNTLETS / route / "client"
@@ -224,7 +226,11 @@ class TrailGauntletPackages(unittest.TestCase):
                     edge = surface[(y * width + x) * 4]
                     if edge == 0 or edge == 255:
                         self.assertEqual(edge == 255, bool(cells[(height // 2 - 1 - y) * width + x]))
-            with (client / "world.glb").open("rb") as scene:
+            path = client / "world.glb"
+            retired = retirements.get(path.relative_to(ROOT).as_posix(), {})
+            if retired:
+                self.assertEqual(retired["sha256"], hashlib.sha256(path.read_bytes()).hexdigest(), route)
+            with path.open("rb") as scene:
                 scene.seek(12)
                 size, = struct.unpack("<I", scene.read(4))
                 scene.seek(20)
@@ -233,6 +239,7 @@ class TrailGauntletPackages(unittest.TestCase):
             self.assertGreaterEqual(len(group["children"]), len(plan["placements"]))
             for i in group["children"]:
                 node = doc["nodes"][i]
+                self.assertNotIn(node["mesh"], retired.get("meshes", []), (route, node["name"]))
                 place = plan["placements"][int(node["name"].split("_")[-1])]
                 self.assertEqual(node["translation"], place["at"])
                 self.assertTrue(doc["meshes"][node["mesh"]]["name"].startswith("Kit_" + place["kit"] + "_"))

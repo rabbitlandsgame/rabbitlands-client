@@ -59,6 +59,11 @@ python eloria-assets/maps/gauntlets/_toolkit/finish_landscape.py --all --check
   squares. Boat relocations retain the original mesh and orientation. All
   texture references, mesh buffers, base terrain, encounter definitions and
   both walk grids survive a scenery revision unchanged.
+- A trail containing embedded retired meshes must match the existing exclusion
+  index. The tool rejects placements that use those parts, excludes them from
+  ground shading and verifies the mesh table and binary before updating the
+  indexed hash. Include the index with the revised packages and refresh the
+  regional details and map backgrounds after an index change.
 - `client/trail-ground.bin` is one zlib-compressed RGBA8 texture. Its top
   square samples the route in plan coordinates twice per metre. Red follows
   open ground, green is tread wear, blue selects a carving transform and alpha

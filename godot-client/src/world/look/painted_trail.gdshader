@@ -27,27 +27,7 @@ void vertex() {
 	UV = UV * uv1_scale.xy + uv1_offset.xy;
 }
 
-float lightness(vec3 c) {
-	return dot(c, vec3(0.2126, 0.7152, 0.0722));
-}
-
-vec3 tone(vec3 c, float value) {
-	return c * (value / max(lightness(c), 0.018));
-}
-
-float dye(vec2 p) {
-	vec3 n = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-	n += dot(n, n.zyx + 33.33);
-	return fract((n.x + n.y) * n.z);
-}
-
-float brush(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f *= f * (3.0 - 2.0 * f);
-	return mix(mix(dye(i), dye(i + vec2(1., 0.)), f.x),
-		mix(dye(i + vec2(0., 1.)), dye(i + 1.), f.x), f.y);
-}
+#include "res://src/world/look/ground_brush.gdshaderinc"
 
 void fragment() {
 	vec2 p = plan_position.xz;
@@ -71,7 +51,7 @@ void fragment() {
 	float apron = smoothstep(0.27, 0.98, mask.g + noise * (1.0 - 0.68 * masonry));
 	float trail = clamp(apron * 0.91 + (mask.g * 0.34 + wash * 0.09) * (1.0 - apron), 0.0, 1.0);
 	trail *= smoothstep(0.19, 0.81, mask.r);
-	float sun = OUTPUT_IS_SRGB ? 0.26 : 0.204;
+	float sun = OUTPUT_IS_SRGB ? 0.251 : 0.181;
 	vec3 base = tone(base_tint.rgb, sun);
 	vec3 wheel = tone(track_tint.rgb, sun * 1.26);
 	float grain_a = clamp(lightness(turf) / (0.14 + lightness(turf)), 0.12, 0.92);
@@ -84,10 +64,18 @@ void fragment() {
 	float pockets = smoothstep(0.31, 0.72, 0.55 * brush(p * 0.0903 + 4.5) + 0.45 * medium);
 	carpet = mix(carpet, dye_color, pockets * (0.20 + 0.17 * masonry));
 	float leaf = smoothstep(0.43, 0.68, 0.39 * broken + 0.29 * wide + 0.32 * medium);
-	float mottling = lightness(turf) / max(lightness(texture(turf_texture, turf_uv + 0.06).rgb), 0.04);
-	float fleck = clamp(mottling - 1., -1.0, 1.0);
-	vec3 ground = mix(carpet, grit, trail);
-	ground *= 1.0 + (0.18 * fleck + 0.11 * (leaf - 0.5)) * (1.0 - trail * 0.62);
+	// Retain the small brush marks on footpaths and bring out the
+	// occasional pale chip in the gravel. Keep the marble joints quieter.
+	float fleck = brush_detail(turf, texture(turf_texture, turf_uv, 3.48).rgb);
+	float stone_chip = brush_detail(paving, texture(road_texture, road_uv, 3.7).rgb);
+	float stipple = brush(vec2(1.14, 2.48) * stone + .83 * broken);
+	float scatter = mix(.14, .04, masonry) * (stipple - .5);
+	float verge = 1. - smoothstep(.05, .42, abs(trail - .46));
+	carpet *= 1.0 + mix(.84, .31, masonry) * fleck + .20 * (leaf - .5) + scatter;
+	grit *= 1.0 + mix(1.11, .27, masonry) * stone_chip + scatter;
+	float tread = clamp(trail + verge * (.22 * stone_chip - .24 * fleck + .83 * scatter), 0., 1.);
+	vec3 ground = mix(carpet, grit, tread);
+	ground *= 1. - .16 * verge * (1. - masonry);
 	// Preserve the grid's readable light/dark step at the true boundary,
 	// feather its shoulders and pick up the warm side of exposed paths.
 	ground *= mix(0.32, 1.0, bank) * (on_road ? 1.0 : 0.94);
@@ -126,6 +114,9 @@ void fragment() {
 	ground *= mix(vec3(1.0), vec3(0.55, 0.72, 0.77), smoothstep(-0.3, 0.11, below));
 	ground *= vec3(1.0) - mask.a * vec3(0.58, 0.56, 0.49);
 	vec4 mist = trail_mist(p, field_bounds, medium, on_road ? 1.0 : mask.r);
+	// A nearby ridge can be right at the edge of the plan. Only the
+	// distant silhouette should disappear into the sky.
+	mist.a *= smoothstep(10., 41., -VERTEX.z);
 	ALBEDO = ground * (1.0 - mist.a);
 	vec4 surface_values = look_standard_surface(UV);
 	ROUGHNESS = max(0.66, surface_values.x) - gilt * 0.23;
