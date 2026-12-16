@@ -258,6 +258,9 @@ func _sources() -> void:
 				"%s: the %s shader compiles no pre-pass code and blends as before" % [method, pair[0]])
 		for pair: Array in [["deck", deck_prepass], ["overlay", overlay_prepass]]:
 			var active := _preprocess(pair[1], int(RENDERERS[method]))
+			if pair[0] == "overlay":
+				_expect(active.contains("DEPTH = FRAGCOORD.z;"),
+					"%s patch depth follows the vertex push so rock cannot cover the road" % method)
 			var writes_alpha := RegEx.create_from_string("\\bALPHA\\s*=[^=]").search(active) != null
 			_expect(not writes_alpha and active.contains("if (look_prepass_alpha < 0.99) {")
 				and active.contains("DEPTH") and active.contains("ALBEDO = albedo;"),

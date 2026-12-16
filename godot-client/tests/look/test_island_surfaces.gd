@@ -64,6 +64,7 @@ func _run() -> void:
 	await _check_sky(island)
 	LookFade.bind(island)
 	_check_alpine_pines()
+	_check_road_depth()
 	OS.set_environment(LookProfile.ENABLE_VARIABLE, "painted_ground")
 	var leaves := StandardMaterial3D.new()
 	leaves.albedo_color = Color(0.95, 0.95, 0.95)
@@ -212,6 +213,19 @@ func _check_alpine_pines() -> void:
 	_expect(LookFoliage.paint(root_pines, "whitepeak") == 0 and pine.get_active_material(0) == source,
 		"original mode and shared tree mesh unmodified")
 	root_pines.free()
+
+
+func _check_road_depth() -> void:
+	var road := preload("res://src/world/road_ground/road_ground.gd")
+	var source := StandardMaterial3D.new()
+	var patch := MeshInstance3D.new()
+	var ground := ArrayMesh.new()
+	ground.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, PlaneMesh.new().get_mesh_arrays())
+	patch.mesh = ground
+	var adapted := road._raw_base(source, patch, 0, "landfall")
+	_expect(adapted != null and is_zero_approx(float(adapted.get_shader_parameter(&"look_depth_push"))),
+		"Original keeps the road above unpushed terrain at all zoom levels")
+	patch.free()
 
 
 func _check_sky(island: WorldManifest) -> void:

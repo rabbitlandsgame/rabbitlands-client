@@ -212,6 +212,8 @@ static func _compose_code(header: String, surface: String, paint: String, painte
 		road_fragment = RAW_ROAD
 		road_coverage = "float road_eval_band = 0.0;\nfloat road_eval_covered = road_eval_texel.a * rg_current_tint.a * trial_alpha;"
 	# Derivatives must be evaluated before the coverage-dependent branch.
+	road_coverage = road_coverage.replace("dFdx(look_ground_xz)", "blend_xzdx")
+	road_coverage = road_coverage.replace("dFdy(look_ground_xz)", "blend_xzdy")
 	road_fragment = road_fragment.replace("texture(road_albedo_texture, road_eval_uv)",
 		"textureGrad(road_albedo_texture, road_eval_uv, blend_dudx, blend_dudy)")
 	road_fragment = road_fragment.replace("texture(road_normal_texture, road_eval_uv)",

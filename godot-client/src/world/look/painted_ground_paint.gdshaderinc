@@ -1070,6 +1070,65 @@ vec3 look_short_grass(vec3 colour, vec2 xz, float grass, float footprint, float 
 	return colour * mix(vec3(1.0), marks, weight * patch);
 }
 
+// Small groups of broken stone share the light direction even though
+// the chipped outline of each one turns independently. Coordinates are
+// fractions of a cell. Leave room for the bevel before the next cell.
+vec3 look_pebble(vec3 base, vec2 p, float radius, vec2 axis, float seed, float aa) {
+	float light = dot(p, vec2(-0.52, -0.85));
+	vec2 q = vec2(dot(p, axis), dot(p, vec2(-axis.y, axis.x)));
+	q.y *= 1.15 + seed * 0.49;
+	float outline = max(max(abs(q.x), abs(q.y)), dot(abs(q), vec2(0.63, 0.72)));
+	float rim = 1.0 - smoothstep(radius - aa, radius + aa, outline);
+	float top = smoothstep(-0.23 * radius - aa, 0.18 * radius + aa, light);
+	float edge = 1.0 - smoothstep(0.0, aa + 0.22 * radius, abs(light - radius * 0.42));
+	float shade = 1.0 - smoothstep(radius - aa, radius * 1.34 + aa, outline + light * 0.27);
+	vec3 face = mix(vec3(0.55, 0.54, 0.53), vec3(1.42, 1.47, 1.69), top) + edge * 0.56;
+	face *= mix(vec3(0.78, 0.90, 1.07), vec3(1.18, 1.10, 0.94), seed);
+	return mix(base * (1.0 - shade * 0.56), face, rim);
+}
+
+// Anchor the gravel to the continent, not the road UVs. Those can jump
+// from one path to another at a fork. Fade out before the chips shimmer.
+vec3 look_gravel(vec2 xz, float verge, float patch, float footprint) {
+	float nearby = 1.0 - smoothstep(0.020, 0.082, footprint);
+	if (nearby < 0.01) {
+		return vec3(1.0);
+	}
+	vec2 grid = vec2(xz.x - 0.54 * xz.y, xz.y + 0.54 * xz.x) * 1.73;
+	float seed = look_hash(ivec2(floor(grid)));
+	float density = smoothstep(0.77, 0.92, seed + 0.37 * verge + (patch - 0.5) * 0.55);
+	if (density < 0.01) {
+		return vec3(1.0);
+	}
+	vec4 roll = fract(seed * vec4(127.3, 539.1, 947.4, 65.74));
+	vec2 p = fract(grid) - 0.5 - (roll.xy - 0.5) * 0.35;
+	float angle = roll.z * 6.283185;
+	vec2 axis = vec2(cos(angle), sin(angle));
+	float aa = max(footprint * 1.52, 0.004);
+	float r = (0.045 + 0.109 * roll.w) * (0.85 + 0.22 * verge);
+	vec3 stones = look_pebble(vec3(1.0), p, r, axis, roll.z, aa);
+	stones = look_pebble(stones, p - (0.039 + r) * axis, r * 0.52, axis.yx, roll.y, aa);
+	return mix(vec3(1.0), stones, nearby * density);
+}
+
+// Sandy tracks compress to each side of the worn crown. Leave gaps in
+// the highlights so even narrow paths avoid a continuous painted stripe.
+vec3 look_path_scuff(vec2 xz, float inset, float grain, float footprint) {
+	float close = 1.0 - smoothstep(0.053, 0.19, footprint);
+	if (close < 0.01) {
+		return vec3(1.0);
+	}
+	float broken = look_value_noise(xz * 0.48 + vec2(3.43, 28.51));
+	float dirt = look_value_noise(xz * 2.45 + vec2(9.44, 16.34)) - 0.5;
+	float groove = inset - 0.531 + dirt * 0.065 + grain * 0.036 + (broken - 0.5) * 0.102;
+	float track = 1.0 - smoothstep(0.014, 0.054, abs(groove));
+	float ridge = 1.0 - smoothstep(0.006, 0.035, abs(groove - 0.045));
+	float run = smoothstep(0.27, 0.72, broken + 0.54 * dirt);
+	vec3 marks = vec3(1.0) + run * (vec3(0.15, 0.13, 0.09) * ridge - vec3(0.21, 0.24, 0.25) * track);
+	float verge = 1.0 - smoothstep(0.48, 0.665, inset);
+	return mix(vec3(1.0), marks, close) * look_gravel(xz, verge, broken, footprint);
+}
+
 // Break long stretches of green into cool copses and warm clearings.
 vec3 look_isle_paint(vec3 colour, vec2 xz, float path, float stone, float variation, float up) {
 	float broad = look_path_noise(xz * vec2(0.085, 0.118) + vec2(38.7, 24.5));
@@ -1081,7 +1140,21 @@ vec3 look_isle_paint(vec3 colour, vec2 xz, float path, float stone, float variat
 	float exposed = 1.0 - smoothstep(0.37, 0.85, look_luma(colour));
 	vec3 tint = mix(soil, grass, leaves);
 	colour *= mix(vec3(1.0), tint, mix(0.35, 1.0, exposed));
+	if (look_path_force > 0.0) {
+		return colour;
+	}
 	float footprint = max(length(dFdx(xz)), length(dFdy(xz)));
+	if (look_class < 2 && footprint < 0.082) {
+		// Scree at the foot of bare slopes and occasional clusters where
+		// the turf thins. Avoid the town, open water and fresh snow.
+		float bare = (1.0 - leaves) * smoothstep(0.40, 0.80, up);
+		float reach = exposed * (1.0 - path) * (0.3 + 0.7 * bare);
+		if (reach > 0.01) {
+			float drift = look_value_noise(xz * 0.55 + vec2(24.3, 9.74));
+			vec3 stones = look_gravel(xz, 0.5 * bare, drift, footprint);
+			colour *= mix(vec3(1.0), stones, reach);
+		}
+	}
 	return look_short_grass(colour, xz, leaves * smoothstep(0.69, 0.88, up), footprint, clearing);
 }
 
@@ -1335,7 +1408,7 @@ float look_path_inset(float cover) {
 // stripe; and the grain the interior gave up (look_path_calm) comes back
 // towards it, pebbles gathered at the road's sides. Nothing outside a country
 // road is touched: paving, a deck its region paints as ground, a patch.
-vec3 look_path_edge(vec3 painted, float cover, float grain, vec2 xz) {
+vec3 look_path_edge(vec3 painted, float cover, float grain, vec2 xz, float footprint) {
 	if (look_path_force <= 0.0 || look_path_rim.x <= 0.0) {
 		return painted;
 	}
@@ -1346,8 +1419,12 @@ vec3 look_path_edge(vec3 painted, float cover, float grain, vec2 xz) {
 	float inset = look_path_inset(cover);
 	// The worn middle, lighter: all the coverage can say of it.
 	float worn = 1.0 + smoothstep(0.42, 0.667, inset) * look_path_worn * country;
+	vec3 colour = look_to_linear(painted);
+	if (look_isles) {
+		colour *= mix(vec3(1.0), look_path_scuff(xz, inset, grain, footprint), country);
+	}
 	if (cover >= 0.998) {
-		return look_from_linear(look_to_linear(painted) * worn);
+		return look_from_linear(colour * worn);
 	}
 	float lobe = look_path_noise(xz / look_path_rim.w + vec2(11.9, 47.3)) - 0.5;
 	// Never past 0.62: beyond 2/3 the coverage says nothing more, and a rim
@@ -1357,7 +1434,6 @@ vec3 look_path_edge(vec3 painted, float cover, float grain, vec2 xz) {
 		+ (look_value_noise(xz / 0.7 + vec2(9.7, 61.1)) - 0.5) * 0.05;
 	float softness = look_isles ? 0.105 : 0.025;
 	float rim = (1.0 - smoothstep(inner - softness, inner + softness, ragged)) * look_path_rim.x;
-	vec3 colour = look_to_linear(painted);
 	float beside = (1.0 - smoothstep(inner, inner + 0.16, inset)) * min(look_path_rim.x, 1.0);
 	colour *= pow(max(1.0 + grain, 0.05), look_path_detail * (1.0 - look_path_calm) * beside * country);
 	colour = mix(colour, colour * look_path_damp_tint, rim * country);

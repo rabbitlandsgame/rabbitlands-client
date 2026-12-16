@@ -252,6 +252,7 @@ void fragment() {
 		discard;
 	}
 	float coverage = 1.0;
+	float path_pixel = max(length(dFdx(look_ground_xz)), length(dFdy(look_ground_xz)));
 	float band = 0.0;
 	if (use_vertex_alpha) {
 		vec2 lobe_p = look_ground_xz / look_rim_lobe.y;
@@ -276,7 +277,7 @@ void fragment() {
 					look_paving_at(look_ground_xz)) * (1.0 - coverage)
 				* smoothstep(look_edge_band_from, look_edge_band_from + 0.1, weight);
 			// A country road's damp-earth rim and the pebbles gathered along it.
-			ALBEDO = look_path_edge(ALBEDO, COLOR.a, clamp(grain, -1.0, 1.0), look_ground_xz);
+			ALBEDO = look_path_edge(ALBEDO, COLOR.a, clamp(grain, -1.0, 1.0), look_ground_xz, path_pixel);
 		}
 	}
 	float covered = texel.a * albedo_color.a * coverage * look_opacity;
@@ -312,12 +313,10 @@ void fragment() {
 	}
 	ALBEDO = albedo;
 #ifndef LOOK_GROUND_EDGE_BAND
-	vec4 prepass_clip = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	DEPTH = prepass_clip.z / prepass_clip.w * 0.5 + 0.5;
-#else
-	DEPTH = prepass_clip.z / prepass_clip.w;
-#endif
+	// The blended patch uses the depth of POSITION (including the
+	// ground push). Projecting VERTEX again would use the original
+	// geometry and put the opaque pass in front of the painted road.
+	DEPTH = FRAGCOORD.z;
 #endif
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 #else

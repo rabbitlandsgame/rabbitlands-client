@@ -238,6 +238,10 @@ static func _raw_base(source: BaseMaterial3D, target: MeshInstance3D, surface: i
 	material.shader = shader
 	for name: StringName in saved:
 		material.set_shader_parameter(name, saved[name])
+	# Original leaves the Terrain below an authored base at its imported
+	# depth. The painted ground push would sink the adapter through that
+	# six-millimetre separation as soon as the player zoomed out.
+	material.set_shader_parameter(&"look_depth_push", 0.0)
 	material.set_shader_parameter(&"rg_base_orm", source.roughness_texture)
 	material.set_shader_parameter(&"rg_base_has_orm", source.roughness_texture != null)
 	material.set_shader_parameter(&"use_vertex_alpha", source.vertex_color_use_as_albedo \
