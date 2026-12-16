@@ -85,6 +85,7 @@ import frames  # noqa: E402  (also puts the composer's _continent on the path)
 import collision_export as CE  # noqa: E402  (frozen: imported, never edited)
 from storage_bounds import StorageBounds  # noqa: E402
 import glb_reader as GR  # noqa: E402  (collision_export put _toolkit on the path)
+import solid_raster  # noqa: E402
 
 DEFAULT_CHECKOUT = frames.DEFAULT_CHECKOUT
 TOOL = "eloria-assets/maps/continent-v2/_continent_v2/export_collision.py"
@@ -596,8 +597,13 @@ def _mask_batch(batch):
     """A worker's share of the solid placements: [(index, blocked sub-window)]. An open mesh's shell also blocks
     the ground it encloses (enclosed); a closed one is already solid inside (collision_export's winding)."""
     results = []
-    for index, keep, deck, sub, sx0, sz1 in batch:
-        mask = CE.structural_mask(keep, sub, sx0, sz1)
+    for index, keep, deck, sub, sx0, sz1, verify in batch:
+        mask = solid_raster.structural_mask(keep, sub, sx0, sz1)
+        if verify:
+            reference = CE.structural_mask(keep, sub, sx0, sz1)
+            if not np.array_equal(reference, mask):
+                raise ExportError(f"solid {index} at ({sx0}, {sz1}) disagrees with the reference in "
+                                  f"{np.count_nonzero(mask != reference)} cells")
         if not all(closed for _tris, closed in keep):
             walk = None
             if len(deck):
@@ -607,7 +613,7 @@ def _mask_batch(batch):
     return results
 
 
-def structure_mask(solids, floor, x0, z1, *, workers=None):
+def structure_mask(solids, floor, x0, z1, *, workers=None, verify=False):
     """collision_export.structural_mask, one placement at a time over its own window (open meshes' triangles beyond
     the floor's reach are dropped first: they cannot cross an actor's prism), with the ground an open mesh's shell
     encloses blocked too. The placements are independent and their masks are OR-ed, so a large map spreads them over
@@ -638,7 +644,7 @@ def structure_mask(solids, floor, x0, z1, *, workers=None):
             size = sum(len(k) for k, _ in keep)
             triangles += size
             tasks.append((size, (len(tasks), keep, np.asarray(deck, float).reshape(-1, 3, 3), sub.copy(),
-                                 x0 + c0 * CELL, z1 - r0 * CELL), (r0, r1, c0, c1)))
+                                 x0 + c0 * CELL, z1 - r0 * CELL, verify), (r0, r1, c0, c1)))
     workers = min(4, os.cpu_count() or 1) if workers is None else workers
     if not 1 <= workers <= 4:
         raise ValueError("collision workers must be between one and four")
@@ -702,7 +708,7 @@ def solids_over(t, o, own_o):
     return picked
 
 
-def export_group(territories, links, codec, *, log=say, workers=None):
+def export_group(territories, links, codec, *, log=say, workers=None, verify_solids=False):
     """Every map's collision: {region: result namespace}. Nothing is written here (write_outputs does)."""
     by_region = {t.region: t for t in territories}
     if len(by_region) != len(territories):
@@ -757,7 +763,7 @@ def export_group(territories, links, codec, *, log=say, workers=None):
         floors[t.region] = floor
         x0, z1 = t.frame.collision_origin
         filled = np.where(np.isfinite(floor), floor, FLOOR_FILL)
-        mask, tested = structure_mask(t.solids, filled, x0, z1, workers=workers)
+        mask, tested = structure_mask(t.solids, filled, x0, z1, workers=workers, verify=verify_solids)
         structures[t.region] = (mask | harvest_mask(t, mask.shape), tested)
         timings[t.region]["solids_s"] = round(time.time() - started, 1)
         log(f"{t.region}: solids in {timings[t.region]['solids_s']} s")
@@ -778,7 +784,7 @@ def export_group(territories, links, codec, *, log=say, workers=None):
                 continue
             if filled is None:
                 filled = np.where(np.isfinite(floors[o.region]), floors[o.region], FLOOR_FILL)
-            mask, _tested = structure_mask(picked, filled, x0, z1, workers=workers)
+            mask, _tested = structure_mask(picked, filled, x0, z1, workers=workers, verify=verify_solids)
             hit = mask & own[o.region]
             crossing[o.region] |= hit
             closed = hit & fields[o.region]["base_open"] & ~structures[o.region][0]
@@ -1189,8 +1195,9 @@ def write_outputs(export, analysis, tiles, codec, out, packages, *, partial=Fals
     return report, written
 
 
-def run(territories, links, codec, out, packages, *, partial=False, top_patches=40, log=say, workers=None):
-    export = export_group(territories, links, codec, log=log, workers=workers)
+def run(territories, links, codec, out, packages, *, partial=False, top_patches=40, log=say,
+        workers=None, verify_solids=False):
+    export = export_group(territories, links, codec, log=log, workers=workers, verify_solids=verify_solids)
     started = time.time()
     analysis, tiles = union_analysis(export, codec, top_patches=top_patches)
     analysis["analysis_s"] = round(time.time() - started, 1)
@@ -1209,6 +1216,8 @@ def main(argv=None):
     ap.add_argument("--partial", action="store_true", help="allow fewer maps than the catalog holds (never publish)")
     ap.add_argument("--top-patches", type=int, default=40)
     ap.add_argument("--workers", type=int, default=None, help="processes for the solids (default: cores, at most 4)")
+    ap.add_argument("--verify-solids", action="store_true",
+                    help="also rasterise every placement through the reference path and require identical masks")
     a = ap.parse_args(argv)
     started = time.time()
     checkout = a.checkout.resolve()
@@ -1234,7 +1243,7 @@ def main(argv=None):
     territories = [load_bake(region, bakes[region], checkout, sea_level=sea) for region in catalog if region in bakes]
     packages = (a.packages or checkout / PACKAGES).resolve()
     report, _ = run(territories, plan_links(plan), codec, a.out, packages, partial=a.partial,
-                    top_patches=a.top_patches, workers=a.workers)
+                    top_patches=a.top_patches, workers=a.workers, verify_solids=a.verify_solids)
     report["seconds"] = round(time.time() - started, 1)
     (Path(a.out) / "export-report.json").write_text(json_text(report), encoding="utf-8", newline="\n")
     summary = {region: {k: report["maps"][region][k] for k in ("walkableCells", "openTiles", "codeRange")}
