@@ -267,6 +267,10 @@ void fragment() {
 		// Grass creeping in over a country road's edge.
 		weight -= look_path_tufts(COLOR.a, look_ground_xz);
 		coverage = smoothstep(look_rim.x - look_rim.y, look_rim.x + look_rim.y, weight);
+		if (look_natural_cover) {
+			float bank = 1.0 - smoothstep(0.57, 0.87, abs(world_normal.y) + lobe * 0.30);
+			coverage *= 1.0 - bank;
+		}
 		if (look_debug == 0) {
 			band = mix(look_edge_band, look_edge_band_paving,
 					look_paving_at(look_ground_xz)) * (1.0 - coverage)

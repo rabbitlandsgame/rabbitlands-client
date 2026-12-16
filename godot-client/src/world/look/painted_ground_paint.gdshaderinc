@@ -744,6 +744,13 @@ float look_rock_stone_share(vec3 world_normal, float smooth_up, vec2 xz) {
 		facet_up)) : 0.0;
 	if (smooth_up <= 0.998) {
 		stone = max(stone, 1.0 - smoothstep(look_rock_stone_sheer.x, look_rock_stone_sheer.y, facet_up));
+		// The island skins now share interpolated normals. Rain cuts the
+		// exposed banks a little below the full cliffs, with a broken edge
+		// so their grass gives way to the side-projected crag painting.
+		if (look_isles && facet_up < 0.84) {
+			float cut = facet_up + 0.12 * (look_path_noise(xz * 0.65) - 0.5);
+			stone = max(stone, 0.74 * (1.0 - smoothstep(0.50, 0.78, cut)));
+		}
 	}
 	return stone;
 }
@@ -899,7 +906,10 @@ vec4 look_rock_layer(vec3 albedo, inout vec3 reference, vec3 mean, vec3 tint, ve
 		float threshold = clamp(0.5 + lobe * look_rock_stone_cut.y
 			- clamp(detail_luma - 1.0, -1.0, 1.0) * look_rock_stone_cut.w,
 			0.1 + look_rock_stone_cut.x, 0.9 - look_rock_stone_cut.x);
-		cliff = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);
+		// The warm limestone on the islands meets a thin turf shelf.
+		// Let moss through its edge, and keep the deep fissures legible.
+		float sharp = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);
+		cliff = look_isles ? mix(cliff, sharp, 0.29) : sharp;
 		rock = max(look_rock_weight(world_normal, smooth_up, position.xz), cliff);
 		if (rock <= 0.0) {
 			return vec4(albedo, 0.0);
@@ -912,6 +922,9 @@ vec4 look_rock_layer(vec3 albedo, inout vec3 reference, vec3 mean, vec3 tint, ve
 	if (look_rock_own > 0.0) {
 		vec3 own_colour = dot(look_rock_own_colour, vec3(1.0)) > 0.0 ? look_rock_own_colour : face_mean;
 		tone = mix(tone, own_colour, look_rock_own);
+		if (look_isles) {
+			tone *= mix(vec3(0.53, 0.62, 0.50), vec3(1.0), smoothstep(0.33, 0.98, stone));
+		}
 	}
 	reference = mix(reference, tone, stone);
 	float stone_share = stone / rock;
@@ -998,9 +1011,6 @@ vec3 look_weights(vec3 reference, vec3 vertex_colour, float up) {
 	return vec3(path, yard, pale);
 }
 
-// Broad areas of warm grass and cool undergrowth break up the repeated
-// small brush marks. Use the same continent positions on both sides of a
-// road, patch or streaming boundary. Keep mosaics and snow close to white.
 // The sea plane crosses 2 m triangles. Follow the low-pass coastline
 // on both sides of that cut with damp sand, fingers of wash and broken
 // froth. Height keeps the water off decks, quays and high cliff faces.
@@ -1026,7 +1036,42 @@ vec3 look_strand(vec3 colour, vec2 xz, float height, float up) {
 	return mix(colour, vec3(0.79, 0.94, 0.88), foam * wet * smoothstep(0.24, 0.76, sparkle + 0.55 * edge) * 0.63);
 }
 
-vec3 look_isle_paint(vec3 colour, vec2 xz, float path, float stone, float variation) {
+// A few hooked, two-tone strokes in the near grass. Their roots sit
+// in a dark patch, with a narrow warm tip on each of the three leaves.
+// Positions live in the same metre grid on both sides of a stream cut.
+// Fade the strokes before their widths shrink to less than a pixel.
+vec3 look_short_grass(vec3 colour, vec2 xz, float grass, float footprint, float clearing) {
+	float weight = grass * (1.0 - smoothstep(0.016, 0.052, footprint));
+	if (weight < 0.01) {
+		return colour;
+	}
+	vec2 grid = vec2(xz.x + 0.36 * xz.y, xz.y - 0.36 * xz.x) * 1.74;
+	float seed = look_hash(ivec2(floor(grid)));
+	vec3 roll = fract(seed * vec3(132.7, 598.3, 992.1));
+	float patch = smoothstep(0.42, 0.68, seed + 0.22 * clearing);
+	vec2 p = fract(grid) - 0.5 - 0.33 * (roll.xy - 0.5);
+	float angle = 6.283185 * roll.z;
+	vec2 axis = vec2(cos(angle), sin(angle));
+	p = vec2(dot(p, axis), dot(p, vec2(-axis.y, axis.x)));
+	p *= 1.66 - 0.69 * roll.y;
+	float shade = 1.0 - smoothstep(0.0, 0.046, dot(p, p));
+	vec3 v = (p.y + 0.124) * vec3(4.86 - 1.35 * roll.x, 2.93 + 1.05 * roll.z, 3.50);
+	vec3 u = vec3(p.x) - v * (vec3(-0.16, -0.065, 0.124) + 0.082 * v);
+	vec3 width = max(vec3(0.0), v * (1.0 - v)) * vec3(0.215, 0.153, 0.206);
+	float aa = max(0.002, footprint * 1.55);
+	vec3 ink = 1.0 - smoothstep(width - aa, width + aa, abs(u));
+	ink *= smoothstep(vec3(0.0), vec3(0.14), min(v, 1.0 - v));
+	vec3 tips = ink * smoothstep(vec3(0.0), vec3(0.90), v);
+	tips *= vec3(0.75) + 0.46 * smoothstep(vec3(-aa), vec3(aa), u);
+	float blade = max(max(ink.x, ink.y), ink.z);
+	float light = max(max(tips.x, tips.y), tips.z);
+	vec3 marks = vec3(1.0) - vec3(0.32, 0.22, 0.10) * shade - blade * 0.26;
+	marks += vec3(1.03, 0.84, 0.47) * light;
+	return colour * mix(vec3(1.0), marks, weight * patch);
+}
+
+// Break long stretches of green into cool copses and warm clearings.
+vec3 look_isle_paint(vec3 colour, vec2 xz, float path, float stone, float variation, float up) {
 	float broad = look_path_noise(xz * vec2(0.085, 0.118) + vec2(38.7, 24.5));
 	float clearing = smoothstep(0.25, 0.75, broad + variation * 0.35);
 	float green = smoothstep(0.93, 1.16, colour.g / max(max(colour.r, colour.b), 0.01));
@@ -1035,7 +1080,9 @@ vec3 look_isle_paint(vec3 colour, vec2 xz, float path, float stone, float variat
 	vec3 soil = mix(vec3(0.77, 0.83, 0.98), vec3(1.13, 1.06, 0.96), clearing);
 	float exposed = 1.0 - smoothstep(0.37, 0.85, look_luma(colour));
 	vec3 tint = mix(soil, grass, leaves);
-	return colour * mix(vec3(1.0), tint, mix(0.35, 1.0, exposed));
+	colour *= mix(vec3(1.0), tint, mix(0.35, 1.0, exposed));
+	float footprint = max(length(dFdx(xz)), length(dFdy(xz)));
+	return look_short_grass(colour, xz, leaves * smoothstep(0.69, 0.88, up), footprint, clearing);
 }
 
 // albedo: the renderer's albedo after texture, tint and vertex colour.
@@ -1255,7 +1302,7 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 		/ max(length(world_normal.xz), 0.0001), 0.0, 1.0);
 	colour *= mix(look_slope_shade, 1.0, max(max(level, sunward), own_stone));
 	if (look_isles) {
-		colour = look_isle_paint(colour, xz, max(path, yard * paving), stone, variation);
+		colour = look_isle_paint(colour, xz, max(path, yard * paving), stone, variation, abs(world_normal.y));
 		colour = look_strand(colour, xz, height, up);
 		colour *= vec3(1.0) - vec3(0.78, 0.69, 0.55) * look_contact(xz);
 	}

@@ -79,9 +79,10 @@ bool look_fade_cut(vec3 view_vertex, mat4 view_matrix, mat4 projection, vec2 fra
 		// this branch. A leaf just in front of the lens can fill the frame.
 		// Broaden the opening there, keeping the near-player radius intact.
 		if (projection[3][3] < .5 && focus.z < -.01) {
-			float foreground = 1. - smoothstep(.12, .78, view_vertex.z / focus.z);
-			float span = -focus.z / max(.01, abs(projection[1][1]));
-			radius = mix(radius, max(radius, 1.73 * span * look_fade_open), foreground);
+			float foreground = 1. - smoothstep(.44, .84, view_vertex.z / focus.z);
+			vec2 span = -focus.z / max(vec2(.01), abs(vec2(projection[0][0], projection[1][1])));
+			float corner = length(span + abs(focus.xy));
+			radius = mix(radius, max(radius, 1.14 * corner * look_fade_open), foreground);
 		}
 		vec2 leaf = across - focus.xy;
 		float lobe = sin(dot(leaf, vec2(1.77, 3.22))) * cos(dot(leaf, vec2(2.76, -0.52)));
