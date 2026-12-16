@@ -8,7 +8,6 @@ const EntranceOverlay := preload("res://src/ui/entrance_map_overlay.gd")
 ## Landfall's plaza shops (scene NPC markers with a mapCategory): name -> [category, post tile].
 const LANDFALL := {
 	"Bettany Orl": ["tavern", Vector2i(112, 202)],
-	"Mara Vell": ["general_store", Vector2i(117, 212)],
 	"Rowan Hale": ["general_store", Vector2i(117, 216)],
 }
 var failures := 0
@@ -37,7 +36,7 @@ func run() -> void:
 		captures = args[1]
 		DirAccess.make_dir_recursive_absolute(captures)
 	# One table: every category a dot is drawn in, and the doors of the shops.
-	expect(ServiceOverlay.CATEGORY_COLOURS.size() == 6, "Six shop categories have a colour")
+	expect(ServiceOverlay.CATEGORY_COLOURS.size() == 7, "Seven shop categories have a colour")
 	expect(ServiceOverlay.CATEGORY_COLOURS.tavern == ServiceOverlay.TAVERN_COLOUR
 		and ServiceOverlay.CATEGORY_COLOURS.general_store == ServiceOverlay.SHOP_COLOUR,
 		"The tavern and general store keep their colours")
@@ -48,6 +47,9 @@ func run() -> void:
 	expect(ServiceOverlay.dot_colour({"category": "bookshop"}) == Color("e75252")
 		and ServiceOverlay.door_colour({"category": "bookshop"}) == Color("e75252"),
 		"A bookshop and its door take the legend's red Books dot")
+	expect(ServiceOverlay.dot_colour({"category": "potion_shop"}) == Color("56cde0")
+		and ServiceOverlay.door_colour({"category": "potion_shop"}) == Color("56cde0"),
+		"The apothecary's dot and door match the turquoise key")
 	expect(ServiceOverlay.door_colour({}) == EntranceOverlay.DOT_COLOUR, "A door into no shop is the tan entrance dot")
 	var main: Control = load("res://src/app/main.tscn").instantiate()
 	root.add_child(main)
@@ -67,14 +69,14 @@ func run() -> void:
 	state.current_map = "landfall"
 	state.map_objects = {}
 	var records: Array = main._current_service_records()
-	expect(records.size() == LANDFALL.size(), "Landfall has the tavern and both general stores: %d" % records.size())
+	expect(records.size() == LANDFALL.size(), "Landfall has the outdoor tavern and tool stall: %d" % records.size())
 	for record: Dictionary in records:
 		var wanted: Array = LANDFALL.get(str(record.name), ["", Vector2i(-1, -1)])
 		expect(record.category == wanted[0], "%s keeps its category" % str(record.name))
 		expect(Vector2i(record.serverTile[0], record.serverTile[1]) == wanted[1], "Service dot uses the NPC's real post")
 	var marks: Array[Dictionary] = main._collect_minimap_marks()
-	expect(service_dots(marks, ServiceOverlay.SHOP_COLOUR) == 2,
-		"Minimap has both green general stores without a replicated NPC")
+	expect(service_dots(marks, ServiceOverlay.SHOP_COLOUR) == 1,
+		"Minimap has the green tool stall without a replicated NPC")
 	expect(service_dots(marks, ServiceOverlay.TAVERN_COLOUR) == 1,
 		"Minimap has an orange tavern without a replicated NPC")
 	# A nearby server NPC must not add a second generic blue dot at the same shop.
@@ -88,7 +90,7 @@ func run() -> void:
 	state.actors[999]["kind"] = 2
 	main.map_marker_overlay.set_live_marks(marks)
 	var dots: Array[Dictionary] = main.map_marker_overlay._live_overlay._marks
-	expect(service_dots(dots, ServiceOverlay.SHOP_COLOUR) == 2, "Live Tab map retains the green general stores")
+	expect(service_dots(dots, ServiceOverlay.SHOP_COLOUR) == 1, "Live Tab map retains the green tool stall")
 	var waypoints: Array[Dictionary] = main._collect_map_waypoints()
 	expect(waypoints.any(func(mark: Dictionary) -> bool: return mark.get("label") == "Rowan's Tools"), "Live Tab shop has a hover label")
 	expect(waypoints.any(func(mark: Dictionary) -> bool: return mark.get("label") == "Bettany Orl's Tavern"), "Live Tab tavern has a hover label")
@@ -111,6 +113,12 @@ func run() -> void:
 	expect(main._current_service_marks().size() == LANDFALL.size(), "Returning to Landfall restores its service dots")
 	# The published interiors' shopkeepers all have a category the client draws, and a section.
 	var published: Dictionary = main._v2_cartography.get("interiors", {}) as Dictionary
+	var indoors: Array = published.get("landfall_town", {}).get("serviceMarkers", [])
+	expect(indoors.any(func(record: Dictionary) -> bool:
+		return (record.name == "Mara Vell" and record.category == "general_store"
+			and record.section == "weaver_house"
+			and Vector2i(record.serverTile[0], record.serverTile[1]) == Vector2i(66, 82))),
+		"Mara sells capes from her own shop in the weaver's house")
 	for map_id: String in published:
 		for record: Dictionary in (published[map_id] as Dictionary).get("serviceMarkers", []):
 			expect(ServiceOverlay.CATEGORY_COLOURS.has(str(record.get("category", "")))

@@ -137,7 +137,9 @@ func _run() -> void:
 		"RoadGround paints its road field as a country road")
 	var surface_code := FileAccess.get_file_as_string("res://src/world/look/painted_ground_surface.gdshaderinc")
 	var paint_code := FileAccess.get_file_as_string("res://src/world/look/painted_ground_paint.gdshaderinc")
-	_expect(surface_code.count("ALBEDO = look_path_edge(ALBEDO, COLOR.a, clamp(grain, -1.0, 1.0), look_ground_xz);") == 1
+	_expect(surface_code.count("ALBEDO = look_path_edge(ALBEDO, COLOR.a, clamp(grain, -1.0, 1.0), look_ground_xz, path_pixel);") == 1
+		and surface_code.contains("float path_pixel = max(length(dFdx(look_ground_xz)), length(dFdy(look_ground_xz)));")
+		and paint_code.contains("look_path_scuff(xz, inset, grain, footprint), country)")
 		and surface_code.find("look_path_edge(") > surface_code.find("float coverage = 1.0;")
 		and surface_code.find("look_path_edge(") < surface_code.find("#ifdef LOOK_GROUND_CUTOUT")
 		and paint_code.contains("float country = look_path_force * (1.0 - paving);")

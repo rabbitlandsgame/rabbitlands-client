@@ -211,8 +211,10 @@ func _check_selection() -> void:
 		and LookProfile.ROCK_FACE_STONE_CUT.x > 0.0 and LookProfile.ROCK_FACE_STONE_CUT.x < 0.15
 		and cut_text.contains("uniform vec4 look_rock_stone_cut = vec4(0.0);")
 		and cut_text.contains("0.1 + look_rock_stone_cut.x, 0.9 - look_rock_stone_cut.x);")
-		and cut_text.contains("cliff = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);")
-		and cut_text.find("cliff = smoothstep(threshold") < cut_text.find("stone = cliff;"),
+		and cut_text.contains("float sharp = smoothstep(threshold - look_rock_stone_cut.x, threshold + look_rock_stone_cut.x, cliff);")
+		and cut_text.contains("cliff = look_isles ? mix(cliff, sharp, 0.29) : sharp;")
+		and cut_text.find("float sharp = smoothstep(threshold") < cut_text.find("cliff = look_isles ? mix")
+		and cut_text.find("cliff = look_isles ? mix") < cut_text.find("stone = cliff;"),
 		"opaque terrain cuts the stone at a wandering threshold before it is drawn")
 	# Map audit 2026-12-12: a steep facet's own texture is mapped from the side
 	# too (from above alone it streaked down a mesa's rim and terrace risers),
