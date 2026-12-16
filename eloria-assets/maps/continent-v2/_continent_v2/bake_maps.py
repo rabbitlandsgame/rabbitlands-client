@@ -599,7 +599,7 @@ class Bake:
     def check_only(self):
         return [] if self.args.apply else ["--check"]
 
-    def shared(self):
+    def shared(self, *, include_pictures=True):
         tools = PROJECT / "tools"
         # These training and expedition layouts are authored independently.
         # Catch stale outputs without changing their collision or source art.
@@ -615,7 +615,8 @@ class Bake:
         self.run("scenery", HERE / "bake_island_scenery.py", "--godot", self.engine, self.mode)
         self.crossings()
         self.run("links", HERE / "publish_links.py", *self.check_only())
-        self.pictures()
+        if include_pictures:
+            self.pictures()
         # Boat landings and outdoor merchants come from the newly finished chart.
         self.run("heraldry", tools / "bake_heraldry.py", *self.check_only())
         self.run("territories", tools / "continent_v2_territories.py")
@@ -641,6 +642,20 @@ class Bake:
         self.run("client-release", PROJECT / "tools/map_release.py", "--server", self.server)
         self.run("server-release", self.server / "tools/served_map_bake.py", self.work / "server",
                  "--client-record", HERE / "publication.json")
+
+    def finish(self):
+        # An apply must finish the pictures before deriving heraldry and
+        # installing the paired publication. A check reads the existing files.
+        # Its three independent passes have separate logs and scratch outputs.
+        if not self.args.check or self.args.jobs == 1:
+            self.shared()
+            self.pair()
+            return
+        with ThreadPoolExecutor(max_workers=min(3, self.args.jobs)) as pool:
+            checks = [pool.submit(self.pictures), pool.submit(self.pair),
+                      pool.submit(self.shared, include_pictures=False)]
+            for job in as_completed(checks):
+                job.result()
 
     def run_with_report(self):
         """A failed or interrupted rerun must not leave yesterday's success in summary.json."""
@@ -671,8 +686,19 @@ class Bake:
         with self.phase("island packages"):
             self.packages()
         if not (self.args.plan or self.args.prepare):
-            self.shared()
-            self.pair()
+            self.finish()
+
+
+def configure_jobs(parser, args):
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
+    for kind in ("scene", "package", "picture"):
+        name = kind + "_jobs"
+        value = getattr(args, name)
+        if value is None:
+            setattr(args, name, args.jobs)
+        elif value < 1:
+            parser.error(f"--{kind}-jobs must be positive")
 
 
 def main():
@@ -687,20 +713,14 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     parser.add_argument("--region", action="append", default=[], choices=frames.regions(ROOT),
                         help="also force a geometry refresh for this island when applying")
-    parser.add_argument("--scene-jobs", type=int, default=1,
-                        help="concurrent Godot snapshot processes, one by default")
-    parser.add_argument("--package-jobs", type=int, default=1,
-                        help="concurrent island geometry workers, one by default")
-    parser.add_argument("--picture-jobs", type=int, default=1,
-                        help="concurrent cartography workers for changed images, one by default")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="workers per phase, including independent checks (default 1)")
+    parser.add_argument("--scene-jobs", type=int, help="override the number of concurrent Godot exports")
+    parser.add_argument("--package-jobs", type=int, help="override concurrent island geometry workers")
+    parser.add_argument("--picture-jobs", type=int, help="override concurrent cartography workers")
     parser.add_argument("--rebuild", action="store_true", help="bypass bake receipts")
     args = parser.parse_args()
-    if args.scene_jobs < 1:
-        parser.error("--scene-jobs must be positive")
-    if args.package_jobs < 1:
-        parser.error("--package-jobs must be positive")
-    if args.picture_jobs < 1:
-        parser.error("--picture-jobs must be positive")
+    configure_jobs(parser, args)
     if os.environ.get("ELORIA_MAPS_ROOT"):
         parser.error("unset the ELORIA_MAPS_ROOT test override before a paired bake")
     if args.region and not args.apply:

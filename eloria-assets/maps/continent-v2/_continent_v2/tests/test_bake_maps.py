@@ -96,6 +96,56 @@ def test_lock_cannot_override_an_edit_or_prevent_rollback(tmp_path, monkeypatch,
     assert second.read_bytes() == (b"new" if other_writer else b"old")
 
 
+def test_one_job_budget_and_independent_overrides():
+    import argparse
+    parser = argparse.ArgumentParser()
+    args = argparse.Namespace(jobs=3, scene_jobs=None, package_jobs=1, picture_jobs=None)
+    bake_maps.configure_jobs(parser, args)
+    assert (args.scene_jobs, args.package_jobs, args.picture_jobs) == (3, 1, 3)
+    for key in vars(args):
+        invalid = argparse.Namespace(**{**vars(args), key: 0})
+        with pytest.raises(SystemExit):
+            bake_maps.configure_jobs(parser, invalid)
+
+
+@pytest.mark.parametrize("check,jobs", [(False, 3), (True, 1)])
+def test_publishing_stays_ordered_even_when_using_multiple_workers(check, jobs):
+    from types import SimpleNamespace
+    worker = bake_maps.Bake.__new__(bake_maps.Bake)
+    worker.args = SimpleNamespace(check=check, jobs=jobs)
+    steps = []
+    worker.shared = lambda include_pictures=True: steps.append(("shared", include_pictures))
+    worker.pair = lambda: steps.append("pair")
+    worker.finish()
+    assert steps == [("shared", True), "pair"]
+
+
+@pytest.mark.parametrize("failed", ["", "tables", "pictures", "shared"])
+def test_parallel_checks_join_and_propagate_every_failure(failed):
+    from threading import Barrier
+    from types import SimpleNamespace
+    worker = bake_maps.Bake.__new__(bake_maps.Bake)
+    worker.args = SimpleNamespace(check=True, jobs=3)
+    barrier = Barrier(3, timeout=5)
+    done = []
+
+    def verify(name):
+        barrier.wait()
+        done.append(name)
+        if name == failed:
+            raise ValueError(name)
+
+    worker.pictures = lambda: verify("pictures")
+    worker.pair = lambda: verify("tables")
+    worker.shared = lambda include_pictures=True: verify("duplicate" if include_pictures else "shared")
+    if failed:
+        with pytest.raises(ValueError, match=failed):
+            worker.finish()
+    else:
+        worker.finish()
+    assert sorted(done) == ["pictures", "shared", "tables"]
+
+
 def test_pictures_finish_reading_before_any_publication(tmp_path):
     from types import SimpleNamespace
     worker = bake_maps.Bake.__new__(bake_maps.Bake)

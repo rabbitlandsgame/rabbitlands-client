@@ -322,12 +322,17 @@ Check each exit status before continuing.
 * Use `--region reedfall` with `--apply` to force a fresh Reedfall package. Other invalid inputs
   still trigger their normal rebuilds. `--rebuild` bypasses snapshot, collision, package and
   lane reuse. The picture checks can still keep images of identical final geometry.
+* `--jobs 2` uses up to two workers per phase. In `--check`, the shared content checks,
+  picture checks and paired server validation can run concurrently, up to that limit.
+  In `--apply`, installation still follows dependency order. Start with one worker (the
+  default) if memory is limited. Use `--jobs 2 --package-jobs 1` to run the larger
+  geometry builds one at a time while parallelizing exports, checks and pictures.
   `--scene-jobs 2` runs two headless Godot processes at a time with separate writable profiles.
   The baker checks each scene path and the hash reported by that Godot process before saving
   the receipt. If a worker fails, verified snapshots from the other workers can be reused.
   `--package-jobs 2` exports two independent sets of terrain and scenery at once.
-  `--picture-jobs 2` draws two changed pictures at once. Each setting defaults to one.
-  The three phases run in sequence. Adjust them separately to fit the memory available.
+  `--picture-jobs 2` draws two changed pictures at once. These three options each override
+  the common job count for one phase.
 
 The scene receipt includes Godot, authoring code, the scene and its spec, dependencies, import
 metadata and terrain buffers. The collision receipt binds the whole group to the server rules,
