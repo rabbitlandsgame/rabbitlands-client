@@ -155,27 +155,33 @@ func _nail(index: int) -> void:
 		draw_rect(Rect2(x-58, 87, 116, 177), Color(tint, 0.08 + glow * 0.16))
 		draw_rect(Rect2(x-58, 87, 116, 177), tint, false, 1.8)
 	var head := Vector2(x, 126)
-	var end := 104.0 - 16.0 * index
 	draw_line(Vector2(x, 72), head, Color("bd794c"), 3)
 	_stud(Vector2(x, 72), 6)
 	var swing := sin(14 * (1.0 - pulse)) * 0.09 * pulse if motion and ringing else 0.0
 	draw_set_transform(head, swing)
-	var steel := Color("9c99ac").lerp(tint, 0.5)
-	draw_colored_polygon(PackedVector2Array([Vector2(-9,4), Vector2(10,4), Vector2(6,end-18),
-		Vector2(0,end), Vector2(-6,end-18)]), steel.darkened(0.52))
-	draw_colored_polygon(PackedVector2Array([Vector2(-8,4), Vector2(2,4), Vector2(0,end),
-		Vector2(-6,end-18)]), steel)
-	draw_line(Vector2(-6,11), Vector2(-4,end-17), Color("ffe9ca"), 2, true)
-	for n in index + 1:
-		draw_line(Vector2(-8,31+6*n), Vector2(9,31+6*n), tint, 3, true)
-	for r in [34, 28, 23]:
-		draw_circle(Vector2.ZERO, r, Color(tint, 0.06 + glow * .21), true, -1, true)
-	draw_circle(Vector2.ZERO, 20.5, DARK, true, -1, true)
-	draw_circle(Vector2.ZERO, 19.5, tint, false, 2, true)
-	match index:
-		0: draw_circle(Vector2.ZERO, 10, tint, true, -1, true)
-		1: _diamond(Vector2.ZERO, 13, tint)
-		2: draw_colored_polygon(PackedVector2Array([Vector2(0,-12), Vector2(12,9), Vector2(-12,9)]), tint)
+	draw_chime(self, index, glow)
 	draw_set_transform(Vector2.ZERO)
 	if hot:
 		draw_line(Vector2(x-39, 260), Vector2(x+39, 260), tint, 2.4)
+
+
+## Use the same coloured shapes in the illustrated story and the playable rack.
+static func draw_chime(canvas: Control, index: int, glow := 0.0) -> void:
+	var tint: Color = TINT[index]
+	var end := 104.0 - 16.0 * index
+	var steel := Color("9c99ac").lerp(tint, 0.5)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-9,4), Vector2(10,4), Vector2(6,end-18),
+		Vector2(0,end), Vector2(-6,end-18)]), steel.darkened(0.52))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-8,4), Vector2(2,4), Vector2(0,end),
+		Vector2(-6,end-18)]), steel)
+	canvas.draw_line(Vector2(-6,11), Vector2(-4,end-17), Color("ffe9ca"), 2, true)
+	for n in index + 1:
+		canvas.draw_line(Vector2(-8,31+6*n), Vector2(9,31+6*n), tint, 3, true)
+	for r in [34, 28, 23]:
+		canvas.draw_circle(Vector2.ZERO, r, Color(tint, 0.06 + glow * .21), true, -1, true)
+	canvas.draw_circle(Vector2.ZERO, 20.5, DARK, true, -1, true)
+	canvas.draw_circle(Vector2.ZERO, 19.5, tint, false, 2, true)
+	match index:
+		0: canvas.draw_circle(Vector2.ZERO, 10, tint, true, -1, true)
+		1: canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-13), Vector2(13,0), Vector2(0,13), Vector2(-13,0)]), tint)
+		2: canvas.draw_colored_polygon(PackedVector2Array([Vector2(0,-12), Vector2(12,9), Vector2(-12,9)]), tint)

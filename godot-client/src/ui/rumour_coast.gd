@@ -2,6 +2,9 @@ extends Control
 ## A little woodcut on the journal's rumour page. Rendered at the current
 ## canvas scale. A light, a fishing boat and a croft above the tide.
 
+const ForgeStage := preload("res://src/ui/forge_stage.gd")
+const SIGNATURE := 145
+const FOURTH_KNOCK := 146
 const SKIES := [
 	["242742","624963","ffb26c","353656","223448","172438","6686a1"],
 	["18334e","487878","ffd588","4d786a","295049","133639","4d9997"],
@@ -111,7 +114,84 @@ func _draw() -> void:
 		PackedColorArray([DARK,edge,edge,DARK]))
 	if show_case:
 		_dispatch_case()
+	elif seed_id == FOURTH_KNOCK:
+		_forge(rng)
+	elif seed_id == SIGNATURE:
+		_register(rng)
 	draw_line(Vector2(0,107),Vector2(428,107),Color("bb8744"),2)
+
+
+## The same three chimes Pim plays. Keep the fourth sound a mystery.
+func _forge(rng: RandomNumberGenerator) -> void:
+	var bronze := Color("d18748")
+	draw_rect(Rect2(283, 0, 145, 108), Color("372631"))
+	# Fading light on the hearth bricks and sparks around the hanging nails.
+	for row in 10:
+		for col in 6:
+			var x := 284 + col * 26 - (row % 2) * 13
+			var width := mini(24, 428 - x)
+			if width > 0:
+				draw_rect(Rect2(x, row * 11, width, 10),
+					Color("412c32").lerp(Color("984132"), rng.randf_range(0.0, 0.34) + 0.002 * row * row))
+	for r in [74, 60, 46, 35, 30, 22]:
+		draw_circle(Vector2(353, 112), r, Color("ff7c3130"))
+	for i in 47:
+		draw_circle(Vector2(rng.randf_range(290, 420), rng.randf_range(18, 99)),
+			rng.randf_range(.4, 1.3), GOLD if i % 3 == 0 else Color("f9914b"))
+	draw_rect(Rect2(274, 0, 17, 108), DARK)
+	draw_rect(Rect2(279, 0, 7, 108), Color("834635"))
+	_shape([Vector2(229,0), Vector2(253,0), Vector2(281,41), Vector2(281,69)], DARK)
+	draw_rect(Rect2(274, 7, 154, 13), DARK)
+	for y in [9, 17]:
+		draw_line(Vector2(274,y), Vector2(428,y), bronze, 1.5)
+	var scale_xy := size / Vector2(428, 108)
+	var chime_scale := Vector2.ONE * minf(scale_xy.x, scale_xy.y) * 0.47
+	for i in 3:
+		var p := Vector2(313 + 43 * i, 45)
+		draw_line(Vector2(p.x, 13), p, bronze, 2.0)
+		draw_circle(Vector2(p.x, 13), 3, GOLD)
+		draw_set_transform(p * scale_xy, 0, chime_scale)
+		ForgeStage.draw_chime(self, i)
+		draw_set_transform(Vector2.ZERO, 0, scale_xy)
+	_shape([Vector2(212,108), Vector2(281,87), Vector2(311,99), Vector2(378,93),
+		Vector2(428,88), Vector2(428,108)], DARK)
+
+
+## Six names to a page. The last mark is a little different.
+func _register(rng: RandomNumberGenerator) -> void:
+	var tea := Color("c5874c")
+	var ink := Color("472e3b")
+	_shape([Vector2(159,108), Vector2(218,85), Vector2(428,79), Vector2(428,108)], DARK)
+	for direction in [-1, 1]:
+		var side := float(direction)
+		var top := Vector2(286, 41)
+		var bottom := Vector2(286, 96)
+		var edge := top + Vector2(48 * side, -6)
+		var corner := bottom + Vector2(62 * side, -6)
+		_shape([top, edge + Vector2(4 * side, 1), corner + Vector2(6 * side, 6),
+			bottom + Vector2.DOWN * 6], Color("933e2f"))
+		_shape([top, edge, corner + Vector2(2 * side, 4), bottom + Vector2.DOWN * 3], tea)
+		_shape([top, edge, corner, bottom], Color("ffe0a2") if side < 0 else Color("f9cb80"))
+		_shape([top, top + Vector2(7 * side, -1), bottom + Vector2(8 * side, -1), bottom], tea)
+		for line in 6:
+			var p := top + Vector2(12 * side, 5 + line * 6)
+			var end := p + Vector2((31 + line * 1.2) * side, -4)
+			draw_line(p, end, tea, 1)
+			var last := p
+			for j in 7:
+				var dot := p.lerp(end, j * .11) + Vector2(0, rng.randf_range(-3.8, 0))
+				draw_line(last, dot, ink, 1, true)
+				last = dot
+	for i in 6:
+		draw_circle(Vector2(302 + i * 4, 84 - i % 2 * 2), 1.25, ink)
+	# Inkwell and feather beside the ledger.
+	draw_rect(Rect2(363, 79, 25, 17), ink)
+	draw_rect(Rect2(368, 73, 15, 6), ink)
+	draw_rect(Rect2(366, 72, 19, 3), GOLD)
+	draw_rect(Rect2(367, 82, 4, 8), Color("966156"))
+	_shape([Vector2(378,65), Vector2(379,47), Vector2(394,29), Vector2(407,19),
+		Vector2(404,38), Vector2(391,45), Vector2(401,42), Vector2(394,52)], Color("ffeac0"))
+	draw_line(Vector2(374,77), Vector2(403,26), tea, 1.7, true)
 
 
 ## Four scores on a worn leather dispatch case, the first clue on the plaza.
