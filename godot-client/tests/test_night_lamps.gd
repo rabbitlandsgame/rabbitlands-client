@@ -1,12 +1,10 @@
 extends SceneTree
 ## Guards the streamed maps' lamps (NightLamps).
 ##
-## The Landfall isles place about a hundred lantern posts, lamp buoys and two
-## lighthouses, and none of them gave light. A streamed cell is read as it
-## arrives and every lamp in it is found by its model's name; each gets a halo,
-## and a small pool of real lights goes to the lamps nearest the camera's
-## focus. All of it follows the server's clock.
+## Each lamp gets a halo. A small pool of real lights illuminates the ground
+## near the camera's focus. Both follow the server's clock.
 
+const Waymarks := preload("res://src/world/look/island_waymarks.gd")
 const RendererFamily := preload("res://src/runtime/renderer_family.gd")
 
 var failures := 0
@@ -24,6 +22,17 @@ func _run() -> void:
 		and NightLamps.kind_of("Authored_sw_isle_kit_lantern_post_1_001").is_empty()
 		and NightLamps.kind_of("kit-lantern-post-1-wall").is_empty(),
 		"a vineyard, a placement wrapper or another model is not a lamp")
+
+	# The light must remain inside the glass even for rotated, scaled and
+	# repeated placements. Siblings such as the iron pole stay unlit.
+	for kind: String in Waymarks.GLASS:
+		_expect(NightLamps.kind_of(kind + "27") == kind and NightLamps.kind_of(kind + "-pole") == "",
+			"%s recognises duplicate numbers only" % kind)
+		var glass: Array = Waymarks.GLASS[kind]
+		var box := AABB(glass[0] - glass[1], glass[1] * 2.0)
+		var light: Dictionary = NightLamps.LAMPS[kind]
+		_expect(box.has_point(light.anchor) and light.range > light.anchor.y and light.energy > 0.0,
+			"%s lights the road from inside the glass" % kind)
 
 	# The hour.
 	_expect(is_zero_approx(NightLamps.strength_at(180.0, 0.0)),

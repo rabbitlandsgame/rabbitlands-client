@@ -3,17 +3,9 @@ extends Node3D
 ## Lights the lamps the streamed maps already place, at dusk and through the
 ## night.
 ##
-## The Landfall isles carry about a hundred lantern posts, lamp buoys and two
-## lighthouses, and not one of them gave light: the only lamp on all fifteen
-## maps was the landing beacon, the one placement whose kit declares a light
-## (publish_client.py lighting.markers). After sundown the town read as dark
-## shapes under the moon.
-##
-## Nothing is republished for this. A pooled kit placement keeps its model's
-## name in every chunk (`kit-lantern-post-1`), so each streamed cell is read
-## as it arrives (ContinentChunkStream.cell_ready) and every lamp it holds is
-## found by name. LAMPS says where in its model the flame sits and what
-## colour it burns.
+## Pooled kit placements keep the model's name in streamed cells. Use the
+## same flame point for the coloured glass and the patch of light on the
+## road, including on neighbouring islands and after a rebase.
 ##
 ## Each lamp gets a halo: a soft additive billboard at the flame, drawn per
 ## cell as one MultiMesh, so a cell's lamps cost one draw however many it
@@ -39,7 +31,15 @@ const RendererFamily := preload("res://src/runtime/renderer_family.gd")
 ## The anchors were measured on the published prototypes.
 const LAMPS := {
 	"kit-lantern-post-1": {"anchor": Vector3(-0.565, 1.62, 0.0),
-		"colour": Color(1.0, 0.6, 0.26), "energy": 1.6, "range": 9.0, "halo": 1.1},
+		"colour": Color(1.0, 0.74, 0.56), "energy": 2.5, "range": 9.0, "halo": 1.16},
+	"kit-amber-lantern-post-1": {"anchor": Vector3(-0.56, 1.65, 0.0),
+		"colour": Color(1.0, 0.71, 0.37), "energy": 3.7, "range": 8.0, "halo": 1.14},
+	"kit-trail-lantern-post-1": {"anchor": Vector3(0.34, 1.54, 0.0),
+		"colour": Color(1.0, 0.79, 0.49), "energy": 2.8, "range": 7.0, "halo": 0.82},
+	"kit-mirrorhold-plaza-lamp-1": {"anchor": Vector3(0.0, 2.99, 0.0),
+		"colour": Color(0.39, 0.85, 1.0), "energy": 7.6, "range": 10.0, "halo": 1.55},
+	"kit-jade-lantern-pole-1": {"anchor": Vector3(-0.52, 1.78, 0.0),
+		"colour": Color(0.46, 1.0, 0.74), "energy": 3.4, "range": 7.5, "halo": 1.28},
 	"kit-lamp-buoy-1": {"anchor": Vector3(0.0, 0.56, 0.0),
 		"colour": Color(1.0, 0.74, 0.40), "energy": 1.2, "range": 7.0, "halo": 0.9},
 	"kit-sw-lighthouse-red": {"anchor": Vector3(0.0, 18.2, 0.0),
@@ -89,6 +89,8 @@ static func kind_of(node_name: String) -> String:
 	# A glTF import keeps names unique across the whole file by appending a
 	# number (GLTFDocument._gen_unique_name), so the second post in a cell is
 	# `kit-lantern-post-12`: the model's name followed by digits only.
+	if not node_name.begins_with("kit-"):
+		return ""
 	for kind: String in LAMPS:
 		if node_name.begins_with(kind) \
 				and node_name.substr(kind.length()).lstrip("0123456789").is_empty():
