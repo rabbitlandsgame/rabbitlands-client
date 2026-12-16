@@ -529,6 +529,16 @@ def build(folder, kits):
     manifest = json.loads((folder / "world.json").read_bytes())
     if manifest["asset"].get("glb") != "world.glb" or not manifest.get("tutorial"):
         raise ValueError(f"Not a practice map in {folder}")
+    # These practice shells inherited draft filenames that were never
+    # published. Lantern Reach still loads its live art and layout by name.
+    if folder.name == "lantern-reach":
+        if not (folder / "art.json").is_file():
+            raise ValueError("Lantern Reach needs art.json for the rescue boat")
+        draft = manifest.get("draft", {})
+        if draft.get("quest") == "quest.json" and not (folder / "quest.json").exists():
+            del draft["quest"]
+    elif manifest["tutorial"].get("art") == "art.json" and not (folder / "art.json").exists():
+        del manifest["tutorial"]["art"]
     layout = json.loads((folder / "layout.json").read_bytes())
     plan = json.loads((folder / "source/landscape.json").read_bytes())
     n = layout["size"]
