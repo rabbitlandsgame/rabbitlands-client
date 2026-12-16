@@ -2483,7 +2483,7 @@ func _process(delta: float) -> void:
 			if not AppState.beacon_moth.is_empty():
 				beacon_moth.follow(delta, (trail_actor as Node3D).global_position, campaign_scene.reduced_motion)
 		_update_map_walk_target()
-		if AppState.actors.has(AppState.local_actor_id):
+		if not _actor_preparation_closing and AppState.actors.has(AppState.local_actor_id):
 			_update_exterior_focus()
 			# Background travel preparation continues through reading/choices.
 			_observe_world_park()
@@ -5074,6 +5074,17 @@ func _on_disconnect_pressed() -> void:
 	status_label.text = "Disconnected"
 	_leaving_session = false
 
+## Clearing the exterior manager retires neighbours. WorldLoader still owns
+## the island under the player, with its own cell worker and horizon reads.
+## Pause it before checking the shared reaper, including on a ferry arrival.
+func _exterior_close_idle() -> bool:
+	var island := world_loader.world_root as ContinentChunkStream
+	var settled := true
+	if is_instance_valid(island):
+		island.pause_streaming()
+		settled = island.can_retire()
+	return exterior_stream.is_idle() and settled
+
 func _close_client() -> void:
 	# AW-01: one close at a time; every wait below is bounded (8 s each) and
 	# the native exit watchdog ends a process still alive 10 s after quit()
@@ -5097,7 +5108,7 @@ func _close_client() -> void:
 	shelves_prewarm.discard()
 	await get_tree().process_frame
 	exterior_stream.clear()
-	await ExitDrain.wait_until(get_tree(), "exterior_stream", exterior_stream.is_idle)
+	await ExitDrain.wait_until(get_tree(), "exterior_stream", _exterior_close_idle)
 	# A parked world and a preload worker go the same way: the worker is let
 	# finish (never joined while running), then everything kept is freed.
 	world_park.clear()

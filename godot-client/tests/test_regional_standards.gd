@@ -72,12 +72,34 @@ func send_frame(frame: PackedByteArray, _sensitive := false) -> Error:
 	await _harbours()
 	await _shops()
 	_hover_only()
+	await _close_at_landing()
 	expect(not prepared.is_empty() and Heraldry._silks == prepared, "ships and shops reused the prepared fabrics")
 	main.queue_free()
 	await process_frame
 	print("Regional standards: %d failures" % failures)
 	quit(1 if failures else 0)
 
+
+func _close_at_landing() -> void:
+	var island := ContinentChunkStream.new()
+	root.add_child(island)
+	var previous: Node3D = main.world_loader.world_root
+	main.world_loader.world_root = island
+	island._pending = {"id": "landing", "estimatedResidentBytes": 1}
+	island._thread = Thread.new()
+	var started := island._thread.start(func() -> Variant:
+		OS.delay_msec(200)
+		return null)
+	expect(started == OK, "arrival cell worker starts")
+	main.exterior_stream.clear()
+	expect(not main._exterior_close_idle() and island._paused, "close waits for the current island after clearing neighbours")
+	var deadline := Time.get_ticks_msec() + 5000
+	while not main._exterior_close_idle() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	expect(island._thread == null and main._exterior_close_idle(), "the active cell finishes before the close receipt")
+	main.world_loader.world_root = previous
+	island.free()
+	expect(ContinentChunkStream.orphans_pending() == 0, "closing at the landing leaves no orphan")
 
 func _preloaded_cell() -> void:
 	var ledger: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Heraldry.STANDARDS))
