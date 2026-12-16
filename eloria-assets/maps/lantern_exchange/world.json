@@ -509,17 +509,19 @@
   "environment": {
     "backgroundColor": "#18363f",
     "ambient": {
-      "color": "#acc6cb",
-      "energy": 0.7
+      "color": "#afc5ef",
+      "energy": 0.37,
+      "skyContribution": 0.12
     },
     "sun": {
       "color": "#ffe5ba",
-      "energy": 1.0,
+      "energy": 1.35,
       "rotationDegrees": [
         -48,
         -28,
         0
-      ]
+      ],
+      "shadowOpacity": 0.97
     },
     "tonemap": {
       "mode": "filmic",
@@ -577,5 +579,55 @@
     "../nymara-regions/_continent/shared-assets/f939ab15d5a53bf71f59250439785cdca72f2446455d2088e2d5b62d8918df07.png": [
       "../_shared/images"
     ]
+  },
+  "externalMeshes": {
+    "../_shared/meshes/028f063b6be0fc16c280ca6769214f8f9953fe27e272b569c62d53e4fc258dc6.glb": "f6cc238bef6f88b28263e17861ff0fd8d64c152a2582c6a317132fa1b9e38580",
+    "../_shared/meshes/0708c888855cf6484eff5ddcfb7d08a946996ffbc2df649f62e849780baa1b9c.glb": "f0027bfdd6a138dbdd16817cdc42a1dc42eacbc002c92b9a7fe6c249dc81938d",
+    "../_shared/meshes/0a1f8ed07c92c4fb3a5a7c94683b763ed65e1df24c2cb8f3817665aae5d5aa45.glb": "8632aaaaaa6682ddaf9ea2b75f97aeafae8879c7675da60727aedf51620dbc7e",
+    "../_shared/meshes/0a386f1aaaad1a92f258b57bc7a36b47815f838172e0caa59789a6ea2bf506e3.glb": "1e1b73d4116aeb7beb1aecdefdc9b6d37da9bc99335ba9a61389d49caf1c2f9c",
+    "../_shared/meshes/33fdaceb50e2272055b6f02d100142873042fd896a736276e2624925f2d9e30a.glb": "1f16472feb5f187fcc612edd4faaaa60c702e1de11815cf7b6a2463ea6ca6ea6",
+    "../_shared/meshes/4286429fff20594fb7bc2c8cf93ce6f97700d643ac3ed4a766143f57f4221c4a.glb": "7568e972596ddb1f0c8e4705059dd1fe82d5148b08ad52ff524259ea449965c9",
+    "../_shared/meshes/530eb8c66d932831878cfe34f1de25a5f544fa29827376d4d69538fe73f37e85.glb": "2d5c1d177911865d7361388ba164c8bb6e3b5a648c124a4c674e1be4c021d3a9",
+    "../_shared/meshes/5994983c7fcf1aa78d52371888e0b170e093debecf669f493001d8b2ebfeb6ab.glb": "849c4f517a4d3abb3e5600e19adbe6e5deeba86a982d60a59bb8e72f818bff5b",
+    "../_shared/meshes/6fb5e185fe9929bd3ede4777b367be8bf27af8f4a3479a791b7a9f51d28d4d7a.glb": "f64f464e34b81df6abefea6b576149953f20208832243752c3321b58ddff1449",
+    "../_shared/meshes/72984c36891d7ad4bbe536b89fc77d6e8268999f246e6d51fd302a0a2dca29f9.glb": "91572f624af2c74f242cd1e37a968a78d407da243e4589d9ac68ed9ece97a3f5",
+    "../_shared/meshes/87c576c9dcf08d125dec4ce299e39ed8dc8eced2feefbfb5eb57539cc006a949.glb": "c07f179ce18a7487a0b3cfc0feabcdddae4b3527c9094304296d89ff3efc125f",
+    "../_shared/meshes/957fcdc8cdc0aff5a8bd58300eaeb21dbcc95cd40b77468eefbb4fe0d2d5985d.glb": "300b336250fcbede0ee606960d5ac16a6d906a06e79482997c0bd908ccefc93e",
+    "../_shared/meshes/9ef02540776ba05994d936749ea666f01701ccfdf64599c91372c7a4818e614a.glb": "184a420bf5e252c7ed4821508e86cd74edb6f551e63db00253c57fef1bd628e4",
+    "../_shared/meshes/b662860118e512c7d624d42836c78c88fb39605f289e60d6a2d1ef1357ee53af.glb": "88faa12ac8a66fd134ec765b57b7b1a464aa239552de4860287c27e049f4f84f",
+    "../_shared/meshes/d4ed60941e19a68b2d20b34ca7d3a157370a1ec27a56f26703b4cc7dc830c1f9.glb": "862de6c3ad9cab5857c56e6a7acea439afe4c420fba3ec46b83a8d2683f48496",
+    "../_shared/meshes/dbf87f3f02c8bb70b01e36c2ebfd501d2a48a3bd1a6c3e21b7fd512315e8719e.glb": "d195ca67a5cde54b244dc103117003da9749790bbc4e0e58d92716b4d77ead22",
+    "../_shared/meshes/dd98bbd4257289a7de5e4592f28632dbbe85a2b89977ed6b6210fe7bba095408.glb": "4834fc498afa6bb52aaeaa2de51bfafd27d97985b7fa8da4b6a797d10021d095",
+    "../_shared/meshes/e4095c175a4c3e75c1022abbd6d48ecab373fb52b32d5ac2b190bd96d6adfee2.glb": "f37a89e5463fdb6f22af7e1a15f33993d746587e0baf95e142b657e3b30fbd9b",
+    "../_shared/meshes/eab6772d2811eaca16707c2129ed36c9dfc8e4dc7ee254d9a9375c60ab596e8a.glb": "02ddba17bc63c6d4c1104e90cf02249ed4017389d26179cdb9c4ff787e14b329",
+    "../_shared/meshes/f2e44c71b7525234421cc773e46c31dca28eeabdd6f92dc709315118053d74ee.glb": "7c89534d0b7b3cc6ea2cd44ce4127f6372617fd24702bc015b63423a917cec4d"
+  },
+  "practiceGround": {
+    "origin": [
+      -0.5,
+      -0.5
+    ],
+    "extent": [
+      120,
+      120
+    ],
+    "size": [
+      1440,
+      1440
+    ],
+    "channels": 4,
+    "sha256": "8740987ce65b776ee33b5da82a128aed8c1b683d5919894d4796f4fb67656322",
+    "palette": {
+      "base": "c59374",
+      "track": "e6c28b",
+      "cut": "944126",
+      "inlay": "fbf3b0",
+      "beyond": "177180",
+      "seal": "bazaar",
+      "turf": "flagstone",
+      "road": "painted_road",
+      "sun": "ffe6aa",
+      "sky": "83b7ca"
+    }
   }
 }

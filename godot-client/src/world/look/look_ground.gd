@@ -2,6 +2,8 @@ class_name LookGround
 extends RefCounted
 
 const InteriorLight := preload("res://src/world/look/look_interior.gd")
+const DescentArt := preload("res://src/world/look/look_descent.gd")
+const PracticeArt := preload("res://src/world/look/look_practice.gd")
 const TrailArt := preload("res://src/world/look/look_trail.gd")
 const GroundShade := preload("res://src/world/look/ground_shade.gd")
 const SHADER_CUTOUT := preload("res://src/world/look/painted_ground_cutout.gdshader")
@@ -337,6 +339,12 @@ static func paint_bound(root: Node, manifest: WorldManifest) -> int:
 		return 0
 	if manifest.asset_id() in InteriorLight.MAPS:
 		return InteriorLight.paint(root, manifest.asset_id()) if LookProfile.enabled_for(root) else 0
+	if manifest.data.get("descentFrame") is Dictionary:
+		return DescentArt.paint(root) if LookProfile.enabled_for(root) else 0
+	if manifest.data.has("practiceGround"):
+		if LookProfile.enabled_for(root) and outdoor(manifest):
+			return PracticeArt.paint(root, manifest, class_texture)
+		return 0
 	# Only trails with a plan can paint the road continuously around
 	# a shared material boundary. Other gauntlets keep the loader grade.
 	if manifest.data.get("gauntlet") is Dictionary:

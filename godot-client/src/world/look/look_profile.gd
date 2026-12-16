@@ -41,6 +41,9 @@ const GROUND_LOCAL_SATURATION := 0.86
 ## crown, a decoded sea or river, a kept signature colour): the material it
 ## stands in for, which LookSwitch puts back when the look is switched off.
 const SOURCE_META := &"look_source"
+## An override already styled by a scene must restore to that override,
+## even when it happens to match the mesh's own material.
+const OVERRIDE_META := &"look_interior_override"
 ## Picks another tone curve for an A/B capture ("agx", "aces" or "filmic").
 ## Unset, the pass uses TONEMAP_CURVE.
 const TONEMAP_VARIABLE := "ELORIA_LOOK_TONEMAP"

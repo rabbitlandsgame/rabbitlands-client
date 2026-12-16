@@ -58,6 +58,7 @@ const CHASM_DEPTH := 4.0
 ## side of the floor its rock is on, in server terms (south is +y).
 const FACE_OUT := {"east": Vector3(1, 0, 0), "west": Vector3(-1, 0, 0),
 	"south": Vector3(0, 0, -1), "north": Vector3(0, 0, 1)}
+const DescentArt := preload("res://src/world/look/look_descent.gd")
 const DescentFog := preload("res://src/world/descent_fog.gd")
 
 
@@ -626,6 +627,8 @@ class _Floor:
 			block.call(face - 0.5, face + 0.4, -(mouth + jamb), mouth + jamb, top, top + 0.55)
 			var mesh := MeshInstance3D.new()
 			mesh.name = "Build_%s_mouth%d" % [section, index]
+			mesh.set_meta(DescentArt.GATE, {"plane": Vector4(near.x, near.y, u.x, u.y),
+				"height": top, "depth": face, "up": not down, "half_span": mouth})
 			var array_mesh := ArrayMesh.new()
 			for pair: Array in [[rock_st, rock], [tread_st, tread], [dark_st, dark]]:
 				var st: SurfaceTool = pair[0]
@@ -802,6 +805,7 @@ class _Floor:
 		dressing(models)
 		if models:
 			wall_pieces(found)
+		DescentArt.install(root, layout, at(0., 0., 0.), at(1., 1., 0.))
 		var grid := {"origin": origin, "cell_tiles": cell_tiles, "width": width, "height": height}
 		return {"root": root, "walls": walls, "markers": markers, "picture": picture(found),
 			"extent": DescentFog.extent(grid, adapter), "pieces": pieces, "section": section}

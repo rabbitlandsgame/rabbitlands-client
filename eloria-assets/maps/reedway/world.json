@@ -349,17 +349,19 @@
   "environment": {
     "backgroundColor": "#344a40",
     "ambient": {
-      "color": "#b7c9bc",
-      "energy": 0.43
+      "color": "#afc5ef",
+      "energy": 0.37,
+      "skyContribution": 0.12
     },
     "sun": {
       "color": "#ffeed1",
-      "energy": 0.68,
+      "energy": 1.35,
       "rotationDegrees": [
         -50,
         -32,
         0
-      ]
+      ],
+      "shadowOpacity": 0.97
     },
     "tonemap": {
       "mode": "filmic",
@@ -417,5 +419,56 @@
     "../nymara-regions/_continent/shared-assets/f939ab15d5a53bf71f59250439785cdca72f2446455d2088e2d5b62d8918df07.png": [
       "../_shared/images"
     ]
+  },
+  "externalMeshes": {
+    "../_shared/meshes/096979471111bf1e33818f78e1a500f2ba254f5b9bb0e09ba4295ca1945018a7.glb": "d8e27b840c9d86b1aaaa4eef779ce2d3f3e48a2dc1e29eff4e1e9d00551037f2",
+    "../_shared/meshes/1f0feab6f6c2f1bcb95c62f41721a0e48967140964bef3fd399c4929a8d1a9fa.glb": "6cc31d829a547a88b139bbb7cf629a3247219bcb21be234e41a4d8a9ef3445f6",
+    "../_shared/meshes/2b7dcb862eb37c086c0088aad56b0dd0094c1440a54c85a26a3a63722b5cd2a5.glb": "9729807b7edd3c2823f40360ea84de8ae451fc27ed5a5eb356bdb3ec3eaf45c4",
+    "../_shared/meshes/2c2018a37ddca4b67da63c9a90555c3814c7d6fd298176d031a4d6be6585aa1b.glb": "580860ace66f6a77e05e4c35496f219b05d4956d939630583dda3c621691bbdc",
+    "../_shared/meshes/3cde3ccbc41d8b586524ce0c4455051590838bf21065e1e1c8c4b2884572967c.glb": "3ab9fc6bc90048f32d8e302f6328a00f223c9863e4333000c14df54b79729508",
+    "../_shared/meshes/3e7f22b999054478ba0fb66b570fd237af27ad1544958e0ba97aded4cc8afc9c.glb": "3567397ffbd69e82b661049d50657122c07cf2516a9359b56eb3283a8e417825",
+    "../_shared/meshes/4c7a7ad6e1d7d1f198dc0846415b0973423f07d2e477a9fc55dbf4eef70c73e3.glb": "c31e08d51deb1281e7c1e729e49ce47d9bca75219744989565f60ca4b1ba9057",
+    "../_shared/meshes/4d5bc607dacaa0ac0f861c3a3cb9e225ad13f731c863e40f02bf9bead6863d3b.glb": "70a1cdc416199f52e2a80f9e6ba12d352f2fab9a0adb5bc899379ae803288231",
+    "../_shared/meshes/4f1f63e17c640c5d8143b03c687537d4de5642a99d9d4e98002aafab883086b2.glb": "feccfeb2def9e6f85147d95398cbccd5c6365d48e9f16939fdab4f492ce5e9da",
+    "../_shared/meshes/55efb518d33d554608f6c46a26a449b0700e11d459dd2db2d209ad2f017ca65d.glb": "f973cca7e2ef451c4e842623eaedae92892f11355b01fd2f46026fd6935c3fb7",
+    "../_shared/meshes/723eec159bc39b6a173fba8be813cfbe0ceee098516ca9d501e9a6f2ecc3657c.glb": "cecf9a9f029642a933cdb89a7dca755696710d264c3f1a1c0765357afde870bd",
+    "../_shared/meshes/8c0e70fcbe445d7ac90615b812cf45c5fe097b7bfeb9c6deb960d7debb8f3df0.glb": "acf516d2c6b61bee39b8502322c84298b5ab5bd04919e77f0fc786190449c572",
+    "../_shared/meshes/8ea407491562ff1ef5a7e3572600cf5241fdb1373edae71e8c2f6e66f543f601.glb": "33b8fc93b5229855413ef20d35a2a6544d6f19cd5a80be41d2a40e26fe85d1a7",
+    "../_shared/meshes/a9df582f760ad6ff9f01f86ea9a2783ac31da8d3c3e0a9d4f9c609801d09755a.glb": "52b8702af6023dc7e248e2b3c16f540b8b40d39dbbb5c8e96ffcd611f5dc25c9",
+    "../_shared/meshes/b3445a2814522f67cdb32aafff37c8c24a945df8141b90de765fb0cc13282fe4.glb": "e3ade4607c92933b0209fc6cbbbbf0ad7d253272048724c0b8b8179a7fcee05a",
+    "../_shared/meshes/ba5f4077230da79e1c78939644d4870b6c4359e7870ef0e9fe6eb8409988dbdc.glb": "7e297d419e55d727c25b59fea34fc922ffea201e132a99fada0be44213df048a",
+    "../_shared/meshes/bd55f9ce85cf4ffe7e2a81a63ae236f4c76060d12a077541a6eef3db564a26d7.glb": "4e2a3573a95733750f6079762616d6003a456a2931093ba92578eae5fd760f07",
+    "../_shared/meshes/d14ac271f257bff4b53e12ca7d1794de54a1342d299ae9cd5ff6ca8d76bff6fb.glb": "64a5d5ab932865d1d7e1f12e1b31ba638d59aa5660d10f6aee50970ad0a3a3f2",
+    "../_shared/meshes/d88617b2ae24c942b211619c3850c5d46d19303a10caab1c714822e2334621fc.glb": "16eaf3cc78f08c1ec0985a68a52e8f41e74c5fcbfde7022e2c16879cd52edc1c",
+    "../_shared/meshes/dcb7a71e1e4c116065a43e732012df487a291e45dab20a1d6c375bfb980cddfb.glb": "4d6090cc0d4d7f77d381e659734d8ebd6d218465ce84bcf0e064f293aeec3fda",
+    "../_shared/meshes/e1adb24475891308c783c11b6bafddbb36303e66e21d7250c1cf349a2cb35a55.glb": "99d21cc30b554f0a546f12dc10a9c3c0cb4f2641052d27daabc6bc45e437c008"
+  },
+  "practiceGround": {
+    "origin": [
+      -0.5,
+      -0.5
+    ],
+    "extent": [
+      120,
+      120
+    ],
+    "size": [
+      1440,
+      1440
+    ],
+    "channels": 4,
+    "sha256": "57dedd13069ffd4d148d06bfb89e5a019461a7bba6767cb6fb5a9735c1f38959",
+    "palette": {
+      "base": "759447",
+      "track": "d2a46a",
+      "cut": "384733",
+      "inlay": "f2cf82",
+      "beyond": "34503b",
+      "seal": "range",
+      "turf": "painted_grass_tussock",
+      "road": "painted_road",
+      "sun": "fff0c2",
+      "sky": "72a8c0"
+    }
   }
 }

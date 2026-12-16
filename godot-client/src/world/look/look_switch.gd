@@ -122,8 +122,8 @@ static func revert(root: Node) -> int:
 			# The loader never gives a batch an override; the crowns did.
 			geometry.material_override = null
 			changed += 1
-		elif override.has_meta(InteriorLight.OVERRIDE):
-			geometry.material_override = override.get_meta(InteriorLight.OVERRIDE) as Material
+		elif override.has_meta(LookProfile.OVERRIDE_META):
+			geometry.material_override = override.get_meta(LookProfile.OVERRIDE_META) as Material
 			changed += 1
 		elif override is ShaderMaterial and undecode(override as ShaderMaterial):
 			changed += 1
@@ -171,7 +171,7 @@ static func look_surfaces(root: Node) -> int:
 static func _looks(material: Material) -> bool:
 	if material == null:
 		return false
-	if material.has_meta(LookProfile.SOURCE_META) or material.has_meta(InteriorLight.OVERRIDE):
+	if material.has_meta(LookProfile.SOURCE_META) or material.has_meta(LookProfile.OVERRIDE_META):
 		return true
 	var shader_material := material as ShaderMaterial
 	if shader_material == null:

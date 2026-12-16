@@ -43,7 +43,7 @@ static func _enabled(manifest: WorldManifest) -> bool:
 	if not LookProfile.enabled() or not _outdoor(manifest) or not LookProfile.sky_painted(manifest.asset_id()):
 		return false
 	return LookProfile.full_painted() or LookProfile.grade_group(manifest.asset_id()) == "landfall_isles" \
-		or manifest.data.has("trailGround")
+		or manifest.data.has("trailGround") or manifest.data.has("practiceGround")
 
 ## Installs the painted sky on a freshly bound outdoor map. Main calls this
 ## straight after WorldEnvironmentBinder.apply, before the map cameras take
@@ -80,7 +80,7 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 	_update(material, &"look_haze", colours.haze)
 	_update(material, &"look_cloud_lit", colours.cloud_lit)
 	_update(material, &"look_cloud_opacity", colours.cloud_opacity)
-	_shape(material, lighting.asset_id(), lighting.data.has("trailGround"))
+	_shape(material, lighting.asset_id(), lighting.data.has("trailGround") or lighting.data.has("practiceGround"))
 	_update(material, &"look_debug",
 		OS.get_environment(LookProfile.SKY_DEBUG_VARIABLE).to_int())
 	_haze(environment, lighting, colours.haze)
@@ -101,6 +101,12 @@ static func sky_colours(lighting: WorldManifest, minute: float) -> Dictionary:
 	var top := _colour(_either(declared_sky, "topColor", "zenith"), fallback.top)
 	var horizon := _colour(_either(declared_sky, "horizonColor", "horizon"),
 		fallback.horizon)
+	# The practice maps declare a flat backdrop. Preserve its ambient light
+	# and colour the visible sky to match the court's stone and water.
+	var practice: Variant = lighting.data.get("practiceGround")
+	if practice is Dictionary and practice.get("palette") is Dictionary:
+		top = _colour(practice.palette.get("sky"), top)
+		horizon = top.lerp(_colour(practice.palette.get("sun"), horizon), 0.68)
 	var light := 1.0
 	if DayNightBinder.drives(lighting):
 		light = DayNightBinder.daylight(minute)
@@ -296,7 +302,7 @@ static func _haze(environment: Environment, lighting: WorldManifest, haze: Color
 		environment.fog_depth_end = lerpf(248.0, LookProfile.WEATHER_HAZE_END, weather_fog)
 		environment.fog_depth_curve = lerpf(1.87, 1.0, weather_fog)
 		environment.fog_density = 1.0
-	elif lighting.data.has("trailGround"):
+	elif lighting.data.has("trailGround") or lighting.data.has("practiceGround"):
 		# Trails are self-contained, share no streamed neighbours and
 		# have a much shorter horizon. Match the rim to this hour's sky.
 		environment.fog_depth_begin = lerpf(37.0, 16.0, weather_fog)

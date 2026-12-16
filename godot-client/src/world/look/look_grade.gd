@@ -1,7 +1,8 @@
 class_name LookGrade
 extends RefCounted
 ## Look pass layer L1: a base grade and light over whatever the manifest
-## binders built. Painted Ground only trims the OpenGL island sunlight.
+## binders built. Painted Ground trims bright OpenGL daylight on the islands,
+## trails and practice maps.
 ## Full Painted also grades the ambient, key colour, tone and fog.
 ##
 ## WorldEnvironmentBinder builds the environment at bind; DayNightBinder then
@@ -27,9 +28,10 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 	if lighting == null or world_environment == null or not LookProfile.enabled():
 		return false
 	var full := LookProfile.full_painted()
-	var island_gl := not LookProfile.linear_renderer() \
-		and LookProfile.grade_group(lighting.asset_id()) == "landfall_isles"
-	if not full and (not island_gl or sun == null):
+	var trim_gl := not LookProfile.linear_renderer() \
+		and (LookProfile.grade_group(lighting.asset_id()) == "landfall_isles" \
+			or lighting.data.has("practiceGround") or lighting.data.has("trailGround"))
+	if not full and (not trim_gl or sun == null):
 		return false
 	var environment: Environment = world_environment.environment
 	var raw: Variant = lighting.data.get("environment")
@@ -47,7 +49,7 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 		_grade_fog(environment, declared)
 		_grade_screen_space(environment)
 	if sun != null:
-		_grade_key(sun, full, island_gl)
+		_grade_key(sun, full, trim_gl)
 	return true
 
 ## `map_id`'s region file may trim the exposure and saturation (its `grade`
@@ -153,14 +155,14 @@ static func _grade_screen_space(environment: Environment) -> void:
 	environment.glow_hdr_threshold = LookProfile.GLOW_HDR_THRESHOLD
 	environment.glow_blend_mode = LookProfile.GLOW_BLEND_MODE
 
-static func _grade_key(sun: DirectionalLight3D, full: bool, island_gl: bool) -> void:
+static func _grade_key(sun: DirectionalLight3D, full: bool, trim_gl: bool) -> void:
 	var energy: float = _ungraded(sun, &"light_energy")
 	var scale := 1.0
 	if full:
 		var colour: Color = _ungraded(sun, &"light_color")
 		_set_graded(sun, &"light_color", colour * LookProfile.sun_warmth())
 		scale = LookProfile.SUN_ENERGY_SCALE
-	if island_gl:
+	if trim_gl:
 		# The OpenGL renderer lights in display space. Leave twilight and
 		# night alone, and keep the detail in snow and ivory at noon.
 		scale *= lerpf(1.0, LookProfile.ISLAND_GL_SUN, smoothstep(0.40, 1.0, energy))

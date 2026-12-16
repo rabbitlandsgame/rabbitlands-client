@@ -9,7 +9,7 @@ const WATER := preload("res://src/world/cenote_water.gdshader")
 const SHAFT := preload("res://src/world/daylight_shaft.gdshader")
 const MAPS := ["landfall_town", "landfall_insides"]
 const ATLAS := &"look_interior_light"
-const OVERRIDE := &"look_interior_override"
+const OVERRIDE := LookProfile.OVERRIDE_META
 const INDEX := "res://data/world/interior-light.json"
 
 

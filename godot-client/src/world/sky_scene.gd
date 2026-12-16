@@ -1,30 +1,17 @@
 extends Node3D
 ## The observatory's geometry and lamps mirror the server's private state.
+const Practice := preload("res://src/world/look/look_practice.gd")
 const ROOT := "res://../eloria-assets/maps/stillglass/"
 var layout: Dictionary = {}
 var gates: Dictionary = {}
 var lights: Array[OmniLight3D] = []
 var arcs: Array[MeshInstance3D] = []
 
-func configure(imported: Node3D, _manifest: WorldManifest) -> void:
+func configure(imported: Node3D, manifest: WorldManifest) -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "layout.json"))
-	for node: Node in imported.find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		for i in range(mesh.mesh.get_surface_count()):
-			var material := mesh.get_active_material(i) as BaseMaterial3D
-			if material:
-				material.vertex_color_use_as_albedo = true
+	Practice.prepare_shell(imported)
 	for gate: Dictionary in layout.gates:
-		var leaf := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(9, 2.8, .25)
-		leaf.mesh = box
-		leaf.position = Vector3(gate.at[0], 1.8, -gate.at[1])
-		leaf.rotation.y = deg_to_rad(float(gate.rotation))
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color("504560")
-		material.metallic = .6
-		leaf.material_override = material
+		var leaf := Practice.gate_leaf(gate, manifest)
 		add_child(leaf)
 		gates[str(gate.id)] = leaf
 	for i in range(3):

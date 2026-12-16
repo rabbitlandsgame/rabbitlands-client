@@ -1,6 +1,8 @@
 extends Node3D
 ## Bellwatch presentation. Server snapshots own gates, enemies and the bell.
 
+const Timber := preload("res://src/world/look/practice_timber.gdshader")
+const Practice := preload("res://src/world/look/look_practice.gd")
 const ROOT := "res://../eloria-assets/maps/bellwatch/"
 var gates: Dictionary = {}
 var lamps: Dictionary = {}
@@ -11,20 +13,14 @@ var layout: Dictionary = {}
 
 func configure(imported: Node3D, _manifest: WorldManifest) -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "layout.json"))
-	for node: Node in imported.find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		for i in range(mesh.mesh.get_surface_count()):
-			var material := mesh.get_active_material(i) as BaseMaterial3D
-			if material:
-				material.vertex_color_use_as_albedo = true
-				material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	Practice.prepare_shell(imported, true)
 	for gate: Dictionary in layout.gates:
 		var leaf := Node3D.new()
 		leaf.position = Vector3(gate.at[0], .4, -gate.at[1])
 		leaf.rotation.y = deg_to_rad(float(gate.get("rotation", 0)))
 		add_child(leaf)
 		for i in range(12):
-			_box(leaf, Vector3(i - 5.5, 1.45, 0), Vector3(.72, 2.9, .3), Color("44392b"))
+			_box(leaf, Vector3(i - 5.5, 1.45, 0), Vector3(.72, 2.9, .3), Color("70533c"), true)
 		_box(leaf, Vector3(0, .8, .22), Vector3(12, .15, .16), Color("9b8259"))
 		_box(leaf, Vector3(0, 2.1, .22), Vector3(12, .15, .16), Color("9b8259"))
 		gates[str(gate.requires)] = leaf
@@ -57,21 +53,30 @@ func configure(imported: Node3D, _manifest: WorldManifest) -> void:
 			wheel.mesh = cylinder
 			wheel.rotation.x = PI / 2
 			wheel.position = Vector3(x, .65, z)
-			var material := StandardMaterial3D.new()
-			material.albedo_color = Color("332c25")
-			wheel.material_override = material
+			wheel.material_override = _oak(Color("845b36"), true)
 			cart.add_child(wheel)
 
-func _box(parent: Node3D, at: Vector3, size: Vector3, color: Color) -> void:
+func _oak(tint: Color, wheel := false, slat := false) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = Timber
+	material.set_shader_parameter(&"timber", tint)
+	material.set_shader_parameter(&"wheel", wheel)
+	material.set_shader_parameter(&"gate", slat)
+	return material
+
+func _box(parent: Node3D, at: Vector3, size: Vector3, color: Color, slat := false) -> void:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
 	mesh.position = at
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = .85
-	mesh.material_override = material
+	if parent == cart or slat:
+		mesh.material_override = _oak(color, false, slat)
+	else:
+		var rail := StandardMaterial3D.new()
+		rail.albedo_color = color
+		rail.metallic = .38
+		mesh.material_override = rail
 	parent.add_child(mesh)
 
 func apply_state(state: Dictionary) -> void:

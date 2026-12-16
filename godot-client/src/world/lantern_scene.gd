@@ -2,6 +2,7 @@ extends Node3D
 ## Presentation of server-owned rescue state. Actors, items, harvesting and
 ## picking belong to the normal client; this adds only the map's moving props.
 
+const Practice := preload("res://src/world/look/look_practice.gd")
 const ROOT := "res://../eloria-assets/maps/lantern-reach/"
 const BOAT_DOCK := Vector3(110, -.6, -22)
 var layout: Dictionary
@@ -24,15 +25,7 @@ func configure(imported: Node3D, _manifest: WorldManifest) -> void:
 	for y in range(120):
 		for x in range(120): mask.set_pixel(x,y,Color.WHITE if int(layout.walkGrid[y*120+x]) else Color.BLACK)
 	water.set_shader_parameter("land_mask",ImageTexture.create_from_image(mask))
-	for node: Node in imported.find_children("*","MeshInstance3D",true,false):
-		var mesh := node as MeshInstance3D
-		for i in range(mesh.mesh.get_surface_count()):
-			var mat := mesh.get_active_material(i) as BaseMaterial3D
-			if mat:
-				mat.vertex_color_use_as_albedo = true
-				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if str(mesh.name).begins_with("Scenery_Water"):
-			mesh.material_override = water
+	Practice.prepare_shell(imported, true, water)
 	for at: Array in art.lanterns:
 		var light := OmniLight3D.new()
 		light.position = Vector3(at[0],at[1],at[2])
