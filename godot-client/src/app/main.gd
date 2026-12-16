@@ -1896,6 +1896,8 @@ func _ready() -> void:
 			return
 		extension_windows.quest_panel.hide()
 		_sync_hud_button_states(true))
+	_quest_walk.story_contact = extension_windows.story_contact
+	extension_windows.story_contact_requested.connect(_use_quest_contact)
 	extension_windows.forge_requested.connect(_open_forge)
 	extension_windows.quest_emote_requested.connect(func(gesture: String) -> void:
 		if not _world_input_blocked():
@@ -14905,10 +14907,24 @@ func _training_job(skill: String) -> void:
 	stats_panel.hide()
 	_sync_hud_button_states(true)
 
+func _use_quest_contact(action: Dictionary) -> void:
+	if full_map.visible or _map_input_blocked() or _has_carry():
+		return
+	if action.kind == "map":
+		_on_map_button_pressed()
+	elif not _quest_walk.ask_guide(action):
+		AppState.append_local_message("Finish your current action before speaking to %s." % action.name)
+
+
 func _on_guide_shortcut() -> void:
 	var guide := AppState.lantern_tutorial
 	if not guide.get("active", false) or guide.get("paused", false) or bool(AppState.trade.get("open", false)) \
 			or guide.get("tutorial") not in ["watchpost", "field_dispatch"]:
+		return
+	var field: Dictionary = lantern_guide.field_action
+	if not field.is_empty():
+		if field == QuestWalk.guide_action(guide):
+			_use_quest_contact(field)
 		return
 	match str(guide.get("control", "")):
 		"world":

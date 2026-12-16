@@ -3,6 +3,7 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const FieldReadout := preload("res://src/ui/campaign_field_readout.gd")
 const CompactTracker := preload("res://src/ui/compact_quest_tracker.gd")
 const TrackerSummary := preload("res://src/ui/quest_tracker_summary.gd")
+const QuestWalk := preload("res://src/world/quest_conversation.gd")
 ## This overlay teaches the existing UI. It cannot perform gameplay actions
 ## or locally advance a quest. Tracking changes only its presentation; skipping
 ## or leaving still requires the server's existing prompt.
@@ -40,6 +41,9 @@ var _pending_campaign_kind := ""
 var _pending_campaign_msec := 0
 var _rescue_return_tracking: Dictionary = {}
 var _tracker
+var field_action: Dictionary = {}
+var _next_contact_check := 0
+var _pressed_action: Dictionary = {}
 var _details_open := false
 var _standard_scroll: ScrollContainer
 var _standard_body: VBoxContainer
@@ -253,7 +257,11 @@ func configure(owner_ui: Control) -> void:
 	_tracker.encounter_leave_requested.connect(func() -> void:
 		if is_instance_valid(campaign_content): campaign_content.call("request_contract_leave"))
 	_tracker.hide_requested.connect(hide_window)
-	_tracker.shortcut.pressed.connect(func() -> void: shortcut_requested.emit())
+	_tracker.shortcut.button_down.connect(func() -> void: _pressed_action = field_action)
+	_tracker.shortcut.pressed.connect(func() -> void:
+		if _pressed_action == field_action:
+			shortcut_requested.emit()
+	)
 	_tracker.untrack_requested.connect(func() -> void:
 		set_campaign_tracked(false) if using_campaign() else set_quest_tracked(false))
 	_standard_scroll = ScrollContainer.new()
@@ -403,6 +411,10 @@ func _refresh() -> void:
 		instruction.text += "\nProgress: %d / %d" % [int(state.get("count", 0)), needed]
 	instruction.show()
 	var standard := TrackerSummary.guide(state)
+	field_action = QuestWalk.guide_action(state)
+	if not field_action.is_empty():
+		standard.shortcut = field_action.label
+		standard.shortcut_tip = field_action.tip
 	if (field or watchpost) and not bool(state.get("paused", false)):
 		match str(state.get("control", "")):
 			"world":
@@ -587,6 +599,13 @@ func _process(_delta: float) -> void:
 		hide()
 		return
 	if not visible: return
+	# A map walk can bring the giver into reach without a new guide packet.
+	# Keep the original action under a held pointer until it is released.
+	if state.get("control") in ["world", "dialogue"] and not _tracker.shortcut.button_pressed \
+			and Time.get_ticks_msec() >= _next_contact_check:
+		_next_contact_check = Time.get_ticks_msec() + 150
+		if field_action != QuestWalk.guide_action(state):
+			_refresh()
 	highlighted = control_for_step()
 	if docked:
 		_set_tracker_width(340 if compact else 300)

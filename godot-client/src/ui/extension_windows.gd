@@ -9,6 +9,7 @@ const ContractsBoard := preload("res://src/ui/contracts_board.gd")
 const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
 signal quest_emote_requested(gesture: String)
+signal story_contact_requested(action: Dictionary)
 signal forge_requested(saved: Dictionary)
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
 signal journal_training_requested(walk_to: int)
@@ -136,6 +137,9 @@ var _quest_pin_wanted := ""
 ## no other time.
 var _quest_clock_timer: Timer
 var _tracked_quest_entry: Dictionary = {}
+var _story_contact: Dictionary = {}
+var _pressed_contact: Dictionary = {}
+var _contact_check := 0
 var _quest_pin_wanted_msec := 0
 ## Which half of the journal is showing. The player's choice about their own
 ## window, so it is kept here; both lists are the server's own state.
@@ -551,9 +555,25 @@ func _sync_combat() -> void:
 	combat_panel.show()
 	_combat_expiry_msec = Time.get_ticks_msec() + COMBAT_HOLD_MSEC
 
+func _story_destination() -> Dictionary:
+	var title := _tracked_quest_title
+	if _can_play_nails(title) or AppState.quest_gestures.has(title) or AppState.quest_watches.has(title):
+		return {}
+	return QuestWalk.story_action(title)
+
+
+func story_contact() -> Dictionary:
+	return _story_destination() if tracked_quest.is_visible_in_tree() else {}
+
+
 ## The box holds for five seconds after the last thing combat said and then
 ## fades. A pinned one is left alone, and a dismissed one is already hidden.
 func _process(_delta: float) -> void:
+	if tracked_quest.is_visible_in_tree() and Time.get_ticks_msec() >= _contact_check:
+		_contact_check = Time.get_ticks_msec() + 150
+		var button := tracked_quest.get("shortcut") as Button
+		if not button.button_pressed and _story_contact != story_contact():
+			_sync_tracked_quest()
 	if not combat_panel.visible or combat_hud_pinned or _combat_dragging:
 		return
 	var past: int = Time.get_ticks_msec() - _combat_expiry_msec
@@ -1178,6 +1198,7 @@ func report_quest_tracking() -> void:
 func _sync_tracked_quest() -> void:
 	_quest_clock_timer.stop()
 	_tracked_quest_entry = {}
+	_story_contact = {}
 	report_quest_tracking()
 	if quest_guide != null and quest_guide.has_method("using_campaign") and quest_guide.using_campaign():
 		tracked_quest.hide()
@@ -1234,6 +1255,11 @@ func _sync_tracked_quest() -> void:
 		summary.ribbon_objective = "%s here · Expand to perform" % gesture.capitalize()
 	elif AppState.quest_watches.has(_tracked_quest_title):
 		summary.ribbon_objective = _watch_text(_tracked_quest_title)
+	else:
+		_story_contact = QuestWalk.story_action(_tracked_quest_title)
+		if not _story_contact.is_empty():
+			summary.shortcut = _story_contact.label
+			summary.shortcut_tip = _story_contact.tip
 	tracked_quest.call("apply_presentation", _tracked_quest_title, summary,
 		_tracked_quest_compact, _tracked_quest_details_open)
 	tracked_quest.show()
@@ -1243,10 +1269,16 @@ func _sync_tracked_quest() -> void:
 		_tracked_quest_entry = tracked
 		_quest_clock_timer.start()
 
-func _on_quest_emote_pressed() -> void:
+func _on_quest_shortcut_pressed() -> void:
 	var button := tracked_quest.get("shortcut") as Button
 	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
-	if not button.is_visible_in_tree():
+	var contact := _pressed_contact
+	_pressed_contact = {}
+	if not button.is_visible_in_tree() or contact != _story_contact:
+		return
+	if not contact.is_empty():
+		if contact == story_contact() and button.text == contact.label:
+			story_contact_requested.emit(contact)
 		return
 	if _can_play_nails(_tracked_quest_title) and button.text == "Play nails":
 		forge_requested.emit({})
@@ -3316,7 +3348,8 @@ func _build() -> void:
 	tracked_quest.set_meta(&"visual_style", "compact_quest_tracker")
 	var gesture_button := tracked_quest.get("shortcut") as Button
 	_style_quest_button(gesture_button, true)
-	gesture_button.pressed.connect(_on_quest_emote_pressed)
+	gesture_button.button_down.connect(func() -> void: _pressed_contact = _story_contact)
+	gesture_button.pressed.connect(_on_quest_shortcut_pressed)
 	tracked_quest.connect("compact_toggled", _on_tracked_quest_compact)
 	tracked_quest.connect("instructions_toggled", _on_tracked_quest_instructions)
 	tracked_quest.connect("hide_requested", _on_quest_hide_pressed)

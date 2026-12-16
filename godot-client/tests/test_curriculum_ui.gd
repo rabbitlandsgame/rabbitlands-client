@@ -17,8 +17,8 @@ func run() -> void:
 	var state := root.get_node("AppState")
 	state.authenticated = true
 	main.reference_window.toggle()
-	var button: Button = main.reference_window.find_child("PracticeAdventures", true, false)
-	check(button.text == "Ask about watch work", "Help directs the player to the NPC conversation")
+	var button: Button = main.reference_window.panel.find_child("PracticeAdventures", true, false)
+	check(button != null and button.text == "Ask about watch work", "Help directs the player to the NPC conversation")
 	var combat := PackedByteArray([4,102,0,250,0,250,0,60,0,80,0,0,0,0])
 	state._on_packet(227,combat)
 	check(state.combat_state.active, "dodging keeps the encounter active")
@@ -37,7 +37,13 @@ func run() -> void:
 	check(guide.chapter.text.contains("MAIN WORLD DISPATCH"), "public quests identify the main world")
 	check(guide.instruction.text.contains("4 / 6"), "public quest counters are visible")
 	check(not guide.instruction.text.contains("Separate practice"), "public quests show real-character instructions")
-	check(guide.skip.text == "Hide guide", "hiding the guide does not abandon a public quest")
+	check(not guide.skip.visible, "a public dispatch has no skip-tutorial button")
+	guide.hide_button.pressed.emit()
+	check(guide.is_window_hidden() and not guide.visible and guide.is_quest_tracked(),
+		"hiding the guide keeps the public quest tracked")
+	guide.show_window()
+	check(guide.visible and guide.instruction.text.contains("4 / 6"),
+		"reopening the guide restores the dispatch count")
 	var road := preload("res://src/world/road_scene.gd").new()
 	root.add_child(road)
 	var label := Label3D.new()

@@ -63,6 +63,48 @@ func _run() -> void:
 	win._sync_tracked_quest()
 	await _settle()
 	_check(card.is_visible_in_tree() and not button.visible, "Walking there offers no remote action.")
+	# A rumour never substitutes for the gold marker. A different story's
+	# speaker can be standing on the same tile without owning this action.
+	var asked: Array[int] = []
+	main._quest_walk.talk = func(id: int) -> Error:
+		asked.append(id)
+		return OK
+	app.rumour_link = {"enabled":true}
+	app.local_actor_id = 4
+	app.current_map = "landfall"
+	app.actors[4] = {"kind":1,"x":134,"y":194}
+	app.actors[99] = {"kind":2,"name":"Ostrid Hollin","x":136,"y":195}
+	var mark := {"marker_id":560, "map_id":"landfall","label":TITLE,"x":136,"y":195,"actor_id":99}
+	app.map_markers[561] = mark.duplicate()
+	app.map_markers[560] = mark.merged({"label":"Other quest"},true)
+	win._sync_tracked_quest()
+	_check(not button.visible, "Never answer another story or a rumour.")
+	app.map_markers[560] = mark
+	win._sync_tracked_quest()
+	await _settle()
+	_check(button.text == "Talk to Ostrid" and button.is_visible_in_tree(), "A nearby reporter can be asked.")
+	button.button_down.emit()
+	button.pressed.emit()
+	_check(asked == [99], "Open just the marked conversation.")
+	button.button_down.emit()
+	app.map_markers.erase(560)
+	button.pressed.emit()
+	_check(asked == [99], "A removed marker cannot finish a click.")
+	app.map_markers[560] = mark
+	app.actors[4].x = 124
+	win._sync_tracked_quest()
+	_check(button.text == "Walk to Ostrid", "Give a short approach a separate label.")
+	app.actors[4].x = 95
+	win._sync_tracked_quest()
+	_check(button.text == "View map", "Show the map for a longer approach.")
+	app.actors[4].x = 134
+	_send([gesture])
+	_check(button.text == "Greet", "The story action takes precedence over a marked person.")
+	_send([watch])
+	_check(not button.visible, "Don't cover a watch with a travel action.")
+	app.map_markers.clear()
+	_send([])
+	_check(not button.visible, "No automatic clue when the trail becomes a riddle.")
 	var other := {"title":"The Second Party", "emote":"cheer"}
 	_send([other])
 	_check(not button.visible, "An untracked story cannot change this card.")

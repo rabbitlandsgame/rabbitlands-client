@@ -17,6 +17,8 @@ var _tile: Vector2i
 var _map := ""
 var _closest := 0
 var _deadline := 0
+var _guide_action: Dictionary = {}
+var story_contact: Callable
 
 
 func _ready() -> void:
@@ -48,6 +50,87 @@ static func _has_business(id: int) -> bool:
 		if int(AppState.map_markers.get(pin, {}).get("actor_id", -1)) == id:
 			return true
 	return false
+
+
+## Both guides issue a pin for the current errand. Its speaker may be
+## hidden behind the player's nameplate when a map walk ends. Use the
+## actual pin and the local actor, never a name search or the NPC who
+## commissioned a gathering job.
+static func guide_action(guide: Dictionary) -> Dictionary:
+	var kind: String = guide.get("tutorial", "")
+	var step: String = guide.get("control", "")
+	if kind not in ["watchpost", "field_dispatch"] or not guide.get("active", false) \
+			or guide.get("paused", false) or guide.get("map") != AppState.current_map \
+			or step not in ["world", "dialogue"]:
+		return {}
+	var pin := _pin(535 if kind == "watchpost" else 537)
+	if pin.is_empty():
+		return {}
+	if step == "world":
+		return _show_map() if kind == "field_dispatch" else {}
+	var id := int(pin.get("actor_id", -1))
+	if id != int(guide.get("target_actor", id)) or AppState.actors.get(id, {}).get("name") != guide.get("target_id"):
+		return _show_map()
+	return _contact(id, guide.get("key", ""))
+
+
+static func _pin(marker: int) -> Dictionary:
+	if not AppState.authenticated or not AppState.rumour_link.get("enabled", false) \
+			or AppState.npc_dialogue.get("open", false) or AppState.combat_state.get("active", false) \
+			or AppState.trade.get("open", false) or AppState.storage.get("open", false):
+		return {}
+	var pin: Dictionary = AppState.map_markers.get(marker, {})
+	return pin if pin.get("map_id") == AppState.current_map else {}
+
+
+static func _show_map() -> Dictionary:
+	return {"kind":"map", "label":"View map", "tip":"Click the gold quest label to walk there."}
+
+
+## The story marker is absent during a riddle. A rumour, an earlier
+## story or a nearby NPC with another errand cannot stand in for it.
+static func story_action(title: String) -> Dictionary:
+	var pin := _pin(MapMarker3D.STORY_ID)
+	if title.is_empty() or pin.get("label") != title:
+		return {}
+	var action := _contact(int(pin.get("actor_id", -1)), title)
+	action.story = title
+	return action
+
+
+static func _contact(id: int, key: String) -> Dictionary:
+	if not _local_npc(id):
+		return _show_map()
+	var npc: Dictionary = AppState.actors[id]
+	var distance := _distance(npc)
+	if distance < 0 or distance > WALK:
+		return _show_map()
+	var title := str(npc.name)
+	var short := "Ilyon" if title == "Gate Warden Ilyon" else title.get_slice(" ", 0)
+	var walking := distance > SPEAK
+	return {"kind":"walk" if walking else "talk", "actor":id, "name":title,
+		"key":key, "map":AppState.current_map,
+		"label":("Walk to " if walking else "Talk to ") + short,
+		"tip":("Walk to %s. Press Esc on the way to cancel the request to talk." if walking
+			else "Open the conversation with %s.") % title}
+
+
+func _current_action(action: Dictionary) -> Dictionary:
+	if action.has("story"):
+		return story_contact.call() if story_contact.is_valid() else {}
+	return guide_action(AppState.lantern_tutorial)
+
+
+func ask_guide(action: Dictionary) -> bool:
+	if not action.has("actor") or _blocked() or action != _current_action(action):
+		return false
+	if action.kind == "walk":
+		if not begin(action.actor):
+			return false
+		_guide_action = action
+		return true
+	cancel()
+	return talk.call(action.actor) == OK
 
 
 ## A bare campaign offer is local to one of the three landing contacts.
@@ -115,6 +198,7 @@ func begin(id: int, run := false) -> bool:
 
 
 func cancel() -> void:
+	_guide_action = {}
 	speaker = -1
 	set_process(false)
 	set_process_input(false)
@@ -130,6 +214,11 @@ func _process(_delta: float) -> void:
 	if _map != AppState.current_map or not _local_npc(speaker) or not _has_business(speaker) or _blocked():
 		cancel()
 		return
+	if not _guide_action.is_empty():
+		var live := _current_action(_guide_action)
+		if live.get("actor") != speaker or live.get("key") != _guide_action.key:
+			cancel()
+			return
 	var npc: Dictionary = AppState.actors[speaker]
 	var distance := _distance(npc)
 	if _name != npc.name or _tile != Vector2i(int(npc.x), int(npc.y)) or distance < 0 or distance > _closest + 4:

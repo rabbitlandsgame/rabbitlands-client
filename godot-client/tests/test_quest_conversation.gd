@@ -39,6 +39,62 @@ func _cancelled(why: String) -> void:
 		"No unwanted conversation after " + why)
 
 
+func _tracker_contact() -> void:
+	commands.clear()
+	app.map_markers[537] = {"map_id":"landfall", "actor_id":99}
+	var guide := {"active":true, "tutorial":"field_dispatch", "control":"dialogue", "map":"landfall",
+		"target_id":"Nash", "target_actor":99, "key":"t04_8"}
+	app.lantern_tutorial = guide
+	app.actors[99].x = 42
+	_expect(controller.guide_action(guide).label == "View map", "No talk from across Landfall.")
+	app.actors[99].x = 8
+	var approach_action: Dictionary = controller.guide_action(guide)
+	_expect(approach_action.label == "Walk to Nash" and approach.ask_guide(approach_action),
+		"A nearby giver blocked by a nameplate can be approached from the tracker.")
+	app.lantern_tutorial.key = "other"
+	_cancelled("changed objective at the same speaker")
+	app.lantern_tutorial.key = "t04_8"
+	commands.clear()
+	_expect(not approach.ask_guide(approach_action) and commands.is_empty(), "Do not turn Walk into Talk.")
+	var speak: Dictionary = controller.guide_action(guide)
+	_expect(speak.label == "Talk to Nash" and approach.ask_guide(speak) and commands == [99],
+		"Ask only, with no response or movement.")
+	commands.clear()
+	app.map_markers.erase(537)
+	_expect(not approach.ask_guide(speak), "Reject a removed pin.")
+	app.map_markers[537] = {"map_id":"landfall", "actor_id":99}
+	app.actors[99].name = "Hemmen"
+	_expect(not approach.ask_guide(speak), "Reject a new NPC with the same id.")
+	app.actors[99].name = "Nash"
+	app.actors[99].map_handle = 3
+	_expect(not approach.ask_guide(speak), "Reject an actor across a map seam.")
+	app.actors[99].map_handle = 0
+	app.pending_spell_target = "actor"
+	_expect(not approach.ask_guide(speak), "Do not interrupt spell targeting.")
+	app.pending_spell_target = ""
+	guide.control = "world"
+	_expect(controller.guide_action(guide).label == "View map" and not approach.ask_guide(speak),
+		"Never talk to a commissioner while gathering.")
+	guide.control = "dialogue"
+	guide.paused = true
+	_expect(controller.guide_action(guide).is_empty() and commands.is_empty(), "No paused or stale clicks.")
+	app.map_markers.erase(537)
+	guide.paused = false
+	guide.tutorial = "watchpost"
+	guide.erase("target_actor")
+	app.actors[99].name = "Gate Warden Ilyon"
+	guide.target_id = app.actors[99].name
+	app.map_markers[535] = {"map_id":"landfall", "actor_id":99}
+	var last: Dictionary = controller.guide_action(guide)
+	_expect(last.label == "Talk to Ilyon" and approach.ask_guide(last) and commands == [99],
+		"Watchpost associates Ilyon's name with his own marker.")
+	app.map_markers.erase(535)
+	app.actors[99].name = "Nash"
+	app.actors[4].x = 2
+	app.lantern_tutorial = {}
+	commands.clear()
+
+
 func _return_to_nash() -> void:
 	var notices = load("res://src/ui/quest_notices.gd").new()
 	root.add_child(notices)
@@ -118,7 +174,7 @@ func _run() -> void:
 	app.actors[99].kind = 2
 	app.actors[99].x = 8
 	app.actors[99].name = "Nash"
-	commands.clear()
+	_tracker_contact()
 	_expect(not approach.begin(99) and not approach.is_processing(), "No automatic walk for ordinary services.")
 	app.quest_offer_actors[99] = true
 	_expect(controller.nash_on_plaza() == 99, "Offer the walk at the plaza.")
@@ -152,6 +208,12 @@ func _run() -> void:
 	_start()
 	approach._deadline = 0
 	_cancelled("timeout")
+	_start()
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	approach._input(cancel)
+	_cancelled("Esc on the way to the speaker")
 	_start()
 	var press := InputEventMouseButton.new()
 	press.pressed = true

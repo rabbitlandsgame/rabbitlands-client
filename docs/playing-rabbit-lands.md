@@ -24,6 +24,13 @@ or its name to start. When you have two Sage, click **Stop gathering**
 or walk away. Tracked gathering jobs in Signed Ashore and the field
 dispatches also label a nearby resource at the marked patch.
 
+During **Help for the Watchpost** and Nash's field jobs, follow the card as
+you travel. Choose **View map** and click the gold quest label to walk to
+the next stop. When the person you need is nearby, **Walk to** approaches
+them and opens the conversation. Press **Esc** on the way to cancel the
+request to talk. In speaking range, **Talk to** works even if a nameplate
+hides the person. You still choose what to say or hand over.
+
 When a job calls for mixing, **Open recipe** on the quest card selects the
 right method and fills in how many you still need for this step. Check the
 ingredients and quantity, then choose **Mix now**. For dispatches you can
@@ -123,6 +130,9 @@ to a building, check the name under **Markers** and use the door when
 you arrive. The marker will move inside.
 
 Track a story in **Quests**. Look for its gold **!** and name on the map.
+When the card offers **View map**, click the gold label to walk there.
+For a marked speaker, the card changes to **Walk to** and then **Talk to**.
+You can open a conversation even if someone is standing in front of them.
 When the trail turns into a riddle, follow the clues. For example, Marta Quell
 on Stagheath has lost a dog. Watch where the prints turn and what he brushes
 past. If the dew dries, keep going. You can still find him.
