@@ -15,8 +15,9 @@ const MAP_MARKER_LAYER := 4
 ## be shown. Riddles and quarry grounds have no marker.
 const STORY_ID := 560
 const RUMOUR_ID := 561
+const TRAINING_ID := 536
 ## Signed Ashore, Watchpost, Nash, field dispatch, tracked story and rumour.
-const QUEST_PINS := [534, 535, 536, 537, STORY_ID, RUMOUR_ID]
+const QUEST_PINS := [534, 535, TRAINING_ID, 537, STORY_ID, RUMOUR_ID]
 const RUMOUR_SYMBOL := "✦"
 const RUMOUR_COLOUR := Color("83efe0")
 const MARKER_COLOUR := Color(0.98, 0.78, 0.22)
@@ -34,6 +35,14 @@ var _ground_glow: MeshInstance3D
 var _flat_glow: ArrayMesh
 var _world_label: Label3D
 var _draped_at := Vector3(NAN, NAN, NAN)
+
+## This pin is a one-visit offer. Only show a route while the player
+## can actually click its destination on the current map.
+static func training_marked(state: Node) -> bool:
+	var pin: Dictionary = state.map_markers.get(TRAINING_ID, {})
+	return not pin.is_empty() and not str(state.current_map).is_empty() \
+		and str(pin.get("map_id", "")) == EloriaProtocol.map_id_from_reference(state.current_map)
+
 
 func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true) -> void:
 	marker_id = int(dto.get("marker_id", -1))

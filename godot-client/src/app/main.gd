@@ -1872,6 +1872,14 @@ func _ready() -> void:
 	extension_windows = ExtensionWindowsScript.new()
 	game_view.add_child(extension_windows)
 	extension_windows.configure(item_atlas, lantern_guide)
+	extension_windows.landing_requested.connect(func(id: int) -> void:
+		if not extension_windows.quest_panel.is_visible_in_tree() or _world_input_blocked():
+			return
+		if lantern_guide.landing_offer() and _quest_walk.ask_about_landing(id):
+			extension_windows.quest_panel.hide()
+			_sync_hud_button_states(true)
+		else:
+			extension_windows._sync_quests())
 	extension_windows.journal_training_requested.connect(func(walk_to: int) -> void:
 		if _training == null or _world_input_blocked() or bool(AppState.trade.get("open", false)) \
 				or bool(AppState.storage.get("open", false)):
@@ -1914,6 +1922,12 @@ func _ready() -> void:
 	quest_notices.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
 	quest_notices.obstacles = _quest_notice_obstacles
 	quest_notices.sender = func(command: String) -> void: Network.send_chat(command)
+	quest_notices.training_map = func() -> bool:
+		if _map_input_blocked() or _map_spell_pending():
+			return false
+		if not full_map.visible:
+			_on_map_button_pressed()
+		return full_map.visible
 	quest_notices.read_field_notes.connect(func(title: String) -> void:
 		if not _world_input_blocked() and not AppState.combat_state.get("active", false):
 			extension_windows.read_field_notes(title)
@@ -19894,9 +19908,14 @@ func _sync_dialogue() -> void:
 		var option: Dictionary = valid_options[option_index]
 		var button: Button = Button.new()
 		var marked := AppState.marked_rumour_reply(option)
+		# The landing is offered inside ordinary conversation. Keep
+		# every reply in order and give the quest its usual diamond.
+		var quest_reply: bool = is_quest or (option.get("response_id") == QuestWalk.HELP_ODO
+			and int(option.get("actor_id", -1)) >= 0 and lantern_guide.landing_offer()
+			and QuestWalk.landing_contact() == option.actor_id)
 		button.text = OldcraftDialogueStyleScript.option_label(
-			str(option.get("label", "Continue")), is_quest, marked)
-		OldcraftDialogueStyleScript.style_option(button, is_quest, option_index, marked)
+			str(option.get("label", "Continue")), quest_reply, marked)
+		OldcraftDialogueStyleScript.style_option(button, quest_reply, option_index, marked)
 		button.pressed.connect(_on_dialogue_option.bind(
 			int(option.get("actor_id", -1)), int(option.get("response_id", -1))))
 		dialogue_options.add_child(button)

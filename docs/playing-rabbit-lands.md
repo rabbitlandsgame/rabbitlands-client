@@ -14,6 +14,11 @@ If a mix fails, try again with the ingredients you kept. The guide shows how
 much Sage to replace if you lost some. Nash has more cloth. You can also ask
 him to resume the errand if you skipped it.
 
+After you help Ilyon, open **Quests** while you're still by his gate.
+Choose **Ask Ilyon** to hear about **The Missing Measure**. You can
+also choose **Train a skill**. Talking to Ilyon leaves your route to
+Nash in place.
+
 By the meadow, look for **Pick Sage** above a plant. Click the plant
 or its name to start. When you have two Sage, click **Stop gathering**
 or walk away. Tracked gathering jobs in Signed Ashore and the field
@@ -32,7 +37,9 @@ Your Overall XP already includes the XP earned in individual skills.
 Open **Statistics → Training**, or right-click a skill on the side of the screen.
 Select a skill to see your progress, a job and a way to practise. **Watch XP**
 puts that skill on your experience bar. **Ask Nash** shows the offer if you're
-beside him or marks him on your map. You choose whether to accept. **Track job**
+beside him or marks him on your map. In Landfall, choose **View map** on
+the prompt or in an empty quest journal. Click **Nash - Training** to walk
+to the beacon, then talk to Nash. You choose whether to accept. **Track job**
 puts a job you've already accepted back on the guide.
 
 | What you want to train | What to ask Nash about |

@@ -76,7 +76,7 @@ func apply_campaign(snapshot: Dictionary) -> void:
 		_prefer_campaign = bool(_rescue_return_tracking.get("prefer", false))
 		_rescue_return_tracking.clear()
 	var entry := campaign_entry()
-	var signature := JSON.stringify(entry)
+	var signature := JSON.stringify([entry, landing_offer()])
 	_refresh()
 	if signature != _campaign_signature:
 		_campaign_signature = signature
@@ -96,7 +96,21 @@ func reset_contracts(skills: Array) -> void:
 		_campaign = {}; _prefer_campaign = false; _details_open = false; _campaign_signature = ""
 	_refresh(); tracking_changed.emit()
 
+## The server sends availability near the landing contacts before the
+## player accepts. This has no expedition, stage or objective to track.
+func landing_offer() -> bool:
+	if not _campaign.get("available", false) or _campaign.get("kind", "opening") != "opening":
+		return false
+	var party: Dictionary = _campaign.get("party", {})
+	return not (_campaign.get("active", false) or _campaign.get("started", false)
+		or party.get("can_join", false) or party.get("can_start_own", false)) \
+		and str(_campaign.get("run_id", "")).is_empty() and str(_campaign.get("title", "")).is_empty() \
+		and str(_campaign.get("hint", "")).is_empty() and _campaign.get("travel", {}).is_empty() \
+		and _campaign.get("scene", {}).is_empty()
+
 func has_campaign() -> bool:
+	if landing_offer():
+		return false
 	if str(_campaign.get("kind","")) == "contracts" \
 			and str((_campaign.get("contracts",{}) as Dictionary).get("tracked_id","")) != str(_campaign.get("run_id","")) \
 			and ((_campaign.get("contracts",{}) as Dictionary).get("encounter",{}) as Dictionary).is_empty() \

@@ -53,6 +53,9 @@ var reduced_motion: Callable
 var obstacles: Callable
 ## Sends a chat command: a notice's button uses it.
 var sender: Callable
+## Opens the current map if the player can use it now.
+var training_map: Callable
+var _showed_training := false
 ## Seconds a banner or a notice stays at full strength. Tests shorten them.
 var banner_hold := 3.4
 var notice_hold := 5.0
@@ -153,6 +156,8 @@ func _on_state_changed(path: StringName) -> void:
 	elif path in [&"quest_visits", &"rumour_link"] and banner.visible:
 		# The archive may arrive just after the reward. No second toast or chime.
 		_update_visit()
+	elif path in [&"map_markers", &"map"]:
+		_training_route()
 	elif path == &"quest_notes":
 		for row: Node in _live_notices():
 			if row.has_meta("story") and not _app.quest_notes.has(row.get_meta("story")):
@@ -160,6 +165,21 @@ func _on_state_changed(path: StringName) -> void:
 	elif path == &"authentication" or path == &"connection":
 		if _app != null and not bool(_app.get("authenticated")):
 			clear()
+
+## Ask Nash can come from three windows. Wait for the actual marker,
+## leave movement to the player and never interrupt a fight.
+func _training_route() -> void:
+	var marked := MapMarker3D.training_marked(_app)
+	if _showed_training == marked:
+		return
+	_showed_training = marked
+	if not marked:
+		for row: Node in _live_notices():
+			if row.has_meta("training"):
+				_drop_notice(row as Control)
+	elif training_map.is_valid() and not _in_fight():
+		show_notice({"kind": "training", "text": "Nash is by the beacon. Click Nash - Training on your map to walk there.",
+			"action": {"label": "View map", "tooltip": "Open the map. Look for the gold ! beside Nash."}})
 
 ## A finished quest: {"title", "rewards": Array of lines, "kind"}. Shown at
 ## once, or after the one already on screen.
@@ -216,6 +236,7 @@ func show_notice(notice: Dictionary) -> void:
 ## Forget everything on screen and waiting (a logout).
 func clear() -> void:
 	_queue.clear()
+	_showed_training = false
 	_recent_gains.clear()
 	_sheet_levels.clear()
 	_paid_xp.clear()
@@ -488,7 +509,7 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 		Color("f1d58c") if kind in ["achievement", "title"] else Color("e6ece4"))
 	line.add_child(label)
 	var action: Dictionary = notice.get("action", {})
-	if not str(action.get("command", "")).is_empty():
+	if kind == "training" or not str(action.get("command", "")).is_empty():
 		var button := Button.new()
 		button.name = "Action"
 		button.text = str(action.get("label", "OK"))
@@ -498,6 +519,13 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 		button.custom_minimum_size = Vector2(64, 32)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.add_theme_font_size_override("font_size", 13)
+		if kind == "training":
+			row.set_meta("training", true)
+			button.pressed.connect(func() -> void:
+				if MapMarker3D.training_marked(_app) and training_map.is_valid() and training_map.call():
+					_drop_notice(row))
+			line.add_child(button)
+			return row
 		var command := str(action.command)
 		var done := str(action.get("done", ""))
 		button.pressed.connect(func() -> void:

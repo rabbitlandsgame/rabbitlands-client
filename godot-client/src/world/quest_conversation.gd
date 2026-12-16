@@ -3,6 +3,7 @@ extends Node
 ## request followed by an ordinary conversation, never a scripted answer.
 ## The server decides where the path ends and checks the interaction again.
 
+const HELP_ODO := 6100 # campaign_runtime.START
 const SPEAK := 4
 const WALK := 18
 const TIMEOUT_MSEC := 18000
@@ -47,6 +48,27 @@ static func _has_business(id: int) -> bool:
 		if int(AppState.map_markers.get(pin, {}).get("actor_id", -1)) == id:
 			return true
 	return false
+
+
+## A bare campaign offer is local to one of the three landing contacts.
+## Never substitute a remote copy or a player with a similar name.
+static func landing_contact() -> int:
+	for id: int in AppState.actors:
+		var npc: Dictionary = AppState.actors[id]
+		if npc.get("name", "") not in ["Hemmen", "Gate Warden Ilyon", "Ferryman Caldus"]:
+			continue
+		if _local_npc(id):
+			var distance := _distance(npc)
+			if distance >= 0 and distance <= SPEAK:
+				return id
+	return -1
+
+
+func ask_about_landing(id: int) -> bool:
+	if id < 0 or _blocked() or landing_contact() != id:
+		return false
+	cancel()
+	return talk.call(id) == OK
 
 
 ## The invitation offers a walk only while the actual giver is nearby.

@@ -39,6 +39,48 @@ func _cancelled(why: String) -> void:
 		"No unwanted conversation after " + why)
 
 
+func _return_to_nash() -> void:
+	var notices = load("res://src/ui/quest_notices.gd").new()
+	root.add_child(notices)
+	var requests := []
+	notices.training_map = func() -> bool:
+		requests.append("map")
+		return true
+	# A pin in a different map cannot be followed on the local view.
+	app.map_markers[536] = {"map_id": "landfall_town", "actor_id": 99}
+	app.state_changed.emit(&"map_markers")
+	_expect(not MapMarker3D.training_marked(app) and notices.notice_texts().is_empty(), "Skip off-map pins.")
+	app.map_markers[536].map_id = "landfall"
+	app.state_changed.emit(&"map_markers")
+	app.state_changed.emit(&"map_markers")
+	_expect(MapMarker3D.training_marked(app) and notices.notice_texts().size() == 1, "A single route prompt.")
+	var rows: Array = notices._live_notices()
+	if not rows.is_empty():
+		var button: Button = rows[0].get_node("Line/Action")
+		_expect(button.text == "View map", "Offer a map, not an automatic walk.")
+		button.pressed.emit()
+		_expect(requests == ["map"] and commands.is_empty() and notices.notice_texts().is_empty(),
+			"Opening the map takes no other action.")
+	app.map_markers.clear()
+	app.state_changed.emit(&"map_markers")
+	app.map_markers[536] = {"map_id": "landfall", "actor_id": 99}
+	app.state_changed.emit(&"map_markers")
+	rows = notices._live_notices()
+	_expect(rows.size() == 1, "Another request can show a route after the first visit.")
+	app.map_markers.clear()
+	if not rows.is_empty():
+		rows[0].get_node("Line/Action").pressed.emit()
+	app.state_changed.emit(&"map_markers")
+	_expect(notices.notice_texts().is_empty() and requests == ["map"], "Reject stale clicks and retire the route.")
+	app.combat_state.active = true
+	app.map_markers[536] = {"map_id": "landfall", "actor_id": 99}
+	app.state_changed.emit(&"map_markers")
+	_expect(notices.notice_texts().is_empty(), "No new map button over a fight.")
+	app.combat_state.active = false
+	app.map_markers.clear()
+	notices.free()
+
+
 func _run() -> void:
 	net = root.get_node("Network")
 	app = root.get_node("AppState")
@@ -63,6 +105,20 @@ func _run() -> void:
 	app.skill_training = {"mode":"opening", "opening":{"status":"offered"}}
 	app.actors[4] = {"name":"Pippin", "kind":1, "x":2, "y":1}
 	app.actors[99] = {"name":"Nash", "kind":2, "x":8, "y":1, "map_handle":0}
+	_return_to_nash()
+	_expect(controller.landing_contact() == -1, "Nash cannot make the landing offer.")
+	app.actors[99].name = "Gate Warden Ilyon"
+	_expect(controller.landing_contact() == -1 and not approach.ask_about_landing(99),
+		"Only a nearby contact can be asked from the journal.")
+	app.actors[99].x = 5
+	_expect(controller.landing_contact() == 99 and approach.ask_about_landing(99)
+		and commands == [99], "Ask only for conversation.")
+	app.actors[99].kind = 1
+	_expect(not approach.ask_about_landing(99), "A recycled player id cannot take a journal click.")
+	app.actors[99].kind = 2
+	app.actors[99].x = 8
+	app.actors[99].name = "Nash"
+	commands.clear()
 	_expect(not approach.begin(99) and not approach.is_processing(), "No automatic walk for ordinary services.")
 	app.quest_offer_actors[99] = true
 	_expect(controller.nash_on_plaza() == 99, "Offer the walk at the plaza.")

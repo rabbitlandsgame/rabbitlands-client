@@ -12,6 +12,7 @@ signal quest_emote_requested(gesture: String)
 signal forge_requested(saved: Dictionary)
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
 signal journal_training_requested(walk_to: int)
+signal landing_requested(actor_id: int)
 var contracts_board: Control
 ## The nine Eloria extension windows, built here rather than in main.gd.
 ##
@@ -119,6 +120,7 @@ var _invitation_title: Label
 var _draw_rumour: Button
 var _invitation_action: Button
 var _offer_walk := -1
+var _landing_contact := -1
 var rumours: Rumours
 var _reading_notes := ""
 var quest_done_button: Button
@@ -484,7 +486,7 @@ func _on_state_changed(path: StringName) -> void:
 		&"skill_training":
 			if quest_panel.visible and not _quest_showing_archive:
 				_sync_quests()
-		&"quest_offers", &"quest_handins":
+		&"quest_offers", &"quest_handins", &"map_markers":
 			# Only the empty journal names who has work, and only while open.
 			if quest_panel.visible and _quest_entries.is_empty() and not _quest_showing_archive:
 				_sync_quests()
@@ -681,7 +683,10 @@ func _sync_quests() -> void:
 		for entry: Dictionary in _quest_entries:
 			if str(entry.get("title","")) == str(row.title): entry.merge(row,true); found = true; break
 		if not found: _quest_entries.append(row)
+	_landing_contact = -1
 	if quest_guide != null and quest_guide.has_method("campaign_entry"):
+		if _quest_entries.is_empty() and quest_guide.has_method("landing_offer") and quest_guide.landing_offer():
+			_landing_contact = QuestWalk.landing_contact()
 		var campaign: Dictionary = quest_guide.campaign_entry()
 		if not campaign.is_empty():
 			var matched := false
@@ -732,7 +737,8 @@ func _sync_quests() -> void:
 
 func _first_job_offered() -> bool:
 	return AppState.skill_training.get("opening", {}).get("status") == "offered" \
-		and not int(AppState.rumour_link.get("marked", 0)) and AppState.quest_handin_actors.is_empty()
+		and not int(AppState.rumour_link.get("marked", 0)) and AppState.quest_handin_actors.is_empty() \
+		and not MapMarker3D.training_marked(AppState)
 
 
 ## What the journal says with nothing in it: who in view has work, by name,
@@ -752,6 +758,8 @@ func _quest_empty_text() -> String:
 				+ "Ask [b]Nash[/b] by the beacon for a kit. Gather Sage and make a Bandage for Ilyon.\n\n"
 				+ "[color=#bce5ad]%s[/color][/center]" % pay)
 		var hints: Array[String] = []
+		if MapMarker3D.training_marked(AppState):
+			hints.append("[color=#ffda83][b]Nash is by the beacon[/b][/color]\nClick [b]Nash - Training[/b] on the map to walk there.")
 		if int(link.get("marked", 0)) > 0:
 			var where := "Talk to %s." % str(link.who) if link.via == link.who else str(link.via)
 			hints.append("[color=#93ecdf][b]Follow the turquoise star[/b][/color]\n" + where.replace("[", "[lb]"))
@@ -762,7 +770,13 @@ func _quest_empty_text() -> String:
 					break
 			hints.append("Open [b]Completed[/b] and choose [b]Revisit[/b] to see the question." if visit
 				else "Open [b]Rumours[/b] to view or clear the route.")
-		else:
+		if _landing_contact >= 0:
+			var ask := _landing_name()
+			if hints.is_empty():
+				hints.append("[b]A cart has tipped on the pier.[/b]\nA dockworker is trapped under the load.")
+			hints.append("[color=#ffda83]Available nearby  ·  The Missing Measure[/color]\nAsk [b]%s[/b] about helping Odo at the landing." % ask)
+			return "[center]" + "\n\n".join(hints) + "[/center]"
+		if hints.is_empty():
 			hints.append("Open [b]Rumours[/b] to find a story.\nFollow clues, learn a trade or join a hunt.")
 		if not waiting.is_empty():
 			hints.append("Waiting to hear from you nearby\n[b]%s[/b]" % _quest_people_line(waiting))
@@ -777,6 +791,10 @@ func _quest_empty_text() -> String:
 	if not offering.is_empty():
 		lines.append("\nNearby with work for you:\n[b]%s[/b]" % _quest_people_line(offering))
 	return "\n".join(lines) + "[/center]"
+
+func _landing_name() -> String:
+	var contact := str(AppState.actors.get(_landing_contact, {}).get("name", "the crew"))
+	return contact.split(" ")[-1]
 
 func _quest_people(listed: Dictionary, without: Dictionary) -> Array[String]:
 	var names: Array[String] = []
@@ -914,15 +932,22 @@ func _quest_page_space() -> void:
 	# The offer, a route and an open Training page can change while the
 	# journal is already empty. Update the invitation before skipping layout.
 	var first := invite and _first_job_offered()
-	var marked := invite and int(AppState.rumour_link.get("marked", 0)) > 0
+	var training := invite and MapMarker3D.training_marked(AppState)
+	var marked := training or (invite and int(AppState.rumour_link.get("marked", 0)) > 0)
 	_isle_invitation.show_case = first
-	_invitation_title.text = "Help for the\nWatchpost" if first else "Stories from\nthe isles"
+	var landing := invite and _landing_contact >= 0 and not first
+	_invitation_title.text = ("Help for the\nWatchpost" if first else "Return to\nthe beacon" if training
+		else "The Missing\nMeasure" if landing and not marked else "Stories from\nthe isles")
+	_draw_rumour.text = "Ask " + _landing_name() if landing else "Surprise me"
+	_draw_rumour.tooltip_text = ("Talk about the landing before deciding." if landing
+		else "Read a random rumour without taking a job.")
 	_invitation_action.visible = invite and (first or marked or AppState.skill_training.get("mode") == "open")
 	if _invitation_action.visible:
 		_offer_walk = QuestWalk.nash_on_plaza() if first else -1
 		_invitation_action.text = ("View map" if marked else "Walk to Nash" if _offer_walk >= 0
 			else "Ask Nash" if first else "Train a skill")
-		_invitation_action.tooltip_text = ("See the route marked by the star." if marked
+		_invitation_action.tooltip_text = ("See Nash at the gold ! by the beacon." if training
+			else "See the route marked by the star." if marked
 			else "Walk to Nash and hear his offer." if _offer_walk >= 0
 			else "Hear the offer nearby or mark Nash on your map." if first
 			else "See the jobs and practice available for each skill.")
@@ -3202,14 +3227,18 @@ func _build() -> void:
 	_draw_rumour.tooltip_text = "Read a random rumour without taking a job."
 	_draw_rumour.hide()
 	_style_quest_button(_draw_rumour, false)
-	_draw_rumour.pressed.connect(_toggle_rumours.bind(true))
+	_draw_rumour.pressed.connect(func() -> void:
+		if _landing_contact >= 0 and not _first_job_offered():
+			landing_requested.emit(_landing_contact)
+		else:
+			_toggle_rumours(true))
 	quest_actions.add_child(_draw_rumour)
 	_invitation_action = Button.new()
 	_invitation_action.name = "InvitationAction"
 	_invitation_action.hide()
 	_style_quest_button(_invitation_action, true)
 	_invitation_action.pressed.connect(func() -> void:
-		if int(AppState.rumour_link.get("marked", 0)):
+		if int(AppState.rumour_link.get("marked", 0)) or MapMarker3D.training_marked(AppState):
 			rumours.map_requested.emit()
 		else:
 			journal_training_requested.emit(_offer_walk))
