@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "7c8bb8907a37d7c2310ea0045277f4f3b8da048b9b797b87bb765086683eb13a",
+    "size": [
+      1612,
+      1292
+    ],
+    "origin": [
+      1203.0,
+      7081.0
+    ],
+    "extent": [
+      806.0,
+      646.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "06e1dfeb007eca6a44dd1d422fce711926e8e98ad7e01813fcb3a13bf0b5c7d9",
+    "size": [
+      404,
+      324
+    ],
+    "channels": 2,
+    "origin": [
+      1202.0,
+      7080.0
+    ],
+    "extent": [
+      808.0,
+      648.0
+    ]
+  },
   "asset": {
     "id": "reedfall__chunk_07_09",
     "name": "Reedfall",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        -297.0,
-        42.02173489364595,
-        -107.0
+        -300.3512337604257,
+        43.09290313720703,
+        -101.0
       ],
       "max": [
-        -228.17582236144708,
-        128.21373315429688,
-        0.5383880027857231
+        -235.0,
+        121.829486328125,
+        5.75
       ]
     },
     "playableBounds": {
@@ -139,8 +170,8 @@
         403,
         323
       ],
-      "flippedSquares": 5158,
-      "maskSha256": "933c0488b7489219cfd86f508ba1a29b2176bb98c73d73293b719ed9f8f7809e"
+      "flippedSquares": 5143,
+      "maskSha256": "62bf226cd320d00b017971c472ff07024580f577a91c1ca3060b1eadbcecaa69"
     }
   },
   "environment": {
@@ -181,15 +212,17 @@
         0.94,
         0.83
       ],
-      "energy": 1.1
+      "energy": 1.3,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.5,
+        0.62,
+        0.89
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.15,
     "fog": {
@@ -489,8 +522,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "2db9e5fc84ab6a80bfe49e8acdc3be8441e350247dc8f92de1518b6f0216ca6b",
-    "sceneSha256": "706dce5d4c2687cf06fe221e7c5ecf0874868a8fd7eb4648d8ba2eb79e399b3d"
+    "snapshotSha256": "dc2bd91f6b550a9f86ec3bce982d062a435556638568f655570821638a38d22a",
+    "sceneSha256": "48b826774ff5d289b15a5e09d8c5b1c70b7a4f03eec47ee60a4623595d85dc22"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -506,12 +539,12 @@
     "../../../../_continent_v2/shared-assets/1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73.jpg": "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73",
     "../../../../_continent_v2/shared-assets/ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111.jpg": "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111",
     "../../../../_continent_v2/shared-assets/4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab.jpg": "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab",
+    "../../../../_continent_v2/shared-assets/3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a.jpg": "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a",
+    "../../../../../nymara-regions/_continent/shared-assets/854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84.jpg": "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84",
+    "../../../../../nymara-regions/_continent/shared-assets/102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b.jpg": "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b",
     "../../../../_continent_v2/shared-assets/ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312.jpg": "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312",
     "../../../../../nymara-regions/_continent/shared-assets/4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76.jpg": "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76",
     "../../../../../nymara-regions/_continent/shared-assets/7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d.jpg": "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d",
-    "../../../../_continent_v2/shared-assets/de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817.jpg": "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817",
-    "../../../../../nymara-regions/_continent/shared-assets/ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832.jpg": "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832",
-    "../../../../../nymara-regions/_continent/shared-assets/91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f.jpg": "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f",
     "../../../../../nymara-regions/_continent/shared-assets/a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea.jpg": "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea",
     "../../../../../nymara-regions/_continent/shared-assets/06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6.jpg": "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6",
     "../../../../../nymara-regions/_continent/shared-assets/0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77.jpg": "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77",
@@ -521,19 +554,19 @@
   },
   "bounds": {
     "min": [
-      -297.0,
-      42.02173489364595,
-      -107.0
+      -300.3512337604257,
+      43.09290313720703,
+      -101.0
     ],
     "max": [
-      -228.17582236144708,
-      128.21373315429688,
-      0.5383880027857231
+      -235.0,
+      121.829486328125,
+      5.75
     ]
   },
   "performance": {
-    "glbBytes": 252532,
-    "nodes": 91,
+    "glbBytes": 202216,
+    "nodes": 109,
     "meshes": 5,
     "externalResources": {
       "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -549,12 +582,12 @@
       "../../../../_continent_v2/shared-assets/1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73.jpg": "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73",
       "../../../../_continent_v2/shared-assets/ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111.jpg": "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111",
       "../../../../_continent_v2/shared-assets/4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab.jpg": "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab",
+      "../../../../_continent_v2/shared-assets/3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a.jpg": "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a",
+      "../../../../../nymara-regions/_continent/shared-assets/854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84.jpg": "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84",
+      "../../../../../nymara-regions/_continent/shared-assets/102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b.jpg": "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b",
       "../../../../_continent_v2/shared-assets/ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312.jpg": "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312",
       "../../../../../nymara-regions/_continent/shared-assets/4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76.jpg": "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76",
       "../../../../../nymara-regions/_continent/shared-assets/7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d.jpg": "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d",
-      "../../../../_continent_v2/shared-assets/de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817.jpg": "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817",
-      "../../../../../nymara-regions/_continent/shared-assets/ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832.jpg": "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832",
-      "../../../../../nymara-regions/_continent/shared-assets/91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f.jpg": "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f",
       "../../../../../nymara-regions/_continent/shared-assets/a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea.jpg": "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea",
       "../../../../../nymara-regions/_continent/shared-assets/06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6.jpg": "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6",
       "../../../../../nymara-regions/_continent/shared-assets/0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77.jpg": "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77",
@@ -576,12 +609,12 @@
       "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
       "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
       "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+      "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
+      "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
+      "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
       "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
       "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
       "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
-      "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817": 5592406,
-      "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832": 5592406,
-      "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406,
       "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
       "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
       "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
@@ -599,7 +632,7 @@
     "../../../../../_shared/meshes/18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82.glb": "3f2e223be7f2443da094d74f06dfe0d713dcf7383168453c0e8eebfb56ffcf21",
     "../../../../../_shared/meshes/41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936.glb": "5cccd01ee16254685cf908d072f2d923ff42feba6110928289531f0ee26d020b",
     "../../../../../_shared/meshes/5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936.glb": "b39bbf87c42114ee4548d00d610f8480e457aab83167655a365a137a68b85d3b",
-    "../../../../../_shared/meshes/c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb.glb": "6b2846d7ee3984fb9c98a11e7f0409f18aa578108f7e3928912226e00a4cd64d",
+    "../../../../../_shared/meshes/c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc.glb": "388a362dd8fbdd78bd040d4b3653a40d7dbd31097062b04e947488945b8bf72d",
     "../../../../../_shared/meshes/f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73.glb": "50cc26e281e7cebb9d07cbd250d30dbae77f6e652ad7baff7eb229b0cf8b3249",
     "../../../../../_shared/meshes/fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3.glb": "5102414a932afa3851b8fbeaae2fb3b59cfb77b2a6a3e17af024fb79fc20efe2"
   },
@@ -608,6 +641,9 @@
       "../../../../_continent_v2/shared-assets"
     ],
     "../../../../../nymara-regions/_continent/shared-assets/0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77.jpg": [
+      "../../../../_continent_v2/shared-assets"
+    ],
+    "../../../../../nymara-regions/_continent/shared-assets/102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b.jpg": [
       "../../../../_continent_v2/shared-assets"
     ],
     "../../../../../nymara-regions/_continent/shared-assets/16a317d684438ef2c6433d1bd18e010ddb2f54f7b0561620eb4cf3622533f226.jpg": [
@@ -631,19 +667,16 @@
     "../../../../../nymara-regions/_continent/shared-assets/7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d.jpg": [
       "../../../../_continent_v2/shared-assets"
     ],
-    "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": [
+    "../../../../../nymara-regions/_continent/shared-assets/854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84.jpg": [
       "../../../../_continent_v2/shared-assets"
     ],
-    "../../../../../nymara-regions/_continent/shared-assets/91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f.jpg": [
+    "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": [
       "../../../../_continent_v2/shared-assets"
     ],
     "../../../../../nymara-regions/_continent/shared-assets/a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea.jpg": [
       "../../../../_continent_v2/shared-assets"
     ],
     "../../../../../nymara-regions/_continent/shared-assets/aafc256fa3da14895f596deb17f6e9711d18715812f92d793fa348b43576f4bb.jpg": [
-      "../../../../_continent_v2/shared-assets"
-    ],
-    "../../../../../nymara-regions/_continent/shared-assets/ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832.jpg": [
       "../../../../_continent_v2/shared-assets"
     ],
     "../../../../../nymara-regions/_continent/shared-assets/d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac.png": [

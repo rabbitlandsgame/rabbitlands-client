@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "add13ad64c48a5d224c0f46297777eb015e92ad7c34b4354b5fa061b4266f358",
+    "size": [
+      1700,
+      2376
+    ],
+    "origin": [
+      561.0,
+      5003.0
+    ],
+    "extent": [
+      850.0,
+      1188.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "f09cba50bf1e117c14dc501473f5ea3894ecc4436590915cd5bb1bd9b5953bcc",
+    "size": [
+      426,
+      595
+    ],
+    "channels": 2,
+    "origin": [
+      560.0,
+      5002.0
+    ],
+    "extent": [
+      852.0,
+      1190.0
+    ]
+  },
   "asset": {
     "id": "hornmere__chunk_05_12",
     "name": "Hornmere",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        -535.0,
-        -3.641267580032349,
-        201.0
+        -487.0,
+        -3.9584710597991943,
+        135.0
       ],
       "max": [
-        -437.0,
+        -391.0,
         0.0,
-        299.0
+        232.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.93,
         0.8
       ],
-      "energy": 1.1
+      "energy": 1.18,
+      "shadowOpacity": 0.87
     },
     "ambient": {
       "color": [
-        0.63,
-        0.64,
-        0.67
+        0.54,
+        0.62,
+        0.83
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.237,
     "fog": {
@@ -389,8 +422,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "6208d24f1218db172ab1a065fd2f84446e7c33a5f34d53ee68cbb60af9169a9b",
-    "sceneSha256": "5cf6c00f06d73c3f9d71ec54fcc22e4d3a3195229995f2fd1b81371d69c510e2"
+    "snapshotSha256": "51ce9639592a6255ea8fd215c751d80cb246dec70624b2fe0b39da1fb5335b1d",
+    "sceneSha256": "10f182b45b076aab4ba85935af84e1bc80f2b1bf13150295cf903fd90c7c33e2"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -400,18 +433,18 @@
   },
   "bounds": {
     "min": [
-      -535.0,
-      -3.641267580032349,
-      201.0
+      -487.0,
+      -3.9584710597991943,
+      135.0
     ],
     "max": [
-      -437.0,
+      -391.0,
       0.0,
-      299.0
+      232.0
     ]
   },
   "performance": {
-    "glbBytes": 236344,
+    "glbBytes": 205336,
     "nodes": 6,
     "meshes": 3,
     "externalResources": {

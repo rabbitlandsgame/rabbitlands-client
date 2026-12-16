@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "9f991e23259fd0bf2e607ee24d761629c50e6c0dcf62f35506fabd4480c26536",
+    "size": [
+      1964,
+      2016
+    ],
+    "origin": [
+      1515.0,
+      7311.0
+    ],
+    "extent": [
+      982.0,
+      1008.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "3e474f293e14a0c0d1646073ef18a08d6bec876aefead0c63ad1617575049580",
+    "size": [
+      492,
+      505
+    ],
+    "channels": 2,
+    "origin": [
+      1514.0,
+      7310.0
+    ],
+    "extent": [
+      984.0,
+      1010.0
+    ]
+  },
   "asset": {
     "id": "greenlight__chunk_10_10",
     "name": "Greenlight",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        -1.0,
+        21.0,
         -16.0,
-        -16.0
+        -56.0
       ],
       "max": [
-        95.0,
-        0.46206601238250733,
-        82.0
+        118.0,
+        0.0,
+        40.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.94,
         0.83
       ],
-      "energy": 1.1
+      "energy": 1.3,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.5,
+        0.62,
+        0.89
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.3,
     "fog": {
@@ -445,8 +478,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "cde32f03c882045f606791c0a07e285874e15bd22cad57e7cc2e3412f601eb74",
-    "sceneSha256": "fe7b73dbf7cf6307dc4d7a523179932425123b569f03517b61a34754ff440c40"
+    "snapshotSha256": "2c82dcfcd01ab44b7806bfc5d460bf3a0acaff3f8eee4e1e232e113c7402396e",
+    "sceneSha256": "144482d162bd4c14f2ac8c459c06386b9e8433f69263fa21b39dad7751f2760e"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -456,18 +489,18 @@
   },
   "bounds": {
     "min": [
-      -1.0,
+      21.0,
       -16.0,
-      -16.0
+      -56.0
     ],
     "max": [
-      95.0,
-      0.46206601238250733,
-      82.0
+      118.0,
+      0.0,
+      40.0
     ]
   },
   "performance": {
-    "glbBytes": 363764,
+    "glbBytes": 224124,
     "nodes": 6,
     "meshes": 3,
     "externalResources": {

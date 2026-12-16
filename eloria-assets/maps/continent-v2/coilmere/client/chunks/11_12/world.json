@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "68db7b86785bb662112b6ea4fa724c81c798cb2c2047e16c23d2549ec2c569b9",
+    "size": [
+      2020,
+      2360
+    ],
+    "origin": [
+      2251.0,
+      7531.0
+    ],
+    "extent": [
+      1010.0,
+      1180.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "5afc685b463b78f8c514dbc6d24e7c54b52b780a85b9a9ed5056de74966dfa58",
+    "size": [
+      506,
+      591
+    ],
+    "channels": 2,
+    "origin": [
+      2250.0,
+      7530.0
+    ],
+    "extent": [
+      1012.0,
+      1182.0
+    ]
+  },
   "asset": {
     "id": "coilmere__chunk_11_12",
     "name": "Coilmere",
@@ -20,12 +51,12 @@
       "min": [
         39.517475876343184,
         -5.107065677642822,
-        182.9571383268079
+        176.36767050996423
       ],
       "max": [
-        139.0,
+        138.0,
         79.96238136291504,
-        280.0
+        275.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.94,
         0.83
       ],
-      "energy": 1.1
+      "energy": 1.19,
+      "shadowOpacity": 0.83
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.47,
+        0.66,
+        0.78
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.62
     },
     "saturation": 1.22,
     "fog": {
@@ -441,8 +474,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "13d02c916342a76276e714815db600e7b57b96bc606721b448c852c1bc191c30",
-    "sceneSha256": "3ed67f3c2b3fd3670e5b3a2665b2489ebe1439ab8a33c695f97894084203f739"
+    "snapshotSha256": "fb999a5b2037feb701e6d394f453551c30c2268db50f958150c6f107092a8d67",
+    "sceneSha256": "bdfcba923b5d834a2d0e6cf05d7ea3a89ce464b6babaf07fa63bdd085a849f19"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -497,18 +530,18 @@
     "min": [
       39.517475876343184,
       -5.107065677642822,
-      182.9571383268079
+      176.36767050996423
     ],
     "max": [
-      139.0,
+      138.0,
       79.96238136291504,
-      280.0
+      275.0
     ]
   },
   "performance": {
-    "glbBytes": 711724,
-    "nodes": 99,
-    "meshes": 6,
+    "glbBytes": 477500,
+    "nodes": 116,
+    "meshes": 7,
     "externalResources": {
       "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
       "../../../../../nymara-regions/_continent/shared-assets/d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac.png": "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac",
@@ -618,6 +651,7 @@
     "../../../../../_shared/meshes/0a8d7a14a9092024fa4012761458241bee64583693534d91edc32635b1cfc04f.glb": "f2cad106aa0aba8bc7f9af7ab51f5ff6327a474655e90c27ebfc0eab9ef7c78e",
     "../../../../../_shared/meshes/1d5ebadc4d4ff4eb824274e7f320012d917eb29eea15cbb32041c84e1e9ae5d4.glb": "0fc10e63c5b36a0e2b8f92e54a086bdd96dfe7c261850e24f81baa6f1dfb5b34",
     "../../../../../_shared/meshes/1e5fe09b33c51e95b86d93107449684c7520ec8292d06bc39f0d9e3980f3eefa.glb": "6110933e4b2fa8a783f8d30a387c7fa264d031580ca8200b31dce5d915fb01e3",
+    "../../../../../_shared/meshes/2bc68520e0f85cc032c95bdf32da74f78cc09fd4378a68a8dbf2d2b6c2e221fb.glb": "da6dee1d7629e7062d60520200d588b0ed5d932d67f986a03ed9ae592981c06d",
     "../../../../../_shared/meshes/310065b443cae762a6f7ff1f5f16301d8516c9f6d0bcf20f52128d49f03aa69b.glb": "b8c9d7bf2363b91907418ff552c7b08e3492bf28205969ccac0007f03ad649df",
     "../../../../../_shared/meshes/3f161841782f914aedf5866a4646f855fb975a49f44cc7b342b36871ff951349.glb": "8332eb171240187d9a18acbd62be72e8e345e8c11c83eef22057f8c597349ded",
     "../../../../../_shared/meshes/643b327254e2e1a01b3cd363112943a885b044e0770ef29d8f09c5d021d66ca1.glb": "845a67799ae2f24ab8ec07ef6ed539bba01646acb37e0cb793a9d61b33d65ae2",

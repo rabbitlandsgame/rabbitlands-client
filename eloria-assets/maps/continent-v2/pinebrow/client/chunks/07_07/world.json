@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "c5e314d0cc0b289e59fce53648d01f7e414490bf2c1202b105a6be44a6004bda",
+    "size": [
+      1800,
+      1800
+    ],
+    "origin": [
+      299.0,
+      7481.0
+    ],
+    "extent": [
+      900.0,
+      900.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "c19fee16c1f6b76df6e35ac72cb1a736f90fb2186ebdf31ae790e7a364d1b913",
+    "size": [
+      451,
+      451
+    ],
+    "channels": 2,
+    "origin": [
+      298.0,
+      7480.0
+    ],
+    "extent": [
+      902.0,
+      902.0
+    ]
+  },
   "asset": {
     "id": "pinebrow__chunk_07_07",
     "name": "Pinebrow",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        -331.0,
-        -5.773159545898437,
-        -272.0
+        -275.0,
+        -4.3124470710754395,
+        -276.0
       ],
       "max": [
-        -235.0,
+        -178.0,
         0.0,
-        -174.0
+        -179.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.88,
         0.72
       ],
-      "energy": 1.1
+      "energy": 1.27,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.56,
+        0.58,
+        0.78
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.15,
     "fog": {
@@ -449,8 +482,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "9b2fa8162b97750116cfe9b7db7ed60f80b2b607285625f67d5553b1ec9ffe76",
-    "sceneSha256": "315ed1e00134c1850ce4f9cf58cc3ad990213fb1773565934eef292897cfe3b2"
+    "snapshotSha256": "9b99f31d815cc43c59f87b28f90c4949e9274fc8aeff8dfe49d2460c1c27e562",
+    "sceneSha256": "e78e14a25116c489de03ea6fc796be096d271bf459a481b57ffbf233bcd2ef3a"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -460,18 +493,18 @@
   },
   "bounds": {
     "min": [
-      -331.0,
-      -5.773159545898437,
-      -272.0
+      -275.0,
+      -4.3124470710754395,
+      -276.0
     ],
     "max": [
-      -235.0,
+      -178.0,
       0.0,
-      -174.0
+      -179.0
     ]
   },
   "performance": {
-    "glbBytes": 216848,
+    "glbBytes": 205248,
     "nodes": 6,
     "meshes": 3,
     "externalResources": {

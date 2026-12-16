@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "4c6401d912d80315b0e1f0278bd83b1e0565412da26e37858fc609fde0e4da5a",
+    "size": [
+      2360,
+      1604
+    ],
+    "origin": [
+      339.0,
+      6071.0
+    ],
+    "extent": [
+      1180.0,
+      802.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "534c3505570adc3e0e6a82eadd99f707eebe74854b9d2a882d88500f270f525e",
+    "size": [
+      591,
+      402
+    ],
+    "channels": 2,
+    "origin": [
+      338.0,
+      6070.0
+    ],
+    "extent": [
+      1182.0,
+      804.0
+    ]
+  },
   "asset": {
     "id": "stagheath__chunk_09_12",
     "name": "Stagheath",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        -90.0,
-        42.17887878417969,
-        174.0
+        -76.0,
+        59.36447525024414,
+        162.9069319943821
       ],
       "max": [
-        8.0,
-        127.92206287384033,
-        242.0
+        20.801797029323783,
+        135.9462618408203,
+        240.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.93,
         0.8
       ],
-      "energy": 1.1
+      "energy": 1.25,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.63,
-        0.64,
-        0.67
+        0.56,
+        0.62,
+        0.79
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.16,
     "fog": {
@@ -413,8 +446,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "342355a288586df0a7da14c5e0a2cdbbd30b4431169242ddf619e2c252ee27f5",
-    "sceneSha256": "50bed3789798907e6704b9fcb6e3e7c68f670b703710087b5e16a898ab9c08ac"
+    "snapshotSha256": "4c7bd014fd6ef37ccf96c20359521430eef9c314a51cf2cfdb6f5b188e3c0d88",
+    "sceneSha256": "aa49dc2a3a2ac6fa856f2867a780e97878cb9c78c80c0ba534333e5b40265296"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -447,24 +480,25 @@
     "../../../../_continent_v2/shared-assets/bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319.jpg": "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319",
     "../../../../_continent_v2/shared-assets/0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884.jpg": "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884",
     "../../../../_continent_v2/shared-assets/5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e.jpg": "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e",
-    "../../../../_continent_v2/shared-assets/499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e.jpg": "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e"
+    "../../../../_continent_v2/shared-assets/499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e.jpg": "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e",
+    "../../../../_continent_v2/shared-assets/e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e.jpg": "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e"
   },
   "bounds": {
     "min": [
-      -90.0,
-      42.17887878417969,
-      174.0
+      -76.0,
+      59.36447525024414,
+      162.9069319943821
     ],
     "max": [
-      8.0,
-      127.92206287384033,
-      242.0
+      20.801797029323783,
+      135.9462618408203,
+      240.0
     ]
   },
   "performance": {
-    "glbBytes": 539824,
-    "nodes": 349,
-    "meshes": 3,
+    "glbBytes": 356728,
+    "nodes": 406,
+    "meshes": 4,
     "externalResources": {
       "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
       "../../../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
@@ -496,7 +530,8 @@
       "../../../../_continent_v2/shared-assets/bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319.jpg": "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319",
       "../../../../_continent_v2/shared-assets/0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884.jpg": "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884",
       "../../../../_continent_v2/shared-assets/5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e.jpg": "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e",
-      "../../../../_continent_v2/shared-assets/499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e.jpg": "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e"
+      "../../../../_continent_v2/shared-assets/499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e.jpg": "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e",
+      "../../../../_continent_v2/shared-assets/e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e.jpg": "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e"
     },
     "sharedResourceResidentBytes": {
       "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
@@ -529,7 +564,8 @@
       "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319": 5592406,
       "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
       "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
-      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102
+      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102,
+      "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102
     }
   },
   "biomeBlend": null,
@@ -538,6 +574,7 @@
     "entries": []
   },
   "externalMeshes": {
+    "../../../../../_shared/meshes/0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5.glb": "b072108ef42724f791387898ce836e236fff4ae94ab6fe30e7533190660bddc7",
     "../../../../../_shared/meshes/18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82.glb": "3f2e223be7f2443da094d74f06dfe0d713dcf7383168453c0e8eebfb56ffcf21",
     "../../../../../_shared/meshes/1f0feab6f6c2f1bcb95c62f41721a0e48967140964bef3fd399c4929a8d1a9fa.glb": "6cc31d829a547a88b139bbb7cf629a3247219bcb21be234e41a4d8a9ef3445f6",
     "../../../../../_shared/meshes/41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845.glb": "f8056cd6b00a187bd89f4a8b4b953df4610a40f94cae22ddb95997626440d97e",

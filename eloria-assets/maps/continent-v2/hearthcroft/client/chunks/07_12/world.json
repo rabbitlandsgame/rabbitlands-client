@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "37ab5d6182843b07a36862bd696056b3ad40a4a58d241dfa270020067e43aa16",
+    "size": [
+      1924,
+      1300
+    ],
+    "origin": [
+      1419.0,
+      6631.0
+    ],
+    "extent": [
+      962.0,
+      650.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "dfbfb7842aac8d7e39b08e5540eb0f434211bd66a408a2a44b65b43db9c6bfa1",
+    "size": [
+      482,
+      326
+    ],
+    "channels": 2,
+    "origin": [
+      1418.0,
+      6630.0
+    ],
+    "extent": [
+      964.0,
+      652.0
+    ]
+  },
   "asset": {
     "id": "hearthcroft__chunk_07_12",
     "name": "Hearthcroft",
@@ -19,13 +50,13 @@
     "bounds": {
       "min": [
         -285.0,
-        73.24630303955078,
+        73.43193817138672,
         182.9993515262079
       ],
       "max": [
         -186.57070762473916,
         77.09079897403717,
-        223.0
+        221.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.92,
         0.76
       ],
-      "energy": 1.1
+      "energy": 1.3,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.5,
+        0.62,
+        0.89
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.2,
     "fog": {
@@ -505,8 +538,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "b858a5109ade85d6fcb21c534299369720e31c34affb146bc1e86020603321d7",
-    "sceneSha256": "38ace952155edfa89ea5031fb47ac657d3f1367ecf71626bb50e5f978612f6a9"
+    "snapshotSha256": "7979e3bb00207239bc853a0ca79683b449d89470462e9233a90c445646ac31a6",
+    "sceneSha256": "fe7a831673ab78b173380d934878216bd429fe4e819232ccc797f5bc28a66383"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/ee9de4a29fdba0b81b77690dee7c5a10b4f27620b6e1e9e1b5d6618944ae302c.jpg": "ee9de4a29fdba0b81b77690dee7c5a10b4f27620b6e1e9e1b5d6618944ae302c",
@@ -523,24 +556,25 @@
     "../../../../_continent_v2/shared-assets/c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0.png": "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0",
     "../../../../_continent_v2/shared-assets/454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9.png": "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9",
     "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
-    "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7"
+    "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7",
+    "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805"
   },
   "bounds": {
     "min": [
       -285.0,
-      73.24630303955078,
+      73.43193817138672,
       182.9993515262079
     ],
     "max": [
       -186.57070762473916,
       77.09079897403717,
-      223.0
+      221.0
     ]
   },
   "performance": {
-    "glbBytes": 119404,
-    "nodes": 95,
-    "meshes": 3,
+    "glbBytes": 67256,
+    "nodes": 97,
+    "meshes": 4,
     "externalResources": {
       "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
       "../../../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
@@ -577,8 +611,8 @@
       "3bc224e2dc9fa006be6a7ac40bf9773433a26e7bd0b67ebc31aa18abfbda14b1": 1398102,
       "b69a44fc7a221dbce352225040e4067a1f1094c345956ffff82cfd6cc3ef4611": 1398102
     },
-    "roadGroundResidentBytes": 265929,
-    "roadGroundStoredBytes": 67102
+    "roadGroundResidentBytes": 270976,
+    "roadGroundStoredBytes": 68262
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -593,7 +627,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "857b667d0ea14b615bdd80940dfd360bfb949f0b29e0a0f07b66f69ba6c348cc",
+    "sha256": "e31dcb1de6366f42284f16171c9d43c0aaad5beea4a20e5c1d437804ddad2779",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {
@@ -617,6 +651,9 @@
     ],
     "../../../../../nymara-regions/_continent/shared-assets/759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9.jpg": [
       "../../../../../nymara-regions/_continent/shared-assets"
+    ],
+    "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": [
+      "../../../../_continent_v2/shared-assets"
     ],
     "../../../../../nymara-regions/_continent/shared-assets/b69a44fc7a221dbce352225040e4067a1f1094c345956ffff82cfd6cc3ef4611.jpg": [
       "../../../../../nymara-regions/_continent/shared-assets"

@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "68db7b86785bb662112b6ea4fa724c81c798cb2c2047e16c23d2549ec2c569b9",
+    "size": [
+      2020,
+      2360
+    ],
+    "origin": [
+      2251.0,
+      7531.0
+    ],
+    "extent": [
+      1010.0,
+      1180.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "5afc685b463b78f8c514dbc6d24e7c54b52b780a85b9a9ed5056de74966dfa58",
+    "size": [
+      506,
+      591
+    ],
+    "channels": 2,
+    "origin": [
+      2250.0,
+      7530.0
+    ],
+    "extent": [
+      1012.0,
+      1182.0
+    ]
+  },
   "asset": {
     "id": "coilmere__chunk_07_07",
     "name": "Coilmere",
@@ -19,8 +50,8 @@
     "bounds": {
       "min": [
         -343.85896869973595,
-        -6.087883472442627,
-        -296.0
+        -7.033796310424805,
+        -302.0
       ],
       "max": [
         -240.92989563221553,
@@ -181,15 +212,17 @@
         0.94,
         0.83
       ],
-      "energy": 1.1
+      "energy": 1.19,
+      "shadowOpacity": 0.83
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.47,
+        0.66,
+        0.78
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.62
     },
     "saturation": 1.22,
     "fog": {
@@ -441,8 +474,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "13d02c916342a76276e714815db600e7b57b96bc606721b448c852c1bc191c30",
-    "sceneSha256": "3ed67f3c2b3fd3670e5b3a2665b2489ebe1439ab8a33c695f97894084203f739"
+    "snapshotSha256": "fb999a5b2037feb701e6d394f453551c30c2268db50f958150c6f107092a8d67",
+    "sceneSha256": "bdfcba923b5d834a2d0e6cf05d7ea3a89ce464b6babaf07fa63bdd085a849f19"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250.jpg": "9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250",
@@ -539,8 +572,8 @@
   "bounds": {
     "min": [
       -343.85896869973595,
-      -6.087883472442627,
-      -296.0
+      -7.033796310424805,
+      -302.0
     ],
     "max": [
       -240.92989563221553,
@@ -549,8 +582,8 @@
     ]
   },
   "performance": {
-    "glbBytes": 912232,
-    "nodes": 364,
+    "glbBytes": 509004,
+    "nodes": 349,
     "meshes": 12,
     "externalResources": {
       "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -736,8 +769,8 @@
       "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
       "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102
     },
-    "roadGroundResidentBytes": 181803,
-    "roadGroundStoredBytes": 46004
+    "roadGroundResidentBytes": 82604,
+    "roadGroundStoredBytes": 39203
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -784,7 +817,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "e39313f1f81632c8247c9c5869262a8f563d51978851c3fc7e40bbdc582048d5",
+    "sha256": "9348bc612e24bcf55f9e93375f9fefaefb8b4fd6acd8651bdce7c9e53972f841",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {

@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "76af7f0d0d21e9edd4c8f07f8c82c74d1c907c1c27b172765c1d05c0395b7222",
+    "size": [
+      1332,
+      932
+    ],
+    "origin": [
+      1069.0,
+      7535.0
+    ],
+    "extent": [
+      666.0,
+      466.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "d097be583ba5f9902814134b5f9224f1ceb559ef0442cb40b6932b59e900a1e6",
+    "size": [
+      334,
+      234
+    ],
+    "channels": 2,
+    "origin": [
+      1068.0,
+      7534.0
+    ],
+    "extent": [
+      668.0,
+      468.0
+    ]
+  },
   "asset": {
     "id": "brambleshaw__chunk_08_10",
     "name": "Brambleshaw",
@@ -139,8 +170,8 @@
         333,
         233
       ],
-      "flippedSquares": 2127,
-      "maskSha256": "12bba5fa2a52f1d04f8f69e45a9bda16d7d1411cc4b35f897002f78cca9e17b9"
+      "flippedSquares": 2126,
+      "maskSha256": "67a5e9f4b1aad7fcc809dbd6182d4014c880e41c2bfea3602875b1e3ef8e7905"
     }
   },
   "environment": {
@@ -181,15 +212,17 @@
         0.94,
         0.83
       ],
-      "energy": 1.1
+      "energy": 1.3,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.5,
+        0.62,
+        0.89
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.1,
     "fog": {
@@ -457,8 +490,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "8f21c07e62d56b4f44d6b7aa589aba59962080dc1614b13c1f4d5d5b2e880ff9",
-    "sceneSha256": "683a4d2fedfeb2dd24980ba4df581d9c70f5db971c87ffdcc33aa0f07a92311a"
+    "snapshotSha256": "0f495dd7feaba48f39ef7e21b5705b77fd217548746b02ce3428f63edb4daece",
+    "sceneSha256": "1eded3033913e6ba63705e51158f0577dc4d8ae0a4939e1c1bfb0bdcae2ab153"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -523,8 +556,8 @@
     ]
   },
   "performance": {
-    "glbBytes": 969608,
-    "nodes": 251,
+    "glbBytes": 543360,
+    "nodes": 242,
     "meshes": 11,
     "externalResources": {
       "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",

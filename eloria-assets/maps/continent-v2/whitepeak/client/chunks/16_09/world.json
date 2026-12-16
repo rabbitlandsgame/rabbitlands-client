@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "20ff762ef3ad0dd16119761634d366aef342b40b7961f80a3ce3d923b14f26a7",
+    "size": [
+      1600,
+      2376
+    ],
+    "origin": [
+      1291.0,
+      5003.0
+    ],
+    "extent": [
+      800.0,
+      1188.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "f6df16f04f847d363d8ae7fa1bd9e367dfdefc3ca7b236f76b5bc8f54e3e4b4c",
+    "size": [
+      401,
+      595
+    ],
+    "channels": 2,
+    "origin": [
+      1290.0,
+      5002.0
+    ],
+    "extent": [
+      802.0,
+      1190.0
+    ]
+  },
   "asset": {
     "id": "whitepeak__chunk_16_09",
     "name": "Whitepeak",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        570.0,
-        -5.5735869827270506,
-        -144.0
+        546.0,
+        -4.782541275024414,
+        -158.0
       ],
       "max": [
-        668.0,
+        642.0,
         0.0,
-        -48.0
+        -61.0
       ]
     },
     "playableBounds": {
@@ -139,8 +170,8 @@
         400,
         594
       ],
-      "flippedSquares": 3056,
-      "maskSha256": "776711b3fdb03be85367d4fcdff000c5ef0b2b11fb05d8520ce5de555e477db1"
+      "flippedSquares": 3061,
+      "maskSha256": "e6fd0e1c3595ca24f880cd92dc6614edfdcb5a94c191ae23f7dda28ff3fe2c9d"
     }
   },
   "environment": {
@@ -181,15 +212,17 @@
         0.93,
         0.8
       ],
-      "energy": 1.1
+      "energy": 1.12,
+      "shadowOpacity": 0.87
     },
     "ambient": {
       "color": [
+        0.49,
         0.63,
-        0.64,
-        0.67
+        0.92
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 0.92,
     "fog": {
@@ -390,8 +423,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "7a9ace812fcb3803ed0330f176d7c48caead103445ec3b2e43cd3ec972daeb94",
-    "sceneSha256": "f987620c7c95bc44120b68594bfd1443c99c67be722b5147f0163b6d658caef0"
+    "snapshotSha256": "2c208ecc9ac560750a6cbfa4cc4840630ca4c5c194ed5fd609547940fa2cbe33",
+    "sceneSha256": "30d7dbb406253298c5b24bd51be809a6a3ada33d3d66821b7464fdc89a08053d"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -401,18 +434,18 @@
   },
   "bounds": {
     "min": [
-      570.0,
-      -5.5735869827270506,
-      -144.0
+      546.0,
+      -4.782541275024414,
+      -158.0
     ],
     "max": [
-      668.0,
+      642.0,
       0.0,
-      -48.0
+      -61.0
     ]
   },
   "performance": {
-    "glbBytes": 234592,
+    "glbBytes": 205288,
     "nodes": 6,
     "meshes": 3,
     "externalResources": {

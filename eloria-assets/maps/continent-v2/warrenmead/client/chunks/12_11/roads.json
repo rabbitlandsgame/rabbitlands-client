@@ -1,0 +1,364 @@
+{
+  "schema": "rabbitlands-road-terrain-blend-v1",
+  "region": "warrenmead",
+  "chunk": "12_11",
+  "pixels_per_metre": 4,
+  "source_glb_sha256": "ac297213b0da3ddf7faddfade52b47152095ab0a7ced832f9abd3115e63f165c",
+  "source_manifest_sha256": "18384faa631a8ace7ae74ceb066adc9783bb1245c78e4fc234ed219131fbe05d",
+  "authoring_scene_sha256": "7e1c1a31bf38c651da3038e33304c27f46edbadf4e1cb064280ba24f22e499a6",
+  "mask_space": "gltf_scene_world_xz",
+  "source_frame_node": "AuthoredGround_warrenmeadBase_warrenmead_12_11",
+  "source_frame_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -614.0,
+    0.0,
+    -7171.0,
+    1.0
+  ],
+  "targets": [
+    {
+      "name": "AuthoredGround_warrenmeadBase_warrenmead_12_11",
+      "world_matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -614.0,
+        0.0,
+        -7171.0,
+        1.0
+      ]
+    },
+    {
+      "name": "AuthoredGround_warrenmead_painted-chalk-29_warrenmead_12_11",
+      "world_matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -614.0,
+        0.0,
+        -7171.0,
+        1.0
+      ]
+    },
+    {
+      "name": "AuthoredGround_warrenmead_forest-05_warrenmead_12_11",
+      "world_matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -614.0,
+        0.0,
+        -7171.0,
+        1.0
+      ]
+    }
+  ],
+  "removed_road_node_names": [
+    "Walk_warrenmead_warrenmead--warren-spur_warrenmead_12_11"
+  ],
+  "source_road_ids": [
+    "warrenmead--warren-spur"
+  ],
+  "retained_walk_nodes": [],
+  "collision_policy": "retained_terrain_only_for_removed_road_ribbons;structural_walks_unchanged",
+  "styles": [
+    {
+      "id": 0,
+      "identity_sha256": "4d1cde4765a88bf0e35bd0c312163ec98e9d806e6b174a59e89177300fda09cc",
+      "material_document": {
+        "asset": {
+          "version": "2.0"
+        },
+        "materials": [
+          {
+            "name": "authored_warrenmead_warrenmead--hollow-fork",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.3185468059531732,
+                0.1959941698684143,
+                0.07828832086604431,
+                1.0
+              ],
+              "metallicFactor": 0.0,
+              "roughnessFactor": 1.0,
+              "baseColorTexture": {
+                "index": 0
+              },
+              "metallicRoughnessTexture": {
+                "index": 1
+              }
+            },
+            "occlusionTexture": {
+              "index": 1
+            },
+            "normalTexture": {
+              "index": 2,
+              "scale": 0.72
+            },
+            "alphaMode": "BLEND",
+            "doubleSided": true
+          }
+        ],
+        "textures": [
+          {
+            "sampler": 0,
+            "source": 0
+          },
+          {
+            "sampler": 0,
+            "source": 1
+          },
+          {
+            "sampler": 0,
+            "source": 2
+          }
+        ],
+        "images": [
+          {
+            "uri": "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png",
+            "name": "warrenmead_warrenmead--meadow-well_albedoTexture",
+            "extras": {
+              "rl_texture_policy_directory": "../../../../_continent_v2/shared-assets"
+            }
+          },
+          {
+            "uri": "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png",
+            "name": "warrenmead_forest-10_ormTexture",
+            "extras": {
+              "rl_texture_policy_directory": "../../../../_continent_v2/shared-assets"
+            }
+          },
+          {
+            "uri": "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png",
+            "name": "warrenmead_forest-10_normalTexture",
+            "extras": {
+              "rl_texture_policy_directory": "../../../../_continent_v2/shared-assets"
+            }
+          }
+        ],
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987,
+            "wrapS": 10497,
+            "wrapT": 10497
+          }
+        ]
+      },
+      "externalResources": {
+        "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805",
+        "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
+        "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7"
+      },
+      "original_material_names": [
+        "authored_warrenmead_warrenmead--burrow-run",
+        "authored_warrenmead_warrenmead--hollow-fork",
+        "authored_warrenmead_warrenmead--pine-knoll-climb",
+        "authored_warrenmead_warrenmead--warren-spur",
+        "authored_warrenmead_warrenmead--warren-trace"
+      ],
+      "vertex_rgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "footstep_class": "dirt"
+    }
+  ],
+  "field": {
+    "grid": {
+      "origin_xz": [
+        194.75,
+        119.5
+      ],
+      "width": 46,
+      "height": 64,
+      "pixels_per_metre": 4,
+      "gutter_pixels": 2,
+      "axis_order": "row_increasing_z,column_increasing_x",
+      "sample": "pixel_centres"
+    },
+    "coverage_mips": [
+      {
+        "level": 0,
+        "width": 46,
+        "height": 64,
+        "file": "coverage-mip0.png",
+        "sha256": "5fb08ca8c809066d9e1374feb0ee64182040f76bbc6dde41e5533fe8edbc7798",
+        "decoded_sha256": "b6906b5b1e6d54cba75de43217aacf08f98e18b9014276e5c1942fabe4d13542"
+      },
+      {
+        "level": 1,
+        "width": 23,
+        "height": 32,
+        "file": "coverage-mip1.png",
+        "sha256": "71ad906b5a7f51fa584a8883b5531cfd556ef8d6e4932b2c5d7509fb5612fb96",
+        "decoded_sha256": "891cd63a55c9a19567aa13d735ec03cc4e3a7edc256d20cede182db241c76279"
+      },
+      {
+        "level": 2,
+        "width": 11,
+        "height": 16,
+        "file": "coverage-mip2.png",
+        "sha256": "f41ccb10c2958a0d93991b07bf5ddd28adb43007eb7601b7630393283db4eb21",
+        "decoded_sha256": "6ff5fc996739bced86a5f4fb3647a8fc3ba27bd3c7c013c6c2d4a68c2af4f134"
+      },
+      {
+        "level": 3,
+        "width": 5,
+        "height": 8,
+        "file": "coverage-mip3.png",
+        "sha256": "b120c3b9086ac2dcffd1e8c1bb6056a5067eb3fe6ab919b0a78f836c1aab92e3",
+        "decoded_sha256": "213d69d6799ace46af010a4fc1d987129f6731fd5f5851e71506e5cd7bc8df31"
+      },
+      {
+        "level": 4,
+        "width": 2,
+        "height": 4,
+        "file": "coverage-mip4.png",
+        "sha256": "5dc95a980b6b3ee6dbeda23de211cf2ecab2dab4215cd8bc88708317795f07d8",
+        "decoded_sha256": "340ac96ec9b78ef93e5ccc3a022f215687076b1959c6582846ed7e1e182b54d4"
+      },
+      {
+        "level": 5,
+        "width": 1,
+        "height": 2,
+        "file": "coverage-mip5.png",
+        "sha256": "c1a94e89e9c7ef5cf698b8ac621847e32591119d46862d21e0c45a57d3dacb88",
+        "decoded_sha256": "b1a4ee2ee132a3ca852dfd9db11ecb8d0de90343167ddc5268d6b5d7a1601d8e"
+      },
+      {
+        "level": 6,
+        "width": 1,
+        "height": 1,
+        "file": "coverage-mip6.png",
+        "sha256": "bbbeaf7d5f8cbcc624bd1465d95acd42d3b38c1cb3f0aa77bf62179fc4e0e866",
+        "decoded_sha256": "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
+      }
+    ],
+    "triangle_ids": {
+      "file": "triangle-ids.bin.zst",
+      "compression": "zstd",
+      "uncompressed_bytes": 5888,
+      "sha256": "97f320a3a42dbe2e4a4781b460a0b106dd270acfb9d2e823e7f3e80230378933",
+      "file_sha256": "dec3cda807749781b3fc68c4c398b8cc37abe888c8e5431a2c60c550741a6bba",
+      "codec_roundtrip_byte_identical": true,
+      "format": "RG8",
+      "byte_order": "little",
+      "width": 46,
+      "height": 64,
+      "mipmaps": false,
+      "id_zero": "reserved",
+      "id_base": 1
+    },
+    "affine_coefficients": {
+      "file": "affine-coefficients.rgba32f.zst",
+      "compression": "zstd",
+      "uncompressed_bytes": 15296,
+      "sha256": "5eca1932da1cd5946af60cd49479593d415ba53fbb6a0a74795428127b7b92b1",
+      "file_sha256": "9af1376628e25f74e9adea5d2cd5fd91aec87db3fbdd3054b3ca6ab931401d20",
+      "codec_roundtrip_byte_identical": true,
+      "format": "RGBA32F",
+      "byte_order": "little",
+      "width": 956,
+      "height": 1,
+      "records_per_row": 478,
+      "record_count": 478,
+      "texels_per_record": 2,
+      "mipmaps": false,
+      "layout": [
+        "u_at_grid_origin",
+        "v_at_grid_origin",
+        "dU_dX",
+        "dU_dZ",
+        "dV_dX",
+        "dV_dZ",
+        "style_id",
+        "reserved"
+      ]
+    },
+    "validation": {
+      "maximum_covered_uv_abs_error": 3.814697265625e-06,
+      "maximum_halo_uv_abs_error": 7.62939453125e-06,
+      "source_jacobian_float32_byte_identical": true,
+      "selected_triangle_count": 478,
+      "maximum_triangle_id": 478,
+      "coverage_policy": "maximum_raw_interpolated_source_alpha",
+      "uv_policy": "highest_alpha_then_last_stable_authored_triangle",
+      "affine_halo_policy": "nearest_valid_selected_triangle_evaluated_at_fragment_position"
+    }
+  },
+  "overlap": {
+    "covered_pixels": 640,
+    "multiply_covered_pixels": 1,
+    "different_uv_overlap_pixels": 0,
+    "maximum_source_fragments_per_pixel": 2
+  },
+  "active_style_ids": [
+    0
+  ],
+  "appearance_limit": "Dominant UV and maximum raw alpha collapse independent overlapping road samples at four pixels per metre.",
+  "resources": {
+    "affine-coefficients.rgba32f.zst": "9af1376628e25f74e9adea5d2cd5fd91aec87db3fbdd3054b3ca6ab931401d20",
+    "coverage-mip0.png": "5fb08ca8c809066d9e1374feb0ee64182040f76bbc6dde41e5533fe8edbc7798",
+    "coverage-mip1.png": "71ad906b5a7f51fa584a8883b5531cfd556ef8d6e4932b2c5d7509fb5612fb96",
+    "coverage-mip2.png": "f41ccb10c2958a0d93991b07bf5ddd28adb43007eb7601b7630393283db4eb21",
+    "coverage-mip3.png": "b120c3b9086ac2dcffd1e8c1bb6056a5067eb3fe6ab919b0a78f836c1aab92e3",
+    "coverage-mip4.png": "5dc95a980b6b3ee6dbeda23de211cf2ecab2dab4215cd8bc88708317795f07d8",
+    "coverage-mip5.png": "c1a94e89e9c7ef5cf698b8ac621847e32591119d46862d21e0c45a57d3dacb88",
+    "coverage-mip6.png": "bbbeaf7d5f8cbcc624bd1465d95acd42d3b38c1cb3f0aa77bf62179fc4e0e866",
+    "triangle-ids.bin.zst": "dec3cda807749781b3fc68c4c398b8cc37abe888c8e5431a2c60c550741a6bba",
+    "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805",
+    "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
+    "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7"
+  },
+  "externalImagePolicies": {
+    "../../../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": [
+      "../../../../_continent_v2/shared-assets"
+    ],
+    "../../../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": [
+      "../../../../_continent_v2/shared-assets"
+    ],
+    "../../../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": [
+      "../../../../_continent_v2/shared-assets"
+    ]
+  }
+}

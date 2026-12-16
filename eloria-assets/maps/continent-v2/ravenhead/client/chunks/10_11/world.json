@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "16497f8b9cef12183d849a5d4458e4b342bf1c198c7b95abc290a668bfbb012d",
+    "size": [
+      2800,
+      2540
+    ],
+    "origin": [
+      1789.0,
+      6461.0
+    ],
+    "extent": [
+      1400.0,
+      1270.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "c8fb975d6561cc92469157baa8006f05ab4a4748f5279991920aedf7822b592c",
+    "size": [
+      701,
+      636
+    ],
+    "channels": 2,
+    "origin": [
+      1788.0,
+      6460.0
+    ],
+    "extent": [
+      1402.0,
+      1272.0
+    ]
+  },
   "asset": {
     "id": "ravenhead__chunk_10_11",
     "name": "Ravenhead",
@@ -18,14 +49,14 @@
     ],
     "bounds": {
       "min": [
-        -10.0,
-        -16.0,
-        127.0
+        -2.0,
+        -5.136716842651367,
+        105.0
       ],
       "max": [
-        88.0,
+        94.0,
         0.0,
-        223.0
+        130.0
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.92,
         0.95
       ],
-      "energy": 0.98
+      "energy": 1.05,
+      "shadowOpacity": 0.83
     },
     "ambient": {
       "color": [
-        0.55,
-        0.6,
-        0.66
+        0.54,
+        0.62,
+        0.78
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.62
     },
     "saturation": 1.05,
     "fog": {
@@ -557,8 +590,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "8755497d725cbb88903671483d80bf668e63c510f21e60dd3867df1707b24830",
-    "sceneSha256": "9308aeba0ebaac50d48be965ae7b345a7dc35a1bc7772e46e75e067b35332c34"
+    "snapshotSha256": "27f76fcfee091365b7512220a45d4dd8735d7f4ba35d38810f6a69fb77a8befa",
+    "sceneSha256": "8bd2c867a73ead17c9fcb4cfc01d4b6b752ac15649115995fd3055cf7883d2e9"
   },
   "externalResources": {
     "../../../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
@@ -568,18 +601,18 @@
   },
   "bounds": {
     "min": [
-      -10.0,
-      -16.0,
-      127.0
+      -2.0,
+      -5.136716842651367,
+      105.0
     ],
     "max": [
-      88.0,
+      94.0,
       0.0,
-      223.0
+      130.0
     ]
   },
   "performance": {
-    "glbBytes": 299808,
+    "glbBytes": 22524,
     "nodes": 6,
     "meshes": 3,
     "externalResources": {

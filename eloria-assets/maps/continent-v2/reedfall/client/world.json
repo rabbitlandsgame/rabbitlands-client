@@ -1,6 +1,37 @@
 {
  "schemaVersion": "1.0.0",
  "assetVersion": "1.0.0",
+ "groundShade": {
+  "sha256": "7c8bb8907a37d7c2310ea0045277f4f3b8da048b9b797b87bb765086683eb13a",
+  "size": [
+   1612,
+   1292
+  ],
+  "origin": [
+   1203.0,
+   7081.0
+  ],
+  "extent": [
+   806.0,
+   646.0
+  ]
+ },
+ "seaBed": {
+  "sha256": "06e1dfeb007eca6a44dd1d422fce711926e8e98ad7e01813fcb3a13bf0b5c7d9",
+  "size": [
+   404,
+   324
+  ],
+  "channels": 2,
+  "origin": [
+   1202.0,
+   7080.0
+  ],
+  "extent": [
+   808.0,
+   648.0
+  ]
+ },
  "asset": {
   "id": "reedfall",
   "name": "Reedfall",
@@ -175,25 +206,25 @@
    "height": 2.1,
    "halfCellWidth": 0.5
   },
-  "walkableCells": 481203,
-  "walkableFraction": 0.248342,
-  "sha256": "dd60d6018075af4c80c79bbc4c43b2cb262cfebab9a1fd119481c39719f7b16d",
+  "walkableCells": 475022,
+  "walkableFraction": 0.245152,
+  "sha256": "97770bf838067d18978581b76a30e8737b84178574261f945d32b1c59eb8b547",
   "exportStatistics": {
    "walkTriangles": 5394,
-   "structuralMeshes": 242,
-   "structuralPlacements": 242,
-   "structuralTriangles": 522951,
-   "structuralTrianglesTested": 464522,
+   "structuralMeshes": 280,
+   "structuralPlacements": 280,
+   "structuralTriangles": 575414,
+   "structuralTrianglesTested": 512796,
    "ownCells": 920232,
    "deckCells": 4221,
-   "steepCells": 209775,
-   "waterCells": 236451,
-   "structuralCells": 5923,
+   "steepCells": 209274,
+   "waterCells": 242878,
+   "structuralCells": 6195,
    "crossSeamSolidCells": 2,
    "harvestNodeTiles": 230,
    "noGroundCells": 0,
    "seamCollarCells": 6199,
-   "ownWalkableCells": 475004
+   "ownWalkableCells": 468823
   },
   "seamCollar": {
    "brambleshaw": {
@@ -257,77 +288,77 @@
     "walkableTiles": 114
    }
   },
-  "sourceSnapshotSha256": "2db9e5fc84ab6a80bfe49e8acdc3be8441e350247dc8f92de1518b6f0216ca6b",
-  "sourceSceneSha256": "706dce5d4c2687cf06fe221e7c5ecf0874868a8fd7eb4648d8ba2eb79e399b3d",
+  "sourceSnapshotSha256": "dc2bd91f6b550a9f86ec3bce982d062a435556638568f655570821638a38d22a",
+  "sourceSceneSha256": "48b826774ff5d289b15a5e09d8c5b1c70b7a4f03eec47ee60a4623595d85dc22",
   "groupExport": {
    "maps": {
     "boarsend": {
-     "snapshotSha256": "5df56f87379bda510fbf581eca745bbcd7a90542c816687421659742866e53f3",
-     "servedGridSha256": "a37906af31ebbcfe0a6984ea232a6ec7d3af34372c5622101d80b60cc86695ee"
+     "snapshotSha256": "cc66fcf18bb7897436777b61f7182f720c974acaffed3de4d46d5c7b9a6ba1d3",
+     "servedGridSha256": "97fba27feb1ee14ee7e598ff3399e0c2516ff17e0bb572eb08491623b491df45"
     },
     "brambleshaw": {
-     "snapshotSha256": "8f21c07e62d56b4f44d6b7aa589aba59962080dc1614b13c1f4d5d5b2e880ff9",
-     "servedGridSha256": "a80ccb2912ebae11209ad8f5e7885b64e87a26e3038261c1221b392b33d2cf71"
+     "snapshotSha256": "0f495dd7feaba48f39ef7e21b5705b77fd217548746b02ce3428f63edb4daece",
+     "servedGridSha256": "1b9ecdf1bd846452de3fab8f161b74feb20dd04390632e9ae64e8c581ba70b49"
     },
     "coilmere": {
-     "snapshotSha256": "13d02c916342a76276e714815db600e7b57b96bc606721b448c852c1bc191c30",
-     "servedGridSha256": "fc311e2dea8bc177253d67f2cd76625eb61fa950c7446e28279c0497ea1e8028"
+     "snapshotSha256": "fb999a5b2037feb701e6d394f453551c30c2268db50f958150c6f107092a8d67",
+     "servedGridSha256": "206f8b3fec1e89a16ccf034b61f3b773cde54ee2b4e74f8e9d9214f4566a832f"
     },
     "greenlight": {
-     "snapshotSha256": "cde32f03c882045f606791c0a07e285874e15bd22cad57e7cc2e3412f601eb74",
-     "servedGridSha256": "4c3e69549fbe2c9c6a4f7cd6c19bb9b07e6528a2465cfd9393905b9860197850"
+     "snapshotSha256": "2c82dcfcd01ab44b7806bfc5d460bf3a0acaff3f8eee4e1e232e113c7402396e",
+     "servedGridSha256": "0ac432506daf1dd8e87654210fff01aeab4a5a90983b3327f65f6d80477ffc3a"
     },
     "hearthcroft": {
-     "snapshotSha256": "b858a5109ade85d6fcb21c534299369720e31c34affb146bc1e86020603321d7",
-     "servedGridSha256": "8ef3156df22c08281f74f2815a4e55f283aa7aadaf1173df166638c608f9bc76"
+     "snapshotSha256": "7979e3bb00207239bc853a0ca79683b449d89470462e9233a90c445646ac31a6",
+     "servedGridSha256": "6f789d5b8a6be037d39ecca5c9780f75e34cb43df578d43cc281dd56940a2eae"
     },
     "hornmere": {
-     "snapshotSha256": "6208d24f1218db172ab1a065fd2f84446e7c33a5f34d53ee68cbb60af9169a9b",
-     "servedGridSha256": "3561f6934150584326fcef19661a6739951aa839f7cdf57978731e5efc511703"
+     "snapshotSha256": "51ce9639592a6255ea8fd215c751d80cb246dec70624b2fe0b39da1fb5335b1d",
+     "servedGridSha256": "47cba966ddb3a7ced8c676a4405726082a5a73a2f8fa59d8161c323e8121e3b7"
     },
     "landfall": {
-     "snapshotSha256": "fb6401852904c2b9d59482d578bf5f9903430f24c664840cbdbd3c0ca6d704ab",
-     "servedGridSha256": "cf0bfa5415141c598adedb3c960d751f9d84263c6a7dfe0c39d99619fa65657d"
+     "snapshotSha256": "2af0f57efb360c08d8da27d80ea87c9879268f24b103e8d6ef9f33a7a0e4e3e4",
+     "servedGridSha256": "9334dfb6989274065afe0f87bca2a02cb76bca53853f96b504f237c8ac8031c2"
     },
     "pinebrow": {
-     "snapshotSha256": "9b2fa8162b97750116cfe9b7db7ed60f80b2b607285625f67d5553b1ec9ffe76",
-     "servedGridSha256": "454ad850ccb62abf32f7c88d812e4aa1bbea0eb482158883c1d18ce120f21fb9"
+     "snapshotSha256": "9b99f31d815cc43c59f87b28f90c4949e9274fc8aeff8dfe49d2460c1c27e562",
+     "servedGridSha256": "4d2bbf46cc421fcda75307d4bddc26c92cb788964de6a8fcd5754f685456ed2a"
     },
     "ravenhead": {
-     "snapshotSha256": "8755497d725cbb88903671483d80bf668e63c510f21e60dd3867df1707b24830",
-     "servedGridSha256": "b924c09ac2877308f0b421b2ea0982951ab185877985279313600e6a04161661"
+     "snapshotSha256": "27f76fcfee091365b7512220a45d4dd8735d7f4ba35d38810f6a69fb77a8befa",
+     "servedGridSha256": "7230c25aca16b25d0cc6e3cfc84051eb1066caf875159c49217f3ee41f7c0ae6"
     },
     "reedfall": {
-     "snapshotSha256": "2db9e5fc84ab6a80bfe49e8acdc3be8441e350247dc8f92de1518b6f0216ca6b",
-     "servedGridSha256": "fa6cb2f788bbfb993159ae25d1ccd85e437cf28d59ffaa4b2d553e3baea5c4d8"
+     "snapshotSha256": "dc2bd91f6b550a9f86ec3bce982d062a435556638568f655570821638a38d22a",
+     "servedGridSha256": "3326ff05a60bf67388716e010dc596cbc5942ac2c191f502a7b052b2c4d5763e"
     },
     "ringholm": {
-     "snapshotSha256": "1b560eed93a538473d2489744b620003eb5467591e58497df2c775fe5750ca00",
-     "servedGridSha256": "be5121ffe18ac63ec497586ad4baab44ed3e4802ed109a11f878e4e04bec94ad"
+     "snapshotSha256": "9c1f4b2f16438640acea327a30b660b9606524b2dfff2901c33abb3a453cf8e5",
+     "servedGridSha256": "f8ad4dea2eb616103a98bc4625ce8b5a15ee7d3771ec343f4c1b912ba9a4c011"
     },
     "saltsound": {
-     "snapshotSha256": "b0b9ea59d8f6662250af2d54c94f33ae4a4041a681f9f1b5dee23eae7e92e76f",
-     "servedGridSha256": "0e9bd10b792410d8a104f2877cdd91c03fc880b92b3128a1d0c1c96806c79e40"
+     "snapshotSha256": "cbc947f2c625f877cc255415c8fa88422df5c372ae70d39b81b42366430f4709",
+     "servedGridSha256": "9a5d82e1b67335fb878d5d9f73feb56df15400f1f6254e6ebcc17d4b3cae5b3b"
     },
     "stagheath": {
-     "snapshotSha256": "342355a288586df0a7da14c5e0a2cdbbd30b4431169242ddf619e2c252ee27f5",
-     "servedGridSha256": "3c932c985b127e4da4df4d0907d04f7b7864c259a1a7e0b8cd3bbf293a8d7c4c"
+     "snapshotSha256": "4c7bd014fd6ef37ccf96c20359521430eef9c314a51cf2cfdb6f5b188e3c0d88",
+     "servedGridSha256": "ae1a0c047fcdf42f6194d134a5d7186007500be0132d4c92c3c682a44cdac0de"
     },
     "suncoil": {
-     "snapshotSha256": "334280ba871906847fcd3231830e58faf2650b2e0e64dbd407779a8072d23d3c",
-     "servedGridSha256": "928e20b73947e61ad88c3bc90ffd3010d2e6936b5173b1bc0a5655a8885341ca"
+     "snapshotSha256": "26421da1c421b2f125f75208ce39352b0122cd9f01606a6b3bae0aa9be62cb65",
+     "servedGridSha256": "7908a45df5df9abdb66a859dfdd85f71c2bf8fefdcf2128c48ad8ae7ba10f76d"
     },
     "twinbrook": {
-     "snapshotSha256": "58acff58722b737088eaaa166a2063601ac085062e7080f9c05ca99319f44653",
-     "servedGridSha256": "3499cc8381f1c900f3e5fd5b7abb9c9aa21027b74d941b942befb0c72a04c6fb"
+     "snapshotSha256": "f94974967d45619f680892eeabcbd80a4be0f7a5147f26df684c67d21df62401",
+     "servedGridSha256": "34ac063489a401d50b0ff6e3dcb1ffa388d4f1ceee6595fa806d40a02b16a59a"
     },
     "warrenmead": {
-     "snapshotSha256": "d4daf866aada4fb72660f21554ad4325c4a7708c98870a4e5e5be60064c9553d",
-     "servedGridSha256": "565db728e3a027cb68aac5d05da59d7c422d4ff429dcdfcb90d927649695e4c3"
+     "snapshotSha256": "9105d656a2cf9be6d8b822b28faf42738d277f1825dc2414c8484912e7c3aba9",
+     "servedGridSha256": "b9c02fd68ebc2fb524658c3beea37c92ecd8a45d73880acf70258ec2be338b10"
     },
     "whitepeak": {
-     "snapshotSha256": "7a9ace812fcb3803ed0330f176d7c48caead103445ec3b2e43cd3ec972daeb94",
-     "servedGridSha256": "f4ea8ae22092e094c38f7169d0f6dd56edc9d943fe1dc15b67e830e9a9f21b26"
+     "snapshotSha256": "2c208ecc9ac560750a6cbfa4cc4840630ca4c5c194ed5fd609547940fa2cbe33",
+     "servedGridSha256": "64bd034c59b35845c56bbcaca4e07aca833e38e8e3d9865bf2f73b6cc11f533f"
     }
    }
   },
@@ -340,8 +371,8 @@
    "originMetres": -100.0,
    "width": 696,
    "height": 696,
-   "openTiles": 118215,
-   "sha256": "fa6cb2f788bbfb993159ae25d1ccd85e437cf28d59ffaa4b2d553e3baea5c4d8"
+   "openTiles": 116515,
+   "sha256": "3326ff05a60bf67388716e010dc596cbc5942ac2c191f502a7b052b2c4d5763e"
   },
   "note": "kit solids carry no client collision (the wrappers that name them are not meshes); the served grid blocks them"
  },
@@ -364,8 +395,8 @@
     403,
     323
    ],
-   "flippedSquares": 5158,
-   "maskSha256": "933c0488b7489219cfd86f508ba1a29b2176bb98c73d73293b719ed9f8f7809e"
+   "flippedSquares": 5143,
+   "maskSha256": "62bf226cd320d00b017971c472ff07024580f577a91c1ca3060b1eadbcecaa69"
   }
  },
  "landmarks": [
@@ -5763,15 +5794,17 @@
     0.94,
     0.83
    ],
-   "energy": 1.1
+   "energy": 1.3,
+   "shadowOpacity": 0.9
   },
   "ambient": {
    "color": [
-    0.6,
-    0.67,
-    0.72
+    0.5,
+    0.62,
+    0.89
    ],
-   "energy": 0.6
+   "energy": 0.6,
+   "skyContribution": 0.5
   },
   "saturation": 1.15,
   "fog": {
@@ -6074,23 +6107,33 @@
  ],
  "provenance": {
   "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-  "snapshotSha256": "2db9e5fc84ab6a80bfe49e8acdc3be8441e350247dc8f92de1518b6f0216ca6b",
-  "sceneSha256": "706dce5d4c2687cf06fe221e7c5ecf0874868a8fd7eb4648d8ba2eb79e399b3d"
+  "snapshotSha256": "dc2bd91f6b550a9f86ec3bce982d062a435556638568f655570821638a38d22a",
+  "sceneSha256": "48b826774ff5d289b15a5e09d8c5b1c70b7a4f03eec47ee60a4623595d85dc22"
  },
  "externalResources": {
   "../../../nymara-regions/_continent/shared-assets/0124bfa5b5c25908af99e832239ad2804211846a585b225946ec0cd2331d6630.png": "0124bfa5b5c25908af99e832239ad2804211846a585b225946ec0cd2331d6630",
+  "../../_continent_v2/shared-assets/05db8d053cd832641014da9d1cf2794ccc417a2a22cc14e40297f51e50f15b8f.jpg": "05db8d053cd832641014da9d1cf2794ccc417a2a22cc14e40297f51e50f15b8f",
   "../../_continent_v2/shared-assets/05dfc0f80c4d883e6dac3a56b4ead24142da82488fca00810ec241d22e2dee04.jpg": "05dfc0f80c4d883e6dac3a56b4ead24142da82488fca00810ec241d22e2dee04",
+  "../../../nymara-regions/_continent/shared-assets/0654f88d04399ef6ad7e604cc1e61d07ebe4ce6dcbe1cf0c229783fc91751faf.jpg": "0654f88d04399ef6ad7e604cc1e61d07ebe4ce6dcbe1cf0c229783fc91751faf",
   "../../../nymara-regions/_continent/shared-assets/06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6.jpg": "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6",
+  "../../../nymara-regions/_continent/shared-assets/083137e6d5841e1a37ed7f6b933629229ee4c363382aa6dcdc94403db3604db0.jpg": "083137e6d5841e1a37ed7f6b933629229ee4c363382aa6dcdc94403db3604db0",
+  "../../../nymara-regions/_continent/shared-assets/08997ea414259bdd1caa4c6cc8cc11b67ad9b5c96a7af0158738c6a32b6b5799.jpg": "08997ea414259bdd1caa4c6cc8cc11b67ad9b5c96a7af0158738c6a32b6b5799",
+  "../../../nymara-regions/_continent/shared-assets/097b26e1cedded32ab37dbf9373bbcd5fedd0d8cc86e396c195daa0ad23f792d.jpg": "097b26e1cedded32ab37dbf9373bbcd5fedd0d8cc86e396c195daa0ad23f792d",
   "../../_continent_v2/shared-assets/0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac.jpg": "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac",
+  "../../../nymara-regions/_continent/shared-assets/0c0b9387fc9eb154779ffccc10393c9af6b1875b968a06798a3dd9812985f921.jpg": "0c0b9387fc9eb154779ffccc10393c9af6b1875b968a06798a3dd9812985f921",
   "../../_continent_v2/shared-assets/0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884.jpg": "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884",
   "../../../nymara-regions/_continent/shared-assets/0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77.jpg": "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77",
   "../../../nymara-regions/_continent/shared-assets/0d8a52c30fc96c584b2790f06c2f356b2e73d7dafe764125db7a421c58ac2c71.jpg": "0d8a52c30fc96c584b2790f06c2f356b2e73d7dafe764125db7a421c58ac2c71",
+  "../../../nymara-regions/_continent/shared-assets/0d9d2634a5109144825be5c219ec149f46cf0e2e7b23c5cb12323fa630eb5050.jpg": "0d9d2634a5109144825be5c219ec149f46cf0e2e7b23c5cb12323fa630eb5050",
   "../../../nymara-regions/_continent/shared-assets/102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b.jpg": "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b",
   "../../_continent_v2/shared-assets/109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710.jpg": "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710",
   "../../../nymara-regions/_continent/shared-assets/10b24c1c2c5c760c9dde64992c2fe3789e63ffc8477a72572ccb70fe2485c568.jpg": "10b24c1c2c5c760c9dde64992c2fe3789e63ffc8477a72572ccb70fe2485c568",
   "../../_continent_v2/shared-assets/111dbab22406f5f68eb79ac541a889d0e995f60ce12686d208617a7434e1a156.jpg": "111dbab22406f5f68eb79ac541a889d0e995f60ce12686d208617a7434e1a156",
+  "../../../nymara-regions/_continent/shared-assets/1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e.jpg": "1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e",
   "../../_continent_v2/shared-assets/1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5.png": "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5",
   "../../_continent_v2/shared-assets/13c0a40b1f7811a1ab5ed8c039f2020ec284c3f802797ab30b645c1395d042cb.jpg": "13c0a40b1f7811a1ab5ed8c039f2020ec284c3f802797ab30b645c1395d042cb",
+  "../../../nymara-regions/_continent/shared-assets/13d0bc52d336408b0c9e902ba751bcca3302ce34b3d7b50d405227d0dcae3e26.jpg": "13d0bc52d336408b0c9e902ba751bcca3302ce34b3d7b50d405227d0dcae3e26",
+  "../../../nymara-regions/_continent/shared-assets/14b9beee487a008762252a540486bcfb5c62bf9905259512adce542d26ffc42d.jpg": "14b9beee487a008762252a540486bcfb5c62bf9905259512adce542d26ffc42d",
   "../../../nymara-regions/_continent/shared-assets/15f4ca44d174981510cd96c90d9bbbdf61c791039256e4ee7cb5230d5d862a03.jpg": "15f4ca44d174981510cd96c90d9bbbdf61c791039256e4ee7cb5230d5d862a03",
   "../../../nymara-regions/_continent/shared-assets/16a317d684438ef2c6433d1bd18e010ddb2f54f7b0561620eb4cf3622533f226.jpg": "16a317d684438ef2c6433d1bd18e010ddb2f54f7b0561620eb4cf3622533f226",
   "../../_continent_v2/shared-assets/1821e52fb9c1ffc543d2e5ea3b0023009948ddb91f674216c62c48b733d1cad2.jpg": "1821e52fb9c1ffc543d2e5ea3b0023009948ddb91f674216c62c48b733d1cad2",
@@ -6103,44 +6146,64 @@
   "../../../nymara-regions/_continent/shared-assets/1f71369ab4d1400d95e217d3fa020aac9776564e34c1bee1526e0b1bcb4bc32f.png": "1f71369ab4d1400d95e217d3fa020aac9776564e34c1bee1526e0b1bcb4bc32f",
   "../../../nymara-regions/_continent/shared-assets/2104206d9ac1da809a832eeccff0a4fade97c6d2332cd91416f0837294c52b79.jpg": "2104206d9ac1da809a832eeccff0a4fade97c6d2332cd91416f0837294c52b79",
   "../../../nymara-regions/_continent/shared-assets/217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9.jpg": "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9",
+  "../../../nymara-regions/_continent/shared-assets/232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25.jpg": "232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25",
+  "../../../nymara-regions/_continent/shared-assets/23e5da5e071a6e57584e7aca03b0af4bb0b730a8a2dad6694fae92f71cce4ebb.jpg": "23e5da5e071a6e57584e7aca03b0af4bb0b730a8a2dad6694fae92f71cce4ebb",
   "../../../nymara-regions/_continent/shared-assets/24117218e33395056d53066b4a944619207018462e569f4126bb447c6251505d.jpg": "24117218e33395056d53066b4a944619207018462e569f4126bb447c6251505d",
   "../../../nymara-regions/_continent/shared-assets/2604f730bf5f84ce7ff3d9126fa771a048f60b99d2805ab4110e9c09b98b3833.jpg": "2604f730bf5f84ce7ff3d9126fa771a048f60b99d2805ab4110e9c09b98b3833",
+  "../../../nymara-regions/_continent/shared-assets/2a063024bfa2830dada0042e4711e5251e032336057de01d975e9a68b5bb0420.jpg": "2a063024bfa2830dada0042e4711e5251e032336057de01d975e9a68b5bb0420",
   "../../../nymara-regions/_continent/shared-assets/2a21f65021cd9d87b0c2efcbfde69d9db6b35926658331a465f5f258a14c79b2.jpg": "2a21f65021cd9d87b0c2efcbfde69d9db6b35926658331a465f5f258a14c79b2",
   "../../../nymara-regions/_continent/shared-assets/2a9f97c3189df8ebfc749bea5442894448612842a098466fa24ac4682804ac92.jpg": "2a9f97c3189df8ebfc749bea5442894448612842a098466fa24ac4682804ac92",
   "../../_continent_v2/shared-assets/2c3eac0e02b5b692ef1137e82bbab02261d239a52e75e554051f5a46c8d4aafb.jpg": "2c3eac0e02b5b692ef1137e82bbab02261d239a52e75e554051f5a46c8d4aafb",
   "../../../nymara-regions/_continent/shared-assets/2c98c009b191d4eb9d6de6d27c577c19fdd393b0d6f8d4bb82fd668143164cd9.jpg": "2c98c009b191d4eb9d6de6d27c577c19fdd393b0d6f8d4bb82fd668143164cd9",
+  "../../../nymara-regions/_continent/shared-assets/2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe.jpg": "2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe",
+  "../../../nymara-regions/_continent/shared-assets/300cb51a12c92527c98f524cd06192ddee9f0fb87c92923ad2bd6b18b2137792.jpg": "300cb51a12c92527c98f524cd06192ddee9f0fb87c92923ad2bd6b18b2137792",
   "../../_continent_v2/shared-assets/3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a.jpg": "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a",
+  "../../../nymara-regions/_continent/shared-assets/314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607.jpg": "314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607",
   "../../../nymara-regions/_continent/shared-assets/31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981.jpg": "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981",
+  "../../../nymara-regions/_continent/shared-assets/32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891.jpg": "32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891",
   "../../../nymara-regions/_continent/shared-assets/33208611e50726de60d01a8931d0a19d74dccd02baab763164901dd176dd4343.jpg": "33208611e50726de60d01a8931d0a19d74dccd02baab763164901dd176dd4343",
+  "../../../nymara-regions/_continent/shared-assets/3531d4b55264c971906300696f8ce1078ad3c5d6ccf7b9e5d6010e7f9f24debe.jpg": "3531d4b55264c971906300696f8ce1078ad3c5d6ccf7b9e5d6010e7f9f24debe",
+  "../../../nymara-regions/_continent/shared-assets/3a1ccf5d4200647c3223fc52d8b6ecf82fddb65440ee0e004d10667f12136912.jpg": "3a1ccf5d4200647c3223fc52d8b6ecf82fddb65440ee0e004d10667f12136912",
   "../../_continent_v2/shared-assets/3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30.jpg": "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30",
   "../../../nymara-regions/_continent/shared-assets/3c43eb8ac52f16230e43621b9a95eb709fa23b4c5f0f784c7270e609b142b37e.jpg": "3c43eb8ac52f16230e43621b9a95eb709fa23b4c5f0f784c7270e609b142b37e",
   "../../../nymara-regions/_continent/shared-assets/3c622920c6d7fc2326bd512a17746ebe859cfa77a7d7c1884e56848b6c7277e2.jpg": "3c622920c6d7fc2326bd512a17746ebe859cfa77a7d7c1884e56848b6c7277e2",
   "../../../nymara-regions/_continent/shared-assets/3d2e5b513888952ea8fbeb43006293111721bf9d0f8d1f6ba010ee8adc993488.jpg": "3d2e5b513888952ea8fbeb43006293111721bf9d0f8d1f6ba010ee8adc993488",
+  "../../../nymara-regions/_continent/shared-assets/3e440c4bbe192c2a3e5e6f9eccf4480738373b7f0d256a040947a83e9286f375.jpg": "3e440c4bbe192c2a3e5e6f9eccf4480738373b7f0d256a040947a83e9286f375",
   "../../_continent_v2/shared-assets/40ccb117465dca4eee606d3a0aac4e7d8335d4755ab50e165462a70bc3a4179f.jpg": "40ccb117465dca4eee606d3a0aac4e7d8335d4755ab50e165462a70bc3a4179f",
   "../../_continent_v2/shared-assets/42362ed6f3b60636e6c30939033dc76c7f137ec10907f669109c9f23eeba07fb.jpg": "42362ed6f3b60636e6c30939033dc76c7f137ec10907f669109c9f23eeba07fb",
+  "../../../nymara-regions/_continent/shared-assets/423dbbf97e77b6c85f938de20badd0267e79dff3ef9f5d7bb17fa589b02f0826.jpg": "423dbbf97e77b6c85f938de20badd0267e79dff3ef9f5d7bb17fa589b02f0826",
   "../../../nymara-regions/_continent/shared-assets/43a249593f903767aec9ca1011d925c7dfbd92abd4b497999509d3ddc20d6a9b.jpg": "43a249593f903767aec9ca1011d925c7dfbd92abd4b497999509d3ddc20d6a9b",
+  "../../../nymara-regions/_continent/shared-assets/45432aa095587b1b1cd588d00c1c625ecafd1e67464b7240b28b4439e4b10388.jpg": "45432aa095587b1b1cd588d00c1c625ecafd1e67464b7240b28b4439e4b10388",
   "../../_continent_v2/shared-assets/454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9.png": "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9",
   "../../_continent_v2/shared-assets/4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04.png": "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04",
   "../../../nymara-regions/_continent/shared-assets/479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85.jpg": "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85",
   "../../../nymara-regions/_continent/shared-assets/47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f.jpg": "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f",
   "../../../nymara-regions/_continent/shared-assets/48ab14d6fae0b71e0b8897d32d2821eb510919bd0225a34e02777b819fab06f1.jpg": "48ab14d6fae0b71e0b8897d32d2821eb510919bd0225a34e02777b819fab06f1",
+  "../../../nymara-regions/_continent/shared-assets/492c7cb0564c7973b4b8bc31f1910014b11380225b61577a0171c8ab34138193.jpg": "492c7cb0564c7973b4b8bc31f1910014b11380225b61577a0171c8ab34138193",
   "../../_continent_v2/shared-assets/499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e.jpg": "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e",
   "../../_continent_v2/shared-assets/4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab.jpg": "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab",
   "../../../nymara-regions/_continent/shared-assets/4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76.jpg": "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76",
   "../../../nymara-regions/_continent/shared-assets/4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac.jpg": "4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac",
+  "../../../nymara-regions/_continent/shared-assets/533921b1d5e3339d6918b70b88b75cec2e3ef82c8f1b9463cdad5cc618ae8e44.jpg": "533921b1d5e3339d6918b70b88b75cec2e3ef82c8f1b9463cdad5cc618ae8e44",
+  "../../../nymara-regions/_continent/shared-assets/5601f513a9c3d473981ca0d10cb44ee61315587ff3a756788dce92e9c50f6254.jpg": "5601f513a9c3d473981ca0d10cb44ee61315587ff3a756788dce92e9c50f6254",
   "../../../nymara-regions/_continent/shared-assets/59bc3e705faf7eddec0216fd762ba1fb09c2c363230cbca5c9ea83cdceffd500.jpg": "59bc3e705faf7eddec0216fd762ba1fb09c2c363230cbca5c9ea83cdceffd500",
   "../../_continent_v2/shared-assets/5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e.jpg": "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e",
   "../../../nymara-regions/_continent/shared-assets/5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c.jpg": "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c",
+  "../../../nymara-regions/_continent/shared-assets/610c64f5a20dbdaf6e0d28c0dfc22372b2365660da34cf97fc8ff43b9c0ac530.jpg": "610c64f5a20dbdaf6e0d28c0dfc22372b2365660da34cf97fc8ff43b9c0ac530",
   "../../../nymara-regions/_continent/shared-assets/615bb7d193fe5231fb6cb9569497c47193ddf12181191590604ee931c1a44386.jpg": "615bb7d193fe5231fb6cb9569497c47193ddf12181191590604ee931c1a44386",
+  "../../../nymara-regions/_continent/shared-assets/64f8b960c6092059d6f6da696f57ee17c1061d94fbace03240a56fee36cc5953.jpg": "64f8b960c6092059d6f6da696f57ee17c1061d94fbace03240a56fee36cc5953",
   "../../../nymara-regions/_continent/shared-assets/657aa9825673dab359b8971984a9b195c6a6455337edff91f51072c6ed870937.jpg": "657aa9825673dab359b8971984a9b195c6a6455337edff91f51072c6ed870937",
   "../../../nymara-regions/_continent/shared-assets/659efe96bd9eb4ecb2463b0a755e54f05146076bd23c6db2656efbf488b1878a.jpg": "659efe96bd9eb4ecb2463b0a755e54f05146076bd23c6db2656efbf488b1878a",
   "../../../nymara-regions/_continent/shared-assets/677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e.jpg": "677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e",
   "../../../nymara-regions/_continent/shared-assets/6d8208993daf3b9e56e9734ec7f6a4a014993a204a1eabb3fa1073ccb3f26209.jpg": "6d8208993daf3b9e56e9734ec7f6a4a014993a204a1eabb3fa1073ccb3f26209",
   "../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7",
+  "../../../nymara-regions/_continent/shared-assets/6f528d4c943ca80efafb8373007355ec3c98c32574a8245852277e0825d7934a.jpg": "6f528d4c943ca80efafb8373007355ec3c98c32574a8245852277e0825d7934a",
   "../../../nymara-regions/_continent/shared-assets/6fb6318c4c2c6196bea83d14de81032d14d8c6b1deee542d86a3afcd98b3400c.png": "6fb6318c4c2c6196bea83d14de81032d14d8c6b1deee542d86a3afcd98b3400c",
+  "../../../nymara-regions/_continent/shared-assets/7008e6b2d6245c882f7639cce1f69cbc08d002ee17619550f78b1e932c0d273e.jpg": "7008e6b2d6245c882f7639cce1f69cbc08d002ee17619550f78b1e932c0d273e",
   "../../../nymara-regions/_continent/shared-assets/71c16d61028d81e7fe8676f7410f7cfffc9ce0c41baec41d38ff7ad9d1ae43ac.png": "71c16d61028d81e7fe8676f7410f7cfffc9ce0c41baec41d38ff7ad9d1ae43ac",
   "../../../nymara-regions/_continent/shared-assets/71d3e90449d0d0aa2f31a3305567d26311e926b1bd75eb2d519876229fca51e5.jpg": "71d3e90449d0d0aa2f31a3305567d26311e926b1bd75eb2d519876229fca51e5",
   "../../../nymara-regions/_continent/shared-assets/71d7dd0b736b117da5fac3e9f4ccb78a92fa225ec9f36e4b8cb16ff0f52fe119.jpg": "71d7dd0b736b117da5fac3e9f4ccb78a92fa225ec9f36e4b8cb16ff0f52fe119",
+  "../../../nymara-regions/_continent/shared-assets/727f60dfc8cf8dbaff371f1971e1d53b2c077361e8643a1f2347dd226c198ea0.jpg": "727f60dfc8cf8dbaff371f1971e1d53b2c077361e8643a1f2347dd226c198ea0",
   "../../../nymara-regions/_continent/shared-assets/759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9.jpg": "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9",
   "../../_continent_v2/shared-assets/77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf.jpg": "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf",
   "../../../nymara-regions/_continent/shared-assets/77343b686830d3ec20533900ab73422c9c3e502a443cd1d4bc880c2bab59b907.jpg": "77343b686830d3ec20533900ab73422c9c3e502a443cd1d4bc880c2bab59b907",
@@ -6148,57 +6211,82 @@
   "../../../nymara-regions/_continent/shared-assets/788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a.jpg": "788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a",
   "../../../nymara-regions/_continent/shared-assets/7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d.jpg": "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d",
   "../../../nymara-regions/_continent/shared-assets/7d0fffdd91c4ab64ad09eb5e38a1ebf88949c4effa3ac81bf8894341560dbb23.png": "7d0fffdd91c4ab64ad09eb5e38a1ebf88949c4effa3ac81bf8894341560dbb23",
+  "../../../nymara-regions/_continent/shared-assets/7ebd0b5e25ead169407e27e52c4f4a6b161aa12be67f8e3277fb6c626916d571.jpg": "7ebd0b5e25ead169407e27e52c4f4a6b161aa12be67f8e3277fb6c626916d571",
+  "../../../nymara-regions/_continent/shared-assets/8028151c09afa979d1c8e90630d993d761a2b721147cc9d6e46fa811b8064f4d.jpg": "8028151c09afa979d1c8e90630d993d761a2b721147cc9d6e46fa811b8064f4d",
   "../../_continent_v2/shared-assets/80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec.jpg": "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec",
+  "../../../nymara-regions/_continent/shared-assets/80d4a60aef2ca6f5e5e2dc22cb1c348cc21089a98a51a0825d5427303756917b.jpg": "80d4a60aef2ca6f5e5e2dc22cb1c348cc21089a98a51a0825d5427303756917b",
   "../../../nymara-regions/_continent/shared-assets/843382be4eda772daf6b622d49d8f700605171c95c22fdeddc1d4512134dab68.png": "843382be4eda772daf6b622d49d8f700605171c95c22fdeddc1d4512134dab68",
   "../../../nymara-regions/_continent/shared-assets/854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84.jpg": "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84",
+  "../../../nymara-regions/_continent/shared-assets/883eb8d4f216fe956d4ad8da7a4dd73b9b7ad4d7a2c2543c200fa8202db377e3.jpg": "883eb8d4f216fe956d4ad8da7a4dd73b9b7ad4d7a2c2543c200fa8202db377e3",
   "../../_continent_v2/shared-assets/8ceb494b4b117ba3372ccb353a22909455be2d5e9e107985401110ff3261bdc4.png": "8ceb494b4b117ba3372ccb353a22909455be2d5e9e107985401110ff3261bdc4",
   "../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805",
   "../../../nymara-regions/_continent/shared-assets/8dc320422ff3b8d0cd07834513c149b0c98d4690c6c716163ca01a042f408182.jpg": "8dc320422ff3b8d0cd07834513c149b0c98d4690c6c716163ca01a042f408182",
+  "../../../nymara-regions/_continent/shared-assets/8f64cbe81b319ac6d8cbdaa1f34c7c48290e67e886a5f04b94904dede6b35bf9.jpg": "8f64cbe81b319ac6d8cbdaa1f34c7c48290e67e886a5f04b94904dede6b35bf9",
   "../../../nymara-regions/_continent/shared-assets/90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a.png": "90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a",
   "../../../nymara-regions/_continent/shared-assets/91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f.jpg": "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f",
   "../../../nymara-regions/_continent/shared-assets/952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1.jpg": "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1",
+  "../../../nymara-regions/_continent/shared-assets/96df8262bfe841e68d628584c8260a67da67742df05c990578e86e4caf529b13.jpg": "96df8262bfe841e68d628584c8260a67da67742df05c990578e86e4caf529b13",
   "../../../nymara-regions/_continent/shared-assets/97e1d68e87e779da8615cdd3d401affa24f36da95ba2038f89783a806da0222d.png": "97e1d68e87e779da8615cdd3d401affa24f36da95ba2038f89783a806da0222d",
   "../../../nymara-regions/_continent/shared-assets/9838228a628ca9b47afe3f913b064404da517778b9e93b38077652ee7fe8704c.jpg": "9838228a628ca9b47afe3f913b064404da517778b9e93b38077652ee7fe8704c",
   "../../../nymara-regions/_continent/shared-assets/98b20584ae5daef8c9dbf8be688a8b170d884ed17af19269bf0cc75ae648af3a.jpg": "98b20584ae5daef8c9dbf8be688a8b170d884ed17af19269bf0cc75ae648af3a",
+  "../../../nymara-regions/_continent/shared-assets/9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b.jpg": "9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b",
   "../../../nymara-regions/_continent/shared-assets/9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8.jpg": "9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8",
   "../../_continent_v2/shared-assets/9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98.jpg": "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98",
   "../../../nymara-regions/_continent/shared-assets/9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250.jpg": "9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250",
+  "../../../nymara-regions/_continent/shared-assets/a083e955b68f9aecf8c73fe43240e2122acb08cb7bf70726741af53273e66adf.jpg": "a083e955b68f9aecf8c73fe43240e2122acb08cb7bf70726741af53273e66adf",
   "../../../nymara-regions/_continent/shared-assets/a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1.jpg": "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1",
   "../../../nymara-regions/_continent/shared-assets/a1fee28b8bf81898429193eb466740fac8218ad7f9ebcef0d9f9d9f356c19135.jpg": "a1fee28b8bf81898429193eb466740fac8218ad7f9ebcef0d9f9d9f356c19135",
   "../../../nymara-regions/_continent/shared-assets/a277779f4b7799551068f208e6b12d0f843ecb24aab4b213ad709d70cf37dc9e.jpg": "a277779f4b7799551068f208e6b12d0f843ecb24aab4b213ad709d70cf37dc9e",
+  "../../../nymara-regions/_continent/shared-assets/a579b6ca7d3052708b4357510835501ee3f33cb918376e48d02ab1af80365e5d.jpg": "a579b6ca7d3052708b4357510835501ee3f33cb918376e48d02ab1af80365e5d",
   "../../../nymara-regions/_continent/shared-assets/a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea.jpg": "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea",
   "../../../nymara-regions/_continent/shared-assets/aa0f739c554fbe2fb20e9dd9f4dbd6b2220bf7592573c83b95d321c62f304896.jpg": "aa0f739c554fbe2fb20e9dd9f4dbd6b2220bf7592573c83b95d321c62f304896",
   "../../../nymara-regions/_continent/shared-assets/aa291da4bba343d502c66dc47e3cb8bd996a1ee196eec21604108694c505a9ce.jpg": "aa291da4bba343d502c66dc47e3cb8bd996a1ee196eec21604108694c505a9ce",
   "../../../nymara-regions/_continent/shared-assets/aafc256fa3da14895f596deb17f6e9711d18715812f92d793fa348b43576f4bb.jpg": "aafc256fa3da14895f596deb17f6e9711d18715812f92d793fa348b43576f4bb",
   "../../../nymara-regions/_continent/shared-assets/ab59855a4121a56093cf56b41b5461fd7cfa365951edab16f3204be26c52c09b.png": "ab59855a4121a56093cf56b41b5461fd7cfa365951edab16f3204be26c52c09b",
+  "../../../nymara-regions/_continent/shared-assets/ab74b53725129281bdc33b422b6e59b0120daa1ffb271ae0164cec8d58c9b701.jpg": "ab74b53725129281bdc33b422b6e59b0120daa1ffb271ae0164cec8d58c9b701",
   "../../../nymara-regions/_continent/shared-assets/ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832.jpg": "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832",
   "../../../nymara-regions/_continent/shared-assets/aeb53d3b047e52e351e7bdde418f58ac054702720abcf73b8387188700f1da28.jpg": "aeb53d3b047e52e351e7bdde418f58ac054702720abcf73b8387188700f1da28",
+  "../../../nymara-regions/_continent/shared-assets/af70496c76ab68497507e90e0c400274148552df3b40ba30762c7578d1ae3e33.jpg": "af70496c76ab68497507e90e0c400274148552df3b40ba30762c7578d1ae3e33",
   "../../_continent_v2/shared-assets/b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9.jpg": "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9",
   "../../../nymara-regions/_continent/shared-assets/b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87.jpg": "b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87",
   "../../../nymara-regions/_continent/shared-assets/bac5e9f11382e86b67c382664979ee024110d05031c0564736973fab867b854f.jpg": "bac5e9f11382e86b67c382664979ee024110d05031c0564736973fab867b854f",
+  "../../_continent_v2/shared-assets/bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319.jpg": "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319",
+  "../../../nymara-regions/_continent/shared-assets/bf55f6859ffca9303df79fbd0ffde39b1d6dd9053c74f8def296f1d9faeabf88.jpg": "bf55f6859ffca9303df79fbd0ffde39b1d6dd9053c74f8def296f1d9faeabf88",
   "../../_continent_v2/shared-assets/c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0.png": "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0",
   "../../_continent_v2/shared-assets/c687c2b7cff2052b1b2aa942cd727b2ee5153b6ae27b06cba31f07988cfb7225.jpg": "c687c2b7cff2052b1b2aa942cd727b2ee5153b6ae27b06cba31f07988cfb7225",
   "../../../nymara-regions/_continent/shared-assets/cbf355ebcd143f751e4d3315034ef15f4467d1bbbf64030efc6114da8c5992d2.jpg": "cbf355ebcd143f751e4d3315034ef15f4467d1bbbf64030efc6114da8c5992d2",
+  "../../../nymara-regions/_continent/shared-assets/cc8ac0140dca759aff1b684d7524bf5067d3ad7847c2b31ddaa9a85f3d04206c.jpg": "cc8ac0140dca759aff1b684d7524bf5067d3ad7847c2b31ddaa9a85f3d04206c",
   "../../_continent_v2/shared-assets/ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312.jpg": "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312",
+  "../../../nymara-regions/_continent/shared-assets/cd2a8334650dbac4db07bed7230ed11fc366a19d963d5a27815193c8a6d8b785.jpg": "cd2a8334650dbac4db07bed7230ed11fc366a19d963d5a27815193c8a6d8b785",
   "../../../nymara-regions/_continent/shared-assets/ce26722ce5699a7886144552229c8dacf4fed682cb0417e29ca0d2228afe90b2.png": "ce26722ce5699a7886144552229c8dacf4fed682cb0417e29ca0d2228afe90b2",
   "../../_continent_v2/shared-assets/d0ca5e97d2ea84c673f6874ba2105712b92a8d5692dd61b5333b32d060036f17.jpg": "d0ca5e97d2ea84c673f6874ba2105712b92a8d5692dd61b5333b32d060036f17",
+  "../../../nymara-regions/_continent/shared-assets/d0cd57335b0ef4a8c8cf9900ebd923ee1b0766cc454046d86536955c5fb52ff1.jpg": "d0cd57335b0ef4a8c8cf9900ebd923ee1b0766cc454046d86536955c5fb52ff1",
   "../../../nymara-regions/_continent/shared-assets/d3d24d9ba4a801491a69b9a9cc814ea89234cfffc869b82acf7dd8abd92ff5f6.jpg": "d3d24d9ba4a801491a69b9a9cc814ea89234cfffc869b82acf7dd8abd92ff5f6",
   "../../../nymara-regions/_continent/shared-assets/d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac.png": "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac",
   "../../../nymara-regions/_continent/shared-assets/d73e7f5403a7e01ebde6ee5a1d98f5a2ce2d5c307530504f556cddfd8a727c4c.jpg": "d73e7f5403a7e01ebde6ee5a1d98f5a2ce2d5c307530504f556cddfd8a727c4c",
   "../../_continent_v2/shared-assets/ddc295829022edf7ec0df8903c363d16bcbd1d9fdcea5b7f9e9653e45e2d9989.jpg": "ddc295829022edf7ec0df8903c363d16bcbd1d9fdcea5b7f9e9653e45e2d9989",
   "../../_continent_v2/shared-assets/de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817.jpg": "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817",
+  "../../_continent_v2/shared-assets/e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5.jpg": "e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5",
   "../../_continent_v2/shared-assets/e2375e0ae313806023be9cd9ffcceff31cadcaead63e1cc5552bae0d51e61490.jpg": "e2375e0ae313806023be9cd9ffcceff31cadcaead63e1cc5552bae0d51e61490",
   "../../../nymara-regions/_continent/shared-assets/e7508123c3a9f078ecd81d2bbd3c1299789a7c3c6f4b1551c41bf8dc36109c45.jpg": "e7508123c3a9f078ecd81d2bbd3c1299789a7c3c6f4b1551c41bf8dc36109c45",
   "../../../nymara-regions/_continent/shared-assets/e756622340edb55cfaed2dcb9a246798ea95d930adad68b0958d3cdc81558ec1.jpg": "e756622340edb55cfaed2dcb9a246798ea95d930adad68b0958d3cdc81558ec1",
+  "../../../nymara-regions/_continent/shared-assets/e826fbafa98801bf078737858ca7edb94576edc2269c972c8d0d1a03afffd5dd.jpg": "e826fbafa98801bf078737858ca7edb94576edc2269c972c8d0d1a03afffd5dd",
   "../../_continent_v2/shared-assets/e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e.jpg": "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e",
   "../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5",
   "../../../nymara-regions/_continent/shared-assets/ec52c34aea4fad7b5c108f44f5b5b1dca2cefa2e244a41fd8bffe51bd04673d7.jpg": "ec52c34aea4fad7b5c108f44f5b5b1dca2cefa2e244a41fd8bffe51bd04673d7",
   "../../../nymara-regions/_continent/shared-assets/ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af.jpg": "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af",
+  "../../../nymara-regions/_continent/shared-assets/efdc6c7fa066f05a627dbbb60d874ea830267c4fc640b807350567a9c8707ddf.jpg": "efdc6c7fa066f05a627dbbb60d874ea830267c4fc640b807350567a9c8707ddf",
   "../../_continent_v2/shared-assets/f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3.jpg": "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3",
   "../../../nymara-regions/_continent/shared-assets/f2c8d6293c8b860473c61280ac141937bf74f246d00301047cab09fe5e2aae3c.png": "f2c8d6293c8b860473c61280ac141937bf74f246d00301047cab09fe5e2aae3c",
+  "../../../nymara-regions/_continent/shared-assets/f2f6dc0d9e4684dce667426f1fc0be3224fc4675a6d6c0c019ab003a52639557.jpg": "f2f6dc0d9e4684dce667426f1fc0be3224fc4675a6d6c0c019ab003a52639557",
   "../../../nymara-regions/_continent/shared-assets/f3cfaee41daa0117762fb896c40dcc76237942ba9214be1d73176f8e6a17a894.jpg": "f3cfaee41daa0117762fb896c40dcc76237942ba9214be1d73176f8e6a17a894",
+  "../../../nymara-regions/_continent/shared-assets/f4951dce2b361125d3a67d14d652ff0342c6077134c38a1822b20265a868f2d5.jpg": "f4951dce2b361125d3a67d14d652ff0342c6077134c38a1822b20265a868f2d5",
+  "../../../nymara-regions/_continent/shared-assets/f6f4048bc970360833817c0c9e76281e908073886cb5e49307966cd5fdd515f6.jpg": "f6f4048bc970360833817c0c9e76281e908073886cb5e49307966cd5fdd515f6",
+  "../../../nymara-regions/_continent/shared-assets/f88e7bea599726af80c247e79da260703df40c64552fe4f1f31e0dc41c996c98.jpg": "f88e7bea599726af80c247e79da260703df40c64552fe4f1f31e0dc41c996c98",
   "../../_continent_v2/shared-assets/fa8eec09f845e10cdf65f3221efc92cad832a3852e057d0cb449f228c3e97782.jpg": "fa8eec09f845e10cdf65f3221efc92cad832a3852e057d0cb449f228c3e97782",
+  "../../_continent_v2/shared-assets/fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6.jpg": "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6",
   "../../../nymara-regions/_continent/shared-assets/fdb0dadb8acffab5ade5164c3bd9dff76ffdc36c6912b783a4118a1906a7ef47.jpg": "fdb0dadb8acffab5ade5164c3bd9dff76ffdc36c6912b783a4118a1906a7ef47",
+  "../../../nymara-regions/_continent/shared-assets/fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03.jpg": "fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03",
   "../../_continent_v2/shared-assets/ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111.jpg": "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111"
  },
  "streamingChunks": {
@@ -6214,21 +6302,21 @@
     "manifest": "chunks/06_11/world.json",
     "bounds": {
      "min": [
-      -339.0,
-      81.50318475341797,
-      127.0
+      -341.0,
+      82.25,
+      151.0
      ],
      "max": [
-      -325.0,
-      84.94572485351563,
-      181.0
+      -331.0,
+      85.71997106933594,
+      187.0
      ]
     },
-    "estimatedResidentBytes": 32467240,
-    "glbBytes": 32984,
-    "geometryResidentBytes": 32984,
-    "placements": 3,
-    "triangles": 6543,
+    "estimatedResidentBytes": 32417505,
+    "glbBytes": 18512,
+    "geometryResidentBytes": 18512,
+    "placements": 2,
+    "triangles": 4144,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6244,7 +6332,7 @@
     "sharedMeshResidentBytes": {
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020
     },
-    "roadGroundResidentBytes": 67600
+    "roadGroundResidentBytes": 32337
    },
    {
     "id": "06_12",
@@ -6252,20 +6340,20 @@
     "bounds": {
      "min": [
       -343.0,
-      83.5493349609375,
-      181.0
+      84.67131805419922,
+      187.0
      ],
      "max": [
-      -325.0,
+      -331.0,
       86.939224609375,
-      201.0
+      199.0
      ]
     },
-    "estimatedResidentBytes": 22517604,
-    "glbBytes": 35680,
-    "geometryResidentBytes": 35680,
+    "estimatedResidentBytes": 22497412,
+    "glbBytes": 15488,
+    "geometryResidentBytes": 15488,
     "placements": 0,
-    "triangles": 364,
+    "triangles": 185,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6285,16 +6373,16 @@
       -235.0
      ],
      "max": [
-      -229.0,
-      116.80752130126953,
-      -205.0
+      -235.0,
+      114.37881036376953,
+      -221.0
      ]
     },
-    "estimatedResidentBytes": 11286446,
-    "glbBytes": 14252,
-    "geometryResidentBytes": 14252,
+    "estimatedResidentBytes": 11279094,
+    "glbBytes": 6900,
+    "geometryResidentBytes": 6900,
     "placements": 0,
-    "triangles": 151,
+    "triangles": 48,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6306,21 +6394,21 @@
     "manifest": "chunks/07_08/world.json",
     "bounds": {
      "min": [
-      -247.0,
-      113.29605102539062,
-      -117.0
+      -257.0,
+      104.60975646972656,
+      -113.0
      ],
      "max": [
-      -229.0,
+      -235.0,
       130.8768038330078,
-      -107.0
+      -101.0
      ]
     },
-    "estimatedResidentBytes": 11281166,
-    "glbBytes": 8972,
-    "geometryResidentBytes": 8972,
+    "estimatedResidentBytes": 11281506,
+    "glbBytes": 9312,
+    "geometryResidentBytes": 9312,
     "placements": 0,
-    "triangles": 85,
+    "triangles": 156,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6332,21 +6420,21 @@
     "manifest": "chunks/07_09/world.json",
     "bounds": {
      "min": [
-      -297.0,
-      42.02173489364595,
-      -107.0
+      -300.3512337604257,
+      43.09290313720703,
+      -101.0
      ],
      "max": [
-      -228.17582236144708,
-      128.21373315429688,
-      0.5383880027857231
+      -235.0,
+      121.829486328125,
+      5.75
      ]
     },
-    "estimatedResidentBytes": 70795474,
-    "glbBytes": 252532,
-    "geometryResidentBytes": 252532,
-    "placements": 27,
-    "triangles": 55481,
+    "estimatedResidentBytes": 70782354,
+    "glbBytes": 202216,
+    "geometryResidentBytes": 202216,
+    "placements": 33,
+    "triangles": 67143,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -6361,12 +6449,12 @@
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
+     "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
+     "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
      "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
      "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
      "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
-     "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817": 5592406,
-     "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832": 5592406,
-     "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406,
      "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
      "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
      "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
@@ -6378,7 +6466,7 @@
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
-     "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
+     "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     }
@@ -6388,24 +6476,23 @@
     "manifest": "chunks/07_10/world.json",
     "bounds": {
      "min": [
-      -315.0,
+      -317.0,
       46.568763732910156,
-      -33.150001525878906
+      -6.049810829603729
      ],
      "max": [
-      -228.7244440317154,
-      82.60484705529235,
-      86.18635900714435
+      -232.8972263932228,
+      79.70817248535157,
+      91.07529918809377
      ]
     },
-    "estimatedResidentBytes": 112021496,
-    "glbBytes": 523968,
-    "geometryResidentBytes": 523968,
-    "placements": 119,
-    "triangles": 157394,
+    "estimatedResidentBytes": 94799748,
+    "glbBytes": 274788,
+    "geometryResidentBytes": 274788,
+    "placements": 109,
+    "triangles": 142661,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
-     "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
      "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9": 8413526,
@@ -6421,9 +6508,6 @@
      "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
      "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
      "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
-     "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
-     "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
-     "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
      "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
      "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
      "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
@@ -6454,7 +6538,6 @@
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
-     "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
@@ -6465,21 +6548,21 @@
     "manifest": "chunks/07_11/world.json",
     "bounds": {
      "min": [
-      -327.0,
-      68.80398559570312,
-      85.0
+      -331.0,
+      69.00887298583984,
+      90.25043692384673
      ],
      "max": [
-      -227.65484919861913,
-      83.86004968261719,
-      181.0
+      -235.0,
+      84.69281805419922,
+      187.0
      ]
     },
-    "estimatedResidentBytes": 74753784,
-    "glbBytes": 726272,
-    "geometryResidentBytes": 726272,
-    "placements": 118,
-    "triangles": 164956,
+    "estimatedResidentBytes": 74433775,
+    "glbBytes": 351068,
+    "geometryResidentBytes": 351068,
+    "placements": 110,
+    "triangles": 152436,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6523,28 +6606,28 @@
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460
     },
-    "roadGroundResidentBytes": 685584
+    "roadGroundResidentBytes": 740779
    },
    {
     "id": "07_12",
     "manifest": "chunks/07_12/world.json",
     "bounds": {
      "min": [
-      -327.0,
-      71.88853784179688,
-      180.40560463257134
+      -331.0,
+      72.96723937988281,
+      186.3550875902682
      ],
      "max": [
-      -228.05737125129673,
+      -232.6345696208691,
       86.62647064208984,
-      245.0
+      239.0
      ]
     },
-    "estimatedResidentBytes": 53937597,
-    "glbBytes": 305992,
-    "geometryResidentBytes": 305992,
-    "placements": 53,
-    "triangles": 57523,
+    "estimatedResidentBytes": 48183872,
+    "glbBytes": 167056,
+    "geometryResidentBytes": 167056,
+    "placements": 45,
+    "triangles": 49136,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6552,7 +6635,6 @@
      "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9": 8413526,
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
-     "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
      "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
      "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
      "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
@@ -6581,29 +6663,28 @@
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460
-    },
-    "roadGroundResidentBytes": 22383
+    }
    },
    {
     "id": "08_07",
     "manifest": "chunks/08_07/world.json",
     "bounds": {
      "min": [
-      -231.0,
+      -235.0,
       76.6225357055664,
-      -261.0
+      -259.0
      ],
      "max": [
-      -133.0,
-      116.80752130126953,
-      -200.98505041081353
+      -136.86194918621698,
+      117.59894128417969,
+      -195.50799988168527
      ]
     },
-    "estimatedResidentBytes": 83655878,
-    "glbBytes": 360280,
-    "geometryResidentBytes": 360280,
-    "placements": 39,
-    "triangles": 44989,
+    "estimatedResidentBytes": 87732928,
+    "glbBytes": 200564,
+    "geometryResidentBytes": 200564,
+    "placements": 43,
+    "triangles": 46184,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6635,7 +6716,10 @@
      "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102,
      "1977ff0714b29b57bee9a080d3204a815dc8856398c15104b2c09730443b975f": 1398102,
      "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
-     "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102
+     "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102,
+     "aafc256fa3da14895f596deb17f6e9711d18715812f92d793fa348b43576f4bb": 1398102,
+     "16a317d684438ef2c6433d1bd18e010ddb2f54f7b0561620eb4cf3622533f226": 1398102,
+     "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
     },
     "sharedMeshResidentBytes": {
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
@@ -6648,7 +6732,8 @@
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
-     "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288
+     "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
+     "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460
     }
    },
    {
@@ -6656,21 +6741,21 @@
     "manifest": "chunks/08_08/world.json",
     "bounds": {
      "min": [
-      -231.0,
-      71.50898742675781,
-      -203.0
+      -235.0,
+      59.50898361206055,
+      -197.0
      ],
      "max": [
-      -133.0,
-      124.00858306884766,
-      -107.0
+      -139.0,
+      125.8773607788086,
+      -100.95665489122545
      ]
     },
-    "estimatedResidentBytes": 162036594,
-    "glbBytes": 501260,
-    "geometryResidentBytes": 501260,
-    "placements": 55,
-    "triangles": 86866,
+    "estimatedResidentBytes": 161681388,
+    "glbBytes": 262404,
+    "geometryResidentBytes": 262404,
+    "placements": 50,
+    "triangles": 83373,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6679,15 +6764,15 @@
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
+     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
+     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
+     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac": 5592406,
      "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30": 5592406,
      "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec": 5592406,
      "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
      "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
      "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
-     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
-     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
-     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3": 5592406,
      "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1": 5592406,
      "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f": 5592406,
@@ -6738,7 +6823,7 @@
      "f2e44c71b7525234421cc773e46c31dca28eeabdd6f92dc709315118053d74ee": 106116,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460
     },
-    "roadGroundResidentBytes": 865832
+    "roadGroundResidentBytes": 749482
    },
    {
     "id": "08_09",
@@ -6746,31 +6831,31 @@
     "bounds": {
      "min": [
       -261.38999938964844,
-      42.793817376769184,
-      -107.99636371431592
+      42.02173489364595,
+      -101.0
      ],
      "max": [
-      -131.82632419370043,
-      113.36133142089844,
-      -3.4091523651513853
+      -138.08125808828538,
+      104.61575646972656,
+      5.6267543076492075
      ]
     },
-    "estimatedResidentBytes": 79332282,
-    "glbBytes": 281748,
-    "geometryResidentBytes": 281748,
-    "placements": 18,
-    "triangles": 40358,
+    "estimatedResidentBytes": 75056928,
+    "glbBytes": 240712,
+    "geometryResidentBytes": 240712,
+    "placements": 14,
+    "triangles": 36567,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
-     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
-     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
-     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
+     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
+     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3": 5592406,
      "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1": 5592406,
      "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f": 5592406,
@@ -6780,9 +6865,6 @@
      "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817": 5592406,
      "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832": 5592406,
      "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406,
-     "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
-     "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
-     "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
      "aafc256fa3da14895f596deb17f6e9711d18715812f92d793fa348b43576f4bb": 1398102,
      "16a317d684438ef2c6433d1bd18e010ddb2f54f7b0561620eb4cf3622533f226": 1398102,
      "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
@@ -6791,7 +6873,6 @@
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "4b7556824b273f84d9013dd8121b47933bf48c3eb4b9cf204925123fe8c50918": 118984,
-     "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
@@ -6802,38 +6883,41 @@
     "manifest": "chunks/08_10/world.json",
     "bounds": {
      "min": [
-      -257.2462391038648,
+      -252.13298929188568,
       46.568763732910156,
       -22.290000915527344
      ],
      "max": [
-      -131.8263241937002,
+      -137.23657289333818,
       95.77098332528296,
-      85.0
+      91.0
      ]
     },
-    "estimatedResidentBytes": 41456000,
-    "glbBytes": 414928,
-    "geometryResidentBytes": 414928,
-    "placements": 76,
-    "triangles": 142295,
+    "estimatedResidentBytes": 54129126,
+    "glbBytes": 313888,
+    "geometryResidentBytes": 313888,
+    "placements": 83,
+    "triangles": 147476,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
-     "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
-     "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
-     "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
      "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
      "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
      "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
+     "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
+     "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
      "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
      "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
      "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
+     "677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e": 1398102,
+     "788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a": 1398102,
+     "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102,
      "1977ff0714b29b57bee9a080d3204a815dc8856398c15104b2c09730443b975f": 1398102,
      "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
      "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102,
@@ -6844,7 +6928,9 @@
     "sharedMeshResidentBytes": {
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
+     "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
+     "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     }
@@ -6854,21 +6940,21 @@
     "manifest": "chunks/08_11/world.json",
     "bounds": {
      "min": [
-      -231.30963837687,
-      63.64645004272461,
-      85.0
+      -235.0,
+      67.69514465332031,
+      91.0
      ],
      "max": [
-      -133.0,
+      -138.1911897509222,
       96.42380219131792,
-      181.0
+      187.0
      ]
     },
-    "estimatedResidentBytes": 57025013,
-    "glbBytes": 586516,
-    "geometryResidentBytes": 586516,
-    "placements": 76,
-    "triangles": 118584,
+    "estimatedResidentBytes": 56916177,
+    "glbBytes": 328668,
+    "geometryResidentBytes": 328668,
+    "placements": 83,
+    "triangles": 129760,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6903,28 +6989,28 @@
      "f2e44c71b7525234421cc773e46c31dca28eeabdd6f92dc709315118053d74ee": 106116,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460
     },
-    "roadGroundResidentBytes": 23855
+    "roadGroundResidentBytes": 172867
    },
    {
     "id": "08_12",
     "manifest": "chunks/08_12/world.json",
     "bounds": {
      "min": [
-      -231.0,
-      67.70395227050781,
-      181.0
+      -235.0,
+      68.50656127929688,
+      187.0
      ],
      "max": [
-      -132.45860195514447,
+      -136.41455623571252,
       84.08344829082489,
       259.4240509372978
      ]
     },
-    "estimatedResidentBytes": 79090789,
-    "glbBytes": 546104,
-    "geometryResidentBytes": 546104,
-    "placements": 72,
-    "triangles": 112902,
+    "estimatedResidentBytes": 78652605,
+    "glbBytes": 275920,
+    "geometryResidentBytes": 275920,
+    "placements": 73,
+    "triangles": 109367,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -6970,28 +7056,28 @@
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288
     },
-    "roadGroundResidentBytes": 877645
+    "roadGroundResidentBytes": 709645
    },
    {
     "id": "09_07",
     "manifest": "chunks/09_07/world.json",
     "bounds": {
      "min": [
-      -135.0,
-      76.38503594970703,
+      -139.0,
+      76.83409118652344,
       -263.0
      ],
      "max": [
-      -37.0,
+      -40.64482238850364,
       81.77353102514331,
-      -202.30804922469932
+      -197.0
      ]
     },
-    "estimatedResidentBytes": 56066920,
-    "glbBytes": 440168,
-    "geometryResidentBytes": 440168,
-    "placements": 71,
-    "triangles": 81688,
+    "estimatedResidentBytes": 51983705,
+    "glbBytes": 234196,
+    "geometryResidentBytes": 234196,
+    "placements": 75,
+    "triangles": 92454,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -7013,9 +7099,6 @@
      "9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8": 1398102,
      "4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac": 1398102,
      "b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87": 1398102,
-     "677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e": 1398102,
-     "788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a": 1398102,
-     "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102,
      "1977ff0714b29b57bee9a080d3204a815dc8856398c15104b2c09730443b975f": 1398102,
      "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
      "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102
@@ -7024,35 +7107,34 @@
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
-     "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "3da6cccf42022840b66f74efaac460eb4e4c292bd6bb7874c2b4d7ddfb24b888": 48112,
      "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968
     },
-    "roadGroundResidentBytes": 585956
+    "roadGroundResidentBytes": 946983
    },
    {
     "id": "09_08",
     "manifest": "chunks/09_08/world.json",
     "bounds": {
      "min": [
-      -135.80435844301132,
-      32.915687561035156,
-      -203.29815577060407
+      -139.0,
+      30.992149763207784,
+      -197.77861224071322
      ],
      "max": [
       -22.0,
       93.0174970626831,
-      -97.5889704785086
+      -95.99900377904578
      ]
     },
-    "estimatedResidentBytes": 196785368,
-    "glbBytes": 859904,
-    "geometryResidentBytes": 859904,
-    "placements": 83,
-    "triangles": 160436,
+    "estimatedResidentBytes": 200486772,
+    "glbBytes": 686360,
+    "geometryResidentBytes": 686360,
+    "placements": 91,
+    "triangles": 166192,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7074,6 +7156,9 @@
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "a277779f4b7799551068f208e6b12d0f843ecb24aab4b213ad709d70cf37dc9e": 1398102,
+     "15f4ca44d174981510cd96c90d9bbbdf61c791039256e4ee7cb5230d5d862a03": 1398102,
+     "1c0a6a3d5402a6050cbf8a199df51d4330196ff8838b1bdbbb4884b2b903ffc5": 1398102,
      "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3": 5592406,
      "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1": 5592406,
      "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f": 5592406,
@@ -7113,6 +7198,7 @@
      "4b7556824b273f84d9013dd8121b47933bf48c3eb4b9cf204925123fe8c50918": 118984,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
+     "a1505519966baae16c6a5efe8667117d622b0f2458252c7845a2f66e767c5204": 100892,
      "c034acd826b529670bab47a35c9b44fe2edc1e722691e70e3393c8887c61416b": 5396,
      "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
@@ -7122,7 +7208,7 @@
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 1492708
+    "roadGroundResidentBytes": 1072458
    },
    {
     "id": "09_09",
@@ -7130,20 +7216,20 @@
     "bounds": {
      "min": [
       -139.77999877929688,
-      30.992149763207784,
+      44.52938639884522,
       -111.80000305175781
      ],
      "max": [
       -18.169998168945312,
-      79.70730448938045,
-      -3.4091523651513853
+      79.14495992660522,
+      5.6267543076492075
      ]
     },
-    "estimatedResidentBytes": 119133438,
-    "glbBytes": 620112,
-    "geometryResidentBytes": 620112,
-    "placements": 51,
-    "triangles": 112005,
+    "estimatedResidentBytes": 102086156,
+    "glbBytes": 465240,
+    "geometryResidentBytes": 465240,
+    "placements": 37,
+    "triangles": 82308,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7170,9 +7256,6 @@
      "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3": 5592406,
      "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1": 5592406,
      "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f": 5592406,
-     "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
-     "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
-     "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
      "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817": 5592406,
      "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832": 5592406,
      "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406,
@@ -7184,7 +7267,6 @@
     "sharedMeshResidentBytes": {
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "23e5ae8194e944f40026aade073e78199aa9d53eb4400c44a1dcd6f65913bc6d": 91160,
-     "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "4b7556824b273f84d9013dd8121b47933bf48c3eb4b9cf204925123fe8c50918": 118984,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "a1505519966baae16c6a5efe8667117d622b0f2458252c7845a2f66e767c5204": 100892,
@@ -7205,16 +7287,16 @@
       -22.290000915527344
      ],
      "max": [
-      -22.31375845472894,
-      63.64645004272461,
-      86.6547333821618
+      -27.42700826670807,
+      78.96615930175781,
+      95.38408332613199
      ]
     },
-    "estimatedResidentBytes": 123717641,
-    "glbBytes": 561100,
-    "geometryResidentBytes": 561100,
-    "placements": 111,
-    "triangles": 229457,
+    "estimatedResidentBytes": 188463681,
+    "glbBytes": 477888,
+    "geometryResidentBytes": 477888,
+    "placements": 151,
+    "triangles": 288842,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7229,6 +7311,35 @@
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25": 5592406,
+     "9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b": 5592406,
+     "2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe": 5592406,
+     "32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891": 5592406,
+     "314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607": 5592406,
+     "1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e": 5592406,
+     "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
+     "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6": 5592406,
+     "843382be4eda772daf6b622d49d8f700605171c95c22fdeddc1d4512134dab68": 349526,
+     "1d081298f165977ff2d99ff644947a7c1b6053edab80b38ed96c352e92ffea44": 349526,
+     "ab59855a4121a56093cf56b41b5461fd7cfa365951edab16f3204be26c52c09b": 349526,
+     "1f71369ab4d1400d95e217d3fa020aac9776564e34c1bee1526e0b1bcb4bc32f": 349526,
+     "7d0fffdd91c4ab64ad09eb5e38a1ebf88949c4effa3ac81bf8894341560dbb23": 349526,
+     "f2c8d6293c8b860473c61280ac141937bf74f246d00301047cab09fe5e2aae3c": 349526,
+     "90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a": 349526,
+     "71c16d61028d81e7fe8676f7410f7cfffc9ce0c41baec41d38ff7ad9d1ae43ac": 349526,
+     "a277779f4b7799551068f208e6b12d0f843ecb24aab4b213ad709d70cf37dc9e": 1398102,
+     "15f4ca44d174981510cd96c90d9bbbdf61c791039256e4ee7cb5230d5d862a03": 1398102,
+     "1c0a6a3d5402a6050cbf8a199df51d4330196ff8838b1bdbbb4884b2b903ffc5": 1398102,
+     "610c64f5a20dbdaf6e0d28c0dfc22372b2365660da34cf97fc8ff43b9c0ac530": 1398102,
+     "3e440c4bbe192c2a3e5e6f9eccf4480738373b7f0d256a040947a83e9286f375": 1398102,
+     "0d9d2634a5109144825be5c219ec149f46cf0e2e7b23c5cb12323fa630eb5050": 1398102,
+     "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319": 5592406,
+     "45432aa095587b1b1cd588d00c1c625ecafd1e67464b7240b28b4439e4b10388": 1398102,
+     "d0cd57335b0ef4a8c8cf9900ebd923ee1b0766cc454046d86536955c5fb52ff1": 1398102,
+     "23e5da5e071a6e57584e7aca03b0af4bb0b730a8a2dad6694fae92f71cce4ebb": 1398102,
+     "8f64cbe81b319ac6d8cbdaa1f34c7c48290e67e886a5f04b94904dede6b35bf9": 1398102,
+     "80d4a60aef2ca6f5e5e2dc22cb1c348cc21089a98a51a0825d5427303756917b": 1398102,
+     "14b9beee487a008762252a540486bcfb5c62bf9905259512adce542d26ffc42d": 1398102,
      "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3": 5592406,
      "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1": 5592406,
      "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f": 5592406,
@@ -7244,7 +7355,6 @@
      "de458b92f2505ddc449438db2492e9594300598490f7ff34e40a92ae635d0817": 5592406,
      "ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832": 5592406,
      "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406,
-     "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "1977ff0714b29b57bee9a080d3204a815dc8856398c15104b2c09730443b975f": 1398102,
      "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
      "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102,
@@ -7255,37 +7365,45 @@
     "sharedMeshResidentBytes": {
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
+     "2c2018a37ddca4b67da63c9a90555c3814c7d6fd298176d031a4d6be6585aa1b": 60456,
+     "3bf46f2cd64358f30d12fd3da7e17c33bf365b4cc9fe5241f25808e181d9f953": 77984,
+     "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "4b7556824b273f84d9013dd8121b47933bf48c3eb4b9cf204925123fe8c50918": 118984,
-     "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
+     "53d23f7cd228ea55d190f4c0e4119aba25b129597820f852d55720343fa21256": 116800,
+     "99a34db99ad9b86139ad9009c93cf8fa7f9b6d8e9f42380b40dab7b73a5913af": 73464,
+     "a1505519966baae16c6a5efe8667117d622b0f2458252c7845a2f66e767c5204": 100892,
+     "a8c1f02adf9e71d8bf1211a0e81ca42494f962e2fe4299acdab3228577949614": 41208,
+     "ac444320f09996422cc4456f29e29f29ccbda3f985971cea14ecf015f406b3f8": 42460,
      "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
+     "e58574e9ce80cda927febe5f1b9697836f9811a334320010b91df1b19ed9375b": 58612,
      "edce29c1cf752bc4cb507078a93f237288cda63a4d913c3532a7e5c95e563da4": 95568,
      "f2e44c71b7525234421cc773e46c31dca28eeabdd6f92dc709315118053d74ee": 106116,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 526995
+    "roadGroundResidentBytes": 471283
    },
    {
     "id": "09_11",
     "manifest": "chunks/09_11/world.json",
     "bounds": {
      "min": [
-      -135.0,
-      45.65484567260742,
+      -139.0,
+      46.40016174316406,
       83.0
      ],
      "max": [
-      -30.248863408649612,
-      94.89924096428155,
-      182.13547489276996
+      -40.384579294299556,
+      94.9137377319336,
+      187.30670015274276
      ]
     },
-    "estimatedResidentBytes": 115004200,
-    "glbBytes": 776056,
-    "geometryResidentBytes": 776056,
-    "placements": 88,
-    "triangles": 192810,
+    "estimatedResidentBytes": 108724619,
+    "glbBytes": 482744,
+    "geometryResidentBytes": 482744,
+    "placements": 74,
+    "triangles": 157227,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7313,7 +7431,6 @@
      "615bb7d193fe5231fb6cb9569497c47193ddf12181191590604ee931c1a44386": 1398102,
      "2a21f65021cd9d87b0c2efcbfde69d9db6b35926658331a465f5f258a14c79b2": 1398102,
      "33208611e50726de60d01a8931d0a19d74dccd02baab763164901dd176dd4343": 1398102,
-     "e2375e0ae313806023be9cd9ffcceff31cadcaead63e1cc5552bae0d51e61490": 5592406,
      "ddc295829022edf7ec0df8903c363d16bcbd1d9fdcea5b7f9e9653e45e2d9989": 5592406,
      "2a9f97c3189df8ebfc749bea5442894448612842a098466fa24ac4682804ac92": 5592406,
      "1c5cd4b20051f674a314e48da9a6c7c087d63efb3688484d66d4953de2d7d1ee": 5592406,
@@ -7338,33 +7455,32 @@
      "3ec9228a1dc030e49d5fb10fc17b8c8dea873278a40f325bb35e0a4ebdab11c4": 83480,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
-     "8d66d09a61e714aed7f4d1ef0ce9c36c8fae3213116b2d309f6c5a4688723727": 223896,
      "f2e44c71b7525234421cc773e46c31dca28eeabdd6f92dc709315118053d74ee": 106116,
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 795968
+    "roadGroundResidentBytes": 626001
    },
    {
     "id": "09_12",
     "manifest": "chunks/09_12/world.json",
     "bounds": {
      "min": [
-      -135.1063582015874,
-      52.324931579589844,
-      179.72269468897719
+      -139.0,
+      53.07834243774414,
+      186.44058935098641
      ],
      "max": [
-      -37.0,
-      76.34269714355469,
+      -42.907204576611605,
+      73.2335619506836,
       263.0
      ]
     },
-    "estimatedResidentBytes": 53659362,
-    "glbBytes": 490368,
-    "geometryResidentBytes": 490368,
-    "placements": 66,
-    "triangles": 118678,
+    "estimatedResidentBytes": 53439853,
+    "glbBytes": 262460,
+    "geometryResidentBytes": 262460,
+    "placements": 63,
+    "triangles": 114494,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -7398,28 +7514,28 @@
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968
     },
-    "roadGroundResidentBytes": 903196
+    "roadGroundResidentBytes": 911595
    },
    {
     "id": "10_07",
     "manifest": "chunks/10_07/world.json",
     "bounds": {
      "min": [
-      -39.0,
-      71.74011993408203,
+      -43.0,
+      70.95097351074219,
       -257.0
      ],
      "max": [
-      59.0,
-      82.65109634399414,
-      -200.82538391739484
+      56.25920090650677,
+      84.42413830757141,
+      -194.14069368064915
      ]
     },
-    "estimatedResidentBytes": 80215583,
-    "glbBytes": 422660,
-    "geometryResidentBytes": 422660,
-    "placements": 53,
-    "triangles": 87921,
+    "estimatedResidentBytes": 112911139,
+    "glbBytes": 212140,
+    "geometryResidentBytes": 212140,
+    "placements": 70,
+    "triangles": 114550,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -7428,57 +7544,73 @@
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
-     "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710": 1398102,
-     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
-     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
-     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac": 5592406,
      "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30": 5592406,
      "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec": 5592406,
      "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
      "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
      "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
-     "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
+     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
+     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
+     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
+     "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf": 1398102,
+     "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102,
+     "e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5": 5592406,
+     "232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25": 5592406,
+     "9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b": 5592406,
+     "2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe": 5592406,
+     "3531d4b55264c971906300696f8ce1078ad3c5d6ccf7b9e5d6010e7f9f24debe": 1398102,
+     "e826fbafa98801bf078737858ca7edb94576edc2269c972c8d0d1a03afffd5dd": 1398102,
+     "097b26e1cedded32ab37dbf9373bbcd5fedd0d8cc86e396c195daa0ad23f792d": 1398102,
+     "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102,
      "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
      "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
      "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
+     "677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e": 1398102,
+     "788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a": 1398102,
+     "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102,
      "1977ff0714b29b57bee9a080d3204a815dc8856398c15104b2c09730443b975f": 1398102,
      "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
      "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102
     },
     "sharedMeshResidentBytes": {
-     "0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915": 18684,
+     "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
+     "19fc22ecbce381743dde34d02a82d446afffbae71759e88a59a59612e02501de": 15540,
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
+     "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "2b7dcb862eb37c086c0088aad56b0dd0094c1440a54c85a26a3a63722b5cd2a5": 145484,
-     "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
+     "2c2018a37ddca4b67da63c9a90555c3814c7d6fd298176d031a4d6be6585aa1b": 60456,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
+     "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
+     "c10adb65329b6d962872917c1eff0eeafba40eb0472b0773777e5d4a24dd3f7e": 126132,
+     "c5b8d57d7c41537ac16890ec341b8e2ef62673d7ba6093326ef0a3722d074e2a": 85640,
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288
     },
-    "roadGroundResidentBytes": 828961
+    "roadGroundResidentBytes": 1234091
    },
    {
     "id": "10_08",
     "manifest": "chunks/10_08/world.json",
     "bounds": {
      "min": [
-      -44.14074948722191,
+      -52.46484376750254,
       43.31790542602539,
-      -205.13645377941256
+      -197.0
      ],
      "max": [
-      59.21766847108109,
+      54.88286256230379,
       92.84656091308594,
-      -103.74472347710162
+      -95.99900377904578
      ]
     },
-    "estimatedResidentBytes": 157327413,
-    "glbBytes": 665712,
-    "geometryResidentBytes": 665712,
-    "placements": 89,
-    "triangles": 160998,
+    "estimatedResidentBytes": 157166611,
+    "glbBytes": 404688,
+    "geometryResidentBytes": 404688,
+    "placements": 81,
+    "triangles": 156137,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7541,28 +7673,28 @@
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 158543
+    "roadGroundResidentBytes": 258765
    },
    {
     "id": "10_09",
     "manifest": "chunks/10_09/world.json",
     "bounds": {
      "min": [
-      -44.14074948722191,
+      -53.483113192814244,
       -23.758296966552734,
       -111.80000305175781
      ],
      "max": [
-      67.88129184969651,
+      61.919730938337466,
       90.83713861083984,
-      -10.840118107006774
+      -4.790207444672067
      ]
     },
-    "estimatedResidentBytes": 191169109,
-    "glbBytes": 738328,
-    "geometryResidentBytes": 738328,
-    "placements": 101,
-    "triangles": 209148,
+    "estimatedResidentBytes": 198284834,
+    "glbBytes": 690336,
+    "geometryResidentBytes": 690336,
+    "placements": 112,
+    "triangles": 223598,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7577,6 +7709,8 @@
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
+     "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319": 5592406,
      "10b24c1c2c5c760c9dde64992c2fe3789e63ffc8477a72572ccb70fe2485c568": 1398102,
      "59bc3e705faf7eddec0216fd762ba1fb09c2c363230cbca5c9ea83cdceffd500": 1398102,
      "2c98c009b191d4eb9d6de6d27c577c19fdd393b0d6f8d4bb82fd668143164cd9": 1398102,
@@ -7620,8 +7754,10 @@
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
      "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "3da6cccf42022840b66f74efaac460eb4e4c292bd6bb7874c2b4d7ddfb24b888": 48112,
+     "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "4259520bdf462205ea351c58043dfda6ca66ead13496a3b7bb12bad687fd1956": 112712,
      "4b7556824b273f84d9013dd8121b47933bf48c3eb4b9cf204925123fe8c50918": 118984,
+     "53d23f7cd228ea55d190f4c0e4119aba25b129597820f852d55720343fa21256": 116800,
      "c034acd826b529670bab47a35c9b44fe2edc1e722691e70e3393c8887c61416b": 5396,
      "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
      "cb5f3bcca9fdd1779d759d20d18a9e5451811b6bf8a570f54345302112c9de06": 112280,
@@ -7633,30 +7769,31 @@
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 248749
+    "roadGroundResidentBytes": 272782
    },
    {
     "id": "10_10",
     "manifest": "chunks/10_10/world.json",
     "bounds": {
      "min": [
-      -43.250103147998175,
+      -46.93903139858094,
       42.650001525878906,
-      -11.523609903517631
+      -5.962019804629627
      ],
      "max": [
-      59.0,
+      54.720397738146744,
       115.01067328453064,
-      86.8640240790613
+      98.65333425428162
      ]
     },
-    "estimatedResidentBytes": 198223117,
-    "glbBytes": 662364,
-    "geometryResidentBytes": 662364,
-    "placements": 78,
-    "triangles": 138625,
+    "estimatedResidentBytes": 266021700,
+    "glbBytes": 492348,
+    "geometryResidentBytes": 492348,
+    "placements": 153,
+    "triangles": 251460,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
+     "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
@@ -7689,6 +7826,34 @@
      "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
      "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
      "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
+     "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
+     "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6": 5592406,
+     "9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8": 1398102,
+     "4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac": 1398102,
+     "b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87": 1398102,
+     "883eb8d4f216fe956d4ad8da7a4dd73b9b7ad4d7a2c2543c200fa8202db377e3": 5592406,
+     "533921b1d5e3339d6918b70b88b75cec2e3ef82c8f1b9463cdad5cc618ae8e44": 5592406,
+     "fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03": 5592406,
+     "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319": 5592406,
+     "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
+     "3a1ccf5d4200647c3223fc52d8b6ecf82fddb65440ee0e004d10667f12136912": 1398102,
+     "a083e955b68f9aecf8c73fe43240e2122acb08cb7bf70726741af53273e66adf": 1398102,
+     "96df8262bfe841e68d628584c8260a67da67742df05c990578e86e4caf529b13": 1398102,
+     "492c7cb0564c7973b4b8bc31f1910014b11380225b61577a0171c8ab34138193": 1398102,
+     "f4951dce2b361125d3a67d14d652ff0342c6077134c38a1822b20265a868f2d5": 1398102,
+     "6f528d4c943ca80efafb8373007355ec3c98c32574a8245852277e0825d7934a": 1398102,
+     "32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891": 5592406,
+     "314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607": 5592406,
+     "1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e": 5592406,
+     "45432aa095587b1b1cd588d00c1c625ecafd1e67464b7240b28b4439e4b10388": 1398102,
+     "d0cd57335b0ef4a8c8cf9900ebd923ee1b0766cc454046d86536955c5fb52ff1": 1398102,
+     "23e5da5e071a6e57584e7aca03b0af4bb0b730a8a2dad6694fae92f71cce4ebb": 1398102,
+     "300cb51a12c92527c98f524cd06192ddee9f0fb87c92923ad2bd6b18b2137792": 1398102,
+     "64f8b960c6092059d6f6da696f57ee17c1061d94fbace03240a56fee36cc5953": 1398102,
+     "08997ea414259bdd1caa4c6cc8cc11b67ad9b5c96a7af0158738c6a32b6b5799": 1398102,
+     "8f64cbe81b319ac6d8cbdaa1f34c7c48290e67e886a5f04b94904dede6b35bf9": 1398102,
+     "80d4a60aef2ca6f5e5e2dc22cb1c348cc21089a98a51a0825d5427303756917b": 1398102,
+     "14b9beee487a008762252a540486bcfb5c62bf9905259512adce542d26ffc42d": 1398102,
      "f254ca5f0636bf2515b91b1b495c0422a2ef9ecbd14f6ba67d7d347c634673f3": 5592406,
      "a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1": 5592406,
      "47a0643ce9ae9614da54b1140c1ac1c22b6f9bc8dd6c024d2fe403da30346d0f": 5592406,
@@ -7701,12 +7866,8 @@
      "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
      "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
      "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
-     "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
-     "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102,
-     "9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8": 1398102,
-     "4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac": 1398102,
-     "b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87": 1398102,
+     "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102,
      "677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e": 1398102,
      "788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a": 1398102,
      "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102,
@@ -7718,6 +7879,7 @@
      "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
     },
     "sharedMeshResidentBytes": {
+     "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
      "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
@@ -7726,10 +7888,19 @@
      "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "4b7556824b273f84d9013dd8121b47933bf48c3eb4b9cf204925123fe8c50918": 118984,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
+     "53d23f7cd228ea55d190f4c0e4119aba25b129597820f852d55720343fa21256": 116800,
      "564199892b61e97458075b8746d3835e4226027bc10352b74d5667cabf69f917": 67736,
+     "95aa67d00794800c1358dfb7327f0b194197e202cbd6799e3d3ff8e611531fe3": 62500,
+     "99a34db99ad9b86139ad9009c93cf8fa7f9b6d8e9f42380b40dab7b73a5913af": 73464,
      "a1505519966baae16c6a5efe8667117d622b0f2458252c7845a2f66e767c5204": 100892,
+     "a8c1f02adf9e71d8bf1211a0e81ca42494f962e2fe4299acdab3228577949614": 41208,
+     "a8f853f3caf199fceaff91b14a6648587c2bba552afbc993ac12aca021eeeb30": 97088,
+     "ac444320f09996422cc4456f29e29f29ccbda3f985971cea14ecf015f406b3f8": 42460,
+     "b8858de27ffe1e75ae3d795eadd1a821b32d5bd1eed3fc7913243f6edb86889b": 83716,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
      "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
+     "ce17ec1108c6ade2612551774d4df372a08b96aba908c49c27a1dca9dc451713": 40968,
+     "e58574e9ce80cda927febe5f1b9697836f9811a334320010b91df1b19ed9375b": 58612,
      "eab6772d2811eaca16707c2129ed36c9dfc8e4dc7ee254d9a9375c60ab596e8a": 186336,
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
      "ec7b29d7558477a743d4ad1348f7ecbf0b431c51becc11c85770a85252d614c8": 107348,
@@ -7737,30 +7908,31 @@
      "f7b0453ab7205fae371eeb682747ac3079b2adbf6faae9f02418b7991e3d0a73": 42460,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 181345
+    "roadGroundResidentBytes": 304898
    },
    {
     "id": "10_11",
     "manifest": "chunks/10_11/world.json",
     "bounds": {
      "min": [
-      -39.0,
-      5.1974701461791994,
-      84.55500692512308
+      -49.22582264758509,
+      5.446221351623535,
+      80.91992428157937
      ],
      "max": [
-      59.0,
-      59.543399810791016,
-      181.0
+      53.0,
+      60.26152038574219,
+      187.0
      ]
     },
-    "estimatedResidentBytes": 74351426,
-    "glbBytes": 659800,
-    "geometryResidentBytes": 659800,
-    "placements": 124,
-    "triangles": 207234,
+    "estimatedResidentBytes": 153163679,
+    "glbBytes": 415284,
+    "geometryResidentBytes": 415284,
+    "placements": 154,
+    "triangles": 255603,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
+     "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
@@ -7775,11 +7947,34 @@
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
+     "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
+     "fb600454760af80b06543395ec4677f4d00f77166dc0e975a0bf07634745d0b6": 5592406,
+     "9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8": 1398102,
+     "4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac": 1398102,
+     "b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87": 1398102,
+     "232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25": 5592406,
+     "9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b": 5592406,
+     "2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe": 5592406,
+     "32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891": 5592406,
+     "314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607": 5592406,
+     "1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e": 5592406,
+     "883eb8d4f216fe956d4ad8da7a4dd73b9b7ad4d7a2c2543c200fa8202db377e3": 5592406,
+     "533921b1d5e3339d6918b70b88b75cec2e3ef82c8f1b9463cdad5cc618ae8e44": 5592406,
+     "fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03": 5592406,
+     "bcfea28382c332b8cc360e2c923e64187f38a75bf5e2fa165e15bc268b063319": 5592406,
+     "45432aa095587b1b1cd588d00c1c625ecafd1e67464b7240b28b4439e4b10388": 1398102,
+     "d0cd57335b0ef4a8c8cf9900ebd923ee1b0766cc454046d86536955c5fb52ff1": 1398102,
+     "23e5da5e071a6e57584e7aca03b0af4bb0b730a8a2dad6694fae92f71cce4ebb": 1398102,
+     "8f64cbe81b319ac6d8cbdaa1f34c7c48290e67e886a5f04b94904dede6b35bf9": 1398102,
+     "80d4a60aef2ca6f5e5e2dc22cb1c348cc21089a98a51a0825d5427303756917b": 1398102,
+     "14b9beee487a008762252a540486bcfb5c62bf9905259512adce542d26ffc42d": 1398102,
+     "300cb51a12c92527c98f524cd06192ddee9f0fb87c92923ad2bd6b18b2137792": 1398102,
+     "64f8b960c6092059d6f6da696f57ee17c1061d94fbace03240a56fee36cc5953": 1398102,
+     "08997ea414259bdd1caa4c6cc8cc11b67ad9b5c96a7af0158738c6a32b6b5799": 1398102,
      "e2375e0ae313806023be9cd9ffcceff31cadcaead63e1cc5552bae0d51e61490": 5592406,
      "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
      "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
      "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
-     "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102,
      "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102
@@ -7788,65 +7983,82 @@
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "2b7dcb862eb37c086c0088aad56b0dd0094c1440a54c85a26a3a63722b5cd2a5": 145484,
+     "2c2018a37ddca4b67da63c9a90555c3814c7d6fd298176d031a4d6be6585aa1b": 60456,
+     "3da6cccf42022840b66f74efaac460eb4e4c292bd6bb7874c2b4d7ddfb24b888": 48112,
      "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
+     "53d23f7cd228ea55d190f4c0e4119aba25b129597820f852d55720343fa21256": 116800,
      "8d66d09a61e714aed7f4d1ef0ce9c36c8fae3213116b2d309f6c5a4688723727": 223896,
+     "95aa67d00794800c1358dfb7327f0b194197e202cbd6799e3d3ff8e611531fe3": 62500,
+     "99a34db99ad9b86139ad9009c93cf8fa7f9b6d8e9f42380b40dab7b73a5913af": 73464,
+     "a8c1f02adf9e71d8bf1211a0e81ca42494f962e2fe4299acdab3228577949614": 41208,
+     "ac444320f09996422cc4456f29e29f29ccbda3f985971cea14ecf015f406b3f8": 42460,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
+     "ce17ec1108c6ade2612551774d4df372a08b96aba908c49c27a1dca9dc451713": 40968,
+     "e58574e9ce80cda927febe5f1b9697836f9811a334320010b91df1b19ed9375b": 58612,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
     },
-    "roadGroundResidentBytes": 95532
+    "roadGroundResidentBytes": 226649
    },
    {
     "id": "10_12",
     "manifest": "chunks/10_12/world.json",
     "bounds": {
      "min": [
-      -39.0,
-      5.0896257934570315,
-      181.0
+      -43.00048065700365,
+      35.599693298339844,
+      187.0
      ],
      "max": [
-      59.0,
-      60.92106576538086,
+      25.0,
+      61.830188232421875,
       253.0
      ]
     },
-    "estimatedResidentBytes": 20049490,
-    "glbBytes": 80784,
-    "geometryResidentBytes": 80784,
-    "placements": 0,
-    "triangles": 4644,
+    "estimatedResidentBytes": 25748538,
+    "glbBytes": 41300,
+    "geometryResidentBytes": 41300,
+    "placements": 3,
+    "triangles": 8901,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
-     "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102
+     "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
+     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
+     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
+     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
+     "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102
     },
-    "roadGroundResidentBytes": 307902
+    "sharedMeshResidentBytes": {
+     "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
+     "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020
+    },
+    "roadGroundResidentBytes": 324038
    },
    {
     "id": "11_07",
     "manifest": "chunks/11_07/world.json",
     "bounds": {
      "min": [
-      57.0,
-      70.5099868774414,
+      53.0,
+      69.5472640991211,
       -253.0
      ],
      "max": [
-      123.0,
+      149.0,
       82.509685754776,
-      -202.5856954999755
+      -196.93281350119713
      ]
     },
-    "estimatedResidentBytes": 72237390,
-    "glbBytes": 260568,
-    "geometryResidentBytes": 260568,
-    "placements": 25,
-    "triangles": 33483,
+    "estimatedResidentBytes": 77952632,
+    "glbBytes": 159492,
+    "geometryResidentBytes": 159492,
+    "placements": 43,
+    "triangles": 54758,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
@@ -7854,16 +8066,17 @@
      "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9": 8413526,
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
+     "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
      "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac": 5592406,
      "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30": 5592406,
      "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec": 5592406,
      "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710": 1398102,
-     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
-     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
-     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
      "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
      "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
+     "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
+     "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
+     "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
      "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf": 1398102,
      "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
@@ -7882,28 +8095,29 @@
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
      "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288
-    }
+    },
+    "roadGroundResidentBytes": 223912
    },
    {
     "id": "11_08",
     "manifest": "chunks/11_08/world.json",
     "bounds": {
      "min": [
-      57.0,
+      52.40820042778637,
       -13.318952560424805,
-      -203.40690591473745
+      -197.0
      ],
      "max": [
-      155.0,
-      83.87048669433594,
-      -97.23730162239372
+      150.0,
+      85.5273394165039,
+      -95.85220913044304
      ]
     },
-    "estimatedResidentBytes": 144102236,
-    "glbBytes": 902804,
-    "geometryResidentBytes": 902804,
-    "placements": 90,
-    "triangles": 127371,
+    "estimatedResidentBytes": 290365246,
+    "glbBytes": 613776,
+    "geometryResidentBytes": 613776,
+    "placements": 141,
+    "triangles": 209148,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7913,24 +8127,64 @@
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
+     "8ceb494b4b117ba3372ccb353a22909455be2d5e9e107985401110ff3261bdc4": 5592406,
+     "0124bfa5b5c25908af99e832239ad2804211846a585b225946ec0cd2331d6630": 349526,
+     "1bd5132efaa99527f1873c902c7416430c7a97b31fd90c1dd3c42ea6677226ac": 349526,
      "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710": 1398102,
-     "9dd75e2a34393c84fdd0f07909d16661fe8628cafe0ebc67a04b2a1712604c98": 5592406,
-     "787072f93d842899699e658f5ca799dda1445ea08e298b5f39560c8f86cb11f5": 5592406,
-     "b6b52eca8f1d7dfb283cdfcd3d106c301efc11829d5f7574ad60209480491ed9": 5592406,
      "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
      "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
      "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
-     "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac": 5592406,
-     "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30": 5592406,
-     "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec": 5592406,
      "1999dc148cac92347dd1740e404f25a0d118bf437075e9c32ae393f4638dcb73": 1398102,
      "ff8ec74a0b2d0bfc08b18cac416d6014cfae03f296c8a4edafbbb66765114111": 1398102,
      "4a00bf35248017224ee1f8d08ad4bfd93b186e76c260d5c01bb564bc8c162bab": 1398102,
      "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102,
+     "77006862c9415464a13af69a2c1108e6c4fb7faf072ee147947e98760d552bcf": 1398102,
+     "e08460eef813f67b9110aad5544d1e7529153eac09ccb0f3528058b0ebbca9f5": 5592406,
+     "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac": 5592406,
+     "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30": 5592406,
+     "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec": 5592406,
+     "083137e6d5841e1a37ed7f6b933629229ee4c363382aa6dcdc94403db3604db0": 1398102,
+     "cc8ac0140dca759aff1b684d7524bf5067d3ad7847c2b31ddaa9a85f3d04206c": 1398102,
+     "5601f513a9c3d473981ca0d10cb44ee61315587ff3a756788dce92e9c50f6254": 1398102,
+     "32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891": 5592406,
+     "314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607": 5592406,
+     "1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e": 5592406,
+     "0c0b9387fc9eb154779ffccc10393c9af6b1875b968a06798a3dd9812985f921": 5592406,
+     "bf55f6859ffca9303df79fbd0ffde39b1d6dd9053c74f8def296f1d9faeabf88": 5592406,
+     "2a063024bfa2830dada0042e4711e5251e032336057de01d975e9a68b5bb0420": 5592406,
+     "f6f4048bc970360833817c0c9e76281e908073886cb5e49307966cd5fdd515f6": 1398102,
+     "0654f88d04399ef6ad7e604cc1e61d07ebe4ce6dcbe1cf0c229783fc91751faf": 1398102,
+     "423dbbf97e77b6c85f938de20badd0267e79dff3ef9f5d7bb17fa589b02f0826": 1398102,
+     "727f60dfc8cf8dbaff371f1971e1d53b2c077361e8643a1f2347dd226c198ea0": 5592406,
+     "af70496c76ab68497507e90e0c400274148552df3b40ba30762c7578d1ae3e33": 5592406,
+     "7008e6b2d6245c882f7639cce1f69cbc08d002ee17619550f78b1e932c0d273e": 5592406,
+     "3531d4b55264c971906300696f8ce1078ad3c5d6ccf7b9e5d6010e7f9f24debe": 1398102,
+     "e826fbafa98801bf078737858ca7edb94576edc2269c972c8d0d1a03afffd5dd": 1398102,
+     "097b26e1cedded32ab37dbf9373bbcd5fedd0d8cc86e396c195daa0ad23f792d": 1398102,
+     "8028151c09afa979d1c8e90630d993d761a2b721147cc9d6e46fa811b8064f4d": 1398102,
+     "7ebd0b5e25ead169407e27e52c4f4a6b161aa12be67f8e3277fb6c626916d571": 1398102,
+     "cd2a8334650dbac4db07bed7230ed11fc366a19d963d5a27815193c8a6d8b785": 1398102,
+     "ab74b53725129281bdc33b422b6e59b0120daa1ffb271ae0164cec8d58c9b701": 5592406,
+     "13d0bc52d336408b0c9e902ba751bcca3302ce34b3d7b50d405227d0dcae3e26": 5592406,
+     "a579b6ca7d3052708b4357510835501ee3f33cb918376e48d02ab1af80365e5d": 5592406,
+     "f88e7bea599726af80c247e79da260703df40c64552fe4f1f31e0dc41c996c98": 1398102,
+     "efdc6c7fa066f05a627dbbb60d874ea830267c4fc640b807350567a9c8707ddf": 1398102,
+     "f2f6dc0d9e4684dce667426f1fc0be3224fc4675a6d6c0c019ab003a52639557": 1398102,
+     "05db8d053cd832641014da9d1cf2794ccc417a2a22cc14e40297f51e50f15b8f": 5592406,
+     "3a1ccf5d4200647c3223fc52d8b6ecf82fddb65440ee0e004d10667f12136912": 1398102,
+     "a083e955b68f9aecf8c73fe43240e2122acb08cb7bf70726741af53273e66adf": 1398102,
+     "96df8262bfe841e68d628584c8260a67da67742df05c990578e86e4caf529b13": 1398102,
+     "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102,
+     "232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25": 5592406,
+     "9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b": 5592406,
+     "2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe": 5592406,
      "40ccb117465dca4eee606d3a0aac4e7d8335d4755ab50e165462a70bc3a4179f": 5592406,
      "43a249593f903767aec9ca1011d925c7dfbd92abd4b497999509d3ddc20d6a9b": 5592406,
      "aa291da4bba343d502c66dc47e3cb8bd996a1ee196eec21604108694c505a9ce": 5592406,
+     "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
+     "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
+     "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
      "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
      "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
      "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
@@ -7938,7 +8192,9 @@
      "8dc320422ff3b8d0cd07834513c149b0c98d4690c6c716163ca01a042f408182": 5592406,
      "aeb53d3b047e52e351e7bdde418f58ac054702720abcf73b8387188700f1da28": 5592406,
      "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
-     "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102,
+     "2c3eac0e02b5b692ef1137e82bbab02261d239a52e75e554051f5a46c8d4aafb": 5592406,
+     "657aa9825673dab359b8971984a9b195c6a6455337edff91f51072c6ed870937": 5592406,
+     "2104206d9ac1da809a832eeccff0a4fade97c6d2332cd91416f0837294c52b79": 5592406,
      "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
      "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
      "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
@@ -7954,43 +8210,59 @@
     },
     "sharedMeshResidentBytes": {
      "0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915": 18684,
+     "0f33bec22c2dbf6819dc6147ca3fd49bc7f660155c32b37b54f4d98a29a1cb91": 71608,
      "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
+     "139e0b30b0bb326b9f8f19948fef3aaae59bfdeb386d57687537814aa2fce47e": 81256,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
+     "19fc22ecbce381743dde34d02a82d446afffbae71759e88a59a59612e02501de": 15540,
      "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
      "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "2b7dcb862eb37c086c0088aad56b0dd0094c1440a54c85a26a3a63722b5cd2a5": 145484,
+     "2c2018a37ddca4b67da63c9a90555c3814c7d6fd298176d031a4d6be6585aa1b": 60456,
+     "32cf5fd135ead8312975470f7e06e9a89b6fadee2cb85b5809b448b5e5a0b65b": 144632,
+     "3c76636d653dbd4ca03017f99a7417aa622c0ab80e9365087700ffc7a3f974cf": 84292,
      "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
+     "4259520bdf462205ea351c58043dfda6ca66ead13496a3b7bb12bad687fd1956": 112712,
+     "4c7a7ad6e1d7d1f198dc0846415b0973423f07d2e477a9fc55dbf4eef70c73e3": 165264,
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
+     "5fceb9016947f7fe6038af95e839b10c517e0eee1f7b0d8bdcc79fb9df7b4055": 131936,
      "8dd8b9bd323a6cc5d004f039adf22d0945cac5ede85f8c7f199beaee971acabd": 11816,
+     "99a34db99ad9b86139ad9009c93cf8fa7f9b6d8e9f42380b40dab7b73a5913af": 73464,
+     "b8858de27ffe1e75ae3d795eadd1a821b32d5bd1eed3fc7913243f6edb86889b": 83716,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
-     "eb7049b7d93c5f2ff51dcd91bf2b0a88b533ab45be7e4e736f203853a0be4669": 147288,
+     "c10adb65329b6d962872917c1eff0eeafba40eb0472b0773777e5d4a24dd3f7e": 126132,
+     "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
+     "c5b8d57d7c41537ac16890ec341b8e2ef62673d7ba6093326ef0a3722d074e2a": 85640,
+     "d14ac271f257bff4b53e12ca7d1794de54a1342d299ae9cd5ff6ca8d76bff6fb": 95824,
+     "df80509c4ec9dc3e5fe2066015ed0d1dfe16e91f0f9eb2c387b6a89ed9527855": 69564,
      "ec7b29d7558477a743d4ad1348f7ecbf0b431c51becc11c85770a85252d614c8": 107348,
      "edce29c1cf752bc4cb507078a93f237288cda63a4d913c3532a7e5c95e563da4": 95568,
      "fcc6e32f95989f469cb93d9af45e6fcb2ecbbdfdcfa7abd42b2f5bac9c6858c3": 96640
-    }
+    },
+    "roadGroundResidentBytes": 485806
    },
    {
     "id": "11_09",
     "manifest": "chunks/11_09/world.json",
     "bounds": {
      "min": [
-      54.230986821465194,
-      -11.93967056274414,
-      -113.9170215246213
+      44.217607991612084,
+      -13.83491325378418,
+      -110.85568880225219
      ],
      "max": [
-      159.41953651494825,
-      75.79696984863281,
-      -11.0
+      150.0,
+      81.09321160888672,
+      -5.0
      ]
     },
-    "estimatedResidentBytes": 201946540,
-    "glbBytes": 562116,
-    "geometryResidentBytes": 562116,
+    "estimatedResidentBytes": 212308440,
+    "glbBytes": 394028,
+    "geometryResidentBytes": 394028,
     "placements": 77,
-    "triangles": 203657,
+    "triangles": 200052,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -7999,6 +8271,9 @@
      "8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805": 5592406,
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
+     "8ceb494b4b117ba3372ccb353a22909455be2d5e9e107985401110ff3261bdc4": 5592406,
+     "0124bfa5b5c25908af99e832239ad2804211846a585b225946ec0cd2331d6630": 349526,
+     "1bd5132efaa99527f1873c902c7416430c7a97b31fd90c1dd3c42ea6677226ac": 349526,
      "0acfb239bbcd8ad6f646f68932313432f1320905c59697699c80dc60007e21ac": 5592406,
      "3b8d8e64f24fed9d6ae2f62a1efaf78106c2b6505c75f2d8c421583c86d49c30": 5592406,
      "80bda609649123c2da5b38a15dc03f1a886a0eedd98bf57c275e7938a6c987ec": 5592406,
@@ -8037,9 +8312,13 @@
      "b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87": 1398102,
      "677870cc3dcabd3ac9ae09794e9c12f2ac14cdffa612a0b821c6c54ff88e799e": 1398102,
      "788ff148cd154a390cce6bf4967f7458c4bb5c64dd1a465bf4fe99179fc5511a": 1398102,
-     "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102
+     "952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1": 1398102,
+     "1977ff0714b29b57bee9a080d3204a815dc8856398c15104b2c09730443b975f": 1398102,
+     "479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85": 1398102,
+     "217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9": 1398102
     },
     "sharedMeshResidentBytes": {
+     "226204a0d88b242c4b6699822cb34355d2d53416e600e2fa51fc0546ab7bb4d2": 44224,
      "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "2b7dcb862eb37c086c0088aad56b0dd0094c1440a54c85a26a3a63722b5cd2a5": 145484,
      "3da6cccf42022840b66f74efaac460eb4e4c292bd6bb7874c2b4d7ddfb24b888": 48112,
@@ -8060,21 +8339,21 @@
     "manifest": "chunks/11_10/world.json",
     "bounds": {
      "min": [
-      56.88404953479767,
+      53.0,
       -5.222362011388469,
-      -11.0
+      -5.0
      ],
      "max": [
-      155.52661115836815,
-      107.52766748046875,
-      89.30005920119584
+      153.70407620727215,
+      107.56598992919922,
+      91.96483601257249
      ]
     },
-    "estimatedResidentBytes": 124027626,
-    "glbBytes": 703804,
-    "geometryResidentBytes": 703804,
-    "placements": 39,
-    "triangles": 74162,
+    "estimatedResidentBytes": 142082994,
+    "glbBytes": 443916,
+    "geometryResidentBytes": 443916,
+    "placements": 41,
+    "triangles": 76324,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8092,6 +8371,9 @@
      "ddc295829022edf7ec0df8903c363d16bcbd1d9fdcea5b7f9e9653e45e2d9989": 5592406,
      "2a9f97c3189df8ebfc749bea5442894448612842a098466fa24ac4682804ac92": 5592406,
      "1c5cd4b20051f674a314e48da9a6c7c087d63efb3688484d66d4953de2d7d1ee": 5592406,
+     "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
+     "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
+     "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
      "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
      "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
      "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406,
@@ -8104,6 +8386,7 @@
      "05dfc0f80c4d883e6dac3a56b4ead24142da82488fca00810ec241d22e2dee04": 1398102,
      "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102,
+     "e906511c0dc5202cb3492c7529dbbaa127ef256cd041a47bccddf3621fe5e76e": 1398102,
      "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
      "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
      "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102,
@@ -8115,6 +8398,7 @@
      "ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af": 1398102
     },
     "sharedMeshResidentBytes": {
+     "0f977c675e9cdabda2e008b44d79d0e881750902b5742088452e7ed44bff6be5": 31968,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "286aaae849247b0409b3575c961be4b9f04f6c56ecfafa2cfa16e40f7cf4ab30": 43964,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
@@ -8122,6 +8406,7 @@
      "511c2f11a9c6ddeb365a8900ec5d3b3f6b553642e453945aa7538142230c8d7c": 31884,
      "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
+     "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
      "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
      "cde846ac6bd5c7e3f81d83e69dc398fa815fb4a01f946c5b1d92e5e8a0ba51b8": 20228,
      "edce29c1cf752bc4cb507078a93f237288cda63a4d913c3532a7e5c95e563da4": 95568,
@@ -8134,21 +8419,21 @@
     "manifest": "chunks/11_11/world.json",
     "bounds": {
      "min": [
-      56.25697519597949,
+      53.0,
       -8.364899635314941,
-      85.0
+      89.73364493677192
      ],
      "max": [
-      155.0,
-      43.68802312857267,
-      181.0
+      150.6264936774969,
+      43.786574172069066,
+      183.2903225806449
      ]
     },
-    "estimatedResidentBytes": 93552424,
-    "glbBytes": 380572,
-    "geometryResidentBytes": 380572,
+    "estimatedResidentBytes": 93394076,
+    "glbBytes": 222224,
+    "geometryResidentBytes": 222224,
     "placements": 25,
-    "triangles": 43988,
+    "triangles": 42950,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8183,29 +8468,32 @@
     }
    },
    {
-    "id": "11_12",
-    "manifest": "chunks/11_12/world.json",
+    "id": "12_07",
+    "manifest": "chunks/12_07/world.json",
     "bounds": {
      "min": [
-      57.0,
-      4.802635192871094,
-      181.0
+      149.0,
+      71.09414672851562,
+      -201.0
      ],
      "max": [
-      61.0,
-      5.2435173988342285,
-      183.0
+      177.0,
+      72.11208758544922,
+      -197.0
      ]
     },
-    "estimatedResidentBytes": 11276818,
-    "glbBytes": 4624,
-    "geometryResidentBytes": 4624,
+    "estimatedResidentBytes": 22492768,
+    "glbBytes": 10844,
+    "geometryResidentBytes": 10844,
     "placements": 0,
-    "triangles": 7,
+    "triangles": 83,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
-     "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406
+     "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
+     "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9": 8413526,
+     "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
+     "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102
     }
    },
    {
@@ -8215,19 +8503,19 @@
      "min": [
       126.27252082108015,
       -9.37399959564209,
-      -201.0
+      -197.0
      ],
      "max": [
-      251.0,
+      246.4860915913368,
       72.18735195731563,
       -79.80024809983036
      ]
     },
-    "estimatedResidentBytes": 121714212,
-    "glbBytes": 497432,
-    "geometryResidentBytes": 497432,
-    "placements": 46,
-    "triangles": 78140,
+    "estimatedResidentBytes": 125800426,
+    "glbBytes": 349328,
+    "geometryResidentBytes": 349328,
+    "placements": 47,
+    "triangles": 78252,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8236,10 +8524,10 @@
      "454fdae2b1c2ba75cbd950c262ce76e1d6c16a480284231b3b6ac8c55ed806b9": 8413526,
      "ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5": 1398102,
      "6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7": 1398102,
+     "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710": 1398102,
      "759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9": 1398102,
      "31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981": 1398102,
      "5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c": 1398102,
-     "109f152f2a02abfd9ecf72273c28adf43013acac0c13618d2496b2edfaaa7710": 1398102,
      "ddc295829022edf7ec0df8903c363d16bcbd1d9fdcea5b7f9e9653e45e2d9989": 5592406,
      "2a9f97c3189df8ebfc749bea5442894448612842a098466fa24ac4682804ac92": 5592406,
      "1c5cd4b20051f674a314e48da9a6c7c087d63efb3688484d66d4953de2d7d1ee": 5592406,
@@ -8254,13 +8542,17 @@
      "91eed6a90c01e31ce28591ed2317962602130bec70ad8085569e28eda732f66f": 5592406,
      "0cb8e2a65de7921b79b1320b8a9f9b7a25e47cb2887e83b600bfe9eaa72b3884": 1398102,
      "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
-     "c687c2b7cff2052b1b2aa942cd727b2ee5153b6ae27b06cba31f07988cfb7225": 22369622
+     "c687c2b7cff2052b1b2aa942cd727b2ee5153b6ae27b06cba31f07988cfb7225": 22369622,
+     "a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea": 1398102,
+     "06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6": 1398102,
+     "0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77": 1398102
     },
     "sharedMeshResidentBytes": {
      "0b8e438cb108ee73f023ebaa1ace2ace81916a881f3034b6b394880a277b4915": 18684,
      "18edc61842e11baf523328b61203e5985e2a5d6876582d41ab4a8ddcd3a15c82": 98020,
      "41407fa039f56eed13c89f5f3f5f61b922559231e50b5492b6e4179b000ea845": 32376,
      "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192,
+     "5b287378ae9d0a9fe9a81c7f4aff9d56fc3ad3314d782f2195e88365e40ea936": 40012,
      "b9e3341878bba2b0a9308413ea47be6a7cad46877a1cbdce5187e5cc12f16358": 31968,
      "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
      "c863816fb6b82f658388be1458c1872ae40ab53065490ade7cbf3828fa6832bb": 70772,
@@ -8273,21 +8565,21 @@
     "manifest": "chunks/12_09/world.json",
     "bounds": {
      "min": [
-      153.0,
-      -3.762430191040039,
-      -107.0
+      144.85646446161425,
+      -4.710528671379404,
+      -103.01447010999112
      ],
      "max": [
-      251.0,
-      17.239524322509766,
-      -11.0
+      246.0,
+      14.83311124420166,
+      -5.0
      ]
     },
-    "estimatedResidentBytes": 28513874,
-    "glbBytes": 269112,
-    "geometryResidentBytes": 269112,
-    "placements": 1,
-    "triangles": 11333,
+    "estimatedResidentBytes": 62213838,
+    "glbBytes": 206360,
+    "geometryResidentBytes": 206360,
+    "placements": 4,
+    "triangles": 19128,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8295,10 +8587,18 @@
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
      "3095270c3fb575cf8c57b1a83c0e2ab8cb705d0c9431f4a8f3bf2a1e6b655f5a": 5592406,
      "854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84": 5592406,
-     "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406
+     "102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b": 5592406,
+     "111dbab22406f5f68eb79ac541a889d0e995f60ce12686d208617a7434e1a156": 5592406,
+     "8dc320422ff3b8d0cd07834513c149b0c98d4690c6c716163ca01a042f408182": 5592406,
+     "aeb53d3b047e52e351e7bdde418f58ac054702720abcf73b8387188700f1da28": 5592406,
+     "2c3eac0e02b5b692ef1137e82bbab02261d239a52e75e554051f5a46c8d4aafb": 5592406,
+     "657aa9825673dab359b8971984a9b195c6a6455337edff91f51072c6ed870937": 5592406,
+     "2104206d9ac1da809a832eeccff0a4fade97c6d2332cd91416f0837294c52b79": 5592406
     },
     "sharedMeshResidentBytes": {
-     "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968
+     "4259520bdf462205ea351c58043dfda6ca66ead13496a3b7bb12bad687fd1956": 112712,
+     "c258499fa4f6930ac03139d3c8ac62ef5df7bda9861c3fb7d0e1a10636c135cc": 107968,
+     "edce29c1cf752bc4cb507078a93f237288cda63a4d913c3532a7e5c95e563da4": 95568
     }
    },
    {
@@ -8306,26 +8606,32 @@
     "manifest": "chunks/12_10/world.json",
     "bounds": {
      "min": [
-      153.0,
-      -3.484529495239258,
-      -11.0
+      145.95719086471945,
+      -3.404146909713745,
+      -5.0
      ],
      "max": [
-      227.28571428571422,
-      0.0,
-      85.0
+      223.0,
+      2.893299942882379,
+      91.0
      ]
     },
-    "estimatedResidentBytes": 11468812,
-    "glbBytes": 109236,
-    "geometryResidentBytes": 109236,
-    "placements": 0,
-    "triangles": 3782,
+    "estimatedResidentBytes": 28347158,
+    "glbBytes": 95172,
+    "geometryResidentBytes": 95172,
+    "placements": 1,
+    "triangles": 6452,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
-     "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406
+     "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406,
+     "ccf07de376bca7cc301e19b436211b45461f78c4fa315bc0d0042d1cdd6c2312": 5592406,
+     "4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76": 5592406,
+     "7a4c4a6f46ba3d09f07f5d4c88642599d2ef596b0ff6989fefaa07437d31a83d": 5592406
+    },
+    "sharedMeshResidentBytes": {
+     "41ca56786d45dd72c28d3feccaf8089019cbd23f19fc3f886e43b5c912b76936": 115192
     }
    },
    {
@@ -8333,21 +8639,21 @@
     "manifest": "chunks/12_11/world.json",
     "bounds": {
      "min": [
-      153.0,
-      -2.099468469619751,
-      85.0
+      149.0,
+      -1.3623937368392944,
+      91.0
      ],
      "max": [
-      158.71428571428578,
-      0.0,
-      91.60000000000036
+      154.42857142857133,
+      0.30600001192092896,
+      97.19999999999982
      ]
     },
-    "estimatedResidentBytes": 11366368,
-    "glbBytes": 6792,
-    "geometryResidentBytes": 6792,
+    "estimatedResidentBytes": 11366304,
+    "glbBytes": 6728,
+    "geometryResidentBytes": 6728,
     "placements": 0,
-    "triangles": 18,
+    "triangles": 21,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8360,21 +8666,21 @@
     "manifest": "chunks/13_08/world.json",
     "bounds": {
      "min": [
-      249.0,
+      245.0,
       -3.604020977602829,
-      -191.45454545454504
+      -191.81818181818198
      ],
      "max": [
-      343.0,
-      68.80742645263672,
-      -107.0
+      342.0,
+      68.99016137695313,
+      -101.0
      ]
     },
-    "estimatedResidentBytes": 92077382,
-    "glbBytes": 347664,
-    "geometryResidentBytes": 347664,
-    "placements": 17,
-    "triangles": 32906,
+    "estimatedResidentBytes": 91982874,
+    "glbBytes": 253156,
+    "geometryResidentBytes": 253156,
+    "placements": 19,
+    "triangles": 36885,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
@@ -8426,119 +8732,76 @@
     "manifest": "chunks/13_09/world.json",
     "bounds": {
      "min": [
-      249.0,
-      -3.2732691764831543,
-      -107.0
+      245.0,
+      -3.475346803665161,
+      -101.0
      ],
      "max": [
-      292.33333333333326,
+      288.33333333333326,
       0.0,
-      -43.0
+      -37.0
      ]
     },
-    "estimatedResidentBytes": 11404604,
-    "glbBytes": 45028,
-    "geometryResidentBytes": 45028,
+    "estimatedResidentBytes": 11398208,
+    "glbBytes": 38632,
+    "geometryResidentBytes": 38632,
     "placements": 0,
-    "triangles": 1377,
+    "triangles": 1409,
     "sharedResourceResidentBytes": {
      "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
      "d512e75e38a49aeff6270cb3475898e45a8b6dd95ca2e858fc89741bbd897bac": 87382,
      "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
      "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406
     }
+   },
+   {
+    "id": "14_08",
+    "manifest": "chunks/14_08/world.json",
+    "bounds": {
+     "min": [
+      341.0,
+      64.6695327758789,
+      -183.0
+     ],
+     "max": [
+      343.0,
+      67.17145104980469,
+      -181.0
+     ]
+    },
+    "estimatedResidentBytes": 11276646,
+    "glbBytes": 4452,
+    "geometryResidentBytes": 4452,
+    "placements": 0,
+    "triangles": 4,
+    "sharedResourceResidentBytes": {
+     "4573d835bf96740648677912295983b8056582fe495d78b0ee87267843d05f04": 87382,
+     "1299b4e247c3ed8a7c7ccb1a0269ac7d8e7383333243ed7769df4fecba418ef5": 5592406,
+     "c0cab32e0a988ba833cb4e6ab98f89d5f9c3d7f55ec462e7f6eb52aae7f3b8c0": 5592406
+    }
    }
   ]
- },
- "minimap": {
-  "file": "minimap.webp",
-  "image": "minimap.webp",
-  "bounds": {
-   "min": [
-    -343.0,
-    -23.758296966552734,
-    -263.0
-   ],
-   "max": [
-    343.0,
-    130.8768038330078,
-    263.0
-   ]
-  },
-  "northUp": true,
-  "worldMin": [
-   -343.0,
-   -263.0
-  ],
-  "worldMax": [
-   343.0,
-   263.0
-  ],
-  "imageSize": [
-   686,
-   526
-  ],
-  "pixelsPerMetre": 1,
-  "imageSha256": "00fecdd2f1a46640ea402f8cda4202082212ebe5b0afda6655361508c07f8d27",
-  "renderedFrom": "the package's chunk GLBs (the shared cartography renderer, window by window)",
-  "cartographyRender": {
-   "generator": "eloria-assets/maps/continent-v2/_continent_v2/render_minimap.py",
-   "styleVersion": 4,
-   "chunksSha256": "cba0fa0e2c42d814de447fd45bdbe4a599951bc85358ed2a0eeca2af6ab16626",
-   "neighbourChunksSha256": {
-    "brambleshaw": "2eaba92c5af72f22e33eff52ad3e0e44cba4a58da57034d188790b9b31b6c0a6",
-    "greenlight": "24e538ad7bc70d012d9d3a08a38c693053ae4d216c4b36cde0267ac504ca6e99",
-    "hearthcroft": "e826418eb0e509f9968cd2ac0ccb76b703089fc9dfde62671a2d4dfc72682aca",
-    "landfall": "99e00e54e3082b2c644417ed4e381ff4157365b14d6fca437cb8eda1bbe5d9e0",
-    "ravenhead": "fe1c779d079e8b986e39fe46c2be2cc6415f885d63a295446e49626cda6c0744",
-    "twinbrook": "56108fe35c8ae7133d0845f8d598050823577a268d864dae4f91885ea414e6be"
-   },
-   "chunkReaderVersion": 3,
-   "supersample": 2,
-   "windowMetres": 2048,
-   "waterRGB": [
-    79,
-    150,
-    157
-   ]
-  },
-  "detail": {
-   "worldMin": [
-    -343.0,
-    -263.0
-   ],
-   "worldMax": [
-    343.0,
-    263.0
-   ],
-   "imageSize": [
-    2744,
-    2104
-   ],
-   "pixelsPerMetre": 4,
-   "imageSha256": "20201ce8d2c755dc7c38052aff3ffb6305d617be8cf713ca635b8e9d1332463c",
-   "chunksSha256": "cba0fa0e2c42d814de447fd45bdbe4a599951bc85358ed2a0eeca2af6ab16626",
-   "neighbourChunksSha256": {
-    "brambleshaw": "2eaba92c5af72f22e33eff52ad3e0e44cba4a58da57034d188790b9b31b6c0a6",
-    "greenlight": "24e538ad7bc70d012d9d3a08a38c693053ae4d216c4b36cde0267ac504ca6e99",
-    "hearthcroft": "e826418eb0e509f9968cd2ac0ccb76b703089fc9dfde62671a2d4dfc72682aca",
-    "landfall": "99e00e54e3082b2c644417ed4e381ff4157365b14d6fca437cb8eda1bbe5d9e0",
-    "ravenhead": "fe1c779d079e8b986e39fe46c2be2cc6415f885d63a295446e49626cda6c0744",
-    "twinbrook": "56108fe35c8ae7133d0845f8d598050823577a268d864dae4f91885ea414e6be"
-   },
-   "styleVersion": 4,
-   "supersample": 1,
-   "chunkReaderVersion": 3,
-   "retirementSha256": "b62bdbc7ff3a5a48e263e53a5a342172ffd57f50fc5a8c72e258ad6f188ae1dd",
-   "image": "map-detail.webp",
-   "generator": "eloria-assets/tools/render_region_map_details.py"
-  }
  },
  "externalImagePolicies": {
   "../../../nymara-regions/_continent/shared-assets/0124bfa5b5c25908af99e832239ad2804211846a585b225946ec0cd2331d6630.png": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/0654f88d04399ef6ad7e604cc1e61d07ebe4ce6dcbe1cf0c229783fc91751faf.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/06e9eda767b5d4def54781e2e19b8986f9dbfe870ae4e7f93c04d6f4247edbc6.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/083137e6d5841e1a37ed7f6b933629229ee4c363382aa6dcdc94403db3604db0.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/08997ea414259bdd1caa4c6cc8cc11b67ad9b5c96a7af0158738c6a32b6b5799.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/097b26e1cedded32ab37dbf9373bbcd5fedd0d8cc86e396c195daa0ad23f792d.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/0c0b9387fc9eb154779ffccc10393c9af6b1875b968a06798a3dd9812985f921.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/0d6a4e37e47ad9e4d204bdf7c8d1a1273b056806fa92832548d4fc9b26a09f77.jpg": [
@@ -8547,10 +8810,22 @@
   "../../../nymara-regions/_continent/shared-assets/0d8a52c30fc96c584b2790f06c2f356b2e73d7dafe764125db7a421c58ac2c71.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/0d9d2634a5109144825be5c219ec149f46cf0e2e7b23c5cb12323fa630eb5050.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/102444b3267f4ff14ca08adf1ded3218be575d226566d3548c713c66900f708b.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/10b24c1c2c5c760c9dde64992c2fe3789e63ffc8477a72572ccb70fe2485c568.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/1255b602c7dddcc6e377dbbfcfe0b818e5737b2f53e384a3fcf9533cb2356d2e.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/13d0bc52d336408b0c9e902ba751bcca3302ce34b3d7b50d405227d0dcae3e26.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/14b9beee487a008762252a540486bcfb5c62bf9905259512adce542d26ffc42d.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/15f4ca44d174981510cd96c90d9bbbdf61c791039256e4ee7cb5230d5d862a03.jpg": [
@@ -8583,10 +8858,19 @@
   "../../../nymara-regions/_continent/shared-assets/217165e36379162a6222e9cfc0efa22d9f7e2d68428d92deb58037040ab822f9.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/232a9942ac98ad339c0c4bb59efb3d7aeac2a21ec27da2a75965cb9548007d25.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/23e5da5e071a6e57584e7aca03b0af4bb0b730a8a2dad6694fae92f71cce4ebb.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/24117218e33395056d53066b4a944619207018462e569f4126bb447c6251505d.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/2604f730bf5f84ce7ff3d9126fa771a048f60b99d2805ab4110e9c09b98b3833.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/2a063024bfa2830dada0042e4711e5251e032336057de01d975e9a68b5bb0420.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/2a21f65021cd9d87b0c2efcbfde69d9db6b35926658331a465f5f258a14c79b2.jpg": [
@@ -8598,10 +8882,28 @@
   "../../../nymara-regions/_continent/shared-assets/2c98c009b191d4eb9d6de6d27c577c19fdd393b0d6f8d4bb82fd668143164cd9.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/2e8645897cdadda56360919fe3b7f6e57c9763149cd02d1b5199ce449aedf0fe.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/300cb51a12c92527c98f524cd06192ddee9f0fb87c92923ad2bd6b18b2137792.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/314446ba454655b6f3dced5d54df5136b3391000bcdf5b38080ae7d054d9a607.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/31c20eb5b5a8ab713afa89e4afe5a76d98133313f80032cf75e9c57622a7f981.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/32ccbcb3a120e391937c219215382b843096288cac6de1f5ff82856f7232f891.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/33208611e50726de60d01a8931d0a19d74dccd02baab763164901dd176dd4343.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/3531d4b55264c971906300696f8ce1078ad3c5d6ccf7b9e5d6010e7f9f24debe.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/3a1ccf5d4200647c3223fc52d8b6ecf82fddb65440ee0e004d10667f12136912.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/3c43eb8ac52f16230e43621b9a95eb709fa23b4c5f0f784c7270e609b142b37e.jpg": [
@@ -8613,7 +8915,16 @@
   "../../../nymara-regions/_continent/shared-assets/3d2e5b513888952ea8fbeb43006293111721bf9d0f8d1f6ba010ee8adc993488.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/3e440c4bbe192c2a3e5e6f9eccf4480738373b7f0d256a040947a83e9286f375.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/423dbbf97e77b6c85f938de20badd0267e79dff3ef9f5d7bb17fa589b02f0826.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/43a249593f903767aec9ca1011d925c7dfbd92abd4b497999509d3ddc20d6a9b.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/45432aa095587b1b1cd588d00c1c625ecafd1e67464b7240b28b4439e4b10388.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/479cdfd09ea478cb6dc31be06299f35c94b53441a4253725827a71bfd3808f85.jpg": [
@@ -8625,10 +8936,19 @@
   "../../../nymara-regions/_continent/shared-assets/48ab14d6fae0b71e0b8897d32d2821eb510919bd0225a34e02777b819fab06f1.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/492c7cb0564c7973b4b8bc31f1910014b11380225b61577a0171c8ab34138193.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/4bd6cd244d18ad3d993ad3135b684b14b5a01fe3ead55305623599bcfbf9fb76.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/4f13db21eb4a357bbe26ebccfcd7fd4e4055374d3970f541cf89e9caa2865bac.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/533921b1d5e3339d6918b70b88b75cec2e3ef82c8f1b9463cdad5cc618ae8e44.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/5601f513a9c3d473981ca0d10cb44ee61315587ff3a756788dce92e9c50f6254.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/59bc3e705faf7eddec0216fd762ba1fb09c2c363230cbca5c9ea83cdceffd500.jpg": [
@@ -8637,7 +8957,13 @@
   "../../../nymara-regions/_continent/shared-assets/5eb070177604458b13bb1fc7baaa751022ec495bfe71546a9bfc95a6ab89759c.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/610c64f5a20dbdaf6e0d28c0dfc22372b2365660da34cf97fc8ff43b9c0ac530.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/615bb7d193fe5231fb6cb9569497c47193ddf12181191590604ee931c1a44386.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/64f8b960c6092059d6f6da696f57ee17c1061d94fbace03240a56fee36cc5953.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/657aa9825673dab359b8971984a9b195c6a6455337edff91f51072c6ed870937.jpg": [
@@ -8655,7 +8981,13 @@
   "../../../nymara-regions/_continent/shared-assets/6ebd390dd8d1694b88f8fc0654471317b6c31c4839fca038c879db059fcd4cb7.png": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/6f528d4c943ca80efafb8373007355ec3c98c32574a8245852277e0825d7934a.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/6fb6318c4c2c6196bea83d14de81032d14d8c6b1deee542d86a3afcd98b3400c.png": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/7008e6b2d6245c882f7639cce1f69cbc08d002ee17619550f78b1e932c0d273e.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/71c16d61028d81e7fe8676f7410f7cfffc9ce0c41baec41d38ff7ad9d1ae43ac.png": [
@@ -8665,6 +8997,9 @@
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/71d7dd0b736b117da5fac3e9f4ccb78a92fa225ec9f36e4b8cb16ff0f52fe119.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/727f60dfc8cf8dbaff371f1971e1d53b2c077361e8643a1f2347dd226c198ea0.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/759e934b5558c9de47a1a7f9bde94faa8e596d7b5c978daea41707a8d63d17b9.jpg": [
@@ -8682,16 +9017,31 @@
   "../../../nymara-regions/_continent/shared-assets/7d0fffdd91c4ab64ad09eb5e38a1ebf88949c4effa3ac81bf8894341560dbb23.png": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/7ebd0b5e25ead169407e27e52c4f4a6b161aa12be67f8e3277fb6c626916d571.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/8028151c09afa979d1c8e90630d993d761a2b721147cc9d6e46fa811b8064f4d.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/80d4a60aef2ca6f5e5e2dc22cb1c348cc21089a98a51a0825d5427303756917b.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/843382be4eda772daf6b622d49d8f700605171c95c22fdeddc1d4512134dab68.png": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/854f20e314f3844adcd4044ed96c0fa158af6348c0dbd6d1131aa3abac118b84.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/883eb8d4f216fe956d4ad8da7a4dd73b9b7ad4d7a2c2543c200fa8202db377e3.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/8d151b32044978bf84083d557696ee7e97c3ef575d3071e7d48d3896fa47b805.png": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/8dc320422ff3b8d0cd07834513c149b0c98d4690c6c716163ca01a042f408182.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/8f64cbe81b319ac6d8cbdaa1f34c7c48290e67e886a5f04b94904dede6b35bf9.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a.png": [
@@ -8703,6 +9053,9 @@
   "../../../nymara-regions/_continent/shared-assets/952c626d092dd5f7f54c9904a1cf8ab77fd2c88b8c61b1b3095c007c682f01b1.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/96df8262bfe841e68d628584c8260a67da67742df05c990578e86e4caf529b13.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/97e1d68e87e779da8615cdd3d401affa24f36da95ba2038f89783a806da0222d.png": [
    "../../_continent_v2/shared-assets"
   ],
@@ -8712,10 +9065,16 @@
   "../../../nymara-regions/_continent/shared-assets/98b20584ae5daef8c9dbf8be688a8b170d884ed17af19269bf0cc75ae648af3a.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/9b35e2a7c6dc54ba49c34ea4b6ecac7459d3f76a3ef68dd8b592aad2cbb9496b.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/9bc0030898086b8dbd8ef21aa658c75ac9d2ade54818d243bcaeb71121f7cdd8.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/9e85c65817c3c88dc4d1ea5e563156d1ab9abb37b8200972c6cbc4ac56f60250.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/a083e955b68f9aecf8c73fe43240e2122acb08cb7bf70726741af53273e66adf.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/a12f3bdd2cc89c0da7e908fb9490c7afd1fee90d6aa2660305e67ccf1f7322f1.jpg": [
@@ -8725,6 +9084,9 @@
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/a277779f4b7799551068f208e6b12d0f843ecb24aab4b213ad709d70cf37dc9e.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/a579b6ca7d3052708b4357510835501ee3f33cb918376e48d02ab1af80365e5d.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/a7440b095ffec66f14c558fe8a700d13209e1148aa357e1758015bc08ebba6ea.jpg": [
@@ -8742,10 +9104,16 @@
   "../../../nymara-regions/_continent/shared-assets/ab59855a4121a56093cf56b41b5461fd7cfa365951edab16f3204be26c52c09b.png": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/ab74b53725129281bdc33b422b6e59b0120daa1ffb271ae0164cec8d58c9b701.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/ac2d99b51b095a27e7fcb53184448a494a684fc4598b92083fc77b8065640832.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/aeb53d3b047e52e351e7bdde418f58ac054702720abcf73b8387188700f1da28.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/af70496c76ab68497507e90e0c400274148552df3b40ba30762c7578d1ae3e33.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/b9c1170d2fb67fd73fc8617c0c617b3a410af82ea069418214ed0b5117bb7c87.jpg": [
@@ -8754,10 +9122,22 @@
   "../../../nymara-regions/_continent/shared-assets/bac5e9f11382e86b67c382664979ee024110d05031c0564736973fab867b854f.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/bf55f6859ffca9303df79fbd0ffde39b1d6dd9053c74f8def296f1d9faeabf88.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/cbf355ebcd143f751e4d3315034ef15f4467d1bbbf64030efc6114da8c5992d2.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/cc8ac0140dca759aff1b684d7524bf5067d3ad7847c2b31ddaa9a85f3d04206c.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/cd2a8334650dbac4db07bed7230ed11fc366a19d963d5a27815193c8a6d8b785.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/ce26722ce5699a7886144552229c8dacf4fed682cb0417e29ca0d2228afe90b2.png": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/d0cd57335b0ef4a8c8cf9900ebd923ee1b0766cc454046d86536955c5fb52ff1.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/d3d24d9ba4a801491a69b9a9cc814ea89234cfffc869b82acf7dd8abd92ff5f6.jpg": [
@@ -8775,6 +9155,9 @@
   "../../../nymara-regions/_continent/shared-assets/e756622340edb55cfaed2dcb9a246798ea95d930adad68b0958d3cdc81558ec1.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/e826fbafa98801bf078737858ca7edb94576edc2269c972c8d0d1a03afffd5dd.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/ea239b8c8f86d900f3a82d2b5665d73b8e1b955657626987be7ef40320ffbab5.png": [
    "../../_continent_v2/shared-assets"
   ],
@@ -8784,14 +9167,116 @@
   "../../../nymara-regions/_continent/shared-assets/ee22bf5aefc13f47f20dffda95c333f9bf477a53e675e0209d5f27f7b9bed1af.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/efdc6c7fa066f05a627dbbb60d874ea830267c4fc640b807350567a9c8707ddf.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/f2c8d6293c8b860473c61280ac141937bf74f246d00301047cab09fe5e2aae3c.png": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/f2f6dc0d9e4684dce667426f1fc0be3224fc4675a6d6c0c019ab003a52639557.jpg": [
    "../../_continent_v2/shared-assets"
   ],
   "../../../nymara-regions/_continent/shared-assets/f3cfaee41daa0117762fb896c40dcc76237942ba9214be1d73176f8e6a17a894.jpg": [
    "../../_continent_v2/shared-assets"
   ],
+  "../../../nymara-regions/_continent/shared-assets/f4951dce2b361125d3a67d14d652ff0342c6077134c38a1822b20265a868f2d5.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/f6f4048bc970360833817c0c9e76281e908073886cb5e49307966cd5fdd515f6.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/f88e7bea599726af80c247e79da260703df40c64552fe4f1f31e0dc41c996c98.jpg": [
+   "../../_continent_v2/shared-assets"
+  ],
   "../../../nymara-regions/_continent/shared-assets/fdb0dadb8acffab5ade5164c3bd9dff76ffdc36c6912b783a4118a1906a7ef47.jpg": [
    "../../_continent_v2/shared-assets"
+  ],
+  "../../../nymara-regions/_continent/shared-assets/fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03.jpg": [
+   "../../_continent_v2/shared-assets"
   ]
+ },
+ "minimap": {
+  "file": "minimap.webp",
+  "image": "minimap.webp",
+  "bounds": {
+   "min": [
+    -343.0,
+    -23.758296966552734,
+    -263.0
+   ],
+   "max": [
+    343.0,
+    130.8768038330078,
+    263.0
+   ]
+  },
+  "northUp": true,
+  "worldMin": [
+   -343.0,
+   -263.0
+  ],
+  "worldMax": [
+   343.0,
+   263.0
+  ],
+  "imageSize": [
+   686,
+   526
+  ],
+  "pixelsPerMetre": 1,
+  "imageSha256": "f9bab34e06a0fdeda4547c178229e82e32272f3101a04ac04a7841a0dc5d622a",
+  "renderedFrom": "the package's chunk GLBs (the shared cartography renderer, window by window)",
+  "cartographyRender": {
+   "generator": "eloria-assets/maps/continent-v2/_continent_v2/render_minimap.py",
+   "styleVersion": 4,
+   "chunksSha256": "dae95d5eb0826d20b6626ce81ab6d86d99709083824ba9c39ee40b25b01f6192",
+   "neighbourChunksSha256": {
+    "brambleshaw": "ba6be8c78782c936db99af1db8d8da528bd3bfce5c4b2a6317537ac6848102e9",
+    "greenlight": "8780b869d2c64875b2bd0534c4550bd10070befc89b5cae572954477cc72257f",
+    "hearthcroft": "781ac7ae439c4abb69d28e266f5f587dccc6000ed30e1ef12ec5486e0b68ce88",
+    "landfall": "98ec26dc08a2e838b2f6f6413e9e341e232187e2f7712d5a27aa0122653a9e3c",
+    "ravenhead": "0433855df60e8f7ae4d7b58dd4091c50257c251634d1b44cf1e8aec73905dbf1",
+    "twinbrook": "5f6564f65ff6cc4403322a500a6919e4af5029e0f55d832b0f7aa88e7cc05e88"
+   },
+   "chunkReaderVersion": 3,
+   "supersample": 2,
+   "windowMetres": 2048,
+   "waterRGB": [
+    79,
+    150,
+    157
+   ]
+  },
+  "detail": {
+   "worldMin": [
+    -343.0,
+    -263.0
+   ],
+   "worldMax": [
+    343.0,
+    263.0
+   ],
+   "imageSize": [
+    2744,
+    2104
+   ],
+   "pixelsPerMetre": 4,
+   "imageSha256": "f31040e034273532a7dcab36ece4ea59da3684ce1f6f1a001415145feca99c96",
+   "chunksSha256": "dae95d5eb0826d20b6626ce81ab6d86d99709083824ba9c39ee40b25b01f6192",
+   "neighbourChunksSha256": {
+    "brambleshaw": "ba6be8c78782c936db99af1db8d8da528bd3bfce5c4b2a6317537ac6848102e9",
+    "greenlight": "8780b869d2c64875b2bd0534c4550bd10070befc89b5cae572954477cc72257f",
+    "hearthcroft": "781ac7ae439c4abb69d28e266f5f587dccc6000ed30e1ef12ec5486e0b68ce88",
+    "landfall": "98ec26dc08a2e838b2f6f6413e9e341e232187e2f7712d5a27aa0122653a9e3c",
+    "ravenhead": "0433855df60e8f7ae4d7b58dd4091c50257c251634d1b44cf1e8aec73905dbf1",
+    "twinbrook": "5f6564f65ff6cc4403322a500a6919e4af5029e0f55d832b0f7aa88e7cc05e88"
+   },
+   "styleVersion": 4,
+   "supersample": 1,
+   "chunkReaderVersion": 3,
+   "retirementSha256": "2afed9a901c62ab5ba147eac7079d2eff4f88eb972b6b42f5b2801b1ec2125f7",
+   "image": "map-detail.webp",
+   "generator": "eloria-assets/tools/render_region_map_details.py"
+  }
  }
 }

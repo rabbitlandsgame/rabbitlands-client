@@ -1,6 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "assetVersion": "1.0.0",
+  "groundShade": {
+    "sha256": "37ab5d6182843b07a36862bd696056b3ad40a4a58d241dfa270020067e43aa16",
+    "size": [
+      1924,
+      1300
+    ],
+    "origin": [
+      1419.0,
+      6631.0
+    ],
+    "extent": [
+      962.0,
+      650.0
+    ]
+  },
+  "seaBed": {
+    "sha256": "dfbfb7842aac8d7e39b08e5540eb0f434211bd66a408a2a44b65b43db9c6bfa1",
+    "size": [
+      482,
+      326
+    ],
+    "channels": 2,
+    "origin": [
+      1418.0,
+      6630.0
+    ],
+    "extent": [
+      964.0,
+      652.0
+    ]
+  },
   "asset": {
     "id": "hearthcroft__chunk_10_11",
     "name": "Hearthcroft",
@@ -19,13 +50,13 @@
     "bounds": {
       "min": [
         3.0,
-        75.74156518554688,
+        75.78595733642578,
         87.0
       ],
       "max": [
         57.0,
         82.34474205555978,
-        185.0
+        184.4768425075569
       ]
     },
     "playableBounds": {
@@ -181,15 +212,17 @@
         0.92,
         0.76
       ],
-      "energy": 1.1
+      "energy": 1.3,
+      "shadowOpacity": 0.9
     },
     "ambient": {
       "color": [
-        0.6,
-        0.67,
-        0.72
+        0.5,
+        0.62,
+        0.89
       ],
-      "energy": 0.6
+      "energy": 0.6,
+      "skyContribution": 0.5
     },
     "saturation": 1.2,
     "fog": {
@@ -505,8 +538,8 @@
   ],
   "provenance": {
     "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_client.py",
-    "snapshotSha256": "b858a5109ade85d6fcb21c534299369720e31c34affb146bc1e86020603321d7",
-    "sceneSha256": "38ace952155edfa89ea5031fb47ac657d3f1367ecf71626bb50e5f978612f6a9"
+    "snapshotSha256": "7979e3bb00207239bc853a0ca79683b449d89470462e9233a90c445646ac31a6",
+    "sceneSha256": "fe7a831673ab78b173380d934878216bd429fe4e819232ccc797f5bc28a66383"
   },
   "externalResources": {
     "../../../../../nymara-regions/_continent/shared-assets/82d1c12c39265377e12557818d50f741d35f6400df9e472a8854177a169af8ca.jpg": "82d1c12c39265377e12557818d50f741d35f6400df9e472a8854177a169af8ca",
@@ -540,17 +573,17 @@
   "bounds": {
     "min": [
       3.0,
-      75.74156518554688,
+      75.78595733642578,
       87.0
     ],
     "max": [
       57.0,
       82.34474205555978,
-      185.0
+      184.4768425075569
     ]
   },
   "performance": {
-    "glbBytes": 363404,
+    "glbBytes": 186700,
     "nodes": 331,
     "meshes": 6,
     "externalResources": {
@@ -611,8 +644,8 @@
       "5dc012891e1312b2cdde87f0d423bb0b1160ae2da73f1f3508fec4b0b2f57e6e": 1398102,
       "499b97f48372ee8826549fc6f8e38aee2cffbc373710461b942448149c865d7e": 1398102
     },
-    "roadGroundResidentBytes": 277553,
-    "roadGroundStoredBytes": 77105
+    "roadGroundResidentBytes": 278308,
+    "roadGroundStoredBytes": 77711
   },
   "biomeBlend": null,
   "objectMaterialOverrides": {
@@ -633,7 +666,7 @@
   "roadGround": {
     "schema": "rabbitlands-road-terrain-blend-v1",
     "metadata": "roads.json",
-    "sha256": "7dd1785399d06b4fa79c664205ee9e6dc0257c256a35cbedb2454cc4585eff10",
+    "sha256": "ee019dba6b943a063b353b601cc43e177398e4f60a37c1635a862d28ba473afc",
     "pixelsPerMetre": 4
   },
   "externalImagePolicies": {
