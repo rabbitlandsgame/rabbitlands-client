@@ -448,13 +448,15 @@ func _match_floats(now: int) -> void:
 
 func _update_visit() -> void:
 	banner_visit.hide()
-	if _banner_short or _app == null or not _app.rumour_link.get("enabled", false):
+	if _single_line or _app == null or not _app.rumour_link.get("enabled", false):
 		return
 	var people: Array = _app.quest_visits.get(banner_title.text, [])
 	if people.is_empty():
 		return
 	var who := str(people[0].who) if people.size() == 1 else "%d people" % people.size()
-	banner_visit.text = "Quests → Completed  ·  Revisit " + who
+	banner_visit.add_theme_font_size_override("font_size", 12 if _banner_short else 13)
+	var path := "Completed" if _banner_short else "Quests → Completed"
+	banner_visit.text = path + "  ·  Revisit " + who
 	banner_visit.show()
 
 func _live_notices() -> Array[Node]:

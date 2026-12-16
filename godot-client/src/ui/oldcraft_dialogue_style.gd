@@ -4,6 +4,15 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const Choices := preload("res://src/ui/quest_choice_comparison.gd")
 ## The longest quest title the line above the speaker shows whole.
 const KICKER_TITLE_LENGTH := 44
+
+# The dialogue protocol reserves these rows inside an ordinary NPC menu.
+# A response is a report only in the advance block. Its words are free text.
+const QUEST_BOARD := 2190
+const QUEST_OFFER_BASE := 2200
+const QUEST_ADVANCE_BASE := 2280
+const QUEST_ABOUT_BASE := 2320
+const QUEST_BLOCK_END := 2400
+enum ReplyMark { NONE, RUMOUR, REPORT }
 ## Event-driven fantasy styling for the one NPC dialogue window.
 ##
 ## One parchment surface carries the speaker, copy and compact response rows.
@@ -195,28 +204,25 @@ static func layout_content(main: Control) -> void:
 	var body := main.get_node_or_null("%DialogueText") as RichTextLabel
 	var options_scroll := main.get_node_or_null("%DialogueOptionsScroll") as ScrollContainer
 	var options := main.get_node_or_null("%DialogueOptions") as VBoxContainer
-	if panel == null:
+	if panel == null or body == null or options_scroll == null or options == null:
 		return
-	var room := maxf(1.0, panel.size.y - 132.0)
-	var compare := main.get_node_or_null("%CompareQuestSkills") as Button
-	if compare != null and compare.visible:
-		room -= 20.0
-		var training := main.get_node("%DialogueTraining") as Label
-		if training.visible:
-			room = maxf(1.0, room - training.get_combined_minimum_size().y - 6.0)
-		var lessons := main.get_node("%DialogueLessons") as HBoxContainer
-		if lessons.visible:
-			room = maxf(1.0, room - lessons.get_combined_minimum_size().y - 6.0)
-	if body != null:
-		body.custom_minimum_size.y = minf(80.0, room * 0.3)
-	if options_scroll != null and options != null:
-		# Let longer lists use the space below a short speech. Keep a
-		# scrollable reading area even with the skill comparison expanded.
-		var budget := room * 0.45
-		if body != null and panel.size.y >= 500.0 and main.get_window().size.y >= 600:
-			budget = maxf(budget, room - maxf(room * 0.30, body.get_content_height() + 10.0))
-		options_scroll.size_flags_vertical = Control.SIZE_FILL
-		options_scroll.custom_minimum_size.y = minf(options.get_combined_minimum_size().y, budget)
+	# Split only the space left by the visible header, lessons and footer.
+	# At 150% a three-line question, both answers and the exit can just fit.
+	var column := body.get_parent() as VBoxContainer
+	var gap := column.get_theme_constant("separation")
+	var room := panel.size.y - panel.get_theme_stylebox("panel").get_minimum_size().y - gap
+	for row: Control in column.get_children():
+		if row.visible and row != body and row != options_scroll:
+			room -= row.get_combined_minimum_size().y + gap
+	room = maxf(1.0, room)
+	body.custom_minimum_size.y = minf(80.0, room * 0.3)
+	# Both halves still scroll independently for long exchanges and small screens.
+	var budget := room * 0.45
+	if main.get_window().size.y >= 600:
+		var page := body.get_content_height() + body.get_theme_stylebox("normal").get_minimum_size().y + 2.0
+		budget = maxf(budget, room - maxf(body.custom_minimum_size.y, page))
+	options_scroll.size_flags_vertical = Control.SIZE_FILL
+	options_scroll.custom_minimum_size.y = minf(options.get_combined_minimum_size().y, budget)
 
 
 ## `quest_title` is the quest's own name when the client knows it. The
@@ -264,11 +270,25 @@ static func sync_visibility(main: Control, visible: bool) -> void:
 		backdrop.visible = visible
 
 
-static func option_label(label: String, quest: bool, marked := false) -> String:
-	return (MapMarker3D.RUMOUR_SYMBOL + "  " if marked else "◆  " if quest else "›  ") + label
+static func prepare_reply(button: Button, option: Dictionary, index: int,
+		quest: bool, marked: bool) -> void:
+	var response := int(option.get("response_id", -1))
+	var mark := ReplyMark.NONE
+	if marked:
+		mark = ReplyMark.RUMOUR
+	elif not quest and response >= QUEST_ADVANCE_BASE and response < QUEST_ABOUT_BASE:
+		mark = ReplyMark.REPORT
+	var work := quest or response == QUEST_BOARD or (response >= QUEST_OFFER_BASE and response < QUEST_BLOCK_END)
+	var glyph := "◆" if work else "›"
+	if mark == ReplyMark.RUMOUR:
+		glyph = MapMarker3D.RUMOUR_SYMBOL
+	elif mark == ReplyMark.REPORT:
+		glyph = "!"
+	button.text = glyph + "  " + str(option.get("label", "Continue"))
+	style_option(button, work, index, mark)
 
 
-static func style_option(button: Button, quest: bool, index: int, marked := false) -> void:
+static func style_option(button: Button, quest: bool, index: int, mark := ReplyMark.NONE) -> void:
 	if button == null:
 		return
 	var primary := quest and index == 0
@@ -279,9 +299,13 @@ static func style_option(button: Button, quest: bool, index: int, marked := fals
 		Color(0.72, 0.48, 0.16, 1.0), 2, 4, 5.0)
 	for box: StyleBoxFlat in [normal, hover, pressed]:
 		box.border_blend = true
-		if marked:
+		if mark == ReplyMark.RUMOUR:
 			box.bg_color = Color("153e3a" if box == normal else "235853")
 			box.border_color = MapMarker3D.RUMOUR_COLOUR
+			box.border_width_left = 4
+		elif mark == ReplyMark.REPORT:
+			box.bg_color = Color("392719" if box == normal else "553818")
+			box.border_color = MapMarker3D.MARKER_COLOUR
 			box.border_width_left = 4
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)

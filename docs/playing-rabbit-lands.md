@@ -124,6 +124,12 @@ Click a nearby person with a quest or a marked question to walk up and
 talk. A new movement order cancels the conversation. You still choose
 what to say when you arrive.
 
+In a conversation, look for the gold **!** when you have news to share.
+The first line of a report might mention a clue you found or something
+you made. A diamond marks other quest replies. A turquoise star marks
+the offer or follow-up you came to hear. If several stories lead to
+the same person, track the one you want and talk to them again.
+
 Click the turquoise star, a gold **!** or its name on either map to
 walk there. Hold **Shift** as you click to run. If the marker points
 to a building, check the name under **Markers** and use the door when

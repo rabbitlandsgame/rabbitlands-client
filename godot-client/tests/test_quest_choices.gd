@@ -148,5 +148,22 @@ func _run() -> void:
 	await _settle()
 	_check(main._training.selected == "harvesting" and main._training.is_visible_in_tree(),
 		"Opening the first lesson works independently of the previous selection.")
+	# Large type in a desktop window. The player can back out after seeing
+	# both lessons without scrolling past blank space under the question.
+	main.stats_panel.hide()
+	root.size = Vector2i(1280, 720)
+	main._on_ui_scale_changed(1.5)
+	await _settle()
+	_open([one, two])
+	app.npc_dialogue.text = ("The book asks for a name and a calling. Both should be things she can grow into. "
+		+ "What shall I put down? She is listening, by the way. She has been sitting on my pen since you came in.")
+	app.call("_on_packet", MSG.ELORIA_LANTERN_STATE, _wire([one,two], gates))
+	await _settle()
+	button.button_pressed = true
+	await _settle()
+	var speech := main.get_node("%DialogueText") as RichTextLabel
+	_check(lessons.is_visible_in_tree() and speech.size.y >= speech.get_content_height()
+		and scroll.get_global_rect().encloses(choices.get_child(2).get_global_rect()),
+		"the full three-line question and the exit fit at 150%% with two lessons")
 	print("Quest comparisons: %d checks, %d failures." % [checks, failures])
 	quit(1 if failures else 0)

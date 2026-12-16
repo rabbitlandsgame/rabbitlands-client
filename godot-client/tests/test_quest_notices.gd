@@ -350,6 +350,17 @@ func _banner() -> void:
 	_expect(canvas.y < 500.0 and Rect2(Vector2.ZERO, canvas).encloses(rect) and rect.end.y <= 140.0,
 		"at 150%% interface scale it fits inside and keeps to the top: %s in %s" % [rect, canvas])
 	notices.clear()
+	app.quest_visits["The Smallest Signature"] = [{"who":"Hemmen"}]
+	app.rumour_link = {"enabled":true}
+	notices.show_completion({"title":"The Smallest Signature", "rewards":[
+		"400 Crafting experience", "1,200 Overall experience", "200 Gold Coins", "2 Bread"]})
+	await _frames()
+	_expect(notices.banner_visit.visible and notices.banner_visit.text == "Completed  ·  Revisit Hemmen"
+		and notices.reward_lines().size() == 4 and notices.banner.get_global_rect().end.y < canvas.y * 0.5,
+		"the short multi-line receipt keeps the visit and all four rewards")
+	app.quest_visits.clear()
+	app.rumour_link = {}
+	notices.clear()
 	# 800x600 at the same scale is 853x640: room for the tall one, inside.
 	root.size = Vector2i(800, 600)
 	await _frames()

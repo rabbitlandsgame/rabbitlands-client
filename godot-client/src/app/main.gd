@@ -19929,9 +19929,7 @@ func _sync_dialogue() -> void:
 		var quest_reply: bool = is_quest or (option.get("response_id") == QuestWalk.HELP_ODO
 			and int(option.get("actor_id", -1)) >= 0 and lantern_guide.landing_offer()
 			and QuestWalk.landing_contact() == option.actor_id)
-		button.text = OldcraftDialogueStyleScript.option_label(
-			str(option.get("label", "Continue")), quest_reply, marked)
-		OldcraftDialogueStyleScript.style_option(button, quest_reply, option_index, marked)
+		OldcraftDialogueStyleScript.prepare_reply(button, option, option_index, quest_reply, marked)
 		button.pressed.connect(_on_dialogue_option.bind(
 			int(option.get("actor_id", -1)), int(option.get("response_id", -1))))
 		dialogue_options.add_child(button)
