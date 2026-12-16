@@ -171,7 +171,7 @@ static func look_surfaces(root: Node) -> int:
 static func _looks(material: Material) -> bool:
 	if material == null:
 		return false
-	if material.has_meta(LookProfile.SOURCE_META):
+	if material.has_meta(LookProfile.SOURCE_META) or material.has_meta(InteriorLight.OVERRIDE):
 		return true
 	var shader_material := material as ShaderMaterial
 	if shader_material == null:

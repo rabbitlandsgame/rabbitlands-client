@@ -5,6 +5,8 @@ extends RefCounted
 ## offsets come from tools/bake_interior_light.py in the same local frame.
 
 const Field := preload("res://src/world/look/ground_shade.gd")
+const WATER := preload("res://src/world/cenote_water.gdshader")
+const SHAFT := preload("res://src/world/daylight_shaft.gdshader")
 const MAPS := ["landfall_town", "landfall_insides"]
 const ATLAS := &"look_interior_light"
 const OVERRIDE := &"look_interior_override"
@@ -62,17 +64,29 @@ static func paint(root: Node, map_id: String) -> int:
 	var scale := Vector3(bounds.z, 1.0, bounds.w)
 	var walls: Texture2D
 	var count := 0
-	for node: Node in root.find_children("*" if town else "Walk_*", "MeshInstance3D", true, false):
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		var key := str(mesh.name)
-		if key.begins_with("Walk_"):
-			for section: String in field.offsets:
-				if key.begins_with("Walk_" + section + "_"):
-					var offset: Array = field.offsets[section]
-					var origin := Vector3(float(offset[0]) / texture.get_width(), 0,
-						float(offset[1]) / texture.get_height())
-					count += _detail(mesh, texture, scale, origin)
-					break
+		if not town and key.begins_with("Shaft_"):
+			count += _lit_effect(mesh, SHAFT)
+		elif not town and key.begins_with("Bank_"):
+			count += _bank(mesh, key)
+		elif key.begins_with("Walk_") or (not town and key.begins_with("Water_")):
+			var water := key.begins_with("Water_")
+			var label := key.trim_prefix("Water_" if water else "Walk_")
+			var section := ""
+			for candidate: String in field.offsets:
+				if candidate.length() > section.length() and label.begins_with(candidate + "_"):
+					section = candidate
+			if section.is_empty():
+				continue
+			var offset: Array = field.offsets[section]
+			var u := float(offset[0]) / texture.get_width()
+			var v := float(offset[1]) / texture.get_height()
+			if water:
+				count += _lit_effect(mesh, WATER, texture, Vector4(bounds.z, bounds.w, u, v))
+			else:
+				count += _detail(mesh, texture, scale, Vector3(u, 0, v))
 		elif town and (key.begins_with("Part_") or key.begins_with("Build_")) \
 				and (key.ends_with("lime_plaster") or key.ends_with("soot_brick") or key.ends_with("ashlar_wall")):
 			if walls == null:
@@ -95,6 +109,10 @@ static func _detail(mesh: MeshInstance3D, light: Texture2D, scale: Vector3, orig
 	tint.uv2_triplanar = true
 	tint.uv2_scale = scale
 	tint.uv2_offset = origin
+	return _install(mesh, source, tint)
+
+
+static func _install(mesh: MeshInstance3D, source: Material, tint: Material) -> int:
 	# A scenery tint is already a material_override. Keep it distinct
 	# from ordinary per-surface overrides so both revert exactly.
 	if mesh.material_override != null:
@@ -104,6 +122,39 @@ static func _detail(mesh: MeshInstance3D, light: Texture2D, scale: Vector3, orig
 		tint.set_meta(LookProfile.SOURCE_META, source)
 		mesh.set_surface_override_material(0, tint)
 	return 1
+
+
+## Preserve the per-section colours applied by UndergroundScenery, including
+## any omitted parameters whose values come from the original shader.
+static func _lit_effect(mesh: MeshInstance3D, shader: Shader, texture: Texture2D = null,
+		uv := Vector4.ZERO) -> int:
+	var source := mesh.material_override as ShaderMaterial
+	if source == null or source.shader != shader or source.has_meta(OVERRIDE):
+		return 0
+	var lit := source.duplicate() as ShaderMaterial
+	lit.set_shader_parameter(&"painted", true)
+	if texture != null:
+		lit.set_shader_parameter(&"basin", texture)
+		lit.set_shader_parameter(&"basin_uv", uv)
+	return _install(mesh, source, lit)
+
+
+## The banks face inward and get very little direct light. Pick up the
+## colour of the water below on their existing rock and snow textures.
+static func _bank(mesh: MeshInstance3D, key: String) -> int:
+	if mesh.mesh == null or mesh.mesh.get_surface_count() != 1:
+		return 0
+	var source := mesh.get_active_material(0) as StandardMaterial3D
+	if source == null or source.has_meta(OVERRIDE) or source.has_meta(LookProfile.SOURCE_META):
+		return 0
+	var lit := source.duplicate() as StandardMaterial3D
+	var bounce := Color(1.72, 2.24, 2.07)
+	if key.begins_with("Bank_resin_hollow_"):
+		bounce = Color(2.33, 1.94, 1.54)
+	elif key.ends_with("_snow_pack"):
+		bounce = Color(1.03, 1.10, 1.15)
+	lit.albedo_color = source.albedo_color * bounce
+	return _install(mesh, source, lit)
 
 
 ## Cool contact at the plinth, clear at eye height, a softer band under

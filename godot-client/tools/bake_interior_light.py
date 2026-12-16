@@ -1,7 +1,8 @@
 """Derive the walkable floors' soft light from the published interiors.
 Rebuild after changes to the placed kits, floor plans or their materials. No
 model is created, edited or exported here. The runtime uses the original floor
-materials with the light on their unused secondary coordinates. Only the two
+materials with the light on their unused secondary coordinates. The underground
+pools read shore distance from alpha and the bed from RGB. Only the two
 packed textures and their table are outputs. Requires numpy, scipy and Pillow.
 """
 
@@ -202,6 +203,38 @@ def vestibule(rgb, x, z, room, density):
     rgb[np.ix_(rows, columns)] *= colour.reshape(len(rows), 4, len(columns), 4, 3).mean(axis=(1, 3))
 
 
+def basin(tile, parts, origin, density, cover):
+    """Use alpha for the shore distance. Only deep inside the unfloored
+    basins can we also paint a bed, broken caustics and submerged shade in
+    RGB, without spilling onto a walkable bank or a lower mip of its light.
+    """
+    h, w = tile.shape[:2]
+    pools = [part for part in parts if part[0].startswith("Water_")]
+    if not pools:
+        return
+    mask = Image.new("L", (w, h))
+    draw = ImageDraw.Draw(mask)
+    for _, points, triangles in pools:
+        xy = ((points[:, [0, 2]] - origin) * density - 0.5).round().astype(int)
+        for triangle in xy[triangles]:
+            draw.polygon(triangle.reshape(-1).tolist(), 1)
+    if not mask.getbbox():
+        raise ValueError(f"Pool outside floor bounds in {pools[0][0]}")
+    dist = distance_transform_edt(np.asarray(mask)) / density
+    tile[:, :, 3] = (255 * (1 - np.clip((dist - 0.195) / 2.375, 0, 1))).round().astype("u1")
+    j, i = np.where(dist > 0.54)
+    x = (i + 0.5) / density + origin[0]
+    z = (j + 0.5) / density + origin[1]
+    a = np.sin(1.16 * x + 0.73 * z) + 0.57 * np.cos(1.67 * z - 0.35 * x)
+    b = np.cos(0.87 * x - 1.26 * z) + 0.45 * np.sin(1.77 * x - 0.64 * z)
+    shoal = 0.47 + 0.18 * a + 0.16 * b
+    # Three families of wavering light crossing on the pool bed.
+    caustic = np.abs(np.sin(2.2 * x + b) + np.cos(2.56 * z + a) + 0.84 * np.cos(1.61 * x + 1.95 * z - a))
+    bed = np.stack([shoal, np.exp(-6.5 * caustic**2), 1 - cover[j, i]], axis=1)
+    weight = np.minimum(1, (dist[j, i] - 0.54) / 0.32)[:, None]
+    tile[j, i, :3] = (tile[j, i, :3] * (1 - weight) + weight * 255 * bed.clip(0, 1)).round().astype("u1")
+
+
 def paint(section, parts, kit, lamps, density, plan, north, spaces):
     inside = plan is None
     lower = np.array(section["bounds"]["min"])
@@ -277,7 +310,11 @@ def paint(section, parts, kit, lamps, density, plan, north, spaces):
             ],
             axis=2,
         )
-    return origin, (255 * rgb.clip(0, 1)).round().astype("u1")
+    tile = np.full((height, width, 4), 255, np.uint8)
+    tile[:, :, :3] = (255 * rgb.clip(0, 1)).round().astype("u1")
+    if not inside:
+        basin(tile, parts, origin, density, np.minimum(1.0, volume * 0.74 + pool * 0.65))
+    return origin, tile
 
 
 def bake(name):
@@ -355,7 +392,7 @@ def bake(name):
     atlas = np.full((bottom, width, 4), 255, np.uint8)
     for x, z, tile in tiles:
         h, w, _ = tile.shape
-        atlas[z : z + h, x : x + w, :3] = tile
+        atlas[z : z + h, x : x + w] = tile
     record = dict(
         size=[width, bottom],
         channels=4,

@@ -35,13 +35,22 @@ func _run() -> void:
 		manifest.data = {"asset": {"id": id}, "sectioned": true}
 		var world := Node3D.new()
 		var town := id == "landfall_town"
-		var section := "tavern_ground" if town else "lantern_mine"
+		var section := "tavern_ground" if town else "spindle_cavern"
 		var tint := StandardMaterial3D.new()
 		tint.albedo_color = Color("c68951")
 		var floor_piece := _piece(world, "Walk_" + section + "_own")
 		var custom := _piece(world, "Walk_" + section + "_dressed", tint)
 		var wall := _piece(world, "Build_" + section + "_east_lime_plaster")
 		var door := _piece(world, "Door_" + section + "_street")
+		var rays := ShaderMaterial.new()
+		rays.shader = Light.SHAFT
+		var water := ShaderMaterial.new()
+		water.shader = Light.WATER
+		water.set_shader_parameter(&"deep_colour", Vector3(.5, .3, .1))
+		var shaft := _piece(world, "Shaft_spindle_cavern_light_shaft", rays)
+		var basin := _piece(world, "Water_spindle_cavern_water_cenote", water)
+		var bank := _piece(world, "Bank_spindle_cavern_verdant_wet_limestone")
+		var original_bank := bank.get_active_material(0)
 		var original := floor_piece.get_active_material(0)
 		var original_door := door.get_active_material(0)
 		OS.set_environment(LookProfile.ENABLE_VARIABLE, "painted_ground")
@@ -49,13 +58,27 @@ func _run() -> void:
 		_check(world.has_meta(Light.ATLAS) and floor_piece.get_active_material(0) == original,
 			id + " prepares after the cache snapshot and waits for scenery")
 		var changed := LookGround.paint_bound(world, manifest)
-		_check(changed == (3 if town else 2), id + " paints both floors and just the town wall")
+		_check(changed == (3 if town else 5), id + " paints both floors and the matching kit")
+		_check(LookSwitch.look_surfaces(world) == changed, id + " reports every painted surface")
 		var lit := custom.get_active_material(0) as StandardMaterial3D
 		var own := floor_piece.get_active_material(0) as StandardMaterial3D
 		_check(lit != tint and lit.albedo_color == tint.albedo_color and not tint.detail_enabled,
 			id + " preserves the authored colour and leaves the kit material alone")
 		_check(lit.detail_albedo != null and lit.detail_albedo == own.detail_albedo and lit.uv2_triplanar,
 			id + " shares a local projection across materials")
+		if town:
+			_check(basin.material_override == water and shaft.material_override == rays and
+					bank.get_active_material(0) == original_bank, "Cave effects stay underground")
+		else:
+			var surface := basin.material_override as ShaderMaterial
+			var beam := shaft.material_override as ShaderMaterial
+			_check(beam != rays and beam.get_shader_parameter(&"painted") == true, "Soft edges on sunbeams")
+			_check(surface != water and surface.get_shader_parameter(&"painted") == true and
+					surface.get_shader_parameter(&"deep_colour") == water.get_shader_parameter(&"deep_colour"),
+				"Water keeps the authored tint")
+			_check(surface.get_shader_parameter(&"basin") == lit.detail_albedo and
+					surface.get_shader_parameter(&"basin_uv") == Vector4(lit.uv2_scale.x, lit.uv2_scale.z,
+						lit.uv2_offset.x, lit.uv2_offset.z), "Water samples its own section of the floor atlas")
 		_check(door.get_active_material(0) == original_door, id + " leaves the portal alone")
 		_check(Light.resident_bytes(id) > 0, id + " accounts for the light map in the parking budget")
 		if lit.detail_albedo != null:
@@ -69,6 +92,9 @@ func _run() -> void:
 		_check(not world.has_meta(Light.ATLAS) and custom.material_override == tint
 				and floor_piece.get_active_material(0) == original and wall.get_surface_override_material(0) == null,
 			id + " restores the exact overrides and releases the atlas")
+		_check(LookSwitch.look_surfaces(world) == 0 and shaft.material_override == rays and
+				basin.material_override == water and bank.get_active_material(0) == original_bank and
+				water.get_shader_parameter(&"basin") == null, id + " leaves no painted water or shafts")
 		OS.set_environment(LookProfile.ENABLE_VARIABLE, "full_painted")
 		LookSwitch.sync(world, manifest, true)
 		_check(custom.material_override != tint and floor_piece.get_active_material(0) != original,

@@ -330,8 +330,11 @@ server data. See the [trail layout format](../eloria-assets/maps/gauntlets/TRAIL
 
 The town and underground each use one shared light map. Both painted modes
 multiply it into the original floors after scenery has applied its tints.
-The wall gradient in town leaves glazing, banners and signs alone. Switching
-to Original restores the exact materials, including existing overrides.
+The wall gradient in town leaves glazing, banners and signs alone. The
+underground map carries a pool's shore distance in alpha. Inside a pool
+there is no floor, so the water shader can read the bed colour variation,
+caustics and shadows from RGB. The banks and shafts use the existing meshes.
+Switching to Original restores the exact materials, including existing overrides.
 
 The two fields in `godot-client/data/world/interior-light.json` and the
 corresponding `*-light.bin` files ship with client data. The loader checks
