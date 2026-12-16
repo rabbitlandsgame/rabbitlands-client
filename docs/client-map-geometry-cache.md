@@ -325,3 +325,24 @@ bind uploads the two pages once and shares them across the ground, verge,
 water and carved floors. Original releases the painted overrides and
 restores the loader's path contrast. The existing collision files remain
 server data. See the [trail layout format](../eloria-assets/maps/gauntlets/TRAIL_FORMAT.md#landscape-finish).
+
+### Landfall interior floors
+
+The town and underground each use one shared light map. Both painted modes
+multiply it into the original floors after scenery has applied its tints.
+The wall gradient in town leaves glazing, banners and signs alone. Switching
+to Original restores the exact materials, including existing overrides.
+
+The two fields in `godot-client/data/world/interior-light.json` and the
+corresponding `*-light.bin` files ship with client data. The loader checks
+the compressed bytes against the table after the native geometry snapshot.
+A missing or invalid field leaves the original surfaces in place. The
+parking estimate reserves the RGBA texture and mip chain once per map,
+about 13 MiB for town and 31 MiB for underground.
+
+After changing the interior shells, scenery placements, kit meshes or
+underground passages, rebuild the fields from the client repository root
+with `python godot-client/tools/bake_interior_light.py --apply`. Use
+`--check` to compare the rendered samples and recorded hashes. The bake
+reads placed vertices and floor plans. It leaves models, travel links,
+collision, section visibility and light budgets unchanged.

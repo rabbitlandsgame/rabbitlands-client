@@ -404,8 +404,15 @@ func _test_town_spread(registry: Dictionary, manifest: WorldManifest, signatures
 		"bound with no curtain (a walk over the border), Landfall spreads the Town's warm-up")
 	park.finish_estimates(true)
 	var doors: Dictionary = park.doors()
-	_expect(not doors.is_empty(), "(fixture) the Town's doors are indexed on Landfall")
-	var door_tile: Vector2i = park._door_tiles[doors.keys()[0]]
+	# Landfall also has underground portals. Their map warms on a
+	# separate schedule, and dictionary order does not select a town door.
+	var town_door: Variant = doors.find_key(TOWN)
+	_expect(town_door != null, "(fixture) the Town's doors are indexed on Landfall")
+	if town_door == null:
+		park.release_now()
+		park.queue_free()
+		return
+	var door_tile: Vector2i = park._door_tiles[town_door]
 	park.observe("landfall", door_tile, {}, true)
 	_expect(park.preload_state() == "" and int(park.counters.preload_start) == 0,
 		"at a Town door, no preload starts while its keys are being warmed")

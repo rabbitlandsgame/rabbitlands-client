@@ -1,6 +1,7 @@
 class_name LookGround
 extends RefCounted
 
+const InteriorLight := preload("res://src/world/look/look_interior.gd")
 const TrailArt := preload("res://src/world/look/look_trail.gd")
 const GroundShade := preload("res://src/world/look/ground_shade.gd")
 const SHADER_CUTOUT := preload("res://src/world/look/painted_ground_cutout.gdshader")
@@ -163,10 +164,14 @@ static var _prepass_shaders: Dictionary = {}
 ## default, 1, before it first runs).
 static var _rock_face_switch := 1.0
 
-## Paints a continent map's root as the loader finishes it. Maps outside the
-## continent wait for `paint_bound`. Returns the surfaces painted.
+## Paints a continent map as the loader finishes it. Interior floors can
+## prepare their texture here but wait for their scenery materials at bind.
 static func paint_loaded(root: Node, manifest: WorldManifest) -> int:
-	if root == null or manifest == null or not manifest.data.has("continentGeography"):
+	if root == null or manifest == null:
+		return 0
+	if not manifest.data.has("continentGeography"):
+		if manifest.asset_id() in InteriorLight.MAPS and LookProfile.enabled_for(root):
+			InteriorLight.prepare(root, manifest.asset_id())
 		return 0
 	# Asked against the root, so a switch that lands while a worker paints it
 	# marks it for main to put right (LookProfile.enabled_for).
@@ -325,11 +330,13 @@ static func water_named(material_name: String) -> bool:
 	return false
 
 ## Paints a map outside the continent once main has bound it and its scene
-## script has set its materials up. Interiors are left alone, as the grade
-## leaves them. Returns the surfaces painted.
+## script has set its materials up. The two dressed interiors have their
+## own floor lighting and never receive a daylight grade.
 static func paint_bound(root: Node, manifest: WorldManifest) -> int:
 	if root == null or manifest == null:
 		return 0
+	if manifest.asset_id() in InteriorLight.MAPS:
+		return InteriorLight.paint(root, manifest.asset_id()) if LookProfile.enabled_for(root) else 0
 	# Only trails with a plan can paint the road continuously around
 	# a shared material boundary. Other gauntlets keep the loader grade.
 	if manifest.data.get("gauntlet") is Dictionary:

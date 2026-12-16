@@ -31,6 +31,7 @@ extends RefCounted
 ## Where the pass's own shaders live: a material drawn by one of them is the
 ## look's (`look_surfaces`).
 const LOOK_SHADERS := "res://src/world/look/"
+const InteriorLight := preload("res://src/world/look/look_interior.gd")
 const RoadGround := preload("res://src/world/road_ground/road_ground.gd")
 
 ## Every root the look paints among `active` (the loader's world root: a
@@ -96,6 +97,8 @@ static func apply(root: Node, manifest: WorldManifest, bound := false) -> int:
 static func revert(root: Node) -> int:
 	if root == null:
 		return 0
+	if not LookProfile.enabled() and root.has_meta(InteriorLight.ATLAS):
+		root.remove_meta(InteriorLight.ATLAS)
 	var changed := 0
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
@@ -118,6 +121,9 @@ static func revert(root: Node) -> int:
 		if node is MultiMeshInstance3D and override.has_meta(LookProfile.SOURCE_META):
 			# The loader never gives a batch an override; the crowns did.
 			geometry.material_override = null
+			changed += 1
+		elif override.has_meta(InteriorLight.OVERRIDE):
+			geometry.material_override = override.get_meta(InteriorLight.OVERRIDE) as Material
 			changed += 1
 		elif override is ShaderMaterial and undecode(override as ShaderMaterial):
 			changed += 1

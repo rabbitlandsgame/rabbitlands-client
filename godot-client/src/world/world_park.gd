@@ -89,6 +89,7 @@ extends Node
 ## re-attach, preload start/ready/hit/miss/drop and eviction prints one
 ## `world_park {...}` line with its timings and is kept in `events`.
 ## ELORIA_WORLD_PARK=0 turns all of this off (every map change loads cold).
+const InteriorLight := preload("res://src/world/look/look_interior.gd")
 const Policy := preload("res://src/world/world_park_policy.gd")
 const SceneryStepper := preload("res://src/world/interior_scenery_stepper.gd")
 const UndergroundScenery := preload("res://src/world/underground_scenery.gd")
@@ -563,7 +564,9 @@ func _store_estimate(interior: String, measured: Dictionary, began_usec: int) ->
 	var textures := int(measured.get("shell", 0)) + int(measured.get("scenery", 0))
 	_interior_bytes[interior] = Policy.interior_estimate(textures, int(measured.get("glb_bytes", 0))) \
 		if textures > 0 else Policy.whole_map_estimate(int(measured.get("glb_bytes", 0)))
-	_record("estimate", interior, {"shell_texture_mib": _mib(int(measured.get("shell", 0))),
+	var light_bytes := InteriorLight.resident_bytes(interior)
+	_interior_bytes[interior] += light_bytes
+	_record("estimate", interior, {"floor_light_mib": _mib(light_bytes), "shell_texture_mib": _mib(int(measured.get("shell", 0))),
 		"scenery_texture_mib": _mib(int(measured.get("scenery", 0))),
 		"estimated_mib": _mib(int(_interior_bytes[interior])), "images": int(measured.get("images", 0)),
 		"read_ms": float(Time.get_ticks_usec() - began_usec) / 1000.0})

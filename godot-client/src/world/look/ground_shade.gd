@@ -60,7 +60,7 @@ static func resident_costs(manifest: WorldManifest) -> Dictionary:
 	return result
 
 
-static func read_field(path: String, field: Dictionary) -> Dictionary:
+static func read_field(path: String, field: Dictionary, mipmaps := false) -> Dictionary:
 	for key: String in ["origin", "extent"]:
 		var pair: Variant = field.get(key)
 		if pair is not Array or pair.size() != 2:
@@ -73,7 +73,7 @@ static func read_field(path: String, field: Dictionary) -> Dictionary:
 		return {}
 	var digest := str(field.sha256)
 	var channels := int(field.get("channels", 1))
-	var identity := "%s/%dx%dx%d" % [digest, size.x, size.y, channels]
+	var identity := "%s/%dx%dx%d/%s" % [digest, size.x, size.y, channels, mipmaps]
 	# The first chunk loads and uploads the field. Neither the last chunk
 	# leaving nor a revisit should leave an entire island pinned in VRAM.
 	_mutex.lock()
@@ -84,7 +84,7 @@ static func read_field(path: String, field: Dictionary) -> Dictionary:
 		# Never wait for the disk or rendering thread while holding a lock
 		# that a main-thread arrival can also need. A concurrent first
 		# arrival may finish its private candidate before this one.
-		var candidate := _texture(path, size, digest, channels)
+		var candidate := _texture(path, size, digest, channels, mipmaps)
 		_mutex.lock()
 		weak = _fields.get(identity)
 		texture = weak.get_ref() if weak != null else null
@@ -98,7 +98,7 @@ static func read_field(path: String, field: Dictionary) -> Dictionary:
 		1.0 / field.extent[0], 1.0 / field.extent[1])}
 
 
-static func _texture(path: String, size: Vector2i, digest: String, channels: int) -> Texture2D:
+static func _texture(path: String, size: Vector2i, digest: String, channels: int, mipmaps: bool) -> Texture2D:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > size.x * size.y * channels + 65536 or file.get_length() == 0:
 		return null
@@ -115,6 +115,8 @@ static func _texture(path: String, size: Vector2i, digest: String, channels: int
 	if channels == 4:
 		format = Image.FORMAT_RGBA8
 	var image := Image.create_from_data(size.x, size.y, false, format, samples)
+	if mipmaps:
+		image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
 
