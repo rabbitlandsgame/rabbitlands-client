@@ -316,6 +316,24 @@ have no collision, scenery or shadows and cannot satisfy an arrival or a
 preload request. They do not add a preparation target or a disk cache.
 Headless and web streams skip them.
 
+The painted desktop views add two levels of detail outside the resident cells.
+
+* On Medium and High, `island-relief.bin` supplies an extra 6 MiB reserve for the skyline.
+  The active island samples a shared 448 × 416 atlas at 10 m spacing. Hills and coast fade
+  into the distance at 615 m on Medium and 915 m on High. A neighbour preview borrows the
+  same horizon.
+* On High, `island-scenery.bin` stores reduced meshes and transforms for distant trees and
+  landmarks. The stream sets aside 19 MiB, with 13 MiB for visible models and instances,
+  5 MiB for a worker handoff and 1 MiB for the directory. A cell can replace a more distant
+  group when the player moves. The stream caps the whole view at 540,000 triangles and
+  148 batches for this layer. It aims for 950 microseconds of uploads per frame.
+
+Both fields ship as shared data outside the resident geometry snapshots. The skyline,
+distant trees and silhouettes provide no picking, ground height or route information.
+The full chunk takes over when it becomes resident. Banner cloth, shop brackets and their
+interaction areas attach on the main thread. See [the wayfinding guide](playable-map-art.md)
+for the placement data and field checks.
+
 ### Outdoor trail gauntlets
 
 Each trail manifest's `trailGround` records the digest and transform of

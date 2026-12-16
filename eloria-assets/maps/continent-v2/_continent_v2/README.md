@@ -65,11 +65,11 @@ dusk by their model names (`NightLamps.LAMPS`), with a small pool of real lights
 
 ## Server publication
 
-After all active saved scenes are committed, bake every catalog map and publish its client package from that
-exact bake. Export collision, crossings and the other shared publication steps before running `publish_server.py`.
-Pass one `--bake MAP_ID=BAKE_DIRECTORY` argument for each active catalog entry, plus `--server`, `--stage m4` and
-either `--check` or `--apply`. The publisher validates the catalog/frame/content-table map set dynamically; it has
-no fixed fifteen-map list. Apply is followed by check using the same inputs.
+Use [Republishing every territory](#republishing-every-territory) for a paired bake. The lower-level
+`publish_server.py` takes one `--bake MAP_ID=BAKE_DIRECTORY` per active catalog entry, plus
+`--server`, `--stage m4` and either `--check` or `--apply`. Include `--release-work` with an ignored
+scratch directory to stage and verify the paired map publication before updating either set of
+server files. The driver supplies these arguments.
 
 The generated server overlay carries per-map rows and map-qualified chapter targets, approaches, NPC posts and
 register/ferry objects. `landing.json` retains schema `eloria-landing-v1`: each target and cast post includes `map`,
@@ -77,9 +77,9 @@ and register/ferry object descriptors are `{map, id}`. The hub is `landfall`; ch
 in Warrenmead, step 9 in Reedfall and step 10 in Greenlight. Runtime isle membership comes from the served manifest.
 Retired map saves return home; fresh map IDs have no character position migration.
 
-Seven maps have authored default spawn markers (the three conserved ones in Landfall, Boarsend and Coilmere; A3's
-Suncoil, Hornmere and Whitepeak; and Greenlight's quay, whose generated arrival ground v2 left under water). Ten maps
-use separately hash-bound generated arrival metadata, validated by `arrivals.py` against the recorded source/frame/ownership contract. Generated
+Eight maps have authored default spawn markers. They are Landfall, Boarsend, Coilmere,
+Suncoil, Hornmere, Whitepeak, Greenlight and Saltsound. Nine use separately hash-bound
+generated arrival metadata. `arrivals.py` verifies source, frame and ownership. Generated
 arrivals are outside gameplay marker arrays and do not increase the authored marker total. Marker rename history
 and shared kit identities retain pinned historical source names; active ownership uses the new catalog IDs.
 
@@ -87,12 +87,12 @@ The overlay sits beside certified legacy tables. A runtime change to a certified
 the owner's separate certificate-advance kit; publication does not overwrite the immutable legacy authority.
 
 Five public shared-storage chests are authored in Landfall (beside Ressa on the arrival plaza), Greenlight (the ferry quay),
-Hearthcroft (the roadside hamlet), Stagheath (the red lighthouse courtyard), and Coilmere (beside Tollholm's square).
+Hearthcroft (the roadside hamlet), Stagheath (the red lighthouse courtyard), and Brambleshaw.
 Each uses per-map object ID 22 and the existing server `storage` role. The server stamps its 3x3 solid body;
 publication requires the complete two-tile approach ring to be open and connected to an arrival. Client packages
 retain the storage positions for generated cartography. Brown dots matching the Storage legend identify chests
 on live Tab maps and minimaps, on other-area Tab previews, and on the Landfall overview. The original 254 conserved source markers
-remain recorded in marker-renames.json; these five additions, eight Cotton plants, four underground entrances, and Rowan's tool shop bring the active authored total to 272.
+remain recorded in `marker-renames.json`. Current marker coverage is checked against the active scenes, content and packages.
 
 Rowan Hale runs Rowan's Tools beside the Landfall civic square. The
 shop sells Pickaxes, Hatchets, Needles, Mortar and Pestle, Smith's Hammer and basic
@@ -214,18 +214,15 @@ this); then the publication above (`publish_server.py --check`, and `--apply` on
 
 ## Boats
 
-Lakehead Landing's west lake edge also has four Kelp and three Watercress
-patches, object IDs 2140–2146. Their saved scene markers and the two client map
-groupings come from `content/reedfall-lakehead-resources.json`.
-`publish_lakehead_resources.py --base-bake <certified Reedfall bake directory>
---server <server worktree> --apply` applies this narrow source amendment;
-repeat with `--check` to verify it. It requires the pinned original scene,
-preserves every existing marker, and checks the production harvest approaches
-on both client and server grids. These nodes use already closed waterline
-cells, so geometry, half-cell collision, served grids and boat access stay
-unchanged. `shoreResourceAmendments` records the source delta separately from
-the original geometry bake. It also carries forward the static map picture
-only after checking its unchanged rendering inputs and image bytes.
+For the passenger network, a tall shore standard identifies the current island. The clickable
+forked flag aboard a boat identifies the destination. The chart, object ID, tile and ship node
+are checked together by `godot-client/tools/bake_heraldry.py`. Each sailing uses its existing
+server portal and landing. The street signs and flags never add a second travel action.
+
+Lakehead Landing's west lake edge has four Kelp and three Watercress patches, object IDs
+2140–2146. The scene now contains these resources. The earlier narrow amendment in
+`content/reedfall-lakehead-resources.json` documents their placement against the former shore.
+Use the full scene and its new cove for future bakes.
 
 Owner-approved 2026-10-19 as in Eternal Lands: one boat per destination, several boats at a dock, all free, so players
 chain boats to cross Landfall quickly. `content/boat-network.json` lists the docks and 12 of the 14 approved routes
@@ -274,10 +271,9 @@ sources instead of hand-merging them.
 
 ### Republishing every territory
 
-A change that alters one map's collision (a new solid building, a moved prop) still republishes the whole group:
-the collision export reads all bakes together and the shared steps read every package. Recorded run: the Serpent
-Deep temple in Suncoil (client f5d79954/45f38672, server a418433, 2026-11-10). Work in a task worktree of each
-repository. Keep bakes, logs and work folders in an ignored stage, and expect 3-4 GB of publish work and about two and a half hours.
+The active island group shares one collision calculation. Moving a building near a border can
+change its neighbour’s served height or a lane on that edge. Rebuild that group together. Only
+islands with changed geometry inputs need the expensive terrain and scenery passes.
 
 Before baking:
 - Put every placement in the source scene (`godot-client/world_authoring/regions/<map>/<map>.tscn`). A building that
@@ -286,54 +282,85 @@ Before baking:
   flora that clips into its footprint. The served grid then closes the footprint, and no server code is needed.
   Run the Godot import for a new kit GLB (see above).
 - A scenery prop that also needs a click target keeps a pick-only `objects.json` record without
-  `"interactive": true`. `retarget_underground.py --apply` owns every record that is both `pickOnly` and
+  `"interactive": true`. `retarget_underground.py` owns every record that is both `pickOnly` and
   `interactive` and deletes any it did not generate.
 - `regions/<map>/region-authoring-spec.json` `runtimePointCount` must equal the scene's runtime points, or
   `export_collision.py` refuses the whole group.
-- Hand amendments made after the last full publication survive only if their content is in the source scenes and
-  content files: Reedfall's Lakehead resources (`shoreResourceAmendments`), `publish_npc_metadata.py`'s
-  `npcMetadataAmendments`, Landfall's `merchantRelocations`, building extensions and interior resources. Compare
-  each receipt's `sourceSceneSha256` (or `sceneSha`) with the scene file before republishing. The fresh packages do
-  not carry the per-package receipts; the content does.
-- Text typed by hand into the server's generated `continent-v2/*.txt` is overwritten. Change the client
-  content source instead (for example `content/landfall_town.json` for interior labels).
+- Verify any amendment against the live scene and content. This includes Lakehead resources,
+  NPC metadata, merchant relocations, building extensions and interior resources. The historical
+  receipts record the original change. The current scene digest may have moved on.
+- The publisher regenerates the server’s `continent-v2/*.txt` files. For example, edit
+  `content/landfall_town.json` to change interior labels.
 
-Order (the local driver `.local/asset-authoring/workspace/work-output/landfall-a3-build/tools/publish_all.sh`
-runs steps 2-4 and takes `A3_CLI`, `A3_SRV` and `A3_OUT`):
-1. Bake every catalog map from the committed scenes (`region_bake_cli.gd`). Re-bake a map whenever its scene or
-   region spec changed since its bake.
-2. `export_collision.py --server <server> --bake MAP=DIR ... --out <work>/collision`, then `publish_client.py`
-   for each map with `--snapshot`, `--collision`, `--shared _continent_v2/shared-assets` and its own `--work`.
-3. `publish_registry.py`, `render_minimap.py --apply`, `crossings_v2.py --server <server>`, `publish_links.py`,
-   `publish_cartography.py`, `render_region_map_details.py --apply`.
-4. Image canonicalization. Plan it with `eloria-assets/tools/canonicalize_map_images.py --plan <plan>
-   --images-from <selection>` limited to the images this run wrote. Then `--apply <plan> --recovery <dir>`.
-   A whole-tree plan is refused while any older GLB names an unsafe policy directory. It would also rewrite thousands
-   of unrelated files. Canonicalizing changes chunk GLB URIs, so each chunk GLB changes size by up to a few
-   kilobytes: restate the figures the packages record about them with
-   `eloria-assets/tools/publish_finish.py --restamp <map>/client ...` (one path per published map; without it
-   `test_a_package_published_with_the_factor_carries_it` fails for every map), then repeat step 3's minimap,
-   cartography and details steps.
-5. `eloria-assets/tools/render_map_backgrounds.py --apply`, then `--check`. The renderer is not bit-exact: when a
-   map's inputs did not change, restore its images and catalog row from HEAD instead of committing pixel noise.
-6. Checks: each step's `--check`, `publish_look.py --check`, `retarget_underground.py --check --server <server>`
-   (it needs the server for door tiles; without it the check exits 1) and `continent_v2_territories.py`.
-7. Commit the client. Then `publish_server.py --apply` with every `--bake`, commit the record, apply again and
-   `--check` (above).
+Run the following from the client task worktree, with the matching server worktree alongside it.
+Use the supported Godot executable with the project imported. Keep the native loose actor folders
+out of editor imports. Set `GODOT` to the executable’s full path if it is absent from PATH.
 
-After the run:
-- `publish_server.py` rewrites `_continent_v2/publication.json` without the top-level `shoreResourceAmendments`,
-  `interiorResourceAmendments` and `buildingExtensions` blocks. Carry them over from HEAD unchanged before
-  committing.
-- `_shared/meshes/index.json` comes back with CRLF line endings on Windows (`core.autocrlf=false`), an
-  80,000-line diff with identical content. Restore LF.
-- Compare every map's served grid with HEAD: walkable and reach-from-arrival counts, plus the closed tiles. Only
-  the changed footprint should close. Check that its door, NPC posts and paths stay reached.
-- Review the server table diff row by row. Most of it is generated reordering. Look for labels and rows that differ.
-- `publish_client.py` reuses a shared-mesh prototype that the package's committed manifests already place, even
-  when its texture-policy annotation is implicit. A prototype new to the package must still match the pool's
-  texture policy.
-- The republish commit is large (about 35 MB packed for all 17 maps). Push it in batches.
+```powershell
+$baker = 'eloria-assets/maps/continent-v2/_continent_v2/bake_maps.py'
+$pair = @('--server', '../rabbitlands-server', '--work', '.local/map-bake')
+python -B $baker @pair --plan
+python -B $baker @pair --prepare
+python -B $baker @pair --apply
+python -B $baker @pair --check
+```
+
+Check each exit status before continuing.
+
+* `--plan` reads existing receipts. It stops at the first missing prerequisite. A cold plan
+  can report pending snapshots before it knows which geometry will change.
+* `--prepare` is optional. It finishes the Godot snapshots and the shared collision bake under
+  the work directory. It checks the terrain buffers, seam coverage and spawn and doorway
+  approaches before drawing any scenery. Use `collision/export-report.json` to review a change.
+* `--apply` also runs those steps as needed. It updates the two local worktrees. Review both
+  diffs. The command does not commit, upload or release anything.
+* `--check` compares the client and server files against the build. It can populate the scratch
+  directory on a clean machine. Keep it for the next iteration. `summary.json` records the work
+  performed, per-step wall times and the paired publication ID. Each tool has a log in `logs/`.
+* Use `--region reedfall` with `--apply` to force a fresh Reedfall package. Other invalid inputs
+  still trigger their normal rebuilds. `--rebuild` bypasses snapshot, collision, package and
+  lane reuse. The picture checks can still keep images of identical final geometry.
+  `--picture-jobs 2` draws independent changed images in two processes. Each worker needs
+  memory for its own raster and model set. The default is one.
+
+The scene receipt includes Godot, authoring code, the scene and its spec, dependencies, import
+metadata and terrain buffers. The collision receipt binds the whole group to the server rules,
+the exporter and the actual bytes of every grid and sidecar. The ordinary build uses batched
+solid tests. Use the lower-level `export_collision.py --verify-solids` when changing those tests
+to compare each placement with the reference calculation.
+
+Each island’s `client/publication.json` carries a publisher input digest and the final geometry
+digest. A neighbour’s new group stamp can be installed without rebuilding unchanged geometry.
+The finisher canonicalizes only new compatible image copies and restates resident sizes before
+the picture pass. A map at the edge of a frame also depends on the neighbouring chunks that
+enter that frame. Workers finish reading the old manifests before installing new pictures.
+
+The shared steps check the practice and trail packages, retained harvest models, registry, look
+profiles, doorways, interior placements and light maps, distant ground and scenery, crossings,
+links and map drawings. The street standards and boat flags use the resulting chart. See the
+[wayfinding guide](../../../../docs/playable-map-art.md) for placement and click behaviour.
+
+The publisher validates the complete server group in scratch. It checks both package readers,
+boarding tiles, destinations, exact grid digests, served map files and the overlay before
+installing the paired files. The publication ID is the SHA-256 of the owned stage manifest
+block. Independent server metadata remains in place. To compare a finished client directly
+with a server checkout without rendering, run the following from the client root.
+
+```powershell
+python -B godot-client/tools/map_release.py --server ../rabbitlands-server
+```
+
+Keep the previous package copies under `recovery/` until the new build has passed. If a render
+fails, inspect the named log before retrying. The baker verifies receipts again on the next run.
+The small paired file updates skip unchanged bytes and roll back failed replacements. After a
+process or machine interruption, rerun the bake and check the pair before packaging. The lock
+is held by the running process, so an empty lock file may remain.
+
+Review the changes in closed tiles, arrivals, door approaches, boat landings, NPC posts and
+server rows. Confirm that the only changed footprints are intentional. When recording a finished
+publication, save the client changes first. A second local apply can then record that client
+revision in the server’s grid manifest. The revision is provenance and does not change the
+publication ID.
 
 ## Harvest presentation
 
