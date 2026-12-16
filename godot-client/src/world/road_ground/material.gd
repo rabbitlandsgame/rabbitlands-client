@@ -3,6 +3,7 @@ extends RefCounted
 ## Road paint has its own uniforms/functions, UVs, tint, and normal-map frame.
 ## The final blend is before lighting; it approximates separately lit ribbons.
 
+const SHARED_UNIFORMS := ["look_ground_shade", "look_shade_bounds", "look_tide_map", "look_tide_bounds"]
 const SURFACE := "res://src/world/look/painted_ground_surface.gdshaderinc"
 const PAINT := "res://src/world/look/painted_ground_paint.gdshaderinc"
 const INCLUDE := "#include \"res://src/world/look/painted_ground_surface.gdshaderinc\""
@@ -33,6 +34,7 @@ uniform sampler2D trial_coverage : filter_linear_mipmap, repeat_disable;
 uniform sampler2D rg_triangle_ids : filter_nearest, repeat_disable;
 uniform sampler2D rg_affine_coefficients : filter_nearest, repeat_disable;
 uniform int rg_records_per_row = 1;
+uniform bool rg_paved_route = false;
 uniform vec4 rg_style_tint0 : source_color = vec4(1.0);
 uniform vec4 rg_style_tint1 : source_color = vec4(1.0);
 uniform vec4 rg_style_params[2];
@@ -118,6 +120,8 @@ static func build(base: ShaderMaterial, road: ShaderMaterial, styles: Array[Base
 		material.set_shader_parameter(StringName(name), base.get_shader_parameter(StringName(name)))
 		names.append(name)
 	for name: String in program.road_uniforms:
+		if name in SHARED_UNIFORMS:
+			continue
 		var mapped: String = _road_name(name)
 		material.set_shader_parameter(StringName(mapped), road.get_shader_parameter(StringName(name)))
 		names.append(mapped)
@@ -241,7 +245,7 @@ static func _namespace(code: String) -> String:
 	var words: Dictionary = {}
 	var pattern := RegEx.create_from_string("\\blook_[A-Za-z0-9_]+\\b")
 	for found: RegExMatch in pattern.search_all(code):
-		if found.get_string() != "look_ground_xz":
+		if found.get_string() != "look_ground_xz" and found.get_string() not in SHARED_UNIFORMS:
 			words[found.get_string()] = true
 	for name: String in EXTRA_NAMES:
 		words[name] = true
@@ -300,7 +304,16 @@ static func _composite(road_fragment: String, road_coverage: String) -> String:
 	vec2 blend_dudy = vec2(dot(blend_j.xy, blend_mask_dy), dot(blend_j.zw, blend_mask_dy)) * rg_current_uv.xy;
 	vec2 blend_xzdx = dFdx(look_ground_xz);
 	vec2 blend_xzdy = dFdy(look_ground_xz);
-	if (trial_alpha > 0.0) {
+	if (rg_paved_route && trial_alpha > 0.0) {
+		// Carry the town's own cobbles and their normal map across the walk.
+		// The same field which wears a country trail gives the quay a worn
+		// limestone centre and a darker inlaid course on each side.
+		float border = smoothstep(0.15, 0.40, trial_alpha) * (1.0 - smoothstep(0.54, 0.72, trial_alpha));
+		float worn = smoothstep(0.60, 0.94, trial_alpha);
+		vec3 stone = mix(vec3(1.0), vec3(0.44, 0.53, 0.68), border);
+		stone = mix(stone, vec3(1.34, 1.24, 1.12), worn);
+		ALBEDO *= OUTPUT_IS_SRGB ? sqrt(stone) : stone;
+	} else if (trial_alpha > 0.0) {
 		vec3 road_eval_albedo = vec3(0.0);
 		vec3 road_eval_emission = vec3(0.0);
 		float road_eval_roughness = 1.0;

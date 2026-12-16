@@ -15190,7 +15190,9 @@
     "dressing": "gauntlets/coil_causeway_gauntlet/source/dressing.py",
     "dressingSha256": "974fcaf441cf56da0f473b4f9474e1c75c1fb53720089b14d6c1031f1a96247e",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/coil_causeway_gauntlet/source/landscape.json",
+    "landscapeSha256": "a6b5c67045a8ad1948d7b9445354f7a08a5549f0139b9ef3c25965320c5e3743"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -15770,5 +15772,84 @@
     "../../../nymara-regions/_continent/shared-assets/ff498420802974b6afdbb53041884282ddc9f086c8457d6878735ff2fedf3592.jpg": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        44,
+        338,
+        0.05536193549916109,
+        0.01278130990590142
+      ],
+      [
+        112,
+        300,
+        0.032467532467532464,
+        0.0
+      ],
+      [
+        332,
+        196,
+        0.050505050505050504,
+        0.0
+      ],
+      [
+        256,
+        76,
+        0.033129534361340744,
+        0.018364000766906707
+      ],
+      [
+        100,
+        108,
+        0.03578617371010077,
+        -0.020661157024793382
+      ],
+      [
+        196,
+        192,
+        0.024070406738765694,
+        0.0055570912634354
+      ],
+      [
+        196,
+        222,
+        0.07215007215007214,
+        0.0
+      ]
+    ],
+    "strength": [
+      0.68,
+      0.66,
+      0.75,
+      0.87,
+      0.61,
+      1,
+      0.84
+    ],
+    "sha256": "57ca33d83c7e2c8a846c2d4a93860f838696df7d2a5400c70befcbafe789e7cf",
+    "palette": {
+      "turf": "flagstone",
+      "road": "painted_road",
+      "base": "8db087",
+      "track": "dbbc74",
+      "cut": "155249",
+      "inlay": "f1d457",
+      "stone": 0.89,
+      "water": "178a8e"
+    }
   }
 }

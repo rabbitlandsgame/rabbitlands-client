@@ -95,6 +95,46 @@ def test_streamed_root_uses_declared_leaves_and_never_opens_preview_glb(project)
     assert leaf.is_file()
 
 
+def test_trail_ground_is_verified_once_across_tiers(project):
+    root, source = world(project, "trail")
+    data = b"two trail pages"
+    path = root.parent / "trail-ground.bin"
+    path.write_bytes(data)
+    field = {"sha256": hashlib.sha256(data).hexdigest(), "channels": 4}
+    write_json(root, dict(cache.read_json(root), trailGround=field))
+    setup_scope(project, {"trail": {"manifest": source}, "trail_2": {"alias": "trail"}}, ["trail", "trail_2"])
+    result = cache.plan(project)
+    assert len(result["targets"]) == 1
+    assert sum("trail_field" in row["kinds"] for row in result["source_closure"]) == 1
+    path.write_bytes(data + b"changed")
+    with pytest.raises(cache.PlanError, match="digest differs"):
+        cache.plan(project)
+
+
+def test_island_fields_are_verified_once_and_share_their_frame(project):
+    root, source = world(project, "island")
+    samples = b"compressed R8"
+    (root.parent / "ground-shade.bin").write_bytes(samples)
+    field = {"sha256": hashlib.sha256(samples).hexdigest(), "origin": [10, 20], "extent": [2, 1], "size": [4, 2]}
+    chunks = []
+    for cell in ("00_00", "00_01"):
+        leaf, _ = world(project, f"island/chunks/{cell}")
+        write_json(leaf, dict(cache.read_json(leaf), groundShade=field))
+        chunks.append({"id": cell, "manifest": f"chunks/{cell}/world.json"})
+    write_json(root, {"asset": {"id": "island"}, "groundShade": field, "streamingChunks": {"chunks": chunks}})
+    setup_scope(project, {"island": {"manifest": source}}, ["island"])
+    plan = cache.plan(project)
+    assert len(plan["targets"]) == 2
+    assert len([r for r in plan["source_closure"] if "island_field" in r["kinds"]]) == 1
+    (root.parent / "ground-shade.bin").write_bytes(b"other")
+    with pytest.raises(cache.PlanError, match="digest differs"):
+        cache.plan(project)
+    (root.parent / "ground-shade.bin").write_bytes(samples)
+    write_json(leaf, dict(cache.read_json(leaf), groundShade=dict(field, origin=[11, 20])))
+    with pytest.raises(cache.PlanError, match="Mismatched island field"):
+        cache.plan(project)
+
+
 def test_duplicate_leaf_cannot_be_prepared_twice(project):
     root, source = world(project, "continent")
     world(project, "continent/chunks/00_00")
@@ -312,7 +352,8 @@ def test_engine_deadline_terminates_the_owned_child(project, monkeypatch):
     child = WaitingEngine()
     monkeypatch.setattr(cache.subprocess, "Popen", lambda *args, **kwargs: child)
     ticks = iter([100.0, 101.0])
-    monkeypatch.setattr(cache.time, "monotonic", lambda: next(ticks))
+    # Progress checks also sample the clock. Keep the fake time at the deadline.
+    monkeypatch.setattr(cache.time, "monotonic", lambda: next(ticks, 101.0))
     with pytest.raises(cache.PlanError, match="exceeded"):
         cache.build(project, godot, plan_path=plan, timeout_seconds=0.1)
     assert child.terminations == 1

@@ -14844,7 +14844,9 @@
     "dressing": "gauntlets/drowned_arcades_gauntlet/source/dressing.py",
     "dressingSha256": "ef4b6cead9d9aab54247164ab3177690522e183b851bb20f9dc53bf9ecc4642a",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/drowned_arcades_gauntlet/source/landscape.json",
+    "landscapeSha256": "8e5ed058ff07a93ad619692c8b73570af270fc8219df7e87c997f4b29a5ea220"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -15249,5 +15251,105 @@
     "../../../nymara-regions/_continent/shared-assets/ffc87ec7d1c1a19c1077592f968adc86475a1d47ca17e0fbcec477d1f3fbb8d0.png": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        44,
+        344,
+        0.03578617371010077,
+        -0.020661157024793382
+      ],
+      [
+        100,
+        300,
+        0.025943735996684394,
+        0.006468499882344056
+      ],
+      [
+        171,
+        267,
+        0.04940139397645483,
+        0.01050059044534138
+      ],
+      [
+        180,
+        225,
+        0.04940139397645483,
+        0.01050059044534138
+      ],
+      [
+        276,
+        166,
+        0.020661157024793386,
+        0.0
+      ],
+      [
+        330,
+        84,
+        0.03787878787878787,
+        0.0
+      ],
+      [
+        194,
+        64,
+        0.03496503496503496,
+        0.0
+      ],
+      [
+        220,
+        64,
+        0.03496503496503496,
+        0.0
+      ],
+      [
+        96,
+        100,
+        0.019762845849802372,
+        0.0
+      ],
+      [
+        50,
+        58,
+        0.06887052341597796,
+        0.0
+      ]
+    ],
+    "strength": [
+      0.92,
+      0.86,
+      0.75,
+      0.77,
+      0.94,
+      0.9,
+      0.82,
+      0.82,
+      1,
+      0.85
+    ],
+    "sha256": "83d7d97d3f07d5813ee5bab055f6e364ec58c3e59814660bb2d7cf33b6e62032",
+    "palette": {
+      "turf": "flagstone",
+      "road": "flagstone",
+      "base": "c3d4c5",
+      "track": "fbe3b1",
+      "cut": "124354",
+      "inlay": "ffb93c",
+      "stone": 0.94,
+      "water": "237e90"
+    }
   }
 }

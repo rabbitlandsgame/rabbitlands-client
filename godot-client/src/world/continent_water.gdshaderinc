@@ -16,8 +16,8 @@ uniform bool has_wave_texture = false;
 // Defaults preserve the continent sea's animation.
 uniform float flow_strength = 1.0;
 uniform bool reduced_motion = false;
-// Look pass (LookGround sets it in Forward+ on a copy; never with
-// ELORIA_LOOK=0): the colours below were picked in the compatibility
+// Full painted in Forward+ and Mobile decodes albedo on a material copy.
+// The colours below were picked in the compatibility
 // renderer, which lights display-encoded albedo. Forward+ lights the same
 // numbers as linear albedo, which drew the sea a milky pale turquoise as
 // bright as the roads; decoded, it is the deep sea they were picked as, and
@@ -28,6 +28,12 @@ uniform bool look_decode_albedo = false;
 uniform float look_sea_value = 1.0;
 uniform float look_sea_chroma = 1.0;
 uniform vec3 look_sea_tint = vec3(1.0);
+// The painted islands carry a filtered bathymetry field in continent
+// metres. Use the actual depth of the seabed, independent of pier geometry,
+// screen depth or camera position. Elevated rivers keep their own colour.
+uniform sampler2D look_sea_bed : filter_linear, repeat_disable;
+uniform vec4 look_bed_bounds = vec4(0.0);
+varying float look_surface_level;
 
 #ifdef CONTINENT_WATER_SHORE
 // The water's edge (LookProfile.WATER_SHORE_*). The terrain is faceted on a
@@ -206,6 +212,8 @@ float continent_water_chord_bump(vec3 centre, vec4 plus, vec4 minus) {
 	return (centre.y - across) / max(plus.w * minus.w, 0.2);
 }
 
+#endif
+
 // A lattice corner's value in [0, 1), from its integer cell alone: integer
 // arithmetic, so every fragment that reaches a corner (from either side of a
 // cell's edge) gets the same bits at any coordinate. The float hash it
@@ -231,12 +239,13 @@ float continent_water_noise(vec2 p) {
 		mix(continent_water_hash(cell + ivec2(0, 1)), continent_water_hash(cell + ivec2(1, 1)), u.x),
 		u.y);
 }
-#endif
 
 varying vec2 continent_position;
 
 void vertex() {
-	continent_position = (water_to_continent * vec4(VERTEX, 1.0)).xz;
+	vec3 continent = (water_to_continent * vec4(VERTEX, 1.0)).xyz;
+	continent_position = continent.xz;
+	look_surface_level = continent.y;
 #ifdef CONTINENT_WATER_SHORE
 	continent_water_height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 	continent_water_level = (water_to_continent * vec4(VERTEX, 1.0)).y;
@@ -267,6 +276,30 @@ void fragment() {
 		ALBEDO = pow(max(ALBEDO, vec3(0.0)), vec3(2.2)) * look_sea_value;
 		ALBEDO = mix(vec3(dot(ALBEDO, vec3(.2126, .7152, .0722))), ALBEDO, look_sea_chroma);
 		ALBEDO = max(ALBEDO * look_sea_tint, vec3(0.0));
+	}
+	if (look_bed_bounds.z > 0.0) {
+		// Tidal colour gives way to the river's own tint at an estuary.
+		float tide = 1.0 - smoothstep(0.05, 1.0, abs(look_surface_level));
+		vec2 drift = vec2(ripple, crossing) * mix(0.22, 0.42, tide);
+		vec2 bed_uv = (p + drift - look_bed_bounds.xy) * look_bed_bounds.zw;
+		float depth = 12.75 * textureLod(look_sea_bed, bed_uv, 0.0).r;
+		float shoal = 1.0 - smoothstep(0.2, 5.8, depth);
+		float deep = smoothstep(2.8, 11.5, depth);
+		vec3 colour = mix(vec3(0.53, 1.04, 1.32), vec3(0.46, 0.55, 1.06), deep);
+		colour = mix(colour, vec3(0.92, 1.96, 1.65), shoal);
+		// The lake bed is shallower. Leave a warmer green fringe under
+		// the reeds and cool the deeper pools between them.
+		float bank = 1.0 - smoothstep(0.1, 2.35, depth);
+		vec3 pool = mix(vec3(0.48, 0.77, 1.07), vec3(1.24, 1.68, 1.21), bank);
+		ALBEDO *= mix(vec3(1.0), mix(pool, colour, tide), look_decode_albedo ? 0.52 : 1.0);
+		// Short foam strokes gather in irregular groups at a wave's crest.
+		// The highlights stay in the albedo so weather and shadows tint them.
+		float spume = continent_water_noise(p * 1.35 - vec2(water_time * 0.12, 1.75));
+		float glint = smoothstep(0.79, 1.0, crest + spume * 0.23 - 0.12);
+		float flash = glint * smoothstep(0.55, 0.81, spume) * broken * (crossing * 0.4 + 0.6);
+		float swash = (1.0 - smoothstep(0.02, 0.19, abs(depth - 0.36 - ripple * 0.11 - spume * 0.15)))
+			* smoothstep(0.28, 0.76, spume + crossing * 0.2 + crest * 0.16);
+		ALBEDO = mix(ALBEDO, vec3(0.45, 0.74, 0.77), flash * mix(0.13, 0.19, tide) + swash * 0.22 * tide);
 	}
 #ifdef CONTINENT_WATER_SHORE
 	// The scene beneath, as a world position: its depth through the inverse

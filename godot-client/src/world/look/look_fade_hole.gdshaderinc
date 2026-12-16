@@ -43,6 +43,8 @@ uniform float look_fade_rim_metres = 0.25;
 uniform float look_fade_behind_metres = 0.4;
 // 1: the whole mesh dissolves as the fade opens (LookFade Mode.VANISH).
 uniform float look_fade_whole = 0.0;
+// A windless, irregular canopy edge shared by overlapping layers.
+uniform bool look_fade_canopy = false;
 
 // Interleaved gradient noise (Jimenez 2014): a one-pixel threshold (0..1)
 // with no low-frequency structure, so a dithered edge reads as grain.
@@ -72,6 +74,12 @@ bool look_fade_cut(vec3 view_vertex, mat4 view_matrix, mat4 projection, vec2 fra
 		across *= focus.z / min(view_vertex.z, -0.001);
 	}
 	float radius = look_fade_hole_metres * look_fade_open;
+	if (look_fade_canopy) {
+		vec2 leaf = across - focus.xy;
+		float lobe = sin(dot(leaf, vec2(1.77, 3.22))) * cos(dot(leaf, vec2(2.76, -0.52)));
+		lobe += 0.47 * cos(dot(leaf, vec2(-5.42, 4.88)) + lobe);
+		radius *= 1.06 + 0.11 * lobe;
+	}
 	float coverage = smoothstep(radius - look_fade_rim_metres, radius,
 		length(across - focus.xy));
 	return coverage < look_fade_bayer(fragment);

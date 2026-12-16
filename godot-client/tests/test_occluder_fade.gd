@@ -8,11 +8,9 @@ extends SceneTree
 ## exactly as it was found - including a prop the loader had collapsed into a
 ## MultiMesh, which has to be lifted out for the fade and handed back after.
 ##
-## Every check runs twice: with the look pass off (ELORIA_LOOK=0), where a
-## faded obstacle takes a blended copy of its material as on develop, and with
-## it on (the variable unset, the client's default), where LookFade swaps in a
-## dithered copy that stays solid and opens a hole round the player, and a
-## wall hands its shadow to a shadow-only twin while it fades.
+## These boxes blend in Original and Painted ground. Full painted opens
+## a dithered hole and hands the wall shadow to a shadow-only twin. The
+## island canopy exception has its own tests in test_island_surfaces.gd.
 ##
 ## Run: Godot_v4.7.2-stable_win64.exe --headless --path . \
 ##         --script tests/test_occluder_fade.gd
@@ -33,7 +31,7 @@ const BATCH_FRAME := ON_THE_LINE + Vector3(3.0, 0.0, 0.0)
 const SETTLE := 0.5
 
 var failures: int = 0
-## Which pass is running: the look on (the default) or off (ELORIA_LOOK=0).
+## True for the Full painted pass.
 var look := false
 
 var world: Node3D
@@ -50,13 +48,11 @@ func _init() -> void:
 
 func _run() -> void:
 	var previous := OS.get_environment(LookProfile.ENABLE_VARIABLE)
-	for look_on: bool in [false, true]:
-		look = look_on
-		if look_on:
-			OS.unset_environment(LookProfile.ENABLE_VARIABLE)
-		else:
-			OS.set_environment(LookProfile.ENABLE_VARIABLE, "0")
-		_expect(LookProfile.enabled() == look_on, "the pass is switched as this run expects")
+	for appearance: String in LookProfile.MODE_NAMES:
+		OS.set_environment(LookProfile.ENABLE_VARIABLE, appearance)
+		look = appearance == "full_painted"
+		_expect(LookProfile.enabled() == (appearance != "original") and LookProfile.full_painted() == look,
+			"selected appearance " + appearance)
 		await _run_pass()
 	if previous.is_empty():
 		OS.unset_environment(LookProfile.ENABLE_VARIABLE)
@@ -387,4 +383,4 @@ func _expect(value: bool, label: String) -> void:
 	if value:
 		return
 	failures += 1
-	push_error("FAIL (look %s): %s" % ["on" if look else "off", label])
+	push_error("FAIL (look %s): %s" % [OS.get_environment(LookProfile.ENABLE_VARIABLE), label])

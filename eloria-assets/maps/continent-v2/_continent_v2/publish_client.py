@@ -829,6 +829,7 @@ def main():
     # Budget the saved instances and actual overlay faces before choosing the
     # lattice phase. Four triangles per terrain cell reserve both land and sea.
     import chunk_budget as CB
+    import ground_shade
     A.build_retained_library(snapshot, work / "library")
     ldoc, lbody = S.GR.load(work / "library" / "library.glb")
     library = json.loads((work / "library" / "library.json").read_text(encoding="utf-8"))
@@ -915,6 +916,7 @@ def main():
     # saved ellipses at their level. Rivers: the saved ribbons at their surface. Faces go to the cell of their centroid.
     t = time.time()
     water_faces = {}
+    inland_faces = []
 
     def put_water(faces):
         faces = np.asarray(faces, float).reshape(-1, 3, 3)
@@ -922,6 +924,7 @@ def main():
             return
         cent = faces.mean(axis=1)
         ok = inside_window(cent[:, 0], cent[:, 2])
+        inland_faces.extend(faces[ok])
         cx_, cz_ = chunk_key(cent[:, 0] - translation[0], cent[:, 2] - translation[2])
         for i in np.flatnonzero(ok):
             water_faces.setdefault(chunk_name(cx_[i], cz_[i]), []).append(faces[i])
@@ -1005,6 +1008,9 @@ def main():
             if not keep(name):
                 continue
             piece = T._mesh_faces(mesh, order[s0:e0])
+            if not road:
+                piece.normals[:] = ground_shade.surface_normals(
+                    piece.positions, piece.normals, normals, (gx[0, 0], gz[0, 0]), CELL)
             add_node(f"{item['name']}_{REGION}_{name}", name, piece, True)
     del overlays
     timings["overlays_s"] = round(time.time() - t, 1)
@@ -1133,8 +1139,14 @@ def main():
         service_markers = MC.service_markers(doc["gameplay"].get("npcMarkers", []))
     except MC.CategoryError as error:
         raise SystemExit(f"refused: {error}") from None
+    # Derive one contact field from exactly the retained library instances.
+    # Every chunk carries the sampling frame and shares the territory's file.
+    shade = ground_shade.write(out, territory, ldoc, lbody, matrices,
+                               (by_name[n] for p in published_placements for n in p["groupedNodes"]))
     manifest = {
         "schemaVersion": "1.0.0", "assetVersion": "1.0.0",
+        "groundShade": shade,
+        **({"seaBed": ground_shade.sea_bed(out, territory, inland_faces)} if water_faces else {}),
         "asset": {"id": REGION, "name": stub["asset"]["name"], "glb": "world.glb", "units": "meters",
                   "coordinateSystem": {"handedness": "right", "upAxis": "Y", "northAxis": "-Z"}, "origin": [0, 0, 0],
                   "bounds": asset_bounds, "playableBounds": asset_bounds, "mapBounds": asset_bounds,

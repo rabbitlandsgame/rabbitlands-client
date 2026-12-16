@@ -14545,7 +14545,9 @@
     "dressing": "gauntlets/resin_road_gauntlet/source/dressing.py",
     "dressingSha256": "826f813eed1a2ab96ec747ed24f298b64e0610d68fe896c699330b3c51a0d8f9",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/resin_road_gauntlet/source/landscape.json",
+    "landscapeSha256": "b853a92afb9a82c393c130120ba146d12bf1e2924a0231a7e5af4e13eef5f0fa"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -15238,5 +15240,56 @@
     "../../../nymara-regions/_continent/shared-assets/fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03.jpg": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        196,
+        296,
+        0.034322628791876364,
+        -0.006671643194984084
+      ],
+      [
+        62,
+        334,
+        0.06560798513518475,
+        0.03787878787878787
+      ],
+      [
+        52,
+        56,
+        0.06493506493506493,
+        0.0
+      ]
+    ],
+    "strength": [
+      0.64,
+      0.87,
+      0.48
+    ],
+    "sha256": "86463764abc7c47f06c06910fb23266c2c74ae3367f015a9484c2002e9994a4d",
+    "palette": {
+      "turf": "painted_grass_clumps",
+      "road": "painted_road",
+      "base": "719845",
+      "track": "da9244",
+      "cut": "763526",
+      "inlay": "ffd576",
+      "stone": 0.13,
+      "water": "427464"
+    }
   }
 }

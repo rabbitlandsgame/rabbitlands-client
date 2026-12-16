@@ -261,17 +261,35 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
         manifest = read_json(root_path)
         chunks = manifest.get("streamingChunks")
         if chunks is None:
+            if "trailGround" in manifest:
+                field = manifest["trailGround"]
+                if not isinstance(field, dict) or not isinstance(field.get("sha256"), str):
+                    raise PlanError(f"Invalid trail field: {identity}")
+                closure.add(root_path.parent / "trail-ground.bin", "trail_field", field["sha256"])
             leaves = [(root_path, manifest)]
         else:
             if not isinstance(chunks, dict) or not isinstance(chunks.get("chunks"), list) or not chunks["chunks"]:
                 raise PlanError(f"Invalid streaming chunk list: {identity}")
             closure.add(root_path, "streaming_manifest")
+            # These fields are loaded after scene preparation. Verify their
+            # sources once per territory without baking a Texture2D into every
+            # chunk, treating it as a GLB image or adding another scene target.
+            fields = {"groundShade": "ground-shade.bin", "seaBed": "sea-bed.bin"}
+            for key, filename in fields.items():
+                if key in manifest:
+                    field = manifest[key]
+                    if not isinstance(field, dict) or not isinstance(field.get("sha256"), str):
+                        raise PlanError(f"Invalid island field {key}: {identity}")
+                    closure.add(root_path.parent / filename, "island_field", field["sha256"])
             leaves = []
             for chunk in chunks["chunks"]:
                 if not isinstance(chunk, dict):
                     raise PlanError(f"Invalid streaming chunk: {identity}")
                 leaf = relative_source(project, root_path.parent, chunk.get("manifest", ""), chunk=True)
                 child = read_json(leaf)
+                for key in fields:
+                    if child.get(key) != manifest.get(key):
+                        raise PlanError(f"Mismatched island field {key}: {leaf}")
                 if "streamingChunks" in child:
                     raise PlanError(f"Nested streaming manifest is not a scene leaf: {leaf}")
                 leaves.append((leaf, child))

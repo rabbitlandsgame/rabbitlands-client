@@ -1,7 +1,7 @@
 class_name LookSky
 extends RefCounted
 ## Look pass layer L5: a painted sky, and a haze that joins the far ground to
-## it. Does nothing unless LookProfile.full_painted().
+## it. The islands also use their shared cloudscape in Painted ground.
 ##
 ## Develop draws the engine's procedural sky: a hard two-tone gradient that is
 ## deep blue almost down to the horizon, over a flat brown "ground" wherever
@@ -32,12 +32,24 @@ const SHADER := preload("res://src/world/look/painted_sky.gdshader")
 ## The environment's painted sky material, set once it is installed.
 const PAINTED_META := &"look_painted_sky"
 
+## The ungraded camera needs more sky light beneath the clouds and
+## broader, softer shading to separate the islands' blue roofs from them.
+const ISLAND_SKY := {"gradient_power": 4.8, "haze_height": 0.08, "cloud_scale": 1.92,
+	"cloud_stretch": 1.03, "cloud_contrast": 1.85, "cloud_threshold": 0.63, "cloud_softness": 0.08}
+
+## The isles share one sky as well as a ground palette. Keep the ambient
+## cubemap, hour and weather from the binders in both painted modes.
+static func _enabled(manifest: WorldManifest) -> bool:
+	if not LookProfile.enabled() or not _outdoor(manifest) or not LookProfile.sky_painted(manifest.asset_id()):
+		return false
+	return LookProfile.full_painted() or LookProfile.grade_group(manifest.asset_id()) == "landfall_isles" \
+		or manifest.data.has("trailGround")
+
 ## Installs the painted sky on a freshly bound outdoor map. Main calls this
 ## straight after WorldEnvironmentBinder.apply, before the map cameras take
 ## their copy of the environment. Safe to call again.
 static func install(manifest: WorldManifest, world_environment: WorldEnvironment) -> bool:
-	if not LookProfile.full_painted() or not _outdoor(manifest) or world_environment == null \
-			or not LookProfile.sky_painted(manifest.asset_id()):
+	if world_environment == null or not _enabled(manifest):
 		return false
 	return _painted(world_environment.environment) != null
 
@@ -46,14 +58,21 @@ static func install(manifest: WorldManifest, world_environment: WorldEnvironment
 ## applied and `minute` the game minute they applied it for.
 static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 		minute: float) -> bool:
-	if not LookProfile.full_painted() or not _outdoor(lighting) or world_environment == null \
-			or not LookProfile.sky_painted(lighting.asset_id()):
+	if world_environment == null or not _enabled(lighting):
 		return false
 	var environment: Environment = world_environment.environment
 	var material := _painted(environment)
 	if material == null:
 		return false
 	var colours := sky_colours(lighting, minute)
+	if not LookProfile.full_painted():
+		# No exposure or saturation grade in Painted ground. Keep the
+		# brighter local sky visible through the islands' cloud shapes.
+		colours.zenith = (colours.top as Color).lerp(colours.zenith, 0.18)
+		colours.painted_horizon = (colours.horizon as Color).lerp(colours.painted_horizon, 0.36)
+		colours.haze = (colours.horizon as Color).lerp(colours.haze, 0.46) \
+			.lerp(colours.top, 0.28 * float(colours.clear))
+		colours.cloud_opacity *= 0.84
 	_update(material, &"radiance_top", colours.top)
 	_update(material, &"radiance_horizon", colours.horizon)
 	_update(material, &"look_zenith", colours.zenith)
@@ -61,7 +80,7 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 	_update(material, &"look_haze", colours.haze)
 	_update(material, &"look_cloud_lit", colours.cloud_lit)
 	_update(material, &"look_cloud_opacity", colours.cloud_opacity)
-	_shape(material, lighting.asset_id())
+	_shape(material, lighting.asset_id(), lighting.data.has("trailGround"))
 	_update(material, &"look_debug",
 		OS.get_environment(LookProfile.SKY_DEBUG_VARIABLE).to_int())
 	_haze(environment, lighting, colours.haze)
@@ -217,7 +236,11 @@ static func _set_constants(material: ShaderMaterial) -> void:
 ## The sky's shape where the active map's sky may trim it (LookProfile.sky_value):
 ## written through `_update`, so a map that trims nothing, or the same as the
 ## last one, marks nothing dirty.
-static func _shape(material: ShaderMaterial, map_id: String) -> void:
+static func _shape(material: ShaderMaterial, map_id: String, trail := false) -> void:
+	var full := LookProfile.full_painted()
+	var islands := LookProfile.grade_group(map_id) == "landfall_isles"
+	_update(material, &"look_haze_base", 0.84 if trail else (0.51 if islands else 0.0))
+	_update(material, &"look_haze_depth", 1.0 if trail else (0.90 if islands else LookProfile.SKY_HAZE_DEPTH))
 	for entry: Array in [[&"look_gradient_power", "gradient_power", LookProfile.SKY_GRADIENT_POWER],
 			[&"look_haze_height", "haze_height", LookProfile.SKY_HAZE_HEIGHT],
 			[&"look_cloud_scale", "cloud_scale", LookProfile.SKY_CLOUD_SCALE],
@@ -225,7 +248,9 @@ static func _shape(material: ShaderMaterial, map_id: String) -> void:
 			[&"look_cloud_contrast", "cloud_contrast", LookProfile.SKY_CLOUD_CONTRAST],
 			[&"look_cloud_threshold", "cloud_threshold", LookProfile.SKY_CLOUD_THRESHOLD],
 			[&"look_cloud_softness", "cloud_softness", LookProfile.SKY_CLOUD_SOFTNESS]]:
-		_update(material, entry[0], float(LookProfile.sky_value(map_id, entry[1], entry[2])))
+		var value := float(LookProfile.sky_value(map_id, entry[1], entry[2])) if full \
+			else float(ISLAND_SKY.get(entry[1], entry[2]))
+		_update(material, entry[0], value)
 
 ## The haze: depth fog in the painted horizon's colour, on every outdoor map
 ## the sky is painted on, whether or not its manifest declared fog (Lantern
@@ -264,6 +289,22 @@ static func _haze(environment: Environment, lighting: WorldManifest, haze: Color
 	var clear_density := LookProfile.haze_density(declared_density, lighting.asset_id())
 	environment.fog_density = lerpf(clear_density,
 		maxf(clear_density, LookProfile.WEATHER_HAZE_DENSITY), weather_fog)
+	# A view from the high passes reaches well below the horizon. Bring the
+	# island ground into the sky's haze while its distant cells still draw.
+	if LookProfile.grade_group(lighting.asset_id()) == "landfall_isles":
+		environment.fog_depth_begin = lerpf(57.0, LookProfile.WEATHER_HAZE_BEGIN, weather_fog)
+		environment.fog_depth_end = lerpf(248.0, LookProfile.WEATHER_HAZE_END, weather_fog)
+		environment.fog_depth_curve = lerpf(1.87, 1.0, weather_fog)
+		environment.fog_density = 1.0
+	elif lighting.data.has("trailGround"):
+		# Trails are self-contained, share no streamed neighbours and
+		# have a much shorter horizon. Match the rim to this hour's sky.
+		environment.fog_depth_begin = lerpf(37.0, 16.0, weather_fog)
+		environment.fog_depth_end = lerpf(236.0, 135.0, weather_fog)
+		environment.fog_depth_curve = lerpf(1.61, 1.0, weather_fog)
+		environment.fog_density = 1.0
+		var color := haze.srgb_to_linear() if LookProfile.linear_renderer() else haze
+		RenderingServer.global_shader_parameter_set(&"rl_trail_haze", Vector4(color.r, color.g, color.b, 1.0))
 	environment.fog_light_color = haze
 	environment.fog_light_energy = 1.0
 	environment.fog_aerial_perspective = 0.0

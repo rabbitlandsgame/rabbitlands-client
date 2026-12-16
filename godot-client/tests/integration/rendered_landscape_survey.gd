@@ -85,6 +85,14 @@ func _run() -> void:
 	main = (load("res://src/app/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	await process_frame
+	# Main loads its map registry in stages. Wait before resolving any overrides.
+	var ready_deadline := Time.get_ticks_msec() + 180000
+	while (main.get("map_registry") as Dictionary).is_empty():
+		if Time.get_ticks_msec() >= ready_deadline:
+			push_error("Map registry did not become ready for survey")
+			quit(2)
+			return
+		await process_frame
 	# main's _ready has applied the player's saved settings by now, fps cap
 	# included, so lifting the cap here is not undone by them.
 	uncapped = OS.get_environment(UNCAPPED_VARIABLE) == "1"
@@ -148,9 +156,12 @@ func _run() -> void:
 			main.call("_load_server_map")
 			var loader: WorldLoader = main.get("world_loader")
 			var deadline := Time.get_ticks_msec() + 180000
-			while loader.world_root == null and Time.get_ticks_msec() < deadline:
+			# The previous root may still be attached behind the travel curtain.
+			# Do not convert this view through the previous region's tile origin.
+			while (main.get("loaded_server_map") != spec.map or loader.world_root == null) \
+					and Time.get_ticks_msec() < deadline:
 				await process_frame
-			if loader.world_root == null:
+			if main.get("loaded_server_map") != spec.map or loader.world_root == null:
 				push_error("Map failed to load: " + str(spec.map))
 				quit(2)
 				return

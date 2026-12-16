@@ -21,6 +21,21 @@ or material pass. Terrain footsteps and grass query the same coverage and style;
 bridge hits keep the bridge's surface classification. Missing or changed required
 fields fail loading and packaging. Legacy maps without `roadGround` are unchanged.
 
+At an open trail end the path properties `startFadeMetres` and
+`endFadeMetres` can feather coverage along the authored line. An omitted
+value leaves its end at full strength so two connecting paths meet.
+On the islands the painted looks use the actual paving surface to carry
+a worn stone inlay through a square. Leaf litter keeps the earth trail.
+A paved patch's rectangular bounds alone cannot turn a nearby grass
+verge to stone. Scenery contact shade continues across the path.
+
+On the Landfall Isles, grass and forest floor textures follow a gentle
+bend in ground coordinates across chunk boundaries. Leaf litter, chalk,
+duff and meadow paint with no normal map blend two brush directions to
+break up repeats. A patch with a normal map keeps one direction for
+both colour and relief. Road edges, paving, deck textures and carved
+marks stay aligned with their authored geometry.
+
 ## Runtime shader reuse
 
 Road composition shares immutable shader programs and uniform layouts across

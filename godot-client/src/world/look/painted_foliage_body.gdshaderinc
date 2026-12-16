@@ -106,6 +106,8 @@ uniform float look_seed = 0.0;
 // foliage.crown_tint, faded across its borders), a multiplier on the crown's
 // linear colour from the crown up; white (no change) unless a region sets one.
 uniform vec3 look_crown_tint = vec3(1.0);
+uniform bool look_frost = false;
+uniform bool look_leaf_clusters = false;
 
 // Height through the crown (0 at its bottom, 1 at its top, below 0 on the
 // trunk), distance from its centre (0 there, about 1 on its shell), the
@@ -202,7 +204,7 @@ void vertex() {
 	VERTEX.z += (sin(phase * 0.77 + 1.3) + flutter) * 0.6 * look_sway_metres * rise * rise;
 }
 
-vec3 look_foliage_paint(vec3 albedo) {
+vec3 look_foliage_paint(vec3 albedo, out float cluster) {
 	vec3 linear_colour = look_foliage_decode(albedo);
 	float crown = smoothstep(-0.04, 0.04, look_crown_height);
 	float height = clamp(look_crown_height, 0.0, 1.0);
@@ -223,6 +225,15 @@ vec3 look_foliage_paint(vec3 albedo) {
 		signed_hue) * (1.0 - smoothstep(look_tame_hue.y, look_tame_hue.y + 12.0, signed_hue));
 	float tame = look_tame * crown * warm
 		* smoothstep(look_tame_from.x, look_tame_from.y, hsv.y);
+	// Find leaves before shifting hue, darkening the core or pulling back
+	// the reds. Green oaks and saturated autumn crowns share a bark atlas.
+	cluster = 0.0;
+	if (look_leaf_clusters) {
+		float green = smoothstep(1.03, 1.34, linear_colour.g /
+			max(0.006, max(linear_colour.r, linear_colour.b)));
+		float amber = warm * smoothstep(0.39, 0.61, hsv.y) * smoothstep(0.30, 0.54, hsv.z);
+		cluster = max(green, amber * crown);
+	}
 	float pulled = max(signed_hue, look_tame_magenta_floor);
 	pulled += mix(look_tame_hue_under, look_tame_hue_top, height);
 	signed_hue = mix(signed_hue, pulled, tame);
@@ -256,6 +267,26 @@ float look_near_noise(vec2 fragment) {
 	return fract(52.9829189 * fract(dot(floor(fragment), vec2(0.06711056, 0.00583715))));
 }
 
+// On the old broadleaf trees a single large, opaque facet stands for many leaves.
+// Use the tree's own axes so the marks stay on it as it moves. The centre
+// crease catches the light, the rounded lobes open gaps between the tips.
+vec2 look_leaf_stroke(vec2 uv) {
+	vec2 cell = floor(uv);
+	float h = look_foliage_hash(cell);
+	float tilt = (h - 0.5) * 2.6;
+	vec2 axis = vec2(cos(tilt), sin(tilt));
+	vec2 at = fract(uv) - 0.50;
+	at += vec2(fract(h * 19.1), fract(h * 27.4)) * 0.18 - 0.09;
+	vec2 p = vec2(dot(at, axis), dot(at, vec2(-axis.y, axis.x))) * vec2(2.31, 3.34);
+	p.y += p.x * p.x * (h - 0.5) * 0.65;
+	float width = 0.84 + 0.105 * sin(14.0 * p.x) + 0.18 * p.x;
+	float edge = width * max(0.0, 1.0 - p.x * p.x) - abs(p.y);
+	float aa = clamp(length(fwidth(uv)) * 1.65, 0.03, 0.24);
+	float stroke = smoothstep(-aa, aa, edge) * (1.0 - smoothstep(0.88, 1.04, abs(p.x)));
+	float fold = smoothstep(-0.06, 0.06, p.y) * 0.21 + 0.20 * p.x;
+	return vec2(stroke, 0.86 + fold + 0.42 * fract(h * 9.7));
+}
+
 void fragment() {
 	vec4 texel = texture(albedo_texture, UV);
 #ifdef LOOK_FOLIAGE_FADE
@@ -276,7 +307,51 @@ void fragment() {
 			discard;
 		}
 	}
-	ALBEDO = look_foliage_paint(texel.rgb * albedo_color.rgb);
+	float cluster;
+	ALBEDO = look_foliage_paint(texel.rgb * albedo_color.rgb, cluster);
+	if (look_leaf_clusters) {
+		vec3 leaf = look_foliage_decode(ALBEDO);
+		vec3 pos = look_crown_position + vec3(look_crown_seed * 2.4);
+		// Project on the broad face of each card, including the ones that
+		// stand straight up. A horizontal projection stretches into stripes.
+		vec3 face = abs(cross(dFdx(pos), dFdy(pos)));
+		vec2 plane = face.y > max(face.x, face.z) ? pos.xz : (face.x > face.z ? pos.zy : pos.xy);
+		// Bend the spacing over each clump to avoid rows along flat cards.
+		plane += sin(plane.yx * 3.4 + vec2(2.2, 0.0)) * 0.105;
+		vec2 first = look_leaf_stroke(plane * 3.27);
+		vec2 second = look_leaf_stroke(vec2(plane.x + plane.y, plane.y - plane.x) * 3.09);
+		float shade = look_foliage_noise(pos * 1.24);
+		float detail = 1.0 - smoothstep(0.05, 0.20, length(fwidth(pos)));
+		float mask = max(first.x, second.x);
+		if (cluster * detail * (1.0 - mask) > 0.91 + 0.18 * shade) {
+			discard;
+		}
+		float stroke = mix(mix(0.62, second.y * 0.86, second.x), first.y, first.x);
+		vec3 tint = mix(vec3(0.48, 0.72, 1.28), vec3(1.06, 1.02, 0.88), shade);
+		vec3 gold = mix(vec3(0.53, 0.34, 0.93), vec3(1.28, 1.32, 0.78), shade);
+		tint = mix(tint, gold, smoothstep(-0.03, 0.05, leaf.r - leaf.g));
+		tint *= mix(0.96, stroke, detail);
+		vec3 colour = leaf * tint;
+		// Bring the red maples through copper into amber on the high tips.
+		float red = smoothstep(0.10, 0.42, leaf.r - 2.0 * leaf.g);
+		colour.g += 0.14 * red * shade * shade * stroke;
+		colour /= 1.0 + max(colour - vec3(0.48), vec3(0.0)) * 0.42;
+		ALBEDO = look_foliage_encode(mix(leaf, colour, cluster));
+	}
+	// The windward needles on some alpine species carry snow. Keep the
+	// bark and embedded rocks on their own atlas, even at crown height.
+	if (look_frost) {
+		vec3 pine = look_foliage_decode(ALBEDO);
+		float foliage = smoothstep(1.01, 1.36, pine.g / max(0.006, max(pine.r, pine.b)));
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		float light = dot(pine, vec3(0.2126, 0.7152, 0.0722));
+		float drift = look_foliage_noise(look_crown_position / look_crown_clump_metres * 1.8);
+		float cover = 0.69 * up + 0.45 * drift + 0.22 * look_crown_height;
+		float snow = smoothstep(0.61, 0.99, cover) * smoothstep(0.02, 0.165, light);
+		vec3 needles = mix(pine * vec3(0.45, 0.43, 0.65), vec3(0.33, 0.77, 0.93) * light, 0.68);
+		vec3 ice = vec3(0.81, 0.88, 1.0) * (0.43 + 1.00 * light + 0.20 * drift);
+		ALBEDO = look_foliage_encode(mix(pine, mix(needles, ice, snow), foliage));
+	}
 #ifdef LOOK_FOLIAGE_CUTOUT
 	ALPHA = texel.a * albedo_color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
@@ -288,7 +363,7 @@ void fragment() {
 	vec4 surface = look_standard_surface(UV);
 	ROUGHNESS = surface.x;
 	METALLIC = surface.y;
-	SPECULAR = surface.z;
+	SPECULAR = surface.z * (1.0 - 0.80 * cluster);
 	if (has_ao) {
 		AO = surface.w;
 		AO_LIGHT_AFFECT = ao_light_affect;

@@ -14622,7 +14622,9 @@
     "dressing": "gauntlets/red_canyon_gauntlet/source/dressing.py",
     "dressingSha256": "afcf3d887982361e85b895f651e95ba2e3bb8db9487f6447d816e20d1d83c535",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/red_canyon_gauntlet/source/landscape.json",
+    "landscapeSha256": "8d4d067793dc99f43950707103cf8afce272f052366b2733f3e36fe5c2ca94d2"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -15016,5 +15018,70 @@
     "../../../nymara-regions/_continent/shared-assets/fdd88ff82d2873a5831ff99dc8561050af0f00ac55ba7a4c4b70f6de6f28a33e.jpg": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        34,
+        128,
+        0.06457934385508267,
+        0.006787562549847627
+      ],
+      [
+        196,
+        64,
+        0.04745922327201558,
+        0.01727374461240751
+      ],
+      [
+        296,
+        110,
+        0.03773464765499036,
+        -0.0033013538919567484
+      ],
+      [
+        148,
+        282,
+        0.021905805038335155,
+        0.0
+      ],
+      [
+        104,
+        300,
+        0.06993006993006992,
+        0.0
+      ]
+    ],
+    "strength": [
+      0.53,
+      0.45,
+      0.58,
+      0.97,
+      0.67
+    ],
+    "sha256": "41e96959737f2c71ee8042c7dabe66935ecb2457cd239cae3d86ba2a70629bc8",
+    "palette": {
+      "turf": "painted_barrens",
+      "road": "painted_beach_sand",
+      "base": "d07847",
+      "track": "f0be6b",
+      "cut": "793934",
+      "inlay": "ffe598",
+      "stone": 0.06,
+      "water": "bc7646"
+    }
   }
 }

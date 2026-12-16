@@ -15192,7 +15192,9 @@
     "dressing": "gauntlets/bund_run_gauntlet/source/dressing.py",
     "dressingSha256": "12a55842ff523ddfdbf102c41e0069cd1ac1843f43fc34553aad2fc60a75bb15",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/bund_run_gauntlet/source/landscape.json",
+    "landscapeSha256": "b46dcfa2b71e43035899adf264d987c94d02b4e5e42d31913355ce21242f9b58"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -15766,5 +15768,70 @@
     "../../../nymara-regions/_continent/shared-assets/fdd88ff82d2873a5831ff99dc8561050af0f00ac55ba7a4c4b70f6de6f28a33e.jpg": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        44,
+        46,
+        0.07575757575757575,
+        0.0
+      ],
+      [
+        117,
+        96,
+        0.053475935828877,
+        0.0
+      ],
+      [
+        228,
+        252,
+        0.044289548399328874,
+        -0.010225047924721136
+      ],
+      [
+        262,
+        336,
+        0.026609526895015653,
+        0.0071300012424936835
+      ],
+      [
+        300,
+        304,
+        0.06887052341597796,
+        0.0
+      ]
+    ],
+    "strength": [
+      0.48,
+      0.58,
+      0.56,
+      0.89,
+      0.75
+    ],
+    "sha256": "6f9a87c36c516f819625178afca35dc3199fb175c96a502a80486f3b1dc3a08e",
+    "palette": {
+      "turf": "painted_barley",
+      "road": "painted_road",
+      "base": "8eab38",
+      "track": "dcb474",
+      "cut": "663724",
+      "inlay": "db9349",
+      "stone": 0.12,
+      "water": "417c68"
+    }
   }
 }

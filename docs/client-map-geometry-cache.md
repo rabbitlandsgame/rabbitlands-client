@@ -277,3 +277,51 @@ Continent road fields are verified source inputs to native geometry preparation,
 but bind to retained ground after materialization rather than being serialized
 into its snapshot. See [continent road surfaces](continent-road-terrain-blend.md)
 for the publication, collision and streaming-memory contracts.
+
+### Island ground and coastal water
+
+The continent publisher writes the fields used by the painted landscape
+alongside each territory's `client/world.json`. The territory and chunk
+manifests carry the SHA-256 of each compressed file, its dimensions and
+its sampling rectangle in continent metres. The preparation plan verifies
+each file once per territory. Changing either file invalidates the source
+closure without adding targets or embedding textures in native snapshots.
+
+- `groundShade` (`ground-shade.bin`, R8) samples the retained scenery against
+  the resolved terrain at half-metre intervals. It darkens contact points
+  on the terrain and roads without baking the sun or time of day.
+- `seaBed` (`sea-bed.bin`, RG8) is present only on islands with water.
+  Red holds depth in five-centimetre steps at the terrain vertices, including
+  the levels of sloping rivers and lakes. Green traces the low-pass coastline
+  for wet sand. The depth colours still work when the renderer or quality
+  setting skips scene depth.
+
+The painted modes bind these zlib-compressed fields after geometry loading.
+Chunks share textures by digest and the last reference releases them. Initial
+loading and streaming reserve one byte per channel per texel once per unique
+field, including for a possible live appearance change. A missing or corrupt
+field fails preparation verification. Runtime materials can still draw
+without it. Neither field changes collision or navigation.
+
+#### Distant ground
+
+A graphical desktop stream of a published island reserves up to 6 MiB for
+the terrain and water beyond its fully loaded chunks. The nearest 28 eligible
+cells within the lesser of 220 m and the configured preload distance compete
+for the reserve. The worker reads only the packed `Terrain_*` and `Water_*`
+surfaces from the same published GLB. It skips unsupported layouts. The main
+thread binds the resident ground material without its local road overlay
+and replaces the distant surface when the full cell arrives. These surfaces
+have no collision, scenery or shadows and cannot satisfy an arrival or a
+preload request. They do not add a preparation target or a disk cache.
+Headless and web streams skip them.
+
+### Outdoor trail gauntlets
+
+Each trail manifest's `trailGround` records the digest and transform of
+`trail-ground.bin`. The image is a verified input to the same scene target
+as the trail's GLB. Its difficulty aliases reuse that target. A painted
+bind uploads the two pages once and shares them across the ground, verge,
+water and carved floors. Original releases the painted overrides and
+restores the loader's path contrast. The existing collision files remain
+server data. See the [trail layout format](../eloria-assets/maps/gauntlets/TRAIL_FORMAT.md#landscape-finish).

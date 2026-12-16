@@ -1,34 +1,74 @@
 # Trail gauntlets: package format
 
-A trail gauntlet is one open map. Its sections flow into each other with no gates
-or portals. The approved pilot is the Harrowcrag Road
-(`harrowcrag_gauntlet/`). Eight more roads redraw the gated gauntlets in the same
-format, in grey box: `resin_road_gauntlet` (Amberwood), `ice_stair_gauntlet`
+Rellan on Landfall offers nine open roads. Each road has a continuous path,
+its own landscape and a carving that recurs at its landmarks. The sections
+flow into each other with no gates or portals. Harrowcrag Road
+(`harrowcrag_gauntlet/`) was the first. The other eight are
+`resin_road_gauntlet` (Amberwood), `ice_stair_gauntlet`
 (Whitehorn), `coil_causeway_gauntlet` (Ssarathi), `barrow_run_gauntlet` (Grey
 Moors), `drowned_arcades_gauntlet` (Crownwater), `red_canyon_gauntlet` (Sunmane),
 `resonant_cut_gauntlet` (Amethyst) and `bund_run_gauntlet` (Manymouth). The gated
-gauntlets keep their own ids and keepers; Rellan on Landfall offers the trail roads.
+gauntlets keep their own ids and keepers.
 
 ```
 gauntlets/
   _toolkit/build_trail.py           builds a route's client package from its source
+  _toolkit/finish_landscape.py      checks scenery and rebuilds the painted trail
   _toolkit/landforms.py             the ground round a road, from layout.json `land`
   _toolkit/trail_dressing.py        grey-box dressing from layout.json `dressing`
   _toolkit/kits.py                  region kit models placed and instanced
   <route>/source/layout.json        geometry: arenas, paths, mouths, checkpoints (plan metres, y south)
+  <route>/source/landscape.json     scenery locations, tread, carving and palette
   <route>/source/design.json        bands, waves, pulses, bosses, cache, broker (read by the server tool)
   <route>/client/                   the package: world.glb, world.json, collision.bin,
-                                    served-grid.escg.gz, minimap.webp
+                                    served-grid.escg.gz, trail-ground.bin, minimap.webp
 ```
 
-Rebuild:
+To rebuild the base route and its landscape, run both steps in order.
 
 ```sh
-python eloria-assets/maps/gauntlets/_toolkit/build_trail.py harrowcrag_gauntlet --server <eloria-server checkout>
+python eloria-assets/maps/gauntlets/_toolkit/build_trail.py harrowcrag_gauntlet --server <rabbitlands-server checkout>
+python eloria-assets/maps/gauntlets/_toolkit/finish_landscape.py harrowcrag_gauntlet
 ```
 
-The server side (`tools/author_trail_gauntlet.py` in eloria-server) reads
+The server side (`tools/author_trail_gauntlet.py` in rabbitlands-server) reads
 `source/design.json` and the package's `world.json` `gauntlet` block.
+
+## Landscape finish
+
+The nine roads each have a `source/landscape.json` plan. It contains the route's
+palette, the turns and spurs of the worn track, a repeated stone carving and its
+positions, and groups of existing scenery. The road passes through each section
+in layout order. Side tracks lead to the camp, work sites and landmarks. The
+shorter marks at creature entrances fade before they reach the main path.
+
+For a scenery or paint revision, run the finish on the current packaged GLB.
+This also reapplies the landscape after an approved change to the base terrain.
+
+```sh
+python eloria-assets/maps/gauntlets/_toolkit/finish_landscape.py harrowcrag_gauntlet
+python eloria-assets/maps/gauntlets/_toolkit/finish_landscape.py --all --check
+```
+
+- `turns`, `spurs` and `inlays` use plan metres, with south positive.
+  `placements[].at` and `relocations[].at` are Godot positions in metres
+  (`[east, height, south]`). A positive rotation in degrees turns east towards
+  south. Each placement names a kit already present in the package.
+- `Dress_landscape` is the last group in the scene. Reapplying replaces the
+  group and checks each kit's rotated bounds against the open half-metre
+  squares. Boat relocations retain the original mesh and orientation. All
+  texture references, mesh buffers, base terrain, encounter definitions and
+  both walk grids survive a scenery revision unchanged.
+- `client/trail-ground.bin` is one zlib-compressed RGBA8 texture. Its top
+  square samples the route in plan coordinates twice per metre. Red follows
+  open ground, green is tread wear, blue selects a carving transform and alpha
+  shades contacts. The lower square stores the recessed and raised parts of
+  the route's carving in red and green. Blue stores water depth from one
+  metre above water at 48 steps per metre. Alpha follows the water's edge.
+  The two squares share one 4.5 MiB allocation regardless of surface count.
+- When the scene changes, refresh its map background with the normal map
+  background renderer. Check the camera views at the trailhead, every arena,
+  the final court and the vault in the gameplay renderer.
 
 ## Dressing
 

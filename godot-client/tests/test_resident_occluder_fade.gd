@@ -6,9 +6,7 @@ const SETTLE := 0.5
 const SIGHT_POINT := Vector3(0, 5.5, 5)
 var failures := 0
 var checks := 0
-## Which pass is running: the look on (the default; a faded mesh takes
-## LookFade's dithered copy) or off (ELORIA_LOOK=0; a blended copy, as on
-## develop). Every check runs under both.
+## True for Full painted. The boxes blend in both other modes.
 var look := false
 
 func _init() -> void:
@@ -16,13 +14,11 @@ func _init() -> void:
 
 func _run() -> void:
 	var previous := OS.get_environment(LookProfile.ENABLE_VARIABLE)
-	for look_on: bool in [false, true]:
-		look = look_on
-		if look_on:
-			OS.unset_environment(LookProfile.ENABLE_VARIABLE)
-		else:
-			OS.set_environment(LookProfile.ENABLE_VARIABLE, "0")
-		_expect(LookProfile.enabled() == look_on, "the pass is switched as this run expects")
+	for appearance: String in LookProfile.MODE_NAMES:
+		OS.set_environment(LookProfile.ENABLE_VARIABLE, appearance)
+		look = appearance == "full_painted"
+		_expect(LookProfile.enabled() == (appearance != "original") and LookProfile.full_painted() == look,
+			"selected appearance " + appearance)
 		_test_roots()
 		_test_oriented_box()
 		_test_main_binding()
@@ -204,6 +200,10 @@ func _test_main_binding() -> void:
 	if main_script == null or not main_script.can_instantiate():
 		return
 	var hud: Control = main_script.new()
+	# This partial HUD never enters the tree. Supply the @onready campaign
+	# controller that the animation gate and occlusion focus both consult.
+	hud.campaign_scene = preload("res://src/world/campaign_scene.gd").new()
+	hud.add_child(hud.campaign_scene)
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var first := Node3D.new()
@@ -319,4 +319,4 @@ func _expect(condition: bool, label: String) -> void:
 	checks += 1
 	if not condition:
 		failures += 1
-		push_error("FAIL (look %s): %s" % ["on" if look else "off", label])
+		push_error("FAIL (look %s): %s" % [OS.get_environment(LookProfile.ENABLE_VARIABLE), label])

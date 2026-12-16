@@ -48,6 +48,9 @@ var _follow_arrival_until := 0.0
 const FOLLOW_ARRIVAL_SECONDS := 6.0
 var _rotating := false
 var _view_reach: ViewReach
+var _sightline := PhysicsRayQueryParameters3D.new()
+var _clear_angle := 0.0
+var _clear_focus := Vector3.INF
 
 func _ready() -> void:
 	_update_camera()
@@ -114,6 +117,7 @@ func adopt_world_view(view: Dictionary, followed_position: Vector3,
 	var next_pitch := -rad_to_deg(asin(clampf(offset.y / next_distance, -1.0, 1.0)))
 	if next_pitch < -80.0 or next_pitch > -15.0: return false
 	var reference: Vector3 = arrival if arrival.is_finite() else followed_position
+	_clear_angle = 0.0
 	focus = orbit_focus
 	follow_offset = orbit_focus - reference
 	_last_follow_position = followed_position
@@ -142,6 +146,7 @@ func restore_follow_state(state: Dictionary) -> void:
 
 ## Explicit reset/session boundaries return the pivot to the followed actor.
 func reset_follow_offset() -> void:
+	_clear_angle = 0.0
 	focus -= follow_offset
 	if _follow_arrival.is_finite(): focus = _last_follow_position
 	follow_offset = Vector3.ZERO
@@ -150,6 +155,7 @@ func reset_follow_offset() -> void:
 
 func rebase_world(frame: Transform3D) -> void:
 	focus = frame * focus
+	if _clear_focus.is_finite(): _clear_focus = frame * _clear_focus
 	_last_follow_position = frame * _last_follow_position
 	follow_offset = frame.basis * follow_offset
 	if _follow_arrival.is_finite(): _follow_arrival = frame * _follow_arrival
@@ -222,13 +228,83 @@ func _update_camera() -> void:
 	if not is_instance_valid(camera):
 		return
 	var yaw := deg_to_rad(yaw_degrees)
-	var pitch := deg_to_rad(pitch_degrees)
-	var offset := Vector3(
-		sin(yaw) * cos(pitch),
-		-sin(pitch),
-		cos(yaw) * cos(pitch)) * distance
+	var offset := _orbit_offset(Vector3(sin(yaw), 0, cos(yaw)), -pitch_degrees)
 	global_position = focus
 	camera.position = offset
 	camera.near = clampf(distance * NEAR_PLANE_RATIO,
 		NEAR_PLANE_MIN, NEAR_PLANE_MAX)
 	camera.look_at(global_position + Vector3.UP * 1.2, Vector3.UP)
+
+
+## Keep the requested pitch and zoom. Only adjust this frame's rendered
+## orbit when a ridge stands between the camera and the player. The actor
+## must stay in view going uphill. Ease back down after cresting the ridge.
+func clear_terrain(space: PhysicsDirectSpaceState3D, mask: int, delta: float) -> void:
+	if space == null or not follow_offset.is_zero_approx() or _follow_arrival.is_finite():
+		_clear_angle = 0.0
+		return
+	var yaw := deg_to_rad(yaw_degrees)
+	var direction := Vector3(sin(yaw), 0, cos(yaw))
+	var requested := -pitch_degrees
+	var angle := requested
+	_sightline.collision_mask = mask
+	_sightline.from = focus + Vector3.UP * 0.24
+	if _hits_terrain(space, direction, angle):
+		# Search up the same arc, leaving clear ground and buildings alone.
+		var low := angle
+		var high := 80.0
+		for step: int in 8:
+			var mid := (low + high) * 0.5
+			if _hits_terrain(space, direction, mid):
+				low = mid
+			else:
+				high = mid
+		angle = minf(high + 0.65, 80.0)
+	if _clear_angle > 0.0 and focus.distance_squared_to(_clear_focus) < 16.0:
+		angle = maxf(angle, _clear_angle - 55.0 * delta)
+	_clear_focus = focus
+	_clear_angle = angle if angle > requested else 0.0
+	if _clear_angle > 0.0:
+		camera.position = _orbit_offset(direction, angle)
+		camera.look_at(focus + Vector3.UP * 1.2, Vector3.UP)
+
+
+func _orbit_offset(direction: Vector3, angle: float) -> Vector3:
+	var elevation := deg_to_rad(angle)
+	return (direction * cos(elevation) + Vector3.UP * sin(elevation)) * distance
+
+
+func _hits_terrain(space: PhysicsDirectSpaceState3D, direction: Vector3, angle: float) -> bool:
+	var offset := global_basis * _orbit_offset(direction, angle)
+	var clearance := minf(2.10 * camera.near, offset.y * 0.6)
+	_sightline.to = focus + offset - Vector3.UP * clearance
+	var hit := space.intersect_ray(_sightline)
+	if hit.is_empty():
+		return false
+	if _is_terrain(hit):
+		return true
+	# A bridge has its own cutaway. A ridge beyond it still needs the
+	# camera to lift. Bound the extra queries even on stacked walkways.
+	var blocked := false
+	var skipped: Array[RID] = []
+	for walk: int in 3:
+		skipped.append(hit.rid)
+		_sightline.exclude = skipped
+		hit = space.intersect_ray(_sightline)
+		if hit.is_empty():
+			break
+		blocked = _is_terrain(hit)
+		if blocked:
+			break
+	_sightline.exclude = []
+	return blocked
+
+
+func _is_terrain(hit: Dictionary) -> bool:
+	var body := hit.get("collider") as StaticBody3D
+	if body == null:
+		return false
+	var label := String(body.name)
+	if label.begins_with("StreamView_"):
+		label = label.get_slice("__", 1)
+	return label.begins_with("Terrain_")

@@ -237,6 +237,30 @@ uniform int look_debug = 0;
 // 0 terrain, 1 biome blend, 2 authored patch, 3 walk deck. Only for debug.
 uniform int look_class = 0;
 
+// Two fields for the entire territory, in continent coordinates. The road
+// composite includes this file twice and shares the base's texture unit.
+#ifndef LOOK_GROUND_SHADE_DECLARED
+#define LOOK_GROUND_SHADE_DECLARED
+uniform sampler2D look_ground_shade : filter_linear, repeat_disable;
+uniform vec4 look_shade_bounds = vec4(0.0);
+uniform sampler2D look_tide_map : filter_linear, repeat_disable;
+uniform vec4 look_tide_bounds = vec4(0.0);
+#endif
+
+uniform bool look_isles = false;
+
+float look_contact(vec2 xz) {
+	if (look_shade_bounds.z <= 0.0) {
+		return 0.0;
+	}
+	vec2 uv = (xz - look_shade_bounds.xy) * look_shade_bounds.zw;
+	// Kit inlays with their own local mesh coordinates sit outside this frame.
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+		return 0.0;
+	}
+	return textureLod(look_ground_shade, uv, 0.0).r;
+}
+
 float look_luma(vec3 colour) {
 	return dot(colour, vec3(0.2126, 0.7152, 0.0722));
 }
@@ -269,6 +293,14 @@ float look_value_noise(vec2 p) {
 	float c = look_hash(cell + ivec2(0, 1));
 	float d = look_hash(cell + ivec2(1, 1));
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+// A low-frequency displacement in metres shared by the base paint and
+// the separate drift, chalk, leaf and needle textures laid over it.
+vec2 look_brush_flow(vec2 xz) {
+	vec2 p = vec2(xz.x * 0.8 - xz.y * 0.6, xz.x * 0.6 + xz.y * 0.8);
+	return 2.4 * (vec2(look_value_noise(p / 5.2 + vec2(17.8, 39.2)),
+		look_value_noise(p / 5.9 + vec2(61.7, 16.1))) - 0.5);
 }
 
 // Two octaves centred on zero, roughly -0.5..0.5.
@@ -615,12 +647,23 @@ float look_vegetation(vec3 colour, vec2 trims) {
 		* (1.0 - smoothstep(trims.y - 0.22, trims.y, colour.b / green));
 }
 
+// Colour tiles and their mean must both be in linear light when we
+// divide by luminance. The compatibility renderer samples sRGB.
+vec3 look_layer_colour(vec3 texel) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	if (look_isles) {
+		return look_to_linear(texel);
+	}
+#endif
+	return texel;
+}
+
 // One layer of the painted grass at a tile position, over its own mean
 // luminance (so about 1 on average). The gradients are the caller's: the
 // samples are made only where grass is drawn.
 vec3 look_grass_layer(vec2 uv, vec2 uv_dx, vec2 uv_dy, float layer) {
-	vec3 mean = textureLod(look_grass_textures, vec3(0.5, 0.5, layer), 16.0).rgb;
-	return textureGrad(look_grass_textures, vec3(uv, layer), uv_dx, uv_dy).rgb
+	vec3 mean = look_layer_colour(textureLod(look_grass_textures, vec3(0.5, 0.5, layer), 16.0).rgb);
+	return look_layer_colour(textureGrad(look_grass_textures, vec3(uv, layer), uv_dx, uv_dy).rgb)
 		/ max(look_luma(mean), 0.02);
 }
 
@@ -658,14 +701,14 @@ vec3 look_paint_set_flat(vec2 xz, float first) {
 	vec2 mask_p = xz / look_grass_paint.z;
 	float second = smoothstep(0.44, 0.6, look_path_noise(mask_p + vec2(8.3, 71.9)));
 	float third = smoothstep(0.5, 0.66, look_path_noise(mask_p * 1.37 + vec2(55.7, 12.1)));
-	vec3 flat_colour = textureLod(look_grass_textures, vec3(0.5, 0.5, first), 16.0).rgb;
+	vec3 flat_colour = look_layer_colour(textureLod(look_grass_textures, vec3(0.5, 0.5, first), 16.0).rgb);
 	flat_colour /= max(look_luma(flat_colour), 0.02);
 	if (second > 0.0) {
-		vec3 layer = textureLod(look_grass_textures, vec3(0.5, 0.5, first + 1.0), 16.0).rgb;
+		vec3 layer = look_layer_colour(textureLod(look_grass_textures, vec3(0.5, 0.5, first + 1.0), 16.0).rgb);
 		flat_colour = mix(flat_colour, layer / max(look_luma(layer), 0.02), second);
 	}
 	if (third > 0.0) {
-		vec3 layer = textureLod(look_grass_textures, vec3(0.5, 0.5, first + 2.0), 16.0).rgb;
+		vec3 layer = look_layer_colour(textureLod(look_grass_textures, vec3(0.5, 0.5, first + 2.0), 16.0).rgb);
 		flat_colour = mix(flat_colour, layer / max(look_luma(layer), 0.02), third);
 	}
 	return flat_colour;
@@ -955,6 +998,46 @@ vec3 look_weights(vec3 reference, vec3 vertex_colour, float up) {
 	return vec3(path, yard, pale);
 }
 
+// Broad areas of warm grass and cool undergrowth break up the repeated
+// small brush marks. Use the same continent positions on both sides of a
+// road, patch or streaming boundary. Keep mosaics and snow close to white.
+// The sea plane crosses 2 m triangles. Follow the low-pass coastline
+// on both sides of that cut with damp sand, fingers of wash and broken
+// froth. Height keeps the water off decks, quays and high cliff faces.
+vec3 look_strand(vec3 colour, vec2 xz, float height, float up) {
+	if (look_tide_bounds.z <= 0.0 || height > 0.95 || height < -0.5 || look_class == 3) {
+		return colour;
+	}
+	vec2 uv = (xz - look_tide_bounds.xy) * look_tide_bounds.zw;
+	float water = textureLod(look_tide_map, uv, 0.0).g;
+	if (water <= 0.02) {
+		return colour;
+	}
+	float edge = look_path_noise(xz / 1.58) - 0.5;
+	float sparkle = look_value_noise(xz * 3.8);
+	float lap = water + 0.10 * edge + 0.036 * (sparkle - 0.5);
+	float reach = (1.0 - smoothstep(0.54, 0.94, height)) * smoothstep(0.5, 0.82, up);
+	float wet = smoothstep(0.04, 0.21, lap) * reach;
+	colour *= mix(vec3(1.0), vec3(0.54, 0.68, 0.82), wet);
+	float wash = smoothstep(0.18, 0.44, lap) * reach;
+	vec3 lagoon = mix(vec3(0.027, 0.26, 0.25), vec3(0.058, 0.36, 0.36), sparkle);
+	colour = mix(colour, lagoon, wash * 0.90);
+	float foam = 1.0 - smoothstep(0.007, 0.047, abs(lap - 0.286));
+	return mix(colour, vec3(0.79, 0.94, 0.88), foam * wet * smoothstep(0.24, 0.76, sparkle + 0.55 * edge) * 0.63);
+}
+
+vec3 look_isle_paint(vec3 colour, vec2 xz, float path, float stone, float variation) {
+	float broad = look_path_noise(xz * vec2(0.085, 0.118) + vec2(38.7, 24.5));
+	float clearing = smoothstep(0.25, 0.75, broad + variation * 0.35);
+	float green = smoothstep(0.93, 1.16, colour.g / max(max(colour.r, colour.b), 0.01));
+	float leaves = green * (1.0 - stone) * (1.0 - path);
+	vec3 grass = mix(vec3(0.36, 0.67, 1.03), vec3(1.10, 1.12, 0.85), clearing);
+	vec3 soil = mix(vec3(0.77, 0.83, 0.98), vec3(1.13, 1.06, 0.96), clearing);
+	float exposed = 1.0 - smoothstep(0.37, 0.85, look_luma(colour));
+	vec3 tint = mix(soil, grass, leaves);
+	return colour * mix(vec3(1.0), tint, mix(0.35, 1.0, exposed));
+}
+
 // albedo: the renderer's albedo after texture, tint and vertex colour.
 // reference: the same from the texture's smallest mip (its mean colour), or
 // the albedo itself where there is no single texture to average.
@@ -972,9 +1055,15 @@ vec3 look_weights(vec3 reference, vec3 vertex_colour, float up) {
 vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 		vec3 world_normal, float rock, float stone, float height, float smooth_up) {
 	float up = look_ground_up(abs(world_normal.y), smooth_up);
-	// For the painted grass, taken here where the whole quad runs.
-	vec2 grass_dx = dFdx(xz);
-	vec2 grass_dy = dFdy(xz);
+	// Vary the spacing of clumps in continent space, away from the axes of
+	// the source tiles. The paint masks and sample gradients follow the same
+	// drift on both sides of a chunk. Keep roads and other geometry surveyed.
+	vec2 brush = xz;
+	if (look_isles && (look_grass_metres.x > 0.0 || look_bare_metres.x > 0.0)) {
+		brush += look_brush_flow(xz);
+	}
+	vec2 grass_dx = dFdx(brush);
+	vec2 grass_dy = dFdy(brush);
 	albedo = look_to_linear(albedo);
 	reference = look_to_linear(reference);
 	vec3 weights = look_weights(reference, vertex_colour, up);
@@ -1051,9 +1140,9 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 		// The painted tiles, where anything here takes the grass green: the
 		// verge, a meadow's kept colour, a forest floor's moss.
 		if (look_grass_metres.x > 0.0 && (vegetated > 0.0 || look_grass_keep > 0.0 || look_grass_yard > 0.0)) {
-			painted_raw = look_paint_set(xz, grass_dx, grass_dy, look_grass_metres, 0.0);
+			painted_raw = look_paint_set(brush, grass_dx, grass_dy, look_grass_metres, 0.0);
 			if (rock > 0.0) {
-				painted_raw = mix(painted_raw, look_paint_set_flat(xz, 0.0), rock);
+				painted_raw = mix(painted_raw, look_paint_set_flat(brush, 0.0), rock);
 			}
 			painted_taken = true;
 			vec3 painted = mix(painted_raw, grass_hue * look_luma(painted_raw), look_grass_paint.y);
@@ -1073,9 +1162,9 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 		if (bare > 0.0) {
 			vec3 bare_painted = painted_raw;
 			if (look_bare_first > 0.5 || !painted_taken) {
-				bare_painted = look_paint_set(xz, grass_dx, grass_dy, look_bare_metres, look_bare_first);
+				bare_painted = look_paint_set(brush, grass_dx, grass_dy, look_bare_metres, look_bare_first);
 				if (rock > 0.0) {
-					bare_painted = mix(bare_painted, look_paint_set_flat(xz, look_bare_first), rock);
+					bare_painted = mix(bare_painted, look_paint_set_flat(brush, look_bare_first), rock);
 				}
 			}
 			bare_painted = mix(bare_painted, verge / max(look_luma(verge), 0.0001) * look_luma(bare_painted),
@@ -1165,6 +1254,11 @@ vec3 look_paint_rock(vec3 albedo, vec3 reference, vec3 vertex_colour, vec2 xz,
 	float sunward = clamp(dot(world_normal.xz, look_sun_heading)
 		/ max(length(world_normal.xz), 0.0001), 0.0, 1.0);
 	colour *= mix(look_slope_shade, 1.0, max(max(level, sunward), own_stone));
+	if (look_isles) {
+		colour = look_isle_paint(colour, xz, max(path, yard * paving), stone, variation);
+		colour = look_strand(colour, xz, height, up);
+		colour *= vec3(1.0) - vec3(0.78, 0.69, 0.55) * look_contact(xz);
+	}
 	return look_from_linear(look_saturate(colour * look_surface_tint, look_local_saturation));
 }
 
@@ -1214,7 +1308,8 @@ vec3 look_path_edge(vec3 painted, float cover, float grain, vec2 xz) {
 	float inner = min(look_path_rim.y + lobe * 2.0 * look_path_rim.z, 0.62);
 	float ragged = inset + grain * 0.04
 		+ (look_value_noise(xz / 0.7 + vec2(9.7, 61.1)) - 0.5) * 0.05;
-	float rim = (1.0 - smoothstep(inner - 0.025, inner + 0.025, ragged)) * look_path_rim.x;
+	float softness = look_isles ? 0.105 : 0.025;
+	float rim = (1.0 - smoothstep(inner - softness, inner + softness, ragged)) * look_path_rim.x;
 	vec3 colour = look_to_linear(painted);
 	float beside = (1.0 - smoothstep(inner, inner + 0.16, inset)) * min(look_path_rim.x, 1.0);
 	colour *= pow(max(1.0 + grain, 0.05), look_path_detail * (1.0 - look_path_calm) * beside * country);

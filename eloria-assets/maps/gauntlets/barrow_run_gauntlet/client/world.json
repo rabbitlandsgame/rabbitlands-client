@@ -15076,7 +15076,9 @@
     "dressing": "gauntlets/barrow_run_gauntlet/source/dressing.py",
     "dressingSha256": "787942183d295b150103b252a25dd6d5046dd9fdbf4d9450fa62b41f93489ea5",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/barrow_run_gauntlet/source/landscape.json",
+    "landscapeSha256": "b37d81ba3254b9b5b595cac44771ee167b93e33bf8d93d4dcb19a23840bb8241"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -15698,5 +15700,63 @@
     "../../../nymara-regions/_continent/shared-assets/fefadf22dd1f30ebdecac1d74d586245633e70020881c8ee4a81a60d81f0cd03.jpg": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        236,
+        72,
+        0.02778828411175584,
+        -0.0059065821255045265
+      ],
+      [
+        214,
+        254,
+        0.044461254578809346,
+        0.009450531400807243
+      ],
+      [
+        250,
+        334,
+        0.023559994091201148,
+        -0.004154262623610773
+      ],
+      [
+        306,
+        344,
+        0.06513168882254246,
+        0.015036835183413436
+      ]
+    ],
+    "strength": [
+      0.55,
+      0.53,
+      0.93,
+      0.84
+    ],
+    "sha256": "36df1b8ccdaeb61dbce752c86947fb8b324438e1a6e03e9fd41a1e01dce28d20",
+    "palette": {
+      "turf": "painted_heather_carpet",
+      "road": "painted_moorgrass",
+      "base": "806458",
+      "track": "cda973",
+      "cut": "2d2340",
+      "inlay": "7ad4ac",
+      "stone": 0.17,
+      "water": "37514d"
+    }
   }
 }

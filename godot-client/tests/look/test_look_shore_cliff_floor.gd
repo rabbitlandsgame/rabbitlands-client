@@ -707,9 +707,11 @@ func _check_rock_shader_text() -> void:
 	_expect(paint.contains("float verge_green = look_green(reference) * (1.0 - stone);")
 		and paint.count("look_green(reference)") == 2,
 		"the verge's grass trims skip the stone")
-	var vertex_at := surface.find("reference *= vertex_colour;")
+	var vertex_at := surface.find("vec3 tint = vertex_colour;")
+	var compat_at := surface.find("tint = look_from_linear(vertex_colour);")
+	var tint_at := surface.find("reference *= tint;")
 	var layer_at := surface.find("look_rock_layer(albedo, reference, texel_mean, look_rock_tint, world_normal,")
-	_expect(vertex_at > 0 and layer_at > vertex_at,
+	_expect(vertex_at > 0 and compat_at > vertex_at and tint_at > compat_at and layer_at > tint_at,
 		"the rock is laid over the albedo after the vertex colour that would green it")
 	# Map audit 2026-12-12: the ground's value noise hashes its integer cell, as
 	# the water's does. The float hash stepped along cell lines at continent

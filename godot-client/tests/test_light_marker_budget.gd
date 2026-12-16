@@ -600,7 +600,8 @@ func _town_high_untouched() -> void:
 		var light := value as OmniLight3D
 		untouched = untouched and light.get_parent() == lights_root \
 			and is_equal_approx(light.light_energy, float(energy[light]))
-	expect(untouched and drawn_ok and lights.size() == 112,
+	var authored: Array = manifest.data.lighting.markers
+	expect(untouched and drawn_ok and authored.size() == 125 and lights.size() == authored.size(),
 		"Landfall Town at Forward+ HIGH: %d lights walked over 20 points, no gate added, no energy written"
 			% lights.size())
 	budget.bind(null)

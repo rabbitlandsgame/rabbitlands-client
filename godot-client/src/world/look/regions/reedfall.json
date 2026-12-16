@@ -24,7 +24,7 @@
 			0.53,
 			0.42
 		],
-		"verge_grain_forward": 1.0,
+		"verge_grain_forward": 0.5,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
 			"deck": "painted_road",
@@ -50,7 +50,12 @@
 		],
 		"rock_face_stone_from_forward": 0.62,
 		"verge_grass_blue_forward": 0.72,
-		"verge_grass_red_forward": 1.0
+		"verge_grass_red_forward": 1.0,
+		"paint_textures": [
+			"painted_grass_tussock",
+			"painted_grass_clover",
+			"painted_flower_meadow"
+		]
 	},
 	"grass": {
 		"root": [
@@ -124,7 +129,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/reedfall/content/look-overrides.json",
-			"sha256": "331119344339dd6ee0eee59ba19c2b3551028799b30c4fd77a503d8e95695625"
+			"sha256": "77b839c7d48110f3f3289d7459159ed4514b2cff5886fbf34503d4ea86090953"
 		}
 	},
 	"grade": {

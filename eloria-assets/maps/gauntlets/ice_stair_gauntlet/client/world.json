@@ -15956,7 +15956,9 @@
     "dressing": "gauntlets/ice_stair_gauntlet/source/dressing.py",
     "dressingSha256": "662d7880c065b5f9be0ed1c4d60c568c7dbe760ab75bc56f02813640b841a137",
     "builder": "eloria-assets/maps/gauntlets/_toolkit/build_trail.py",
-    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c"
+    "builderSha256": "41d81de2cea1b30a325687965bb199928a5cafc4df79c32355146388f9e2f61c",
+    "landscape": "gauntlets/ice_stair_gauntlet/source/landscape.json",
+    "landscapeSha256": "7192215930ad65b6600a0710c40945a18adfcc773a42e231794a7ba4cbf696a5"
   },
   "externalResources": {
     "../../../nymara-regions/_continent/shared-assets/000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e.jpg": "000002784bb5a6959e856fbf60df18bf1dd3b58e2bf3fbf04bf27516e3a46d8e",
@@ -16583,5 +16585,70 @@
     "../../../nymara-regions/_continent/shared-assets/fdd88ff82d2873a5831ff99dc8561050af0f00ac55ba7a4c4b70f6de6f28a33e.jpg": [
       "../../../_shared/images"
     ]
+  },
+  "trailGround": {
+    "origin": [
+      0,
+      0
+    ],
+    "extent": [
+      384,
+      384
+    ],
+    "size": [
+      768,
+      1536
+    ],
+    "channels": 4,
+    "inlays": [
+      [
+        104,
+        302,
+        0.031361228126268445,
+        0.00840321575008184
+      ],
+      [
+        268,
+        140,
+        0.03142636525521563,
+        0.015327662475142566
+      ],
+      [
+        147,
+        86,
+        0.06101900134973431,
+        0.022209100215952512
+      ],
+      [
+        238,
+        44,
+        0.026408779160297796,
+        0.004182739706958044
+      ],
+      [
+        300,
+        30,
+        0.0721999818923906,
+        0.012730804814291077
+      ]
+    ],
+    "strength": [
+      0.54,
+      0.61,
+      0.45,
+      1,
+      0.86
+    ],
+    "sha256": "00d49580b504167b47b40ec03c81c9c446f823fc422f1f1ef0b093900df5153e",
+    "palette": {
+      "turf": "painted_snow",
+      "road": "painted_frost_scree",
+      "base": "b0cce4",
+      "track": "e2e8da",
+      "cut": "305285",
+      "inlay": "affbff",
+      "stone": 0.04,
+      "water": "537f9d"
+    }
   }
 }

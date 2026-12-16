@@ -2403,8 +2403,13 @@ func _process(delta: float) -> void:
 		_update_character_intro(delta)
 		_update_campaign(delta)
 		_update_keyboard_camera(delta)
-		_update_attached_map_markers()
 		var trail_actor: Variant = actor_nodes.get(AppState.local_actor_id)
+		if is_instance_valid(trail_actor) and gameplay_world != null and world_loader.manifest != null \
+				and not character_intro.blocks_input() and not campaign_scene.blocks_input() \
+				and LookProfile.grade_group(world_loader.manifest.asset_id()) == "landfall_isles":
+			camera_rig.clear_terrain(gameplay_world.direct_space_state,
+				WorldLoader.NAVIGATION_SURFACE_LAYER | ExteriorRegionStream.PREVIEW_SURFACE_LAYER, delta)
+		_update_attached_map_markers()
 		if is_instance_valid(trail_actor):
 			quest_trail.update_trail(delta, (trail_actor as Node3D).global_position)
 		_update_map_walk_target()

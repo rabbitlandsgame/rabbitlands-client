@@ -9,10 +9,12 @@ without crossing another, and every spawn, respawn and object tile is open.
 TRAIL_FORMAT.md describes the package.
 """
 import gzip
+import hashlib
 import json
 import math
 import struct
 import unittest
+import zlib
 from collections import deque
 from pathlib import Path
 
@@ -189,6 +191,51 @@ class TrailGauntletPackages(unittest.TestCase):
                                 f"{route}: {checkpoint['id']} is off the road")
             for side in block["sides"]:
                 self.assertTrue(grid.open(*side["nodeTile"]) and grid.open(*side["plaqueTile"]), side["id"])
+
+    def test_landscape_matches_the_walk_lattice_and_the_retained_kits(self):
+        for route in ROUTES:
+            manifest, _ = self.load(route)
+            client = GAUNTLETS / route / "client"
+            plan = (client.parent / "source/landscape.json").read_bytes()
+            self.assertEqual(hashlib.sha256(plan).hexdigest(), manifest["provenance"]["landscapeSha256"])
+            plan = json.loads(plan)
+            field = manifest["trailGround"]
+            encoded = (client / "trail-ground.bin").read_bytes()
+            self.assertEqual(hashlib.sha256(encoded).hexdigest(), field["sha256"])
+            width, height = field["size"]
+            self.assertEqual(field["channels"], 4)
+            self.assertEqual((width, height), (768, 1536))
+            self.assertEqual(field["extent"], [384, 384])
+            self.assertEqual(field["palette"], plan["palette"])
+            self.assertEqual(len(field["inlays"]), len(plan["inlays"]))
+            self.assertEqual(field["strength"], [stamp["weight"] for stamp in plan["inlays"]])
+            self.assertLessEqual(len(field["inlays"]), 12)
+            pages = zlib.decompress(encoded)
+            self.assertEqual(len(pages), width * height * 4)
+            surface = pages[:len(pages) // 2]
+            self.assertEqual(set(surface[2::4]), set(range(len(field["inlays"]) + 1)), route)
+            self.assertGreater(max(surface[3::4]), 50, route)
+            self.assertGreater(max(surface[1::4]), 230, route)
+            self.assertGreater(max(pages[len(surface) + 1::4]), 180, route)
+            # Positive red is inland. The EWCG rows run northward, the plan south.
+            cells = (client / "collision.bin").read_bytes()[16:]
+            for y in range(0, height // 2, 13):
+                for x in range(0, width, 13):
+                    edge = surface[(y * width + x) * 4]
+                    if edge == 0 or edge == 255:
+                        self.assertEqual(edge == 255, bool(cells[(height // 2 - 1 - y) * width + x]))
+            with (client / "world.glb").open("rb") as scene:
+                scene.seek(12)
+                size, = struct.unpack("<I", scene.read(4))
+                scene.seek(20)
+                doc = json.loads(scene.read(size))
+            group, = [n for n in doc["nodes"] if n["name"] == "Dress_landscape"]
+            self.assertGreaterEqual(len(group["children"]), len(plan["placements"]))
+            for i in group["children"]:
+                node = doc["nodes"][i]
+                place = plan["placements"][int(node["name"].split("_")[-1])]
+                self.assertEqual(node["translation"], place["at"])
+                self.assertTrue(doc["meshes"][node["mesh"]]["name"].startswith("Kit_" + place["kit"] + "_"))
 
     def test_the_client_grid_matches_the_served_grid(self):
         """The EWCG half-metre grid folds onto the served grid's open tiles."""

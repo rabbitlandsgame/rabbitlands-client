@@ -94,6 +94,7 @@ static func rebind(root: Node, manifest: WorldManifest) -> Dictionary:
 	var to_field: Transform3D = source_to_root.affine_inverse()
 	var region: String = LookGround.region_of(manifest)
 	var painted: bool = LookProfile.enabled()
+	var island_routes := painted and LookProfile.grade_group(region) == "landfall_isles"
 	var heading: Vector2 = LookGround.sun_heading_of(manifest)
 	var source_targets: Array[Dictionary] = []
 	var meshes: Array[MeshInstance3D] = []
@@ -102,7 +103,7 @@ static func rebind(root: Node, manifest: WorldManifest) -> Dictionary:
 		if target == null or target.mesh == null or target.material_override != null:
 			return _error("road_existing_ground_target_missing")
 		meshes.append(target)
-	var paving: PackedVector4Array = _paving_rects(meshes)
+	var paving: PackedVector4Array = _paving_rects(meshes, region)
 	for target: MeshInstance3D in meshes:
 		for surface: int in target.mesh.get_surface_count():
 			var source: Material = target.get_active_material(surface)
@@ -123,13 +124,18 @@ static func rebind(root: Node, manifest: WorldManifest) -> Dictionary:
 			if base == null:
 				return _error("road_ground_material_not_supported")
 			base.set_shader_parameter(&"look_sun_heading", heading)
+			if painted:
+				LookGround.GroundShade.bind_material(root, base)
 			source_targets.append({"target": target, "surface": surface, "source": source, "raw": raw, "base": base})
 	if source_targets.is_empty():
 		return _error("road_ground_targets_empty")
 	var road: ShaderMaterial
 	if painted:
+		# On the islands the actual paving mesh owns the inlay. A paving
+		# bounding box can span several lawns and dirt footpaths.
+		var road_paving := PackedVector4Array() if island_routes else paving
 		road = LookGround.painted_source_for(data.styles[0], LookGround.Kind.DECK, true, region,
-			paving, _paint_area(data)) as ShaderMaterial
+			road_paving, _paint_area(data)) as ShaderMaterial
 	else:
 		road = _pbr_adapter(data.styles[0], true)
 	if road == null:
@@ -146,6 +152,8 @@ static func rebind(root: Node, manifest: WorldManifest) -> Dictionary:
 			return made
 		var material: ShaderMaterial = made.material
 		material.set_meta(MATERIAL_META, item.source)
+		if island_routes and LookGround.is_road_paving(item.raw, region):
+			material.set_shader_parameter(&"rg_paved_route", true)
 		# The base half keeps the steep-face rock layer's look_rock_* uniforms
 		# (Composite.build copies them) and so its marker. Its quality switch is
 		# the global it reads as it draws (LookGround.apply_quality).
@@ -298,14 +306,14 @@ static func _texture_signature(style: Dictionary) -> String:
 			slot.get("texCoord", 0), slot.get("extensions", {})])
 	return JSON.stringify(signatures)
 
-static func _paving_rects(meshes: Array[MeshInstance3D]) -> PackedVector4Array:
+static func _paving_rects(meshes: Array[MeshInstance3D], region: String) -> PackedVector4Array:
 	# Same source-material classification as LookGround.paving_rects, without
 	# allocating temporary proxy Nodes or changing live overrides.
 	var rows: Array[Dictionary] = []
 	for node: MeshInstance3D in meshes:
 		for surface: int in node.mesh.get_surface_count():
 			var raw: Material = _source_of(node.get_active_material(surface))
-			if LookGround.is_paving(raw):
+			if LookGround.is_road_paving(raw, region):
 				var box: AABB = node.mesh.get_aabb()
 				rows.append({"area": box.size.x * box.size.z, "rect": Vector4(box.position.x, box.position.z, box.end.x, box.end.z)})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.area > b.area)

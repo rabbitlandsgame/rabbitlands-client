@@ -1,6 +1,8 @@
 class_name LookGround
 extends RefCounted
 
+const TrailArt := preload("res://src/world/look/look_trail.gd")
+const GroundShade := preload("res://src/world/look/ground_shade.gd")
 const SHADER_CUTOUT := preload("res://src/world/look/painted_ground_cutout.gdshader")
 ## Look pass layer L2: gives the ground a value hierarchy - pale roads over a
 ## deeper, richer verge - by swapping its materials for painted ones as each
@@ -170,21 +172,21 @@ static func paint_loaded(root: Node, manifest: WorldManifest) -> int:
 	# marks it for main to put right (LookProfile.enabled_for).
 	if not LookProfile.enabled_for(root):
 		return 0
+	GroundShade.install(root, manifest)
 	decode_continent_sea(root, region_of(manifest))
 	# One tint for the whole continent: its rivers run on across the regions'
 	# borders (Amberwood's western river crosses four of them).
 	decode_inland_water(root)
 	return paint(root, region_of(manifest), sun_heading_of(manifest))
 
-## Linear renderers only (Forward+ and Mobile): the continent's sea
-## (continent_water.gdshader, which the loader puts on every sea cell) is
-## decoded to linear albedo at LookProfile.CONTINENT_SEA_VALUE, as a copy put
-## in as the surface's override, so the loader's cache keeps the loader's own
-## material. One value for the whole continent: the sea runs on across every
-## region's border. A region whose sea meets no other's may name its own
+## Both painted modes sample the islands' sea bed on all renderers. Make
+## a surface override so the loader's material stays intact for Original.
+## Full painted on linear renderers also decodes the sea to linear albedo
+## at LookProfile.CONTINENT_SEA_VALUE. A region whose sea meets no other's
+## may name its own
 ## (`water.sea_value`, `sea_chroma`, and `sea_tint`, a multiplier on the
 ## decoded linear colour): sw_isle's lagoon sea read navy-teal where its
-## concept paints turquoise. At a quality whose `water_shore` is true the
+## concept paints turquoise. With `water_shore` on a linear renderer the
 ## copy is drawn by SHADER_WATER_SHORE (`set_water_shore`): the water closes
 ## over its first decimetres of depth, tinting the bed it covers turquoise
 ## (LookProfile.WATER_SHORE_CLEAR, WATER_SHORE_SHALLOW), and carries a thin
@@ -192,19 +194,23 @@ static func paint_loaded(root: Node, manifest: WorldManifest) -> int:
 ## 2 m facets; the elevated lakes and rivers on the same cells fade in over a
 ## few centimetres and carry no foam (LookProfile.WATER_SHORE_INLAND), and
 ## over steep ground and objects the sea closes within centimetres and lays no
-## foam (LookProfile.WATER_SHORE_FOAM_UP). At LOW it stays
-## opaque and reads no depth; a sea painted at LOW keeps that until its chunk
+## foam (LookProfile.WATER_SHORE_FOAM_UP). At LOW the water is opaque
+## and skips scene depth. A sea painted at LOW keeps that until its chunk
 ## is painted again, and one painted above LOW follows LOW at once through
 ## WATER_SHORE_GLOBAL. Returns the surfaces changed.
 static func decode_continent_sea(root: Node, region := "") -> int:
-	if not LookProfile.full_painted() or root == null or not LookProfile.linear_renderer():
+	if root == null or not LookProfile.enabled():
+		return 0
+	var decode := LookProfile.full_painted() and LookProfile.linear_renderer()
+	var bed: Dictionary = root.get_meta(GroundShade.SEA_META, {})
+	if not decode and bed.is_empty():
 		return 0
 	var value := float(LookProfile.region_value(region, "water", "sea_value",
 		LookProfile.CONTINENT_SEA_VALUE))
 	var chroma := float(LookProfile.region_value(region, "water", "sea_chroma",
 		LookProfile.CONTINENT_SEA_CHROMA))
 	var tint: Color = LookProfile.region_value(region, "water", "sea_tint", Color.WHITE)
-	var shore := bool(LookProfile.quality_value("water_shore"))
+	var shore := LookProfile.linear_renderer() and bool(LookProfile.quality_value("water_shore"))
 	var changed := 0
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
@@ -218,7 +224,10 @@ static func decode_continent_sea(root: Node, region := "") -> int:
 			var decoded := sea.duplicate() as ShaderMaterial
 			decoded.set_meta(PAINTED_META, true)
 			decoded.set_meta(LookProfile.SOURCE_META, sea)
-			decoded.set_shader_parameter(&"look_decode_albedo", true)
+			decoded.set_shader_parameter(&"look_decode_albedo", decode)
+			if not bed.is_empty():
+				decoded.set_shader_parameter(&"look_sea_bed", bed.texture)
+				decoded.set_shader_parameter(&"look_bed_bounds", bed.bounds)
 			decoded.set_shader_parameter(&"look_sea_value", value)
 			decoded.set_shader_parameter(&"look_sea_chroma", chroma)
 			decoded.set_shader_parameter(&"look_sea_tint", Vector3(tint.r, tint.g, tint.b))
@@ -321,12 +330,12 @@ static func water_named(material_name: String) -> bool:
 static func paint_bound(root: Node, manifest: WorldManifest) -> int:
 	if root == null or manifest == null:
 		return 0
-	# Gauntlets retain their authored textures and the loader's route contrast
-	# in every look mode, including interiors with no enabled sun. The generic
-	# terrain paint cannot distinguish Walk_Terrain_ground from its verge.
+	# Only trails with a plan can paint the road continuously around
+	# a shared material boundary. Other gauntlets keep the loader grade.
 	if manifest.data.get("gauntlet") is Dictionary:
 		if outdoor(manifest) and LookProfile.enabled_for(root):
-			LookFoliage.keep_chroma(root, region_of(manifest))
+			LookFoliage.keep_chroma(root, region_of(manifest), [], manifest.data.has("trailGround"))
+			return TrailArt.paint(root, manifest, class_texture)
 		return 0
 	if manifest.data.has("continentGeography") or not outdoor(manifest):
 		return 0
@@ -405,7 +414,7 @@ static func paint(root: Node, region := "", sun_heading := Vector2.ZERO) -> int:
 			continue
 		if kind_of(String(mesh_instance.name)) != Kind.NONE:
 			ground.append(mesh_instance)
-	var paving := paving_rects(ground)
+	var paving := paving_rects(ground, region)
 	var areas := material_areas(ground)
 	var made: Dictionary = {}
 	var surfaces := 0
@@ -426,6 +435,7 @@ static func paint(root: Node, region := "", sun_heading := Vector2.ZERO) -> int:
 				if made[key] is ShaderMaterial:
 					(made[key] as ShaderMaterial).set_shader_parameter(&"look_sun_heading",
 						sun_heading)
+					GroundShade.bind_material(root, made[key])
 					mobile_prepass(made[key])
 			var painted: Material = made[key]
 			if painted == null:
@@ -718,6 +728,12 @@ static func is_paving(material: Material) -> bool:
 		and tint.s <= LookProfile.PAVING_TINT_SATURATION \
 		and stone_tint(tint) and not sand_tint(tint)
 
+## The preserved paint patches use a neutral tint so their colours come
+## from the texture. A leaf bed or a chalk outcrop can pass the stone test
+## and incorrectly turn every road inside its bounding box into paving.
+static func is_road_paving(material: Material, region: String) -> bool:
+	return is_paving(material) and not is_kept_patch(material, region)
+
 ## Worn cobble or stone: a patch nearly as grey as paving if not as pale (the
 ## east gate's forecourt), drawn solid rather than as a glaze
 ## (LookProfile.COBBLE_TINT); stone by its hue, not grass or snow, and not sand.
@@ -820,13 +836,13 @@ static func soil_tint(tint: Color) -> bool:
 ## among `ground`, the largest first. Mesh space is the continent frame (see
 ## painted_ground_surface.gdshaderinc), so a mesh's own AABB is enough and no
 ## vertex has to be read back.
-static func paving_rects(ground: Array[MeshInstance3D]) -> PackedVector4Array:
+static func paving_rects(ground: Array[MeshInstance3D], region := "") -> PackedVector4Array:
 	var boxes: Array[AABB] = []
 	for mesh_instance: MeshInstance3D in ground:
 		if kind_of(String(mesh_instance.name)) != Kind.PATCH:
 			continue
 		var material := mesh_instance.get_active_material(0)
-		if material != null and not material.has_meta(PAINTED_META) and is_paving(material):
+		if material != null and not material.has_meta(PAINTED_META) and is_road_paving(material, region):
 			boxes.append(mesh_instance.get_aabb())
 	boxes.sort_custom(func(a: AABB, b: AABB) -> bool:
 		return a.size.x * a.size.z > b.size.x * b.size.z)
@@ -924,6 +940,11 @@ static func painted_source_for(source: Material, kind: Kind, has_colour: bool,
 	var paved := kind == Kind.PATCH and is_paving(standard) and not kept
 	var forest_floor := kind == Kind.PATCH and blended and not meadow and not kept \
 		and not rock and not paved and is_forest_floor(standard)
+	if LookProfile.grade_group(region) == "landfall_isles" and kind == Kind.PATCH:
+		var label := String(standard.resource_name)
+		if forest_floor or label.contains("_painted-litter-") or label.contains("_painted-chalk-") \
+				or label.contains("_painted-duff-") or label.contains("_painted-meadow-"):
+			painted.set_shader_parameter(&"look_natural_cover", true)
 	var rim := LookProfile.DECK_RIM
 	var rim_lobe := LookProfile.DECK_RIM_LOBE
 	var lobe_metres := LookProfile.RIM_LOBE_METRES
@@ -1490,6 +1511,7 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 	painted.set_shader_parameter(&"look_local_saturation",
 		1.0 if LookProfile.full_painted() else LookProfile.GROUND_LOCAL_SATURATION)
 	painted.set_shader_parameter(&"look_class", int(kind))
+	painted.set_shader_parameter(&"look_isles", LookProfile.grade_group(region) == "landfall_isles")
 	painted.set_shader_parameter(&"look_debug",
 		clampi(OS.get_environment(LookProfile.GROUND_DEBUG_VARIABLE).to_int(), 0, 5))
 	_set_border(painted, LookBorders.near(region, area, LookProfile.BORDER_FEATHER_METRES)
@@ -1629,16 +1651,22 @@ static func _set_paint(painted: ShaderMaterial, kind: Kind, road_detect: bool,
 ## grey gravel (road captures, 2026-11-29). The shader still keeps it to a
 ## material painted as a path, outside the pale paving.
 static func set_country_road(painted: ShaderMaterial) -> void:
+	# The islands' narrower trails have little space outside the worn centre.
+	# Feather through the outer strip and tighten the scale of the brushwork.
+	var isles := bool(painted.get_shader_parameter(&"look_isles"))
+	if isles:
+		painted.set_shader_parameter(&"look_rim", Vector3(0.45, 0.34, 0.16))
+		painted.set_shader_parameter(&"look_rim_lobe", Vector2(0.20, 2.15))
 	painted.set_shader_parameter(&"look_path_calm", LookProfile.PATH_CALM)
 	painted.set_shader_parameter(&"look_path_mottle", LookProfile.PATH_MOTTLE)
 	painted.set_shader_parameter(&"look_path_damp", LookProfile.PATH_DAMP)
 	var damp_tint := LookProfile.PATH_DAMP_TINT
 	painted.set_shader_parameter(&"look_path_damp_tint",
 		Vector3(damp_tint.r, damp_tint.g, damp_tint.b))
-	painted.set_shader_parameter(&"look_path_rim", LookProfile.PATH_RIM)
+	painted.set_shader_parameter(&"look_path_rim", Vector4(0.82, 0.39, 0.17, 2.4) if isles else LookProfile.PATH_RIM)
 	painted.set_shader_parameter(&"look_path_knee", LookProfile.PATH_COVER_KNEE)
-	painted.set_shader_parameter(&"look_path_tuft", LookProfile.PATH_TUFT)
-	painted.set_shader_parameter(&"look_path_worn", LookProfile.PATH_WORN)
+	painted.set_shader_parameter(&"look_path_tuft", Vector2(0.46, 0.46) if isles else LookProfile.PATH_TUFT)
+	painted.set_shader_parameter(&"look_path_worn", 0.16 if isles else LookProfile.PATH_WORN)
 
 ## Hands a painted material the region borders near it and each neighbour's
 ## trims, for the paint to fade its own into (LookBorders; `border` is

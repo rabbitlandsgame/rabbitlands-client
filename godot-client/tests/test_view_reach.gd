@@ -221,20 +221,25 @@ func _check_far_and_fog(camera: Camera3D, world_environment: WorldEnvironment) -
 		"MEDIUM gives back the scene's far plane and the fog as its writers left it")
 	# Full painted: the sky's haze is rewritten every 100 ms over the fit.
 	LookProfile.set_player_mode(LookProfile.Mode.FULL_PAINTED)
-	var lighting := _manifest("boarsend")
-	LookSky._haze(environment, lighting, Color(0.8, 0.75, 0.7))
-	var haze := _fog(environment)
-	reach.fit(26.0, LOW)
-	LookSky._haze(environment, lighting, Color(0.8, 0.75, 0.7))
-	reach.fit(26.0, LOW)
-	expect(is_equal_approx(environment.fog_depth_end, 222.0)
-		and is_equal_approx(environment.fog_depth_begin, LookProfile.HAZE_BEGIN)
-		and is_equal_approx(environment.fog_depth_curve, LookProfile.HAZE_CURVE)
-		and is_equal_approx(environment.fog_density, 1.0),
-		"the painted haze rewritten over the fit is fitted again")
-	reach.fit(26.0, HIGH)
-	expect(_fog(environment) == haze and camera.far == SCENE_FAR,
-		"and HIGH gives the haze back exactly")
+	# An island has a nearer horizon. Reapplying the low-quality cut must
+	# keep each landscape's own starting distance and curve.
+	var haze: Dictionary
+	for profile: Array in [["amberwood", LookProfile.HAZE_BEGIN, LookProfile.HAZE_CURVE],
+			["boarsend", 57.0, 1.87]]:
+		var lighting := _manifest(profile[0])
+		LookSky._haze(environment, lighting, Color(0.8, 0.75, 0.7))
+		haze = _fog(environment)
+		reach.fit(26.0, LOW)
+		LookSky._haze(environment, lighting, Color(0.8, 0.75, 0.7))
+		reach.fit(26.0, LOW)
+		expect(is_equal_approx(environment.fog_depth_end, 222.0)
+			and is_equal_approx(environment.fog_depth_begin, profile[1])
+			and is_equal_approx(environment.fog_depth_curve, profile[2])
+			and is_equal_approx(environment.fog_density, 1.0),
+			"%s haze rewritten over the fit is fitted again" % profile[0])
+		reach.fit(26.0, HIGH)
+		expect(_fog(environment) == haze and camera.far == SCENE_FAR,
+			"HIGH gives %s its haze back exactly" % profile[0])
 	LookProfile.set_player_mode(LookProfile.MODE_DEFAULT)
 	# A new map binds a new environment; the old one gets its fog back.
 	reach.fit(26.0, LOW)

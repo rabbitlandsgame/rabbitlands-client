@@ -1,8 +1,12 @@
 class_name LookProfile
 extends RefCounted
-## Appearance modes and graphics quality. Painted ground is the default: it
-## paints terrain under the original lighting. Full painted adds the global
-## grade, sky, foliage, water and grass. Original restores the original world.
+## Painted ground is the default. It keeps the map lighting and paints the
+## terrain. The Landfall Isles also get local contact shade, shallows, clouds,
+## leaf and snow detail on selected trees, and a cutaway through trees that
+## hide the player. The outdoor trails have their own terrain and water.
+## Full painted adds the
+## global grade, foliage, water grading and grass. Original uses the map's
+## own materials, sky and lighting.
 ## Overhead text is composited separately in every mode (WorldTextOverlay).
 ## LookSwitch updates loaded roots live; generations also distinguish the two
 ## painted modes so chunks completed on loader workers are reconciled safely.
@@ -206,6 +210,7 @@ const SUN_WARMTH_FORWARD := Color(1.0, 0.99, 0.97)
 ## A little more key than the manifests give, and no more: at 1.1 the first
 ## capture bleached Four Gates' pale stone without shading anything better.
 const SUN_ENERGY_SCALE := 1.04
+const ISLAND_GL_SUN := 0.77
 
 ## Shadows read cool against a warm key. Every outdoor manifest's ambient is
 ## lerped this far towards AMBIENT_COOL.
@@ -2311,14 +2316,34 @@ static func sky_value(map_id: String, key: String, fallback: Variant) -> Variant
 			return shared
 	return region_value(region_id, "sky", key, fallback)
 
+## Trims calibrated on OpenGL as well as Forward+ and Mobile. A region
+## may override any of them with a bare or compatibility-specific value.
+const ISLAND_SHARED_GROUND := [
+	"meadow_chroma", "meadow_tint", "meadow_value", "paint_all", "paint_all_keep",
+	"paint_all_shore", "paint_all_shore_from", "paint_all_value", "path_chroma",
+	"path_luma", "path_tint", "paving_tint", "verge_grain", "verge_grain_steep",
+	"verge_grass_blue", "verge_grass_pull", "verge_grass_red", "verge_grass_tint",
+	"verge_grass_value", "verge_green_red", "verge_saturation", "verge_value_earth",
+	"verge_value_green",
+]
+
 ## A region's ground trim on `key` from its region file's `ground` section,
 ## or the renderer's default when it has none: GROUND_FORWARD's entry in the
 ## linear renderers (Forward+ and Mobile), else `fallback`. A `<key>_forward`
 ## entry wins over `<key>` there (and `<key>_compat` in the compatibility
 ## renderer), as in every section (`region_value`).
 static func ground_value(region_id: String, key: String, fallback: Variant) -> Variant:
-	var renderer_default: Variant = GROUND_FORWARD[key] \
-		if RendererFamily.linear_lighting() and GROUND_FORWARD.has(key) else fallback
+	var renderer_default: Variant = fallback
+	if RendererFamily.linear_lighting():
+		renderer_default = GROUND_FORWARD.get(key, fallback)
+	elif key in ISLAND_SHARED_GROUND and grade_group(region_id) == "landfall_isles":
+		# Use the named island's tiles, verge and roads in OpenGL too.
+		# The bare and _compat keys still take precedence there. Ground
+		# colour is linear inside the shader, while direct light in OpenGL
+		# brightens the paths more than it does in the linear renderers.
+		var source: Variant = region_section(region_id, "ground").get(key + "_forward")
+		if source != null:
+			renderer_default = float(source) * 0.76 if key == "path_luma" else source
 	return region_value(region_id, "ground", key, renderer_default)
 
 # --- Per-map and per-region data ---------------------------------------------
@@ -2356,11 +2381,11 @@ const REGION_SECTIONS := {
 		"cloud_scale", "cloud_stretch", "cloud_contrast", "cloud_threshold", "cloud_softness"],
 	"water": ["decode_albedo", "inland_tint", "sea_value", "sea_chroma", "sea_tint"],
 	"foliage": ["crown_materials", "tree_words", "shrub_words", "untamed_words", "plain_words",
-		"crown_tint"],
+		"frost_words", "leaf_words", "crown_tint"],
 	"props": ["keep_words", "keep_chroma", "keep_tint", "hole_words"],
 }
 const REGION_TABLE_KEYS := ["layers", "decode_albedo", "crown_materials", "tree_words",
-	"shrub_words", "untamed_words", "plain_words", "keep_words", "keep_patches", "hole_words",
+	"shrub_words", "untamed_words", "plain_words", "frost_words", "leaf_words", "keep_words", "keep_patches", "hole_words",
 	"class_textures", "kit_paving", "paint_textures", "paint_bare_textures"]
 const REGION_META_KEYS := ["id", "schema", "notes"]
 ## Keys whose values are colours: [r, g, b] display (sRGB) components, exactly
@@ -2371,7 +2396,7 @@ const REGION_COLOUR_KEYS := ["path_tint", "root", "tip", "top", "horizon", "deck
 ## The lists a region's `foliage` section extends, by key.
 const FOLIAGE_DEFAULTS := {"crown_materials": CROWN_MATERIALS, "tree_words": KIT_TREE_WORDS,
 	"shrub_words": KIT_SHRUB_WORDS, "untamed_words": KIT_UNTAMED_WORDS,
-	"plain_words": KIT_NOT_FOLIAGE_WORDS}
+	"plain_words": KIT_NOT_FOLIAGE_WORDS, "frost_words": [], "leaf_words": []}
 
 ## Parsed region files by id ({} for an id with no file), each read once.
 ## Chunks are painted on the loader's worker threads, so the cache is locked.

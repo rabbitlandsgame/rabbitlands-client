@@ -69,6 +69,9 @@ uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_vertex_albedo = false;
 uniform bool vertex_albedo_srgb = false;
 uniform bool use_vertex_alpha = false;
+// Unstructured leaf litter and ground cover only. Keep constructed inlays,
+// crop rows, roads and base terrain on their exact authored UVs.
+uniform bool look_natural_cover = false;
 // How opaque the surface is inside its coverage (below 1, a glaze).
 uniform float look_opacity = 1.0;
 // Where the vertex alpha coverage is cut: threshold, half-width of the step,
@@ -137,6 +140,9 @@ uniform float look_depth_push = 0.001;
 void vertex() {
 	UV = UV * uv1_scale.xy + uv1_offset.xy;
 	look_ground_xz = VERTEX.xz;
+	if (look_natural_cover) {
+		UV += look_brush_flow(look_ground_xz) * 0.105;
+	}
 	// Written on every path (a shader that writes POSITION anywhere draws
 	// from it everywhere). Not pushed in an orthographic pass (the sun's
 	// shadow), where scaling about the eye would move the ground sideways.
@@ -147,6 +153,13 @@ void vertex() {
 
 void fragment() {
 	vec4 texel = texture(albedo_texture, UV);
+	// Cross two strokes on painted, flat colour. A moss patch with its own
+	// normal map keeps a single frame for its colour and normal.
+	if (look_natural_cover && !has_normal_texture) {
+		vec2 crossed = vec2(UV.x * 0.72 + UV.y * 0.54, UV.y * 0.72 - UV.x * 0.54) + vec2(0.13, 0.73);
+		float drift = look_value_noise(look_ground_xz / 3.55 + vec2(13.4, 56.1));
+		texel = mix(texel, texture(albedo_texture, crossed), smoothstep(0.28, 0.72, drift));
+	}
 	// The texture's mean colour: the class texture is rescaled to it, and the
 	// grain the cut follows is measured against it.
 	vec3 texel_mean = textureLod(albedo_texture, UV, 16.0).rgb;
@@ -180,9 +193,18 @@ void fragment() {
 	vec3 reference = texel_mean * albedo_color.rgb;
 	vec3 look_rock_tint = albedo_color.rgb;
 	if (use_vertex_albedo) {
-		albedo *= vertex_colour;
-		reference *= vertex_colour;
-		look_rock_tint *= vertex_colour;
+		vec3 tint = vertex_colour;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		// Island GLBs store linear vertex colours. The texture multiplier
+		// here is sRGB on OpenGL. Keep vertex_colour linear for the
+		// worn-road classifier, which compares it to the exporter's tint.
+		if (look_isles) {
+			tint = look_from_linear(vertex_colour);
+		}
+#endif
+		albedo *= tint;
+		reference *= tint;
+		look_rock_tint *= tint;
 	}
 	// The steep-face rock layer (look_rock_layer, painted_ground_paint.gdshaderinc):
 	// on a steep face the albedo becomes the rock face's, mossy rock under the

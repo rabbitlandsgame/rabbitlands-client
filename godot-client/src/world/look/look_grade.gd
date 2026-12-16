@@ -1,7 +1,8 @@
 class_name LookGrade
 extends RefCounted
 ## Look pass layer L1: a base grade and light over whatever the manifest
-## binders built. Does nothing unless LookProfile.full_painted().
+## binders built. Painted Ground only trims the OpenGL island sunlight.
+## Full Painted also grades the ambient, key colour, tone and fog.
 ##
 ## WorldEnvironmentBinder builds the environment at bind; DayNightBinder then
 ## rewrites the sun, the ambient, the sky and the fog colour on every clock
@@ -23,7 +24,12 @@ extends RefCounted
 
 static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 		sun: DirectionalLight3D) -> bool:
-	if not LookProfile.full_painted() or lighting == null or world_environment == null:
+	if lighting == null or world_environment == null or not LookProfile.enabled():
+		return false
+	var full := LookProfile.full_painted()
+	var island_gl := not LookProfile.linear_renderer() \
+		and LookProfile.grade_group(lighting.asset_id()) == "landfall_isles"
+	if not full and (not island_gl or sun == null):
 		return false
 	var environment: Environment = world_environment.environment
 	var raw: Variant = lighting.data.get("environment")
@@ -34,13 +40,14 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 	if declared_sun is not Dictionary or not bool(
 			(declared_sun as Dictionary).get("enabled", true)):
 		return false
-	_grade_tone(environment, declared, lighting.asset_id(),
-		lighting.data.has("continentGeography"))
-	_grade_ambient(environment, lighting.asset_id(), lighting.data.has("continentGeography"))
-	_grade_fog(environment, declared)
-	_grade_screen_space(environment)
+	if full:
+		_grade_tone(environment, declared, lighting.asset_id(),
+			lighting.data.has("continentGeography"))
+		_grade_ambient(environment, lighting.asset_id(), lighting.data.has("continentGeography"))
+		_grade_fog(environment, declared)
+		_grade_screen_space(environment)
 	if sun != null:
-		_grade_key(sun)
+		_grade_key(sun, full, island_gl)
 	return true
 
 ## `map_id`'s region file may trim the exposure and saturation (its `grade`
@@ -146,11 +153,18 @@ static func _grade_screen_space(environment: Environment) -> void:
 	environment.glow_hdr_threshold = LookProfile.GLOW_HDR_THRESHOLD
 	environment.glow_blend_mode = LookProfile.GLOW_BLEND_MODE
 
-static func _grade_key(sun: DirectionalLight3D) -> void:
-	var colour: Color = _ungraded(sun, &"light_color")
-	_set_graded(sun, &"light_color", colour * LookProfile.sun_warmth())
+static func _grade_key(sun: DirectionalLight3D, full: bool, island_gl: bool) -> void:
 	var energy: float = _ungraded(sun, &"light_energy")
-	_set_graded(sun, &"light_energy", energy * LookProfile.SUN_ENERGY_SCALE)
+	var scale := 1.0
+	if full:
+		var colour: Color = _ungraded(sun, &"light_color")
+		_set_graded(sun, &"light_color", colour * LookProfile.sun_warmth())
+		scale = LookProfile.SUN_ENERGY_SCALE
+	if island_gl:
+		# The OpenGL renderer lights in display space. Leave twilight and
+		# night alone, and keep the detail in snow and ivory at noon.
+		scale *= lerpf(1.0, LookProfile.ISLAND_GL_SUN, smoothstep(0.40, 1.0, energy))
+	_set_graded(sun, &"light_energy", energy * scale)
 
 ## Gives the key light back the colour and energy the binders last gave it,
 ## for LookSwitch when the look is switched off. The environment is rebound

@@ -1,6 +1,6 @@
 shader_type sky;
-// Look pass layer L5: a painted sky (see LookSky). Only installed when
-// ELORIA_LOOK=1.
+// LookSky installs the painted sky on the Landfall Isles in Painted ground
+// and on eligible outdoor maps in Full painted.
 //
 // Two skies in one shader. The radiance cubemap, which lights every sky-lit
 // map's ambient and reflections, is drawn exactly as develop draws it (the
@@ -49,6 +49,7 @@ uniform float look_gradient_power = 2.6;
 // How high the haze band reaches and how far below the horizon it carries
 // on, as the sine of the elevation.
 uniform float look_haze_height = 0.1;
+uniform float look_haze_base = 0.0;
 uniform float look_haze_depth = 0.3;
 
 // Brushed cumulus: fbm value noise on a flat cloud layer, stretched along the
@@ -218,8 +219,17 @@ void sky() {
 		} else {
 			// Unloaded or unbuilt space below the horizon is more haze, deepening
 			// to the old ground colour well below it.
+			float down = -dir.y;
 			COLOR = mix(look_haze.rgb, ground,
-				smoothstep(0.0, look_haze_depth, -dir.y));
+				smoothstep(look_haze_base, look_haze_depth, down));
+			if (look_haze_base > 0.0 && down < 0.32) {
+				// A soft bank of mist seen from the island passes. Let the
+				// haze meet the horizon and fade to the map colour below.
+				float wisps = look_fbm(dir.xz * 8.5 / (0.46 + down) + look_cloud_offset);
+				float band = smoothstep(0.0, 0.10, down) * (1.0 - smoothstep(0.13, 0.32, down));
+				COLOR = mix(COLOR, look_cloud_lit.rgb, smoothstep(0.35, 0.8, wisps)
+					* band * look_cloud_opacity * 0.145);
+			}
 		}
 		// Break the gradient's 8-bit banding.
 		COLOR += (look_hash(FRAGCOORD.xy) - 0.5) * 0.004;

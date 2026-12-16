@@ -34,6 +34,7 @@
 			"soil": "tilled_soil"
 		},
 		"verge_value_green_forward": 0.68,
+		"verge_value_earth_compat": 0.73,
 		"rock_face_own_forward": 1.0,
 		"rock_face_colour_forward": [
 			0.6,
@@ -54,8 +55,10 @@
 		],
 		"verge_grass_pull_forward": 0.85,
 		"verge_grass_value_forward": 2.4,
+		"verge_grass_value_compat": 1.65,
 		"paint_all_forward": 0.85,
-		"paint_all_value_forward": 2.4
+		"paint_all_value_forward": 2.4,
+		"paint_all_value_compat": 1.52
 	},
 	"grass": {
 		"root": [
@@ -99,6 +102,9 @@
 		"plain_words": [
 			"hedge",
 			"shrub"
+		],
+		"frost_words": [
+			"windbent-pine"
 		]
 	},
 	"props": {
@@ -129,7 +135,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/whitepeak/content/look-overrides.json",
-			"sha256": "73ffdc43ee3a236fedc62a12781dcfd7bbe05615de08d0664e995eed38389eeb"
+			"sha256": "a0850ee947abb4d90a0dc9ec906f497b1a72ff7c79b22e1e92e171b03f27cb23"
 		}
 	},
 	"grade": {

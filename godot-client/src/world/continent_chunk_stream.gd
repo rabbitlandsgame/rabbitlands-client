@@ -1,5 +1,6 @@
 class_name ContinentChunkStream
 extends Node3D
+const IslandBackdrop := preload("res://src/world/island_backdrop.gd")
 const ResourceAdmission := preload("res://src/runtime/resource_admission.gd")
 
 ## A named territory owns metadata; only the selected independent GLBs occupy
@@ -87,6 +88,7 @@ var _launch_not_before_usec := 0
 var _recovery_deferrals := 0
 var _physics_enabled := true
 var _preview_enabled := false
+var _backdrop: IslandBackdrop
 ## VramTextures.budget_generation() when the entries were last corrected.
 var _corrected_generation := -1
 ## Image sha -> the directories this territory loads it from
@@ -115,7 +117,7 @@ static func _orphan(thread: Thread, entry: Dictionary) -> void:
 	_orphans.append({"thread": thread, "entry": entry})
 
 static func orphans_pending() -> int:
-	return _orphans.size()
+	return _orphans.size() + IslandBackdrop.orphans_pending()
 
 ## Plain estimates only; never polls completion, joins, or holds a builder.
 static func orphan_diagnostic_snapshot(shared_input: Variant = null) -> Dictionary:
@@ -127,10 +129,12 @@ static func orphan_diagnostic_snapshot(shared_input: Variant = null) -> Dictiona
 		unknown += 1 if str(entry.get("_admission_family", "")) == "exterior" else 0
 		if not entry.is_empty():
 			estimated += incremental_cost(entry, shared)
-	return {"workers": _orphans.size(), "estimated_bytes": estimated, "unknown_worker_bytes": unknown,
+	return {"workers": orphans_pending(), "distant_reads": IslandBackdrop.orphans_pending(),
+		"estimated_bytes": estimated, "unknown_worker_bytes": unknown,
 		"estimate_kind": "manifest_estimate_not_measured_allocation"}
 
 static func reap_orphans() -> int:
+	IslandBackdrop.reap()
 	var remaining: Array[Dictionary] = []
 	for orphan: Dictionary in _orphans:
 		var thread := orphan.thread as Thread
@@ -149,7 +153,7 @@ static func reap_orphans() -> int:
 		else:
 			ResourceAdmission.event(token, ResourceAdmission.FAILED)
 	_orphans = remaining
-	return _orphans.size()
+	return orphans_pending()
 
 ## For a script that quits the SceneTree itself, such as a rendered test:
 ## pauses every chunk stream in `tree`, then lets frames run until none has a
@@ -234,8 +238,14 @@ func configure(source: WorldManifest, cache_enabled: bool) -> void:
 		for uri: Variant in policies:
 			if (resources as Dictionary).has(uri):
 				_explicit_image_variants[str(resources[uri])] = true
+	var fields := LookGround.GroundShade.resident_costs(source)
+	if IslandBackdrop.supports(source):
+		_backdrop = IslandBackdrop.new()
+		fields["backdrop:" + source.asset_id()] = IslandBackdrop.RESERVE
 	for value: Dictionary in config.chunks:
 		var entry := value.duplicate(true)
+		if not fields.is_empty():
+			entry["_island_fields"] = fields
 		entry.path = source.source_path.get_base_dir().path_join(str(entry.manifest))
 		# Exporters should provide decoded geometry/texture/collision estimates.
 		# The fallback deliberately exceeds packed file size; this is accounting,
@@ -322,6 +332,15 @@ static func incremental_cost(entry: Dictionary, shared: Dictionary,
 		var previous := int(shared.get(identity, 0))
 		cost += maxi(0, bytes - previous)
 		shared[identity] = maxi(previous, bytes)
+	# The contact and sea-depth fields and the capped distant surfaces
+	# are shared by all chunks on an island.
+	# Count them on both the initial blocking walk and the steady-state walk.
+	if entry.has("_island_fields"):
+		var fields: Dictionary = entry["_island_fields"]
+		for identity: String in fields:
+			if not shared.has(identity):
+				cost += int(fields[identity])
+				shared[identity] = fields[identity]
 	var prototypes: Variant = entry.get(SHARED_MESHES_KEY)
 	if prototypes is Dictionary:
 		for identity: String in prototypes:
@@ -676,6 +695,8 @@ func _process(_delta: float) -> void:
 		_drain_retired_deferred.call_deferred()
 	if has_focus and not _paused:
 		update_focus(focus)
+		if _backdrop != null:
+			_backdrop.update(self)
 
 func _drain_retired_deferred() -> void:
 	_retirement_scheduled = false
@@ -734,6 +755,8 @@ func _install(entry: Dictionary, builder: WorldLoader) -> void:
 	add_child(imported)
 	ResourceDiagnostics.record(_resource_timings, &"scene_attach", operation_began, true)
 	resident.entry = entry
+	if _backdrop != null:
+		_backdrop.remove(str(entry.id))
 	cells[str(entry.id)] = resident
 	ResourceAdmission.hold(entry.get("_admission_token", {}), imported)
 	# Start the next queued import as soon as this worker finishes. Waiting
@@ -873,6 +896,8 @@ func diagnostic_snapshot() -> Dictionary:
 	result["import_recovery_msec"] = _import_recovery_msec
 	result["recovery_deferrals"] = _recovery_deferrals
 	result["paused"] = _paused
+	if _backdrop != null:
+		result["distant_surface_bytes"] = _backdrop.bytes
 	result["timings"] = ResourceDiagnostics.snapshot(_resource_timings)
 	result["last_preparation"] = _last_preparation.duplicate(true)
 	return result
@@ -909,6 +934,8 @@ func _record(kind: String, identity: String, details := {}) -> void:
 	print("continent_chunk ", JSON.stringify(event))
 
 func _exit_tree() -> void:
+	if _backdrop != null:
+		_backdrop.leave()
 	_cancel_web_pending()
 	RetirementBudget.cancel(self)
 	_paused = true

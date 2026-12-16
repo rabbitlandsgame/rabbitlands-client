@@ -95,6 +95,7 @@ static var focus := Vector3.ZERO
 ## True while the bound map is an interior (see `bind`): every occluder then
 ## fades as develop fades it.
 static var blend_only := false
+static var _isle_trees := {}
 
 ## Called as each map binds. On an interior - a map that declares no enabled
 ## sun, or any map whose asset names an interiorClass (a secrets tower, a
@@ -107,7 +108,33 @@ static var blend_only := false
 static func bind(manifest: WorldManifest) -> void:
 	blend_only = manifest != null and (not LookGround.outdoor(manifest)
 		or not str((manifest.data.get("asset", {}) as Dictionary).get("interiorClass", "")).is_empty())
-	hole_words = [] if manifest == null else LookProfile.hole_words(LookGround.region_of(manifest))
+	var region := "" if manifest == null else LookGround.region_of(manifest)
+	hole_words = [] if manifest == null else LookProfile.hole_words(region)
+	_isle_trees = {}
+	if not blend_only and LookProfile.grade_group(region) == "landfall_isles":
+		_isle_trees = LookFoliage.words_for(region)
+		# The summer chestnuts are the one kit canopy whose name omits "tree".
+		_isle_trees.tree_words = (_isle_trees.tree_words as Array) + ["chestnut"]
+
+## Several layers of translucent leaf cards can still hide the entire trail.
+## Use the existing crown cutaway on the islands' original tree materials in
+## Painted ground. Leave interiors, shelters and shrubs on their usual fade.
+static func isle_canopy(node: MeshInstance3D) -> bool:
+	if _isle_trees.is_empty() or LookProfile.mode() != LookProfile.Mode.PAINTED_GROUND \
+			or node == null or node.mesh == null:
+		return false
+	for surface: int in node.mesh.get_surface_count():
+		var active := node.get_active_material(surface)
+		# The frosted pines and leaf clusters already have a look shader.
+		# Their faded variants must still open a path to the player.
+		if active is ShaderMaterial and active.has_meta(LookFoliage.PAINTED_META) \
+				and active.has_meta(FADED_SHADER_META):
+			return true
+		var material := active as BaseMaterial3D
+		if material != null and LookFoliage.kind_of(String(node.name), material, _isle_trees) \
+				in [LookFoliage.Kind.KIT_TREE, LookFoliage.Kind.CROWN] and reproduces(material):
+			return true
+	return false
 
 ## The bound map's landmarks that keep a hole rather than vanish (its region
 ## file's `props.hole_words`, contained in the occluding mesh's node name):
@@ -386,6 +413,8 @@ static func write(copy: ShaderMaterial, opacity: float, open := 1.0) -> void:
 ## True when `node` draws a painted crown (LookFoliage): a crown fades without
 ## a shadow, as develop's blended copies do.
 static func is_crown(node: MeshInstance3D) -> bool:
+	if isle_canopy(node):
+		return true
 	if node.material_override != null:
 		return node.material_override.has_meta(LookFoliage.PAINTED_META)
 	var surfaces := 0 if node.mesh == null else node.mesh.get_surface_count()
@@ -462,6 +491,8 @@ static func _set_hole(copy: ShaderMaterial) -> void:
 ## Sizes a faded copy's hole, and its rim with it, for the mesh it fades.
 static func _size_hole(copy: ShaderMaterial, node: MeshInstance3D) -> void:
 	var radius := hole_metres(node)
+	if not _isle_trees.is_empty() and node != null and is_crown(node):
+		copy.set_shader_parameter(&"look_fade_canopy", true)
 	copy.set_shader_parameter(&"look_fade_hole_metres", radius)
 	copy.set_shader_parameter(&"look_fade_rim_metres",
 		maxf(LookProfile.FADE_RIM_METRES, radius * LookProfile.FADE_RIM_SHARE))

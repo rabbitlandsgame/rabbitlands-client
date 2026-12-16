@@ -152,12 +152,23 @@ func _run() -> void:
 		and terrain_paint.get_shader_parameter(&"look_grass_keep") == null
 		and paint_code.contains("float look_vegetation(vec3 colour, vec2 trims) {")
 		and paint_code.contains("float vegetated = look_vegetation(reference, grass_trims) * (1.0 - stone) * min(grass_sum.a, 1.0);")
-		and paint_code.contains("painted_raw = look_paint_set(xz, grass_dx, grass_dy, look_grass_metres, 0.0);")
-		and paint_code.contains("bare_painted = look_paint_set(xz, grass_dx, grass_dy, look_bare_metres, look_bare_first);")
+		and paint_code.contains("painted_raw = look_paint_set(brush, grass_dx, grass_dy, look_grass_metres, 0.0);")
+		and paint_code.contains("bare_painted = look_paint_set(brush, grass_dx, grass_dy, look_bare_metres, look_bare_first);")
 		and surface_code.count("weight -= look_path_tufts(COLOR.a, look_ground_xz);") == 1
 		and paint_code.contains("look_vegetation(kept, grass_trims) * look_grass_keep * min(grass_sum.a, 1.0));")
 		and paint_code.contains("look_grass_yard * min(grass_sum.a, 1.0));"),
 		"the grass green is a region's choice and reaches only vegetation, meadows and forest floor")
+	var duff := patch_material.duplicate() as StandardMaterial3D
+	duff.resource_name = "authored_pinebrow_painted-duff-01"
+	var needles := LookGround.painted_source_for(duff, LookGround.Kind.PATCH, true, "pinebrow") as ShaderMaterial
+	duff = duff.duplicate() as StandardMaterial3D
+	duff.resource_name = "authored_landfall_plaza-rosette"
+	var plaza := LookGround.painted_source_for(duff, LookGround.Kind.PATCH, true, "landfall") as ShaderMaterial
+	_expect(needles.get_shader_parameter(&"look_natural_cover") == true
+		and plaza.get_shader_parameter(&"look_natural_cover") != true
+		and paint_code.contains("brush += look_brush_flow(xz);")
+		and paint_code.contains("vec2 grass_dx = dFdx(brush);"),
+		"natural paint follows a continuous drift and the mosaic keeps its alignment")
 	var meadow_material := patch_material.duplicate() as StandardMaterial3D
 	meadow_material.albedo_color = Color("70b54b")
 	var meadow_only := LookGround.painted_source_for(meadow_material, LookGround.Kind.PATCH, true) as ShaderMaterial
@@ -350,8 +361,9 @@ func _run() -> void:
 		and is_equal_approx(ground_pull, whole_pull) and is_equal_approx(ground_value, whole_value)
 		and is_equal_approx(float(green_isle.get_shader_parameter(&"look_verge_grass_pull")), full_pull),
 		"Full painted takes part of the grass green, Painted ground all of it")
-	_expect(green_isle != null and themed_isle != null
-		and (green_isle.get_shader_parameter(&"look_grass_textures") == grass_array) == takes_green
+	var island_grass := LookGround.paint_array(["painted_grass_tussock", "painted_flower_meadow", "painted_grass_clover"])
+	_expect(green_isle != null and themed_isle != null and island_grass != null
+		and (green_isle.get_shader_parameter(&"look_grass_textures") == island_grass) == takes_green
 		and ((green_isle.get_shader_parameter(&"look_grass_metres") as Vector3).x > 0.0) == takes_green
 		and themed_isle.get_shader_parameter(&"look_grass_textures") == null
 		and themed_isle.get_shader_parameter(&"look_grass_metres") == Vector3.ZERO,
@@ -454,7 +466,8 @@ func _run() -> void:
 		and is_equal_approx(float(two_set.get_shader_parameter(&"look_paint_steep")), 0.3)
 		and paint_code.count("* mix(1.0, look_paint_steep, rock)") == 2,
 		"a steep rock face keeps a paint set's flat colour unless a region's trims ask for less")
-	_expect(paint_code.count("look_paint_set_flat(xz, ") == 2 and not paint_code.contains("* (1.0 - rock)"),
+	_expect(paint_code.count("look_paint_set_flat(brush, ") == 2
+		and paint_code.count("look_paint_set(brush, ") == 2 and not paint_code.contains("* (1.0 - rock)"),
 		"the paint sets, laid from above, keep their colour and give up their pattern where the steep rock face is drawn")
 	var bad_sets := LookProfile.define_region("paint_bad_test", {"id": "paint_bad_test", "schema": 1,
 		"ground": {"paint_textures": ["no_such_tile"], "paint_bare_textures": ["painted_snow", "painted_snow",

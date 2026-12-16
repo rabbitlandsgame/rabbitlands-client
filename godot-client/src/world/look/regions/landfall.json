@@ -2,13 +2,13 @@
 	"id": "landfall",
 	"schema": 1,
 	"ground": {
-		"path_luma_forward": 0.3,
+		"path_luma_forward": 0.258,
 		"path_tint_forward": [
 			0.85,
 			0.72,
 			0.53
 		],
-		"path_chroma_forward": 1.7,
+		"path_chroma_forward": 1.45,
 		"meadow_value_forward": 1.05,
 		"meadow_chroma_forward": 0.95,
 		"meadow_tint_forward": [
@@ -24,7 +24,7 @@
 			0.78,
 			0.74
 		],
-		"verge_grain_forward": 1.0,
+		"verge_grain_forward": 0.36,
 		"verge_grain_steep_forward": 0.3,
 		"class_textures": {
 			"deck": "painted_road",
@@ -55,7 +55,12 @@
 		"rock_face_stone_from_forward": 0.62,
 		"verge_grass_blue_forward": 1.25,
 		"verge_grass_red_forward": 1.1,
-		"rock_face_stone_cut": 1
+		"rock_face_stone_cut": 1,
+		"paint_textures": [
+			"painted_grass_tussock",
+			"painted_flower_meadow",
+			"painted_grass_clover"
+		]
 	},
 	"grass": {
 		"root": [
@@ -109,7 +114,10 @@
 	"props": {
 		"keep_words": [
 			"crownwater_gilt",
+			"garden-paving-limestone",
+			"kit-sw-curtain-wall",
 			"kit-sw-domed-temple",
+			"kit-sw-gatehouse",
 			"kit-sw-harbour-tower",
 			"kit-sw-landing-beacon",
 			"kit-sw-palace-keep",
@@ -124,6 +132,12 @@
 			"kit-sw-palace-keep",
 			"kit-sw-townhouse-dome",
 			"kit-sw-wall-tower-round"
+		],
+		"keep_chroma_compat": 1.01,
+		"keep_tint_compat": [
+			0.79,
+			0.8,
+			0.83
 		]
 	},
 	"notes": {
@@ -134,7 +148,7 @@
 		},
 		"overrides": {
 			"path": "eloria-assets/maps/continent-v2/landfall/content/look-overrides.json",
-			"sha256": "8375f2846535e12f794828df8b99c7b7d402ca33a9b83348596bfc01f0f86696"
+			"sha256": "a4c2f20350ee92d56992c8fa674cca063935076d9f839e590bfcf44e7dee2747"
 		}
 	},
 	"grade": {

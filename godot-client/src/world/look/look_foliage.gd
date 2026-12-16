@@ -4,7 +4,8 @@ extends RefCounted
 ## underneath, each a little different from its neighbours, the autumn reds
 ## and oranges tamed into a painted range, swaying a little in the wind - by
 ## giving each crown a painted material as its region, chunk or neighbour is
-## finished. Does nothing unless LookProfile.full_painted().
+## finished. Painted Ground uses only a region's named frosted and
+## broadleaf trees. Full Painted styles all crowns.
 ##
 ## Two families of crown come out of the exporters (see the look inventory,
 ## tests/look/probe_materials.gd):
@@ -93,12 +94,24 @@ static func paint_loaded(root: Node, manifest: WorldManifest) -> int:
 	if root == null or manifest == null or not manifest.data.has("continentGeography"):
 		return 0
 	# Against the root, as LookGround.paint_loaded asks (LookProfile.enabled_for).
-	if not LookProfile.enabled_for(root) or not LookProfile.full_painted():
+	if not LookProfile.enabled_for(root) or not _paint_region(LookGround.region_of(manifest)):
 		return 0
 	root.set_meta(CONTINENT_META, translation_of(manifest))
 	var painted := paint(root, LookGround.region_of(manifest))
 	keep_chroma(root, LookGround.region_of(manifest))
 	return painted
+
+static func _paint_region(region: String) -> bool:
+	return LookProfile.full_painted() or (LookProfile.enabled() and (
+		not LookProfile.foliage_words(region, "frost_words").is_empty()
+		or not LookProfile.foliage_words(region, "leaf_words").is_empty()
+		or _island_highlights(region)))
+
+
+static func _island_highlights(region: String) -> bool:
+	return not LookProfile.linear_renderer() and LookProfile.grade_group(region) == "landfall_isles" \
+		and LookProfile.region_section(region, "props").has("keep_tint_compat")
+
 
 ## A runtime world object standing on a continent map - a harvest node's model
 ## (MapObject3D) - is added after its map's root was painted (`paint_loaded`),
@@ -110,7 +123,7 @@ static func paint_loaded(root: Node, manifest: WorldManifest) -> int:
 ## painted.
 static func paint_object(root: Node, region := "", place := Transform3D.IDENTITY,
 		translation := Vector2.ZERO) -> int:
-	if root == null or not LookProfile.full_painted():
+	if root == null or not _paint_region(region):
 		return 0
 	root.set_meta(PLACE_META, place)
 	root.set_meta(CONTINENT_META, translation)
@@ -146,8 +159,13 @@ static func _replaceable_batch_override(batch: MultiMeshInstance3D) -> bool:
 	var marked: Variant = batch.get_meta(PREPARED_RAW_OVERRIDE)
 	return marked is WeakRef and (marked as WeakRef).get_ref() == batch.material_override
 
-static func keep_chroma(root: Node, region := "", targets: Array = []) -> int:
-	if not LookProfile.full_painted() or root == null:
+static func keep_chroma(root: Node, region := "", targets: Array = [],
+		trail_highlights := false) -> int:
+	# On OpenGL pale masonry can clip even under a soft key. A local
+	# tint lets the selected buildings and trail props keep their detail.
+	var trim := LookProfile.enabled() and not LookProfile.linear_renderer() \
+		and (trail_highlights or _island_highlights(region))
+	if (not LookProfile.full_painted() and not trim) or root == null:
 		return 0
 	var words := LookProfile.keep_words(region)
 	if words.is_empty():
@@ -231,8 +249,11 @@ static func _named_with(material_name: String, words: Array) -> bool:
 ## name more crown materials and kit words, LookProfile.foliage_words). Safe to
 ## call again on a root it has already painted.
 static func paint(root: Node, region := "", targets: Array = []) -> int:
-	if not LookProfile.full_painted() or root == null:
+	if root == null or not _paint_region(region):
 		return 0
+	var full := LookProfile.full_painted()
+	var frost_words := LookProfile.foliage_words(region, "frost_words")
+	var leaf_words := LookProfile.foliage_words(region, "leaf_words")
 	var words := words_for(region)
 	var tinting := crown_tints_near(region)
 	var made: Dictionary = {}
@@ -243,6 +264,10 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 		if mesh_instance.mesh == null or mesh_instance.material_override != null:
 			continue
 		var node_name := _plain_name(String(mesh_instance.name))
+		var frost := not frost_words.is_empty() and _named_with(node_name, frost_words)
+		var leaves := not leaf_words.is_empty() and _named_with(node_name, leaf_words)
+		if not full and not frost and not leaves:
+			continue
 		if LookGround.kind_of(node_name) != LookGround.Kind.NONE:
 			continue
 		var batch: MultiMeshInstance3D = null
@@ -267,6 +292,10 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 			var tinted := tint if kind in [Kind.CROWN, Kind.KIT_TREE] else Color.WHITE
 			var key := "%d:%d:%.4f" % [source.get_instance_id(),
 				mesh_instance.mesh.get_instance_id(), seed]
+			if frost:
+				key += ":frost"
+			if leaves:
+				key += ":leaves"
 			if tinted != Color.WHITE:
 				key += ":" + tinted.to_html(false)
 			if kind == Kind.NONE:
@@ -283,7 +312,7 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 							LookProfile.CROWN_NEAR_FADE_METRES.x)
 					made[key] = wood
 			elif not made.has(key):
-				made[key] = painted_for(source, kind, mesh_instance.mesh, untamed, seed, tinted)
+				made[key] = painted_for(source, kind, mesh_instance.mesh, untamed, seed, tinted, frost, leaves)
 			var painted: Material = made[key]
 			if painted == null:
 				continue
@@ -293,7 +322,7 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 				var batch_key := "batch:%d" % batch.get_instance_id()
 				# A batched trunk shares its members' copy: it has no seed.
 				made[batch_key] = painted if kind == Kind.NONE else painted_for(source, kind,
-					mesh_instance.mesh, untamed, _batch_seed(batch, root), tinted)
+					mesh_instance.mesh, untamed, _batch_seed(batch, root), tinted, frost, leaves)
 				batch.material_override = made[batch_key]
 				batches += 1
 	var materials := 0
@@ -360,7 +389,8 @@ static func kind_of(node_name: String, material: Material, words := {}) -> Kind:
 ## `tint` is the crown tint (`crown_tint_at`), a multiplier on the crown's
 ## linear colour from the crown up; white leaves the paint as it was.
 static func painted_for(source: Material, kind: Kind, mesh: Mesh,
-		untamed := false, seed := 0.0, tint := Color.WHITE) -> ShaderMaterial:
+		untamed := false, seed := 0.0, tint := Color.WHITE, frost := false,
+		leaves := false) -> ShaderMaterial:
 	var standard := source as BaseMaterial3D
 	if standard == null or kind == Kind.NONE or mesh == null:
 		return null
@@ -422,13 +452,17 @@ static func painted_for(source: Material, kind: Kind, mesh: Mesh,
 	painted.set_shader_parameter(&"look_tame_knee", LookProfile.TAME_KNEE)
 	painted.set_shader_parameter(&"look_tame_ceiling", LookProfile.TAME_CEILING)
 	painted.set_shader_parameter(&"look_tame_magenta_floor", LookProfile.TAME_MAGENTA_FLOOR)
-	painted.set_shader_parameter(&"look_tame_hue_top", LookProfile.TAME_HUE_TOP)
+	painted.set_shader_parameter(&"look_tame_hue_top", 7.0 if leaves else LookProfile.TAME_HUE_TOP)
 	painted.set_shader_parameter(&"look_tame_hue_under", LookProfile.TAME_HUE_UNDER)
-	painted.set_shader_parameter(&"look_tame_value", LookProfile.TAME_VALUE)
+	# The gaps and painted shadows between leaves already reduce the
+	# colour of a whole crown. Keep the sunlit maples and birches bright.
+	painted.set_shader_parameter(&"look_tame_value", 0.82 if leaves else LookProfile.TAME_VALUE)
 	painted.set_shader_parameter(&"look_tame_value_from", LookProfile.TAME_VALUE_FROM)
-	painted.set_shader_parameter(&"look_crown_volume", LookProfile.CROWN_VOLUME)
+	painted.set_shader_parameter(&"look_crown_volume", 0.45 if leaves else LookProfile.CROWN_VOLUME)
 	painted.set_shader_parameter(&"look_crown_volume_lift", LookProfile.CROWN_VOLUME_LIFT)
-	painted.set_shader_parameter(&"look_sway_metres", LookProfile.CROWN_SWAY_METRES)
+	painted.set_shader_parameter(&"look_frost", frost)
+	painted.set_shader_parameter(&"look_leaf_clusters", leaves)
+	painted.set_shader_parameter(&"look_sway_metres", LookProfile.CROWN_SWAY_METRES if LookProfile.full_painted() else 0.0)
 	painted.set_shader_parameter(&"look_sway_speed", LookProfile.CROWN_SWAY_SPEED)
 	painted.set_shader_parameter(&"look_seed", seed)
 	painted.set_shader_parameter(&"look_crown_tint", Vector3(tint.r, tint.g, tint.b))
