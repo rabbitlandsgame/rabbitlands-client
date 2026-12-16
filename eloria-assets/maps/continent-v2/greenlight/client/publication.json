@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/greenlight/greenlight.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "45e05272cd6cbc9f2311b0f969bef7d892566bc8968bf39a87d636c3ca64b400",
+  "sidecarSha256": "9e3469ff031267b923d1a58b69e954ef9e696ff9ac53a21d609fc542302d3216",
   "collisionSha256": "dc80a0e4785f3d755b93d0a725900983484673ec6aac36574204ff500916dbfe",
   "servedGridSha256": "0ac432506daf1dd8e87654210fff01aeab4a5a90983b3327f65f6d80477ffc3a",
   "walkableCells": 424807,
@@ -16,6 +16,41 @@
  },
  "chunks": 63,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   85,
+   7
+  ],
+  "originMetres": [
+   -938,
+   -1016
+  ],
+  "maximumPlacements": 150,
+  "maximumTriangles": 236954,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
+ "certifiedTextureAliases": [
+  {
+   "path": "godot-client/world_authoring/regions/sw_isle/assets/textures/90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a.png",
+   "sha256": "90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a",
+   "sourceModel": "godot-client/world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb",
+   "sourceModelSha256": "e5f5a272f33714f1aeddd51c20fa99c74fb8e5968a3047c82f9f43ebc7273247"
+  }
+ ],
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 14560460,
@@ -87,53 +122,8 @@
   "12_14": 123.6,
   "12_15": 27.1
  },
- "timings": {
-  "snapshot_s": 1.5,
-  "terrain_s": 0.1,
-  "water_s": 0.0,
-  "overlays_s": 0.9,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 146292084,
-  "walk_kit_nodes": 29,
-  "library_s": 0.5,
-  "harvest_nodes": 194,
-  "chunks_s": 2.3,
-  "space_passes_s": 30.1
- },
- "seconds": 49.4,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   85,
-   7
-  ],
-  "originMetres": [
-   -938,
-   -1016
-  ],
-  "maximumPlacements": 150,
-  "maximumTriangles": 236954,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
- },
- "certifiedTextureAliases": [
-  {
-   "path": "godot-client/world_authoring/regions/sw_isle/assets/textures/90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a.png",
-   "sha256": "90fff08e827d09605d090a05360d05036ec5b8b3a0674816be9c9c5381fdfb6a",
-   "sourceModel": "godot-client/world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb",
-   "sourceModelSha256": "e5f5a272f33714f1aeddd51c20fa99c74fb8e5968a3047c82f9f43ebc7273247"
-  }
- ]
+ "bake": {
+  "publisherSha256": "8d2823ed3355663014b600b2b4650e371ada2012027cf060045ff29ccb71bbde",
+  "geometrySha256": "a8fdf1ac62ba6fa5babdb1ff76d77ca461929f3e8c6bef028619e4ebe7180e2d"
+ }
 }

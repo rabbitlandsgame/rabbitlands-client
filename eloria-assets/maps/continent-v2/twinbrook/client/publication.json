@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/twinbrook/twinbrook.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "2cd1c1436cfe6cfba2273a2a2c76e44ea3688653a28fce0788be644ea81b27a3",
+  "sidecarSha256": "383662c1300f51f7bc9f7f9e60d24b324615c1a0869be51997f14770a724e9b4",
   "collisionSha256": "260daf67d06fb0b4490d78640c774f961b9fd9288932b0eb08556cc10522f8e6",
   "servedGridSha256": "34ac063489a401d50b0ff6e3dcb1ffa388d4f1ceee6595fa806d40a02b16a59a",
   "walkableCells": 896836,
@@ -16,6 +16,48 @@
  },
  "chunks": 46,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 10,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "generatedArrival": {
+  "path": "eloria-assets/maps/continent-v2/twinbrook/content/arrival.json",
+  "sha256": "3a392effb70b5dd6c3d7a342614a1c77a1260485a17e747f72859a5d7e75012a"
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   34,
+   40
+  ],
+  "originMetres": [
+   -989,
+   -983
+  ],
+  "maximumPlacements": 145,
+  "maximumTriangles": 298401,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 15558200,
@@ -70,60 +112,8 @@
   "15_11": 18.8,
   "15_12": 18.8
  },
- "timings": {
-  "snapshot_s": 1.9,
-  "terrain_s": 0.1,
-  "water_s": 0.0,
-  "overlays_s": 1.0,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 273558728,
-  "walk_kit_nodes": 0,
-  "library_s": 0.8,
-  "harvest_nodes": 465,
-  "chunks_s": 3.0,
-  "space_passes_s": 34.3
- },
- "seconds": 61.3,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 10,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/twinbrook/content/arrival.json",
-  "sha256": "3a392effb70b5dd6c3d7a342614a1c77a1260485a17e747f72859a5d7e75012a"
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   34,
-   40
-  ],
-  "originMetres": [
-   -989,
-   -983
-  ],
-  "maximumPlacements": 145,
-  "maximumTriangles": 298401,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "5e3eb0c6ceb8b6b9bdde4e7e4c27ef621ea8b306b213fdb03da1c9d5e53007d5",
+  "geometrySha256": "fec842fd0e1aced89493fcb65bb28878731d5debc769a1396b3327368516f5c2"
  }
 }

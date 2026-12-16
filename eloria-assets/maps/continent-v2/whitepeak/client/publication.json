@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/whitepeak/whitepeak.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "58fd85ba9c1dc282dcefdd3332c42196d4a8537da64c08a3a0faa4e9a6d917a4",
+  "sidecarSha256": "a0a1d7c86dc6def030a3ba9ceddd55a0f573dd4361b108ed5841962bf97cdc8f",
   "collisionSha256": "ba4535edb107baaf3aa0c02a82d2b3666a786b23bb994f2a7efc4e21c20c2727",
   "servedGridSha256": "64bd034c59b35845c56bbcaca4e07aca833e38e8e3d9865bf2f73b6cc11f533f",
   "walkableCells": 781102,
@@ -16,6 +16,33 @@
  },
  "chunks": 96,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   33,
+   2
+  ],
+  "originMetres": [
+   -990,
+   -1021
+  ],
+  "maximumPlacements": 113,
+  "maximumTriangles": 308642,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 25019980,
@@ -120,45 +147,8 @@
   "17_14": 10.9,
   "17_15": 10.9
  },
- "timings": {
-  "snapshot_s": 2.2,
-  "terrain_s": 0.2,
-  "water_s": 0.0,
-  "overlays_s": 1.9,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 161672960,
-  "walk_kit_nodes": 6,
-  "library_s": 0.6,
-  "harvest_nodes": 344,
-  "chunks_s": 4.8,
-  "space_passes_s": 54.7
- },
- "seconds": 90.0,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   33,
-   2
-  ],
-  "originMetres": [
-   -990,
-   -1021
-  ],
-  "maximumPlacements": 113,
-  "maximumTriangles": 308642,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "1ec5e22f694652296b0cf42f259de5ef5868727884c29345b9a804663d3b61ed",
+  "geometrySha256": "e5b53175656736a87c697141fed82071bf68af6f544118b9e78445e4c6f1bf59"
  }
 }

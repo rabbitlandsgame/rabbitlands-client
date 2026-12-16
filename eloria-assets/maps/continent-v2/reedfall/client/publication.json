@@ -16,6 +16,44 @@
  },
  "chunks": 39,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 6,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "generatedArrival": {
+  "path": "eloria-assets/maps/continent-v2/reedfall/content/arrival.json",
+  "sha256": "fcae8a145ed0e8eafd0a799a9fef91f87577e06cd9d4a921cf6f8f9f4c120988"
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   21,
+   58
+  ],
+  "originMetres": [
+   -1002,
+   -965
+  ],
+  "maximumPlacements": 154,
+  "maximumTriangles": 293350,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 10330588,
@@ -63,56 +101,8 @@
   "13_09": 10.9,
   "14_08": 10.8
  },
- "timings": {
-  "snapshot_s": 1.3,
-  "terrain_s": 0.1,
-  "water_s": 0.0,
-  "overlays_s": 0.6,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 197301364,
-  "walk_kit_nodes": 12,
-  "library_s": 0.4,
-  "harvest_nodes": 230,
-  "chunks_s": 1.8,
-  "space_passes_s": 27.6
- },
- "seconds": 47.0,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 6,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/reedfall/content/arrival.json",
-  "sha256": "fcae8a145ed0e8eafd0a799a9fef91f87577e06cd9d4a921cf6f8f9f4c120988"
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   21,
-   58
-  ],
-  "originMetres": [
-   -1002,
-   -965
-  ],
-  "maximumPlacements": 154,
-  "maximumTriangles": 293350,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "4ba674808b3d605ea40248adfa859b7284c2d9215255783f648f0f01a5b9d614",
+  "geometrySha256": "62cfbcfcc1183845db646dbcade4875ef5243907b6099eb127afe1efffac1294"
  }
 }

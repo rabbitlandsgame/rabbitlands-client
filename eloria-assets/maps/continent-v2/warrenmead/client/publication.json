@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/warrenmead/warrenmead.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "5ae78e0ee9f04d41a462ad76e4333bcdd60fac005692ac1693c9b261210f682a",
+  "sidecarSha256": "76f7f9dd1bb7769267ff60d4fee46e0ef27619dd81c1fbc967dc640b1210552d",
   "collisionSha256": "4f163b9fd5906694d4948485b9f424a46c889af70c25a44450e2f194cb106232",
   "servedGridSha256": "b9c02fd68ebc2fb524658c3beea37c92ecd8a45d73880acf70258ec2be338b10",
   "walkableCells": 483982,
@@ -16,6 +16,43 @@
  },
  "chunks": 49,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 5,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "generatedArrival": {
+  "path": "eloria-assets/maps/continent-v2/warrenmead/content/arrival.json",
+  "sha256": "148828c728c16d599eb388403ea5f7f3b4f5e958bfe162463cdca3560234210c"
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   65,
+   87
+  ],
+  "originMetres": [
+   -958,
+   -936
+  ],
+  "maximumPlacements": 181,
+  "maximumTriangles": 314586,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 17259808,
@@ -73,55 +110,8 @@
   "12_12": 48.6,
   "12_13": 43.4
  },
- "timings": {
-  "snapshot_s": 1.6,
-  "terrain_s": 0.1,
-  "water_s": 0.0,
-  "overlays_s": 0.7,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 257659116,
-  "walk_kit_nodes": 0,
-  "library_s": 0.7,
-  "harvest_nodes": 195,
-  "chunks_s": 2.4,
-  "space_passes_s": 19.6
- },
- "seconds": 37.4,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 5,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/warrenmead/content/arrival.json",
-  "sha256": "148828c728c16d599eb388403ea5f7f3b4f5e958bfe162463cdca3560234210c"
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   65,
-   87
-  ],
-  "originMetres": [
-   -958,
-   -936
-  ],
-  "maximumPlacements": 181,
-  "maximumTriangles": 314586,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "4a0ccfe1bf32d042cf390ee1eee1d4a0f24f425ec476e867a2b810ce8253a019",
+  "geometrySha256": "2b6b6034455166a0ce9b5e932687e9c8474de8f4d57aba7551f9b91557f7e6c2"
  }
 }

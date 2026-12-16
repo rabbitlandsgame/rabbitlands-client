@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/landfall/landfall.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "2cc9e6249270e132ae244eb58d04935d23231f8a4f77d4781a30b11206c94438",
+  "sidecarSha256": "8a3e29dfe5f628a6420f1ad77c575d358130b6a8175bdef062b109c78fdf60e3",
   "collisionSha256": "2f183e6ccd8bafc1c20a8402b72f7dc82223073daec95a8f5119f13579a98fa7",
   "servedGridSha256": "9334dfb6989274065afe0f87bca2a02cb76bca53853f96b504f237c8ac8031c2",
   "walkableCells": 727255,
@@ -16,60 +16,6 @@
  },
  "chunks": 32,
  "kitPlacementsOutsideWindow": 0,
- "lightingMarkers": 1,
- "chunkGlbBytes": {
-  "total": 13961016,
-  "max": 1847540,
-  "over100MiB": []
- },
- "estimatedResidentMiB": {
-  "07_08": 57.4,
-  "07_09": 278.3,
-  "07_10": 331.4,
-  "07_11": 239.3,
-  "07_12": 111.9,
-  "08_08": 213.7,
-  "08_09": 211.6,
-  "08_10": 226.2,
-  "08_11": 299.8,
-  "08_12": 144.5,
-  "09_07": 4.0,
-  "09_08": 325.0,
-  "09_09": 197.5,
-  "09_10": 198.1,
-  "09_11": 316.6,
-  "09_12": 179.2,
-  "09_13": 18.8,
-  "10_08": 152.6,
-  "10_09": 259.3,
-  "10_10": 174.7,
-  "10_11": 286.0,
-  "10_12": 275.3,
-  "10_13": 40.3,
-  "11_08": 207.7,
-  "11_09": 214.0,
-  "11_10": 266.1,
-  "11_11": 124.6,
-  "11_12": 168.1,
-  "11_13": 25.5,
-  "12_08": 88.1,
-  "12_09": 190.1,
-  "12_10": 10.8
- },
- "timings": {
-  "snapshot_s": 2.4,
-  "terrain_s": 0.0,
-  "water_s": 0.0,
-  "overlays_s": 0.9,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 231836592,
-  "walk_kit_nodes": 17,
-  "library_s": 0.8,
-  "harvest_nodes": 359,
-  "chunks_s": 3.2,
-  "space_passes_s": 36.6
- },
- "seconds": 62.4,
  "imagePolicy": {
   "surface": {
    "imagesResampled": 8,
@@ -113,5 +59,49 @@
    "sourceModel": "godot-client/world_authoring/regions/sw_isle/assets/prototypes/kit-harbour-banner-1.glb",
    "sourceModelSha256": "e5f5a272f33714f1aeddd51c20fa99c74fb8e5968a3047c82f9f43ebc7273247"
   }
- ]
+ ],
+ "lightingMarkers": 1,
+ "chunkGlbBytes": {
+  "total": 13961016,
+  "max": 1847540,
+  "over100MiB": []
+ },
+ "estimatedResidentMiB": {
+  "07_08": 57.4,
+  "07_09": 278.3,
+  "07_10": 331.4,
+  "07_11": 239.3,
+  "07_12": 111.9,
+  "08_08": 213.7,
+  "08_09": 211.6,
+  "08_10": 226.2,
+  "08_11": 299.8,
+  "08_12": 144.5,
+  "09_07": 4.0,
+  "09_08": 325.0,
+  "09_09": 197.5,
+  "09_10": 198.1,
+  "09_11": 316.6,
+  "09_12": 179.2,
+  "09_13": 18.8,
+  "10_08": 152.6,
+  "10_09": 259.3,
+  "10_10": 174.7,
+  "10_11": 286.0,
+  "10_12": 275.3,
+  "10_13": 40.3,
+  "11_08": 207.7,
+  "11_09": 214.0,
+  "11_10": 266.1,
+  "11_11": 124.6,
+  "11_12": 168.1,
+  "11_13": 25.5,
+  "12_08": 88.1,
+  "12_09": 190.1,
+  "12_10": 10.8
+ },
+ "bake": {
+  "publisherSha256": "83a1a79d59e4f8f4f40273f897cfba44fed5c7da1b17aec609917e8d57cfbb88",
+  "geometrySha256": "41dfbd7b48cf92f25a6e4157db0bac313fbdc6ab3a6e272c236e8114ef011148"
+ }
 }

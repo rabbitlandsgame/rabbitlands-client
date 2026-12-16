@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/saltsound/saltsound.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "c5d32c94027328787bd42fcef4d8b06920b8993ef1742dd7ef2e43592e4e9458",
+  "sidecarSha256": "9f94581376ebc8afaa39d1e3679c9df849937d9b4c76efe68cd6ec547a681580",
   "collisionSha256": "e64a1e6e5ad7a5ff6dbeeeb72ddae58d765b7efc8c26592bd61cfc8f0d0d05f2",
   "servedGridSha256": "9a5d82e1b67335fb878d5d9f73feb56df15400f1f6254e6ebcc17d4b3cae5b3b",
   "walkableCells": 1424208,
@@ -16,6 +16,38 @@
  },
  "chunks": 112,
  "kitPlacementsOutsideWindow": 1,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 4,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   51,
+   17
+  ],
+  "originMetres": [
+   -972,
+   -1102
+  ],
+  "maximumPlacements": 121,
+  "maximumTriangles": 166685,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 22665660,
@@ -136,50 +168,8 @@
   "20_11": 10.9,
   "20_12": 67.4
  },
- "timings": {
-  "snapshot_s": 3.5,
-  "terrain_s": 0.3,
-  "water_s": 0.0,
-  "overlays_s": 2.1,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 185662084,
-  "walk_kit_nodes": 4,
-  "library_s": 1.5,
-  "harvest_nodes": 660,
-  "chunks_s": 7.5,
-  "space_passes_s": 50.7
- },
- "seconds": 91.3,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 4,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   51,
-   17
-  ],
-  "originMetres": [
-   -972,
-   -1102
-  ],
-  "maximumPlacements": 121,
-  "maximumTriangles": 166685,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "82e6539b0e1ea19f36ec9710376d018a98b3d9df8528f094f58c779b771470ab",
+  "geometrySha256": "41528df93379c4b33497108188aaca94e30a1b6e2f97c7e00647e18e4ee873bd"
  }
 }

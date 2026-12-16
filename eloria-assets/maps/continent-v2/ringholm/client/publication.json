@@ -16,6 +16,37 @@
  },
  "chunks": 77,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "generatedArrival": {
+  "path": "eloria-assets/maps/continent-v2/ringholm/content/arrival.json",
+  "sha256": "f3f4bd1da4eaff33d8f51f93455b013ea78c1c1aba5ec3f341252e5cfcc51270"
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   83,
+   48
+  ],
+  "originMetres": [
+   -940,
+   -975
+  ],
+  "maximumPlacements": 149,
+  "maximumTriangles": 178324,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 20130668,
@@ -101,49 +132,8 @@
   "15_12": 10.9,
   "15_13": 10.9
  },
- "timings": {
-  "snapshot_s": 2.8,
-  "terrain_s": 0.1,
-  "water_s": 0.0,
-  "overlays_s": 1.1,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 266394216,
-  "walk_kit_nodes": 4,
-  "library_s": 1.0,
-  "harvest_nodes": 641,
-  "chunks_s": 6.0,
-  "space_passes_s": 32.5
- },
- "seconds": 65.7,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/ringholm/content/arrival.json",
-  "sha256": "f3f4bd1da4eaff33d8f51f93455b013ea78c1c1aba5ec3f341252e5cfcc51270"
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   83,
-   48
-  ],
-  "originMetres": [
-   -940,
-   -975
-  ],
-  "maximumPlacements": 149,
-  "maximumTriangles": 178324,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "9e4f82e6219a63ac42afd7b8fb588196f1c1b6e3a8b7a4730bb7b735d264aef7",
+  "geometrySha256": "717a3d9d734e959c4de5180bbc1bf5e0b002a5cee93febbd9aa5b04b7414e0d2"
  }
 }

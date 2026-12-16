@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/stagheath/stagheath.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "ae286f2d93aacbe243f0b373dbe1c187d730fdd39a4630d6d2aa77bcdf34cfe7",
+  "sidecarSha256": "d76180c4327c0878823a0c351caf0b84c8f51ee085a4aefe365c3244dbcf01f2",
   "collisionSha256": "b481ddce7982667bcc55f2247310677252f5476224aad9f4ba291c5e30e6fdb8",
   "servedGridSha256": "ae1a0c047fcdf42f6194d134a5d7186007500be0132d4c92c3c682a44cdac0de",
   "walkableCells": 928566,
@@ -16,6 +16,48 @@
  },
  "chunks": 88,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 10,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "generatedArrival": {
+  "path": "eloria-assets/maps/continent-v2/stagheath/content/arrival.json",
+  "sha256": "93e9dc5d3821a764674886af5ece4a359af8dda39cf9656a1c2f2eecded490bf"
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   84,
+   35
+  ],
+  "originMetres": [
+   -939,
+   -988
+  ],
+  "maximumPlacements": 188,
+  "maximumTriangles": 360679,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 24652200,
@@ -112,60 +154,8 @@
   "15_11": 82.5,
   "15_12": 56.9
  },
- "timings": {
-  "snapshot_s": 3.9,
-  "terrain_s": 0.2,
-  "water_s": 0.0,
-  "overlays_s": 1.5,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 250253732,
-  "walk_kit_nodes": 4,
-  "library_s": 1.0,
-  "harvest_nodes": 417,
-  "chunks_s": 5.7,
-  "space_passes_s": 37.5
- },
- "seconds": 74.5,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 10,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/stagheath/content/arrival.json",
-  "sha256": "93e9dc5d3821a764674886af5ece4a359af8dda39cf9656a1c2f2eecded490bf"
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   84,
-   35
-  ],
-  "originMetres": [
-   -939,
-   -988
-  ],
-  "maximumPlacements": 188,
-  "maximumTriangles": 360679,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "3207deb2bdd0f7cee3f1c6f2e2d0bdb6d1806b87217d5613884d417c1eb6c5ac",
+  "geometrySha256": "17e829769bb056bc5493dbcb35d3b2b5df406a500c7284674b850eb666d78f07"
  }
 }

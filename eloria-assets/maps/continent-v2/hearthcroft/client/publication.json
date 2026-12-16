@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/hearthcroft/hearthcroft.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "065dafe82d52fb3ce117d4550b781353867cc95421028b886fa4f30195b49357",
+  "sidecarSha256": "b17eb54d89a0d27a48d0b209d56f1689217fd199ee96b07495bffaaaeab512b7",
   "collisionSha256": "b966cf06533474bd4cb1d616b7f0bf75bb6d62fc4e807109c53204c7b65d013d",
   "servedGridSha256": "6f789d5b8a6be037d39ecca5c9780f75e34cb43df578d43cc281dd56940a2eae",
   "walkableCells": 753014,
@@ -16,6 +16,43 @@
  },
  "chunks": 41,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 5,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "generatedArrival": {
+  "path": "eloria-assets/maps/continent-v2/hearthcroft/content/arrival.json",
+  "sha256": "dc4d4113539e341a928f0f8f5dee525a63798dda008f75ed85b136244f1aaffc"
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   67,
+   55
+  ],
+  "originMetres": [
+   -956,
+   -968
+  ],
+  "maximumPlacements": 200,
+  "maximumTriangles": 246075,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 11036352,
@@ -65,55 +102,8 @@
   "13_10": 29.8,
   "13_11": 31.0
  },
- "timings": {
-  "snapshot_s": 2.7,
-  "terrain_s": 0.1,
-  "water_s": 0.0,
-  "overlays_s": 1.1,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 144101224,
-  "walk_kit_nodes": 12,
-  "library_s": 1.1,
-  "harvest_nodes": 462,
-  "chunks_s": 2.4,
-  "space_passes_s": 41.1
- },
- "seconds": 68.7,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 5,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "generatedArrival": {
-  "path": "eloria-assets/maps/continent-v2/hearthcroft/content/arrival.json",
-  "sha256": "dc4d4113539e341a928f0f8f5dee525a63798dda008f75ed85b136244f1aaffc"
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   67,
-   55
-  ],
-  "originMetres": [
-   -956,
-   -968
-  ],
-  "maximumPlacements": 200,
-  "maximumTriangles": 246075,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "422bad7e0cda2328970888d708ce506b0ef05a5356dbbd977d617fc1e762cc44",
+  "geometrySha256": "54be46ac457d36d9cd6089d17aa2c8af8caf443523e1b8c7e80bf6b0ed2ed1fb"
  }
 }

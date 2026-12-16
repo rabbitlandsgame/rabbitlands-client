@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/boarsend/boarsend.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "214845b8fd78fc97dddda5c08d865ea34459e495fc118c8da3f0e06a8c093991",
+  "sidecarSha256": "d0782351bad4f881aae5801d4865d842b047ec4199e65bcd0167414916530d4e",
   "collisionSha256": "0a2a2fef949c4aefcede98dc0350103a9cbd789faa19bb33dfba5a420e79d127",
   "servedGridSha256": "97fba27feb1ee14ee7e598ff3399e0c2516ff17e0bb572eb08491623b491df45",
   "walkableCells": 713672,
@@ -16,6 +16,43 @@
  },
  "chunks": 110,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 9,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   59,
+   84
+  ],
+  "originMetres": [
+   -964,
+   -939
+  ],
+  "maximumPlacements": 136,
+  "maximumTriangles": 297862,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 30994000,
@@ -134,55 +171,8 @@
   "17_09": 10.9,
   "17_10": 10.8
  },
- "timings": {
-  "snapshot_s": 2.0,
-  "terrain_s": 0.2,
-  "water_s": 0.0,
-  "overlays_s": 1.5,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 447909924,
-  "walk_kit_nodes": 3,
-  "library_s": 0.7,
-  "harvest_nodes": 261,
-  "chunks_s": 4.9,
-  "space_passes_s": 29.1
- },
- "seconds": 71.1,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 9,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   59,
-   84
-  ],
-  "originMetres": [
-   -964,
-   -939
-  ],
-  "maximumPlacements": 136,
-  "maximumTriangles": 297862,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "15e531bc8563735b6923f9ed24902eac4242858cdc3e688f5171a755e268b9fd",
+  "geometrySha256": "44b5739d283eea0cc3964a77c2be7312c3122a6c34fd0e5cb2bd412b445f7f81"
  }
 }

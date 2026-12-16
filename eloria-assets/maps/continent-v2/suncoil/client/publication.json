@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/suncoil/suncoil.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "e20f72c5f41f3086b27efdcd91bd65786544028fc5ba282f02bb3997596b31b2",
+  "sidecarSha256": "3ab02d9c7d0baddce8a5e7347979d679e08b63e5f718ab59a58ffdf2fc23a71d",
   "collisionSha256": "9b29dd4adf903d89d7c84bf5aea05befa820a480f6a0acf48d4779fee917b6d4",
   "servedGridSha256": "7908a45df5df9abdb66a859dfdd85f71c2bf8fefdcf2128c48ad8ae7ba10f76d",
   "walkableCells": 1882065,
@@ -16,6 +16,36 @@
  },
  "chunks": 154,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 2,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   24,
+   74
+  ],
+  "originMetres": [
+   -999,
+   -949
+  ],
+  "maximumPlacements": 153,
+  "maximumTriangles": 329142,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 36119108,
@@ -178,48 +208,8 @@
   "15_16": 10.9,
   "15_17": 10.9
  },
- "timings": {
-  "snapshot_s": 5.3,
-  "terrain_s": 0.3,
-  "water_s": 0.0,
-  "overlays_s": 2.9,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 285086748,
-  "walk_kit_nodes": 5,
-  "library_s": 1.2,
-  "harvest_nodes": 810,
-  "chunks_s": 9.9,
-  "space_passes_s": 78.8
- },
- "seconds": 147.1,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 2,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5",
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   24,
-   74
-  ],
-  "originMetres": [
-   -999,
-   -949
-  ],
-  "maximumPlacements": 153,
-  "maximumTriangles": 329142,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "338eeb4385f95c2ded9bd91052f7feee1a9f2d2b4014d607ddafb95cb848259a",
+  "geometrySha256": "37bbf01d49f75a0e34d76f9fba7ece98b07886bec6e857d50f05df09548a8f10"
  }
 }

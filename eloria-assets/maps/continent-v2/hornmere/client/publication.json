@@ -7,7 +7,7 @@
   "recipe": "region_bake_cli.gd --scene godot-client/world_authoring/regions/hornmere/hornmere.tscn --output <bake>/continent-authoring.json"
  },
  "collision": {
-  "sidecarSha256": "1c9f9dd04e517b011426bd9891bad0efd126bb871baf0e13d04abdbfdedc87ec",
+  "sidecarSha256": "ae0e9686d64cab7703ef44069624fea0efdef5e1a3bfd403a31194b6853e8ec6",
   "collisionSha256": "821d4356894c4672403730f4fa0f58a0e41ddf67ac74c819e3580b7e7c24ba6b",
   "servedGridSha256": "47cba966ddb3a7ced8c676a4405726082a5a73a2f8fa59d8161c323e8121e3b7",
   "walkableCells": 813042,
@@ -16,6 +16,35 @@
  },
  "chunks": 96,
  "kitPlacementsOutsideWindow": 0,
+ "imagePolicy": {
+  "surface": {
+   "imagesResampled": 1,
+   "resampledImages": [
+    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
+   ]
+  },
+  "library": {
+   "imagesResampled": 0,
+   "resampledImages": []
+  }
+ },
+ "geometryResidentFactor": 1.0,
+ "chunkBudget": {
+  "algorithm": "whole-metre-budget-phase-v1",
+  "phaseMetres": [
+   56,
+   7
+  ],
+  "originMetres": [
+   -967,
+   -1016
+  ],
+  "maximumPlacements": 149,
+  "maximumTriangles": 262835,
+  "placementLimit": 240,
+  "triangleLimit": 450000,
+  "cellMetres": 96
+ },
  "lightingMarkers": 0,
  "chunkGlbBytes": {
   "total": 25625288,
@@ -120,47 +149,8 @@
   "07_12": 11.0,
   "07_13": 11.0
  },
- "timings": {
-  "snapshot_s": 2.6,
-  "terrain_s": 0.2,
-  "water_s": 0.0,
-  "overlays_s": 2.1,
-  "bridges_s": 0.0,
-  "surface_glb_bytes": 203097692,
-  "walk_kit_nodes": 7,
-  "library_s": 0.6,
-  "harvest_nodes": 329,
-  "chunks_s": 4.2,
-  "space_passes_s": 47.5
- },
- "seconds": 87.5,
- "imagePolicy": {
-  "surface": {
-   "imagesResampled": 1,
-   "resampledImages": [
-    "64f31e3beff4ed70a468c6b81a1fd624ab1c593e3a2a8641b54ab9702faea5f5"
-   ]
-  },
-  "library": {
-   "imagesResampled": 0,
-   "resampledImages": []
-  }
- },
- "geometryResidentFactor": 1.0,
- "chunkBudget": {
-  "algorithm": "whole-metre-budget-phase-v1",
-  "phaseMetres": [
-   56,
-   7
-  ],
-  "originMetres": [
-   -967,
-   -1016
-  ],
-  "maximumPlacements": 149,
-  "maximumTriangles": 262835,
-  "placementLimit": 240,
-  "triangleLimit": 450000,
-  "cellMetres": 96
+ "bake": {
+  "publisherSha256": "48eb5114278d6bc3db4f57c8d347c9073810c8d546c5f8cc7fe99dfd8c3792e2",
+  "geometrySha256": "bdc4313f9795ac16ec5e27d4e8d99c01ac0c732a777bc0e20ec9a9f0f97dd2f6"
  }
 }
