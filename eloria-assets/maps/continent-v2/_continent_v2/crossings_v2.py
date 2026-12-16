@@ -541,11 +541,14 @@ def build(table, plan, codec, *, plan_sha=None, log=say):
         for end, other in ((ends[0], ends[1]), (ends[1], ends[0])):
             # crossing_lanes takes every lane from the neighbour's first ring, so only a surveyed gate's fallback
             # lane could stand elsewhere; such a lane would land its walker off the neighbour's own ground.
-            for lane in end["lanes"]:
-                point = lane_point(world, end["region"], lane["tile"])
-                if int(world.owner_at(*point)) != world.ids.index(other["region"]):
-                    raise CrossingsError(f"{connection['id']}: {end['region']} lane {lane['tile']} does not stand on "
-                                         f"{other['region']}'s ground")
+            # owner_at evaluates every ownership polygon. Batch a whole
+            # border end, keeping both the lane order and the first error.
+            points = np.asarray([lane_point(world, end["region"], lane["tile"]) for lane in end["lanes"]])
+            outside = np.flatnonzero(world.owner_at(*points.T) != world.ids.index(other["region"]))
+            if outside.size:
+                lane = end["lanes"][int(outside[0])]
+                raise CrossingsError(f"{connection['id']}: {end['region']} lane {lane['tile']} does not stand on "
+                                     f"{other['region']}'s ground")
     import publish_diagonal_continent as PDC
     # connection_rows refuses a row whose arrival is itself a departure (a walker would bounce straight back).
     _text, entries = PDC.connection_rows(publication["connections"], specs)

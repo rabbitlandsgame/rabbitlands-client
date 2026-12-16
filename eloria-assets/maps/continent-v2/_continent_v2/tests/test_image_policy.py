@@ -195,7 +195,9 @@ def test_the_hub_paving_ships_its_own_bytes():
     policy = IP.load_policy()
     assert PAVING not in policy.get("resample", {})
     assert PAVING in policy.get("keepUncompressed", {})
-    data = (IP.SHARED / f"{PAVING}.png").read_bytes()
+    # The V2 chunks resolve this exact image from the shared pool.
+    pool = IP.SHARED.parents[2] / "nymara-regions/_continent/shared-assets"
+    data = (pool / f"{PAVING}.png").read_bytes()
     assert sha(data) == PAVING
     with Image.open(io.BytesIO(data)) as picture:
         size = picture.size

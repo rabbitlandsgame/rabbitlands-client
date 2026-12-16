@@ -2,7 +2,7 @@
 
 publish_client.py copies the stub's environment (sky, sun, ambient, fog, saturation and the dawn, dusk and night
 variants DayNightBinder reads) into the territory manifest and every chunk manifest. `--environment` publishes that
-block alone, without a re-bake: nothing else in the package changes, and no digest covers it. These cases check that
+block alone. A paired release also refreshes geometry receipts through bake_maps.py. These cases check that
 every committed isle package agrees with its stub (a sky edited in a stub and never published, or edited in a package
 by hand, fails), and that the environment publish rewrites the block and nothing else.
 
@@ -31,10 +31,9 @@ def test_every_isle_package_carries_its_stubs_environment(region):
         f"{region}: run publish_client.py --environment --region {region} --out {out}")
 
 
-def test_the_five_shared_skies_are_now_each_their_own():
-    """Landfall, Hearthcroft, Greenlight, Spindle Hill and Tollholm shared one sky and one fog."""
+def test_every_isle_has_its_own_sky_and_fog():
     seen = {}
-    for region in ("landfall", "hearthcroft", "greenlight", "spindle_hill", "tollholm"):
+    for region in frames.regions(CHECKOUT):
         environment = json.loads((CHECKOUT / "eloria-assets/maps/continent-v2" / region / "world.json")
                                  .read_text(encoding="utf-8"))["environment"]
         key = json.dumps([environment["sky"]["zenith"], environment["sky"]["horizon"], environment["fog"]["color"]])

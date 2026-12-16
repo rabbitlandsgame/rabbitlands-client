@@ -354,7 +354,9 @@ def save_bundle(directory, updates, watched):
                      inputs={str(path): sha(data) for path, data in watched.items() if path not in updates})
         (stage / 'bundle.json').write_bytes(serialise(proof, b''))
         for path in stage.iterdir():
-            with path.open('rb') as stream: os.fsync(stream.fileno())
+            # Windows _commit requires a writable handle, even after write_bytes closed it.
+            with path.open('r+b') as stream:
+                os.fsync(stream.fileno())
         os.rename(stage, directory)
     finally:
         if stage.exists(): shutil.rmtree(stage)
