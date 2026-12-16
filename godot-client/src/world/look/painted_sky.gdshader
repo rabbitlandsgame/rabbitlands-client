@@ -80,6 +80,8 @@ uniform float look_sun_core = 0.6;
 // capture is sky; 2 leaves the clouds out; 3 and 4 draw the zenith's and the
 // horizon's colour flat, for reading what the grade makes of them.
 uniform int look_debug = 0;
+// Clear night and aurora brightness, both weighted by the outdoor clock.
+uniform vec2 look_night = vec2(0.);
 
 vec3 look_procedural_sun(vec3 sky, vec3 dir, bool on, vec3 light_dir,
 		float light_size, vec3 light_colour, float light_energy) {
@@ -136,6 +138,50 @@ float look_fbm(vec2 p) {
 	return total / 0.9375;
 }
 
+// A fixed field of small warm and cool stars. Longitude wraps on a cell
+// edge. The centre of a star stays well inside its cell, so turning past
+// north never cuts a star in half. The cloud layer paints over this pass.
+vec3 look_starlight(vec3 dir) {
+	vec2 dome = vec2(atan(dir.x, dir.z), asin(clamp(dir.y, 0., 1.))) * (224. / TAU);
+	vec2 cell = floor(dome);
+	float seed = look_hash(cell + vec2(54.1, 23.9));
+	if (seed < .71) {
+		return vec3(0.);
+	}
+	vec2 offset = fract(dome) - .5 - .53 * (fract(seed * vec2(87.5, 933.1)) - .5);
+	float brightness = smoothstep(.71, 1., seed);
+	float spread = .025 + .045 * brightness;
+	float radial = length(offset);
+	float centre = 1. - smoothstep(.007, spread, radial);
+	float halo = 1. - smoothstep(.01, .20, radial);
+	float rays = max(0., 1. - (min(abs(offset.x), abs(offset.y)) * 39.0 + radial * 5.5));
+	float power = centre * (.18 + .60 * brightness) + .04 * halo * halo;
+	power += smoothstep(.981, 1., seed) * rays;
+	return mix(vec3(.62, .78, 1.), vec3(1., .84, .59), fract(seed * 437.5)) * power;
+}
+
+// Layers of blue-green and violet over the northern sea. Use the same
+// world directions on both sides of a crossing, with no per-frame clock
+// or changes to the cubemap that supplies ambient and reflected light.
+vec3 look_north_lights(vec3 dir) {
+	float north = smoothstep(.19, .91, -dir.z);
+	if (north <= 0. || dir.y > .62) {
+		return vec3(0.);
+	}
+	float az = dir.x / max(.37, length(dir.xz));
+	float fold = look_noise(vec2(az * 5.2, 8.7));
+	float hem = .109 + .058 * fold + .021 * sin(az * 10. + fold * 2.8);
+	float x = az - .27 * (dir.y - hem);
+	float strands = look_noise(vec2(91. * x, 3.6));
+	float edge = dir.y - hem - .016 * look_noise(vec2(x * 35., 0.));
+	float veil = smoothstep(-.016, .007, edge) * (1. - smoothstep(.01, .23, edge));
+	float seam = 1. - smoothstep(.0, .022, abs(edge));
+	float second = 1. - smoothstep(.0, .074, abs(edge - .082 - .067 * fold));
+	vec3 tones = mix(vec3(.08, .95, .76), vec3(.54, .36, 1.), smoothstep(.00, .138, edge));
+	float light = veil * (.08 + .12 * strands) + .06 * second + .058 * seam;
+	return tones * light * north * (.29 + .71 * fold);
+}
+
 vec3 look_painted(vec3 dir, bool sun_on, vec3 sun_dir, vec3 sun_colour, float sun_size) {
 	float up = max(dir.y, 0.0);
 	// Mixed in display space: mixed in linear light, the pale horizon's much
@@ -152,6 +198,15 @@ vec3 look_painted(vec3 dir, bool sun_on, vec3 sun_dir, vec3 sun_colour, float su
 		if (length(sun_dir.xz) > 0.01) {
 			toward_sun = normalize(sun_dir.xz);
 		}
+	}
+
+	if (look_night.x > 0. && up > .02 && up < .98) {
+		float clear = smoothstep(.02, .15, up) * (1. - smoothstep(.88, .98, up));
+		vec3 stars = look_starlight(dir) * look_night.x;
+		if (look_night.y > 0.) {
+			stars += look_north_lights(dir) * look_night.y;
+		}
+		sky += clear * stars;
 	}
 
 	// A flat cloud layer: the plane's coordinates grow towards the horizon,

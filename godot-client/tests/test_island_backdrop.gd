@@ -74,12 +74,12 @@ func _lifecycle(data: Dictionary, source: Node3D) -> void:
 	_expect(backdrop._queue.size() == Backdrop.MAX_CELLS and backdrop._queue.front() == entry.id,
 		"queue is bounded and nearest first")
 	stream.entries.resize(1)
-	backdrop.update(stream)
+	backdrop.update(stream, false)
 	_expect(backdrop._task >= 0, "the read was dispatched")
 	var deadline := Time.get_ticks_msec() + 5000
 	while backdrop._task >= 0 and Time.get_ticks_msec() < deadline:
 		await process_frame
-		backdrop.update(stream)
+		backdrop.update(stream, false)
 	_expect(backdrop.bytes > 0 and backdrop.bytes <= Backdrop.RESERVE, "resident cost within reserve")
 	_expect(stream.get_child_count() == 2, "only terrain and water were added")
 	var original := source.find_child("Terrain_" + SUFFIX, true, false) as MeshInstance3D
@@ -102,7 +102,7 @@ func _lifecycle(data: Dictionary, source: Node3D) -> void:
 	_expect(stream.get_child_count() == 0, "obsolete meshes released")
 	stream.cells.erase(entry.id)
 	stream.revision += 1
-	backdrop.update(stream)
+	backdrop.update(stream, false)
 	_expect(backdrop._task >= 0, "missing surface readmitted")
 	stream.free()
 	_expect(Backdrop.orphans_pending() == 1, "exit detached the pending read")
@@ -110,6 +110,50 @@ func _lifecycle(data: Dictionary, source: Node3D) -> void:
 	while ContinentChunkStream.reap_orphans() > 0 and Time.get_ticks_msec() < deadline:
 		await process_frame
 	_expect(Backdrop.orphans_pending() == 0, "worker completion reaped after exit")
+
+
+func _check_horizon() -> void:
+	var coast := Backdrop.Relief.new()
+	_expect(coast.build(), "decode the continental relief")
+	if coast.mesh == null:
+		coast.free()
+		return
+	var surface := coast.mesh as PlaneMesh
+	_expect(surface != null and surface.size.x > 2.0 * 452.0
+		and is_equal_approx(surface.size.x / (surface.subdivide_width + 1), 10.0),
+		"the plane covers the view on the 10 m lattice")
+	_expect(coast.layers == 2 and coast.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		and coast.get_child_count() == 0, "play camera only, no physics or shadow casters")
+	var material := coast.material_override as ShaderMaterial
+	var field := material.get_shader_parameter(&"relief") as Texture2D
+	_expect(field != null and field.get_size() == Vector2(Backdrop.Relief.SIZE), "relief atlas shape")
+	coast.align_to(Vector3(245, 170, 54), Vector3(-614, 0, -7171))
+	var snapped: Vector2 = material.get_shader_parameter(&"centre")
+	_expect(snapped == Vector2(861, 7221) and coast.position == Vector3(247, 0, 50),
+		"the whole grid lands on the actual continent samples")
+	coast.align_to(Vector3(-268, 170, -132), Vector3(-1127, 0, -7357))
+	_expect(material.get_shader_parameter(&"centre") == snapped and coast.position == Vector3(-266, 0, -136),
+		"crossing into Landfall rebases the same centre")
+	coast.free()
+
+	var stream := ContinentChunkStream.new()
+	root.add_child(stream)
+	var backdrop := Backdrop.new()
+	stream._backdrop = backdrop
+	backdrop._horizon(stream, false)
+	_expect(stream.get_child_count() == 0, "no second horizon on a neighbouring preview")
+	backdrop._horizon(stream, true)
+	backdrop._horizon(stream, true)
+	_expect(stream.get_child_count() == int(Backdrop.Relief.enabled()), "only one horizon on a playable map")
+	stream.set_physics_mode(false, true)
+	await process_frame
+	_expect(stream.get_child_count() == 0, "demoted islands relinquish their horizon")
+	stream.set_physics_mode(true, false)
+	backdrop._horizon(stream, true)
+	stream.pause_streaming()
+	await process_frame
+	_expect(stream.get_child_count() == 0, "a parked island releases the horizon")
+	stream.free()
 
 
 func _check_contract() -> void:
@@ -136,6 +180,7 @@ func _check_contract() -> void:
 
 func _run() -> void:
 	_check_contract()
+	await _check_horizon()
 	Quantization.ensure_registered()
 	var data := Reader.read(CHUNK + "world.glb", SUFFIX)
 	_expect(Reader.read(CHUNK + "world.glb", "other_cell").is_empty(), "unrelated surfaces skipped")

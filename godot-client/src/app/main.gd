@@ -7730,7 +7730,7 @@ func _apply_day_night() -> void:
 	# binders just rewrote. After the map copy, so the maps stay ungraded.
 	LookGrade.apply(lighting, world_environment, world_sun)
 	# Look pass: and give the painted sky and its haze the hour's colours.
-	LookSky.apply(lighting, world_environment, AppState.continuous_game_minute())
+	LookSky.apply(lighting, world_environment, AppState.continuous_game_minute(), camera_rig.focus.z)
 	_apply_lantern_mine_lighting()
 
 func _apply_lantern_mine_lighting() -> void:
@@ -7784,7 +7784,7 @@ func _update_border_lighting() -> void:
 	# the grade's fog and saturation every 100 ms, so it is re-applied here.
 	LookGrade.apply(lighting, world_environment, world_sun)
 	# Look pass: and the sky's haze, over the border's blended colours.
-	LookSky.apply(lighting, world_environment, AppState.continuous_game_minute())
+	LookSky.apply(lighting, world_environment, AppState.continuous_game_minute(), camera_rig.focus.z)
 
 ## Map pixels use their baked colors and optional HUD palette. Projection-only
 ## cameras never need a copy of the world's environment or lighting.

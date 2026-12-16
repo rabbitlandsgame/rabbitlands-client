@@ -100,6 +100,40 @@ func _run() -> void:
 			and own.horizon != LookSky.sky_colours(region, minute).horizon,
 			"at minute %d a map's own variant sky is the binder's, not the shared one" % int(minute))
 
+	# The archipelago sky is still the procedural sky for reflections.
+	# Across an island crossing, local Z changes while continent Z holds.
+	var polar := WorldManifest.new()
+	polar.data = region.data.duplicate(true)
+	polar.data.asset.id = "whitepeak"
+	polar.data["continentGeography"] = {"translation": [1351, 0, 5621]}
+	var midnight := _procedural_at(polar, 0.0)
+	LookSky.apply(polar, world_environment, 0.0, 510.0)
+	var lights: Vector2 = painted.get_shader_parameter(&"look_night")
+	_expect(lights.x > 0.5 and lights.y > 0.35
+		and painted.get_shader_parameter(&"radiance_top") == midnight.sky_top_color
+		and painted.get_shader_parameter(&"radiance_horizon") == midnight.sky_horizon_color,
+		"the stars and northern lights leave the light on the ground alone")
+	polar.data.asset.id = "hornmere"
+	polar.data.continentGeography.translation = [1576, 0, 5816]
+	LookSky.apply(polar, world_environment, 0.0, 315.0)
+	_expect(lights.is_equal_approx(painted.get_shader_parameter(&"look_night")),
+		"the same sky lies over both sides of the crossing")
+	LookSky.apply(polar, world_environment, 0.0, 1600.0)
+	var south: Vector2 = painted.get_shader_parameter(&"look_night")
+	_expect(is_equal_approx(lights.x, south.x) and south.y < lights.y * 0.4,
+		"the aurora falls away further south")
+	for dim: WorldManifest in [WeatherSky.weathered(polar, 1.0),
+			WeatherSky.weathered_look(polar, {"fog": 1.0}), region]:
+		LookSky.apply(dim, world_environment, 0.0)
+		_expect(painted.get_shader_parameter(&"look_night") == Vector2.ZERO,
+			"a storm, fog and the mainland clear the island night sky")
+	LookSky.apply(polar, world_environment, 180.0)
+	_expect(painted.get_shader_parameter(&"look_night") == Vector2.ZERO,
+		"sunrise hides the stars")
+	_expect(LookSky.night_sky(null, {}, 0.0) == Vector2.ZERO
+		and LookSky.night_sky(interior, {}, 0.0) == Vector2.ZERO,
+		"a missing or interior manifest has no night sky")
+
 	# The haze meets the painted horizon.
 	DayNightBinder.apply(region, world_environment, sun, 180.0)
 	_expect(LookSky.apply(region, world_environment, 180.0), "the colours are applied")

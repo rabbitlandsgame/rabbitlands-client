@@ -1,0 +1,62 @@
+extends MeshInstance3D
+## The last, hazy line of real coast and hills seen over an island pass.
+## A single 10 m grid for the active island. Vertices are displaced in the
+## shader, never offered to the ground sampler, physics or navigation.
+## Neighbour previews keep their regular cell meshes and borrow this view.
+
+const RELIEF := "res://../eloria-assets/maps/continent-v2/_continent_v2/island-relief.bin"
+const SHADER := preload("res://src/world/island_relief.gdshader")
+const SIZE := Vector2i(448, 416)
+const STEP := 10.0
+const SPAN := 112
+# Two atlas copies, 113 x 113 vertices and their indices.
+const RESERVE := 4 * 1024 * 1024
+
+var _at := Vector2.INF
+var _offset := Vector3.INF
+
+
+static func enabled() -> bool:
+	return LookProfile.enabled() and LookProfile.quality() != LookProfile.Quality.LOW \
+		and DisplayServer.get_name() != "headless" and not OS.has_feature("web")
+
+
+func build() -> bool:
+	if not FileAccess.file_exists(RELIEF):
+		return false
+	var raw := FileAccess.get_file_as_bytes(RELIEF)
+	if raw.is_empty():
+		return false
+	var data := raw.decompress(SIZE.x * SIZE.y * 4, FileAccess.COMPRESSION_DEFLATE)
+	if data.size() != SIZE.x * SIZE.y * 4:
+		return false
+	var field := Image.create_from_data(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8, data)
+	var material := ShaderMaterial.new()
+	material.shader = SHADER
+	material.set_shader_parameter(&"relief", ImageTexture.create_from_image(field))
+	var surface := PlaneMesh.new()
+	surface.size = Vector2.ONE * STEP * SPAN
+	surface.subdivide_width = SPAN - 1
+	surface.subdivide_depth = SPAN - 1
+	name = "DistantCoast"
+	custom_aabb = AABB(Vector3(-surface.size.x / 2.0, -48.0, -surface.size.y / 2.0),
+		Vector3(surface.size.x, 305.0, surface.size.y))
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	material_override = material
+	mesh = surface
+	layers = 2
+	return true
+
+
+func align_to(focus: Vector3, offset: Vector3) -> void:
+	# The lattice is in continent space. The active territory's origin
+	# changes at a crossing. Its view of the coast does not.
+	var point := Vector2(focus.x - offset.x, focus.z - offset.z)
+	var centre := Vector2.ONE + (point - Vector2.ONE).snapped(Vector2.ONE * STEP)
+	if _at == centre and _offset == offset:
+		return
+	_at = centre
+	_offset = offset
+	position = Vector3(centre.x, 0.0, centre.y) + offset
+	(material_override as ShaderMaterial).set_shader_parameter(&"centre", centre)

@@ -242,6 +242,7 @@ func configure(source: WorldManifest, cache_enabled: bool) -> void:
 	if IslandBackdrop.supports(source):
 		_backdrop = IslandBackdrop.new()
 		fields["backdrop:" + source.asset_id()] = IslandBackdrop.RESERVE
+		fields["landfall_horizon"] = IslandBackdrop.Relief.RESERVE
 	for value: Dictionary in config.chunks:
 		var entry := value.duplicate(true)
 		if not fields.is_empty():
@@ -696,7 +697,7 @@ func _process(_delta: float) -> void:
 	if has_focus and not _paused:
 		update_focus(focus)
 		if _backdrop != null:
-			_backdrop.update(self)
+			_backdrop.update(self, _physics_enabled)
 
 func _drain_retired_deferred() -> void:
 	_retirement_scheduled = false
@@ -777,6 +778,8 @@ func _install(entry: Dictionary, builder: WorldLoader) -> void:
 func set_physics_mode(enabled: bool, preview: bool) -> void:
 	_physics_enabled = enabled
 	_preview_enabled = preview
+	if not enabled and _backdrop != null:
+		_backdrop.release_horizon()
 
 func pause_streaming() -> void:
 	# Teardown observers may repeat this every frame. Only the initial
@@ -784,6 +787,8 @@ func pause_streaming() -> void:
 	if _paused:
 		return
 	_paused = true
+	if _backdrop != null:
+		_backdrop.release_horizon()
 	_cancel_web_pending()
 	ResourceAdmission.event(_pending.get("_admission_token", {}), ResourceAdmission.CANCEL)
 	RetirementBudget.cancel(self)

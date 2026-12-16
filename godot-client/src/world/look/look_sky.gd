@@ -57,7 +57,7 @@ static func install(manifest: WorldManifest, world_environment: WorldEnvironment
 ## colours. `lighting` is the (possibly blended) manifest the binders just
 ## applied and `minute` the game minute they applied it for.
 static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
-		minute: float) -> bool:
+		minute: float, focus_z := 0.0) -> bool:
 	if world_environment == null or not _enabled(lighting):
 		return false
 	var environment: Environment = world_environment.environment
@@ -73,6 +73,10 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 		colours.haze = (colours.horizon as Color).lerp(colours.haze, 0.46) \
 			.lerp(colours.top, 0.28 * float(colours.clear))
 		colours.cloud_opacity *= 0.84
+	var night := night_sky(lighting, colours, focus_z)
+	colours.zenith = (colours.zenith as Color).lerp(Color("202354"), night.x * 0.43)
+	colours.painted_horizon = (colours.painted_horizon as Color).lerp(Color("546aa1"), night.x * 0.23)
+	_update(material, &"look_night", night)
 	_update(material, &"radiance_top", colours.top)
 	_update(material, &"radiance_horizon", colours.horizon)
 	_update(material, &"look_zenith", colours.zenith)
@@ -85,6 +89,24 @@ static func apply(lighting: WorldManifest, world_environment: WorldEnvironment,
 		OS.get_environment(LookProfile.SKY_DEBUG_VARIABLE).to_int())
 	_haze(environment, lighting, colours.haze)
 	return true
+
+## Keep overcast, storm and indoor skies clear of stars. The same band
+## of light lies north across the archipelago, brighter near the ice.
+static func night_sky(lighting: WorldManifest, colours: Dictionary, focus_z: float) -> Vector2:
+	if not _outdoor(lighting) or colours.light >= 0.42 \
+			or LookProfile.grade_group(lighting.asset_id()) != "landfall_isles":
+		return Vector2.ZERO
+	var fog: Variant = lighting.data.environment.get("fog")
+	var weather := clampf(float(fog.get("weather", 0.0)), 0.0, 1.0) if fog is Dictionary else 0.0
+	var dark := (1.0 - smoothstep(0.04, 0.42, colours.light)) * float(colours.clarity) * (1.0 - weather)
+	# Continent north is -Z. Keep the sky continuous when the local
+	# origin moves at a crossing. The ice at Whitepeak is near Z 5600.
+	var north := 0.25
+	var geography: Variant = lighting.data.get("continentGeography")
+	if geography is Dictionary and geography.get("translation") is Array and geography.translation.size() == 3:
+		var latitude := focus_z + float(geography.translation[2])
+		north = 1.0 - 0.75 * smoothstep(5800.0, 7280.0, latitude)
+	return Vector2(dark, north * dark * dark)
 
 ## The sky's colours at `minute`: `top` and `horizon` exactly as DayNightBinder
 ## would write them into a procedural sky (for the radiance pass), and the
@@ -122,7 +144,8 @@ static func sky_colours(lighting: WorldManifest, minute: float) -> Dictionary:
 	# binder's moonlit colours. And only a clear sky is taken towards the
 	# painted blue day: a dusk, an overcast or a storm the region declared
 	# keeps its own colours, its clouds take its horizon's and thin out.
-	var clear := clearness(lighting, declared_sky, fallback.top) * light
+	var clarity := clearness(lighting, declared_sky, fallback.top)
+	var clear := clarity * light
 	var map_id := lighting.asset_id()
 	var zenith := top.lerp(LookProfile.SKY_ZENITH_DEEP, float(LookProfile.sky_value(map_id,
 		"zenith_depth", LookProfile.SKY_ZENITH_DEPTH)) * clear)
@@ -150,7 +173,7 @@ static func sky_colours(lighting: WorldManifest, minute: float) -> Dictionary:
 		* lerpf(LookProfile.SKY_MOODY_CLOUD_OPACITY, 1.0, clear)
 	return {"top": top, "horizon": horizon, "zenith": zenith,
 		"painted_horizon": painted_horizon, "haze": haze, "cloud_lit": cloud_lit,
-		"cloud_opacity": cloud_opacity, "clear": clear, "light": light}
+		"cloud_opacity": cloud_opacity, "clear": clear, "clarity": clarity, "light": light}
 
 ## How clear a sky is (0..1): 1 for a saturated blue zenith, 0 for a grey
 ## overcast, a violet dusk or a storm, judged on the region's declared zenith
@@ -299,8 +322,9 @@ static func _haze(environment: Environment, lighting: WorldManifest, haze: Color
 	# island ground into the sky's haze while its distant cells still draw.
 	if LookProfile.grade_group(lighting.asset_id()) == "landfall_isles":
 		environment.fog_depth_begin = lerpf(57.0, LookProfile.WEATHER_HAZE_BEGIN, weather_fog)
-		environment.fog_depth_end = lerpf(248.0, LookProfile.WEATHER_HAZE_END, weather_fog)
-		environment.fog_depth_curve = lerpf(1.87, 1.0, weather_fog)
+		var reach := preload("res://src/world/island_relief.gd").enabled()
+		environment.fog_depth_end = lerpf(452.0 if reach else 248.0, LookProfile.WEATHER_HAZE_END, weather_fog)
+		environment.fog_depth_curve = lerpf(1.0 if reach else 1.87, 1.0, weather_fog)
 		environment.fog_density = 1.0
 	elif lighting.data.has("trailGround") or lighting.data.has("practiceGround"):
 		# Trails are self-contained, share no streamed neighbours and

@@ -5,12 +5,15 @@ extends RefCounted
 ## These meshes are visual only. They never join cells, ground actors,
 ## satisfy an arrival, cast shadows or hold a collision shape.
 
+const Relief := preload("res://src/world/island_relief.gd")
 const Reader := preload("res://src/world/island_surface_arrays.gd")
 const Roads := preload("res://src/world/road_ground/road_ground.gd")
 const RESERVE := 6 * 1024 * 1024
 const REACH := 220.0
 const MAX_CELLS := 28
 
+var _relief: Relief
+var _no_field := false
 var _wanted := {}
 var _drawn := {}
 var _skipped := {}
@@ -44,8 +47,35 @@ static func _decode(path: String, suffix: String, slot: Dictionary) -> void:
 	slot.surfaces = Reader.read(path, suffix)
 
 
-func update(stream: ContinentChunkStream) -> void:
+func _horizon(stream: ContinentChunkStream, active: bool) -> void:
+	if not active or not Relief.enabled():
+		release_horizon()
+		return
+	if _no_field:
+		return
+	if not is_instance_valid(_relief):
+		var coast := Relief.new()
+		if not coast.build():
+			_no_field = true
+			coast.free()
+			return
+		_relief = coast
+		stream.add_child(coast)
+	_relief.align_to(stream.focus, _position)
+
+
+## An island being parked, retired or demoted to a neighbour stops
+## updating. Release the one shared horizon before the next one takes over.
+func release_horizon() -> void:
+	if is_instance_valid(_relief):
+		_relief.visible = false
+		_relief.queue_free()
+		_relief = null
+
+
+func update(stream: ContinentChunkStream, active := true) -> void:
 	if stream.cells.is_empty():
+		release_horizon()
 		return
 	var generation := LookProfile.switch_generation()
 	if _revision != stream.revision or _focus.distance_squared_to(stream.focus) > 16.0 \
@@ -57,6 +87,7 @@ func update(stream: ContinentChunkStream) -> void:
 		if _generation != generation or not _materials.has("terrain") or (new_cell and _fallback_water):
 			_generation = generation
 			_bind(stream)
+	_horizon(stream, active)
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
