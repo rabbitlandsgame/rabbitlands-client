@@ -1749,6 +1749,40 @@ _data = {
 }
 point_count = 10
 
+[sub_resource type="ORMMaterial3D" id="verge_paving_material"]
+cull_mode = 2
+albedo_color = Color(0.87, 0.83, 0.75, 1.0)
+albedo_texture = ExtResource("a3_jadestair_s2_9_g8mi5")
+orm_texture = ExtResource("a3_jadestair_s2_11_voxvc")
+normal_enabled = true
+normal_scale = 0.78
+normal_texture = ExtResource("a3_jadestair_s2_10_0xb6s")
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_paving"]
+resource_local_to_scene = true
+script = ExtResource("a3_jadestair_s2_surface")
+texture_preset = "Weathered limestone masonry"
+source_material = SubResource("verge_paving_material")
+
+[sub_resource type="ORMMaterial3D" id="verge_grit_material"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.81, 0.85, 1.0)
+albedo_texture = ExtResource("a3_jadestair_s2_16_f1051")
+orm_texture = ExtResource("a3_jadestair_s2_11_voxvc")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("a3_jadestair_s2_10_0xb6s")
+uv1_scale = Vector3(1.47059, 1.47059, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_grit"]
+resource_local_to_scene = true
+script = ExtResource("a3_jadestair_s2_surface")
+texture_preset = "Coastal limestone gravel"
+source_material = SubResource("verge_grit_material")
+
 [node name="coilmere" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "coilmere"
@@ -1780,6 +1814,32 @@ preview_clip_inside = PackedVector2Array(2311, 7671, 2719, 7671, 2729, 7671, 276
 [node name="Regions" type="Node3D" parent="Ground"]
 
 
+[node name="coilmere--mineral-court" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("a3_jadestair_s2_8_ce08r")
+region_id = "coilmere--mineral-court"
+enabled = true
+shape = 0
+size = Vector2(16.0, 17.0)
+blend_width = 3.1
+opacity = 0.78
+priority = 56
+surface = SubResource("verge_paving")
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -393.0, 85.55836, -7.0)
+
+[node name="coilmere--mineral-stone" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("a3_jadestair_s2_8_ce08r")
+region_id = "coilmere--mineral-stone"
+enabled = true
+shape = 0
+size = Vector2(23.0, 23.0)
+blend_width = 6.0
+opacity = 0.53
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1.0, 0, -0.42262, 0, 0.90631, -391.0, 85.96761, -10.0)
+
 [node name="Roads" type="Node3D" parent="."]
 
 
@@ -1807,6 +1867,278 @@ surface = SubResource("s2_Resource_ghj86")
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="coilmere-quartz-threshold-mossy-boulder-2-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-mossy-boulder-2-01"
+node_name = "Authored_coilmere_quartz_threshold_mossy_boulder_2_01"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26658, 0, 0.9949, 0, 1.03, 0, -0.9949, 0, 0.26658, -398.0, 84.89373, -11.8)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-mossy-boulder-2-01" instance=ExtResource("a3_mossy_boulder_2")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+
+[node name="coilmere-quartz-threshold-mossy-boulder-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-mossy-boulder-1-02"
+node_name = "Authored_coilmere_quartz_threshold_mossy_boulder_1_02"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.435, 0, 0.75344, 0, 0.87, 0, -0.75344, 0, -0.435, -395.6, 84.61284, -13.5)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-mossy-boulder-1-02" instance=ExtResource("a3_mossy_boulder_1")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="coilmere-quartz-threshold-tree-fern-2-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-tree-fern-2-03"
+node_name = "Authored_coilmere_quartz_threshold_tree_fern_2_03"
+catalog_asset_id = "lf_biomes:kit-tree-fern-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tree-fern-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.31991, 0.00389, 1.11501, -0.10043, 1.15518, -0.03285, -1.11048, -0.1056, -0.31824, -400.75, 85.22846, -11.25)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-tree-fern-2-03" instance=ExtResource("a3_tree_fern_2")]
+metadata/map_asset_id = "lf_biomes:kit-tree-fern-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tree-fern-2.glb"
+
+[node name="coilmere-quartz-threshold-fan-palm-tree-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-fan-palm-tree-1-04"
+node_name = "Authored_coilmere_quartz_threshold_fan_palm_tree_1_04"
+catalog_asset_id = "lf_biomes:kit-fan-palm-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fan-palm-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.6138, 0, 0.65822, 0, 0.9, 0, -0.65822, 0, -0.6138, -400.0, 84.30795, -14.0)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-fan-palm-tree-1-04" instance=ExtResource("a3_fan_palm_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-fan-palm-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fan-palm-tree-1.glb"
+
+[node name="coilmere-quartz-threshold-jade-shrine-3-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jade-shrine-3-05"
+node_name = "Authored_coilmere_quartz_threshold_jade_shrine_3_05"
+catalog_asset_id = "lf_biomes:kit-jade-shrine-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-shrine-3.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.92307, 0, 0.11334, 0, 0.93, 0, -0.11334, 0, -0.92307, -394.25, 84.10632, -15.8)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jade-shrine-3-05" instance=ExtResource("a3_jade_shrine_3")]
+metadata/map_asset_id = "lf_biomes:kit-jade-shrine-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jade-shrine-3.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-1-06"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_1_06"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77998, 0.00521, 9e-05, -0.00521, 0.77955, 0.026, 9e-05, -0.026, 0.77957, -399.5, 85.26811, -10.5)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-1-06" instance=ExtResource("a3_jungle_undergrowth_1")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-3-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-3-07"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_3_07"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58407, -0.00122, 0.23613, -0.05354, 0.61427, -0.12926, -0.22998, -0.13991, -0.56959, -399.73, 85.18057, -12.12)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-3-07" instance=ExtResource("a3_jungle_undergrowth_3")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-1-08"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_1_08"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26145, -0.00337, -0.40253, 0.00591, 0.4799, -0.00786, 0.4025, -0.00924, -0.26135, -398.38, 85.29483, -10.11)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-1-08" instance=ExtResource("a3_jungle_undergrowth_1")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+
+[node name="coilmere-quartz-threshold-sun-jungle-fern-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-sun-jungle-fern-1-09"
+node_name = "Authored_coilmere_quartz_threshold_sun_jungle_fern_1_09"
+catalog_asset_id = "lf_biomes:kit-sun-jungle-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35969, 0.00554, -0.34726, 0.00444, 0.49982, 0.01257, 0.34728, -0.01213, 0.35952, -401.5, 85.31945, -10.01)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-sun-jungle-fern-1-09" instance=ExtResource("mar_kit_sun_jungle_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-sun-jungle-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-1-10"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_1_10"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46923, -0.00861, -0.3408, 0.00045, 0.5798, -0.01526, 0.34091, -0.01261, -0.46906, -397.32956, 85.29322, -10.28102)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-1-10" instance=ExtResource("a3_jungle_undergrowth_1")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-3-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-3-11"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_3_11"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46452, -0.03526, 0.11567, 0.03328, 0.47869, 0.01226, -0.11626, -0.00385, 0.46569, -396.5442, 85.33288, -10.319)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-3-11" instance=ExtResource("a3_jungle_undergrowth_3")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+
+[node name="coilmere-quartz-threshold-sun-jungle-fern-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-sun-jungle-fern-1-12"
+node_name = "Authored_coilmere_quartz_threshold_sun_jungle_fern_1_12"
+catalog_asset_id = "lf_biomes:kit-sun-jungle-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.04276, -0.17776, -0.75827, 0.10052, 0.75432, -0.17116, 0.77231, -0.08834, 0.06426, -393.0, 85.68615, -13.0)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-sun-jungle-fern-1-12" instance=ExtResource("mar_kit_sun_jungle_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-sun-jungle-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-3-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-3-13"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_3_13"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.55959, -0.12832, -0.08244, 0.14202, 0.55269, 0.10374, 0.0556, -0.12028, 0.56466, -394.07203, 85.46377, -12.85048)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-3-13" instance=ExtResource("a3_jungle_undergrowth_3")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-1-14"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_1_14"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19112, -0.08772, 0.59387, 0.05083, 0.62336, 0.07572, -0.59815, 0.02494, 0.19619, -392.92292, 85.79999, -11.78392)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-1-14" instance=ExtResource("a3_jungle_undergrowth_1")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-1.glb"
+
+[node name="coilmere-quartz-threshold-sun-jungle-fern-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-sun-jungle-fern-1-15"
+node_name = "Authored_coilmere_quartz_threshold_sun_jungle_fern_1_15"
+catalog_asset_id = "lf_biomes:kit-sun-jungle-fern-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39224, -0.14057, 0.2383, -0.18106, 0.44302, -0.03671, -0.20919, -0.11988, -0.41505, -394.21506, 85.22532, -13.75834)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-sun-jungle-fern-1-15" instance=ExtResource("mar_kit_sun_jungle_fern_1")]
+metadata/map_asset_id = "lf_biomes:kit-sun-jungle-fern-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-sun-jungle-fern-1.glb"
+
+[node name="coilmere-quartz-threshold-jungle-undergrowth-3-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("a3_jadestair_s2_18_itflr")
+asset_id = "coilmere-quartz-threshold-jungle-undergrowth-3-16"
+node_name = "Authored_coilmere_quartz_threshold_jungle_undergrowth_3_16"
+catalog_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "quartz-threshold"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.31445, -0.098, -0.37619, -0.07017, 0.49021, -0.06905, 0.38236, 0.00937, -0.32205, -391.50627, 86.02974, -12.72365)
+
+[node name="Content" parent="AuthoredAssets/coilmere-quartz-threshold-jungle-undergrowth-3-16" instance=ExtResource("a3_jungle_undergrowth_3")]
+metadata/map_asset_id = "lf_biomes:kit-jungle-undergrowth-3"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-jungle-undergrowth-3.glb"
 
 [node name="coilmere-lagoon-gate-jade-lantern-pole-1-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("a3_jadestair_s2_18_itflr")

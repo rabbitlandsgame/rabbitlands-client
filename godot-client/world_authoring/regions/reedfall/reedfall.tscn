@@ -254,6 +254,8 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/amberwood/assets/prototypes/kit-sawhorse-1.glb" id="trail_ext18"]
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb" id="trail_ext19"]
 
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-apple-tree-1.glb" id="way_ext00"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -703,6 +705,40 @@ _data = {
 }
 point_count = 6
 
+[sub_resource type="ORMMaterial3D" id="verge_yard_material"]
+cull_mode = 2
+albedo_color = Color(0.66, 0.55, 0.42, 1.0)
+albedo_texture = ExtResource("s0_13_gptof")
+orm_texture = ExtResource("s0_12_y6v6c")
+normal_enabled = true
+normal_scale = 0.72
+normal_texture = ExtResource("s0_ground_normal")
+uv1_scale = Vector3(1.41176, 1.41176, 0.24)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_yard"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Soil"
+source_material = SubResource("verge_yard_material")
+
+[sub_resource type="ORMMaterial3D" id="verge_grit_material"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.81, 0.85, 1.0)
+albedo_texture = ExtResource("s0_14_tya20")
+orm_texture = ExtResource("s0_9_6dpil")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("s0_8_ysh08")
+uv1_scale = Vector3(1.47059, 1.47059, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_grit"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Coastal limestone gravel"
+source_material = SubResource("verge_grit_material")
+
 [node name="reedfall" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "reedfall"
@@ -733,6 +769,32 @@ preview_clip_inside = PackedVector2Array(1307, 7421, 1263, 7601, 1341, 7621, 137
 
 [node name="Regions" type="Node3D" parent="Ground"]
 
+
+[node name="reedfall--mill-yard" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "reedfall--mill-yard"
+enabled = true
+shape = 0
+size = Vector2(18.0, 19.0)
+blend_width = 4.7
+opacity = 0.74
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1.0, 0, -0.13917, 0, 0.99027, 103.0, 60.0318, -145.0)
+
+[node name="reedfall--mill-stoop" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "reedfall--mill-stoop"
+enabled = true
+shape = 0
+size = Vector2(12.0, 10.0)
+blend_width = 3.1
+opacity = 0.44
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.99939, 0, -0.0349, 0, 1.0, 0, 0.0349, 0, 0.99939, 106.0, 59.53866, -139.0)
 
 [node name="Roads" type="Node3D" parent="."]
 
@@ -775,6 +837,448 @@ surface = SubResource("s0_Resource_we62f")
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="reedfall-millstream-alder-tree-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-alder-tree-1-01"
+node_name = "Authored_reedfall_millstream_alder_tree_1_01"
+catalog_asset_id = "lf_biomes:kit-alder-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.42178, 0, 0.76092, 0, 0.87, 0, -0.76092, 0, 0.42178, 116.0, 58.95622, -143.7)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-alder-tree-1-01" instance=ExtResource("lv_alder_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-alder-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+
+[node name="reedfall-millstream-mossy-boulder-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-mossy-boulder-1-02"
+node_name = "Authored_reedfall_millstream_mossy_boulder_1_02"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.32231, 0, 0.93606, 0, 0.99, 0, -0.93606, 0, 0.32231, 116.0, 58.71397, -141.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-mossy-boulder-1-02" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="reedfall-millstream-feed-sacks-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-feed-sacks-1-03"
+node_name = "Authored_reedfall_millstream_feed_sacks_1_03"
+catalog_asset_id = "tollholms:kit-feed-sacks-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-feed-sacks-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.96277, 0, 0.11821, 0, 0.97, 0, -0.11821, 0, -0.96277, 109.0, 59.311, -138.4)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-feed-sacks-1-03" instance=ExtResource("trail_ext17")]
+metadata/map_asset_id = "tollholms:kit-feed-sacks-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-feed-sacks-1.glb"
+
+[node name="reedfall-millstream-barrel-stack-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-barrel-stack-1-04"
+node_name = "Authored_reedfall_millstream_barrel_stack_1_04"
+catalog_asset_id = "tollholms:kit-barrel-stack-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.93695, 0, -0.25105, 0, 0.97, 0, 0.25105, 0, 0.93695, 110.0, 59.168, -136.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-barrel-stack-1-04" instance=ExtResource("trail_ext10")]
+metadata/map_asset_id = "tollholms:kit-barrel-stack-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb"
+
+[node name="reedfall-millstream-apple-tree-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-apple-tree-1-05"
+node_name = "Authored_reedfall_millstream_apple_tree_1_05"
+catalog_asset_id = "lf_biomes:kit-apple-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-apple-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.31423, 0, 1.09584, 0, 1.14, 0, -1.09584, 0, 0.31423, 99.52, 60.43265, -142.3)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-apple-tree-1-05" instance=ExtResource("way_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-apple-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-apple-tree-1.glb"
+
+[node name="reedfall-millstream-barrel-stack-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-barrel-stack-1-06"
+node_name = "Authored_reedfall_millstream_barrel_stack_1_06"
+catalog_asset_id = "tollholms:kit-barrel-stack-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.87469, 0, 0.505, 0, 1.01, 0, -0.505, 0, 0.87469, 93.0, 59.81968, -135.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-barrel-stack-1-06" instance=ExtResource("trail_ext10")]
+metadata/map_asset_id = "tollholms:kit-barrel-stack-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb"
+
+[node name="reedfall-millstream-flower-meadow-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-1-07"
+node_name = "Authored_reedfall_millstream_flower_meadow_1_07"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.7772, 0.06605, -0.00124, -0.06605, 0.77665, -0.02916, -0.00124, 0.02916, 0.77945, 114.75, 59.02721, -142.25)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-1-07" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-millstream-feather-grass-2-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-feather-grass-2-08"
+node_name = "Authored_reedfall_millstream_feather_grass_2_08"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11162, 0.05979, 0.56601, 0.01832, 0.57611, -0.06447, -0.56886, 0.03029, 0.10898, 115.46, 58.99126, -142.75)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-feather-grass-2-08" instance=ExtResource("mq_4")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="reedfall-millstream-flower-meadow-3-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-3-09"
+node_name = "Authored_reedfall_millstream_flower_meadow_3_09"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58268, 0.03751, 0.2366, 0.0485, 0.62782, 0.01991, -0.23459, 0.03662, -0.58355, 114.52, 59.08423, -143.12)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-3-09" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-millstream-flower-meadow-4-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-4-10"
+node_name = "Authored_reedfall_millstream_flower_meadow_4_10"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26164, 0.02544, -0.40162, -0.00811, 0.47861, 0.03559, 0.40234, 0.02619, -0.26045, 117.12, 58.79818, -142.11)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-4-10" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="reedfall-millstream-flower-meadow-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-1-11"
+node_name = "Authored_reedfall_millstream_flower_meadow_1_11"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35816, 0.04444, -0.34604, -0.0339, 0.49801, 0.02887, 0.34723, 0.00278, 0.35975, 113.5, 59.13296, -141.76)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-1-11" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-millstream-flower-meadow-3-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-3-12"
+node_name = "Authored_reedfall_millstream_flower_meadow_3_12"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57001, 0.01498, 0.53223, 0.04645, 0.77812, 0.02784, -0.53041, 0.05204, -0.56953, 109.0, 59.25444, -137.25)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-3-12" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-millstream-flower-meadow-4-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-4-13"
+node_name = "Authored_reedfall_millstream_flower_meadow_4_13"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46924, 0.00105, -0.3409, -0.0118, 0.5796, 0.01803, 0.3407, 0.02153, -0.4689, 108.67044, 59.41533, -139.28102)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-4-13" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="reedfall-millstream-flower-meadow-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-1-14"
+node_name = "Authored_reedfall_millstream_flower_meadow_1_14"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26548, 0.02675, -0.57071, -0.0363, 0.62883, 0.01259, 0.57018, 0.02758, 0.26653, 107.81471, 59.34976, -137.71735)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-1-14" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-millstream-feather-grass-2-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-feather-grass-2-15"
+node_name = "Authored_reedfall_millstream_feather_grass_2_15"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46574, 0.00266, 0.11608, 0.00089, 0.47978, -0.01456, -0.11611, 0.01434, 0.46552, 108.9558, 59.43533, -139.819)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-feather-grass-2-15" instance=ExtResource("mq_4")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="reedfall-millstream-flower-meadow-3-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-3-16"
+node_name = "Authored_reedfall_millstream_flower_meadow_3_16"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02593, 0.01538, 0.49909, 0.0153, 0.49955, -0.0146, -0.49909, 0.01451, -0.02638, 108.98156, 59.23277, -136.48103)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-3-16" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-millstream-flower-meadow-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-1-17"
+node_name = "Authored_reedfall_millstream_flower_meadow_1_17"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.05647, 0.08459, -0.77334, 0.03786, 0.77416, 0.08744, 0.77703, -0.04387, 0.05194, 100.5, 60.39303, -143.5)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-1-17" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-millstream-feather-grass-2-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-feather-grass-2-18"
+node_name = "Authored_reedfall_millstream_feather_grass_2_18"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57529, 0.02235, -0.07027, -0.0199, 0.57927, 0.02129, 0.07101, -0.01871, 0.57533, 98.42797, 60.60905, -143.10048)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-feather-grass-2-18" instance=ExtResource("mq_4")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="reedfall-millstream-flower-meadow-3-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-3-19"
+node_name = "Authored_reedfall_millstream_flower_meadow_3_19"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19398, 0.0808, 0.59392, -0.01095, 0.62462, -0.0814, -0.59929, 0.01474, 0.19372, 100.57708, 60.40718, -141.28392)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-3-19" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-millstream-flower-meadow-4-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-4-20"
+node_name = "Authored_reedfall_millstream_flower_meadow_4_20"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41938, 0.02822, 0.23178, 0.01474, 0.47873, -0.03162, -0.23302, -0.02051, -0.41914, 98.28494, 60.59088, -143.75834)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-4-20" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="reedfall-millstream-flower-meadow-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-1-21"
+node_name = "Authored_reedfall_millstream_flower_meadow_1_21"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.31692, 0.08571, -0.37711, 0.05176, 0.49258, 0.06846, 0.38325, 0.00436, -0.32109, 101.49373, 60.29276, -142.72365)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-1-21" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-millstream-flower-meadow-3-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-3-22"
+node_name = "Authored_reedfall_millstream_flower_meadow_3_22"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49072, 0.03244, 0.60543, -0.00713, 0.77914, -0.03597, -0.60625, 0.01709, 0.49048, 92.0, 59.84384, -134.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-3-22" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-millstream-flower-meadow-4-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-4-23"
+node_name = "Authored_reedfall_millstream_flower_meadow_4_23"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37184, 0.03776, 0.44352, 0.02988, 0.57872, -0.02422, -0.44412, 0.00732, -0.37297, 91.96514, 59.83265, -132.91816)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-4-23" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="reedfall-millstream-flower-meadow-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-1-24"
+node_name = "Authored_reedfall_millstream_flower_meadow_1_24"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55042, -0.02156, -0.30574, -0.03463, 0.62879, 0.018, 0.30453, 0.03254, -0.55055, 93.21149, 59.80509, -133.61926)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-1-24" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-millstream-feather-grass-2-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-feather-grass-2-25"
+node_name = "Authored_reedfall_millstream_feather_grass_2_25"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14594, 0.07374, -0.45129, -0.03092, 0.47423, 0.06749, 0.45623, 0.00855, 0.14893, 91.21119, 59.8777, -132.43879)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-feather-grass-2-25" instance=ExtResource("mq_4")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="reedfall-millstream-flower-meadow-3-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-millstream-flower-meadow-3-26"
+node_name = "Authored_reedfall_millstream_flower_meadow_3_26"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "millstream"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49627, 0.00557, 0.06074, -0.00137, 0.4988, -0.03455, -0.06098, 0.03412, 0.49509, 92.02621, 59.92412, -135.67503)
+
+[node name="Content" parent="AuthoredAssets/reedfall-millstream-flower-meadow-3-26" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
 
 [node name="reedfall-cove-bluff-windbent-pine-tree-1-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")

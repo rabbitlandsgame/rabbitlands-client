@@ -347,6 +347,9 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-rope-coils-1.glb" id="trail_ext22"]
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb" id="trail_ext23"]
 
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb" id="way_ext00"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb" id="way_ext01"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -1251,6 +1254,57 @@ _data = {
 }
 point_count = 226
 
+[sub_resource type="ORMMaterial3D" id="verge_moss_material"]
+cull_mode = 2
+albedo_color = Color(0.52, 0.5, 0.4, 1.0)
+albedo_texture = ExtResource("s1_8_86gcf")
+orm_texture = ExtResource("s1_10_jl7y1")
+normal_enabled = true
+normal_scale = 0.65
+normal_texture = ExtResource("s1_9_n36ms")
+uv1_scale = Vector3(1.47059, 1.47059, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_moss"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+texture_preset = "Forest floor moss"
+source_material = SubResource("verge_moss_material")
+
+[sub_resource type="ORMMaterial3D" id="verge_grit_material"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.81, 0.85, 1.0)
+albedo_texture = ExtResource("s1_11_382nt")
+orm_texture = ExtResource("s1_13_pvsiu")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("s1_12_v76xv")
+uv1_scale = Vector3(1.47059, 1.47059, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_grit"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+texture_preset = "Coastal limestone gravel"
+source_material = SubResource("verge_grit_material")
+
+[sub_resource type="ORMMaterial3D" id="verge_yard_material"]
+cull_mode = 2
+albedo_color = Color(0.66, 0.55, 0.42, 1.0)
+albedo_texture = ExtResource("s1_14_5pj60")
+orm_texture = ExtResource("s1_10_jl7y1")
+normal_enabled = true
+normal_scale = 0.72
+normal_texture = ExtResource("s1_9_n36ms")
+uv1_scale = Vector3(1.41176, 1.41176, 0.24)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_yard"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+texture_preset = "Soil"
+source_material = SubResource("verge_yard_material")
+
 [node name="boarsend" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "boarsend"
@@ -1281,6 +1335,58 @@ preview_clip_inside = PackedVector2Array(899, 8271, 329, 8321, 329, 8651, 1461, 
 
 [node name="Regions" type="Node3D" parent="Ground"]
 
+
+[node name="boarsend--old-barrow-clearing" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "boarsend--old-barrow-clearing"
+enabled = true
+shape = 0
+size = Vector2(21.0, 24.0)
+blend_width = 5.9
+opacity = 0.59
+priority = 31
+surface = SubResource("verge_moss")
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1.0, 0, 0.20791, 0, 0.97815, 143.0, 144.47398, -63.0)
+
+[node name="boarsend--barrow-rubble" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "boarsend--barrow-rubble"
+enabled = true
+shape = 0
+size = Vector2(14.0, 12.0)
+blend_width = 4.0
+opacity = 0.49
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1.0, 0, 0.06976, 0, 0.99756, 143.0, 144.41092, -62.0)
+
+[node name="boarsend--adit-floor" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "boarsend--adit-floor"
+enabled = true
+shape = 0
+size = Vector2(19.0, 14.0)
+blend_width = 4.0
+opacity = 0.7
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1.0, 0, 0.25882, 0, 0.96593, 315.0, 106.73169, 99.0)
+
+[node name="boarsend--feed-ground" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "boarsend--feed-ground"
+enabled = true
+shape = 0
+size = Vector2(16.0, 16.0)
+blend_width = 4.0
+opacity = 0.69
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.93358, 0, 0.35837, 0, 1.0, 0, -0.35837, 0, 0.93358, 182.0, 141.4664, -132.0)
 
 [node name="Roads" type="Node3D" parent="."]
 
@@ -1380,6 +1486,363 @@ surface = SubResource("s0_Resource_gw2n1")
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="boarsend-elm-barrow-russet-oak-tree-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-russet-oak-tree-1-01"
+node_name = "Authored_boarsend_elm_barrow_russet_oak_tree_1_01"
+catalog_asset_id = "lf_biomes:kit-russet-oak-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-russet-oak-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49018, 0, 0.7548, 0, 0.9, 0, -0.7548, 0, 0.49018, 137.0, 145.68858, -76.1)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-russet-oak-tree-1-01" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-russet-oak-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-russet-oak-tree-1.glb"
+
+[node name="boarsend-elm-barrow-mossy-boulder-2-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-mossy-boulder-2-02"
+node_name = "Authored_boarsend_elm_barrow_mossy_boulder_2_02"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26898, 0, 0.8798, 0, 0.92, 0, -0.8798, 0, 0.26898, 150.22, 143.93437, -67.0)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-mossy-boulder-2-02" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+
+[node name="boarsend-elm-barrow-mossy-stump-2-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-mossy-stump-2-03"
+node_name = "Authored_boarsend_elm_barrow_mossy_stump_2_03"
+catalog_asset_id = "lf_biomes:kit-mossy-stump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.67884, 0, -0.51154, 0, 0.85, 0, 0.51154, 0, 0.67884, 150.0, 143.87019, -62.8)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-mossy-stump-2-03" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-stump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-2.glb"
+
+[node name="boarsend-elm-barrow-mossy-boulder-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-mossy-boulder-1-04"
+node_name = "Authored_boarsend_elm_barrow_mossy_boulder_1_04"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.74716, 0, 0.6495, 0, 0.99, 0, -0.6495, 0, 0.74716, 150.4, 144.02408, -70.0)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-mossy-boulder-1-04" instance=ExtResource("trail_ext11")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="boarsend-elm-barrow-trail-lantern-post-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-trail-lantern-post-1-05"
+node_name = "Authored_boarsend_elm_barrow_trail_lantern_post_1_05"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.15956, 0, 1.00744, 0, 1.02, 0, -1.00744, 0, -0.15956, 148.0, 144.05917, -61.0)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-trail-lantern-post-1-05" instance=ExtResource("trail_ext05")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="boarsend-elm-barrow-shrine-cairn-2-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-shrine-cairn-2-06"
+node_name = "Authored_boarsend_elm_barrow_shrine_cairn_2_06"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.39726, 0, 0.85193, 0, 0.94, 0, -0.85193, 0, 0.39726, 144.0, 144.90121, -74.34)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-shrine-cairn-2-06" instance=ExtResource("way_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+
+[node name="boarsend-elm-barrow-mossy-boulder-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-mossy-boulder-1-07"
+node_name = "Authored_boarsend_elm_barrow_mossy_boulder_1_07"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.96168, 0, 0.64866, 0, 1.16, 0, -0.64866, 0, 0.96168, 323.0, 106.52331, 94.7)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-mossy-boulder-1-07" instance=ExtResource("trail_ext11")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="boarsend-elm-barrow-mossy-boulder-2-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-mossy-boulder-2-08"
+node_name = "Authored_boarsend_elm_barrow_mossy_boulder_2_08"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.07181, 0, -0.24745, 0, 1.1, 0, 0.24745, 0, 1.07181, 323.0, 105.88891, 91.0)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-mossy-boulder-2-08" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+
+[node name="boarsend-elm-barrow-golden-birch-tree-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-golden-birch-tree-1-09"
+node_name = "Authored_boarsend_elm_barrow_golden_birch_tree_1_09"
+catalog_asset_id = "lf_biomes:kit-golden-birch-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-golden-birch-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.96443, 0, 0.33208, 0, 1.02, 0, -0.33208, 0, -0.96443, 310.55, 107.09432, 91.35)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-golden-birch-tree-1-09" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-golden-birch-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-golden-birch-tree-1.glb"
+
+[node name="boarsend-elm-barrow-juniper-shrub-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-juniper-shrub-1-10"
+node_name = "Authored_boarsend_elm_barrow_juniper_shrub_1_10"
+catalog_asset_id = "lf_biomes:kit-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.5707, 0.07491, -0.07138, -0.07678, 0.5748, -0.01071, 0.06936, 0.01999, 0.57549, 148.92797, 144.06111, -62.85048)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-juniper-shrub-1-10" instance=ExtResource("trail_ext16")]
+metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
+
+[node name="boarsend-elm-barrow-heather-clump-2-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-heather-clump-2-11"
+node_name = "Authored_boarsend_elm_barrow_heather_clump_2_11"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19483, 0.07545, 0.59435, 0.00242, 0.62488, -0.08011, -0.59911, 0.02706, 0.19295, 150.07708, 143.865, -61.78392)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-heather-clump-2-11" instance=ExtResource("way_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="boarsend-elm-barrow-undergrowth-2-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-undergrowth-2-12"
+node_name = "Authored_boarsend_elm_barrow_undergrowth_2_12"
+catalog_asset_id = "sw_isle:kit-undergrowth-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41617, 0.05966, 0.23161, 0.05848, 0.4761, -0.01756, -0.23191, 0.01299, -0.42006, 149.03494, 144.0782, -63.75834)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-undergrowth-2-12" instance=ExtResource("s0_116_bwulv")]
+metadata/map_asset_id = "sw_isle:kit-undergrowth-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-2.glb"
+
+[node name="boarsend-elm-barrow-bracken-patch-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-bracken-patch-1-13"
+node_name = "Authored_boarsend_elm_barrow_bracken_patch_1_13"
+catalog_asset_id = "lf_biomes:kit-bracken-patch-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-bracken-patch-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.32061, 0.05123, -0.38024, 0.01517, 0.49683, 0.05415, 0.38338, 0.02319, -0.32013, 151.49373, 143.76371, -62.72365)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-bracken-patch-1-13" instance=ExtResource("lv_bracken_patch_1")]
+metadata/map_asset_id = "lf_biomes:kit-bracken-patch-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-bracken-patch-1.glb"
+
+[node name="boarsend-elm-barrow-heather-clump-2-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-heather-clump-2-14"
+node_name = "Authored_boarsend_elm_barrow_heather_clump_2_14"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.48994, 0.07756, 0.60195, -0.0186, 0.77516, -0.08473, -0.60664, 0.03887, 0.48875, 149.0, 144.25715, -68.25)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-heather-clump-2-14" instance=ExtResource("way_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="boarsend-elm-barrow-heather-clump-2-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-heather-clump-2-15"
+node_name = "Authored_boarsend_elm_barrow_heather_clump_2_15"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49413, 0.04747, 0.05986, -0.04506, 0.49746, -0.02249, -0.0617, 0.01683, 0.49589, 149.27621, 144.27723, -68.92503)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-heather-clump-2-15" instance=ExtResource("way_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="boarsend-elm-barrow-bracken-patch-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-bracken-patch-1-16"
+node_name = "Authored_boarsend_elm_barrow_bracken_patch_1_16"
+catalog_asset_id = "lf_biomes:kit-bracken-patch-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-bracken-patch-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.76662, 0.09808, -0.1052, 0.09158, 0.77278, 0.05313, 0.11091, 0.03987, -0.77104, 310.75, 107.0631, 93.25)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-bracken-patch-1-16" instance=ExtResource("lv_bracken_patch_1")]
+metadata/map_asset_id = "lf_biomes:kit-bracken-patch-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-bracken-patch-1.glb"
+
+[node name="boarsend-elm-barrow-heather-clump-2-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-heather-clump-2-17"
+node_name = "Authored_boarsend_elm_barrow_heather_clump_2_17"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.60504, 0.08581, -0.15317, -0.09121, 0.62326, -0.01113, 0.15002, 0.03286, 0.61099, 311.83475, 106.99915, 91.82836)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-heather-clump-2-17" instance=ExtResource("way_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="boarsend-elm-barrow-heather-clump-2-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-heather-clump-2-18"
+node_name = "Authored_boarsend_elm_barrow_heather_clump_2_18"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63982, 0.06153, -0.44187, 0.02206, 0.76724, 0.13879, 0.44559, -0.12634, 0.62761, 322.0, 106.63659, 92.75)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-heather-clump-2-18" instance=ExtResource("way_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="boarsend-elm-barrow-undergrowth-2-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-undergrowth-2-19"
+node_name = "Authored_boarsend_elm_barrow_undergrowth_2_19"
+catalog_asset_id = "sw_isle:kit-undergrowth-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41421, 0.03349, 0.40461, -0.10294, 0.5678, 0.05838, -0.39272, -0.1135, 0.41144, 321.39525, 106.57669, 92.24234)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-undergrowth-2-19" instance=ExtResource("s0_116_bwulv")]
+metadata/map_asset_id = "sw_isle:kit-undergrowth-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-undergrowth-2.glb"
+
+[node name="boarsend-elm-barrow-juniper-shrub-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-juniper-shrub-1-20"
+node_name = "Authored_boarsend_elm_barrow_juniper_shrub_1_20"
+catalog_asset_id = "lf_biomes:kit-juniper-shrub-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44209, 0.04243, -0.18209, 0.06648, 0.4726, -0.05127, 0.17476, -0.07244, -0.44115, 324.00178, 106.37968, 92.37698)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-juniper-shrub-1-20" instance=ExtResource("trail_ext16")]
+metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-juniper-shrub-1.glb"
+
+[node name="boarsend-elm-barrow-heather-clump-2-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("u_asset")
+asset_id = "boarsend-elm-barrow-heather-clump-2-21"
+node_name = "Authored_boarsend_elm_barrow_heather_clump_2_21"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "elm-barrow"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09703, 0.02581, -0.48982, 0.06246, 0.49459, 0.03843, 0.4865, -0.06865, 0.09275, 321.02682, 106.73426, 92.91642)
+
+[node name="Content" parent="AuthoredAssets/boarsend-elm-barrow-heather-clump-2-21" instance=ExtResource("way_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
 
 [node name="boarsend-gil-the-swineherd-hay-feeder-1-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("u_asset")

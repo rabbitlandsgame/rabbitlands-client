@@ -239,6 +239,8 @@
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb" id="trail_ext16"]
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb" id="trail_ext17"]
 
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-toadstool-ring-1.glb" id="way_ext00"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -928,6 +930,57 @@ _data = {
 }
 point_count = 59
 
+[sub_resource type="ORMMaterial3D" id="verge_lawn_material"]
+cull_mode = 2
+albedo_color = Color(0.72, 0.86, 0.62, 1.0)
+albedo_texture = ExtResource("s0_13_gptof")
+orm_texture = ExtResource("s0_12_y6v6c")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("s0_ground_normal")
+uv1_scale = Vector3(1.41176, 1.41176, 0.24)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_lawn"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+texture_preset = "Grass"
+source_material = SubResource("verge_lawn_material")
+
+[sub_resource type="ORMMaterial3D" id="verge_yard_material"]
+cull_mode = 2
+albedo_color = Color(0.66, 0.55, 0.42, 1.0)
+albedo_texture = ExtResource("s0_13_gptof")
+orm_texture = ExtResource("s0_12_y6v6c")
+normal_enabled = true
+normal_scale = 0.72
+normal_texture = ExtResource("s0_ground_normal")
+uv1_scale = Vector3(1.41176, 1.41176, 0.24)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_yard"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+texture_preset = "Soil"
+source_material = SubResource("verge_yard_material")
+
+[sub_resource type="ORMMaterial3D" id="verge_moss_material"]
+cull_mode = 2
+albedo_color = Color(0.52, 0.5, 0.4, 1.0)
+albedo_texture = ExtResource("s0_11_qo7p8")
+orm_texture = ExtResource("s0_12_y6v6c")
+normal_enabled = true
+normal_scale = 0.65
+normal_texture = ExtResource("s0_ground_normal")
+uv1_scale = Vector3(1.47059, 1.47059, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_moss"]
+resource_local_to_scene = true
+script = ExtResource("s1_surface")
+texture_preset = "Forest floor moss"
+source_material = SubResource("verge_moss_material")
+
 [node name="warrenmead" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "warrenmead"
@@ -1059,6 +1112,84 @@ enabled = true
 [node name="Regions" type="Node3D" parent="Ground"]
 
 
+[node name="warrenmead--meadow-well" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "warrenmead--meadow-well"
+enabled = true
+shape = 0
+size = Vector2(26.0, 25.0)
+blend_width = 6.0
+opacity = 0.75
+priority = 31
+surface = SubResource("verge_lawn")
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1.0, 0, -0.34202, 0, 0.93969, -24.0, 136.35306, 67.0)
+
+[node name="warrenmead--burrow-landing" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "warrenmead--burrow-landing"
+enabled = true
+shape = 0
+size = Vector2(14.0, 12.0)
+blend_width = 3.6
+opacity = 0.45
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1.0, 0, 0.17365, 0, 0.98481, -24.0, 135.56908, 64.0)
+
+[node name="warrenmead--crooked-thicket" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "warrenmead--crooked-thicket"
+enabled = true
+shape = 0
+size = Vector2(26.0, 19.0)
+blend_width = 5.6
+opacity = 0.71
+priority = 31
+surface = SubResource("verge_moss")
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1.0, 0, 0.27564, 0, 0.96126, 30.0, 131.67589, 9.0)
+
+[node name="warrenmead--warren-stoop" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "warrenmead--warren-stoop"
+enabled = true
+shape = 0
+size = Vector2(9.6, 12.0)
+blend_width = 3.4
+opacity = 0.62
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1.0, 0, 0.34202, 0, 0.93969, 28.0, 131.81789, 12.0)
+
+[node name="warrenmead--southern-thicket" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "warrenmead--southern-thicket"
+enabled = true
+shape = 0
+size = Vector2(22.0, 17.0)
+blend_width = 5.3
+opacity = 0.69
+priority = 31
+surface = SubResource("verge_moss")
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1.0, 0, 0.57358, 0, 0.81915, 57.0, 162.25639, 251.0)
+
+[node name="warrenmead--southern-stoop" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s1_7_7dc6w")
+region_id = "warrenmead--southern-stoop"
+enabled = true
+shape = 0
+size = Vector2(11.0, 10.0)
+blend_width = 3.0
+opacity = 0.56
+priority = 39
+surface = SubResource("verge_yard")
+transform = Transform3D(0.98769, 0, -0.15643, 0, 1.0, 0, 0.15643, 0, 0.98769, 57.0, 162.33453, 253.0)
+
 [node name="Roads" type="Node3D" parent="."]
 
 
@@ -1143,6 +1274,1094 @@ surface = SubResource("trail_earth")
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="warrenmead-warren-vigil-trail-lantern-post-1-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-trail-lantern-post-1-01"
+node_name = "Authored_warrenmead_warren_vigil_trail_lantern_post_1_01"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.88818, 0, 0.41417, 0, 0.98, 0, -0.41417, 0, -0.88818, -30.0, 134.71063, 65.5)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-trail-lantern-post-1-01" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="warrenmead-warren-vigil-shrine-cairn-1-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-shrine-cairn-1-02"
+node_name = "Authored_warrenmead_warren_vigil_shrine_cairn_1_02"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.585, 0, 1.01325, 0, 1.17, 0, -1.01325, 0, -0.585, -26.0, 136.86317, 71.25)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-shrine-cairn-1-02" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb"
+
+[node name="warrenmead-warren-vigil-mossy-boulder-1-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-mossy-boulder-1-03"
+node_name = "Authored_warrenmead_warren_vigil_mossy_boulder_1_03"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.54373, 0, 0.42481, 0, 0.69, 0, -0.42481, 0, -0.54373, -32.0, 134.30647, 66.9)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-mossy-boulder-1-03" instance=ExtResource("trail_ext16")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="warrenmead-warren-vigil-windbent-pine-tree-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-windbent-pine-tree-1-04"
+node_name = "Authored_warrenmead_warren_vigil_windbent_pine_tree_1_04"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16574, 0, 1.34986, 0, 1.36, 0, -1.34986, 0, -0.16574, -34.25, 133.20888, 65.75)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-windbent-pine-tree-1-04" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-warren-vigil-gorse-bush-1-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-gorse-bush-1-05"
+node_name = "Authored_warrenmead_warren_vigil_gorse_bush_1_05"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.79593, -0.2534, 0.24329, -0.29451, 0.80978, -0.12008, -0.19147, -0.19221, -0.82662, -33.0, 134.63617, 68.7)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-gorse-bush-1-05" instance=ExtResource("lv_gorse_bush_1")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="warrenmead-warren-vigil-toadstool-ring-1-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-toadstool-ring-1-06"
+node_name = "Authored_warrenmead_warren_vigil_toadstool_ring_1_06"
+catalog_asset_id = "lf_biomes:kit-toadstool-ring-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-toadstool-ring-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.52564, 0, 0.7793, 0, 0.94, 0, -0.7793, 0, 0.52564, -24.25, 137.04829, 70.25)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-toadstool-ring-1-06" instance=ExtResource("way_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-toadstool-ring-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-toadstool-ring-1.glb"
+
+[node name="warrenmead-warren-vigil-shrine-cairn-2-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-shrine-cairn-2-07"
+node_name = "Authored_warrenmead_warren_vigil_shrine_cairn_2_07"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0, 0, 1.11, 0, 1.11, 0, -1.11, 0, 0, 23.7, 132.03197, 10.7)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-shrine-cairn-2-07" instance=ExtResource("trail_ext12")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+
+[node name="warrenmead-warren-vigil-windbent-pine-tree-1-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-windbent-pine-tree-1-08"
+node_name = "Authored_warrenmead_warren_vigil_windbent_pine_tree_1_08"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77, 0, 1.05981, 0, 1.31, 0, -1.05981, 0, -0.77, 21.9, 131.96867, 8.55)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-windbent-pine-tree-1-08" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-warren-vigil-mossy-boulder-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-mossy-boulder-1-09"
+node_name = "Authored_warrenmead_warren_vigil_mossy_boulder_1_09"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.81413, 0, 0.50872, 0, 0.96, 0, -0.50872, 0, 0.81413, 32.92, 131.29141, 10.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-mossy-boulder-1-09" instance=ExtResource("trail_ext16")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="warrenmead-warren-vigil-gorse-bush-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-gorse-bush-1-10"
+node_name = "Authored_warrenmead_warren_vigil_gorse_bush_1_10"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.36298, 0.09311, 1.05545, -0.0398, 1.11608, -0.08477, -1.0588, -0.01003, 0.36502, 24.6, 131.96369, 7.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-gorse-bush-1-10" instance=ExtResource("lv_gorse_bush_1")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="warrenmead-warren-vigil-mossy-stump-1-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-mossy-stump-1-11"
+node_name = "Authored_warrenmead_warren_vigil_mossy_stump_1_11"
+catalog_asset_id = "lf_biomes:kit-mossy-stump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.47611, 0, -0.6553, 0, 0.81, 0, 0.6553, 0, 0.47611, 26.0, 132.02618, 14.3)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-mossy-stump-1-11" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-stump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-1.glb"
+
+[node name="warrenmead-warren-vigil-toadstool-ring-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-toadstool-ring-1-12"
+node_name = "Authored_warrenmead_warren_vigil_toadstool_ring_1_12"
+catalog_asset_id = "lf_biomes:kit-toadstool-ring-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-toadstool-ring-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57897, 0, 0.71497, 0, 0.92, 0, -0.71497, 0, 0.57897, 30.9, 131.56932, 12.2)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-toadstool-ring-1-12" instance=ExtResource("way_ext00")]
+metadata/map_asset_id = "lf_biomes:kit-toadstool-ring-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-toadstool-ring-1.glb"
+
+[node name="warrenmead-warren-vigil-windbent-pine-tree-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-windbent-pine-tree-1-13"
+node_name = "Authored_warrenmead_warren_vigil_windbent_pine_tree_1_13"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.15599, 0, 1.27046, 0, 1.28, 0, -1.27046, 0, -0.15599, 50.9, 162.3246, 249.4)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-windbent-pine-tree-1-13" instance=ExtResource("lv_windbent_pine_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="warrenmead-warren-vigil-mossy-boulder-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-mossy-boulder-1-14"
+node_name = "Authored_warrenmead_warren_vigil_mossy_boulder_1_14"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4634, 0, 0.61495, 0, 0.77, 0, -0.61495, 0, 0.4634, 52.52, 162.35165, 252.71)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-mossy-boulder-1-14" instance=ExtResource("trail_ext16")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="warrenmead-warren-vigil-shrine-cairn-2-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-shrine-cairn-2-15"
+node_name = "Authored_warrenmead_warren_vigil_shrine_cairn_2_15"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.80417, 0, 0.54242, 0, 0.97, 0, -0.54242, 0, 0.80417, 61.2, 162.52159, 253.75)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-shrine-cairn-2-15" instance=ExtResource("trail_ext12")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-16"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_16"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.75188, -0.2065, -0.02073, 0.2065, 0.7366, 0.15223, -0.02073, -0.15223, 0.76472, -31.0, 134.66789, 66.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-16" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-17"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_17"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.12181, -0.12899, 0.5522, -0.09771, 0.55157, 0.1504, -0.55858, -0.12462, 0.09411, -30.54, 134.56528, 65.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-17" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-18"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_18"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.54971, -0.1878, 0.24383, -0.22305, 0.587, -0.05075, -0.21206, -0.13061, -0.57868, -31.48, 134.2756, 64.88)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-18" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-19"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_19"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.2642, -0.09754, -0.38869, 0.02677, 0.46023, -0.13369, 0.39985, -0.09526, -0.24788, -29.13, 135.17247, 66.14)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-19" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-20"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_20"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.33254, -0.14733, -0.34309, 0.17798, 0.46642, -0.02779, 0.32824, -0.10364, 0.36265, -32.75, 134.13198, 65.99)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-20" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-21"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_21"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46014, -0.1631, -0.31316, -0.06263, 0.54396, -0.19129, 0.34749, -0.11794, -0.44916, -33.07956, 134.34476, 67.46898)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-21" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-22"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_22"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.23986, -0.17391, -0.55599, 0.18557, 0.59276, -0.10536, 0.55221, -0.12366, 0.2769, -33.68529, 134.28749, 68.03265)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-22" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-23"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_23"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44867, -0.1408, 0.09628, 0.11251, 0.44794, 0.13075, -0.1282, -0.09965, 0.4517, -31.7942, 134.36183, 65.681)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-23" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-24"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_24"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.00924, -0.13142, 0.48233, -0.12467, 0.46778, 0.12507, -0.48412, -0.11795, -0.04141, -32.01844, 135.18233, 69.76897)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-24" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-25"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_25"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.02512, -0.16797, -0.76128, 0.26142, 0.7194, -0.1501, 0.73446, -0.25031, 0.07947, -28.0, 136.71494, 71.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-25" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-26"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_26"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.55266, -0.14948, -0.09287, 0.17082, 0.52926, 0.16463, 0.04231, -0.18422, 0.54833, -29.07203, 136.5197, 71.14952)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-26" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-27"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_27"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.21125, -0.13732, 0.57742, -0.14622, 0.58198, 0.19189, -0.57523, -0.19836, 0.16327, -27.92292, 137.1607, 72.21608)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-27" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-28"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_28"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39104, -0.13678, 0.24244, -0.19246, 0.43488, -0.06509, -0.2011, -0.15023, -0.40913, -29.71506, 136.09298, 70.49166)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-28" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-29"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_29"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.3274, -0.10758, -0.36226, 0.05371, 0.4612, -0.1855, 0.37406, -0.16038, -0.29044, -27.50627, 137.02586, 71.52635)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-29" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-30"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_30"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49961, -0.10732, 0.5893, -0.12319, 0.73256, 0.23786, -0.58618, -0.24543, 0.45227, -24.0, 138.19746, 73.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-30" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-31"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_31"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.36024, -0.07422, 0.44846, -0.19049, 0.5442, -0.06295, -0.41272, -0.18638, -0.36238, -24.03486, 138.56517, 74.08184)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-31" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-32"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_32"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55241, -0.08204, -0.29156, 0.02096, 0.59464, -0.20704, 0.30216, -0.19124, -0.51868, -22.78851, 138.42177, 73.13074)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-32" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-33"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_33"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.13432, -0.07651, -0.45443, 0.17, 0.44818, -0.02521, 0.42832, -0.15389, 0.15251, -25.03881, 138.5949, 74.56121)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-33" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-34"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_34"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49136, -0.0787, 0.04872, 0.06076, 0.47277, 0.15099, -0.06983, -0.14246, 0.47416, -23.47379, 137.82958, 71.57497)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-34" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-35"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_35"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77083, -0.05137, -0.10759, -0.04775, 0.77798, -0.02933, 0.10924, -0.0224, -0.77199, 22.0, 131.96119, 10.25)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-35" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-36"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_36"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.03031, 0.01163, -0.57909, 0.00425, 0.57987, 0.01142, 0.57919, -0.00365, -0.03039, 24.56018, 132.00885, 9.46823)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-36" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-37"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_37"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61108, 0.01389, -0.15259, -0.01835, 0.62952, -0.0162, 0.15212, 0.02016, 0.61103, 23.33475, 132.04367, 9.07836)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-37" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-38" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-38"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_38"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20256, 0.00909, 0.43507, -0.03091, 0.47898, 0.00438, -0.43407, -0.02987, 0.20272, 24.61193, 132.12732, 11.78905)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-38" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-39" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-39"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_39"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.4045, -0.02191, 0.29308, -0.00032, 0.49864, 0.03684, -0.2939, 0.02962, -0.40342, 21.18515, 131.92741, 9.73924)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-39" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-40" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-40"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_40"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63614, 0.08182, -0.44388, -0.0532, 0.77532, 0.06667, 0.44821, -0.0241, 0.63791, 25.0, 132.23051, 14.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-40" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-41" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-41"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_41"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41247, 0.07473, 0.40085, -0.07329, 0.57448, -0.03168, -0.40112, -0.02813, 0.41799, 25.39525, 132.13091, 12.99234)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-41" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-42" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-42"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_42"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.34373, 0.03136, 0.52704, -0.02422, 0.62729, -0.05312, -0.52741, -0.04924, -0.34104, 23.9023, 132.26276, 13.47098)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-42" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-43" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-43"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_43"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44091, 0.06243, -0.17916, 0.06332, 0.4757, 0.00994, 0.17885, -0.0145, -0.4452, 26.50178, 131.98453, 12.87698)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-43" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-44" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-44"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_44"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09525, 0.02513, -0.4902, -0.00595, 0.49937, 0.02444, 0.49081, 0.00118, 0.09543, 24.02682, 132.2998, 15.16642)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-44" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-45" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-45"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_45"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16213, 0.04992, 0.76133, 0.00125, 0.77834, -0.05077, -0.76296, -0.00933, -0.16187, 31.0, 131.56659, 11.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-45" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-46" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-46"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_46"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57879, 0.03603, -0.01019, 0.03607, 0.57887, -0.00225, 0.01003, -0.00288, -0.57991, 30.07418, 131.62648, 10.43923)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-46" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-47" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-47"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_47"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.10902, 0.03175, -0.61968, 0.01517, 0.62912, 0.02956, 0.62031, -0.00981, -0.10963, 29.79211, 131.64618, 11.99181)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-47" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-48" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-48"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_48"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44712, 0.03174, -0.17168, -0.03013, 0.47895, 0.01008, 0.17197, 0.00139, 0.44813, 30.64857, 131.59188, 10.0792)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-48" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-49" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-49"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_49"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26412, 0.02569, 0.42377, -0.03271, 0.49883, -0.00985, -0.42329, -0.02252, 0.26518, 31.98404, 131.54765, 12.15727)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-49" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-50" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-50"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_50"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.39893, 0.10162, -0.66252, 0.04285, 0.77327, 0.09281, 0.6689, 0.01107, -0.40107, 33.0, 131.34925, 8.0)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-50" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-51" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-51"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_51"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.42829, 0.06565, -0.38556, -0.04809, 0.57627, 0.0447, 0.38814, -0.00104, 0.43098, 32.29003, 131.44739, 8.56703)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-51" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-52" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-52"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_52"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49876, 0.074, 0.37771, -0.07435, 0.62512, -0.02429, -0.37764, -0.02535, 0.50363, 34.10706, 131.23757, 8.86617)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-52" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-53" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-53"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_53"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.2091, 0.04562, 0.42964, 0.02759, 0.47775, -0.0373, -0.43118, 0.00845, -0.21075, 31.2088, 131.56642, 9.05506)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-53" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-54" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-54"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_54"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.47881, 0.0684, -0.12675, 0.06043, 0.49482, 0.03873, 0.13073, 0.02177, -0.48212, 34.30768, 131.21448, 7.22698)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-54" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-55" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-55"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_55"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.74843, 0.0439, 0.21524, -0.0481, 0.77847, 0.00846, -0.21434, -0.02139, 0.74967, 51.75, 162.39158, 251.5)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-55" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-56" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-56"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_56"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.05058, 0.01005, 0.5777, -0.00326, 0.5799, -0.01038, -0.57778, -0.00415, -0.05051, 53.18447, 162.3798, 253.83851)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-56" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-57" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-57"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_57"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.62575, 0.03246, 0.0654, 0.03079, 0.629, -0.01762, -0.0662, -0.01431, -0.62635, 52.99924, 162.32339, 251.30263)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-57" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-58" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-58"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_58"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.14041, 0.00827, -0.45893, -0.00834, 0.4798, 0.0112, 0.45893, 0.01125, -0.14021, 51.99253, 162.40531, 253.85948)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-58" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-59" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-59"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_59"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44107, 0.02563, -0.23409, -0.01564, 0.49912, 0.02518, 0.23497, -0.01489, 0.4411, 51.71049, 162.37896, 250.57995)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-59" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-60" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-60"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_60"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.69183, -0.07929, 0.3514, -0.06188, 0.77572, 0.05322, -0.35488, 0.01933, -0.69432, 60.0, 162.45661, 254.75)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-60" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-4-61" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-4-61"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_4_61"
+catalog_asset_id = "sw_isle:kit-flower-meadow-4"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.3546, -0.05936, -0.45512, -0.04842, 0.57676, -0.0375, 0.45642, 0.01507, -0.35757, 61.19265, 162.57466, 255.218)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-4-61" instance=ExtResource("s0_122_a6ow2")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-4"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-4.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-1-62" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-1-62"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_1_62"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41168, -0.06612, -0.47228, 0.03112, 0.62631, -0.06056, 0.47587, 0.01625, 0.41253, 59.48261, 162.43078, 253.89677)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-1-62" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="warrenmead-warren-vigil-feather-grass-2-63" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-feather-grass-2-63"
+node_name = "Authored_warrenmead_warren_vigil_feather_grass_2_63"
+catalog_asset_id = "lf_biomes:kit-feather-grass-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4133, -0.04884, 0.23916, 0.04686, 0.47742, 0.0165, -0.23955, 0.00914, 0.41585, 61.87365, 162.65251, 255.07705)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-feather-grass-2-63" instance=ExtResource("lv_feather_grass_2")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-2.glb"
+
+[node name="warrenmead-warren-vigil-flower-meadow-3-64" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s1_7_1urfv")
+asset_id = "warrenmead-warren-vigil-flower-meadow-3-64"
+node_name = "Authored_warrenmead_warren_vigil_flower_meadow_3_64"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "warren-vigil"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16285, -0.01195, 0.47258, 0.0057, 0.49975, 0.0146, -0.4727, 0.01014, -0.16264, 57.75892, 162.33643, 254.7903)
+
+[node name="Content" parent="AuthoredAssets/warrenmead-warren-vigil-flower-meadow-3-64" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
 
 [node name="warrenmead-burrow-hollow-windbent-pine-tree-1-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s1_7_1urfv")

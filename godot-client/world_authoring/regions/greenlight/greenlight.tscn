@@ -532,6 +532,8 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-garden-urn-1.glb" id="trail_ext06"]
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb" id="trail_ext07"]
 
+[ext_resource type="Texture2D" path="res://src/dev/map_authoring_pilot/style/texture_packs/coastal-limestone-gravel/coastal-limestone-gravel-v002.png" id="way_ext00"]
+
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
@@ -1255,6 +1257,23 @@ _data = {
 }
 point_count = 82
 
+[sub_resource type="ORMMaterial3D" id="verge_grit_material"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.81, 0.85, 1.0)
+albedo_texture = ExtResource("way_ext00")
+orm_texture = ExtResource("s0_9_6dpil")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("s0_8_ysh08")
+uv1_scale = Vector3(1.47059, 1.47059, 0.25)
+texture_filter = 5
+
+[sub_resource type="Resource" id="verge_grit"]
+resource_local_to_scene = true
+script = ExtResource("s0_surface")
+texture_preset = "Coastal limestone gravel"
+source_material = SubResource("verge_grit_material")
+
 [node name="greenlight" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "greenlight"
@@ -1285,6 +1304,32 @@ preview_clip_inside = PackedVector2Array(1675, 7941, 1685, 8259, 2311, 8259, 231
 
 [node name="Regions" type="Node3D" parent="Ground"]
 
+
+[node name="greenlight--grotto-scuff" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "greenlight--grotto-scuff"
+enabled = true
+shape = 0
+size = Vector2(19.0, 15.0)
+blend_width = 4.3
+opacity = 0.46
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.99863, 0, -0.05234, 0, 1.0, 0, 0.05234, 0, 0.99863, 91.0, 2.5, 135.0)
+
+[node name="greenlight--sea-mouth-gravel" type="Marker3D" parent="Ground/Regions"]
+gizmo_extents = 0.7
+script = ExtResource("s0_6_wgjx8")
+region_id = "greenlight--sea-mouth-gravel"
+enabled = true
+shape = 0
+size = Vector2(16.0, 12.0)
+blend_width = 4.1
+opacity = 0.59
+priority = 38
+surface = SubResource("verge_grit")
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1.0, 0, 0.13917, 0, 0.99027, -123.0, 0.58581, -164.0)
 
 [node name="Roads" type="Node3D" parent="."]
 
@@ -1395,6 +1440,499 @@ surface = SubResource("s0_Resource_0vuwl")
 
 [node name="AuthoredAssets" type="Node3D" parent="."]
 
+
+[node name="greenlight-sunken-limestone-coastal-boulders-1-noplate-warm-01" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-coastal-boulders-1-noplate-warm-01"
+node_name = "Authored_greenlight_sunken_limestone_coastal_boulders_1_noplate_warm_01"
+catalog_asset_id = "sw_isle:kit-coastal-boulders-1-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate-warm.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.73621, 0, 0.53488, 0, 0.91, 0, -0.53488, 0, -0.73621, 97.1, 2.47816, 133.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-coastal-boulders-1-noplate-warm-01" instance=ExtResource("s0_91_kiy41")]
+metadata/map_asset_id = "sw_isle:kit-coastal-boulders-1-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-1-noplate-warm.glb"
+
+[node name="greenlight-sunken-limestone-coastal-rock-3-noplate-warm-02" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-coastal-rock-3-noplate-warm-02"
+node_name = "Authored_greenlight_sunken_limestone_coastal_rock_3_noplate_warm_02"
+catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.14548, 0, 0.91855, 0, 0.93, 0, -0.91855, 0, -0.14548, 95.1, 2.47768, 126.75)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-coastal-rock-3-noplate-warm-02" instance=ExtResource("s0_96_e14li")]
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
+
+[node name="greenlight-sunken-limestone-coastal-boulders-3-noplate-warm-03" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-coastal-boulders-3-noplate-warm-03"
+node_name = "Authored_greenlight_sunken_limestone_coastal_boulders_3_noplate_warm_03"
+catalog_asset_id = "sw_isle:kit-coastal-boulders-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate-warm.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.6205, 0, 0.52066, 0, 0.81, 0, -0.52066, 0, 0.6205, 81.8, 2.48056, 133.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-coastal-boulders-3-noplate-warm-03" instance=ExtResource("s0_93_l81vy")]
+metadata/map_asset_id = "sw_isle:kit-coastal-boulders-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-boulders-3-noplate-warm.glb"
+
+[node name="greenlight-sunken-limestone-fan-palm-tree-1-04" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-fan-palm-tree-1-04"
+node_name = "Authored_greenlight_sunken_limestone_fan_palm_tree_1_04"
+catalog_asset_id = "sw_isle:kit-fan-palm-tree-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-fan-palm-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63191, 0, 0.83857, 0, 1.05, 0, -0.83857, 0, 0.63191, 97.77, 2.4748, 129.5)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-fan-palm-tree-1-04" instance=ExtResource("s0_33_38284")]
+metadata/map_asset_id = "sw_isle:kit-fan-palm-tree-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-fan-palm-tree-1.glb"
+
+[node name="greenlight-sunken-limestone-coastal-rock-3-noplate-warm-05" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-coastal-rock-3-noplate-warm-05"
+node_name = "Authored_greenlight_sunken_limestone_coastal_rock_3_noplate_warm_05"
+catalog_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.42675, 0, 0.83755, 0, 0.94, 0, -0.83755, 0, 0.42675, -114.95, 0.36689, -167.75)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-coastal-rock-3-noplate-warm-05" instance=ExtResource("s0_96_e14li")]
+metadata/map_asset_id = "sw_isle:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
+
+[node name="greenlight-sunken-limestone-driftwood-2-06" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-driftwood-2-06"
+node_name = "Authored_greenlight_sunken_limestone_driftwood_2_06"
+catalog_asset_id = "sw_isle:kit-driftwood-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.5115, 0, 0.54852, 0, 0.75, 0, -0.54852, 0, -0.5115, -118.0, 0.57005, -164.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-driftwood-2-06" instance=ExtResource("s0_102_bnegl")]
+metadata/map_asset_id = "sw_isle:kit-driftwood-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-2.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-07" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-07"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_07"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 95.75, 2.4649, 135.25)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-07" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-08" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-08"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_08"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11067, 0, 0.56934, 0, 0.58, 0, -0.56934, 0, 0.11067, 96.96, 2.4739, 135.5)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-08" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-09" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-09"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_09"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58413, 0, 0.236, 0, 0.63, 0, -0.236, 0, -0.58413, 95.02, 2.47165, 134.38)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-09" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-10" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-10"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_10"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26143, 0, -0.40256, 0, 0.48, 0, 0.40256, 0, -0.26143, 98.12, 2.4784, 135.14)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-10" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-11" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-11"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_11"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35967, 0, -0.34733, 0, 0.5, 0, 0.34733, 0, 0.35967, 95.0, 2.4775, 135.24)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-11" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-12" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-12"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_12"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46923, 0, -0.34092, 0, 0.58, 0, 0.34092, 0, -0.46923, 83.67044, 2.4739, 131.71898)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-12" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-13"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_13"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26625, 0, -0.57097, 0, 0.63, 0, 0.57097, 0, 0.26625, 83.81471, 2.47165, 134.03265)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-13" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-14"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_14"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46574, 0, 0.11612, 0, 0.48, 0, -0.11612, 0, 0.46574, 84.4558, 2.4784, 130.931)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-14" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-15"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_15"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02617, 0, 0.49931, 0, 0.5, 0, -0.49931, 0, -0.02617, 83.98156, 2.4775, 134.76897)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-15" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-16"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_16"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.05441, 0, -0.7781, 0, 0.78, 0, 0.7781, 0, 0.05441, 96.25, 2.4649, 129.5)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-16" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-17"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_17"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57568, 0, -0.07068, 0, 0.58, 0, 0.07068, 0, 0.57568, 95.42797, 2.4739, 129.64952)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-17" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-18"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_18"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19468, 0, 0.59917, 0, 0.63, 0, -0.59917, 0, 0.19468, 96.82708, 2.47165, 130.46608)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-18" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-19"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_19"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.32139, 0, -0.38302, 0, 0.5, 0, 0.38302, 0, -0.32139, 98.99373, 2.4775, 129.27635)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-19" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-20"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_20"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49087, -0.00044, 0.60617, -0.00255, 0.77999, 0.00263, -0.60617, -0.00363, 0.49086, -119.0, 0.54774, -165.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-20" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-21"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_21"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37281, -0.00107, 0.44431, -0.00241, 0.57999, -0.00063, -0.4443, -0.00225, -0.37282, -119.03486, 0.56167, -163.91816)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-21" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-22"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_22"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55101, -0.00116, -0.30543, 0.00122, 0.62998, -0.00459, 0.30543, -0.00461, -0.55099, -117.78851, 0.55733, -164.86926)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-22" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-23"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_23"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14833, -0.00044, -0.45651, 0.00095, 0.48, -0.00016, 0.45651, -0.00086, 0.14833, -120.03881, 0.56687, -163.43879)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-23" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-24"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_24"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49627, 0.00024, 0.06094, -0.00075, 0.49998, 0.00417, -0.06093, -0.00423, 0.49626, -117.97379, 0.55554, -165.92503)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-24" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-25"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_25"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77241, -0.00166, -0.10855, -0.0013, 0.77999, -0.00271, 0.10856, -0.0025, -0.7724, -128.0, 0.51602, -166.0)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-25" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-26"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_26"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.03036, -0.00166, -0.5792, 0.00178, 0.57999, -0.00176, 0.5792, -0.00187, -0.03035, -127.18982, 0.52747, -165.78177)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-26" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-2-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-2-27"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_2_27"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61128, -0.00151, -0.15241, 0.00195, 0.62999, 0.0016, 0.15241, -0.00202, 0.61128, -128.16525, 0.51866, -167.17164)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-2-27" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="greenlight-sunken-limestone-dune-grass-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-dune-grass-1-28"
+node_name = "Authored_greenlight_sunken_limestone_dune_grass_1_28"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20286, -0.00151, 0.43502, -0.0008, 0.47999, 0.00204, -0.43503, -0.00159, 0.20285, -127.13807, 0.53563, -164.71095)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-dune-grass-1-28" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="greenlight-sunken-limestone-beach-flower-mat-1-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "greenlight-sunken-limestone-beach-flower-mat-1-29"
+node_name = "Authored_greenlight_sunken_limestone_beach_flower_mat_1_29"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "sunken-limestone"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.4045, -0.00155, 0.29389, -0.00229, 0.49999, -0.00051, -0.29389, -0.00176, -0.40451, -129.31485, 0.5229, -166.76076)
+
+[node name="Content" parent="AuthoredAssets/greenlight-sunken-limestone-beach-flower-mat-1-29" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
 
 [node name="greenlight-harbour-sundries-net-drying-frame-1-01" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
