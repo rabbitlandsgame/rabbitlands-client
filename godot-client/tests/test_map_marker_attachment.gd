@@ -100,6 +100,13 @@ func _run() -> void:
 			and destinations[0].label == story.label and destinations[0].position.is_equal_approx(actor.global_position),
 			"both maps show the attached quest's name and position")
 	_expect(main.map_marker_list.get_parsed_text().contains("!  Protect the runner"), "the map key matches the glyph")
+	state.call("_on_packet", 90, _marker(561, 7, 7))
+	for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
+		var leads := view.filter(func(mark: Dictionary) -> bool: return mark.get("glyph") == MapMarker3D.RUMOUR_SYMBOL)
+		_expect(leads.size() == 1 and leads[0].colour == MapMarker3D.RUMOUR_COLOUR
+			and view.any(func(mark: Dictionary) -> bool: return mark.get("glyph") == "!"),
+			"the turquoise star coexists with the tracked quest on each map")
+	state.call("_on_packet", 91, PackedByteArray([49, 2]))
 	state.call("_on_packet", 91, PackedByteArray([48, 2]))
 	await create_timer(state.MAP_MARKER_REFRESH_GRACE + 0.1).timeout
 	_expect(not markers.has(560) and markers.has(520), "clearing a story at a riddle leaves other beacons alone")

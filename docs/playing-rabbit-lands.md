@@ -75,6 +75,18 @@ Find both flags on all five pages and look for a letter from Ilyon.
 
 ## Following an island story
 
+On the isles, open **Quests → Rumours** to browse open stories, nearest
+first. **Surprise me** picks one from your selection. Try **Follow clues**
+for a mystery or **Skill choices** to see where your training can open up
+another answer. **No hunting** filters out stories with a hunting objective.
+You can still meet wild animals on the road.
+
+Choose **Mark giver** and follow the turquoise star through doors and
+crossings. Use **View map** to check the route or **Clear** to remove it.
+Your tracked quest stays put. You start the story and any timer when you
+accept the offer in person. The rumour star goes away when you take the job,
+leave the isles or sign out.
+
 Track a story in **Quests**. Look for its gold **!** and name on the map.
 When the trail turns into a riddle, follow the clues. For example, Marta Quell
 on Stagheath has lost a dog. Watch where the prints turn and what he brushes

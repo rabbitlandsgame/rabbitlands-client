@@ -1866,6 +1866,11 @@ func _ready() -> void:
 	extension_windows.contract_map_requested.connect(func(identity: String) -> void:
 		if str(AppState.campaign.get("kind","")) == "contracts" and str(AppState.campaign.get("run_id","")) == identity:
 			_on_campaign_action("quest_map"))
+	extension_windows.rumours.map_requested.connect(func() -> void:
+		if not _world_input_blocked() and extension_windows.quest_panel.is_visible_in_tree():
+			extension_windows.quest_panel.hide()
+			if not full_map.visible:
+				_on_map_button_pressed())
 	extension_windows.set_dock_rail(right_rail)
 	_configure_service_buttons()
 	extension_windows.gauntlet_loot_window.configure(item_atlas, model_registry, equipment_config)
@@ -13273,8 +13278,8 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			continue
 		if not _within_minimap_reach(marker.global_position):
 			continue
-		if marker.marker_id == MapMarker3D.STORY_ID:
-			marks.append(_quest_destination_mark(marker.global_position, marker.label))
+		if marker.marker_id in [MapMarker3D.STORY_ID, MapMarker3D.RUMOUR_ID]:
+			marks.append(_quest_destination_mark(marker.global_position, marker.label, marker.marker_id))
 			continue
 		marks.append({"position": marker.global_position, "type": &"marker",
 			"colour": MapMarker3D.MARKER_COLOUR,
@@ -13412,9 +13417,11 @@ static func _minimap_object_type(map_object: MapObject3D) -> StringName:
 
 ## Story pins and campaign destinations use the same fixed-size symbol
 ## on both maps. Only actual destinations have their names shown in full.
-func _quest_destination_mark(point: Vector3, label: String) -> Dictionary:
-	return {"position":point, "type":&"marker", "glyph":"!", "quest":true,
-		"colour":CampaignGuidanceScript.NEXT_COLOUR,
+func _quest_destination_mark(point: Vector3, label: String, id := -1) -> Dictionary:
+	var rumour := id == MapMarker3D.RUMOUR_ID
+	return {"position":point, "type":&"marker", "quest":true,
+		"glyph":MapMarker3D.RUMOUR_SYMBOL if rumour else "!",
+		"colour":MapMarker3D.RUMOUR_COLOUR if rumour else CampaignGuidanceScript.NEXT_COLOUR,
 		"radius":MinimapMarkerOverlayScript.QuestMarker.RADIUS, "label":label}
 
 func _campaign_destination_marks() -> Array[Dictionary]:
@@ -20405,8 +20412,9 @@ func _sync_map_marker_list() -> void:
 			continue
 		var pin: MapMarker3D = marker as MapMarker3D
 		if count > 0: map_marker_list.add_text("\n")
-		map_marker_list.push_color(Color("fac638"))
-		map_marker_list.add_text("!  " if pin.marker_id == MapMarker3D.STORY_ID else "◆ ")
+		var rumour := pin.marker_id == MapMarker3D.RUMOUR_ID
+		map_marker_list.push_color(MapMarker3D.RUMOUR_COLOUR if rumour else Color("fac638"))
+		map_marker_list.add_text(MapMarker3D.RUMOUR_SYMBOL + "  " if rumour else "!  " if pin.marker_id == MapMarker3D.STORY_ID else "◆ ")
 		map_marker_list.pop()
 		map_marker_list.push_color(TextColors.color("map_server"))
 		map_marker_list.add_text("%s  (%d, %d)" % [
@@ -20458,9 +20466,9 @@ func _current_map_markers() -> Array[Dictionary]:
 			var node: Variant = map_marker_nodes.get(int(marker.marker_id))
 			if is_instance_valid(node):
 				projected["position"] = (node as MapMarker3D).global_position
-			if int(marker.marker_id) == MapMarker3D.STORY_ID:
+			if int(marker.marker_id) in [MapMarker3D.STORY_ID, MapMarker3D.RUMOUR_ID]:
 				var point: Vector3 = projected.get("position", adapter.tile_center(int(marker.x), int(marker.y)))
-				projected.merge(_quest_destination_mark(point, str(marker.label)), true)
+				projected.merge(_quest_destination_mark(point, str(marker.label), int(marker.marker_id)), true)
 			markers.append(projected)
 	return markers
 

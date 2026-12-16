@@ -6,6 +6,7 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const InstanceTiers := preload("res://src/state/item_instance_tiers.gd")
 const CompactQuestTracker := preload("res://src/ui/compact_quest_tracker.gd")
 const ContractsBoard := preload("res://src/ui/contracts_board.gd")
+const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
 var contracts_board: Control
 ## The nine Eloria extension windows, built here rather than in main.gd.
@@ -106,6 +107,10 @@ var quest_guide: Control
 var quest_active_button: Button
 var button_run_link: Button
 var quest_notes_button: Button
+var rumour_button: Button
+var _isle_invitation: Control
+var _draw_rumour: Button
+var rumours: Rumours
 var _reading_notes := ""
 var quest_done_button: Button
 var quest_count: Label
@@ -302,6 +307,8 @@ func _ready() -> void:
 	if item_atlas != null: descent_reward_window.configure_atlas(item_atlas)
 	gauntlet_loot_window.call("_style_dialog", market_price_dialog)
 	AppState.state_changed.connect(_on_state_changed)
+	AppState.rumour_page.connect(rumours.receive)
+	_sync_rumours()
 	TextColors.events().changed.connect(_on_text_colors_changed)
 	_bind_party_labels(party_panel)
 	sync_all()
@@ -407,6 +414,8 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_combat()
 		&"special_events":
 			_sync_events()
+		&"rumour_link":
+			_sync_rumours()
 		&"button_run_link":
 			_sync_button_run()
 		&"quest_journal", &"quest_archive":
@@ -461,6 +470,7 @@ func _on_state_changed(path: StringName) -> void:
 			if AppState.connection_state == "disconnected":
 				_sync_contracts()
 				_sync_button_run()
+				_sync_rumours()
 				_field_tracking_title = ""
 				_reading_notes = ""
 				_tracked_quest_title = ""
@@ -661,8 +671,7 @@ func _sync_quests() -> void:
 						break
 			if not matched:
 				_quest_entries.append(campaign)
-	quest_count.text = ("%d COMPLETE" % AppState.quest_archive.size()
-		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
+	_sync_quest_count()
 	_sync_quest_record()
 	_pin_accepted_quest()
 	if _quest_showing_archive:
@@ -705,6 +714,20 @@ func _sync_quests() -> void:
 func _quest_empty_text() -> String:
 	var waiting := _quest_people(AppState.quest_handin_actors, {})
 	var offering := _quest_people(AppState.quest_offer_actors, AppState.quest_handin_actors)
+	if rumour_button.visible:
+		var link: Dictionary = AppState.rumour_link
+		var hints: Array[String] = []
+		if int(link.get("marked", 0)) > 0:
+			var where := "Talk to %s." % str(link.who) if link.via == link.who else str(link.via)
+			hints.append("[color=#93ecdf][b]Follow the turquoise star[/b][/color]\n" + where.replace("[", "[lb]"))
+			hints.append("Open [b]Rumours[/b] to view or clear the route.")
+		else:
+			hints.append("Open [b]Rumours[/b] to find a story.\nFollow clues, learn a trade or join a hunt.")
+		if not waiting.is_empty():
+			hints.append("Waiting to hear from you nearby\n[b]%s[/b]" % _quest_people_line(waiting))
+		if not offering.is_empty() and not int(link.get("marked", 0)):
+			hints.append("Ask about work nearby\n[b]%s[/b]" % _quest_people_line(offering))
+		return "[center]" + "\n\n".join(hints) + "[/center]"
 	if waiting.is_empty() and offering.is_empty():
 		return "[center][font_size=16]%s[/font_size][/center]" % tr("ELORIA_QUEST_NONE")
 	var lines: Array[String] = ["[center][font_size=16]Nothing in hand.[/font_size]"]
@@ -753,6 +776,7 @@ func _sync_quest_record() -> void:
 	quest_record_strip.text = text
 	quest_record_strip.tooltip_text = text
 	quest_record_strip.visible = not text.is_empty()
+	quest_record_strip.get_parent().visible = quest_record_strip.visible or rumour_button.visible
 
 func _record_family(prefix: String) -> Dictionary:
 	var best: Dictionary = {}
@@ -815,7 +839,9 @@ func _fit_quest_journal() -> void:
 	var short := wanted.y < QUEST_JOURNAL_SIZE.y
 	# The list and the page share what height there is; both scroll.
 	quest_list.custom_minimum_size.y = clampf(wanted.y * 0.16, 64.0, 170.0) if short else 170.0
-	_quest_record_heading.visible = not short and _reading_notes.is_empty()
+	_quest_record_heading.visible = not short and _reading_notes.is_empty() and not _isle_invitation.visible
+	_isle_invitation.custom_minimum_size.y = 76 if short else 116
+	rumours.fit(wanted.y < 565.0)
 	_window_body(quest_panel).add_theme_constant_override("separation", 6 if short else 10)
 	(quest_panel.get_node("Body/QuestColumns") as VBoxContainer).add_theme_constant_override("separation", 6 if short else 10)
 	quest_panel.custom_minimum_size = wanted
@@ -823,6 +849,62 @@ func _fit_quest_journal() -> void:
 	var room := (available - quest_panel.size).max(Vector2.ZERO)
 	var edge := Vector2(minf(12.0, room.x * 0.5), minf(12.0, room.y * 0.5))
 	quest_panel.position = quest_panel.position.clamp(edge, (room - edge).max(edge))
+
+func _sync_quest_count() -> void:
+	quest_count.text = ("RUMOURS" if rumours.visible else "%d COMPLETE" % AppState.quest_archive.size()
+		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
+
+
+func _quest_page_space() -> void:
+	var invite := rumour_button.visible and not _quest_showing_archive and _quest_entries.is_empty()
+	var list_needed := not invite and _reading_notes.is_empty()
+	if _isle_invitation.visible == invite and quest_list.visible == list_needed:
+		return
+	_isle_invitation.visible = invite
+	_draw_rumour.visible = invite
+	quest_track_button.visible = not invite
+	quest_list.visible = list_needed
+	_fit_quest_journal()
+
+
+func _sync_rumours() -> void:
+	var link: Dictionary = AppState.rumour_link
+	rumour_button.visible = bool(link.get("enabled", false))
+	if not rumour_button.visible:
+		_leave_rumours()
+	rumours.update_link(link)
+	if _quest_entries.is_empty() and not _quest_showing_archive:
+		quest_detail.text = _quest_empty_text()
+	_quest_page_space()
+	rumour_button.tooltip_text = ("Following a rumour about %s. Open to view or clear the route." % link.who
+		if int(link.get("marked", 0)) else "Find an island story by activity and mark a route to the giver.")
+	_sync_quest_record()
+
+
+func _toggle_rumours(random_first := false) -> void:
+	if rumours.visible:
+		_leave_rumours()
+		return
+	if not rumour_button.visible:
+		return
+	quest_list.get_parent().hide()
+	quest_active_button.get_parent().hide()
+	rumour_button.text = "Back to quests"
+	rumours.browse(random_first)
+	_sync_quest_count()
+	_fit_quest_journal()
+
+
+func _leave_rumours() -> void:
+	if not rumours.visible:
+		return
+	rumours.dismiss()
+	quest_list.get_parent().show()
+	quest_active_button.get_parent().show()
+	rumour_button.text = "Rumours"
+	_sync_quest_count()
+	_fit_quest_journal()
+
 
 func _sync_button_run() -> void:
 	var data: Dictionary = AppState.button_run_link
@@ -1104,6 +1186,7 @@ func _on_quest_selected(index: int) -> void:
 func read_field_notes(title: String) -> void:
 	if not AppState.quest_notes.has(title):
 		return
+	_leave_rumours()
 	for archive: bool in [false, true]:
 		var entries: Array = AppState.quest_archive if archive else _quest_entries
 		for index in entries.size():
@@ -1140,9 +1223,7 @@ func _set_notes_page(title: String) -> bool:
 	var reading := _reading_notes == title and not rows.is_empty()
 	if not reading:
 		_reading_notes = ""
-	if quest_list.visible == reading:
-		quest_list.visible = not reading
-		_fit_quest_journal()
+	_quest_page_space()
 	if not reading:
 		quest_notes_button.text = "Field notes (%d)" % rows.size()
 		return false
@@ -2854,7 +2935,19 @@ func _build() -> void:
 	quest_record_strip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	quest_record_strip.mouse_filter = Control.MOUSE_FILTER_PASS
 	quest_record_strip.hide()
-	_window_body(quest_panel).add_child(quest_record_strip)
+	var record := HBoxContainer.new()
+	record.name = "QuestRecord"
+	_window_body(quest_panel).add_child(record)
+	quest_record_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	record.add_child(quest_record_strip)
+	rumour_button = Button.new()
+	rumour_button.name = "Rumours"
+	rumour_button.text = "Rumours"
+	_style_quest_button(rumour_button, false)
+	rumour_button.add_theme_font_size_override("font_size", 14)
+	rumour_button.custom_minimum_size.y = 32
+	rumour_button.pressed.connect(_toggle_rumours)
+	record.add_child(rumour_button)
 	var quest_views := HBoxContainer.new()
 	quest_views.name = "QuestViews"
 	quest_views.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2897,6 +2990,20 @@ func _build() -> void:
 	quest_list.custom_minimum_size = Vector2(0.0, 170.0)
 	quest_list.item_selected.connect(_on_quest_selected)
 	quest_columns.add_child(quest_list)
+	_isle_invitation = Rumours.Coast.new()
+	_isle_invitation.name = "IsleInvitation"
+	_isle_invitation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_isle_invitation.clip_contents = true
+	_isle_invitation.hide()
+	quest_columns.add_child(_isle_invitation)
+	var invitation := Label.new()
+	invitation.text = "Stories from\nthe isles"
+	invitation.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	invitation.add_theme_color_override("font_color", Color("ffda83"))
+	invitation.add_theme_font_size_override("font_size", 21)
+	_isle_invitation.add_child(invitation)
+	invitation.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	invitation.offset_left = 18
 	var quest_side := VBoxContainer.new()
 	quest_side.name = "QuestDetailSide"
 	quest_side.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2935,6 +3042,13 @@ func _build() -> void:
 	quest_actions.add_theme_constant_override("h_separation", 8)
 	quest_side.add_child(quest_actions)
 	quest_actions.add_child(quest_track_button)
+	_draw_rumour = Button.new()
+	_draw_rumour.text = "Surprise me"
+	_draw_rumour.tooltip_text = "Read a random rumour without taking a job."
+	_draw_rumour.hide()
+	_style_quest_button(_draw_rumour, true)
+	_draw_rumour.pressed.connect(_toggle_rumours.bind(true))
+	quest_actions.add_child(_draw_rumour)
 	quest_notes_button = Button.new()
 	quest_notes_button.name = "QuestFieldNotes"
 	quest_notes_button.hide()
@@ -2958,6 +3072,11 @@ func _build() -> void:
 	quest_actions.add_child(quest_replay_button)
 	_style_quest_journal(quest_views, quest_parchment,
 		quest_parchment_surface, quest_record_heading)
+	rumours = Rumours.new()
+	_window_body(quest_panel).add_child(rumours)
+	rumours.sender = Network.send_chat
+	rumours.build(_style_quest_button)
+	quest_panel.hidden.connect(_leave_rumours)
 	quest_panel.visibility_changed.connect(_fit_quest_journal)
 	quest_panel.hidden.connect(func() -> void:
 		if not _reading_notes.is_empty():

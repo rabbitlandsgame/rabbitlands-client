@@ -45,6 +45,7 @@ func _init() -> void:
 		"skill_training_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"button_run_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"quest_notes_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
+		"isle_rumours_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"spell_ring_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"magic_book_v2": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
 		"techniques_v1": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,

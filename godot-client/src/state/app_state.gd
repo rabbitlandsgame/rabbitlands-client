@@ -303,6 +303,8 @@ var contracts_board: Dictionary = {}
 var quest_archive: Array[Dictionary] = []
 ## Actual finds by journal title, kept after the last hand-in.
 var quest_notes: Dictionary = {}
+var rumour_link: Dictionary = {}
+signal rumour_page(state: Dictionary)
 ## Worn goods, stated two ways because the two wires carry different identity.
 ## `degraded_item_names` serves every window that knows an item's name; the
 ## inventory grid knows only an image id, and a worn item shares its artwork
@@ -1052,6 +1054,7 @@ func _on_connection_state_changed(value: String) -> void:
 		contracts_board.clear()
 		quest_archive.clear()
 		quest_notes.clear()
+		rumour_link.clear()
 		# The catalog half is per-profile and the mask is per-character, so a
 		# logout clears both rather than carrying one into the next session.
 		degraded_item_names.clear()
@@ -1950,6 +1953,12 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for handin_id: int in event.actor_ids:
 				quest_handin_actors[handin_id] = true
 			state_changed.emit(&"quest_handins")
+		"isle_rumours":
+			if event.state.view == "link":
+				rumour_link = event.state
+				state_changed.emit(&"rumour_link")
+			else:
+				rumour_page.emit(event.state)
 		"quest_notes":
 			var story := str(event.title)
 			var rows := event.rows as Array

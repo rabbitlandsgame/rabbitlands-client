@@ -7,7 +7,18 @@ const OUTLINE := Color(0.03, 0.035, 0.045, 0.98)
 const BACKGROUND := Color(0.035, 0.055, 0.07, 0.9)
 const EntranceLabels := preload("res://src/ui/entrance_map_overlay.gd")
 
-static func draw_icon(canvas: Control, point: Vector2, colour: Color, glyph_size: int) -> void:
+static func draw_icon(canvas: Control, point: Vector2, colour: Color, glyph_size: int, glyph := "!") -> void:
+	# A rumour is a prospect, not the player's tracked objective. A four-point
+	# star stays distinct from the exclamation mark even without colour.
+	if glyph == MapMarker3D.RUMOUR_SYMBOL:
+		var star := PackedVector2Array()
+		for i in 8:
+			star.append(point + Vector2.from_angle(i * PI / 4) * glyph_size * (0.44 if i % 2 == 0 else 0.16))
+		canvas.draw_colored_polygon(star, colour)
+		star.append(star[0])
+		canvas.draw_polyline(star, OUTLINE, 2.0, true)
+		canvas.draw_circle(point, glyph_size * 0.06, OUTLINE)
+		return
 	var font := canvas.get_theme_default_font()
 	if font == null:return
 	var extent := font.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, glyph_size)

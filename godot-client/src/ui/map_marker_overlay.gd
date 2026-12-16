@@ -231,7 +231,7 @@ func _draw_quest_destinations() -> void:
 		var point: Variant = _texture_position(_camera.unproject_position(world))
 		if not point is Vector2:continue
 		var colour: Color = waypoint.get("colour",MARKER_COLOUR)
-		QuestMarker.draw_icon(self,point,colour,QuestMarker.GLYPH_SIZE)
+		QuestMarker.draw_icon(self,point,colour,QuestMarker.GLYPH_SIZE, str(waypoint.get("glyph", "!")))
 		labels.append({"point":point,"label":str(waypoint.get("label","")),"colour":colour})
 		occupied.append(Rect2(point-Vector2.ONE*QuestMarker.GLYPH_SIZE*0.5,Vector2.ONE*QuestMarker.GLYPH_SIZE))
 	for label: Dictionary in labels:

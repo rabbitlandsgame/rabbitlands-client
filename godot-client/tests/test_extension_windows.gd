@@ -592,8 +592,11 @@ func _journal_round(app_state: Node, windows: Control) -> void:
 	await process_frame
 	_expect(strip.visible and strip.text == "Isle stories 12 / 20 · Long Hunt 9 / 75 · Contracts 31",
 		"the record strip states the three counts: " + strip.text)
-	_expect(strip.get_index() == windows.quest_panel.get_node("Body/Header").get_index() + 1,
-		"it sits directly under the journal's header")
+	var header: Control = windows.quest_panel.get_node("Body/Header")
+	var record: Control = strip.get_parent()
+	_expect(record.get_parent() == header.get_parent() and record.get_index() == header.get_index() + 1
+			and strip.get_index() == 0 and windows.rumour_button.get_parent() == record,
+		"the record and Rumours share the row directly under the journal's header")
 	# What a count is out of is the catalogue's number, not the client's.
 	rows[2] = ["isle_stories_all", 13, 23]
 	rows[6] = ["long_hunt_all", 10, 90]

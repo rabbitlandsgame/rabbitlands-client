@@ -229,7 +229,7 @@ func _draw() -> void:
 		if bool(mark.get("quest",false)):
 			_flush_dots()
 			var glyph_size := maxi(18,roundi(QuestMarker.MINIMAP_GLYPH_SIZE*_marker_scale))
-			QuestMarker.draw_icon(self,point,colour,glyph_size)
+			QuestMarker.draw_icon(self,point,colour,glyph_size,glyph)
 			quest_labels.append({"point":point,"label":str(mark.get("label","")),"colour":colour,"glyph_size":glyph_size})
 			occupied.append(Rect2(point-Vector2.ONE*glyph_size*0.5,Vector2.ONE*glyph_size))
 		elif type == &"entrance" and EntranceOverlayScript.is_building(mark):
