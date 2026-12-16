@@ -528,13 +528,14 @@ class Bake:
         self.run("look", HERE / "publish_look.py", "--check")
         self.run("doors", HERE / "retarget_underground.py", "--server", self.server, *self.check_only())
         self.refresh_interiors()
-        self.run("heraldry", tools / "bake_heraldry.py", *self.check_only())
         self.run("interior-light", tools / "bake_interior_light.py", self.mode)
         self.run("relief", HERE / "bake_island_relief.py", self.mode)
         self.run("scenery", HERE / "bake_island_scenery.py", "--godot", self.engine, self.mode)
         self.crossings()
         self.run("links", HERE / "publish_links.py", *self.check_only())
         self.pictures()
+        # Boat landings and outdoor merchants come from the newly finished chart.
+        self.run("heraldry", tools / "bake_heraldry.py", *self.check_only())
         self.run("territories", tools / "continent_v2_territories.py")
 
     def refresh_interiors(self):
