@@ -24,6 +24,29 @@ def sha(value):
     return hashlib.sha256(value).hexdigest()
 
 
+def test_crossing_apron_has_no_ground_of_its_own(monkeypatch, tmp_path):
+    # One retained 2 m square. The next square is drawn by the neighbour.
+    vertices = np.array([[0., 1., 0.], [2., 1., 0.], [2., 1., 2.], [0., 1., 2.]])
+    ground = [("Base", vertices, None, np.array([0, 1, 2, 2, 3, 0]))]
+    grid = {"pixels_per_metre": 4, "width": 10, "height": 10, "origin_xz": [0., 2.]}
+    meta = {"field": {"grid": grid}, "source_frame_node": "Base", "targets": [{"name": "Base"}]}
+    alpha = np.zeros((10, 10), np.uint8)
+    alpha[1, 6] = 173
+    alpha[7, 9] = 12  # diagonal neighbour
+    monkeypatch.setattr(C, "load", lambda *args: (meta, None, None, alpha, tmp_path, {}))
+    monkeypatch.setattr(C, "bake_atlas", lambda *args: (None, None))
+    result = {"parts": []}
+    C.append(None, None, result, ground, tmp_path, tmp_path, {}, "corner")
+    assert result["parts"] == [] and result["road_fields"]["triangles"] == 0
+    assert result["road_fields"]["active_pixels"] == 2
+    alpha[8, 6] = 255  # two cells outside, including one valid neighbour cannot excuse it
+    with pytest.raises(ValueError, match="does not intersect"):
+        C.append(None, None, {}, ground, tmp_path, tmp_path, {}, "bad-offset")
+    alpha[:] = 0
+    with pytest.raises(ValueError, match="does not intersect"):
+        C.append(None, None, {}, ground, tmp_path, tmp_path, {}, "empty")
+
+
 def test_legacy_digest_stays_byte_identical(tmp_path):
     directory = tmp_path / "chunks/00_00"
     directory.mkdir(parents=True)

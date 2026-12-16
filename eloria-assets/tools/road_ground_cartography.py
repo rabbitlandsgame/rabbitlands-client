@@ -194,6 +194,34 @@ def highest_ground_triangles(ground, frame_name, target_names):
     return np.asarray(result)
 
 
+def apron_only(low, high, origin, ppm, alpha):
+    """Prove a field contains only padding for an adjacent terrain square.
+
+    publish_client retains road faces one 2 m cell past ownership so a
+    crossing still filters cleanly at the last vertex. At a clipped corner
+    an entire field may fall in that ring (Hearthcroft 06_12 at Reedfall).
+    A distant, misregistered or empty field must still fail the render.
+    """
+    import numpy as np
+    if not len(low) or not np.allclose(high - low, 2., atol=.001, rtol=0):
+        return False
+    start = low.min(axis=0)
+    cells = np.rint((low - start) / 2.).astype(int)
+    if not np.allclose(start + 2 * cells, low, atol=.001, rtol=0):
+        return False
+    rows, columns = np.nonzero(alpha)
+    if not len(rows):
+        return False
+    centres = origin + (np.column_stack((columns, rows)) + .5) / ppm
+    active = np.unique(np.floor((centres - start) / 2.).astype(int), axis=0)
+    owned = set(map(tuple, cells))
+    for x, z in active:
+        if (x, z) in owned or not any((x + i, z + j) in owned
+                                      for i in (-1, 0, 1) for j in (-1, 0, 1)):
+            return False
+    return True
+
+
 def append(rc, pool, output, ground, repository, manifest_path, config, chunk):
     import numpy as np
     metadata, ids, coefficients, alpha, path, deps = load(repository, manifest_path, config)
@@ -233,7 +261,11 @@ def append(rc, pool, output, ground, repository, manifest_path, config, chunk):
                 break
         clipped.extend(np.array([polygon[0], polygon[i], polygon[i + 1]]) for i in range(1, len(polygon) - 1))
     if not clipped:
-        raise ValueError("Road field does not intersect retained ground")
+        if apron_only(low, high, origin, grid["pixels_per_metre"], alpha):
+            output["road_fields"] = {"version": VERSION, "triangles": 0, "field_pixels": int(alpha.size),
+                                     "active_pixels": int(np.count_nonzero(alpha)), "dependency_files": len(deps)}
+            return
+        raise ValueError(f"Road field does not intersect retained ground in {chunk}")
     triangles = np.asarray(clipped)
     normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
     normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
