@@ -110,6 +110,13 @@ static func is_support_target(snapshot: Dictionary, target: Dictionary) -> bool:
 	return str(snapshot.get("kind", "")) == "shelves" and str(target.get("id", "")) == "storage" \
 		and str(target.get("id", "")) not in (snapshot.get("preferred_targets", []) as Array)
 
+# The cache stays usable, but it must not turn a single job into a choice
+# or take one of the limited world labels away from a required task.
+static func _objectives(snapshot: Dictionary, targets: Array[Dictionary]) -> Array[Dictionary]:
+	if str(snapshot.get("kind", "")) != "shelves":
+		return targets
+	return targets.filter(func(row: Dictionary) -> bool: return not is_support_target(snapshot,row))
+
 static func legend(snapshot: Dictionary) -> String:
 	var targets := work_targets(snapshot)
 	if bool((snapshot.get("party", {}) as Dictionary).get("waiting_for_scene", false)):
@@ -118,8 +125,10 @@ static func legend(snapshot: Dictionary) -> String:
 		var ledger: Dictionary = snapshot.get("shelves", {})
 		if bool(ledger.get("private_practice", false)) and str(ledger.get("lesson_window", "")) == "spells":
 			return "Follow Ostrid's lesson above. Use Open Magic or your spell bar to cast. Talk to Ostrid to review the lesson."
-		if not targets.is_empty() and targets.all(func(target: Dictionary) -> bool: return is_support_target(snapshot,target)):
+		var jobs := _objectives(snapshot, targets)
+		if jobs.is_empty() and not targets.is_empty():
 			return "Follow the objective above. Use the personal supply cache when you need your own supplies."
+		targets = jobs
 	if str(snapshot.get("kind", "")) == "rescue":
 		if targets.is_empty():
 			return "Follow the objective above. Action markers appear when the next step is ready."
@@ -170,7 +179,11 @@ func apply_snapshot(snapshot: Dictionary, objects: Dictionary, actors: Dictionar
 	for label: Variant in _labels.values():
 		if is_instance_valid(label):label.hide()
 	var shown := 0
-	var ordered: Array[Dictionary] = available.duplicate()
+	var jobs := _objectives(snapshot, available)
+	var ordered: Array[Dictionary] = jobs.duplicate()
+	if jobs.size() != available.size():
+		for row: Dictionary in available:
+			if is_support_target(snapshot,row): ordered.append(row)
 	for row: Dictionary in snapshot.get("targets", []):
 		if not ids.has(str(row.id)):ordered.append(row)
 	for row: Dictionary in ordered:
@@ -186,7 +199,7 @@ func apply_snapshot(snapshot: Dictionary, objects: Dictionary, actors: Dictionar
 				ring.visible = enabled and not blocked
 				var material := ring.material_override as StandardMaterial3D
 				if material != null:
-					material.albedo_color = NEXT_COLOUR if tracked and available.size()==1 and not rescue and not is_support_target(snapshot,row) else _controlled[object_id].colour
+					material.albedo_color = NEXT_COLOUR if tracked and jobs.size()==1 and not rescue and not is_support_target(snapshot,row) else _controlled[object_id].colour
 			if pin != null:pin.visible = enabled
 			object.collision_layer = int(_controlled[object_id].pick_layer) if enabled and not blocked else 0
 		if not enabled or not tracked or blocked or shown >= MAX_LABELS:
@@ -212,8 +225,8 @@ func apply_snapshot(snapshot: Dictionary, objects: Dictionary, actors: Dictionar
 			label.reparent(parent)
 		label.position = Vector3.UP * (2.4 if actor_id>0 else 1.1)
 		var verb := "Talk" if actor_id>0 and near(row,local_tile) else "Interact" if near(row,local_tile) else "Walk to"
-		var next := available.size()==1 or actor_id>0 or (not available.is_empty() \
-			and str(row.id) == str(available[0].id) and str(row.id) in (snapshot.get("preferred_targets", []) as Array))
+		var next := jobs.size()==1 or actor_id>0 or (not jobs.is_empty() \
+			and str(row.id) == str(jobs[0].id) and str(row.id) in (snapshot.get("preferred_targets", []) as Array))
 		if rescue:
 			# A ready conversation can coexist with a combat objective. Do not
 			# promote it over the objective without an explicit server priority.

@@ -24,7 +24,9 @@ func run() -> void:
 	hud.target_requested.connect(func(id: int, _tile: Vector2i, _near: bool) -> void: uses.append(id))
 	hud.apply_state(state, Vector2i(100,100), "landfall")
 	expect(hud._targets.get_child_count() == 2, "completed sites, existing orders and Return do not clutter the card")
-	var blocked: Button = hud._targets.get_child(1)
+	expect(hud._targets.get_child(1).text == "Optional · Personal supply cache",
+		"the optional cache stays available after the required work")
+	var blocked: Button = hud._targets.get_child(0)
 	expect(blocked.disabled and blocked.text == "Not ready · Fit the stabilizer\n" + blocker,
 		"a blocked action names its actual prerequisite without offering to walk there")
 	expect(blocked.tooltip_text == blocker, "the same native reason remains available as a tooltip")
@@ -41,13 +43,17 @@ func run() -> void:
 	expect(state == original, "readiness presentation never changes authoritative quest state")
 	state.targets[2].enabled = true
 	hud.apply_state(state,Vector2i(100,100),"landfall")
-	expect(not hud._targets.get_child(1).disabled and hud._targets.get_child(1).text == "Fit the stabilizer",
+	expect(Guidance.legend(state).begins_with("Next: Fit the stabilizer"),
+		"the optional cache cannot make the only required job look like a choice")
+	expect(not hud._targets.get_child(0).disabled and hud._targets.get_child(0).text == "Fit the stabilizer",
 		"the next native update makes the action ordinarily usable")
 	hud._request_target("install",61994)
 	expect(uses == [61994], "the newly ready action uses the normal work request")
 	guidance.apply_snapshot(state,{61994:object},{},"landfall",Vector2i(100,100),true,false)
 	expect(object.get_node("Ring").visible and object.collision_layer == MapObject3D.PICK_LAYER,
 		"world work becomes available only after native readiness changes")
+	expect(guidance._labels.install.text.begins_with("NEXT · Fit the stabilizer"),
+		"the required job is also next in the world")
 	for variable: String in ["RL_SHELVES_READINESS_EVIDENCE", "RL_RESCUE_READINESS_EVIDENCE"]:
 		var path := OS.get_environment(variable)
 		if path.is_empty(): continue
