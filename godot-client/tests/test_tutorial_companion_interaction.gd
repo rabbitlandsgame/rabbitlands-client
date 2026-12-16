@@ -23,6 +23,11 @@ func run() -> void:
 				"Oren can be greeted in %s mode" % mode)
 	check(not main.call("_is_attackable_actor", 88, companion), "companions are not attack targets")
 	check(not main.call("_is_tradeable_player", 88, companion), "companions are not trade targets")
+	for mode: String in ["attack", "trade"]:
+		check(main.call("_actor_mode", 88, mode) == "talk" and main.call("_actor_mode", 89, mode) == mode,
+			"Only Oren gets the talk cursor in %s mode" % mode)
+	check(main.call("_actor_click_action", 88, companion, false, "look") == "look",
+		"Explicit inspection stays available")
 	state.pending_spell_target = "actor"
 	check(main.call("_actor_click_action", 88, companion, false) == "spell",
 		"a selected healing spell still targets Oren")

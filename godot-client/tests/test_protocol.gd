@@ -49,6 +49,8 @@ func _init() -> void:
 		"quest_choices_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"isle_rumours_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"quest_visits_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
+		"story_awards_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
+		"forge_song_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"beacon_moth_v1": EloriaProtocol.ServerMessage.SEND_MAP_MARKER,
 		"spell_ring_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"magic_book_v2": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
@@ -247,6 +249,12 @@ func _init() -> void:
 	# chapter's shape. Signed Ashore's is its first card, live, carrying the
 	# four countersigns in place of the Lantern's flags.
 	var capability_specific_probes: Dictionary = {
+		"story_awards_v1": ('{"version":1,"event":"isle_rumours","view":"cards","offset":0,"more":false,"later":"",'
+			+ '"rows":[{"id":146,"who":"Pim","place":"Landfall Town","title":"The Fourth Knock","far":1,'
+			+ '"summary":"Three nails.","tags":["watch","music"],"xp":{"engineering":[150,450],"summoning":[150,450]}}]}'
+			).to_utf8_buffer().hex_encode(),
+		"forge_song_v1": ('{"version":1,"event":"quest_actions","rows":[{"title":"The Fourth Knock",'
+			+ '"emote":"cheer","forge":{"part":"flock","call":"3123"}}]}').to_utf8_buffer().hex_encode(),
 		"item_instance_tiers_v1": str(capability_probes[EloriaProtocol.ServerMessage.ELORIA_ITEM_DETAIL]) + "02",
 		"storage_instances_v1": '{"version":1,"name":"Phoenix Helm","rows":[{"instance_id":502,"tier":"rare","effects":["Plated: +20 armor."]}]}'.to_utf8_buffer().hex_encode(),
 		"enchanting_recovery_v1": '{"version":1,"enabled":false,"items":[],"recipes":[],"quote":null}'.to_utf8_buffer().hex_encode(),

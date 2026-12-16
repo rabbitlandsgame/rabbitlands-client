@@ -903,7 +903,8 @@ func _fit_quest_list() -> void:
 	# A longer list keeps its own scroll, including in a short window.
 	var height := get_viewport_rect().size.y - 24.0
 	var cap := clampf(height * 0.16, 64.0, 170.0) if height < QUEST_JOURNAL_SIZE.y else 170.0
-	quest_list.custom_minimum_size.y = minf(cap, 20.0 + 26.0 * quest_list.item_count)
+	var count := quest_list.item_count
+	quest_list.custom_minimum_size.y = minf(cap, 20.0 + 26.0 * count) if count <= 2 else cap
 
 
 func _quest_page_space() -> void:

@@ -132,6 +132,7 @@ var _door_approach: Dictionary = {}
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
 @onready var _quest_walk := QuestWalk.new()
 @onready var quest_trail := preload("res://src/world/quest_trail_3d.gd").new()
+@onready var _quest_harvest := preload("res://src/ui/quest_harvest.gd").new()
 @onready var beacon_moth := preload("res://src/world/beacon_moth_3d.gd").new()
 
 @onready var login_panel: Control = %LoginPanel
@@ -2081,6 +2082,9 @@ func _ready() -> void:
 	game_view.add_child(_world_text_overlay)
 	game_view.move_child(_world_text_overlay, viewport_container.get_index() + 1)
 	_world_text_overlay.configure(main_viewport)
+	game_view.add_child(_quest_harvest)
+	game_view.move_child(_quest_harvest, _world_text_overlay.get_index() + 1)
+	_quest_harvest.setup(self)
 	minimap.texture = null
 	map_image.texture = null
 	full_map.hide()
@@ -2513,6 +2517,7 @@ func _process(delta: float) -> void:
 		_update_session_distance()
 		_update_legacy_clock_and_compass()
 		_update_actor_resource_overlay()
+		_quest_harvest.sync()
 		_update_cooldown_overlays()
 		_update_magic_preview()
 		_update_hud_timer()
@@ -5309,6 +5314,7 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 		gauntlet_prewarm.discard()
 		shelves_prewarm.discard()
 	quest_trail.clear()
+	_quest_harvest.reset()
 	beacon_moth.clear()
 	character_intro.cancel()
 	_clear_map_walk_target()
@@ -19529,8 +19535,7 @@ func _sync_selection() -> void:
 ## stray click in a crowd must not open a fight with one.
 func _actor_click_action(actor_id: int, dto: Dictionary,
 		alt_pressed: bool, mode := "") -> String:
-	if mode.is_empty():
-		mode = _interaction_mode
+	mode = _actor_mode(actor_id, _interaction_mode if mode.is_empty() else mode)
 	if dto.is_empty():
 		return "none"
 	# A spell waiting for an actor claims whoever is under the pointer, you
@@ -19571,6 +19576,12 @@ func _is_creature_actor(dto: Dictionary) -> bool:
 func _can_inspect_creature(actor_id: int, dto: Dictionary) -> bool:
 	return _is_creature_actor(dto) and _is_attackable_actor(actor_id, dto) \
 		and int(dto.get("health", 1)) > 0 and not ReplicatedActor3D.is_summon(dto)
+
+## A companion in The Borrowed Sky is a speaker even if a tool from
+## the last encounter is still selected. Keep the cursor and click in sync.
+func _actor_mode(actor_id: int, mode: String) -> String:
+	return "talk" if mode in ["attack", "trade"] and _is_tutorial_companion(actor_id) else mode
+
 
 func _is_tutorial_companion(actor_id: int) -> bool:
 	var tutorial: Dictionary = AppState.lantern_tutorial
@@ -21027,6 +21038,7 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 			context["target"] = "self"
 		elif kind == 2 or _is_tutorial_companion(actor_id):
 			context["target"] = "npc"
+			context["mode"] = _actor_mode(actor_id, _interaction_mode)
 		elif ReplicatedActor3D.is_summon(dto):
 			context["target"] = "summon"
 		elif _is_creature_actor(dto):

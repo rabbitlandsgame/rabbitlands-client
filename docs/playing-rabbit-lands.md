@@ -14,6 +14,11 @@ If a mix fails, try again with the ingredients you kept. The guide shows how
 much Sage to replace if you lost some. Nash has more cloth. You can also ask
 him to resume the errand if you skipped it.
 
+By the meadow, look for **Pick Sage** above a plant. Click the plant
+or its name to start. When you have two Sage, click **Stop gathering**
+or walk away. Tracked gathering jobs in Signed Ashore and the field
+dispatches also label a nearby resource at the marked patch.
+
 When a job calls for mixing, **Open recipe** on the quest card selects the
 right method and fills in how many you still need for this step. Check the
 ingredients and quantity, then choose **Mix now**. For dispatches you can
