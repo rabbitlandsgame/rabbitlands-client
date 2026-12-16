@@ -116,6 +116,7 @@ class BenchmarkActorPlanCacheTests(unittest.TestCase):
                     mock.patch.object(package_client, "log"), \
                     mock.patch.object(package_client, "_actor_shipping", return_value=fresh) as compute, \
                     mock.patch.object(package_client, "write_actor_import_settings"), \
+                    mock.patch.object(package_client, "write_world_import_settings"), \
                     mock.patch.object(package_client, "scene_textures", return_value={}), \
                     mock.patch.object(package_client, "write_scene_texture_import_settings"):
                 self.assertIs(package_client.actor_shipping(build), stale)

@@ -320,14 +320,23 @@ Check each exit status before continuing.
 * Use `--region reedfall` with `--apply` to force a fresh Reedfall package. Other invalid inputs
   still trigger their normal rebuilds. `--rebuild` bypasses snapshot, collision, package and
   lane reuse. The picture checks can still keep images of identical final geometry.
-  `--picture-jobs 2` draws independent changed images in two processes. Each worker needs
-  memory for its own raster and model set. The default is one.
+  `--package-jobs 2` exports two independent sets of terrain and scenery at once.
+  `--picture-jobs 2` draws two changed pictures at once. Both default to one. Set them
+  separately to fit available memory. Each worker holds its own geometry or raster.
 
 The scene receipt includes Godot, authoring code, the scene and its spec, dependencies, import
 metadata and terrain buffers. The collision receipt binds the whole group to the server rules,
 the exporter and the actual bytes of every grid and sidecar. The ordinary build uses batched
 solid tests. Use the lower-level `export_collision.py --verify-solids` when changing those tests
 to compare each placement with the reference calculation.
+
+The raw workers write to private image pools under `raw/`. Reuse after an interruption
+requires a matching source key and hashes for every file in that island’s export. Once
+all exports have finished, the baker assembles a temporary copy with the final folder layout.
+It rejects conflicting versions of the same image. Road edges can now sample the newly
+rendered neighbouring terrain. The shared mesh index is updated in catalog order.
+On success, the installer retains the previous versions of changed files and records their
+hashes in `recovery/<run>/changes.json`. It leaves unchanged files and unrelated work alone.
 
 Each island’s `client/publication.json` carries a publisher input digest and the final geometry
 digest. A neighbour’s new group stamp can be installed without rebuilding unchanged geometry.
@@ -349,6 +358,19 @@ with a server checkout without rendering, run the following from the client root
 ```powershell
 python -B godot-client/tools/map_release.py --server ../rabbitlands-server
 ```
+
+To check the **finished builds**, use the folder containing the desktop `app/` directory
+and the server data root containing `maps/`. This check works with an unpacked prepared
+Windows or Linux build. It reads the installed game, prepared geometry, server receipt
+and map bytes without starting the client or contacting the server.
+
+```powershell
+python -B godot-client/tools/map_release.py --client-package $game --server-data $data
+```
+
+Add `--record eloria-assets/maps/continent-v2/_continent_v2/publication.json` to require
+the specific source revision’s map publication. The command checks file consistency.
+Release signing and deployment still have their own checks.
 
 Keep the previous package copies under `recovery/` until the new build has passed. If a render
 fails, inspect the named log before retrying. The baker verifies receipts again on the next run.

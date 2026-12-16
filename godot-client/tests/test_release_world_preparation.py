@@ -69,6 +69,65 @@ def generation(tmp_path):
     return project, plan, {"ok": True, "release_metadata": meta}, native, raw
 
 
+def test_duplicate_plan_targets_cannot_hide_a_missing_entry(generation, tmp_path):
+    project, plan, report, *_ = generation
+    target = tmp_path / "frozen"
+    world.collect(project, plan, report, target)
+    plan["targets"] += [plan["targets"][0]]
+    with pytest.raises(ValueError, match="full scope"):
+        world.validate(project, target / "catalog.json", plan=plan)
+
+
+def test_compare_installed_builds_with_the_source_tree_absent(generation, tmp_path):
+    import map_release
+    import pck_split as pck
+
+    project, plan, report, native, source = generation
+    base, server = tmp_path / "installed", tmp_path / "server"
+    key = "9" * 64
+    plan.update(map_publication_sha256=key, runtime_inputs=[])
+    app = base / "app"
+    region = f"{map_release.V2}/shore/client/world.json"
+    registry = project / world.geometry.REGISTRY
+    frame = {"serverCells": [12, 12]}
+    world.write_json(registry, {"maps": {"shore": {"status": "continent-v2-served",
+        "manifest": "res://../" + region, "coordinateTransform": frame}}})
+    meta = report["release_metadata"]
+    meta["registry_sha256"] = world.digest(registry)
+    name = world.data_digest([world.POLICY, *(meta[k + "_policy"] for k in world.NAMESPACES), "Windows"])
+    cooked = app / "prepared-world" / name
+    world.collect(project, plan, report, cooked)
+    put(base / source.relative_to(project.parent), source.read_bytes())
+    staged = app / world.DESCRIPTOR
+    world.write_json(staged, {"schema": world.SCHEMA, "policy": world.POLICY, "variants": {
+        name: {"catalog": name + "/catalog.json", "sha256": world.digest(cooked / "catalog.json")}}})
+    metadata = app / "client-release.json"
+    world.write_json(metadata, {"platform": "windows", "map_publication_sha256": key})
+    pck.write_pack(app / "RabbitLands.pck", {n: pck.Source(data=p.read_bytes()) for n, p in [
+        (world.geometry.SCOPE, project / world.geometry.SCOPE), (world.geometry.REGISTRY, registry),
+        (world.DESCRIPTOR, staged), ("data/client_release.json", metadata)]}, fmt=4, version=(4, 7, 2))
+    project.parent.rename(tmp_path / "unavailable")
+    grid = "a" * 64
+    world.write_json(base / region, {"coordinateTransform": frame, "collision": {"servedGrid": {"sha256": grid}}})
+    elm = put(server / "maps/nymara/shore.elm", b"shore")
+    seal = server / "maps/served-map-release.json"
+    signed_off = {"schema": "rabbitlands-served-maps-v1", "publicationSha256": key,
+                  "maps": {"shore": {"gridSha256": grid, "bytes": 5, "elmSha256": world.digest(elm)}}}
+    world.write_json(seal, signed_off)
+    assert map_release.check_installed(base, server) == key
+    world.write_json(seal, dict(signed_off, publicationSha256="1" * 64))
+    with pytest.raises(ValueError, match="different map"):
+        map_release.check_installed(base, server)
+    world.write_json(seal, signed_off)
+    elm.write_bytes(b"wrong")
+    with pytest.raises(ValueError, match="differs from publication"):
+        map_release.check_installed(base, server)
+    elm.write_bytes(b"shore")
+    (cooked / "catalog.json").write_bytes(b"broken")
+    with pytest.raises(ValueError, match="differs from publication"):
+        map_release.check_installed(base, server)
+
+
 def test_post_load_files_and_map_pair_are_locked_to_the_export(generation, tmp_path):
     project, plan, report, *_ = generation
     flags = put(project / "data/world/boats.json", b"[]")

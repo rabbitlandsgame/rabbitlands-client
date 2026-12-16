@@ -46,6 +46,7 @@ def pair(tmp_path):
         world = {"coordinateTransform": registry[name]["coordinateTransform"],
                  "collision": {"sha256": lattice, "servedGrid": {"sha256": grid[name]}}}
         if name == "shore":
+            world.update(seaBed={"sha256": write(region / "sea-bed.bin", b"shallows")})
             world.update(provenance=source, groundShade={"sha256": write(region / "ground-shade.bin", b"shade")},
                          streamingChunks={"chunks": [{"id": "00_00", "manifest": "chunks/00_00/world.json"}]})
             write(region / "chunks/00_00/world.json", {})
@@ -79,7 +80,7 @@ def test_match_requires_no_server_during_packaging(pair):
 @pytest.mark.parametrize("file", [
     "shore/client/chunks/00_00/world.glb", "shore/client/chunks/00_00/world.json",
     "shore/client/chunks/00_00/road.zst", "shore/client/ground-shade.bin",
-    "shore/client/collision.bin", "hall/client/served-grid.escg.gz", "_continent_v2/crossings.json",
+    "shore/client/sea-bed.bin", "shore/client/collision.bin", "hall/client/served-grid.escg.gz", "_continent_v2/crossings.json",
     "shore/content/spawns.json",
 ])
 def test_mutated_package_refused(pair, file):

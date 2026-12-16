@@ -295,8 +295,9 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
             and isinstance(targets, dict) and set(keys) == set(targets)
             and isinstance(files, dict) and files, "Installed world target/file table is malformed")
     if plan is not None:
-        expected = sorted(target_key(row) for row in plan["targets"])
-        require(keys == expected and catalog["producer_sha256"] == plan["producer_sha256"],
+        by_key = {target_key(row): row for row in plan["targets"]}
+        require(len(by_key) == len(plan["targets"]) and keys == sorted(by_key)
+                and catalog["producer_sha256"] == plan["producer_sha256"],
                 "Installed world catalog does not cover this producer and full scope")
         for field in ("source_closure_sha256", "runtime_inputs", "map_publication_sha256"):
             require(catalog.get(field) == plan.get(field), "Installed world differs from plan: " + field)
@@ -333,7 +334,7 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
         require(isinstance(row, dict) and "geometry" in row and set(row).issubset(NAMESPACES),
                 "Installed world target metadata is malformed")
         if plan is not None:
-            target = next(t for t in plan["targets"] if target_key(t) == key)
+            target = by_key[key]
             require(("collision" in row) == (kind == "world" and "__chunk_" in target["id"]),
                     "Installed collision coverage is incomplete")
         for cache_kind, relative in row.items():

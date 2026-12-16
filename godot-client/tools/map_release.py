@@ -51,6 +51,8 @@ def geometry_digest(folder, world):
     if not rows:
         raise ValueError(f"Empty streamed territory: {folder}")
     _verify(folder / "ground-shade.bin", world["groundShade"]["sha256"])
+    if "seaBed" in world:
+        _verify(folder / "sea-bed.bin", world["seaBed"]["sha256"])
     # Preserve pickups, doors, lighting and transforms as well as the chunk
     # list. Collision and cartography are independently checked publications.
     draw = {k: v for k, v in world.items() if k not in ("collision", "minimap")}
@@ -135,10 +137,80 @@ def check(project, *, server=None, stage="m4", record=None):
     return key
 
 
+def check_installed(package, server_data, *, record=None, stage="m4"):
+    """Compare two finished, unpacked builds. No working tree assets are read."""
+    from prepared_content_package import ExportView
+    import release_world_preparation as prepared
+
+    package = Path(package).resolve()
+    server_data = Path(server_data).resolve()
+    view = ExportView(package)
+    app = package / "app"
+    identity = _json(app / "client-release.json")
+    key = identity.get("map_publication_sha256")
+    if (not isinstance(key, str) or not re.fullmatch("[a-f0-9]{64}", key)
+            or identity != json.loads(view.read("data/client_release.json"))):
+        raise ValueError("Installed client and exported game disagree on the release")
+    seal = _json(server_data / "maps/served-map-release.json")
+    if seal.get("schema") != "rabbitlands-served-maps-v1" or key != seal.get("publicationSha256"):
+        raise ValueError("Installed builds have different map publications")
+    grids = {name: item["gridSha256"] for name, item in seal["maps"].items()}
+    if record is not None:
+        expected = _json(record)["server"]
+        if expected["stages"][stage]["manifestBlockSha256"] != key or expected["vendored"] != grids:
+            raise ValueError("Installed builds differ from the requested publication")
+    registry = json.loads(view.read("data/maps/registry.json"))["maps"]
+    shipped = {}
+    for name, row in registry.items():
+        if row.get("status") not in ("continent-v2-served", "continent-v2-interior-served"):
+            continue
+        path = f"{V2}/{name}/client/world.json"
+        if not re.fullmatch("[a-z0-9_]+", name) or row.get("manifest") != f"res://../{path}":
+            raise ValueError(f"Invalid installed map: {name}")
+        world = _json(prepared.regular(package, path))
+        collision = world["collision"]
+        # Instanced dungeons are generated afresh on the server for each run.
+        if ("servedGrid" not in collision and collision.get("authority") == "server"
+                and row["status"] == "continent-v2-interior-served"):
+            continue
+        if row["coordinateTransform"] != world["coordinateTransform"]:
+            raise ValueError(f"{name}: installed coordinate frame mismatch")
+        shipped[name] = collision["servedGrid"]["sha256"]
+    if not shipped or grids != shipped:
+        raise ValueError("Installed server grids differ from the desktop map list")
+    for name, item in seal["maps"].items():
+        path = prepared.regular(server_data, f"maps/nymara/{name}.elm")
+        if path.stat().st_size != item["bytes"] or item["bytes"] <= 0:
+            raise ValueError(f"{name}: unexpected server map size")
+        _verify(path, item["elmSha256"])
+    data = json.loads(view.read(prepared.DESCRIPTOR))
+    if (data.get("policy") != prepared.POLICY or data.get("schema") != prepared.SCHEMA
+            or not data.get("variants") or data != _json(app / prepared.DESCRIPTOR)):
+        raise ValueError("Desktop game and installed world descriptors disagree")
+    for compatibility, row in data["variants"].items():
+        if not prepared.HASH.fullmatch(compatibility) or row["catalog"] != compatibility + "/catalog.json":
+            raise ValueError("Malformed installed world descriptor")
+        path = prepared.regular(app, "prepared-world/" + row["catalog"])
+        _verify(path, row["sha256"])
+        catalog = prepared.validate(app, path, runtime_view=view, platform=identity["platform"])["catalog"]
+        if catalog["compatibility"] != compatibility or catalog.get("map_publication_sha256") != key:
+            raise ValueError("Installed geometry belongs to another map publication")
+    return key
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--server", type=Path, help="also compare the server release seal and actual grids")
     parser.add_argument("--stage", default="m4")
     parser.add_argument("--record", type=Path, help="verify a staged candidate publication")
-    print("Map publication", check(**vars(parser.parse_args())))
+    parser.add_argument("--client-package", type=Path, help="unpacked desktop build containing app/")
+    parser.add_argument("--server-data", type=Path, help="installed server data root containing maps/")
+    args = parser.parse_args()
+    if args.client_package is not None or args.server_data is not None:
+        if args.client_package is None or args.server_data is None or args.server is not None:
+            parser.error("use --client-package and --server-data together, without --server")
+        verified = check_installed(args.client_package, args.server_data, record=args.record, stage=args.stage)
+    else:
+        verified = check(args.project, server=args.server, record=args.record, stage=args.stage)
+    print("Map publication", verified)

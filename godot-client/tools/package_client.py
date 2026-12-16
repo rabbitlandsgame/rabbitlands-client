@@ -1402,15 +1402,6 @@ def prepare_build_tree(build_dir: Path, sha: str) -> Path:
         git("clean", "-ffd", "-q", cwd=build_dir)
     project = build_dir / "godot-client"
     release_world_preparation.reset_build(project)
-    if STORAGE:
-        # Keep authoring sources available for static reference checks, but
-        # never import their unused models/textures or run editor plugins.
-        for folder in EDITOR_ONLY_PCK_DIRS:
-            (project / folder / ".gdignore").write_text("", encoding="utf-8")
-        config = project / "project.godot"
-        text = config.read_text(encoding="utf-8")
-        text = re.sub(r'(\[editor_plugins\]\s*)enabled\s*=\s*[^\n]*', r'\1enabled=PackedStringArray()', text)
-        config.write_text(text, encoding="utf-8")
     (project / "export_presets.cfg").write_text(EXPORT_PRESETS, encoding="utf-8", newline="\n")
     # The loose-only actor folders are neither imported nor exported. git
     # clean preserves ignored files, so set every marker explicitly: an older
@@ -1426,9 +1417,32 @@ def prepare_build_tree(build_dir: Path, sha: str) -> Path:
     write_scene_texture_import_settings(build_dir, scene_textures(build_dir))
     for image, where in sorted(shipping["kept"].items()):
         log(f"kept loose, named outside the catalogs: {image} ({'; '.join(sorted(where)[:3])})")
-    if STORAGE:
-        STORAGE.retire_editor_sources(project)
     return project
+
+
+def prepare_map_sources(project: Path, *, verify: bool, storage=None) -> str | None:
+    """Check immutable authoring inputs before a space-limited builder retires them."""
+    publication = None
+    if verify:
+        publication = map_release.check(project)
+        log(f"verified map publication {publication}")
+    if storage:
+        storage.retire_editor_sources(project)
+    else:
+        # Only the detached packaging worktree is prepared here. Keep the
+        # files available to reference checks without importing editor kits.
+        for folder in EDITOR_ONLY_PCK_DIRS:
+            source = project / folder
+            if source.is_dir():
+                (source / ".gdignore").write_bytes(b"")
+    # Editor plugins can open interactive tools during unattended imports.
+    # Keep the asset import scripts and native extensions enabled.
+    config = project / "project.godot"
+    text = config.read_text(encoding="utf-8")
+    cooked = re.sub(r'(\[editor_plugins\]\s*)enabled\s*=\s*[^\n]*', r'\1enabled=PackedStringArray()', text)
+    if cooked != text:
+        config.write_text(cooked, encoding="utf-8", newline="\n")
+    return publication
 
 
 def _import_settings(sidecar: Path) -> tuple[str, dict[str, str]]:
@@ -1569,19 +1583,28 @@ def run_godot(godot: Path, args: list[str], log_file: Path, timeout: int,
 
 
 def import_project(godot: Path, project: Path, logs: Path) -> None:
-    # --import can exit 0 long before the scan finishes; repeat until the
-    # imported set stops growing.
+    # Godot can return 0 before it has finished importing. Two passes with
+    # equal counts can still have different products or no files at all.
     imported = project / ".godot" / "imported"
-    previous = -1
+    previous = None
     for attempt in range(1, 7):
         log(f"importing (pass {attempt})")
-        run_godot(godot, ["--headless", "--path", str(project), "--import"],
-                  logs / f"import-{attempt}.log", timeout=3600)
-        count = sum(1 for _ in imported.iterdir()) if imported.is_dir() else 0
-        log(f"  {count} imported files")
-        if count == previous:
+        path = logs / f"import-{attempt}.log"
+        output = run_godot(godot, ["--headless", "--path", str(project), "--import"],
+                           path, timeout=3600)
+        products = {}
+        if imported.is_dir():
+            with os.scandir(imported) as scan:
+                products = {f.name: f.stat().st_size for f in scan if f.is_file()}
+        log(f"  {len(products)} imported files")
+        if products and products == previous:
+            clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
+            error = re.search(r"(?mi)^\s*((?:SCRIPT|SHADER) ERROR:.*|ERROR: .*?(?:failed to (?:load|import)"
+                              r"|error (?:loading|importing)|cannot open|can't open file).*)$", clean)
+            if error:
+                raise PackageError(f"Godot import error: {error.group(1)}; log: {path}")
             return
-        previous = count
+        previous = products
     raise PackageError("import never settled after 6 passes; see import-*.log")
 
 
@@ -5773,6 +5796,8 @@ def _main(argv=None, storage=None) -> int:
 
         build_dir = options.build_dir.resolve()
         project = prepare_build_tree(build_dir, sha)
+        publication_sha = prepare_map_sources(project, verify=options.release_build or want_prepared_world,
+                                              storage=storage)
         if (project / "prepared-content").exists():
             raise PackageError("Disposable build has an old prepared-content directory; use a fresh build checkout to avoid unintended export.")
         # Decided before the import, so a request this commit or build cannot honour fails in seconds.
@@ -5806,10 +5831,8 @@ def _main(argv=None, storage=None) -> int:
                     # custom builds that omit the managed updater entirely.
                     options.update_public_key if options.update_public_key.is_file() else None,
                     options.github_repository, options.distribution, release_build=options.release_build)
-        if options.release_build or want_prepared_world:
-            publication_sha = map_release.check(project)
+        if publication_sha is not None:
             metadata["map_publication_sha256"] = publication_sha
-            log(f"verified map publication {publication_sha}")
         (project / "data/client_release.json").write_text(json.dumps(metadata), encoding="utf-8")
         previews = drop_preview_maps(build_dir)
         served = read_served_v2_packages(build_dir)

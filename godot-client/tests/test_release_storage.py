@@ -560,6 +560,64 @@ def test_cleanup_cannot_touch_an_unowned_cache(tmp_path):
     assert (outside / "keep").read_text() == "user data"
 
 
+def test_runner_checks_authoring_before_retiring_it(tmp_path, monkeypatch):
+    project = tmp_path / "owned/source/godot-client"
+    folder = project / "world_authoring"
+    folder.mkdir(parents=True)
+    scene = folder / "coast.tscn"
+    scene.write_text("source")
+    config = project / "project.godot"
+    config.write_text('[editor_plugins]\nenabled=PackedStringArray("editor")\n[native]\nenabled=true\n')
+    runner = RunnerStorage(tmp_path / "owned", storage.DiskBudget([tmp_path / "owned"]), None)
+    runner.actor_plans[project.parent] = {"loose": set()}
+
+    def verify(path):
+        assert path == project and scene.read_text() == "source"
+        return "a" * 64
+
+    def reject(_path):
+        raise ValueError("different coast")
+
+    monkeypatch.setattr(package.map_release, "check", reject)
+    with pytest.raises(ValueError, match="different coast"):
+        package.prepare_map_sources(project, verify=True, storage=runner)
+    assert scene.exists() and '"editor"' in config.read_text()
+    monkeypatch.setattr(package.map_release, "check", verify)
+    assert package.prepare_map_sources(project, verify=True) == "a" * 64
+    assert scene.exists() and (folder / ".gdignore").exists()
+    assert package.prepare_map_sources(project, verify=True, storage=runner) == "a" * 64
+    assert not scene.exists() and (folder / ".gdignore").exists()
+    assert config.read_text() == "[editor_plugins]\nenabled=PackedStringArray()\n[native]\nenabled=true\n"
+
+
+def test_import_settles_on_actual_products_and_checks_the_final_log(tmp_path, monkeypatch):
+    products = tmp_path / ".godot/imported"
+    products.mkdir(parents=True)
+    passes = []
+
+    def run(_engine, _args, log, **kwargs):
+        passes.append(log.name)
+        if len(passes) == 1:
+            (products / "pending.ctex").write_bytes(b"?")
+            return "ERROR: Failed to load an intermediate"
+        if len(passes) == 2:
+            (products / "pending.ctex").rename(products / "final.ctex")
+        if len(passes) == 3:
+            (products / "final.ctex").write_bytes(b"complete")
+        return ""
+
+    monkeypatch.setattr(package, "run_godot", run)
+    package.import_project("engine", tmp_path, tmp_path)
+    assert len(passes) == 4
+    monkeypatch.setattr(package, "run_godot", lambda *a, **k: "\x1b[31mSCRIPT ERROR: missing map class")
+    with pytest.raises(package.PackageError, match="missing map class"):
+        package.import_project("engine", tmp_path, tmp_path)
+    (products / "final.ctex").unlink()
+    monkeypatch.setattr(package, "run_godot", lambda *a, **k: "")
+    with pytest.raises(package.PackageError, match="never settled"):
+        package.import_project("engine", tmp_path, tmp_path)
+
+
 def test_editor_sources_are_removed_only_after_reference_proof(tmp_path, monkeypatch):
     root = tmp_path / "owned"
     project = root / "source/godot-client"
