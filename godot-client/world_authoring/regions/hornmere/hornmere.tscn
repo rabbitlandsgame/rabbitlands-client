@@ -915,11 +915,12 @@ script = ExtResource("a3t_path")
 path_id = "hornmere--sundial-path"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 2.995
-point_widths = PackedFloat32Array(3.0, 3.233, 3.305, 3.212, 3.093, 3.068, 2.99, 2.782, 2.39, 1.741, 1.225, 0.415)
+default_width = 3.0155
+point_widths = PackedFloat32Array(3.0, 3.233, 3.305, 3.212, 3.093, 3.068, 3.031, 2.886, 2.566, 2.04, 1.649, 1.188)
 surface = SubResource("a3t_worn_surface")
 
 [node name="hornmere--vault-path" type="Path3D" parent="Roads"]
@@ -928,11 +929,12 @@ script = ExtResource("a3t_path")
 path_id = "hornmere--vault-path"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
 default_width = 3.32
-point_widths = PackedFloat32Array(3.3, 3.566, 3.632, 3.51, 3.387, 3.385, 3.421, 3.329, 3.095, 2.905, 2.944, 3.182, 3.407, 3.461, 3.407, 3.416, 3.533, 3.608, 3.479, 3.19, 2.966, 2.968, 3.13, 3.252, 3.245, 3.228, 3.349, 3.577, 3.706, 3.591, 3.321, 3.121, 3.109, 3.179, 3.165, 3.061, 3.038, 3.22, 3.511, 3.679, 3.607, 3.415, 3.305, 3.32, 3.32, 3.178, 2.972, 2.913, 3.095, 3.379, 3.538, 3.506, 3.423, 3.442, 3.526, 3.498, 3.201, 2.753, 2.47, 2.018, 1.549, 0.501)
+point_widths = PackedFloat32Array(3.3, 3.566, 3.632, 3.51, 3.387, 3.385, 3.421, 3.329, 3.095, 2.905, 2.944, 3.182, 3.407, 3.461, 3.407, 3.416, 3.533, 3.608, 3.479, 3.19, 2.966, 2.968, 3.13, 3.252, 3.245, 3.228, 3.349, 3.577, 3.706, 3.591, 3.321, 3.121, 3.109, 3.179, 3.165, 3.061, 3.038, 3.22, 3.511, 3.679, 3.607, 3.415, 3.305, 3.32, 3.32, 3.178, 2.972, 2.913, 3.095, 3.379, 3.538, 3.506, 3.423, 3.442, 3.526, 3.498, 3.228, 2.842, 2.623, 2.338, 2.063, 1.437)
 surface = SubResource("a3t_worn_surface")
 
 [node name="Rivers" type="Node3D" parent="."]
@@ -35090,7 +35092,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.000868, 0, -1.028815, 0, 1.028815, 0, 1.028815, 0, 0.000868, -270.163318, 101.858845, -327.278504)
+transform = Transform3D(0.000868, 0, -1.028815, 0, 1.028815, 0, 1.028815, 0, 0.000868, -270.91333, 101.9, -326.0285)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-tussock-grass-1 35" instance=ExtResource("a3_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"

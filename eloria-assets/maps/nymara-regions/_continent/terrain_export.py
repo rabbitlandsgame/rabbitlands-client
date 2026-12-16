@@ -398,7 +398,17 @@ def authored_road_faces(world,snapshot,path):
         widths.extend(control_widths[index]*(1-value)+control_widths[index+1]*value for value in amount)
     points.append(control_points[-1]);widths.append(control_widths[-1])
     stations,_=road_ribbon_stations(points,widths)
+    # Optional wear at a free end. Measure along the whole road before
+    # terrain subdivision and chunking so seams and intersections keep
+    # the same coverage for rendering, grass and footsteps.
+    props=path.get('properties') or {}
+    start_fade=float(props.get('startFadeMetres',0.))
+    end_fade=float(props.get('endFadeMetres',0.))
+    length=stations[-1][2] if stations else 0.
     for index,(point,width,along,left,right) in enumerate(stations):
+        wear=1.
+        if start_fade>0.:wear*=float(L.smoothstep(0.,start_fade,along))
+        if end_fade>0.:wear*=float(L.smoothstep(0.,end_fade,length-along))
         for lateral_index in range(lateral_steps+1):
             u=lateral_index/lateral_steps;lateral=width*(.5-u)
             vertex=point.copy();vertex[[0,2]]+=(left if lateral>0 else right)*lateral
@@ -406,7 +416,7 @@ def authored_road_faces(world,snapshot,path):
             vertices.append(vertex);uv.append([u*width,along])
             distance_from_edge=1.-abs(u*2.-1.)
             alpha=1. if feather<=0 else float(L.smoothstep(0.,feather,distance_from_edge))
-            colors.append([1.,1.,1.,alpha])
+            colors.append([1.,1.,1.,alpha*wear])
         if index<len(stations)-1:
             base=index*(lateral_steps+1);following=base+lateral_steps+1
             for lateral_index in range(lateral_steps):

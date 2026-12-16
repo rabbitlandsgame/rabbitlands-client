@@ -169,6 +169,26 @@ class RoadConformanceTests(unittest.TestCase):
         np.testing.assert_array_equal(out[:,:,[0,2]],original[:,:,[0,2]])
         np.testing.assert_array_equal(actual_uv,uv);np.testing.assert_array_equal(actual_colors,colors)
 
+    def test_end_wear_only_changes_alpha_and_does_not_fade_a_connected_end(self):
+        args=road([[0,0],[4,0],[8,0],[12,0]])
+        for control in args[2]['points']:
+            control['position'][1]=0.  # Stations are measured in 3-D metres.
+        original,uv,base=authored_road_faces(*args)
+        for props,weights in [
+            ({'startFadeMetres':4.},[0.,.5,1.,1.,1.,1.,1.]),
+            ({'endFadeMetres':4.},[1.,1.,1.,1.,1.,.5,0.]),
+            ({'startFadeMetres':4.,'endFadeMetres':4.},[0.,.5,1.,1.,1.,.5,0.]),
+        ]:
+            args[2]['properties']=props
+            faces,coords,colour=authored_road_faces(*args)
+            np.testing.assert_array_equal(faces,original)
+            np.testing.assert_array_equal(coords,uv)
+            np.testing.assert_array_equal(colour[:,:,:3],base[:,:,:3])
+            for station,weight in enumerate(weights):
+                here=np.isclose(coords[:,:,1],2*station)
+                self.assertTrue(here.any())
+                np.testing.assert_allclose(colour[:,:,3][here],base[:,:,3][here]*weight)
+
     def test_straight_and_gently_curved_roads_keep_their_exact_ribbon(self):
         # Saved samples a centimetre apart and a 2 mm backwards blip, as editor bakes write them,
         # on a straight tapering road; and a gentle 1 m-sampled curve. Neither folds or streaks,

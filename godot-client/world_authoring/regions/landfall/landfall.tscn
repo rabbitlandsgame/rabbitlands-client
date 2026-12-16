@@ -2335,11 +2335,13 @@ script = ExtResource("s0_15_tch1l")
 path_id = "landfall--lemon-walk"
 routing_role = "decorative"
 properties = {
+"startFadeMetres": 4.8,
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 2.7795
-point_widths = PackedFloat32Array(0.435, 1.489, 2.11, 2.613, 2.726, 2.899, 3.006, 2.934, 2.733, 2.558, 2.577, 2.777, 2.982, 3.044, 2.999, 2.996, 3.092, 3.17, 3.083, 2.841, 2.624, 2.595, 2.726, 2.848, 2.858, 2.833, 2.912, 3.104, 3.249, 3.195, 2.972, 2.769, 2.722, 2.782, 2.795, 2.714, 2.593, 2.535, 2.553, 2.123, 1.525, 0.458)
+default_width = 2.7885
+point_widths = PackedFloat32Array(1.247, 1.986, 2.449, 2.779, 2.816, 2.925, 3.006, 2.934, 2.733, 2.558, 2.577, 2.777, 2.982, 3.044, 2.999, 2.996, 3.092, 3.17, 3.083, 2.841, 2.624, 2.595, 2.726, 2.848, 2.858, 2.833, 2.912, 3.104, 3.249, 3.195, 2.972, 2.769, 2.722, 2.782, 2.795, 2.714, 2.616, 2.619, 2.715, 2.464, 2.033, 1.312)
 surface = SubResource("s0_Resource_we62f")
 
 [node name="landfall--market-walk" type="Path3D" parent="Roads"]
@@ -2348,11 +2350,13 @@ script = ExtResource("s0_15_tch1l")
 path_id = "landfall--market-walk"
 routing_role = "decorative"
 properties = {
+"startFadeMetres": 4.8,
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 1.961
-point_widths = PackedFloat32Array(0.417, 1.381, 1.961, 2.431, 2.589, 2.61, 2.594, 2.33, 1.738, 1.163, 0.365)
+default_width = 2.304
+point_widths = PackedFloat32Array(1.195, 1.87, 2.304, 2.618, 2.69, 2.692, 2.695, 2.508, 2.042, 1.575, 1.046)
 surface = SubResource("s0_Resource_we62f")
 
 [node name="landfall--bramble-track" type="Path3D" parent="Roads"]
@@ -2361,11 +2365,13 @@ script = ExtResource("s0_15_tch1l")
 path_id = "landfall--bramble-track"
 routing_role = "decorative"
 properties = {
+"startFadeMetres": 4.8,
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 2.777
-point_widths = PackedFloat32Array(0.442, 1.516, 2.148, 2.661, 2.774, 2.95, 3.058, 2.982, 2.777, 2.601, 2.624, 2.83, 3.036, 3.096, 3.05, 3.049, 3.148, 3.146, 2.867, 2.441, 1.763, 1.257, 0.417)
+default_width = 2.83
+point_widths = PackedFloat32Array(1.268, 2.021, 2.492, 2.829, 2.865, 2.977, 3.058, 2.982, 2.777, 2.601, 2.624, 2.83, 3.036, 3.096, 3.05, 3.049, 3.148, 3.175, 2.961, 2.595, 2.045, 1.676, 1.195)
 surface = SubResource("s0_Resource_we62f")
 
 [node name="landfall--burrow-rise" type="Path3D" parent="Roads"]
@@ -2374,11 +2380,12 @@ script = ExtResource("s0_15_tch1l")
 path_id = "landfall--burrow-rise"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
 default_width = 2.44
-point_widths = PackedFloat32Array(2.45, 2.645, 2.697, 2.611, 2.517, 2.511, 2.54, 2.484, 2.319, 2.166, 2.17, 2.332, 2.509, 2.572, 2.537, 2.527, 2.602, 2.676, 2.622, 2.428, 2.233, 2.186, 2.284, 2.396, 2.418, 2.393, 2.44, 2.592, 2.733, 2.722, 2.551, 2.364, 2.297, 2.275, 2.162, 1.948, 1.48, 1.092, 0.374)
+point_widths = PackedFloat32Array(2.45, 2.645, 2.697, 2.611, 2.517, 2.511, 2.54, 2.484, 2.319, 2.166, 2.17, 2.332, 2.509, 2.572, 2.537, 2.527, 2.602, 2.676, 2.622, 2.428, 2.233, 2.186, 2.284, 2.396, 2.418, 2.393, 2.44, 2.592, 2.733, 2.722, 2.551, 2.364, 2.297, 2.298, 2.235, 2.075, 1.72, 1.458, 1.073)
 surface = SubResource("s0_Resource_we62f")
 
 [node name="Rivers" type="Node3D" parent="."]
@@ -2421,7 +2428,7 @@ metadata = {
 "landmarkGroup": "market-terrace"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.9132, 0, 0.26186, 0, 0.95, 0, -0.26186, 0, 0.9132, -140.1, 121.4714, 11.15)
+transform = Transform3D(0.9132, 0, 0.26186, 0, 0.95, 0, -0.26186, 0, 0.9132, -139.85, 121.4714, 11.15)
 
 [node name="Content" parent="AuthoredAssets/landfall-market-terrace-flower-planter-1-02" instance=ExtResource("s0_128_7xox4")]
 metadata/map_asset_id = "sw_isle:kit-flower-planter-1"
@@ -2455,7 +2462,7 @@ metadata = {
 "landmarkGroup": "market-terrace"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.67615, 0, -0.18117, 0, 0.7, 0, 0.18117, 0, -0.67615, -141.2, 121.4774, 11.5)
+transform = Transform3D(-0.67615, 0, -0.18117, 0, 0.7, 0, 0.18117, 0, -0.67615, -140.95, 121.4774, 11.5)
 
 [node name="Content" parent="AuthoredAssets/landfall-market-terrace-harbour-banner-2-04" instance=ExtResource("s0_125_r22dp")]
 metadata/map_asset_id = "sw_isle:kit-harbour-banner-2"
@@ -4070,7 +4077,7 @@ metadata = {
 "landmarkGroup": "lemon-garden"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.61129, 0, -0.15241, 0, 0.63, 0, 0.15241, 0, 0.61129, -85.26525, 121.46585, 18.62836)
+transform = Transform3D(0.61129, 0, -0.15241, 0, 0.63, 0, 0.15241, 0, 0.61129, -85.01525, 121.46585, 18.37836)
 
 [node name="Content" parent="AuthoredAssets/landfall-lemon-garden-flower-shrub-1-99" instance=ExtResource("s0_34_37d76")]
 metadata/map_asset_id = "sw_isle:kit-flower-shrub-1"
@@ -33412,7 +33419,7 @@ metadata = {
 "townStep": "5-garden-c"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.30628526, 0, -1.0074712, 0, 1.053, 0, 1.0074712, 0, -0.30628526, -117.529, 121.4432, 21.188)
+transform = Transform3D(-0.30628526, 0, -1.0074712, 0, 1.053, 0, 1.0074712, 0, -0.30628526, -117.029, 121.4942, 22.688)
 
 [node name="Content" parent="AuthoredAssets/s0_Flower Meadow 989" instance=ExtResource("s0_60_7ox6l")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
@@ -65094,7 +65101,7 @@ metadata = {
 "qualityRule": "meadow-bushes"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.618216, 0, 0.759348, 0, 0.979183, 0, -0.759348, 0, 0.618216, -231.929, 123.691, -12.3624)
+transform = Transform3D(0.618216, 0, 0.759348, 0, 0.979183, 0, -0.759348, 0, 0.618216, -232.929, 124.14523, -13.1124)
 
 [node name="Content" parent="AuthoredAssets/qp_meadow-bushes_kit-undergrowth-2 41" instance=ExtResource("s0_116_bwulv")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-2"
@@ -65112,7 +65119,7 @@ metadata = {
 "qualityRule": "meadow-bushes"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.278361, 0, 1.40406, 0, 1.43139, 0, -1.40406, 0, 0.278361, -231.786, 123.406, -9.84583)
+transform = Transform3D(0.278361, 0, 1.40406, 0, 1.43139, 0, -1.40406, 0, 0.278361, -231.786, 123.14304, -7.09583)
 
 [node name="Content" parent="AuthoredAssets/qp_meadow-bushes_kit-gorse-bush-1 25" instance=ExtResource("qp_gorse_bush_1_lf")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
@@ -65148,7 +65155,7 @@ metadata = {
 "qualityRule": "meadow-bushes"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.2682, 0, -0.33735, 0, 1.3123, 0, 0.33735, 0, -1.2682, -232.205, 123.53, -8.9194)
+transform = Transform3D(-1.2682, 0, -0.33735, 0, 1.3123, 0, 0.33735, 0, -1.2682, -233.455, 123.71939, -7.4194)
 
 [node name="Content" parent="AuthoredAssets/qp_meadow-bushes_kit-feather-grass-1 56" instance=ExtResource("qp_feather_grass_1_lf")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"

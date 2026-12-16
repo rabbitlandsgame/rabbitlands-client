@@ -244,6 +244,15 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-stone-bench-1.glb" id="trail_ext08"]
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb" id="trail_ext09"]
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb" id="trail_ext10"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb" id="trail_ext11"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-woodcutter-block-1.glb" id="trail_ext12"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-log-2.glb" id="trail_ext13"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb" id="trail_ext14"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-windmill-1.glb" id="trail_ext15"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wheelbarrow-1.glb" id="trail_ext16"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-feed-sacks-1.glb" id="trail_ext17"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/amberwood/assets/prototypes/kit-sawhorse-1.glb" id="trail_ext18"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb" id="trail_ext19"]
 
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
@@ -678,6 +687,14 @@ _data = {
 }
 point_count = 20
 
+[sub_resource type="Curve3D" id="trail_mill_path"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 6.0, 74.469, -246.0, 0, 0, 0, 0, 0, 0, 7.23425, 74.44963, -246.19877, 0, 0, 0, 0, 0, 0, 8.46963, 74.42419, -246.38955, 0, 0, 0, 0, 0, 0, 9.70726, 74.39282, -246.56436, 0, 0, 0, 0, 0, 0, 10.94827, 74.35779, -246.71519, 0, 0, 0, 0, 0, 0, 12.19356, 74.32099, -246.83382, 0, 0, 0, 0, 0, 0, 13.44242, 74.28173, -246.91038, 0, 0, 0, 0, 0, 0, 14.69344, 74.23685, -246.93428, 0, 0, 0, 0, 0, 0, 15.94519, 74.19367, -246.89492, 0, 0, 0, 0, 0, 0, 17.19622, 74.14781, -246.78171, 0, 0, 0, 0, 0, 0, 18.44141, 74.07691, -246.58557, 0, 0, 0, 0, 0, 0, 19.66881, 73.98108, -246.30013, 0, 0, 0, 0, 0, 0, 20.86578, 73.90293, -245.91935, 0, 0, 0, 0, 0, 0, 22.01964, 73.85276, -245.43716, 0, 0, 0, 0, 0, 0, 23.11922, 73.80496, -244.84939, 0, 0, 0, 0, 0, 0, 24.16622, 73.74895, -244.1683, 0, 0, 0, 0, 0, 0, 25.169, 73.69182, -243.41463, 0, 0, 0, 0, 0, 0, 26.13596, 73.60715, -242.60918, 0, 0, 0, 0, 0, 0, 27.07551, 73.53045, -241.77272, 0, 0, 0, 0, 0, 0, 27.99519, 73.46102, -240.92109, 0, 0, 0, 0, 0, 0, 28.90073, 73.39021, -240.0594, 0, 0, 0, 0, 0, 0, 29.7976, 73.3642, -239.19137, 0, 0, 0, 0, 0, 0, 30.6913, 73.30678, -238.32071, 0, 0, 0, 0, 0, 0, 31.58706, 73.26255, -237.45101, 0, 0, 0, 0, 0, 0, 32.48733, 73.20353, -236.58446, 0, 0, 0, 0, 0, 0, 33.39278, 73.13546, -235.72236, 0, 0, 0, 0, 0, 0, 34.30401, 73.06672, -234.86598, 0, 0, 0, 0, 0, 0, 35.22166, 73.01916, -234.01659, 0, 0, 0, 0, 0, 0, 36.14565, 72.9743, -233.17455, 0, 0, 0, 0, 0, 0, 37.0739, 72.91116, -232.3375, 0, 0, 0, 0, 0, 0, 38.00398, 72.82176, -231.50263, 0, 0, 0, 0, 0, 0, 38.93346, 72.74184, -230.6671, 0, 0, 0, 0, 0, 0, 39.85996, 72.64696, -229.82817, 0, 0, 0, 0, 0, 0, 40.78199, 72.55846, -228.98423, 0, 0, 0, 0, 0, 0, 41.69887, 72.5169, -228.13464, 0, 0, 0, 0, 0, 0, 42.60991, 72.48734, -227.2788, 0, 0, 0, 0, 0, 0, 43.51444, 72.45768, -226.41612, 0, 0, 0, 0, 0, 0, 44.41218, 72.40941, -225.54639, 0, 0, 0, 0, 0, 0, 45.30438, 72.35885, -224.67097, 0, 0, 0, 0, 0, 0, 46.19265, 72.32344, -223.79155, 0, 0, 0, 0, 0, 0, 47.0786, 72.28799, -222.90986, 0, 0, 0, 0, 0, 0, 47.96382, 72.32882, -222.02756, 0, 0, 0, 0, 0, 0, 48.84907, 72.35359, -221.14539, 0, 0, 0, 0, 0, 0, 49.73421, 72.34744, -220.26306, 0, 0, 0, 0, 0, 0, 50.61906, 72.34114, -219.38024, 0, 0, 0, 0, 0, 0, 51.50345, 72.38354, -218.49657, 0, 0, 0, 0, 0, 0, 52.38725, 72.44582, -217.61189, 0, 0, 0, 0, 0, 0, 53.27073, 72.47596, -216.72685, 0, 0, 0, 0, 0, 0, 54.15427, 72.44183, -215.84239, 0, 0, 0, 0, 0, 0, 55.03826, 72.36619, -214.95946, 0, 0, 0, 0, 0, 0, 55.92305, 72.30093, -214.07894, 0, 0, 0, 0, 0, 0, 56.80821, 72.28613, -213.19991, 0, 0, 0, 0, 0, 0, 57.69217, 72.2309, -212.31885, 0, 0, 0, 0, 0, 0, 58.57326, 72.16177, -211.43204, 0, 0, 0, 0, 0, 0, 59.44983, 72.05392, -210.53574, 0, 0, 0, 0, 0, 0, 60.3203, 71.9258, -209.62724, 0, 0, 0, 0, 0, 0, 61.18382, 71.85946, -208.7109, 0, 0, 0, 0, 0, 0, 62.03983, 71.91467, -207.79409, 0, 0, 0, 0, 0, 0, 62.88777, 72.00567, -206.88419, 0, 0, 0, 0, 0, 0, 63.72705, 72.11026, -205.98845, 0, 0, 0, 0, 0, 0, 64.55524, 72.19947, -205.10049, 0, 0, 0, 0, 0, 0, 65.36647, 72.22132, -204.18893, 0, 0, 0, 0, 0, 0, 66.15452, 72.1705, -203.21975, 0, 0, 0, 0, 0, 0, 66.91316, 71.96397, -202.15893, 0, 0, 0, 0, 0, 0, 67.63949, 71.63381, -200.98432, 0, 0, 0, 0, 0, 0, 68.36262, 71.10517, -199.78848, 0, 0, 0, 0, 0, 0, 69.1296, 70.68506, -198.72826, 0, 0, 0, 0, 0, 0, 69.98767, 70.49557, -197.96118, 0, 0, 0, 0, 0, 0, 70.98273, 70.40264, -197.63958, 0, 0, 0, 0, 0, 0, 72.1198, 70.43318, -197.75956, 0, 0, 0, 0, 0, 0, 73.35681, 70.53491, -198.13711, 0, 0, 0, 0, 0, 0, 74.64908, 70.632, -198.57822, 0, 0, 0, 0, 0, 0, 75.95193, 70.61821, -198.88888, 0, 0, 0, 0, 0, 0, 77.22729, 70.51829, -198.91696, 0, 0, 0, 0, 0, 0, 78.46408, 70.31934, -198.68096, 0, 0, 0, 0, 0, 0, 79.65809, 70.1138, -198.24284, 0, 0, 0, 0, 0, 0, 80.80509, 69.90773, -197.66457, 0, 0, 0, 0, 0, 0, 81.90111, 69.68449, -197.00704, 0, 0, 0, 0, 0, 0, 82.94759, 69.4561, -196.30405, 0, 0, 0, 0, 0, 0, 83.95175, 69.33206, -195.56096, 0, 0, 0, 0, 0, 0, 84.92106, 69.19325, -194.78183, 0, 0, 0, 0, 0, 0, 85.863, 68.99751, -193.97066, 0, 0, 0, 0, 0, 0, 86.78461, 68.75206, -193.13187, 0, 0, 0, 0, 0, 0, 87.69081, 68.43115, -192.27173, 0, 0, 0, 0, 0, 0, 88.58592, 68.11681, -191.39703, 0, 0, 0, 0, 0, 0, 89.47422, 67.88041, -190.5146, 0, 0, 0, 0, 0, 0, 90.35999, 67.69773, -189.63117, 0, 0, 0, 0, 0, 0, 91.24628, 67.51721, -188.75055, 0, 0, 0, 0, 0, 0, 92.13451, 67.32181, -187.87266, 0, 0, 0, 0, 0, 0, 93.026, 67.09277, -186.99718, 0, 0, 0, 0, 0, 0, 93.92208, 66.81222, -186.12379, 0, 0, 0, 0, 0, 0, 94.82413, 66.56907, -185.25284, 0, 0, 0, 0, 0, 0, 95.73394, 66.35646, -184.38916, 0, 0, 0, 0, 0, 0, 96.65347, 66.14999, -183.53927, 0, 0, 0, 0, 0, 0, 97.58465, 65.99954, -182.70972, 0, 0, 0, 0, 0, 0, 98.52943, 65.91445, -181.907, 0, 0, 0, 0, 0, 0, 99.48941, 65.89177, -181.13084, 0, 0, 0, 0, 0, 0, 100.46555, 65.91818, -180.36946, 0, 0, 0, 0, 0, 0, 101.45876, 65.93466, -179.60991, 0, 0, 0, 0, 0, 0, 102.46995, 65.93282, -178.83925, 0, 0, 0, 0, 0, 0, 103.49556, 65.87073, -178.04413, 0, 0, 0, 0, 0, 0, 104.49274, 65.75009, -177.20751, 0, 0, 0, 0, 0, 0, 105.39815, 65.54763, -176.31049, 0, 0, 0, 0, 0, 0, 106.14826, 65.30778, -175.3341, 0, 0, 0, 0, 0, 0, 106.67988, 65.00744, -174.25954, 0, 0, 0, 0, 0, 0, 106.96933, 64.63588, -173.084, 0, 0, 0, 0, 0, 0, 107.06937, 64.28024, -171.83562, 0, 0, 0, 0, 0, 0, 107.04147, 63.92853, -170.54607, 0, 0, 0, 0, 0, 0, 106.94713, 63.61346, -169.24703, 0, 0, 0, 0, 0, 0, 106.84368, 63.30743, -167.96739, 0, 0, 0, 0, 0, 0, 106.75181, 62.97369, -166.71142, 0, 0, 0, 0, 0, 0, 106.6732, 62.55602, -165.47065, 0, 0, 0, 0, 0, 0, 106.60936, 62.21789, -164.23646, 0, 0, 0, 0, 0, 0, 106.56179, 61.92263, -163.00026, 0, 0, 0, 0, 0, 0, 106.53052, 61.68007, -161.75662, 0, 0, 0, 0, 0, 0, 106.51232, 61.45673, -160.50706, 0, 0, 0, 0, 0, 0, 106.50351, 61.26714, -159.25404, 0, 0, 0, 0, 0, 0, 106.50042, 61.0596, -158.00004, 0, 0, 0, 0, 0, 0, 106.49951, 60.87227, -156.74737, 0, 0, 0, 0, 0, 0, 106.49924, 60.78224, -155.49661, 0, 0, 0, 0, 0, 0, 106.49938, 60.72562, -154.24712, 0, 0, 0, 0, 0, 0, 106.49971, 60.69082, -152.99824, 0, 0, 0, 0, 0, 0, 106.50002, 60.52961, -151.74932, 0, 0, 0, 0, 0, 0, 106.50018, 60.34992, -150.4999, 0, 0, 0, 0, 0, 0, 106.5002, 60.14256, -149.25004, 0, 0, 0, 0, 0, 0, 106.50013, 60.02237, -147.99992, 0, 0, 0, 0, 0, 0, 106.50004, 59.934, -146.7497, 0, 0, 0, 0, 0, 0, 106.49997, 59.88565, -145.49956, 0, 0, 0, 0, 0, 0, 106.49994, 59.81359, -144.24955, 0, 0, 0, 0, 0, 0, 106.49994, 59.72574, -142.99964, 0, 0, 0, 0, 0, 0, 106.49996, 59.61397, -141.7498, 0, 0, 0, 0, 0, 0, 106.5, 59.53198, -140.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 132
+
 [sub_resource type="Curve3D" id="Curve3D_lakehead_outlet"]
 resource_local_to_scene = true
 _data = {
@@ -731,6 +748,20 @@ properties = {
 snapshot_mode = 1
 default_width = 3.871
 point_widths = PackedFloat32Array(4.7, 4.539, 4.379, 4.218, 4.078, 3.94, 3.802, 3.691, 3.655, 3.619, 3.584, 3.551, 3.563, 3.574, 3.586, 3.598, 3.952, 4.462, 5.056, 5.65)
+surface = SubResource("s0_Resource_we62f")
+
+[node name="reedfall--mill-path" type="Path3D" parent="Roads"]
+curve = SubResource("trail_mill_path")
+script = ExtResource("s0_15_tch1l")
+path_id = "reedfall--mill-path"
+routing_role = "decorative"
+properties = {
+"endFadeMetres": 4.8,
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.9265
+point_widths = PackedFloat32Array(2.93, 3.167, 3.224, 3.115, 3.006, 3.006, 3.037, 2.952, 2.742, 2.576, 2.619, 2.835, 3.031, 3.072, 3.023, 3.037, 3.144, 3.202, 3.075, 2.815, 2.626, 2.644, 2.791, 2.89, 2.878, 2.869, 2.99, 3.194, 3.29, 3.167, 2.923, 2.762, 2.767, 2.827, 2.801, 2.708, 2.708, 2.892, 3.148, 3.27, 3.18, 3.01, 2.931, 2.953, 2.937, 2.792, 2.617, 2.599, 2.791, 3.037, 3.147, 3.097, 3.034, 3.07, 3.139, 3.079, 2.857, 2.63, 2.589, 2.74, 2.914, 2.967, 2.939, 2.98, 3.134, 3.261, 3.198, 2.958, 2.734, 2.686, 2.774, 2.833, 2.791, 2.756, 2.87, 3.108, 3.28, 3.239, 3.041, 2.881, 2.86, 2.89, 2.827, 2.68, 2.614, 2.753, 3.016, 3.194, 3.177, 3.061, 3.012, 3.054, 3.051, 2.894, 2.665, 2.564, 2.685, 2.907, 3.037, 3.026, 3.0, 3.077, 3.201, 3.198, 2.999, 2.74, 2.626, 2.705, 2.835, 2.87, 2.833, 2.875, 3.06, 3.256, 3.274, 3.087, 2.864, 2.777, 2.818, 2.836, 2.751, 2.664, 2.737, 2.977, 3.205, 3.244, 3.068, 2.823, 2.682, 2.302, 1.85, 1.169)
 surface = SubResource("s0_Resource_we62f")
 
 [node name="Rivers" type="Node3D" parent="."]
@@ -3124,6 +3155,805 @@ transform = Transform3D(0.09761, -0.03557, -0.48909, -0.06159, 0.49384, -0.0482,
 [node name="Content" parent="AuthoredAssets/reedfall-lakehead-turn-tussock-grass-1-140" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
 metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="reedfall-mill-race-trail-lantern-post-1-141" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-trail-lantern-post-1-141"
+node_name = "Authored_reedfall_mill_race_trail_lantern_post_1_141"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.39892, 0, 0.8179, 0, 0.91, 0, -0.8179, 0, 0.39892, 13.25, 74.30743, -242.75)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-trail-lantern-post-1-141" instance=ExtResource("trail_ext11")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="reedfall-mill-race-alder-tree-1-142" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-alder-tree-1-142"
+node_name = "Authored_reedfall_mill_race_alder_tree_1_142"
+catalog_asset_id = "lf_biomes:kit-alder-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.01885, 0, -1.07984, 0, 1.08, 0, 1.07984, 0, -0.01885, 24.0, 73.62414, -240.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-alder-tree-1-142" instance=ExtResource("lv_alder_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-alder-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+
+[node name="reedfall-mill-race-mossy-boulder-1-143" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-mossy-boulder-1-143"
+node_name = "Authored_reedfall_mill_race_mossy_boulder_1_143"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.60425, 0, 0.58351, 0, 0.84, 0, -0.58351, 0, -0.60425, 48.0, 72.38457, -215.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-mossy-boulder-1-143" instance=ExtResource("trail_ext02")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-1.glb"
+
+[node name="reedfall-mill-race-woodcutter-block-1-144" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-woodcutter-block-1-144"
+node_name = "Authored_reedfall_mill_race_woodcutter_block_1_144"
+catalog_asset_id = "lf_biomes:kit-woodcutter-block-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-woodcutter-block-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46353, 0, -0.77145, 0, 0.9, 0, 0.77145, 0, 0.46353, 77.0, 68.92966, -193.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-woodcutter-block-1-144" instance=ExtResource("trail_ext12")]
+metadata/map_asset_id = "lf_biomes:kit-woodcutter-block-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-woodcutter-block-1.glb"
+
+[node name="reedfall-mill-race-alder-tree-1-145" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-alder-tree-1-145"
+node_name = "Authored_reedfall_mill_race_alder_tree_1_145"
+catalog_asset_id = "lf_biomes:kit-alder-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.18315, 0, 0.62909, 0, 1.34, 0, -0.62909, 0, 1.18315, 79.0, 68.11221, -191.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-alder-tree-1-145" instance=ExtResource("lv_alder_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-alder-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+
+[node name="reedfall-mill-race-mossy-log-2-146" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-mossy-log-2-146"
+node_name = "Authored_reedfall_mill_race_mossy_log_2_146"
+catalog_asset_id = "lf_biomes:kit-mossy-log-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-log-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.73716, 0, 0.44293, 0, 0.86, 0, -0.44293, 0, 0.73716, 80.0, 68.82228, -193.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-mossy-log-2-146" instance=ExtResource("trail_ext13")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-log-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-log-2.glb"
+
+[node name="reedfall-mill-race-shrine-cairn-1-147" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-shrine-cairn-1-147"
+node_name = "Authored_reedfall_mill_race_shrine_cairn_1_147"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.771, 0, 0.52005, 0, 0.93, 0, -0.52005, 0, 0.771, 110.0, 64.29954, -172.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-shrine-cairn-1-147" instance=ExtResource("trail_ext14")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-1.glb"
+
+[node name="reedfall-mill-race-alder-tree-1-148" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-alder-tree-1-148"
+node_name = "Authored_reedfall_mill_race_alder_tree_1_148"
+catalog_asset_id = "lf_biomes:kit-alder-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.07344, 0, 0.18928, 0, 1.09, 0, -0.18928, 0, 1.07344, 112.0, 60.21462, -153.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-alder-tree-1-148" instance=ExtResource("lv_alder_tree_1")]
+metadata/map_asset_id = "lf_biomes:kit-alder-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-alder-tree-1.glb"
+
+[node name="reedfall-mill-race-windmill-1-149" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-windmill-1-149"
+node_name = "Authored_reedfall_mill_race_windmill_1_149"
+catalog_asset_id = "tollholms:kit-windmill-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-windmill-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4818, 0, 0.68809, 0, 0.84, 0, -0.68809, 0, 0.4818, 98.0, 60.99823, -151.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-windmill-1-149" instance=ExtResource("trail_ext15")]
+metadata/map_asset_id = "tollholms:kit-windmill-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-windmill-1.glb"
+
+[node name="reedfall-mill-race-wheelbarrow-1-150" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-wheelbarrow-1-150"
+node_name = "Authored_reedfall_mill_race_wheelbarrow_1_150"
+catalog_asset_id = "lf_biomes:kit-wheelbarrow-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wheelbarrow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.78475, 0, 0.57015, 0, 0.97, 0, -0.57015, 0, 0.78475, 100.0, 60.36377, -144.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-wheelbarrow-1-150" instance=ExtResource("trail_ext16")]
+metadata/map_asset_id = "lf_biomes:kit-wheelbarrow-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wheelbarrow-1.glb"
+
+[node name="reedfall-mill-race-feed-sacks-1-151" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-feed-sacks-1-151"
+node_name = "Authored_reedfall_mill_race_feed_sacks_1_151"
+catalog_asset_id = "tollholms:kit-feed-sacks-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-feed-sacks-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.56171, 0, 0.89893, 0, 1.06, 0, -0.89893, 0, -0.56171, 100.0, 60.32468, -146.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-feed-sacks-1-151" instance=ExtResource("trail_ext17")]
+metadata/map_asset_id = "tollholms:kit-feed-sacks-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-feed-sacks-1.glb"
+
+[node name="reedfall-mill-race-sawhorse-1-152" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-sawhorse-1-152"
+node_name = "Authored_reedfall_mill_race_sawhorse_1_152"
+catalog_asset_id = "amberwood:kit-sawhorse-1"
+scene_path = "res://world_authoring/regions/amberwood/assets/prototypes/kit-sawhorse-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.58488, 0, 0.74861, 0, 0.95, 0, -0.74861, 0, 0.58488, 103.0, 59.96083, -145.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-sawhorse-1-152" instance=ExtResource("trail_ext18")]
+metadata/map_asset_id = "amberwood:kit-sawhorse-1"
+metadata/map_asset_scene = "res://world_authoring/regions/amberwood/assets/prototypes/kit-sawhorse-1.glb"
+
+[node name="reedfall-mill-race-trail-lantern-post-1-153" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-trail-lantern-post-1-153"
+node_name = "Authored_reedfall_mill_race_trail_lantern_post_1_153"
+catalog_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.00932, 0, 0.28942, 0, 1.05, 0, -0.28942, 0, 1.00932, 109.5, 59.47298, -143.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-trail-lantern-post-1-153" instance=ExtResource("trail_ext11")]
+metadata/map_asset_id = "lf_biomes:kit-trail-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-trail-lantern-post-1.glb"
+
+[node name="reedfall-mill-race-mossy-boulder-2-154" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-race-mossy-boulder-2-154"
+node_name = "Authored_reedfall_mill_race_mossy_boulder_2_154"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "mill-race"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.1002, 0, 0.71299, 0, 0.72, 0, -0.71299, 0, -0.1002, 111.0, 59.34915, -140.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-race-mossy-boulder-2-154" instance=ExtResource("trail_ext01")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-155" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-155"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_155"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77812, 0.05415, -0.00155, -0.05415, 0.77684, -0.04466, -0.00155, 0.04466, 0.77872, 25.5, 73.60278, -240.25)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-155" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-156" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-156"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_156"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58297, 0.03913, 0.23561, 0.0371, 0.62878, -0.01263, -0.23594, 0.00219, -0.58415, 24.02, 73.75473, -241.62)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-156" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-157" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-157"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_157"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26141, 0.02982, -0.40147, 0.00059, 0.47871, 0.03517, 0.40257, 0.01865, -0.26074, 26.37, 73.53967, -239.86)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-157" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-158" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-158"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_158"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.3587, 0.02827, -0.34718, -0.03414, 0.4988, 0.00535, 0.34665, 0.01987, 0.35978, 23.25, 73.80301, -241.01)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-158" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-159" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-159"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_159"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.56852, -0.05133, 0.53155, -0.05861, 0.7777, 0.01242, -0.5308, -0.03089, -0.5707, 46.75, 72.33626, -215.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-159" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-160" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-160"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_160"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46918, -0.02382, -0.34015, -0.00246, 0.5788, -0.03715, 0.34098, -0.02861, -0.46831, 46.67044, 72.28911, -216.03102)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-160" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-161" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-161"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_161"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26527, -0.04362, -0.56976, 0.02815, 0.6284, -0.035, 0.57073, -0.01072, 0.26655, 45.81471, 72.28602, -214.71735)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-161" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-gorse-bush-1-162" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-gorse-bush-1-162"
+node_name = "Authored_reedfall_mill_flowers_gorse_bush_1_162"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46554, -0.01728, 0.11563, 0.01098, 0.47909, 0.0274, -0.1164, -0.02393, 0.46506, 47.4558, 72.27797, -216.819)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-gorse-bush-1-162" instance=ExtResource("trail_ext19")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-163" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-163"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_163"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02548, -0.03897, 0.49783, -0.0177, 0.49823, 0.03809, -0.49904, -0.01568, -0.02677, 46.98156, 72.41177, -213.48103)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-163" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-164" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-164"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_164"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.0505, 0.03498, -0.77758, -0.17208, 0.76043, 0.02304, 0.7591, 0.17005, 0.05695, 77.5, 68.77593, -191.75)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-164" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-gorse-bush-1-165" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-gorse-bush-1-165"
+node_name = "Authored_reedfall_mill_flowers_gorse_bush_1_165"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57516, 0.01748, -0.07266, -0.03351, 0.56435, -0.12954, 0.0668, 0.13266, 0.56066, 76.67797, 68.84026, -191.85048)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-gorse-bush-1-165" instance=ExtResource("trail_ext19")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-166" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-166"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_166"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20178, 0.05481, 0.59429, 0.15915, 0.59968, -0.10935, -0.5752, 0.18516, 0.17822, 77.57708, 68.39011, -190.28392)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-166" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-167" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-167"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_167"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41717, 0.02947, 0.23559, 0.08491, 0.46331, 0.09239, -0.22173, 0.12197, -0.40787, 76.03494, 69.09906, -192.75834)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-167" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-168" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-168"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_168"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.3238, 0.03272, -0.37958, -0.07242, 0.48378, 0.10348, 0.37404, 0.122, -0.30856, 79.74373, 68.77439, -192.22365)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-168" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-169" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-169"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_169"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.48229, -0.06394, 0.60968, 0.20499, 0.74791, -0.08373, -0.57773, 0.21199, 0.47925, 109.0, 64.16101, -171.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-169" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-170" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-170"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_170"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37635, -0.04881, 0.43861, 0.08239, 0.55854, 0.13285, -0.43356, 0.14851, -0.35549, 108.96514, 63.946, -170.16816)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-170" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-171" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-171"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_171"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.54331, -0.0641, -0.31242, -0.14755, 0.59765, 0.13397, 0.28275, 0.18871, -0.53042, 110.96149, 64.38794, -171.11926)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-171" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-172" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-172"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_172"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49024, -0.0668, 0.07214, 0.08718, 0.46498, -0.16184, -0.04546, 0.17126, 0.46755, 109.52621, 65.01602, -173.42503)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-172" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-173" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-173"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_173"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.77148, 0.04417, -0.10615, 0.0327, 0.7747, 0.0847, 0.11022, 0.07933, -0.76809, 111.0, 60.43175, -154.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-173" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-gorse-bush-1-174" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-gorse-bush-1-174"
+node_name = "Authored_reedfall_mill_flowers_gorse_bush_1_174"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.03183, 0.03123, -0.57828, -0.05471, 0.5764, 0.03414, 0.57654, 0.05642, -0.02869, 112.06018, 60.41215, -154.28177)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-gorse-bush-1-174" instance=ExtResource("trail_ext19")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-175" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-175"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_175"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.61005, 0.0315, -0.15408, -0.04908, 0.62454, -0.06664, 0.14942, 0.07653, 0.60722, 111.33475, 60.54446, -155.17164)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-175" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-176" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-176"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_176"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20343, 0.02444, 0.43407, 0.02233, 0.47802, -0.03738, -0.43419, 0.03603, 0.20145, 112.86193, 60.19264, -152.21095)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-176" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-177" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-177"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_177"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40365, 0.02129, 0.2943, 0.04027, 0.49801, 0.01921, -0.29231, 0.03921, -0.40375, 109.68515, 60.57845, -154.76076)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-177" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-178" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-178"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_178"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63243, 0.08874, -0.44783, -0.11376, 0.77162, -0.00775, 0.44214, 0.0716, 0.63858, 102.0, 60.20111, -147.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-178" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-179" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-179"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_179"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4183, 0.05297, 0.39827, 0.02359, 0.57071, -0.10069, -0.40108, 0.08882, 0.40945, 102.39525, 60.32146, -148.00766)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-179" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-180" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-180"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_180"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.33914, 0.0534, 0.52824, 0.09356, 0.62301, -0.00292, -0.52262, 0.07687, -0.3433, 100.9023, 60.39619, -147.52902)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-180" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-gorse-bush-1-181" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-gorse-bush-1-181"
+node_name = "Authored_reedfall_mill_flowers_gorse_bush_1_181"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44384, 0.05238, -0.17511, 0.02202, 0.47184, 0.08534, 0.18145, 0.07088, -0.43869, 103.50178, 60.23361, -148.12302)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-gorse-bush-1-181" instance=ExtResource("trail_ext19")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-182" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-182"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_182"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09398, 0.05408, -0.4881, -0.02631, 0.4968, 0.04997, 0.49038, 0.0163, 0.09622, 101.02682, 60.28737, -145.83358)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-182" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-183" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-183"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_183"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16203, 0.04121, 0.76187, 0.00545, 0.7789, -0.04098, -0.76297, -0.00319, -0.16209, 110.75, 59.40618, -141.0)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-183" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+
+[node name="reedfall-mill-flowers-gorse-bush-1-184" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-gorse-bush-1-184"
+node_name = "Authored_reedfall_mill_flowers_gorse_bush_1_184"
+catalog_asset_id = "lf_biomes:kit-gorse-bush-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57929, 0.02698, -0.00994, 0.02685, 0.57932, 0.00788, 0.01029, 0.00741, -0.57986, 110.07418, 59.44196, -141.56077)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-gorse-bush-1-184" instance=ExtResource("trail_ext19")]
+metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-gorse-bush-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-3-185" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-3-185"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_3_185"
+catalog_asset_id = "sw_isle:kit-flower-meadow-3"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.10944, 0.0077, -0.62037, -0.00623, 0.62991, 0.00891, 0.62039, 0.00768, -0.10934, 110.04211, 59.42137, -140.00819)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-3-185" instance=ExtResource("s0_58_sg4cx")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="reedfall-mill-flowers-feather-grass-1-186" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-feather-grass-1-186"
+node_name = "Authored_reedfall_mill_flowers_feather_grass_1_186"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44651, 0.03891, -0.17179, -0.03954, 0.47834, 0.00558, 0.17165, 0.00896, 0.44817, 110.14857, 59.45459, -142.6708)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-feather-grass-1-186" instance=ExtResource("mq_5")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="reedfall-mill-flowers-flower-meadow-1-187" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "reedfall-mill-flowers-flower-meadow-1-187"
+node_name = "Authored_reedfall_mill_flowers_flower_meadow_1_187"
+catalog_asset_id = "sw_isle:kit-flower-meadow-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "mill-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26305, 0.06182, 0.42069, -0.03075, 0.49616, -0.05369, -0.4241, 0.00238, 0.26483, 111.98404, 59.29358, -139.84273)
+
+[node name="Content" parent="AuthoredAssets/reedfall-mill-flowers-flower-meadow-1-187" instance=ExtResource("s0_60_7ox6l")]
+metadata/map_asset_id = "sw_isle:kit-flower-meadow-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-1.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 
@@ -18308,7 +19138,7 @@ metadata = {
 "biomeRule": "tussock"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.562614, 0, 0.936389, 0, 1.09241, 0, -0.936389, 0, 0.562614, 26.362, 73.5310, -244.267)
+transform = Transform3D(0.562614, 0, 0.936389, 0, 1.09241, 0, -0.936389, 0, 0.562614, 27.112, 73.53041, -244.767)
 
 [node name="Content" parent="AuthoredAssets/lv_reedfall_Tussock Grass 1 86" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -21720,7 +22550,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.064266, 0, -0.181616, 0, 1.079651, 0, 0.181616, 0, 1.064266, 50.260696, 72.292447, -218.476846)
+transform = Transform3D(1.064266, 0, -0.181616, 0, 1.079651, 0, 0.181616, 0, 1.064266, 49.2607, 72.3258, -217.72685)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-tussock-grass-1 12" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -21846,7 +22676,7 @@ metadata = {
 "qualityRule": "gap-tree"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.925919, 0, -0.612625, 0, 1.110241, 0, 0.612625, 0, 0.925919, 66.849617, 71.704159, -200.902629)
+transform = Transform3D(0.925919, 0, -0.612625, 0, 1.110241, 0, 0.612625, 0, 0.925919, 65.34962, 71.84921, -200.65263)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-tree_kit-flower-meadow-2 10" instance=ExtResource("s0_30_le438")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-2"
@@ -22062,7 +22892,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.899108, 0, -0.528848, 0, 1.043109, 0, 0.528848, 0, 0.899108, 90.231615, 67.784349, -190.191017)
+transform = Transform3D(0.899108, 0, -0.528848, 0, 1.043109, 0, 0.528848, 0, 0.899108, 91.23161, 68.20371, -191.69101)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-flower-meadow-2 13" instance=ExtResource("s0_30_le438")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-2"
@@ -22080,7 +22910,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.950761, 0, -0.48545, 0, 1.067524, 0, 0.48545, 0, -0.950761, 90.492031, 67.203443, -187.885623)
+transform = Transform3D(-0.950761, 0, -0.48545, 0, 1.067524, 0, 0.48545, 0, -0.950761, 89.99203, 66.95697, -186.88562)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-flower-meadow-2 14" instance=ExtResource("s0_30_le438")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-2"
@@ -22098,7 +22928,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.397915, 0, 1.205106, 0, 1.269101, 0, -1.205106, 0, -0.397915, 88.746911, 67.962001, -191.06106)
+transform = Transform3D(-0.397915, 0, 1.205106, 0, 1.269101, 0, -1.205106, 0, -0.397915, 87.49691, 67.68098, -189.56107)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-flower-meadow-2 15" instance=ExtResource("s0_30_le438")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-2"
@@ -24762,7 +25592,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.292428, 0, -0.248035, 0, 1.316014, 0, 0.248035, 0, 1.292428, -45.269926, 48.038893, 42.101003)
+transform = Transform3D(1.292428, 0, -0.248035, 0, 1.316014, 0, 0.248035, 0, 1.292428, -46.76992, 48.0675, 43.851)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-5 13" instance=ExtResource("s0_113_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-5"
@@ -29280,7 +30110,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.134193, 0, 1.247788, 0, 1.254983, 0, -1.247788, 0, 0.134193, 37.973711, 72.730441, -230.827091)
+transform = Transform3D(0.134193, 0, 1.247788, 0, 1.254983, 0, -1.247788, 0, 0.134193, 36.72371, 72.73571, -229.32709)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-1 36" instance=ExtResource("s0_114_cses0")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-1"
@@ -30180,7 +31010,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.845986, 0, 1.355498, 0, 1.597832, 0, -1.355498, 0, 0.845986, 80.066097, 69.982991, -198.066604)
+transform = Transform3D(0.845986, 0, 1.355498, 0, 1.597832, 0, -1.355498, 0, 0.845986, 81.06609, 70.34868, -200.0666)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-feather-grass-2 11" instance=ExtResource("mq_4")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"

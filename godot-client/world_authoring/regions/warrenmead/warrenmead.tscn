@@ -1068,11 +1068,13 @@ script = ExtResource("s0_15_tch1l")
 path_id = "warrenmead--warren-trace"
 routing_role = "decorative"
 properties = {
+"startFadeMetres": 4.8,
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 3.401
-point_widths = PackedFloat32Array(0.51, 1.747, 2.476, 3.067, 3.197, 3.401, 3.525, 3.437, 3.2, 2.998, 3.024, 3.262, 3.5, 3.568, 3.515, 3.514, 3.629, 3.717, 3.608, 3.32, 3.071, 3.046, 3.203, 3.342, 3.349, 3.322, 3.423, 3.651, 3.813, 3.735, 3.468, 3.238, 3.194, 3.265, 3.273, 3.175, 3.119, 3.264, 3.557, 3.774, 3.751, 3.563, 3.417, 3.411, 3.432, 3.324, 3.111, 2.993, 3.119, 3.407, 3.622, 3.636, 3.545, 3.528, 3.611, 3.634, 3.462, 3.172, 2.996, 3.067, 3.283, 3.429, 3.43, 3.413, 3.522, 3.623, 3.467, 3.064, 2.194, 1.487, 0.472)
+default_width = 3.407
+point_widths = PackedFloat32Array(1.462, 2.329, 2.872, 3.261, 3.302, 3.431, 3.525, 3.437, 3.2, 2.998, 3.024, 3.262, 3.5, 3.568, 3.515, 3.514, 3.629, 3.717, 3.608, 3.32, 3.071, 3.046, 3.203, 3.342, 3.349, 3.322, 3.423, 3.651, 3.813, 3.735, 3.468, 3.238, 3.194, 3.265, 3.273, 3.175, 3.119, 3.264, 3.557, 3.774, 3.751, 3.563, 3.417, 3.411, 3.432, 3.324, 3.111, 2.993, 3.119, 3.407, 3.622, 3.636, 3.545, 3.528, 3.611, 3.634, 3.462, 3.172, 2.996, 3.067, 3.283, 3.429, 3.43, 3.413, 3.522, 3.656, 3.581, 3.258, 2.545, 1.981, 1.352)
 surface = SubResource("trail_earth")
 
 [node name="warrenmead--hollow-fork" type="Path3D" parent="Roads"]
@@ -1094,11 +1096,12 @@ script = ExtResource("s0_15_tch1l")
 path_id = "warrenmead--warren-spur"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
 default_width = 2.33
-point_widths = PackedFloat32Array(2.33, 2.517, 2.564, 2.479, 2.392, 2.389, 2.415, 2.352, 2.188, 2.052, 2.076, 2.243, 2.403, 2.444, 2.407, 2.411, 2.492, 2.548, 2.462, 2.26, 2.097, 2.093, 2.205, 2.294, 2.293, 2.278, 2.358, 2.517, 2.616, 2.544, 2.355, 2.208, 2.193, 2.243, 2.238, 2.166, 2.142, 2.26, 2.465, 2.594, 2.555, 2.365, 2.141, 1.989, 1.556, 1.075, 0.316)
+point_widths = PackedFloat32Array(2.33, 2.517, 2.564, 2.479, 2.392, 2.389, 2.415, 2.352, 2.188, 2.052, 2.076, 2.243, 2.403, 2.444, 2.407, 2.411, 2.492, 2.548, 2.462, 2.26, 2.097, 2.093, 2.205, 2.294, 2.293, 2.278, 2.358, 2.517, 2.616, 2.544, 2.355, 2.208, 2.193, 2.243, 2.238, 2.166, 2.142, 2.26, 2.465, 2.594, 2.555, 2.385, 2.21, 2.113, 1.804, 1.432, 0.907)
 surface = SubResource("trail_earth")
 
 [node name="warrenmead--burrow-run" type="Path3D" parent="Roads"]
@@ -1107,11 +1110,12 @@ script = ExtResource("s0_15_tch1l")
 path_id = "warrenmead--burrow-run"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
 default_width = 2.45
-point_widths = PackedFloat32Array(2.45, 2.647, 2.696, 2.607, 2.515, 2.512, 2.54, 2.474, 2.302, 2.158, 2.182, 2.357, 2.526, 2.571, 2.531, 2.534, 2.619, 2.679, 2.591, 2.38, 2.207, 2.199, 2.316, 2.411, 2.411, 2.395, 2.477, 2.644, 2.75, 2.679, 2.481, 2.324, 2.305, 2.357, 2.354, 2.28, 2.251, 2.371, 2.586, 2.727, 2.69, 2.55, 2.457, 2.462, 2.469, 2.377, 2.223, 2.158, 2.273, 2.484, 2.62, 2.611, 2.547, 2.548, 2.611, 2.609, 2.463, 2.255, 2.155, 2.234, 2.391, 2.478, 2.466, 2.465, 2.563, 2.697, 2.718, 2.566, 2.352, 2.243, 2.282, 2.358, 2.357, 2.308, 2.338, 2.502, 2.693, 2.748, 2.629, 2.462, 2.387, 2.407, 2.404, 2.306, 2.197, 2.219, 2.402, 2.609, 2.683, 2.614, 2.529, 2.529, 2.565, 2.511, 2.338, 2.172, 2.165, 2.319, 2.489, 2.546, 2.515, 2.521, 2.614, 2.695, 2.631, 2.427, 2.238, 2.203, 2.301, 2.392, 2.391, 2.367, 2.441, 2.615, 2.747, 2.706, 2.524, 2.36, 2.325, 2.367, 2.361, 2.276, 2.227, 2.273, 2.329, 2.296, 1.787, 1.226, 0.372)
+point_widths = PackedFloat32Array(2.45, 2.647, 2.696, 2.607, 2.515, 2.512, 2.54, 2.474, 2.302, 2.158, 2.182, 2.357, 2.526, 2.571, 2.531, 2.534, 2.619, 2.679, 2.591, 2.38, 2.207, 2.199, 2.316, 2.411, 2.411, 2.395, 2.477, 2.644, 2.75, 2.679, 2.481, 2.324, 2.305, 2.357, 2.354, 2.28, 2.251, 2.371, 2.586, 2.727, 2.69, 2.55, 2.457, 2.462, 2.469, 2.377, 2.223, 2.158, 2.273, 2.484, 2.62, 2.611, 2.547, 2.548, 2.611, 2.609, 2.463, 2.255, 2.155, 2.234, 2.391, 2.478, 2.466, 2.465, 2.563, 2.697, 2.718, 2.566, 2.352, 2.243, 2.282, 2.358, 2.357, 2.308, 2.338, 2.502, 2.693, 2.748, 2.629, 2.462, 2.387, 2.407, 2.404, 2.306, 2.197, 2.219, 2.402, 2.609, 2.683, 2.614, 2.529, 2.529, 2.565, 2.511, 2.338, 2.172, 2.165, 2.319, 2.489, 2.546, 2.515, 2.521, 2.614, 2.695, 2.631, 2.427, 2.238, 2.203, 2.301, 2.392, 2.391, 2.367, 2.441, 2.615, 2.747, 2.706, 2.524, 2.36, 2.325, 2.367, 2.361, 2.276, 2.227, 2.292, 2.405, 2.439, 2.072, 1.633, 1.067)
 surface = SubResource("trail_earth")
 
 [node name="warrenmead--pine-knoll-climb" type="Path3D" parent="Roads"]
@@ -1120,11 +1124,12 @@ script = ExtResource("s0_15_tch1l")
 path_id = "warrenmead--pine-knoll-climb"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 2.171
-point_widths = PackedFloat32Array(2.17, 2.345, 2.388, 2.307, 2.226, 2.226, 2.249, 2.187, 2.031, 1.908, 1.939, 2.099, 2.244, 2.275, 2.239, 2.249, 2.328, 2.372, 2.279, 2.086, 1.946, 1.957, 2.066, 2.14, 2.132, 2.125, 2.213, 2.364, 2.437, 2.347, 2.167, 2.046, 2.049, 2.093, 2.075, 2.006, 2.004, 2.139, 2.329, 2.422, 2.357, 2.231, 2.171, 2.187, 2.176, 2.07, 1.94, 1.924, 2.063, 2.247, 2.331, 2.295, 2.247, 2.223, 2.133, 1.946, 1.41, 0.931, 0.287)
+default_width = 2.176
+point_widths = PackedFloat32Array(2.17, 2.345, 2.388, 2.307, 2.226, 2.226, 2.249, 2.187, 2.031, 1.908, 1.939, 2.099, 2.244, 2.275, 2.239, 2.249, 2.328, 2.372, 2.279, 2.086, 1.946, 1.957, 2.066, 2.14, 2.132, 2.125, 2.213, 2.364, 2.437, 2.347, 2.167, 2.046, 2.049, 2.093, 2.075, 2.006, 2.004, 2.139, 2.329, 2.422, 2.357, 2.231, 2.171, 2.187, 2.176, 2.07, 1.94, 1.924, 2.063, 2.247, 2.331, 2.295, 2.247, 2.241, 2.201, 2.065, 1.632, 1.239, 0.824)
 surface = SubResource("trail_earth")
 
 [node name="Rivers" type="Node3D" parent="."]
@@ -2884,7 +2889,7 @@ metadata = {
 "landmarkGroup": "pine-ridge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.65283, 0, -0.15072, 0, 0.67, 0, 0.15072, 0, 0.65283, 235.0, 155.55667, 91.0)
+transform = Transform3D(0.44821, 0, -0.10348, 0, 0.46, 0, 0.10348, 0, 0.44821, 236.2, 156.26984, 90.2)
 
 [node name="Content" parent="AuthoredAssets/warrenmead-pine-ridge-mossy-boulder-2-103" instance=ExtResource("trail_ext14")]
 metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-2"
@@ -2935,7 +2940,7 @@ metadata = {
 "landmarkGroup": "pine-ridge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.27579, 0, -1.10614, 0, 1.14, 0, 1.10614, 0, -0.27579, 237.0, 166.55251, 58.0)
+transform = Transform3D(-0.20805, 0, -0.83445, 0, 0.86, 0, 0.83445, 0, -0.20805, 237.0, 166.66347, 58.0)
 
 [node name="Content" parent="AuthoredAssets/warrenmead-pine-ridge-mountain-pine-tree-1-106" instance=ExtResource("trail_ext15")]
 metadata/map_asset_id = "lf_biomes:kit-mountain-pine-tree-1"
@@ -4550,7 +4555,7 @@ metadata = {
 "landmarkGroup": "knoll-thicket"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.38695, -0.13318, 0.41101, 0.24977, 0.51917, -0.06692, -0.35254, 0.22164, 0.40372, 236.39525, 156.55468, 89.99234)
+transform = Transform3D(0.38655, -0.13462, 0.41093, 0.2504, 0.51904, -0.06551, -0.35253, 0.22107, 0.40404, 236.64525, 156.72469, 89.74234)
 
 [node name="Content" parent="AuthoredAssets/warrenmead-knoll-thicket-feather-grass-1-201" instance=ExtResource("lv_feather_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
@@ -4567,7 +4572,7 @@ metadata = {
 "landmarkGroup": "knoll-thicket"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.35701, -0.14013, 0.49981, 0.11874, 0.56848, 0.2442, -0.50532, 0.23259, -0.29573, 234.9023, 156.17972, 89.97098)
+transform = Transform3D(-0.35722, -0.1345, 0.5012, 0.12556, 0.56799, 0.24191, -0.50352, 0.23705, -0.29526, 234.9023, 155.9715, 90.47098)
 
 [node name="Content" parent="AuthoredAssets/warrenmead-knoll-thicket-juniper-shrub-1-202" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -23011,7 +23016,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.992912, 0, 0.191766, 0, 1.01126, 0, -0.191766, 0, 0.992912, -27.283, 136.3577, 69.469)
+transform = Transform3D(0.992912, 0, 0.191766, 0, 1.01126, 0, -0.191766, 0, 0.992912, -26.783, 136.75888, 70.219)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 2 73" instance=ExtResource("lv_feather_grass_2")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
@@ -23030,7 +23035,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.897439, 0, 0.0533823, 0, 0.899025, 0, -0.0533823, 0, 0.897439, -23.849, 135.9566, 65.640)
+transform = Transform3D(0.897439, 0, 0.0533823, 0, 0.899025, 0, -0.0533823, 0, 0.897439, -24.849, 135.41265, 64.14)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 2 74" instance=ExtResource("lv_feather_grass_2")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
@@ -23201,7 +23206,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.11205, 0, 0.343794, 0, 1.16398, 0, -0.343794, 0, -1.11205, 21.695, 138.6649, 65.178)
+transform = Transform3D(-1.11205, 0, 0.343794, 0, 1.16398, 0, -0.343794, 0, -1.11205, 21.695, 138.3986, 63.928)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 1 67" instance=ExtResource("lv_feather_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
@@ -25481,7 +25486,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.02593, 0, -0.180377, 0, 1.04167, 0, 0.180377, 0, 1.02593, 196.886, 146.4614, 119.521)
+transform = Transform3D(1.02593, 0, -0.180377, 0, 1.04167, 0, 0.180377, 0, 1.02593, 197.886, 146.62279, 118.521)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 2 148" instance=ExtResource("lv_feather_grass_2")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
@@ -25652,7 +25657,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.290351, 0, -1.15381, 0, 1.18979, 0, 1.15381, 0, 0.290351, 14.243, 133.3652, 32.919)
+transform = Transform3D(0.290351, 0, -1.15381, 0, 1.18979, 0, 1.15381, 0, 0.290351, 15.243, 133.54868, 33.919)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 1 121" instance=ExtResource("lv_feather_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
@@ -26469,7 +26474,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.646235, 0, -0.822019, 0, 1.04563, 0, 0.822019, 0, 0.646235, 192.189, 146.4447, 114.417)
+transform = Transform3D(0.646235, 0, -0.822019, 0, 1.04563, 0, 0.822019, 0, 0.646235, 192.689, 146.53379, 113.667)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 2 173" instance=ExtResource("lv_feather_grass_2")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
@@ -30022,7 +30027,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.854679, 0, -0.162916, 0, 0.870068, 0, 0.162916, 0, -0.854679, 84.090, 140.2191, 86.543)
+transform = Transform3D(-0.854679, 0, -0.162916, 0, 0.870068, 0, 0.162916, 0, -0.854679, 86.59, 140.06641, 86.293)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 2 264" instance=ExtResource("lv_feather_grass_2")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
@@ -30402,7 +30407,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.410755, 0, -1.00257, 0, 1.08345, 0, 1.00257, 0, -0.410755, -11.531, 135.1892, 55.063)
+transform = Transform3D(-0.410755, 0, -1.00257, 0, 1.08345, 0, 1.00257, 0, -0.410755, -12.031, 134.97704, 54.063)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 2 278" instance=ExtResource("lv_feather_grass_2")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-2"
@@ -31219,7 +31224,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.66088, 0, -0.858219, 0, 1.08319, 0, 0.858219, 0, -0.66088, 1.048, 138.0307, 63.030)
+transform = Transform3D(-0.66088, 0, -0.858219, 0, 1.08319, 0, 0.858219, 0, -0.66088, 1.048, 138.23494, 64.03)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 1 264" instance=ExtResource("lv_feather_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
@@ -32511,7 +32516,7 @@ metadata = {
 "biomeRule": "feather-grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.16157, 0, 0.106092, 0, 1.16641, 0, -0.106092, 0, -1.16157, 69.168, 158.1938, 201.393)
+transform = Transform3D(-1.16157, 0, 0.106092, 0, 1.16641, 0, -0.106092, 0, -1.16157, 68.668, 158.06649, 199.89301)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Feather Grass 1 291" instance=ExtResource("lv_feather_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
@@ -33499,7 +33504,7 @@ metadata = {
 "biomeRule": "juniper"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.707483, 0, -0.571529, 0, 0.909493, 0, 0.571529, 0, 0.707483, 62.023, 160.1104, 215.898)
+transform = Transform3D(0.707483, 0, -0.571529, 0, 0.909493, 0, 0.571529, 0, 0.707483, 61.273, 160.11914, 215.89799)
 
 [node name="Content" parent="AuthoredAssets/lv_warrenmead_Juniper Shrub 1 61" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -45808,7 +45813,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.022311, 0, -0.40964, 0, 1.101328, 0, 0.40964, 0, -1.022311, 11.881309, 133.600391, 34.560692)
+transform = Transform3D(-1.022311, 0, -0.40964, 0, 1.101328, 0, 0.40964, 0, -1.022311, 13.63131, 133.81343, 35.56069)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-feather-grass-1 11" instance=ExtResource("lv_feather_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
@@ -46852,7 +46857,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.514452, 0, -0.944605, 0, 1.075611, 0, 0.944605, 0, 0.514452, 150.930111, 143.134611, 101.168858)
+transform = Transform3D(0.514452, 0, -0.944605, 0, 1.075611, 0, 0.944605, 0, 0.514452, 151.18011, 143.24563, 101.66886)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-gorse-bush-1 44" instance=ExtResource("lv_gorse_bush_1")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
@@ -46888,7 +46893,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.536096, 0, -0.82778, 0, 0.986215, 0, 0.82778, 0, 0.536096, 151.754986, 142.807207, 97.77653)
+transform = Transform3D(0.536096, 0, -0.82778, 0, 0.986215, 0, 0.82778, 0, 0.536096, 151.50499, 142.71634, 96.77653)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 12" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -47230,7 +47235,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.832833, 0, -0.476093, 0, 0.95931, 0, 0.476093, 0, 0.832833, 95.594547, 145.056557, 115.526918)
+transform = Transform3D(0.832833, 0, -0.476093, 0, 0.95931, 0, 0.476093, 0, 0.832833, 97.34454, 144.73872, 114.27692)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 23" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -47248,7 +47253,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.919844, 0, -0.485685, 0, 1.040194, 0, 0.485685, 0, -0.919844, 95.256594, 144.805786, 114.107363)
+transform = Transform3D(-0.919844, 0, -0.485685, 0, 1.040194, 0, 0.485685, 0, -0.919844, 96.25659, 144.53766, 112.85736)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 24" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -47266,7 +47271,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.044314, 0, -0.40693, 0, 1.120796, 0, 0.40693, 0, -1.044314, 93.248894, 145.154504, 115.143325)
+transform = Transform3D(-1.044314, 0, -0.40693, 0, 1.120796, 0, 0.40693, 0, -1.044314, 92.74889, 145.36897, 115.89333)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 25" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -47464,7 +47469,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.492587, 0, 0.976998, 0, 1.094152, 0, -0.976998, 0, -0.492587, 191.565124, 146.446674, 113.304316)
+transform = Transform3D(-0.492587, 0, 0.976998, 0, 1.094152, 0, -0.976998, 0, -0.492587, 192.31512, 146.56296, 112.30431)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-gorse-bush-1 46" instance=ExtResource("lv_gorse_bush_1")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
@@ -47482,7 +47487,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.415727, 0, -0.960247, 0, 1.046376, 0, 0.960247, 0, -0.415727, 190.667795, 146.343144, 115.35363)
+transform = Transform3D(-0.415727, 0, -0.960247, 0, 1.046376, 0, 0.960247, 0, -0.415727, 189.1678, 146.29401, 116.10363)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-gorse-bush-1 47" instance=ExtResource("lv_gorse_bush_1")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
@@ -47518,7 +47523,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.23254, 0, 1.006091, 0, 1.032615, 0, -1.006091, 0, -0.23254, 189.459462, 146.348802, 113.102403)
+transform = Transform3D(-0.23254, 0, 1.006091, 0, 1.032615, 0, -1.006091, 0, -0.23254, 190.70946, 146.53007, 111.8524)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-gorse-bush-1 49" instance=ExtResource("lv_gorse_bush_1")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
@@ -48130,7 +48135,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.101927, 0, -1.118236, 0, 1.122872, 0, 1.118236, 0, -0.101927, 91.889648, 152.526603, 164.998347)
+transform = Transform3D(-0.101927, 0, -1.118236, 0, 1.122872, 0, 1.118236, 0, -0.101927, 93.38965, 152.49281, 164.49835)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 47" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -48202,7 +48207,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.083834, 0, -0.963675, 0, 0.967315, 0, 0.963675, 0, -0.083834, 93.809518, 152.629505, 166.464467)
+transform = Transform3D(-0.083834, 0, -0.963675, 0, 0.967315, 0, 0.963675, 0, -0.083834, 94.05952, 152.60472, 165.96446)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 51" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -52774,7 +52779,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.871133, 0, 0.450027, 0, 0.980508, 0, -0.450027, 0, -0.871133, 15.654615, 139.12653, 67.081472)
+transform = Transform3D(-0.871133, 0, 0.450027, 0, 0.980508, 0, -0.450027, 0, -0.871133, 15.40462, 139.2713, 67.58147)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-gorse-bush-1 124" instance=ExtResource("lv_gorse_bush_1")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"
@@ -53080,7 +53085,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.961085, 0, -0.449056, 0, 1.060818, 0, 0.449056, 0, -0.961085, 233.441075, 156.743502, 87.370826)
+transform = Transform3D(-0.961085, 0, -0.449056, 0, 1.060818, 0, 0.449056, 0, -0.961085, 234.94107, 157.31917, 87.12083)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-juniper-shrub-1 91" instance=ExtResource("lv_juniper_shrub_1")]
 metadata/map_asset_id = "lf_biomes:kit-juniper-shrub-1"
@@ -53188,7 +53193,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.641176, 0, -0.866253, 0, 1.077729, 0, 0.866253, 0, 0.641176, 93.998977, 142.170444, 99.126843)
+transform = Transform3D(0.641176, 0, -0.866253, 0, 1.077729, 0, 0.866253, 0, 0.641176, 96.24898, 142.1499, 99.12685)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-gorse-bush-1 126" instance=ExtResource("lv_gorse_bush_1")]
 metadata/map_asset_id = "lf_biomes:kit-gorse-bush-1"

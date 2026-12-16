@@ -297,6 +297,10 @@
 [ext_resource type="Script" path="res://src/dev/map_authoring_region/path_control.gd" id="trail_ext00"]
 [ext_resource type="Shader" path="res://src/dev/map_authoring_pilot/style/worn_path.gdshader" id="trail_ext01"]
 [ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb" id="trail_ext02"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb" id="trail_ext03"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/gull_skerries/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb" id="trail_ext04"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-palm-tree-3-clear.glb" id="trail_ext05"]
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-palm-tree-1-clear.glb" id="trail_ext06"]
 
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
@@ -1066,6 +1070,14 @@ _data = {
 }
 point_count = 80
 
+[sub_resource type="Curve3D" id="trail_beach_trace"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 192.5, 2.51988, 162.5, 0, 0, 0, 0, 0, 0, 193.38232, 2.56548, 161.62114, 0, 0, 0, 0, 0, 0, 194.2641, 2.64914, 160.74179, 0, 0, 0, 0, 0, 0, 195.14482, 2.68138, 159.86142, 0, 0, 0, 0, 0, 0, 196.02395, 2.73791, 158.97954, 0, 0, 0, 0, 0, 0, 196.90092, 2.89313, 158.09561, 0, 0, 0, 0, 0, 0, 197.77414, 2.93606, 157.20805, 0, 0, 0, 0, 0, 0, 198.64069, 2.96894, 156.31394, 0, 0, 0, 0, 0, 0, 199.49759, 3.02627, 155.41026, 0, 0, 0, 0, 0, 0, 200.34184, 3.0594, 154.49402, 0, 0, 0, 0, 0, 0, 201.17007, 3.12991, 153.56211, 0, 0, 0, 0, 0, 0, 201.97626, 3.27159, 152.61087, 0, 0, 0, 0, 0, 0, 202.75328, 3.40118, 151.63634, 0, 0, 0, 0, 0, 0, 203.49399, 3.51779, 150.63459, 0, 0, 0, 0, 0, 0, 204.19128, 3.63092, 149.6017, 0, 0, 0, 0, 0, 0, 204.83956, 3.67875, 148.53586, 0, 0, 0, 0, 0, 0, 205.43631, 3.6783, 147.43954, 0, 0, 0, 0, 0, 0, 205.97941, 3.80183, 146.31571, 0, 0, 0, 0, 0, 0, 206.46672, 3.94246, 145.16734, 0, 0, 0, 0, 0, 0, 206.89637, 4.12676, 143.99739, 0, 0, 0, 0, 0, 0, 207.26972, 4.36469, 142.80869, 0, 0, 0, 0, 0, 0, 207.59027, 4.62101, 141.604, 0, 0, 0, 0, 0, 0, 207.86155, 4.7748, 140.38607, 0, 0, 0, 0, 0, 0, 208.08708, 4.85498, 139.15765, 0, 0, 0, 0, 0, 0, 208.27444, 4.82759, 137.92209, 0, 0, 0, 0, 0, 0, 208.44389, 4.7885, 136.68461, 0, 0, 0, 0, 0, 0, 208.61812, 4.7624, 135.4508, 0, 0, 0, 0, 0, 0, 208.81983, 4.70159, 134.22625, 0, 0, 0, 0, 0, 0, 209.07125, 4.61303, 133.01634, 0, 0, 0, 0, 0, 0, 209.38298, 4.55524, 131.82186, 0, 0, 0, 0, 0, 0, 209.75381, 4.46637, 130.63892, 0, 0, 0, 0, 0, 0, 210.18198, 4.33528, 129.46337, 0, 0, 0, 0, 0, 0, 210.66572, 4.20551, 128.29111, 0, 0, 0, 0, 0, 0, 211.1946, 4.07138, 127.11832, 0, 0, 0, 0, 0, 0, 211.71305, 3.96677, 125.94282, 0, 0, 0, 0, 0, 0, 212.15095, 3.88103, 124.76296, 0, 0, 0, 0, 0, 0, 212.43814, 3.86002, 123.57709, 0, 0, 0, 0, 0, 0, 212.50565, 3.86678, 122.38359, 0, 0, 0, 0, 0, 0, 212.33794, 3.90576, 121.18357, 0, 0, 0, 0, 0, 0, 211.99396, 3.93204, 119.98183, 0, 0, 0, 0, 0, 0, 211.5382, 3.95179, 118.78346, 0, 0, 0, 0, 0, 0, 211.03512, 3.91722, 117.59356, 0, 0, 0, 0, 0, 0, 210.54154, 3.86981, 116.41706, 0, 0, 0, 0, 0, 0, 210.05949, 3.80733, 115.25788, 0, 0, 0, 0, 0, 0, 209.56718, 3.74157, 114.11945, 0, 0, 0, 0, 0, 0, 209.04274, 3.67925, 113.00521, 0, 0, 0, 0, 0, 0, 208.46436, 3.63068, 111.9186, 0, 0, 0, 0, 0, 0, 207.82022, 3.5995, 110.86131, 0, 0, 0, 0, 0, 0, 207.11933, 3.60241, 109.83147, 0, 0, 0, 0, 0, 0, 206.37328, 3.61382, 108.82674, 0, 0, 0, 0, 0, 0, 205.59367, 3.62445, 107.84479, 0, 0, 0, 0, 0, 0, 204.7923, 3.64461, 106.88279, 0, 0, 0, 0, 0, 0, 203.98345, 3.63723, 105.9315, 0, 0, 0, 0, 0, 0, 203.18311, 3.63993, 104.97732, 0, 0, 0, 0, 0, 0, 202.40727, 3.63176, 104.00654, 0, 0, 0, 0, 0, 0, 201.67196, 3.62447, 103.00547, 0, 0, 0, 0, 0, 0, 200.98929, 3.60166, 101.96452, 0, 0, 0, 0, 0, 0, 200.35809, 3.55206, 100.88811, 0, 0, 0, 0, 0, 0, 199.77436, 3.47162, 99.78364, 0, 0, 0, 0, 0, 0, 199.2341, 3.39508, 98.65852, 0, 0, 0, 0, 0, 0, 198.73335, 3.32465, 97.51996, 0, 0, 0, 0, 0, 0, 198.26917, 3.2711, 96.37013, 0, 0, 0, 0, 0, 0, 197.8397, 3.24, 95.20596, 0, 0, 0, 0, 0, 0, 197.44314, 3.23055, 94.02411, 0, 0, 0, 0, 0, 0, 197.07767, 3.22775, 92.82126, 0, 0, 0, 0, 0, 0, 196.73679, 3.21625, 91.598, 0, 0, 0, 0, 0, 0, 196.38794, 3.20238, 90.37672, 0, 0, 0, 0, 0, 0, 195.98959, 3.19384, 89.1873, 0, 0, 0, 0, 0, 0, 195.5002, 3.19485, 88.05961, 0, 0, 0, 0, 0, 0, 194.879, 3.21095, 87.02292, 0, 0, 0, 0, 0, 0, 194.11976, 3.22673, 86.07822, 0, 0, 0, 0, 0, 0, 193.26405, 3.25971, 85.18734, 0, 0, 0, 0, 0, 0, 192.357, 3.30138, 84.30923, 0, 0, 0, 0, 0, 0, 191.44371, 3.35422, 83.40283, 0, 0, 0, 0, 0, 0, 190.56991, 3.39397, 82.43143, 0, 0, 0, 0, 0, 0, 189.78586, 3.43123, 81.39078, 0, 0, 0, 0, 0, 0, 189.14388, 3.44707, 80.29137, 0, 0, 0, 0, 0, 0, 188.69634, 3.40312, 79.14377, 0, 0, 0, 0, 0, 0, 188.49526, 3.39416, 77.95859, 0, 0, 0, 0, 0, 0, 188.55683, 3.37831, 76.74798, 0, 0, 0, 0, 0, 0, 188.82798, 3.33946, 75.52716, 0, 0, 0, 0, 0, 0, 189.24769, 3.29159, 74.31171, 0, 0, 0, 0, 0, 0, 189.75498, 3.23958, 73.11717, 0, 0, 0, 0, 0, 0, 190.29289, 3.13227, 71.95725, 0, 0, 0, 0, 0, 0, 190.8401, 3.02275, 70.82917, 0, 0, 0, 0, 0, 0, 191.39376, 2.88504, 69.72161, 0, 0, 0, 0, 0, 0, 191.95121, 2.73912, 68.62315, 0, 0, 0, 0, 0, 0, 192.50977, 2.58018, 67.52243, 0, 0, 0, 0, 0, 0, 193.07074, 2.41864, 66.41392, 0, 0, 0, 0, 0, 0, 193.64526, 2.25619, 65.30671, 0, 0, 0, 0, 0, 0, 194.24599, 2.09851, 64.21213, 0, 0, 0, 0, 0, 0, 194.88559, 1.93486, 63.14151, 0, 0, 0, 0, 0, 0, 195.57599, 1.78794, 62.10561, 0, 0, 0, 0, 0, 0, 196.31703, 1.63729, 61.10574, 0, 0, 0, 0, 0, 0, 197.09876, 1.49291, 60.13549, 0, 0, 0, 0, 0, 0, 197.91091, 1.35432, 59.18827, 0, 0, 0, 0, 0, 0, 198.74325, 1.2184, 58.25744, 0, 0, 0, 0, 0, 0, 199.58435, 1.09156, 57.3351, 0, 0, 0, 0, 0, 0, 200.41807, 0.98396, 56.40799, 0, 0, 0, 0, 0, 0, 201.22703, 0.89146, 55.46151, 0, 0, 0, 0, 0, 0, 201.99387, 0.83054, 54.48105, 0, 0, 0, 0, 0, 0, 202.70131, 0.7931, 53.45226, 0, 0, 0, 0, 0, 0, 203.33575, 0.79332, 52.37054, 0, 0, 0, 0, 0, 0, 203.88821, 0.82814, 51.24362, 0, 0, 0, 0, 0, 0, 204.35003, 0.87283, 50.08006, 0, 0, 0, 0, 0, 0, 204.71253, 0.92051, 48.88838, 0, 0, 0, 0, 0, 0, 204.97109, 0.96663, 47.67639, 0, 0, 0, 0, 0, 0, 205.14222, 1.02341, 46.44809, 0, 0, 0, 0, 0, 0, 205.24937, 1.0858, 45.20621, 0, 0, 0, 0, 0, 0, 205.316, 1.18388, 43.9535, 0, 0, 0, 0, 0, 0, 205.36523, 1.29727, 42.69273, 0, 0, 0, 0, 0, 0, 205.39999, 1.43696, 41.42909, 0, 0, 0, 0, 0, 0, 205.39094, 1.67243, 40.17166, 0, 0, 0, 0, 0, 0, 205.30584, 1.95501, 38.92983, 0, 0, 0, 0, 0, 0, 205.11246, 2.04092, 37.71301, 0, 0, 0, 0, 0, 0, 204.78429, 2.00344, 36.52897, 0, 0, 0, 0, 0, 0, 204.34642, 1.83217, 35.37054, 0, 0, 0, 0, 0, 0, 203.85142, 1.61413, 34.22262, 0, 0, 0, 0, 0, 0, 203.35209, 1.37315, 33.07003, 0, 0, 0, 0, 0, 0, 202.90106, 1.19396, 31.89769, 0, 0, 0, 0, 0, 0, 202.53425, 1.10309, 30.69806, 0, 0, 0, 0, 0, 0, 202.25783, 0.89979, 29.47709, 0, 0, 0, 0, 0, 0, 202.07486, 0.86744, 28.24211, 0, 0, 0, 0, 0, 0, 201.98844, 0.90325, 27.00045, 0, 0, 0, 0, 0, 0, 201.99526, 0.89649, 25.75802, 0, 0, 0, 0, 0, 0, 202.06942, 0.86783, 24.51564, 0, 0, 0, 0, 0, 0, 202.17999, 0.81314, 23.27301, 0, 0, 0, 0, 0, 0, 202.29606, 0.77542, 22.02984, 0, 0, 0, 0, 0, 0, 202.38737, 0.75147, 20.78582, 0, 0, 0, 0, 0, 0, 202.44251, 0.74673, 19.541, 0, 0, 0, 0, 0, 0, 202.47087, 0.74929, 18.29579, 0, 0, 0, 0, 0, 0, 202.48291, 0.75718, 17.0506, 0, 0, 0, 0, 0, 0, 202.48911, 0.76284, 15.80587, 0, 0, 0, 0, 0, 0, 202.49963, 0.76974, 14.56189, 0, 0, 0, 0, 0, 0, 202.52279, 0.77852, 13.31829, 0, 0, 0, 0, 0, 0, 202.56624, 0.7767, 12.07443, 0, 0, 0, 0, 0, 0, 202.63766, 0.7707, 10.82967, 0, 0, 0, 0, 0, 0, 202.74472, 0.76998, 9.58343, 0, 0, 0, 0, 0, 0, 202.89746, 0.7646, 8.33856, 0, 0, 0, 0, 0, 0, 203.11006, 0.75323, 7.10404, 0, 0, 0, 0, 0, 0, 203.3971, 0.73322, 5.88944, 0, 0, 0, 0, 0, 0, 203.77317, 0.70103, 4.70434, 0, 0, 0, 0, 0, 0, 204.25105, 0.65875, 3.55769, 0, 0, 0, 0, 0, 0, 204.82549, 0.61199, 2.45209, 0, 0, 0, 0, 0, 0, 205.48093, 0.57831, 1.38654, 0, 0, 0, 0, 0, 0, 206.20173, 0.54393, 0.36001, 0, 0, 0, 0, 0, 0, 206.97222, 0.50162, -0.62857, 0, 0, 0, 0, 0, 0, 207.77873, 0.5, -1.58193, 0, 0, 0, 0, 0, 0, 208.6128, 0.5, -2.50724, 0, 0, 0, 0, 0, 0, 209.46682, 0.5, -3.41238, 0, 0, 0, 0, 0, 0, 210.33316, 0.5, -4.30523, 0, 0, 0, 0, 0, 0, 211.2044, 0.5, -5.19351, 0, 0, 0, 0, 0, 0, 212.07631, 0.5, -6.08163, 0, 0, 0, 0, 0, 0, 212.94742, 0.5, -6.97119, 0, 0, 0, 0, 0, 0, 213.81637, 0.5, -7.86367, 0, 0, 0, 0, 0, 0, 214.68178, 0.5, -8.76059, 0, 0, 0, 0, 0, 0, 215.54015, 0.5, -9.66506, 0, 0, 0, 0, 0, 0, 216.37849, 0.5, -10.58745, 0, 0, 0, 0, 0, 0, 217.18118, 0.5, -11.54011, 0, 0, 0, 0, 0, 0, 217.93263, 0.5, -12.5354, 0, 0, 0, 0, 0, 0, 218.61724, 0.5, -13.58544, 0, 0, 0, 0, 0, 0, 219.2193, 0.5, -14.69294, 0, 0, 0, 0, 0, 0, 219.72302, 0.5, -15.84797, 0, 0, 0, 0, 0, 0, 220.11257, 0.5, -17.03977, 0, 0, 0, 0, 0, 0, 220.37214, 0.5, -18.25752, 0, 0, 0, 0, 0, 0, 220.49056, 0.5, -19.49105, 0, 0, 0, 0, 0, 0, 220.4867, 0.5, -20.73403, 0, 0, 0, 0, 0, 0, 220.39129, 0.5, -21.98168, 0, 0, 0, 0, 0, 0, 220.23512, 0.5, -23.22922, 0, 0, 0, 0, 0, 0, 220.0489, 0.5, -24.47188, 0, 0, 0, 0, 0, 0, 219.85509, 0.52988, -25.70735, 0, 0, 0, 0, 0, 0, 219.66094, 0.58648, -26.9378, 0, 0, 0, 0, 0, 0, 219.47206, 0.67109, -28.16588, 0, 0, 0, 0, 0, 0, 219.29405, 0.7569, -29.39426, 0, 0, 0, 0, 0, 0, 219.132, 0.84244, -30.62543, 0, 0, 0, 0, 0, 0, 218.98544, 0.92941, -31.86009, 0, 0, 0, 0, 0, 0, 218.85043, 1.01747, -33.09781, 0, 0, 0, 0, 0, 0, 218.72296, 1.10886, -34.33815, 0, 0, 0, 0, 0, 0, 218.599, 1.20151, -35.58068, 0, 0, 0, 0, 0, 0, 218.47192, 1.29277, -36.82409, 0, 0, 0, 0, 0, 0, 218.32694, 1.41816, -38.06452, 0, 0, 0, 0, 0, 0, 218.14773, 1.54447, -39.29758, 0, 0, 0, 0, 0, 0, 217.91799, 1.66512, -40.51891, 0, 0, 0, 0, 0, 0, 217.62199, 1.78251, -41.72426, 0, 0, 0, 0, 0, 0, 217.25758, 1.914, -42.91241, 0, 0, 0, 0, 0, 0, 216.83611, 1.98507, -44.08514, 0, 0, 0, 0, 0, 0, 216.36948, 2.09158, -45.24434, 0, 0, 0, 0, 0, 0, 215.86959, 2.26262, -46.39192, 0, 0, 0, 0, 0, 0, 215.34982, 2.45176, -47.53061, 0, 0, 0, 0, 0, 0, 214.83087, 2.70909, -48.66742, 0, 0, 0, 0, 0, 0, 214.33574, 3.13843, -49.81066, 0, 0, 0, 0, 0, 0, 213.88745, 3.57869, -50.96868, 0, 0, 0, 0, 0, 0, 213.50879, 4.18931, -52.14971, 0, 0, 0, 0, 0, 0, 213.20976, 4.77005, -53.35634, 0, 0, 0, 0, 0, 0, 212.98118, 5.27738, -54.58267, 0, 0, 0, 0, 0, 0, 212.81225, 5.83616, -55.82211, 0, 0, 0, 0, 0, 0, 212.69221, 6.39825, -57.06806, 0, 0, 0, 0, 0, 0, 212.6105, 6.9277, -58.31446, 0, 0, 0, 0, 0, 0, 212.55872, 7.44066, -59.55962, 0, 0, 0, 0, 0, 0, 212.52948, 7.93758, -60.80401, 0, 0, 0, 0, 0, 0, 212.51541, 8.34919, -62.04812, 0, 0, 0, 0, 0, 0, 212.50913, 8.75256, -63.29243, 0, 0, 0, 0, 0, 0, 212.50517, 9.18057, -64.53726, 0, 0, 0, 0, 0, 0, 212.50258, 9.62312, -65.78249, 0, 0, 0, 0, 0, 0, 212.50103, 10.07473, -67.02797, 0, 0, 0, 0, 0, 0, 212.5002, 10.54588, -68.27354, 0, 0, 0, 0, 0, 0, 212.4998, 11.03362, -69.51902, 0, 0, 0, 0, 0, 0, 212.49964, 11.5446, -70.76438, 0, 0, 0, 0, 0, 0, 212.49966, 11.87355, -72.00964, 0, 0, 0, 0, 0, 0, 212.4998, 12.13734, -73.25484, 0, 0, 0, 0, 0, 0, 212.5, 12.31299, -74.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 211
+
 [node name="brambleshaw" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "brambleshaw"
@@ -1215,11 +1227,13 @@ script = ExtResource("trail_ext00")
 path_id = "brambleshaw--vineyard-lane"
 routing_role = "decorative"
 properties = {
+"startFadeMetres": 4.8,
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
-default_width = 3.249
-point_widths = PackedFloat32Array(0.495, 1.7, 2.41, 2.985, 3.106, 3.307, 3.421, 3.329, 3.095, 2.905, 2.944, 3.182, 3.407, 3.461, 3.407, 3.416, 3.533, 3.608, 3.479, 3.191, 2.966, 2.968, 3.13, 3.251, 3.245, 3.228, 3.349, 3.576, 3.706, 3.592, 3.321, 3.122, 3.109, 3.179, 3.165, 3.061, 3.038, 3.22, 3.511, 3.679, 3.607, 3.416, 3.305, 3.32, 3.32, 3.178, 2.973, 2.913, 3.094, 3.379, 3.538, 3.506, 3.423, 3.442, 3.526, 3.498, 3.277, 3.003, 2.904, 3.04, 3.249, 3.341, 3.316, 3.333, 3.484, 3.654, 3.641, 3.405, 3.127, 3.018, 3.095, 3.185, 3.163, 3.103, 3.179, 3.425, 3.662, 3.601, 3.203, 2.79, 2.133, 1.55, 0.483)
+default_width = 3.251
+point_widths = PackedFloat32Array(1.419, 2.264, 2.793, 3.17, 3.206, 3.335, 3.421, 3.329, 3.095, 2.905, 2.944, 3.182, 3.407, 3.461, 3.407, 3.416, 3.533, 3.608, 3.479, 3.191, 2.966, 2.968, 3.13, 3.251, 3.245, 3.228, 3.349, 3.576, 3.706, 3.592, 3.321, 3.122, 3.109, 3.179, 3.165, 3.061, 3.038, 3.22, 3.511, 3.679, 3.607, 3.416, 3.305, 3.32, 3.32, 3.178, 2.973, 2.913, 3.094, 3.379, 3.538, 3.506, 3.423, 3.442, 3.526, 3.498, 3.277, 3.003, 2.904, 3.04, 3.249, 3.341, 3.316, 3.333, 3.484, 3.654, 3.641, 3.405, 3.127, 3.018, 3.095, 3.185, 3.163, 3.103, 3.179, 3.425, 3.662, 3.631, 3.307, 2.963, 2.472, 2.063, 1.384)
 surface = SubResource("trail_earth")
 
 [node name="brambleshaw--undercroft-lane" type="Path3D" parent="Roads"]
@@ -1228,11 +1242,27 @@ script = ExtResource("trail_ext00")
 path_id = "brambleshaw--undercroft-lane"
 routing_role = "decorative"
 properties = {
+"endFadeMetres": 4.8,
 "terrainConform": false
 }
 snapshot_mode = 1
 default_width = 2.6025
-point_widths = PackedFloat32Array(2.6, 2.809, 2.861, 2.766, 2.669, 2.667, 2.695, 2.624, 2.44, 2.289, 2.318, 2.505, 2.683, 2.727, 2.685, 2.691, 2.783, 2.843, 2.744, 2.518, 2.338, 2.337, 2.464, 2.561, 2.558, 2.543, 2.635, 2.814, 2.92, 2.834, 2.622, 2.462, 2.448, 2.504, 2.495, 2.414, 2.392, 2.53, 2.759, 2.897, 2.846, 2.696, 2.605, 2.615, 2.617, 2.51, 2.347, 2.293, 2.43, 2.654, 2.786, 2.765, 2.699, 2.71, 2.776, 2.761, 2.592, 2.374, 2.287, 2.387, 2.553, 2.632, 2.614, 2.622, 2.737, 2.874, 2.875, 2.695, 2.473, 2.378, 2.433, 2.508, 2.495, 2.446, 2.439, 2.461, 2.446, 1.929, 1.318, 0.389)
+point_widths = PackedFloat32Array(2.6, 2.809, 2.861, 2.766, 2.669, 2.667, 2.695, 2.624, 2.44, 2.289, 2.318, 2.505, 2.683, 2.727, 2.685, 2.691, 2.783, 2.843, 2.744, 2.518, 2.338, 2.337, 2.464, 2.561, 2.558, 2.543, 2.635, 2.814, 2.92, 2.834, 2.622, 2.462, 2.448, 2.504, 2.495, 2.414, 2.392, 2.53, 2.759, 2.897, 2.846, 2.696, 2.605, 2.615, 2.617, 2.51, 2.347, 2.293, 2.43, 2.654, 2.786, 2.765, 2.699, 2.71, 2.776, 2.761, 2.592, 2.374, 2.287, 2.387, 2.553, 2.632, 2.614, 2.622, 2.737, 2.874, 2.875, 2.695, 2.473, 2.378, 2.433, 2.508, 2.495, 2.446, 2.459, 2.541, 2.598, 2.236, 1.755, 1.115)
+surface = SubResource("trail_earth")
+
+[node name="brambleshaw--beach-trace" type="Path3D" parent="Roads"]
+curve = SubResource("trail_beach_trace")
+script = ExtResource("trail_ext00")
+path_id = "brambleshaw--beach-trace"
+routing_role = "decorative"
+properties = {
+"startFadeMetres": 4.8,
+"endFadeMetres": 4.8,
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 1.99
+point_widths = PackedFloat32Array(0.86, 1.372, 1.693, 1.921, 1.943, 2.021, 2.073, 2.018, 1.876, 1.76, 1.784, 1.928, 2.065, 2.098, 2.065, 2.07, 2.141, 2.187, 2.109, 1.934, 1.798, 1.799, 1.897, 1.97, 1.967, 1.956, 2.029, 2.167, 2.246, 2.177, 2.013, 1.892, 1.884, 1.927, 1.918, 1.856, 1.841, 1.951, 2.127, 2.229, 2.187, 2.071, 2.003, 2.012, 2.012, 1.927, 1.802, 1.765, 1.874, 2.047, 2.144, 2.125, 2.075, 2.086, 2.137, 2.121, 1.987, 1.821, 1.76, 1.841, 1.968, 2.025, 2.01, 2.019, 2.111, 2.214, 2.208, 2.065, 1.896, 1.829, 1.875, 1.93, 1.917, 1.881, 1.925, 2.074, 2.218, 2.234, 2.118, 1.989, 1.948, 1.97, 1.952, 1.861, 1.785, 1.834, 2.0, 2.155, 2.185, 2.115, 2.058, 2.072, 2.093, 2.024, 1.871, 1.758, 1.788, 1.931, 2.053, 2.075, 2.048, 2.072, 2.157, 2.2, 2.112, 1.934, 1.805, 1.813, 1.904, 1.959, 1.944, 1.938, 2.028, 2.175, 2.249, 2.174, 2.014, 1.907, 1.906, 1.0, 1.0, 1.0, 1.334, 1.875, 2.127, 2.221, 2.174, 2.069, 2.019, 2.036, 2.026, 1.924, 1.793, 1.762, 1.877, 2.043, 2.127, 2.105, 2.069, 2.099, 2.157, 2.132, 1.987, 1.821, 1.768, 1.851, 1.965, 2.005, 1.987, 2.01, 2.118, 2.225, 2.211, 2.064, 1.902, 1.847, 1.891, 1.93, 1.9, 1.861, 1.917, 2.076, 2.219, 2.227, 2.112, 1.998, 1.971, 1.99, 1.956, 1.85, 1.774, 1.832, 2.001, 2.146, 2.168, 2.103, 2.064, 2.093, 2.112, 2.029, 1.867, 1.757, 1.795, 1.933, 2.041, 2.052, 2.032, 2.074, 2.171, 2.212, 2.114, 1.935, 1.815, 1.829, 1.911, 1.947, 1.921, 1.922, 2.026, 2.181, 2.25, 2.169, 2.016, 1.923, 1.929, 1.921, 1.801, 1.644, 1.398, 1.237, 0.914)
 surface = SubResource("trail_earth")
 
 [node name="Rivers" type="Node3D" parent="."]
@@ -1603,6 +1633,788 @@ transform = Transform3D(-0.06089, 0.18308, 0.46127, -0.17575, 0.42666, -0.19254,
 [node name="Content" parent="AuthoredAssets/brambleshaw-tollhouse-holly-flower-meadow-3-21" instance=ExtResource("s0_58_sg4cx")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-flower-meadow-3.glb"
+
+[node name="brambleshaw-pilots-cape-harbour-banner-2-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-harbour-banner-2-22"
+node_name = "Authored_brambleshaw_pilots_cape_harbour_banner_2_22"
+catalog_asset_id = "tollholms:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.86099, 0, 0.40149, 0, 0.95, 0, -0.40149, 0, -0.86099, 200.0, 1.87503, 161.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-harbour-banner-2-22" instance=ExtResource("tp_31")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="brambleshaw-pilots-cape-driftwood-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-driftwood-1-23"
+node_name = "Authored_brambleshaw_pilots_cape_driftwood_1_23"
+catalog_asset_id = "sw_isle:kit-driftwood-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.07147, 0, 0.81688, 0, 0.82, 0, -0.81688, 0, 0.07147, 203.0, 2.80193, 154.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-driftwood-1-23" instance=ExtResource("s0_101_iww6p")]
+metadata/map_asset_id = "sw_isle:kit-driftwood-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-1.glb"
+
+[node name="brambleshaw-pilots-cape-windbent-pine-tree-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-windbent-pine-tree-1-24"
+node_name = "Authored_brambleshaw_pilots_cape_windbent_pine_tree_1_24"
+catalog_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.3205, 0, 0.28068, 0, 1.35, 0, -0.28068, 0, 1.3205, 215.0, 3.50924, 117.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-windbent-pine-tree-1-24" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "lf_biomes:kit-windbent-pine-tree-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-windbent-pine-tree-1.glb"
+
+[node name="brambleshaw-pilots-cape-driftwood-2-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-driftwood-2-25"
+node_name = "Authored_brambleshaw_pilots_cape_driftwood_2_25"
+catalog_asset_id = "sw_isle:kit-driftwood-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.4818, 0, 0.68809, 0, 0.84, 0, -0.68809, 0, 0.4818, 213.0, 3.29145, 113.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-driftwood-2-25" instance=ExtResource("s0_102_bnegl")]
+metadata/map_asset_id = "sw_isle:kit-driftwood-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-2.glb"
+
+[node name="brambleshaw-pilots-cape-harbour-banner-2-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-harbour-banner-2-26"
+node_name = "Authored_brambleshaw_pilots_cape_harbour_banner_2_26"
+catalog_asset_id = "tollholms:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.32431, 0, 0.76402, 0, 0.83, 0, -0.76402, 0, 0.32431, 184.0, 3.75538, 76.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-harbour-banner-2-26" instance=ExtResource("tp_31")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="brambleshaw-pilots-cape-coastal-rock-3-noplate-warm-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-coastal-rock-3-noplate-warm-27"
+node_name = "Authored_brambleshaw_pilots_cape_coastal_rock_3_noplate_warm_27"
+catalog_asset_id = "gull_skerries:kit-coastal-rock-3-noplate-warm"
+scene_path = "res://world_authoring/regions/gull_skerries/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.71723, 0, 0.21928, 0, 0.75, 0, -0.21928, 0, 0.71723, 186.0, 3.16541, 67.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-coastal-rock-3-noplate-warm-27" instance=ExtResource("trail_ext04")]
+metadata/map_asset_id = "gull_skerries:kit-coastal-rock-3-noplate-warm"
+metadata/map_asset_scene = "res://world_authoring/regions/gull_skerries/assets/prototypes/kit-coastal-rock-3-noplate-warm.glb"
+
+[node name="brambleshaw-pilots-cape-driftwood-1-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-driftwood-1-28"
+node_name = "Authored_brambleshaw_pilots_cape_driftwood_1_28"
+catalog_asset_id = "sw_isle:kit-driftwood-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43423, 0, 0.53623, 0, 0.69, 0, -0.53623, 0, 0.43423, 199.75, 0.90807, 50.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-driftwood-1-28" instance=ExtResource("s0_101_iww6p")]
+metadata/map_asset_id = "sw_isle:kit-driftwood-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-driftwood-1.glb"
+
+[node name="brambleshaw-pilots-cape-harbour-banner-2-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-harbour-banner-2-29"
+node_name = "Authored_brambleshaw_pilots_cape_harbour_banner_2_29"
+catalog_asset_id = "tollholms:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.81221, 0, -0.31178, 0, 0.87, 0, 0.31178, 0, 0.81221, 216.0, 1.83256, 6.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-harbour-banner-2-29" instance=ExtResource("tp_31")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="brambleshaw-pilots-cape-beach-palm-tree-3-clear-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-beach-palm-tree-3-clear-30"
+node_name = "Authored_brambleshaw_pilots_cape_beach_palm_tree_3_clear_30"
+catalog_asset_id = "sw_isle:kit-beach-palm-tree-3-clear"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-palm-tree-3-clear.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.62253, 0, 0.48637, 0, 0.79, 0, -0.48637, 0, -0.62253, 215.8, 0.48104, -19.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-beach-palm-tree-3-clear-30" instance=ExtResource("trail_ext05")]
+metadata/map_asset_id = "sw_isle:kit-beach-palm-tree-3-clear"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-palm-tree-3-clear.glb"
+
+[node name="brambleshaw-pilots-cape-beach-palm-tree-1-clear-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-beach-palm-tree-1-clear-31"
+node_name = "Authored_brambleshaw_pilots_cape_beach_palm_tree_1_clear_31"
+catalog_asset_id = "sw_isle:kit-beach-palm-tree-1-clear"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-palm-tree-1-clear.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.07589, 0, 0.09413, 0, 1.08, 0, -0.09413, 0, 1.07589, 214.0, 0.84424, -27.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-beach-palm-tree-1-clear-31" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "sw_isle:kit-beach-palm-tree-1-clear"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-palm-tree-1-clear.glb"
+
+[node name="brambleshaw-pilots-cape-harbour-banner-2-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-pilots-cape-harbour-banner-2-32"
+node_name = "Authored_brambleshaw_pilots_cape_harbour_banner_2_32"
+catalog_asset_id = "tollholms:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "pilots-cape"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.86228, 0, 0.34838, 0, 0.93, 0, -0.34838, 0, 0.86228, 210.0, 9.87293, -66.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-pilots-cape-harbour-banner-2-32" instance=ExtResource("tp_31")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-33"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_33"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77781, 0.05815, -0.00525, -0.05815, 0.76523, -0.13943, -0.00525, 0.13943, 0.76742, 200.0, 2.3353, 159.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-33" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-34"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_34"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.11508, 0.06373, 0.56488, 0.07959, 0.56886, -0.08039, -0.56287, 0.09347, 0.10413, 200.96, 2.3535, 158.5)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-34" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-35"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_35"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58094, 0.04795, 0.23897, 0.08302, 0.61968, 0.07747, -0.22916, 0.10293, -0.57775, 199.52, 2.56456, 157.88)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-35" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-36"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_36"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.26415, 0.07287, -0.3941, -0.03532, 0.46593, 0.10982, 0.39922, 0.08943, -0.25104, 201.87, 2.10612, 159.14)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-36" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-37"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_37"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.35219, 0.06835, -0.34827, -0.10812, 0.48798, -0.01357, 0.33804, 0.08486, 0.3585, 198.5, 2.45095, 159.24)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-37" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-38" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-38"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_38"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57086, 0.05999, 0.52813, -0.01035, 0.77361, -0.09907, -0.53143, -0.07951, -0.56539, 212.0, 3.41947, 113.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-38" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-39" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-39"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_39"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46555, 0.05378, -0.34171, 0.07888, 0.57436, -0.01706, 0.3368, -0.06017, -0.46834, 211.67044, 3.34603, 111.96898)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-39" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-40" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-40"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_40"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26745, 0.04734, -0.56844, 0.03196, 0.6256, 0.06714, 0.56951, -0.05734, 0.26318, 210.81471, 3.52062, 113.03265)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-40" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-41" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-41"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_41"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46242, 0.05018, 0.11852, -0.06306, 0.47366, 0.0455, -0.11219, -0.05941, 0.46291, 212.4558, 3.18479, 111.181)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-41" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-42" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-42"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_42"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02775, 0.03467, 0.49802, -0.04557, 0.49653, -0.03711, -0.49714, -0.04745, -0.0244, 211.98156, 3.57866, 114.51897)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-42" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-43" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-43"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_43"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.05627, 0.08545, -0.77326, 0.03391, 0.77427, 0.08803, 0.77723, -0.03997, 0.05215, 188.0, 3.2348, 71.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-43" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-44" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-44"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_44"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57307, 0.05656, -0.06922, -0.05331, 0.57677, 0.02988, 0.07175, -0.02316, 0.57508, 186.92797, 3.36296, 71.14952)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-44" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-45" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-45"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_45"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.19309, 0.04895, 0.59768, -0.04083, 0.62751, -0.0382, -0.59829, -0.02703, 0.1955, 188.07708, 3.28543, 72.21608)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-45" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-46" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-46"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_46"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.41828, 0.05266, 0.2295, 0.02795, 0.47564, -0.05818, -0.2338, -0.03734, -0.41754, 186.28494, 3.36513, 70.24166)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-46" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-47" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-47"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_47"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.31974, 0.03753, -0.38257, 0.04395, 0.49792, 0.01211, 0.38188, -0.02589, -0.32171, 189.24373, 3.12248, 71.02635)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-47" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-48" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-48"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_48"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49086, 0.02127, 0.60581, -0.001, 0.77955, -0.02656, -0.60618, 0.01594, 0.4906, 200.0, 0.93517, 47.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-48" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-49" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-49"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_49"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.37257, 0.01532, 0.44425, 0.01882, 0.57968, -0.00421, -0.44412, 0.01171, -0.37286, 199.96514, 0.92327, 48.08184)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-49" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-50" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-50"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_50"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.55095, 0.01343, -0.30525, 0.00594, 0.62974, 0.01699, 0.30549, 0.01198, -0.55085, 201.21149, 0.90805, 47.13074)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-50" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-51" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-51"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_51"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.14773, 0.03053, -0.45568, -0.01883, 0.47893, 0.02598, 0.45631, 0.00988, 0.1486, 198.96119, 0.9469, 48.56121)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-51" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-52" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-52"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_52"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49601, 0.0168, 0.06075, -0.01556, 0.49963, -0.01116, -0.06108, 0.00919, 0.49617, 200.52621, 0.95961, 45.57497)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-52" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-53" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-53"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_53"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.74748, -0.20879, -0.07794, -0.17981, 0.72615, -0.22087, 0.13168, -0.1937, -0.744, 214.75, 0.4649, 4.75)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-53" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-54" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-54"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_54"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.02595, -0.18262, -0.54989, -0.02725, 0.55022, -0.18144, 0.57878, 0.01772, -0.0332, 217.06018, 2.50259, 5.21823)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-54" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-55" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-55"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_55"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.5798, -0.19958, -0.14456, 0.19365, 0.59755, -0.04828, 0.15241, 0, 0.61129, 214.83475, 0.47165, 3.82836)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-55" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-56" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-56"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_56"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.20575, -0.13348, 0.41262, -0.0202, 0.45325, 0.1567, -0.4332, -0.08453, 0.18866, 216.61193, 2.36372, 6.28905)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-56" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-57" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-57"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_57"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40451, 0, 0.29389, 0, 0.5, 0, -0.29389, 0, -0.40451, 213.68515, 0.4775, 4.23924)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-57" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-58" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-58"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_58"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.63731, 0.04253, -0.4477, -0.05979, 0.77762, -0.01123, 0.44572, 0.0435, 0.63862, 215.0, 0.53839, -23.0)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-58" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-59" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-59"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_59"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.41706, 0.04088, 0.40099, -0.00451, 0.57745, -0.05418, -0.40304, 0.03584, 0.41554, 215.39525, 0.5954, -24.00766)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-59" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-60" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-60"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_60"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.33986, 0.05188, 0.52792, 0.07892, 0.62495, -0.01062, -0.52456, 0.0604, -0.34363, 213.9023, 0.67602, -23.52902)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-60" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-61" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-61"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_61"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.44401, 0.03535, -0.17891, 0.02821, 0.47854, 0.02455, 0.18017, 0.0122, -0.44474, 216.50178, 0.52533, -24.12302)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-61" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-62" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-62"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_62"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09463, 0.02335, -0.49041, -0.03299, 0.49861, 0.01737, 0.48985, 0.02907, 0.09591, 214.02682, 0.5537, -21.83358)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-62" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-63" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-63"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_63"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.13878, 0.13156, 0.7562, 0.26818, 0.72834, -0.07749, -0.71918, 0.24621, -0.17482, 210.75, 9.6603, -65.5)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-63" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-64" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-64"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_64"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.56915, 0.11133, 0.00833, 0.10811, 0.53881, 0.18547, 0.02786, 0.18356, -0.54948, 210.07418, 10.25492, -66.81077)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-64" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+
+[node name="brambleshaw-cape-flowers-beach-flower-mat-1-65" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-beach-flower-mat-1-65"
+node_name = "Authored_brambleshaw_cape_flowers_beach_flower_mat_1_65"
+catalog_asset_id = "sw_isle:kit-beach-flower-mat-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.12617, 0.14012, -0.60112, -0.14597, 0.58937, 0.16802, 0.59973, 0.17293, -0.08557, 210.29211, 9.53222, -64.75819)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-beach-flower-mat-1-65" instance=ExtResource("s0_106_6lw0k")]
+metadata/map_asset_id = "sw_isle:kit-beach-flower-mat-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-beach-flower-mat-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-1-66" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-1-66"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_1_66"
+catalog_asset_id = "sw_isle:kit-dune-grass-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43572, 0.08416, -0.18293, -0.13615, 0.44441, -0.11985, 0.14835, 0.16068, 0.42729, 210.14857, 10.54981, -67.6708)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-1-66" instance=ExtResource("s0_104_lnicj")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-1.glb"
+
+[node name="brambleshaw-cape-flowers-dune-grass-2-67" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "brambleshaw-cape-flowers-dune-grass-2-67"
+node_name = "Authored_brambleshaw_cape_flowers_dune_grass_2_67"
+catalog_asset_id = "sw_isle:kit-dune-grass-2"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "cape-flowers"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.27193, 0.08128, 0.41164, 0.08316, 0.47036, -0.14781, -0.41127, 0.14885, 0.24229, 210.98404, 9.3212, -64.59273)
+
+[node name="Content" parent="AuthoredAssets/brambleshaw-cape-flowers-dune-grass-2-67" instance=ExtResource("s0_105_d0k22")]
+metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-dune-grass-2.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 
@@ -3775,7 +4587,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.917698, 0, 0.719921, 0, 1.166386, 0, -0.719921, 0, -0.917698, 207.6794, 3.4953, 109.2617)
+transform = Transform3D(-0.917698, 0, 0.719921, 0, 1.166386, 0, -0.719921, 0, -0.917698, 208.4294, 3.41024, 108.7617)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 653" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -3908,7 +4720,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.10849159, 0, -1.1425277, 0, 1.1476672, 0, 1.1425277, 0, 0.10849159, 195.4688, 3.219838, 89.6801)
+transform = Transform3D(0.10849159, 0, -1.1425277, 0, 1.1476672, 0, 1.1425277, 0, 0.10849159, 194.7188, 3.30154, 90.9301)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 660" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -4003,7 +4815,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.428525, 0, 1.012924, 0, 1.099841, 0, -1.012924, 0, -0.428525, 193.0822, 3.273, 85.2308)
+transform = Transform3D(-0.428525, 0, 1.012924, 0, 1.099841, 0, -1.012924, 0, -0.428525, 191.8322, 3.36854, 85.9808)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 665" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -4041,7 +4853,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.006006, 0, 1.10395, 0, 1.103966, 0, -1.10395, 0, 0.006006, 189.024, 3.3564, 77.8082)
+transform = Transform3D(0.006006, 0, 1.10395, 0, 1.103966, 0, -1.10395, 0, 0.006006, 190.274, 3.28833, 77.8082)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 667" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -4098,7 +4910,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.11845, 0, 0.708139, 0, 0.717977, 0, -0.708139, 0, -0.11845, 193.732, 2.187, 64.6112)
+transform = Transform3D(-0.11845, 0, 0.708139, 0, 0.717977, 0, -0.708139, 0, -0.11845, 192.48199, 2.23446, 63.8612)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 670" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -4174,7 +4986,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.268612, 0, 1.108274, 0, 1.140361, 0, -1.108274, 0, -0.268612, 198.8952, 1.1347, 56.9935)
+transform = Transform3D(-0.268612, 0, 1.108274, 0, 1.140361, 0, -1.108274, 0, -0.268612, 198.1452, 1.17932, 56.4935)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 674" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -4839,7 +5651,7 @@ metadata = {
 "coastStep": "3-shore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.8393798, 0, 0.5077319, 0, 0.98099446, 0, -0.5077319, 0, 0.8393798, 189.36432, 3.3637948, 78.9421)
+transform = Transform3D(0.8393798, 0, 0.5077319, 0, 0.98099446, 0, -0.5077319, 0, 0.8393798, 190.61432, 3.28145, 78.9421)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 728" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
@@ -6419,7 +7231,7 @@ metadata = {
 "natureZone": "backshore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.223051, 0.020442, -0.736826, 0.042024, 1.423195, 0.10924, 0.735911, -0.115246, 1.218334, 200.08, 3.2253, 98.91)
+transform = Transform3D(1.223051, 0.020442, -0.736826, 0.042024, 1.423195, 0.10924, 0.735911, -0.115246, 1.218334, 200.83, 3.26903, 98.66)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 1173" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
@@ -6650,7 +7462,7 @@ metadata = {
 "natureZone": "backshore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.832406, 0.050918, 0.636324, -0.084129, 1.045287, 0.026411, -0.63279, -0.071991, 0.833544, 193.92, 2.2499, 66.78)
+transform = Transform3D(0.832406, 0.050918, 0.636324, -0.084129, 1.045287, 0.026411, -0.63279, -0.071991, 0.833544, 194.42, 2.41647, 67.53)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 1254" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
@@ -6671,7 +7483,7 @@ metadata = {
 "natureZone": "backshore"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.395357, 0, 0.456073, 0, 1.468, 0, -0.456073, 0, 1.395357, 205.83, 1.7484, 37.59)
+transform = Transform3D(1.395357, 0, 0.456073, 0, 1.468, 0, -0.456073, 0, 1.395357, 206.83, 1.92689, 37.09)
 
 [node name="Content" parent="AuthoredAssets/s0_Dune Grass 1263" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -15592,7 +16404,7 @@ metadata = {
 "vdWhy": "th-field-07: harvest clutter by the open edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.747176, 0, 0.664627, 0, 1, 0, -0.664627, 0, 0.747175, 39.910, 77.2318, 14.535)
+transform = Transform3D(0.747176, 0, 0.664627, 0, 1, 0, -0.664627, 0, 0.747175, 39.91, 77.38226, 15.035)
 
 [node name="Content" parent="AuthoredAssets/s2_Feed Sacks 8" instance=ExtResource("tp_13")]
 metadata/map_asset_id = "tollholms:kit-feed-sacks-1"
@@ -15612,7 +16424,7 @@ metadata = {
 "vdWhy": "th-field-07: harvest clutter by the open edge"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.793208, 0, 0.608951, 0, 1, 0, -0.60895, 0, 0.793209, 19.541, 79.9806, 6.816)
+transform = Transform3D(0.793208, 0, 0.608951, 0, 1, 0, -0.60895, 0, 0.793209, 19.041, 80.14309, 8.066)
 
 [node name="Content" parent="AuthoredAssets/s2_Feed Sacks 9" instance=ExtResource("tp_13")]
 metadata/map_asset_id = "tollholms:kit-feed-sacks-1"
@@ -22959,7 +23771,7 @@ metadata = {
 "biomeRule": "field grass"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.109394, 0, -1.16723, 0, 1.17235, 0, 1.16723, 0, -0.109394, 195.581, 2.8015, 158.447)
+transform = Transform3D(-0.109394, 0, -1.16723, 0, 1.17235, 0, 1.16723, 0, -0.109394, 195.33099, 3.06201, 157.44701)
 
 [node name="Content" parent="AuthoredAssets/a3_brambleshaw_Tussock Grass 1 71" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -27899,7 +28711,7 @@ metadata = {
 "designer": "pads6"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.2266, 0, 0.845904, 0, 1.49, 0, -0.845904, 0, -1.2266, -46.75, 94.7614, 62.25)
+transform = Transform3D(-1.2266, 0, 0.845904, 0, 1.49, 0, -0.845904, 0, -1.2266, -47.25, 94.99409, 62.25)
 
 [node name="Content" parent="AuthoredAssets/mq_mq3-brambleshaw-flower-shrub-621" instance=ExtResource("tp_41")]
 metadata/map_asset_id = "tollholms:kit-flower-shrub-1"
@@ -30422,7 +31234,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.594332, 0, 0.475637, 0, 0.761224, 0, -0.475637, 0, 0.594332, 213.468845, 6.713703, -58.158032)
+transform = Transform3D(0.594332, 0, 0.475637, 0, 0.761224, 0, -0.475637, 0, 0.594332, 214.21884, 6.65894, -58.15803)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-dune-grass-1 1" instance=ExtResource("s0_104_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-1"
@@ -31448,7 +32260,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.573709, 0, -1.108398, 0, 1.248073, 0, 1.108398, 0, -0.573709, 201.593881, 0.776475, 18.877745)
+transform = Transform3D(-0.573709, 0, -1.108398, 0, 1.248073, 0, 1.108398, 0, -0.573709, 200.84389, 0.89633, 18.87774)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-dune-grass-2 1" instance=ExtResource("s0_105_d0k22")]
 metadata/map_asset_id = "sw_isle:kit-dune-grass-2"
@@ -31484,7 +32296,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.893048, 0, 0.576043, 0, 1.062714, 0, -0.576043, 0, -0.893048, 202.961276, 0.656872, 20.196342)
+transform = Transform3D(-0.893048, 0, 0.576043, 0, 1.062714, 0, -0.576043, 0, -0.893048, 204.46127, 0.56023, 20.19634)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-undergrowth-4 4" instance=ExtResource("s0_117_f0g1p")]
 metadata/map_asset_id = "sw_isle:kit-undergrowth-4"

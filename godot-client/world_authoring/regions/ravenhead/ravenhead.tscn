@@ -309,6 +309,12 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb" id="trail_ext00"]
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-barrel-stack-1.glb" id="trail_ext01"]
 [ext_resource type="PackedScene" path="res://world_authoring/regions/tollholms/assets/prototypes/kit-crate-stack-1.glb" id="trail_ext02"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fish-trap-basket-1.glb" id="trail_ext03"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb" id="trail_ext04"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb" id="trail_ext05"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb" id="trail_ext06"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-1.glb" id="trail_ext07"]
+[ext_resource type="PackedScene" path="res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb" id="trail_ext08"]
 
 [sub_resource type="StandardMaterial3D" id="material"]
 cull_mode = 2
@@ -953,6 +959,14 @@ resource_local_to_scene = true
 script = ExtResource("s2_surface")
 source_material = SubResource("s2_StandardMaterial3D_65ph7")
 
+[sub_resource type="Curve3D" id="trail_vault_turn"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -463.0, 62.915, -12.7, 0, 0, 0, 0, 0, 0, -464.06847, 63.29003, -12.09254, 0, 0, 0, 0, 0, 0, -465.13936, 63.68143, -11.47483, 0, 0, 0, 0, 0, 0, -466.21505, 64.07019, -10.8366, 0, 0, 0, 0, 0, 0, -467.29796, 64.44379, -10.16759, 0, 0, 0, 0, 0, 0, -468.38541, 64.81897, -9.4569, 0, 0, 0, 0, 0, 0, -469.43548, 65.2714, -8.68864, 0, 0, 0, 0, 0, 0, -470.38801, 65.84774, -7.84457, 0, 0, 0, 0, 0, 0, -471.18271, 66.42171, -6.90648, 0, 0, 0, 0, 0, 0, -471.76007, 67.13927, -5.85642, 0, 0, 0, 0, 0, 0, -472.10751, 67.73196, -4.69563, 0, 0, 0, 0, 0, 0, -472.28711, 68.06769, -3.4558, 0, 0, 0, 0, 0, 0, -472.36758, 68.39771, -2.17131, 0, 0, 0, 0, 0, 0, -472.41763, 68.72848, -0.87657, 0, 0, 0, 0, 0, 0, -472.49921, 69.04455, 0.39766, 0, 0, 0, 0, 0, 0, -472.62453, 69.37684, 1.64741, 0, 0, 0, 0, 0, 0, -472.78352, 69.72448, 2.88069, 0, 0, 0, 0, 0, 0, -472.96602, 70.02376, 4.10555, 0, 0, 0, 0, 0, 0, -473.16184, 70.28911, 5.33005, 0, 0, 0, 0, 0, 0, -473.3619, 70.46247, 6.55933, 0, 0, 0, 0, 0, 0, -473.55907, 70.642, 7.79317, 0, 0, 0, 0, 0, 0, -473.74647, 70.82213, 9.0307, 0, 0, 0, 0, 0, 0, -473.9172, 71.09397, 10.27107, 0, 0, 0, 0, 0, 0, -474.06489, 71.36336, 11.51348, 0, 0, 0, 0, 0, 0, -474.18792, 71.63767, 12.7575, 0, 0, 0, 0, 0, 0, -474.2873, 71.90736, 14.00293, 0, 0, 0, 0, 0, 0, -474.36407, 72.17416, 15.24955, 0, 0, 0, 0, 0, 0, -474.41927, 72.43907, 16.49716, 0, 0, 0, 0, 0, 0, -474.45421, 72.71325, 17.74556, 0, 0, 0, 0, 0, 0, -474.47088, 72.99245, 18.99461, 0, 0, 0, 0, 0, 0, -474.47131, 73.25536, 20.24415, 0, 0, 0, 0, 0, 0, -474.45756, 73.50366, 21.49406, 0, 0, 0, 0, 0, 0, -474.43099, 73.7307, 22.74411, 0, 0, 0, 0, 0, 0, -474.38465, 73.9738, 23.99342, 0, 0, 0, 0, 0, 0, -474.30612, 74.21878, 25.24064, 0, 0, 0, 0, 0, 0, -474.18289, 74.45934, 26.4844, 0, 0, 0, 0, 0, 0, -474.00244, 74.67866, 27.72334, 0, 0, 0, 0, 0, 0, -473.75409, 74.87878, 28.95419, 0, 0, 0, 0, 0, 0, -473.43213, 75.15645, 30.16854, 0, 0, 0, 0, 0, 0, -473.03167, 75.42352, 31.35712, 0, 0, 0, 0, 0, 0, -472.54782, 75.64839, 32.51064, 0, 0, 0, 0, 0, 0, -471.97647, 75.80332, 33.62042, 0, 0, 0, 0, 0, 0, -471.32449, 75.88514, 34.68579, 0, 0, 0, 0, 0, 0, -470.60678, 76.01691, 35.71196, 0, 0, 0, 0, 0, 0, -469.83841, 76.17948, 36.70431, 0, 0, 0, 0, 0, 0, -469.03447, 76.34786, 37.66819, 0, 0, 0, 0, 0, 0, -468.20771, 76.52537, 38.60881, 0, 0, 0, 0, 0, 0, -467.36375, 76.69915, 39.53084, 0, 0, 0, 0, 0, 0, -466.50687, 76.87655, 40.43888, 0, 0, 0, 0, 0, 0, -465.64136, 77.05516, 41.33752, 0, 0, 0, 0, 0, 0, -464.77158, 77.22587, 42.23142, 0, 0, 0, 0, 0, 0, -463.90301, 77.40241, 43.12668, 0, 0, 0, 0, 0, 0, -463.04217, 77.53921, 44.0306, 0, 0, 0, 0, 0, 0, -462.19558, 77.69957, 44.95052, 0, 0, 0, 0, 0, 0, -461.36977, 77.84049, 45.8938, 0, 0, 0, 0, 0, 0, -460.57304, 77.99182, 46.86705, 0, 0, 0, 0, 0, 0, -459.82029, 78.22627, 47.87425, 0, 0, 0, 0, 0, 0, -459.12796, 78.50351, 48.91875, 0, 0, 0, 0, 0, 0, -458.51248, 78.85264, 50.00392, 0, 0, 0, 0, 0, 0, -457.98962, 79.22178, 51.13283, 0, 0, 0, 0, 0, 0, -457.55964, 79.61232, 52.30241, 0, 0, 0, 0, 0, 0, -457.20743, 80.00329, 53.50346, 0, 0, 0, 0, 0, 0, -456.91723, 80.39227, 54.72652, 0, 0, 0, 0, 0, 0, -456.67326, 80.76018, 55.96212, 0, 0, 0, 0, 0, 0, -456.45766, 81.12814, 57.20126, 0, 0, 0, 0, 0, 0, -456.24383, 81.50076, 58.43682, 0, 0, 0, 0, 0, 0, -456.00285, 81.87897, 59.66214, 0, 0, 0, 0, 0, 0, -455.70586, 82.24694, 60.8706, 0, 0, 0, 0, 0, 0, -455.32455, 82.52745, 62.0556, 0, 0, 0, 0, 0, 0, -454.84822, 82.8008, 63.21148, 0, 0, 0, 0, 0, 0, -454.28596, 83.07249, 64.33367, 0, 0, 0, 0, 0, 0, -453.64789, 83.32259, 65.41766, 0, 0, 0, 0, 0, 0, -452.94413, 83.54924, 66.45893, 0, 0, 0, 0, 0, 0, -452.18497, 83.76186, 67.45487, 0, 0, 0, 0, 0, 0, -451.38131, 83.96013, 68.41209, 0, 0, 0, 0, 0, 0, -450.5443, 84.14388, 69.33994, 0, 0, 0, 0, 0, 0, -449.68505, 84.27558, 70.24777, 0, 0, 0, 0, 0, 0, -448.81457, 84.40509, 71.14482, 0, 0, 0, 0, 0, 0, -447.93967, 84.5548, 72.03696, 0, 0, 0, 0, 0, 0, -447.06177, 84.81843, 72.92571, 0, 0, 0, 0, 0, 0, -446.18195, 85.06415, 73.81233, 0, 0, 0, 0, 0, 0, -445.30131, 85.20215, 74.69806, 0, 0, 0, 0, 0, 0, -444.42092, 85.24083, 75.58413, 0, 0, 0, 0, 0, 0, -443.54199, 85.22076, 76.47178, 0, 0, 0, 0, 0, 0, -442.66573, 85.2044, 77.3622, 0, 0, 0, 0, 0, 0, -441.79336, 85.23229, 78.25659, 0, 0, 0, 0, 0, 0, -440.92611, 85.3218, 79.15619, 0, 0, 0, 0, 0, 0, -440.06561, 85.43087, 80.06239, 0, 0, 0, 0, 0, 0, -439.21413, 85.53641, 80.97694, 0, 0, 0, 0, 0, 0, -438.37397, 85.67197, 81.90159, 0, 0, 0, 0, 0, 0, -437.54744, 85.77738, 82.83811, 0, 0, 0, 0, 0, 0, -436.73622, 85.89522, 83.78773, 0, 0, 0, 0, 0, 0, -435.93738, 86.02177, 84.74796, 0, 0, 0, 0, 0, 0, -435.14599, 86.12544, 85.71466, 0, 0, 0, 0, 0, 0, -434.35708, 86.2117, 86.68367, 0, 0, 0, 0, 0, 0, -433.56572, 86.23848, 87.65084, 0, 0, 0, 0, 0, 0, -432.76802, 86.35657, 88.61281, 0, 0, 0, 0, 0, 0, -431.96197, 86.66666, 89.56762, 0, 0, 0, 0, 0, 0, -431.1458, 87.00778, 90.51347, 0, 0, 0, 0, 0, 0, -430.31774, 87.36669, 91.44856, 0, 0, 0, 0, 0, 0, -429.47634, 87.72668, 92.37143, 0, 0, 0, 0, 0, 0, -428.62329, 88.07135, 93.28366, 0, 0, 0, 0, 0, 0, -427.76194, 88.4208, 94.18846, 0, 0, 0, 0, 0, 0, -426.89565, 88.78328, 95.08904, 0, 0, 0, 0, 0, 0, -426.02777, 89.13217, 95.98864, 0, 0, 0, 0, 0, 0, -425.16269, 89.41924, 96.89121, 0, 0, 0, 0, 0, 0, -424.30706, 89.70298, 97.80234, 0, 0, 0, 0, 0, 0, -423.46784, 90.00788, 98.72787, 0, 0, 0, 0, 0, 0, -422.652, 90.38726, 99.6736, 0, 0, 0, 0, 0, 0, -421.86614, 90.79902, 100.64496, 0, 0, 0, 0, 0, 0, -421.11284, 91.2395, 101.64277, 0, 0, 0, 0, 0, 0, -420.39211, 91.65484, 102.66488, 0, 0, 0, 0, 0, 0, -419.70391, 92.03514, 103.70915, 0, 0, 0, 0, 0, 0, -419.04819, 92.38417, 104.77337, 0, 0, 0, 0, 0, 0, -418.42319, 92.7181, 105.85498, 0, 0, 0, 0, 0, 0, -417.82264, 93.05536, 106.95027, 0, 0, 0, 0, 0, 0, -417.23954, 93.41887, 108.05537, 0, 0, 0, 0, 0, 0, -416.66688, 93.81087, 109.16641, 0, 0, 0, 0, 0, 0, -416.09761, 94.24238, 110.2795, 0, 0, 0, 0, 0, 0, -415.52408, 94.64977, 111.39027, 0, 0, 0, 0, 0, 0, -414.93814, 95.0416, 112.494, 0, 0, 0, 0, 0, 0, -414.33164, 95.42074, 113.58593, 0, 0, 0, 0, 0, 0, -413.69643, 95.79122, 114.66136, 0, 0, 0, 0, 0, 0, -413.02632, 96.18425, 115.71628, 0, 0, 0, 0, 0, 0, -412.32154, 96.58738, 116.74918, 0, 0, 0, 0, 0, 0, -411.58365, 97.02337, 117.75902, 0, 0, 0, 0, 0, 0, -410.8142, 97.47045, 118.7448, 0, 0, 0, 0, 0, 0, -410.01485, 97.88946, 119.70563, 0, 0, 0, 0, 0, 0, -409.18918, 98.25827, 120.64338, 0, 0, 0, 0, 0, 0, -408.34256, 98.64845, 121.5624, 0, 0, 0, 0, 0, 0, -407.48037, 99.04538, 122.46713, 0, 0, 0, 0, 0, 0, -406.60804, 99.45554, 123.36199, 0, 0, 0, 0, 0, 0, -405.73037, 99.86277, 124.25106, 0, 0, 0, 0, 0, 0, -404.8498, 100.22429, 125.1369, 0, 0, 0, 0, 0, 0, -403.96817, 100.56074, 126.02173, 0, 0, 0, 0, 0, 0, -403.08732, 100.8908, 126.90775, 0, 0, 0, 0, 0, 0, -402.20902, 101.21692, 127.79705, 0, 0, 0, 0, 0, 0, -401.33299, 101.55584, 128.68914, 0, 0, 0, 0, 0, 0, -400.45674, 101.91148, 129.58062, 0, 0, 0, 0, 0, 0, -399.57766, 102.27536, 130.46797, 0, 0, 0, 0, 0, 0, -398.69314, 102.64796, 131.3477, 0, 0, 0, 0, 0, 0, -397.80452, 103.01471, 132.22062, 0, 0, 0, 0, 0, 0, -396.93211, 103.36144, 133.10843, 0, 0, 0, 0, 0, 0, -396.10185, 103.74458, 134.03907, 0, 0, 0, 0, 0, 0, -395.33971, 104.1697, 135.04046, 0, 0, 0, 0, 0, 0, -394.67186, 104.67189, 136.13972, 0, 0, 0, 0, 0, 0, -394.13247, 105.24551, 137.33339, 0, 0, 0, 0, 0, 0, -393.76596, 105.88284, 138.57893, 0, 0, 0, 0, 0, 0, -393.6174, 106.56413, 139.83123, 0, 0, 0, 0, 0, 0, -393.73186, 107.25768, 141.04523, 0, 0, 0, 0, 0, 0, -394.13185, 107.93039, 142.18678, 0, 0, 0, 0, 0, 0, -394.76146, 108.57534, 143.25989, 0, 0, 0, 0, 0, 0, -395.5477, 109.19545, 144.27684, 0, 0, 0, 0, 0, 0, -396.41762, 109.80316, 145.2499, 0, 0, 0, 0, 0, 0, -397.30026, 110.41062, 146.19137, 0, 0, 0, 0, 0, 0, -398.16254, 111.00299, 147.11352, 0, 0, 0, 0, 0, 0, -399.00485, 111.58426, 148.02864, 0, 0, 0, 0, 0, 0, -399.82877, 112.15219, 148.94904, 0, 0, 0, 0, 0, 0, -400.63588, 112.71522, 149.88699, 0, 0, 0, 0, 0, 0, -401.42471, 113.28347, 150.85321, 0, 0, 0, 0, 0, 0, -402.182, 113.87338, 151.85219, 0, 0, 0, 0, 0, 0, -402.89158, 114.48632, 152.88693, 0, 0, 0, 0, 0, 0, -403.53731, 115.13135, 153.9604, 0, 0, 0, 0, 0, 0, -404.10347, 115.79528, 155.07539, 0, 0, 0, 0, 0, 0, -404.58557, 116.46239, 156.22951, 0, 0, 0, 0, 0, 0, -404.9908, 117.14043, 157.41502, 0, 0, 0, 0, 0, 0, -405.32691, 117.82433, 158.62391, 0, 0, 0, 0, 0, 0, -405.60164, 118.53719, 159.84818, 0, 0, 0, 0, 0, 0, -405.82262, 119.26578, 161.0808, 0, 0, 0, 0, 0, 0, -405.99699, 120.00546, 162.31907, 0, 0, 0, 0, 0, 0, -406.13179, 120.73523, 163.56149, 0, 0, 0, 0, 0, 0, -406.23402, 121.45743, 164.80654, 0, 0, 0, 0, 0, 0, -406.31059, 122.18329, 166.05276, 0, 0, 0, 0, 0, 0, -406.36483, 122.91696, 167.2996, 0, 0, 0, 0, 0, 0, -406.39579, 123.67196, 168.54762, 0, 0, 0, 0, 0, 0, -406.40232, 124.4376, 169.79747, 0, 0, 0, 0, 0, 0, -406.38322, 125.21026, 171.04975, 0, 0, 0, 0, 0, 0, -406.33576, 125.96764, 172.30431, 0, 0, 0, 0, 0, 0, -406.24876, 126.7151, 173.55668, 0, 0, 0, 0, 0, 0, -406.10826, 127.44714, 174.80097, 0, 0, 0, 0, 0, 0, -405.9003, 128.15777, 176.0313, 0, 0, 0, 0, 0, 0, -405.61119, 128.85884, 177.24187, 0, 0, 0, 0, 0, 0, -405.2395, 129.53784, 178.43064, 0, 0, 0, 0, 0, 0, -404.80085, 130.21623, 179.60079, 0, 0, 0, 0, 0, 0, -404.31207, 130.89998, 180.75588, 0, 0, 0, 0, 0, 0, -403.79002, 131.59116, 181.89948, 0, 0, 0, 0, 0, 0, -403.25193, 132.28984, 183.03556, 0, 0, 0, 0, 0, 0, -402.7175, 132.98244, 184.17054, 0, 0, 0, 0, 0, 0, -402.20735, 133.67759, 185.31184, 0, 0, 0, 0, 0, 0, -401.74214, 134.37398, 186.46686, 0, 0, 0, 0, 0, 0, -401.34225, 135.08005, 187.64293, 0, 0, 0, 0, 0, 0, -401.01007, 135.79422, 188.84169, 0, 0, 0, 0, 0, 0, -400.71875, 136.5187, 190.05556, 0, 0, 0, 0, 0, 0, -400.43874, 137.25158, 191.2761, 0, 0, 0, 0, 0, 0, -400.14049, 137.99998, 192.49485, 0, 0, 0, 0, 0, 0, -399.79628, 138.76972, 193.70338, 0, 0, 0, 0, 0, 0, -399.39299, 139.55573, 194.89323, 0, 0, 0, 0, 0, 0, -398.92433, 140.3264, 196.05595, 0, 0, 0, 0, 0, 0, -398.38407, 141.04765, 197.18307, 0, 0, 0, 0, 0, 0, -397.76602, 141.4738, 198.26619, 0, 0, 0, 0, 0, 0, -397.0711, 141.97287, 199.30203, 0, 0, 0, 0, 0, 0, -396.3132, 142.5195, 200.29681, 0, 0, 0, 0, 0, 0, -395.50766, 142.99369, 201.25776, 0, 0, 0, 0, 0, 0, -394.66979, 143.30274, 202.19211, 0, 0, 0, 0, 0, 0, -393.81397, 143.54469, 203.10679, 0, 0, 0, 0, 0, 0, -392.94606, 143.53194, 204.00608, 0, 0, 0, 0, 0, 0, -392.0674, 143.48972, 204.89288, 0, 0, 0, 0, 0, 0, -391.17933, 143.35214, 205.77005, 0, 0, 0, 0, 0, 0, -390.28315, 143.19185, 206.64044, 0, 0, 0, 0, 0, 0, -389.37703, 142.94333, 207.50236, 0, 0, 0, 0, 0, 0, -388.45227, 142.61731, 208.34424, 0, 0, 0, 0, 0, 0, -387.49928, 142.25371, 209.15318, 0, 0, 0, 0, 0, 0, -386.50845, 141.86853, 209.91631, 0, 0, 0, 0, 0, 0, -385.47097, 141.52918, 210.62096, 0, 0, 0, 0, 0, 0, -384.3868, 141.24268, 211.25692, 0, 0, 0, 0, 0, 0, -383.26136, 140.86784, 211.81556, 0, 0, 0, 0, 0, 0, -382.10017, 140.46251, 212.28823, 0, 0, 0, 0, 0, 0, -380.90876, 140.04718, 212.66633, 0, 0, 0, 0, 0, 0, -379.69282, 139.64291, 212.94793, 0, 0, 0, 0, 0, 0, -378.45848, 139.23977, 213.14744, 0, 0, 0, 0, 0, 0, -377.21194, 138.84543, 213.28174, 0, 0, 0, 0, 0, 0, -375.95941, 138.45626, 213.36771, 0, 0, 0, 0, 0, 0, -374.70678, 138.0916, 213.42169, 0, 0, 0, 0, 0, 0, -373.45622, 137.71928, 213.45311, 0, 0, 0, 0, 0, 0, -372.20728, 137.33375, 213.4667, 0, 0, 0, 0, 0, 0, -370.95948, 136.89502, 213.46706, 0, 0, 0, 0, 0, 0, -369.71233, 136.43448, 213.4588, 0, 0, 0, 0, 0, 0, -368.46543, 135.93321, 213.44145, 0, 0, 0, 0, 0, 0, -367.21874, 135.40418, 213.39985, 0, 0, 0, 0, 0, 0, -365.97221, 134.85974, 213.31621, 0, 0, 0, 0, 0, 0, -364.72586, 134.30696, 213.17277, 0, 0, 0, 0, 0, 0, -363.48016, 133.75933, 212.95259, 0, 0, 0, 0, 0, 0, -362.2441, 133.21766, 212.65265, 0, 0, 0, 0, 0, 0, -361.03358, 132.67208, 212.28123, 0, 0, 0, 0, 0, 0, -359.86468, 132.12959, 211.84696, 0, 0, 0, 0, 0, 0, -358.75348, 131.59042, 211.35849, 0, 0, 0, 0, 0, 0, -357.70756, 131.06999, 210.81546, 0, 0, 0, 0, 0, 0, -356.70612, 130.55851, 210.18774, 0, 0, 0, 0, 0, 0, -355.72247, 130.03015, 209.43898, 0, 0, 0, 0, 0, 0, -354.72991, 129.46716, 208.53286, 0, 0, 0, 0, 0, 0, -353.70384, 128.84316, 207.4397, 0, 0, 0, 0, 0, 0, -352.6599, 128.17749, 206.25961, 0, 0, 0, 0, 0, 0, -351.65029, 127.53177, 205.2105, 0, 0, 0, 0, 0, 0, -350.72855, 126.95131, 204.51457, 0, 0, 0, 0, 0, 0, -349.94819, 126.50619, 204.39399, 0, 0, 0, 0, 0, 0, -349.34653, 126.25871, 204.98996, 0, 0, 0, 0, 0, 0, -348.89916, 126.14441, 206.13585, 0, 0, 0, 0, 0, 0, -348.56705, 126.12587, 207.59189, 0, 0, 0, 0, 0, 0, -348.31116, 126.14333, 209.11831, 0, 0, 0, 0, 0, 0, -348.09558, 126.18468, 210.51685, 0, 0, 0, 0, 0, 0, -347.89904, 126.23611, 211.78132, 0, 0, 0, 0, 0, 0, -347.70446, 126.28642, 212.96104, 0, 0, 0, 0, 0, 0, -347.49479, 126.32425, 214.10533, 0, 0, 0, 0, 0, 0, -347.25343, 126.35062, 215.26277, 0, 0, 0, 0, 0, 0, -346.98026, 126.38027, 216.45639, 0, 0, 0, 0, 0, 0, -346.69536, 126.41612, 217.67792, 0, 0, 0, 0, 0, 0, -346.42005, 126.47012, 218.91713, 0, 0, 0, 0, 0, 0, -346.17565, 126.53428, 220.16382, 0, 0, 0, 0, 0, 0, -345.98038, 126.619, 221.40916, 0, 0, 0, 0, 0, 0, -345.835, 126.71857, 222.6523, 0, 0, 0, 0, 0, 0, -345.73403, 126.81479, 223.89517, 0, 0, 0, 0, 0, 0, -345.67201, 126.9189, 225.13971, 0, 0, 0, 0, 0, 0, -345.64359, 127.03733, 226.38783, 0, 0, 0, 0, 0, 0, -345.65025, 127.18583, 227.63918, 0, 0, 0, 0, 0, 0, -345.70355, 127.36791, 228.89004, 0, 0, 0, 0, 0, 0, -345.81586, 127.60182, 230.13645, 0, 0, 0, 0, 0, 0, -345.99957, 127.85029, 231.37445, 0, 0, 0, 0, 0, 0, -346.26572, 128.06038, 232.5997, 0, 0, 0, 0, 0, 0, -346.61614, 128.3038, 233.80551, 0, 0, 0, 0, 0, 0, -347.04886, 128.54848, 234.98418, 0, 0, 0, 0, 0, 0, -347.56186, 128.74374, 236.128, 0, 0, 0, 0, 0, 0, -348.15305, 128.90401, 237.22938, 0, 0, 0, 0, 0, 0, -348.81334, 128.89866, 238.28828, 0, 0, 0, 0, 0, 0, -349.52218, 128.82499, 239.31705, 0, 0, 0, 0, 0, 0, -350.25798, 128.7303, 240.32917, 0, 0, 0, 0, 0, 0, -350.99913, 128.62768, 241.33815, 0, 0, 0, 0, 0, 0, -351.72578, 128.5301, 242.35639, 0, 0, 0, 0, 0, 0, -352.43179, 128.45509, 243.38772, 0, 0, 0, 0, 0, 0, -353.1175, 128.3941, 244.43195, 0, 0, 0, 0, 0, 0, -353.7833, 128.33831, 245.48884, 0, 0, 0, 0, 0, 0, -354.42959, 128.24797, 246.55814, 0, 0, 0, 0, 0, 0, -355.06047, 128.15766, 247.63722, 0, 0, 0, 0, 0, 0, -355.68719, 128.07171, 248.71878, 0, 0, 0, 0, 0, 0, -356.32182, 127.94376, 249.79499, 0, 0, 0, 0, 0, 0, -356.97645, 127.80566, 250.85801, 0, 0, 0, 0, 0, 0, -357.66163, 127.73282, 251.901, 0, 0, 0, 0, 0, 0, -358.37316, 127.70194, 252.92695, 0, 0, 0, 0, 0, 0, -359.09839, 127.68918, 253.9444, 0, 0, 0, 0, 0, 0, -359.82455, 127.66982, 254.96199, 0, 0, 0, 0, 0, 0, -360.53892, 127.71036, 255.98835, 0, 0, 0, 0, 0, 0, -361.23092, 127.75169, 257.03017, 0, 0, 0, 0, 0, 0, -361.89505, 127.88546, 258.08966, 0, 0, 0, 0, 0, 0, -362.52657, 128.02858, 259.16839, 0, 0, 0, 0, 0, 0, -363.12072, 128.17117, 260.2679, 0, 0, 0, 0, 0, 0, -363.67296, 128.26211, 261.38958, 0, 0, 0, 0, 0, 0, -364.18138, 128.29027, 262.53251, 0, 0, 0, 0, 0, 0, -364.64591, 128.3188, 263.69425, 0, 0, 0, 0, 0, 0, -365.06647, 128.35279, 264.8723, 0, 0, 0, 0, 0, 0, -365.44301, 128.48458, 266.06417, 0, 0, 0, 0, 0, 0, -365.77868, 128.63964, 267.26716, 0, 0, 0, 0, 0, 0, -366.08555, 128.78979, 268.47788, 0, 0, 0, 0, 0, 0, -366.37726, 128.92387, 269.69288, 0, 0, 0, 0, 0, 0, -366.66745, 129.05862, 270.90866, 0, 0, 0, 0, 0, 0, -366.96923, 129.05627, 272.12187, 0, 0, 0, 0, 0, 0, -367.28767, 129.06206, 273.33086, 0, 0, 0, 0, 0, 0, -367.62137, 129.10311, 274.53538, 0, 0, 0, 0, 0, 0, -367.9688, 129.21332, 275.7352, 0, 0, 0, 0, 0, 0, -368.32838, 129.38004, 276.93008, 0, 0, 0, 0, 0, 0, -368.69773, 129.51943, 278.12058, 0, 0, 0, 0, 0, 0, -369.07152, 129.62763, 279.30985, 0, 0, 0, 0, 0, 0, -369.4438, 129.67839, 280.50159, 0, 0, 0, 0, 0, 0, -369.80864, 129.68666, 281.69953, 0, 0, 0, 0, 0, 0, -370.16079, 129.65572, 282.90695, 0, 0, 0, 0, 0, 0, -370.51007, 129.62182, 284.11809, 0, 0, 0, 0, 0, 0, -370.88063, 129.60514, 285.31856, 0, 0, 0, 0, 0, 0, -371.2972, 129.62627, 286.49361, 0, 0, 0, 0, 0, 0, -371.7845, 129.64582, 287.62851, 0, 0, 0, 0, 0, 0, -372.35979, 129.6478, 288.71405, 0, 0, 0, 0, 0, 0, -373.00951, 129.6302, 289.7638, 0, 0, 0, 0, 0, 0, -373.71218, 129.58696, 290.79723, 0, 0, 0, 0, 0, 0, -374.4463, 129.51762, 291.83381, 0, 0, 0, 0, 0, 0, -375.19128, 129.44491, 292.89156, 0, 0, 0, 0, 0, 0, -375.95032, 129.39637, 293.95077, 0, 0, 0, 0, 0, 0, -376.75235, 129.38094, 294.95102, 0, 0, 0, 0, 0, 0, -377.62755, 129.21434, 295.82986, 0, 0, 0, 0, 0, 0, -378.6061, 129.06371, 296.52484, 0, 0, 0, 0, 0, 0, -379.70928, 128.93732, 296.99089, 0, 0, 0, 0, 0, 0, -380.91557, 128.84933, 297.26643, 0, 0, 0, 0, 0, 0, -382.1906, 128.76668, 297.41497, 0, 0, 0, 0, 0, 0, -383.5, 128.57456, 297.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 330
+
 [node name="ravenhead" type="Node3D" groups=["map_authoring_region"]]
 script = ExtResource("region")
 region_id = "ravenhead"
@@ -996,6 +1010,20 @@ enabled = true
 
 [node name="Roads" type="Node3D" parent="."]
 
+
+[node name="ravenhead--vault-turn" type="Path3D" parent="Roads"]
+curve = SubResource("trail_vault_turn")
+script = ExtResource("s0_15_tch1l")
+path_id = "ravenhead--vault-turn"
+routing_role = "decorative"
+properties = {
+"endFadeMetres": 4.8,
+"terrainConform": false
+}
+snapshot_mode = 1
+default_width = 2.5375
+point_widths = PackedFloat32Array(2.54, 2.745, 2.795, 2.701, 2.606, 2.606, 2.633, 2.559, 2.377, 2.234, 2.27, 2.456, 2.626, 2.663, 2.621, 2.632, 2.725, 2.776, 2.668, 2.443, 2.278, 2.291, 2.418, 2.505, 2.495, 2.487, 2.59, 2.766, 2.853, 2.748, 2.537, 2.396, 2.398, 2.45, 2.429, 2.349, 2.346, 2.503, 2.725, 2.834, 2.76, 2.612, 2.541, 2.559, 2.547, 2.424, 2.271, 2.251, 2.414, 2.629, 2.728, 2.687, 2.631, 2.66, 2.72, 2.673, 2.483, 2.284, 2.242, 2.37, 2.523, 2.572, 2.548, 2.58, 2.711, 2.825, 2.777, 2.573, 2.375, 2.327, 2.401, 2.456, 2.422, 2.389, 2.481, 2.686, 2.841, 2.813, 2.644, 2.501, 2.478, 2.505, 2.455, 2.329, 2.265, 2.378, 2.604, 2.765, 2.758, 2.658, 2.611, 2.645, 2.648, 2.518, 2.319, 2.223, 2.319, 2.511, 2.63, 2.625, 2.6, 2.662, 2.771, 2.777, 2.612, 2.385, 2.277, 2.338, 2.453, 2.489, 2.457, 2.487, 2.641, 2.815, 2.843, 2.689, 2.492, 2.407, 2.44, 2.461, 2.391, 2.311, 2.363, 2.566, 2.77, 2.816, 2.707, 2.588, 2.568, 2.592, 2.533, 2.369, 2.237, 2.281, 2.477, 2.66, 2.701, 2.647, 2.633, 2.702, 2.745, 2.639, 2.419, 2.257, 2.278, 2.423, 2.534, 2.537, 2.524, 2.608, 2.766, 2.842, 2.731, 2.511, 2.361, 2.365, 2.436, 2.442, 2.38, 2.38, 2.529, 2.745, 2.848, 2.763, 2.596, 2.505, 2.517, 2.518, 2.417, 2.281, 2.269, 2.436, 2.658, 2.761, 2.712, 2.632, 2.636, 2.683, 2.64, 2.461, 2.271, 2.236, 2.377, 2.549, 2.613, 2.587, 2.599, 2.708, 2.807, 2.754, 2.547, 2.345, 2.298, 2.387, 2.467, 2.455, 2.427, 2.51, 2.701, 2.847, 2.81, 2.628, 2.468, 2.437, 2.474, 2.448, 2.344, 2.29, 2.403, 2.63, 2.792, 2.779, 2.66, 2.587, 2.606, 2.611, 2.496, 2.311, 2.224, 2.329, 2.535, 2.668, 2.663, 2.62, 2.657, 2.747, 2.748, 2.585, 2.361, 2.254, 2.327, 2.464, 2.522, 2.499, 2.519, 2.655, 2.814, 2.834, 2.671, 2.462, 2.37, 2.409, 2.452, 2.408, 2.342, 2.394, 2.59, 2.79, 2.831, 2.707, 2.567, 2.528, 2.552, 2.509, 2.365, 2.246, 2.297, 2.501, 2.693, 2.736, 2.668, 2.628, 2.675, 2.71, 2.61, 2.398, 2.243, 2.271, 2.434, 2.565, 2.58, 2.559, 2.622, 2.759, 2.825, 2.71, 2.484, 2.328, 2.337, 2.427, 2.459, 2.415, 2.415, 2.554, 2.76, 2.856, 2.76, 2.576, 2.467, 2.476, 2.492, 2.414, 2.297, 2.292, 2.461, 2.686, 2.791, 2.731, 2.628, 2.607, 2.644, 2.607, 2.442, 2.263, 2.236, 2.389, 2.577, 2.653, 2.622, 2.614, 2.698, 2.783, 2.728, 2.521, 2.319, 2.275, 2.379, 2.484, 2.492, 2.467, 2.538, 2.712, 2.847, 2.802, 2.571, 2.228, 1.027, 1.027, 1.027, 1.016)
+surface = SubResource("s0_Resource_cjf4j")
 
 [node name="Rivers" type="Node3D" parent="."]
 
@@ -1212,6 +1240,958 @@ transform = Transform3D(-0.93, 0, 0, 0, 0.93, 0, 0, 0, -0.93, 48.15, 2.515, 236.
 [node name="Content" parent="AuthoredAssets/ravenhead-packet-landing-lantern-post-1-12" instance=ExtResource("lvx88")]
 metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-exchange-lantern-post-1-13" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-lantern-post-1-13"
+node_name = "Authored_ravenhead_packet_exchange_lantern_post_1_13"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.07589, 0, 0.09413, 0, 1.08, 0, -0.09413, 0, 1.07589, 55.0, 2.515, 231.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-lantern-post-1-13" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-exchange-harbour-banner-1-14" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-harbour-banner-1-14"
+node_name = "Authored_ravenhead_packet_exchange_harbour_banner_1_14"
+catalog_asset_id = "tollholms:kit-harbour-banner-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.71726, 0, -0.06275, 0, 0.72, 0, 0.06275, 0, -0.71726, 57.1, 2.515, 230.88)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-harbour-banner-1-14" instance=ExtResource("bn_kit_harbour_banner_1")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+
+[node name="ravenhead-packet-exchange-lobster-pots-1-15" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-lobster-pots-1-15"
+node_name = "Authored_ravenhead_packet_exchange_lobster_pots_1_15"
+catalog_asset_id = "sw_isle:kit-lobster-pots-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lobster-pots-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.72989, 0, -0.01274, 0, 0.73, 0, 0.01274, 0, 0.72989, 62.4, 2.515, 235.4)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-lobster-pots-1-15" instance=ExtResource("lvx90")]
+metadata/map_asset_id = "sw_isle:kit-lobster-pots-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lobster-pots-1.glb"
+
+[node name="ravenhead-packet-exchange-rope-coils-1-16" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-rope-coils-1-16"
+node_name = "Authored_ravenhead_packet_exchange_rope_coils_1_16"
+catalog_asset_id = "tollholms:kit-rope-coils-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-rope-coils-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.67898, 0, 0.20758, 0, 0.71, 0, -0.20758, 0, 0.67898, 64.1, 2.515, 235.3)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-rope-coils-1-16" instance=ExtResource("s2_27_hcprq")]
+metadata/map_asset_id = "tollholms:kit-rope-coils-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-rope-coils-1.glb"
+
+[node name="ravenhead-packet-exchange-fish-trap-basket-1-17" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-fish-trap-basket-1-17"
+node_name = "Authored_ravenhead_packet_exchange_fish_trap_basket_1_17"
+catalog_asset_id = "lf_biomes:kit-fish-trap-basket-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fish-trap-basket-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.65338, 0, 0.34741, 0, 0.74, 0, -0.34741, 0, -0.65338, 65.7, 2.515, 235.3)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-fish-trap-basket-1-17" instance=ExtResource("trail_ext03")]
+metadata/map_asset_id = "lf_biomes:kit-fish-trap-basket-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-fish-trap-basket-1.glb"
+
+[node name="ravenhead-packet-exchange-wooden-pail-1-18" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-wooden-pail-1-18"
+node_name = "Authored_ravenhead_packet_exchange_wooden_pail_1_18"
+catalog_asset_id = "lf_biomes:kit-wooden-pail-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.67525, 0, 0.2194, 0, 0.71, 0, -0.2194, 0, -0.67525, 66.9, 2.515, 235.3)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-wooden-pail-1-18" instance=ExtResource("trail_ext04")]
+metadata/map_asset_id = "lf_biomes:kit-wooden-pail-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+
+[node name="ravenhead-packet-exchange-harbour-banner-2-19" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-harbour-banner-2-19"
+node_name = "Authored_ravenhead_packet_exchange_harbour_banner_2_19"
+catalog_asset_id = "tollholms:kit-harbour-banner-2"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.84366, 0, 0.10359, 0, 0.85, 0, -0.10359, 0, 0.84366, 71.0, 2.515, 235.6)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-harbour-banner-2-19" instance=ExtResource("trail_ext00")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-2"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-2.glb"
+
+[node name="ravenhead-packet-exchange-lantern-post-1-20" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-lantern-post-1-20"
+node_name = "Authored_ravenhead_packet_exchange_lantern_post_1_20"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-1.0272, 0, -0.16269, 0, 1.04, 0, 0.16269, 0, -1.0272, 73.0, 2.515, 235.4)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-lantern-post-1-20" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-exchange-lantern-post-1-21" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-lantern-post-1-21"
+node_name = "Authored_ravenhead_packet_exchange_lantern_post_1_21"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.96587, 0, 0.2953, 0, 1.01, 0, -0.2953, 0, 0.96587, 111.9, 2.515, 233.5)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-lantern-post-1-21" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-packet-exchange-rope-coils-1-22" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-rope-coils-1-22"
+node_name = "Authored_ravenhead_packet_exchange_rope_coils_1_22"
+catalog_asset_id = "tollholms:kit-rope-coils-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-rope-coils-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.68476, 0, -0.22249, 0, 0.72, 0, 0.22249, 0, 0.68476, 114.2, 2.515, 233.2)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-rope-coils-1-22" instance=ExtResource("s2_27_hcprq")]
+metadata/map_asset_id = "tollholms:kit-rope-coils-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-rope-coils-1.glb"
+
+[node name="ravenhead-packet-exchange-wooden-pail-1-23" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-wooden-pail-1-23"
+node_name = "Authored_ravenhead_packet_exchange_wooden_pail_1_23"
+catalog_asset_id = "lf_biomes:kit-wooden-pail-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.70636, 0, 0.37558, 0, 0.8, 0, -0.37558, 0, -0.70636, 116.0, 2.515, 233.1)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-wooden-pail-1-23" instance=ExtResource("trail_ext04")]
+metadata/map_asset_id = "lf_biomes:kit-wooden-pail-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-wooden-pail-1.glb"
+
+[node name="ravenhead-packet-exchange-harbour-banner-1-24" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-packet-exchange-harbour-banner-1-24"
+node_name = "Authored_ravenhead_packet_exchange_harbour_banner_1_24"
+catalog_asset_id = "tollholms:kit-harbour-banner-1"
+scene_path = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "packet-exchange"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 116.6, 2.515, 228.6)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-packet-exchange-harbour-banner-1-24" instance=ExtResource("bn_kit_harbour_banner_1")]
+metadata/map_asset_id = "tollholms:kit-harbour-banner-1"
+metadata/map_asset_scene = "res://world_authoring/regions/tollholms/assets/prototypes/kit-harbour-banner-1.glb"
+
+[node name="ravenhead-basalt-watch-lantern-post-1-25" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-lantern-post-1-25"
+node_name = "Authored_ravenhead_basalt_watch_lantern_post_1_25"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.6892, 0, 0.76544, 0, 1.03, 0, -0.76544, 0, 0.6892, -468.0, 66.13896, -5.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-lantern-post-1-25" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-basalt-watch-raven-snag-1-26" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-raven-snag-1-26"
+node_name = "Authored_ravenhead_basalt_watch_raven_snag_1_26"
+catalog_asset_id = "lf_biomes:kit-raven-snag-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-raven-snag-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.59104, 0, 0.75649, 0, 0.96, 0, -0.75649, 0, 0.59104, -442.0, 84.37929, 70.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-raven-snag-1-26" instance=ExtResource("lv_raven_snag_1")]
+metadata/map_asset_id = "lf_biomes:kit-raven-snag-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-raven-snag-1.glb"
+
+[node name="ravenhead-basalt-watch-mossy-boulder-2-27" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-mossy-boulder-2-27"
+node_name = "Authored_ravenhead_basalt_watch_mossy_boulder_2_27"
+catalog_asset_id = "lf_biomes:kit-mossy-boulder-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.8307, 0, 0.22258, 0, 0.86, 0, -0.22258, 0, 0.8307, -444.5, 84.76172, 71.75)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-mossy-boulder-2-27" instance=ExtResource("trail_ext05")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-boulder-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-boulder-2.glb"
+
+[node name="ravenhead-basalt-watch-shrine-cairn-2-28" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-shrine-cairn-2-28"
+node_name = "Authored_ravenhead_basalt_watch_shrine_cairn_2_28"
+catalog_asset_id = "lf_biomes:kit-shrine-cairn-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(1.16, 0, 0, 0, 1.16, 0, 0, 0, 1.16, -416.0, 90.5301, 100.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-shrine-cairn-2-28" instance=ExtResource("trail_ext06")]
+metadata/map_asset_id = "lf_biomes:kit-shrine-cairn-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-shrine-cairn-2.glb"
+
+[node name="ravenhead-basalt-watch-cairn-tower-1-29" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-cairn-tower-1-29"
+node_name = "Authored_ravenhead_basalt_watch_cairn_tower_1_29"
+catalog_asset_id = "lf_biomes:kit-cairn-tower-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.12065, 0, 0.98262, 0, 0.99, 0, -0.98262, 0, 0.12065, -409.25, 125.12908, 172.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-cairn-tower-1-29" instance=ExtResource("lv_cairn_tower_1")]
+metadata/map_asset_id = "lf_biomes:kit-cairn-tower-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+
+[node name="ravenhead-basalt-watch-mossy-stump-1-30" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-mossy-stump-1-30"
+node_name = "Authored_ravenhead_basalt_watch_mossy_stump_1_30"
+catalog_asset_id = "lf_biomes:kit-mossy-stump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.80746, 0, -0.23154, 0, 0.84, 0, 0.23154, 0, 0.80746, -383.0, 139.23434, 216.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-mossy-stump-1-30" instance=ExtResource("trail_ext07")]
+metadata/map_asset_id = "lf_biomes:kit-mossy-stump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-mossy-stump-1.glb"
+
+[node name="ravenhead-basalt-watch-cairn-tower-1-31" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-cairn-tower-1-31"
+node_name = "Authored_ravenhead_basalt_watch_cairn_tower_1_31"
+catalog_asset_id = "lf_biomes:kit-cairn-tower-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.71719, 0, 0.39754, 0, 0.82, 0, -0.39754, 0, 0.71719, -346.0, 128.01935, 244.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-cairn-tower-1-31" instance=ExtResource("lv_cairn_tower_1")]
+metadata/map_asset_id = "lf_biomes:kit-cairn-tower-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-cairn-tower-1.glb"
+
+[node name="ravenhead-basalt-watch-lantern-post-1-32" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-lantern-post-1-32"
+node_name = "Authored_ravenhead_basalt_watch_lantern_post_1_32"
+catalog_asset_id = "sw_isle:kit-lantern-post-1"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-1.06837, 0, 0.56806, 0, 1.21, 0, -0.56806, 0, -1.06837, -379.0, 129.03581, 292.75)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-lantern-post-1-32" instance=ExtResource("lvx88")]
+metadata/map_asset_id = "sw_isle:kit-lantern-post-1"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-lantern-post-1.glb"
+
+[node name="ravenhead-basalt-watch-basalt-columns-2-33" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-basalt-columns-2-33"
+node_name = "Authored_ravenhead_basalt_watch_basalt_columns_2_33"
+catalog_asset_id = "lf_biomes:kit-basalt-columns-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-basalt-columns-2.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.27532, 0, 0.39319, 0, 0.48, 0, -0.39319, 0, 0.27532, -393.0, 128.66493, 290.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-basalt-columns-2-33" instance=ExtResource("lv_basalt_columns_2")]
+metadata/map_asset_id = "lf_biomes:kit-basalt-columns-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-basalt-columns-2.glb"
+
+[node name="ravenhead-basalt-watch-raven-snag-1-34" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-raven-snag-1-34"
+node_name = "Authored_ravenhead_basalt_watch_raven_snag_1_34"
+catalog_asset_id = "lf_biomes:kit-raven-snag-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-raven-snag-1.glb"
+collision_role = "solid"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.13171, 0, -1.2531, 0, 1.26, 0, 1.2531, 0, 0.13171, -388.25, 128.81171, 286.75)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-raven-snag-1-34" instance=ExtResource("lv_raven_snag_1")]
+metadata/map_asset_id = "lf_biomes:kit-raven-snag-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-raven-snag-1.glb"
+
+[node name="ravenhead-basalt-watch-heather-clump-1-35" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-basalt-watch-heather-clump-1-35"
+node_name = "Authored_ravenhead_basalt_watch_heather_clump_1_35"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "basalt-watch"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.80641, -0.03875, 0.29631, 0.07618, 0.85122, -0.09601, -0.28896, 0.11627, 0.80161, -387.25, 128.4888, 296.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-basalt-watch-heather-clump-1-35" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-36" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-36"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_36"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.77894, 0.04037, 0.00451, -0.04037, 0.75971, 0.17206, 0.00451, -0.17206, 0.76077, -466.0, 77.74568, 44.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-36" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-37" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-37"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_37"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.10664, 0.03324, 0.56914, -0.13869, 0.56313, -0.00691, -0.55299, -0.13483, 0.11148, -465.29, 77.82601, 44.5)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-37" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-38" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-38"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_38"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.58478, 0.02691, 0.23282, -0.03026, 0.61193, -0.14673, -0.23241, -0.14738, -0.56671, -466.48, 77.57649, 43.13)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-38" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-39" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-39"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_39"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.25874, 0.02423, -0.40357, 0.10513, 0.46669, -0.03938, 0.39039, -0.10962, -0.25687, -464.63, 77.88962, 44.89)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-39" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-40" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-40"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_40"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.36076, 0.01783, -0.34573, 0.06059, 0.48838, 0.08841, 0.34085, -0.10569, 0.35022, -467.5, 77.86741, 44.24)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-40" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-41" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-41"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_41"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57018, -0.00693, 0.53221, -0.06216, 0.77546, -0.05649, -0.52861, -0.08371, -0.56742, -444.0, 85.11897, 73.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-41" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-42" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-42"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_42"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.46794, 0.02117, -0.34203, 0.07043, 0.57248, -0.06092, 0.33537, -0.09068, -0.46444, -443.57956, 84.98059, 72.21898)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-42" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-43" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-43"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_43"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.46559, 0.00579, 0.11659, -0.02499, 0.47324, 0.07628, -0.11402, -0.08005, 0.45934, -443.5442, 84.82023, 71.181)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-43" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-44" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-44"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_44"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.0268, 0.03015, 0.49837, -0.02099, 0.49858, -0.03129, -0.49884, -0.02259, -0.02546, -443.51844, 85.15064, 74.01897)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-44" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-45" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-45"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_45"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.06324, 0.04439, -0.77616, 0.29799, 0.71787, 0.06533, 0.71805, -0.30182, 0.04125, -405.0, 101.35599, 127.75)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-45" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-46" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-46"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_46"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.57545, 0.03503, -0.06344, -0.00706, 0.53243, 0.22993, 0.07213, -0.22736, 0.52868, -405.57203, 101.15016, 127.14952)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-46" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-47" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-47"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_47"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.18762, 0.03481, 0.60041, -0.24517, 0.57874, 0.04306, -0.54917, -0.24648, 0.1859, -404.17292, 101.61657, 128.46608)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-47" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-48" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-48"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_48"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.42196, 0.02786, 0.22709, -0.07062, 0.4373, -0.18487, -0.21762, -0.19593, -0.38033, -405.71506, 100.87415, 126.49166)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-48" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-49" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-49"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_49"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49741, -0.03345, 0.59989, -0.28417, 0.67307, 0.27316, -0.52937, -0.39275, 0.41704, -408.25, 126.22171, 173.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-49" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-50" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-50"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_50"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.36664, -0.02791, 0.44855, -0.23958, 0.50191, -0.16459, -0.38024, -0.28932, -0.3288, -408.03486, 126.86319, 174.08184)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-50" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-51" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-51"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_51"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.144, -0.01661, -0.45759, 0.23322, 0.41546, 0.05831, 0.39405, -0.23982, 0.13271, -409.03881, 127.10388, 174.56121)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-51" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-52" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-52"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_52"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.49651, -0.01979, 0.05552, -0.01131, 0.43022, 0.25452, -0.05785, -0.25401, 0.42677, -408.22379, 125.39403, 171.57497)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-52" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-53" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-53"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_53"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.60294, 0.08315, -0.16264, -0.12341, 0.599, -0.15124, 0.13468, 0.1766, 0.58955, -383.16525, 141.4254, 209.82836)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-53" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-54" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-54"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_54"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.21212, 0.09481, 0.42002, 0.09065, 0.44789, -0.14688, -0.42094, 0.14423, 0.18003, -382.88807, 140.13041, 213.78905)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-54" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-55" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-55"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_55"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.5946, 0.30823, -0.39981, -0.21485, 0.7135, 0.23055, 0.45683, -0.06562, 0.62881, -354.0, 129.75137, 221.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-55" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-56" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-56"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_56"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.3783, 0.22397, 0.37832, -0.19337, 0.53299, -0.12217, -0.39483, -0.04645, 0.42232, -353.60475, 129.5079, 219.99234)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-56" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-57" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-57"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_57"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.32135, 0.25781, 0.47662, 0.10159, 0.57297, -0.24143, -0.53227, -0.04629, -0.33383, -355.0977, 130.20646, 220.47098)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-57" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-58" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-58"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_58"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.40761, 0.18501, -0.17327, 0.18638, 0.44114, 0.03256, 0.17179, -0.03963, -0.44645, -352.49822, 129.03828, 219.87698)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-58" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-59" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-59"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_59"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.09568, 0.19887, -0.44866, 0.00135, 0.457, 0.20285, 0.49076, -0.04003, 0.08692, -354.97318, 130.30151, 222.16642)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-59" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-60" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-60"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_60"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.16216, 0.03189, 0.76229, 0.00057, 0.77932, -0.03248, -0.76296, -0.00619, -0.16204, -365.0, 128.89495, 273.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-60" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-61" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-61"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_61"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.57934, 0.0258, -0.00977, 0.02553, 0.57923, 0.01567, 0.01046, 0.01522, -0.57971, -365.17582, 128.93246, 272.18923)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-61" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-62" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-62"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_62"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.10881, 0.02569, -0.62, 0.02898, 0.62898, 0.02098, 0.61986, -0.0249, -0.10981, -365.70789, 128.96994, 273.99181)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-62" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-tussock-grass-1-63" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-tussock-grass-1-63"
+node_name = "Authored_ravenhead_raven_moor_tussock_grass_1_63"
+catalog_asset_id = "lf_biomes:kit-tussock-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.44751, 0.02264, -0.1721, -0.0256, 0.4793, -0.0035, 0.17168, 0.01244, 0.44807, -365.10143, 128.94948, 271.5792)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-tussock-grass-1-63" instance=ExtResource("lv_tussock_grass_1")]
+metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-tussock-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-64" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-64"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_64"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.26463, 0.01297, 0.42403, -0.02521, 0.49936, 0.00046, -0.42348, -0.02162, 0.26495, -364.26596, 128.92763, 274.15727)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-64" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-feather-grass-1-65" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-feather-grass-1-65"
+node_name = "Authored_ravenhead_raven_moor_feather_grass_1_65"
+catalog_asset_id = "lf_biomes:kit-feather-grass-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.20951, -0.04958, 0.42901, -0.01745, 0.47741, 0.04666, -0.43151, 0.00477, -0.21019, -389.0412, 128.92247, 290.55506)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-feather-grass-1-65" instance=ExtResource("trail_ext08")]
+metadata/map_asset_id = "lf_biomes:kit-feather-grass-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-feather-grass-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-66" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-66"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_66"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.74905, -0.04385, 0.21308, 0.02608, 0.77658, 0.06812, -0.21597, -0.05829, 0.74723, -378.75, 129.16393, 294.0)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-66" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-2-67" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-2-67"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_2_67"
+catalog_asset_id = "lf_biomes:kit-heather-clump-2"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(-0.62397, -0.0552, 0.06718, -0.05869, 0.62653, -0.03031, -0.06416, -0.03627, -0.62567, -377.75076, 129.16566, 293.05263)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-2-67" instance=ExtResource("lv_heather_clump_2")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-2.glb"
+
+[node name="ravenhead-raven-moor-heather-clump-1-68" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s2_18_itflr")
+asset_id = "ravenhead-raven-moor-heather-clump-1-68"
+node_name = "Authored_ravenhead_raven_moor_heather_clump_1_68"
+catalog_asset_id = "lf_biomes:kit-heather-clump-1"
+scene_path = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
+collision_role = "none"
+metadata = {
+"landmarkGroup": "raven-moor"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.43998, -0.03502, -0.23493, 0.04266, 0.49814, 0.00564, 0.23367, -0.02501, 0.44133, -378.28951, 129.09344, 292.32995)
+
+[node name="Content" parent="AuthoredAssets/ravenhead-raven-moor-heather-clump-1-68" instance=ExtResource("lv_heather_clump_1")]
+metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
+metadata/map_asset_scene = "res://world_authoring/continent-v2/kits/lf-biomes/prototypes/kit-heather-clump-1.glb"
 
 [node name="Gameplay" type="Node3D" parent="."]
 
@@ -7421,7 +8401,7 @@ metadata = {
 "polishStep": "d1-forest"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.312504, 0, 1.077425, 0, 1.12183, 0, -1.077425, 0, 0.312504, -357.4816, 130.257, 209.5781)
+transform = Transform3D(0.312504, 0, 1.077425, 0, 1.12183, 0, -1.077425, 0, 0.312504, -358.4816, 131.43819, 208.82809)
 
 [node name="Content" parent="AuthoredAssets/s0_Flower Meadow 798" instance=ExtResource("s0_58_sg4cx")]
 metadata/map_asset_id = "sw_isle:kit-flower-meadow-3"
@@ -18588,7 +19568,7 @@ metadata = {
 "biomeRule": "heather"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.169671, 0, 0.902521, 0, 0.918331, 0, -0.902521, 0, -0.169671, -402.839, 131.2769, 181.143)
+transform = Transform3D(-0.169671, 0, 0.902521, 0, 0.918331, 0, -0.902521, 0, -0.169671, -402.08899, 131.3012, 180.89301)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Heather Clump 1 146" instance=ExtResource("lv_heather_clump_1")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
@@ -20564,7 +21544,7 @@ metadata = {
 "biomeRule": "heather"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.812953, 0.346961, -0.168133, 0.317008, 0.824842, 0.169366, 0.219447, 0.09379, -0.867519, -367.231, 135.2729, 214.086)
+transform = Transform3D(-0.812953, 0.346961, -0.168133, 0.317008, 0.824842, 0.169366, 0.219447, 0.09379, -0.867519, -367.23099, 135.17028, 215.336)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Heather Clump 2 182" instance=ExtResource("lv_heather_clump_2")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
@@ -21362,7 +22342,7 @@ metadata = {
 "biomeRule": "ashen-brush"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.10225, 0, -0.987141, 0, 0.992422, 0, 0.987141, 0, 0.10225, -390.113, 143.0165, 207.310)
+transform = Transform3D(0.10225, 0, -0.987141, 0, 0.992422, 0, 0.987141, 0, 0.10225, -391.61301, 142.92212, 208.56)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Ashen Brush 1 13" instance=ExtResource("lv_ashen_brush_1")]
 metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
@@ -21666,7 +22646,7 @@ metadata = {
 "biomeRule": "ashen-brush"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.107215, 0, -1.01131, 0, 1.01697, 0, 1.01131, 0, -0.107215, -377.460, 138.5388, 214.731)
+transform = Transform3D(-0.107215, 0, -1.01131, 0, 1.01697, 0, 1.01131, 0, -0.107215, -377.70999, 138.48958, 215.481)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Ashen Brush 3 15" instance=ExtResource("lv_ashen_brush_3")]
 metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
@@ -22711,7 +23691,7 @@ metadata = {
 "biomeRule": "ashen-brush"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.844371, 0, 0.611324, 0, 1.04244, 0, -0.611324, 0, 0.844371, -395.150, 143.1848, 202.349)
+transform = Transform3D(0.844371, 0, 0.611324, 0, 1.04244, 0, -0.611324, 0, 0.844371, -396.39999, 143.11177, 203.599)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Ashen Brush 2 39" instance=ExtResource("lv_ashen_brush_2")]
 metadata/map_asset_id = "lf_biomes:kit-ashen-brush-2"
@@ -22882,7 +23862,7 @@ metadata = {
 "biomeRule": "ashen-brush"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.67313, 0, -0.432384, 0, 0.800038, 0, 0.432384, 0, -0.67313, -395.259, 142.3822, 199.294)
+transform = Transform3D(-0.67313, 0, -0.432384, 0, 0.800038, 0, 0.432384, 0, -0.67313, -394.509, 142.40507, 198.79401)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Ashen Brush 1 40" instance=ExtResource("lv_ashen_brush_1")]
 metadata/map_asset_id = "lf_biomes:kit-ashen-brush-1"
@@ -24193,7 +25173,7 @@ metadata = {
 "biomeRule": "ashen-brush"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.0706607, 0, -0.878588, 0, 0.881425, 0, 0.878588, 0, 0.0706607, -470.695, 66.0117, -7.479)
+transform = Transform3D(0.0706607, 0, -0.878588, 0, 0.881425, 0, 0.878588, 0, 0.0706607, -472.69501, 66.44923, -8.479)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Ashen Brush 3 56" instance=ExtResource("lv_ashen_brush_3")]
 metadata/map_asset_id = "lf_biomes:kit-ashen-brush-3"
@@ -38671,7 +39651,7 @@ metadata = {
 "biomeRule": "tussock"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.972767, 0, 0.624985, 0, 1.15624, 0, -0.624985, 0, 0.972767, -468.948, 76.4447, 38.244)
+transform = Transform3D(0.972767, 0, 0.624985, 0, 1.15624, 0, -0.624985, 0, 0.972767, -469.948, 76.89855, 39.494)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Tussock Grass 1 39" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -40609,7 +41589,7 @@ metadata = {
 "biomeRule": "tussock"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.14032, 0, -0.0415275, 0, 1.14108, 0, 0.0415275, 0, -1.14032, -471.399, 68.9550, 1.646)
+transform = Transform3D(-1.14032, 0, -0.0415275, 0, 1.14108, 0, 0.0415275, 0, -1.14032, -470.64899, 68.76852, 1.646)
 
 [node name="Content" parent="AuthoredAssets/lv_ravenhead_Tussock Grass 1 142" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -42686,7 +43666,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.484073, 0, 0.792461, 0, 0.928613, 0, -0.792461, 0, -0.484073, -463.298312, 77.852633, 45.251738)
+transform = Transform3D(-0.484073, 0, 0.792461, 0, 0.928613, 0, -0.792461, 0, -0.484073, -464.04831, 78.07089, 45.75174)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-2 13" instance=ExtResource("lv_heather_clump_2")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-2"
@@ -44648,7 +45628,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-1.018564, 0, -0.441613, 0, 1.110178, 0, 0.441613, 0, -1.018564, -362.374857, 128.136471, 260.81617)
+transform = Transform3D(-1.018564, 0, -0.441613, 0, 1.110178, 0, 0.441613, 0, -1.018564, -361.62485, 128.14994, 261.31616)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-tussock-grass-1 16" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -44702,7 +45682,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.754679, 0, 0.679834, 0, 1.015734, 0, -0.679834, 0, 0.754679, -362.561369, 127.90559, 257.978853)
+transform = Transform3D(0.754679, 0, 0.679834, 0, 1.015734, 0, -0.679834, 0, 0.754679, -363.56137, 128.01887, 257.22885)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-tussock-grass-1 19" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -44738,7 +45718,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.391433, 0, -1.054374, 0, 1.124688, 0, 1.054374, 0, -0.391433, -363.156114, 128.082424, 259.728569)
+transform = Transform3D(-0.391433, 0, -1.054374, 0, 1.124688, 0, 1.054374, 0, -0.391433, -364.40613, 128.15995, 258.97858)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-tussock-grass-1 21" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -47870,7 +48850,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.710213, 0, -0.566855, 0, 0.908696, 0, 0.566855, 0, -0.710213, -384.024122, 141.224538, 211.090046)
+transform = Transform3D(-0.710213, 0, -0.566855, 0, 0.908696, 0, 0.566855, 0, -0.710213, -382.27411, 141.23785, 210.09004)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-1 60" instance=ExtResource("lv_heather_clump_1")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
@@ -47906,7 +48886,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.55242, 0, -0.840183, 0, 1.005523, 0, 0.840183, 0, 0.55242, -382.912911, 140.389973, 212.942136)
+transform = Transform3D(0.55242, 0, -0.840183, 0, 1.005523, 0, 0.840183, 0, 0.55242, -383.6629, 140.2653, 213.94214)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-1 62" instance=ExtResource("lv_heather_clump_1")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
@@ -48500,7 +49480,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.639381, 0, -0.691473, 0, 0.941777, 0, 0.691473, 0, 0.639381, -365.198618, 128.34723, 265.236102)
+transform = Transform3D(0.639381, 0, -0.691473, 0, 0.941777, 0, 0.691473, 0, 0.639381, -367.19861, 128.41955, 264.98611)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-1 67" instance=ExtResource("lv_heather_clump_1")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
@@ -48554,7 +49534,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.614977, 0, 0.816418, 0, 1.022123, 0, -0.816418, 0, -0.614977, -365.277045, 128.442494, 266.162447)
+transform = Transform3D(-0.614977, 0, 0.816418, 0, 1.022123, 0, -0.816418, 0, -0.614977, -363.77704, 128.47474, 267.16245)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-tussock-grass-1 70" instance=ExtResource("lv_tussock_grass_1")]
 metadata/map_asset_id = "lf_biomes:kit-tussock-grass-1"
@@ -48842,7 +49822,7 @@ metadata = {
 "qualityRule": "gap-plants"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.777137, 0, -0.444798, 0, 0.895426, 0, 0.444798, 0, 0.777137, -376.03713, 129.337541, 293.438985)
+transform = Transform3D(0.777137, 0, -0.444798, 0, 0.895426, 0, 0.444798, 0, 0.777137, -377.28714, 129.2074, 292.189)
 
 [node name="Content" parent="AuthoredAssets/cx_gap-plants_kit-heather-clump-1 70" instance=ExtResource("lv_heather_clump_1")]
 metadata/map_asset_id = "lf_biomes:kit-heather-clump-1"
