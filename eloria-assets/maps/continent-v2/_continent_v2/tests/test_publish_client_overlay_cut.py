@@ -15,6 +15,7 @@ for a road's faces, so the road field baked from them still covers the road at t
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 
 import numpy as np
@@ -94,3 +95,55 @@ def test_ground_regions_lose_their_clip_only_while_the_overlays_are_built():
     except RuntimeError:
         pass
     assert document["groundRegions"][0]["clipPolygon"] is clip
+
+
+def test_chunks_keep_both_halves_of_a_square_and_road_gutters(monkeypatch):
+    """A stream cut through an edge cell must leave its painted surface whole."""
+    # Landfall's north road crosses the border at z=-244, one metre
+    # before the chunk boundary. Two triangles have different centroids.
+    origin = (12.0, -246.0)
+    owned = np.zeros((5, 5), dtype=bool)
+    owned[1, 1] = True
+    district = np.where(owned, 0, -1)
+    halo = np.where(PC.cells_and_neighbours(owned), 0, -1)
+    world = SimpleNamespace(
+        x0=origin[0], z0=origin[1],
+        face_owner=lambda x, z: PC.cell_owner_at(district, origin, x, z),
+        road_owner=lambda x, z: PC.cell_owner_at(halo, origin, x, z),
+    )
+    centres = np.array([
+        [14.67, 122, -243.33], [15.33, 123, -242.67],  # two halves
+        [15.25, 121, -245.3], [17.0, 119, -241.5],   # edge and corner of the road margin
+        [19.25, 125, -243.7],                         # outside the one-square margin
+    ])
+    before = centres.copy()
+    monkeypatch.setattr(PC, "CHUNK_ORIGIN", [-962, -1011])
+    assert PC.chunk_key(centres[:2, 0], centres[:2, 2])[1].tolist() == [7, 8]
+    for road, expected in [(False, [0, 1]), (True, [0, 1, 2, 3])]:
+        selected, cells = PC.overlay_cells(world, centres, road)
+        assert selected.tolist() == expected
+        assert (cells == [15.0, -243.0]).all()
+        assert (PC.chunk_key(*cells.T)[1] == 8).all()
+    np.testing.assert_array_equal(centres, before)
+
+
+def test_overlay_chunk_assignment_only_uses_owned_terrain():
+    _, owned, gx, gz = slanted_territory()
+    district = np.where(owned, 0, -1)
+    near = PC.cells_and_neighbours(owned)
+    halo = np.where(near, 0, -1)
+    world = SimpleNamespace(
+        x0=ORIGIN[0], z0=ORIGIN[1],
+        face_owner=lambda x, z: PC.cell_owner_at(district, ORIGIN, x, z),
+        road_owner=lambda x, z: PC.cell_owner_at(halo, ORIGIN, x, z),
+    )
+    x, z = cell_triangle_centres(gx, gz)
+    centres = np.column_stack([x.ravel(), np.zeros(x.size), z.ravel()])
+    for road, expected in [(False, owned), (True, near)]:
+        indices, cells = PC.overlay_cells(world, centres, road)
+        assert np.array_equal(indices, np.flatnonzero(np.tile(expected.ravel(), 2)))
+        assert (world.face_owner(*cells.T) >= 0).all()
+        assert np.max(np.abs(cells - centres[indices][:, [0, 2]])) < 1.5 * CELL
+        # Two halves, one bucket, even in the margin and on slanted cuts.
+        first, second = np.split(cells, 2)
+        np.testing.assert_array_equal(first, second)

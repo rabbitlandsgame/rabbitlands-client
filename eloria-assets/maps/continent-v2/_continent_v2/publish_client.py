@@ -610,6 +610,37 @@ class ground_cut_by_cells:
         return False
 
 
+def overlay_cells(world, centres, road):
+    """Match each overlay to the streaming chunk of the ground square below.
+
+    A 96 m chunk boundary may run down the middle of a 2 m terrain square.
+    Splitting the two triangles by their centroids then sends one half to
+    a different chunk, sometimes one with no terrain or road mask at all.
+    Group both halves with the centre used by Terrain_. Road samples in
+    the extra border ring belong with an adjacent owned square. This only
+    selects a bucket. No authored vertex, UV or centreline moves.
+    """
+    origin = np.array([world.x0, world.z0])
+    owned = world.face_owner(centres[:, 0], centres[:, 2]) >= 0
+    selected = world.road_owner(centres[:, 0], centres[:, 2]) >= 0 if road else owned
+    indices = np.flatnonzero(selected)
+    points = centres[indices][:, [0, 2]]
+    cells = origin + (np.floor((points - origin) / CELL) + 0.5) * CELL
+    if road:
+        # Prefer a shared edge to a corner, with a stable tie break.
+        pending = np.flatnonzero(~owned[indices])
+        for x, z in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+            if not len(pending):
+                break
+            adjacent = cells[pending] + np.array([x, z]) * CELL
+            found = world.face_owner(adjacent[:, 0], adjacent[:, 1]) >= 0
+            cells[pending[found]] = adjacent[found]
+            pending = pending[~found]
+        if len(pending):
+            raise ValueError("A road border sample has no adjacent terrain cell")
+    return indices, cells
+
+
 def cells_and_neighbours(cell_inside):
     """The territory's cells and the ring of cells around them (eight neighbours). A road's faces are kept that
     one cell past the territory's own: the road field baked from them (road_terrain_blend, which verifies such
@@ -868,10 +899,10 @@ def main():
     for item in overlays:
         mesh = item["mesh"]
         centres = np.asarray(mesh.positions, float)[np.asarray(mesh.indices).reshape(-1, 3)].mean(axis=1)
-        centres = centres[world.face_owner(centres[:, 0], centres[:, 2]) >= 0]
-        budget_points.extend(centres[:, [0, 2]]-translation[[0, 2]])
-        budget_placements.extend(np.zeros(len(centres)))
-        budget_triangles.extend(np.ones(len(centres)))
+        _, cells = overlay_cells(world, centres, item["name"].startswith("Walk_"))
+        budget_points.extend(cells - translation[[0, 2]])
+        budget_placements.extend(np.zeros(len(cells)))
+        budget_triangles.extend(np.ones(len(cells)))
     parts, _walk, _records = BX._authored_bridge_geometry(world, builder)
     for _region, _node, mesh, _walks, _identity in parts:
         centre = np.asarray(mesh.positions, float).mean(axis=0)
@@ -1008,12 +1039,12 @@ def main():
         faces = np.asarray(mesh.indices).reshape(-1, 3)
         cent = np.asarray(mesh.positions, float)[faces].mean(axis=1)
         road = item["name"].startswith("Walk_")
-        # Whole cells, as the terrain (face_owner); a road one cell further (road_owner), in the cells' chunks.
-        ok = (world.road_owner if road else world.face_owner)(cent[:, 0], cent[:, 2]) >= 0
-        cx_, cz_ = chunk_key(cent[:, 0] - translation[0], cent[:, 2] - translation[2])
-        key = np.where(ok, cx_ * 1000 + cz_, -1)
-        if road:
-            key[~np.isin(key, terrain_chunks)] = -1
+        indices, cells = overlay_cells(world, cent, road)
+        cx_, cz_ = chunk_key(cells[:, 0] - translation[0], cells[:, 1] - translation[2])
+        key = np.full(len(faces), -1, dtype=int)
+        key[indices] = cx_ * 1000 + cz_
+        if not np.isin(key[indices], terrain_chunks).all():
+            raise ValueError(f"An overlay escaped the terrain chunks: {item['name']}")
         order = np.argsort(key, kind="stable")
         sorted_keys = key[order]
         starts = np.flatnonzero(np.r_[True, sorted_keys[1:] != sorted_keys[:-1]])
