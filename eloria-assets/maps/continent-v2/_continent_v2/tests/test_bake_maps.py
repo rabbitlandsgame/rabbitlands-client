@@ -159,6 +159,102 @@ def test_changing_a_dependency_invalidates_a_cached_scene(tmp_path, monkeypatch)
         receipt()
 
 
+@pytest.mark.parametrize("problem", ["stale", "error", "hash", "source"])
+def test_engine_output_must_match_the_new_snapshot(tmp_path, monkeypatch, problem):
+    from types import SimpleNamespace
+    worker = bake_maps.Bake.__new__(bake_maps.Bake)
+    worker.scenes = tmp_path / "scenes"
+    worker.logs = tmp_path / "logs"
+    worker.logs.mkdir()
+    worker.engine = "engine"
+    worker.digest = bake_maps.sha
+    monkeypatch.setattr(bake_maps, "scene_inputs", lambda *args: "verified")
+    scene = "another" if problem == "source" else "one"
+    path = worker.snapshot("one")
+    bake_maps.save(path, {"regionId": "one", "sources": {"scene": {
+        "path": f"godot-client/world_authoring/regions/{scene}/{scene}.tscn"}}})
+    digest = bake_maps.sha(path)
+    success = "continent_authoring_bake_ok region=one output=scene sha256=" + digest
+    (path.parent / "godot.log").write_text(success)
+    records = {"stale": "", "error": success + "\nSCRIPT ERROR: load failed",
+               "hash": success.replace(digest, "0" * 64), "source": success}
+
+    def run(label, *args):
+        (worker.logs / (label + ".log")).write_text(records[problem])
+
+    worker.run = run
+    with pytest.raises(ValueError, match="Wrong scene|Scene bake failed"):
+        worker.export_scene("one", "producer")
+    assert not (path.parent / "receipt.json").exists()
+
+
+def test_scene_jobs_share_neither_logs_nor_profiles_and_reuse_complete_exports(tmp_path, monkeypatch):
+    from threading import Barrier
+    from types import SimpleNamespace
+    worker = bake_maps.Bake.__new__(bake_maps.Bake)
+    worker.work = tmp_path
+    worker.scenes = tmp_path / "scenes"
+    worker.logs = tmp_path / "logs"
+    worker.engine = tmp_path / "engine"
+    worker.regions = ["north", "south"]
+    worker.summary = {"steps": {}, "scenes": {}}
+    worker.env = {}
+    worker.args = SimpleNamespace(rebuild=False, plan=False, scene_jobs=2)
+    worker.digest = lambda p: p.name
+    monkeypatch.setattr(bake_maps, "scene_inputs", lambda *args: "verified")
+    profiles = {}
+    rendezvous = Barrier(2, timeout=10)
+
+    def export(args, *, env, cwd, stdout, stderr):
+        out = Path(args[args.index("--output") + 1])
+        name = out.parent.name
+        log = Path(args[args.index("--log-file") + 1])
+        assert log.parent == out.parent
+        assert env["APPDATA"] == env["XDG_CACHE_HOME"] == env["LOCALAPPDATA"]
+        assert Path(env["APPDATA"]).is_dir()
+        profiles[name] = env["APPDATA"]
+        rendezvous.wait()
+        bake_maps.save(out, {"regionId": name, "sources": {"scene": {
+            "path": f"godot-client/world_authoring/regions/{name}/{name}.tscn"}}})
+        line = f"continent_authoring_bake_ok region={name} output={out} sha256={bake_maps.sha(out)}"
+        log.write_text(line)
+        stdout.write(line.encode())
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(bake_maps.subprocess, "run", export)
+    worker.snapshots()
+    assert len(set(profiles.values())) == 2
+    assert worker.env == {}
+    assert set(worker.summary["steps"]) == {"scene-north", "scene-south"}
+    worker.run = lambda *_: pytest.fail("rebuilt a verified scene")
+    worker.snapshots()
+    assert worker.summary["scenes"] == {"north": "reuse", "south": "reuse"}
+
+
+def test_interrupted_run_cannot_report_the_previous_success(tmp_path):
+    from types import SimpleNamespace
+    worker = bake_maps.Bake.__new__(bake_maps.Bake)
+    worker.args = SimpleNamespace(plan=False, prepare=False, check=True, apply=False)
+    worker.work, worker.summary = tmp_path, {}
+    path = tmp_path / "summary.json"
+    bake_maps.save(path, {"status": "complete", "publicationSha256": "previous"})
+
+    def broken():
+        assert bake_maps.load(path) == {"status": "running", "mode": "check"}
+        raise ValueError("stopped")
+
+    worker.execute = broken
+    with pytest.raises(ValueError, match="stopped"):
+        worker.run_with_report()
+    failed = bake_maps.load(path)
+    assert failed["status"] == "failed" and "publicationSha256" not in failed
+    worker.args.plan, worker.args.check = True, False
+    worker.execute = lambda: None
+    worker.run_with_report()
+    assert worker.summary["status"] == "complete" and worker.summary["mode"] == "plan"
+    assert bake_maps.load(path) == failed
+
+
 def test_partial_or_corrupt_receipts_are_not_cache_hits(tmp_path):
     path = tmp_path / "record.json"
     record = {"inputs": "a", "outputs": {"a": "b"}}

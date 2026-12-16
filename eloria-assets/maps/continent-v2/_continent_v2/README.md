@@ -316,13 +316,18 @@ Check each exit status before continuing.
   diffs. The command does not commit, upload or release anything.
 * `--check` compares the client and server files against the build. It can populate the scratch
   directory on a clean machine. Keep it for the next iteration. `summary.json` records the work
-  performed, per-step wall times and the paired publication ID. Each tool has a log in `logs/`.
+  performed, per-step wall times and the paired publication ID. Check its `mode` and `status`.
+  A rerun marks the summary `running` before work starts, then `complete` or `failed`. A plan
+  only prints its results. Each tool has a log in `logs/`.
 * Use `--region reedfall` with `--apply` to force a fresh Reedfall package. Other invalid inputs
   still trigger their normal rebuilds. `--rebuild` bypasses snapshot, collision, package and
   lane reuse. The picture checks can still keep images of identical final geometry.
+  `--scene-jobs 2` runs two headless Godot processes at a time with separate writable profiles.
+  The baker checks each scene path and the hash reported by that Godot process before saving
+  the receipt. If a worker fails, verified snapshots from the other workers can be reused.
   `--package-jobs 2` exports two independent sets of terrain and scenery at once.
-  `--picture-jobs 2` draws two changed pictures at once. Both default to one. Set them
-  separately to fit available memory. Each worker holds its own geometry or raster.
+  `--picture-jobs 2` draws two changed pictures at once. Each setting defaults to one.
+  The three phases run in sequence. Adjust them separately to fit the memory available.
 
 The scene receipt includes Godot, authoring code, the scene and its spec, dependencies, import
 metadata and terrain buffers. The collision receipt binds the whole group to the server rules,

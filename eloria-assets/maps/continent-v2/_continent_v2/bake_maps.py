@@ -6,7 +6,7 @@ Run with --plan to see which scene snapshots can be used again.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack, contextmanager
 from functools import lru_cache
 import hashlib
@@ -114,9 +114,12 @@ class Bake:
         # Sandbox map-root and import overrides must not redirect a release.
         self.env.pop("ELORIA_MAPS_ROOT", None)
         self.env["ELORIA_SERVER_ROOT"] = str(self.server)
-        profile = str(self.work / "godot-profile")
-        self.env.update(APPDATA=profile, LOCALAPPDATA=profile, XDG_DATA_HOME=profile, XDG_CONFIG_HOME=profile,
-                        XDG_CACHE_HOME=profile)
+        self.env.update(self.profile(self.work / "godot-profile"))
+
+    @staticmethod
+    def profile(path):
+        return dict.fromkeys(("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"),
+                             str(path))
 
     def run(self, label, tool, *args, maps_root=None):
         command = [str(self.engine)] if tool == self.engine else [sys.executable, "-B", str(tool)]
@@ -126,6 +129,11 @@ class Bake:
         path = self.logs / (label + ".log")
         with path.open("wb") as log:
             env = self.env if maps_root is None else dict(self.env, ELORIA_MAPS_ROOT=str(maps_root))
+            if tool == self.engine:
+                # Workers may share read-only imports, never Godot's writable profile.
+                profile = self.work / "godot-profile" / label
+                profile.mkdir(parents=True, exist_ok=True)
+                env = dict(env, **self.profile(profile))
             result = subprocess.run(command + list(map(str, args)), env=env, cwd=ROOT,
                                     stdout=log, stderr=subprocess.STDOUT)
         elapsed = round(time.monotonic() - started, 2)
@@ -153,15 +161,41 @@ class Bake:
     def scene_receipt(self, region, producer):
         path = self.snapshot(region)
         doc = load(path)
-        if doc["regionId"] != region:
+        scene = f"godot-client/world_authoring/regions/{region}/{region}.tscn"
+        if doc["regionId"] != region or doc["sources"]["scene"]["path"] != scene:
             raise ValueError(f"Wrong scene in {path}")
         imports = scene_inputs(doc, path.parent, self.digest)
         return {"producer": producer, "imports": imports, "snapshot": sha(path)}
 
+    def export_scene(self, name, producer):
+        path = self.snapshot(name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        label = "scene-" + name
+        log = path.parent / "godot.log"
+        self.run(label, self.engine, "--headless", "--path", PROJECT, "--log-file", log,
+                 "--script", "res://src/dev/map_authoring_region/region_bake_cli.gd", "--", "--scene",
+                 f"res://world_authoring/regions/{name}/{name}.tscn", "--output", path)
+        # Check the fresh process output as well as the file in the cache.
+        # An earlier successful engine log must never certify a failed retry.
+        transcript = self.logs / (label + ".log")
+        output = transcript.read_text(errors="replace")
+        receipt = self.scene_receipt(name, producer)
+        marker = f"continent_authoring_bake_ok region={name} "
+        if ("ERROR:" in output or "ERROR:" in log.read_text(errors="replace") or not any(
+                line.startswith(marker) and line.endswith(" sha256=" + receipt["snapshot"])
+                for line in output.splitlines())):
+            raise ValueError(f"Scene bake failed. See {transcript}")
+        save(path.parent / "receipt.json", receipt)
+
     def snapshots(self):
         scripts = sorted(PROJECT.glob("src/dev/map_authoring*/**/*.gd"))
+        # Dependencies preloaded by the snapshot and terrain controls outside
+        # src/dev. Include them in the producer even on a warm import.
+        scripts.extend(PROJECT / p for p in ("addons/map_authoring_workspace/ownership_geometry.gd",
+                                             "src/world/biome_blend_material.gd", "src/world/biome_blend.gdshader"))
         producer = fingerprint([self.digest(self.engine), self.digest(PROJECT / "project.godot"),
                                 {p.relative_to(ROOT).as_posix(): self.digest(p) for p in scripts}])
+        pending = []
         for name in self.regions:
             path = self.snapshot(name)
             receipt = path.parent / "receipt.json"
@@ -173,18 +207,20 @@ class Bake:
             status = "reuse" if valid else "bake"
             print(f"{name}: {status}", flush=True)
             self.summary["scenes"][name] = status
-            if valid or self.args.plan:
-                continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            (self.work / "godot-profile").mkdir(exist_ok=True)
-            log = path.parent / "godot.log"
-            self.run("scene-" + name, self.engine, "--headless", "--path", PROJECT, "--log-file", log,
-                     "--script", "res://src/dev/map_authoring_region/region_bake_cli.gd", "--", "--scene",
-                     f"res://world_authoring/regions/{name}/{name}.tscn", "--output", path)
-            output = log.read_text(errors="replace")
-            if "ERROR:" in output or "continent_authoring_bake_ok" not in output:
-                raise ValueError(f"Scene bake failed. See {log}")
-            save(receipt, self.scene_receipt(name, producer))
+            if not valid:
+                pending.append(name)
+        if not pending or self.args.plan:
+            return
+        with ThreadPoolExecutor(max_workers=min(len(pending), self.args.scene_jobs)) as pool:
+            jobs = [pool.submit(self.export_scene, name, producer) for name in pending]
+            try:
+                for job in as_completed(jobs):
+                    job.result()
+            finally:
+                # On failure, keep completed receipts, let active writes finish
+                # under the lock and do not start any more expensive exports.
+                for job in jobs:
+                    job.cancel()
 
     def binary_dir(self, name):
         return self.collision / "packages" / name / "client"
@@ -606,6 +642,24 @@ class Bake:
         self.run("server-release", self.server / "tools/served_map_bake.py", self.work / "server",
                  "--client-record", HERE / "publication.json")
 
+    def run_with_report(self):
+        """A failed or interrupted rerun must not leave yesterday's success in summary.json."""
+        start = time.monotonic()
+        summary = self.work / "summary.json"
+        mode = next(m for m in ("plan", "prepare", "check", "apply") if getattr(self.args, m))
+        self.summary.update(mode=mode, status="running")
+        if not self.args.plan:
+            save(summary, self.summary)
+        try:
+            self.execute()
+            self.summary["status"] = "complete"
+        finally:
+            if self.summary["status"] == "running":
+                self.summary["status"] = "failed"
+            self.summary["seconds"] = round(time.monotonic() - start, 2)
+            if not self.args.plan:
+                save(summary, self.summary)
+
     def execute(self):
         with self.phase("verify scenes"):
             self.snapshots()
@@ -633,12 +687,16 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     parser.add_argument("--region", action="append", default=[], choices=frames.regions(ROOT),
                         help="also force a geometry refresh for this island when applying")
+    parser.add_argument("--scene-jobs", type=int, default=1,
+                        help="concurrent Godot snapshot processes, one by default")
     parser.add_argument("--package-jobs", type=int, default=1,
                         help="concurrent island geometry workers, one by default")
     parser.add_argument("--picture-jobs", type=int, default=1,
                         help="concurrent cartography workers for changed images, one by default")
     parser.add_argument("--rebuild", action="store_true", help="bypass bake receipts")
     args = parser.parse_args()
+    if args.scene_jobs < 1:
+        parser.error("--scene-jobs must be positive")
     if args.package_jobs < 1:
         parser.error("--package-jobs must be positive")
     if args.picture_jobs < 1:
@@ -651,7 +709,6 @@ def main():
         parser.error("choose a matching server checkout with the paired map tools")
     if not args.work.resolve().is_relative_to(ROOT / ".local"):
         parser.error("--work must be in this client worktree's ignored .local folder")
-    start = time.monotonic()
     try:
         bake = Bake(args)
         with ExitStack() as locks:
@@ -659,10 +716,7 @@ def main():
                 locks.enter_context(bake_files.lock(ROOT / ".local/map-bake.lock"))
             if args.apply:
                 locks.enter_context(bake_files.lock(bake.server / ".local/map-bake.lock"))
-            bake.execute()
-            bake.summary["seconds"] = round(time.monotonic() - start, 2)
-            if not args.plan:
-                save(bake.work / "summary.json", bake.summary)
+            bake.run_with_report()
         print(json.dumps(bake.summary, indent=2))
     except (KeyError, OSError, ValueError) as exc:
         print(f"Map bake refused: {exc}", file=sys.stderr)
