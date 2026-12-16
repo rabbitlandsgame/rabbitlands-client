@@ -417,6 +417,11 @@ func _on_state_changed(path: StringName) -> void:
 			_sync_events()
 		&"rumour_link":
 			_sync_rumours()
+		&"quest_visits":
+			if rumours.visiting:
+				_leave_rumours()
+			if _quest_showing_archive:
+				_sync_quest_archive()
 		&"button_run_link":
 			_sync_button_run()
 		&"quest_journal", &"quest_archive":
@@ -721,7 +726,13 @@ func _quest_empty_text() -> String:
 		if int(link.get("marked", 0)) > 0:
 			var where := "Talk to %s." % str(link.who) if link.via == link.who else str(link.via)
 			hints.append("[color=#93ecdf][b]Follow the turquoise star[/b][/color]\n" + where.replace("[", "[lb]"))
-			hints.append("Open [b]Rumours[/b] to view or clear the route.")
+			var visit := false
+			for rows: Array in AppState.quest_visits.values():
+				if not rows.is_empty() and int(rows[0].id) == int(link.marked):
+					visit = true
+					break
+			hints.append("Open [b]Completed[/b] and choose [b]Revisit[/b] to see the question." if visit
+				else "Open [b]Rumours[/b] to view or clear the route.")
 		else:
 			hints.append("Open [b]Rumours[/b] to find a story.\nFollow clues, learn a trade or join a hunt.")
 		if not waiting.is_empty():
@@ -852,7 +863,7 @@ func _fit_quest_journal() -> void:
 	quest_panel.position = quest_panel.position.clamp(edge, (room - edge).max(edge))
 
 func _sync_quest_count() -> void:
-	quest_count.text = ("RUMOURS" if rumours.visible else "%d COMPLETE" % AppState.quest_archive.size()
+	quest_count.text = ("REVISIT" if rumours.visiting else "RUMOURS" if rumours.visible else "%d COMPLETE" % AppState.quest_archive.size()
 		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
 
 
@@ -870,19 +881,22 @@ func _quest_page_space() -> void:
 
 func _sync_rumours() -> void:
 	var link: Dictionary = AppState.rumour_link
+	var was_enabled := rumour_button.visible
 	rumour_button.visible = bool(link.get("enabled", false))
 	if not rumour_button.visible:
 		_leave_rumours()
 	rumours.update_link(link)
+	if was_enabled != rumour_button.visible and _quest_showing_archive:
+		_sync_quest_archive()
 	if _quest_entries.is_empty() and not _quest_showing_archive:
 		quest_detail.text = _quest_empty_text()
 	_quest_page_space()
-	rumour_button.tooltip_text = ("Following a rumour about %s. Open to view or clear the route." % link.who
+	rumour_button.tooltip_text = ("Following the star to %s. Open to change or clear the route." % link.who
 		if int(link.get("marked", 0)) else "Find an island story by activity and mark a route to the giver.")
 	_sync_quest_record()
 
 
-func _toggle_rumours(random_first := false) -> void:
+func _toggle_rumours(random_first := false, finished: Dictionary = {}) -> void:
 	if rumours.visible:
 		_leave_rumours()
 		return
@@ -891,7 +905,10 @@ func _toggle_rumours(random_first := false) -> void:
 	quest_list.get_parent().hide()
 	quest_active_button.get_parent().hide()
 	rumour_button.text = "Back to quests"
-	rumours.browse(random_first)
+	if finished.is_empty():
+		rumours.browse(random_first)
+	else:
+		rumours.browse_visits(AppState.quest_visits[finished.title], str(finished.get("detail", "")))
 	_sync_quest_count()
 	_fit_quest_journal()
 
@@ -926,20 +943,22 @@ func _quest_is_tracked(title: String) -> bool:
 		return quest_guide.is_quest_tracked()
 	return not title.is_empty() and title == _tracked_quest_title
 
-## The finished half of the same window. Tracking is meaningless here - there
-## is nothing left to do - so the button is disabled rather than removed, which
-## would move everything else when the view changes.
+## A finished story can name someone who remembers it. Reuse the Track
+## button's space without changing active tracking or touching the payout.
 func _sync_quest_archive() -> void:
 	quest_replay_button.hide()
 	quest_show_button.hide()
 	var selected: int = _selected_index(quest_list)
 	quest_list.clear()
 	for entry: Dictionary in AppState.quest_archive:
-		quest_list.add_item("✓  %s  [%s]" % [str(entry.get("title", "")),
+		var title := str(entry.get("title", ""))
+		var visits := rumour_button.visible and AppState.quest_visits.has(title)
+		quest_list.add_item("✓  %s%s  [%s]" % [title, "  ·  Revisit" if visits else "",
 			str(entry.get("location", ""))])
 		quest_list.set_item_custom_fg_color(quest_list.item_count - 1,
 			TextColors.color("quest_completed"))
 	quest_track_button.disabled = true
+	quest_track_button.text = "Track"
 	if AppState.quest_archive.is_empty():
 		_set_notes_page("")
 		quest_detail.text = ("[center][font_size=16]"
@@ -965,9 +984,13 @@ func _on_quest_view(archive: bool) -> void:
 ## Pins the selected quest to the screen, or unpins it when it is already the
 ## tracked one.
 func _on_quest_track_pressed() -> void:
-	if _quest_showing_archive:
-		return
 	var index: int = _selected_index(quest_list)
+	if _quest_showing_archive:
+		if index >= 0 and index < AppState.quest_archive.size():
+			var finished: Dictionary = AppState.quest_archive[index]
+			if rumour_button.visible and AppState.quest_visits.has(finished.title):
+				_toggle_rumours(false, finished)
+		return
 	if index < 0 or index >= _quest_entries.size():
 		return
 	var title: String = str(
@@ -1278,6 +1301,9 @@ func _show_archived_quest(index: int) -> void:
 	if index < 0 or index >= AppState.quest_archive.size():
 		return
 	var entry: Dictionary = AppState.quest_archive[index]
+	var visits: Array = AppState.quest_visits.get(entry.title, []) if rumour_button.visible else []
+	quest_track_button.disabled = visits.is_empty()
+	quest_track_button.text = "Track" if visits.is_empty() else "Revisit" if visits.size() == 1 else "Revisit (%d)" % visits.size()
 	if _set_notes_page(str(entry.title)):
 		return
 	quest_detail.text = _quest_markup(("[font_size=22][color={quest_heading}][b]%s[/b][/color][/font_size]"

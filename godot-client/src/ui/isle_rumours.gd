@@ -1,6 +1,6 @@
 extends VBoxContainer
-## A single unaccepted lead at a time. Turning a page, filtering and
-## drawing another suggestion are local actions, even on a timed quest.
+## Open leads and conversations earned by a finished story share one
+## route. Turning a page never accepts a quest or chooses a response.
 
 signal map_requested
 const Coast := preload("res://src/ui/rumour_coast.gd")
@@ -18,6 +18,9 @@ var _random_first := false
 var _short := false
 var _paper := StyleBoxFlat.new()
 var filter: OptionButton
+var visiting := false
+var _visit_heading: Label
+var _ending := ""
 var previous: Button
 var next: Button
 var surprise: Button
@@ -55,6 +58,10 @@ func build(style: Callable) -> void:
 	filter.size_flags_horizontal = SIZE_EXPAND_FILL
 	filter.item_selected.connect(func(_item: int) -> void: _choose())
 	bar.add_child(filter)
+	_visit_heading = _label(bar, 16, GOLD)
+	_visit_heading.text = "Who remembers"
+	_visit_heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	_visit_heading.hide()
 	previous = _button(bar, "‹", "Previous rumour", func() -> void: _move(-1))
 	count = _label(bar, 14, INK)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -153,6 +160,23 @@ func fit(short: bool) -> void:
 			_present()
 
 
+func browse_visits(people: Array, ending: String) -> void:
+	if people.is_empty():
+		return
+	visiting = true
+	_ending = ending
+	filter.hide()
+	surprise.hide()
+	_visit_heading.show()
+	show()
+	_choices.assign(people)
+	_index = 0
+	for i in _choices.size():
+		if _marked_row(_choices[i]):
+			_index = i
+	_present()
+
+
 func browse(random_first := false) -> void:
 	_random_first = random_first
 	show()
@@ -167,6 +191,11 @@ func browse(random_first := false) -> void:
 
 func dismiss() -> void:
 	hide()
+	visiting = false
+	_ending = ""
+	filter.show()
+	surprise.show()
+	_visit_heading.hide()
 	_timeout.stop()
 	_pending = ""
 	_rows.clear()
@@ -222,7 +251,8 @@ func _request(kind: String) -> void:
 	if kind == "clear":
 		command += " clear"
 	elif kind == "mark":
-		command += " " + str(int(_choices[_index].id))
+		var row := _choices[_index]
+		command += " visit %d %d" % [int(row.id), int(row.actor)] if visiting else " " + str(int(row.id))
 	if sender.call(command) != OK:
 		_error("Could not reach the isles. Check your connection.")
 
@@ -280,8 +310,12 @@ func _surprise() -> void:
 		_move(_rng.randi_range(1, _choices.size() - 1))
 
 
+func _marked_row(row: Dictionary) -> bool:
+	return int(_link.get("marked", 0)) == int(row.id) and (not visiting or _link.get("who") == row.who)
+
+
 func _marked() -> bool:
-	return not _choices.is_empty() and int(_link.get("marked", 0)) == int(_choices[_index].id)
+	return not _choices.is_empty() and _marked_row(_choices[_index])
 
 
 static func _plain(text: String) -> String:
@@ -295,17 +329,22 @@ func _present() -> void:
 		page.text = "No open stories match this selection. Try another kind of story."
 		return
 	var row := _choices[_index]
-	picture.set_isle(int(row.id), "watch" in row.tags)
+	picture.set_isle(int(row.id), visiting or "watch" in row.tags)
 	place.text = str(row.place).to_upper()
 	giver.text = row.who
+	var title := "[color=#ffda83][font_size=%d][b]%s[/b][/font_size][/color]\n" % [
+		17 if _short else 21, _plain(row.title)]
+	if visiting:
+		distance.text = "After the story"
+		page.text = title + "[color=#93ecdf]Ask in person[/color]\n“%s”\n\n%s" % [_plain(row.ask), _plain(_ending)]
+		page.scroll_to_line(0)
+		return
 	var far := int(row.far)
 	distance.text = "On this map" if far == 0 else ("One crossing away" if far == 1 else "%d crossings away" % far)
 	var activities := PackedStringArray()
 	for tag: String in TAGS:
 		if tag in row.tags and not (tag == "hunt" and "ranged" in row.tags):
 			activities.append(TAGS[tag])
-	var title := "[color=#ffda83][font_size=%d][b]%s[/b][/font_size][/color]\n" % [
-		17 if _short else 21, _plain(row.title)]
 	var activity := "[color=#93ecdf][font_size=%d]%s[/font_size][/color]" % [
 		13 if _short else 14, "  ·  ".join(activities)]
 	var story := _plain(row.summary)
@@ -325,9 +364,9 @@ func _controls() -> void:
 		button.disabled = waiting or _choices.size() < 2
 	action.visible = not _choices.is_empty()
 	action.disabled = waiting
-	action.text = "View map" if marked else "Mark giver"
+	action.text = "View map" if marked else "Mark visit" if visiting else "Mark giver"
 	action.tooltip_text = ("View the marked route to " + str(_link.get("who", "")) + "."
-		if marked else "Show the way to this person without taking the job.")
+		if marked else "Follow the star to this person." if visiting else "Show the way to this person without taking the job.")
 	clear.visible = int(_link.get("marked", 0)) > 0
 	clear.disabled = waiting
 	if waiting:
@@ -337,6 +376,8 @@ func _controls() -> void:
 		instruction.text = "Talk to " + via + "." if via == _link.who else via
 	elif clear.visible:
 		instruction.text = "Marked  ·  " + str(_link.who)
+	elif visiting:
+		instruction.text = "Follow the star to hear their side."
 	else:
 		instruction.text = "Mark the way. Talk to the giver to start." if action.visible else ""
 	instruction.tooltip_text = instruction.text

@@ -98,6 +98,14 @@ on the tracker also shows the last clue. Once the story is finished, open
 **Completed** to read your finds in order. The words you saw at night stay
 the same in daylight.
 
+Some people will have more to say once you know how the story ends.
+In **Quests → Completed**, select the story and choose **Revisit**.
+Use the arrows to see who remembers and what to ask. **Mark visit** puts
+the turquoise star on your route and beside the question in conversation.
+It replaces the star for a rumour and leaves your tracked quest alone.
+The star goes away when you ask. Come back any time to hear the answer
+again. These visits give no items or XP.
+
 For a contract away from Landfall, check the last step before you head home.
 If it says **Report here**, you can collect your pay at the muster or patch
 for the same reward as at the watch house.

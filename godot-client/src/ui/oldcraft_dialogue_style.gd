@@ -264,11 +264,11 @@ static func sync_visibility(main: Control, visible: bool) -> void:
 		backdrop.visible = visible
 
 
-static func option_label(label: String, quest: bool) -> String:
-	return ("◆  " if quest else "›  ") + label
+static func option_label(label: String, quest: bool, marked := false) -> String:
+	return (MapMarker3D.RUMOUR_SYMBOL + "  " if marked else "◆  " if quest else "›  ") + label
 
 
-static func style_option(button: Button, quest: bool, index: int) -> void:
+static func style_option(button: Button, quest: bool, index: int, marked := false) -> void:
 	if button == null:
 		return
 	var primary := quest and index == 0
@@ -279,6 +279,10 @@ static func style_option(button: Button, quest: bool, index: int) -> void:
 		Color(0.72, 0.48, 0.16, 1.0), 2, 4, 5.0)
 	for box: StyleBoxFlat in [normal, hover, pressed]:
 		box.border_blend = true
+		if marked:
+			box.bg_color = Color("153e3a" if box == normal else "235853")
+			box.border_color = MapMarker3D.RUMOUR_COLOUR
+			box.border_width_left = 4
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)

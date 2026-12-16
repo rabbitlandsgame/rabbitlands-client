@@ -7156,8 +7156,8 @@ func _on_state_changed(path: StringName) -> void:
 			_rescue_health_actor = mother
 		&"npc_dialogue":
 			_sync_dialogue()
-		&"quest_titles":
-			# A title learned while its giver is still talking.
+		&"quest_titles", &"rumour_link", &"quest_visits":
+			# A title learned or a star changed while its giver is still talking.
 			if bool(AppState.npc_dialogue.get("open", false)):
 				_sync_dialogue()
 		&"popup":
@@ -19749,9 +19749,10 @@ func _sync_dialogue() -> void:
 	for option_index: int in range(valid_options.size()):
 		var option: Dictionary = valid_options[option_index]
 		var button: Button = Button.new()
+		var marked := AppState.marked_rumour_reply(option)
 		button.text = OldcraftDialogueStyleScript.option_label(
-			str(option.get("label", "Continue")), is_quest)
-		OldcraftDialogueStyleScript.style_option(button, is_quest, option_index)
+			str(option.get("label", "Continue")), is_quest, marked)
+		OldcraftDialogueStyleScript.style_option(button, is_quest, option_index, marked)
 		button.pressed.connect(_on_dialogue_option.bind(
 			int(option.get("actor_id", -1)), int(option.get("response_id", -1))))
 		dialogue_options.add_child(button)

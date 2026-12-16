@@ -325,6 +325,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"quest_actions_v1",
 	"quest_choices_v1",
 	"isle_rumours_v1",
+	"quest_visits_v1",
 	"beacon_moth_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
@@ -5101,6 +5102,21 @@ static func _decode_isle_rumours(value: Dictionary) -> Dictionary:
 			return event if value.enabled and _journal_text(value.get("who"), 72) and _journal_text(value.get("via"), 120) else invalid
 		"message":
 			return event if _journal_text(value.get("text"), 160) else invalid
+		"visits":
+			if not value.get("rows") is Array or value.rows.size() > 64:
+				return invalid
+			var identities := {}
+			for row: Variant in value.rows:
+				if not row is Dictionary or not _campaign_integer(row.get("id"), 1, 65535) \
+						or not _campaign_integer(row.get("actor"), 1, 65535) \
+						or not _journal_text(row.get("title"), 80) or not _journal_text(row.get("who"), 72) \
+						or not _journal_text(row.get("place"), 80) or not _journal_text(row.get("ask"), 160):
+					return invalid
+				var pair := Vector2i(int(row.id), int(row.actor))
+				if identities.has(pair):
+					return invalid
+				identities[pair] = true
+			return event
 		"cards":
 			if not _campaign_integer(value.get("offset"), 0, 127) or not value.get("more") is bool \
 					or not value.get("later") is String or value.later.length() > 240 \

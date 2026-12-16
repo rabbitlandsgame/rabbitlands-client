@@ -104,7 +104,7 @@ signal quest_started(title: String)
 ## 0 when it named none.
 signal actor_overtext(actor_id: int, text: String, colour: int)
 ## Quest titles by quest number, learned from what the server says: the wire
-## carries the number (93, 94) and the title only in sentences.
+## carries the number (93, 94) and names the quest in sentences or rumours.
 var quest_titles: Dictionary = {}
 ## How long a finished packet waits for the sentence that names the quest
 ## before the event goes out with what is known.
@@ -307,6 +307,8 @@ var quest_notes: Dictionary = {}
 var quest_gestures: Dictionary = {}
 var quest_watches: Dictionary = {}
 var rumour_link: Dictionary = {}
+## Conversations earned by the current character, grouped by completed story.
+var quest_visits: Dictionary = {}
 signal rumour_page(state: Dictionary)
 ## Worn goods, stated two ways because the two wires carry different identity.
 ## `degraded_item_names` serves every window that knows an item's name; the
@@ -1063,6 +1065,7 @@ func _on_connection_state_changed(value: String) -> void:
 		quest_gestures.clear()
 		quest_watches.clear()
 		rumour_link.clear()
+		quest_visits.clear()
 		# The catalog half is per-profile and the mask is per-character, so a
 		# logout clears both rather than carrying one into the next session.
 		degraded_item_names.clear()
@@ -1974,7 +1977,22 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			if event.state.view == "link":
 				rumour_link = event.state
 				state_changed.emit(&"rumour_link")
+			elif event.state.view == "visits":
+				quest_visits.clear()
+				for row: Dictionary in event.state.rows:
+					if not quest_visits.has(row.title):
+						quest_visits[row.title] = []
+					quest_visits[row.title].append(row)
+				state_changed.emit(&"quest_visits")
 			else:
+				if event.state.view == "cards":
+					var learned := false
+					for row: Dictionary in event.state.rows:
+						if quest_titles.get(int(row.id)) != row.title:
+							quest_titles[int(row.id)] = row.title
+							learned = true
+					if learned:
+						state_changed.emit(&"quest_titles")
 				rumour_page.emit(event.state)
 		"quest_actions":
 			quest_gestures.clear()
@@ -2728,6 +2746,24 @@ func _empty_harvest_state() -> Dictionary:
 
 func _empty_popup_state() -> Dictionary:
 	return {"open": false, "popup_id": -1, "title": "", "text": "", "options": []}
+
+## Decoration only. Keep the original order, labels and response IDs.
+## A different topic from the same person must never inherit their star.
+func marked_rumour_reply(option: Dictionary) -> bool:
+	var marked := int(rumour_link.get("marked", 0))
+	if marked == 0 or npc_dialogue.get("name") != rumour_link.who:
+		return false
+	var label: String = option.get("label", "")
+	var title: String = quest_titles.get(marked, "")
+	if not title.is_empty() and label == "Is there work? (%s)" % title:
+		return true
+	for people: Array in quest_visits.values():
+		for visit: Dictionary in people:
+			if int(visit.id) == marked and int(visit.actor) == int(option.get("actor_id", -1)) \
+					and visit.who == rumour_link.who and visit.ask == label:
+				return true
+	return false
+
 
 ## A comparison is only a decoration for the open question. It must
 ## match all of the original replies, in order, plus the exit at the end.

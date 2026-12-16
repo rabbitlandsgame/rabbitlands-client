@@ -43,6 +43,7 @@ var banner_heading: Label
 var banner_title: Label
 var banner_rule: HSeparator
 var banner_rewards: VBoxContainer
+var banner_visit: Label
 var notices: VBoxContainer
 ## The audio director, or anything with its `play(name, pitch, gain)`.
 var audio: Object
@@ -124,6 +125,10 @@ func _build() -> void:
 	banner_rewards.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner_rewards.add_theme_constant_override("separation", 1)
 	body.add_child(banner_rewards)
+	banner_visit = _line(body, "Revisit", 13)
+	banner_visit.add_theme_color_override("font_color", Color("93ecdf"))
+	banner_visit.clip_text = true
+	banner_visit.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	banner.hide()
 
 func _line(parent: Control, node_name: String, font_size: int) -> Label:
@@ -141,6 +146,9 @@ func _on_state_changed(path: StringName) -> void:
 		if banner.visible and _short_form() != _banner_short:
 			_fill_banner()
 		_layout()
+	elif path in [&"quest_visits", &"rumour_link"] and banner.visible:
+		# The archive may arrive just after the reward. No second toast or chime.
+		_update_visit()
 	elif path == &"quest_notes":
 		for row: Node in _live_notices():
 			if row.has_meta("story") and not _app.quest_notes.has(row.get_meta("story")):
@@ -315,6 +323,18 @@ func _fill_banner() -> void:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	banner_rule.visible = not _banner_short and not lines.is_empty()
 	banner_rewards.visible = not lines.is_empty()
+	_update_visit()
+
+func _update_visit() -> void:
+	banner_visit.hide()
+	if _banner_short or _app == null or not _app.rumour_link.get("enabled", false):
+		return
+	var people: Array = _app.quest_visits.get(banner_title.text, [])
+	if people.is_empty():
+		return
+	var who := str(people[0].who) if people.size() == 1 else "%d people" % people.size()
+	banner_visit.text = "Quests → Completed  ·  Revisit " + who
+	banner_visit.show()
 
 func _live_notices() -> Array[Node]:
 	var live: Array[Node] = []

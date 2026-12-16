@@ -48,6 +48,7 @@ func _init() -> void:
 		"quest_actions_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"quest_choices_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"isle_rumours_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
+		"quest_visits_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"beacon_moth_v1": EloriaProtocol.ServerMessage.SEND_MAP_MARKER,
 		"spell_ring_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"magic_book_v2": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,

@@ -128,6 +128,10 @@ func _run() -> void:
 	await _wait()
 	_check(deck.action.text == "View map" and deck.clear.visible and deck.instruction.text == marked.via
 		and deck.instruction.size.x > 100 and deck.instruction.size.y > 18, "The next crossing is readable.")
+	app.npc_dialogue["name"] = dog.who
+	_check(app.marked_rumour_reply({"label":"Is there work? (%s)" % TITLE})
+		and not app.marked_rumour_reply({"label":"Is there work? (Bread Still Warm)"}),
+		"Only the marked offer earns the map star.")
 	root.content_scale_factor = 1.5
 	await _wait()
 	_check(root.get_visible_rect().encloses(win.quest_panel.get_global_rect())
@@ -175,9 +179,80 @@ func _run() -> void:
 	win.quest_panel.hide()
 	_send(last)
 	_check(not deck.visible and not deck._rows and not win.quest_panel.visible, "A late page never reopens the journal.")
+	app.quest_archive.append({"title":bread.title, "location":"Landfall", "detail":"The seal was [b]broken[/b]."})
+	app.state_changed.emit(&"quest_archive")
+	win.toggle_quest_journal()
+	await _wait()
+	await _click(win.quest_done_button)
+	_check(win.quest_track_button.disabled, "An older archive has no invitation.")
+	var one := {"id":40, "actor":30254, "title":bread.title, "who":"Oyun Tarag", "place":"Hearthcroft",
+		"ask":"Is that the [b]letter[/b]?"}
+	var two := {"id":40, "actor":30282, "title":bread.title, "who":"Corbin Lask", "place":"Landfall Town",
+		"ask":"How is the bread?"}
+	var overflow := []
+	for i in 65:
+		overflow.append(one.merged({"actor":i+1},true))
+	for rows: Variant in [null, overflow, [null], [one, one], [one.merged({"id":-1},true)],
+			[one.merged({"actor":"30254"},true)], [one.merged({"ask":"a".repeat(161)},true)]]:
+		_check(Protocol.decode_lantern(_wire({"view":"visits", "rows":rows})).get("error") == "isle_rumours",
+			"Reject an invalid or repeated invitation.")
+	var visits := {"view":"visits", "rows":[one,two]}
+	_send(visits)
+	await _wait()
+	_check(win.quest_track_button.text == "Revisit (2)" and win.quest_list.get_item_text(0).contains("Revisit"),
+		"Late invitations update the completed journal.")
+	var earlier := commands.size()
+	await _click(win.quest_track_button)
+	_check(deck.visiting and not deck.filter.visible and not deck.surprise.visible and deck.giver.text == one.who
+		and deck.page.get_parsed_text().contains(one.ask) and deck.page.get_parsed_text().contains("[b]broken[/b]")
+		and commands.size() == earlier, "The selected ending and a question are readable locally as plain text.")
+	await _click(deck.action)
+	_check(commands.back() == "#quests rumours visit 40 30254", "Ask to mark a single speaker.")
+	_send({"view":"link", "marked":40, "enabled":true, "who":one.who, "via":one.who})
+	await _wait()
+	_check(deck.action.text == "View map" and deck.clear.visible, "An accepted visit opens the map.")
+	var ask := {"actor_id":one.actor, "label":one.ask, "response_id":2020}
+	app.npc_dialogue = {"name":one.who, "open":true, "text":"Hello", "options":[two, ask]}
+	main._sync_dialogue()
+	var marked_button := main.dialogue_options.get_child(1) as Button
+	_check(marked_button.text == MapMarker3D.RUMOUR_SYMBOL + "  " + one.ask
+		and (marked_button.get_theme_stylebox("normal") as StyleBoxFlat).border_color == MapMarker3D.RUMOUR_COLOUR
+		and not app.marked_rumour_reply(ask.merged({"actor_id":two.actor},true))
+		and not app.marked_rumour_reply(ask.merged({"label":"Other question"},true)),
+		"Speaker, story and question match before drawing the star.")
+	_send(link)
+	_check(not main.dialogue_options.get_child(1).text.begins_with(MapMarker3D.RUMOUR_SYMBOL),
+		"Clear removes the star from an open conversation.")
+	app.close_dialogue()
+	_send({"view":"link", "marked":40, "enabled":true, "who":one.who, "via":one.who})
+	await _click(deck.next)
+	_check(deck.action.text == "Mark visit" and deck.giver.text == two.who and deck.instruction.text.contains(one.who),
+		"A second person from the same story has a different route.")
+	await _click(deck.action)
+	_send({"view":"link", "marked":40, "enabled":true, "who":two.who, "via":two.who})
+	await _wait()
+	root.content_scale_factor = 1.5
+	await _wait()
+	_check(root.get_visible_rect().encloses(win.quest_panel.get_global_rect())
+		and win.quest_panel.get_global_rect().encloses(deck.action.get_global_rect()) and deck.page.size.y >= 82,
+		"Visiting controls fit a short page.")
+	root.content_scale_factor = 1.0
+	await _wait()
+	await _click(win.rumour_button)
+	_check(not deck.visible and win.quest_track_button.text == "Revisit (2)", "Back returns to Completed.")
+	await _click(win.quest_track_button)
+	_check(deck.visiting and deck.giver.text == two.who and deck.action.text == "View map",
+		"Reopening finds the marked person first.")
+	_send({"view":"visits", "rows":[]})
+	await _wait()
+	_check(not deck.visible and win.quest_track_button.disabled, "Changed availability removes a stale invitation.")
+	_send(visits)
+	await _click(win.rumour_button)
+	_check(not deck.visiting and deck.filter.visible and deck.surprise.visible,
+		"Regular rumours keep their own controls after a visit.")
 	_send(marked)
 	app.call("_on_connection_state_changed", "disconnected")
-	_check(app.rumour_link.is_empty() and not win.rumour_button.visible and not deck.visible,
+	_check(app.rumour_link.is_empty() and app.quest_visits.is_empty() and not win.rumour_button.visible and not deck.visible,
 		"A new character cannot inherit a lead.")
 	print("Isle rumours: %d checks, %d failures." % [checks, failures])
 	quit(1 if failures else 0)

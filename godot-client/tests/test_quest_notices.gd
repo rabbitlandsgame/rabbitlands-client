@@ -266,6 +266,15 @@ func _banner() -> void:
 	var rect: Rect2 = notices.banner.get_global_rect()
 	_expect(absf(rect.get_center().x - 640.0) <= 1.0 and rect.end.y < 330.0 and rect.position.y >= 8.0,
 		"it sits top centre, above the middle of the screen: " + str(rect))
+	_expect(not notices.banner_visit.visible, "no invitation without a story follow-up")
+	app.quest_visits["The Salt Road"] = [{"who":"Hemmen"}]
+	app.state_changed.emit(&"quest_visits")
+	_expect(not notices.banner_visit.visible, "no invitation while the route is unavailable")
+	app.rumour_link = {"enabled":true}
+	app.state_changed.emit(&"rumour_link")
+	_expect(notices.banner_visit.visible and notices.banner_visit.text.ends_with("Revisit Hemmen")
+		and audio.played.size() == 1 and notices.reward_lines().size() == 3,
+		"a late invitation is separate from pay and doesn't chime again")
 	_expect(_takes_no_input(notices), "nothing in it stops the mouse or takes the focus")
 	_expect(root.gui_get_focus_owner() == null, "it does not take the keyboard")
 	_expect(notices.banner.scale.x < 1.0 or notices.banner.modulate.a < 1.0, "it arrives with a short scale and fade")
@@ -278,6 +287,7 @@ func _banner() -> void:
 	notices.show_completion({"title": "Reed Cutting", "rewards": []})
 	_expect(notices.banner.visible and is_equal_approx(notices.banner.scale.x, 1.0),
 		"reduced motion drops the scale")
+	_expect(not notices.banner_visit.visible, "a previous story cannot lend its invitation to another")
 	_expect(notices.reward_lines().is_empty() and not notices.banner_rule.visible,
 		"a quest with nothing to list shows its title alone")
 	await create_timer(0.9).timeout
@@ -297,7 +307,10 @@ func _banner() -> void:
 	var many: Array[String] = []
 	for index: int in 9:
 		many.append("%d Thing %d" % [index + 1, index])
+	app.quest_visits["A Generous Quest"] = [{"who":"Oyun Tarag"}, {"who":"Corbin Lask"}]
 	notices.show_completion({"title": "A Generous Quest", "rewards": many})
+	_expect(notices.banner_visit.visible and notices.banner_visit.text.ends_with("Revisit 2 people"),
+		"two speakers still take only one line")
 	await _frames()
 	_expect(notices.reward_lines().size() == QuestSentences.REWARD_LINES
 		and notices.reward_lines()[QuestSentences.REWARD_LINES - 1] == "and 5 more",
@@ -309,6 +322,9 @@ func _banner() -> void:
 	app.state_changed.emit(&"combat_state")
 	await _frames()
 	rect = notices.banner.get_global_rect()
+	_expect(not notices.banner_visit.visible, "a fight leaves invitations in the journal")
+	app.quest_visits.clear()
+	app.rumour_link = {}
 	_expect(notices.reward_lines().size() == 1 and rect.end.y <= 120.0,
 		"a fight shrinks it to the top band: " + str(rect) + " " + str(notices.reward_lines()))
 	_expect(notices.reward_lines()[0].contains("1 Thing 0") and notices.reward_lines()[0].contains("+6 more"),
