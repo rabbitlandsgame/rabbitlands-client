@@ -187,7 +187,9 @@ def test_scene_writer_is_idempotent_and_restores_the_count(tmp_path):
         # must refuse to write the plan onto a base it was not made from.
         with pytest.raises(H.CoverageError):
             H.apply_scenes(tmp_path, plan, log=lambda *a: None)
-        pytest.skip(f"{region}'s scene changed after the plan was applied; the writer refuses it, as it should")
+        # Give just this scratch plan the current test fixture as its input.
+        # After checking rejection, also exercise the write/replay on that scene.
+        plan["maps"][region]["inputs"]["sceneSha256"] = H.sha(current["base"].encode("utf-8"))
     already = len(current["generated"])
     if base_count is not None:
         base_count -= already               # the scene may carry the applied pass already
@@ -374,8 +376,11 @@ def test_tree_words_are_whole_kit_words():
     # the cushions and the obelisks exclude nothing
     for region, kit in (("hornmere", "alpine-flower-cushion"), ("suncoil", "obelisk-street-market")):
         g = bare_ground(region)
-        g.scene = {"placements": [p for p in g.scene["placements"] if p["kit"] == kit], "bridges": [],
-                   "groundRegions": []}
+        # Keep the exact problematic name in the fixture even when the street
+        # changes. The market stall supplies a real mesh, basis and transform.
+        placed = "marketstall" if kit == "obelisk-street-market" else kit
+        g.scene = {"placements": [dict(p, kit=kit) for p in g.scene["placements"] if p["kit"] == placed],
+                   "bridges": [], "groundRegions": []}
         assert g.scene["placements"], (region, kit)
         assert not any(layer.any() for layer in H.scenery_exclusions(g, RULES).values()), (region, kit)
 

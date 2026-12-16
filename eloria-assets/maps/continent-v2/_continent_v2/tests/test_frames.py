@@ -127,7 +127,8 @@ def test_every_scene_marker_lies_in_its_window(all_frames):
                 matrix = scene.world(path)
                 all_frames[region].tile(float(matrix[0, 3]), float(matrix[2, 3]))
                 total += 1
-    assert total == 259  # 254 conserved source markers plus five public storage chests.
+    # Match the authored population checked independently by test_content_tables.
+    assert total == 6771 + 80 + 31 + 17 + 15 + 8
 
 
 def test_every_spawn_row_lies_in_its_window_one_row_a_tile(all_frames):
@@ -140,7 +141,7 @@ def test_every_spawn_row_lies_in_its_window_one_row_a_tile(all_frames):
             assert tile not in tiles, (region, row["id"], tiles.get(tile))
             tiles[tile] = row["id"]
             total += 1
-    assert total == 1027
+    assert total == 1027 + 54 + 223  # original, liveliness, regional passes
 
 
 def write_json(path, value):

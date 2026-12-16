@@ -1,4 +1,4 @@
-"""The continent-v2 content tables: the wild spawn rows of the three isles and the server rows' other fields.
+"""The continent-v2 content tables: the active islands' wild spawns and the server rows' other fields.
 
 `<map>/content/spawns.json` holds every wild spawn row of a map in territory-local metres (the plans moved in from the
 session scratchpad: spawn_plan_rf.json for sw_isle, adjacent_d2_rf.json for The Tollholms and The Gull Skerries), and
@@ -47,7 +47,7 @@ ROSTER = {
 COUNTS = {"sw_isle": 883, "tollholms": 133, "gull_skerries": 11}
 # Leash by band (content plan decision: per-spawn wild leash; sw_isle bands A-D by walking distance from the plaza;
 # each adjacent map one level band and one leash).
-LEASH = {"sw_isle": {"A": 15, "B": 25, "C": 35, "D": 45}, "tollholms": {"4-12": 40}, "gull_skerries": {"2-9": 45}}
+LEASH = {"sw_isle": {"A": 15, "B": 25, "C": 35, "D": 45}, "tollholms": {"4-12": 40, "10-44": 40}, "gull_skerries": {"2-9": 45}}
 # eloria-server eloria/interactives.py: the roles its loader accepts.
 INTERACTIVE_ROLES = {"storage", "crafting_station", "training", "information", "water_source", "scenery_effect",
                      "portal", "secret", "gate", "cache", "waystone"}
@@ -110,14 +110,23 @@ def test_each_map_has_its_planned_number_of_rows(spawns):
         assert spawns[map_id]["schema"] == "eloria-continent-v2-spawns-v1"
         assert spawns[map_id]["map"] == map_id
         assert isinstance(spawns[map_id]["spawns"], list), map_id
-    assert sum(len(spawns[m]["spawns"]) for m in MAPS) == 1027
+    # Original rosters are conserved alongside 54 roadside and 223 themed spawns.
+    counts = Counter(r["id"].split("-", 1)[0] for m in MAPS for r in spawns[m]["spawns"])
+    assert counts == {"sw": 883, "th": 133, "gs": 11, "lv": 54, "a3": 223}
 
 
 def test_row_ids_are_unique_and_preserve_their_source_identity(spawns):
     ids = [r["id"] for m in MAPS for r in spawns[m]["spawns"]]
     assert len(ids) == len(set(ids))
     for map_id in MAPS:
-        assert all(any(r["id"].startswith(prefix) for prefix in ID_PREFIX.values()) for r in spawns[map_id]["spawns"]), map_id
+        for r in spawns[map_id]["spawns"]:
+            identity = r["id"]
+            if identity.startswith("lv-"):
+                assert identity.split("-")[1] in MAPS and r["zone"].startswith("lv-"), identity
+            elif identity.startswith("a3-"):
+                assert identity.startswith(f"a3-{map_id}-") and r["pass"] == "a3-2026-10-20", identity
+            else:
+                assert identity.startswith(tuple(ID_PREFIX.values())), identity
 
 
 def test_every_row_has_a_leash_and_its_band_sets_it(spawns):
@@ -125,6 +134,16 @@ def test_every_row_has_a_leash_and_its_band_sets_it(spawns):
         for r in spawns[map_id]["spawns"]:
             assert isinstance(r["leash"], int) and not isinstance(r["leash"], bool), r["id"]
             assert 1 <= r["leash"] <= 200, r["id"]
+            if r["id"].startswith("lv-"):
+                # Roadside life uses tighter ranges near the crossing stops.
+                zone = r["zone"]
+                limits = {"lv-roadside-life": (10, 12) if r["band"] == "4-12" else (25,),
+                          "lv-causeway-stops": (20,), "lv-crossing-stops": (12, 14, 25)}
+                assert r["leash"] in limits[zone], r["id"]
+                continue
+            if r["id"].startswith("a3-"):
+                assert r["leash"] == 40, r["id"]
+                continue
             source = next(source for source, prefix in ID_PREFIX.items() if r["id"].startswith(prefix))
             assert r["leash"] == LEASH[source][r["band"]], r["id"]
 
@@ -180,8 +199,8 @@ def test_npc_entries_name_their_marker_and_keep_a_body_of_its_race(rows, markers
                 configured = "appearance" in entry and body in (0, 1)
                 assert entry["group"] == "new" and (low <= body <= high or configured), rid
     sw = {rid: e for m in MAPS for rid,e in rows["maps"][m]["npcs"].items()}
-    assert Counter(e["group"] for e in sw.values()) == {"new": 13, "re-homed": 5}
-    assert sorted(e["actorType"] for e in sw.values() if e["group"] == "new") == [1, 302, 305, 315, 323, 332, 338, 342, 348, 358, 363, 375, 376]
+    assert Counter(e["group"] for e in sw.values()) == {"new": 12, "re-homed": 5}
+    assert sorted(e["actorType"] for e in sw.values() if e["group"] == "new") == [1, 302, 315, 323, 332, 338, 342, 348, 358, 363, 375, 376]
     assert sorted(e["actorType"] for e in sw.values() if e["group"] == "re-homed") == [303, 307, 308, 310, 312]
 
 
@@ -263,21 +282,37 @@ def test_every_chapter_target_has_one_marker_named_for_its_post(markers):
     assert {key: renamed[rid]["oldMarkerId"] for key, rid in quest.items()} == QUEST_XY
 
 
-def test_split_retains_exactly_three_authored_arrivals_and_unique_owned_marker_ids(markers):
+def test_authored_arrivals_and_unique_owned_marker_ids(markers):
     renamed = load(V2 / "_continent_v2/marker-renames.json")["entries"]
     all_ids = [rid for region in MAPS for rid in markers[region]]
+    assert len(all_ids) == len(set(all_ids)) == 6922
+    # Keep the historical split record intact. Its six eastern markers are
+    # owned by Coilmere after the island redesign.
+    inherited = set()
+    for entry in renamed:
+        name = entry["newMarkerId"]
+        home = entry["newRegion"]
+        if home in ("tollholm", "spindle_hill"):
+            home = "coilmere"
+            name = "coilmere--" + name.split("--")[1].replace("tollholm", "coilmere")
+        assert name in markers[home], name
+        inherited.add(name)
+    assert len(inherited) == len(renamed) == 254
     additions = {region + "--obj-shared-storage" for region in
-                 ("landfall", "greenlight", "hearthcroft", "stagheath", "tollholm")}
-    # the North Wall farm (Landfall liveliness pass): three rows of Cotton, then two of Hearthroot
-    additions |= {f"landfall--harvest-{object_id}-cotton" for object_id in range(2000, 2024)}
-    additions |= {f"landfall--harvest-{object_id}-hearthroot" for object_id in range(2024, 2040)}
+                 ("landfall", "greenlight", "hearthcroft", "stagheath", "brambleshaw")}
+    # Check each extra harvest marker against the actual published draw list.
+    for region in MAPS:
+        published = load(V2 / region / "client/world.json")["harvestables"]
+        nodes = {rid: m["extras"]["objectId"] for rid, m in markers[region].items() if m["kind"] == "harvestable"}
+        assert len(nodes) == len(published)
+        assert nodes == {n["id"]: n["objectId"] for n in published}
+        additions.update(set(nodes) - inherited)
     additions |= {door["marker"] for section in load(V2 / "_continent_v2/content/underground.json")["sections"]
                   for door in underground_source.doors(section)}
     additions.add("landfall--npc-toolkeeper-rowan-hale")
-    additions.add("landfall--npc-cape-seller-mara-vell")
     # the outer isles' people (Landfall liveliness pass)
     additions |= {"greenlight--npc-causeway-warden-edda-tine", "hearthcroft--npc-crofter-oyun-tarag",
-                  "tollholm--npc-toll-keeper-tobin-ware", "boarsend--npc-swineherd-gil-mast",
+                  "brambleshaw--npc-toll-keeper-tobin-ware", "boarsend--npc-swineherd-gil-mast",
                   "ringholm--npc-stone-keeper-ylva-stane", "saltsound--npc-salter-ruha-sel"}
     # the isle boats (owner 2026-10-14: R5): each boat's interactive and the landing the boat from the far shore uses
     additions |= {rid for region in MAPS for rid, entry in rows_doc()["maps"][region]["interactives"].items()
@@ -285,12 +320,13 @@ def test_split_retains_exactly_three_authored_arrivals_and_unique_owned_marker_i
     additions |= {entry["portal"]["landingMarker"] for region in MAPS
                   for entry in rows_doc()["maps"][region]["interactives"].values()
                   if (entry.get("portal") or {}).get("destinationMap") in MAPS}
-    assert len(all_ids) == len(set(all_ids)) == len(renamed) + len(additions)
-    assert len(renamed) == 254 and set(all_ids) - additions == {entry["newMarkerId"] for entry in renamed}
-    assert additions <= set(all_ids)
-    for entry in renamed:
-        assert entry["newMarkerId"] in markers[entry["newRegion"]]
-    assert sum(m["kind"] == "spawn" for region in MAPS for m in markers[region].values()) == 3
+    authored = {rid for region in MAPS for rid, m in markers[region].items() if m["kind"] == "spawn"}
+    assert authored == {"boarsend--arrival-plateau", "coilmere--arrival-square", "greenlight--arrival",
+                        "hornmere--arrival", "landfall--arrival", "saltsound--arrival-trail",
+                        "suncoil--arrival", "whitepeak--arrival"}
+    additions.update(authored - inherited)
+    assert not additions & inherited
+    assert set(all_ids) == inherited | additions
     for region in MAPS:
         entrances = {door["marker"] for section in load(V2 / "_continent_v2/content/underground.json")["sections"]
                      for door in underground_source.doors(section) if door["map"] == region}

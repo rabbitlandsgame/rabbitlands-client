@@ -75,13 +75,25 @@ def test_resource_only_amendment_keeps_all_static_world_fields():
         assert old==new,region
 
 
+def test_retained_harvest_models_refuse_unreviewed_changes():
+    record = next(r for r in read(art.SOURCE)['models'] if 'currentKitSha256' in r)
+    original, output = ROOT / record['source'], ROOT / record['output']
+    for key in ('sourceSha256', 'currentKitSha256', 'sha256', 'images'):
+        with pytest.raises(ValueError):
+            art.retained_plant({**record, key: None}, original, output)
+
+
 def test_new_imported_art_and_palettes_are_bound_to_real_source_files():
     source=read(art.SOURCE)
     catalog=read('godot-client/data/world/objects.json')['harvestables']
     total_bytes=0
     for record in source['models']:
         original=ROOT/record['source'];output=ROOT/record['output']
-        assert hashlib.sha256(original.read_bytes()).hexdigest()==record['sourceSha256']
+        if 'currentKitSha256' in record:
+            assert hashlib.sha256(original.read_bytes()).hexdigest() == record['currentKitSha256']
+            assert art.retained_plant(record, original, output) == output.read_bytes()
+        else:
+            assert hashlib.sha256(original.read_bytes()).hexdigest() == record['sourceSha256']
         assert hashlib.sha256(output.read_bytes()).hexdigest()==record['sha256']
         assert record['sourceBinaryPrefixPreserved'] and not record['newModelGeneration']
         entry=catalog['models'][catalog['resources'][record['resource']]]

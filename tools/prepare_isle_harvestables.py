@@ -43,12 +43,40 @@ def model_id(label):
     return 'rl_isle_' + label.lower().replace(' ', '_')
 
 
+def retained_plant(record, source, installed):
+    """Keep the packed plant when its scenery kit has since been reworked.
+
+    The complete model and textures are embedded. Pin both the current
+    scenery input and the earlier source identified in the installed GLB.
+    A new kit revision or a missing original output requires explicit review.
+    """
+    if U.sha(source.read_bytes()) != record['currentKitSha256']:
+        raise ValueError(f'{source.name}: kit changed since this harvest model was retained')
+    data = installed.read_bytes()
+    if U.sha(data) != record['sha256']:
+        raise ValueError(f'{installed.name}: retained harvest GLB changed')
+    doc, blob = U.read_glb(installed)
+    if doc['asset']['extras']['sourceModelSha256'] != record['sourceSha256']:
+        raise ValueError(f'{installed.name}: retained model has a different source')
+    images = []
+    for image in doc['images']:
+        view = doc['bufferViews'][image['bufferView']]
+        start = view.get('byteOffset', 0)
+        payload = blob[start:start + view['byteLength']]
+        images.append({'sha256': U.sha(payload), 'bytes': len(payload)})
+    if images != record['images']:
+        raise ValueError(f'{installed.name}: embedded images differ')
+    return data
+
+
 def generate(output):
     catalog = json.loads((ROOT / 'godot-client/data/world/objects.json').read_bytes())
     harvest = catalog['harvestables']
     for key in list(harvest['models']):
         if key.startswith('rl_isle_') and '_wall_' in key:
             del harvest['models'][key]
+    retained = {r['id']: r for r in json.loads((ROOT / SOURCE).read_bytes())['models']
+                if 'currentKitSha256' in r}
     records = []
     files = {}
     # The complete kit peat stack exceeds the 2,600-triangle harvest budget.
@@ -60,8 +88,16 @@ def generate(output):
     U.FACE_SELECTIONS[model_id('Peat')] = ('Upper turf heap; storage base omitted', peat_heap)
     for label, (slug, axis, size, kind) in PLANTS.items():
         identity = model_id(label)
-        record = U.package(identity, ('lf-biomes', slug, axis, size), output)
         relative = f'godot-client/assets/world/harvestables/{identity}.glb'
+        if identity in retained:
+            record = retained.pop(identity)
+            source = f"{U.KITS['lf-biomes']}/kit-{slug}.glb"
+            if (record['resource'], record['source'], record['output']) != (label, source, relative):
+                raise ValueError(f'{identity}: retained model no longer matches this selection')
+            payload = retained_plant(record, ROOT / source, ROOT / relative)
+            (output / f'{identity}.glb').write_bytes(payload)
+        else:
+            record = U.package(identity, ('lf-biomes', slug, axis, size), output)
         record['output'] = relative
         record['resource'] = label
         files[ROOT / relative] = (output / f'{identity}.glb').read_bytes()
@@ -71,6 +107,8 @@ def generate(output):
             **U.measure_glb(output / f'{identity}.glb'), source=SOURCE)
         harvest['resources'][label] = identity
         harvest['variants'][label] = [identity]
+    if retained:
+        raise ValueError(f'Unmatched retained plants: {sorted(retained)}')
     for label, (stone, mineral) in MINERALS.items():
         identity = model_id(label)
         base = copy.deepcopy(harvest['models']['rl_iron_ore_v1'])
