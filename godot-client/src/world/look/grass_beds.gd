@@ -407,15 +407,19 @@ func _find_frame(active: Node3D) -> Node3D:
 				return node as Node3D
 	return null
 
+## A stream can retire between the periodic ground surveys. Checking
+## the Variant first avoids casting a reference to an already freed node.
+static func _resident_root(resident: Variant) -> Node3D:
+	var node: Variant = resident.get("root") if resident is Dictionary else null
+	return node as Node3D if is_instance_valid(node) else null
+
 ## Changes when a chunk or neighbour streams in or out, a neighbour's
 ## collision is switched, or a neighbour is moved.
 func _signature_of(active: Node3D, residents: Dictionary) -> String:
 	var parts := PackedStringArray([str(active.get_instance_id()), str(_revision(active))])
 	for map_id: Variant in residents:
-		var resident: Variant = residents[map_id]
-		var root: Node3D = (resident as Dictionary).get("root") as Node3D \
-			if resident is Dictionary else null
-		if is_instance_valid(root):
+		var root := _resident_root(residents[map_id])
+		if root != null:
 			parts.append("%s:%d:%s:%s:%d:%s" % [map_id, root.get_instance_id(),
 				root.visible, root.get_meta("stream_physics", ""), _revision(root),
 				root.position.snapped(Vector3.ONE * 0.5)])
@@ -431,10 +435,8 @@ func _changed_ground(residents: Dictionary) -> void:
 	_roots.clear()
 	_roots[_active.get_instance_id()] = _region
 	for map_id: Variant in residents:
-		var resident: Variant = residents[map_id]
-		var root: Node3D = (resident as Dictionary).get("root") as Node3D \
-			if resident is Dictionary else null
-		if is_instance_valid(root):
+		var root := _resident_root(residents[map_id])
+		if root != null:
 			_roots[root.get_instance_id()] = String(map_id).get_slice("__chunk_", 0)
 	_surfaces.clear()
 	_collected_at = Vector3.INF
@@ -494,6 +496,8 @@ func _collect(local_focus: Vector3) -> void:
 			if mesh_instance.mesh == null or not mesh_instance.is_visible_in_tree():
 				continue
 			var node_name := _plain_name(String(mesh_instance.name))
+			if node_name.begins_with("Distant_"):
+				continue
 			var water := node_name.begins_with("Water_") or node_name.begins_with("Scenery_Water")
 			var ground := node_name.begins_with("AuthoredGround_")
 			if not water and not ground:
@@ -1016,6 +1020,8 @@ func _under_water(point: Vector3, waters: Array[Dictionary]) -> bool:
 	for water: Dictionary in waters:
 		if not (water.rect as Rect2).has_point(Vector2(point.x, point.z)):
 			continue
+		if not is_instance_valid(water.node) or not (water.node as Node3D).is_inside_tree():
+			continue
 		var surface := water.surface as TriangleMesh
 		if surface == null:
 			continue
@@ -1024,10 +1030,7 @@ func _under_water(point: Vector3, waters: Array[Dictionary]) -> bool:
 		var found := surface.intersect_ray(local + Vector3.UP * RAY_METRES, Vector3.DOWN)
 		if found.is_empty():
 			continue
-		var node := water.node as Node3D
-		if not is_instance_valid(node):
-			continue
-		var level := node.global_transform * (found.position as Vector3)
+		var level := (water.node as Node3D).global_transform * (found.position as Vector3)
 		if level.y >= point.y - 0.05:
 			return true
 	return false
@@ -1178,9 +1181,9 @@ func _mesh_data(mesh: Mesh) -> Array[Dictionary]:
 	return surfaces
 
 func _vertex_colour(body: Dictionary, hit: Dictionary) -> Color:
-	var node := body.node as MeshInstance3D
-	if not is_instance_valid(node):
+	if not is_instance_valid(body.node):
 		return Color.WHITE
+	var node := body.node as MeshInstance3D
 	var local := node.global_transform.affine_inverse() * (hit.position as Vector3)
 	var face := int(hit.get("face_index", -1))
 	if face < 0 and node.mesh != null:

@@ -37,6 +37,7 @@ func _run() -> void:
 	for i in 3:
 		await physics_frame
 	_check_streaming_fade()
+	_check_retired_water()
 
 	# --- Tuft meshes -------------------------------------------------------
 	for variant: int in LookProfile.GRASS_TUFTS.size():
@@ -471,6 +472,26 @@ func _finish(previous: String) -> void:
 	OS.set_environment(LookProfile.ENABLE_VARIABLE, previous)
 	print("test_look_grass: %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+func _check_retired_water() -> void:
+	var beds := LookGrassBeds.new()
+	var pond := MeshInstance3D.new()
+	pond.mesh = _plane(-2, -2, 2, 2, 0.4, Color.WHITE, 1)
+	root.add_child(pond)
+	var water: Array[Dictionary] = [{"node": pond, "inverse": Transform3D.IDENTITY,
+		"rect": Rect2(-2, -2, 4, 4), "surface": pond.mesh.generate_triangle_mesh()}]
+	var body := {"node": pond}
+	var resident := {"root": pond}
+	var spot := Vector3(0.2, 0, 0)
+	_expect(beds._under_water(spot, water), "the resident pond covers the spot")
+	root.remove_child(pond)
+	_expect(not beds._under_water(spot, water), "detached water has no global transform")
+	pond.free()
+	_expect(not beds._under_water(spot, water) and beds._vertex_colour(body, {}) == Color.WHITE
+		and LookGrassBeds._resident_root(resident) == null,
+		"cached nodes can retire between two ground surveys")
+	beds.free()
+
 
 ## A continent field, 192 m square, in a terrain frame offset from its
 ## root: flat grass with a road deck down x = 0 (coverage 1 in the middle,
