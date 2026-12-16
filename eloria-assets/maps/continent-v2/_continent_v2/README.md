@@ -367,14 +367,16 @@ python -B godot-client/tools/map_release.py --server ../rabbitlands-server
 To check the **finished builds**, use the folder containing the desktop `app/` directory
 and the server data root containing `maps/`. This check works with an unpacked prepared
 Windows or Linux build. It reads the installed game, prepared geometry, server receipt
-and map bytes without starting the client or contacting the server.
+and map bytes without starting the client or contacting the server. It also checks each split
+content pack against the core game’s file list, size, digest and resource ownership.
 
 ```powershell
 python -B godot-client/tools/map_release.py --client-package $game --server-data $data
 ```
 
 Add `--record eloria-assets/maps/continent-v2/_continent_v2/publication.json` to require
-the specific source revision’s map publication. The command checks file consistency.
+the specific source revision’s map publication and compare its boat routes to the exported
+flags, including their boarding tiles and destinations. The command checks file consistency.
 Release signing and deployment still have their own checks.
 
 Keep the previous package copies under `recovery/` until the new build has passed. If a render

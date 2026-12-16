@@ -78,6 +78,35 @@ def test_duplicate_plan_targets_cannot_hide_a_missing_entry(generation, tmp_path
         world.validate(project, target / "catalog.json", plan=plan)
 
 
+def test_installed_map_checks_require_the_exact_content_packs(tmp_path):
+    import map_release
+    import pck_split as pck
+
+    root = tmp_path / "app"
+    (root / "packs").mkdir(parents=True)
+    core = root / "RabbitLands.pck"
+    entry = pck.IMPORTED + "road-paint.ctex"
+    name, feature = pck.classify(entry)
+    texture = root / "packs" / (name + ".pck")
+    pck.write_pack(texture, {entry: pck.Source(data=b"road")}, fmt=4, version=(4, 7, 2))
+    row = {"file": texture.relative_to(root).as_posix(), "feature": feature,
+           "sha256": world.digest(texture), "entries": 1, "bytes": texture.stat().st_size}
+    pck.write_pack(core, {pck.MANIFEST: pck.Source(data=pck.manifest_bytes([row]))},
+                   fmt=4, version=(4, 7, 2))
+    map_release._check_packs(tmp_path)
+    data = texture.read_bytes()
+    texture.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    with pytest.raises(ValueError, match="SHA-256"):
+        map_release._check_packs(tmp_path)
+    texture.unlink()
+    with pytest.raises(ValueError, match="not shipped"):
+        map_release._check_packs(tmp_path)
+    texture.write_bytes(data)
+    (root / "packs/unlisted.pck").write_bytes(data)
+    with pytest.raises(ValueError, match="does not declare"):
+        map_release._check_packs(tmp_path)
+
+
 def test_compare_installed_builds_with_the_source_tree_absent(generation, tmp_path):
     import map_release
     import pck_split as pck

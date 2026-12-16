@@ -137,6 +137,23 @@ def check(project, *, server=None, stage="m4", record=None):
     return key
 
 
+def _check_packs(package):
+    """Verify the installed files, including texture packs outside the core PCK."""
+    import desktop_content as content
+    from release_world_preparation import digest, regular
+
+    regular(package, content.CORE_PCK)
+    folder = package / content.PACKS_PREFIX
+    if folder.is_symlink() or folder.is_junction() or (folder.exists() and not folder.is_dir()):
+        raise ValueError("Invalid content pack directory")
+    files = {}
+    for path in folder.glob("*"):
+        name = path.relative_to(package).as_posix()
+        checked = regular(package, name)
+        files[name] = {"size": checked.stat().st_size, "sha256": digest(checked)}
+    content.read_pck_layout(package, files)
+
+
 def check_installed(package, server_data, *, record=None, stage="m4"):
     """Compare two finished, unpacked builds. No working tree assets are read."""
     from prepared_content_package import ExportView
@@ -144,6 +161,7 @@ def check_installed(package, server_data, *, record=None, stage="m4"):
 
     package = Path(package).resolve()
     server_data = Path(server_data).resolve()
+    _check_packs(package)
     view = ExportView(package)
     app = package / "app"
     identity = _json(app / "client-release.json")
