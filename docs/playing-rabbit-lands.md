@@ -71,6 +71,25 @@ Find both exits and you can switch between them. Ilyon explains your choices
 before you light the signal. Choose **Light it with Button's help** to use them,
 or hold the post on your own. Your choices stay put during that attempt.
 
+Find both flags on all five pages and look for a letter from Ilyon.
+
+## Following an island story
+
+Track a story in **Quests**. Look for its gold **!** and name on the map.
+When the trail turns into a riddle, follow the clues. For example, Marta Quell
+on Stagheath has lost a dog. Watch where the prints turn and what he brushes
+past. If the dew dries, keep going. You can still find him.
+
+Choose **Read** when a field note appears, or open **Quests → Field notes**
+on that story later. The newest find comes first. **More → Instructions**
+on the tracker also shows the last clue. Once the story is finished, open
+**Completed** to read your finds in order. The words you saw at night stay
+the same in daylight.
+
+For a contract away from Landfall, check the last step before you head home.
+If it says **Report here**, you can collect your pay at the muster or patch
+for the same reward as at the watch house.
+
 ## Seasons and the clock
 
 Each season lasts one real calendar month. Winter, spring, summer and autumn repeat every four months, giving three full seasonal years in one real year. Seasons change at midnight UTC on the first of the month, shared by everyone.

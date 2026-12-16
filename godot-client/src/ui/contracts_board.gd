@@ -3,6 +3,7 @@ extends Control
 signal action_requested(action: String, identity: String, revision: int)
 signal navigation_requested(entry: Dictionary)
 const Surface := preload("res://src/ui/contracts_noticeboard_surface.gd")
+const TrackerSummary := preload("res://src/ui/quest_tracker_summary.gd")
 const INK := Color("392b21")
 const MUTED_INK := Color("65503b")
 var panel: PanelContainer
@@ -229,7 +230,8 @@ func _entry(column: Container, entry: Dictionary, accepted: bool) -> void:
 			_style_button(go,false)
 			go.pressed.connect(func() -> void: navigation_requested.emit(entry))
 		if str(entry.status) == "ready":
-			_button(actions,"Report contract","claim",str(entry.id),bool(entry.eligible),str(entry.reason))
+			_button(actions,"Report contract","claim",str(entry.id),bool(entry.eligible),
+				TrackerSummary.report_tip(entry) if entry.eligible else str(entry.reason))
 			var donation: Dictionary = entry.get("donation",{})
 			if not donation.is_empty():
 				var detail := "Donate %d %s when reporting. The ordinary report keeps your goods." % [int(donation.count),str(donation.item)]
@@ -286,7 +288,7 @@ func apply_state(value: Dictionary, allow_open := true) -> void:
 	var completed := bool(state.get("encounter_complete",false))
 	var report := completed and str(current.get("status","")) == "ready" and not str(current.get("reason","")).begins_with("Helping the party.")
 	encounter_leave_button.text = "Leave and report" if report else "Leave encounter" if completed else "Pause and leave"
-	encounter_leave_button.tooltip_text = "Return to the public map and report to Batu. Earned progress is kept." if report \
+	encounter_leave_button.tooltip_text = TrackerSummary.report_tip(current, true) if report \
 		else "Return to the public map. Earned progress is kept; unfinished objectives can be resumed later." if completed \
 		else "Leave this private encounter. Completed progress is kept; your party can continue."
 	_sync_discipline_selection()

@@ -301,6 +301,8 @@ var contracts_board: Dictionary = {}
 ## the two answer different questions and arrive in different packets: the
 ## journal is what is open now, this is the record that outlives the machine.
 var quest_archive: Array[Dictionary] = []
+## Actual finds by journal title, kept after the last hand-in.
+var quest_notes: Dictionary = {}
 ## Worn goods, stated two ways because the two wires carry different identity.
 ## `degraded_item_names` serves every window that knows an item's name; the
 ## inventory grid knows only an image id, and a worn item shares its artwork
@@ -1049,6 +1051,7 @@ func _on_connection_state_changed(value: String) -> void:
 		quest_journal.clear()
 		contracts_board.clear()
 		quest_archive.clear()
+		quest_notes.clear()
 		# The catalog half is per-profile and the mask is per-character, so a
 		# logout clears both rather than carrying one into the next session.
 		degraded_item_names.clear()
@@ -1947,6 +1950,18 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for handin_id: int in event.actor_ids:
 				quest_handin_actors[handin_id] = true
 			state_changed.emit(&"quest_handins")
+		"quest_notes":
+			var story := str(event.title)
+			var rows := event.rows as Array
+			if rows.is_empty():
+				quest_notes.erase(story)
+			else:
+				quest_notes[story] = rows.duplicate(true)
+			state_changed.emit(&"quest_notes")
+			if event.fresh:
+				var latest: Dictionary = rows.back()
+				notice_requested.emit({"kind":"find", "title":story, "text":latest.text,
+					"sky":latest.sky, "place":latest.place, "sound":"item_pickup", "gain":0.4})
 		"quest_clocks":
 			# The server says how long is left as it sends; the count runs
 			# from here on, so no clock has to agree with another.

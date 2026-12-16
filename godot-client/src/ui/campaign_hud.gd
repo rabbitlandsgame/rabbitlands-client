@@ -148,7 +148,7 @@ func contract_exit_action() -> Dictionary:
 	var contract := EloriaProtocol.ContractsProtocol.current(_state)
 	var report := complete and str(contract.get("status","")) == "ready" and not str(contract.get("reason","")).begins_with("Helping the party.")
 	return {"label":"Leave and report" if report else "Leave encounter" if complete else "Pause and leave","complete":complete,
-		"tooltip":"Return to the public map and report to Batu. Earned progress is kept." if report \
+		"tooltip":TrackerSummary.report_tip(contract, true) if report \
 			else "Return to the public map. Earned progress is kept; unfinished objectives can be resumed later." if complete \
 			else "Leave this private encounter. Completed checkpoints and earned progress are kept; your party can continue."}
 
@@ -638,11 +638,16 @@ func apply_state(snapshot: Dictionary, local_tile: Vector2i, current_map: String
 	_layout()
 	if str(snapshot.get("kind","")) == "contracts":
 		var contract := EloriaProtocol.ContractsProtocol.current(snapshot)
-		_entry.visible = true; _entry.text = "Report contract" if str(contract.get("status","")) == "ready" and bool(contract.get("eligible",false)) \
-			else "Start / resume contract" if bool(snapshot.get("available",false)) else "Show on map"
-		_entry.tooltip_text = "Report your completed assignment to Batu Ensh." if _entry.text == "Report contract" \
-			else "Begin here. Your progress is retained if you pause." if bool(snapshot.get("available",false)) \
-			else "Show this contract's destination. Walk there to begin or report."
+		_entry.visible = true
+		if str(contract.get("status","")) == "ready" and bool(contract.get("eligible",false)):
+			_entry.text = "Report contract"
+			_entry.tooltip_text = TrackerSummary.report_tip(contract)
+		elif bool(snapshot.get("available",false)):
+			_entry.text = "Start / resume contract"
+			_entry.tooltip_text = "Begin here. Your progress is retained if you pause."
+		else:
+			_entry.text = "Show on map"
+			_entry.tooltip_text = "Show this contract's destination. Walk there to begin or report."
 		var preparation: Dictionary = contract.get("preparation",{})
 		if str(contract.get("status","")) != "ready" and bool(snapshot.get("available",false)) \
 				and not preparation.is_empty() and not bool(preparation.ready):

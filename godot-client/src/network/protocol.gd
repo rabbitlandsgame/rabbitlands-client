@@ -321,6 +321,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"field_dispatch_v1",
 	"skill_training_v1",
 	"button_run_v1",
+	"quest_notes_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
 	"landfall_contracts_v1",
@@ -4026,6 +4027,8 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"lantern_json"}
 	var value: Dictionary = parsed
 	if value.has("event"):
+		if value.event is String and value.event == "quest_notes":
+			return _decode_quest_notes(value)
 		if value.event is String and value.event == "button_run":
 			return _decode_button_run(value)
 		if value.event is String and value.event == "skill_training":
@@ -5071,6 +5074,22 @@ const TRAINING_SKILLS: Array[String] = [
 
 static func _training_text(value: Variant, limit: int) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
+
+static func _decode_quest_notes(value: Dictionary) -> Dictionary:
+	var invalid := {"type":"invalid", "error":"quest_notes"}
+	if not _campaign_integer(value.get("version"), 1, 1) or not _training_text(value.get("title"), 160) \
+			or not value.get("fresh") is bool or not value.get("rows") is Array \
+			or value.rows.size() > 32 or (value.fresh and value.rows.is_empty()):
+		return invalid
+	var last := 0
+	for note: Variant in value.rows:
+		if not note is Dictionary or not _campaign_integer(note.get("step"), last + 1, 1024) \
+				or note.get("sky") not in ["day", "night"] or not _training_text(note.get("place"), 180) \
+				or not _training_text(note.get("text"), 1024):
+			return invalid
+		last = int(note.step)
+	return {"type":"quest_notes", "title":value.title, "rows":value.rows, "fresh":value.fresh}
+
 
 static func _decode_button_run(value: Dictionary) -> Dictionary:
 	var invalid := {"type":"invalid", "error":"button_run"}

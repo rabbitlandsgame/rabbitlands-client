@@ -6,12 +6,15 @@ extends Control
 ## says a quest is finished and lists what the server said it paid, one line a
 ## reward. A notice is one line of news (a count that moved, the next step, an
 ## achievement) that used to stop play in a window with an OK button. Whatever
-## is shown here is in the chat log as well, so nothing is lost when it fades.
+## is shown here stays in the chat log or the journal's field notes.
 ##
 ## Nothing runs per frame: a tween shows and removes each one, and this node
 ## never processes. Main places it over the HUD and hands it the audio
 ## director, the reduced-motion preference and the HUD parts to keep clear of.
 
+signal read_field_notes(title: String)
+
+const Discovery := preload("res://src/ui/discovery_notice.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const QuestSentences := preload("res://src/state/quest_sentences.gd")
 
@@ -137,7 +140,11 @@ func _on_state_changed(path: StringName) -> void:
 		# A fight that starts under the tall banner shrinks it out of the way.
 		if banner.visible and _short_form() != _banner_short:
 			_fill_banner()
-			_layout()
+		_layout()
+	elif path == &"quest_notes":
+		for row: Node in _live_notices():
+			if row.has_meta("story") and not _app.quest_notes.has(row.get_meta("story")):
+				_drop_notice(row as Control)
 	elif path == &"authentication" or path == &"connection":
 		if _app != null and not bool(_app.get("authenticated")):
 			clear()
@@ -158,6 +165,10 @@ func show_notice(notice: Dictionary) -> void:
 	if text.is_empty():
 		return
 	for row: Node in _live_notices():
+		# Two clues in quick succession still leave both in the journal.
+		if notice.get("kind") == "find" and row.has_meta("story"):
+			_drop_notice(row as Control)
+			continue
 		# The server says some lines twice; the one showing simply stays longer.
 		if str(row.get_meta("text", "")) == text:
 			_run_notice(row as Control, _notice_seconds(text, notice))
@@ -299,7 +310,7 @@ func _live_notices() -> Array[Node]:
 func _notice_seconds(text: String, notice: Dictionary) -> float:
 	# Long lines and a line with a button to press need longer to read.
 	return notice_hold + clampf((text.length() - 60) / 30.0, 0.0, 4.0) \
-		+ (4.0 if notice.has("action") else 0.0)
+		+ (4.0 if notice.has("action") or notice.get("kind") == "find" else 0.0)
 
 func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 	var kind := str(notice.get("kind", "progress"))
@@ -318,6 +329,17 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 	style.content_margin_top = 6
 	style.content_margin_bottom = 6
 	row.add_theme_stylebox_override("panel", style)
+	if kind == "find":
+		row.set_meta("story", notice.title)
+		style.bg_color = Color("192538f7") if notice.sky == "night" else Color("21352ef7")
+		style.border_color = Color("d3ad67")
+		var find := Discovery.new()
+		find.setup(notice)
+		find.read_requested.connect(func() -> void:
+			read_field_notes.emit(find.story)
+			_drop_notice(row))
+		row.add_child(find)
+		return row
 	var line := HBoxContainer.new()
 	line.name = "Line"
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -453,6 +475,10 @@ func _layout() -> void:
 	if not live.is_empty():
 		var width := minf(NOTICE_WIDTH, band.size.x)
 		for row: Node in live:
+			if row.has_meta("story"):
+				(row.get_node("Line") as Discovery).fit(width - 24.0, _in_fight(),
+					_short_form() or live.size() > 1 or banner.visible)
+				continue
 			var action := row.get_node_or_null("Line/Action") as Control
 			var taken := 24.0 + (action.get_combined_minimum_size().x + 10.0 if action != null else 0.0)
 			(row.get_node("Line/Text") as Label).custom_minimum_size.x = maxf(80.0, width - taken)

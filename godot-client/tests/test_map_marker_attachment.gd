@@ -88,6 +88,22 @@ func _run() -> void:
 	_expect(pins.size() == 1 and pins[0].position.is_equal_approx(actor.global_position),
 		"the minimap follows the same creature")
 
+	# The Isle story marker uses the server's own label, follows its actor and
+	# appears as a single named quest even alongside an ordinary marker.
+	state.call("_on_packet", 90, _marker(560, 2, 3, 60000))
+	var story: MapMarker3D = markers[560]
+	_expect(not story.has_node("Pin") and story.get_node("WorldLabel").text == "!  Protect the runner"
+		and marker.has_node("Pin"), "one story glyph without an oversized second pin")
+	for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
+		var destinations := view.filter(func(mark: Dictionary) -> bool: return mark.get("quest", false))
+		_expect(destinations.size() == 1 and destinations[0].glyph == "!"
+			and destinations[0].label == story.label and destinations[0].position.is_equal_approx(actor.global_position),
+			"both maps show the attached quest's name and position")
+	_expect(main.map_marker_list.get_parsed_text().contains("!  Protect the runner"), "the map key matches the glyph")
+	state.call("_on_packet", 91, PackedByteArray([48, 2]))
+	await create_timer(state.MAP_MARKER_REFRESH_GRACE + 0.1).timeout
+	_expect(not markers.has(560) and markers.has(520), "clearing a story at a riddle leaves other beacons alone")
+
 	# Refreshes preserve particles and can retarget before the new actor spawns.
 	state.call("_on_packet", 90, _marker(520, 8, 9, 60001))
 	_expect(marker.server_tile == Vector2i(8, 9) and _same_horizontal(marker.global_position, adapter.tile_center(8, 9)),

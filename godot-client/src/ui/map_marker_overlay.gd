@@ -224,7 +224,7 @@ func _draw_quest_destinations() -> void:
 		if _camera.is_position_behind(world):continue
 		var player_point: Variant = _texture_position(_camera.unproject_position(world))
 		if player_point is Vector2:occupied.append(Rect2(player_point-Vector2(8,8),Vector2(16,16)))
-	for waypoint: Dictionary in _waypoints:
+	for waypoint: Dictionary in _waypoints + _markers:
 		if not bool(waypoint.get("quest",false)):continue
 		var world: Vector3 = waypoint.get("position",Vector3.ZERO)
 		if _camera.is_position_behind(world):continue
@@ -239,6 +239,7 @@ func _draw_quest_destinations() -> void:
 
 func _draw_set(marks: Array[Dictionary], colour: Color) -> void:
 	for marker: Dictionary in marks:
+		if marker.get("quest", false): continue
 		var world: Vector3 = _marker_position(marker)
 		if _camera.is_position_behind(world):
 			continue

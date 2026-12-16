@@ -11,6 +11,9 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 
 ## The visual layer the full-map camera renders, shared with world objects.
 const MAP_MARKER_LAYER := 4
+## Server questline_marker.MARKER. Only the server knows if a stage can
+## be shown. Riddles and quarry grounds have no marker.
+const STORY_ID := 560
 const MARKER_COLOUR := Color(0.98, 0.78, 0.22)
 const GAMEPLAY_LAYER := 2
 const WORLD_COLOUR := Color(0.4, 1.0, 0.08)
@@ -36,9 +39,10 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	position = adapter.tile_center(server_tile.x, server_tile.y)
 	if _world_label == null:
 		_build_world_visual()
-	if draw_map_pin and not has_node("Pin"):
+	# Tracked stories use the fixed-size quest glyph at every map zoom.
+	if draw_map_pin and marker_id != STORY_ID and not has_node("Pin"):
 		_build_map_pin()
-	_world_label.text = label if not label.is_empty() else "Marker"
+	_world_label.text = ("!  " if marker_id == STORY_ID else "") + (label if not label.is_empty() else "Marker")
 
 func set_surface_height(height: float) -> void:
 	global_position.y = height

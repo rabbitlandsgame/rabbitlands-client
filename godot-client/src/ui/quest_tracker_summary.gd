@@ -160,6 +160,16 @@ static func _supply(result: Dictionary, snapshot: Dictionary, readout: Dictionar
 		_counter(result,crop + " secured",int((growers.get("stored",{}) as Dictionary).get(identity,0)),int(row.get("target",0)))
 		if local: _cargo(result,growers,crop)
 
+## An island posting can pay out at its own muster. The server decides
+## which desk or worksite is available, including after an encounter.
+static func report_tip(contract: Dictionary, leaving := false) -> String:
+	var step: Dictionary = contract.get("next_step", {})
+	var detail := str(step.get("detail", "")).strip_edges()
+	if not detail.is_empty():
+		return detail
+	return ("Leave the encounter to report. Your next step will show where to collect your pay."
+		if leaving else "Report your completed assignment here to collect your pay.")
+
 static func campaign(snapshot: Dictionary, current_map := "") -> Dictionary:
 	var result := _empty(FieldReadout.instructions(snapshot))
 	if str(snapshot.get("kind","")) == "contracts":
@@ -175,7 +185,8 @@ static func campaign(snapshot: Dictionary, current_map := "") -> Dictionary:
 				if int(objective.current) < int(objective.target):
 					_task(result,objective); objective_id = str(objective.id); break
 			if not (snapshot.get("travel",{}) as Dictionary).is_empty(): result.objective = FieldReadout.instructions(snapshot)
-			if str(contract.get("status","")) == "ready": result.objective = "Report to Batu Ensh"
+			if str(contract.get("status","")) == "ready":
+				result.objective = "Report here" if contract.get("eligible", false) else "Report to Batu Ensh"
 		result.ribbon_objective = str(contract.get("title",snapshot.get("title","Landfall contract")))
 		var workers: Array = ((snapshot.get("contracts",{}) as Dictionary).get("encounter",{}) as Dictionary).get("workers",[])
 		_crew(result,workers)

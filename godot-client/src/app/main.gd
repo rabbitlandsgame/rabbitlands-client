@@ -1880,9 +1880,14 @@ func _ready() -> void:
 	quest_notices.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
 	quest_notices.obstacles = _quest_notice_obstacles
 	quest_notices.sender = func(command: String) -> void: Network.send_chat(command)
+	quest_notices.read_field_notes.connect(func(title: String) -> void:
+		if not _world_input_blocked() and not AppState.combat_state.get("active", false):
+			extension_windows.read_field_notes(title)
+			_sync_hud_button_states(true))
 	game_view.add_child(quest_notices)
 	quest_notices.avoid_window(dialogue_panel)
 	quest_notices.avoid_window(stats_panel)
+	quest_notices.avoid_window(extension_windows.tracked_quest)
 	AppState.actor_overtext.connect(_on_actor_overtext)
 	window_started = _record_startup_window("extensions", window_started)
 	invasion_assistant_window = InvasionAssistantScript.new()
@@ -13268,6 +13273,9 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			continue
 		if not _within_minimap_reach(marker.global_position):
 			continue
+		if marker.marker_id == MapMarker3D.STORY_ID:
+			marks.append(_quest_destination_mark(marker.global_position, marker.label))
+			continue
 		marks.append({"position": marker.global_position, "type": &"marker",
 			"colour": MapMarker3D.MARKER_COLOUR,
 			"radius": MinimapMarkerOverlayScript.PIN_RADIUS})
@@ -13402,14 +13410,19 @@ static func _minimap_object_type(map_object: MapObject3D) -> StringName:
 		return &"portal"
 	return &"interactive"
 
-## Waygates and exits use glyphs on the full map, with names on hover.
+## Story pins and campaign destinations use the same fixed-size symbol
+## on both maps. Only actual destinations have their names shown in full.
+func _quest_destination_mark(point: Vector3, label: String) -> Dictionary:
+	return {"position":point, "type":&"marker", "glyph":"!", "quest":true,
+		"colour":CampaignGuidanceScript.NEXT_COLOUR,
+		"radius":MinimapMarkerOverlayScript.QuestMarker.RADIUS, "label":label}
+
 func _campaign_destination_marks() -> Array[Dictionary]:
 	var result:Array[Dictionary]=[]
 	for pin:Dictionary in CampaignGuidanceScript.navigation_targets(AppState.campaign,AppState.current_map,lantern_guide.is_campaign_tracked()):
 		var tile:Array=pin.tile
-		result.append({"position":adapter.server_to_godot(float(tile[0])+0.5,float(tile[1])+0.5),
-			"type":&"marker","glyph":"!","quest":true,"colour":CampaignGuidanceScript.NEXT_COLOUR,
-			"radius":MinimapMarkerOverlayScript.QuestMarker.RADIUS,"label":str(pin.label)})
+		result.append(_quest_destination_mark(
+			adapter.server_to_godot(float(tile[0])+0.5,float(tile[1])+0.5), str(pin.label)))
 	return result
 
 func _collect_map_waypoints() -> Array[Dictionary]:
@@ -20393,7 +20406,7 @@ func _sync_map_marker_list() -> void:
 		var pin: MapMarker3D = marker as MapMarker3D
 		if count > 0: map_marker_list.add_text("\n")
 		map_marker_list.push_color(Color("fac638"))
-		map_marker_list.add_text("◆ ")
+		map_marker_list.add_text("!  " if pin.marker_id == MapMarker3D.STORY_ID else "◆ ")
 		map_marker_list.pop()
 		map_marker_list.push_color(TextColors.color("map_server"))
 		map_marker_list.add_text("%s  (%d, %d)" % [
@@ -20445,6 +20458,9 @@ func _current_map_markers() -> Array[Dictionary]:
 			var node: Variant = map_marker_nodes.get(int(marker.marker_id))
 			if is_instance_valid(node):
 				projected["position"] = (node as MapMarker3D).global_position
+			if int(marker.marker_id) == MapMarker3D.STORY_ID:
+				var point: Vector3 = projected.get("position", adapter.tile_center(int(marker.x), int(marker.y)))
+				projected.merge(_quest_destination_mark(point, str(marker.label)), true)
 			markers.append(projected)
 	return markers
 
