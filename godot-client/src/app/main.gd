@@ -130,7 +130,7 @@ const DOOR_APPROACH_SLACK_TILES := 6
 const DOOR_APPROACH_TIMEOUT_MSEC := 20000
 var _door_approach: Dictionary = {}
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
-var _quest_walk := QuestWalk.new()
+@onready var _quest_walk := QuestWalk.new()
 @onready var quest_trail := preload("res://src/world/quest_trail_3d.gd").new()
 @onready var beacon_moth := preload("res://src/world/beacon_moth_3d.gd").new()
 
@@ -6459,6 +6459,19 @@ func _update_full_map_cursor(at: Vector2) -> void:
 		map_coordinates.text = "Coordinates: outside map image"
 		return
 	var tile: Variant = _map_target_tile(full_map_camera, pixel)
+	var teleport := Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
+	if not teleport and not _map_spell_pending():
+		var goal := _quest_walk_goal(map_image, at)
+		if not goal.is_empty():
+			tile = goal.tile
+			var door := _quest_door(tile)
+			var caption := str(goal.label)
+			if not door.is_empty() and door != caption:
+				caption = "%s  ·  %s" % [door, caption]
+			map_image.tooltip_text = "Walk to " + caption
+			map_image.set("tooltip_text_color", goal.colour)
+			map_coordinates.text = "Coordinates: %d, %d" % [tile.x, tile.y]
+			return
 	if tile is Vector2i:
 		map_coordinates.text = "Coordinates: %d, %d" % [tile.x, tile.y]
 		_show_map_cursor_coordinates(map_image, at, tile)
@@ -6544,6 +6557,41 @@ func _local_actor_server_tile() -> Variant:
 func _map_input_blocked() -> bool:
 	return _world_input_blocked() or not game_view.visible or trade_panel.visible
 
+func _quest_door(tile: Vector2i) -> String:
+	for entry: Dictionary in _current_entrance_records():
+		if not EntranceOverlayScript.is_building(entry):
+			continue
+		var at: Array = entry.get("serverTile", [])
+		if at.size() == 2 and Vector2i(int(at[0]), int(at[1])) == tile:
+			return str(entry.get("label", ""))
+	return ""
+
+
+func _map_spell_pending() -> bool:
+	return not Network.magic_pending.is_empty() and Network.magic_scope in ["burst", "location"]
+
+
+## Text is offset from its pin and can even sit over a different map.
+## Follow the live point, including a moving speaker. A removed or replaced
+## pin must never walk the player back to an obsolete objective.
+func _quest_walk_goal(control: Control, at: Vector2) -> Dictionary:
+	var overlay := map_marker_overlay if control == map_image else minimap_marker_overlay
+	var picked: Dictionary = overlay.quest_at(at)
+	if picked.is_empty():
+		return {}
+	var id := int(picked.marker_id)
+	var candidates := _campaign_destination_marks() if id < 0 else _current_map_markers()
+	for mark: Dictionary in candidates:
+		if not mark.get("quest", false) or mark.marker_id != id:
+			continue
+		if mark.map_id != picked.map_id or mark.label != picked.label:
+			continue
+		if id < 0 and mark.position != picked.position:
+			continue
+		return {"tile":adapter.godot_to_server(mark.position), "label":mark.label, "colour":mark.colour}
+	return {}
+
+
 func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_render_viewport: SubViewport, camera: Camera3D, source: String) -> void:
 	if _map_input_blocked():
@@ -6554,7 +6602,7 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 	if not mouse_button.pressed or mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var teleport := mouse_button.ctrl_pressed and mouse_button.shift_pressed
-	var selecting_spell := not Network.magic_pending.is_empty() and Network.magic_scope in ["burst", "location"]
+	var selecting_spell := _map_spell_pending()
 	if not teleport and not selecting_spell and _movement_locked(mouse_button.ctrl_pressed):
 		map_control.accept_event()
 		return
@@ -6564,7 +6612,8 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_control.accept_event()
 		return
 	var viewport_position: Vector2 = viewport_position_value as Vector2
-	var target_value: Variant = _map_target_tile(camera, viewport_position)
+	var goal := {} if teleport or selecting_spell else _quest_walk_goal(map_control, mouse_button.position)
+	var target_value: Variant = goal.tile if not goal.is_empty() else _map_target_tile(camera, viewport_position)
 	print_debug("map_input source=", source, " local_click=", mouse_button.position,
 		" viewport=", viewport_position, " server_tile=", target_value,
 		" command=", "#tp" if teleport else ("RUN_TO" if mouse_button.shift_pressed else "MOVE_TO"))
@@ -6594,7 +6643,7 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 			_request_map_teleport(str(destination.map), destination.tile as Vector2i)
 		map_control.accept_event()
 		return
-	if target_value is Vector2i and elsewhere:
+	if goal.is_empty() and target_value is Vector2i and elsewhere:
 		# Past the seam: the neighbour that owns the ground is walked to in legs,
 		# the way a world click on its resident ground is.
 		_map_click_beyond(camera, viewport_position, mouse_button.shift_pressed, source, owner)
@@ -13467,7 +13516,8 @@ static func _minimap_object_type(map_object: MapObject3D) -> StringName:
 ## on both maps. Only actual destinations have their names shown in full.
 func _quest_destination_mark(point: Vector3, label: String, id := -1) -> Dictionary:
 	var rumour := id == MapMarker3D.RUMOUR_ID
-	return {"position":point, "type":&"marker", "quest":true,
+	return {"position":point, "type":&"marker", "quest":true, "marker_id":id,
+		"map_id":EloriaProtocol.map_id_from_reference(AppState.current_map),
 		"glyph":MapMarker3D.RUMOUR_SYMBOL if rumour else "!",
 		"colour":MapMarker3D.RUMOUR_COLOUR if rumour else CampaignGuidanceScript.NEXT_COLOUR,
 		"radius":MinimapMarkerOverlayScript.QuestMarker.RADIUS, "label":label}
@@ -20096,13 +20146,20 @@ func _update_door_labels() -> void:
 	if get_viewport().gui_get_hovered_control() == viewport_container:
 		hovered = _pick_map_object(_local_viewport_position(viewport_container.get_local_mouse_position()))
 	var hud := _bottom_hud_rects()
+	var banner := Rect2()
+	if actor_resource_overlay.is_visible_in_tree():
+		var panel := actor_resource_overlay.get_global_rect()
+		var start := _viewport_position(panel.position)
+		banner = Rect2(start, _viewport_position(panel.end) - start)
 	for door: MapObject3D in doors:
 		door.update_label_focus(player, door == hovered)
 		# An interior's way out, named at its door, is lifted on screen when a
 		# camera-side door would put it under the bottom HUD.
 		if door.building_exit:
 			var span := door.label_span(gameplay_camera)
-			door.keep_label_above(gameplay_camera, _label_floor_y(span.x, span.y, hud))
+			door.keep_label_above(gameplay_camera, _label_floor_y(span.x, span.y, hud), banner)
+		elif door.building_door:
+			door.keep_label_above(gameplay_camera, INF, banner)
 
 ## How far up from the 3D view's bottom edge (a share of its height) a HUD
 ## part's bottom edge may stand and still be part of the bottom HUD.
@@ -20531,6 +20588,10 @@ func _sync_map_marker_list() -> void:
 		map_marker_list.add_text("%s  (%d, %d)" % [
 			pin.label if not pin.label.is_empty() else "Marker",
 			pin.server_tile.x, pin.server_tile.y])
+		if pin.marker_id in MapMarker3D.QUEST_PINS:
+			var door := _quest_door(pin.server_tile)
+			if not door.is_empty() and door != pin.label:
+				map_marker_list.add_text("\n    " + door)
 		map_marker_list.pop()
 		count += 1
 	for mark: Dictionary in console_commands.marks:

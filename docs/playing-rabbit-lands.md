@@ -101,6 +101,11 @@ Click a nearby person with a quest or a marked question to walk up and
 talk. A new movement order cancels the conversation. You still choose
 what to say when you arrive.
 
+Click the turquoise star, a gold **!** or its name on either map to
+walk there. Hold **Shift** as you click to run. If the marker points
+to a building, check the name under **Markers** and use the door when
+you arrive. The marker will move inside.
+
 Track a story in **Quests**. Look for its gold **!** and name on the map.
 When the trail turns into a riddle, follow the clues. For example, Marta Quell
 on Stagheath has lost a dog. Watch where the prints turn and what he brushes

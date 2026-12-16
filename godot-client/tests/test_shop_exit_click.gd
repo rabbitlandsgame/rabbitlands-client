@@ -107,6 +107,21 @@ func run() -> void:
 	expect(sent.size() == 1 and sent[0] == EloriaProtocol.use_map_object(59204),
 		"a character in front of the shop enters immediately through its label")
 	sent.clear()
+	var original := entrance.door_label_rect(camera)
+	var banner := Rect2(original.get_center() - Vector2(45, 30), Vector2(90, 60))
+	var raised := entrance.keep_label_above(camera, INF, banner)
+	var visible := entrance.door_label_rect(camera)
+	expect(raised > 0 and visible.end.y <= banner.position.y,
+		"arriving at the pin leaves both lines clear of the player's banner")
+	expect(is_equal_approx(entrance.keep_label_above(camera, INF, banner), raised),
+		"refreshing the labels does not drop the entrance under the banner again")
+	main._handle_world_click(event, visible.get_center())
+	expect(sent.size() == 1 and sent[0] == EloriaProtocol.use_map_object(59204),
+		"the raised entrance still works at its visible coordinates")
+	sent.clear()
+	entrance.keep_label_above(camera, INF, Rect2(Vector2.ZERO, Vector2.ONE))
+	expect(entrance.door_label_rect(camera).is_equal_approx(original),
+		"the house sign returns to the door when the banner moves away")
 	event.alt_pressed = true
 	main._handle_world_click(event, click)
 	expect(sent.size() == 1 and sent[0] == EloriaProtocol.look_at_map_object(59204),

@@ -165,7 +165,15 @@ func _label_record_at(position: Vector2) -> Dictionary:
 			selected = mark
 	return selected
 
+var _destinations := QuestMarker.new()
+
+
+func quest_at(point: Vector2) -> Dictionary:
+	return _destinations.at(point)
+
+
 func _draw() -> void:
+	_destinations.clear()
 	if not is_instance_valid(_camera) or _adapter == null:
 		return
 	if _markers.is_empty() and _player_marks.is_empty() and _waypoints.is_empty() and _boundaries.is_empty() and _walk_target == null:
@@ -218,7 +226,6 @@ func _draw_waypoints(font: Font) -> void:
 		draw_string(font, baseline, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, GLYPH_SIZE, colour)
 
 func _draw_quest_destinations() -> void:
-	var labels: Array[Dictionary] = []
 	var occupied: Array[Rect2] = []
 	for world: Vector3 in _label_avoid_positions:
 		if _camera.is_position_behind(world):continue
@@ -231,11 +238,8 @@ func _draw_quest_destinations() -> void:
 		var point: Variant = _texture_position(_camera.unproject_position(world))
 		if not point is Vector2:continue
 		var colour: Color = waypoint.get("colour",MARKER_COLOUR)
-		QuestMarker.draw_icon(self,point,colour,QuestMarker.GLYPH_SIZE, str(waypoint.get("glyph", "!")))
-		labels.append({"point":point,"label":str(waypoint.get("label","")),"colour":colour})
-		occupied.append(Rect2(point-Vector2.ONE*QuestMarker.GLYPH_SIZE*0.5,Vector2.ONE*QuestMarker.GLYPH_SIZE))
-	for label: Dictionary in labels:
-		occupied.append(QuestMarker.draw_label(self,label.point,label.label,label.colour,QuestMarker.GLYPH_SIZE,false,false,occupied))
+		_destinations.place(self, waypoint, point, colour, QuestMarker.GLYPH_SIZE, occupied)
+	_destinations.draw_names(self, occupied)
 
 func _draw_set(marks: Array[Dictionary], colour: Color) -> void:
 	for marker: Dictionary in marks:
