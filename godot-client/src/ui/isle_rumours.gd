@@ -5,7 +5,7 @@ extends VBoxContainer
 signal map_requested
 const Coast := preload("res://src/ui/rumour_coast.gd")
 const FILTERS := ["All stories", "Follow clues", "Gather or mix", "Hunts", "No hunting", "Decisions", "Skill choices"]
-const TAGS := {"clues":"Clues", "timed":"Timed", "watch":"Watch", "emote":"Emotes",
+const TAGS := {"clues":"Clues", "timed":"Timed", "watch":"Watch", "emote":"Emotes", "music":"Music",
 	"ranged":"Ranging", "hunt":"Hunting", "harvest":"Gathering", "mix":"Mixing",
 	"choice":"Decisions", "errand":"Errand"}
 const INK := Color("f6e5c3")
@@ -15,6 +15,7 @@ const COMMAND := "#quests rumours"
 
 var sender: Callable
 var _random_first := false
+var _requested_skill := ""
 var _short := false
 var _paper := StyleBoxFlat.new()
 var filter: OptionButton
@@ -53,6 +54,12 @@ func build(style: Callable) -> void:
 	add_child(bar)
 	filter = OptionButton.new()
 	filter.name = "Style"
+	filter.tooltip_text = "Find a story by activity or by the skill XP it can award."
+	filter.fit_to_longest_item = false
+	# A tall menu can overlap its own button. Open on release so the
+	# opening click cannot choose the row now under the pointer.
+	filter.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	_style_filters(filter.get_popup())
 	for item: String in FILTERS:
 		filter.add_item(item)
 	filter.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -124,6 +131,26 @@ func build(style: Callable) -> void:
 	fit(false)
 
 
+func _style_filters(menu: PopupMenu) -> void:
+	menu.max_size = Vector2i(560, 340)
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("151c22")
+	paper.border_color = Color("bb8744")
+	paper.set_border_width_all(1)
+	paper.set_corner_radius_all(5)
+	paper.set_content_margin_all(5)
+	menu.add_theme_stylebox_override("panel", paper)
+	var selected := StyleBoxFlat.new()
+	selected.bg_color = Color("295053")
+	selected.set_corner_radius_all(3)
+	menu.add_theme_stylebox_override("hover", selected)
+	menu.add_theme_font_size_override("font_size", 14)
+	menu.add_theme_font_size_override("font_separator_size", 13)
+	menu.add_theme_color_override("font_color", INK)
+	menu.add_theme_color_override("font_hover_color", SEA)
+	menu.add_theme_color_override("font_separator_color", GOLD)
+
+
 func _label(parent: Control, points: int, colour: Color) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", points)
@@ -177,8 +204,11 @@ func browse_visits(people: Array, ending: String) -> void:
 	_present()
 
 
-func browse(random_first := false) -> void:
+func browse(random_first := false, skill := "") -> void:
 	_random_first = random_first
+	_requested_skill = skill
+	while filter.item_count > FILTERS.size():
+		filter.remove_item(filter.item_count - 1)
 	show()
 	_rows.clear()
 	_choices.clear()
@@ -237,6 +267,8 @@ func receive(state: Dictionary) -> void:
 			if not str(state.later).is_empty() else "No unclaimed island stories remain. Look in Active or Completed to read your own.")
 		_controls()
 	else:
+		if _rows[0].has("xp"):
+			_add_skill_filters()
 		var start := int(_rows[_rng.randi_range(0, _rows.size() - 1)].id) if _random_first else int(_link.get("marked", 0))
 		_choose(start)
 
@@ -277,7 +309,24 @@ func _error(detail: String) -> void:
 	instruction.tooltip_text = detail
 
 
+func _add_skill_filters() -> void:
+	filter.add_separator("Story XP")
+	for skill: String in EloriaProtocol.TRAINING_SKILLS:
+		if not _rows.any(func(row: Dictionary) -> bool: return row.get("xp", {}).has(skill)) and skill != _requested_skill:
+			continue
+		filter.add_item(skill.capitalize() + " XP")
+		filter.set_item_metadata(filter.item_count - 1, skill)
+		if skill == _requested_skill:
+			filter.select(filter.item_count - 1)
+
+
+func _skill() -> String:
+	return str(filter.get_item_metadata(filter.selected)) if filter.selected > FILTERS.size() else ""
+
+
 func _matches(row: Dictionary) -> bool:
+	if not _skill().is_empty():
+		return row.get("xp", {}).has(_skill())
 	var tags: Array = row.tags
 	match filter.selected:
 		1: return "clues" in tags
@@ -322,11 +371,36 @@ static func _plain(text: String) -> String:
 	return text.replace("[", "[lb]")
 
 
+## Show ranges across open answers, never a promise of the best outcome.
+func _awards(row: Dictionary) -> String:
+	# Keep the hook first on the general deck. Show pay when looking for XP.
+	var skill := _skill()
+	if skill.is_empty():
+		return ""
+	var xp: Dictionary = row.get("xp", {})
+	var lines := PackedStringArray()
+	for key: String in EloriaProtocol.TRAINING_SKILLS:
+		if not xp.has(key) or (xp.size() > 2 and skill != key):
+			continue
+		var low := int(xp[key][0])
+		var high := int(xp[key][1])
+		var amount := str(high) if low == high else ("up to %d" % high if low == 0 else "%d–%d" % [low, high])
+		var award := "%s %s XP" % [amount, key.capitalize()]
+		if key == skill:
+			lines.insert(0, award)
+		else:
+			lines.append(award)
+	if lines.is_empty():
+		return ""
+	return "\n[color=#bce69d][font_size=14]%s[/font_size][/color]" % "  ·  ".join(lines)
+
+
 func _present() -> void:
 	picture.visible = not _choices.is_empty()
 	_controls()
 	if _choices.is_empty():
-		page.text = "No open stories match this selection. Try another kind of story."
+		page.text = ("No open story offers %s XP right now. Pick another skill or try a job from Training." % _skill().capitalize()
+			if not _skill().is_empty() else "No open stories match this selection. Try another kind of story.")
 		return
 	var row := _choices[_index]
 	picture.set_isle(int(row.id), visiting or "watch" in row.tags)
@@ -349,9 +423,13 @@ func _present() -> void:
 		13 if _short else 14, "  ·  ".join(activities)]
 	var story := _plain(row.summary)
 	var trade := str(row.get("trade", ""))
-	var gap := "\n\n" if trade.is_empty() else "\n"
+	var pay := _awards(row)
+	var gap := "\n\n" if trade.is_empty() and pay.is_empty() else "\n"
 	var hint := "" if trade.is_empty() else "\n[color=#ffda83][font_size=14]%s[/font_size][/color]" % _plain(trade)
-	page.text = title + (story + "\n" + activity if _short else activity + gap + story) + hint
+	if _short:
+		page.text = title + (pay.trim_prefix("\n") + "\n" if not pay.is_empty() else "") + story + "\n" + activity + hint
+	else:
+		page.text = title + activity + gap + story + pay + hint
 	page.scroll_to_line(0)
 
 

@@ -85,6 +85,12 @@ for a mystery or **Skill choices** to see where your training can open up
 another answer. **No hunting** filters out stories with a hunting objective.
 You can still meet wild animals on the road.
 
+Choose a skill under **Story XP** to see matching stories and how much
+XP you could earn from each one. You can also go straight there from
+**Statistics → Training → Find a story**. A range means your choices
+can change the reward. If it says **up to**, some paths give no XP in
+that skill. You earn practice and Overall XP separately.
+
 Choose **Mark giver** and follow the turquoise star through doors and
 crossings. Use **View map** to check the route or **Clear** to remove it.
 Your tracked quest stays put. You start the story and any timer when you
@@ -139,6 +145,25 @@ starts that watch over.
 
 After Ostrid pays you, ask **Hemmen** about the thirteenth signature.
 Next time you pass the beacon, look for a familiar face.
+
+### The Fourth Knock
+
+Three nails. Four notes. Find **Pim** in **Hild's Forge** northwest of
+the plaza. Try the **Engineering XP** or **Summoning XP** filter to
+find him on the map. Either way, you get to choose which skill earns
+450 XP and which earns 150.
+
+* Listen by the bellows, then talk to Pim. Choose **Play nails** on
+  the quest card or in the journal when you're ready.
+* Click the nails or use **1**, **2** and **3**. Follow the order
+  shown for your part. **R** repeats the tune. **H** shows the notes.
+  Take your time. A missed note leaves the ones you got right in place.
+* Make up four notes of your own. **Backspace** takes back one note.
+  Choose **Finish duet** and talk to Pim. Open **Field notes → Play tune**
+  to hear your song again or play along. Ask Hild what she heard.
+
+You can also **Let Pim play** during either round or use **Cheer**
+by the bellows. You get the same reward without saving a tune.
 
 ## Seasons and the clock
 

@@ -327,6 +327,8 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"isle_rumours_v1",
 	"quest_visits_v1",
 	"beacon_moth_v1",
+	"story_awards_v1",
+	"forge_song_v1",
 	"signed_ashore_v1",
 	"campaign_v1",
 	"landfall_contracts_v1",
@@ -5086,7 +5088,7 @@ const TRAINING_SKILLS: Array[String] = [
 static func _journal_text(value: Variant, limit: int) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length() <= limit
 
-const RUMOUR_TAGS := ["harvest", "mix", "choice", "watch", "emote", "hunt", "ranged", "clues", "timed", "errand"]
+const RUMOUR_TAGS := ["harvest", "mix", "choice", "watch", "emote", "hunt", "ranged", "clues", "timed", "errand", "music"]
 
 static func _decode_isle_rumours(value: Dictionary) -> Dictionary:
 	var invalid := {"type":"invalid", "error":"isle_rumours"}
@@ -5095,7 +5097,8 @@ static func _decode_isle_rumours(value: Dictionary) -> Dictionary:
 		return invalid
 	match value.get("view"):
 		"link":
-			if not value.get("enabled") is bool or not _campaign_integer(value.get("marked"), 0, 65535):
+			if not value.get("enabled") is bool or not value.get("awards", false) is bool \
+					or not _campaign_integer(value.get("marked"), 0, 65535):
 				return invalid
 			if value.marked == 0:
 				return event if value.get("who") == "" and value.get("via") == "" else invalid
@@ -5133,6 +5136,14 @@ static func _decode_isle_rumours(value: Dictionary) -> Dictionary:
 						or not row.get("trade", "") is String or str(row.get("trade", "")).length() > 180 \
 						or not row.get("tags") is Array or row.tags.is_empty() or row.tags.size() > RUMOUR_TAGS.size():
 					return invalid
+				var awards: Variant = row.get("xp", {})
+				if not awards is Dictionary or awards.size() > TRAINING_SKILLS.size():
+					return invalid
+				for key: Variant in awards:
+					var span: Variant = awards[key]
+					if key not in TRAINING_SKILLS or not span is Array or span.size() != 2 \
+							or not _campaign_integer(span[1], 1, 4294967295) or not _campaign_integer(span[0], 0, span[1]):
+						return invalid
 				seen[int(row.id)] = true
 				var tags := []
 				for tag: Variant in row.tags:
@@ -5190,7 +5201,25 @@ static func _decode_quest_actions(value: Dictionary) -> Dictionary:
 				return invalid
 		elif not _campaign_integer(row.get("seconds"), 0, 120):
 			return invalid
+		if row.has("forge"):
+			var music: Variant = row.forge
+			if not music is Dictionary or not _valid_nails(music.get("call")):
+				return invalid
+			if row.has("emote"):
+				if row.emote != "cheer" or music.get("part") not in ["brass", "flock"]:
+					return invalid
+			elif music.get("part") != "listen":
+				return invalid
 	return {"type":"quest_actions", "rows":value.rows}
+
+
+static func _valid_nails(notes: Variant) -> bool:
+	if not notes is String or notes.length() != 4:
+		return false
+	for digit: String in notes:
+		if digit not in ["1", "2", "3"]:
+			return false
+	return true
 
 
 static func _decode_quest_notes(value: Dictionary) -> Dictionary:
@@ -5205,6 +5234,10 @@ static func _decode_quest_notes(value: Dictionary) -> Dictionary:
 				or note.get("sky") not in ["day", "night"] or not _journal_text(note.get("place"), 180) \
 				or not _journal_text(note.get("text"), 1024):
 			return invalid
+		if note.has("song"):
+			if not note.song is Dictionary or note.song.get("part") not in ["brass", "flock"] \
+					or not _valid_nails(note.song.get("tune")):
+				return invalid
 		last = int(note.step)
 	return {"type":"quest_notes", "title":value.title, "rows":value.rows, "fresh":value.fresh}
 

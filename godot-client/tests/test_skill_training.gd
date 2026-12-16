@@ -326,6 +326,24 @@ func _run() -> void:
 	await process_frame
 	_expect(training.is_visible_in_tree() and training.selected == "tailoring" and not win.quest_panel.visible,
 		"Training returns to the selected skill without choosing a job")
+	_expect(not training._story.visible, "no dead story button with an older realm")
+	var sent: Array[String] = []
+	win.rumours.sender = func(command: String) -> Error:
+		sent.append(command)
+		return OK
+	_send(app, route.merged({"awards":true}))
+	_expect(training._story.is_visible_in_tree(), "story XP is available in Training")
+	training._story.pressed.emit()
+	await process_frame
+	_expect(not main.stats_panel.visible and win.rumours.is_visible_in_tree() and sent == ["#quests rumours"],
+		"one request for stories, no quest accepted")
+	_send(app, {"event":"isle_rumours", "version":1, "view":"cards", "offset":0, "more":false, "later":"",
+		"rows":[{"id":146, "title":"The Fourth Knock", "who":"Pim", "place":"Landfall Town",
+		"far":1, "summary":"Look for Pim.", "tags":["music"], "xp":{"engineering":[150,450]}}]})
+	_expect(win.rumours._skill() == "tailoring" and win.rumours._choices.is_empty()
+		and win.rumours.page.get_parsed_text().contains("Tailoring XP") and not win.rumours.action.visible,
+		"no unrelated offers if the requested skill runs dry")
+	win.quest_panel.hide()
 	main.stats_panel.hide()
 	_shortcuts(app, main, book)
 	app.call("_on_connection_state_changed", "disconnected")

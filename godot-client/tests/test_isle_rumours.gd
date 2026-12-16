@@ -77,6 +77,10 @@ func _run() -> void:
 			chunk.merged({"rows":[]},true), link.merged({"marked":43},true),
 			marked.merged({"enabled":false},true), marked.merged({"who":""},true)]:
 		_check(Protocol.decode_lantern(_wire(packet)).get("error") == "isle_rumours", "Refuse invalid route or page.")
+	for xp: Variant in [null, [], {"overall":[0,1]}, {"attack":[0,0]}, {"magic":[9,8]},
+			{"potion":[4]}, {"ranging":[0,1,2]}, {"engineering":[-1,4294967296]}, {"summoning":["1",2]}]:
+		var bad := chunk.merged({"rows":[dog.merged({"xp":xp})]}, true)
+		_check(Protocol.decode_lantern(_wire(bad)).get("error") == "isle_rumours", "Refuse invalid awards.")
 	root.size = Vector2i(1280,720)
 	root.get_node("Network").block_for_hud_preview()
 	app = root.get_node("AppState")
@@ -250,6 +254,44 @@ func _run() -> void:
 	await _click(win.rumour_button)
 	_check(not deck.visiting and deck.filter.visible and deck.surprise.visible,
 		"Regular rumours keep their own controls after a visit.")
+	_send(link.merged({"awards":true}))
+	var skills := {}
+	for key: String in Protocol.TRAINING_SKILLS:
+		skills[key] = [0, 400]
+	skills.erase("engineering")
+	var all_xp := dog.merged({"xp":skills})
+	var forge := {"id":146, "who":"Pim", "place":"Landfall Town", "title":"The Fourth Knock",
+		"far":1, "summary":"Three nails.", "tags":["watch","music"], "xp":{"engineering":[150,450],"summoning":[150,450]}}
+	var page := {"view":"cards", "offset":0, "more":false, "later":"", "rows":[all_xp, forge]}
+	_send(page)
+	await _wait()
+	win.find_skill_story("engineering")
+	_send(page)
+	await _wait()
+	_check(deck._skill() == "engineering" and deck.giver.text == "Pim" and deck._choices.size() == 1
+		and deck.page.get_parsed_text().contains("150–450 Engineering XP")
+		and deck.page.get_parsed_text().contains("Music"), "A specific skill finds a matching story and its range.")
+	var previous := commands.size()
+	root.content_scale_factor = 1.5
+	await _wait()
+	await _click(deck.filter)
+	_check(deck._skill() == "engineering" and deck.filter.get_popup().visible,
+		"Opening a long popup over its own button never selects the item under the mouse.")
+	deck.filter.get_popup().hide()
+	for i in deck.filter.item_count:
+		if deck.filter.get_item_metadata(i) == "magic":
+			deck.filter.select(i)
+			deck.filter.item_selected.emit(i)
+			break
+	await _wait()
+	_check(deck._skill() == "magic" and deck._choices.size() == 1 and deck.page.get_parsed_text().contains("up to 400 Magic XP")
+		and commands.size() == previous, "Filter locally and distinguish possible XP from guaranteed awards.")
+	deck.filter.select(0)
+	deck.filter.item_selected.emit(0)
+	await _wait()
+	_check(deck._choices.size() == 2 and not deck.page.get_parsed_text().contains(" XP"),
+		"Browsing for a story keeps the hook and the activities in focus.")
+	root.content_scale_factor = 1.0
 	_send(marked)
 	app.call("_on_connection_state_changed", "disconnected")
 	_check(app.rumour_link.is_empty() and app.quest_visits.is_empty() and not win.rumour_button.visible and not deck.visible,

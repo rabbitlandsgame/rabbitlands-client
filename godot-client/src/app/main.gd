@@ -21,6 +21,8 @@ const ExperienceCurve = preload("res://src/state/experience_curve.gd")
 const SkillProgressScript = preload("res://src/ui/hud_skill_progress.gd")
 const ButtonRun := preload("res://src/ui/button_run.gd")
 var _button_run: ButtonRun
+const ForgeSong := preload("res://src/ui/forge_song.gd")
+var _forge_song: ForgeSong
 const SkillTraining = preload("res://src/ui/skill_training.gd")
 var _training: SkillTraining
 var _training_recipe_open := false
@@ -1885,6 +1887,7 @@ func _ready() -> void:
 			return
 		extension_windows.quest_panel.hide()
 		_sync_hud_button_states(true))
+	extension_windows.forge_requested.connect(_open_forge)
 	extension_windows.quest_emote_requested.connect(func(gesture: String) -> void:
 		if not _world_input_blocked():
 			emotes_window.perform_emote(gesture))
@@ -2647,7 +2650,7 @@ func _text_entry_active() -> bool:
 ## `count_curtain` false asks whether anything but the loading curtain does
 ## (`_curtained_arrival_ungrounded`).
 func _world_input_blocked(count_curtain := true) -> bool:
-	if _button_run != null and _button_run.visible:
+	if _button_run != null and _button_run.visible or _forge_song != null and _forge_song.visible:
 		return true
 	if is_instance_valid(appearance_editor) and appearance_editor.is_visible_in_tree():
 		return true
@@ -5178,6 +5181,8 @@ func _on_connection_state_changed(value: String) -> void:
 	if value == "disconnected":
 		if _button_run != null:
 			_button_run.clear_session()
+		if _forge_song != null:
+			_forge_song.clear_session()
 		if _training != null:
 			stats_tabs.remove_child(_training)
 			_training.queue_free()
@@ -5435,6 +5440,10 @@ func _input(event: InputEvent) -> void:
 		mixing_workspace.handle_editor_input(event)
 		return
 	if arrival_curtain.blocks_input():
+		return
+	if _forge_song != null and _forge_song.visible:
+		if event is InputEventKey and _forge_song.handle_key(event):
+			get_viewport().set_input_as_handled()
 		return
 	if _button_run != null and _button_run.visible:
 		if event is InputEventKey and _button_run.handle_key(event):
@@ -6953,6 +6962,9 @@ func _on_state_changed(path: StringName) -> void:
 			_button_run.sync_link(AppState.button_run_link)
 		elif path in [&"map", &"death", &"popup"] or (path == &"combat_state" and AppState.combat_state.get("active", false)):
 			_button_run.close()
+	if _forge_song != null and (path in [&"map", &"popup", &"death"] \
+			or path == &"combat_state" and AppState.combat_state.get("active", false)):
+		_forge_song.close()
 	if _actor_hud_menu != null and (not AppState.authenticated \
 			or path in [&"map", &"npc_dialogue", &"trade", &"storage", &"popup", &"death"]):
 		_actor_hud_menu.close()
@@ -6978,6 +6990,9 @@ func _on_state_changed(path: StringName) -> void:
 			beacon_moth.apply(AppState.beacon_moth, adapter, AppState.current_map, _campaign_surface_height)
 		&"button_run":
 			_receive_button_run(AppState.button_run)
+		&"quest_actions":
+			if _forge_song != null or not AppState.forge_score.is_empty():
+				_sync_forge()
 		&"skill_training":
 			_receive_skill_training()
 		&"lantern_tutorial":
@@ -7178,6 +7193,7 @@ func _on_state_changed(path: StringName) -> void:
 		&"npc_dialogue":
 			_sync_dialogue()
 		&"quest_titles", &"rumour_link", &"quest_visits":
+			_refresh_training()
 			# A title learned or a star changed while its giver is still talking.
 			if bool(AppState.npc_dialogue.get("open", false)):
 				_sync_dialogue()
@@ -14695,6 +14711,35 @@ static func _perk_price(perk: Dictionary) -> String:
 		parts.append("%s G" % _grouped(gold))
 	return "  \u2022  ".join(parts)
 
+func _sync_forge() -> void:
+	if _forge_song == null:
+		_forge_song = ForgeSong.new()
+		_forge_song.sender = Network.send_chat
+		_forge_song.audio = audio_director
+		_forge_song.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
+		_forge_song.cheer_requested.connect(func() -> void: emotes_window.perform_emote("cheer"))
+		game_view.add_child(_forge_song)
+		window_stack.register(_forge_song, true)
+	var end := int(AppState.quest_watches.get(AppState.forge_score.get("title", ""), 0))
+	_forge_song.sync_score(AppState.forge_score, (end - Time.get_ticks_msec()) / 1000.0)
+
+
+func _open_forge(saved: Dictionary) -> void:
+	if not AppState.authenticated or _world_input_blocked() or AppState.combat_state.get("active", false) \
+			or trade_panel.visible or popup_panel.visible or purchase_confirm.visible:
+		return
+	_sync_forge()
+	_stop_keyboard_movement()
+	_set_attack_modifier(false)
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null:
+		focus.release_focus()
+	if saved.is_empty():
+		_forge_song.open_score()
+	else:
+		_forge_song.replay(saved)
+
+
 func _receive_button_run(value: Dictionary) -> void:
 	if value.view == "error":
 		if _button_run != null and _button_run.visible:
@@ -14733,6 +14778,7 @@ func _receive_skill_training() -> void:
 		_training.selection_changed.connect(_refresh_training)
 		_training.watch_requested.connect(_watch_skill)
 		_training.job_requested.connect(_training_job)
+		_training.story_requested.connect(_training_story)
 		_training.practice_requested.connect(_training_practice)
 		stats_tabs.add_child(_training)
 		_sync_skill_rows(AppState.stats)
@@ -14742,7 +14788,8 @@ func _refresh_training() -> void:
 	if _training == null or not _training.is_visible_in_tree() or AppState.skill_training.is_empty():
 		return
 	_training.refresh(AppState.skill_training, AppState.stats,
-		_experience_total(_training.selected, AppState.stats), _selected_experience_skill, AppState.lantern_tutorial)
+		_experience_total(_training.selected, AppState.stats), _selected_experience_skill, AppState.lantern_tutorial,
+		AppState.rumour_link.get("enabled", false) and AppState.rumour_link.get("awards", false))
 
 func _show_training(key: String) -> void:
 	if _training == null or key not in EloriaProtocol.TRAINING_SKILLS \
@@ -14752,6 +14799,15 @@ func _show_training(key: String) -> void:
 		_on_stats_button_pressed()
 	stats_tabs.current_tab = _training.get_index()
 	_training.select_skill(key)
+	_sync_hud_button_states(true)
+
+func _training_story(skill: String) -> void:
+	if skill not in EloriaProtocol.TRAINING_SKILLS or not AppState.rumour_link.get("enabled", false) \
+			or not AppState.rumour_link.get("awards", false) or _world_input_blocked() \
+			or bool(AppState.trade.get("open", false)) or bool(AppState.storage.get("open", false)):
+		return
+	stats_panel.hide()
+	extension_windows.find_skill_story(skill)
 	_sync_hud_button_states(true)
 
 func _training_job(skill: String) -> void:

@@ -305,6 +305,7 @@ var quest_archive: Array[Dictionary] = []
 var quest_notes: Dictionary = {}
 ## Only gestures and watches at the current spot. Each packet replaces these.
 var quest_gestures: Dictionary = {}
+var forge_score: Dictionary = {}
 var quest_watches: Dictionary = {}
 var rumour_link: Dictionary = {}
 ## Conversations earned by the current character, grouped by completed story.
@@ -1063,6 +1064,7 @@ func _on_connection_state_changed(value: String) -> void:
 		quest_archive.clear()
 		quest_notes.clear()
 		quest_gestures.clear()
+		forge_score.clear()
 		quest_watches.clear()
 		rumour_link.clear()
 		quest_visits.clear()
@@ -1996,9 +1998,12 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				rumour_page.emit(event.state)
 		"quest_actions":
 			quest_gestures.clear()
+			forge_score.clear()
 			quest_watches.clear()
 			var started_at := Time.get_ticks_msec()
 			for action: Dictionary in event.rows:
+				if action.has("forge"):
+					forge_score = {"part":action.forge.part, "call":action.forge.call, "title":action.title}
 				if action.has("emote"):
 					quest_gestures[action.title] = action.emote
 				else:

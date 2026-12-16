@@ -4,6 +4,7 @@ extends MarginContainer
 
 signal selection_changed
 signal watch_requested(skill: String)
+signal story_requested(skill: String)
 signal job_requested(skill: String)
 signal practice_requested(skill: String, recipe: int)
 
@@ -31,6 +32,7 @@ var _tip: Label
 var _project: Label
 var _materials: Label
 var _practice: Button
+var _story: Button
 var _recipe := -1
 var _method := ""
 
@@ -119,6 +121,12 @@ func configure(book: ManufacturingCatalog, grouped: Callable) -> void:
 	var caption := _label(practice, "Practice", "stats_heading", 13, false)
 	caption.text = "PRACTICE"
 	caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	_story = Button.new()
+	_story.name = "Story"
+	_story.text = "Find a story"
+	_story.hide()
+	_story.pressed.connect(func() -> void: story_requested.emit(selected))
+	practice.add_child(_story)
 	_practice = Button.new()
 	_practice.name = "Open"
 	_practice.pressed.connect(func() -> void: practice_requested.emit(selected, _recipe))
@@ -162,7 +170,10 @@ func select_skill(key: String) -> void:
 static func _level(key: String, stats: Dictionary) -> int:
 	return int(stats.get(key + "_base", stats.get(key, 0)))
 
-func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, guide: Dictionary) -> void:
+func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, guide: Dictionary,
+		can_browse := false) -> void:
+	_story.visible = can_browse
+	_story.tooltip_text = "Look for an open island story offering %s XP." % selected.capitalize()
 	for key: String in _buttons:
 		var button: Button = _buttons[key]
 		button.set_pressed_no_signal(key == selected)

@@ -9,6 +9,7 @@ const ContractsBoard := preload("res://src/ui/contracts_board.gd")
 const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
 signal quest_emote_requested(gesture: String)
+signal forge_requested(saved: Dictionary)
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
 signal journal_training_requested(walk_to: int)
 var contracts_board: Control
@@ -110,6 +111,8 @@ var quest_guide: Control
 var quest_active_button: Button
 var button_run_link: Button
 var quest_notes_button: Button
+var quest_song_button: Button
+var _song_title := ""
 var rumour_button: Button
 var _isle_invitation: Rumours.Coast
 var _invitation_title: Label
@@ -439,6 +442,8 @@ func _on_state_changed(path: StringName) -> void:
 			if tracked_quest.visible and _tracked_quest_details_open:
 				_sync_tracked_quest()
 		&"quest_clocks", &"quest_actions":
+			if path == &"quest_actions":
+				_sync_song_button(_song_title)
 			_sync_tracked_quest()
 		&"lantern_tutorial":
 			var guide: Dictionary = AppState.lantern_tutorial
@@ -946,7 +951,16 @@ func _sync_rumours() -> void:
 	_sync_quest_record()
 
 
-func _toggle_rumours(random_first := false, finished: Dictionary = {}) -> void:
+func find_skill_story(skill: String) -> void:
+	if not rumour_button.visible or not AppState.rumour_link.get("awards", false):
+		return
+	if not quest_panel.visible:
+		toggle_quest_journal()
+	_leave_rumours()
+	_toggle_rumours(false, {}, skill)
+
+
+func _toggle_rumours(random_first := false, finished: Dictionary = {}, skill := "") -> void:
 	if rumours.visible:
 		_leave_rumours()
 		return
@@ -956,7 +970,7 @@ func _toggle_rumours(random_first := false, finished: Dictionary = {}) -> void:
 	quest_active_button.get_parent().hide()
 	rumour_button.text = "Back to quests"
 	if finished.is_empty():
-		rumours.browse(random_first)
+		rumours.browse(random_first, skill)
 	else:
 		rumours.browse_visits(AppState.quest_visits[finished.title], str(finished.get("detail", "")))
 	_sync_quest_count()
@@ -1174,7 +1188,11 @@ func _sync_tracked_quest() -> void:
 		"progress":clampf(float(current) / float(target), 0.0, 1.0) if target > 0 else -1.0,
 		"secondary":_tracked_quest_secondary(tracked), "alert":""}
 	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
-	if not gesture.is_empty():
+	if _can_play_nails(_tracked_quest_title):
+		summary.shortcut = "Play nails"
+		summary.shortcut_tip = "Play Pim’s three nails here. Use numbers or sound."
+		summary.ribbon_objective = "Play nails here · Expand to play"
+	elif not gesture.is_empty():
 		summary.shortcut = gesture.capitalize()
 		summary.shortcut_tip = "Perform %s here. Nearby players can see you." % gesture.capitalize()
 		summary.ribbon_objective = "%s here · Expand to perform" % gesture.capitalize()
@@ -1192,7 +1210,11 @@ func _sync_tracked_quest() -> void:
 func _on_quest_emote_pressed() -> void:
 	var button := tracked_quest.get("shortcut") as Button
 	var gesture: String = AppState.quest_gestures.get(_tracked_quest_title, "")
-	if button.is_visible_in_tree() and not gesture.is_empty() and button.text == gesture.capitalize():
+	if not button.is_visible_in_tree():
+		return
+	if _can_play_nails(_tracked_quest_title) and button.text == "Play nails":
+		forge_requested.emit({})
+	elif not gesture.is_empty() and button.text == gesture.capitalize():
 		quest_emote_requested.emit(gesture)
 
 
@@ -1315,7 +1337,26 @@ func _toggle_notes() -> void:
 	quest_detail.scroll_to_line(0)
 
 
+func _can_play_nails(title: String) -> bool:
+	return AppState.forge_score.get("title") == title and AppState.forge_score.get("part") in ["brass", "flock"]
+
+
+func _recorded_song(title: String) -> Dictionary:
+	var notes: Array = AppState.quest_notes.get(title, [])
+	return notes.back().get("song", {}) if not notes.is_empty() else {}
+
+
+func _sync_song_button(title: String) -> void:
+	_song_title = title
+	var play := _can_play_nails(title)
+	quest_song_button.visible = play or not _recorded_song(title).is_empty()
+	quest_song_button.text = "Play nails" if play else "Play tune"
+	quest_song_button.tooltip_text = ("Answer Pim here, or let him play." if play else
+		"Hear the tune you taught the birds. Play along without changing it.")
+
+
 func _set_notes_page(title: String) -> bool:
+	_sync_song_button(title)
 	var rows: Array = AppState.quest_notes.get(title, [])
 	quest_notes_button.visible = not rows.is_empty()
 	quest_track_button.custom_minimum_size.x = 154.0 if rows.is_empty() else 92.0
@@ -1340,6 +1381,11 @@ func _set_notes_page(title: String) -> bool:
 		lines.append("\n[color={quest_heading}][b]%02d   %s  ·  %s[/b][/color]" % [
 			index + 1, str(note.place).replace("[", "[lb]"), str(note.sky).capitalize()])
 		lines.append(str(note.text).replace("[", "[lb]"))
+		if note.has("song"):
+			var beats := PackedStringArray()
+			for digit: String in note.song.tune:
+				beats.append(digit)
+			lines.append("[color={quest_heading}]Your tune   ·   %s[/color]" % "   ".join(beats))
 	var page := _quest_markup("\n".join(lines))
 	if quest_detail.text != page:
 		quest_detail.text = page
@@ -3172,6 +3218,16 @@ func _build() -> void:
 	quest_notes_button.hide()
 	quest_notes_button.pressed.connect(_toggle_notes)
 	quest_actions.add_child(quest_notes_button)
+	quest_song_button = Button.new()
+	quest_song_button.name = "ForgeSong"
+	quest_song_button.hide()
+	_style_quest_button(quest_song_button, false)
+	quest_song_button.pressed.connect(func() -> void:
+		if _can_play_nails(_song_title):
+			forge_requested.emit({})
+		elif not _recorded_song(_song_title).is_empty():
+			forge_requested.emit(_recorded_song(_song_title)))
+	quest_actions.add_child(quest_song_button)
 	quest_show_button = Button.new()
 	quest_show_button.name = "QuestShow"
 	quest_show_button.text = "Show quest"
