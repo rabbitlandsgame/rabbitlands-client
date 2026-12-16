@@ -1,4 +1,4 @@
-"""An explicit local benchmark can reuse one committed actor reference proof."""
+"""A full desktop build or benchmark can reuse committed reference decisions."""
 from pathlib import Path
 import sys
 import tempfile
@@ -48,6 +48,34 @@ class BenchmarkActorPlanCacheTests(unittest.TestCase):
         with mock.patch.object(package_client, "_actor_shipping", side_effect=plans) as compute:
             self._invoke_until_first_external_step(probe, benchmark=False)
             self.assertEqual(compute.call_count, 4)
+
+    def test_full_desktop_reuses_input_decisions_only_for_its_own_generation(self):
+        build = Path("fixture-build")
+        seen = []
+
+        def stop(_wanted):
+            self.assertIsNone(package_client.STORAGE)
+            self.assertFalse(package_client.BENCHMARK_LINKS)
+            seen.append(package_client.actor_shipping(build))
+            self.assertIs(package_client.actor_shipping(build / "."), seen[-1])
+            view = package_client.world_import_shipping(build)
+            view["raw_models"].clear()
+            self.assertEqual(package_client.world_import_shipping(build / ".")["raw_models"], {"mast.glb"})
+            self.assertEqual(package_client.world_import_shipping(Path("another"))["raw_models"], {"boat.glb"})
+            raise RuntimeError("stop before export")
+
+        previous = package_client.LOCAL_BUILD_PLANS
+        views = [{"raw_models": {"mast.glb"}}, {"raw_models": {"boat.glb"}}] * 2
+        with mock.patch.object(package_client, "find_godot", side_effect=stop), \
+                mock.patch.object(package_client, "_world_import_shipping", side_effect=views) as world, \
+                mock.patch.object(package_client, "_actor_shipping", side_effect=[{"k": 1}, {"k": 2}]) as actors:
+            for _ in range(2):
+                with self.assertRaisesRegex(RuntimeError, "stop before export"):
+                    package_client.main(["--distribution", "standalone", "--full-optimizations"])
+                self.assertIs(package_client.LOCAL_BUILD_PLANS, previous)
+            self.assertEqual(world.call_count, 4)
+            self.assertEqual(actors.call_count, 2)
+            self.assertEqual(seen, [{"k": 1}, {"k": 2}])
 
     def test_different_build_roots_never_share_a_plan(self):
         first, second = Path("first-build"), Path("second-build")

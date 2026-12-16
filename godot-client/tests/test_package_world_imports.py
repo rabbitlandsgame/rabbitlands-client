@@ -101,7 +101,7 @@ class WorldImports(unittest.TestCase):
         self.assertEqual(storage.world_import_plans, {})
 
     def test_runner_generation_reset_invalidates_prior_world_proof(self):
-        storage = SimpleNamespace(world_import_plans={})
+        storage = SimpleNamespace(world_import_plans={}, actor_plans={self.root.resolve(): {"old": True}})
         with mock.patch.object(package, "STORAGE", storage):
             first = package.world_import_shipping(self.root)
             first["dropped_images"].clear()
@@ -112,6 +112,7 @@ class WorldImports(unittest.TestCase):
             with self.assertRaisesRegex(package.PackageError, "fresh disposable build worktree"):
                 package.prepare_build_tree(self.root, "a" * 40)
             self.assertEqual(storage.world_import_plans, {})
+            self.assertEqual(storage.actor_plans, {})
             self.assertEqual(package.world_import_shipping(self.root)["imported_models"], {self.model})
 
     def test_matching_name_with_custom_pixels_is_preserved(self):

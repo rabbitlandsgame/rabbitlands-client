@@ -203,6 +203,17 @@ DIST = PROJECT / "dist"
 GODOT_EXE = "Godot_v4.7.2-stable_win64_console.exe"
 MARKER = ".eloria-package"
 STORAGE = None  # Only runner_release.py supplies a bounded, disposable build context.
+
+
+class _BuildPlans:
+    """Reference decisions for one fully qualified build from a detached commit."""
+
+    def __init__(self):
+        self.actor_plans: dict[Path, dict] = {}
+        self.world_import_plans: dict[Path, dict] = {}
+
+
+LOCAL_BUILD_PLANS: _BuildPlans | None = None
 BENCHMARK_LINKS = False  # Local test packages reuse immutable staged asset bytes.
 BENCHMARK_ACTOR_PLANS: dict[Path, dict] | None = None  # One local benchmark invocation only.
 ASSET_REF = re.compile(r"res://\.\./(eloria-assets/[^\"'\s]+)")
@@ -781,11 +792,11 @@ def shipped_text_names(build_dir: Path, candidates: set[str]) -> dict[str, set[s
 
 
 def actor_shipping(build_dir: Path) -> dict:
-    # Runners and explicit local benchmark builds own one committed input
-    # generation. Reuse its pure reference proof while imports and test export
-    # pruning leave runtime catalogs/references unchanged. Ordinary packages
-    # still recompute; neither cache changes staging/export validation.
-    plans = STORAGE.actor_plans if STORAGE else BENCHMARK_ACTOR_PLANS
+    # Full desktop builds, like runners, use one committed input generation.
+    # Stripping embedded pixels preserves the references. The staging and
+    # export checks still inspect the actual files and the completed packs.
+    context = STORAGE or LOCAL_BUILD_PLANS
+    plans = context.actor_plans if context else BENCHMARK_ACTOR_PLANS
     if plans is None:
         return _actor_shipping(build_dir)
     resolved = build_dir.resolve()
@@ -952,13 +963,13 @@ def _possible_gltf_uris(path: Path) -> list[str]:
 
 
 def world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
-    # A runner owns one immutable committed input generation. Complete this
-    # reference proof before its verified map/editor source retirement, as we
-    # already do for actor_shipping. Later checks still hash actual staged
-    # models/images and inspect the real PCK. Ordinary local builds recompute.
-    if STORAGE is None:
+    # Record the original references before a runner retires sources. Reuse
+    # them across the successive exports of a full desktop build as well.
+    # Unqualified local builds and stand-alone callers still recompute.
+    context = STORAGE or LOCAL_BUILD_PLANS
+    if context is None:
         return _world_import_shipping(build_dir)
-    plans = STORAGE.world_import_plans
+    plans = context.world_import_plans
     resolved = build_dir.resolve()
     if resolved not in plans:
         result = _world_import_shipping(build_dir)
@@ -1377,8 +1388,10 @@ def prepare_build_tree(build_dir: Path, sha: str) -> Path:
     # this build path inside one invocation. Never reuse its earlier proof.
     if BENCHMARK_ACTOR_PLANS is not None:
         BENCHMARK_ACTOR_PLANS.pop(build_dir.resolve(), None)
-    if STORAGE is not None:
-        STORAGE.world_import_plans.pop(build_dir.resolve(), None)
+    context = STORAGE or LOCAL_BUILD_PLANS
+    if context is not None:
+        context.world_import_plans.pop(build_dir.resolve(), None)
+        context.actor_plans.pop(build_dir.resolve(), None)
     if not (build_dir / ".git").exists():
         log(f"creating build worktree {build_dir}")
         build_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -5659,7 +5672,7 @@ def make_online_installer(stage: Path, godot: Path, iscc: Path, version: str,
 
 
 def _main(argv=None, storage=None) -> int:
-    global BENCHMARK_LINKS, BENCHMARK_ACTOR_PLANS
+    global BENCHMARK_LINKS, BENCHMARK_ACTOR_PLANS, LOCAL_BUILD_PLANS
     _LOOSE_READ_CACHE.clear()  # one build tree's commit per run
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--platform", choices=sorted(PLATFORMS), default="windows",
@@ -5744,6 +5757,7 @@ def _main(argv=None, storage=None) -> int:
         # every phase checkpoint. Normal distributable builds keep copying.
         BENCHMARK_LINKS = options.benchmark_profile
         BENCHMARK_ACTOR_PLANS = {} if options.benchmark_profile else None
+        LOCAL_BUILD_PLANS = _BuildPlans() if options.full_optimizations and storage is None else None
         if options.full_optimizations and (options.platform not in {"windows", "linux"}
                 or options.client_runtime or options.prepared_catalog or options.no_smoke
                 or options.no_vram_textures or options.benchmark_profile):
@@ -6093,7 +6107,9 @@ def _main(argv=None, storage=None) -> int:
 
 
 def main(argv=None, storage=None) -> int:
-    global STORAGE, BENCHMARK_LINKS, BENCHMARK_ACTOR_PLANS
+    global STORAGE, BENCHMARK_LINKS, BENCHMARK_ACTOR_PLANS, LOCAL_BUILD_PLANS
+    previous_plans = LOCAL_BUILD_PLANS
+    LOCAL_BUILD_PLANS = None
     previous = STORAGE
     previous_links = BENCHMARK_LINKS
     previous_actor_plans = BENCHMARK_ACTOR_PLANS
@@ -6103,6 +6119,7 @@ def main(argv=None, storage=None) -> int:
         return _main(argv, storage)
     finally:
         STORAGE = previous
+        LOCAL_BUILD_PLANS = previous_plans
         BENCHMARK_LINKS = previous_links
         BENCHMARK_ACTOR_PLANS = previous_actor_plans
 
