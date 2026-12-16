@@ -68,6 +68,21 @@ def test_resource_only_amendment_keeps_all_static_world_fields():
         # (a new bake of the scene, e.g. the 2026-11-14 harvest coverage pass) rewrites provenance and collision.
         if new['provenance'].get('snapshotSha256')!=old['provenance'].get('snapshotSha256'):
             continue
+        if region == 'landfall_insides':
+            # Later landscape bakes legitimately retarget a return to a clear
+            # outside tile. The interior pad, position, target map, label and
+            # every other field still have to match the amendment baseline.
+            import underground_source
+            source = (ROOT / P.V2 / '_continent_v2/content/underground.json').read_bytes()
+            assert new['provenance']['sourceSha256'] == hashlib.sha256(source).hexdigest()
+            returns = {d['object']: d for section in json.loads(source)['sections']
+                       for d in underground_source.doors(section)}
+            for field in ('portals', 'interactives'):
+                for row in old[field]:
+                    if row['objectId'] in returns and 'destinationMap' in row:
+                        door = returns[row['objectId']]
+                        assert row['destinationMap'] == door['map']
+                        row['destinationTile'] = door['returnTile']
         for document in (old,new):
             document.pop('harvestables');document.pop('harvestGroupings',None)
             document['provenance'].pop(P.KEY,None)
