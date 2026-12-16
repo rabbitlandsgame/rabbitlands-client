@@ -151,6 +151,7 @@ sys.dont_write_bytecode = True
 import frames  # noqa: E402
 import arrivals as arrival_rules
 import ownership
+import bake_files
 import export_collision as X  # noqa: E402
 import crossings_v2 as CV  # noqa: E402
 import underground as U  # noqa: E402
@@ -1671,9 +1672,10 @@ def manifest_block(ctx, pub, stage, existing=None):
 
 # --- vendoring -------------------------------------------------------------------------------------------------------
 
-def run_sync(server, maps_root, region, out=None):
+def run_sync(server, maps_root, region, out=None, *, batch=False):
     command = [sys.executable, "-B", str(Path(server) / "tools" / "sync_authored_collision.py"),
-               "--client", str(maps_root), "--region", region]
+               "--client", str(maps_root)]
+    command.extend(["--served-group", *region] if batch else ["--region", region])
     if out is not None:
         command += ["--out", str(out)]
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
@@ -1683,13 +1685,16 @@ def run_sync(server, maps_root, region, out=None):
     return result.stdout.strip()
 
 
-def vendor(ctx, regions, out):
+def vendor(ctx, regions, out, *, batch=False):
     """Run the server's sync for each map into `out` (the server's tools/collision, or a scratch folder seeded with
     its manifest); check the header discipline (AC-6) and that the vendored file is the package's byte for byte."""
     retired = retired_maps(ctx, regions)
     lines = []
+    if batch:
+        lines = run_sync(ctx.server.root, ctx.maps_root, regions, out, batch=True).splitlines()
     for region in regions:
-        lines.append(run_sync(ctx.server.root, ctx.maps_root, region, out))
+        if not batch:
+            lines.append(run_sync(ctx.server.root, ctx.maps_root, region, out))
         blob = (Path(out) / f"{region}.escg.gz").read_bytes()
         if blob != ctx.packages[region]["servedBytes"]:
             raise PublishError(f"{region}: the vendored grid differs from the package's served-grid.escg.gz")
@@ -1804,6 +1809,75 @@ def gather(a, *, log=say):
                            server=server, tables=tables, record=(a.record or checkout / DEFAULT_RECORD))
 
 
+def check_pair(ctx, staged, record, output):
+    """Run both release readers on the candidate, before updating either checkout."""
+    command = [sys.executable, "-B", "-S", str(ctx.server.root / "tools" / "served_map_bake.py"),
+               str(output), "--staged-root", str(staged), "--write-seal", "--client-record", str(record)]
+    subprocess.run(command, check=True, stdout=sys.stderr)
+    subprocess.run([sys.executable, "-B", str(ctx.checkout / "godot-client/tools/map_release.py"),
+                    "--server", str(staged), "--record", str(record)], check=True, stdout=sys.stderr)
+    return read_json(staged / "tools/served_map_release.json")["publicationSha256"]
+
+
+def publish(ctx, pub, args, summary, manifest, record, later):
+    """Exercise the same staged sync and byte comparisons in apply and check modes."""
+    root = ctx.server.root
+    collision = root / "tools/collision"
+    overlay = root / PROFILE / OVERLAY
+    served = summary["files"]
+    with tempfile.TemporaryDirectory(prefix="publish_server_") as folder:
+        stage = Path(folder)
+        grids = stage / "tools/collision"
+        grids.mkdir(parents=True)
+        shutil.copyfile(collision / "manifest.json", grids / "manifest.json")
+        lines = vendor(ctx, pub.vendor_regions, grids, batch=args.release_work is not None)
+        outputs = {overlay / name: pub.files[name] for name in served}
+        outputs.update({overlay / name: None for name in later})
+        outputs[ctx.server.manifest_path] = manifest
+        outputs.update({collision / f"{name}.escg.gz": (grids / f"{name}.escg.gz").read_bytes()
+                        for name in pub.vendor_regions})
+        retired = {collision / f"{name}.escg.gz" for name in retired_maps(ctx, pub.regions)}
+        outputs.update({path: None for path in retired})
+        before = read_json(collision / "manifest.json")
+        candidate = read_json(grids / "manifest.json")
+        same_grids = strip_sources(before, pub.vendor_regions) == strip_sources(candidate, pub.vendor_regions)
+        if same_grids and candidate != before:
+            summary["provenanceOnly"] = ("tools/collision/manifest.json differs only in the isles' recorded "
+                                         "source (the client commit the sync names)")
+        if not same_grids or (args.apply and before != candidate):
+            outputs[collision / "manifest.json"] = (grids / "manifest.json").read_bytes()
+        record_path = Path(ctx.record)
+        if args.release_work is not None:
+            for path, data in outputs.items():
+                if data is not None and path.is_relative_to(root / PROFILE):
+                    staged = stage / path.relative_to(root)
+                    staged.parent.mkdir(parents=True, exist_ok=True)
+                    staged.write_bytes(data)
+            staged_record = stage / "publication.json"
+            staged_record.write_bytes(record)
+            summary["publicationSha256"] = check_pair(ctx, stage, staged_record, args.release_work.resolve())
+            seal = "tools/served_map_release.json"
+            outputs[root / seal] = (stage / seal).read_bytes()
+        outputs[record_path] = record
+        if args.check:
+            differences = []
+            for path, data in outputs.items():
+                if bake_files.read(path) == data:
+                    continue
+                label = str(path) if path == record_path else path.relative_to(root).as_posix()
+                if data is None:
+                    label += " (retired)" if path in retired else f" (not served at {args.stage})"
+                differences.append(label)
+            summary["differences"] = differences
+            summary["check"] = "clean" if not differences else "differs"
+        else:
+            changed = bake_files.install(outputs)
+            summary["vendored"] = lines
+            summary["written"] = [str(p) if p == record_path else p.relative_to(root).as_posix()
+                                  for p in changed if outputs[p] is not None]
+            summary["removed"] = [p.relative_to(root).as_posix() for p in changed if outputs[p] is None]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--server", required=True, type=Path, help="the server checkout to publish into")
@@ -1821,6 +1895,7 @@ def main(argv=None):
     ap.add_argument("--record", type=Path, default=None, help=f"the publication record (default {DEFAULT_RECORD})")
     ap.add_argument("--checkout", type=Path, default=DEFAULT_CHECKOUT)
     ap.add_argument("--report", type=Path, default=None, help="also write the run's summary JSON here")
+    ap.add_argument("--release-work", type=Path, help="stage and verify a paired release; keep ELMs here")
     a = ap.parse_args(argv)
     started = time.time()
     try:
@@ -1852,55 +1927,9 @@ def main(argv=None):
                                 "landingGridSha256": f["landingCheck"]["gridSha256"]} for f in pub.ferries],
                    "boats": boat_entries(pub),
                    "serverLoaders": validation}
-        if a.check:
-            differences = []
-            for name in served:
-                path = overlay_dir / name
-                if not path.is_file() or path.read_bytes() != pub.files[name]:
-                    differences.append(f"{PROFILE}/{OVERLAY}/{name}")
-            differences += [f"{PROFILE}/{OVERLAY}/{name} (not served at {a.stage})" for name in later]
-            if ctx.server.manifest_path.read_bytes() != manifest:
-                differences.append(f"{PROFILE}/{MANIFEST}")
-            record_path = Path(ctx.record)
-            if not record_path.is_file() or record_path.read_bytes() != record:
-                differences.append(str(record_path))
-            with tempfile.TemporaryDirectory(prefix="publish_server_vendor_") as scratch:
-                collision = server / "tools" / "collision"
-                shutil.copyfile(collision / "manifest.json", Path(scratch) / "manifest.json")
-                vendor(ctx, pub.vendor_regions, scratch)
-                for region in pub.vendor_regions:
-                    mine = collision / f"{region}.escg.gz"
-                    if not mine.is_file() or mine.read_bytes() != (Path(scratch) / f"{region}.escg.gz").read_bytes():
-                        differences.append(f"tools/collision/{region}.escg.gz")
-                for region in retired_maps(ctx, pub.regions):
-                    if (collision / f"{region}.escg.gz").exists():
-                        differences.append(f"tools/collision/{region}.escg.gz (retired)")
-                theirs = json.loads((Path(scratch) / "manifest.json").read_text(encoding="utf-8"))
-                mine = json.loads((collision / "manifest.json").read_text(encoding="utf-8"))
-                if strip_sources(theirs, pub.vendor_regions) != strip_sources(mine, pub.vendor_regions):
-                    differences.append("tools/collision/manifest.json")
-                elif theirs != mine:
-                    summary["provenanceOnly"] = ("tools/collision/manifest.json differs only in the isles' recorded "
-                                                 "source (the client commit the sync names)")
-            summary["differences"] = differences
-            summary["check"] = "clean" if not differences else "differs"
-        else:
-            summary["vendored"] = vendor(ctx, pub.vendor_regions, server / "tools" / "collision")
-            overlay_dir.mkdir(parents=True, exist_ok=True)
-            for name in served:
-                (overlay_dir / name).write_bytes(pub.files[name])
-            for name in later:
-                (overlay_dir / name).unlink()
-            ctx.server.manifest_path.write_bytes(manifest)
-            Path(ctx.record).parent.mkdir(parents=True, exist_ok=True)
-            Path(ctx.record).write_bytes(record)
-            for name in served:
-                if (overlay_dir / name).read_bytes() != pub.files[name]:
-                    raise PublishError(f"{name} did not read back as written")
-            summary["written"] = [f"{PROFILE}/{OVERLAY}/{name}" for name in served] + [f"{PROFILE}/{MANIFEST}",
-                                                                                       str(ctx.record)]
-            summary["removed"] = [f"{PROFILE}/{OVERLAY}/{name}" for name in later]
-    except (PublishError, CV.CrossingsError, X.ExportError, frames.FrameError) as error:
+        publish(ctx, pub, a, summary, manifest, record, later)
+    except (ValueError, OSError, subprocess.CalledProcessError, CV.CrossingsError, X.ExportError,
+            frames.FrameError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1
     summary["seconds"] = round(time.time() - started, 1)

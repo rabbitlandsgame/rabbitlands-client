@@ -187,6 +187,7 @@ import prepared_content_package
 import creature_compression
 import full_optimization_package
 import release_world_preparation
+import map_release
 import map_background_package
 import pck_split
 import strip_rl_head_images
@@ -234,6 +235,8 @@ PREVIEW_MAP_STATUSES = {"continent-v2-client-preview"}
 # files only the server reads (see the module notes).
 SERVED_V2_STATUSES = {"continent-v2-served"}
 SERVER_ONLY_FILES = {"collision.bin", "served-grid.escg.gz"}
+# The preflight consumes the bake receipt. Only the pairing ID ships.
+SERVED_BUILD_FILES = SERVER_ONLY_FILES | {"publication.json"}
 REGISTRY_FILE = "godot-client/data/maps/registry.json"
 # Manifest keys that describe provenance, or files the client never opens.
 # conceptArt retains the source boards' provenance in the repository; runtime
@@ -986,8 +989,16 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
     for path in texts:
         text = (build_dir / path).read_text(encoding="utf-8-sig", errors="replace")
         if path != reader_path or not raw_reader_known:
-            for _quote, literal in SOURCE_LITERAL.findall(text):
+            for match in SOURCE_LITERAL.finditer(text):
+                literal = match.group(2)
                 if literal.startswith("res://assets/world/") and (literal.endswith("/") or "%" in literal or "{" in literal):
+                    # A prefix comparison (e.g. choosing an entrance light)
+                    # reads no resources. A constructed load in the same
+                    # script still wins on its own occurrence of this path.
+                    if (path.endswith(".gd") and re.search(r"\.begins_with\s*\(\s*$",
+                                                          text[max(0, match.start()-48):match.start()])
+                            and text[match.end():].lstrip().startswith(")")):
+                        continue
                     prefix = "godot-client/" + re.split(r"[%{]", literal[6:], maxsplit=1)[0]
                     imported.update(model for model in models if model.startswith(prefix))
                     independent.update(image for image in images if image.startswith(prefix))
@@ -3379,7 +3390,7 @@ def _ships_asset(path: str, excluded: list[str] = (), served: list[tuple[str, st
         return False
     for package, territory in served:
         if _under(path, package):
-            return PurePosixPath(path).name not in SERVER_ONLY_FILES
+            return PurePosixPath(path).name not in SERVED_BUILD_FILES
         if _under(path, territory):
             return False
     return True
@@ -3402,12 +3413,19 @@ def shipped_eloria_assets(build_dir: Path, excluded: list[str] = (),
     wanted.update(path for path in scenery_image_resources(build_dir) if path.startswith("eloria-assets/"))
     package_dirs = {str(PurePosixPath(p).parent) for p in all_tracked
                     if p.startswith("eloria-assets/maps/") and p.endswith("/world.json")}
+    # A continent can have thousands of nested packages. Look up only
+    # ancestors of a given path, most general first, so a nested world.json
+    # in an excluded source folder cannot make its files shippable.
     for path in all_tracked:
-        for package in package_dirs:
-            if path.startswith(package + "/"):
-                if is_shipped_map_file(PurePosixPath(path).relative_to(package)):
+        if not path.startswith("eloria-assets/maps/"):
+            continue
+        pos = path.find("/", len("eloria-assets/maps/"))
+        while pos >= 0:
+            if path[:pos] in package_dirs:
+                if is_shipped_map_file(PurePosixPath(path[pos + 1:])):
                     wanted.add(path)
                 break
+            pos = path.find("/", pos + 1)
 
     # Literal references from the client: registry, cartography, scripts.
     errors: list[str] = []
@@ -3620,7 +3638,7 @@ def check_served_packages(stage: Path, served: list[tuple[str, str]]) -> None:
                 if not path.is_file():
                     continue
                 relative = path.relative_to(stage).as_posix()
-                if path.name in SERVER_ONLY_FILES:
+                if path.name in SERVED_BUILD_FILES:
                     problems.append(f"{relative} is read by the server only, and is staged")
                 elif not _under(relative, package):
                     problems.append(f"{relative} lies outside the client package {package}, and is staged")
@@ -5788,12 +5806,18 @@ def _main(argv=None, storage=None) -> int:
                     # custom builds that omit the managed updater entirely.
                     options.update_public_key if options.update_public_key.is_file() else None,
                     options.github_repository, options.distribution, release_build=options.release_build)
+        if options.release_build or want_prepared_world:
+            publication_sha = map_release.check(project)
+            metadata["map_publication_sha256"] = publication_sha
+            log(f"verified map publication {publication_sha}")
         (project / "data/client_release.json").write_text(json.dumps(metadata), encoding="utf-8")
         previews = drop_preview_maps(build_dir)
         served = read_served_v2_packages(build_dir)
         # Capture every production leaf/scenery input while immutable source is
         # still complete. Protect only this exact closure during retirement.
         world_plan = release_world_preparation.capture(project) if want_prepared_world else None
+        if world_plan:
+            world_plan["map_publication_sha256"] = metadata["map_publication_sha256"]
         world_receipt = None
         asset_cache = getattr(storage, "asset_cache", None)
         if asset_cache:

@@ -1,7 +1,13 @@
 extends "res://src/world/campaign_works.gd"
 ## Existing coastal props and flow effects. Cargo, routes and damage are server-owned.
 const NativeMarker=preload("res://src/actors/combat_target_marker_3d.gd")
-const UNDERGROUND="res://assets/world/underground/"
+# Explicit model paths let the export distinguish these GlbSceneCache
+# users from a dynamic ResourceLoader directory.
+const SLUICE_GATE := "res://assets/world/underground/timber_sluice_gate.glb"
+const PLANK_JETTY := "res://assets/world/underground/plank_jetty.glb"
+const SUPPLY_CRATE := "res://assets/world/underground/supply_crate.glb"
+const WINDBREAK := "res://assets/world/underground/stone_windbreak.glb"
+const ROWING_BOAT := "res://assets/world/underground/rowing_boat.glb"
 const COASTAL_WATER=preload("res://src/world/continent_water.gdshader")
 const CoastLook=preload("res://src/world/look/look_profile.gd")
 var water_props:Dictionary={}
@@ -70,12 +76,12 @@ func apply_snapshot(snapshot:Dictionary,adapter:CoordinateAdapter,current_map:St
 		if stage=="water_keeper" and key not in ["north","south","storage"] and not key.begins_with("kelp_") and not key.begins_with("cress"):continue
 		if stage!="water_keeper" and key in ["north","south"]:continue
 		var path:=""
-		if key in ["upper","sea","drain","north","south"]:path=UNDERGROUND+"timber_sluice_gate.glb"
-		elif stage=="water_barge" and (key in ["entry","landing_end"] or key in (["landing_one","landing_two"] if str(water.route)=="sheltered" else ["landing_coast_one","landing_coast_two"])):path=UNDERGROUND+"plank_jetty.glb"
-		elif key in ["bin","bin_two","storage"]:path=UNDERGROUND+"supply_crate.glb"
+		if key in ["upper","sea","drain","north","south"]:path=SLUICE_GATE
+		elif stage=="water_barge" and (key in ["entry","landing_end"] or key in (["landing_one","landing_two"] if str(water.route)=="sheltered" else ["landing_coast_one","landing_coast_two"])):path=PLANK_JETTY
+		elif key in ["bin","bin_two","storage"]:path=SUPPLY_CRATE
 		elif key.begins_with("kelp_"):path="res://assets/world/harvestables/kelp_strand_a.glb"
 		elif key.begins_with("cress"):path="res://assets/world/harvestables/watercress_mat_a.glb"
-		elif key=="breach":path=UNDERGROUND+"stone_windbreak.glb"
+		elif key=="breach":path=WINDBREAK
 		if path.is_empty() or water_props.has(key):continue
 		var body:=GlbSceneCache.instantiate(path)
 		if body==null:continue
@@ -117,10 +123,10 @@ func apply_snapshot(snapshot:Dictionary,adapter:CoordinateAdapter,current_map:St
 		if point.is_finite():
 			point.y-=0.2
 			if not water_props.has("boat"):
-				var boat:=GlbSceneCache.instantiate(UNDERGROUND+"rowing_boat.glb")
+				var boat:=GlbSceneCache.instantiate(ROWING_BOAT)
 				if boat!=null:
 					add_child(boat);water_props.boat=boat;boat.global_position=point;_boat_to=point;_boat_from=point
-					var cargo:=GlbSceneCache.instantiate(UNDERGROUND+"supply_crate.glb")
+					var cargo:=GlbSceneCache.instantiate(SUPPLY_CRATE)
 					if cargo!=null:boat.add_child(cargo);cargo.scale=Vector3.ONE*0.45;cargo.position=Vector3(0,0.35,0)
 					_label("hull",point+Vector3.UP*2.2)
 			if not point.is_equal_approx(_boat_to) and water_props.has("boat"):

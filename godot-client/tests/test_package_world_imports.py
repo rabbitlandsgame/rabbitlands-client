@@ -154,6 +154,16 @@ class WorldImports(unittest.TestCase):
         self.write("godot-client/src/actors/glb_scene_cache.gd", 'return ResourceLoader.load(path)\n')
         self.assertEqual(package.world_import_shipping(self.root)["imported_models"], {self.model})
 
+    def test_world_path_filter_alone_does_not_request_resource_imports(self):
+        condition = 'func applies(path): return path.begins_with("res://assets/world/props/")\n'
+        self.write("godot-client/src/filter.gd", condition)
+        proof = package.world_import_shipping(self.root)
+        self.assertEqual(proof["raw_models"], {self.model})
+        self.assertEqual(proof["dropped_images"], {self.image})
+        self.write("godot-client/src/filter.gd", condition +
+                   'func fetch(name): return ResourceLoader.load("res://assets/world/props/" + name)\n')
+        self.assertEqual(package.world_import_shipping(self.root)["imported_models"], {self.model})
+
     def test_dynamic_world_directory_prefix_keeps_possible_resource_dependencies(self):
         self.write("godot-client/src/custom.gd", 'const ROOT="res://assets/world/props/"\n'
                    'func resource(id): return ResourceLoader.load(ROOT + id)\n')

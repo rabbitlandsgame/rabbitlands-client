@@ -1311,8 +1311,7 @@ def main():
               "chunkGlbBytes": {"total": sum(sizes), "max": max(sizes) if sizes else 0,
                                 "over100MiB": [str(p) for p, s in zip(glbs, sizes) if s > 100 * 2 ** 20]},
               "estimatedResidentMiB": {c["id"]: round(c["estimatedResidentBytes"] / 1048576, 1)
-                                       for c in manifest["streamingChunks"]["chunks"]},
-              "timings": timings, "seconds": round(time.time() - t_start, 1)}
+                                       for c in manifest["streamingChunks"]["chunks"]}}
     record["imagePolicy"] = {"surface": surface_policy, "library": library_policy}
     if doc.get("sources", {}).get("generatedArrival"):
         record["generatedArrival"] = doc["sources"]["generatedArrival"]
@@ -1321,7 +1320,9 @@ def main():
     if texture_aliases:
         record["certifiedTextureAliases"] = texture_aliases
     json_write(out / "publication.json", record)
-    print(json.dumps({k: v for k, v in record.items() if k != "estimatedResidentMiB"}, indent=1))
+    # Timing belongs in the build log. Identical inputs should publish identical records.
+    print(json.dumps({**{k: v for k, v in record.items() if k != "estimatedResidentMiB"},
+                      "timings": timings, "seconds": round(time.time() - t_start, 1)}, indent=1))
 
 
 if __name__ == "__main__":

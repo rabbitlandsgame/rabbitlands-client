@@ -126,7 +126,7 @@ class ServedIsle(unittest.TestCase):
 
     def test_the_served_grid_and_collision_bin_never_ship(self):
         served, staged, _ = self.stage_assets()
-        for name in packager.SERVER_ONLY_FILES:
+        for name in packager.SERVER_ONLY_FILES | {"publication.json"}:
             self.assertNotIn(f"{V2}/isle/client/{name}", staged)
         packager.check_served_packages(self.stage, served)
 
@@ -509,7 +509,14 @@ class CommittedRLHead(unittest.TestCase):
                 self.assertEqual(params["mipmaps/generate"], "true")
                 self.assertEqual(params["detect_3d/compress_to"], "0")
                 packed = bool(self.PACKED.match(png.name))
-                self.assertEqual(params["compress/high_quality"], "true" if packed else "false")
+                # Each sex-specific hair atlas uses BC7 for its masked strands.
+                # The colour border still needs filling on these transparent textures.
+                hair = self.FOLDER.parent / "rl_heads/hair" / (png.stem + ".glb")
+                variant = png.stem.endswith(("_female", "_male")) and hair.is_file()
+                if variant:
+                    materials = packager.gltf_document(hair)["materials"]
+                    self.assertTrue(any(m.get("alphaMode") == "MASK" for m in materials))
+                self.assertEqual(params["compress/high_quality"], "true" if packed or variant else "false")
                 self.assertEqual(params["process/fix_alpha_border"], "false" if packed else "true")
                 self.assertEqual(params["process/size_limit"], "1024" if "features2" in png.name else "0")
                 text = png.with_name(png.name + ".import").read_text(encoding="utf-8")
