@@ -318,14 +318,17 @@ func _add_burst(palette: Color) -> void:
 		return
 
 func _palette() -> Color:
-	if EFFECT_PALETTES.has(effect_id): return EFFECT_PALETTES[effect_id]
-	if effect_id in [0, 73]:
+	return palette_for(effect_id)
+
+static func palette_for(visual: int) -> Color:
+	if EFFECT_PALETTES.has(visual): return EFFECT_PALETTES[visual]
+	if visual in [0, 73]:
 		return Color(0.64, 0.88, 0.20)
-	if effect_id in [10, 86]:
+	if visual in [10, 86]:
 		return Color(0.70, 0.42, 1.0)
-	if effect_id in HARM_EFFECTS:
+	if visual in HARM_EFFECTS:
 		return Color(1.0, 0.42, 0.18)
-	if effect_id in BLESSING_EFFECTS:
+	if visual in BLESSING_EFFECTS:
 		return Color(0.46, 0.86, 0.52)
 	return Color(0.62, 0.74, 0.98)
 

@@ -211,20 +211,114 @@ static func _plant_legs(clip: Animation, rotations: Dictionary, rest: Dictionary
 			var b := lower * ankle
 			var goal := a + b - offset
 			if goal.is_zero_approx(): continue
-			var direction := goal.normalized()
 			var pole := a.slide((a + b).normalized())
 			# Idle_Subtle leaves the knees less than 3 mm behind a
 			# straight leg. Use the toes to choose the bend direction.
 			if pole.length_squared() < 0.0001 and not offset.is_zero_approx():
 				pole = sole * Vector3.UP
-			pole = pole.slide(direction).normalized()
-			var along := (a.length_squared() - b.length_squared() + goal.length_squared()) / (2.0 * goal.length())
-			var knee := direction * along + pole * sqrt(maxf(0.0, a.length_squared() - along * along))
+			var knee := _knee(a, b, goal, pole)
 			upper = (Quaternion(a.normalized(), knee.normalized()) * upper).normalized()
 			lower = (Quaternion(b.normalized(), (goal - knee).normalized()) * lower).normalized()
 			clip.track_set_key_value(thigh, i, upper)
 			clip.track_set_key_value(calf, i, upper.inverse() * lower)
 			clip.track_set_key_value(foot, i, lower.inverse() * sole)
+
+# Return to a different stance only after the cast finishes. The two idle
+# clips have different root rotations. Work in skeleton space so the planted
+# foot stays still while the hips turn and the other boot travels.
+static func change_guard(source: Animation, target: Animation, entering: bool) -> Animation:
+	var clip := Animation.new()
+	clip.length = 0.50
+	clip.step = 1.0 / 60.0
+	var positions := {}
+	var rotations := {}
+	for i in source.get_track_count():
+		var kind := source.track_get_type(i)
+		var path := source.track_get_path(i)
+		var bone := path.get_concatenated_subnames()
+		var other := target.find_track(path, kind)
+		if other < 0 or kind not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]: continue
+		var track := clip.add_track(kind)
+		clip.track_set_path(track, path)
+		if kind == Animation.TYPE_ROTATION_3D:
+			rotations[bone] = track
+			var first := source.rotation_track_interpolate(i, 0.0)
+			var last := target.rotation_track_interpolate(other, 0.0)
+			var divisions := 1 if bone in LEGS[0] or bone in LEGS[1] else 6
+			for k in divisions + 1:
+				var u := k / float(divisions)
+				clip.rotation_track_insert_key(track, u * clip.length, first.slerp(last, smoothstep(0.0, 1.0, u)))
+		elif kind == Animation.TYPE_POSITION_3D:
+			positions[bone] = track
+			clip.position_track_insert_key(track, 0.0, source.position_track_interpolate(i, 0.0))
+			if bone == &"pelvis":
+				clip.position_track_insert_key(track, clip.length, target.position_track_interpolate(other, 0.0))
+		else:
+			clip.scale_track_insert_key(track, 0.0, source.scale_track_interpolate(i, 0.0))
+	var required := [&"pelvis"] + LEGS[0] + LEGS[1]
+	if not positions.has_all(required) or not rotations.has_all(required + [&"root"]): return null
+	var start := _support(clip, positions, rotations, 0.0)
+	var end := _support(clip, positions, rotations, clip.length)
+	var intervals := roundi(clip.length / clip.step)
+	for i in range(1, intervals):
+		var u := i / float(intervals)
+		var time := u * clip.length
+		# Step forward with the right boot, then open the rear foot. Reverse
+		# that order when standing down. Lean over the grounded side.
+		var phase := u if entering else 1.0 - u
+		var front := smoothstep(0.06, 0.42, phase)
+		var back := smoothstep(0.44, 0.96, phase)
+		var root := clip.rotation_track_interpolate(rotations.root, time)
+		var hips := root * clip.rotation_track_interpolate(rotations.pelvis, time)
+		var center: Vector3 = start.pelvis.origin.lerp(end.pelvis.origin, smoothstep(0.0, 1.0, u))
+		center += Vector3(0.036 * (sin(PI * front) - sin(PI * back)), -0.050 * pow(sin(PI * u), 2), 0.0)
+		clip.position_track_insert_key(positions.pelvis, time, root.inverse() * center)
+		for leg: Array in LEGS:
+			var progress := front if leg[0] == &"thigh_r" else back
+			if not entering: progress = 1.0 - progress
+			var hip := center + hips * clip.position_track_interpolate(positions[leg[0]], 0.0)
+			var first: Dictionary = start[leg[0]]
+			var last: Dictionary = end[leg[0]]
+			var boot: Transform3D = first.boot.interpolate_with(last.boot, progress)
+			boot.origin.y += 0.080 * sin(PI * progress)
+			var upper: Quaternion = first.upper.slerp(last.upper, progress)
+			var lower: Quaternion = first.lower.slerp(last.lower, progress)
+			var a := upper * clip.position_track_interpolate(positions[leg[1]], 0.0)
+			var b := lower * clip.position_track_interpolate(positions[leg[2]], 0.0)
+			var goal := boot.origin - hip
+			var pole: Vector3 = first.pole.slerp(last.pole, progress)
+			var knee := _knee(a, b, goal, pole)
+			upper = (Quaternion(a.normalized(), knee.normalized()) * upper).normalized()
+			lower = (Quaternion(b.normalized(), (goal - knee).normalized()) * lower).normalized()
+			clip.rotation_track_insert_key(rotations[leg[0]], time, hips.inverse() * upper)
+			clip.rotation_track_insert_key(rotations[leg[1]], time, upper.inverse() * lower)
+			clip.rotation_track_insert_key(rotations[leg[2]], time, lower.inverse() * boot.basis.get_rotation_quaternion())
+	return clip
+
+static func _support(clip: Animation, pos: Dictionary, rot: Dictionary, t: float) -> Dictionary:
+	var pose := {}
+	var root := clip.rotation_track_interpolate(rot.root, t)
+	pose.pelvis = Transform3D(Basis(root * clip.rotation_track_interpolate(rot.pelvis, t)),
+		root * clip.position_track_interpolate(pos.pelvis, t))
+	for leg: Array in LEGS:
+		var parent: Transform3D = pose.pelvis
+		var chain: Array[Transform3D] = []
+		for joint in leg:
+			var link := Transform3D(Basis(clip.rotation_track_interpolate(rot[joint], t)),
+				clip.position_track_interpolate(pos[joint], t))
+			parent = parent * link
+			chain.append(parent)
+		# Blend the two knee planes, including through the almost straight
+		# idle pose. A threshold on the moving knee causes a sideways pop.
+		var pole := (chain[1].origin - chain[0].origin).slide((chain[2].origin - chain[0].origin).normalized())
+		pose[leg[0]] = { "upper": chain[0].basis.get_rotation_quaternion(), "lower": chain[1].basis.get_rotation_quaternion(),
+			"boot": chain[2], "pole": chain[2].basis.y if pole.length_squared() < 0.0001 else pole.normalized() }
+	return pose
+
+static func _knee(a: Vector3, b: Vector3, goal: Vector3, pole: Vector3) -> Vector3:
+	var direction := goal.normalized()
+	var along := (a.length_squared() - b.length_squared() + goal.length_squared()) / (2.0 * goal.length())
+	return direction * along + pole.slide(direction).normalized() * sqrt(maxf(0.0, a.length_squared() - along * along))
 
 # The dodge leads with the other foot in the source file. Entering and
 # leaving it from our guard can put the toe caps below the ground. Restore

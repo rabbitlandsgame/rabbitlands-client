@@ -208,8 +208,11 @@ func _cast(visual: int, scope: String) -> void:
 	for actor in [caster, receiver]:
 		actor.server_target = actor.position
 		actor.rotation.y = actor.desired_facing_yaw()
-	if not paired or scope == "allies": caster.rotation.y = -2.6
-	if scope == "allies": receiver.rotation.y = 2.6
+	# A three-quarter view separates both boots and the two wrist paths.
+	if not paired: caster.rotation.y = -2.08
+	if scope == "allies":
+		caster.rotation.y = -2.6
+		receiver.rotation.y = 2.6
 	stage.place_shadows(caster, receiver)
 	var action := SpellPresentation.action_for_effect(visual)
 	caster.set_spell_variant(visual)

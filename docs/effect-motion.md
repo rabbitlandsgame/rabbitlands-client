@@ -18,6 +18,13 @@ strike arrives. For drains, the reaction starts when the energy leaves the
 opponent. Healing does not trigger a flinch. Replay and tab changes clear
 the queued reaction and reset the opponent's equipment.
 
+When aiming at a target or location, watch the spell color gather around
+the raised hands. Select a location early or wait through a few loops.
+Both releases should start from the pose on screen. Cancelling lowers
+the hands and fades the light. If combat starts or ends while aiming, the
+player changes stance after the spell. A new action can interrupt the
+half-second step.
+
 Step Back shows an incoming cut and a dodge. Fighting Retreat holds a
 defensive stance. Riposte answers an incoming attack, and the two-weapon
 Flurry demonstration shows three successive strikes. The preview alone
@@ -57,7 +64,9 @@ that the trail follows the held item and a flash coincides with contact.
 - `action_stance.gd` bakes weight transfer and knee motion into the clips.
   The Universal importer restores constant channels after creating technique
   clips. If the shared rig changes, compare its leg offsets and root rotation
-  with the guard defaults before checking foot placement.
+  with the guard defaults before checking foot placement. To check a change
+  of stance, play a targeting loop, change combat state and cancel. Look
+  for one boot planted while the other lifts, then a clean return to idle.
 - For a stepping strike, add the lead foot and hip displacement at contact
   to `STRIDES`. Start the recipe on `Fighting_Idle`. The last two segments
   carry the weapon past contact and back to guard. The supporting boot
@@ -74,6 +83,12 @@ that the trail follows the held item and a flash coincides with contact.
 - The server owns spell release, flight, hits and area radii. The hand
   animation and untimed fallback use the same clip marker in
   `SpellPresentation`. Harvest events skip the cast.
+- The hand trails follow animation time through channel entry, loops,
+  release and cancellation. `CombatEffectMesh.orbit` tapers each trail
+  behind the moving tip. Higher power lengthens the sparks faster than
+  it widens them. When a layer fades, skip its geometry for the rest of
+  the recovery. Shield builds a hexagon on the forward hand. A ward
+  opens six arcs between the palms. Both pulse on the release marker.
 - Both native and scripted impact geometry use `WorldEffect3D`'s clock.
   The extra strokes in `spell_accent.gdshader` take their phase from that
   clock, so pausing the showcase also freezes the pattern. Each impact has
@@ -106,6 +121,7 @@ A declaration with zones needs its own placement data and stays untouched.
 
 ```sh
 godot --headless --path godot-client --script res://tests/test_action_motion.gd
+godot --headless --path godot-client --script res://tests/test_magic_casting_prototype.gd
 godot --headless --path godot-client --script res://tests/test_effect_motion.gd
 godot --headless --path godot-client --script res://tests/test_spell_visual_material.gd
 godot --headless --path godot-client --script res://tests/test_technique_presentation.gd

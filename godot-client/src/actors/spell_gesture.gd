@@ -44,6 +44,39 @@ const PHRASES := {
 		[Vector3(-0.10, 0.01, 0.57), Vector3(-0.11, -0.29, 0.62), Vector3(5, -11, 4), -6], CUP],
 	"recall": [CUP,
 		[Vector3(0.02, 0.90, 0.36), Vector3(0.08, 0.78, 0.45), Vector3(-9, -18, 0), 10], SWEEP],
+	# Draw the veil down over the face. Reveal breaks the same
+	# silhouette in reverse, from a low gather to an overhead fan.
+	"conceal": [LIFT,
+		[Vector3(-0.15, 0.22, 0.46), Vector3(-0.15, -0.26, 0.42), Vector3(11, -18, 5), 8],
+		[Vector3(0.09, -0.54, 0.32), Vector3(0.37, -0.66, 0.27), Vector3(14, -24, 2), -6]],
+	"reveal": [CUP,
+		[Vector3(-0.06, 0.50, 0.73), Vector3(0.20, 0.75, 0.50), Vector3(-9, -5, -6), 18],
+		[Vector3(0.82, 0.31, 0.42), Vector3(0.83, 0.40, 0.33), Vector3(-4, -8, -2), 23]],
+	# Haste throws one arm forward like the start of a sprint. Accuracy
+	# sights along the extended index finger. Imbue runs the left palm
+	# up beside the weapon hand, then peels it away.
+	"haste": [
+		[Vector3(0.31, -0.62, 0.18), Vector3(0.03, -0.11, 0.70), Vector3(13, 4, 4), 6],
+		[Vector3(0.03, -0.44, 0.87), Vector3(0.35, -0.71, 0.07), Vector3(19, -36, -4), 3],
+		[Vector3(0.29, -0.68, 0.45), Vector3(0.40, -0.46, 0.36), Vector3(7, -26, 0), 14]],
+	"focus": [
+		[Vector3(-0.06, 0.10, 0.54), Vector3(0.10, 0.27, 0.58), Vector3(-3, -31, 2), 5],
+		[Vector3(-0.11, 0.15, 0.97), Vector3(0.12, 0.23, 0.59), Vector3(4, -33, 0), 11],
+		[Vector3(-0.10, 0.12, 0.94), Vector3(0.17, -0.18, 0.44), Vector3(3, -28, 0), 9]],
+	"imbue": [
+		[Vector3(-0.31, -0.43, 0.52), Vector3(0.04, -0.15, 0.61), Vector3(4, 8, 3), 10],
+		[Vector3(-0.29, 0.17, 0.60), Vector3(0.06, 0.32, 0.77), Vector3(-6, 5, 7), 3],
+		[Vector3(0.29, 0.14, 0.45), Vector3(0.34, 0.49, 0.74), Vector3(-3, -7, 0), 18]],
+	"shield": [DRAW,
+		[Vector3(-0.04, 0.02, 0.98), Vector3(-0.25, -0.39, 0.69), Vector3(12, -20, -4), 30],
+		[Vector3(0.13, 0.10, 0.90), Vector3(0.08, -0.32, 0.61), Vector3(4, -25, -3), 24]],
+	"disrupt": [
+		[Vector3(0.17, -0.42, 0.48), Vector3(0.34, 0.55, 0.57), Vector3(-6, -28, 4), -8],
+		[Vector3(0.24, -0.47, 0.45), Vector3(-0.10, -0.14, 0.95), Vector3(15, 9, -2), 3],
+		[Vector3(0.57, -0.40, 0.27), Vector3(-0.43, -0.56, 0.48), Vector3(16, 14, -8), 8]],
+	"weaken": [EMBRACE,
+		[Vector3(-0.04, 0.04, 0.89), Vector3(-0.17, -0.26, 0.89), Vector3(12, -22, 3), -6],
+		[Vector3(0.62, -0.46, 0.59), Vector3(0.65, -0.51, 0.50), Vector3(13, -6, -2), 9]],
 	"ward": [EMBRACE,
 		[Vector3(0.19, 0.08, 0.82), Vector3(0.18, 0.06, 0.81), Vector3(5, -10, 0), 33],
 		[Vector3(0.44, 0.17, 0.68), Vector3(0.44, 0.14, 0.69), Vector3(-3, -14, 0), 24]],
@@ -78,12 +111,12 @@ static func _sample(clip: Animation, tracks: Dictionary, at: float) -> Array[Qua
 # Point for a bolt, use two fingers for frost and poison, or close both
 # hands around returning energy. Leave the thumbs and wrist sockets alone.
 static func _fingers(clip: Animation, tracks: Dictionary, family: String, marker: float) -> void:
-	var pull := family in ["drain", "ether", "bind"]
-	if not pull and family not in ["frost", "magic", "poison"]: return
+	var pull := family in ["drain", "ether", "bind", "weaken"]
+	if not pull and family not in ["frost", "magic", "poison", "focus"]: return
 	for side in ["l", "r"]:
 		if not pull and side != ("r" if family == "poison" else "l"): continue
 		for digit: String in ["index", "middle", "ring", "pinky"]:
-			if not pull and (digit == "index" or (digit == "middle" and family != "magic")): continue
+			if not pull and (digit == "index" or (digit == "middle" and family in ["frost", "poison"])): continue
 			for joint in 3:
 				var id := StringName("%s_0%d_%s" % [digit, joint + 1, side])
 				if not tracks.has(id): continue
@@ -127,13 +160,13 @@ static func apply(clip: Animation, family: String, marker: float) -> void:
 		return
 	_fingers(clip, tracks, family, marker)
 	var phrase: Array = PHRASES[family]
-	var gather := marker * (0.48 if family == "recall" else 0.60)
-	var follow := marker + (0.20 if family in ["drain", "ether"] else 0.16)
+	var gather := marker * (0.48 if family in ["recall", "conceal", "reveal"] else 0.60)
+	var follow := marker + (0.20 if family in ["drain", "ether", "focus", "weaken"] else 0.16)
 	var settle := lerpf(follow, clip.length, 0.49)
 	var times := [0.0, gather, marker, follow, settle, clip.length]
 	var poses := [_sample(clip, tracks, 0.0), _pose(clip, tracks, gather, phrase[0]),
 		_pose(clip, tracks, marker, phrase[1]), _pose(clip, tracks, follow, phrase[2]),
-		_pose(clip, tracks, settle, OPEN if family in ["heal", "ward", "renew", "dispel", "recall"] else CUP),
+		_pose(clip, tracks, settle, OPEN if family in ["heal", "ward", "renew", "dispel", "recall", "reveal"] else CUP),
 		_sample(clip, tracks, clip.length)]
 	_keys(clip, tracks, times, poses)
 

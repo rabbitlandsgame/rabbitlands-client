@@ -103,6 +103,9 @@ func _casts(caster: ReplicatedActor3D) -> void:
 		caster.set_spell_variant(id)
 		var name := caster.resolver.clip_for_action(action)
 		expect(name.begins_with("spell_variants/") and player.has_animation(name), "gesture for visual %d" % id)
+		if routes.is_empty():
+			expect(player.get_animation_library(&"spell_variants").get_animation_list().size() == 1,
+				"one cast loads just its own gesture")
 		routes[id] = name
 		if gestures.has(name): continue
 		var marker := SpellPresentation.release_marker(action)
@@ -135,7 +138,9 @@ func _casts(caster: ReplicatedActor3D) -> void:
 		for other: String in gestures:
 			expect(_difference(signature, gestures[other]) > 0.08, "%s and %s have distinct gestures" % [name, other])
 		gestures[name] = signature
-	expect(gestures.size() == 14, "fourteen casting gestures across %d visuals" % routes.size())
+	expect(gestures.size() == 22, "twenty-two casting gestures across %d visuals" % routes.size())
+	expect(player.get_animation(routes[2]) == player.get_animation("spell_poses/Combat_Cast_Aggressive_guard"),
+		"direct command and named spell share the same full standing pose")
 	var heal: PackedVector3Array = gestures[routes[1]]
 	expect(heal[2].y > 1.45 and heal[4].y > 1.45, "raised healing palm through release")
 	var grab: PackedVector3Array = gestures[routes[86]]
@@ -151,6 +156,11 @@ func _casts(caster: ReplicatedActor3D) -> void:
 	var opened := skeleton.get_bone_pose_rotation(finger)
 	_at(0.67)
 	expect(opened.angle_to(skeleton.get_bone_pose_rotation(finger)) > 0.45, "life drain closes around the returning energy")
+	_play(routes[81])
+	for time in [0.25, 0.45, 0.53, 0.65]:
+		_at(time)
+		var head := _bone(&"Head").origin
+		expect(_bone(&"index_03_r").origin.distance_to(head) > 0.135, "sighting hand clears the face")
 	var high := SpellAnimationLibrary.presentation_clip(player, skeleton, routes[86], "", true)
 	expect(high == routes[86], "a full-detail cast can reuse its shared standing animation")
 	for action in originals:
@@ -205,6 +215,217 @@ func _switch_stance(caster: ReplicatedActor3D) -> void:
 						"both knees flex forward in cast %d from %s" % [visual, idle])
 			expect(worst < 0.01 and caster.current_action == idle,
 				"cast %d recovers to %s without a foot swap (%.4f m)" % [visual, idle, worst])
+
+	# The second stance only needs three of the casting gestures. These
+	# libraries must not pin remote humanoids to full finger detail.
+	var library := player.get_animation_library(&"spell_variants")
+	expect(library.get_animation_list().size() == SpellAnimationLibrary.PROFILES.size() + 3,
+		"changing stance only prepares the selected poses")
+	caster.set_spell_variant(2)
+	caster.play_action(&"cast_aggressive", true)
+	player.advance(0.23)
+	skeleton.force_update_all_bone_transforms()
+	var clip := player.assigned_animation
+	var at := player.current_animation_position
+	var hands := _positions(HANDS)
+	const Crowd := preload("res://src/actors/crowd_animation_library.gd")
+	expect(Crowd.set_hand_detail(player, skeleton, false) and not Crowd.hand_detail_full(player),
+		"crowd detail is available after casting and changing stance")
+	expect(Crowd.set_hand_detail(player, skeleton, true) and Crowd.hand_detail_full(player),
+		"the caster can resume full hand detail")
+	skeleton.force_update_all_bone_transforms()
+	expect(player.assigned_animation == clip and is_equal_approx(player.current_animation_position, at)
+		and _difference(hands, _positions(HANDS)) < 0.001, "changing detail preserves the active gesture")
+	caster.play_action(&"combat_idle", true)
+
+# Choosing a destination restarts the action clock. The hands should
+# travel from the current targeting pose, even on an immediate selection.
+func _targeting(caster: ReplicatedActor3D) -> void:
+	for combat in [false, true]:
+		caster._in_combat = combat
+		var idle := &"combat_idle" if combat else &"idle"
+		for visual: int in [2, 18, 9, 72]:
+			var action := SpellPresentation.action_for_effect(visual)
+			caster.set_spell_variant(visual)
+			caster.play_action(idle, true)
+			player.advance(0.2)
+			caster.play_action(action, true)
+			var marker := SpellPresentation.release_marker(action)
+			_at(marker)
+			var release := _positions(HANDS)
+			for lead in [0.04, 0.12, 0.34, 1.7, 3.15]:
+				caster.play_action(idle, true)
+				player.advance(0.2)
+				caster.play_action(&"cast_channel_enter")
+				for i in roundi(lead * 60.0): player.advance(1.0 / 60.0)
+				skeleton.force_update_all_bone_transforms()
+				var hands := _positions(HANDS)
+				var feet := _positions(FEET)
+				var drift := 0.0
+				caster.set_spell_variant(visual)
+				caster.play_action(action, true)
+				var step := 0.0
+				for i in floori(marker * 120.0):
+					player.advance(1.0 / 120.0)
+					skeleton.force_update_all_bone_transforms()
+					var now := _positions(HANDS)
+					step = maxf(step, _difference(hands, now))
+					if i == 0:
+						expect(step < 0.045, "targeted release starts at the held pose, %.3f m" % step)
+					drift = maxf(drift, _difference(feet, _positions(FEET)))
+					hands = now
+				expect(drift < 0.003, "choosing a target keeps both feet planted (%.4f m)" % drift)
+				expect(step < 0.08, "targeting %.2f s into %d from %s, largest hand step %.3f m" % [lead, visual, idle, step])
+				expect(absf(player.current_animation_position - marker) < 0.01 and _difference(hands, release) < 0.035,
+					"targeted spell %d still reaches its release pose on time" % visual)
+
+# Compare the first orbit vertex in palm space, independently of the
+# hand's own motion, on both sides of the channel seams.
+func _orbit(cues: CombatPresentation3D) -> Vector3:
+	skeleton.force_update_all_bone_transforms()
+	cues.update_pose()
+	if cues._mesh.get_surface_count() != 1: return Vector3.INF
+	var vertices: PackedVector3Array = cues._mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	return vertices[0] - cues.to_local(cues.hand_position(skeleton.find_bone(&"hand_l")))
+
+func _spell_cues(caster: ReplicatedActor3D) -> void:
+	var cues := caster.combat_presentation
+	caster.play_action(&"combat_idle", true)
+	player.advance(0.2)
+	cues.update_pose()
+	caster.play_action(&"cast_channel_enter", true)
+	player.advance(0.0)
+	var palette := WorldEffect3D.palette_for(84)
+	cues.set_spell_palette(palette, 4)
+	var material := CombatPresentation3D.SPELL_MATERIALS.geometry(palette, 4)
+	_at(player.current_animation_length - 0.003)
+	var entry := _orbit(cues)
+	player.advance(0.006)
+	player.advance(0.003)
+	var start := _orbit(cues)
+	expect(caster.current_action == &"cast_channel" and start.distance_to(entry) < 0.012,
+		"targeting light rotates smoothly from entry to hold")
+	player.advance(0.3)
+	_at(player.current_animation_length - 0.003)
+	var end := _orbit(cues)
+	player.advance(0.006)
+	var loop := _orbit(cues)
+	expect(cues._mesh.surface_get_material(0) == material, "the hold keeps the selected spell color")
+	expect(loop.distance_to(end) < 0.012 and loop.distance_to(start) > 0.025,
+		"the orbit keeps moving when the targeting pose loops")
+	expect(loop.distance_to(_orbit(cues)) < 0.0001, "a paused pose holds its orbit")
+	caster.play_action(&"cast_exit", true)
+	player.advance(0.004)
+	expect(_orbit(cues).distance_to(loop) < 0.012 and cues.spell_power == 4,
+		"cancelling carries the orbit and its power into the fade")
+	expect(cues._mesh.surface_get_material(0) == material, "cancelling fades the same spell color")
+	player.advance(0.36)
+	cues.update_pose()
+	expect(cues._mesh.get_surface_count() == 0, "a cancelled channel leaves no light")
+	var strokes := {}
+	var barriers := {}
+	for visual: int in [3, 75, 6, 72, 81, 82, 92, 18, 19]:
+		caster.set_spell_variant(visual)
+		caster.play_action(&"cast_defensive", true)
+		player.advance(0.45)
+		expect(_orbit(cues).is_finite(), "visible hand light for visual %d" % visual)
+		strokes[visual] = cues._mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+		player.advance(0.36)
+		cues.update_pose()
+		expect((cues._mesh.get_surface_count() == 0) == (visual not in [3, 75]),
+			"only shield magic needs a late surface for visual %d" % visual)
+		if visual in [3, 75] and cues._mesh.get_surface_count() == 1:
+			# The hand trails have faded. In this view only the barrier
+			# should remain, centered in front of its own supporting palms.
+			var left := cues.to_local(cues.hand_position(skeleton.find_bone(&"hand_l")))
+			var right := cues.to_local(cues.hand_position(skeleton.find_bone(&"hand_r")))
+			var center := left if visual == 3 else (left + right) * 0.5
+			var vertices: PackedVector3Array = cues._mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var bounds := AABB(vertices[0], Vector3.ZERO)
+			for vertex in vertices: bounds = bounds.expand(vertex)
+			expect(bounds.get_center().distance_to(center + Vector3.FORWARD * 0.16) < 0.035,
+				"barrier %d tracks the casting hand or hands" % visual)
+			barriers[visual] = vertices.size()
+	expect(barriers.get(3) != barriers.get(75), "Shield and Magic Ward draw different patterns")
+	for visual: int in [6, 72, 81, 82, 92, 18, 19]:
+		expect(strokes[visual] < mini(strokes[3], strokes[75]), "visual %d omits the shield disc" % visual)
+	caster.play_action(&"combat_idle", true)
+
+func _interruptions(caster: ReplicatedActor3D) -> void:
+	const Crowd := preload("res://src/actors/crowd_animation_library.gd")
+	var joints := FEET + [&"ball_leaf_l", &"ball_leaf_r", &"calf_l", &"calf_r"]
+	for combat in [false, true]:
+		var idle := &"combat_idle" if combat else &"idle"
+		var next := &"idle" if combat else &"combat_idle"
+		caster._in_combat = combat
+		for lead in [0.03, 0.12, 1.7]:
+			caster.play_action(idle, true)
+			player.advance(0.2)
+			caster.play_action(&"cast_channel_enter")
+			for k in roundi(lead * 60.0): player.advance(1.0 / 60.0)
+			skeleton.force_update_all_bone_transforms()
+			var start := _positions(HANDS)
+			var hands := start
+			var lift := 0.0
+			var step := 0.0
+			caster.play_action(&"cast_exit", lead != 0.12)
+			for i in 86:
+				player.advance(1.0 / 120.0)
+				skeleton.force_update_all_bone_transforms()
+				var now := _positions(HANDS)
+				for h in 2: lift = maxf(lift, now[h].y - start[h].y)
+				step = maxf(step, _difference(hands, now))
+				hands = now
+			expect(step < 0.04 and lift < 0.06 and caster.current_action == idle,
+				"cancelling after %.2f s from %s lowers hands without finishing the wind-up" % [lead, idle])
+
+		# A combat update can arrive either during targeting or after release.
+		# Keep both boots planted, then step one at a time into the new idle.
+		for mode in ["release", "cancel", "walk"]:
+			caster._in_combat = combat
+			caster.play_action(idle, true)
+			player.advance(0.2)
+			caster.play_action(&"cast_channel_enter")
+			for k in 40: player.advance(1.0 / 60.0)
+			skeleton.force_update_all_bone_transforms()
+			var previous := _positions(joints)
+			var support := previous
+			if mode == "release": caster._in_combat = not combat
+			caster.set_spell_variant(2)
+			caster.play_action(&"cast_exit" if mode == "cancel" else &"cast_aggressive", true)
+			var end := ceili(player.current_animation_length * 120.0)
+			var drift := 0.0
+			var peak := 0.0
+			var clearance := 1.0
+			var lifted := Vector2.ZERO
+			var planted := true
+			for i in end + 80:
+				if i == 15: caster._in_combat = not combat
+				if i == 17: caster.play_action(caster.current_action) # Repeated action packet.
+				if i == end + 16 and mode == "walk": caster.play_action(&"walk", true)
+				if i == end + 16 and mode == "cancel":
+					expect(Crowd.set_hand_detail(player, skeleton, false), "can change detail mid-step")
+				player.advance(1.0 / 120.0)
+				skeleton.force_update_all_bone_transforms()
+				var now := _positions(joints)
+				if i < end - 1: drift = maxf(drift, _difference(support.slice(0, 6), now.slice(0, 6)))
+				peak = maxf(peak, _difference(previous, now))
+				clearance = minf(clearance, minf(now[4].y, now[5].y))
+				lifted = lifted.max(Vector2(now[4].y, now[5].y))
+				planted = planted and minf(now[4].y, now[5].y) < 0.024
+				previous = now
+			if mode == "walk":
+				expect(caster.current_action == &"walk" and player.assigned_animation == caster.resolver.clip_for_action(&"walk"),
+					"moving during the switch to %s cancels the queued idle" % next)
+				continue
+			expect(drift < 0.003 and peak < 0.04, "%s from %s keeps support until recovery" % [mode, idle])
+			expect(clearance > 0.005 and planted and minf(lifted.x, lifted.y) > 0.07,
+				"%s steps smoothly to %s with one supporting foot" % [mode, next])
+			expect(caster.current_action == next and player.assigned_animation == caster.resolver.clip_for_action(next)
+				and player.is_playing(), "%s reaches the new %s loop" % [mode, next])
+			Crowd.restore_full(player)
+	caster._in_combat = true
+	caster.play_action(&"combat_idle", true)
 
 func _defence() -> void:
 	var guard := _series(&"Fighting_Idle", FEET + [&"Head"])
@@ -343,7 +564,7 @@ func _books() -> void:
 	spell.rigs = tech.rigs
 	root.add_child(spell)
 	spell.set_expanded(true)
-	for id in [84, 0, 83, 2, 10, 86, 1]:
+	for id in [84, 0, 73, 5, 83, 2, 10, 86, 1]:
 		spell.set_spell({"visual": id, "scope": "target"}, 1)
 		spell.set_process(false)
 		spell.stage.process_mode = Node.PROCESS_MODE_DISABLED
@@ -358,8 +579,8 @@ func _books() -> void:
 		var rig := caster.get_skeleton()
 		rig.force_update_all_bone_transforms()
 		fx._update_anchors()
-		if id in [0, 83, 84]:
-			var hand := rig.find_bone(&"hand_r" if id == 0 else &"hand_l")
+		if id in [0, 5, 73, 83, 84]:
+			var hand := rig.find_bone(&"hand_r" if id in [0, 5, 73] else &"hand_l")
 			var palm := rig.global_transform * rig.get_bone_global_pose(hand)
 			expect(fx.to_global(fx.flight.start).distance_to(palm.origin) < 0.055, "effect %d starts on its leading hand" % id)
 		var contact := marker + (0.0 if id in [10, 86] else float(fx.flight.duration))
@@ -382,6 +603,9 @@ func _run() -> void:
 	_commands(rigs.source)
 	_casts(rigs.source)
 	_switch_stance(rigs.source)
+	_targeting(rigs.source)
+	_spell_cues(rigs.source)
+	_interruptions(rigs.source)
 	_defence()
 	_strikes(rigs.source)
 	stage.free()
