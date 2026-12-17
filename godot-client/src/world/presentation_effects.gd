@@ -1,6 +1,6 @@
 class_name PresentationEffects
 extends Node3D
-## A map's `environment.presentation` mist and gulls, around the camera.
+## A map's `environment.presentation` mist, motes and gulls, around the camera.
 ##
 ## Packages have declared presentation effects since the Nymara regions were
 ## authored (groundMist, mist, gulls, spray, wisps...) and nothing read them.
@@ -17,8 +17,8 @@ extends Node3D
 ##
 ## Mist lies on the ground at dawn, dusk and night and in rain, in the haze's
 ## own colour, so it reads as the far fog come close. Gulls wheel overhead by
-## day and keep off in a storm. Both are built from primitives: nothing is
-## imported.
+## day and keep off in a storm. In clear weather, fine motes catch daylight
+## or glimmer above the mist. All three use the existing map declarations.
 ##
 ## The mist is wide soft transparency over most of the view, so it is the one
 ## part of this that costs: Landfall's town at night (mist density 0.3) took
@@ -37,6 +37,7 @@ const MIST_ALPHA := 0.055
 ## The mist is the haze come close, a little darker so it lies on the ground
 ## rather than glowing on it.
 const MIST_SHADE := 0.88
+const MOTE_COUNT := 180
 const GULLS_MAX := 9
 ## Gulls circle this high above the focus, this far out.
 const GULL_HEIGHT := Vector2(14.0, 26.0)
@@ -49,6 +50,8 @@ var gull_density := 0.0
 var _mist: GPUParticles3D
 var _mist_material: StandardMaterial3D
 var _mist_strength := -1.0
+var _motes: MultiMeshInstance3D
+var _mote_material: ShaderMaterial
 var _gulls: MultiMeshInstance3D
 var _gull_paths: Array[Dictionary] = []
 var _gull_centre := Vector3.INF
@@ -80,6 +83,8 @@ func bind(manifest: WorldManifest) -> void:
 		_mist.emitting = mist_density > 0.0
 		_mist.visible = false
 		_mist_strength = -1.0
+	if _motes != null:
+		_motes.visible = false
 	if _gulls != null:
 		_gulls.multimesh.visible_instance_count = int(round(GULLS_MAX * gull_density))
 		_gulls.visible = false
@@ -123,8 +128,43 @@ func update(focus: Vector3, minute: float, mist_weather: float, gloom: float,
 			_mist_strength = strength
 			_mist_material.albedo_color = Color(haze.r * MIST_SHADE, haze.g * MIST_SHADE,
 				haze.b * MIST_SHADE, MIST_ALPHA * strength * mist_density)
+		_update_motes(focus, minute, mist_weather, gloom, drawn)
 	if _gulls != null and gull_density > 0.0:
 		_update_gulls(focus, gull_strength(minute, gloom), delta)
+
+func _update_motes(focus: Vector3, minute: float, weather: float, gloom: float, drawn: bool) -> void:
+	var calm := 1.0 - smoothstep(0.1, 0.56, maxf(weather, gloom))
+	if not drawn or calm <= 0.01:
+		if _motes != null: _motes.visible = false
+		return
+	if _motes == null:
+		_build_motes()
+	var share := 1.0 if LookProfile.quality() == LookProfile.Quality.HIGH else 0.5
+	_motes.multimesh.visible_instance_count = roundi(MOTE_COUNT * mist_density * share)
+	_motes.global_position = focus
+	_motes.visible = true
+	var light := DayNightBinder.daylight(minute)
+	_mote_material.set_shader_parameter("daylight", light)
+	_mote_material.set_shader_parameter("strength", calm * lerpf(0.94, 0.36, light))
+
+func _build_motes() -> void:
+	_mote_material = ShaderMaterial.new()
+	_mote_material.shader = preload("res://src/world/mist_motes.gdshader")
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.material = _mote_material
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = quad
+	batch.instance_count = MOTE_COUNT
+	for i in MOTE_COUNT:
+		batch.set_instance_transform(i, Transform3D.IDENTITY)
+	_motes = MultiMeshInstance3D.new()
+	_motes.name = "MistMotes"
+	_motes.multimesh = batch
+	_motes.custom_aabb = AABB(Vector3(-13, -0.5, -13), Vector3(26, 4, 26))
+	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_motes)
 
 func _update_gulls(focus: Vector3, strength: float, delta: float) -> void:
 	_gull_strength = move_toward(_gull_strength, strength, delta * 0.25)

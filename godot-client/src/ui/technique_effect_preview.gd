@@ -3,11 +3,12 @@ extends SubViewportContainer
 ## It never creates packets or gameplay actors.
 const Presentation = preload("res://src/world/technique_presentation.gd")
 const Effect = preload("res://src/world/technique_effect_3d.gd")
+const PreviewStage := preload("res://src/ui/action_preview_stage.gd")
 const LOOP_SECONDS := 3.1
 var row: Dictionary = {}
 var clock := 0.0
 var viewport: SubViewport
-var stage: Node3D
+var stage: PreviewStage
 var effects: Node3D
 var source: ReplicatedActor3D
 var target: ReplicatedActor3D
@@ -15,7 +16,7 @@ var _released := false
 var _flurry_hits := 0
 var _countered := false
 var _camera: Camera3D
-var _equipment: Dictionary
+var rigs := preload("res://src/ui/action_preview_rigs.gd").new()
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(120, 72)
@@ -42,64 +43,20 @@ func _update_processing() -> void:
 	if active: replay()
 
 func _build_stage() -> void:
-	viewport = SubViewport.new()
-	viewport.name = "TechniquePreviewWorld"
-	viewport.own_world_3d = true
-	viewport.handle_input_locally = false
-	viewport.gui_disable_input = true
-	viewport.msaa_3d = Viewport.MSAA_2X
-	add_child(viewport)
-	stage = Node3D.new()
-	viewport.add_child(stage)
-	var environment := WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("14202a")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("ced9df")
-	environment.environment.ambient_light_energy = 0.75
-	stage.add_child(environment)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-40, -30, 0)
-	light.light_energy = 1.1
-	stage.add_child(light)
-	_camera = Camera3D.new()
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_camera.size = 3.9
-	_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	_camera.cull_mask = 1
-	stage.add_child(_camera)
-	_camera.position = Vector3(2.0, 2.3, 5.8)
-	_camera.look_at(Vector3(0, 0.85, 0))
-	var floor_node := MeshInstance3D.new()
-	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = Vector2(16, 12)
-	floor_node.mesh = floor_mesh
-	floor_node.position.y = -0.035
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("243039")
-	material.roughness = 1.0
-	floor_node.material_override = material
-	stage.add_child(floor_node)
-	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json"))
-	var animations: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/animations/luminous.json"))
-	_equipment = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
-	for index: int in 2:
-		var actor := ReplicatedActor3D.new()
-		stage.add_child(actor)
-		var errors := actor.configure({"actor_id": 900001 + index, "x": 0, "y": 0, "rotation": 0,
-			"appearance": {"hair": 1}, "equipment_visuals": {}, "in_combat": true},
-			CoordinateAdapter.new({"walkingHeight": 0.0}), models.models["greyhaven_male" if index == 0 else "glasswarden_male"], animations, _equipment)
-		if not errors.is_empty(): push_error("Technique preview: " + str(errors))
-		actor.set_physics_process(false)
-		if index == 0: source = actor
-		else: target = actor
+	stage = PreviewStage.new()
+	viewport = stage.setup(self, "TechniquePreviewWorld")
+	_camera = stage.camera
+	stage.aim(Vector3(2.0, 2.3, 5.8), Vector3(0, 0.85, 0))
+	rigs.attach(stage)
+	source = rigs.source
+	target = rigs.target
 	effects = Node3D.new()
 	effects.name = "TechniquePreviewEffects"
 	stage.add_child(effects)
 
 func replay() -> void:
 	if stage == null: return
+	rigs.attach(stage)
 	source.end_charge_leap()
 	source.set_physics_process(false)
 	clock = 0.0
@@ -116,11 +73,12 @@ func replay() -> void:
 	if key == "charge":
 		source.position.x = -2.4
 		target.position.x = 0.9
-	source.server_target = source.position
-	source.rotation.y = -PI * 0.5
-	target.rotation.y = PI * 0.5
 	target.visible = not support or key in ["intercept", "challenge", "provoke", "riposte"]
 	if support and not target.visible: source.position.x = 0
+	for actor in [source, target]:
+		actor.server_target = actor.position
+		actor.rotation.y = actor.desired_facing_yaw()
+	stage.place_shadows(source, target)
 	var equipment := {0: 114}
 	if key in ["shield_bash", "brace", "intercept"]: equipment[1] = 106
 	elif key in ["cleave", "executioners_stroke"]: equipment = {0: 144}
@@ -152,6 +110,7 @@ func _process(delta: float) -> void:
 			source.set_physics_process(false)
 		if _released and not _countered:
 			source._physics_process(delta)
+			stage.place_shadows(source, target)
 			if clock >= release + 0.36:
 				_countered = true
 				source.end_charge_leap()
@@ -182,7 +141,7 @@ func _emit_cue(key: String, phase: String, landed: bool) -> void:
 	source.play_technique(key, phase)
 	var effect := Effect.new()
 	effects.add_child(effect)
-	effect.configure(key, phase, source, target if target.visible else null, landed)
+	effect.configure(key, phase, source, target if target.visible else null, landed, false)
 
 func _fit_camera() -> void:
 	if _camera == null: return

@@ -37,6 +37,8 @@ const FALLS: Array[String] = ["none", "rain", "snow", "ash", "sand"]
 ## visible cubic metre.
 const RAIN_BOX := Vector3(34.0, 16.0, 34.0)
 const RAIN_HEIGHT := 13.0
+## Bounded volume samples per fire from Low to High.
+const PLUME_SAMPLES := [5, 8, 12]
 ## Particles at full precipitation, per kind: the most that is ever drawn.
 ## What falls is a share of it (amount_ratio), so a change of intensity never
 ## restarts the system. LOW graphics quality draws half.
@@ -196,9 +198,11 @@ func place_fire(position: Vector3, fire_kind: int, tile: Vector2i) -> void:
 	var index: int = fire_kind if fire_kind >= 0 and fire_kind < FIRE_KINDS.size() else 0
 	var fire := GPUParticles3D.new()
 	fire.name = "Fire_%d_%d" % [tile.x, tile.y]
-	fire.amount = 42
+	fire.amount = 26
 	fire.lifetime = 1.3
-	fire.draw_pass_1 = _flame_mesh(FIRE_COLOURS[index])
+	fire.preprocess = fire.lifetime
+	fire.visibility_aabb = AABB(Vector3(-3, -1, -3), Vector3(6, 8, 6))
+	fire.draw_pass_1 = _flame_mesh(FIRE_COLOURS[index], Vector2(0.058, 0.108))
 	fire.process_material = _flame_process(FIRE_COLOURS[index], FIRE_SCALES[index])
 	fire.position = position
 	# Precipitation follows the camera; server-placed fires stay on their tiles.
@@ -213,6 +217,7 @@ func place_fire(position: Vector3, fire_kind: int, tile: Vector2i) -> void:
 	still.position.y = 0.6
 	still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fire.add_child(still)
+	fire.add_child(_flame_body(index))
 	var glow := OmniLight3D.new()
 	glow.name = "Glow"
 	glow.light_color = FIRE_COLOURS[index]
@@ -293,11 +298,20 @@ func set_effects_enabled(enabled: bool) -> void:
 	refresh_graphics()
 
 func _refresh_fires() -> void:
+	var quality := LookProfile.quality()
+	var steps: int = PLUME_SAMPLES[quality]
+	var share := LOW_QUALITY_SHARE if quality == LookProfile.Quality.LOW else 1.0
 	for value: Variant in _fires.values():
 		if not is_instance_valid(value):
 			continue
 		var fire := value as GPUParticles3D
 		fire.emitting = _draw
+		fire.amount_ratio = share
+		var flame := fire.get_node("Flame") as MeshInstance3D
+		flame.visible = _draw
+		var shader := (flame.mesh as BoxMesh).material as ShaderMaterial
+		if shader.get_shader_parameter("steps") != steps:
+			shader.set_shader_parameter("steps", steps)
 		fire.layers = 1 if _draw else 0
 		(fire.get_node("StillFlame") as MeshInstance3D).visible = not _draw
 	_refresh_fire_lights()
@@ -393,6 +407,8 @@ func _steer(node: GPUParticles3D, fall_kind: String, wind: float, amount: float)
 			process.direction = Vector3(1.0, -0.08, 0.35)
 			process.initial_velocity_min = 6.0 + 8.0 * wind
 			process.initial_velocity_max = 10.0 + 12.0 * wind
+	var material := (node.draw_pass_1 as QuadMesh).material as ShaderMaterial
+	material.set_shader_parameter("direction", process.direction)
 
 func _build_fall(fall_kind: String) -> GPUParticles3D:
 	var node := GPUParticles3D.new()
@@ -406,7 +422,7 @@ func _build_fall(fall_kind: String) -> GPUParticles3D:
 	match fall_kind:
 		"rain":
 			node.lifetime = 1.4
-			node.draw_pass_1 = _drop_mesh()
+			node.draw_pass_1 = _fall_mesh(fall_kind, Color(0.78, 0.84, 0.90, 0.69), Vector2(0.055, 0.86))
 			process.direction = Vector3(0.15, -1.0, 0.2)
 			process.spread = 4.0
 			process.initial_velocity_min = 9.0
@@ -420,8 +436,9 @@ func _build_fall(fall_kind: String) -> GPUParticles3D:
 			node.preprocess = node.lifetime
 			# Sized for the game camera, forty metres off: a real flake would
 			# be a pixel.
-			node.draw_pass_1 = _flake_mesh(Color(0.96, 0.97, 1.0, 0.9) if fall_kind == "snow"
-				else Color(0.30, 0.28, 0.27, 0.9), 0.3 if fall_kind == "snow" else 0.22)
+			var snow := fall_kind == "snow"
+			node.draw_pass_1 = _fall_mesh(fall_kind, Color(0.96, 0.97, 1.0, 0.9) if snow
+				else Color(0.30, 0.28, 0.27, 0.9), Vector2.ONE * (0.29 if snow else 0.22))
 			process.spread = 28.0
 			process.initial_velocity_min = 1.2 if fall_kind == "snow" else 0.7
 			process.initial_velocity_max = 2.2 if fall_kind == "snow" else 1.3
@@ -432,7 +449,7 @@ func _build_fall(fall_kind: String) -> GPUParticles3D:
 			# Driven sideways, low and fast.
 			node.lifetime = 1.6
 			node.position.y = 2.0
-			node.draw_pass_1 = _flake_mesh(Color(0.86, 0.72, 0.50, 0.5), 0.35)
+			node.draw_pass_1 = _fall_mesh(fall_kind, Color(0.86, 0.72, 0.50, 0.44), Vector2(0.084, 0.33))
 			process.emission_box_extents = Vector3(RAIN_BOX.x, 3.0, RAIN_BOX.z)
 			process.direction = Vector3(1.0, -0.08, 0.35)
 			process.spread = 12.0
@@ -455,55 +472,42 @@ static func _amounts(look: Array) -> PackedFloat32Array:
 
 ## Short, translucent streaks stay legible from the game camera without
 ## turning a shower into a curtain. The soft edges avoid bright rectangles.
-func _drop_mesh() -> Mesh:
+func _fall_mesh(fall_kind: String, colour: Color, size: Vector2) -> Mesh:
 	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.055, 0.8)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.78, 0.84, 0.90, 0.58)
-	material.albedo_texture = _soft_streak()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# Fixed-Y billboarding keeps a drop upright as the camera turns. Plain
-	# billboarding tips it to face the camera, and keep_scale then holds it at
-	# a constant size on screen, which turned every drop into a fat capsule
-	# whatever its distance.
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	mesh.size = size
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://src/world/precipitation.gdshader")
+	material.set_shader_parameter("kind", FALLS.find(fall_kind))
+	material.set_shader_parameter("tint", colour)
 	mesh.material = material
 	return mesh
 
-func _soft_streak() -> Texture2D:
-	var image := Image.create(16, 64, false, Image.FORMAT_RGBA8)
-	for y: int in 64:
-		var along := float(y) / 63.0
-		var tip := smoothstep(0.0, 0.14, along) * (1.0 - smoothstep(0.78, 1.0, along))
-		for x: int in 16:
-			var across := absf(float(x) / 15.0 * 2.0 - 1.0)
-			var edge := 1.0 - smoothstep(0.55, 1.0, across)
-			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, edge * tip))
-	return ImageTexture.create_from_image(image)
+func _flame_body(index: int) -> MeshInstance3D:
+	var flame := MeshInstance3D.new()
+	flame.name = "Flame"
+	var shell := BoxMesh.new()
+	shell.size = Vector3(1.36, 1.8, 1.36)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://src/world/fire_plume.gdshader")
+	material.set_shader_parameter("flame_color", FIRE_COLOURS[index])
+	shell.material = material
+	flame.mesh = shell
+	flame.scale = Vector3.ONE * FIRE_SCALES[index]
+	flame.position.y = shell.size.y * FIRE_SCALES[index] * 0.5
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return flame
 
-## A flake (snow, ash, sand): a soft dot facing the camera.
-func _flake_mesh(colour: Color, size: float) -> Mesh:
+func _flame_mesh(colour: Color, size := Vector2(0.5, 0.5)) -> Mesh:
 	var mesh := QuadMesh.new()
-	mesh.size = Vector2(size, size)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = colour
-	material.albedo_texture = _soft_dot()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mesh.material = material
-	return mesh
-
-func _flame_mesh(colour: Color) -> Mesh:
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.5, 0.5)
+	mesh.size = size
 	var material := StandardMaterial3D.new()
 	material.albedo_color = colour
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	material.vertex_color_use_as_albedo = true
 	material.albedo_texture = _soft_dot()
 	mesh.material = material
 	return mesh
@@ -511,17 +515,19 @@ func _flame_mesh(colour: Color) -> Mesh:
 func _flame_process(colour: Color, scale: float) -> ParticleProcessMaterial:
 	var process := ParticleProcessMaterial.new()
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	process.emission_sphere_radius = 0.35 * scale
+	process.emission_sphere_radius = 0.30 * scale
+	process.emission_shape_offset = Vector3.UP * (0.45 * scale)
 	process.direction = Vector3(0.0, 1.0, 0.0)
 	process.spread = 14.0
 	process.initial_velocity_min = 1.1 * scale
 	process.initial_velocity_max = 2.3 * scale
-	process.gravity = Vector3(0.0, 0.9, 0.0)
+	process.gravity = Vector3(0.42, -0.55, 0.13)
 	process.scale_min = 0.4 * scale
 	process.scale_max = 1.0 * scale
 	var fade := Gradient.new()
-	fade.set_color(0, Color(colour.r, colour.g, colour.b, 0.95))
-	fade.set_color(1, Color(colour.r * 0.6, colour.g * 0.35, colour.b * 0.2, 0.0))
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(colour, 0.0))
+	fade.add_point(0.35, Color.WHITE)
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
 	process.color_ramp = ramp

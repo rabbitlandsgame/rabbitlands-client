@@ -5,6 +5,9 @@ looping review on production player rigs. Space pauses and R restarts. The
 showcase includes channeling, aggressive casting, a defensive ward, healing,
 bow draw/hold/release, and alternating sword cuts.
 
+For spell impacts, technique trails, weather and fire, see the
+[motion and effects guide](effect-motion.md).
+
 ## Animation and event integration
 
 `data/animations/luminous.json` exposes `cast_channel_enter`, `cast_channel`,
@@ -15,10 +18,10 @@ The existing `cast` action remains an alias for aggressive casting.
 `CombatAnimationLibrary` composes and retimes the existing native skeletal
 poses into ten additional clips. Faster releases follow deliberate anticipation,
 then recover to idle or combat idle. Channeling and bow hold loop. Draw enters
-hold automatically; movement and death can interrupt. Spell result packets
-start channeling while choosing a target, then release the appropriate action.
-Remote casters use the existing special-effect ids; harvest effects do not
-trigger casting. Damage, hit/miss decisions and cast timing remain server-owned.
+hold automatically. Movement and death can interrupt. A location prompt
+starts channeling. An actor prompt waits for the recipient to be chosen.
+Remote casters use the existing special-effect IDs. Harvest effects skip
+the casting action. Damage, hit/miss decisions and cast timing remain server-owned.
 
 The importer supplies a bone-rest RESET animation and deterministic blending.
 This removes inherited root rotation during crossfades. Cache signatures include
@@ -94,38 +97,24 @@ Jadefeather Raptor is recorded separately for animation review.
 
 ## Assets and visual effects
 
-The original `amberwood_ranger_bow.glb`, `sunmane_ranger_bow.glb`, and
-`ranger_arrow.glb` use faceted yew, leather wrapping, brass collars, antler tips,
-a steel broadhead and teal fletching. Regenerate them with:
+The current Amberwood and Sunmane bows use `amberwood_longbow.glb` and
+`sunmane_recurve_bow.glb` (equipment visuals 164 and 165). Their grip stays
+in the left hand and the drawing hand supplies the release position.
+The [model archive](procedural-model-archive.md) records the retired props.
 
-```sh
-python eloria-assets/tools/build_ranger_assets.py
-```
+The projectile's bright tip and tapered trail follow a shallow arc from
+the posed nock. Flight duration varies with distance. Ground shots end
+near the surface and aimed shots end at chest height.
 
-The bow grip is at its origin, limbs run along Y, and +Z points toward the
-drawing hand. The arrow origin is the nock and its point is at -Z. Bow visuals
-64–67 use the two-hand attachment mode; the existing Amberwood and Sunmane
-equipment entries 164/165 use the animated bow presentation too. These bows
-are outside the one-handed/off-hand visual bank.
-
-Both hands drive the bow: the grip stays in the left palm, the string and arrow
-nock follow the right fingers, limbs flex under tension and the string recoils
-on release. Props load lazily. Projectile flight uses the same arrow mesh from
-the nock, with a shallow arc, distance-dependent duration, and a tapered trail.
-Ground shots land near the surface rather than at chest height.
-
-Action effects follow animation time and posed hands. Sword trails follow the
-actual equipped blade. Healing uses rising green/gold motes, wards use thin blue
-seals, and offensive spells use hand sparks and contrasting impact particles.
-World effects distinguish healing, wards, poison and offensive impacts using the
-server's current effect mapping. Effects are world-depth-tested, cast no shadows,
-and respect Graphics → particles; bow geometry remains visible when effects are
-disabled. No additional textures or third-party assets are required.
+Hand cues follow animation time. Equipped blades leave a short, curved
+trail. A landed strike adds a flash at the contact marker. Casting gathers
+light around the hands, then releases it into the flight or local effect.
+See [Motion and effects](effect-motion.md) for the in-book controls, quality
+settings and how to check these cues against the clips.
 
 ### Caster-to-target spell exchanges
 
-Targeted magic uses a moving luminous core and short, tapered trails instead of
-the former straight cylinder spanning both actors. A soft procedural shader
+Targeted magic uses a moving luminous core and short, tapered trails. A soft procedural shader
 provides radial cores and feathered ribbon edges in the Compatibility renderer.
 Flights gather at the posed hands, release with the casting gesture, follow the
 target's chest, then trigger the contact flash, particles and ground runes on
@@ -191,7 +180,7 @@ sparks outward; Transmute raises golden coin rings; Recall forms a layered
 portal. Area spells add expanding waves at the selected ground location.
 Power increases detail and intensity without changing the selected area.
 
-The 86 spell variants use one shared catalogue. The spellbook filters by name,
+The spell variants use one shared catalogue. The spellbook filters by name,
 effect, damage type and scope. `magic_selection.gd` captures the chosen power
 and routes actor, area, inventory and portal selections through request 202.
 Server state 212 supplies inventory conversion quotes, portal choices and area

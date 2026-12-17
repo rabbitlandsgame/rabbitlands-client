@@ -18,6 +18,7 @@ const GAMEPLAY_LAYER := 1
 const LIFETIME_SECONDS := 1.1
 const RING_RADIUS := 0.72
 const PARTICLE_COUNT := 32
+const Accent = preload("res://src/world/spell_accent.gd")
 const SpellFlight = preload("res://src/world/spell_flight_3d.gd")
 const SPELL_MATERIALS = preload("res://src/world/spell_visual_material.gd")
 const NativeCrowd := preload("res://src/runtime/native_crowd.gd")
@@ -44,6 +45,7 @@ func _presentation_valid() -> bool:
 	return is_instance_valid(self) and not is_queued_for_deletion() and (
 		_presentation_guard.is_null() or (_presentation_guard.is_valid() and bool(_presentation_guard.call())))
 
+var _accent: Accent
 var _ring: MeshInstance3D
 var flight: Node3D
 var release_delay := 0.0
@@ -139,6 +141,14 @@ func configure(effect: int, origin: Vector3, target: Variant = null, power := 1)
 	add_child(_details_node)
 	if not is_instance_valid(self) or not _presentation_valid():
 		return
+	if LookProfile.quality() != LookProfile.Quality.LOW:
+		var grid := Accent.layout(effect_id)
+		if grid != Vector2i.ZERO:
+			_accent = Accent.new()
+			_accent.configure(effect_id, grid, palette, power_level)
+			add_child(_accent)
+			if not is_instance_valid(self) or not _presentation_valid():
+				return
 	_add_burst(palette)
 	if target is Vector3 and _impact.length_squared() > 0.0025:
 		flight = SpellFlight.new()
@@ -178,7 +188,7 @@ func bind_actors(source: Node3D, target_actor: Node3D) -> void:
 	if is_instance_valid(source):
 		_source_actor = weakref(source)
 		if source is ReplicatedActor3D and source.animation_player != null:
-			var release_time := 0.48 if source.current_action == &"heal" else 0.45
+			var release_time := SpellPresentation.release_marker(source.current_action)
 			release_delay = clampf(release_time - source.animation_player.current_animation_position, 0.0, release_time)
 	if is_instance_valid(target_actor):
 		_target_actor = weakref(target_actor)
@@ -247,8 +257,12 @@ func _add_burst(palette: Color) -> void:
 	process.initial_velocity_min = 0.5
 	process.initial_velocity_max = 2.0 if effect_id in HARM_EFFECTS else 1.3
 	process.gravity = Vector3(0.0, -3.0 if effect_id in HARM_EFFECTS else 0.25, 0.0)
-	process.scale_min = 0.22 * size
-	process.scale_max = 0.60 * size
+	process.scale_min = 0.30 * sqrt(size)
+	process.scale_max = 0.86 * sqrt(size)
+	process.angle_min = -45.0
+	process.angle_max = 45.0
+	process.angular_velocity_min = -95.0
+	process.angular_velocity_max = 95.0
 	process.color = Color.WHITE
 	var fade := Gradient.new()
 	fade.set_color(0, Color.WHITE)
@@ -257,9 +271,9 @@ func _add_burst(palette: Color) -> void:
 	ramp.gradient = fade
 	process.color_ramp = ramp
 
-	var dot := SPELL_MATERIALS.particle(palette, power_level)
+	var dot := SPELL_MATERIALS.particle(palette, power_level, true)
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.20, 0.20)
+	quad.size = Vector2(0.15, 0.15)
 	quad.material = dot
 
 	_burst = GPUParticles3D.new()
@@ -346,8 +360,10 @@ func _process(delta: float) -> void:
 	var progress: float = clampf(impact_time / LIFETIME_SECONDS, 0.0, 1.0)
 	if is_instance_valid(_ring):
 		var scale_factor: float = 0.55 + (1.0-pow(1.0-progress, 3.0)) * 0.6
-		var footprint := area_radius / (RING_RADIUS * SpellPresentation.power_radius(power_level)) if area_radius > 0.0 else 1.0
-		_ring.scale = Vector3(scale_factor*footprint, 1.0, scale_factor*footprint)
+		if area_radius > 0.0:
+			# The last wave settles on the server's boundary at every power.
+			scale_factor = minf(scale_factor, 1.0) * _area_scale()
+		_ring.scale = Vector3(scale_factor, 1.0, scale_factor)
 		if not is_instance_valid(self) or not _presentation_valid():
 			return
 	if _material != null:
@@ -364,6 +380,11 @@ func _process(delta: float) -> void:
 		queue_free()
 
 func _draw_details(progress: float) -> void:
+	# Both the native batch and the fallback pass the same impact progress.
+	if _accent != null:
+		_accent.sample(_impact, progress)
+		if not is_instance_valid(self) or not _presentation_valid():
+			return
 	if _native_geometry == null:
 		_draw_details_gdscript(progress)
 		if not is_instance_valid(self) or not _presentation_valid():
@@ -480,7 +501,12 @@ func configure_area(radius: float, scope: String) -> void:
 	_burst.amount = SpellPresentation.power_count(24, power_level)
 	var process := _burst.process_material as ParticleProcessMaterial
 	process.emission_sphere_radius = radius
-	_ring.scale = Vector3(radius / RING_RADIUS, 1, radius / RING_RADIUS)
+	if _accent != null:
+		_accent.set_area(radius)
+	_ring.scale = Vector3(_area_scale(), 1, _area_scale())
+
+func _area_scale() -> float:
+	return area_radius / (RING_RADIUS * SpellPresentation.power_radius(power_level))
 
 func _draw_spell_identity(progress: float, color: Color, size: float, radius: float) -> void:
 	var centre := _impact + Vector3.UP * 0.08

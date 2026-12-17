@@ -184,6 +184,7 @@ var _swing_index := 0
 const DAMAGE_REACTION_COOLDOWN_MSEC := 450
 var _last_damage_reaction_msec := -DAMAGE_REACTION_COOLDOWN_MSEC
 var _trail_weapon_mesh: MeshInstance3D
+var _trail_attachment: BoneAttachment3D
 var _trail_weapon_tip := Vector3.ZERO
 var current_action: StringName = &"idle"
 var _death_elapsed := 0.0
@@ -4264,6 +4265,7 @@ func equipment_diagnostics() -> Dictionary:
 func _clear_equipment_part(part: int) -> void:
 	if part == 0:
 		_trail_weapon_mesh = null
+		_trail_attachment = null
 		_invalidate_hand_prop_ranged_cache()
 	var nodes_value: Variant = _equipment_nodes.get(part, [])
 	var retiring_materials: Array[Material] = []
@@ -5954,9 +5956,19 @@ func set_combat_cues_allowed(on: bool) -> void:
 func combat_cues_allowed() -> bool:
 	return combat_presentation != null and combat_presentation.cues_allowed
 
+## CombatPresentation can receive skeleton_updated before the attachment
+## does. Resolve the cached mesh point through this frame's bone transform
+## so a fast swing never draws the previous frame's tip beside the hand.
+func _posed_trail_tip() -> Vector3:
+	var point := _trail_weapon_mesh.global_transform * _trail_weapon_tip
+	if is_instance_valid(_trail_attachment) and _trail_attachment.bone_idx >= 0:
+		var pose := _native_skeleton.get_bone_global_pose(_trail_attachment.bone_idx)
+		return _native_skeleton.global_transform * (pose * _trail_attachment.to_local(point))
+	return point
+
 func weapon_trail_tip() -> Variant:
 	if is_instance_valid(_trail_weapon_mesh):
-		return _trail_weapon_mesh.global_transform * _trail_weapon_tip
+		return _posed_trail_tip()
 	# Find the end of the longest visible weapon mesh once per equipment swap.
 	# This follows the actual blade instead of assuming a wrist-axis direction.
 	var longest := 0.0
@@ -5987,9 +5999,10 @@ func weapon_trail_tip() -> Variant:
 			grip = mesh_node.global_transform.affine_inverse() * grip
 			_trail_weapon_tip = a if a.distance_squared_to(grip) > b.distance_squared_to(grip) else b
 			_trail_weapon_mesh = mesh_node
+			_trail_attachment = prop as BoneAttachment3D
 			longest = length
 	if is_instance_valid(_trail_weapon_mesh):
-		return _trail_weapon_mesh.global_transform * _trail_weapon_tip
+		return _posed_trail_tip()
 	return null
 
 ## Shows one 45 degree step immediately while the server's answer to

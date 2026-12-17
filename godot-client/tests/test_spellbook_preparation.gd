@@ -97,6 +97,45 @@ func run() -> void:
 		var info_scroll: Control = book._info_scroll if page == "magic" else tab._info_scroll
 		check(info_scroll.get_global_rect().encloses(rows.get_child(rows.get_child_count() - 1).get_global_rect()), "selected %s requirements visible at 150%% UI" % page)
 		await capture("1280x720-ui-150-%s.png" % page)
+		var pane = book.preview_pane if page == "magic" else tab.preview_pane
+		var preview = book.effect_preview if page == "magic" else tab.preview
+		var home: Node = preview.get_parent()
+		check(pane._expand.is_visible_in_tree() and not pane._expand.disabled,
+			"compact %s can still preview the selection" % page)
+		pane._expand.pressed.emit()
+		await settle()
+		check(pane.visible and not pane._list.visible and preview.get_parent() == pane
+			and preview.is_processing() and rect.encloses(preview.get_global_rect()),
+			"%s preview shares the list area inside the book" % page)
+		pane._pause.button_pressed = true
+		var frozen: float = preview.clock
+		await settle()
+		check(is_equal_approx(frozen, preview.clock), "%s holds its pose on pause" % page)
+		await capture("1280x720-ui-150-preview-%s.png" % page)
+		pane._restart()
+		check(is_zero_approx(preview.clock), "%s replay restarts the existing view" % page)
+		await settle()
+		check(preview.clock > 0.0, "%s replay resumes after pause" % page)
+		pane._back.pressed.emit()
+		await settle()
+		check(pane._list.visible and preview.get_parent() == home and not preview.is_processing(),
+			"%s returns the viewport to the hidden thumbnail" % page)
+	var shared_actor = tab.preview.source
+	book.open_tab("magic")
+	book.preview_pane._expand.pressed.emit()
+	await settle()
+	check(book.effect_preview.rigs.source == shared_actor and book.effect_preview.stage.is_ancestor_of(shared_actor),
+		"the selected spell reuses the previous technique actor")
+	book.preview_pane._pause.button_pressed = true
+	book.open_tab("techniques")
+	tab.preview_pane._expand.pressed.emit()
+	await settle()
+	check(not book.preview_pane.visible and not book.preview_pane._pause.button_pressed
+		and tab.preview.stage.is_ancestor_of(shared_actor) and shared_actor.can_process(),
+		"switching away from a paused spell hands a live actor back to techniques")
+	book.close()
+	await settle()
+	check(not tab.preview_pane.visible and not shared_actor.can_process(), "closing the book suspends playback")
 	root.content_scale_factor = 1.0
 	book.open_tab("techniques")
 	tab.slot_picker.select(6)
