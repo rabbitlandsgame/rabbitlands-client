@@ -223,7 +223,7 @@ func _run() -> void:
 		and Keys.describe(InputMap.action_get_events("spell_ring")[0]) == "RSHIFT",
 		"an older keys.ini gives up its old defaults and keeps chosen keys")
 	text = FileAccess.get_file_as_string(path)
-	_expect("#KEYS_VERSION = 2" in text and "#K_TOGGLE_MAP = TAB" in text
+	_expect(("#KEYS_VERSION = %d" % Keys.VERSION) in text and "#K_TOGGLE_MAP = TAB" in text
 		and "#K_TECHNIQUE_RING = Z" in text, "and is written again at the new version")
 	InputMap.action_erase_events("toggle_map")
 	InputMap.action_add_event("toggle_map", Keys.parse("M"))

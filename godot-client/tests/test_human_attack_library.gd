@@ -72,10 +72,12 @@ func run() -> void:
 					expect(original.angle_to(fitted) <= deg_to_rad(CUTS.SHIELD_CLEARANCE_DEGREES + 0.01), "guard clearance bounded to12degrees")
 				else:
 					expect(original == fitted, "guard root/feet/fingers/all other channels exact " + name)
-		var base: Array[Quaternion] = []
-		for bone: int in rig.get_bone_count():
-			var path := NodePath(str(guard.track_get_path(0)).get_slice(":", 0) + ":" + rig.get_bone_name(bone))
-			base.append(guard.rotation_track_interpolate(guard.find_track(path, Animation.TYPE_ROTATION_3D), 0.0))
+		# Imported helper bones can have no rotation track. Read only
+		# authored guard rotations and require every cut rotation to match one.
+		var base := {}
+		for track: int in guard.get_track_count():
+			if guard.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+				base[guard.track_get_path(track)] = guard.rotation_track_interpolate(track, 0.0)
 		for side: String in ["r", "l"]:
 			for name: StringName in CUTS.normal_clips(side):
 				var clip := result.get_animation(name)
@@ -92,16 +94,19 @@ func run() -> void:
 					var bone_name := str(clip.track_get_path(track).get_concatenated_subnames())
 					var bone := rig.find_bone(bone_name)
 					var moving := bone_name in CUTS.TORSO or bone_name in (CUTS.ARM if side == "r" else CUTS.ARM.map(CUTS._opposite))
+					var path := clip.track_get_path(track)
 					if type == Animation.TYPE_ROTATION_3D and bone >= 0:
-						expect(clip.rotation_track_interpolate(track, 0.0).angle_to(base[bone]) < 0.001, "starts in guard " + bone_name)
-						expect(clip.rotation_track_interpolate(track, clip.length).angle_to(base[bone]) < 0.001, "recovers to same guard " + bone_name)
+						expect(base.has(path), "guard contains cut rotation " + bone_name)
+						if not base.has(path): continue
+						expect(clip.rotation_track_interpolate(track, 0.0).angle_to(base[path]) < 0.001, "starts in guard " + bone_name)
+						expect(clip.rotation_track_interpolate(track, clip.length).angle_to(base[path]) < 0.001, "recovers to same guard " + bone_name)
 					for sample: int in 25:
 						var t: float = clip.length * sample / 24.0
 						if type == Animation.TYPE_ROTATION_3D:
 							var value := clip.rotation_track_interpolate(track, t)
 							expect(value.is_finite() and absf(value.length_squared() - 1.0) < 0.0001, "finite normalized rotations")
 							if not moving and bone >= 0:
-								expect(value.angle_to(base[bone]) < 0.001, "opposite arm/fingers/root/legs remain guard " + bone_name)
+								expect(value.angle_to(base[path]) < 0.001, "opposite arm/fingers/root/legs remain guard " + bone_name)
 						elif type in [Animation.TYPE_POSITION_3D, Animation.TYPE_SCALE_3D]:
 							var source_track := guard.find_track(clip.track_get_path(track), type)
 							var value := clip.position_track_interpolate(track, t) if type == Animation.TYPE_POSITION_3D else clip.scale_track_interpolate(track, t)

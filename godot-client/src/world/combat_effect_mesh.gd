@@ -57,3 +57,17 @@ static func spark(mesh: ImmediateMesh, centre: Vector3, size: float, color: Colo
 	mesh.surface_add_vertex(up)
 	mesh.surface_add_vertex(down)
 	mesh.surface_add_vertex(centre - forward)
+
+## Two consecutive edges of a tapered trail, fading toward the inside.
+static func ribbon(mesh: ImmediateMesh, inner_a: Vector3, outer_a: Vector3,
+		inner_b: Vector3, outer_b: Vector3, a: Color, b: Color) -> void:
+	mesh.surface_set_color(Color(a, 0.0))
+	mesh.surface_add_vertex(inner_a)
+	mesh.surface_set_color(a)
+	mesh.surface_add_vertex(outer_a)
+	mesh.surface_set_color(b)
+	mesh.surface_add_vertex(outer_b)
+	mesh.surface_add_vertex(outer_b)
+	mesh.surface_set_color(Color(b, 0.0))
+	mesh.surface_add_vertex(inner_b)
+	mesh.surface_add_vertex(inner_a)

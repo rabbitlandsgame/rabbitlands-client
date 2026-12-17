@@ -60,7 +60,7 @@ static func native_presentation_stats() -> Dictionary:
 
 func _set_power_materials(power: int) -> void:
 	_ribbon_material = SPELL_MATERIALS.energy(tint, power, false)
-	_glow_material = SPELL_MATERIALS.energy(tint, power, true)
+	_glow_material = SPELL_MATERIALS.energy(tint, power, true, effect_id)
 
 func configure(id: int, color: Color, from: Vector3, to: Vector3, power := 1) -> void:
 	effect_id = id

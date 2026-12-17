@@ -36,6 +36,11 @@ static func _power_curve(power: int, midpoint: float, maximum: float) -> float:
 		return lerpf(1.0, midpoint, float(tier - 1) / 4.0)
 	return lerpf(midpoint, maximum, pow(float(tier - 5) / 5.0, 1.3))
 
+## Clip marker shared by the hand motion and the untimed flight fallback.
+## Explicit release and flight times still come from the server.
+static func release_marker(action: StringName) -> float:
+	return 0.48 if action == &"heal" else 0.45
+
 static func action_for_effect(effect: int) -> StringName:
 	return EFFECT_ACTIONS.get(effect, &"")
 

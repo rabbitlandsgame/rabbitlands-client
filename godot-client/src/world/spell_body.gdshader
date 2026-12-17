@@ -13,6 +13,11 @@ void fragment() {
 	float coverage = soft_edges ? pow(max(0.0, 1.0 - radius), 0.70) : 1.0;
 	vec3 pale = mix(tint.rgb, vec3(1.0), 0.82);
 	float core = soft_edges ? (1.0 - smoothstep(0.0, 0.20, radius)) * 0.35 : 0.0;
+	// A hot spine inside the two moving strands and a small focus at
+	// their tip. Keep the saturated outer body readable on light ground.
+	if (soft_edges) {
+		core += (1.0 - smoothstep(0.02, radial ? 0.46 : 0.28, radius)) * 0.55;
+	}
 	ALBEDO = mix(tint.rgb, pale, core);
 	ALPHA = min(1.0, coverage * COLOR.a * 0.95 * intensity);
 }

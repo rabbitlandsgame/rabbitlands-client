@@ -2,7 +2,8 @@ class_name CombatAnimationLibrary
 extends RefCounted
 ## Authored timing curves over the shared rig's poses. Keeping these recipes
 ## separate preserves the source GLB and lets every race share immutable clips.
-## Each segment is [source clip, seconds, source start fraction, end fraction].
+## Each segment is [source clip, seconds, source start fraction, end fraction,
+## optional incoming blend seconds].
 const RECIPES := {
 	"Combat_Channel_Enter": [["Spell_Simple_Enter", 0.48, 0.0, 1.0]],
 	"Combat_Channel": [["Spell_Simple_Idle", 2.4, 0.0, 1.0]],
@@ -70,6 +71,7 @@ static func install(library: AnimationLibrary, wanted: PackedStringArray) -> voi
 				if source_track < 0:
 					continue
 				var duration: float = segment[1]
+				var blend: float = segment[4] if segment.size() > 4 else 0.08
 				var frames: int = maxi(2, ceili(duration * 60.0))
 				var start_value: Variant = previous
 				for frame: int in range(frames + 1):
@@ -81,8 +83,8 @@ static func install(library: AnimationLibrary, wanted: PackedStringArray) -> voi
 						Animation.TYPE_POSITION_3D: value = source.position_track_interpolate(source_track, sample_time)
 						_: value = source.scale_track_interpolate(source_track, sample_time)
 					# Brief continuity blend when adjacent source clips have different poses.
-					if start_value != null and fraction * duration < 0.08:
-						var weight: float = smoothstep(0.0, 0.08, fraction * duration)
+					if start_value != null and fraction * duration < blend:
+						var weight: float = smoothstep(0.0, blend, fraction * duration)
 						value = start_value.slerp(value, weight) if type == Animation.TYPE_ROTATION_3D else start_value.lerp(value, weight)
 					clip.track_insert_key(output, cursor + fraction * duration, value)
 					previous = value

@@ -229,16 +229,17 @@ func run() -> void:
 			actor.play_action(carry_action, true)
 			actor.animation_player.advance(0.5)
 			actor.combat_presentation.update_pose()
-			# The reviewed off-hand sword socket independently defines the
-			# canonical left-fist bore; do not derive the expectation from
-			# the bow presentation's own helper.
+			# The carry modifier blends idle and moving socket frames. Check
+			# that the visible prop follows the posed wrist at the reviewed
+			# palm offset, independent of CombatPresentation's grip helper.
 			var skeleton := actor.get_skeleton()
 			var hand := skeleton.find_bone("hand_l")
 			var rest := skeleton.get_bone_global_rest(hand)
 			var fit := actor.rig_fit_scale("legacy")
-			var socket: Dictionary = equipment.models["1:160"].socket
+			var socket := Transform3D(actor._weapon_carry.bow_carry_socket_basis(),
+				rest.origin + Vector3(0.015, -0.028, 0.022) * fit)
 			var grip := (skeleton.global_transform * skeleton.get_bone_global_pose(hand) *
-				rest.affine_inverse() * actor._socket_placement(socket, rest, fit, fit))
+				rest.affine_inverse() * socket)
 			check(idle_bow.global_position.distance_to(grip.origin) < 0.002,
 				"carried Ranger handle stays in the left fist in %s: %s" % [carry_action, option.model])
 			check(idle_bow.global_basis.orthonormalized().is_equal_approx(grip.basis.orthonormalized()),
@@ -311,13 +312,22 @@ func run() -> void:
 		check(actor.current_action == &"heal", "unrelated state refresh does not interrupt healing")
 		dto = ActorReducer.apply_command(dto, 46)
 		actor.apply_server_state(dto, adapter)
-		check(actor.current_action == &"attack_primary", "fresh melee command starts first cut")
-		actor.animation_player.advance(1.0)
+		# Humans shuffle the first cut in each pair. Every rig must alternate
+		# and a repeated packet must never start a new swing.
+		var first_cut := actor.current_action
+		var shuffled := HumanAttackLibrary.supports(models.models[option.model])
+		check(first_cut == &"attack_primary" or (shuffled and first_cut == &"attack_secondary"),
+			"fresh melee command starts the first cut: " + str(option.model))
+		var length := actor.presentation_action_length()
+		check(length > 0.0 and length < 1.2, "single swing has a bounded duration")
+		actor.animation_player.advance(length + 0.05)
+		check(actor.current_action == &"idle", "the cut recovers on its own")
 		actor.apply_server_state(dto, adapter)
 		check(actor.current_action == &"idle", "stale command does not replay a completed cut")
 		dto = ActorReducer.apply_command(dto, 46)
 		actor.apply_server_state(dto, adapter)
-		check(actor.current_action == &"attack_secondary", "next melee command alternates cut")
+		check(actor.current_action == (&"attack_secondary" if first_cut == &"attack_primary" else &"attack_primary"),
+			"next melee command alternates cut: " + str(option.model))
 		actor.play_action(&"sit")
 		actor.animation_player.advance(0.0)
 		for seated_action: StringName in [&"cast_channel_enter", &"cast_channel", &"heal", &"cast_defensive", &"cast_exit"]:
@@ -370,7 +380,11 @@ func run() -> void:
 	state.actor_animation_requested.connect(func(request: Dictionary) -> void: requests.append(request))
 	state.set("local_actor_id", 901)
 	state.call("_on_packet", 70, PackedByteArray([4, 1]))
-	check(_last_requested_action(requests) == "cast_channel_enter", "target selection channels after server confirmation")
+	check(requests.is_empty() and state.get("pending_spell_target") == "actor",
+		"an actor prompt waits for a recipient before channeling")
+	state.call("_on_packet", 70, PackedByteArray([5, 1]))
+	check(_last_requested_action(requests) == "cast_channel_enter" and state.get("pending_spell_target") == "location",
+		"a location prompt enters the channel pose")
 	state.call("_on_packet", 70, PackedByteArray([1, 1]))
 	check(_last_requested_action(requests) == "heal", "successful healing result releases healing animation")
 	state.call("_on_packet", 70, PackedByteArray([1, 3]))

@@ -12,8 +12,11 @@ func _run() -> void:
 	root.add_child(camera)
 	camera.current = true
 	await process_frame
+	# Standalone SceneTree tests skip Main's verified runtime startup.
 	if not ClassDB.class_exists("NativeSpellFlightGeometry"):
-		_expect(false, "current C++ comparator is loaded before this fixture")
+		preload("res://src/runtime/native_library.gd").ensure()
+	if not ClassDB.class_exists("NativeSpellFlightGeometry"):
+		_expect(false, "verified runtime provides the current C++ comparator")
 		_finish_current(camera)
 		return
 
@@ -89,7 +92,8 @@ func _current_materials(expected: Mesh, actual: Mesh, palette: Color, power: int
 	var intensity := SpellPresentation.power_intensity(power) / SpellPresentation.power_intensity(5)
 	for surface: int in 2:
 		var radial := surface == 1
-		var desired := CurrentMaterials.energy(palette, power, radial)
+		# This fixture configures effect 2 on both presentation paths.
+		var desired := CurrentMaterials.energy(palette, power, radial, 2)
 		var material := actual.surface_get_material(surface) as ShaderMaterial
 		_expect(expected.surface_get_material(surface) == desired and material == desired,
 			"current surface%d retains the current shared material reference" % surface)
@@ -105,6 +109,7 @@ func _current_materials(expected: Mesh, actual: Mesh, palette: Color, power: int
 		_expect(glow != null and glow == desired.next_pass, "current next-pass reference")
 		if glow != null:
 			_expect(glow.shader == CurrentMaterials.GLOW_SHADER, "current glow shader reference")
+			_expect(glow.get_shader_parameter("shape") == (2 if radial else -1), "only the head uses a fire corona")
 			_expect(glow.get_shader_parameter("radial") == radial, "current radial glow policy")
 			_expect(glow.get_shader_parameter("intensity") == intensity * 0.40, "current glow intensity")
 			_expect(glow.render_priority == 1, "current glow render priority")
