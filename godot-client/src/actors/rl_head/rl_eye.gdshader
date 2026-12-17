@@ -127,6 +127,12 @@ void fragment() {
 	float gloss = clamp(1.0 - iris_lid_gloss * in_shade * (shade / max(iris_lid_shade, 0.001)), 0.0, 1.0);
 	ROUGHNESS = mix(0.3, mix(0.3, 0.06, gloss), iris);
 	SPECULAR = 0.5 * mix(1.0, gloss, iris);
-	vec2 glint = centre + (up * 0.42 - across * 0.32) * radius;
-	EMISSION = vec3(catchlight) * (1.0 - smoothstep(0.08, 0.16, distance(uv, glint) / radius));
+	// The painted iris and the fitted mesh centre can be a full radius
+	// apart. Anchor the highlight to the visible iris, even as it looks
+	// around. Filter the small disc so a distant eye cannot sparkle.
+	vec2 glint = magnify_centre + (up * 0.34 - across * 0.29) * disc_radius;
+	float d = distance(uv, glint) / disc_radius;
+	float pixel = max(0.035, 0.5 * fwidth(d));
+	float coverage = 1.0 - smoothstep(0.135 - pixel, 0.135 + pixel, d);
+	EMISSION = vec3(catchlight) * iris * coverage * min(1.0, 0.024 / (pixel * pixel));
 }

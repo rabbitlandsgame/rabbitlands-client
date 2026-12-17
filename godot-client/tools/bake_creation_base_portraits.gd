@@ -27,6 +27,7 @@ func dependency_files(folder: String) -> Array[String]:
 
 func render_dependencies() -> String:
 	var files: Array[String] = ["res://src/ui/leaderboard_portraits.gd",
+		"res://src/ui/appearance_lighting.gd",
 		"res://tools/bake_creation_base_portraits.gd",
 		"res://data/actors/models.json", "res://data/actors/equipment.json"]
 	for folder: String in ["res://src/actors", "res://data/actors", "res://assets/actors/native/rl_heads",
@@ -72,6 +73,7 @@ func run() -> void:
 	renderer._active = true
 	renderer._generation = 1
 	renderer._create_stage()
+	renderer._viewport.msaa_3d = Viewport.MSAA_8X
 	renderer._viewport.size = Vector2i(SIZE,SIZE)
 	var total := 0
 	var reused := 0
@@ -165,7 +167,7 @@ func run() -> void:
 		"catalog_sha256":FileAccess.get_sha256("res://src/ui/creation_base_library.gd"),
 		"archetypes_sha256":FileAccess.get_sha256("res://data/actors/rl_head_archetypes.json"),
 		"portrait_size":[SIZE,SIZE],"portrait_count":image_paths.size(),
-		"lighting":"Existing client portrait key/fill on dark blue background",
+		"lighting":"Daylight character preview with cool rim and slate backdrop",
 		"portraits":result}
 	FileAccess.open(MANIFEST,FileAccess.WRITE).store_string(JSON.stringify(manifest,"  ")+"\n")
 	renderer.clear()

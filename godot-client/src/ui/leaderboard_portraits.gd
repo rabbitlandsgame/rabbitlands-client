@@ -5,6 +5,7 @@ extends Node
 signal portrait_ready(key: String, texture: Texture2D)
 const CACHE_LIMIT := 32
 const PORTRAIT_SIZE := 256
+const LIGHTING := preload("res://src/ui/appearance_lighting.gd")
 var textures: Dictionary = {}
 var _order: Array[String] = []
 var _queue: Array[Dictionary] = []
@@ -19,6 +20,9 @@ var _equipment: Dictionary = {}
 var _viewport: SubViewport
 var _stage: Node3D
 var _camera: Camera3D
+var _background: MeshInstance3D
+var _key: DirectionalLight3D
+var _rim: DirectionalLight3D
 
 func configure(registry: Dictionary, equipment: Dictionary) -> void:
 	_registry = registry
@@ -132,23 +136,26 @@ func _create_stage() -> void:
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
 	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("192534")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("d8dfef")
-	environment.environment.ambient_light_energy = 0.85
+	environment.environment.background_color = LIGHTING.SKY
 	_stage.add_child(environment)
-	for settings: Array in [[Vector3(-30, -155, 0), Color("ffe5bd"), 1.35],
-			[Vector3(-15, 25, 0), Color("c0d9ff"), 0.65]]:
-		var light := DirectionalLight3D.new()
-		light.rotation_degrees = settings[0]
-		light.light_color = settings[1]
-		light.light_energy = settings[2]
-		light.shadow_enabled = false
-		_stage.add_child(light)
+	_key = DirectionalLight3D.new()
+	_rim = DirectionalLight3D.new()
+	_stage.add_child(_key)
+	_stage.add_child(_rim)
+	LIGHTING.apply(environment.environment, _key, _rim)
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.near = 0.02
 	_stage.add_child(_camera)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_texture = LIGHTING.backdrop()
+	_background = MeshInstance3D.new()
+	_background.mesh = QuadMesh.new()
+	_background.material_override = material
+	_background.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_camera.add_child(_background)
+	_background.position.z = -5.0
 
 func _render(look: Dictionary, generation: int) -> Texture2D:
 	_asset_job += 1
@@ -173,7 +180,8 @@ func _render(look: Dictionary, generation: int) -> Texture2D:
 	if OS.has_feature("web"): _retire_asset_owner(owner)
 	return texture
 
-func _render_ready(look: Dictionary, generation: int) -> Texture2D:
+func _render_ready(look: Dictionary, generation: int, turn: float = 0.114,
+		framing: float = 0.31) -> Texture2D:
 	var model_id := str((_registry.get("actorTypes", {}) as Dictionary).get(str(int(look.get("actor_type", -1))), ""))
 	var model: Dictionary = (_registry.get("models", {}) as Dictionary).get(model_id, {})
 	if not model.has("culture") or bool(model.get("retired", false)):
@@ -216,10 +224,14 @@ func _render_ready(look: Dictionary, generation: int) -> Texture2D:
 		return null
 	var head := skeleton.global_transform * skeleton.get_bone_global_pose(head_bone).origin
 	var height := maxf(0.8, head.y - actor.global_position.y)
-	var focus := head + Vector3(0, height * 0.02, 0)
-	_camera.size = height * 0.32
-	_camera.position = focus + Vector3(-0.32, 0.10, -2.8)
+	# Widening the frame for long styles reveals the tail below the
+	# shoulder while leaving the top edge in the same place.
+	var focus := head + Vector3(0, height * (0.19 - framing * 0.5), 0)
+	_camera.size = height * framing
+	_background.scale = Vector3.ONE * (_camera.size + absf(_camera.v_offset) * 2.0)
+	_camera.position = focus + Vector3(-sin(turn) * 2.8, 0.10, -cos(turn) * 2.8)
 	_camera.look_at(focus)
+	LIGHTING.aim(_key, _rim, PI + turn, 0.036)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	var result: Texture2D

@@ -409,7 +409,8 @@ func _messy_shown(messy: Dictionary, detail: int) -> Array:
 	return [points, first, values.size()]
 
 
-## Beards stay whole at every hair detail: COLOR_0.A = 1 everywhere.
+## Only the two cheek-length styles have a hood mask. The uncovered
+## setting keeps every vertex, even at the feathered edge.
 func _check_beard_asset(style: String) -> void:
 	var lowest := 1.0
 	var surfaces := 0
@@ -427,7 +428,11 @@ func _check_beard_asset(style: String) -> void:
 					continue
 				for colour: Color in colours as PackedColorArray:
 					lowest = minf(lowest, colour.a)
-	_expect(surfaces > 0 and lowest >= 0.999, "beard %s is all core geometry (lowest keep level %.3f)"
+	var edged := style in ["short_beard", "full_beard"]
+	var cutoff := 1.0 - RLHeadLibrary.beard_detail(style, 0.0)
+	var hood := 1.0 - RLHeadLibrary.beard_detail(style, RLHeadRig.BEARD_EDGES[120])
+	_expect(surfaces > 0 and lowest >= cutoff and (lowest < hood if edged else lowest >= 0.999),
+		"beard %s keeps all uncovered geometry (lowest keep level %.3f)"
 		% [style, lowest])
 	_expect(counts == [BEARD_SHAPE_COUNT], "beard %s carries the head's %d shapes on every level %s"
 		% [style, BEARD_SHAPE_COUNT, counts])
@@ -1081,13 +1086,19 @@ func _check_body_cut_composition(sex: String) -> void:
 	var body := actor.get_node("NativeModel").find_child("body", true, false) as MeshInstance3D
 	var plain_body := plain.get_node("NativeModel").find_child("body", true, false) as MeshInstance3D
 	var original := body.get_meta(&"uncovered_body_mesh") as Mesh
-	_expect(original == _unrefined(plain_body), "%s: the cut starts from the shared imported body" % sex)
+	# Waist coverage is now present with just the default wardrobe. It
+	# precedes the head cut on both the dressed and the undressed model.
+	var base := _unrefined(plain_body)
+	_expect(original == plain_body.get_meta(&"uncovered_body_mesh") and base == body.get_meta(RLHeadBodyCut.SOURCE_META),
+		"%s: both qualities share the imported body and the wardrobe cover" % sex)
+	_expect(RLHeadRig.mesh_triangles(base) < RLHeadRig.mesh_triangles(original),
+		"%s: covered waist fragments are removed before the head cut" % sex)
 	_expect(_unrefined(body) == body.get_meta(RLHeadBodyCut.CUT_META),
 		"%s: body refinement fits the cut mesh, not the other way round" % sex)
 	var hidden := _hidden_triplets(original, str(actor.rl_head().head_info()["path"]))
 	var bare_cut := _unrefined(body)
 	var bare_count := RLHeadRig.mesh_triangles(bare_cut)
-	_expect(bare_count == RLHeadRig.mesh_triangles(original) - hidden.size() and _cut_is_clean(bare_cut, hidden),
+	_expect(not hidden.is_empty() and bare_count == RLHeadRig.mesh_triangles(base) - hidden.size() and _cut_is_clean(bare_cut, hidden),
 		"%s: bare body loses exactly the listed triangles (%d)" % [sex, hidden.size()])
 	var orders: Array = [
 		[{5: Stage.TORSO}, {5: Stage.TORSO, 2: Stage.CAPE}, {2: Stage.CAPE}, {}],
