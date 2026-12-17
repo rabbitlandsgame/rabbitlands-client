@@ -3,6 +3,7 @@ extends SceneTree
 ## Run with --headless --script res://tests/test_torso_body_cover_lods.gd.
 
 const Policy := preload("res://src/actors/actor_render_quality.gd")
+const Geometry := preload("res://src/actors/actor_geometry.gd")
 const RACE := "luminous_male"
 const TORSO_VISUAL := 192
 ## A rebased female: its neck bridge carries the throat faces the throat rule
@@ -24,8 +25,12 @@ func _run() -> void:
 	_check_bridge_throat_rule()
 	_check_u32_lod_indices()
 	_check_cache_reset_and_rebuild()
-	_check_imported_actor_lods_and_quality()
+	# Build LODs on the actual loose actor files in this test process.
+	OS.set_environment(Geometry.MODE_ENVIRONMENT, "generate")
+	Geometry.reset()
+	_check_actor_lods_and_quality()
 	_check_shipped_route_bridge()
+	NativeAnimationImporter.clear()
 	TorsoBodyCover.clear()
 	GlbSceneCache.clear()
 	print("torso body cover LODs: %s (%d checks)" % [
@@ -250,7 +255,7 @@ func _check_cache_reset_and_rebuild() -> void:
 	TorsoBodyCover.clear()
 
 
-func _check_imported_actor_lods_and_quality() -> void:
+func _check_actor_lods_and_quality() -> void:
 	var models: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://data/actors/models.json"))["models"]
 	var equipment: Dictionary = JSON.parse_string(
@@ -281,33 +286,36 @@ func _check_imported_actor_lods_and_quality() -> void:
 		covered_count += 1
 		var count := _mesh_lod_count(mesh.mesh)
 		covered_lods += count
-		if quality_mesh == null and count > 0:
+		# The head and upper skin change at High. Follow a covered garment
+		# through the quality switch, so the LOD identity check is meaningful.
+		if mesh.name == &"wardrobe_pants" and count > 0:
 			quality_mesh = mesh
 			quality_path = path
 	_expect(covered_count > 0,
-		"equipping a real fitted torso replaces imported body/wardrobe meshes")
+		"equipping a real fitted torso replaces body/wardrobe meshes")
 	_expect(original_lods > 0 and covered_lods > 0,
-		"real equipped body coverage retains imported LOD chains")
+		"real equipped body coverage retains generated LOD chains")
+	_expect(quality_mesh != null, "the covered trousers retain their own LOD chain")
 	if quality_mesh != null:
 		var covered_resource := quality_mesh.mesh
 		var lod_snapshot := _mesh_lod_snapshot(covered_resource)
 		var high_bias := quality_mesh.lod_bias
 		var high_shadow := quality_mesh.cast_shadow
-		first.apply_render_quality(Policy.Quality.LOW)
+		first.apply_render_quality(Policy.Quality.LOW, true)
 		_expect(is_same(quality_mesh.mesh, covered_resource)
 			and _mesh_lod_snapshot(quality_mesh.mesh) == lod_snapshot
 			and is_equal_approx(quality_mesh.lod_bias,
 				high_bias * Policy.lod_bias_scale(Policy.Quality.LOW))
 			and quality_mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"LOW changes render policy without replacing or rebuilding covered LODs")
-		first.apply_render_quality(Policy.Quality.MEDIUM)
+		first.apply_render_quality(Policy.Quality.MEDIUM, true)
 		_expect(is_same(quality_mesh.mesh, covered_resource)
 			and _mesh_lod_snapshot(quality_mesh.mesh) == lod_snapshot
 			and is_equal_approx(quality_mesh.lod_bias,
 				high_bias * Policy.lod_bias_scale(Policy.Quality.MEDIUM))
 			and quality_mesh.cast_shadow == high_shadow,
 			"MEDIUM reuses the same covered LOD resource")
-		first.apply_render_quality(Policy.Quality.HIGH)
+		first.apply_render_quality(Policy.Quality.HIGH, true)
 		_expect(is_same(quality_mesh.mesh, covered_resource)
 			and _mesh_lod_snapshot(quality_mesh.mesh) == lod_snapshot
 			and is_equal_approx(quality_mesh.lod_bias, high_bias)
@@ -335,12 +343,9 @@ func _check_imported_actor_lods_and_quality() -> void:
 	first.free()
 
 
-## An exported client has no resource path, so GlbSceneCache parses each loose
-## actor GLB with GLTFDocument (_build_raw) instead of loading the imported
-## scene. The throat rule finds a race's neck bridge by its material name, so
-## that name must survive the raw parse: build a rebased female both ways and
-## require both to keep every bridge face under an open-front collar (the
-## throat faces with a corner below .5 included) and to cut the body alike.
+## Both routes parse the loose GLB with GLTFDocument. Compare the generated
+## chains with a prepared, uncooked scene. They should have different LODs
+## but the same base indices, material names and coverage around the throat.
 func _check_shipped_route_bridge() -> void:
 	GlbSceneCache.clear()
 	TorsoBodyCover.clear()
@@ -351,11 +356,13 @@ func _check_shipped_route_bridge() -> void:
 	var config: Dictionary = models[BRIDGED_RACE]
 	var animations: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(config["animationMap"]))
-	var imported := _bridge_cut(_actor(6301, config, animations, equipment,
+	var generated := _bridge_cut(_actor(6301, config, animations, equipment,
 		BRIDGED_RACE))
-	# install_prepared never replaces a cached scene: drop the imported one.
+	# install_prepared never replaces a cached scene.
 	GlbSceneCache.clear()
 	TorsoBodyCover.clear()
+	OS.set_environment(Geometry.MODE_ENVIRONMENT, "off")
+	Geometry.reset()
 	var scene_path := ProjectSettings.globalize_path(str(config["scene"]))
 	var parsed := GlbSceneCache._build_raw(scene_path)
 	_expect(parsed != null, "the loose %s GLB parses through GLTFDocument" % BRIDGED_RACE)
@@ -366,20 +373,22 @@ func _check_shipped_route_bridge() -> void:
 		BRIDGED_RACE))
 	GlbSceneCache.clear()
 	TorsoBodyCover.clear()
-	for route: String in ["imported", "shipped"]:
-		var cut: Dictionary = imported if route == "imported" else shipped
+	for route: String in ["generated", "shipped"]:
+		var cut: Dictionary = generated if route == "generated" else shipped
 		_expect(int(cut.get("bridges", 0)) == 2,
 			"on the %s route the body carries two Shared neck bridge surfaces" % route)
 		_expect(int(cut.get("bridge_faces", 0)) > 0
 			and cut.get("bridge_kept") == cut.get("bridge_faces"),
 			"on the %s route torso 5:%d keeps every bridge face: %s of %s" % [route,
 				OPEN_FRONT_TORSO, cut.get("bridge_kept"), cut.get("bridge_faces")])
-	_expect(shipped.get("layout") != imported.get("layout"),
-		"the shipped-route actor carries the raw GLTFDocument parse, not the imported scene")
-	_expect(shipped.get("faces") == imported.get("faces")
-		and shipped.get("kept") == imported.get("kept"),
-		"both routes cut the body alike: imported keeps %s of %s faces, shipped %s of %s" % [
-			imported.get("kept"), imported.get("faces"), shipped.get("kept"),
+	_expect(generated.get("lods", 0) > 0 and shipped.get("lods") == 0,
+		"the prepared actor uses the raw parse without generated LOD chains")
+	_expect(shipped.get("layout") == generated.get("layout"),
+		"LOD generation preserves all base vertices and triangles")
+	_expect(shipped.get("faces") == generated.get("faces")
+		and shipped.get("kept") == generated.get("kept"),
+		"both routes cut the body alike: generated keeps %s of %s faces, shipped %s of %s" % [
+			generated.get("kept"), generated.get("faces"), shipped.get("kept"),
 			shipped.get("faces")])
 
 
@@ -423,6 +432,7 @@ func _bridge_cut(actor: ReplicatedActor3D) -> Dictionary:
 			result["bridge_faces"] += source.size() / 3
 			result["bridge_kept"] += left_faces
 	result["layout"] = layout.finish().hex_encode()
+	result["lods"] = _mesh_lod_count(original)
 	actor.apply_equipment_visuals({})
 	_expect(is_same(body.mesh, original), "unequip restores the exact %s body" % BRIDGED_RACE)
 	actor.free()

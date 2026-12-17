@@ -1,6 +1,6 @@
 extends SceneTree
 const Stage = preload("res://prototypes/rl_heads/rl_head_stage.gd")
-const Repair = preload("res://src/actors/female_shirt_neckline.gd")
+const Shirts = preload("res://src/actors/fitted_human_wardrobe.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -12,12 +12,12 @@ func check(ok: bool, label: String) -> void:
 		failures += 1
 
 func run() -> void:
-	var model := GlbSceneCache.instantiate(Repair.BODY)
+	var model := GlbSceneCache.instantiate(Shirts.FEMALE)
 	var shirt := model.find_child("wardrobe_shirt", true, false) as MeshInstance3D
 	var body := model.find_child("body", true, false) as MeshInstance3D
 	var source_body := body.mesh
 	var source_skin := shirt.skin
-	Repair.apply(model, Repair.BODY)
+	Shirts.apply(model, Shirts.FEMALE)
 	check(body.mesh == source_body and shirt.skin == source_skin, "canonical body and shirt binds retained")
 	check(shirt.mesh.get_surface_count() == 2, "repaired collar and original fabric both present")
 	var arrays := shirt.mesh.surface_get_arrays(1)
@@ -32,7 +32,10 @@ func run() -> void:
 		var angle := atan2(p.x, p.z + .030)
 		var y := 1.50 + .010 * pow(sin(angle), 2) - .075 * pow(maxf(cos(angle), 0), 4)
 		if absf(p.y-y) < .00001:
-			rim.append(p)
+			# The shirt UV seam duplicates a pair of vertices. Count each
+			# physical point once. Even a tiny positional split is a gap.
+			if not rim.has(p):
+				rim.append(p)
 	check(rim.size() == 192, "complete smooth collar rim")
 	var mirror_error := 0.0
 	for p: Vector3 in rim:

@@ -148,8 +148,9 @@ def group_sources(web, *, include_map_geometry=True):
                        if path.is_file() and path.suffix not in {".uid", ".import", ".md"}
                        and path.relative_to(repository).as_posix() in tracked)
     startup.add(client / "assets/actors/native/equipment/generic_cape.glb")
-    # Renderer-selected repair; the canonical model must remain unchanged.
+    # Renderer-selected shirts retain the canonical body files.
     startup.add(client / "assets/actors/native/races/luminous_female_shirt.glb")
+    startup.add(client / "assets/actors/native/races/luminous_male_shirt.glb")
     for value in actor_asset_literals(client):
         path = client / value[6:]
         if path.is_file() and not path.is_relative_to(client / "assets/actors/native/rl_heads"):

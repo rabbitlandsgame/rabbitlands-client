@@ -217,7 +217,7 @@ func _check_registry(equipment: Dictionary) -> void:
 		if model.get("attach", "") != "socket" or part > 1 or (part == 1 and visual < 160):
 			continue
 		var socket: Dictionary = model.get("socket", {})
-		if model.has("rangedAnimationScene"):
+		if not ReplicatedActor3D.ranged_bow_path_for(model).is_empty():
 			check(not model.has("idleSocket"), key + ": a ranged bow has no idle grip")
 			continue
 		var idle: Dictionary = model.get("idleSocket", {})
@@ -245,9 +245,8 @@ func _check_wrist_pivot(actor: ReplicatedActor3D, carry: SkeletonModifier3D,
 	check(skeleton.get_bone_global_pose(bone).origin.distance_to(before) < 0.001,
 		name + ": closing the grip leaves the arm in its animated position")
 
-## A swing restarted from idle - every fresh strike - has no crossfade, and the
-## weapon is in the fist from its first frame; a swing that does fade in takes
-## the fist over that fade, not over the longer action blend.
+## Fresh strikes and hits keep the pose they blend from. The wrist lowers
+## out of idle over that short fade and the hilt stays in the fist throughout.
 func _check_first_swing(actor: ReplicatedActor3D, carry: SkeletonModifier3D, name: String) -> void:
 	var props := _props(actor)
 	for action: StringName in [&"attack_primary", &"attack_secondary", &"pain"]:
@@ -255,13 +254,16 @@ func _check_first_swing(actor: ReplicatedActor3D, carry: SkeletonModifier3D, nam
 		_step(actor, carry, 0.2)
 		check(is_equal_approx(float(carry.get("_idle_weight")), 1.0), name + ": at ease before " + action)
 		actor.play_action(action, true)
-		check(is_zero_approx(actor.action_crossfade_seconds), name + ": a restarted " + action + " does not fade in")
+		var duration := (0.045 if action == &"pain" else 0.09) / absf(actor.animation_player.speed_scale)
+		check(is_equal_approx(actor.action_crossfade_seconds, duration), name + ": restart crossfade for " + action)
 		_step(actor, carry, 1.0 / 120.0)
-		check(is_zero_approx(float(carry.get("_idle_weight"))),
-			name + ": " + action + " from idle is in the fist on its first frame")
+		check(is_equal_approx(float(carry.get("_idle_weight")), 1.0 - 1.0 / (120.0 * duration)),
+			name + ": " + action + " blends out of idle on its first frame")
 		for prop: Node3D in props:
 			check(prop.transform.is_equal_approx(prop.get_meta(&"fighting_grip")),
 				"%s: %s from idle swings from the fighting grip, not the resting one" % [name, action])
+		_step(actor, carry, duration - 1.0 / 120.0)
+		check(is_zero_approx(float(carry.get("_idle_weight"))), name + ": restart fade completes on time")
 	actor.play_action(&"idle", true)
 	_step(actor, carry, 0.2)
 	actor.play_action(&"attack_primary")

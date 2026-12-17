@@ -1,13 +1,20 @@
 class_name RangerBow3D
 extends Node3D
 ## Shared native prop meshes; string and nocked arrow follow both posed hands.
-const ARROW_PATH := "res://assets/actors/native/equipment/ranger_arrow.glb"
+const ARROW_PATH := "res://assets/actors/native/equipment/quiver_arrow.glb"
 const DEFAULT_BOW := "res://assets/actors/native/equipment/amberwood_longbow.glb"
 const CURRENT_BOWS := [DEFAULT_BOW, "res://assets/actors/native/equipment/sunmane_recurve_bow.glb"]
-# For movement, the native forearm runs along X. The bow's length follows
-# that line through the fist with a 25-degree outward cant for arm clearance;
-# an upright world frame must not bend the wrist sideways out of a sleeve.
-const CARRY_SOCKET_BASIS := Basis(Vector3.BACK, deg_to_rad(65.0))
+static var _arrow_material: StandardMaterial3D
+# Upper string notch in the grip frame (Y, Z), at rest and at each of
+# fit_ranger_bows.py's three draw shapes. The lower notch mirrors Y.
+const AMBERWOOD_NOTCHES: Array[Vector2] = [Vector2(.58, .0973), Vector2(.554359, .149454),
+	Vector2(.485215, .232248), Vector2(.345791, .304351)]
+const SUNMANE_NOTCHES: Array[Vector2] = [Vector2(.58, .0895), Vector2(.551366, .140011),
+	Vector2(.476676, .219576), Vector2(.318993, .285600)]
+# The same bore through the closed left fingers as the off-hand sword (1:160).
+# In the native rest frame +X runs along the forearm, +Z across the palm.
+const CARRY_SOCKET_OFFSET := Vector3(0.0757, -0.05, 0.0)
+const CARRY_SOCKET_BASIS := Basis(Vector3.RIGHT, deg_to_rad(80.0))
 # Actor-space reference: upper limb forward/up, lower limb behind/down,
 # wooden belly in front of the string. Each body's native fist is calibrated
 # to this frame without changing its animated wrist or sleeve fit.
@@ -37,11 +44,10 @@ var _tip_y := 0.68
 var _tip_z := 0.18
 var _path := ""
 var _aim_back := Vector3.ZERO
-var _upper_limbs: Array[Node3D] = []
-var _lower_limbs: Array[Node3D] = []
+var _limbs: MeshInstance3D
+var _notches: Array[Vector2]
 var _local_geometry_valid := false
 var _last_draw_point := Vector3.ZERO
-var _last_flex := 0.0
 var _asset_fit := Transform3D.IDENTITY
 ## The nocked arrow's place as last set (`_brace`): a transform set to the
 ## same value still moves the arrow's instances in the renderer.
@@ -59,11 +65,25 @@ func _init() -> void:
 	_string_node.mesh = _string
 	_string_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_string_node)
-	arrow = GlbSceneCache.instantiate(ARROW_PATH)
+	arrow = instantiate_arrow()
 	if arrow != null:
 		arrow.name = "NockedArrow"
 		add_child(arrow)
 	set_asset(DEFAULT_BOW)
+
+## The loose GLB loader keeps the imported per-corner paint in COLOR_0
+## but leaves vertex albedo off. The nocked and flying instances share
+## one small override, leaving the cached source untouched.
+static func instantiate_arrow() -> Node3D:
+	var result := GlbSceneCache.instantiate(ARROW_PATH)
+	if result != null:
+		var shaft := result.find_child("FletchedArrow", true, false) as MeshInstance3D
+		if shaft != null:
+			if _arrow_material == null:
+				_arrow_material = shaft.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+				_arrow_material.vertex_color_use_as_albedo = true
+			shaft.material_override = _arrow_material
+	return result
 
 func set_asset(path: String) -> void:
 	if path == _path:
@@ -77,27 +97,26 @@ func set_asset(path: String) -> void:
 	bow = instance
 	_path = path
 	# Current imported bows stand on Y and curve in X; the live string curves
-	# in Z. These grip/tip samples refer to the unmodified shipped meshes.
+	# in Z. Centre the actual wood at Y=0, excluding the string behind it.
 	var current := supports_asset(path)
-	var grip_x := 0.01556 if path.contains("sunmane") else 0.02325
+	var grip_x := -0.0315 if path == CURRENT_BOWS[1] else -0.0203
 	_asset_fit = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0, 0, -grip_x)) if current else Transform3D.IDENTITY
-	_tip_y = 0.609 if current else 0.64 if path.contains("sunmane") else 0.68
-	_tip_z = 0.041 if current else 0.16 if path.contains("sunmane") else 0.18
+	_notches = SUNMANE_NOTCHES if path == CURRENT_BOWS[1] else AMBERWOOD_NOTCHES
+	_tip_y = _notches[0].x if current else 0.68
+	_tip_z = _notches[0].y if current else 0.18
 	add_child(bow)
 	bow.transform = (IDLE_FIT_TRANSFORM if _idle_fit_enabled else Transform3D.IDENTITY) * _asset_fit
 	var rest_string := bow.find_child("RestString", true, false) as Node3D
 	if rest_string != null:
 		rest_string.hide()
-	_upper_limbs.clear()
-	_lower_limbs.clear()
-	for limb: Node in bow.get_children():
-		if not limb is Node3D:
-			continue
-		if String(limb.name).begins_with("Upper"):
-			_upper_limbs.append(limb as Node3D)
-		elif String(limb.name).begins_with("Lower"):
-			_lower_limbs.append(limb as Node3D)
+	_limbs = null
+	for child: Node in bow.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if current and mesh.get_blend_shape_count() == 3 and mesh.find_blend_shape_by_name(&"Draw_1") == 0:
+			_limbs = mesh
+			break
 	_local_geometry_valid = false
+	_arrow_placed = false
 
 func set_idle_fit(enabled: bool) -> void:
 	if enabled == _idle_fit_enabled:
@@ -135,22 +154,44 @@ func pose(grip: Vector3, draw_hand: Vector3, up: Vector3, forward: Vector3,
 ## with no arrow nocked. What `pose` does when not drawing or releasing, less
 ## the aiming frame the carry replaces.
 func carry(grip: Transform3D, size: float, arrow_size := 1.0) -> void:
+	_aim_back = Vector3.ZERO
 	global_transform = Transform3D(grip.basis.orthonormalized().scaled(Vector3.ONE * size),
 		grip.origin)
 	_brace(Vector3(0, 0, _tip_z), false, size, arrow_size)
 
+func brace_height() -> float:
+	return _tip_z
+
+## Rest on the shelf above the fingers, on the drawing side of the
+## handle. The Sunmane recurve has a much broader metal guard.
+func arrow_rest() -> Vector3:
+	return Vector3(.056, .058, 0) if _path == CURRENT_BOWS[1] else Vector3(.027, .058, 0)
+
+## Intersect the moving notch with a circle about the draw hand. This keeps
+## each half-string at its braced length even between the authored shapes.
+func _bend(depth: float) -> Vector2:
+	if _limbs == null:
+		return Vector2(_tip_y, _tip_z)
+	var index := 0 if depth <= .32 else (1 if depth <= .55 else 2)
+	var start := _notches[index]
+	var step := _notches[index + 1] - start
+	var to_hand := Vector2(0.0, clampf(depth, _tip_z, .77)) - start
+	var along := step.dot(to_hand)
+	var excess := to_hand.length_squared() - _tip_y * _tip_y
+	var root := sqrt(maxf(0.0, along * along - step.length_squared() * excess))
+	var fraction := clampf(excess / (along + root), 0.0, 1.0)
+	for i: int in 3:
+		var weight := fraction if i == index else (1.0 - fraction if i == index - 1 else 0.0)
+		_limbs.set_blend_shape_value(i, weight)
+	return start + step * fraction
+
 ## Bends the limbs and strings the bow to `draw_point`, and nocks the arrow
 ## there while drawing.
 func _brace(draw_point: Vector3, is_drawing: bool, size: float, arrow_size: float) -> void:
-	var flex := clampf((draw_point.z-_tip_z)*0.18, -0.025, 0.11)
-	if _upper_limbs.is_empty() and _lower_limbs.is_empty(): flex = 0.0
-	if not _local_geometry_valid or draw_point != _last_draw_point or flex != _last_flex:
-		for limb: Node3D in _upper_limbs:
-			limb.rotation.x = flex
-		for limb: Node3D in _lower_limbs:
-			limb.rotation.x = -flex
-		var upper_tip := Basis(Vector3.RIGHT, flex) * Vector3(0, _tip_y, _tip_z)
-		var lower_tip := Basis(Vector3.RIGHT, -flex) * Vector3(0, -_tip_y, _tip_z)
+	if not _local_geometry_valid or draw_point != _last_draw_point:
+		var tip := _bend(draw_point.z)
+		var upper_tip := Vector3(0, tip.x, tip.y)
+		var lower_tip := Vector3(0, -tip.x, tip.y)
 		_string.clear_surfaces()
 		_string.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _string_material)
 		CombatEffectMesh.line(_string, upper_tip, draw_point,
@@ -159,21 +200,20 @@ func _brace(draw_point: Vector3, is_drawing: bool, size: float, arrow_size: floa
 			0.0035, Color(0.82, 0.77, 0.58), Vector3.RIGHT)
 		_string.surface_end()
 		_last_draw_point = draw_point
-		_last_flex = flex
 		_local_geometry_valid = true
 	if arrow != null:
+		arrow.visible = is_drawing
+		if not is_drawing:
+			return
 		# Shared animation positions preserve draw length across race proportions.
 		# Fit the bow to stature, and the arrow to the animated skeleton's units.
 		var arrow_scale := Vector3.ONE * arrow_size / maxf(size, 0.01)
-		arrow.visible = is_drawing
 		if not _arrow_placed or arrow_scale != _arrow_scale or draw_point != _arrow_point:
-			arrow.scale = arrow_scale
-			arrow.position = draw_point
-			# Nock stays at the fingers; the broadhead extends beyond the arrow rest.
-			arrow.rotation = Vector3.ZERO
+			var direction := (arrow_rest() - draw_point).normalized()
+			arrow.transform = Transform3D(Basis.looking_at(direction, Vector3.UP).scaled(arrow_scale), draw_point)
 			_arrow_placed = true
 			_arrow_scale = arrow_scale
 			_arrow_point = draw_point
 
 func nock_position() -> Vector3:
-	return arrow.global_position if arrow != null else global_transform * _last_draw_point
+	return global_transform * _last_draw_point

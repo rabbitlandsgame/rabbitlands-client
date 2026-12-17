@@ -10,7 +10,9 @@ uniform float roughness_value : hint_range(0.0, 1.0) = 0.4;
 uniform float specular_value : hint_range(0.0, 1.0) = 0.4;
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	// The inside of the mouth receives less sky and key light. Without
+	// this occlusion the teeth clip to pure white as the lips part.
+	ALBEDO = COLOR.rgb * vec3(0.66, 0.63, 0.60);
 	ROUGHNESS = roughness_value;
 	SPECULAR = specular_value;
 }

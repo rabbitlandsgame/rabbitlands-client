@@ -75,7 +75,10 @@ func run() -> void:
 		var base: Array[Quaternion] = []
 		for bone: int in rig.get_bone_count():
 			var path := NodePath(str(guard.track_get_path(0)).get_slice(":", 0) + ":" + rig.get_bone_name(bone))
-			base.append(guard.rotation_track_interpolate(guard.find_track(path, Animation.TYPE_ROTATION_3D), 0.0))
+			var channel := guard.find_track(path, Animation.TYPE_ROTATION_3D)
+			# Cape chains are driven by the cloth modifier, outside the clip.
+			base.append(guard.rotation_track_interpolate(channel, 0.0) if channel >= 0
+				else rig.get_bone_rest(bone).basis.get_rotation_quaternion())
 		for side: String in ["r", "l"]:
 			for name: StringName in CUTS.normal_clips(side):
 				var clip := result.get_animation(name)

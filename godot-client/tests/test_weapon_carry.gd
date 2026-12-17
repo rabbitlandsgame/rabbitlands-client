@@ -103,10 +103,13 @@ func run() -> void:
 				before.append(skeleton.get_bone_global_pose(bone))
 				before_local.append(skeleton.get_bone_pose(bone))
 			carry.call("_process_modification_with_delta", 1.0)
+			var gripping := action == &"idle" or (action == &"attack_primary" and HumanLocomotionPolish.supports(model))
 			for bone: int in skeleton.get_bone_count():
-				if action == &"idle" and expected_fingers.has(bone):
+				if gripping and expected_fingers.has(bone):
 					check(skeleton.get_bone_pose_rotation(bone).angle_to(expected_fingers[bone]) < 0.01,
-						"%s idle closes %s into the combat fist" % [option.model, skeleton.get_bone_name(bone)])
+						"%s %s closes %s around its hilt" % [option.model, action, skeleton.get_bone_name(bone)])
+					check(skeleton.get_bone_pose_position(bone).is_equal_approx(before_local[bone].origin),
+						"closing a grip retains the joint length")
 					continue
 				var bone_name := skeleton.get_bone_name(bone)
 				if action == &"idle" and bone_name in ["hand_r", "hand_l"]:
@@ -124,9 +127,9 @@ func run() -> void:
 						finger_leaf = true
 						break
 					ancestor = skeleton.get_bone_parent(ancestor)
-				if action == &"idle" and finger_leaf:
+				if gripping and finger_leaf:
 					check(before_local[bone].is_equal_approx(skeleton.get_bone_pose(bone)),
-						"%s idle retains the local pose of the fingertip leaf" % option.model)
+						"%s %s retains the local pose of the fingertip leaf" % [option.model, action])
 					continue
 				check(before[bone].is_equal_approx(skeleton.get_bone_global_pose(bone)),
 					"non-travel pose is unchanged: %s %s" % [option.model, action])

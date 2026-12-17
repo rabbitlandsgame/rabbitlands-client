@@ -204,7 +204,7 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 		arrays[Mesh.ARRAY_INDEX] = kept
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays,
 			blend_arrays, lods,
-			original.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+			MeshRestCoordinates.surface_flags(original.surface_get_format(surface)))
 		result.surface_set_material(surface, original.surface_get_material(surface))
 	return result
 

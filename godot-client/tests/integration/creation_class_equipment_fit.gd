@@ -56,8 +56,8 @@ func run() -> void:
 	expect(CreationArchetypes.count() == 4, "four creation classes are fitted")
 	expect(CreationArchetypes.loadout_at(0) == {0: 114, 1: 106, 2: 147, 3: 134, 4: 220, 5: 209, 6: 249},
 		"Vanguard previews the whole militia set")
-	expect(CreationArchetypes.loadout_at(1) == {0: 164, 2: 148, 3: 159, 4: 230, 5: 225, 6: 226, 8: 1},
-		"Ranger previews hood, vest, breeches and fieldboots")
+	expect(CreationArchetypes.loadout_at(1) == {0: 164, 2: 148, 3: 158, 4: 228, 5: 225, 6: 233, 8: 1},
+		"Ranger previews the feathered cap, vest, Fangbelt Breeches and Furcuff Boots")
 	expect(CreationArchetypes.loadout_at(2) == {0: 142, 2: 146, 3: 115, 4: 185, 5: 222, 6: 198},
 		"Arcanist previews the whole Acolyte set")
 	expect(CreationArchetypes.loadout_at(3) == {0: 163, 2: 142, 3: 122, 4: 176, 5: 189, 6: 205},
@@ -87,6 +87,12 @@ func run() -> void:
 			continue
 		actor.set_process(false)
 		actor.set_physics_process(false)
+		await process_frame
+		# Remember the actual player meshes with the head and body fit
+		# applied, before the first outfit covers any of them.
+		var originals := {}
+		for mesh: MeshInstance3D in actor.get_node("NativeModel").find_children("*", "MeshInstance3D", true, false):
+			originals[mesh] = mesh.mesh
 		for class_index: int in range(CreationArchetypes.count()):
 			var entry := CreationArchetypes.at(class_index)
 			var label := "%s %s" % [slug, str(entry.get("label", "class"))]
@@ -123,7 +129,7 @@ func run() -> void:
 		await process_frame
 		expect(actor._equipment_nodes.is_empty(),
 			slug + " unequip removes every class equipment node")
-		_check_native_body_restored(actor, slug)
+		_check_native_body_restored(actor, slug, originals)
 		actor.queue_free()
 		await process_frame
 	NativeAnimationImporter.clear()
@@ -206,9 +212,17 @@ func _check_skin_contract(actor: ReplicatedActor3D, label: String,
 				continue
 			skinned += 1
 			var skin := mesh_node.skin
+			# The collar skin borrows the body skin, whose raw glTF import
+			# addresses joints by index. Rebound garments require names.
+			var collar := mesh_node.has_meta("neck_source")
+			if collar:
+				var body := actor.get_node("NativeModel").find_child("body", true, false) as MeshInstance3D
+				expect(body != null and skin == body.skin, label + " retains the collar's original skin")
 			for bind: int in range(skin.get_bind_count()):
-				expect(skeleton.find_bone(skin.get_bind_name(bind)) >= 0,
-					label + " retains every named equipment bind")
+				var name := skin.get_bind_name(bind)
+				var bone := skin.get_bind_bone(bind) if collar and name.is_empty() else skeleton.find_bone(name)
+				expect(bone >= 0 and bone < skeleton.get_bone_count(),
+					label + " resolves every equipment bind on " + str(mesh_node.name))
 	var expected_minimum := 4 if loadout.has(4) or loadout.has(6) else (
 		1 if loadout.has(2) else 0)
 	expect(skinned >= expected_minimum,
@@ -289,7 +303,7 @@ func _check_fitted_backings(actor: ReplicatedActor3D, label: String,
 			label + " keeps at least one native body surface covered")
 
 
-func _check_native_body_restored(actor: ReplicatedActor3D, label: String) -> void:
+func _check_native_body_restored(actor: ReplicatedActor3D, label: String, originals: Dictionary) -> void:
 	var native_model := actor.get_node_or_null("NativeModel") as Node3D
 	var restored := 0
 	for mesh_value: Node in native_model.find_children("*", "MeshInstance3D", true, false):
@@ -303,9 +317,22 @@ func _check_native_body_restored(actor: ReplicatedActor3D, label: String) -> voi
 		if not mesh_node.has_meta("uncovered_body_mesh"):
 			continue
 		restored += 1
-		expect(mesh_node.mesh == (mesh_node.get_meta("uncovered_body_mesh") as Mesh),
-			label + " restores the exact native body mesh after unequip")
+		expect(originals.has(mesh_node) and _same_surface(originals[mesh_node], mesh_node.mesh),
+			label + " restores the exact " + str(mesh_node.name) + " mesh after unequip")
 	expect(restored > 0, label + " exercised body-cover restoration")
+
+
+func _same_surface(before: Mesh, after: Mesh) -> bool:
+	if before == after:
+		return true
+	# The bounded Human fit cache can evict the preview while cycling
+	# through all four kits. A rebuilt mesh must still be byte identical.
+	if before.get_surface_count() != after.get_surface_count():
+		return false
+	for index: int in before.get_surface_count():
+		if var_to_bytes(before.surface_get_arrays(index)) != var_to_bytes(after.surface_get_arrays(index)):
+			return false
+	return true
 
 
 func _check_hand_socket(actor: ReplicatedActor3D, label: String,

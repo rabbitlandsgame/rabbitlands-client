@@ -26,23 +26,26 @@ static func add(arrays: Array) -> void:
 static func with_rest(format: int) -> int:
 	return surface_flags(format) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 
-static func for_material(source: Mesh, material_name: String) -> Mesh:
-	assert(source is ArrayMesh, "Rest coordinates require a packed ArrayMesh")
-	# ArrayMesh's serialized surfaces retain its already-packed vertex, skin,
-	# index and morph buffers. Rebuilding every primitive from decoded arrays
-	# would needlessly quantize face/eye normals and generated tangents again.
-	var surfaces: Array = source.get("_surfaces")
-	assert(surfaces.size() == source.get_surface_count())
+## Preserve mesh-level settings when copying serialized surfaces with a
+## changed attribute buffer. Positions, normals, tangents and morphs stay
+## packed exactly as imported.
+static func copy_layout(source: ArrayMesh) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	result.resource_name = source.resource_name
-	result.custom_aabb = (source as ArrayMesh).custom_aabb
-	result.shadow_mesh = (source as ArrayMesh).shadow_mesh
+	result.custom_aabb = source.custom_aabb
+	result.shadow_mesh = source.shadow_mesh
 	for shape: int in source.get_blend_shape_count():
 		result.add_blend_shape(source.get_blend_shape_name(shape))
-	if source is ArrayMesh:
-		result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode
+	result.blend_shape_mode = source.blend_shape_mode
 	for key: StringName in source.get_meta_list():
 		result.set_meta(key, source.get_meta(key))
+	return result
+
+static func for_material(source: Mesh, material_name: String) -> Mesh:
+	assert(source is ArrayMesh, "Rest coordinates require a packed ArrayMesh")
+	var surfaces: Array = source.get("_surfaces")
+	assert(surfaces.size() == source.get_surface_count())
+	var result := copy_layout(source as ArrayMesh)
 	for surface: int in surfaces.size():
 		var material := source.surface_get_material(surface)
 		if material == null or material.resource_name != material_name:

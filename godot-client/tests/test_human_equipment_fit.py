@@ -1,0 +1,342 @@
+"""Geometry contracts for the current Human wardrobe, armor and bow limbs."""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+CLIENT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CLIENT.parent / "eloria-assets" / "tools"))
+import equipment_authoring as ea
+from fit_acolyte_pendant import JEWEL
+
+
+NATIVE = CLIENT / "assets/actors/native"
+ITEMS = json.loads((CLIENT / "data/actors/equipment.json").read_text(encoding="utf-8"))["models"]
+
+
+def surface(doc, blob, part):
+    arrays = {k: ea.accessor_array(doc, blob, i) for k, i in part["attributes"].items()}
+    faces = ea.accessor_array(doc, blob, part["indices"]).reshape(-1, 3)
+    n = len(arrays["POSITION"])
+    assert faces.max() < n and all(len(v) == n and np.isfinite(v).all() for v in arrays.values())
+    np.testing.assert_allclose(np.linalg.norm(arrays["NORMAL"], axis=1), 1, atol=2e-5)
+    return arrays, faces
+
+
+def headpiece(sex, item):
+    config = ITEMS[f"3:{item}"]["variants"][f"canonical_human_{sex}"]
+    doc, binary = ea.read_glb(CLIENT / config["scene"].removeprefix("res://"))
+    attrs, faces = surface(doc, binary, doc["meshes"][0]["primitives"][0])
+    assert config["socket"]["bone"] == "Head" and not any(config["socket"]["rotationDegrees"])
+    return attrs["POSITION"] + config["socket"]["offset"], faces
+
+
+# Identity and expression offsets are sparse. The underlying accessor alone
+# is usually an array of zeroes. Read just the float VEC3 morph payloads.
+def morph(doc, blob, index):
+    delta = ea.accessor_array(doc, blob, index).copy()
+    layer = doc["accessors"][index].get("sparse")
+    if layer:
+
+        def rows(reader, dtype, width):
+            view = doc["bufferViews"][reader["bufferView"]]
+            off = view.get("byteOffset", 0) + reader.get("byteOffset", 0)
+            return np.frombuffer(blob, dtype=dtype, count=layer["count"] * width, offset=off)
+
+        ids = layer["indices"]
+        dtype = {5121: "u1", 5123: "<u2", 5125: "<u4"}[ids["componentType"]]
+        delta[rows(ids, dtype, 1)] = rows(layer["values"], "<f4", 3).reshape(-1, 3)
+    return delta
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_pendant_clearance_including_expression_and_identity_extremes(sex):
+    body = ea.load_rig(NATIVE / "races" / f"luminous_{sex}.glb", ("body",))
+    origin = body.rest["Head"][:3, 3]
+    doc, binary = ea.read_glb(NATIVE / "rl_heads" / f"rl_head_{sex}.glb")
+    part = doc["meshes"][0]["primitives"][0]
+    attrs, faces = surface(doc, binary, part)
+    targets = np.stack([morph(doc, binary, t["POSITION"]) for t in part["targets"]])
+    assert len(targets) >= 75 and np.max(targets[:, :, 2]) > 0.002
+    # Giving every positive offset full weight at once overestimates how
+    # far up and forward any point on a customised face can move.
+    high = attrs["POSITION"] - origin + targets.clip(min=0).sum(axis=0)
+    hood, triangles = headpiece(sex, 115)
+    crystal = hood[triangles[np.isin(triangles, JEWEL).all(axis=1)]]
+    assert len(crystal) > 0 and 0.025 < np.ptp(crystal[:, :, 1]) < 0.027
+    # A separating plane between each pair of triangles proves a gap.
+    # Use only upward/forward normals so the conservative bound applies.
+    axes = np.array([[0, t, 1] for t in (0, 0.3, 0.5, 0.8, 1, 1.5, 2)] + [[0, 1, 0]])
+    axes /= np.linalg.norm(axes, axis=1)[:, None]
+    near = (crystal @ axes.T).min(axis=1)
+    for points, indices in [(high, faces), (body.positions - origin, body.faces)]:
+        far = (points @ axes.T)[indices].max(axis=1)
+        assert (near[None] - far[:, None]).max(axis=2).min() > 0.010
+
+
+def depths(vertices, faces, x, y):
+    """All intersections of the +Z line through x,y with this surface."""
+    a, b, c = vertices[faces].transpose(1, 0, 2)
+    basis = np.stack([b[:, :2] - a[:, :2], c[:, :2] - a[:, :2]], axis=2)
+    valid = np.abs(np.linalg.det(basis)) > 1e-12
+    a, b, c = a[valid], b[valid], c[valid]
+    u, v = np.linalg.solve(basis[valid], ([x, y] - a[:, :2])[:, :, None])[:, :, 0].T
+    hit = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1.000001)
+    return (a[:, 2] * (1 - u - v) + b[:, 2] * u + c[:, 2] * v)[hit]
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_headwear_clearance_and_sight_lines(sex):
+    head, blob = ea.read_glb(NATIVE / "rl_heads" / f"rl_head_{sex}.glb")
+    body = ea.load_rig(NATIVE / "races" / f"luminous_{sex}.glb", ("body",))
+    surfaces = {head["materials"][p["material"]]["name"]: p for p in head["meshes"][0]["primitives"]}
+
+    def positions(name):
+        return (
+            ea.accessor_array(head, blob, surfaces[name]["attributes"]["POSITION"])
+            - body.rest["Head"][:3, 3]
+        )
+
+    eyes = positions("rl_eye")
+    skin = np.vstack([positions("rl_skin"), body.positions - body.rest["Head"][:3, 3]])
+    skin = skin[(skin[:, 1] > 0.0) & (skin[:, 1] < 0.12) & (abs(skin[:, 0]) < 0.13)]
+    nose = skin[np.argmax(skin[:, 2])]
+    for item in (113, 127, 131, 137, 141, 142, 143, 144, 148):
+        points, faces = headpiece(sex, item)
+        for sign in (-1, 1):
+            eye = eyes[eyes[:, 0] * sign > 0]
+            x, y, z = (eye.max(axis=0) + eye.min(axis=0)) * 0.5
+            for offset in (-0.003, 0, 0.003):
+                assert not np.any(depths(points, faces, x, y + offset) > z), (item, sex, sign)
+            ear = skin[np.argmax(sign * skin[:, 0])]
+            shell = depths(points[:, [2, 1, 0]], faces, ear[2], ear[1]) * sign
+            assert len(shell) > 0 and shell.max() > sign * ear[0] + 0.002, (item, sex, sign)
+        if item in (141, 142, 143, 148):
+            guard = depths(points, faces, *nose[:2])
+            assert guard.max() > nose[2] + 0.005, (item, sex)
+        if item == 144:
+            # Unreferenced collar vertices leave only rivets around the neck.
+            assert len(np.unique(faces)) == len(points)
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_shirt_binding_and_motion_seams(sex):
+    doc, b = ea.read_glb(NATIVE / "races" / f"luminous_{sex}_shirt.glb")
+    body, src = ea.read_glb(NATIVE / "races" / f"luminous_{sex}.glb")
+
+    def bones(d):
+        return [d["nodes"][i]["name"] for i in d["skins"][0]["joints"]]
+
+    assert len(bones(doc)) == 77 and bones(doc) == bones(body)
+    np.testing.assert_array_equal(
+        ea.accessor_array(doc, b, doc["skins"][0]["inverseBindMatrices"]),
+        ea.accessor_array(body, src, body["skins"][0]["inverseBindMatrices"]),
+    )
+    meshes = {m["name"]: m for m in doc["meshes"]}
+    assert set(meshes) == {
+        f"wardrobe_{name}" for name in ("shirt", "pants", "boots", "belt", "tuck", "long_tuck", "shoes")
+    }
+    positions, weights = [], []
+    waist = {}
+    for name, mesh in meshes.items():
+        for part in mesh["primitives"]:
+            a, f = surface(doc, b, part)
+            assert "TEXCOORD_1" in a and np.all((a["TEXCOORD_0"] >= 0) & (a["TEXCOORD_0"] <= 1))
+            v = a["POSITION"]
+            assert len(np.unique(f)) == len(v)
+            np.testing.assert_allclose(a["WEIGHTS_0"].sum(axis=1), 1, atol=1e-6)
+            influences = np.zeros((len(v), 77))
+            np.add.at(influences, (np.arange(len(v))[:, None], a["JOINTS_0"]), a["WEIGHTS_0"])
+            positions.append(v)
+            weights.append(influences)
+            y = v[:, 1]
+            if name in ("wardrobe_shirt", "wardrobe_pants", "wardrobe_belt"):
+                waist.setdefault(name, set()).update(map(tuple, v[(y > 1.04) & (y < 1.13)]))
+            if name == "wardrobe_shirt" and len(v) > 1000:
+                # The embroidered cuffs end before the first thumb joint.
+                reach = 0.718 if sex == "male" else 0.752
+                for sign in (-1, 1):
+                    assert (sign * v[:, 0]).max() == pytest.approx(reach, abs=0.001)
+            if name == "wardrobe_tuck":
+                assert 0.94 < y.min() < 0.96
+            if name == "wardrobe_long_tuck":
+                assert 0.86 < y.min() < 0.88
+                assert 1.07 < y.max() < 1.11
+            if name == "wardrobe_boots":
+                assert y.max() == pytest.approx(0.365 if sex == "male" else 0.384)
+            if name == "wardrobe_shoes":
+                assert y.max() == pytest.approx(0.219)
+            if name == "wardrobe_pants":
+                assert mesh["extras"]["targetNames"] == ["Close_Cuff", "High_Greaves"]
+                assert len(part["targets"]) == 2 and mesh["weights"] == [0, 0]
+                for target in part["targets"]:
+                    delta = ea.accessor_array(doc, b, target["POSITION"])
+                    assert np.all(delta[y > 0.46] == 0.0) and np.linalg.norm(delta, axis=1).max() < 0.035
+                    n = a["NORMAL"] + ea.accessor_array(doc, b, target["NORMAL"])
+                    np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1, atol=2e-5)
+                    _check_calves(v + delta, f)
+                _check_calves(v, f)
+    # Both sides of every seam, across garment slots as well as UV charts,
+    # must deform identically even if influences are packed in a different order.
+    _, first, inverse = np.unique(np.vstack(positions), axis=0, return_index=True, return_inverse=True)
+    influences = np.vstack(weights)
+    np.testing.assert_allclose(influences, influences[first[inverse.ravel()]], atol=1e-5)
+    # Both edges of the 54 mm strap meet the surrounding cloth, including
+    # at the back where the waistband rises. Check all the way around.
+    middle, rise = (1.08, 0.017) if sex == "male" else (1.073, 0.009)
+    for piece, offset in [("wardrobe_shirt", 0.027), ("wardrobe_pants", -0.027)]:
+        x, y, z = np.array(list(waist["wardrobe_belt"] & waist[piece])).T
+        phi = np.arctan2(0.78 * x, z + 0.012)
+        assert np.diff(np.r_[np.sort(phi), phi.min() + 2 * np.pi]).max() < 0.35
+        np.testing.assert_allclose(y, middle + rise * (0.5 - 0.5 * np.cos(phi)) + offset, atol=0.0003)
+
+
+def _check_calves(v, f):
+    # A boot-only swap once left empty space from the knees to the shoes.
+    # Each calf must be a continuous cylinder with no open edges above the ankle.
+    points, inv = np.unique(v, axis=0, return_inverse=True)
+    edges = inv[f][:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    edges, counts = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+    mid_y = points[edges][:, :, 1].mean(1)
+    assert np.all(counts[(mid_y > 0.095) & (mid_y < 0.4191)] == 2)
+    for sign in [-1, 1]:
+        assert points[points[:, 0] * sign > 0, 1].min() == pytest.approx(0.094)
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_legguard_clasps_and_backing(sex):
+    # The original shell order is part of the UV repair. Restored triangles
+    # are appended to it, in item order from Phoenix through Lion.
+    if sex == "male":
+        shells = [1023, 1039, 1021, 968, 964, 1088, 1096, 975]
+        clasps = [6, 6, 10, 8, 6, 3, 13, 15]
+    else:
+        shells = [1022, 1042, 1026, 968, 969, 1090, 1097, 975]
+        clasps = [6, 5, 6, 8, 4, 1, 12, 15]
+    for item, (size, added) in enumerate(zip(shells, clasps), start=195):
+        variant = ITEMS[f"4:{item}"]["variants"][f"canonical_human_{sex}"]
+        doc, blob = ea.read_glb(CLIENT / variant["scene"].removeprefix("res://"))
+        bones = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]]
+        assert len(bones) == 77
+        assert [m["name"] for m in doc["meshes"][1:]] == [
+            "ReconstructedInseams",
+            "GeneratedLegBacking",
+            "GeneratedLegBackingWithBoots",
+        ]
+        for i, mesh in enumerate(doc["meshes"]):
+            part = mesh["primitives"][0]
+            a = {k: ea.accessor_array(doc, blob, index) for k, index in part["attributes"].items()}
+            faces = ea.accessor_array(doc, blob, part["indices"]).reshape(-1, 3)
+            assert len(np.unique(np.sort(faces, axis=1), axis=0)) == len(faces)
+            used = np.unique(faces)
+            assert used.max() < len(a["POSITION"]) and all(np.isfinite(v).all() for v in a.values())
+            np.testing.assert_allclose(np.linalg.norm(a["NORMAL"][used], axis=1), 1, atol=2e-5)
+            assert a["JOINTS_0"].max() < len(bones) and a["WEIGHTS_0"].min() >= 0
+            np.testing.assert_allclose(a["WEIGHTS_0"].sum(axis=1), 1, atol=1e-6)
+            if i:
+                continue
+            restored = faces[size:]
+            fastening = sex == "male" and item == 198
+            assert len(restored) == added + (2 if fastening else 0)
+            points = a["POSITION"][restored]
+            assert points[:, :, 1].min() > 0.770
+            assert np.linalg.norm(points - np.roll(points, 1, axis=1), axis=2).max() < 0.125
+            uv = a["TEXCOORD_0"][restored]
+            assert uv.min() >= 0 and uv.max() <= 1
+            assert np.abs(np.linalg.det(np.diff(uv, axis=1))).min() > 1e-8
+            rigid = np.unique(restored[:added])
+            assert np.all(a["JOINTS_0"][rigid, 0] == bones.index("pelvis"))
+            assert np.all(a["WEIGHTS_0"][rigid, 0] == 1)
+            if fastening:
+                # The strap on one side can flex, but it must not span both legs.
+                strap = np.unique(restored[added:])
+                assert len(strap) == 4 and np.ptp(a["POSITION"][strap, 0]) < 0.125
+                assert np.all(a["JOINTS_0"][strap, 0] == bones.index("pelvis"))
+                assert np.all(a["WEIGHTS_0"][strap, 0] > 0.60)
+
+
+def test_quiver_arrow_keeps_the_imported_islands_and_flight_origin(tmp_path):
+    import fit_quiver_arrow
+
+    source = NATIVE / "equipment" / "quiver_arrow.glb"
+    rebuilt = tmp_path / source.name
+    fit_quiver_arrow.fit(rebuilt)
+    doc, blob = ea.read_glb(source)
+    a, faces = surface(doc, blob, doc["meshes"][0]["primitives"][0])
+    candidate, data = ea.read_glb(rebuilt)
+    b, triangles = surface(candidate, data, candidate["meshes"][0]["primitives"][0])
+    np.testing.assert_array_equal(triangles, faces)
+    for key in ("POSITION", "NORMAL", "TEXCOORD_0"):
+        np.testing.assert_allclose(a[key], b[key], atol=1e-5)
+    # Vertex color retains the wood, feather and steel, without requiring
+    # the quiver and spear textures on every client that draws a missile.
+    assert not doc.get("images") and not doc.get("skins")
+    assert a["COLOR_0"].min() >= 0 and a["COLOR_0"].max() <= 1
+    shaft, feather, point = np.split(a["POSITION"], [127, 253])
+    assert len(point) == 263
+    assert np.all(faces[:94] < 127) and np.all((faces[94:181] >= 127) & (faces[94:181] < 253))
+    assert len(faces) == 441 and np.all(faces[181:] >= 253)
+    assert shaft[:, 2].max() == pytest.approx(0.0, abs=1e-6)
+    assert feather[:, 2].max() < -0.065 and np.ptp(feather[:, 1]) > 0.038
+    assert 0.010 < point[:, 2].max() - shaft[:, 2].min() < 0.014
+    assert point[:, 2].min() == pytest.approx(-0.84034, abs=1e-5)
+    assert np.median(a["COLOR_0"][:127]) < np.median(a["COLOR_0"][127:253])
+
+
+def test_catalog_covers_current_wardrobe_and_equipped_bows():
+    catalog = json.loads((CLIENT / "data/actors/native_asset_catalog.json").read_text(encoding="utf-8"))
+    validation = catalog["validation"]
+    assert validation["files"] == len(validation["results"])
+    for path in (NATIVE / "races").glob("luminous_*_shirt.glb"):
+        doc, _ = ea.read_glb(path)
+        row = validation["results"][path.relative_to(CLIENT.parent).as_posix()]
+        assert row["meshes"] == len(doc["meshes"]) and row["skins"] == 1
+    for item in (164, 165):
+        path = CLIENT / ITEMS[f"0:{item}"]["scene"].removeprefix("res://")
+        row = catalog["equipment"][path.stem]
+        assert row["part"] == 0 and row["visual"] == item
+        assert row["path"] == path.relative_to(CLIENT.parent).as_posix()
+        assert row["bytes"] == path.stat().st_size
+        assert validation["results"][row["path"]]["meshes"] == 2
+
+
+@pytest.mark.parametrize(
+    "name,grip,tips",
+    [
+        (
+            "amberwood_longbow",
+            -0.0203,
+            [(0.58, 0.0973), (0.554359, 0.149454), (0.485215, 0.232248), (0.345791, 0.304351)],
+        ),
+        (
+            "sunmane_recurve_bow",
+            -0.0315,
+            [(0.58, 0.0895), (0.551366, 0.140011), (0.476676, 0.219576), (0.318993, 0.285600)],
+        ),
+    ],
+)
+def test_draw_keeps_a_rigid_grip_and_both_notches_inside_the_wood(name, grip, tips):
+    doc, binary = ea.read_glb(NATIVE / "equipment" / (name + ".glb"))
+    limbs, rest = doc["meshes"]
+    assert rest["name"] == "RestString" and limbs["extras"]["targetNames"] == ["Draw_1", "Draw_2", "Draw_3"]
+    p = limbs["primitives"][0]
+    a, faces = surface(doc, binary, p)
+    v = a["POSITION"]
+    centre = np.abs(v[:, 1]) < 0.08
+    assert centre.sum() > 100
+    poses = [v]
+    for target in p["targets"]:
+        pos = v + ea.accessor_array(doc, binary, target["POSITION"])
+        np.testing.assert_array_equal(pos[centre], v[centre])
+        normals = a["NORMAL"] + ea.accessor_array(doc, binary, target["NORMAL"])
+        np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=2e-5)
+        assert np.ptp(pos[:, 1]) < np.ptp(poses[-1][:, 1])
+        poses.append(pos)
+    for points, (y, back), depth in zip(poses, tips, [tips[0][1], 0.32, 0.55, 0.77]):
+        assert abs(np.hypot(y, back - depth) - 0.58) < 1.0e-6
+        for sign in (-1, 1):
+            z = depths(points, faces, grip + back, sign * y)
+            assert z.min() < 0 < z.max()

@@ -35,7 +35,7 @@ const PACK_FIT := preload("res://src/actors/pack_fit.gd")
 const CapeApprovedData := preload("res://src/actors/cape_approved_data.gd")
 const GLB_MESH_EXTRAS := preload("res://src/actors/glb_mesh_extras.gd")
 const WARDROBE_SHIRT_FIT := preload("res://src/actors/wardrobe_shirt_fit.gd")
-const FEMALE_SHIRT_NECKLINE := preload("res://src/actors/female_shirt_neckline.gd")
+const HUMAN_WARDROBE := preload("res://src/actors/fitted_human_wardrobe.gd")
 const QUIVER_STRAP_FIT := preload("res://src/actors/quiver_strap_fit.gd")
 const CHARACTER_PROPORTIONS := preload("res://src/actors/character_proportions.gd")
 const PORTRAIT_GROOM := preload("res://src/actors/portrait_groom.gd")
@@ -284,7 +284,7 @@ const COVERED_SHIRT := Color8(56, 47, 40)
 ## The wardrobe surfaces torso armour is worn over.  Pants and boots are not
 ## here: their own slots cover them, and a cuirass has no business darkening a
 ## character's legs.
-const SHIRT_SURFACES := ["wardrobe_shirt", "wardrobe_shirt_trim"]
+const SHIRT_SURFACES := ["wardrobe_shirt", "wardrobe_shirt_trim", "wardrobe_tuck"]
 
 ## Race features ride on mesh nodes of their own, appended to the race body:
 ## `race_feature_head` (Votary horns, Stoneborn crown, Glasswarden crystals)
@@ -624,7 +624,7 @@ static func clear_wardrobe_texture_cache() -> void:
 	_wardrobe_texture_cache.clear()
 	_wardrobe_texture_keys.clear()
 	NecklineSkin.clear()
-	FEMALE_SHIRT_NECKLINE.clear()
+	HUMAN_WARDROBE.clear()
 	CHARACTER_PROPORTIONS.clear()
 	PORTRAIT_GROOM.clear()
 	STUBBLE_APPEARANCE.clear()
@@ -905,6 +905,10 @@ func apply_appearance_variants(appearance: Dictionary) -> void:
 	var eye_tint: Color = AppearanceVariants.eye_color(int(appearance.get("eyes", 0)))
 	_skin_custom = bool(colours.skin.custom)
 	_skin_colour = colours.skin.colour if _skin_custom else AppearanceVariants.skin_color(_skin_choice)
+	# Soft tan keeps the body's painted pixels. Continue that body's calibrated
+	# reference at the neck and cuffs instead of dyeing them with the UI swatch.
+	if _uses_portrait_customization() and not _skin_custom and _skin_choice == APPEARANCE_COLOURS.SOFT_TAN:
+		_skin_colour = APPEARANCE_COLOURS.skin_reference(APPEARANCE_COLOURS.body_sex(_model_config), _model_config)
 	var brow_tint := hair_tint
 	if bool(colours.hair.custom):
 		hair_tint = colours.hair.dye
@@ -961,7 +965,7 @@ func apply_appearance_variants(appearance: Dictionary) -> void:
 		elif mesh_name == "wardrobe_pants":
 			_set_mesh_color(mesh_node, garments.get("pants", AppearanceVariants.wardrobe_color(
 				culture, AppearanceVariants.PART_PANTS, int(appearance.get("pants", 0)))))
-		elif mesh_name == "wardrobe_boots":
+		elif mesh_name in ["wardrobe_boots", "wardrobe_belt"]:
 			_set_mesh_color(mesh_node, garments.get("boots", AppearanceVariants.wardrobe_color(
 				culture, AppearanceVariants.PART_BOOTS, int(appearance.get("boots", 0)))))
 		elif mesh_name == "wardrobe_head_band":
@@ -1105,6 +1109,7 @@ func _apply_grouped_face_appearance(native_model: Node3D, spec: Dictionary,
 
 func _configure_skin_color(material: ShaderMaterial, part: String, surface: int) -> void:
 	material.set_shader_parameter("natural_iris", _uses_portrait_customization())
+	material.set_shader_parameter("female_hands", _model_config.get("bodyTemplate", "") == "luminous_female")
 	var palette: Dictionary = _model_config.get("skinPalette", {})
 	var refs: Array = palette.get("references", {}).get(part, [])
 	var calibrated := surface < refs.size()
@@ -1180,7 +1185,8 @@ func _set_mesh_color(mesh_node: MeshInstance3D, color: Color) -> void:
 				continue
 			var coloured := original.duplicate() as StandardMaterial3D
 			coloured.albedo_color = color
-			coloured.albedo_texture = _wardrobe_dye_texture(original.albedo_texture)
+			if not mesh_node.has_meta(HUMAN_WARDROBE.DYE_READY):
+				coloured.albedo_texture = _wardrobe_dye_texture(original.albedo_texture)
 			coloured.vertex_color_use_as_albedo = false
 			mesh_node.set_surface_override_material(surface, coloured)
 		return
@@ -1189,7 +1195,16 @@ func _set_mesh_color(mesh_node: MeshInstance3D, color: Color) -> void:
 		return
 	var material: StandardMaterial3D = (source as StandardMaterial3D).duplicate()
 	material.albedo_color = color
-	material.albedo_texture = _wardrobe_dye_texture(material.albedo_texture)
+	if not mesh_node.has_meta(HUMAN_WARDROBE.DYE_READY):
+		material.albedo_texture = _wardrobe_dye_texture(material.albedo_texture)
+	elif mesh_node.name in [&"wardrobe_belt", &"wardrobe_boots"]:
+		# Alpha in this opaque atlas only marks buckles and eyelets.
+		# Mix those texels back over the leather after applying its dye.
+		material.detail_albedo = material.albedo_texture
+		material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		material.detail_enabled = true
+		# Keep grazing light from drawing a white seam down the ankles.
+		material.metallic_specular = .08
 	material.vertex_color_use_as_albedo = false
 	mesh_node.material_override = material
 
@@ -4720,7 +4735,7 @@ func _refresh_wardrobe_cover() -> void:
 	CHARACTER_PROPORTIONS.restore_body_refinement(native_model)
 	var torso_visual: int = int(_equipment_visuals.get(BODY_PART, 0))
 	var covered: bool = torso_visual != 0
-	FEMALE_SHIRT_NECKLINE.cover_skin(native_model,
+	HUMAN_WARDROBE.cover_skin(native_model,
 		str(_model_config.get("bodyTemplate", "")) == "luminous_female" and not covered)
 	var torso_model := {}
 	if covered:
@@ -4731,9 +4746,11 @@ func _refresh_wardrobe_cover() -> void:
 			wardrobe_only = true
 			break
 	var cover_regions: Array = []
+	var trouser_regions: Array = []
 	var open_throat := 0.0
 	var fitted_legs := false
 	var fitted_boots := false
+	var high_cuff := false
 	var ranger_paired_lower := (
 		int(_equipment_visuals.get(4, 0)) == 230
 		and int(_equipment_visuals.get(6, 0)) == 224)
@@ -4743,8 +4760,19 @@ func _refresh_wardrobe_cover() -> void:
 				continue
 			if piece.has_meta("replaces_torso_body") and not piece.has_meta("generated_body_cover"):
 				cover_regions.append(Vector3(TorsoBodyCover.LOW, TorsoBodyCover.HIGH, TorsoBodyCover.WRIST))
+				trouser_regions.append(cover_regions.back())
 			elif piece.has_meta("generated_body_cover"):
-				cover_regions.append(piece.get_meta("generated_body_cover"))
+				var region: Vector3 = piece.get_meta("generated_body_cover")
+				cover_regions.append(region)
+				if part != 6:
+					# Knee-length legguards leave the lower shin exposed.
+					# Keep the trouser down to the boot, tucked slightly
+					# behind their hem, with the waist covered by the shirt.
+					if part == 4 and region.x >= HUMAN_WARDROBE.KNEE_LENGTH:
+						high_cuff = true
+						region.x += .024
+						region.y = 1.2
+					trouser_regions.append(region)
 				if piece.has_meta("generated_open_throat"):
 					open_throat = float(piece.get_meta("generated_open_throat"))
 				if part == 4:
@@ -4759,32 +4787,72 @@ func _refresh_wardrobe_cover() -> void:
 			# 230+224 pairing so the same ankle boots still back other outfits.
 			(piece as MeshInstance3D).visible = not ranger_paired_lower \
 				and not piece.has_meta("suppress_generated_backing") and \
-				bool(piece.get_meta("boot_backing_with_legs")) == fitted_legs
+				bool(piece.get_meta("boot_backing_with_legs")) == (fitted_legs or _uses_portrait_customization())
 	for piece: Node in _equipment_nodes.get(4, []):
 		if is_instance_valid(piece) and piece.has_meta("leg_backing_with_boots"):
+			# The Human's own leather boots fill the ankle just as equipped
+			# boots do. Keep the matching lining above their vamp.
 			(piece as MeshInstance3D).visible = not piece.has_meta("suppress_generated_backing") and \
-				bool(piece.get_meta("leg_backing_with_boots")) == fitted_boots
+				bool(piece.get_meta("leg_backing_with_boots")) == (fitted_boots or _uses_portrait_customization())
 	for node_value: Node in native_model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node: MeshInstance3D = node_value as MeshInstance3D
 		if mesh_node.has_meta("native_equipment"):
 			continue
 		var surface_name: String = mesh_node.name.to_lower()
+		if mesh_node.has_meta(HUMAN_WARDROBE.BOOT_CUTS):
+			# Both cuts share a skin, texture and dye. A geometric taper
+			# keeps the footwear inside fitted trousers as the ankle flexes.
+			var cuts: Array = mesh_node.get_meta(HUMAN_WARDROBE.BOOT_CUTS)
+			mesh_node.mesh = cuts[int(fitted_legs and not high_cuff)]
+			continue
+		if mesh_node.has_meta(HUMAN_WARDROBE.HEM_CUTS):
+			var hems: Array = mesh_node.get_meta(HUMAN_WARDROBE.HEM_CUTS)
+			mesh_node.mesh = hems[int(high_cuff)]
+			mesh_node.visible = _hidden_body_surfaces.has("wardrobe_pants") and not _hidden_body_surfaces.has("wardrobe_shirt")
+		if surface_name == "wardrobe_belt":
+			# Hip plates sit below the leather waist belt. Keep the belt
+			# over the longer hem unless a torso already owns this layer.
+			mesh_node.visible = not _hidden_body_surfaces.has("wardrobe_shirt") and \
+				(high_cuff or not _hidden_body_surfaces.has("wardrobe_pants"))
+			continue
 		var is_body_surface: bool = (surface_name in ["body", "char1", "mesh_node"]
 			or surface_name.begins_with("wardrobe_"))
 		if surface_name == "wardrobe_shirt":
 			# Every body-cover pass starts from the authored shirt. The fitted
 			# wardrobe-only variant is presentation state, applied again below.
 			WARDROBE_SHIRT_FIT.restore(mesh_node)
-		if _native_skeleton != null and mesh_node.skin != null and is_body_surface:
+		if _native_skeleton != null and mesh_node.skin != null and is_body_surface and surface_name != "wardrobe_tuck":
 			var mask_to_wardrobe_neckline := (wardrobe_only
 				and surface_name in ["body", "char1", "mesh_node"])
 			# The fitted native shirt owns its shaped opening. Mask only the body
 			# beneath that opening; shirt/trim surfaces stay on the ordinary path.
+			# The fitted trousers extend beneath even ankle boots. Their
+			# calf must stay intact when only the footwear is replaced.
+			var trousers := surface_name == "wardrobe_pants" and mesh_node.has_meta(HUMAN_WARDROBE.DYE_READY)
+			var regions := trouser_regions if trousers else cover_regions
+			if trousers and not fitted_legs and not _hidden_body_surfaces.has("wardrobe_boots"):
+				# Our tall boots already enclose the shin. Leave the .316 m
+				# ring tucked into the cuff and cut the excess fabric behind
+				# the heel. An equipped ankle boot needs the full lining.
+				regions = regions.duplicate()
+				regions.append(Vector3(.0, .316, .20))
+			if surface_name == "body" and _uses_portrait_customization():
+				# Remove the isolated skin fragments left at the old
+				# waistband. The male mesh also has a small cap at the
+				# former boot opening, inside the trouser now.
+				regions = regions.duplicate()
+				regions.append(Vector3(1.0, 1.19, .20))
+				if str(_model_config.get("bodyTemplate", "")) == "luminous_male":
+					regions.append(Vector3(.35, .38, .16))
 			TorsoBodyCover.apply(mesh_node,
-				not cover_regions.is_empty() or mask_to_wardrobe_neckline,
+				not regions.is_empty() or mask_to_wardrobe_neckline,
 				_native_skeleton.global_transform.affine_inverse() * mesh_node.global_transform,
-				rig_fit_scale(), cover_regions,
+				rig_fit_scale(), regions,
 				rig_name().begins_with("ssarathi_"), mask_to_wardrobe_neckline, open_throat)
+			if trousers:
+				if fitted_legs:
+					mesh_node.visible = high_cuff and fitted_boots
+				HUMAN_WARDROBE.fit_trousers(mesh_node, int(_equipment_visuals.get(6, 0)))
 		if wardrobe_only and surface_name == "wardrobe_shirt" \
 				and _native_skeleton != null:
 			WARDROBE_SHIRT_FIT.apply(mesh_node, _native_skeleton)
@@ -4842,6 +4910,9 @@ func _refresh_body_surface_visibility() -> void:
 			continue
 		if not surface.begins_with("wardrobe_"):
 			continue
+		if surface == "wardrobe_belt" or surface == "wardrobe_tuck":
+			# _refresh_wardrobe_cover chooses these together with the hip cut.
+			continue
 		if _hidden_body_surfaces.has(surface):
 			mesh_node.visible = false
 		elif not mesh_node.has_meta("appearance_hidden"):
@@ -4855,6 +4926,7 @@ func _refresh_body_surface_visibility() -> void:
 				(node_value as Node3D).visible = not hide_hair and not (module_hair \
 					and node_value.name != RLHeadRig.HAIR_NODE_NAME)
 	if _rl_head != null:
+		_rl_head.set_beard_headwear(int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0)
 		_hide_rl_head_body_meshes(native_model)
 	if _silhouette != null:
 		_silhouette.sync()
@@ -5075,7 +5147,7 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 	# The socket is authored in character space; cancelling the bone rest keeps
 	# it readable while still riding the bone once the clip plays.
 	native_model.transform = rest.affine_inverse() * _socket_placement(
-		socket, rest, fit, scale)
+		socket, rest, fit, scale, part != 1 or visual_id >= 160)
 	# The fighting socket seats the hilt inside the closed fist. Retain the
 	# reviewed idle socket and its authoring metadata for geometry checks.
 	# WeaponCarryPose reads the stable fighting grip and turns the wrist
@@ -5099,11 +5171,20 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 ## offset. The offset is in the units the piece was fitted in, so it scales
 ## with the body the same way the piece does.
 func _socket_placement(socket: Dictionary, bone_rest: Transform3D, fit: float,
-		scale: float) -> Transform3D:
+		scale: float, fit_grip := true) -> Transform3D:
+	var offset := _vector3(socket.get("offset", []), Vector3.ZERO) * fit
+	var bone: String = socket.get("bone", "")
+	if fit_grip and bone in ["hand_l", "hand_r"] and HUMAN_LOCOMOTION.supports(_model_config):
+		# Move the common hilt centre into this mesh's finger curl. A staff's
+		# additional distance along its haft remains in the authored socket.
+		var side := 1.0 if bone == "hand_l" else -1.0
+		var palm: Vector3 = preload("res://src/actors/human_grip.gd").LEFT_PALM
+		palm.x *= side
+		offset += bone_rest.basis * palm - Vector3(side * 0.0757, -0.05, 0.0) * fit
 	return Transform3D(
 		Basis.from_euler(_vector3(socket.get("rotationDegrees", []),
 			Vector3.ZERO) * (PI / 180.0)).scaled(Vector3.ONE * scale),
-		bone_rest.origin + _vector3(socket.get("offset", []), Vector3.ZERO) * fit)
+		bone_rest.origin + offset)
 
 func _approved_cape_profile(scene_path: String, part: int) -> String:
 	if part == CAPE_PART and scene_path == CapeApprovedData.TEMPLATE and CapeApprovedData.compatible(_native_skeleton):
@@ -5148,6 +5229,9 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 				piece.get("binds", [] as Array[Transform3D]) as Array[Transform3D],
 				fit_basis, _girth_ratios(author_rig, fit_profile), ground)
 			if rebound != null:
+				var part_name := str(piece.get("name", ""))
+				if part == 4 and part_name.begins_with("GeneratedLegBacking") and _uses_portrait_customization():
+					HUMAN_WARDROBE.fit_lining(rebound)
 				# Skeleton3D registers Skin resources by identity. Garment and
 				# backing meshes with identical finalized binds can share that
 				# binding while keeping their meshes and materials independent.
@@ -5764,7 +5848,12 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		_death_elapsed = 0.0
 		set_process(true)
 	var blend := action_blend_seconds
-	if action in [&"ranged_attack", &"pain", &"death"]:
+	if action in [&"walk", &"run"] and HUMAN_LOCOMOTION.supports(_model_config):
+		# The mixer advances its blend on the sped-up stride clock. Preserve
+		# the real-time transition so a change of gait cannot swing a held
+		# weapon through a quarter turn in a frame. Foot cadence is unchanged.
+		blend *= maxf(1.0, absf(animation_player.speed_scale))
+	elif action in [&"ranged_attack", &"pain", &"death"]:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
 		blend = 0.09
@@ -7005,7 +7094,9 @@ func _load_native_scene(path: String) -> Array[String]:
 	if model == null:
 		return ["model glTF import failed", path]
 	model.name = "NativeModel"
-	FEMALE_SHIRT_NECKLINE.apply(model, path)
+	HUMAN_WARDROBE.apply(model, path)
+	if _uses_portrait_customization():
+		CHARACTER_PROPORTIONS.prepare_skin(model, str(_model_config.bodyTemplate))
 	add_child(model)
 	return []
 

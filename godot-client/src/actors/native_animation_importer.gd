@@ -353,6 +353,10 @@ static func _blend_shape_defaults(owner: Node) -> Dictionary:
 			continue
 		for index: int in mesh_node.mesh.get_blend_shape_count():
 			var shape_name: StringName = mesh_node.mesh.get_blend_shape_name(index)
+			# The equipped boots own these fits. A RESET track would undo
+			# a change of footwear as soon as the next animation samples.
+			if mesh_node.name == &"wardrobe_pants" and shape_name in [&"Close_Cuff", &"High_Greaves"]:
+				continue
 			# RL head identity (id_), expression (ex_) and hair length/volume/
 			# detail (hl_) shapes are driven by RLHeadRig and RLFaceExpression. A
 			# RESET default would hold each at its import-time value on every

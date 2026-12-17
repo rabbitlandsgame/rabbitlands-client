@@ -87,9 +87,22 @@ and face fitting as the hairstyle.
 
 Stubble is pigment in the skin material with filtered detail, so it follows
 the face during movement and camera rotation. Longer facial hair uses fitted,
-skinned geometry. Both Human bodies have subtle chest and waist definition,
+skinned geometry. The sides tuck under close-fitting hoods. Closed visors
+hide facial hair that would otherwise stick through the plate. Removing the
+headgear restores the selected beard.
+
+Both Human bodies have subtle chest and waist definition,
 arm taper and palm refinements. Skinned garments and equipment receive the
-same adjustment in the wearer's rest space; joint and grip anchors stay fixed.
+same adjustment in the wearer's rest space. The shirt has woven trim at the
+neck and wrists. Swapping boots changes the cut of the trousers around the
+calf. Low hip plates keep the waist belt and use a longer tucked hem. The
+shirt, trousers and leather retain the colours chosen at creation.
+
+On heads with live facial expressions, a greeting lifts the eyebrows and
+brings up a smile. Cheering, refusing, meditating and other gestures have
+their own expressions. Drawing a bow narrows the eyes, and a sword swing
+shows effort near contact. Expressions fade when an action changes. Speech
+and portrait poses keep control of the mouth and face when active.
 
 Human walking has a relaxed elbow bend. Running balances the left and right
 arm swing and steadies the wrists. The male body has a separate arm pass with
@@ -99,8 +112,8 @@ The native elbow hinge follows the intended bend plane; the rising running
 hand reaches toward the sternum while its elbow stays outside the torso.
 Both bodies keep open walking hands and use a more curled, relaxed fist when
 running. Held hands retain their equipment grip, including the left hand for
-bows and shields. The female travel arms and the accepted male elbow motion
-stay unchanged. Standing arms settle toward the midpoint of the walk while
+bows and shields. The shield arm opens to clear the body during travel.
+Standing arms settle toward the midpoint of the walk while
 retaining the standing animation's breathing. The male idle has a small
 shoulder extension that moves the relaxed hands about 6–7 cm farther back.
 The original lower body movement,
@@ -110,9 +123,15 @@ Normal Human weapon attacks use one deliberate cut with a windup and recovery,
 lasting 1.06 seconds. Opposing forehand and backhand cuts play in shuffled pairs;
 an off-hand-only blade uses the mirrored left-hand family. The previous rapid
 combinations remain available as Flurry previews for future skill use. Unarmed
-attacks keep their jabs. The fitted weapon-ready pose gives the shield more
-clearance. These are presentation changes; server damage, attack rounds and
-skill rules are unchanged.
+attacks keep their jabs. The shield stays upright in guard and drops clear
+of the sword during a cut.
+
+On foot, the bow hand rises as the other hand draws the string to the jaw.
+Both bows flex, and a fletched arrow sits above the grip. On release the
+drawing hand follows through and the string settles back into place. The
+same arrow appears in flight when combat effects are on. The server still
+determines hit, miss, damage and timing. See the [equipment fit notes](human-equipment-fit.md)
+for model sources and checks.
 
 Low and Medium graphics use the lightweight Human appearance. High graphics
 draws the RL head (see **High graphics: the RL head** below). The earlier

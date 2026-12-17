@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 #include "res://src/actors/stubble_pigment.gdshaderinc"
 #include "res://src/actors/shirt_neckline.gdshaderinc"
+#include "res://src/actors/hand_pigment.gdshaderinc"
 
 uniform sampler2D base_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D region_texture : filter_linear_mipmap, repeat_enable;
@@ -42,11 +43,12 @@ void fragment() {
 	// COLOR.g marks vertices whose High sculpt supplies an outward normal.
 	// A few near-degenerate source cuts can reverse in screen space; undo
 	// Godot's back-face normal flip only for that authored normal field.
-	if (!FRONT_FACING && COLOR.g > 0.5) {
+	if (!FRONT_FACING && (COLOR.g > 0.5 || abs(neck_rest_position.x) > 0.723)) {
 		NORMAL = -NORMAL;
 	}
 	vec2 atlas_uv = UV * mask_uv_scale + mask_uv_offset;
 	vec3 original = texture(base_texture, UV).rgb * base_color.rgb;
+	original = hand_pigment(original, skin_reference.rgb, neck_rest_position);
 	vec3 mask = use_regions ? texture(region_texture, atlas_uv).rgb : vec3(0.0);
 	vec4 paint = texture(portrait_paint, UV2);
 	vec4 detail = texture(portrait_regions, UV2);
@@ -100,6 +102,7 @@ void fragment() {
 	float brow_pigment = mask.b * (1.0 - smoothstep(0.08, 0.32, peak));
 	ALBEDO = mix(ALBEDO, vec3(brow_value) * hair_tint.rgb, brow_pigment);
 	ROUGHNESS = mix(roughness, detail.a, coverage);
+	finish_hands(neck_rest_position, ALBEDO, ROUGHNESS);
 	float cornea = portrait_eye_surface ? coverage * mask.r : 0.0;
 	SPECULAR = mix(0.50, mix(mix(0.24, 0.32, lip_pigment), 0.48, cornea), coverage);
 	CLEARCOAT = cornea * 0.12;

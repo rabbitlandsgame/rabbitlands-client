@@ -5,6 +5,7 @@ const ACTOR_RENDER_QUALITY := preload("res://src/actors/actor_render_quality.gd"
 ## Visual cues use the AnimationPlayer clock, including speed changes and LOD.
 ## Skeletal attachments update after the skeleton evaluates, avoiding hand lag.
 var actor: ReplicatedActor3D
+const HUMAN_GRIP := preload("res://src/actors/human_grip.gd")
 var bow: RangerBow3D
 var effects_enabled := true
 ## Whether this body draws its hand cues: the spell arcs and sparks round the
@@ -102,12 +103,15 @@ func carried_bow_grip() -> Transform3D:
 	var skeleton := actor.get_skeleton()
 	var rest := skeleton.get_bone_global_rest(_hand_l)
 	var fit := actor.rig_fit_scale("legacy")
-	# Seat the handle at the reviewed palm height relative to the native wrist.
+	# The visible bow replaces the registry prop. Its grip must still pass
+	# through the closed fingers, including while the carry angle blends.
 	var carry_basis := RangerBow3D.CARRY_SOCKET_BASIS
 	if is_instance_valid(actor._weapon_carry):
 		carry_basis = actor._weapon_carry.bow_carry_socket_basis()
 	var socket := Transform3D(carry_basis,
-		rest.origin + Vector3(0.015, -0.028, 0.022) * fit)
+		rest.origin + RangerBow3D.CARRY_SOCKET_OFFSET * fit)
+	if HumanLocomotionPolish.supports(actor._model_config):
+		socket.origin = rest * HUMAN_GRIP.LEFT_PALM
 	var held := skeleton.global_transform * skeleton.get_bone_global_pose(_hand_l) * rest.affine_inverse() * socket
 	# The wrist owns the complete grip frame, including the animation's natural
 	# forearm angle. The handle stays inside the closed fingers through movement.
@@ -169,7 +173,19 @@ func update_pose() -> void:
 		bow.set_idle_fit(false)
 		var skeleton_size := actor.get_skeleton().global_basis.get_scale().y
 		var size := actor.rig_fit_scale() * skeleton_size
-		if ranging:
+		var fitted := not mounted and is_instance_valid(actor._weapon_carry) and HumanLocomotionPolish.supports(actor._model_config)
+		var aim: float = actor._weapon_carry.bow_aim_weight() if fitted else 0.0
+		if fitted and aim < 1.0:
+			# Keep the bow braced until the fingers reach the string. Blend
+			# the turn back into the palm when a shot ends or is interrupted.
+			var grip := carried_bow_grip()
+			grip.basis = grip.basis.orthonormalized().slerp(actor.global_basis.orthonormalized(), aim)
+			bow.carry(grip, size, skeleton_size)
+		elif ranging:
+			if fitted:
+				var rig := actor.get_skeleton()
+				left = rig.global_transform * (rig.get_bone_global_pose(_hand_l) * HUMAN_GRIP.LEFT_PALM)
+				right = rig.global_transform * (rig.get_bone_global_pose(_hand_r) * HUMAN_GRIP.NOCK)
 			bow.pose(left, right,
 				actor.global_basis.y.normalized(), -actor.global_basis.z.normalized(),
 				drawing, time if action == &"ranged_attack" else -1.0, size, skeleton_size)

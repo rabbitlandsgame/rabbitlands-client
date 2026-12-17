@@ -1153,6 +1153,39 @@ static func lod_level(node_name: String) -> int:
 	return int(digits) if digits.is_valid_int() else 0
 
 
+## Full and short beards have a constant keep level. Give it the distance
+## from the sideburns towards the chin in bind space. The existing hair
+## shader can then tuck the sides under a hood using hair_detail alone.
+## Use the upper half of the alpha range so the uncovered setting (0.5)
+## keeps every strand. Detail at or below 0.5 also leaves lighting intact.
+const BEARD_EDGE_SCALE := 3.0
+
+static func beard_detail(style: String, edge: float) -> float:
+	return 0.5 - edge * BEARD_EDGE_SCALE if style in ["full_beard", "short_beard"] else 0.5
+
+
+static func _beard_edge_mesh(source: ArrayMesh) -> ArrayMesh:
+	var surfaces: Array = source.get("_surfaces")
+	for i: int in surfaces.size():
+		var surface: Dictionary = surfaces[i].duplicate()
+		var format: int = surface["format"]
+		if not (format & Mesh.ARRAY_FORMAT_COLOR):
+			continue
+		var points: PackedVector3Array = source.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		var stride := RenderingServer.mesh_surface_get_format_attribute_stride(format, points.size())
+		var alpha := RenderingServer.mesh_surface_get_format_offset(format, points.size(), Mesh.ARRAY_COLOR) + 3
+		var attributes: PackedByteArray = surface["attribute_data"]
+		for point: Vector3 in points:
+			var reach := 0.060 + point.z - absf(point.x) * 0.72 - maxf(0.0, 1.55 - point.y) * 0.23
+			attributes[alpha] = clampi(roundi(255.0 * (0.5 + reach * BEARD_EDGE_SCALE)), 128, 255)
+			alpha += stride
+		surface["attribute_data"] = attributes
+		surfaces[i] = surface
+	var result := REST_COORDS.copy_layout(source)
+	result.set("_surfaces", surfaces)
+	return result
+
+
 ## The skinned mesh pieces of a head or beard GLB, grouped by LOD level. Each
 ## piece keeps its mesh, the names of its skin joints and their inverse binds.
 ## The binds are glTF's own, in model space (the mesh node sits at the scene
@@ -1187,6 +1220,10 @@ static func _skinned_lods(path: String, base_name: String) -> Array:
 		var neck_normals: Array = []
 		if base_name == "rl_head" and path.get_file() == "rl_head_female.glb":
 			mesh = REST_COORDS.for_material(mesh, BODY_PATCH_MATERIAL)
+		# The edge of a hood stays at the same place on the beard as the
+		# head turns. Only styles that reach the cheeks need this channel.
+		if base_name == "beard" and path.get_file() in ["full_beard.glb", "short_beard.glb"]:
+			mesh = _beard_edge_mesh(mesh as ArrayMesh)
 		if not by_level.has(level):
 			by_level[level] = []
 		(by_level[level] as Array).append({"name": str(source.name), "mesh": mesh,

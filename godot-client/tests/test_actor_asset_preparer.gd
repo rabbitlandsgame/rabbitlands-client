@@ -187,7 +187,9 @@ func _check_closure_shapes() -> void:
 			int(part), int(CAPE_LOADOUT[part]))
 		var scene := str(worn.get("scene", ""))
 		worn_ok = worn_ok and not scene.is_empty() and scenes.has(scene) and pieces.has(scene)
-	expect(worn_ok and scenes.size() == 1 + CAPE_LOADOUT.size() and pieces.size() == CAPE_LOADOUT.size(),
+	const Shirts = preload("res://src/actors/fitted_human_wardrobe.gd")
+	expect(scenes.has(Shirts.FITTED[Shirts.MALE]), "the male body brings its fitted shirt")
+	expect(worn_ok and scenes.size() == 2 + CAPE_LOADOUT.size() and pieces.size() == CAPE_LOADOUT.size(),
 		"it names every worn piece as the race wears it, each once, read as pieces: %s" % scenes)
 	var high := Closure.closure(_record(60), "luminous_male", models, equipment, ActorRenderQuality.Quality.HIGH)
 	expect((high.rl_files as PackedStringArray).is_empty() and (high.scenes as PackedStringArray).has(hair)
@@ -211,14 +213,15 @@ func _check_closure_shapes() -> void:
 		and high.key != male.key,
 		"the key is stable for one record and follows the hairstyle and the quality")
 	var female := Closure.closure(_record(61), "luminous_female", models, equipment, MEDIUM)
-	expect((female.scenes as PackedStringArray).has(preload("res://src/actors/female_shirt_neckline.gd").REPAIRED)
+	expect((female.scenes as PackedStringArray).has(Shirts.FITTED[Shirts.FEMALE])
 		and (female.scenes as PackedStringArray)[0] == str(models.luminous_female.scene),
 		"the native female body brings its repaired shirt mesh")
 	var bow := Closure.closure(_record(62, 0, BOW_LOADOUT), "luminous_male", models, equipment, MEDIUM)
 	var bow_scenes: PackedStringArray = bow.scenes
 	var bow_scene := str(ReplicatedActor3D.equipment_model_config_for(equipment, models.luminous_male, 0, 165).scene)
 	expect(bow_scenes.has(RangerBow3D.ARROW_PATH) and bow_scenes.has(RangerBow3D.DEFAULT_BOW)
-		and bow_scenes.has(bow_scene) and bow_scenes.size() == 4 and (bow.rl_files as PackedStringArray).is_empty(),
+		and bow_scenes.has(bow_scene) and bow_scenes.has(Shirts.FITTED[Shirts.MALE])
+		and bow_scenes.size() == 5 and (bow.rl_files as PackedStringArray).is_empty(),
 		"a bow brings the ranged presentation's arrow and default bow; bald and bare slots add nothing: %s" % bow_scenes)
 	var rabbit := Closure.closure({"actor_id": 63, "actor_type": 200, "kind": 5}, "rabbit", models, equipment, MEDIUM)
 	expect(bool(rabbit.creature) and (rabbit.scenes as PackedStringArray).is_empty(),

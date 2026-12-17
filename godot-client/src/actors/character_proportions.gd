@@ -16,6 +16,7 @@ const BODY_SOURCE_META := &"human_body_refinement_source"
 const BODY_RESULT_META := &"human_body_refinement_result"
 static var _body_meshes: Dictionary = {}
 static var _body_unchanged: Dictionary = {}
+static var _skin_sources: Dictionary = {}
 
 static func value(appearance: Dictionary, key: String) -> float:
 	var raw: Variant = appearance.get(key, 50)
@@ -64,6 +65,24 @@ static func clear() -> void:
 	_meshes.clear()
 	_body_meshes.clear()
 	_body_unchanged.clear()
+	_skin_sources.clear()
+
+## The two source bodies need the same unposed skin coordinates even
+## when remote actors skip body refinement at Low. Add the packed stream
+## once, before any equipment cut, keeping the stock mesh immutable.
+static func prepare_skin(model: Node3D, template: String) -> void:
+	var body := model.find_child("body", true, false) as MeshInstance3D
+	if body == null or body.mesh == null:
+		return
+	var original := body.mesh
+	var entry: Dictionary = _skin_sources.get(template, {})
+	if entry.get("source") != original:
+		var material := original.surface_get_material(0)
+		if material == null:
+			return
+		entry = {"source": original, "skin": REST_COORDS.for_material(original, material.resource_name)}
+		_skin_sources[template] = entry
+	body.mesh = entry.skin
 
 ## Restore before body-cover filtering, so neither that cache nor this one
 ## ever treats a previous face shape as its authored source.
@@ -437,8 +456,9 @@ static func apply_body_refinement(root: Node3D, skeleton: Skeleton3D, config: Di
 		var binding := body_binding(instance.skin, skeleton, to_rig)
 		if binding.is_empty():
 			continue
-		var rest_coordinates := str(frame.sex) == "female" and instance.name == &"body" \
-			and bool(root.get_meta(&"female_shirt_neckline", false))
+		# Both Human hands use rest-space pigment correction. The female
+		# shirt also uses these coordinates for the animated neck opening.
+		var rest_coordinates := instance.name == &"body"
 		var key := "%s|%s|%s|%s" % [source.get_instance_id(), frame.sex, var_to_bytes([to_rig, binding.rests]).hex_encode(), rest_coordinates]
 		if _body_unchanged.has(key):
 			continue
@@ -674,6 +694,48 @@ static func _body_target(point: Vector3, normal: Vector3, tangent: Vector3,
 		next_tangent = (next_tangent - next_normal * next_tangent.dot(next_normal)).normalized()
 	return [inverse * (rest_point + (sample[0] as Vector3)), next_normal, next_tangent, true]
 
+## The hands have hard shading splits at the UV chart borders. Use one
+## area-weighted normal per shared corner of the skin. Keep the triangles,
+## UVs, finger weights and positions intact, including the palm and grip.
+static func _smooth_hands(arrays: Array) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var sums := {}
+	for i: int in range(0, indices.size() - 2, 3):
+		var a := indices[i]
+		if absf(points[a].x) < .685:
+			continue
+		var b := indices[i + 1]
+		var c := indices[i + 2]
+		var area := (points[b] - points[a]).cross(points[c] - points[a])
+		if area.dot(normals[a] + normals[b] + normals[c]) < 0.0:
+			area = -area
+		for index: int in [a, b, c]:
+			var key := points[index]
+			sums[key] = sums.get(key, Vector3.ZERO) + area
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
+	for i: int in points.size():
+		if absf(points[i].x) < .723:
+			continue
+		var total: Vector3 = sums.get(points[i], Vector3.ZERO)
+		if total.length_squared() < 1.0e-17:
+			continue
+		var weight := smoothstep(.723, .758, absf(points[i].x))
+		var n := normals[i].lerp(total.normalized(), weight).normalized()
+		normals[i] = n
+		if tangents.size() == points.size() * 4:
+			var t := Vector3(tangents[4 * i], tangents[4 * i + 1], tangents[4 * i + 2])
+			t = t - n * t.dot(n)
+			if t.is_zero_approx():
+				t = n.cross(Vector3.RIGHT if absf(n.x) < .9 else Vector3.UP)
+			t = t.normalized()
+			for axis: int in 3:
+				tangents[4 * i + axis] = t[axis]
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	if not tangents.is_empty():
+		arrays[Mesh.ARRAY_TANGENT] = tangents
+
 static func fit_body_mesh(source: Mesh, binding: Dictionary, frame: Dictionary, rest_coordinates: bool = false) -> Mesh:
 	var result := ArrayMesh.new()
 	result.resource_name = source.resource_name + " Human Body Refinement"
@@ -688,7 +750,7 @@ static func fit_body_mesh(source: Mesh, binding: Dictionary, frame: Dictionary, 
 		var shapes := source.surface_get_blend_shape_arrays(surface)
 		var lods := LODS._surface_lods(source, surface)
 		compact(arrays, shapes, lods)
-		if rest_coordinates:
+		if rest_coordinates and arrays[Mesh.ARRAY_CUSTOM0] == null:
 			REST_COORDS.add(arrays)
 		var original := arrays.duplicate(true)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -741,6 +803,8 @@ static func fit_body_mesh(source: Mesh, binding: Dictionary, frame: Dictionary, 
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		if not tangents.is_empty():
 			arrays[Mesh.ARRAY_TANGENT] = tangents
+		if rest_coordinates and shapes.is_empty():
+			_smooth_hands(arrays)
 		result.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays, shapes, lods,
 			REST_COORDS.with_rest(source.surface_get_format(surface)) if rest_coordinates else REST_COORDS.surface_flags(source.surface_get_format(surface)))
 		result.surface_set_material(surface, source.surface_get_material(surface))

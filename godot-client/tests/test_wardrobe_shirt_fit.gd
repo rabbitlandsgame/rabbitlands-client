@@ -2,6 +2,8 @@ extends SceneTree
 ## Focused geometry/cache regression for the wardrobe-only class shirt fit.
 
 const WardrobeShirtFitImpl := preload("res://src/actors/wardrobe_shirt_fit.gd")
+const Fitted := preload("res://src/actors/fitted_human_wardrobe.gd")
+const Geometry := preload("res://src/actors/actor_geometry.gd")
 
 var failures := 0
 var checks := 0
@@ -19,6 +21,10 @@ func expect(ok: bool, message: String) -> void:
 
 
 func run() -> void:
+	# Actors ship loose. Exercise the real LOD chains without requiring
+	# any editor import or a pre-existing local geometry cook.
+	OS.set_environment(Geometry.MODE_ENVIRONMENT, "generate")
+	Geometry.reset()
 	WardrobeShirtFitImpl.clear()
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://data/actors/models.json"))
@@ -35,15 +41,17 @@ func run() -> void:
 	print("wardrobe shirt fit: %d races, %d checks, %d failures" % [
 		races, checks, failures])
 	WardrobeShirtFitImpl.clear()
+	GlbSceneCache.clear()
 	quit(1 if failures else 0)
 
 
 func verify_race(slug: String, config: Dictionary) -> void:
-	var packed := load(str(config["scene"])) as PackedScene
-	expect(packed != null, slug + " scene loads")
-	if packed == null:
+	var path := str(config["scene"])
+	var model := GlbSceneCache.instantiate(path)
+	expect(model != null, slug + " scene loads")
+	if model == null:
 		return
-	var model := packed.instantiate() as Node3D
+	Fitted.apply(model, path)
 	root.add_child(model)
 	var parts := find_parts(model)
 	var skeleton := parts[0] as Skeleton3D
@@ -66,7 +74,8 @@ func verify_race(slug: String, config: Dictionary) -> void:
 	expect(shirt.mesh == fitted, slug + " reuses the cached fitted resource")
 	# A distinct Skin object with identical ordered binds must hit the same cache
 	# entry. Imported instances are allowed to duplicate Skin resources.
-	var twin := packed.instantiate() as Node3D
+	var twin := GlbSceneCache.instantiate(path)
+	Fitted.apply(twin, path)
 	root.add_child(twin)
 	var twin_parts := find_parts(twin)
 	var twin_skeleton := twin_parts[0] as Skeleton3D

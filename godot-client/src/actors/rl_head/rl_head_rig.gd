@@ -105,7 +105,7 @@ const LOD_MARGIN := 1.0
 ## Frames between distance checks. One per-frame callback checks the rigs in
 ## turn, a sixth of them each frame, instead of a _process on every rig.
 const LOD_CHECK_FRAMES := 6
-## Live expressions (the blinks; the lab's expressions and speech) are drawn
+## Live expressions (blinks, action cues, scripted expressions and speech) are drawn
 ## for at most MAX_EXPRESSIVE faces, the nearest the camera within
 ## EXPRESSIVE_RANGE metres, ranked every LOD_CHECK_FRAMES frames. Every other
 ## face is drawn from still bakes at every level (RLHeadIdentityBake
@@ -149,8 +149,8 @@ const HAIR_LENGTH_SHAPES := ["hl_length_p", "hl_length_n"]
 const HAIR_VOLUME_SHAPES := ["hl_volume_p", "hl_volume_n"]
 ## Optional fitted offset for the retained native skull; never a player field.
 const NATIVE_HAIR_FIT_SHAPE := "hl_native_fit"
-## The instance uniforms on an RL hairstyle's meshes. A beard keeps the
-## shader's default `hair_detail` (0.5, nothing dropped).
+## The instance uniforms on an RL hairstyle's meshes. A beard uses the
+## default detail of 0.5 unless the sideburns are under a hood.
 const HAIR_INSTANCE_UNIFORMS := ["hair_color", "hair_detail", "eye_color", "skin_color"]
 const AGE := preload("res://src/actors/character_age.gd")
 const HAIR_MODULE_LOOKUP := preload("res://src/actors/rl_head/rl_head_hair_modules.gd")
@@ -171,6 +171,8 @@ var _head_info: Dictionary = {}
 var _head_lods: Array = []
 var _beard_lods: Array = []
 var _beard_style := ""
+var _beard_edge := 0.0
+var _beard_covered := false
 var _hair_lods: Array = []
 var _hair_style := ""
 ## The actor draws this face's hair itself (a `legacy:` style, or the
@@ -610,6 +612,29 @@ func _build_head() -> bool:
 	return true
 
 
+## The lower face is behind a visor or wrap on these pieces. On open
+## hoods just tuck the sideburns behind the fabric. Distance in the
+## beard's rest space, zero leaves the entire beard visible.
+const FACE_COVERS := [127, 141, 142, 143, 148, 168]
+const BEARD_EDGES := {
+	109: 0.055, 110: 0.056, 113: 0.092, 115: 0.076, 116: 0.094,
+	117: 0.049, 120: 0.045, 122: 0.046, 130: 0.084, 131: 0.090,
+	133: 0.071, 136: 0.045, 137: 0.067, 140: 0.045, 144: 0.086,
+	153: 0.071, 157: 0.045, 159: 0.075, 166: 0.074,
+}
+
+func set_beard_headwear(visual_id: int) -> void:
+	var covered := visual_id in FACE_COVERS
+	var edge := float(BEARD_EDGES.get(visual_id, 0.0))
+	if _beard_covered == covered and is_equal_approx(edge, _beard_edge):
+		return
+	_beard_edge = edge
+	_beard_covered = covered
+	if not _beard_lods.is_empty():
+		_show_levels(_beard_lods, _lod_band)
+		_apply_colours()
+
+
 func _build_beard() -> void:
 	_free_levels(_beard_lods)
 	_beard_lods = []
@@ -861,6 +886,8 @@ func _show_band(band: int) -> void:
 
 func _show_levels(levels: Array, band: int) -> void:
 	var shown := mini(band, levels.size() - 1)
+	if _beard_covered and is_same(levels, _beard_lods):
+		shown = -1
 	for index: int in levels.size():
 		for mesh_node: Variant in levels[index]:
 			if is_instance_valid(mesh_node):
@@ -1291,14 +1318,15 @@ func _apply_colours() -> void:
 	}
 	# The head's surfaces read all but the hair's detail; the beard reads its
 	# colour, the hair its colour and detail.
-	var beard_values := {"hair_color": beard_colour, "eye_color": eyes}
+	var beard_values := {"hair_color": beard_colour, "eye_color": eyes,
+		"hair_detail": RLHeadLibrary.beard_detail(_beard_style, _beard_edge)}
 	if RLHeadLibrary.material_values():
 		values["eye_look"] = _eye_look
 		values["lid_closure"] = _lid_closure
 		_apply_material_values([[_head_lods, "", values], [_beard_lods, _beard_style, beard_values],
 			[_hair_lods, _hair_style, values]])
 		return
-	for part: Array in [[_head_lods, INSTANCE_UNIFORMS, values], [_beard_lods, ["hair_color", "eye_color"], beard_values],
+	for part: Array in [[_head_lods, INSTANCE_UNIFORMS, values], [_beard_lods, ["hair_color", "eye_color", "hair_detail"], beard_values],
 			[_hair_lods, HAIR_INSTANCE_UNIFORMS, values]]:
 		for level: Array in part[0]:
 			for node: Variant in level:

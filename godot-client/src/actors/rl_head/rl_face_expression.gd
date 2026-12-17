@@ -73,6 +73,7 @@ var _targets: Array[MeshInstance3D] = []
 var _available: PackedStringArray = PackedStringArray()
 ## The expression's own weights, fading towards `_goal` at `_rate` per second.
 var _current: Dictionary = {}
+var _reaction := preload("res://src/actors/rl_head/rl_action_expression.gd").new()
 var _goal: Dictionary = {}
 var _rate: Dictionary = {}
 ## What was last written to the meshes, so unchanged weights cost nothing.
@@ -143,6 +144,8 @@ func set_drawn_still(still: bool) -> void:
 	if still == _drawn_still:
 		return
 	_drawn_still = still
+	if still:
+		_reaction.reset()
 	_write()
 
 
@@ -234,6 +237,7 @@ func hold_neutral(held: bool) -> void:
 		_blink_pause = 0.0
 		_blink_again = false
 		_talking = false
+		_reaction.reset()
 		_current.clear()
 		_goal.clear()
 		_rate.clear()
@@ -273,9 +277,12 @@ func weights() -> Dictionary:
 
 ## Steps blink, fades and talk by `delta` seconds and writes the result.
 func advance(delta: float) -> void:
-	var idle := _goal.is_empty() and _written.is_empty() and not _talking
+	if _held:
+		return
+	var reacting := not _drawn_still and _reaction.advance(_actor() as ReplicatedActor3D, delta)
+	var idle := not reacting and _goal.is_empty() and _current.is_empty() and not _talking
 	if idle and _blink_phase < 0.0 and _blink_pause <= 0.0:
-		# Nothing shows: only the wait for the next blink runs. A blink started
+		# Nothing changed. Only the wait for the next blink runs. A blink started
 		# here writes nothing until it has closed the eyes a little.
 		if auto_blink:
 			_blink_wait -= delta
@@ -336,9 +343,10 @@ func _process(delta: float) -> void:
 	var stride := _cycle_stride
 	if stride <= 0:
 		_far_wait = FAR_RECHECK_FRAMES - 1
-		if _blink_phase >= 0.0 or _blink_pause > 0.0:
+		if _blink_phase >= 0.0 or _blink_pause > 0.0 or not _reaction.weights.is_empty():
 			_blink_phase = -1.0
 			_blink_pause = 0.0
+			_reaction.reset()
 			_write()
 		return
 	_pending_delta += delta
@@ -394,8 +402,14 @@ func _fade(shape: String, goal: float, fade: float) -> void:
 
 
 func _write() -> void:
-	var wanted := _current.duplicate()
+	# Scripted expressions and speech have priority over ambient action cues.
+	var automatic := _current.is_empty() and not _talking
+	var wanted := _reaction.weights.duplicate() if automatic else _current.duplicate()
 	var closing := blink_amount()
+	if automatic and closing > 0.0:
+		for shape: String in ["ex_squint", "ex_eyes_wide"]:
+			if wanted.has(shape):
+				wanted[shape] *= 1.0 - closing
 	for shape: String in BLINK_SHAPES:
 		wanted[shape] = maxf(float(wanted.get(shape, 0.0)), closing)
 	if _talking:

@@ -1,0 +1,88 @@
+extends RefCounted
+## The fitted shirt files also carry the trousers, boots and belt on the
+## same binds. Only the female neckline needs a matching skin cut. Keep
+## the belt separate so swapping either lower slot never opens the waist.
+const FEMALE := "res://assets/actors/native/races/luminous_female.glb"
+const MALE := "res://assets/actors/native/races/luminous_male.glb"
+const FITTED := {
+	FEMALE: "res://assets/actors/native/races/luminous_female_shirt.glb",
+	MALE: "res://assets/actors/native/races/luminous_male_shirt.glb",
+}
+const APPLIED := &"female_shirt_neckline"
+const DYE_READY := &"wardrobe_dye_ready"
+const BOOT_CUTS := &"fitted_boot_cuts"
+const HEM_CUTS := &"fitted_hem_cuts"
+const KNEE_LENGTH := .30
+const PARTS := ["wardrobe_shirt", "wardrobe_pants", "wardrobe_boots", "wardrobe_belt", "wardrobe_tuck"]
+const ALTERNATES := ["wardrobe_shoes", "wardrobe_long_tuck"]
+static var _meshes: Dictionary = {}
+
+static func fit_trousers(node: MeshInstance3D, footwear: int) -> void:
+	# Tall plate curves towards the shin well above the toe. Narrow
+	# leather cuffs need a smaller correction, centred on the calf.
+	var plate := footwear in [109, 201, 202] or (footwear >= 240 and footwear <= 247)
+	var cuff := footwear in [110, 112, 225, 230, 232, 233, 236, 237, 238] or (footwear >= 192 and footwear <= 223)
+	node.set_blend_shape_value(0, 1.0 if cuff and not plate else 0.0)
+	node.set_blend_shape_value(1, 1.0 if plate else 0.0)
+
+## Only on a fresh rebound of the leg lining. Keep its waist inside the
+## belt, including in a bent pose. The garment and actor keep their
+## authored binds and all instances can share the finished Skin.
+static func fit_lining(lining: Skin) -> void:
+	var waist := Transform3D(Basis.from_scale(Vector3(.88, 1.0, .80)), Vector3.ZERO)
+	for index: int in lining.get_bind_count():
+		var bone := lining.get_bind_name(index)
+		if bone in [&"pelvis", &"spine_01", &"spine_02", &"spine_03"]:
+			lining.set_bind_pose(index, lining.get_bind_pose(index) * waist)
+
+static func clear() -> void:
+	_meshes.clear()
+
+static func cover_skin(model: Node3D, active: bool) -> void:
+	var body := model.find_child("body", true, false) as MeshInstance3D
+	if body != null and body.mesh != null:
+		var material := body.get_active_material(0) as ShaderMaterial
+		if material != null:
+			material.set_shader_parameter("smooth_shirt_neckline", active and bool(model.get_meta(APPLIED, false)))
+
+static func apply(model: Node3D, path: String) -> void:
+	if not path.begins_with("res://"):
+		path = ProjectSettings.localize_path(path.replace("\\", "/"))
+	if not FITTED.has(path):
+		return
+	if not _meshes.has(path):
+		var candidate := GlbSceneCache.instantiate(FITTED[path])
+		if candidate == null:
+			push_error("Missing fitted wardrobe for " + path)
+			return
+		var pieces := {}
+		for part: String in PARTS + ALTERNATES:
+			var garment := candidate.find_child(part, true, false) as MeshInstance3D
+			if garment != null and garment.mesh != null:
+				pieces[part] = garment.mesh
+		candidate.free()
+		if pieces.size() != PARTS.size() + ALTERNATES.size():
+			push_error("Incomplete fitted wardrobe for " + path)
+			return
+		_meshes[path] = pieces
+	var boots := model.find_child("wardrobe_boots", true, false) as MeshInstance3D
+	if boots == null:
+		return
+	for part: String in PARTS:
+		var node := model.find_child(part, true, false) as MeshInstance3D
+		if node == null and part in ["wardrobe_belt", "wardrobe_tuck"]:
+			node = MeshInstance3D.new()
+			node.name = part
+			node.visible = part != "wardrobe_tuck"
+			node.skin = boots.skin
+			node.skeleton = boots.skeleton
+			node.transform = boots.transform
+			boots.get_parent().add_child(node)
+		if node != null:
+			node.mesh = _meshes[path][part]
+			node.set_meta(DYE_READY, true)
+			if part == "wardrobe_tuck":
+				node.set_meta(HEM_CUTS, [node.mesh, _meshes[path].wardrobe_long_tuck])
+	boots.set_meta(BOOT_CUTS, [_meshes[path].wardrobe_boots, _meshes[path].wardrobe_shoes])
+	if path == FEMALE:
+		model.set_meta(APPLIED, true)

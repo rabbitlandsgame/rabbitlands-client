@@ -23,6 +23,7 @@ uniform bool natural_iris = false;
 uniform vec4 hair_tint : source_color = vec4(1.0);
 uniform float roughness = 0.85;
 #include "res://src/actors/shirt_neckline.gdshaderinc"
+#include "res://src/actors/hand_pigment.gdshaderinc"
 
 void vertex() {
 	neck_rest_position = CUSTOM0.xyz;
@@ -30,7 +31,13 @@ void vertex() {
 
 void fragment() {
 	if (smooth_shirt_neckline && below_shirt_neckline(neck_rest_position)) { discard; }
+	// A few very narrow triangles can turn over as the fingers close.
+	// Keep the outward shading of the continuous hand surface.
+	if (!FRONT_FACING && abs(neck_rest_position.x) > 0.723) {
+		NORMAL = -NORMAL;
+	}
 	vec3 original = texture(base_texture, UV).rgb * base_color.rgb;
+	original = hand_pigment(original, skin_reference.rgb, neck_rest_position);
 	vec3 mask = use_regions ? texture(region_texture, UV * mask_uv_scale + mask_uv_offset).rgb : vec3(0.0);
 	vec3 skin = original * skin_tint.rgb;
 	if (recolor_skin) {
@@ -59,6 +66,7 @@ void fragment() {
 	ALBEDO = apply_stubble(ALBEDO, UV * mask_uv_scale + mask_uv_offset);
 	ALBEDO = mix(ALBEDO, vec3(peak) * hair_tint.rgb, mask.b);
 	ROUGHNESS = roughness;
+	finish_hands(neck_rest_position, ALBEDO, ROUGHNESS);
 	if (use_normal) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;

@@ -57,7 +57,7 @@ func run() -> void:
 	var paths: Array[String] = []
 	var others: Array[String] = []
 	for path: String in DirAccess.get_files_at("res://assets/actors/native/races"):
-		if path.ends_with(".glb"):
+		if path.ends_with(".glb") and not path.ends_with("_shirt.glb"):
 			(paths if path.begins_with("luminous_") else others).append(path)
 	paths.append_array(others)
 	var races := 0
@@ -65,8 +65,9 @@ func run() -> void:
 	for path: String in paths:
 		var race := path.get_basename()
 		var sex := "female" if race.ends_with("_female") else "male"
-		var scene := load("res://assets/actors/native/races/" + path) as PackedScene
-		var body := scene.instantiate()
+		var scene_path := "res://assets/actors/native/races/" + path
+		var body := GlbSceneCache.instantiate(scene_path)
+		preload("res://src/actors/fitted_human_wardrobe.gd").apply(body, scene_path)
 		root.add_child(body)
 		var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 		var fit := skeleton.get_bone_global_rest(skeleton.find_bone("Head")).origin.y / 1.5684900288581848
@@ -160,6 +161,12 @@ func run() -> void:
 			"kind": 1, "name": race, "appearance": {}, "equipment_visuals": {}},
 			CoordinateAdapter.new({"walkingHeight": 0.0}), config, animations, equipment)
 		expect(errors.is_empty(), race + " actor configures: " + str(errors))
+		await process_frame
+		# The starting body already wears fitted clothes and a neckline
+		# mask. Save that exact presentation before testing restoration.
+		var originals := {}
+		for mesh: MeshInstance3D in actor.get_node("NativeModel").find_children("*", "MeshInstance3D", true, false):
+			originals[mesh] = mesh.mesh
 		for visual: int in [192, 228, 187]:
 			actor.apply_equipment_visuals({5: visual})
 			var covered := 0
@@ -167,19 +174,26 @@ func run() -> void:
 				var mesh := node as MeshInstance3D
 				if mesh.name.to_lower() in ["hair", "eyes"]:
 					expect(not mesh.has_meta("uncovered_body_mesh"), "coverage leaves hair and eyes alone")
-				if mesh.has_meta("uncovered_body_mesh") and mesh.mesh != mesh.get_meta("uncovered_body_mesh"):
+				if mesh.has_meta("uncovered_body_mesh") and originals.has(mesh) and mesh.mesh != originals[mesh]:
 					covered += 1
 			expect(covered > 0, race + " generated armour activates body replacement")
 			actor.apply_equipment_visuals({})
 			for node: Node in actor.find_children("*", "MeshInstance3D", true, false):
 				var mesh := node as MeshInstance3D
 				if mesh.has_meta("uncovered_body_mesh"):
-					expect(mesh.mesh == mesh.get_meta("uncovered_body_mesh"), "actor unequip restores body")
+					expect(originals.has(mesh) and mesh.mesh == originals[mesh],
+						"actor unequip restores " + race + " " + str(mesh.name))
+		# Compare the canonical index buffers on every race. A remote Low
+		# actor keeps this topology. Higher tiers can replace the upper
+		# neck with the RL head and compact the underlying vertices.
+		actor.apply_render_quality(ActorRenderQuality.Quality.LOW)
 		for visual: int in HIGH_COLLAR_TORSOS:
 			actor.apply_equipment_visuals({5: visual})
 			verify_attached_neck(actor, race, visual)
 		actor.apply_equipment_visuals({})
 		actor.free()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	print("TORSO EQUIP/UNEQUIP: %d failures" % failures)
 	quit(1 if failures else 0)
 

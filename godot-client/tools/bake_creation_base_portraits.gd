@@ -18,7 +18,7 @@ var failures: Array[String] = []
 func dependency_files(folder: String) -> Array[String]:
 	var result: Array[String] = []
 	for name: String in DirAccess.get_files_at(folder):
-		if name.get_extension() in ["gd", "gdshader", "json", "glb", "png", "import"]:
+		if name.get_extension() in ["gd", "gdshader", "gdshaderinc", "json", "glb", "png", "import"]:
 			result.append(folder.path_join(name))
 	for name: String in DirAccess.get_directories_at(folder):
 		if not name.begins_with("."):
@@ -33,7 +33,8 @@ func render_dependencies() -> String:
 			"res://assets/actors/native/rl_head_textures", "res://assets/actors/native/race_textures/luminous_female",
 			"res://assets/actors/native/race_textures/luminous_male", "res://assets/actors/native/neck_textures"]:
 		files.append_array(dependency_files(folder))
-	for file: String in ["luminous_female.glb", "luminous_male.glb"]:
+	for file: String in ["luminous_female.glb", "luminous_male.glb",
+			"luminous_female_shirt.glb", "luminous_male_shirt.glb"]:
 		files.append("res://assets/actors/native/races/" + file)
 	files.sort()
 	var hashes := {}

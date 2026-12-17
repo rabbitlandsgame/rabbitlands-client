@@ -8,8 +8,7 @@ extends RefCounted
 ## It names exactly the files `configure` reads through GlbSceneCache for
 ## the record as presented (Main's `_presentation_dto`: authored NPC looks
 ## applied), using the actor's own lookups made static:
-##   * the race scene (`models.json` "scene"), and for the native female body
-##     its repaired shirt mesh (FemaleShirtNeckline);
+##   * the race scene (`models.json` "scene") and fitted Human shirt,
 ##   * the game hairstyle (`ReplicatedActor3D.hair_scene_for`, the lookup
 ##     `_add_hair_variant` makes), read as equipment pieces, unless an RL
 ##     hairstyle module is drawn instead (below; a High Human draws the game
@@ -45,7 +44,7 @@ extends RefCounted
 ## repeated asks.
 ## Main thread.
 const ArchivedModelPolicy := preload("res://src/actors/archived_model_policy.gd")
-const FemaleShirtNeckline := preload("res://src/actors/female_shirt_neckline.gd")
+const HumanWardrobe := preload("res://src/actors/fitted_human_wardrobe.gd")
 const MountProfiles := preload("res://src/mounts/mount_profiles.gd")
 const CREATURE_ROOT := "res://assets/actors/native/creatures/"
 ## Closures `memoized` keeps (it starts again when full).
@@ -155,8 +154,8 @@ static func closure(dto: Dictionary, model_id: String, models: Dictionary,
 		libraries.append(library)
 	if not scene.is_empty() and not creature:
 		_add(scenes, scene)
-		if scene == FemaleShirtNeckline.BODY:
-			_add(scenes, FemaleShirtNeckline.REPAIRED)
+		if HumanWardrobe.FITTED.has(scene):
+			_add(scenes, HumanWardrobe.FITTED[scene])
 	var appearance: Dictionary = dto.get("appearance", {}) as Dictionary
 	# A portrait Human below High draws an RL hairstyle module instead of the
 	# game hairstyle; elsewhere the game hairstyle is drawn.

@@ -46,15 +46,31 @@ func asset_snapshot(mesh: MeshInstance3D, rig: Skeleton3D) -> Array:
 		values.append([rig.get_bone_name(bone),rig.get_bone_parent(bone),rig.get_bone_rest(bone)])
 	return values
 
-func entries(mesh: MeshInstance3D, rig: Skeleton3D, vertices: Array) -> Array:
+## The wardrobe now masks stray skin behind the waistband. Body refinement
+## compacts the remaining vertices, leaving the triangle order unchanged.
+## Follow the same physical corners from the cut through that compaction.
+func vertex_map(mesh: MeshInstance3D) -> Dictionary:
+	var source := mesh.get_meta(CharacterProportions.BODY_SOURCE_META, mesh.mesh) as Mesh
+	var original: PackedInt32Array = source.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	var current: PackedInt32Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	expect(original.size() == current.size(), "refinement keeps every visible triangle")
+	var result := {}
+	for i: int in mini(original.size(), current.size()):
+		result[original[i]] = current[i]
+	return result
+
+func entries(mesh: MeshInstance3D, rig: Skeleton3D, vertices: Array, remap: Dictionary) -> Array:
 	var arrays := mesh.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var influences: int = joints.size()/points.size()
 	var result: Array = []
-	for vertex: int in vertices:
+	for original: int in vertices:
+		var vertex := int(remap.get(original, -1))
 		expect(vertex >= 0 and vertex < points.size(), "fixed physical hand vertex remains available")
+		if vertex < 0 or vertex >= points.size():
+			continue
 		var row: Array = []
 		for slot: int in influences:
 			var index := vertex*influences+slot
@@ -109,6 +125,26 @@ func protected_keys(seed: Animation, result: Animation, sex: String) -> void:
 			var relative := (first.inverse()*last).normalized()
 			expect(Vector3(relative.x,relative.y,relative.z).length()<0.0001, "finger pose remains continuous at the run loop")
 
+func check_shading(mesh: MeshInstance3D, sex: String) -> void:
+	var a := mesh.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var seen := {}
+	var seams := 0
+	var continuous := true
+	for i: int in points.size():
+		if absf(points[i].x) < .758:
+			continue
+		var point := points[i]
+		if seen.has(point):
+			seams += 1
+			continuous = continuous and normals[i].dot(seen[point]) > .999
+		seen[point] = normals[i]
+	expect(seams > 300 and continuous, sex + " has smooth shading across the hand UV seams")
+	var material := mesh.get_active_material(0) as ShaderMaterial
+	expect(material != null and material.get_shader_parameter("female_hands") == (sex == "female"),
+		sex + " uses its own nail beds")
+
 func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
@@ -139,17 +175,19 @@ func run() -> void:
 		HAND.apply_to_clip(unknown,"orun")
 		expect(snapshot(unknown) == unknown_before, "unknown profile preserves every channel")
 		var mesh := actor.get_node("NativeModel").find_child("body",true,false) as MeshInstance3D
+		check_shading(mesh, sex)
 		var before_asset := asset_snapshot(mesh,rig)
 		HAND.apply_to_clip(candidate,sex)
 		protected_keys(seed,candidate,sex)
 		var samples := {}; var targets := {}
+		var remap := vertex_map(mesh)
 		for side: String in ["l","r"]:
 			var hand := rig.find_bone("hand_"+side); var sign := 1.0 if side=="l" else -1.0
 			var landmarks: Dictionary = LANDMARKS[sex][side]
 			samples[side]=[]; targets[side]=[]
-			for group: Array in landmarks.caps: samples[side].append(entries(mesh,rig,group))
+			for group: Array in landmarks.caps: samples[side].append(entries(mesh,rig,group,remap))
 			for finger: int in range(4):
-				var pad := centroid(entries(mesh,rig,landmarks.palms[finger]),rig,hand,true)
+				var pad := centroid(entries(mesh,rig,landmarks.palms[finger],remap),rig,hand,true)
 				var tip := centroid(samples[side][finger],rig,hand,true)
 				targets[side].append(Vector3(pad.x+sign*0.012,0.087,tip.z))
 			var target: Array = landmarks.thumb_target
@@ -178,6 +216,8 @@ func run() -> void:
 		expect(asset_snapshot(mesh,rig) == before_asset, "all mesh arrays, skin weights/binds and skeleton rest hierarchy remain exact")
 		for name: StringName in untouched: expect(snapshot(source.get_animation(name)) == untouched[name], "shared source run, walk, attack and cast clips remain immutable")
 		actor.free(); await process_frame
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	var destination := OS.get_environment("RL_HUMAN_HAND_METRICS")
 	if not destination.is_empty(): FileAccess.open(destination,FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"metrics":metrics},"  "))
 	print("Human hand pose: %d checks, %d failures" % [checks,failures])

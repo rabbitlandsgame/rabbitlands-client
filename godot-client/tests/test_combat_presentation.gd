@@ -128,6 +128,8 @@ func _check_cue_gate(models: Dictionary, config: Dictionary, equipment: Dictiona
 	cues.set_cues_allowed(false)
 	actor.play_action(&"ranged_draw", true)
 	actor.animation_player.advance(0.7)
+	# Manual AnimationPlayer advancement alone doesn't run skeleton modifiers.
+	actor._weapon_carry.call("_process_modification_with_delta", 1.0)
 	cues.update_pose()
 	check(cues.bow.nock_position().distance_to(cues.hand_position(
 		actor.get_skeleton().find_bone("hand_r"))) < 0.09,
@@ -227,7 +229,8 @@ func run() -> void:
 			"Ranger class bow replaces the hidden registry prop: " + str(option.model))
 		for carry_action: StringName in [&"idle", &"combat_idle", &"walk"]:
 			actor.play_action(carry_action, true)
-			actor.animation_player.advance(0.5)
+			actor.animation_player.advance(0.7 if carry_action == &"idle" else 0.5)
+			actor._weapon_carry.call("_process_modification_with_delta", 1.0)
 			actor.combat_presentation.update_pose()
 			# The reviewed off-hand sword socket independently defines the
 			# canonical left-fist bore; do not derive the expectation from
@@ -241,11 +244,15 @@ func run() -> void:
 				rest.affine_inverse() * actor._socket_placement(socket, rest, fit, fit))
 			check(idle_bow.global_position.distance_to(grip.origin) < 0.002,
 				"carried Ranger handle stays in the left fist in %s: %s" % [carry_action, option.model])
-			check(idle_bow.global_basis.orthonormalized().is_equal_approx(grip.basis.orthonormalized()),
-				"carried Ranger haft follows the fist bore in %s: %s" % [carry_action, option.model])
+			var expected := grip.basis.orthonormalized()
+			if carry_action == &"idle":
+				expected = actor.global_basis.orthonormalized() * Basis(Vector3.RIGHT, -PI * 0.25)
+			check(idle_bow.global_basis.orthonormalized().get_rotation_quaternion().angle_to(
+				expected.get_rotation_quaternion()) < 0.003,
+				"Ranger carry angle in %s: %s" % [carry_action, option.model])
 			# The imported bow curves in X; the live string curves in Z. Verify
 			# the source mesh's sampled grip and axes rather than identical roots.
-			check((idle_visual.global_transform * Vector3(0.02325, 0, 0)).distance_to(idle_string.global_position) < 0.002 and
+			check((idle_visual.global_transform * Vector3(-0.0203, 0, 0)).distance_to(idle_string.global_position) < 0.002 and
 				idle_visual.global_basis.y.normalized().is_equal_approx(idle_string.global_basis.y.normalized()) and
 				idle_visual.global_basis.x.normalized().is_equal_approx(idle_string.global_basis.z.normalized()),
 				"carried current bow grip and live string stay aligned: " + str(option.model))
@@ -272,7 +279,7 @@ func run() -> void:
 		actor.animation_player.advance(0.7)
 		check(actor.current_action == &"ranged_hold", "draw transitions to hold")
 		actor.combat_presentation.update_pose()
-		check((idle_visual.transform * Vector3(0.02325, 0, 0)).length() < 0.001 and
+		check((idle_visual.transform * Vector3(-0.0203, 0, 0)).length() < 0.001 and
 			idle_string.transform.is_equal_approx(Transform3D.IDENTITY),
 			"active draw centers the current bow's sampled grip and clears idle cant: " + str(option.model))
 		for tick: int in 60:
@@ -280,20 +287,23 @@ func run() -> void:
 		actor._advance_facing_offset(1.0)
 		await process_frame
 		check(actor.animation_player.is_playing(), "bow hold loops beyond clip end")
+		actor._weapon_carry.call("_process_modification_with_delta", 1.0)
 		actor.combat_presentation.update_pose()
 		var bow := actor.combat_presentation.bow
 		check(bow.visible and bow.bow != null, "ranging shows the equipped current bow")
 		check(bow.nock_position().distance_to(actor.combat_presentation.hand_position(
 			actor.get_skeleton().find_bone("hand_r"))) < 0.09, "arrow nock follows draw fingers: " + str(option.model))
-		check(bow.arrow == null and preload("res://src/actors/archived_model_policy.gd").is_retired_path(RangerBow3D.ARROW_PATH),
-			"retired arrow art stays absent while the live string retains its release point")
+		check(bow.arrow != null and bow.arrow.visible and bow.arrow.global_position.distance_to(bow.nock_position()) < 0.001,
+			"the fitted quiver arrow starts on the live string")
+		check(not preload("res://src/actors/archived_model_policy.gd").is_retired_path(RangerBow3D.ARROW_PATH),
+			"the bow uses a current imported asset")
 		var aim_axis := -bow.global_basis.z.normalized()
 		check(aim_axis.dot(-actor.global_basis.z.normalized()) > 0.97,
 			"bow aim aligns with authoritative facing: %s aim=%s forward=%s offset=%s clip=%s time=%s" % [option.model, aim_axis, -actor.global_basis.z.normalized(), actor._facing_offset, actor.animation_player.current_animation, actor.animation_player.current_animation_position])
 		actor.play_action(&"ranged_attack", true)
 		actor.animation_player.advance(0.01)
 		actor.combat_presentation.update_pose()
-		check(bow.nock_position().is_finite(), "release origin remains finite without retired arrow art")
+		check(bow.nock_position().is_finite() and not bow.arrow.visible, "release clears the held arrow")
 		actor.play_action(&"cast_channel_enter")
 		actor.combat_presentation.set_spell_power(10)
 		actor.animation_player.advance(0.6)
@@ -311,13 +321,16 @@ func run() -> void:
 		check(actor.current_action == &"heal", "unrelated state refresh does not interrupt healing")
 		dto = ActorReducer.apply_command(dto, 46)
 		actor.apply_server_state(dto, adapter)
-		check(actor.current_action == &"attack_primary", "fresh melee command starts first cut")
-		actor.animation_player.advance(1.0)
+		# Human cut pairs shuffle their opening hand and last 1.06 s.
+		var first := actor.current_action
+		check(first in [&"attack_primary", &"attack_secondary"], "fresh melee command starts a cut")
+		actor.animation_player.advance(actor.animation_player.current_animation_length + 0.1)
 		actor.apply_server_state(dto, adapter)
 		check(actor.current_action == &"idle", "stale command does not replay a completed cut")
 		dto = ActorReducer.apply_command(dto, 46)
 		actor.apply_server_state(dto, adapter)
-		check(actor.current_action == &"attack_secondary", "next melee command alternates cut")
+		check(actor.current_action == (&"attack_secondary" if first == &"attack_primary" else &"attack_primary"),
+			"next melee command alternates cut")
 		actor.play_action(&"sit")
 		actor.animation_player.advance(0.0)
 		for seated_action: StringName in [&"cast_channel_enter", &"cast_channel", &"heal", &"cast_defensive", &"cast_exit"]:
@@ -361,6 +374,14 @@ func run() -> void:
 	check(missile.origin == release, "arrow starts at actual nock position")
 	check(is_equal_approx(missile.destination.y, 0.06), "ground shot lands at ground, not chest height")
 	check(missile.point_at(0.5).y > missile.origin.lerp(missile.destination, 0.5).y, "arrow follows shallow arc")
+	check(missile._arrow != null and missile._arrow.global_position.is_equal_approx(release),
+		"flight begins at the fingers")
+	var shaft := missile._arrow.find_child("FletchedArrow", true, false) as MeshInstance3D
+	var paint := shaft.get_active_material(0) as StandardMaterial3D
+	check(paint.vertex_color_use_as_albedo, "flying arrow shows the imported shaft and feather paint")
+	missile._update_visual(1.0)
+	var tip := shaft.to_global(Vector3(0, 0, shaft.get_aabb().position.z))
+	check(tip.distance_to(missile.destination) < .001, "broadhead reaches the landing without overshooting")
 	missile.free()
 	check(SpellPresentation.action_for_effect(17).is_empty(), "harvest interruption is not a cast")
 	check(SpellPresentation.action_for_spell(21) == &"heal", "group healing uses healing action")
@@ -370,7 +391,9 @@ func run() -> void:
 	state.actor_animation_requested.connect(func(request: Dictionary) -> void: requests.append(request))
 	state.set("local_actor_id", 901)
 	state.call("_on_packet", 70, PackedByteArray([4, 1]))
-	check(_last_requested_action(requests) == "cast_channel_enter", "target selection channels after server confirmation")
+	check(requests.is_empty() and state.pending_spell_target == "actor", "actor targeting waits for a recipient")
+	state.call("_on_packet", 70, PackedByteArray([5, 1]))
+	check(_last_requested_action(requests) == "cast_channel_enter", "location targeting starts the channel")
 	state.call("_on_packet", 70, PackedByteArray([1, 1]))
 	check(_last_requested_action(requests) == "heal", "successful healing result releases healing animation")
 	state.call("_on_packet", 70, PackedByteArray([1, 3]))
