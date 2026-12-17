@@ -51,9 +51,17 @@ def identity(repo: Path, sha: str, platform: str, public_key: Path | None,
     pem = public_key.read_text(encoding="ascii") if public_key else ""
     if public_key and ("PRIVATE KEY" in pem or "PUBLIC KEY" not in pem):
         raise ValueError("update-public-key must contain a public RSA key only")
-    return {"schema": 1, "commit": sha, "platform": platform,
-            "ancestors": ancestors, "public_key": pem, "repository": repository,
-            "distribution": distribution, "release_build": release_build}
+    result = {"schema": 1, "commit": sha, "platform": platform,
+              "ancestors": ancestors, "public_key": pem, "repository": repository,
+              "distribution": distribution, "release_build": release_build}
+    if release_build:
+        # The build, content verifier and signer independently recreate this
+        # descriptor. They must all see the same publication for this commit.
+        import map_release
+        publication = map_release.committed_key(repo, sha)
+        if publication is not None:
+            result["map_publication_sha256"] = publication
+    return result
 
 
 def build_payload(stage: Path, output: Path | BinaryIO) -> tuple[int, int]:

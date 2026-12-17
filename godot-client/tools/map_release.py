@@ -11,6 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 
 V2 = "eloria-assets/maps/continent-v2"
 RECORD = "_continent_v2/publication.json"
@@ -78,14 +79,40 @@ def _check_boats(record, flags):
         raise ValueError("Boat pennants do not match the published boarding tiles and destinations")
 
 
+def publication_key(record, stage="m4"):
+    """Shared by source verification and identity reconstruction on sparse runners."""
+    try:
+        key = record["server"]["stages"][stage]["manifestBlockSha256"]
+    except (TypeError, KeyError) as exc:
+        raise ValueError("Missing map publication digest") from exc
+    if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{64}", key):
+        raise ValueError("Invalid map publication digest")
+    return key
+
+
+def committed_key(repo: Path, commit: str) -> str | None:
+    """Read only the dispatched Git tree, never a staged or working copy of the record."""
+    if not re.fullmatch("[0-9a-f]{40}", commit):
+        raise ValueError("A full release commit is required")
+    # Older clients already had publication.json but did not embed a map key.
+    # They predate the map release tool and must retain their exact identity.
+    marker, source = "godot-client/tools/map_release.py", f"{V2}/{RECORD}"
+    paths = subprocess.check_output(
+        ["git", "ls-tree", "--name-only", commit, "--", marker, source], cwd=repo, text=True).splitlines()
+    if marker not in paths:
+        return None
+    if source not in paths:
+        raise ValueError("Release commit has no map publication record")
+    data = subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{source}"], cwd=repo)
+    return publication_key(json.loads(data))
+
+
 def check(project, *, server=None, stage="m4", record=None):
     """Read source inputs before the packager retires any server-only files."""
     project = Path(project).resolve()
     base = project.parent / V2
     record = _json(record or base / RECORD)
-    key = record["server"]["stages"][stage]["manifestBlockSha256"]
-    if not re.fullmatch("[0-9a-f]{64}", key):
-        raise ValueError("Invalid map publication digest")
+    key = publication_key(record, stage)
     islands, interiors = record["maps"], record.get("interiors", {})
     grids = record["server"]["vendored"]
     registry = _json(project / "data/maps/registry.json")["maps"]

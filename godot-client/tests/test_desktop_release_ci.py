@@ -100,6 +100,35 @@ def identity_of(repo, platform, key, tmp_path, commit=None):
     return ci.release_identity(repo.path, commit or repo.commit, platform, key.public, tmp_path / "id")
 
 
+def test_release_identity_uses_the_committed_map_record_even_with_a_sparse_checkout(tmp_path, key):
+    import map_release
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "develop")
+    record = f"{map_release.V2}/{map_release.RECORD}"
+
+    def version(value):
+        return json.dumps({"server": {"stages": {"m4": {"manifestBlockSha256": value}}}}).encode()
+
+    previous = fx.commit_tree(repo, {record: version("a" * 64)}, "pre-pairing client")
+    commit = fx.commit_tree(repo, {"godot-client/tools/map_release.py": b"# paired release\n",
+                                  record: version("b" * 64)}, "paired client")
+    invalid = fx.commit_tree(repo, {record: version("truncated")}, "bad publication")
+    (repo / record).unlink()
+    for platform in ("windows", "linux"):
+        identity = ci.release_identity(repo, commit, platform, key.public, tmp_path / "identity")
+        assert identity["map_publication_sha256"] == "b" * 64
+        assert identity["commit"] == commit
+    assert "map_publication_sha256" not in ci.release_identity(repo, previous, "windows", key.public, tmp_path)
+    with pytest.raises(ci.CiError, match="Invalid map publication digest"):
+        ci.release_identity(repo, invalid, "linux", key.public, tmp_path)
+    git(repo, "add", "-u")
+    git(repo, "commit", "-qm", "missing publication")
+    with pytest.raises(ci.CiError, match="no map publication record"):
+        ci.release_identity(repo, git(repo, "rev-parse", "HEAD"), "windows", key.public, tmp_path)
+
+
 # --- A Godot PCK and a local stage --------------------------------------------------------------
 
 def make_pck(entries: dict, *, fmt=3, flags=2, magic=b"GDPC") -> bytes:

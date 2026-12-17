@@ -32,7 +32,8 @@ ALLOWED_ACTIONS = {"actions/checkout", "actions/setup-python", "actions/upload-a
 RUNNERS = {"ubuntu-24.04", "windows-2025"}
 SPARSE_R2 = ["/godot-client/tools/", "/godot-client/src/updates/", "/godot-client/src/app/main.tscn",
              "/godot-client/assets/branding/", "/godot-client/assets/audio/CREDITS.txt", "/godot-client/native/",
-             "/godot-client/data/update_public.pem", "/godot-client/project.godot"]
+             "/godot-client/data/update_public.pem", "/godot-client/project.godot",
+             "/eloria-assets/maps/continent-v2/_continent_v2/publication.json"]
 SIGN_REQUIREMENTS = "godot-client/tools/desktop-sign-requirements.txt"
 RELEASE_REQUIREMENTS = "godot-client/tools/desktop-release-requirements.txt"
 CONTENT_REQUIREMENTS = "godot-client/tools/desktop-content-requirements.txt"

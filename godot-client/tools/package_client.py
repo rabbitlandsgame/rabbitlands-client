@@ -5845,7 +5845,10 @@ def _main(argv=None, storage=None) -> int:
                     # custom builds that omit the managed updater entirely.
                     options.update_public_key if options.update_public_key.is_file() else None,
                     options.github_repository, options.distribution, release_build=options.release_build)
-        if publication_sha is not None:
+        if options.release_build:
+            if not publication_sha or metadata.get("map_publication_sha256") != publication_sha:
+                raise PackageError("Verified map inputs do not match the release commit's publication")
+        elif publication_sha is not None:
             metadata["map_publication_sha256"] = publication_sha
         (project / "data/client_release.json").write_text(json.dumps(metadata), encoding="utf-8")
         previews = drop_preview_maps(build_dir)

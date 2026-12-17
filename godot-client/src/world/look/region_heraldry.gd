@@ -4,7 +4,7 @@ extends RefCounted
 ## All placements are visual children. A ship remains a single server action.
 
 const Waymarks := preload("res://src/world/look/island_waymarks.gd")
-const FITTINGS := preload("res://assets/world/heraldry/harbour.glb")
+const FITTINGS := "res://assets/world/heraldry/harbour.glb"
 const STANDARDS := "res://data/world/town-standards.json"
 const DEPARTURES := "res://data/world/boat-pennants.json"
 const IRON := &"dark_iron"
@@ -44,7 +44,10 @@ static func _metal(colour: String, metalness: float) -> StandardMaterial3D:
 static func _fittings() -> void:
 	if not _parts.is_empty():
 		return
-	var source := FITTINGS.instantiate()
+	# Autoloads parse this script before the first editor import can process
+	# the GLB. Load it once in the existing main-thread preparation step.
+	var fittings := load(FITTINGS) as PackedScene
+	var source := fittings.instantiate()
 	for child in source.find_children("*", "MeshInstance3D", true, false):
 		var piece := child as MeshInstance3D
 		var part := StringName(String(piece.name).get_slice("__", 1))
