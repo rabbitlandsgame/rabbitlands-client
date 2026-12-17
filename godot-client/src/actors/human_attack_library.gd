@@ -10,10 +10,11 @@ const WINDUP_END := 0.24
 const CONTACT := 0.35
 const STRIKE_END := 0.44
 const FOLLOWTHROUGH_END := 0.52
-const SOURCE_BEGIN := 0.12
-const SOURCE_CONTACT := 0.44
-const SOURCE_END := 0.64
-const SOURCE_FOLLOW := 0.68
+const SOURCE_BEGIN := 0.518
+const SOURCE_CONTACT := 0.4733
+const SOURCE_END := 0.438
+const FOREHAND_FOLLOW := 0.429
+const BACKHAND_FOLLOW := 0.528
 const SAMPLE_RATE := 60.0
 const SOURCE_STROKE := &"Sword_Regular_B"
 const GUARD := &"Fighting_Idle"
@@ -136,18 +137,20 @@ static func _source_fraction(time: float, backhand: bool) -> float:
 	var begin := SOURCE_END if backhand else SOURCE_BEGIN
 	var end := SOURCE_BEGIN if backhand else SOURCE_END
 	if time <= CONTACT:
-		return lerpf(begin, SOURCE_CONTACT, clampf((time - WINDUP_END) / (CONTACT - WINDUP_END), 0.0, 1.0))
+		var u := clampf((time - WINDUP_END) / (CONTACT - WINDUP_END), 0.0, 1.0)
+		return lerpf(begin, SOURCE_CONTACT, bezier_interpolate(0.0, 0.11, 0.64, 1.0, u))
 	if time <= STRIKE_END:
-		return lerpf(SOURCE_CONTACT, end, (time - CONTACT) / (STRIKE_END - CONTACT))
-	return lerpf(end, SOURCE_BEGIN if backhand else SOURCE_FOLLOW,
-		clampf((time - STRIKE_END) / (FOLLOWTHROUGH_END - STRIKE_END), 0.0, 1.0))
+		var u := (time - CONTACT) / (STRIKE_END - CONTACT)
+		return lerpf(SOURCE_CONTACT, end, bezier_interpolate(0.0, 0.36, 0.82, 1.0, u))
+	var tail := clampf((time - STRIKE_END) / (FOLLOWTHROUGH_END - STRIKE_END), 0.0, 1.0)
+	return lerpf(end, BACKHAND_FOLLOW if backhand else FOREHAND_FOLLOW, 1.0 - (1.0 - tail) * (1.0 - tail))
 
 static func _transfer_weight(time: float, backhand: bool) -> float:
 	# Route the blade past the shield while changing sides. The short active
 	# stroke still passes through the original contact pose at CONTACT.
 	if backhand:
-		return smoothstep(CONTACT, 0.385, time) * (1.0 - smoothstep(0.8, DURATION, time))
-	return smoothstep(0.0, 0.08, time) * (1.0 - smoothstep(0.315, CONTACT, time))
+		return smoothstep(0.0, 0.13, time) * (1.0 - smoothstep(WINDUP_END, CONTACT, time))
+	return smoothstep(CONTACT, STRIKE_END, time) * (1.0 - smoothstep(0.79, DURATION, time))
 
 static func _cut(guard: Animation, stroke: Animation, skeleton: Skeleton3D,
 		side: String, backhand: bool) -> Animation:
@@ -164,6 +167,8 @@ static func _cut(guard: Animation, stroke: Animation, skeleton: Skeleton3D,
 		var parent := skeleton.get_bone_parent(bone)
 		base_global.append(base_global[parent] * Basis(rotation) if parent >= 0 else Basis(rotation))
 		rest_global.append(skeleton.get_bone_global_rest(bone).basis.orthonormalized())
+	var upper := skeleton.find_bone("upperarm_r")
+	var active_arm := skeleton.find_bone("upperarm_" + side)
 	var frames: Array[Array] = []
 	var count := ceili(DURATION * SAMPLE_RATE)
 	var times := PackedFloat64Array()
@@ -174,34 +179,50 @@ static func _cut(guard: Animation, stroke: Animation, skeleton: Skeleton3D,
 	times.append(CONTACT)
 	times.sort()
 	for time: float in times:
-		var sample_time := _source_fraction(time, backhand) * stroke.length
-		var envelope := smoothstep(0.0, WINDUP_END, time) if time < WINDUP_END else (1.0 - smoothstep(FOLLOWTHROUGH_END, DURATION, time))
+		var fraction := _source_fraction(time, backhand)
+		var sample_time := fraction * stroke.length
+		# Lead the long cross-body draw with the shoulders. Bringing the
+		# left wrist through first compounds the transition out of guard.
+		var draw_start := 0.042 if side == "l" and backhand else 0.0
+		var envelope := smoothstep(draw_start, WINDUP_END, time) if time < WINDUP_END else (1.0 - smoothstep(FOLLOWTHROUGH_END, DURATION, time))
+		# Mirror the fully posed arm before blending it into the left
+		# guard. Blending it on both sides bends the wrist in twice.
+		var arm_weight := 1.0 if side == "l" else envelope
 		var rotations := base.duplicate()
+		# Load the shoulders opposite the cut and unwind across the
+		# planted hips. Keep the hand path in skeleton space below.
+		var twist := clampf((SOURCE_CONTACT - fraction) / 0.044, -1.0, 1.0) * 0.25
+		var pitch := 0.12 * smoothstep(0.13, CONTACT, time) * (1.0 - smoothstep(0.39, 0.67, time))
+		var counter := Quaternion.from_euler(Vector3(pitch, twist, 0) / TORSO.size())
 		for name: String in ARM + TORSO:
 			var bone := skeleton.find_bone(name)
-			if bone < 0:
+			if bone < 0 or bone == upper:
 				continue
 			var target := _sample(stroke, stroke_tracks, name, sample_time, base[bone])
 			if name in TORSO:
 				# The cut turns above a stable pelvis and planted feet. Preserve the
 				# guard and use only a restrained source torso rotation delta.
 				var reference := _sample(stroke, stroke_tracks, name, SOURCE_BEGIN * stroke.length, base[bone])
-				target = (base[bone] * Quaternion.IDENTITY.slerp(reference.inverse() * target, 0.45)).normalized()
-			rotations[bone] = base[bone].slerp(target, envelope).normalized()
+				target = (base[bone] * Quaternion.IDENTITY.slerp(reference.inverse() * target, 0.45) * counter).normalized()
+			rotations[bone] = base[bone].slerp(target, envelope if name in TORSO else arm_weight).normalized()
+		# The donor lunges from a very low pelvis. Recover its sword-arm
+		# rotation in skeleton space, then express it in the upright guard.
+		var ancestor := skeleton.get_bone_parent(upper)
+		var shoulder := Quaternion.IDENTITY
+		var donor := Quaternion.IDENTITY
+		while ancestor >= 0:
+			shoulder = rotations[ancestor] * shoulder
+			var key := str(skeleton.get_bone_name(ancestor))
+			donor = _sample(stroke, stroke_tracks, key, sample_time, base[ancestor]) * donor
+			ancestor = skeleton.get_bone_parent(ancestor)
 		var transfer := _transfer_weight(time, backhand)
-		if transfer > 0.0:
-			var upper := skeleton.find_bone("upperarm_r")
-			var ancestor := skeleton.get_bone_parent(upper)
-			var parent_basis := Basis.IDENTITY
-			while ancestor >= 0:
-				parent_basis = Basis(rotations[ancestor]) * parent_basis
-				ancestor = skeleton.get_bone_parent(ancestor)
-			# Native +Z is the player's forward axis. Conjugating into the
-			# posed parent's axes gives a bounded shoulder swing without
-			# changing rests, limb lengths, wrist grip or the shield arm.
-			var swing := Basis(Vector3.BACK, deg_to_rad(TRANSFER_CLEARANCE_DEGREES) * transfer)
-			var delta := (parent_basis.inverse() * swing * parent_basis).get_rotation_quaternion()
-			rotations[upper] = (delta * rotations[upper]).normalized()
+		var arc := Quaternion(Vector3(0, -0.94, 0.34).normalized(), deg_to_rad(TRANSFER_CLEARANCE_DEGREES) * transfer)
+		var arm := _sample(stroke, stroke_tracks, "upperarm_r", sample_time, base[upper])
+		# The left shoulder sits farther out in the asymmetric guard.
+		# Aim inward before mirroring, keeping the native grip intact.
+		var inward := Quaternion(Vector3.UP, 0.14 if side == "l" else 0.0)
+		var aim := (shoulder.inverse() * inward * Quaternion(Vector3.RIGHT, -0.115) * donor * arm).normalized()
+		rotations[upper] = (shoulder.inverse() * arc * shoulder * base[upper].slerp(aim, arm_weight)).normalized()
 		if side == "l":
 			var right_global: Array[Basis] = []
 			for bone: int in skeleton.get_bone_count():
@@ -222,8 +243,16 @@ static func _cut(guard: Animation, stroke: Animation, skeleton: Skeleton3D,
 					var target_reference: Basis = base_global[bone] if torso else rest_global[bone]
 					var wanted := _mirror(right_global[from] * reference.inverse()) * target_reference
 					var local := ((left_global[parent].inverse() * wanted) if parent >= 0 else wanted).get_rotation_quaternion().normalized()
-					rotations[bone] = local if torso else base[bone].slerp(local, envelope).normalized()
+					rotations[bone] = local
 				left_global.append(left_global[parent] * Basis(rotations[bone]) if parent >= 0 else Basis(rotations[bone]))
+			for key: String in ARM:
+				var bone := skeleton.find_bone(_opposite(key))
+				if bone >= 0: rotations[bone] = base[bone].slerp(rotations[bone], envelope).normalized()
+		# Turn about the upper arm's long axis while unfolding the elbow
+		# so the point does not dive before the forehand or after the return.
+		if (time < WINDUP_END and not backhand) or (time > FOLLOWTHROUGH_END and backhand):
+			var lift := (0.58 if side == "r" else -0.35) * 4.0 * envelope * (1.0 - envelope)
+			rotations[active_arm] = (rotations[active_arm] * Quaternion(Vector3.UP, lift)).normalized()
 		frames.append(rotations)
 	var clip := Animation.new()
 	clip.length = DURATION

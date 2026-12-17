@@ -38,6 +38,9 @@ the same stance on landing. The landing and strike are separate events.
 With a sword equipped, watch the forehand rise across the body and the
 backhand return from the opposite side. Try a round shield to check the
 space between the rim and blade. Each ordinary attack has one contact.
+On a Human, try an off-hand sword by itself, then equip a primary weapon
+during the swing. The trail should follow the left blade first, clear on
+the switch and follow the primary blade on the next cut.
 
 On short screens the same controls are available without the thumbnail.
 

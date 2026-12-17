@@ -512,25 +512,34 @@ func _strikes(actor: ReplicatedActor3D) -> void:
 
 # Exercise the real transition from different phases of the breathing
 # loop. A seek alone would miss drift or a sudden acceleration in the blend.
-func _sword_cuts(actor: ReplicatedActor3D) -> void:
-	actor.apply_equipment_visuals({0: 114, 1: 106})
+func _sword_cuts(actor: ReplicatedActor3D, human := false, left := false) -> void:
+	actor.apply_equipment_visuals({1: 160} if left else {0: 114, 1: 106})
+	actor.set_combat_effects_enabled(true)
+	var cues := actor.combat_presentation
 	actor._in_combat = true
 	var support := [&"foot_l", &"ball_leaf_l"]
 	for action: StringName in [&"attack_primary", &"attack_secondary"]:
 		var forehand := action == &"attack_primary"
-		var duration := 0.82 if forehand else 0.86
-		var direction := 1.0 if forehand else -1.0
-		for start in [0.1, 0.53, 1.17, 1.53]:
+		var duration := HumanAttackLibrary.DURATION if human else (0.82 if forehand else 0.86)
+		var direction := 1.0 if forehand != left else -1.0
+		# Include the start of guard and the far end of its breathing sway.
+		for start in [0.0, 0.1, 0.53, 0.87, 1.17, 1.53]:
 			actor.play_action(&"combat_idle", true)
 			player.advance(start)
 			skeleton.force_update_all_bone_transforms()
 			var planted := _positions(support)
-			var tip: Vector3 = skeleton.global_transform.affine_inverse() * actor.weapon_trail_tip()
 			actor.play_action(action, true)
 			var clip := player.get_animation(player.assigned_animation)
+			expect(is_equal_approx(actor.action_crossfade_seconds, 0.09), "%s keeps the strike transition" % action)
 			expect(is_equal_approx(clip.length, duration) and clip.get_marker_names().count(&"contact") == 1
 				and is_equal_approx(clip.get_marker_time(&"contact"), 0.35), "%s single contact and duration" % action)
 			player.advance(0.0)
+			skeleton.force_update_all_bone_transforms()
+			cues.update_pose()
+			if actor.weapon_trail_tip() == null:
+				expect(false, "%s missing equipped blade, left %s" % [action, left])
+				continue
+			var tip: Vector3 = skeleton.global_transform.affine_inverse() * actor.weapon_trail_tip()
 			var drift := 0.0
 			var speed := 0.0
 			var clearance := INF
@@ -543,18 +552,69 @@ func _sword_cuts(actor: ReplicatedActor3D) -> void:
 				var next: Vector3 = skeleton.global_transform.affine_inverse() * actor.weapon_trail_tip()
 				speed = maxf(speed, tip.distance_to(next) * 120.0)
 				tip = next
-				var center := _bone(&"hand_l") * TechniqueClips.SHIELD_CENTER
-				var steel := Geometry3D.get_closest_point_to_segment(center, _bone(&"hand_r").origin, tip)
-				clearance = minf(clearance, minf(center.distance_to(steel), center.distance_to(_bone(&"calf_r").origin)))
+				if not left:
+					var center := _bone(&"hand_l") * TechniqueClips.SHIELD_CENTER
+					var steel := Geometry3D.get_closest_point_to_segment(center, _bone(&"hand_r").origin, tip)
+					clearance = minf(clearance, minf(center.distance_to(steel), center.distance_to(_bone(&"calf_r").origin)))
+				if i in [40, 41, 42]: cues.update_pose()
 				if i >= 33 and i <= 51:
 					crosses = crosses and tip.x * direction > previous
 					previous = tip.x * direction
 				if i == 42:
+					var hand := cues.hand_position(skeleton.find_bone(&"hand_l" if left else &"hand_r"))
+					var point := cues.to_local(skeleton.global_transform * tip)
+					expect(cues._trail.size() >= 2 and cues._trail.back().tip.is_equal_approx(point)
+						and cues._trail.back().inside.is_equal_approx(point.lerp(cues.to_local(hand), 0.33)),
+						"%s trail follows the attacking hand" % player.assigned_animation)
 					expect(absf(tip.x) < 0.06 and tip.z > 1.30 and tip.y > 0.94 and tip.y < 1.25,
 						"%s points toward the target at contact" % action)
 			expect(crosses and speed < 22.0, "%s one continuous arc, peak %.2f m/s" % [action, speed])
-			expect(clearance > 0.41, "%s clears the round shield with blade and leading knee" % action)
+			if not left: expect(clearance > 0.41, "%s clears the round shield with blade and leading knee" % action)
 			expect(drift < 0.004, "%s support drift %.4f from %.2f" % [action, drift, start])
+
+func _advance_to_trail(cues: CombatPresentation3D) -> void:
+	for dt in [0.0, 0.31, 0.01, 0.01]:
+		player.advance(dt)
+		skeleton.force_update_all_bone_transforms()
+		cues.update_pose()
+
+# Exercise both skeletons, changing equipment on the same live player.
+# A left-hand restart uses an alias and must retain its fitted hand.
+func _human_cuts(stage: Node3D) -> void:
+	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json"))
+	var actions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/animations/luminous.json"))
+	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
+	for slug in ["luminous_male", "luminous_female"]:
+		var actor := ReplicatedActor3D.new()
+		stage.add_child(actor)
+		var errors := actor.configure({"actor_id": 903, "x": 0, "y": 0, "rotation": 0,
+			"appearance": {}, "equipment_visuals": {}}, CoordinateAdapter.new({}), registry.models[slug], actions, equipment)
+		expect(errors.is_empty(), "%s loads both fitted cuts" % slug)
+		actor.set_physics_process(false)
+		player = actor.animation_player
+		skeleton = actor.get_skeleton()
+		_sword_cuts(actor, true)
+		_sword_cuts(actor, true, true)
+		actor.play_action(&"attack_primary", true)
+		actor.play_action(&"attack_primary", true)
+		expect(actor.weapon_trail_from_left() and actor.weapon_trail_tip() is Vector3, "restart follows the left blade")
+		var cues := actor.combat_presentation
+		_advance_to_trail(cues)
+		expect(cues._trail.size() >= 2 and cues._mesh.get_surface_count() > 0, "left blade draws before the swap (%s samples, %s surfaces at %.3f)"
+			% [cues._trail.size(), cues._mesh.get_surface_count(), actor.presentation_action_time()])
+		actor.apply_equipment_visuals({0: 114, 1: 160})
+		expect(not actor.weapon_trail_from_left() and cues._trail.is_empty() and cues._mesh.get_surface_count() == 0,
+			"switching the active blade removes the old trail immediately")
+		for swap in [{1: 106}, {}, {0: 114, 1: 160}]:
+			actor.apply_equipment_visuals(swap)
+			actor.play_action(&"attack_secondary", true)
+			expect(not actor.weapon_trail_from_left() and (actor.weapon_trail_tip() is Vector3) == swap.has(0),
+				"empty or shield hand has no trail, paired weapons use the primary blade")
+		_advance_to_trail(cues)
+		actor.apply_equipment_visuals({0: 114, 1: 106})
+		expect(cues._trail.size() >= 2 and cues._mesh.get_surface_count() > 0,
+			"swapping only the other hand preserves an active primary trail")
+		actor.free()
 
 func _books() -> void:
 	var tech := Techniques.new()
@@ -656,6 +716,7 @@ func _run() -> void:
 	_defence()
 	_strikes(rigs.source)
 	_sword_cuts(rigs.source)
+	_human_cuts(stage)
 	stage.free()
 	_books()
 	await process_frame

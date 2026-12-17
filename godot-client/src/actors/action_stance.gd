@@ -44,7 +44,10 @@ static func _stride(at: float, marker: float, duration: float, action: StringNam
 static func _shift(at: float, marker: float, duration: float, action: StringName) -> Vector3:
 	if action in STRIDES:
 		var drive := smoothstep(0.02, marker + 0.012, at) * (1.0 - smoothstep(marker + 0.075, duration, at))
-		var load := smoothstep(0.0, marker * 0.5, at) * (1.0 - smoothstep(marker * 0.5, marker, at))
+		# The step starts slightly after the hands. Loading the hips with
+		# the stepping foot keeps the support knee steady out of guard.
+		var begin := 0.03 if action == &"Combat_Slash_A" or action == &"Combat_Slash_B" else 0.0
+		var load := smoothstep(begin, marker * 0.5, at) * (1.0 - smoothstep(marker * 0.5, marker, at))
 		return Vector3(0.014, -0.052, -0.036) * load + STRIDES[action][1] * drive
 	if action in GUARDS:
 		var brace := smoothstep(0.02, 0.20, at) * (1.0 - smoothstep(duration - 0.30, duration, at))
@@ -164,7 +167,7 @@ static func apply(clip: Animation, action: StringName, marker := 0.0, support: A
 				# Keep the swing in the shoulders while the hips turn
 				# through a smaller arc over the supporting knee.
 				var target := clip.rotation_track_interpolate(rotations.pelvis, at)
-				var weight := 0.34 if idle else 0.54
+				var weight := 0.245 if idle else 0.54
 				turn = Quaternion.IDENTITY.slerp(hips.inverse() * target, weight)
 				if idle:
 					# The raw guard shifts almost nine centimetres. Keep a

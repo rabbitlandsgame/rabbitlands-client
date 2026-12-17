@@ -25,9 +25,14 @@ func run() -> void:
 		actor.animation_player.advance(0.0)
 		actor._advance_facing_offset(1.0)
 		if i == 5:
-			for frame: int in 7:
-				actor.animation_player.seek(times[i]-0.06+frame*0.01, true)
-				actor.combat_presentation.update_pose()
+			# Let the carry modifier and bone attachment settle at each
+			# sample. A manual update before skeleton_updated records the
+			# resting grip even when the rendered wrist has turned.
+			actor.animation_player.pause()
+			for frame: int in 16:
+				actor.animation_player.seek(times[i] - 0.15 + frame * 0.01, true)
+				await process_frame
+			continue
 		actor.animation_player.seek(times[i], true)
 		actor.animation_player.pause()
 		actor.get_skeleton().force_update_all_bone_transforms()
@@ -46,6 +51,16 @@ func run() -> void:
 	if missing_bow:
 		push_error("Ranging panel is missing its bow")
 		result = FAILED
+	var melee := actors[5] as ReplicatedActor3D
+	var cues := melee.combat_presentation
+	if not is_instance_valid(melee._trail_weapon_mesh) or cues._trail.size() < 2:
+		push_error("Melee panel is missing the blade or swing trail")
+		result = FAILED
+	else:
+		var blade := melee._trail_weapon_mesh.global_transform * melee._trail_weapon_tip
+		if blade.distance_to(cues.to_global(cues._trail.back().tip)) > 0.002:
+			push_error("Melee panel trail ends away from the rendered blade")
+			result = FAILED
 	print("COMBAT_CAPTURE ", output, " result=", result)
 	# Leave the draw callback before releasing the six viewports.
 	await process_frame

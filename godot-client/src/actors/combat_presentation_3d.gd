@@ -84,6 +84,13 @@ func set_cues_allowed(on: bool) -> void:
 		_clear_trail()
 		_clear_effects()
 
+## A weapon swap can arrive between skeleton updates. Retire the old
+## ribbon immediately without disturbing a spell or bow cue.
+func cancel_weapon_trail() -> void:
+	if not _trail.is_empty():
+		_clear_effects()
+	_clear_trail()
+
 func _clear_trail() -> void:
 	_trail.clear()
 	_trail_contact = 0.0
@@ -289,7 +296,7 @@ func update_pose() -> void:
 			_clear_trail()
 			return
 		if advanced:
-			_trace(to_local(tip_world as Vector3), to_local(right), time)
+			_trace(to_local(tip_world as Vector3), to_local(left if actor.weapon_trail_from_left() else right), time)
 		if _trail.size() < 2:
 			return
 	if action == &"ranged_attack" and time >= 0.15:
