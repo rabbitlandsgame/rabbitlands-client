@@ -692,9 +692,11 @@ as a path, and never print, copy or commit it.
      a failure in either leaves the draft (nothing published) for a redispatch. The dry
      run holds the release workflows' concurrency group while it runs, so a rollback
      (`desktop-repoint.yml`) dispatched meanwhile waits for it: cancel the dry run first.
-   - Dispatch the real run from `develop` too while `develop` still names X: its
-     `Content linux (ci)` then restores the exact-key cache the dry run saved (a run on
-     `master` cannot read caches saved on `develop`). Fast-forward `master` to X after
+   - Dispatch the real run from `develop` too while `develop` still names X.
+     `Content linux (ci)` can then [recheck the dry run's Linux content](runner-builds.md#reusing-a-linux-dry-run)
+     and upload it without repeating the build. Its summary names the successful
+     dry run when reuse succeeds. A cache miss triggers a full build automatically.
+     Fast-forward `master` to X after
      promote and the policy check. If `develop` has moved on, fast-forward `master` to
      X first and dispatch from `master`, without the cache of a dry run on `develop`.
 7. **Approval 1: `desktop-sign`.**
@@ -1040,8 +1042,9 @@ Uses:
 - **a Linux fallback** while Linux content is not built locally;
 - **an R2 outage** (below).
 
-The runner content build restores its import, graphics and world caches by exact key
-only. Its trust level is that of the earlier hosted workflow. A `ci` release
+The runner restores import, graphics, world and Linux dry-run caches by exact key
+only. It checks Linux package bytes against the completed run's independently
+retrieved content artifact before reuse. A `ci` release
 downloads from GitHub only, so R2 is needed only to make its pointer live. See
 [runner builds](runner-builds.md#the-ci-content-leg).
 

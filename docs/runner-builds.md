@@ -85,12 +85,13 @@ Otherwise it finds or creates the draft `client-<commit>` (none in a dry run).
 | --- | --- | --- | --- | --- |
 | `prepare` | Ubuntu 24.04 | write | - | validates the dispatch, finds or creates the draft |
 | `Content <platform> (r2)` | Ubuntu 24.04 | read | - | `desktop_release_ci.py verify-content`: checks the uploaded set ([below](#content-check-r2-sources)) |
-| `Content <platform> (ci)` | the platform's runner | write | - | `desktop_release_ci.py build-content`: builds the content on the runner ([below](#the-ci-content-leg)) |
+| `Content <platform> (ci)` | the platform's runner | contents write, Actions read | - | Builds content or [rechecks a successful Linux dry run](#reusing-a-linux-dry-run) |
 | `Executables <platform>` | Windows Server 2025 / Ubuntu 24.04 | read | - | engine, native runtime, helpers, root files, CI packages |
 | `Sign the release manifests` | Ubuntu 24.04 | read | **`desktop-sign`** | signs both platform manifests |
 | `Installer <platform>` | the platform's runner | read | - | verifies the envelope with Godot; builds `setup.exe` or `download.sh` |
 | `Stage the GitHub downloads` | Ubuntu 24.04 | write | - | uploads CI packages and helpers to the pools, and manifests and installers to the draft |
-| `End-to-end <platform>` | the platform's runner | read | - | installs from R2 and GitHub with the shipped binaries, starts both profiles, re-checks |
+| `End-to-end <platform> (updater)` | the platform's runner | read | - | Installs with the shipped updater, starts both profiles and checks for a second download |
+| `End-to-end <platform> (installer)` | the platform's runner | read | - | Runs the shipped installer on a separate fresh machine |
 | `Finalize the draft` | Ubuntu 24.04 | write | - | verifies every download; writes the inventories and notes |
 | `Publish (not latest) with signed pointers` | Ubuntu 24.04 | write | **`desktop-publish`** | signs both pointers; publishes the release as not latest |
 | `Promote to GitHub latest` | Ubuntu 24.04 | write | **`desktop-promote`** | confirms the live R2 pointers, flips `latest`, prunes |
@@ -108,8 +109,8 @@ jobs, `Executables` and `Installer`. In a dry run:
 - with `windows_source: none`, only `prepare`, the Linux content leg (`Content linux
   (ci)` or `(r2)`), `Executables linux` and `Installer linux` run: nothing that needs
   Windows content, so it can start before that content exists;
-- a `ci` content leg builds, qualifies and packs, but uploads nothing and opens no
-  upload sink. Its caches may still be saved.
+- a `ci` content leg builds, qualifies and packs. It opens no release upload sink.
+  Linux can save [changed parts](#reusing-a-linux-dry-run) alongside the usual build caches.
 
 Signing, staging, the end-to-end tests, finalize, publish and promote are skipped.
 The shipped executables pin the production key, so a test-key end-to-end run is not
@@ -139,7 +140,7 @@ These hold in `desktop-release-r2.yml`. The workflow and tool tests check them:
   - The key is read from the environment, kept in memory and never written to
     disk.
   - `promote` holds no secret at all.
-- **No caches where anything is shipped, signed or published.** Specifically:
+- **Caches stay in the content build.**
   - there is no `actions/cache` outside the `ci` content leg;
   - there is no `restore-keys` anywhere in the file;
   - setup-python has no cache;
@@ -149,7 +150,8 @@ These hold in `desktop-release-r2.yml`. The workflow and tool tests check them:
 - **Read-only where possible.** The content check, executables, signing, installers
   and end-to-end jobs have `contents: read` and no GitHub token. Only `prepare`, the
   `ci` content leg, `stage`, `finalize`, `publish` and `promote` can write, and only
-  `contents`.
+  `contents`. The `ci` content job also has `actions: read` to verify a previous
+  workflow run and download its content inventory.
 - **Checkouts.** Every checkout uses the run's exact commit with full history
   (`fetch-depth: 0`) and blob filtering, without persisted credentials. It is
   sparse; under `godot-client/` it holds `tools/`, `src/updates/`,
@@ -166,9 +168,10 @@ These hold in `desktop-release-r2.yml`. The workflow and tool tests check them:
   anything is downloaded or built.
 - **Inputs** reach scripts only through `env:`, never through `${{ }}` inside a
   `run:` script.
-- **Artifacts** are passed by exact name, never by pattern. Each producer exports a
-  digest of the artifact's files (path, size, SHA-256), and every consumer checks
-  it.
+- **Artifacts** pass between jobs by exact name. Each producer exports a
+  digest of the artifact's files (path, size, SHA-256), and every consumer in
+  the run checks it. Across runs, the Linux content job checks the archive
+  against the SHA-256 recorded by GitHub for that artifact.
 - **Actions** are pinned by full commit SHA.
 - **Python dependencies** are installed with
   `--require-hashes --no-deps --only-binary=:all:` from exact lock files:
@@ -193,6 +196,10 @@ checks:
    development set never reaches signing.
 3. **The identity.** It recomputes the release identity from the commit.
 4. **Every part exists.** It HEADs every distinct part (200 and the exact length).
+   Once all pass, the verifier uses those results to start up to four concurrent
+   downloads. It requests each needed part once and removes it after its last
+   package check. Transient read failures get two retries after 2 and 8 seconds.
+   A missing object, incorrect length or hash mismatch still fails verification.
 5. **New bytes are decoded.** It downloads every package the currently published
    signed manifest does not already have, plus the release descriptor and the
    `client` package. For each package:
@@ -351,8 +358,10 @@ Upload rules:
 
 ## End-to-end tests
 
-The `e2e` job runs on each platform's own runner. It uses only the signed envelope,
-the executables and the installers from the artifacts:
+The `e2e` matrix starts four jobs after staging. On each platform the updater and
+installer run in parallel on separate machines with independent install folders
+and download caches. Both verify the same signed manifest and updater row.
+The updater job performs checks 1 to 3. The installer job performs check 4 or 5.
 
 1. **Fresh install.** The shipped updater (which must equal the signed `updater`
    row) runs
@@ -369,10 +378,13 @@ the executables and the installers from the artifacts:
 3. **Re-check.** The installed updater runs again with `--update-only` and the
    envelope. It must report `0 of N packages needed downloads`, and leave the tree
    unchanged.
-4. **Linux `download.sh`.** Its content is checked: the updater URL, the
-   `sha256sum` line and the embedded envelope. It is then run with a timeout. The
-   script ends when its updater hands over, so the job then waits for the installed
-   helper, which must install the commit.
+4. **Linux `download.sh`.** The job checks the updater URL, the `sha256sum`
+   line and the embedded envelope, then runs the script. The terminal launcher
+   waits for the graphical game to exit. Once the installed descriptor names
+   the commit and the game's running lease matches a live game process at that
+   install path under the test user, the runner ends the session. The receipt
+   records `game_started`. A timeout alone fails. A launcher that exits cleanly
+   at handover still has to finish installing the commit.
 5. **Windows `setup.exe`.** It runs silently into a temporary folder, but only when
    the runner has at least 1.25 times the setup's declared disk need free. Otherwise
    the step is recorded as skipped for disk. Finalize then asks for the
@@ -386,9 +398,12 @@ command exits, and the installed helper, a windowed process, starts after the up
 that handed over to it has exited. The headless startup smokes do not use the display.
 The job stops what is left at the end, also when a step fails: the game `download.sh`
 started, and the display.
-Windows steps use throwaway user folders. Each step is recorded with its result,
-time and free disk; the receipt is written even on failure. The logs are kept as an
-artifact.
+Windows steps use throwaway user folders. Each runner keeps its own receipt and logs.
+Finalize checks all four artifact digests and matches both suites for each platform
+to the signed manifest's SHA-256, commit and version. It requires every expected
+step and preserves the Windows disk exception. The combined `e2e-windows` and
+`e2e-linux` artifacts keep the original filenames. In each report `suite_seconds`
+records the two durations and `seconds` gives the longer one, excluding queue time.
 
 ## Finalize
 
@@ -520,11 +535,10 @@ its own inventory. That is why the owner keeps
 
 ## The `ci` content leg
 
-With a `ci` source, `Content <platform> (ci)` builds that platform's content on its
-own runner, from the dispatched commit. This is the earlier hosted build, minus
-anything that signs, publishes or builds an installer. It is used for the
-helper-train release T, as a Linux fallback, and during an R2 outage.
-`desktop_release_ci.py build-content` works in this order:
+With a `ci` source, `Content <platform> (ci)` uses content built on that
+platform's runner from the dispatched commit. Linux first tries to
+[reuse a successful dry run](#reusing-a-linux-dry-run). On a miss, and always
+in a dry run, `desktop_release_ci.py build-content` performs the full build.
 
 1. **Early refusals.** It refuses the signing key in its environment, work, output
    or cache folders inside the checkout, a non-empty output, and an existing native
@@ -558,10 +572,41 @@ helper-train release T, as a Linux fallback, and during an R2 outage.
 - the import and graphics cache, keyed on the committed asset and tool inputs, so
   ordinary game script changes do not invalidate it;
 - the world preparation cache, keyed on the same inputs plus the world producer
-  scripts.
+  scripts,
+- the Linux dry run's changed content parts, keyed on the full commit.
 
 No native cache is used. A cache miss never skips validation. Its trust level is
 that of the earlier hosted workflow; no shipped executable comes from this job.
+
+### Reusing a Linux dry run
+
+Use the same branch and commit for both dispatches. There is no new input.
+The dry run keeps the core and release descriptor plus any package that differs
+from the previous signed inventory, including its file rows and part URLs.
+It links the parts into the cache before releasing its local copies. The cache
+holds up to 2 GiB of parts and a run number and attempt. It contains no signing
+key, executable package or authorization to publish.
+
+On an exact cache hit, `reuse-content` makes the following checks before upload.
+
+1. It looks up the [workflow run](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+   on GitHub. The repository, source repository, workflow path, dispatch event,
+   branch, commit, attempt and successful completion must all match. It retrieves
+   the original `content-linux` [artifact](https://docs.github.com/en/rest/actions/artifacts#list-workflow-run-artifacts)
+   separately and checks the archive size, digest and dry-run receipt.
+2. It validates the set against the commit's key and reader limits, checks the
+   release builder and both smoke profiles, and recomputes the changed packages
+   against the signed live release. It checks the cached part hashes and decodes
+   those packages with the same member, descriptor and PCK checks as R2 content.
+3. For unchanged parts the pool must still report the signed size and SHA-256.
+   The normal upload path handles the remaining parts. Every part must be
+   downloadable before the job emits a fresh, signable content receipt.
+
+A cache miss, expired or failed run, invalid proof, oversized change or missing
+shared part leads to a full build. Conflicting completed assets and upload failures
+still stop the release. The job summary names the dry run on success, and the
+new `verified.json` includes `dry_run_id`. Executable builds, signing and all
+approval gates run as usual.
 
 ### Disk budget (ci leg)
 
@@ -584,6 +629,10 @@ Space is saved by the following:
 - **Graphics.** Graphics are encoded in batches with bounded scratch space.
 - **Deterministic package ZIPs.** Each package ZIP is written straight into bounded
   parts.
+- **Linux dry run.** Hard links preserve the changed parts without a second copy.
+  The job checks space for the cache archive before requesting a save. On a
+  failed restore or validation, the full build frees the restored parts before
+  reserving space for the source.
 
 Unlike the earlier workflow, the pack writes all local parts while the stage and
 caches still exist. That is about 3.9 GB of deflate-1 parts for a 5.7 GB stage. The
