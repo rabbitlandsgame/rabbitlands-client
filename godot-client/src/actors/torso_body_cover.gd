@@ -69,20 +69,26 @@ const OPEN_THROAT_OVERLAP := .01
 const RACE_HEAD_MATERIAL := "Race head"
 
 static var _cache: Dictionary = {}
+static var _loose_fragments: Dictionary = {}
 
 ## Covered meshes are shared across equivalent actors for the duration of one
 ## session. Release those derived resources alongside the imported scene cache
 ## when leaving a world, so later sessions cannot accumulate stale mesh ids.
 static func clear() -> void:
 	_cache.clear()
+	_loose_fragments.clear()
 
+## Ordinary coverage runs from the centerline to region.z. A fourth
+## component leaves the middle open, as needed for detached sleeve caps
+## at the same height as the neck. This also applies to every mesh LOD.
 static func covers(point: Vector3, regions: Array = [], preserve_tail: bool = false) -> bool:
 	if preserve_tail and is_tail(point):
 		return false
 	if regions.is_empty():
 		return point.y > LOW and point.y < HIGH and absf(point.x) < WRIST
-	for region: Vector3 in regions:
-		if point.y > region.x and point.y < region.y and absf(point.x) < region.z:
+	for region: Variant in regions:
+		if point.y > region.x and point.y < region.y and absf(point.x) < region.z \
+				and (region is Vector3 or absf(point.x) > region.w):
 			return true
 	return false
 
@@ -146,7 +152,9 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 	for surface: int in range(original.get_surface_count()):
 		var arrays: Array = original.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var source: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var source := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			source = arrays[Mesh.ARRAY_INDEX]
 		if source.is_empty():
 			for index: int in range(vertices.size()):
 				source.append(index)
@@ -167,6 +175,10 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 	if mask_to_wardrobe_neckline:
 		welded = _welded_points(passes, to_rig, fit)
 		_detached_neck_vertices(passes, welded, to_rig, fit)
+	elif shaped_neck_active and open_throat > 0.0:
+		var fragments := chest_fragments(original, to_rig, fit, passes)
+		for surface: int in passes.size():
+			passes[surface]["detached"] = fragments[surface]
 	# Classify faces before moving the derived rim. The tuck must not cause
 	# coverage to walk down successive torso rows.
 	for entry: Dictionary in passes:
@@ -218,7 +230,7 @@ static func _filtered_indices(source: PackedInt32Array,
 		bridge_surface: bool = false, open_throat: float = 0.0) -> PackedInt32Array:
 	var kept := PackedInt32Array()
 	for index: int in range(0, source.size(), 3):
-		if (mask_to_wardrobe_neckline
+		if (not detached_neck_vertices.is_empty()
 				and (detached_neck_vertices.has(source[index])
 					or detached_neck_vertices.has(source[index + 1])
 					or detached_neck_vertices.has(source[index + 2]))):
@@ -401,6 +413,21 @@ static func _welded_points(passes: Array[Dictionary], to_rig: Transform3D,
 static func _welded_edge(first: int, second: int) -> Vector2i:
 	return Vector2i(mini(first, second), maxi(first, second))
 
+## The shared male body has two loose patches (3 and 13 faces) by the
+## throat. Omit them from the open chest, its rim and all coarser LODs.
+## Weld all surfaces together first, including the shared neck bridge.
+static func chest_fragments(original: Mesh, to_rig: Transform3D, fit: float,
+		passes: Array[Dictionary]) -> Array[Dictionary]:
+	var key := "%s|%s|%s" % [original.get_instance_id(), to_rig, fit]
+	if not _loose_fragments.has(key):
+		var welded := _welded_points(passes, to_rig, fit)
+		_detached_neck_vertices(passes, welded, to_rig, fit, true)
+		var results: Array[Dictionary] = []
+		for entry: Dictionary in passes:
+			results.append(entry.detached)
+		_loose_fragments[key] = results
+	return _loose_fragments[key]
+
 ## Some canonical heads carry a second, disconnected lower-neck shell. It is
 ## fully Head-weighted, so skinning weights cannot distinguish it from the
 ## anatomical neck. Find only small components wholly inside the collar band,
@@ -410,7 +437,8 @@ static func _welded_edge(first: int, second: int) -> Vector2i:
 ## throat. Each pass's "detached" vertex ids also mask generated LOD triangles
 ## which touch them.
 static func _detached_neck_vertices(passes: Array[Dictionary],
-		welded: Array[PackedInt32Array], to_rig: Transform3D, fit: float) -> void:
+		welded: Array[PackedInt32Array], to_rig: Transform3D, fit: float,
+		front_only := false) -> void:
 	var rest_points := {}
 	for surface: int in range(passes.size()):
 		var vertices: PackedVector3Array = passes[surface]["vertices"]
@@ -450,7 +478,11 @@ static func _detached_neck_vertices(passes: Array[Dictionary],
 		var root := int(root_value)
 		var minimum := minima[root] as Vector3
 		var maximum := maxima[root] as Vector3
-		if (int(face_counts[root]) <= 128
+		if (int(face_counts[root]) <= 24
+				and minimum.y > 1.39 and maximum.y < 1.45 and minimum.z > .04
+				and maxf(absf(minimum.x), absf(maximum.x)) < .03):
+			detached_roots[root] = true
+		if (not front_only and int(face_counts[root]) <= 128
 				and minimum.y >= 1.460 and maximum.y <= 1.520
 				and maxf(absf(minimum.x), absf(maximum.x)) <= 0.100
 				and minimum.z >= -0.110 and maximum.z <= 0.040):

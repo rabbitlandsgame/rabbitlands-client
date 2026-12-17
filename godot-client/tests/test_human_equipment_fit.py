@@ -62,7 +62,7 @@ def test_pendant_clearance_including_expression_and_identity_extremes(sex):
     targets = np.stack([morph(doc, binary, t["POSITION"]) for t in part["targets"]])
     assert len(targets) >= 75 and np.max(targets[:, :, 2]) > 0.002
     # Giving every positive offset full weight at once overestimates how
-    # far up and forward any point on a customised face can move.
+    # far up and forward any point on a customized face can move.
     high = attrs["POSITION"] - origin + targets.clip(min=0).sum(axis=0)
     hood, triangles = headpiece(sex, 115)
     crystal = hood[triangles[np.isin(triangles, JEWEL).all(axis=1)]]
@@ -256,6 +256,59 @@ def test_legguard_clasps_and_backing(sex):
                 assert len(strap) == 4 and np.ptp(a["POSITION"][strap, 0]) < 0.125
                 assert np.all(a["JOINTS_0"][strap, 0] == bones.index("pelvis"))
                 assert np.all(a["WEIGHTS_0"][strap, 0] > 0.60)
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_torso_skins_and_seams(sex):
+    body, source = ea.read_glb(NATIVE / "races" / f"luminous_{sex}.glb")
+    body_skin = body["skins"][0]
+    bones = [body["nodes"][i]["name"] for i in body_skin["joints"]]
+    binds = ea.accessor_array(body, source, body_skin["inverseBindMatrices"])
+    reference = CLIENT.parent / "eloria-assets/tools/human_torso_idle.json"
+    idle = json.loads(reference.read_text(encoding="utf-8"))[sex[0]]
+    pose = np.stack([np.asarray(idle.get(name, np.eye(4)[:3])).reshape(3, 4) for name in bones])
+    # Shell triangle counts after reopening the Sashed top and restoring
+    # original panels on the Riveted, Laced and Tattered pieces.
+    repaired = {226: (1391, 1388), 230: (1341, 1341), 237: (1520, 1521), 238: (1527, 1528)}
+    for item in range(184, 248):
+        variant = ITEMS[f"5:{item}"]["variants"][f"canonical_human_{sex}"]
+        doc, blob = ea.read_glb(CLIENT / variant["scene"].removeprefix("res://"))
+        skin = doc["skins"][0]
+        assert [doc["nodes"][i]["name"] for i in skin["joints"]] == bones
+        np.testing.assert_allclose(ea.accessor_array(doc, blob, skin["inverseBindMatrices"]), binds,
+                                   atol=1e-6)
+        names = ["GeneratedArmorBacking"]
+        if item in (210, 211, 232, 234, 238, 242):
+            names.append("EquipmentForearmSkin")
+        assert [m["name"] for m in doc["meshes"][1:]] == names
+        for index, mesh in enumerate(doc["meshes"]):
+            part, = mesh["primitives"]
+            a = {k: ea.accessor_array(doc, blob, i) for k, i in part["attributes"].items()}
+            f = ea.accessor_array(doc, blob, part["indices"]).reshape(-1, 3)
+            p, w, j = a["POSITION"], a["WEIGHTS_0"], a["JOINTS_0"]
+            used = np.unique(f)
+            assert f.max() < len(p) and j.max() < len(bones) and w.min() >= 0
+            assert all(len(arr) == len(p) and np.isfinite(arr).all() for arr in a.values())
+            np.testing.assert_allclose(np.linalg.norm(a["NORMAL"][used], axis=1), 1, atol=2e-5)
+            np.testing.assert_allclose(w.sum(axis=1), 1, atol=1e-6)
+            uv = a["TEXCOORD_0"][used]
+            assert uv.min() >= 0 and uv.max() <= 1
+            vertices = np.c_[p, np.ones(len(p))]
+            posed = np.einsum("vbij,vb,vj->vi", pose[j], w, vertices)
+            if not index:
+                # Split corners can have different UVs and normals, but their
+                # positions must agree when the arms lower from bind to idle.
+                _, first, ids = np.unique(p, axis=0, return_index=True, return_inverse=True)
+                np.testing.assert_allclose(posed, posed[first[ids.ravel()]], atol=1e-6)
+                if item in repaired:
+                    assert len(f) == repaired[item][int(sex == "female")]
+                continue
+            assert len(used) == len(p), (sex, item, "unused backing vertices")
+            # A misbound wrist or elbow tears a lining triangle into a spike.
+            a0, a1 = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2).T
+            rest = np.linalg.norm(p[a0] - p[a1], axis=1)
+            length = np.linalg.norm(posed[a0] - posed[a1], axis=1)
+            assert np.max(length / np.maximum(rest, 0.006)) < 1.8, (sex, item, mesh["name"])
 
 
 def test_quiver_arrow_keeps_the_imported_islands_and_flight_origin(tmp_path):

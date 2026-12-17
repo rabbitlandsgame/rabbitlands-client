@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise combined generated armour through the real attachment path.
+## Exercise combined generated armor through the real attachment path.
 ## Optional user argument: directory containing candidate leg/boot/head GLBs.
 
 var failures := 0
@@ -18,17 +18,26 @@ func expect(ok: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func verify_body(actor: ReplicatedActor3D, active: Dictionary, label: String) -> void:
+func verify_body(actor: ReplicatedActor3D, active: Dictionary, outfit: String) -> void:
+	var label := outfit
 	var regions: Array = []
+	var human := actor.rig_name() in ["luminous_male", "luminous_female"]
+	var trouser_regions: Array = []
 	var backing_parts: Array = []
 	var open_throat := 0.0
 	for part: int in active:
 		for piece: Node in actor._equipment_nodes.get(part, []):
 			if piece.has_meta("replaces_torso_body") and not piece.has_meta("generated_body_cover"):
 				regions.append(Vector3(.95, 1.535, .665))
+				trouser_regions.append(regions.back())
 				backing_parts.append(part)
 			if piece.has_meta("generated_body_cover"):
-				regions.append(piece.get_meta("generated_body_cover"))
+				var region: Vector3 = piece.get_meta("generated_body_cover")
+				regions.append(region)
+				if part != 6:
+					if part == 4 and region.x >= .30:
+						region = Vector3(region.x + .024, 1.2, region.z)
+					trouser_regions.append(region)
 				backing_parts.append(part)
 			if piece.has_meta("generated_open_throat"):
 				open_throat = float(piece.get_meta("generated_open_throat"))
@@ -37,7 +46,7 @@ func verify_body(actor: ReplicatedActor3D, active: Dictionary, label: String) ->
 	var visible_boot_backings := 0
 	for piece: Node in actor._equipment_nodes.get(6, []):
 		if piece.has_meta("boot_backing_with_legs"):
-			var expected_visible := bool(piece.get_meta("boot_backing_with_legs")) == active.has(4)
+			var expected_visible := bool(piece.get_meta("boot_backing_with_legs")) == (human or active.has(4))
 			expect((piece as MeshInstance3D).visible == expected_visible, label + " chooses the matching cuff lining")
 			visible_boot_backings += int((piece as MeshInstance3D).visible)
 	if active.has(6):
@@ -45,7 +54,7 @@ func verify_body(actor: ReplicatedActor3D, active: Dictionary, label: String) ->
 	var visible_leg_backings := 0
 	for piece: Node in actor._equipment_nodes.get(4, []):
 		if piece.has_meta("leg_backing_with_boots"):
-			var expected_visible := bool(piece.get_meta("leg_backing_with_boots")) == active.has(6)
+			var expected_visible := bool(piece.get_meta("leg_backing_with_boots")) == (human or active.has(6))
 			expect((piece as MeshInstance3D).visible == expected_visible, label + " chooses the matching trouser hem")
 			visible_leg_backings += int((piece as MeshInstance3D).visible)
 	if active.has(4):
@@ -64,14 +73,39 @@ func verify_body(actor: ReplicatedActor3D, active: Dictionary, label: String) ->
 		if not instance.has_meta("uncovered_body_mesh"):
 			continue
 		var original := instance.get_meta("uncovered_body_mesh") as Mesh
-		if regions.is_empty():
-			expect(instance.mesh == original, label + " exact resource restored")
+		var name := instance.name.to_lower()
+		var fitted := instance.get_meta(CharacterProportions.BODY_SOURCE_META, instance.mesh) as Mesh
+		# The head cuts and fits the result of the clothing pass. Check the
+		# exact underlying resources before those independent operations.
+		if instance.has_meta(RLHeadBodyCut.SOURCE_META):
+			fitted = instance.get_meta(RLHeadBodyCut.SOURCE_META) as Mesh
+		var area := regions.duplicate()
+		if human and name == "wardrobe_pants":
+			area = trouser_regions.duplicate()
+			if not active.has(4) and not active.has(6):
+				area.append(Vector3(0.0, .316, .20))
+		if human and name == "body":
+			area.append(Vector3(1.0, 1.19, .20))
+			area.append(Vector4(1.34, 1.53, .23, .14))
+			if actor.rig_name() == "luminous_male":
+				area.append(Vector3(.35, .38, .16))
+		label = outfit + " / " + name
+		if area.is_empty():
+			expect(fitted == original, label + " exact resource restored")
 			continue
-		changed += int(instance.mesh != original)
+		changed += int(fitted != original)
 		var transform := actor._native_skeleton.global_transform.affine_inverse() * instance.global_transform
+		var fragments: Array[Dictionary] = []
+		if name == "body" and open_throat > 0.0 and collar_cover:
+			var passes: Array[Dictionary] = []
+			for surface: int in original.get_surface_count():
+				var rows := original.surface_get_arrays(surface)
+				passes.append({"vertices": rows[Mesh.ARRAY_VERTEX], "source": rows[Mesh.ARRAY_INDEX]})
+			fragments = TorsoBodyCover.chest_fragments(original, transform, actor.rig_fit_scale(), passes)
 		for surface: int in range(original.get_surface_count()):
+			var detached := fragments[surface] if not fragments.is_empty() else {}
 			var before := original.surface_get_arrays(surface)
-			var after := instance.mesh.surface_get_arrays(surface)
+			var after := fitted.surface_get_arrays(surface)
 			var material := original.surface_get_material(surface)
 			var bridge_surface := (material != null
 				and material.resource_name == "Shared neck bridge")
@@ -94,8 +128,9 @@ func verify_body(actor: ReplicatedActor3D, active: Dictionary, label: String) ->
 				var center := transform * ((vertices[indices[i]] + vertices[indices[i + 1]] + vertices[indices[i + 2]]) / 3.0)
 				center /= actor.rig_fit_scale()
 				var covered := false
-				for region: Vector3 in regions:
-					covered = covered or (center.y > region.x and center.y < region.y and absf(center.x) < region.z)
+				for region: Variant in area:
+					covered = covered or (center.y > region.x and center.y < region.y and absf(center.x) < region.z
+						and (region is Vector3 or absf(center.x) > region.w))
 				# A torso replaces the complete default collar, including its
 				# few tips above the chest band's upper bound.
 				if active.has(5) and instance.name.to_lower() == "wardrobe_shirt":
@@ -115,7 +150,13 @@ func verify_body(actor: ReplicatedActor3D, active: Dictionary, label: String) ->
 				if instance.name.to_lower() == "body" and not collar_cover \
 						and center.y > TorsoBodyCover.NECK_ENVELOPE_MIN_Y \
 						and absf(center.x) < TorsoBodyCover.NECK_ENVELOPE_HALF_WIDTH:
-					expect(not covered, label + " leaves the neck intact without torso coverage")
+					# The Human sleeve cap band starts 14 cm from center.
+					if human and absf(center.x) > .14 and center.y < 1.53:
+						expect(covered or disposition == FACE_RETAIN, label + " clears the old sleeve end cap")
+					else:
+						expect(not covered, label + " leaves the neck intact without torso coverage")
+				if detached.has(indices[i]) or detached.has(indices[i + 1]) or detached.has(indices[i + 2]):
+					covered = true
 				if covered:
 					removed += 1
 				else:
@@ -156,12 +197,12 @@ func run() -> void:
 			var scene: String = equipment["models"][key].get("scene", "")
 			if scene.get_file().get_basename() in slugs:
 				outfit[int(key.get_slice(":", 0))] = int(key.get_slice(":", 1))
-		expect(outfit.size() == 4, "complete outfit resolves in catalogue")
+		expect(outfit.size() == 4, "complete outfit resolves in catalog")
 		outfits.append(outfit)
 	var races := 0
 	var transitions := 0
 	for path: String in DirAccess.get_files_at("res://assets/actors/native/races"):
-		if not path.ends_with(".glb"):
+		if not path.ends_with(".glb") or not models.has(path.get_basename()):
 			continue
 		var race := path.get_basename()
 		var actor := ReplicatedActor3D.new()
@@ -173,7 +214,6 @@ func run() -> void:
 			CoordinateAdapter.new({"walkingHeight": 0.0}), config, animations, equipment)
 		expect(errors.is_empty(), race + " configures: " + str(errors))
 		var initial_hair: Dictionary = {}
-		var has_feature_head := actor.find_child("race_feature_head", true, false) != null
 		for node: Node in actor.find_children("*", "MeshInstance3D", true, false):
 			if node.name.to_lower() in ["hair", "scalp"]:
 				initial_hair[node.get_instance_id()] = (node as MeshInstance3D).visible
@@ -186,14 +226,12 @@ func run() -> void:
 				actor.apply_equipment_visuals(active)
 				verify_body(actor, active, race + " " + str(active.keys()))
 				var covered_hair := active.has(3) and int(active[3]) != int(outfits[2][3])
-				# A hood whose policy shows race features hides the hair only, on a
-				# body that carries race_feature_head; any other body hides its
-				# scalp with the hair, unless the piece keeps the scalp (an
-				# open-faced helm, policy scalp "show").
-				var covered_scalp := covered_hair and (not has_feature_head or str((equipment["models"]["3:%d" % int(active[3])]
-					as Dictionary).get("raceFeatures", "")) != "show")
-				if covered_hair and str((equipment["models"]["3:%d" % int(active[3])] as Dictionary).get("scalp", "")) == "show":
-					covered_scalp = false
+				# A show policy keeps the scalp with the visible features,
+				# including on a body with no separate race_feature_head.
+				var covered_scalp := covered_hair
+				if covered_hair:
+					var helmet: Dictionary = equipment["models"]["3:%d" % int(active[3])]
+					covered_scalp = helmet.get("raceFeatures") != "show" and helmet.get("scalp") != "show"
 				for node: Node in actor.find_children("*", "MeshInstance3D", true, false):
 					var mesh := node as MeshInstance3D
 					if mesh.name.to_lower() in ["hair", "scalp"]:
@@ -213,10 +251,21 @@ func run() -> void:
 				transitions += 1
 		actor.free()
 		races += 1
-		print("ARMOUR COVER: %s complete, %d failures" % [race, failures])
-	expect(races == 16, "all sixteen races exercised")
-	print("ARMOUR COVER: %d races, %d transitions, %d checks, %d failures" % [races, transitions, checks, failures])
-	quit(1 if failures else 0)
+		print("ARMOR COVER: %s complete, %d failures" % [race, failures])
+	expect(races == 16, "all sixteen rigs exercised")
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	RLHeadLibrary.clear()
+	await process_frame
+	await process_frame
+	expect(Node.get_orphan_node_ids().is_empty(), "no orphan nodes after removing the final outfit")
+	print("ARMOR COVER: %d races, %d transitions, %d checks, %d failures" % [races, transitions, checks, failures])
+	quit.call_deferred(1 if failures else 0)
 
 func protected_face_disposition(instance: MeshInstance3D, arrays: Array,
 		ids: PackedInt32Array, start: int, transform: Transform3D, fit: float,

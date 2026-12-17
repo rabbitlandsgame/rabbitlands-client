@@ -23,10 +23,10 @@ const BRIDGE_REMOVAL_CEILING := 0
 ## Faces in loose lower-neck shells the wardrobe-only neckline strips. The
 ## 2026-10-05 Human female carries one, a 30-face fold at the left trapezius
 ## (x -.08 m, y 1.465 to 1.475 m), and every rebased female inherits it with
-## the Human body; the Human male has none. Shells are found welded across
+## the Human body. The shared male body has two patches in front of
+## the throat. Shells are found welded across
 ## every surface, so the fragments of a race's neck bridge never count.
-## Measured 2026-10-07.
-const DETACHED_COLLAR_FACES := {"female": 30, "male": 0}
+const DETACHED_COLLAR_FACES := {"female": 30, "male": 16}
 ## The neck between the jaw and every generated collar's rear rim.
 const ATTACHED_NECK_BAND := Vector2(1.52, 1.57)
 ## Below its bridge a rebased race is the Human body of its sex, so its shared
@@ -715,6 +715,9 @@ func independently_detached_neck_vertices(mesh: Mesh, to_rig: Transform3D,
 		var root := int(root_value)
 		var minimum := minima[root] as Vector3
 		var maximum := maxima[root] as Vector3
+		if (int(face_counts[root]) in [3, 13] and minimum.y > 1.39 and maximum.y < 1.45
+				and minimum.z > .04 and minimum.x > -.03 and maximum.x < .03):
+			detached_roots[root] = true
 		if (int(face_counts[root]) <= 128
 				and minimum.y >= 1.460 and maximum.y <= 1.520
 				and maxf(absf(minimum.x), absf(maximum.x)) <= 0.100

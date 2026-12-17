@@ -4842,6 +4842,9 @@ func _refresh_wardrobe_cover() -> void:
 				# former boot opening, inside the trouser now.
 				regions = regions.duplicate()
 				regions.append(Vector3(1.0, 1.19, .20))
+				# The split skin left isolated end caps inside both sleeves.
+				# Keep the neck and hands, even at full bow draw.
+				regions.append(Vector4(1.34, 1.53, .23, .14))
 				if str(_model_config.get("bodyTemplate", "")) == "luminous_male":
 					regions.append(Vector3(.35, .38, .16))
 			TorsoBodyCover.apply(mesh_node,
@@ -5292,7 +5295,7 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 		if native_model != null:
 			var body := native_model.find_child("body", true, false) as MeshInstance3D
 			if body != null:
-				var neck := NecklineSkin.make(body, _native_skeleton)
+				var neck := NecklineSkin.make(body, _native_skeleton, _uses_portrait_customization())
 				if neck != null:
 					_native_skeleton.add_child(neck)
 					created.append(neck)

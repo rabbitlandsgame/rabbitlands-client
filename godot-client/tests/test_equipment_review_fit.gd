@@ -126,5 +126,15 @@ func run() -> void:
 			actor.queue_free()
 			await process_frame
 			print("FIT_BODY_OK ", name)
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	RLHeadLibrary.clear()
+	await process_frame
+	await process_frame
+	check(Node.get_orphan_node_ids().is_empty(), "all equipment review actors were freed")
 	print("EQUIPMENT_REVIEW_FIT ", checks," checks; failures=",failures)
-	quit(0 if failures.is_empty() else 1)
+	quit.call_deferred(0 if failures.is_empty() else 1)

@@ -14,13 +14,13 @@ static var _cache := {}
 static func clear() -> void:
 	_cache.clear()
 
-static func make(source: MeshInstance3D, skeleton: Skeleton3D) -> MeshInstance3D:
+static func make(source: MeshInstance3D, skeleton: Skeleton3D, inset_nape := false) -> MeshInstance3D:
 	if source.skin == null or source.mesh == null:
 		return null
 	var original: Mesh = source.get_meta("uncovered_body_mesh", source.mesh) as Mesh
-	var key := original.get_instance_id()
+	var key := "%d/%d" % [original.get_instance_id(), int(inset_nape)]
 	if not _cache.has(key):
-		_cache[key] = build(original, source.skin, skeleton)
+		_cache[key] = build(original, source.skin, skeleton, inset_nape)
 	var entry: Dictionary = _cache[key]
 	if entry.is_empty():
 		return null
@@ -42,7 +42,7 @@ static func refresh_materials(lining: MeshInstance3D) -> void:
 	for index: int in range(surfaces.size()):
 		lining.set_surface_override_material(index, source.get_active_material(int(surfaces[index])))
 
-static func build(original: Mesh, skin: Skin, skeleton: Skeleton3D) -> Dictionary:
+static func build(original: Mesh, skin: Skin, skeleton: Skeleton3D, inset_nape := false) -> Dictionary:
 	var neck := -1
 	var spine := -1
 	for bind: int in range(skin.get_bind_count()):
@@ -58,11 +58,18 @@ static func build(original: Mesh, skin: Skin, skeleton: Skeleton3D) -> Dictionar
 	var points := {}
 	var edges := {}
 	var arrays: Array[Array] = []
+	var passes: Array[Dictionary] = []
 	for surface: int in range(original.get_surface_count()):
 		var a := original.surface_get_arrays(surface)
 		arrays.append(a)
 		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var faces: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var faces := PackedInt32Array()
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			faces = a[Mesh.ARRAY_INDEX]
+		if faces.is_empty():
+			for index: int in p.size():
+				faces.append(index)
+		passes.append({"vertices": p, "source": faces})
 		var ids := PackedInt32Array()
 		for v: Vector3 in p:
 			var point := Vector3i(roundi(v.x * 100000),roundi(v.y * 100000),roundi(v.z * 100000))
@@ -80,9 +87,12 @@ static func build(original: Mesh, skin: Skin, skeleton: Skeleton3D) -> Dictionar
 					edges[edge][0] += 1
 				else:
 					edges[edge] = [1,surface,a_id,b_id,faces[index + (corner + 2) % 3]]
+	var detached := TorsoBodyCover.chest_fragments(original, Transform3D.IDENTITY, 1.0, passes)
 	var strips := {}
 	for row: Array in edges.values():
 		if int(row[0]) != 1:
+			continue
+		if detached[int(row[1])].has(int(row[2])):
 			continue
 		var a: Array = arrays[int(row[1])]
 		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -128,7 +138,20 @@ static func build(original: Mesh, skin: Skin, skeleton: Skeleton3D) -> Dictionar
 					# nape when a large collar was reduced to the real neck size.
 					var bottom := Vector3(vertex.x * .90, minf(vertex.y, 1.395),
 						NECK_AXIS_Z + (vertex.z - NECK_AXIS_Z) * .70)
-					p.append(vertex.lerp(bottom, blend))
+					var point := vertex.lerp(bottom, blend)
+					if inset_nape and row > 0:
+						# The rear edge of the Human skin overhangs the collar
+						# when the shoulders rise. Taper inside it immediately,
+						# preserving the visible rim and the front of the throat.
+						var tuck := smoothstep(.019, .076, -vertex.z) * smoothstep(0.0, .5, blend)
+						point.x *= 1.0 - .32 * tuck
+						point.z = lerpf(point.z, NECK_AXIS_Z, .42 * tuck)
+						# Keep the strip below the V-neck a continuous extension
+						# of the throat as it reaches the shirt's front opening.
+						var chest := smoothstep(.004, .04, vertex.z) * (1.0 - smoothstep(.04, .079, absf(vertex.x)))
+						point.y -= .031 * chest * blend
+						point.z = lerpf(point.z, vertex.z, .88 * chest * blend)
+					p.append(point)
 					n.append(original_n[v])
 					uv.append(original_uv[v].lerp((original_uv[v] * 2.+original_uv[int(pair[2])]) / 3.,blend))
 					if original_colors.size() == original_p.size():
