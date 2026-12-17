@@ -73,6 +73,7 @@ uniform float stubble_gain : hint_range(0.5, 4.0) = 1.8;
 uniform float blush : hint_range(0.0, 1.0) = 0.25;
 uniform vec3 blush_tint : source_color = vec3(1.0, 0.8, 0.78);
 uniform float lip_strength : hint_range(0.0, 1.0) = 0.9;
+uniform vec2 inner_mouth_u = vec2(-1.0);
 // The lash line drawn even without liner; liner darkens towards the colour.
 uniform float lash_line : hint_range(0.0, 1.0) = 0.35;
 uniform vec3 liner_color : source_color = vec3(0.07, 0.05, 0.045);
@@ -212,12 +213,15 @@ void fragment() {
 			: mix(vec3(brow_floor, brow_span, brow_gamma), brow_thin, -thickness);
 		float brow = pow(clamp((mask - curve.x) / max(curve.y, 0.01), 0.0, 1.0), curve.z) * brow_density;
 		albedo = mix(albedo, rl_grey_colour(brow_color.rgb, UV, age.y), clamp(brow, 0.0, 1.0));
-		ALBEDO = albedo;
+		// The inner cheek, palate and throat share the skin surface, including
+		// on lower levels where the tongue and then the teeth drop out.
+		bool cavity = UV.y < 0.21 && UV.x > inner_mouth_u.x && UV.x < inner_mouth_u.y;
+		ALBEDO = cavity ? vec3(0.025, 0.004, 0.006) : albedo;
 		ROUGHNESS = mix(rim_roughness, mix(roughness_value, 0.5, features.g), face);
 		if (age.x > 0.0) { ROUGHNESS = min(1.0, ROUGHNESS + 0.10 * age.x * face * (1.0 - features.g)); }
-		SPECULAR = mix(rim_specular, specular_value, face);
+		SPECULAR = cavity ? 0.0 : mix(rim_specular, specular_value, face);
 #ifdef RL_SUBSURFACE
-		SSS_STRENGTH = subsurface * face;
+		SSS_STRENGTH = cavity ? 0.0 : subsurface * face;
 #endif
 	}
 	if (has_normal) {

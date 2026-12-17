@@ -167,9 +167,13 @@ const FITTED_HEADS := {
 	"female": "214459df4df8a63079b5075d84bbbef197c05f0bd40cd59c317d21bff614a192",
 	"male": "9fa7f57485d81cf18ff4b11ec3b405e7e128d8df04a7fd02d5a7ab08ec9f3cce",
 }
-const SHIPPED_HEADS := {
+const NECK_REPAIR := {
 	"female": "f767679b773ed68071f0ad70d37cc17a7690425ef866707e52b96bfe1c7b76f6",
 	"male": "6b3549331bacbb7ba1664f569b34a9babd57dd93b14345f627a9791231c53619",
+}
+const SHIPPED_HEADS := {
+	"female": "990fc67cc9c97e13ac62533a2e2e449907bb9d479aaa764afdf59018aafb8479",
+	"male": "7fb20d15d540b31060899b78f5bbb1498971922136ff6485de58f0194124aed2",
 }
 ## Blend shapes per mesh of the shipped build (23 controls): a hairstyle carries
 ## the 46 `id_` shapes and the 4 grooming shapes; a beard the 46 `id_` shapes,
@@ -188,9 +192,9 @@ const KEEP_BAND_SLACK := 1.0 / 255.0
 ## KEEP_TOLERANCE (half an 8-bit step); _check_messy_band_by_finish models it.
 const HAIR_KEEP_TOLERANCE := 0.5 / 255.0
 
-## Preserve each groom's fitted-head SHA. A head-only skin repair may retain
-## that fit only with exact old/new full hashes and the recomputed invariant;
-## a claim in the head's extras alone cannot establish compatibility.
+## Pin the full build and recompute the invariant including the mouth.
+## test_human_jaw_fit.py also checks the exterior against the original
+## neck repair, including the lip seam and every identity and hair fit.
 func _check_asset_consistency() -> void:
 	var heads := {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/rl_head_skin_compatibility.json"))
@@ -202,6 +206,7 @@ func _check_asset_consistency() -> void:
 			str(SHIPPED_HEADS[sex]).left(12), str(heads[sex]).left(12)])
 		var scope: Dictionary = (compatibility.get("heads", {}) as Dictionary).get(sex, {})
 		var pinned: bool = str(scope.get("source_head_sha256", "")) == FITTED_HEADS[sex] \
+			and str((scope.get("mouth_fit", {}) as Dictionary).get("source_sha256", "")) == NECK_REPAIR[sex] \
 			and str(scope.get("shipped_head_sha256", "")) == SHIPPED_HEADS[sex]
 		var digest := SkinCompatibility.digest(RLHeadLibrary.head_path(sex), scope) if pinned else ""
 		verified[sex] = pinned and not digest.is_empty() and digest == str(scope.get("invariant_sha256", ""))
@@ -219,7 +224,7 @@ func _check_asset_consistency() -> void:
 			_expect(heads.has(sex), "%s names the head sex it was fitted to (%s)" % [relative, sex])
 			if not heads.has(sex):
 				continue
-			_expect(bool(verified[sex]) and recorded in [heads[sex], FITTED_HEADS[sex]], "%s retains an exact or verified compatible %s fitted-head build (%s against %s)" % [relative,
+			_expect(bool(verified[sex]) and recorded in [heads[sex], NECK_REPAIR[sex], FITTED_HEADS[sex]], "%s retains an exact or verified compatible %s fitted-head build (%s against %s)" % [relative,
 				sex, recorded.left(12), str(heads[sex]).left(12)])
 	_expect(int(counted["hair/"]) >= 2 and int(counted["beards/"]) >= 4,
 		"every shipped hairstyle and beard was checked %s" % counted)

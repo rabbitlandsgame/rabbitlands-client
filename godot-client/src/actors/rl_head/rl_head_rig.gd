@@ -1366,9 +1366,9 @@ func set_eye_look(look: Vector2) -> void:
 	_apply_colours()
 
 
-## The lids' closure (RLFaceExpression's `lid_closure`: left blink, right
-## blink, squint) where the values are material uniforms; elsewhere the
-## expression sets the instance uniform itself.
+## RLFaceExpression's left blink, right blink, squint and mouth opening on
+## renderers using material uniforms. The expression sets instance uniforms
+## directly on other renderers.
 func set_lid_closure(closure: Vector4) -> void:
 	if closure == _lid_closure:
 		return

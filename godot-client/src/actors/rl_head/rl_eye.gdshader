@@ -117,7 +117,14 @@ void fragment() {
 	// The lid's shadow: how far up the drawn iris this point is, from the iris's
 	// resting centre (0 there, 1 at its top edge), so the shade stays under the lid
 	// while the iris looks about.
-	float above = dot(UV - (magnify_centre - shift), up) / (disc_radius * scale);
+	vec2 rest = (UV - (magnify_centre - shift)) / disc_radius;
+	float above = dot(rest, up) / scale;
+	// Soft contact shadows under the lashes and in the tear ducts. Keep
+	// these in the socket as the iris turns or changes size.
+	float edge = smoothstep(0.92, 2.10, abs(dot(rest, across)));
+	float lid = smoothstep(-0.35, 0.70, dot(rest, up) + 0.19 * edge);
+	float sclera = (0.77 - 0.27 * edge) * (1.0 - 0.48 * lid);
+	albedo *= mix(vec3(1.0, 0.975, 0.96) * sclera, vec3(1.0), iris);
 	float in_shade = iris * smoothstep(iris_lid_band.x, iris_lid_band.y, above);
 	float shade = mix(iris_lid_shade_base, iris_lid_shade, eye_paint) * in_shade;
 	albedo *= 1.0 - shade;
@@ -125,8 +132,8 @@ void fragment() {
 	// The shade takes the iris's gloss with it, in proportion to how dark it is
 	// against the stylised eye's full shade; never below none or above full gloss.
 	float gloss = clamp(1.0 - iris_lid_gloss * in_shade * (shade / max(iris_lid_shade, 0.001)), 0.0, 1.0);
-	ROUGHNESS = mix(0.3, mix(0.3, 0.06, gloss), iris);
-	SPECULAR = 0.5 * mix(1.0, gloss, iris);
+	ROUGHNESS = mix(0.4, mix(0.3, 0.06, gloss), iris);
+	SPECULAR = 0.5 * mix(sclera, gloss, iris);
 	// The painted iris and the fitted mesh centre can be a full radius
 	// apart. Anchor the highlight to the visible iris, even as it looks
 	// around. Filter the small disc so a distant eye cannot sparkle.

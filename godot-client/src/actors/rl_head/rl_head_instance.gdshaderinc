@@ -55,7 +55,8 @@ RL_VALUE float hair_detail = 0.5;
 //     upper lid's shadow over the top of the iris (rl_eye).
 RL_VALUE vec2 eye_style_paint = vec2(1.0, 0.0);
 // The lids' motion from RLFaceExpression: x, y how far the left and right eye are
-// closed by a blink, z the squint weight. A closing lid stretches the painted lash
+// closed by a blink, z the squint weight. The fourth component carries the
+// mouth opening for rl_mouth. A closing lid stretches the painted lash
 // line and liner over itself, so the line fades out with the blink, and the
 // stylised liner's extra width gives way while the lids come down (rl_skin).
 RL_VALUE vec4 lid_closure = vec4(0.0);

@@ -422,8 +422,13 @@ func _write() -> void:
 		var weight := float(wanted.get(str(corrective["expression"]), 0.0)) * amount
 		if weight > 0.0:
 			wanted[str(corrective["shape"])] = weight
+	# How much of the mouth is exposed to direct light. A smile leaves the
+	# lips together. A curled lip shows just the edges of the teeth.
+	var opening := smoothstep(0.025, 0.45, float(wanted.get("ex_jaw_open", 0.0)))
+	opening = maxf(opening, float(wanted.get("ex_grin", 0.0)))
+	opening = maxf(opening, 0.28 * float(wanted.get("ex_sneer", 0.0)))
 	_write_closure(Vector4.ZERO if _drawn_still else Vector4(float(wanted.get("ex_blink_l", 0.0)),
-		float(wanted.get("ex_blink_r", 0.0)), float(wanted.get("ex_squint", 0.0)), 0.0))
+		float(wanted.get("ex_blink_r", 0.0)), float(wanted.get("ex_squint", 0.0)), opening))
 	for shape: Variant in _written.keys():
 		if not wanted.has(shape):
 			wanted[shape] = 0.0
@@ -449,7 +454,7 @@ func _write() -> void:
 		weights_changed.emit()
 
 
-## Hands the blink and squint weights to the head's shaders (`lid_closure`), when they change.
+## Sends lid and mouth weights to the head shaders when they change.
 func _write_closure(closure: Vector4) -> void:
 	var material_values := RLHeadLibrary.material_values()
 	if material_values:

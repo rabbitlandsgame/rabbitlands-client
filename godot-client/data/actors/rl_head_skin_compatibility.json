@@ -490,10 +490,15 @@
       ],
       "influences": 4,
       "interior_approximation_max_mm": 0.048,
-      "invariant_sha256": "bdd9ef9dd20e9b09f4870530c6a16020b14573de7dfded885ad8885dbb6e6c22",
+      "invariant_sha256": "48f033261ff2bb9fedf25885f42b755e77157919ae0572a2c3bdf12ae8610dd3",
+      "mouth_fit": {
+        "source_sha256": "f767679b773ed68071f0ad70d37cc17a7690425ef866707e52b96bfe1c7b76f6",
+        "source_invariant_sha256": "bdd9ef9dd20e9b09f4870530c6a16020b14573de7dfded885ad8885dbb6e6c22",
+        "exterior_sha256": "319c86820db7171d4f613f72153367eef4835fef98bb87dc42478efb4cda943f"
+      },
       "python_proof_sha256": "7b84d64fd4be0bf5f39e6f499595d8e5ae32b33a811bd6df56e2b82cbeb08c6f",
-      "scope": "Only rl_bodypatch and its coincident all-75-morph-zero rl_skin rim weights change. All other weights and every fit-relevant accessor, target/primitive/material/image descriptor and payload remain unchanged.",
-      "shipped_head_sha256": "f767679b773ed68071f0ad70d37cc17a7690425ef866707e52b96bfe1c7b76f6",
+      "scope": "The neck repair changes only rl_bodypatch and coincident rim weights. The subsequent mouth fit changes rl_mouth positions, normals, colors and jaw motion, and interior rl_skin positions and jaw motion. The exterior and the shared lip seam retain every fitted vertex and target.",
+      "shipped_head_sha256": "990fc67cc9c97e13ac62533a2e2e449907bb9d479aaa764afdf59018aafb8479",
       "source_body_sha256": "3a8ff81e9f152102ee1e57d892759c0a8e69ab49064ab8e473f5cb9ed3e8fc94",
       "source_head_sha256": "214459df4df8a63079b5075d84bbbef197c05f0bd40cd59c317d21bff614a192",
       "source_node_count": 11,
@@ -1066,10 +1071,15 @@
       ],
       "influences": 4,
       "interior_approximation_max_mm": 0.211,
-      "invariant_sha256": "b0548e604edb94fc2979ef2e8f99aafe974747660cd960356f3d0024ceabc3e1",
+      "invariant_sha256": "fc69a11aded7f502d1ef7905b6eb4924cacc1cfc8cbc4f8ce34eb7eaf7e324cf",
+      "mouth_fit": {
+        "source_sha256": "6b3549331bacbb7ba1664f569b34a9babd57dd93b14345f627a9791231c53619",
+        "source_invariant_sha256": "b0548e604edb94fc2979ef2e8f99aafe974747660cd960356f3d0024ceabc3e1",
+        "exterior_sha256": "0b4816a1e76208dcdc650fd8b9e187220f545b36cba21694a23e71f9458df38b"
+      },
       "python_proof_sha256": "9de1651bcd68d3c4cf4c626c501adccaa9be971cc52808b32b84cd7e96fc1329",
-      "scope": "Only rl_bodypatch and its coincident all-75-morph-zero rl_skin rim weights change. All other weights and every fit-relevant accessor, target/primitive/material/image descriptor and payload remain unchanged.",
-      "shipped_head_sha256": "6b3549331bacbb7ba1664f569b34a9babd57dd93b14345f627a9791231c53619",
+      "scope": "The neck repair changes only rl_bodypatch and coincident rim weights. The subsequent mouth fit changes rl_mouth positions, normals, colors and jaw motion, and interior rl_skin positions and jaw motion. The exterior and the shared lip seam retain every fitted vertex and target.",
+      "shipped_head_sha256": "7fb20d15d540b31060899b78f5bbb1498971922136ff6485de58f0194124aed2",
       "source_body_sha256": "1cc5bd8cd2761e71f711dc33aabd500ea88cb918c0806223991cb5bd87bb2d75",
       "source_head_sha256": "9fa7f57485d81cf18ff4b11ec3b405e7e128d8df04a7fd02d5a7ab08ec9f3cce",
       "source_node_count": 11,
@@ -1097,6 +1107,6 @@
     }
   },
   "invariant_algorithm": "rl_head_skin_compatibility.gd v1: canonical JSON descriptors and raw accessor/sparse/image payloads; excludes only declared skin rows and appended joints",
-  "status": "Reviewed head-only skin repair compatibility; historical groom fitted-head hashes remain unchanged",
-  "version": 1.0
+  "status": "The original hair and beard fits retain their historical head hashes through the neck repair and mouth fit.",
+  "version": 2.0
 }

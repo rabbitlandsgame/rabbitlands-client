@@ -198,7 +198,7 @@ const SHADER_VALUES := {
 	"rl_brow": ["brow_color"],
 	"rl_hair": ["hair_color", "hair_detail", "eye_color", "skin_color"],
 	"rl_cornea": [],
-	"rl_mouth": [],
+	"rl_mouth": ["lid_closure"],
 }
 const INSTANCE_INCLUDE := "#include \"res://src/actors/rl_head/rl_head_instance.gdshaderinc\""
 static var _soft_root_shaders: Dictionary = {}
@@ -1645,12 +1645,19 @@ static func face_material(shared: ShaderMaterial, values: Dictionary) -> ShaderM
 	if shared == null or shared.shader == null or not shared.shader.code.contains(INSTANCE_INCLUDE):
 		# A shader without the per-actor values (rl_hidden) draws as it is.
 		return shared
-	# A shader that includes them but reads none (rl_mouth, rl_cornea) still
+	# A shader that includes them but reads none (rl_cornea) still
 	# declares them: compiled with RL_MATERIAL_VALUES, every face draws one
 	# material (the shared one, once it is that compile).
 	var names := shader_values(shared)
 	if names.is_empty() and shared.shader.code.contains(MATERIAL_VALUES_DEFINE):
 		return shared
+	# Ignore the components that the surface never reads. Blinking during
+	# speech should reuse the same small set of material variants.
+	if names.has("lid_closure") and values.has("lid_closure"):
+		var motion: Vector4 = values["lid_closure"]
+		values = values.duplicate()
+		values["lid_closure"] = Vector4(0, 0, 0, motion.w) if shared.resource_name == "rl_mouth" \
+			else Vector4(motion.x, motion.y, motion.z, 0)
 	var parts := PackedStringArray([str(shared.get_instance_id())])
 	for name: String in names:
 		parts.append(var_to_str(values.get(name)))
@@ -1728,7 +1735,9 @@ static func _configure_skin(target: ShaderMaterial, material_name: String, sex: 
 	if rgb.size() >= 3:
 		target.set_shader_parameter("skin_reference",
 			Color(float(rgb[0]), float(rgb[1]), float(rgb[2])))
-	# Where the eye runs along u, for the stylised liner's taper (manifest `liner_span_u`).
+	# The inside of the mouth is an isolated UV island at all three levels.
+	target.set_shader_parameter("inner_mouth_u", Vector2(0.06, 0.21) if sex == "female" else Vector2(0.0, 0.156))
+	# Where the eye runs along u, for the stylized liner's taper (manifest `liner_span_u`).
 	var span: Variant = manifest_value(keys, "liner_span_u", quality)
 	if span is Array and (span as Array).size() >= 2:
 		target.set_shader_parameter("liner_span_u", Vector2(float(span[0]), float(span[1])))
