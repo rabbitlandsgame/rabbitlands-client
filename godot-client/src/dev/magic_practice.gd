@@ -58,7 +58,7 @@ class PracticeArena extends Control:
 		if not event is InputEventMouseButton or not event.pressed: return
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			lab.selector.cancel()
-			lab.record("Targeting cancelled.")
+			lab.record("Targeting canceled.")
 			accept_event()
 			return
 		if event.button_index != MOUSE_BUTTON_LEFT: return

@@ -356,7 +356,7 @@ func sync() -> void:
 	var mode := str(state.get("mode", "on_foot"))
 	var chosen := str(coat_drafts.get(candidate,_saved_coat(candidate)))
 	coat_choice.select(maxi(0,Coats.IDS.find(chosen)))
-	coat_choice.tooltip_text = "Preview a colour or pattern, then apply it to this mount."
+	coat_choice.tooltip_text = "Preview a color or pattern, then apply it to this mount."
 	apply_coat.disabled = not AppState.authenticated or candidate not in owned \
 		or not state.has("mount_coats") or chosen == _saved_coat(candidate)
 	apply_coat.tooltip_text = "Saved for this mount and visible to other players."

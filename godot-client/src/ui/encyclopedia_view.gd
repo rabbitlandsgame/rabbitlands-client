@@ -647,7 +647,7 @@ func _book_entries(category_id: String) -> Array[Dictionary]:
 				if spell_catalogue.knowledge_for(spell_id) == title:
 					var spell_name := str(spell_catalogue.spell(spell_id).get("name", ""))
 					links.append(_link("entry:spells:%s" % _slug(spell_name), spell_name))
-		facts[0][1] = "\n".join(links) if not links.is_empty() else "No recipe or spell in the loaded catalogues names this knowledge."
+		facts[0][1] = "\n".join(links) if not links.is_empty() else "No recipe or spell in the loaded catalogs names this knowledge."
 		var body: String = ("Knowledge is recorded by the server after research completes."
 			+ " The Knowledge window shows what you have learned and current research."
 			+ " Spell tomes unlock their spell family. Repeatable experience books"

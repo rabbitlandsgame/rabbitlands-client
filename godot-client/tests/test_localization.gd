@@ -25,6 +25,8 @@ func _init() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	_expect(ProjectSettings.get_setting("internationalization/locale/fallback") == "en_US",
+		"The default language for untranslated locales is American English")
 	var keys: Array[String] = _table_keys()
 	_expect(keys.size() >= 25,
 		"the table carries the strings this pass converted: %d" % keys.size())
@@ -76,6 +78,9 @@ func _run() -> void:
 	TranslationServer.set_locale("en")
 	var window := Control.new()
 	root.add_child(window)
+	TranslationServer.set_locale("en_US")
+	_expect(window.tr("ELORIA_SETTINGS_CAPE_EMBLEMS_HINT").contains("Cape colors"),
+		"American English resolves to the shared English table and uses American spelling")
 	_expect(window.tr("ELORIA_SETTINGS_TITLE") == "Settings",
 		"tr() resolves a key to its English string: %s"
 			% window.tr("ELORIA_SETTINGS_TITLE"))

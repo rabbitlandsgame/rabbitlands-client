@@ -69,11 +69,11 @@ func build(style: Callable) -> void:
 	_visit_heading.text = "Who remembers"
 	_visit_heading.size_flags_horizontal = SIZE_EXPAND_FILL
 	_visit_heading.hide()
-	previous = _button(bar, "‹", "Previous rumour", func() -> void: _move(-1))
+	previous = _button(bar, "‹", "Previous rumor", func() -> void: _move(-1))
 	count = _label(bar, 14, INK)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	count.custom_minimum_size.x = 58
-	next = _button(bar, "›", "Next rumour", func() -> void: _move(1))
+	next = _button(bar, "›", "Next rumor", func() -> void: _move(1))
 	surprise = _button(bar, "Surprise me", "Draw a different story from this selection.", _surprise)
 	picture = Coast.new()
 	picture.name = "Coast"
@@ -113,7 +113,7 @@ func build(style: Callable) -> void:
 	instruction.max_lines_visible = 2
 	instruction.size_flags_horizontal = SIZE_EXPAND_FILL
 	instruction.mouse_filter = MOUSE_FILTER_PASS
-	clear = _button(footer, "Clear", "Remove just the rumour from the map.", func() -> void: _request("clear"))
+	clear = _button(footer, "Clear", "Remove just the rumor from the map.", func() -> void: _request("clear"))
 	action = _button(footer, "Mark giver", "Mark a route without accepting this quest.", _activate)
 	for button: Button in [filter, previous, next, surprise, clear, action]:
 		style.call(button, button == action)
@@ -126,7 +126,7 @@ func build(style: Callable) -> void:
 	_timeout = Timer.new()
 	_timeout.one_shot = true
 	_timeout.wait_time = 10.0
-	_timeout.timeout.connect(func() -> void: _error("No reply. Reopen Rumours to try again."))
+	_timeout.timeout.connect(func() -> void: _error("No reply. Reopen Rumors to try again."))
 	add_child(_timeout)
 	fit(false)
 
@@ -251,11 +251,11 @@ func receive(state: Dictionary) -> void:
 	if _pending != "cards":
 		return
 	if int(state.offset) != _rows.size():
-		_error("A page went missing. Reopen Rumours to try again.")
+		_error("A page went missing. Reopen Rumors to try again.")
 		return
 	for r: Dictionary in state.rows:
 		if _rows.any(func(other: Dictionary) -> bool: return int(other.id) == int(r.id)):
-			_error("A page was repeated. Reopen Rumours to try again.")
+			_error("A page was repeated. Reopen Rumors to try again.")
 			return
 		_rows.append(r)
 	if state.more:

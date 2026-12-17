@@ -321,7 +321,7 @@ func _sync_directory(state: Dictionary, in_guild: bool) -> void:
 				func() -> void: _command(
 					("#unset_ally_guild " if allied.has(tag)
 						else "#set_ally_guild ") + tag), true))
-			row.add_child(_row_button("Colour", "Colour",
+			row.add_child(_row_button("Colour", "Color",
 				func() -> void: _set_colour(tag), true))
 		directory_rows.add_child(row)
 
@@ -329,7 +329,7 @@ func _sync_directory(state: Dictionary, in_guild: bool) -> void:
 
 func _set_colour(tag: String) -> void:
 	if colour_choice.selected < 0:
-		status.text = "The server has not sent a colour list."
+		status.text = "The server has not sent a color list."
 		return
 	# The word rather than the index: `#set_guild_color` takes a colour name,
 	# and the words are the server's own, sent with the state.
@@ -574,7 +574,7 @@ func _build_allies(page: VBoxContainer) -> void:
 	page.add_child(ally_rows)
 	var colour_title := Label.new()
 	colour_title.name = "GuildColoursTitle"
-	colour_title.text = "Tag colours your guild has chosen"
+	colour_title.text = "Tag colors your guild has chosen"
 	page.add_child(colour_title)
 	colour_rows = VBoxContainer.new()
 	colour_rows.name = "GuildColours"
@@ -586,7 +586,7 @@ func _build_directory(page: VBoxContainer) -> void:
 	page.add_child(picker_row)
 	var picker_label := Label.new()
 	picker_label.name = "Label"
-	picker_label.text = "Colour to apply"
+	picker_label.text = "Color to apply"
 	picker_row.add_child(picker_label)
 	colour_choice = OptionButton.new()
 	colour_choice.name = "GuildColourChoice"

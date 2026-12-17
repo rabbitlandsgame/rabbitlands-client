@@ -336,9 +336,9 @@ func _refresh() -> void:
 			"Play any four notes. You can use a nail more than once.")
 	elif listening:
 		_instruction.text = "Watch Pim play" if duet.verse == 0 else "One more note this time"
-		_feedback.text = "You’ll wind these notes backwards." if winding else "You’ll play the same notes in order."
+		_feedback.text = "You’ll wind these notes backward." if winding else "You’ll play the same notes in order."
 	else:
-		_instruction.text = "Wind the notes backwards" if winding else "Echo the notes in order"
+		_instruction.text = "Wind the notes backward" if winding else "Echo the notes in order"
 		_feedback.text = "Tap a nail or press 1, 2 or 3. Take your time."
 		if _miss or duet.hint:
 			var next := int(duet.pattern()[duet.entered.length()]) - 1

@@ -797,7 +797,7 @@ func _quest_empty_text() -> String:
 					visit = true
 					break
 			hints.append("Open [b]Completed[/b] and choose [b]Revisit[/b] to see the question." if visit
-				else "Open [b]Rumours[/b] to view or clear the route.")
+				else "Open [b]Rumors[/b] to view or clear the route.")
 		if _landing_contact >= 0:
 			var ask := _landing_name()
 			if hints.is_empty():
@@ -805,7 +805,7 @@ func _quest_empty_text() -> String:
 			hints.append("[color=#ffda83]Available nearby  ·  The Missing Measure[/color]\nAsk [b]%s[/b] about helping Odo at the landing." % ask)
 			return "[center]" + "\n\n".join(hints) + "[/center]"
 		if hints.is_empty():
-			hints.append("Open [b]Rumours[/b] to find a story.\nFollow clues, learn a trade or join a hunt.")
+			hints.append("Open [b]Rumors[/b] to find a story.\nFollow clues, learn a trade or join a hunt.")
 		if not waiting.is_empty():
 			hints.append("Waiting to hear from you nearby\n[b]%s[/b]" % _quest_people_line(waiting))
 		if not offering.is_empty() and not int(link.get("marked", 0)):
@@ -942,7 +942,7 @@ func _fit_quest_journal() -> void:
 	quest_panel.position = quest_panel.position.clamp(edge, (room - edge).max(edge))
 
 func _sync_quest_count() -> void:
-	quest_count.text = ("REVISIT" if rumours.visiting else "RUMOURS" if rumours.visible else "%d COMPLETE" % AppState.quest_archive.size()
+	quest_count.text = ("REVISIT" if rumours.visiting else "RUMORS" if rumours.visible else "%d COMPLETE" % AppState.quest_archive.size()
 		if _quest_showing_archive else "%d ACTIVE" % _quest_entries.size())
 
 
@@ -970,7 +970,7 @@ func _quest_page_space() -> void:
 		else "The Missing\nMeasure" if landing and not marked else "Stories from\nthe isles")
 	_draw_rumour.text = "Ask " + _landing_name() if landing else "Surprise me"
 	_draw_rumour.tooltip_text = ("Talk about the landing before deciding." if landing
-		else "Read a random rumour without taking a job.")
+		else "Read a random rumor without taking a job.")
 	_invitation_action.visible = invite and (first or marked or AppState.skill_training.get("mode") == "open")
 	if _invitation_action.visible:
 		_offer_walk = QuestWalk.nash_on_plaza() if first else -1
@@ -1039,7 +1039,7 @@ func _leave_rumours() -> void:
 	rumours.dismiss()
 	quest_list.get_parent().show()
 	quest_active_button.get_parent().show()
-	rumour_button.text = "Rumours"
+	rumour_button.text = "Rumors"
 	_sync_quest_count()
 	_fit_quest_journal()
 
@@ -2204,7 +2204,7 @@ func _market_return_reason(reason: String) -> String:
 		"expired":
 			return "expired - waiting in return escrow"
 		"cancelled":
-			return "cancelled - waiting in return escrow"
+			return "canceled - waiting in return escrow"
 	return "waiting in return escrow"
 
 ## What the player can list: their pack, not what they wear, and not the
@@ -2586,7 +2586,7 @@ func _on_market_renew() -> void:
 
 func _on_market_cancel() -> void:
 	if not bool(AppState.marketplace.get("can_trade", false)): return
-	_market_send(_market_listing_command("cancel"), "Cancelling…")
+	_market_send(_market_listing_command("cancel"), "Canceling…")
 
 func _on_market_sell() -> void:
 	if not bool(AppState.marketplace.get("can_trade", false)): return
@@ -3162,8 +3162,8 @@ func _build() -> void:
 	quest_record_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	record.add_child(quest_record_strip)
 	rumour_button = Button.new()
-	rumour_button.name = "Rumours"
-	rumour_button.text = "Rumours"
+	rumour_button.name = "Rumors"
+	rumour_button.text = "Rumors"
 	_style_quest_button(rumour_button, false)
 	rumour_button.add_theme_font_size_override("font_size", 14)
 	rumour_button.custom_minimum_size.y = 32
@@ -3266,7 +3266,7 @@ func _build() -> void:
 	quest_actions.add_child(quest_track_button)
 	_draw_rumour = Button.new()
 	_draw_rumour.text = "Surprise me"
-	_draw_rumour.tooltip_text = "Read a random rumour without taking a job."
+	_draw_rumour.tooltip_text = "Read a random rumor without taking a job."
 	_draw_rumour.hide()
 	_style_quest_button(_draw_rumour, false)
 	_draw_rumour.pressed.connect(func() -> void:

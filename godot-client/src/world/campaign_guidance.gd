@@ -137,10 +137,10 @@ static func legend(snapshot: Dictionary) -> String:
 	if targets.is_empty():
 		return "Follow the crew's instructions. New work sites appear when they are ready."
 	var preferred := str(targets[0].id) in (snapshot.get("preferred_targets", []) as Array)
-	var next := "Next: " + str(targets[0].label) if targets.size()==1 or targets[0].has("actor_id") or preferred else "Choose one of the labelled work sites."
+	var next := "Next: " + str(targets[0].label) if targets.size()==1 or targets[0].has("actor_id") or preferred else "Choose one of the labeled work sites."
 	var route := str((snapshot.get("cart", {}) as Dictionary).get("route", snapshot.get("approach", "")))
 	if targets.size() > 1 and not targets[0].has("actor_id") and not preferred and not route.is_empty():
-		next = "Follow your current objective above. Other labelled sites are alternate ways to help."
+		next = "Follow your current objective above. Other labeled sites are alternate ways to help."
 	if targets[0].has("actor_id"):
 		return next + "\nClick the named NPC when close. Choose the action below to walk over first if needed."
 	return next + "\nGround circles mark available work. Click to interact; if distant, click to approach and again when close."

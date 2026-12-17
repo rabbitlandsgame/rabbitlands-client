@@ -11,7 +11,7 @@ const RETRY_STATUSES := [403, 408, 429]
 const MISSING_STATUSES := [404, 410]
 const MISSING_ERROR := "The update files are not available yet. Try again later."
 const VERIFICATION_ERROR := "A downloaded package failed verification."
-const CANCELLED_ERROR := "Update cancelled."
+const CANCELLED_ERROR := "Update canceled."
 # How often a retry wait checks for cancellation.
 const WAIT_SLICE_SEC := 0.25
 

@@ -35,7 +35,7 @@ const RESERVED_RIGHT_RAIL := 96.0
 const BLOCKED_ALPHA := 0.72
 const ICON_SIZE := Vector2(32.0, 32.0)
 const ROW_HEIGHT := 54.0
-const DEFAULT_HINT := "Choose a companion while out of combat. Use Behaviour to give it orders."
+const DEFAULT_HINT := "Choose a companion while out of combat. Use Behavior to give it orders."
 
 var catalog: ManufacturingCatalog
 var atlas: ItemAtlas
@@ -350,7 +350,7 @@ func _build() -> void:
 	header.add_child(title)
 	behavior_button = Button.new()
 	behavior_button.name = "SummoningBehavior"
-	behavior_button.text = "Behaviour"
+	behavior_button.text = "Behavior"
 	behavior_button.pressed.connect(_on_behavior_pressed)
 	header.add_child(behavior_button)
 	var close_button := Button.new()
