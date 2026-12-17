@@ -42,6 +42,12 @@ func _run() -> void:
 		var baseline_skeleton := baseline_actor.get_skeleton()
 		var optimized_cloth: SkeletonModifier3D = optimized_skeleton.get_node("CapeCloth")
 		var baseline_cloth := _replace_with_baseline(baseline_actor, baseline_skeleton)
+		# Both sides of this comparison must exercise the live solver.
+		# A new actor normally plays the approved clips, while the script
+		# reference starts without a clip player.
+		optimized_cloth.call("configure_approved_motion", optimized_actor, "")
+		optimized_cloth.call("reset")
+		baseline_cloth.call("reset")
 		optimized_cloth.active = false
 		baseline_cloth.active = false
 		var fabric: Array = optimized_cloth.get("_fabric_rest")
@@ -96,6 +102,7 @@ func _spawn_current_actor(id: int) -> ReplicatedActor3D:
 func _replace_with_baseline(actor: ReplicatedActor3D, skeleton: Skeleton3D) -> SkeletonModifier3D:
 	var original: SkeletonModifier3D = skeleton.get_node("CapeCloth")
 	original.active = false
+	original.call("configure_approved_motion", actor, "")
 	var torso: PackedFloat32Array = original.get("_torso_reach")
 	var lumbar: PackedFloat32Array = original.get("_lumbar_reach")
 	var fabric: Array = (original.get("_fabric_rest") as Array).duplicate(true)
@@ -141,8 +148,11 @@ func _step_pair(optimized_skeleton: Skeleton3D, baseline_skeleton: Skeleton3D,
 	super._step_pair(optimized_skeleton, baseline_skeleton, optimized, baseline, delta, label)
 	var after: Dictionary = optimized.call("native_presentation_stats")
 	var reference: Dictionary = baseline.call("native_presentation_stats")
-	_check(int(after.get("nativeCalls", 0)) == int(before.get("nativeCalls", 0)) + 1,
-		label + " executes exactly one successful native point step")
+	# A nonpositive delta advances nothing. Hitches clamp at 1/30 s and
+	# run two 60 Hz steps. These sequences use only whole ticks.
+	var steps := roundi(clampf(delta, 0.0, 1.0 / 30.0) / STEP)
+	_check(int(after.get("nativeCalls", 0)) == int(before.get("nativeCalls", 0)) + steps,
+		label + " executes exactly %d successful native point steps" % steps)
 	_check(int(after.get("fallbackCalls", -1)) == 0, label + " has no fallback")
 	_check(not bool(reference.get("active", true)) and int(reference.get("nativeCalls", -1)) == 0
 		and int(reference.get("fallbackCalls", -1)) == 0, label + " reference executes only current Script")

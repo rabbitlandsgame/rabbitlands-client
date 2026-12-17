@@ -15,6 +15,15 @@ static var _skins: Dictionary = {}
 const SHADE_PASSES := 2
 const WELD_SCALE := 100000.0
 
+## Bind the next session to its own imported material templates. Live actors
+## retain the resources they use even if the world changes underneath them.
+static func clear() -> void:
+	_meshes.clear()
+	_skins.clear()
+	_buffers.clear()
+	_catalog = {}
+	_loaded = false
+
 static func catalog() -> Dictionary:
 	if not _loaded:
 		_loaded = true
@@ -312,6 +321,12 @@ static func idle(profile: String) -> PackedVector3Array:
 
 static func motion_clip(profile: String, clip: String) -> Dictionary:
 	var profiles := _profiles()
+	# HumanLocomotionPolish makes these two runs by changing only the finger
+	# tracks. The feet, spine, shoulders, and 0.833 s stride are identical.
+	# Keep the drape for this outfit when one hand holds a weapon or shield.
+	if clip in ["Human_Run_Hold_L", "Human_Run_Hold_R"] and \
+			not profiles.get(profile, {}).get("clips", {}).has(clip):
+		clip = "Human_Run_Hold_Both" if profile == "armour" else "Run_Female"
 	for name: String in [profile, "wardrobe", "armour"]:
 		var entry: Dictionary = (profiles.get(name, {}) as Dictionary).get("clips", {}).get(clip, {})
 		if not entry.is_empty():

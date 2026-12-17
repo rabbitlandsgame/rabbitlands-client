@@ -58,7 +58,7 @@ func _case(mount_id: String, sex: String, torso: int) -> void:
 	var culture:=OS.get_environment("RL_MOUNT_TEST_CULTURE")
 	if culture.is_empty():culture="luminous"
 	var model:=culture+"_"+sex
-	var label := mount_id+"/"+model+"/"+profile
+	var label := mount_id+"/"+model+"/"+profile+"/"+str(torso)
 	var appearance: Dictionary={"rl_head":{"sex":sex,"hair":"none","beard":"none"}} if culture=="luminous" else {}
 	var actor := _spawn(model,torso,appearance)
 	actor.rotation.y=.47
@@ -66,6 +66,7 @@ func _case(mount_id: String, sex: String, torso: int) -> void:
 	var rig := actor.get_skeleton()
 	var body_rest := _body_poses(rig,true)
 	var original := _cape_surface_contract(rig)
+	var riding := _cape_surface_contract(rig, true)
 	var reference_contract: Dictionary={}
 	if mount_id=="moor_pony":reference_contract=_attachment_reference_contract(actor,profile,label)
 	actor.set_mount_state({"mode":"mounted","mount_id":mount_id,"gait":"idle","step_us":600000},_models)
@@ -82,14 +83,16 @@ func _case(mount_id: String, sex: String, torso: int) -> void:
 	_check(bool(mounted_stats.get("mounted_ready",false)),label+" has successfully configured the actual mounted projection")
 	var relief_contract: Dictionary={}
 	if mount_id=="moor_pony":relief_contract=_mounted_relief_contract(actor,rig,profile,label)
-	var groups := _cape_groups(rig)
+	var groups := _cape_groups(rig, riding.resources)
 	_check(not groups.is_empty(),label+" retains actual approved cape geometry")
 	for mesh: MeshInstance3D in _cape_meshes(rig):
 		_check(str(mesh.get_meta("cape_approved_profile",""))==profile,label+" keeps the approved "+profile+" fit while seated")
 		_check(mesh.skin.get_bind_count()==17,label+" retains the approved seventeen named binds")
 	var seated_contract:=_cape_surface_contract(rig)
 	_check(seated_contract.materials==original.materials,label+" preserves all three styled material slots mounted")
-	_check(seated_contract.weights==original.weights and seated_contract.bones==original.bones,label+" preserves exact eight-slot GPU weights and vertex bone indices mounted")
+	_check(seated_contract.weights==riding.weights and seated_contract.bones==riding.bones,label+" preserves exact eight-slot GPU weights and vertex bone indices mounted")
+	if profile == "armour" and original.resources[0].mesh.has_meta(HUMAN_FIT.OUTFIT):
+		_fitted_projection_contract(actor, seated_contract.resources[0], label)
 	var rows: Array=[]
 	var previous := PackedVector3Array()
 	var previous_shape := PackedVector3Array()
@@ -207,7 +210,7 @@ func _case(mount_id: String, sex: String, torso: int) -> void:
 	_check(contract.materials==original.materials,label+" restores all three styled material slots")
 	_check(contract.weights==original.weights and contract.bones==original.bones,label+" restores exact eight-slot weights and bone indices")
 	_check(contract.resources==original.resources,label+" restores the original mesh and Skin resource references")
-	_fit_surface_arrays(_samples(rig),profile,label+" dismounted")
+	_fit_surface_arrays(_samples(rig,true),profile,label+" dismounted")
 	_mounted_rows.append({"case":label,"mount_id":mount_id,"rig":model,"profile":profile,"reference_contract":reference_contract,"relief_contract":relief_contract,"stages":rows,"upper_actions":action_rows})
 	_geometry_cache.clear()
 	actor.queue_free();await process_frame
@@ -240,8 +243,9 @@ func _attachment_reference_contract(actor: ReplicatedActor3D, profile: String, l
 	_check(_transform_error(original_reference,fitted.reference_palettes)<.000001,label+" source reference agrees with independent source Skin and rig matrices")
 	_check(_transform_error(modified_reference,fitted.modified_reference_palettes)<.000001,label+" mounted reference agrees with the torso attachment and original lower9")
 	var error:=0.;var count:=0
-	for surface: int in source.mesh.get_surface_count():
-		var before:=source.mesh.surface_get_arrays(surface);var after:=mesh.surface_get_arrays(surface)
+	var rider_mesh:=HUMAN_FIT.mounted_source(source.mesh)
+	for surface: int in rider_mesh.get_surface_count():
+		var before:=rider_mesh.surface_get_arrays(surface);var after:=mesh.surface_get_arrays(surface)
 		for field: int in [Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX,Mesh.ARRAY_TEX_UV]:
 			_check(before[field].to_byte_array()==after[field].to_byte_array(),label+" attachment keeps native topology/UV/GPU attribute "+str(field)+" on surface"+str(surface))
 		_check(mesh.surface_get_material(surface)==source.mesh.surface_get_material(surface),label+" attachment keeps source surface material")
@@ -264,30 +268,57 @@ func _palette_points(arrays: Array, palettes: Array[Transform3D]) -> PackedVecto
 		result.append(point)
 	return result
 
+func _fitted_projection_contract(actor: ReplicatedActor3D, resource: Dictionary, label: String) -> void:
+	var fit: RefCounted = actor._cape_cloth.get("_mounted_fit")
+	var pattern := PackedVector3Array()
+	for surface: int in resource.mesh.get_surface_count():
+		pattern.append_array(resource.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+	_check(fit != null and fit.get("_source_positions") == pattern and fit.get("_positions") == pattern,
+		label + " projects the visible armored garment in its own material coordinates")
+	if fit != null:
+		_check(fit.get("_edges").size() > 8000 and fit.get("_virtual_sources").size() > 4000,
+			label + " measures the inside, outside and edges between contact samples")
+		var same := true
+		for id: int in 17:
+			same = same and resource.skin.get_bind_pose(id) == fit.get("_binds")[id]
+		_check(same, label + " uses the same binds for the visual and the contact projector")
+
 func _mounted_relief_contract(actor: ReplicatedActor3D, rig: Skeleton3D, profile: String, label: String) -> Dictionary:
 	var sources: Array=actor._cape_cloth.get("_mounted_sources")
 	_check(not sources.is_empty(),label+" retains source resources for mounted-only relief")
-	var amount: Vector2=ATTACHMENT.recommended_relief(profile)
+	var amount: Vector2=ATTACHMENT.recommended_relief(profile, sources[0].mesh if not sources.is_empty() else null)
 	_check(amount.length()<=.03,label+" bounds the authored shoulder relief to thirty millimetres")
 	var maximum:=0.;var neckline:=0.;var lower:=0.;var neck_count:=0;var lower_count:=0;var directions_valid:=true
 	var idle: Array=_json(CATALOG).get("motion",{}).get("profiles",{}).get(profile,{}).get("idle",[])
 	for entry: Dictionary in sources:
 		var node: MeshInstance3D=(entry.node as WeakRef).get_ref() as MeshInstance3D
 		if node==null:continue
-		var original_mesh: Mesh=entry.mesh;var original_skin: Skin=entry.skin
+		var original_mesh:=HUMAN_FIT.mounted_source(entry.mesh);var original_skin: Skin=entry.skin
 		var unrelieved:=ATTACHMENT.build(profile,original_mesh,rig,"spine_neck")
 		var expected:=ATTACHMENT.build(profile,original_mesh,rig,"spine_neck",amount)
 		_check(not unrelieved.is_empty() and not expected.is_empty(),label+" has valid pure and relieved reference configurations")
 		if unrelieved.is_empty() or expected.is_empty():continue
-		_check(node.mesh==expected.mesh and node.skin==expected.skin,label+" installs the reviewed relief configuration")
+		var rider := ReplicatedActor3D.CapeEmblems.fitted_rider(entry.mesh)
+		var direct := rider != null and profile == "armour"
+		if direct:
+			_check(entry.solver_mesh == rider and entry.solver_skin == entry.skin,
+				label + " projects the fitted armor without a second shoulder offset")
+		else:
+			_check(entry.solver_mesh==expected.mesh and entry.solver_skin==expected.skin,label+" installs the reviewed solver relief")
+		if original_mesh != entry.mesh:
+			_check(rider != null and node.mesh == rider and node.skin == entry.skin and
+				node.mesh != original_mesh, label+" displays a distinct seated fit with the original binds")
+		else:
+			_check(node.mesh==expected.mesh and node.skin==expected.skin,label+" retains the reference garment")
 		var frame:=rig.get_bone_global_rest(rig.find_bone("spine_03"))*original_skin.get_bind_pose(12)
 		var inverse_frame:=frame.basis.inverse()
 		var palettes: Array[Transform3D]=[]
 		for i: int in 17:
 			if i<12:palettes.append(frame*Transform3D(Basis.IDENTITY,Vector3(idle[i*3],idle[i*3+1],idle[i*3+2])))
 			else:palettes.append(frame if i==12 else rig.get_bone_global_rest(rig.find_bone("neck_01"))*original_skin.get_bind_pose(15))
-		for surface: int in node.mesh.get_surface_count():
-			var actual:=_palette_points(node.mesh.surface_get_arrays(surface),palettes)
+		# Keep the full contract for the legacy fallback even on fitted armor.
+		for surface: int in expected.mesh.get_surface_count():
+			var actual:=_palette_points(expected.mesh.surface_get_arrays(surface),palettes)
 			var baseline:=_palette_points((unrelieved.mesh as Mesh).surface_get_arrays(surface),palettes)
 			var source_arrays:=original_mesh.surface_get_arrays(surface)
 			var material: PackedVector3Array=source_arrays[Mesh.ARRAY_VERTEX]
@@ -528,9 +559,13 @@ func _upper_motion_metric_controls() -> void:
 		_check((rejected or reversal_detected)==bool(control[3]),"upper continuity heuristic sensitivity: "+str(control[0]))
 		if str(control[0])=="quiet one-frame out-and-back":_check(reversal_detected,"upper reversal guard detects a quiet-body one-frame reset")
 
-func _cape_groups(rig: Skeleton3D) -> Array:
+func _cape_groups(rig: Skeleton3D, expected: Array) -> Array:
 	var groups: Array=[]
 	for mesh: MeshInstance3D in _cape_meshes(rig):
+		var rider: Mesh
+		for record: Dictionary in expected:
+			if record.node == mesh and record.mesh == mesh.mesh:
+				rider = record.mesh
 		for surface: int in mesh.mesh.get_surface_count():
 			var group:=_geometry(mesh,surface)
 			var shares:=PackedFloat32Array();var motion:=PackedInt32Array();var anchors:=PackedInt32Array()
@@ -543,8 +578,9 @@ func _cape_groups(rig: Skeleton3D) -> Array:
 				if share>.99 and vertex%96==0 and group.vertices[vertex].y<.7:motion.append(vertex)
 				if share<.000001 and vertex%8==0:anchors.append(vertex)
 			group["shares"]=shares;group["motion"]=motion;group["anchors"]=anchors
-			group["material_vertices"]=_approved_material_vertices(str(mesh.get_meta("cape_approved_profile","")),surface)
-			_check(group.material_vertices.size()==group.vertices.size(),"mounted material coordinates retain approved source vertex ordering")
+			group["material_vertices"] = rider.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] if rider != null \
+				else _approved_material_vertices(str(mesh.get_meta("cape_approved_profile","")),surface)
+			_check(group.material_vertices.size()==group.vertices.size(),"mounted material coordinates match the fitted pattern")
 			groups.append(group)
 	return groups
 

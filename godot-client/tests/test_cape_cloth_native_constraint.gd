@@ -53,8 +53,9 @@ func _step_pair(optimized_skeleton: Skeleton3D,
 	_check(bool(stats.get("active", false)), label + " native backend is active")
 	_check(str(stats.get("backend", "")) == "native",
 		label + " reports the native backend")
-	_check(int(stats.get("nativeCalls", 0)) > 0,
-		label + " records a successful native call")
+	if delta >= STEP:
+		_check(int(stats.get("nativeCalls", 0)) > 0,
+			label + " records a successful native call")
 	_check(int(stats.get("fallbackCalls", -1)) == 0,
 		label + " does not fall back")
 

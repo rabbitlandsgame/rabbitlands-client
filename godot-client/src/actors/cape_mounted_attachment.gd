@@ -6,6 +6,7 @@ extends RefCounted
 ## and the lower panel; its target error is reported separately.
 ## The source mesh, source skin and all body poses remain unchanged.
 const Data := preload("res://src/actors/cape_approved_data.gd")
+const HUMAN_FIT := preload("res://src/actors/human_cape_fit.gd")
 const MESH_LODS := preload("res://src/actors/mesh_lods.gd")
 const HEAD := 16
 const NECK := 15
@@ -13,8 +14,12 @@ const SPINE := 12
 const MAX_CACHE := 64
 static var _cache: Dictionary = {}
 
-static func recommended_relief(profile: String) -> Vector2:
-	return Vector2(.02, .02) if profile == "armour" else Vector2(.008, 0.0)
+static func recommended_relief(profile: String, on_foot: Mesh = null) -> Vector2:
+	if profile == "armour":
+		return Vector2(.020, .020)
+	# The Human shirt sits 4 mm farther back at the shoulder blades. Keep
+	# the nape pinned and let the same smooth falloff end above the belt.
+	return Vector2(.012 if HUMAN_FIT.mounted_source(on_foot) != on_foot else .008, 0.0)
 
 static func attachment_recipe(mode: String) -> Dictionary:
 	if mode == "spine_neck":
@@ -101,6 +106,9 @@ static func _cache_key(profile: String, source: Mesh,
 ## independent of the first received gait or upper-body action.
 static func build(profile: String, source_mesh: Mesh, skeleton: Skeleton3D,
 		mode: String = "head_neck", relief: Vector2 = Vector2.ZERO) -> Dictionary:
+	# Rider and saddle support samples address the original vertex indices.
+	# CapeCloth retains the on-foot mesh and restores it on dismount.
+	source_mesh = HUMAN_FIT.mounted_source(source_mesh)
 	if source_mesh == null or skeleton == null or not Data.compatible(skeleton):
 		return {}
 	if mode != "head_neck" and mode != "rigid_neck" and mode != "rigid_spine" \

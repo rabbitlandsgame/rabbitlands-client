@@ -5,6 +5,7 @@ extends SceneTree
 const STEP := 1.0 / 60.0
 const CATALOG := "res://data/actors/cape_motion/catalog.json"
 const CAPE_PREFIX := "EquipmentSkin_2_"
+const HUMAN_FIT := preload("res://src/actors/human_cape_fit.gd")
 var _checks := 0
 var _failures: Array[String] = []
 var _rows: Array = []
@@ -196,16 +197,21 @@ func _cape_meshes(rig: Skeleton3D) -> Array[MeshInstance3D]:
 			result.append(mesh)
 	return result
 
-func _cape_surface_contract(rig: Skeleton3D) -> Dictionary:
+func _cape_surface_contract(rig: Skeleton3D, expect_rider := false) -> Dictionary:
 	var materials: Array = [];var weights: Array = [];var bones: Array = [];var resources: Array = []
 	for mesh: MeshInstance3D in _cape_meshes(rig):
-		resources.append({"node":mesh,"mesh":mesh.mesh,"skin":mesh.skin})
-		for surface: int in mesh.mesh.get_surface_count():
-			var arrays := mesh.mesh.surface_get_arrays(surface)
+		var shape := mesh.mesh
+		if expect_rider:
+			shape = ReplicatedActor3D.CapeEmblems.fitted_rider(mesh.mesh)
+			if shape == null:
+				shape = HUMAN_FIT.mounted_source(mesh.mesh)
+		resources.append({"node":mesh,"mesh":shape,"skin":mesh.skin})
+		for surface: int in shape.get_surface_count():
+			var arrays := shape.surface_get_arrays(surface)
 			weights.append((arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).to_byte_array())
 			bones.append((arrays[Mesh.ARRAY_BONES] as PackedInt32Array).to_byte_array())
 			var material := mesh.get_active_material(surface) as BaseMaterial3D
-			var value: Dictionary = {"surface":mesh.mesh.surface_get_name(surface),"present":material!=null}
+			var value: Dictionary = {"surface":shape.surface_get_name(surface),"present":material!=null}
 			if material != null:
 				value.merge({"name":material.resource_name,"albedo":material.albedo_color,
 					"texture":material.albedo_texture,"roughness":material.roughness,
@@ -217,7 +223,7 @@ func _cape_surface_contract(rig: Skeleton3D) -> Dictionary:
 			materials.append(value)
 	return {"materials":materials,"weights":weights,"bones":bones,"resources":resources}
 
-func _samples(rig: Skeleton3D) -> Dictionary:
+func _samples(rig: Skeleton3D, mounted_source := false) -> Dictionary:
 	var groups: Array = []
 	var anchor_count := 0
 	var free_count := 0
@@ -229,8 +235,9 @@ func _samples(rig: Skeleton3D) -> Dictionary:
 			if bone < 0:bone = mesh.skin.get_bind_bone(bind)
 			_check(bone >= 0 and bone < rig.get_bone_count(), "cape bind resolves by canonical name")
 			bind_bones.append(bone);bind_poses.append(mesh.skin.get_bind_pose(bind))
-		for surface: int in mesh.mesh.get_surface_count():
-			var arrays := mesh.mesh.surface_get_arrays(surface)
+		var shape := HUMAN_FIT.mounted_source(mesh.mesh) if mounted_source else mesh.mesh
+		for surface: int in shape.get_surface_count():
+			var arrays := shape.surface_get_arrays(surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
@@ -285,7 +292,7 @@ func _points_error(a: PackedVector3Array, b: PackedVector3Array) -> float:
 
 func _fit_surface_arrays(samples: Dictionary, profile: String, label: String) -> void:
 	# Read the portable vertex payload independently of CapeApprovedData.
-	# This catches later garment finishing accidentally refitting the cape.
+	# The original data must remain intact for the mounted projection.
 	var fit: Dictionary = _json(CATALOG).get("fits",{}).get(profile,{})
 	var bytes := FileAccess.get_file_as_bytes(CATALOG.get_base_dir().path_join(str(fit.get("file",""))))
 	var surfaces: Array = fit.get("surfaces",[])
@@ -322,7 +329,11 @@ func _reference_case(key: String, torso: int, appearance: Dictionary, kind: Stri
 	_check(bool(stats.get("enabled",false)),label+" enables approved playback")
 	_check(str(stats.get("profile","")) == ("armour" if torso>0 else "wardrobe"),label+" selects correct fit profile")
 	var samples := _samples(rig)
-	_fit_surface_arrays(samples,"armour" if torso>0 else "wardrobe",label)
+	var riding := _samples(rig, true)
+	_fit_surface_arrays(riding,"armour" if torso>0 else "wardrobe",label)
+	_check(samples.groups.size()==3 and samples.groups[0].vertices.size()!=riding.groups[0].vertices.size(),
+		label+" installs the tailored on-foot cape and keeps a separate rider mesh")
+	# Exercise the visible fabric for ownership, phase, motion, and loop closure.
 	_anchor_ownership(rig,samples,label)
 	var metrics: Dictionary = {}
 	for action: StringName in [&"walk",&"run"]:
@@ -415,6 +426,8 @@ func _lifecycle_case() -> void:
 		var stats := _sample(actor,unsupported,.3)
 		_check(_fallback(stats),"unreviewed action retains finite legacy fallback")
 	var original := _cape_surface_contract(rig)
+	var riding := _cape_surface_contract(rig, true)
+	_check(original.weights!=riding.weights, "on-foot attachments have their own fitted shoulder weights")
 	_check(original.materials.size()==3,"styled cape has three material surfaces before mounting")
 	actor.set_mount_state({"mode":"mounted","mount_id":"moor_pony","gait":"walk","step_us":600000},_models)
 	_check(is_instance_valid(actor._mount_visual),"mount presentation configures")
@@ -427,7 +440,7 @@ func _lifecycle_case() -> void:
 		_check(mesh.skin.get_bind_count()==17,"mounted cape keeps all seventeen approved named binds")
 	_check(_cape_surface_contract(rig).materials==original.materials,"mounting preserves the styled cape's three material slots")
 	var seated_contract := _cape_surface_contract(rig)
-	_check(seated_contract.weights==original.weights and seated_contract.bones==original.bones,"mounted cape retains approved eight-slot weights and bone indices exactly")
+	_check(seated_contract.weights==riding.weights and seated_contract.bones==riding.bones,"mounted cape retains approved eight-slot weights and bone indices exactly")
 	if is_instance_valid(actor._mount_visual):
 		actor._mount_visual.call("_process",STEP)
 		_check(bool(_stats(actor).get("mounted_fit",false)),"mounted mode uses the approved fit's seated bone driver")
@@ -438,7 +451,7 @@ func _lifecycle_case() -> void:
 	_check(is_instance_valid(actor._mount_visual) and bool(changed_mount.get("mounted_fit",false)) and str(changed_mount.get("profile",""))=="wardrobe",
 		"switching mounts rebuilds the same approved fit's contact and attachment")
 	var changed_contract:=_cape_surface_contract(rig)
-	_check(changed_contract.weights==original.weights and changed_contract.bones==original.bones and changed_contract.materials==original.materials,
+	_check(changed_contract.weights==riding.weights and changed_contract.bones==riding.bones and changed_contract.materials==original.materials,
 		"switching mounts preserves original GPU weights and styled material slots")
 	await process_frame
 	actor.set_mount_state({},_models)
@@ -447,9 +460,9 @@ func _lifecycle_case() -> void:
 	_check(str(restored.get("profile",""))=="wardrobe","dismount restores the correct approved fit profile")
 	var contract := _cape_surface_contract(rig)
 	_check(contract.materials==original.materials,"dismount preserves all three styled cape material slots")
-	_check(contract.weights==original.weights and contract.bones==original.bones,"dismount restores approved eight-slot weights and bone indices exactly")
+	_check(contract.weights==original.weights and contract.bones==original.bones,"dismount restores on-foot eight-slot weights and bone indices exactly")
 	_check(contract.resources==original.resources,"dismount restores the exact original mesh and Skin resources")
-	_fit_surface_arrays(_samples(rig),"wardrobe","after dismount")
+	_fit_surface_arrays(_samples(rig, true),"wardrobe","after dismount")
 	actor.queue_free();await process_frame
 
 func _finish() -> void:

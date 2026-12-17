@@ -21,6 +21,7 @@ extends SkeletonModifier3D
 const TRAVEL_ACTIONS: Array[StringName] = [&"walk", &"run"]
 const HUMAN_GRIP := preload("res://src/actors/human_grip.gd")
 const BOW_POSE := preload("res://src/actors/human_bow_pose.gd")
+const HUMAN_CAPE := preload("res://src/actors/human_cape_fit.gd")
 const GUARD_ACTIONS: Array[StringName] = [&"combat_idle", &"attack_primary", &"attack_secondary"]
 
 ## How far a piece stood on one end may slide through the fist before that end
@@ -71,6 +72,7 @@ var actor: ReplicatedActor3D
 var _hands: Array[Dictionary] = []
 var _shield: Dictionary = {}
 var _aim: BOW_POSE
+var _aim_cape: MeshInstance3D
 var _human := false
 var _grip_weight := 0.0
 var _weight := 0.0
@@ -142,7 +144,15 @@ func refresh_equipment() -> void:
 							entry[key] = before[key]
 					_hands.append(entry)
 	if not bow_equipped:
+		_set_cape_draw(0.0)
 		_aim = null
+	_aim_cape = null
+	if _aim != null:
+		for node: Node in actor._equipment_nodes.get(2, []):
+			if node is MeshInstance3D and node.has_meta("cape_approved_profile"):
+				_aim_cape = node as MeshInstance3D
+				_set_cape_draw(_aim.weight)
+				break
 	if was_empty:
 		_idle_weight = _idle_target()
 		_grip_weight = _grip_target()
@@ -379,6 +389,19 @@ static func _eased(value: float, target: float, delta: float, crossfade: float) 
 		return target
 	return move_toward(value, target, maxf(delta, 0.0) / crossfade)
 
+func _set_cape_draw(value: float) -> void:
+	# Riding swaps in another mesh on this node. Only the fitted on-foot
+	# cape has a draw shape, including when it carries an embroidered emblem.
+	if not is_instance_valid(_aim_cape) or _aim_cape.get_blend_shape_count() == 0:
+		return
+	if _aim_cape.find_blend_shape_by_name(HUMAN_CAPE.DRAW) == 0 \
+			and not is_equal_approx(_aim_cape.get_blend_shape_value(0), value):
+		# Keep normalized corrections inside the triangle even when the
+		# cloth modifier is asleep or runs before the weapon in this frame.
+		if _aim_cape.get_blend_shape_count() == 2 and _aim_cape.get_blend_shape_value(1) > 1.0 - value:
+			_aim_cape.set_blend_shape_value(1, 1.0 - value)
+		_aim_cape.set_blend_shape_value(0, value)
+
 func _process_modification_with_delta(delta: float) -> void:
 	var crossfade := actor.action_crossfade_seconds
 	var idle_target := _idle_target()
@@ -418,6 +441,7 @@ func _process_modification_with_delta(delta: float) -> void:
 				_carry_bow(skeleton, carry)
 	if _aim != null:
 		_aim.apply(actor, skeleton, delta)
+		_set_cape_draw(_aim.weight)
 	if _weight <= 0.0:
 		return
 	var to_skeleton := skeleton.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()

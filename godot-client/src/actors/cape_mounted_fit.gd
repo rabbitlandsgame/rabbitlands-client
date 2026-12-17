@@ -9,6 +9,10 @@ const EDGE_LIMIT := 1.79
 const EDGE_PRIORITY_AFTER := 2
 # Residual against an 8 mm posterior guard; 6 mm still leaves 2 mm outside it.
 const GAP_LIMIT := .006
+# The seated solver steps at 60 Hz. A point crossing the rim of the saddle
+# envelope can switch its target by nearly half a meter in one tick.
+const TARGET_TRAVEL := .052
+const UPPER_TRAVEL := .652
 const COLD_ITERATIONS := 96
 const WARM_ITERATIONS := 96
 const DEFENSIVE_CLASP_VERTEX := 946
@@ -69,6 +73,7 @@ var _last_correction := 0.0
 var _last_gap := 0.0
 var _last_strain := 1.0
 var _profile := ""
+var _fitted_armor := false
 var _last_projected := PackedVector3Array()
 var _last_basis := Basis.IDENTITY
 var _project_usec := 0
@@ -163,11 +168,13 @@ func _store_template(key: String, mesh: Mesh, skin: Skin) -> void:
 		_templates.erase(_templates.keys()[0])
 	_templates[key] = template
 
-func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
+func configure(actor: Node, skeleton: Skeleton3D, profile: String,
+		mesh: Mesh = null, actual_skin: Skin = null, fitted_armor := false) -> bool:
 	var started := Time.get_ticks_usec()
 	_clear_configuration()
 	_actor_ref = weakref(actor)
 	_profile = profile
+	_fitted_armor = fitted_armor
 	_binds = Data.binds(profile)
 	_idle = Data.idle(profile)
 	if _binds.size() != 17 or _idle.size() != COUNT:
@@ -186,15 +193,14 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 		_root_weights.append(weights)
 	var totals := PackedFloat32Array()
 	totals.resize(COUNT)
-	var equipment: Dictionary = actor.get("_equipment_nodes")
-	var mesh: Mesh = null
-	var actual_skin: Skin = null
-	for value: Variant in equipment.get(2, []):
-		var node := value as MeshInstance3D
-		if node != null and node.has_meta("cape_approved_profile"):
-			mesh = node.mesh
-			actual_skin = node.skin
-			break
+	if mesh == null:
+		var equipment: Dictionary = actor.get("_equipment_nodes")
+		for value: Variant in equipment.get(2, []):
+			var node := value as MeshInstance3D
+			if node != null and node.has_meta("cape_approved_profile"):
+				mesh = node.mesh
+				actual_skin = node.skin
+				break
 	if mesh == null or mesh.get_surface_count() != source_surfaces.size():
 		return false
 	if actual_skin != null and actual_skin.get_bind_count() == 17:
@@ -203,7 +209,7 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 			_body_bones[i - COUNT] = skeleton.find_bone(actual_skin.get_bind_name(i))
 	if _body_bones.has(-1):
 		return false
-	var key := "%s|%s|%s" % [profile, mesh.get_instance_id(),
+	var key := "%s|%s|%s|%s" % [profile, fitted_armor, mesh.get_instance_id(),
 		actual_skin.get_instance_id() if actual_skin != null else 0]
 	if _templates.has(key):
 		var template: Dictionary = _templates[key]
@@ -219,7 +225,7 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 	var contact_faces: Array[Vector3i] = []
 	var contact_factors := PackedVector3Array()
 	var contact_edges := {}
-	var edge_cells := {}
+	var edges_to_project: Array[Vector2i] = []
 	var attachment_edges := {}
 	for surface: int in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(surface)
@@ -228,9 +234,11 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 		var w: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var offset := _positions.size()
-		var original := Data._vectors3(Data._floats(str(source.get("file", "")),
-			source_surfaces[surface].get("positions", {})))
+		var original := p if fitted_armor else Data._vectors3(Data._floats(
+			str(source.get("file", "")), source_surfaces[surface].get("positions", {})))
 		if original.size() != p.size():
+			return false
+		if w.size() != p.size() * 8 or b.size() != w.size():
 			return false
 		_source_positions.append_array(original)
 		for v: int in p.size():
@@ -315,8 +323,6 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 							contact_faces.append(Vector3i(a, z, z))
 							contact_factors.append(Vector3(1.0 - fraction, fraction, 0.0))
 					contact_edges[contact_edge] = true
-				var centre := (_positions[a] + _positions[z]) * 0.5
-				var cell := Vector3i(int(floor(centre.x / .045)), int(floor(centre.y / .045)), side)
 				var gradient := 0.0
 				for bone: int in FREE:
 					gradient += pow(_weights[a][bone] - _weights[z][bone], 2)
@@ -326,44 +332,45 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 				# holdouts outside the sparse certificate's search contexts.
 				if gradient > .00001:
 					attachment_edges[Vector2i(mini(a, z), maxi(a, z))] = true
-				var previous: Dictionary = edge_cells.get(cell, {})
-				if gradient > float(previous.get("gradient", -1.0)):
-					edge_cells[cell] = {"edge": Vector2i(a, z), "gradient": gradient}
 	for value: Vector2i in sample_cells.values():
 		_samples.append(value.x)
 		if value.y != value.x:
 			_samples.append(value.y)
-	var support: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/cape_motion/mounted-support-edges.json"))
-	if not support is Dictionary or int(support.get("schema_version", 0)) != 1:
-		return false
-	var certificate: Dictionary = support.get("profiles", {}).get(profile, {})
-	var digest := HashingContext.new()
-	digest.start(HashingContext.HASH_SHA256)
-	digest.update(Data._bytes(str(source.get("file", ""))))
-	if int(certificate.get("vertex_count", 0)) != _positions.size() \
-			or str(certificate.get("fit_sha256", "")) != str(source.get("sha256", "")) \
-			or digest.finish().hex_encode() != str(source.get("sha256", "")):
-		return false
-	var edges: Array = certificate.get("edges", [])
-	if edges.is_empty():
-		return false
-	edge_cells.clear()
-	for i: int in edges.size():
-		var pair: Variant = edges[i]
-		if not pair is Array or pair.size() != 2:
+	# Certified edges belong to the original pattern's vertex numbering.
+	# On the fitted armor pattern enumerate every movable material edge
+	# directly, including the separate inside of the binding and lining.
+	if not fitted_armor:
+		var support: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/cape_motion/mounted-support-edges.json"))
+		if not support is Dictionary or int(support.get("schema_version", 0)) != 1:
 			return false
-		var edge := Vector2i(int(pair[0]), int(pair[1]))
-		if edge.x < 0 or edge.y < 0 or edge.x >= _positions.size() or edge.y >= _positions.size() \
-				or _source_positions[edge.x].distance_to(_source_positions[edge.y]) < .000001:
+		var certificate: Dictionary = support.get("profiles", {}).get(profile, {})
+		var digest := HashingContext.new()
+		digest.start(HashingContext.HASH_SHA256)
+		digest.update(Data._bytes(str(source.get("file", ""))))
+		if int(certificate.get("vertex_count", 0)) != _positions.size() \
+				or str(certificate.get("fit_sha256", "")) != str(source.get("sha256", "")) \
+				or digest.finish().hex_encode() != str(source.get("sha256", "")):
 			return false
-		edge_cells[i] = {"edge": edge}
+		var edges: Array = certificate.get("edges", [])
+		if edges.is_empty():
+			return false
+		for i: int in edges.size():
+			var pair: Variant = edges[i]
+			if not pair is Array or pair.size() != 2:
+				return false
+			var edge := Vector2i(int(pair[0]), int(pair[1]))
+			if edge.x < 0 or edge.y < 0 or edge.x >= _positions.size() or edge.y >= _positions.size() \
+					or _source_positions[edge.x].distance_to(_source_positions[edge.y]) < .000001:
+				return false
+			edges_to_project.append(edge)
 	var seen := {}
-	for value: Dictionary in edge_cells.values():
-		var edge: Vector2i = value.edge
+	for edge: Vector2i in edges_to_project:
 		seen[Vector2i(mini(edge.x, edge.y), maxi(edge.x, edge.y))] = true
 	for edge: Vector2i in attachment_edges:
 		if not seen.has(edge):
-			edge_cells[edge] = {"edge": edge}
+			edges_to_project.append(edge)
+	if edges_to_project.is_empty():
+		return false
 	var needed := {}
 	for index: int in _samples:
 		needed[index] = true
@@ -399,8 +406,7 @@ func configure(actor: Node, skeleton: Skeleton3D, profile: String) -> bool:
 		needed[face.x] = true
 		needed[face.y] = true
 		needed[face.z] = true
-	for value: Dictionary in edge_cells.values():
-		var edge: Vector2i = value.edge
+	for edge: Vector2i in edges_to_project:
 		_edges.append(edge)
 		_edge_lengths.append(_source_positions[edge.x].distance_to(_source_positions[edge.y]))
 		needed[edge.x] = true
@@ -801,11 +807,29 @@ func _contact_weights(index: int) -> PackedFloat32Array:
 func _contact_norm(index: int) -> float:
 	return _virtual_norms[-index - 1] if index < 0 else _norms[index]
 
+func _target_travel() -> float:
+	var actor := _actor_ref.get_ref() as Node if _actor_ref != null else null
+	var visual := actor.get("_mount_visual") as Node if actor != null else null
+	var upper := visual.get("upper") as RefCounted if visual != null else null
+	var weight := float(upper.get("weight")) if upper != null else 0.0
+	return lerpf(TARGET_TRAVEL, UPPER_TRAVEL, smoothstep(0.0, .4, weight))
+
 func project(skeleton: Skeleton3D, world: Transform3D, frame: Transform3D,
 		translations: PackedVector3Array, contact: Callable, plane_contact: Callable) -> PackedVector3Array:
 	var started := Time.get_ticks_usec()
 	_last_worst_edge = -1
 	_last_priority_visits = 0
+	# Limit the new request in the moving rider frame, never the collision
+	# response. Both solvers can still clear fast arms and the mount this tick.
+	# Full spell and draw gestures need space to clear a swinging arm.
+	# Ease back to the gait limit as the rider's upper body straightens.
+	if _fitted_armor and _last_projected.size() == COUNT:
+		var carry := world.basis * frame.basis * _last_basis.inverse()
+		var travel := _target_travel() * world.basis.x.length()
+		translations = translations.duplicate()
+		for bone: int in FREE:
+			var prior := carry * _last_projected[bone]
+			translations[bone] = prior + (translations[bone] - prior).limit_length(travel)
 	if _native != null and _native_enabled and not _native_contacts.is_empty():
 		var bodies: Array[Transform3D] = []
 		for bone: int in _body_bones:

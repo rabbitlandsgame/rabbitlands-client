@@ -33,6 +33,7 @@ const OLDCRAFT_ACTOR_STYLE := preload("res://src/actors/oldcraft_actor_style.gd"
 const CapeEmblems := preload("res://src/actors/cape_emblems.gd")
 const PACK_FIT := preload("res://src/actors/pack_fit.gd")
 const CapeApprovedData := preload("res://src/actors/cape_approved_data.gd")
+const HUMAN_CAPE_FIT := preload("res://src/actors/human_cape_fit.gd")
 const GLB_MESH_EXTRAS := preload("res://src/actors/glb_mesh_extras.gd")
 const WARDROBE_SHIRT_FIT := preload("res://src/actors/wardrobe_shirt_fit.gd")
 const HUMAN_WARDROBE := preload("res://src/actors/fitted_human_wardrobe.gd")
@@ -647,6 +648,11 @@ static func clear_static_caches() -> void:
 	_rebound_skins.clear()
 	_drape_envelopes.clear()
 	_draped_capes.clear()
+	CapeEmblems.clear()
+	CapeApprovedData.clear()
+	HUMAN_CAPE_FIT.clear()
+	if ResourceLoader.has_cached("res://src/actors/cape_cloth.gd"):
+		(load("res://src/actors/cape_cloth.gd") as Script).call("clear_mounted_caches")
 	PACK_FIT.clear()
 	_torso_reaches.clear()
 	_fabric_lines.clear()
@@ -4064,18 +4070,18 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 	profile_started = _configuration_profile_step("restore", profile_started)
 	_equipment_applied = true
 	var torso_before: int = int(_equipment_visuals.get(BODY_PART, 0))
+	var quiver_before := _equipment_nodes.has(QUIVER_PART)
 	var shins_before := Vector2i(int(_equipment_visuals.get(LEGS_PART, 0)),
 		int(_equipment_visuals.get(BOOTS_PART, 0)))
 	for raw_part: Variant in _equipment_visuals.keys():
 		var old_part: int = int(raw_part)
 		if not visuals.has(old_part) and not visuals.has(str(old_part)):
 			_clear_equipment_part(old_part)
-	# The torso goes on first. It is the one part another is cut against - the
-	# cape is draped over whatever armour is worn - so a cape built before it
-	# would be cut against the armour being taken off.
+	# The cape depends on the armor underneath it and on whether the waist
+	# is held by a quiver sling. Refit the strap itself after all three exist.
 	var order: Array = []
 	for raw_part: Variant in visuals:
-		if int(raw_part) == BODY_PART:
+		if int(raw_part) == BODY_PART or int(raw_part) == QUIVER_PART:
 			order.push_front(raw_part)
 		else:
 			order.append(raw_part)
@@ -4095,12 +4101,10 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 			_configuration_profile_step("parts.%d.visual_%d" % [part, visual_id], part_started)
 		cape_rebuilt = cape_rebuilt or part == CAPE_PART
 	profile_started = _configuration_profile_step("parts", profile_started)
-	# A cape kept from before still hangs on the armour it was cut against, so
-	# a change of chest piece re-cuts it even though the cape itself did not
-	# change. One rebuilt in the loop above was already cut against the new
-	# torso, which went on first.
-	if int(_equipment_visuals.get(BODY_PART, 0)) != torso_before and (
-			not cape_rebuilt) and _equipment_nodes.has(CAPE_PART):
+	var refit := int(_equipment_visuals.get(BODY_PART, 0)) != torso_before
+	if quiver_before != _equipment_nodes.has(QUIVER_PART) and _uses_portrait_customization():
+		refit = refit or not _approved_cape_profile(_worn_skinned_scene(CAPE_PART), CAPE_PART).is_empty()
+	if refit and not cape_rebuilt and _equipment_nodes.has(CAPE_PART):
 		var cape_visual: int = int(_equipment_visuals.get(CAPE_PART, 0))
 		_clear_equipment_part(CAPE_PART)
 		_equipment_visuals[CAPE_PART] = cape_visual
@@ -4164,7 +4168,8 @@ func _refresh_quiver_cape_fit() -> void:
 		if not node is MeshInstance3D:
 			continue
 		var quiver := node as MeshInstance3D
-		QUIVER_STRAP_FIT.apply(quiver, layers, _native_skeleton, outfit_key)
+		QUIVER_STRAP_FIT.apply(quiver, layers, _native_skeleton, outfit_key,
+			_equipment_nodes.get(BODY_PART, []).size())
 		var shape := quiver.find_blend_shape_by_name("Cape_Clearance")
 		if shape >= 0:
 			quiver.set_blend_shape_value(shape, 1.0 if cape_worn else 0.0)
@@ -4397,9 +4402,7 @@ func _create_equipment_part(part: int, visual_id: int, allow_fallback: bool) -> 
 				CapeEmblems.apply(node as MeshInstance3D, str(model_config.get("emblem", "")))
 		_set_cape_cloth_active(not created.is_empty() and str(model_config.get("kind", "")) != "pack")
 
-## The scene of the torso piece this actor is wearing, or "" when the chest is
-## bare. A bare chest needs no drape: the capes were conformed against the bare
-## back offline and already clear it.
+## The skinned torso or an empty path for the actor's ordinary wardrobe.
 func _worn_torso_scene() -> String:
 	return _worn_skinned_scene(BODY_PART)
 
@@ -4464,12 +4467,17 @@ func _set_cape_cloth_active(enabled: bool) -> void:
 	if _cape_cloth == null:
 		return
 	var profile := ""
+	var fitted: MeshInstance3D = null
 	if enabled:
 		for node: Node in _equipment_nodes.get(CAPE_PART, []):
 			if node.has_meta("cape_approved_profile"):
 				profile = str(node.get_meta("cape_approved_profile"))
+				if node is MeshInstance3D and node.mesh != null and node.mesh.has_meta(HUMAN_CAPE_FIT.OUTFIT):
+					fitted = node as MeshInstance3D
 				break
-	_cape_cloth.call("configure_approved_motion", self, profile)
+	_cape_cloth.call("configure_approved_motion", self, profile, fitted)
+	if fitted != null:
+		_cape_cloth.call("set_cape_action", current_action, 0.0)
 	if enabled:
 		_tell_cloth_what_is_worn()
 	_refresh_cape_cloth_activity(true)
@@ -4483,6 +4491,10 @@ func set_cape_cloth_allowed(allowed: bool) -> void:
 	_cape_cloth_allowed = allowed
 	# A cape that slept while its body walked on starts again from rest.
 	_refresh_cape_cloth_activity(true)
+
+func set_outfit_preview_paused(paused: bool) -> void:
+	if _cape_cloth != null:
+		_cape_cloth.call("set_preview_paused", paused)
 
 func cape_cloth_allowed() -> bool:
 	return _cape_cloth_allowed
@@ -4578,9 +4590,9 @@ func _cape_fabric_line(torso_scene: String) -> Array:
 		return [[], [], []]
 	var profile := str((cape[0] as Node).get_meta("cape_approved_profile", ""))
 	var visual: int = int(_equipment_visuals.get(CAPE_PART, 0))
-	var key: String = "%s|%s|%s|%s" % [str(_model_config.get("scene", "")),
+	var key: String = "%s|%s|%s|%s|%d" % [str(_model_config.get("scene", "")),
 		str(_equipment_model_config(CAPE_PART, visual).get("scene", "")),
-		torso_scene, profile]
+		torso_scene, profile, int(_equipment_nodes.has(QUIVER_PART))]
 	if not _fabric_lines.has(key):
 		var section: Array = []
 		var contacts: Array = []
@@ -5210,8 +5222,7 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 	# instead of rebuilt from 77 named binds for each actor that wears one.
 	var cache_key: String = "%s|%s|%s|%s" % [str(_model_config.get("scene", "")), scene_path, fit_profile, fit]
 	var ground: Dictionary = _ground_drops(author_rig, skin_region, fit_profile)
-	# The cape is the one garment cut against another: its yoke is rigid, so
-	# only this can hold it outside the torso worn under it.
+	# A cape follows the outermost garment across the shoulders.
 	var worn: String = _worn_torso_scene() if part == CAPE_PART else ""
 	var approved_profile := _approved_cape_profile(scene_path, part)
 	for piece_value: Variant in _equipment_pieces(scene_path):
@@ -5225,6 +5236,11 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 				rebound = CapeApprovedData.fit_skin(approved_profile)
 				if rebound == null:
 					approved_mesh = null
+				elif _uses_portrait_customization():
+					var torso := 0 if worn.is_empty() else int(_equipment_visuals.get(BODY_PART, 0))
+					approved_mesh = HUMAN_CAPE_FIT.for_outfit(
+						str(_model_config.get("bodyTemplate", "")), torso, approved_mesh,
+						_equipment_nodes.has(QUIVER_PART))
 		if rebound == null:
 			rebound = _rebound_skins.get(surface_key) as Skin
 		if rebound == null:
@@ -5852,10 +5868,13 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		set_process(true)
 	var blend := action_blend_seconds
 	if action in [&"walk", &"run"] and HUMAN_LOCOMOTION.supports(_model_config):
-		# The mixer advances its blend on the sped-up stride clock. Preserve
-		# the real-time transition so a change of gait cannot swing a held
-		# weapon through a quarter turn in a frame. Foot cadence is unchanged.
-		blend *= maxf(1.0, absf(animation_player.speed_scale))
+		# A paused stride resumes at its own phase. Blending the same clip
+		# with itself would drag the previous pose along at the new speed.
+		if animation_player.assigned_animation == clip:
+			blend = 0.0
+		else:
+			# Preserve real-time easing when changing gaits on a faster clock.
+			blend *= maxf(1.0, absf(animation_player.speed_scale))
 	elif action in [&"ranged_attack", &"pain", &"death"]:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
@@ -5887,6 +5906,8 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		animation_player.play(clip, blend)
 	action_crossfade_seconds = blend / maxf(
 		absf(animation_player.speed_scale), 0.01) if had_pose and not same_loop else 0.0
+	if _cape_cloth_worn and _cape_cloth != null:
+		_cape_cloth.call("set_cape_action", action, action_crossfade_seconds)
 	# Retarget the facing correction to this action and ease to it over the same
 	# crossfade the clips blend across, so the body's turn tracks the pose change
 	# rather than snapping ahead of or behind it.
@@ -6003,6 +6024,11 @@ func _hand_prop_uses_ranged_animation() -> bool:
 		_hand_prop_weapon_has_ranged_animation = not _ranged_bow_path(weapon).is_empty()
 		_hand_prop_ranged_cache_valid = true
 	return _hand_prop_weapon_has_ranged_animation
+
+## First pose for a local preview. Reuse the equipped weapon's registry
+## settings so a bow can be tried without a target or a combat command.
+func preview_attack_action() -> StringName:
+	return &"ranged_draw" if _hand_prop_uses_ranged_animation() else &"attack_primary"
 
 func ranged_release_origin() -> Vector3:
 	if combat_presentation != null and combat_presentation.bow != null and combat_presentation.bow.visible:

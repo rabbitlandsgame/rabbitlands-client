@@ -80,9 +80,17 @@ func _capture(skeleton: Skeleton3D) -> PackedVector3Array:
 		result.append((inverse * skeleton.get_bone_global_pose(_bones[i]) * _binds[i]).origin)
 	return result
 
-func step(skeleton: Skeleton3D, delta: float) -> PackedVector3Array:
+func snapshot() -> PackedVector3Array:
+	return _value.duplicate()
+
+func resume_preview() -> void:
+	# A new garment normally snaps to its first frame. During a hold
+	# the visible frame is already in _value. Blend out of that instead.
+	_snap_next = false
+
+func step(skeleton: Skeleton3D, delta: float, preview := false) -> PackedVector3Array:
 	var actor := _actor.get_ref() as Node
-	if actor == null or bool(actor.get("_cinematic_active")):
+	if actor == null or (not preview and bool(actor.get("_cinematic_active"))):
 		return _unsupported()
 	var player := actor.get("animation_player") as AnimationPlayer
 	if player == null or player.assigned_animation.is_empty():
