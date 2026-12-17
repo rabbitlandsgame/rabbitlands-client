@@ -828,9 +828,10 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 				wanted_clips.append("Rest_Pose")
 			if HUMAN_LOCOMOTION.supports(model_config) and not wanted_clips.has(HUMAN_LOCOMOTION.ATTACKS.SOURCE_STROKE):
 				wanted_clips.append(HUMAN_LOCOMOTION.ATTACKS.SOURCE_STROKE)
+			var single_cuts := model_config.has("culture") and not HUMAN_LOCOMOTION.supports(model_config)
 			var imported := NativeAnimationImporter.import_library(self,
 					animation_path, skeleton, model_config.get("boneAliases", {}),
-					wanted_clips, resolver.looping_clips)
+					wanted_clips, resolver.looping_clips, single_cuts)
 			animation_player = imported.player
 			HUMAN_LOCOMOTION.install(animation_player, model_config)
 			_configure_human_animation_mapping()
@@ -5792,6 +5793,10 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		blend = 0.0
 	elif into_channel:
 		blend = minf(blend, 0.065)
+	elif animation_player.assigned_animation == &"Fighting_Idle" and clip in CombatAnimationLibrary.SINGLE_CUTS \
+			and animation_player.get_animation(clip).has_marker(&"contact"):
+		# The cut starts in this guard. End the crossfade before the wind-up accelerates.
+		blend = minf(blend, 0.035)
 	# Preview/cinematic cold starts retain their explicit reset semantics.
 	# New strikes and hit reactions instead keep the pose they blend from.
 	var cold_restart := restart and action not in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"pain"]

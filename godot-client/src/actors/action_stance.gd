@@ -19,6 +19,8 @@ const GUARDS := [&"Technique_Retreat", &"Technique_Brace", &"Technique_Shield_Ba
 # contact. Keep the support foot down. Flurry and Riposte need no step
 # so another hit can interrupt the recovery without switching feet.
 const STRIDES := {
+	&"Combat_Slash_A": [Vector3(-0.042, 0, 0.105), Vector3(-0.036, -0.102, 0.090)],
+	&"Combat_Slash_B": [Vector3(-0.035, 0, 0.08), Vector3(-0.034, -0.108, 0.070)],
 	&"Technique_Heavy": [Vector3(-0.07, 0, 0.21), Vector3(-0.03, -0.25, 0.10)],
 	&"Technique_Executioner": [Vector3(-0.14, 0, 0.28), Vector3(-0.16, -0.18, 0.13)],
 	&"Technique_Sunder": [Vector3(-0.11, 0, 0.09), Vector3(-0.07, -0.23, 0.05)],
@@ -64,8 +66,9 @@ static func _shift(at: float, marker: float, duration: float, action: StringName
 # These actions begin in Fighting_Idle. Preserve the guard's foot order
 # even when the upper-body donor leads with the other leg. Redistribute the
 # pelvis turn through the spine so the shoulders and grip keep their aim.
-static func _center_guard(clip: Animation, tracks: Dictionary, i: int, pelvis: Quaternion) -> void:
-	var donor: Quaternion = clip.track_get_key_value(tracks.pelvis, i)
+static func _center_guard(clip: Animation, tracks: Dictionary, i: int, pelvis: Quaternion,
+		lift := Quaternion.IDENTITY) -> void:
+	var donor: Quaternion = lift * clip.track_get_key_value(tracks.pelvis, i)
 	var parent := pelvis
 	clip.track_set_key_value(tracks.pelvis, i, pelvis)
 	var prefix := Quaternion.IDENTITY
@@ -121,7 +124,8 @@ static func apply(clip: Animation, action: StringName, marker := 0.0, support: A
 			Animation.TYPE_ROTATION_3D: rotations[bone] = i
 	if not positions.has(&"pelvis") or not rotations.has_all([&"pelvis", &"thigh_l"]): return
 	var strike := action in STRIDES
-	var technique := action in GUARDS or strike
+	var idle := action == &"Fighting_Idle"
+	var technique := action in GUARDS or strike or idle
 	var planted := technique or support != null
 	if not technique and not rotations.has(&"root"): return
 	var first: int = rotations.thigh_l
@@ -150,18 +154,26 @@ static func apply(clip: Animation, action: StringName, marker := 0.0, support: A
 	var steps := PackedVector3Array()
 	for i in count:
 		var at := clip.track_get_key_time(first, i)
-		var shift := _shift(at, marker, clip.length, action)
+		var shift := Vector3.ZERO if idle else _shift(at, marker, clip.length, action)
 		var root := clip.rotation_track_interpolate(rotations.root, at) if rotations.has(&"root") else ROOT_REST
 		var base := 0.0 if planted else at
 		var hips := clip.rotation_track_interpolate(rotations.pelvis, base)
 		if planted:
 			var turn: Quaternion
-			if strike:
+			if strike or idle:
 				# Keep the swing in the shoulders while the hips turn
 				# through a smaller arc over the supporting knee.
 				var target := clip.rotation_track_interpolate(rotations.pelvis, at)
-				turn = Quaternion.IDENTITY.slerp(hips.inverse() * target, 0.54)
-				steps.append((root * hips * turn).inverse() * _stride(at, marker, clip.length, action))
+				var weight := 0.34 if idle else 0.54
+				turn = Quaternion.IDENTITY.slerp(hips.inverse() * target, weight)
+				if idle:
+					# The raw guard shifts almost nine centimetres. Keep a
+					# smaller sway over the planted boots so the blend into
+					# an attack works from any point in the breathing cycle.
+					var current := clip.position_track_interpolate(pelvis, at)
+					shift = root * (current - clip.position_track_interpolate(pelvis, 0.0)) * weight
+				else:
+					steps.append((root * hips * turn).inverse() * _stride(at, marker, clip.length, action))
 			else:
 				var wind := smoothstep(0.0, 0.16, at) * (1.0 - smoothstep(clip.length - 0.27, clip.length, at))
 				var yaw := 0.0 if action == &"Technique_Retreat" else -0.52 * wind
@@ -174,7 +186,14 @@ static func apply(clip: Animation, action: StringName, marker := 0.0, support: A
 				turn = Quaternion((root * hips).inverse() * Vector3.UP, yaw)
 			turns.append(turn.inverse())
 			hips = (hips * turn).normalized()
-			if technique: _center_guard(clip, rotations, i, hips)
+			if technique:
+				# Carry the backhand above the shield rim rather than folding
+				# over the leading knee. Distribute the lift through the spine.
+				var lift := Quaternion.IDENTITY
+				if action == &"Combat_Slash_B":
+					var rise := smoothstep(0.025, marker * 0.54, at) * (1.0 - smoothstep(marker + 0.085, clip.length, at))
+					lift = Quaternion(root.inverse() * Vector3.RIGHT, -0.30 * rise)
+				_center_guard(clip, rotations, i, hips, lift)
 			else: clip.track_set_key_value(rotations.pelvis, i, hips)
 		var delta := root.inverse() * shift
 		origins.append(clip.position_track_interpolate(pelvis, base) + delta)

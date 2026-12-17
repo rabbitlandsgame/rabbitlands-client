@@ -97,6 +97,47 @@ static func _rotation_tracks(clip: Animation, chain: Array) -> Dictionary:
 static func _root(clip: Animation, tracks: Dictionary, at: float) -> Quaternion:
 	return clip.rotation_track_interpolate(tracks.root, at) if tracks.has(&"root") else Stance.ROOT_REST
 
+# Keep the elbow bent beside the ribs as the sword crosses the body.
+# On the return cut, draw the off hand back and lift the blade over it.
+# Work in skeleton space so turning the chest does not turn the shield
+# through the lead knee. A bare hand uses the same counterbalance.
+static func swing(clip: Animation, contact: float, backhand: bool) -> void:
+	const TORSO := [&"pelvis", &"spine_01", &"spine_02", &"spine_03"]
+	const OFF_ARM := [&"upperarm_l", &"lowerarm_l", &"hand_l"]
+	var tracks := _rotation_tracks(clip, TORSO + OFF_ARM + [&"clavicle_l", &"clavicle_r", &"upperarm_r", &"hand_r"])
+	if tracks.is_empty(): return
+	var start := Quaternion.IDENTITY
+	var guard: Array[Quaternion] = []
+	for bone in OFF_ARM:
+		guard.append(clip.track_get_key_value(tracks[bone], 0))
+	for i in clip.track_get_key_count(tracks.hand_l):
+		var at := clip.track_get_key_time(tracks.hand_l, i)
+		var chest := _root(clip, tracks, at)
+		for joint in TORSO:
+			chest = (chest * clip.track_get_key_value(tracks[joint], i)).normalized()
+		var left: Quaternion = (chest * clip.track_get_key_value(tracks.clavicle_l, i)).normalized()
+		if i == 0: start = left
+		var pull := smoothstep(0.14, contact + 0.07, at) * (1.0 - smoothstep(0.64, clip.length, at))
+		var shoulder := Quaternion(Vector3.FORWARD, 0.22 * pull) * left
+		if backhand:
+			pull = smoothstep(0.0, 0.16, at) * (1.0 - smoothstep(0.25, contact + 0.14, at))
+			var tuck := Vector3(0.25, 0.64, 0.0)
+			shoulder = Quaternion(tuck.normalized(), tuck.length() * pull) * start.slerp(left, 0.5)
+			var load := smoothstep(0.0, 0.15, at) * (1.0 - smoothstep(0.19, contact, at))
+			var arc := Vector3(0.0, -0.41, 0.31)
+			var right: Quaternion = (chest * clip.track_get_key_value(tracks.clavicle_r, i)).normalized()
+			var lift := Quaternion(right.inverse() * arc.normalized(), arc.length() * load)
+			var sword: Quaternion = clip.track_get_key_value(tracks.upperarm_r, i)
+			clip.track_set_key_value(tracks.upperarm_r, i, (lift * sword).normalized())
+		else:
+			# Leave the point up through the draw and finish the roll at contact.
+			var draw := smoothstep(0.01, 0.17, at) * (1.0 - smoothstep(0.20, contact, at))
+			var wrist: Quaternion = clip.track_get_key_value(tracks.hand_r, i)
+			clip.track_set_key_value(tracks.hand_r, i, (Quaternion(Vector3.UP, -0.52 * draw) * wrist).normalized())
+		clip.track_set_key_value(tracks.upperarm_l, i, (left.inverse() * shoulder * guard[0]).normalized())
+		clip.track_set_key_value(tracks.lowerarm_l, i, guard[1])
+		clip.track_set_key_value(tracks.hand_l, i, guard[2])
+
 # A sword sweep sends the shaft through the advancing knee. Pull the
 # grip back outside the hip, then extend along the line of the spear.
 static func thrust(clip: Animation, contact: float) -> void:

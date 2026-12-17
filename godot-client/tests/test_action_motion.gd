@@ -473,7 +473,8 @@ func _strikes(actor: ReplicatedActor3D) -> void:
 	_at(0.0)
 	var rest := _positions(feet)
 	var stance := _positions(feet + HANDS)
-	for name: StringName in [&"Technique_Heavy", &"Technique_Cleave", &"Technique_Precise",
+	for name: StringName in [&"Combat_Slash_A", &"Combat_Slash_B",
+			&"Technique_Heavy", &"Technique_Cleave", &"Technique_Precise",
 			&"Technique_Sunder", &"Technique_Low_Cut", &"Technique_Thrust", &"Technique_Riposte",
 			&"Technique_Executioner", &"Technique_Charge_Land", &"Technique_Charge_Strike", &"Technique_Flurry"]:
 		var frames := _series(name, feet)
@@ -508,6 +509,52 @@ func _strikes(actor: ReplicatedActor3D) -> void:
 	expect(clearance > 0.14, "spear clears the front knee")
 	expect(tip.z - ready.z > 0.46 and tip.z > 1.8 and tip.y > 0.8 and absf(tip.x) < 0.16,
 		"lunge drives the equipped spear toward the target")
+
+# Exercise the real transition from different phases of the breathing
+# loop. A seek alone would miss drift or a sudden acceleration in the blend.
+func _sword_cuts(actor: ReplicatedActor3D) -> void:
+	actor.apply_equipment_visuals({0: 114, 1: 106})
+	actor._in_combat = true
+	var support := [&"foot_l", &"ball_leaf_l"]
+	for action: StringName in [&"attack_primary", &"attack_secondary"]:
+		var forehand := action == &"attack_primary"
+		var duration := 0.82 if forehand else 0.86
+		var direction := 1.0 if forehand else -1.0
+		for start in [0.1, 0.53, 1.17, 1.53]:
+			actor.play_action(&"combat_idle", true)
+			player.advance(start)
+			skeleton.force_update_all_bone_transforms()
+			var planted := _positions(support)
+			var tip: Vector3 = skeleton.global_transform.affine_inverse() * actor.weapon_trail_tip()
+			actor.play_action(action, true)
+			var clip := player.get_animation(player.assigned_animation)
+			expect(is_equal_approx(clip.length, duration) and clip.get_marker_names().count(&"contact") == 1
+				and is_equal_approx(clip.get_marker_time(&"contact"), 0.35), "%s single contact and duration" % action)
+			player.advance(0.0)
+			var drift := 0.0
+			var speed := 0.0
+			var clearance := INF
+			var previous := -INF
+			var crosses := true
+			for i in range(1, floori(duration * 120.0) + 1):
+				player.advance(1.0 / 120.0)
+				skeleton.force_update_all_bone_transforms()
+				drift = maxf(drift, _difference(planted, _positions(support)))
+				var next: Vector3 = skeleton.global_transform.affine_inverse() * actor.weapon_trail_tip()
+				speed = maxf(speed, tip.distance_to(next) * 120.0)
+				tip = next
+				var center := _bone(&"hand_l") * TechniqueClips.SHIELD_CENTER
+				var steel := Geometry3D.get_closest_point_to_segment(center, _bone(&"hand_r").origin, tip)
+				clearance = minf(clearance, minf(center.distance_to(steel), center.distance_to(_bone(&"calf_r").origin)))
+				if i >= 33 and i <= 51:
+					crosses = crosses and tip.x * direction > previous
+					previous = tip.x * direction
+				if i == 42:
+					expect(absf(tip.x) < 0.06 and tip.z > 1.30 and tip.y > 0.94 and tip.y < 1.25,
+						"%s points toward the target at contact" % action)
+			expect(crosses and speed < 22.0, "%s one continuous arc, peak %.2f m/s" % [action, speed])
+			expect(clearance > 0.41, "%s clears the round shield with blade and leading knee" % action)
+			expect(drift < 0.004, "%s support drift %.4f from %.2f" % [action, drift, start])
 
 func _books() -> void:
 	var tech := Techniques.new()
@@ -608,6 +655,7 @@ func _run() -> void:
 	_interruptions(rigs.source)
 	_defence()
 	_strikes(rigs.source)
+	_sword_cuts(rigs.source)
 	stage.free()
 	_books()
 	await process_frame

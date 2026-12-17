@@ -3,7 +3,7 @@ extends RefCounted
 ## Authored timing curves over the shared rig's poses. Keeping these recipes
 ## separate preserves the source GLB and lets every race share immutable clips.
 ## Each segment is [source clip, seconds, source start fraction, end fraction,
-## optional incoming blend seconds].
+## optional incoming blend seconds, optional Bézier timing handles].
 const RECIPES := {
 	# The tails of the one-shot source clips return to their first frames.
 	# Stop on the raised or lowered pose, before that loop-back. Keep one
@@ -31,13 +31,33 @@ const RECIPES := {
 	"Combat_Bow_Hold": [["Bow_Pull_Hold", 0.8, 0.0, 1.0]],
 	"Combat_Bow_Release": [["Bow_Release", 0.08, 0.0, 0.32],
 		["Bow_Release", 0.36, 0.32, 1.0]]}
+# The standard weapon actions get one cut per command. Human characters
+# use their own fitted cuts and keep the full original combinations for
+# the two Flurry aliases. Both paths retain the original clip names.
+const SINGLE_CUTS := {
+	"Combat_Slash_A": [["Fighting_Idle", 0.01, 0.0, 0.0],
+		["Sword_Regular_A", 0.19, 0.469, 0.481, 0.18],
+		["Sword_Regular_A", 0.15, 0.481, 0.545, 0.0, Vector2(0.07, 0.51)],
+		["Sword_Regular_A", 0.17, 0.545, 0.626, 0.0, Vector2(0.44, 0.985)],
+		["Fighting_Idle", 0.30, 0.0, 0.0, 0.30]],
+	"Combat_Slash_B": [["Fighting_Idle", 0.01, 0.0, 0.0],
+		["Sword_Regular_B", 0.20, 0.390, 0.411, 0.20],
+		["Sword_Regular_B", 0.14, 0.411, 0.470, 0.0, Vector2(0.22, 0.63)],
+		["Sword_Regular_B", 0.18, 0.470, 0.549, 0.0, Vector2(0.36, 0.985)],
+		["Fighting_Idle", 0.33, 0.0, 0.0, 0.33]],
+}
 const LOOPS := ["Combat_Channel", "Combat_Bow_Hold"]
 const Stance := preload("res://src/actors/action_stance.gd")
 const TechniqueClips = preload("res://src/actors/technique_animation_library.gd")
 
-static func source_clips(wanted: PackedStringArray) -> PackedStringArray:
+static func _recipes(single_cuts: bool) -> Dictionary:
+	var result := RECIPES.merged(TechniqueClips.RECIPES)
+	if single_cuts: result.merge(SINGLE_CUTS, true)
+	return result
+
+static func source_clips(wanted: PackedStringArray, single_cuts := false) -> PackedStringArray:
 	var sources := wanted.duplicate()
-	var recipes := RECIPES.merged(TechniqueClips.RECIPES)
+	var recipes := _recipes(single_cuts)
 	for name: String in recipes:
 		if not wanted.is_empty() and not wanted.has(name):
 			continue
@@ -46,8 +66,29 @@ static func source_clips(wanted: PackedStringArray) -> PackedStringArray:
 				sources.append(segment[0])
 	return sources
 
-static func install(library: AnimationLibrary, wanted: PackedStringArray) -> void:
-	var recipes := RECIPES.merged(TechniqueClips.RECIPES)
+# Open the off-hand elbow and roll both forearms. The unmodified guard
+# holds a shield across the blade. Adjust only the imported working copy
+# so all recipes that use it can start and finish in the same stance.
+static func _open_guard(guard: Animation) -> void:
+	Stance.apply(guard, &"Fighting_Idle")
+	var adjustments := {
+		&"upperarm_l": Quaternion.from_euler(Vector3(0.35, 0.28, 0.24)),
+		&"lowerarm_l": Quaternion(Vector3.RIGHT, -0.56) * Quaternion(Vector3.UP, -0.91),
+		&"hand_l": Quaternion(Vector3.RIGHT, -0.15),
+		&"lowerarm_r": Quaternion(Vector3.UP, 0.46),
+	}
+	for i in guard.get_track_count():
+		if guard.track_get_type(i) != Animation.TYPE_ROTATION_3D: continue
+		var bone := guard.track_get_path(i).get_concatenated_subnames()
+		if not adjustments.has(bone): continue
+		for k in guard.track_get_key_count(i):
+			var q: Quaternion = guard.track_get_key_value(i, k)
+			guard.track_set_key_value(i, k, (q * adjustments[bone]).normalized())
+
+static func install(library: AnimationLibrary, wanted: PackedStringArray, single_cuts := false) -> void:
+	if single_cuts and library.has_animation(&"Fighting_Idle"):
+		_open_guard(library.get_animation(&"Fighting_Idle"))
+	var recipes := _recipes(single_cuts)
 	for name: String in recipes:
 		if not wanted.is_empty() and not wanted.has(name):
 			continue
@@ -86,7 +127,12 @@ static func install(library: AnimationLibrary, wanted: PackedStringArray) -> voi
 				var start_value: Variant = previous
 				for frame: int in range(frames + 1):
 					var fraction: float = float(frame) / frames
-					var sample_time: float = lerpf(segment[2], segment[3], fraction) * source.length
+					# Shape acceleration without moving an event boundary.
+					var progress := fraction
+					if segment.size() > 5:
+						var timing: Vector2 = segment[5]
+						progress = bezier_interpolate(0.0, timing.x, timing.y, 1.0, fraction)
+					var sample_time: float = lerpf(segment[2], segment[3], progress) * source.length
 					var value: Variant
 					match type:
 						Animation.TYPE_ROTATION_3D: value = source.rotation_track_interpolate(source_track, sample_time)
@@ -99,11 +145,14 @@ static func install(library: AnimationLibrary, wanted: PackedStringArray) -> voi
 					clip.track_insert_key(output, cursor + fraction * duration, value)
 					previous = value
 				cursor += duration
-		if name in Stance.STRIDES:
+		if name in Stance.STRIDES and (single_cuts or not SINGLE_CUTS.has(name)):
 			# The final two segments are follow-through and return.
 			var impact := seconds - float(recipe[-1][1])
 			if name != "Technique_Charge_Land": impact -= float(recipe[-2][1])
 			Stance.apply(clip, name, impact)
+			if SINGLE_CUTS.has(name):
+				clip.add_marker(&"contact", impact)
+				TechniqueClips.swing(clip, impact, name == "Combat_Slash_B")
 			if name == "Technique_Thrust": TechniqueClips.thrust(clip, impact)
 		elif name in Stance.GUARDS:
 			Stance.apply(clip, name)

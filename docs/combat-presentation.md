@@ -38,6 +38,12 @@ animation resources remain immutable. Unarmed players use the reference left
 and right jabs; equipping a main-hand weapon restores the sword cuts. Equipment
 changes are applied before choosing the strike from the same actor packet.
 
+The standard sword clips use one interval of each native combination. Each
+crosses the target at 0.35 seconds and returns to guard in 0.82 or 0.86 seconds.
+The importer caches these separately from the Human library, which uses fitted
+right- and left-hand cuts and retains the original combinations for Flurry.
+The contact marker controls presentation only. The server still decides hits.
+
 The confirmed melee opponent or ranged aim target wears a coral ground ring and
 an overhead pointer, independently of clicked selection and banner visibility.
 Clicked tentative targets wear a yellow circle with black inner and outer

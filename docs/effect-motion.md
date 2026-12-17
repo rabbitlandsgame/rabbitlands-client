@@ -35,6 +35,10 @@ point forward as the leading foot lands. The preview places the opponent
 at spear range. Charge leaves guard, tucks a leg in flight and returns to
 the same stance on landing. The landing and strike are separate events.
 
+With a sword equipped, watch the forehand rise across the body and the
+backhand return from the opposite side. Try a round shield to check the
+space between the rim and blade. Each ordinary attack has one contact.
+
 On short screens the same controls are available without the thumbnail.
 
 ## Offline review

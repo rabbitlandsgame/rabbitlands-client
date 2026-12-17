@@ -56,7 +56,8 @@ const SOURCE_BYTES_META := &"native_animation_source_bytes"
 static func import_library(owner: Node, source_path: String,
 		target_skeleton: Skeleton3D, bone_aliases := {},
 		wanted_clips: PackedStringArray = PackedStringArray(),
-		looping_clips: PackedStringArray = PackedStringArray()) -> Dictionary:
+		looping_clips: PackedStringArray = PackedStringArray(),
+		single_cuts := false) -> Dictionary:
 	var result := {"player": null, "clips": PackedStringArray(),
 		"errors": PackedStringArray()}
 	if ArchivedModelPolicy.is_retired_path(source_path):
@@ -72,10 +73,11 @@ static func import_library(owner: Node, source_path: String,
 	var shape_defaults := _blend_shape_defaults(owner)
 	var cache_key := _library_key(source_path, skeleton_path, target_skeleton,
 		bone_aliases, wanted_clips, looping_clips, shape_defaults)
+	if single_cuts: cache_key += "|single_cuts"
 	var cached: Dictionary = _libraries.get(cache_key, {}) as Dictionary
 	if cached.is_empty():
 		cached = _build(owner, source_path, skeleton_path, target_skeleton, bone_aliases,
-			wanted_clips, looping_clips, shape_defaults)
+			wanted_clips, looping_clips, shape_defaults, null, true, single_cuts)
 		_libraries[cache_key] = cached
 	result.errors.append_array(cached.get("errors", PackedStringArray()))
 	var library: AnimationLibrary = cached.get("library") as AnimationLibrary
@@ -387,7 +389,7 @@ static func _build(owner: Node, source_path: String, skeleton_path: String,
 		target_skeleton: Skeleton3D, bone_aliases: Dictionary,
 		wanted_clips: PackedStringArray,
 		looping_clips: PackedStringArray, shape_defaults: Dictionary,
-		prepared_source: Node = null, compact_rest_tracks := true) -> Dictionary:
+		prepared_source: Node = null, compact_rest_tracks := true, single_cuts := false) -> Dictionary:
 	var built := {"library": null, "clips": PackedStringArray(),
 		"errors": PackedStringArray()}
 	var source_scene := prepared_source if prepared_source != null else _source_scene(source_path)
@@ -402,7 +404,7 @@ static func _build(owner: Node, source_path: String, skeleton_path: String,
 	# An empty request means "everything the file offers"; the actor path always
 	# passes the clips its action map can reach.
 	var filter_clips := not wanted_clips.is_empty()
-	var source_clips := CombatAnimationLibrary.source_clips(wanted_clips)
+	var source_clips := CombatAnimationLibrary.source_clips(wanted_clips, single_cuts)
 	for clip_name in source_player.get_animation_list():
 		if filter_clips and not source_clips.has(String(clip_name)):
 			continue
@@ -436,7 +438,7 @@ static func _build(owner: Node, source_path: String, skeleton_path: String,
 		if target.get_track_count() > 0:
 			library.add_animation(clip_name, target)
 			built.clips.append(String(clip_name))
-	CombatAnimationLibrary.install(library, wanted_clips)
+	CombatAnimationLibrary.install(library, wanted_clips, single_cuts)
 	# A runtime glTF library has no RESET animation. Without a stable blend
 	# reference, the first played idle's turned root becomes the rotation base
 	# for subsequent crossfades (including a bow aimed 23 degrees off target).
