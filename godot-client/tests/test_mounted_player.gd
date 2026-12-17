@@ -31,9 +31,15 @@ func run() -> void:
 		var original := native.transform
 		var skeleton := actor.get_skeleton()
 		var meshes := native.find_children("*", "MeshInstance3D", true, false)
+		var skin := native.find_child("body", true, false) as MeshInstance3D
+		var margin := skin.extra_cull_margin
 		for gait: String in ["walk", "cruise", "burst"]:
+			var previous := 0.65 if gait == "cruise" else margin
+			skin.extra_cull_margin = previous
 			actor.set_mount_state({"mode": "mounted", "mount_id": "moor_pony", "gait": gait, "step_us": 200000}, models)
 			expect(is_instance_valid(actor._mount_visual), body + " mounts")
+			expect(skin.extra_cull_margin >= .35 and (skin.extra_cull_margin > previous or
+				is_equal_approx(skin.extra_cull_margin, previous)), "the extended hands stay in the seated bounds")
 			if not is_instance_valid(actor._mount_visual):
 				continue
 			expect(actor.get_skeleton() == skeleton and native.find_children("*", "MeshInstance3D", true, false) == meshes, "same character and wardrobe remain")
@@ -58,6 +64,7 @@ func run() -> void:
 			expect(absf(pony.animation_player.current_animation_position - clip_time) < .0001, body + " " + gait + " rendered animation matches cadence")
 			expect((visual.get("reins") as Node3D).visible, "visible reins on live player")
 			actor.set_mount_state({}, models)
+			expect(is_equal_approx(skin.extra_cull_margin, previous), "dismount restores the original body bounds")
 			expect(not is_instance_valid(actor._mount_visual), "dismount removes pony")
 			expect(native.transform.is_equal_approx(original), "dismount restores exact native root")
 			expect(actor.animation_player.is_playing(), "normal animation resumes")

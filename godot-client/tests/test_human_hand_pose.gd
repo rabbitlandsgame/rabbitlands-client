@@ -145,6 +145,44 @@ func check_shading(mesh: MeshInstance3D, sex: String) -> void:
 	expect(material != null and material.get_shader_parameter("female_hands") == (sex == "female"),
 		sex + " uses its own nail beds")
 
+func check_riding_grip(actor: ReplicatedActor3D, models: Dictionary, sex: String, samples: Dictionary) -> void:
+	var rig := actor.get_skeleton()
+	actor.set_mount_state({"mode": "mounted", "mount_id": "moor_pony", "gait": "walk", "step_us": 200000}, models)
+	var visual := actor._mount_visual
+	expect(is_instance_valid(visual), sex + " mounts for rein contact test")
+	if not is_instance_valid(visual):
+		return
+	var pose: RefCounted = visual.get("pose")
+	var seated: Dictionary = pose.call("_rein_grip")
+	var standing: Array = pose.get("_standing")
+	expect(seated.size() == 30 and standing.size() == rig.get_bone_count(), "both gloveless hands have a reversible rein hold")
+	if standing.size() != rig.get_bone_count():
+		actor.set_mount_state({}, models)
+		return
+	for frame: int in 20:
+		visual.call("_process", 1.0 / 60.0)
+		for name: String in seated:
+			var index := rig.find_bone(name)
+			var original: Transform3D = standing[index]
+			expect(rig.get_bone_pose_position(index).is_equal_approx(original.origin)
+				and rig.get_bone_pose_scale(index).is_equal_approx(original.basis.get_scale()),
+				"seated grip keeps the bone length and scale of " + name)
+			expect(absf(rig.get_bone_pose_rotation(index).dot(seated[name])) > .99999, "rein grip follows " + name)
+		for side: String in ["l", "r"]:
+			var hand := rig.find_bone("hand_" + side)
+			var tips: Array[Vector3] = []
+			for patch: Array in samples[side]:
+				tips.append(centroid(patch, rig, hand))
+			var gap := tips[0].distance_to(tips[4])
+			expect(gap > .013 and gap < .029, sex + side + " thumb closes on the strap without crossing the index finger")
+			for finger: int in 3:
+				expect(tips[finger].z > tips[finger + 1].z + .006, sex + side + " fingertips stay in order on the reins")
+	pose.call("restore")
+	for name: String in seated:
+		var index := rig.find_bone(name)
+		expect(rig.get_bone_pose(index).is_equal_approx(standing[index]), "release restores " + name)
+	actor.set_mount_state({}, models)
+
 func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
@@ -192,6 +230,7 @@ func run() -> void:
 				targets[side].append(Vector3(pad.x+sign*0.012,0.087,tip.z))
 			var target: Array = landmarks.thumb_target
 			targets[side].append(Vector3(target[0],target[1],target[2]))
+		check_riding_grip(actor, models, sex, samples)
 		player.remove_animation_library(&"")
 		var library := AnimationLibrary.new(); library.add_animation(&"Seed",seed); library.add_animation(&"Hands",candidate); player.add_animation_library(&"",library)
 		for phase: float in [0.0,0.25,0.5,0.75,1.0]:

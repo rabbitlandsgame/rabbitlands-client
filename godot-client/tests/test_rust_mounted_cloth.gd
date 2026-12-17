@@ -40,6 +40,14 @@ func _fixture_equipment() -> Dictionary:
 func _fixture_cloth_allowed() -> bool:
 	return true
 
+# Exercise the generic controller. The approved Human cape has its own
+# material solver, covered by test_mounted_approved_cape.gd.
+func _actor(body: String, id: int, scale: float, changed_rest: bool) -> ReplicatedActor3D:
+	var player := super._actor(body, id, scale, changed_rest)
+	if player != null and player._cape_cloth != null:
+		player._cape_cloth.call("configure_approved_motion", player, "")
+	return player
+
 func _pair(body: String, scale: float, changed_rest: bool) -> void:
 	if changed_rest:
 		return # Separate base-pose fixture covers altered rest and second scale.

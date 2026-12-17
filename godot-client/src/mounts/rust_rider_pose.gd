@@ -120,7 +120,7 @@ func _ensure_registered() -> bool:
 	var values := PackedFloat64Array()
 	_append_vector(values, _legacy.baseline_pelvis)
 	_append_affine(values, _legacy.visual_rest)
-	_append_affine(values, _legacy.visual_root.global_transform.affine_inverse() * skeleton.global_transform)
+	_append_affine(values, _legacy.rig_in_visual)
 	for side: String in ["l", "r"]:
 		_append_basis(values, _legacy.end_bases["foot_" + side])
 	for side: String in ["l", "r"]:
@@ -134,7 +134,7 @@ func _ensure_registered() -> bool:
 	values.append(float(profile.get("pelvisLeanDegrees", 3.0)))
 	values.append(float(profile.get("torsoStabilization", 0.55)))
 	values.append(float(profile.get("fingerGripWeight", 0.7)))
-	for angle: Variant in profile.fingerCurlDegrees:
+	for angle: Variant in _legacy.finger_curl_degrees():
 		values.append(float(angle))
 	values.append(float(profile.get("footToeOutDegrees", 8.0)))
 	for key: String in ["handOffsetMetres", "elbowPoleOffsetMetres", "footOffsetMetres", "kneePoleOffsetMetres"]:

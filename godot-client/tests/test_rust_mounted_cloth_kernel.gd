@@ -1,7 +1,7 @@
 extends "res://tests/test_rust_mounted_cloth.gd"
 ## Kernel-only attribution on one actual legacy-posed mounted actor. The fork
 ## runs native on private copies of the exact incoming arrays, then deliberately
-## rejects so the production wrapper computes its one current Script fallback
+## rejects so the production wrapper computes its current Script fallback
 ## on the untouched originals. The fixture explicitly re-arms this test-only
 ## rejection each step; it does not qualify fallback-free end-to-end execution.
 const KERNEL_EPSILON := 0.000001
@@ -35,6 +35,25 @@ class ForkKernel extends RefCounted:
 		calls += 1
 		return false # Intentional fork: run current Script once on the originals.
 
+# Read the Script prediction at the same boundary as the native return,
+# before both paths run the common sheet, leg, and surface corrections.
+class ObservedCloth extends "res://src/actors/cape_cloth.gd":
+	var steps := 0
+	var observed_points: Array = []
+	var observed_previous: Array = []
+	var capture := false
+
+	func _simulate_step(delta: float, world: Transform3D) -> void:
+		steps += 1
+		super._simulate_step(delta, world)
+
+	func _keep_sheet_coherent(carried: Basis, forward: Vector3) -> void:
+		if capture:
+			capture = false
+			observed_points = _points.duplicate(true)
+			observed_previous = _previous.duplicate(true)
+		super._keep_sheet_coherent(carried, forward)
+
 class ForkPose extends "res://src/mounts/rust_rider_pose.gd":
 	var fork: RefCounted
 	func try_fit(_seat: Transform3D, _gait: String, _seconds: float, _cycle: float, _finish: Callable) -> bool:
@@ -58,6 +77,9 @@ func _pair(body: String, scale: float, changed_rest: bool) -> void:
 	driver.fork = fork
 	visual.rust_pose = driver
 	var cloth: SkeletonModifier3D = actor._cape_cloth
+	cloth.set_script(ObservedCloth)
+	cloth.call("set_mount_surface", visual.cape_surface)
+	actor._tell_cloth_what_is_worn()
 	expect(cloth != null and actor.wears_cape_cloth() and not cloth.active,
 		"exact-input fork owns one real manual mounted cape")
 	for gait: String in ["idle", "walk", "cruise", "burst", "cruise", "idle"]:
@@ -80,7 +102,10 @@ func _pair(body: String, scale: float, changed_rest: bool) -> void:
 	for delta: float in [-0.25, 0.0, 0.25, 1.0 / 60.0]:
 		_probe_step(actor, fork, delta, false, body + " direct delta " + str(delta))
 	# Invalid new payload deltas are rejected atomically, not clamped natively.
+	expect(not fork.last_arguments.is_empty(), "received a complete kernel payload")
 	for invalid_step: float in [-0.001, 1.0 / 30.0 + 0.001]:
+		if fork.last_arguments.is_empty():
+			break
 		var points: Array = (cloth.get("_points") as Array).duplicate(true)
 		var previous: Array = (cloth.get("_previous") as Array).duplicate(true)
 		var before_points := points.duplicate(true)
@@ -103,6 +128,10 @@ func _probe_step(actor: ReplicatedActor3D, fork: ForkKernel, delta: float, drive
 	var before: Dictionary = cloth.call("native_presentation_stats")
 	var native_before: Dictionary = _controller.native.runtime_info()
 	var calls_before := fork.calls
+	var steps_before := int(cloth.get("steps"))
+	cloth.set("capture", true)
+	var old_points: Array = (cloth.get("_points") as Array).duplicate(true)
+	var old_history: Array = (cloth.get("_previous") as Array).duplicate(true)
 	# Intentional-fallback test only: permit another fork after the production
 	# wrapper correctly disabled the previous rejected test backend.
 	cloth.set("_native_mounted_constraint_disabled", false)
@@ -113,6 +142,14 @@ func _probe_step(actor: ReplicatedActor3D, fork: ForkKernel, delta: float, drive
 		cloth.call("_process_modification_with_delta", delta)
 	var after: Dictionary = cloth.call("native_presentation_stats")
 	var native_after: Dictionary = _controller.native.runtime_info()
+	var steps := roundi(clampf(delta, 0.0, 1.0 / 30.0) * 60.0)
+	expect(int(cloth.get("steps")) - steps_before == steps, label + " uses the fixed mounted simulation rate")
+	if steps == 0:
+		expect(fork.calls == calls_before and old_points == cloth.get("_points") and old_history == cloth.get("_previous"),
+			label + " a nonpositive delta leaves the state unchanged")
+		return
+	# A deliberate rejection disables further native work for the rest of
+	# this frame, even when the displayed frame takes two solver steps.
 	expect(fork.calls == calls_before + 1 and fork.succeeded and fork.caller_unchanged,
 		label + " real native fork solves exact inputs and leaves Script originals untouched")
 	expect(int(native_after.mounted_cape_calls) == int(native_before.mounted_cape_calls) + 1,
@@ -120,10 +157,10 @@ func _probe_step(actor: ReplicatedActor3D, fork: ForkKernel, delta: float, drive
 	expect(int(after.mountedCalls) == int(before.mountedCalls)
 		and int(after.mountedFallbackCalls) == int(before.mountedFallbackCalls) + 1,
 		label + " records exactly one intentionally rejected fork/current Script fallback")
-	expect(absf(fork.surface_step - clampf(delta, 0.0, 1.0 / 30.0)) < 1e-15,
-		label + " payload retains original clamped delta rather than squared delta")
-	_compare_exact_states(cloth.get("_points"), fork.predicted_points, label + " points")
-	_compare_exact_states(cloth.get("_previous"), fork.predicted_previous, label + " history")
+	expect(absf(fork.surface_step - 1.0 / 60.0) < 1e-15,
+		label + " native payload uses the fixed solver step")
+	_compare_exact_states(cloth.get("observed_points"), fork.predicted_points, label + " points")
+	_compare_exact_states(cloth.get("observed_previous"), fork.predicted_previous, label + " history")
 
 func _compare_exact_states(script: Array, native: Array, label: String) -> void:
 	expect(script.size() == 3 and native.size() == 3, label + " all chains")

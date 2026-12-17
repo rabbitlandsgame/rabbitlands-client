@@ -42,6 +42,9 @@ var _cloth_was_enabled := false
 var _cape_pose_was_hidden := true
 var _cape_visibility_revision := 0
 var _rider_modifier_process := Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
+const HAND_REACH := .4
+var _rider_skin: MeshInstance3D
+var _standing_margin := 0.0
 var _pose_steps := 0
 var _stepped_seconds := 0.0
 var _presentation_view_radius := 0.0
@@ -139,6 +142,12 @@ func configure(player: ReplicatedActor3D, models: Dictionary, mount_id := "moor_
 	if not errors.is_empty():
 		return errors
 	rust_pose.configure(pose, mount_id)
+	# The cut body keeps its standing bounds. In a close side view both
+	# hands can leave that box when the wrists extend toward the bridle.
+	_rider_skin = actor.get_node("NativeModel").find_child("body", true, false) as MeshInstance3D
+	if _rider_skin != null:
+		_standing_margin = _rider_skin.extra_cull_margin
+		_rider_skin.extra_cull_margin = maxf(HAND_REACH, _standing_margin)
 	# Anchor the banner to the neutral seat height, independent of saddle bob
 	# and pitch during animation. Retain the current rider's body dimensions.
 	var seat_point: Vector3
@@ -426,6 +435,8 @@ func restore() -> void:
 		actor._cape_cloth.call("set_mount_surface", null)
 	if pose.skeleton != null:
 		pose.restore()
+	if is_instance_valid(_rider_skin) and is_equal_approx(_rider_skin.extra_cull_margin, HAND_REACH):
+		_rider_skin.extra_cull_margin = _standing_margin
 	if actor._cape_cloth != null:
 		actor._cape_cloth.call("hold_approved_idle")
 	for modifier: Node in modifiers:
