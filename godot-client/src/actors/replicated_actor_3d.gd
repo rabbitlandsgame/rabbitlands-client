@@ -186,6 +186,7 @@ var _last_damage_reaction_msec := -DAMAGE_REACTION_COOLDOWN_MSEC
 var _trail_weapon_mesh: MeshInstance3D
 var _trail_attachment: BoneAttachment3D
 var _trail_weapon_tip := Vector3.ZERO
+var _trail_part := 0
 var current_action: StringName = &"idle"
 var _death_elapsed := 0.0
 var _death_finished := false
@@ -255,6 +256,8 @@ var _travel_yaw := 0.0
 ## ordinary walk commands, so the buff is the only thing that says an actor is
 ## covering ground fast enough to be running.
 var _hastened := false
+# Shield visuals precede the weapons in the off-hand registry.
+const FIRST_OFFHAND_WEAPON := 160
 ## Part 2 in the equipment registry: the cape, and the only part with cloth.
 const CAPE_PART := 2
 const QUIVER_PART := 8
@@ -826,11 +829,16 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 					wanted_clips.append(technique_clip)
 			if model_config.has("culture") and not wanted_clips.has("Rest_Pose"):
 				wanted_clips.append("Rest_Pose")
-			if HUMAN_LOCOMOTION.supports(model_config) and not wanted_clips.has(HUMAN_LOCOMOTION.ATTACKS.SOURCE_STROKE):
-				wanted_clips.append(HUMAN_LOCOMOTION.ATTACKS.SOURCE_STROKE)
+			var sword_set := CombatAnimationLibrary.SwordSet.NONE
+			if HUMAN_LOCOMOTION.supports(model_config):
+				sword_set = CombatAnimationLibrary.SwordSet.HUMAN
+				if not wanted_clips.has(HUMAN_LOCOMOTION.ATTACKS.SOURCE_STROKE):
+					wanted_clips.append(HUMAN_LOCOMOTION.ATTACKS.SOURCE_STROKE)
+			elif model_config.has("culture"):
+				sword_set = CombatAnimationLibrary.SwordSet.STANDARD
 			var imported := NativeAnimationImporter.import_library(self,
 					animation_path, skeleton, model_config.get("boneAliases", {}),
-					wanted_clips, resolver.looping_clips)
+					wanted_clips, resolver.looping_clips, sword_set)
 			animation_player = imported.player
 			HUMAN_LOCOMOTION.install(animation_player, model_config)
 			_configure_human_animation_mapping()
@@ -4191,7 +4199,7 @@ func _refresh_melee_animation_mapping() -> void:
 			and animation_player.has_animation(HUMAN_LOCOMOTION.ATTACKS.guard_clip()):
 		var primary := int(_equipment_visuals.get(0, 0)) > 0
 		var offhand := int(_equipment_visuals.get(1, 0))
-		var armed := primary or offhand >= 160
+		var armed := primary or offhand >= FIRST_OFFHAND_WEAPON
 		var cuts := HUMAN_LOCOMOTION.ATTACKS.normal_clips("r" if primary else "l")
 		var human_style: Dictionary = resolver.melee_styles["unarmed"]
 		if armed:
@@ -4263,9 +4271,13 @@ func equipment_diagnostics() -> Dictionary:
 		"socket": socket_count, "rigFitScale": rig_fit_scale()}
 
 func _clear_equipment_part(part: int) -> void:
-	if part == 0:
+	# Equipping a primary weapon also replaces a sole left-hand attack.
+	if part == 0 or part == _trail_part:
 		_trail_weapon_mesh = null
 		_trail_attachment = null
+		if combat_presentation != null:
+			combat_presentation.cancel_weapon_trail()
+	if part == 0:
 		_invalidate_hand_prop_ranged_cache()
 	var nodes_value: Variant = _equipment_nodes.get(part, [])
 	var retiring_materials: Array[Material] = []
@@ -5750,15 +5762,31 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	if not resolver.action_to_clip.has(String(action)):
 		return
 	var clip := resolver.clip_for_action(action)
+	# A stationary hit keeps the current stance. Retain the pain
+	# action for its cooldown, blend, and return to idle.
+	if action == &"pain" and not _in_combat and resolver.action_to_clip.has("pain_idle"):
+		clip = resolver.clip_for_action(&"pain_idle")
 	if clip.is_empty() or not animation_player.has_animation(clip):
+		return
+	animation_player.speed_scale = _playback_speed_for(action)
+	if current_action == action and animation_player.is_playing() and not restart:
 		return
 	if action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal", &"cast_exit"]:
 		var seat: String = resolver.clip_for_action(&"seated_idle") if _spell_seated and action not in [&"cast", &"cast_aggressive"] else ""
 		clip = SpellAnimationLibrary.presentation_clip(animation_player, get_skeleton(), clip, seat,
 			_render_quality == ACTOR_RENDER_QUALITY.Quality.HIGH)
-	animation_player.speed_scale = _playback_speed_for(action)
-	if current_action == action and animation_player.is_playing() and not restart:
-		return
+	var aiming := current_action in [&"cast_channel_enter", &"cast_channel"]
+	var from_channel := (aiming and action == &"cast_exit") or ((aiming or current_action == &"cast_exit") \
+		and action in [&"cast", &"cast_aggressive", &"cast_defensive", &"heal"])
+	var into_channel := action == &"cast_channel_enter" and current_action in [&"idle", &"combat_idle"]
+	var recovering := false
+	if from_channel:
+		clip = SpellAnimationLibrary.from_channel(animation_player, get_skeleton(), clip, action == &"cast_exit")
+	elif not restart and action in [&"idle", &"combat_idle"] and not animation_player.is_playing() \
+			and current_action in [&"cast", &"cast_aggressive", &"cast_defensive", &"heal", &"cast_exit"]:
+		var idle := clip
+		clip = SpellAnimationLibrary.recovery(animation_player, idle, action == &"combat_idle")
+		recovering = clip != idle
 	current_action = action
 	if action == &"death":
 		set_combat_target(false)
@@ -5770,6 +5798,12 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
 		blend = 0.09
+	# A captured pose already matches the outgoing frame, even on an
+	# aggressive release. Finish the idle blend before raising the hands.
+	if from_channel or recovering:
+		blend = 0.0
+	elif into_channel:
+		blend = minf(blend, 0.065)
 	# Preview/cinematic cold starts retain their explicit reset semantics.
 	# New strikes and hit reactions instead keep the pose they blend from.
 	var cold_restart := restart and action not in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"pain"]
@@ -5966,13 +6000,27 @@ func _posed_trail_tip() -> Vector3:
 		return _native_skeleton.global_transform * (pose * _trail_attachment.to_local(point))
 	return point
 
+# A restart alias shares the fitted cut's hand metadata. An empty right
+# hand by itself does not turn a shield or a bow into a melee weapon.
+func weapon_trail_from_left() -> bool:
+	if int(_equipment_visuals.get(0, 0)) > 0 or int(_equipment_visuals.get(1, 0)) < FIRST_OFFHAND_WEAPON: return false
+	if animation_player == null: return false
+	var assigned := animation_player.assigned_animation
+	if assigned.is_empty() or not animation_player.has_animation(assigned): return false
+	var clip := animation_player.get_animation(assigned)
+	return clip != null and clip.get_meta(&"attack_hand", "") == "l"
+
 func weapon_trail_tip() -> Variant:
-	if is_instance_valid(_trail_weapon_mesh):
+	var part := 1 if weapon_trail_from_left() else 0
+	if is_instance_valid(_trail_weapon_mesh) and _trail_part == part:
 		return _posed_trail_tip()
 	# Find the end of the longest visible weapon mesh once per equipment swap.
 	# This follows the actual blade instead of assuming a wrist-axis direction.
+	_trail_weapon_mesh = null
+	_trail_attachment = null
+	_trail_part = part
 	var longest := 0.0
-	for prop: Node in _equipment_nodes.get(0, []):
+	for prop: Node in _equipment_nodes.get(part, []):
 		if not is_instance_valid(prop):
 			continue
 		for mesh_node: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
@@ -7214,22 +7262,16 @@ func _native_visual_bounds(model: Node3D) -> AABB:
 static func _external_path(path: String) -> String:
 	return ProjectSettings.globalize_path(path) if path.begins_with("res://") else path
 
-var _spell_variants: Dictionary = {}
 var _spell_seated := false
 var _seated_head_delta := Vector3.INF
-var _spell_base_clips: Dictionary = {}
 
 func set_spell_variant(effect: int) -> void:
 	if animation_player == null or resolver == null: return
-	if _spell_variants.is_empty():
-		for action: String in ["cast_aggressive", "cast_defensive", "heal"]:
-			_spell_base_clips[action] = resolver.clip_for_action(action)
-		_spell_variants = SpellAnimationLibrary.install(animation_player, resolver,
-			CROWD_ANIMATION.full_library(animation_player))
 	var action := str(SpellPresentation.action_for_effect(effect))
-	if effect in [3, 6, 72, 74, 76, 77, 78, 80, 81, 82, 92]: effect = 75
-	if _spell_base_clips.has(action):
-		resolver.action_to_clip[action] = _spell_variants.get(effect, _spell_base_clips[action])
+	if action.is_empty(): return
+	var variants := SpellAnimationLibrary.install(animation_player, resolver,
+		CROWD_ANIMATION.full_library(animation_player), effect)
+	if variants.has(effect): resolver.action_to_clip[action] = variants[effect]
 
 func _enter_tree() -> void:
 	call_deferred("_restore_remote_pending")

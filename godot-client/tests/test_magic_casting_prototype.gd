@@ -177,6 +177,10 @@ func run() -> void:
 	app_state.actor_animation_requested.disconnect(record_animation)
 	var caster_fixture := ChannelActor.new()
 	caster_fixture.actor_id = 91
+	var hands := CombatPresentation3D.new()
+	hands.actor = caster_fixture
+	caster_fixture.combat_presentation = hands
+	caster_fixture.add_child(hands)
 	main.world_root.add_child(caster_fixture)
 	main.actor_nodes[91] = caster_fixture
 	app_state.actors[91] = {"actor_id": 91, "kind": 1, "health": 100, "alive": true}
@@ -188,10 +192,17 @@ func run() -> void:
 	check(caster_fixture.channel_yaws.size() == 1 and is_equal_approx(caster_fixture.channel_yaws[0], expected_yaw),
 		"the server's facing is applied before the channel animation starts")
 	check(is_equal_approx(caster_fixture.desired_facing_yaw(), expected_yaw), "channel facing remains the rendered target yaw")
+	check(hands._spell_color == WorldEffect3D.palette_for(2), "the Fire Bolt channel uses its projectile color")
 	cast_state.phase = "cancelled"
 	main.call("_on_magic_state", cast_state)
 	await process_frame
 	check(caster_fixture.current_action == &"cast_exit", "a cancelled pending cast exits its channel")
+	main.call("_on_actor_animation_requested", {"actor_id": 91, "action": "cast_channel_enter",
+		"visual_effect": 18, "power": 6})
+	check(hands._spell_color == WorldEffect3D.palette_for(18) and hands.spell_power == 6,
+		"location targeting uses the prompt's visual and power")
+	main.call("_on_actor_animation_requested", {"actor_id": 91, "action": "cast_channel_enter"})
+	check(hands._spell_color.a == 0.0 and hands.spell_power == 1, "a legacy channel clears any old tint or power")
 	main.magic_selection.active_target_cast = {"id": 68, "power": 1, "target_id": 77}
 	main.game_view.show()
 	var escape := InputEventKey.new()

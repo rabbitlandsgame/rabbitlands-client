@@ -48,6 +48,11 @@ var _spell_action: StringName
 var spell_power := 1
 var _power_action: StringName
 
+const CHANNEL := [&"cast_channel_enter", &"cast_channel", &"cast_exit"]
+const RELEASE := [&"cast", &"cast_aggressive", &"cast_defensive", &"heal"]
+var _orbit_offset := 0.0
+var _held_light := 0.0
+
 func set_spell_palette(color: Color, power := 1) -> void:
 	_spell_color = color
 	_spell_action = actor.current_action
@@ -78,6 +83,13 @@ func set_cues_allowed(on: bool) -> void:
 	if not on:
 		_clear_trail()
 		_clear_effects()
+
+## A weapon swap can arrive between skeleton updates. Retire the old
+## ribbon immediately without disturbing a spell or bow cue.
+func cancel_weapon_trail() -> void:
+	if not _trail.is_empty():
+		_clear_effects()
+	_clear_trail()
 
 func _clear_trail() -> void:
 	_trail.clear()
@@ -193,27 +205,43 @@ func _draw_trail(time: float) -> void:
 			tail = tip
 			strength = fade
 
+# Entry, hold and cancellation are separate clips. Keep the orbit moving
+# on the animation clock across a loop or a change of clip. Re-evaluating
+# a paused pose must leave both the lights and their opacity unchanged.
+func _channel_transition(action: StringName, time: float) -> void:
+	if action == _last_action and time >= _last_time: return
+	if action == &"cast_channel" and _last_action == action:
+		_orbit_offset += actor.presentation_action_length()
+	elif action != _last_action and action != &"cast_channel_enter" and _last_action in [&"cast_channel_enter", &"cast_channel"]:
+		_orbit_offset += _last_time
+		_held_light = 1.0 if _last_action == &"cast_channel" else smoothstep(0.0, 0.22, _last_time)
+	else:
+		_orbit_offset = 0.0
+		_held_light = 0.0
+
 func update_pose() -> void:
 	if not is_instance_valid(actor) or _hand_l < 0 or _hand_r < 0:
 		return
 	var action := actor.current_action
 	var mounted := is_instance_valid(actor._mount_visual)
+	var channel := action in CHANNEL
+	var casting := channel or action in RELEASE
 	if action != _power_action:
-		if not (action == &"cast_channel" and _power_action == &"cast_channel_enter"):
+		if not (channel and action != &"cast_channel_enter" and _power_action in CHANNEL):
 			spell_power = 1
 		_power_action = action
-	if action not in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal"]:
+	if not casting:
 		spell_power = 1
+		_spell_color = Color.TRANSPARENT
 	# Set only when it changes: update_pose runs on every skeleton update, and
 	# setting a material parameter queues the material's uniforms for upload
 	# whether or not the value changed.
 	var brightness := Color(1.0, 1.0, 1.0, SpellPresentation.power_intensity(spell_power))
 	if _material.albedo_color != brightness:
 		_material.albedo_color = brightness
-	var has_cue := action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive",
-		&"cast_defensive", &"heal", &"attack_primary", &"attack_secondary", &"ranged_draw", &"ranged_hold", &"ranged_attack"]
+	var melee := action in [&"attack_primary", &"attack_secondary"]
+	var has_cue := casting or melee or action in [&"ranged_draw", &"ranged_hold", &"ranged_attack"]
 	if not has_cue and (not _equipped_bow or mounted):
-		_spell_color = Color.TRANSPARENT
 		if mounted:
 			if bow != null:
 				bow.hide()
@@ -227,6 +255,7 @@ func update_pose() -> void:
 		_last_action = action
 		return
 	var time := actor.presentation_action_time()
+	if casting: _channel_transition(action, time)
 	var advanced := not is_equal_approx(time, _last_time)
 	if action != _last_action or time < _last_time:
 		_clear_trail()
@@ -259,8 +288,6 @@ func update_pose() -> void:
 	_clear_effects()
 	if not cues_allowed or not effects_enabled or not actor.is_visible_in_tree():
 		return
-	var casting := action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal"]
-	var melee := action in [&"attack_primary", &"attack_secondary"]
 	if not casting and not melee and action != &"ranged_attack":
 		return
 	if melee:
@@ -269,86 +296,202 @@ func update_pose() -> void:
 			_clear_trail()
 			return
 		if advanced:
-			_trace(to_local(tip_world as Vector3), to_local(right), time)
+			_trace(to_local(tip_world as Vector3), to_local(left if actor.weapon_trail_from_left() else right), time)
 		if _trail.size() < 2:
 			return
 	if action == &"ranged_attack" and time >= 0.15:
 		return
-	var l := to_local(left)
-	var r := to_local(right)
-	var duration := maxf(0.01, actor.presentation_action_length())
-	var progress := time / duration
-	var fade := 1.0 if action == &"cast_channel" else smoothstep(0.0, 0.12, time) * (1.0 - smoothstep(0.72, 1.0, progress))
+	if casting:
+		_draw_spell(action, channel, time, to_local(left), to_local(right))
+		return
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material)
+	if melee:
+		_draw_trail(time)
+	else:
+		CombatEffectMesh.spark(_mesh, to_local(left), 0.08 * (1.0 - time / 0.15), Color(0.94, 0.78, 0.43, 0.7))
+	_mesh.surface_end()
+
+func _draw_spell(action: StringName, channel: bool, time: float, left: Vector3, right: Vector3) -> void:
+	var fade := 1.0
+	if action == &"cast_channel_enter":
+		fade = smoothstep(0.0, 0.22, time)
+	elif action == &"cast_exit":
+		fade = _held_light * (1.0 - smoothstep(0.0, 0.34, time))
+	elif not channel:
+		var progress := time / maxf(0.01, actor.presentation_action_length())
+		fade = lerpf(_held_light, 1.0, smoothstep(0.0, 0.12, time)) * (1.0 - smoothstep(0.72, 1.0, progress))
+	if fade <= 0.0: return
+	var marker := SpellPresentation.release_marker(action)
+	var release := 0.0 if channel else smoothstep(marker, marker + 0.22, time)
+	var ground := fade if channel or action == &"heal" else _held_light * (1.0 - smoothstep(0.0, 0.24, time))
+	var glyph := ""
+	if action == &"cast_defensive":
+		glyph = SpellAnimationLibrary.family_of(actor.resolver.clip_for_action(action))
+		if glyph.is_empty(): glyph = "ward"
+		if glyph in ["transmute", "recall"] or (glyph not in ["shield", "ward"] and time >= 0.76):
+			glyph = ""
+	# Recovery often outlasts all the visible geometry. Skip rebuilding
+	# the mesh once the last hand light, spell glyph and foot ring are gone.
+	if release >= 1.0 and glyph.is_empty() and ground <= 0.0: return
 	var color := Color(0.40, 0.72, 1.0, fade)
-	if action == &"heal":
+	if _spell_color.a > 0.0 and (action == _spell_action or (channel and _spell_action == &"cast_channel_enter")):
+		color = Color(_spell_color, fade)
+	elif action == &"heal":
 		color = Color(0.34, 0.92, 0.62, fade)
 	elif action in [&"cast", &"cast_aggressive"]:
 		color = Color(1.0, 0.43, 0.16, fade)
-	if casting and action == _spell_action and _spell_color.a > 0.0:
-		color = Color(_spell_color, fade)
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,
-		SPELL_MATERIALS.geometry(color, spell_power) if casting else _material)
-	if casting:
-		var size := SpellPresentation.power_scale(spell_power)
-		var radius := SpellPresentation.power_radius(spell_power)
-		var high := actor.render_quality() == ACTOR_RENDER_QUALITY.Quality.HIGH
-		if high:
-			size *= 1.25
-			radius *= 1.15
-		# Converge on the palms just before release, then let the ring
-		# dissipate. A sustained channel keeps circulating until interrupted.
-		var channel := action in [&"cast_channel_enter", &"cast_channel"]
-		var marker := SpellPresentation.release_marker(action)
+	var high := actor.render_quality() == ACTOR_RENDER_QUALITY.Quality.HIGH
+	var size := SpellPresentation.power_scale(spell_power) * (1.25 if high else 1.0)
+	var radius := SpellPresentation.power_radius(spell_power) * (1.15 if high else 1.0)
+	var clock := _orbit_offset + time
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, SPELL_MATERIALS.geometry(color, spell_power))
+	if release < 1.0:
 		var gather := 0.0 if channel else smoothstep(0.10, marker, time)
-		var release := 0.0 if channel else smoothstep(marker, marker + 0.22, time)
-		var orbit := radius * (1.32 - 0.74 * gather + 1.12 * release)
-		var hand_color := Color(color, fade * (1.0 - release))
-		var spin := time * 2.5 + 1.65 * gather
-		for hand: Vector3 in [l, r]:
-			spin = -spin
-			CombatEffectMesh.arc(_mesh, hand, (0.105 + sin(time*7.0)*0.012) * orbit, 0.012 * size, hand_color,
-				spin, TAU*0.8)
-			CombatEffectMesh.spark(_mesh, hand, (0.06 + 0.05 * gather) * size,
-				Color(0.86, 0.95, 1.0, hand_color.a * 0.8))
-			var count := SpellPresentation.power_count(6, spell_power)
-			if high:
-				count = ceili(count * 1.5)
-				# Counter-rotating tilted rings make gathering energy readable
-				# at the gameplay camera, even over pale terrain.
-				CombatEffectMesh.arc(_mesh, hand, 0.15 * orbit, 0.009 * size, hand_color,
-					-spin * 1.4, TAU * 0.72, Basis(Vector3.RIGHT, PI * 0.4))
-				CombatEffectMesh.arc(_mesh, hand, 0.19 * orbit, 0.007 * size, hand_color,
-					spin, TAU * 0.6, Basis(Vector3.FORWARD, PI * 0.35))
-			for i: int in count:
-				var angle := float(i)*TAU/count + spin
-				var point := hand + Vector3(cos(angle), sin(angle*1.5)*0.65, sin(angle))*0.19*orbit
-				CombatEffectMesh.spark(_mesh, point, 0.025 * size, hand_color)
-		if action == &"cast_defensive":
-			var centre := (l+r)*0.5 + Vector3(0, 0, -0.16)
-			var shield_basis := Basis(Vector3.RIGHT, PI*0.5)
-			for ring_radius: float in [0.34, 0.43, 0.46]:
-				CombatEffectMesh.arc(_mesh, centre, ring_radius * radius * smoothstep(0.0, 0.22, time),
-					0.014 * size, color, time*0.3, TAU, shield_basis)
-			for i: int in 6:
-				var a := i*TAU/6.0 + PI/6.0
-				var b := (i+1)*TAU/6.0 + PI/6.0
-				CombatEffectMesh.line(_mesh, centre+Vector3(cos(a),sin(a),0)*0.30*radius,
-					centre+Vector3(cos(b),sin(b),0)*0.30*radius, 0.018*size, color, Vector3.FORWARD)
-		elif action == &"heal" or action == &"cast_channel":
-			CombatEffectMesh.arc(_mesh, Vector3(0, 0.045, 0), 0.43*radius, 0.013*size, color, -time, TAU*0.88)
-			var count := SpellPresentation.power_count(18, spell_power)
-			for i: int in count:
-				var phase := fposmod(time*0.55 + float(i)/count, 1.0)
-				var angle := float(i)*2.4 + time*1.7
-				var c := color
-				c.a *= sin(phase*PI)*0.75
-				CombatEffectMesh.spark(_mesh, Vector3(cos(angle)*0.42*radius, phase*1.65,
-					sin(angle)*0.42*radius), 0.035*size, c)
-	if melee:
-		_draw_trail(time)
-	if action == &"ranged_attack" and time < 0.15:
-		CombatEffectMesh.spark(_mesh, l, 0.08*(1.0-time/0.15), Color(0.94,0.78,0.43,0.7))
+		_draw_hands(left, right, color, clock, gather, release, size, radius, high)
+	if not glyph.is_empty():
+		_draw_sign(glyph, left, right, color, time, size, radius)
+	if ground > 0.0:
+		_draw_aura(Color(color, ground), clock, size, radius)
 	_mesh.surface_end()
+
+func _draw_aura(color: Color, clock: float, size: float, radius: float) -> void:
+	CombatEffectMesh.arc(_mesh, Vector3(0, 0.045, 0), 0.43 * radius, 0.013 * size, color, -clock, TAU * 0.88)
+	var count := SpellPresentation.power_count(18, spell_power)
+	var width := 0.014 * sqrt(size)
+	for i in count:
+		var phase := fposmod(clock * 0.55 + float(i) / count, 1.0)
+		var angle := i * 2.399963 + clock * 1.7
+		var wave := sin(phase * PI)
+		var span := radius * (0.39 + 0.085 * sin(i * 1.7 + TAU * phase))
+		var point := Vector3(cos(angle) * span, phase * 1.65, sin(angle) * span)
+		CombatEffectMesh.glint(_mesh, point, 0.035 * size, width, Color(color, color.a * wave * wave * 0.75))
+
+# Converge on the palms just before release. A channel keeps circulating.
+func _draw_hands(l: Vector3, r: Vector3, color: Color, clock: float, gather: float,
+		release: float, size: float, radius: float, high: bool) -> void:
+	var orbit := radius * (1.32 - 0.74 * gather + 1.12 * release)
+	var hand_color := Color(color, color.a * (1.0 - release))
+	# Keep the full power curve along the spark. Grow its width more
+	# slowly so the higher count leaves space between the strokes.
+	var width := sqrt(size)
+	var count := SpellPresentation.power_count(6, spell_power)
+	if high: count = ceili(count * 1.5)
+	var phase_angle := clock * 2.5 + 1.65 * gather
+	var stroke := pow(size, 0.80)
+	var direction := 1.0
+	for hand: Vector3 in [l, r]:
+		direction = -direction
+		var spin := direction * phase_angle
+		CombatEffectMesh.orbit(_mesh, hand, (0.105 + sin(clock * 7.0) * 0.012) * orbit, 0.018 * stroke, hand_color,
+			spin, direction * TAU * 0.80)
+		CombatEffectMesh.glint(_mesh, hand, (0.06 + 0.05 * gather) * size, 0.026 * width,
+			Color(0.86, 0.95, 1.0, hand_color.a * 0.8))
+		if high:
+			# Counter-rotate on shallower planes to leave room above
+			# the wrists for the caster's face as the hands rise.
+			CombatEffectMesh.orbit(_mesh, hand, 0.141 * orbit, 0.015 * stroke, hand_color,
+				-spin * 1.4, -direction * TAU * 0.72, Basis(Vector3.RIGHT, PI * 0.26))
+			CombatEffectMesh.orbit(_mesh, hand, 0.156 * orbit, 0.012 * stroke, hand_color,
+				spin + PI, direction * TAU * 0.6, Basis(Vector3.FORWARD, PI * 0.23))
+		for i: int in count:
+			# Offset neighboring orbits by the golden angle. The sparks
+			# move above and below the palms with staggered highlights.
+			var phase := i * 2.399963 + clock * 3.0
+			var angle := float(i) * TAU / count + spin
+			var axis := Vector3(cos(angle), 0, sin(angle))
+			var point := axis * (1.0 + 0.26 * cos(phase)) + Vector3.UP * (sin(phase) * 0.68)
+			var pulse := 0.62 + 0.38 * sin(phase + angle)
+			CombatEffectMesh.glint(_mesh, hand + point * (0.19 * orbit), 0.025 * size, 0.011 * width,
+				Color(hand_color, hand_color.a * pulse))
+
+# Only a shield or ward draws a barrier. Aiming and enchanting follow
+# the actual wrists. Veils and speed cues echo the motion at impact.
+func _draw_sign(family: String, left: Vector3, right: Vector3, color: Color, time: float,
+		size: float, radius: float) -> void:
+	if time <= 0.04 and family not in ["shield", "ward"]: return
+	var open := smoothstep(0.04, 0.36, time)
+	var finish := smoothstep(0.46, 0.76, time)
+	var ink := Color(color, color.a * open * (1.0 - finish))
+	var front := Basis(Vector3.RIGHT, PI * 0.5)
+	match family:
+		"focus":
+			var center := left + Vector3.FORWARD * 0.18
+			var span := lerpf(0.24, 0.11, open) * radius
+			for i in 4:
+				var angle := i * PI * 0.5
+				var ray := Vector3(cos(angle), sin(angle), 0)
+				CombatEffectMesh.arc(_mesh, center, span, 0.012 * size, ink, angle + 0.30, 0.97, front)
+				CombatEffectMesh.line(_mesh, center + ray * span * 0.65, center + ray * span * 1.33,
+					0.012 * size, ink, Vector3.FORWARD)
+		"imbue":
+			# Wind two strands around the changing line between the palms.
+			var axis := (right - left).normalized()
+			var across := axis.cross(Vector3.FORWARD).normalized()
+			var up := axis.cross(across)
+			for strand in 2:
+				var last := left
+				for i in range(1, 17):
+					var t := i / 16.0
+					var phase := TAU * t + 11.0 * time + PI * strand
+					var wave := (across * cos(phase) + up * sin(phase)) * sin(t * PI)
+					var point := left.lerp(right, t) + wave * 0.067 * radius
+					CombatEffectMesh.line(_mesh, last, point, 0.014 * size, ink, Vector3.FORWARD)
+					last = point
+		"conceal", "reveal":
+			var rise := -1.0 if family == "conceal" else 1.0
+			for hand: Vector3 in [left, right]:
+				for i in 3:
+					var end := hand + Vector3.RIGHT * (i - 1) * 0.046 * radius
+					var tail := end - Vector3.UP * rise * (0.27 - 0.05 * i) * radius
+					CombatEffectMesh.ribbon(_mesh, tail, end, tail + Vector3.RIGHT * 0.036 * size,
+						end + Vector3.RIGHT * 0.012 * size, ink, ink)
+		"haste":
+			for hand: Vector3 in [left, right]:
+				for i in 3:
+					var tip := hand + Vector3.UP * (i - 1) * 0.052 * radius
+					var tail := tip + Vector3.BACK * (0.36 - 0.065 * i) * radius
+					CombatEffectMesh.ribbon(_mesh, tail, tip, tail + Vector3.UP * 0.03 * size,
+						tip + Vector3.UP * 0.012 * size, ink, ink)
+		"shield", "ward":
+			var center := left if family == "shield" else (left + right) * 0.5
+			_draw_barrier(family == "shield", center + Vector3.FORWARD * 0.16, color, time, size, radius)
+
+# Shield assembles a faceted guard on the forward palm. A ward winds
+# around the space between both hands. Both crest at the release marker.
+func _draw_barrier(shield: bool, center: Vector3, color: Color, time: float, size: float, radius: float) -> void:
+	var open := smoothstep(0.02, 0.34, time)
+	if open <= 0.0: return
+	var marker := SpellPresentation.release_marker(&"cast_defensive")
+	var pulse := sin(PI * smoothstep(marker - 0.11, marker + 0.11, time))
+	var scale := sqrt(radius) * (0.12 + 0.88 * open) * (1.0 + 0.12 * pulse)
+	var stroke := pow(size, 0.74)
+	var plane := Basis(Vector3.RIGHT, -PI * 0.5)
+	var twist := (open - 1.0) * 0.55 if shield else time * 1.6
+	var ink := Color(color, color.a * open)
+	for i in 2:
+		var angle := i * PI + time * (4.2 if shield else -3.5)
+		var sweep := 2.8 if shield else -2.8
+		CombatEffectMesh.orbit(_mesh, center, 0.43 * scale, 0.023 * stroke, ink, angle, sweep * open, plane)
+	for i in 6:
+		var angle := twist + i * TAU / 6.0 + PI / 6.0
+		var progress := smoothstep(0.04 + i * 0.032, 0.24 + i * 0.032, time)
+		if progress <= 0.0: continue
+		var ray := Vector3(cos(angle), sin(angle), 0.0)
+		var point := center + ray * 0.365 * scale
+		if shield:
+			var end := angle + PI / 3.0
+			var edge := point.lerp(center + Vector3(cos(end), sin(end), 0.0) * 0.365 * scale, progress)
+			var light := Color(ink, ink.a * (0.34 + 0.50 * pulse))
+			CombatEffectMesh.ribbon(_mesh, point.lerp(center, 0.45), point, edge.lerp(center, 0.45), edge, light, light)
+			CombatEffectMesh.line(_mesh, point, edge, 0.015 * stroke, ink, Vector3.FORWARD)
+		else:
+			# Each arc grows inward from a traveling light, leaving the
+			# center open so both wrists remain visible.
+			var pivot := center + ray * 0.218 * scale
+			CombatEffectMesh.orbit(_mesh, pivot, 0.147 * scale, 0.016 * stroke, ink, angle, 2.48 * progress, plane)
+			CombatEffectMesh.orbit(_mesh, pivot, 0.147 * scale, 0.016 * stroke, ink, angle, -2.48 * progress, plane)
+		var height := (0.033 + 0.038 * pulse) * stroke
+		CombatEffectMesh.glint(_mesh, point, height, height * 0.42, Color(ink, ink.a * progress))
 
 ## Clearing an empty mesh still tells the renderer its mesh changed, and every
 ## instance of it is updated again: the cue mesh is cleared only when drawn.

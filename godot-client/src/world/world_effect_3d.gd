@@ -216,7 +216,7 @@ func _update_anchors() -> void:
 	var source: Node3D = _source_actor.get_ref() as Node3D if _source_actor != null else null
 	var receiver: Node3D = _target_actor.get_ref() as Node3D if _target_actor != null else null
 	if is_instance_valid(source) and (not _launched or effect_id in [10, 86]):
-		from = to_local(source.spell_release_origin() if source is ReplicatedActor3D
+		from = to_local(SpellAnimationLibrary.release_origin(source, effect_id) if source is ReplicatedActor3D
 			else source.global_position + Vector3.UP)
 	if is_instance_valid(receiver) and (not _launched or effect_id not in [10, 86]):
 		to = to_local(receiver.spell_target_position() if receiver is ReplicatedActor3D
@@ -318,14 +318,17 @@ func _add_burst(palette: Color) -> void:
 		return
 
 func _palette() -> Color:
-	if EFFECT_PALETTES.has(effect_id): return EFFECT_PALETTES[effect_id]
-	if effect_id in [0, 73]:
+	return palette_for(effect_id)
+
+static func palette_for(visual: int) -> Color:
+	if EFFECT_PALETTES.has(visual): return EFFECT_PALETTES[visual]
+	if visual in [0, 73]:
 		return Color(0.64, 0.88, 0.20)
-	if effect_id in [10, 86]:
+	if visual in [10, 86]:
 		return Color(0.70, 0.42, 1.0)
-	if effect_id in HARM_EFFECTS:
+	if visual in HARM_EFFECTS:
 		return Color(1.0, 0.42, 0.18)
-	if effect_id in BLESSING_EFFECTS:
+	if visual in BLESSING_EFFECTS:
 		return Color(0.46, 0.86, 0.52)
 	return Color(0.62, 0.74, 0.98)
 
