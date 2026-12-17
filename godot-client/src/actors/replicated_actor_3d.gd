@@ -5782,15 +5782,16 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		_death_elapsed = 0.0
 		set_process(true)
 	var blend := action_blend_seconds
-	if from_channel or recovering:
-		blend = 0.0
-	elif into_channel:
-		# Finish the idle blend before the hands rise into the hold.
-		blend = minf(blend, 0.065)
-	elif action in [&"ranged_attack", &"pain", &"death"]:
+	if action in [&"ranged_attack", &"pain", &"death"]:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
 		blend = 0.09
+	# A captured pose already matches the outgoing frame, even on an
+	# aggressive release. Finish the idle blend before raising the hands.
+	if from_channel or recovering:
+		blend = 0.0
+	elif into_channel:
+		blend = minf(blend, 0.065)
 	# Preview/cinematic cold starts retain their explicit reset semantics.
 	# New strikes and hit reactions instead keep the pose they blend from.
 	var cold_restart := restart and action not in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"pain"]
