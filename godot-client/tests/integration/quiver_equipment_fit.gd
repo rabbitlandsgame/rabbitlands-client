@@ -88,8 +88,7 @@ func run() -> void:
 				var mesh_node := node as MeshInstance3D
 				expect(mesh_node.skin != null and mesh_node.visible, label + " has a visible skin")
 				var cape_shape := mesh_node.find_blend_shape_by_name("Cape_Clearance")
-				if visual != 1:
-					expect(cape_shape >= 0, label + " carries its authored cape clearance")
+				expect(cape_shape >= 0, label + " carries its authored cape clearance")
 				if cape_shape >= 0:
 					expect(is_equal_approx(mesh_node.get_blend_shape_value(cape_shape), 1.0),
 						label + " selects the cape-on fit")
@@ -140,11 +139,15 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 	var nodes: Array = actor._equipment_nodes[8].duplicate()
 	var cached: Dictionary = {}
 	var originals: Dictionary = {}
+	var skeleton := actor.get_skeleton()
+	var head := skeleton.find_bone("Head")
+	var stature := skeleton.get_bone_global_rest(head).origin.y / 1.568490028858185
+	var shoulder := skeleton.get_bone_global_rest(skeleton.find_bone("upperarm_r")).origin.y
 	for node: Node in nodes:
 		if node is MeshInstance3D:
 			var source: Mesh = node.get_meta("quiver_authored_mesh") as Mesh
 			originals[node] = hash(source.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
-	for armor: int in [0, 225, 200, 225]:
+	for armor: int in [0, 225, 200, 225, 0]:
 		for cape: int in [0, 105]:
 			var outfit := {1: 106, 8: visual}
 			if armor: outfit[5] = armor
@@ -155,6 +158,16 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 					continue
 				var quiver := node as MeshInstance3D
 				expect(actor._equipment_nodes[8].has(quiver), label + " retains its quiver while changing clothing")
+				var case_fit := quiver.find_blend_shape_by_name(&"Armor_Clearance")
+				var wrap := quiver.find_blend_shape_by_name(&"Cape_Clearance")
+				expect(case_fit >= 0 and wrap >= 0, label + " has independent armor and cape shapes")
+				if case_fit < 0 or wrap < 0:
+					continue
+				var weight := quiver.get_blend_shape_value(case_fit)
+				expect(weight > 0.0 and weight <= 1.0 if armor else is_zero_approx(weight),
+					label + " toggles case depth with the worn torso")
+				expect(is_equal_approx(quiver.get_blend_shape_value(wrap), 1.0 if cape else 0.0),
+					label + " selects the matching lower band with or without armor")
 				var source: Mesh = quiver.get_meta("quiver_authored_mesh") as Mesh
 				# The actor's existing body-proportion pass follows strap fitting.
 				# Inspect its retained input for the strap-only preservation contract;
@@ -163,9 +176,11 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 				if armor == 0 and cape == 0:
 					expect(fitted == source, label + " restores its authored bare fit")
 				var key := "%d:%d:%d" % [armor, cape, node.get_instance_id()]
-				var signature: Array = []
+				var signature: Array = [weight]
 				for surface: int in range(quiver.mesh.get_surface_count()):
-					signature.append(hash(quiver.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]))
+					var arrays := quiver.mesh.surface_get_arrays(surface)
+					for key_index: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+						signature.append(hash(arrays[key_index]))
 				if cached.has(key):
 					expect(signature == cached[key], label + " restores its fit without accumulating offsets")
 				cached[key] = signature
@@ -181,9 +196,6 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 						finite = finite and after[vertex].is_finite() and displayed[vertex].is_finite()
 						# The short strap crossing the shoulder now also clears the
 						# roof of armor. The rear case and attachments remain exact.
-						var head := actor.get_skeleton().find_bone("Head")
-						var stature := actor.get_skeleton().get_bone_global_rest(head).origin.y / 1.568490028858185
-						var shoulder := actor.get_skeleton().get_bone_global_rest(actor.get_skeleton().find_bone("upperarm_r")).origin.y
 						var shoulder_band := (before[vertex].z >= -0.10 * stature
 							and before[vertex].y >= shoulder - 0.065 * stature
 							and before[vertex].y <= shoulder + 0.12 * stature)

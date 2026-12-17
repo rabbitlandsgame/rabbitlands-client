@@ -1,7 +1,6 @@
 extends RefCounted
-## Fit only the front strap over the clothing actually worn by this body.
-## The authored case and Cape_Clearance shape remain untouched. Results are
-## shared per body/outfit and derived from the original mesh on every change.
+## Fit a leather band around the worn layers. Build one pressure profile per
+## source and outfit. Never backfeed a previous fit into the next change.
 
 const CACHE_LIMIT := 48
 const SOURCE_META := &"quiver_authored_mesh"
@@ -11,46 +10,58 @@ static var _envelopes: Dictionary = {}
 
 
 static func apply(instance: MeshInstance3D, layers: Array,
-		skeleton: Skeleton3D, outfit_key: String) -> void:
+		skeleton: Skeleton3D, outfit_key: String, armor_layers: int = 0) -> void:
 	if instance.mesh == null or skeleton == null:
 		return
 	if not instance.has_meta(SOURCE_META):
 		instance.set_meta(SOURCE_META, instance.mesh)
 	var source: Mesh = instance.get_meta(SOURCE_META) as Mesh
+	var armor := instance.find_blend_shape_by_name(&"Armor_Clearance")
 	if layers.is_empty():
 		instance.mesh = source
+		if armor >= 0:
+			instance.set_blend_shape_value(armor, 0.0)
 		return
 	var key := "%s|%s" % [source.get_instance_id(), outfit_key]
 	if not _meshes.has(key):
 		if not _envelopes.has(outfit_key):
 			if _envelopes.size() >= CACHE_LIMIT:
 				_envelopes.clear()
-			_envelopes[outfit_key] = envelope(layers, skeleton)
+			_envelopes[outfit_key] = envelope(layers, skeleton, armor_layers)
 		if _meshes.size() >= CACHE_LIMIT:
 			_meshes.clear()
-		_meshes[key] = fit(source, _envelopes[outfit_key])
-	instance.mesh = _meshes[key] as Mesh
+		var field: Dictionary = _envelopes[outfit_key]
+		var weight := 0.0
+		if armor >= 0 and armor_layers > 0:
+			var depth := float(field.back) / float(field.stature)
+			var cap := layers.size() > armor_layers
+			weight = clampf((depth - .171) / .105 + (.072 if cap else 0.0), .40 if cap else .345, .885)
+		_meshes[key] = [fit(source, field, armor, weight, layers.size() > armor_layers, instance.skin), weight]
+	instance.mesh = _meshes[key][0] as Mesh
+	if armor >= 0:
+		instance.set_blend_shape_value(armor, float(_meshes[key][1]))
 
 
 ## Measure the final rebound skin in skeleton rest space. Canonical armor is
 ## stretched by its binds on shorter/wider bodies; reading its raw vertices
 ## would measure a different wearer and miss both the waist and shoulders.
-static func envelope(layers: Array, skeleton: Skeleton3D) -> Dictionary:
+static func envelope(layers: Array, skeleton: Skeleton3D, armor_layers: int) -> Dictionary:
 	var pelvis := skeleton.get_bone_global_rest(skeleton.find_bone("pelvis")).origin.y
 	var shoulder := skeleton.get_bone_global_rest(skeleton.find_bone("upperarm_r")).origin.y
 	var stature := skeleton.get_bone_global_rest(skeleton.find_bone("Head")).origin.y / 1.568490028858185
-	var step := 0.012 * stature
+	var step := 0.010 * stature
 	var low := pelvis - 0.08 * stature
-	var high := shoulder + 0.055 * stature
+	var high := shoulder + 0.34 * stature
 	var half := 0.4 * stature
 	var width := int(ceil(2.0 * half / step)) + 1
 	var height := int(ceil((high - low) / step)) + 1
 	var grid := PackedFloat32Array()
-	var top_grid: Dictionary = {}
+	var pivot := shoulder - .120 * stature
 	grid.resize(width * height)
 	grid.fill(-INF)
-	for value: Variant in layers:
-		var node := value as MeshInstance3D
+	var back := 0.0
+	for layer: int in layers.size():
+		var node := layers[layer] as MeshInstance3D
 		if node == null or node.mesh == null or node.skin == null or not node.visible:
 			continue
 		var skin := node.skin
@@ -76,15 +87,16 @@ static func envelope(layers: Array, skeleton: Skeleton3D) -> Dictionary:
 					var at := vertex * stride + slot
 					if weights[at] > 0.0:
 						point += (matrices[bones[at]] * vertices[vertex]) * weights[at]
-				rest[vertex] = node.transform * point
+				point = node.transform * point
+				if layer < armor_layers and absf(point.x) < .132 * stature and absf(point.y - pivot) < .13 * stature:
+					back = maxf(back, -point.z)
+				rest[vertex] = _strip(point, pivot, stature)
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			for corner: int in range(0, indices.size(), 3):
 				var a := rest[indices[corner]]
 				var b := rest[indices[corner + 1]]
 				var c := rest[indices[corner + 2]]
-				if maxf(a.y, maxf(b.y, c.y)) >= shoulder - 0.08 * stature:
-					_top_triangle(top_grid, a, b, c, step, shoulder - 0.08 * stature)
-				if maxf(a.z, maxf(b.z, c.z)) <= 0.0:
+				if minf(a.z, minf(b.z, c.z)) <= 0.0:
 					continue
 				var determinant := (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
 				if absf(determinant) < 0.00000001:
@@ -104,47 +116,43 @@ static func envelope(layers: Array, skeleton: Skeleton3D) -> Dictionary:
 							grid[at] = maxf(grid[at], u * a.z + v * b.z + (1.0 - u - v) * c.z)
 	return {"grid": grid, "step": step, "low": low, "half": half,
 		"width": width, "height": height, "stature": stature,
-		"top_grid": top_grid, "shoulder": shoulder}
+		"pivot": pivot, "shoulder": shoulder, "back": back, "armor": armor_layers > 0}
 
 
-## The front depth field cannot see the roof of a shoulder. Sample that roof
-## in X/Z too, including the short band that turns over it toward the back.
-static func _top_triangle(grid: Dictionary, a: Vector3, b: Vector3,
-		c: Vector3, step: float, floor_y: float) -> void:
-	var determinant := (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
-	if absf(determinant) < 0.00000001:
-		return
-	for iz: int in range(int(floor(minf(a.z, minf(b.z, c.z)) / step)),
-			int(ceil(maxf(a.z, maxf(b.z, c.z)) / step)) + 1):
-		if absf(iz * step) > 0.20:
-			continue
-		for ix: int in range(int(floor(minf(a.x, minf(b.x, c.x)) / step)),
-				int(ceil(maxf(a.x, maxf(b.x, c.x)) / step)) + 1):
-			if absf(ix * step) > 0.40:
-				continue
-			var u := ((b.z - c.z) * (ix * step - c.x) + (c.x - b.x) * (iz * step - c.z)) / determinant
-			var v := ((c.z - a.z) * (ix * step - c.x) + (a.x - c.x) * (iz * step - c.z)) / determinant
-			if u >= 0.0 and v >= 0.0 and u + v <= 1.0:
-				var y := u * a.y + v * b.y + (1.0 - u - v) * c.y
-				if y >= floor_y:
-					var at := Vector2i(ix, iz)
-					grid[at] = maxf(float(grid.get(at, -INF)), y)
+## Unroll the front of the garment into a common strip. Rays go forward at
+## the chest, up over the shoulder, and sideways where the belt wraps back.
+## Width, travel along the strip and distance from the axis are in meters.
+static func _strip(point: Vector3, pivot: float, scale: float) -> Vector3:
+	var height := point.y - pivot
+	var forward := point.z + .035 * scale
+	if height > 0.0:
+		if forward < -.12 * scale:
+			return Vector3.ZERO
+		var distance := atan2(height, forward) * .155 * scale
+		return Vector3(point.x, pivot + distance, Vector2(height, forward).length())
+	if forward <= 0.0:
+		return Vector3.ZERO
+	var wrap := 1.0 - smoothstep(-.189 * scale, -.086 * scale, height)
+	return Vector3(lerpf(point.x, .16 * scale * atan2(point.x, forward), wrap),
+		point.y, lerpf(forward, Vector2(point.x, forward).length(), wrap))
 
 
-static func _top_offset(field: Dictionary, point: Vector3) -> float:
-	if not field.has("top_grid"):
-		return 0.0
-	var stature := float(field.stature)
-	var shoulder := float(field.shoulder)
-	if point.z < -0.10 * stature or point.y < shoulder - 0.065 * stature or point.y > shoulder + 0.12 * stature:
-		return 0.0
-	var step := float(field.step)
-	var at := Vector2i(int(floor(point.x / step)), int(floor(point.z / step)))
-	var roof := -INF
-	for dz: int in [0, 1]:
-		for dx: int in [0, 1]:
-			roof = maxf(roof, float(field.top_grid.get(at + Vector2i(dx, dz), -INF)))
-	return clampf(roof + 0.008 * stature - point.y, 0.0, 0.030 * stature) if is_finite(roof) else 0.0
+static func _direction(point: Vector3, pivot: float, scale: float) -> Vector3:
+	var height := point.y - pivot
+	var forward := point.z + .035 * scale
+	if height > 0.0:
+		return Vector3(0.0, height, forward).normalized()
+	var wrap := 1.0 - smoothstep(-.245 * scale, -.105 * scale, height)
+	return Vector3.BACK.lerp(Vector3(point.x, 0.0, forward).normalized(), wrap).normalized()
+
+
+static func _share(point: Vector3, shoulder: float, scale: float) -> float:
+	# Leave the case and the lower return to its rear fastener alone.
+	var front := smoothstep(0.0, .022 * scale, point.z)
+	var roof := smoothstep(-.065 * scale, -.026 * scale, point.y - shoulder)
+	roof *= 1.0 - smoothstep(.098 * scale, .12 * scale, point.y - shoulder)
+	roof *= smoothstep(-.10 * scale, -.059 * scale, point.z)
+	return maxf(front, roof)
 
 
 static func reach(field: Dictionary, x: float, y: float) -> float:
@@ -161,32 +169,114 @@ static func reach(field: Dictionary, x: float, y: float) -> float:
 	return result
 
 
-static func fit(source: Mesh, field: Dictionary) -> Mesh:
+static func _posed(source: Mesh, surface: int, armor: int, weight: float, cape: bool) -> PackedVector3Array:
+	var base: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+	var points := base.duplicate()
+	var relative := source is ArrayMesh and (source as ArrayMesh).blend_shape_mode == Mesh.BLEND_SHAPE_MODE_RELATIVE
+	var shapes := source.surface_get_blend_shape_arrays(surface)
+	for shape: int in shapes.size():
+		var w := weight if shape == armor else 0.0
+		if cape and source.get_blend_shape_name(shape) == &"Cape_Clearance":
+			w = 1.0
+		if w <= 0.0:
+			continue
+		var deltas: PackedVector3Array = shapes[shape][Mesh.ARRAY_VERTEX]
+		for i: int in points.size():
+			points[i] += w * (deltas[i] if relative else deltas[i] - base[i])
+	return points
+
+
+## Heavy armor moves with the upper torso farther down the ribs than
+## a shirt. Use that weight distribution on the front of the sling, easing
+## back to the imported skin at the shoulder and both case attachments.
+static func _follow_armor(arrays: Array, skin: Skin, stature: float) -> void:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	if skin == null or weights.size() != 4 * vertices.size():
+		return
+	var targets: Array[StringName] = [&"pelvis", &"spine_02", &"spine_03"]
+	var indices := PackedInt32Array([-1, -1, -1])
+	for i: int in skin.get_bind_count():
+		var want := targets.find(skin.get_bind_name(i))
+		if want != -1:
+			indices[want] = i
+	if -1 in indices:
+		return
+	for i: int in vertices.size():
+		var p := vertices[i] / stature
+		var share := smoothstep(-.090, .025, p.z) * (1.0 - smoothstep(1.309, 1.392, p.y))
+		if share <= .0001:
+			continue
+		var base := i * 4
+		var old := Vector3.ZERO
+		var other := 0.0
+		var slot := 0
+		for j: int in range(base, base + 4):
+			var index := indices.find(bones[j])
+			if index >= 0:
+				old[index] += weights[j]
+			elif weights[j] > other:
+				slot = bones[j]
+				other = weights[j]
+		var mass := 1.0 - other
+		var pelvis := .60 * (1.0 - smoothstep(1.001,1.147,p.y))
+		var high := .49 * smoothstep(1.005,1.164,p.y) + .48 * smoothstep(1.205,1.346,p.y)
+		var profile := Vector3(pelvis, 1.0 - pelvis - high, high)
+		var result := old.lerp(profile, share * .925)
+		result *= mass / maxf(.0001, result.x + result.y + result.z)
+		for j: int in 3:
+			bones[base + j] = indices[j]
+			weights[base + j] = result[j]
+		bones[base + 3] = slot
+		weights[base + 3] = other
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+
+
+static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape: bool, skin: Skin) -> Mesh:
 	var step := float(field.step)
 	var low := float(field.low)
 	var stature := float(field.stature)
+	var pivot := float(field.pivot)
+	var shoulder := float(field.shoulder)
 	var pushes := PackedFloat32Array()
 	pushes.resize(int(field.height))
 	pushes.fill(0.0)
 	# Move a whole cross-section together. Projecting each vertex onto the
 	# armor surface separately would flatten the buckle and turn seams inside out.
+	var shapes_by_surface: Array[PackedVector3Array] = []
 	for surface: int in range(source.get_surface_count()):
 		var vertices: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-		for point: Vector3 in vertices:
-			if point.z <= 0.025 * stature:
+		var worn := _posed(source, surface, armor, weight, cape)
+		shapes_by_surface.append(worn)
+		for vertex: int in vertices.size():
+			var point := worn[vertex]
+			if _share(vertices[vertex], shoulder, stature) <= .05:
 				continue
-			var row := int(round((point.y - low) / step))
+			var strip := _strip(point, pivot, stature)
+			var row := int(round((strip.y - low) / step))
 			if row < 0 or row >= pushes.size():
 				continue
-			var depth := reach(field, point.x, point.y)
+			var depth := reach(field, strip.x, strip.y)
 			if is_finite(depth):
-				pushes[row] = maxf(pushes[row], depth + 0.007 * stature - point.z)
+				var chest := smoothstep(-.196, -.108, (strip.y - pivot) / stature)
+				chest *= 1.0 - smoothstep(-.058, .09, (strip.y - pivot) / stature)
+				var margin := (.011 + .011 * smoothstep(.02, .16, (strip.y - pivot) / stature)) * stature
+				if field.armor:
+					margin += (.003 * chest - .006 * smoothstep(.06, .20, (strip.y - pivot) / stature)) * stature
+				pushes[row] = maxf(pushes[row], minf(depth + margin - strip.z, .112 * stature))
 	# Spread the required clearance gently along the band. Buckles keep their
 	# relief and the strap bends smoothly around a breastplate or a thick collar.
 	for row: int in range(1, pushes.size()):
-		pushes[row] = maxf(pushes[row], pushes[row - 1] - step * 0.7)
+		pushes[row] = maxf(pushes[row], pushes[row - 1] - step * 0.505)
 	for row: int in range(pushes.size() - 2, -1, -1):
-		pushes[row] = maxf(pushes[row], pushes[row + 1] - step * 0.7)
+		pushes[row] = maxf(pushes[row], pushes[row + 1] - step * 0.505)
+	# Round off small ridges in the measured surface.
+	for pass_index: int in range(3):
+		var previous := pushes.duplicate()
+		for row: int in range(1, pushes.size() - 1):
+			pushes[row] = (previous[row - 1] + 2.0 * previous[row] + previous[row + 1]) * .25
 	var moved := false
 	var result := ArrayMesh.new()
 	result.resource_name = source.resource_name + " Chest Strap Fit"
@@ -197,24 +287,29 @@ static func fit(source: Mesh, field: Dictionary) -> Mesh:
 	for surface: int in range(source.get_surface_count()):
 		var arrays := source.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if weight > 0.0:
+			_follow_armor(arrays, skin, stature)
+			moved = true
 		var offsets := PackedVector3Array()
 		offsets.resize(vertices.size())
 		offsets.fill(Vector3.ZERO)
 		for vertex: int in range(vertices.size()):
-			var point := vertices[vertex]
-			var lift := _top_offset(field, point)
-			vertices[vertex].y += lift
-			offsets[vertex].y = lift
-			moved = moved or lift > 0.00001
-			if point.z <= 0.025 * stature:
+			var point := shapes_by_surface[surface][vertex]
+			var share := _share(vertices[vertex], shoulder, stature)
+			if share <= 0.0:
 				continue
-			var at := clampf((point.y - low) / step, 0.0, float(pushes.size() - 1))
+			var strip := _strip(point, pivot, stature)
+			var at := clampf((strip.y - low) / step, 0.0, float(pushes.size() - 1))
 			var from := int(floor(at))
 			var push := lerpf(pushes[from], pushes[mini(from + 1, pushes.size() - 1)], at - from)
-			push *= smoothstep(0.025 * stature, 0.06 * stature, point.z)
-			if push > 0.00001:
-				vertices[vertex].z += push
-				offsets[vertex].z = push
+			var side := smoothstep(.036, .162, point.x / stature)
+			side *= 1.0 - smoothstep(-.08, .026, (point.y - pivot) / stature)
+			var extra := 0.0
+			if field.armor:
+				extra = side * stature * (.010 + .004 * smoothstep(.04, .113, point.z / stature))
+			if (push + extra) * share > 0.00001:
+				offsets[vertex] = _direction(point, pivot, stature) * (push + extra) * share
+				vertices[vertex] += offsets[vertex]
 				moved = true
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 		var shapes := source.surface_get_blend_shape_arrays(surface)

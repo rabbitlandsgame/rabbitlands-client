@@ -25,22 +25,16 @@ Clicking a creature beyond that range makes your character approach until it is
 within bow range, then begin shooting. Walking elsewhere or choosing another
 target interrupts the approach.
 
-New Rangers start with one equipped Basic Quiver. Basic Quivers can be crafted;
-the quiver range is available from the existing bow suppliers. Older saved arrows
-convert to the closest equivalent quiver when the updated server opens the save:
-ordinary/training to Basic, Pking to Bodkin, fire to Ember, ice to Frost and magic
-to Arcane. Saved quantities are preserved.
+New Rangers start with a Basic Quiver equipped. You can craft a Basic Quiver
+or visit a bow supplier to buy one of the eight designs. Opening an older
+save converts ordinary and training arrows to Basic, Pking to Bodkin, fire
+to Ember, ice to Frost and magic to Arcane. Saved quantities stay the same.
 
-All eight designs have separate male and female fits for each of the eight player
-races. Their cases and seated arrows follow the upper spine, while their straps
-deform with the torso.
-Chest straps use each design's measured ribbon shape and follow the wearer's
-shoulder, chest and waist. Changing chest armor refits the front strap over the
-worn piece; removing it restores the body fit. Cape changes preserve that chest
-fit while selecting the separate case clearance. Thinner cases
-use an authored clearance fit while a cape is equipped and return to their
-normal back fit when the cape is removed. The Basic case keeps its accepted
-position, and Skirmisher keeps its smaller case size.
+The case and arrows turn with your upper back. When you change armor, the
+strap adjusts to the new shoulder and chest shape. Equipping a cape gathers
+the cloth beneath the lower strap and tips the bottom of the case outward.
+Removing either layer restores the fit for whatever you still have on.
+The Skirmisher keeps its smaller case.
 
 Inventory icons use painted illustrations of the approved designs, with the
 same dark teal background and 50-pixel cells as other equipment.
