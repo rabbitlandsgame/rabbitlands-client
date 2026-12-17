@@ -5,6 +5,9 @@ looping review on production player rigs. Space pauses and R restarts. The
 showcase includes channeling, aggressive casting, a defensive ward, healing,
 bow draw/hold/release, and alternating sword cuts.
 
+For spell impacts, technique trails, weather and fire, see the
+[motion and effects guide](effect-motion.md).
+
 ## Animation and event integration
 
 `data/animations/luminous.json` exposes `cast_channel_enter`, `cast_channel`,
@@ -13,12 +16,14 @@ bow draw/hold/release, and alternating sword cuts.
 The existing `cast` action remains an alias for aggressive casting.
 
 `CombatAnimationLibrary` composes and retimes the existing native skeletal
-poses into ten additional clips. Faster releases follow deliberate anticipation,
-then recover to idle or combat idle. Channeling and bow hold loop. Draw enters
-hold automatically; movement and death can interrupt. Spell result packets
-start channeling while choosing a target, then release the appropriate action.
-Remote casters use the existing special-effect ids; harvest effects do not
-trigger casting. Damage, hit/miss decisions and cast timing remain server-owned.
+poses into the player actions. A hit bends the upper body away from contact
+while both feet stay in the player's relaxed or fighting stance. A new
+hit can restart the reaction before it finishes. Casts and strikes recover
+to idle or combat idle. Channeling and bow hold loop. Draw enters hold
+automatically. Movement and death can interrupt. A location prompt
+starts channeling. An actor prompt waits for the recipient to be chosen.
+Remote casters use the existing special-effect IDs. Harvest effects skip
+the casting action. Damage, hit/miss decisions and cast timing remain server-owned.
 
 The importer supplies a bone-rest RESET animation and deterministic blending.
 This removes inherited root rotation during crossfades. Cache signatures include
@@ -32,6 +37,16 @@ event neither resumes an old swing nor snaps to its first pose. The shared
 animation resources remain immutable. Unarmed players use the reference left
 and right jabs; equipping a main-hand weapon restores the sword cuts. Equipment
 changes are applied before choosing the strike from the same actor packet.
+
+The standard sword clips use one interval of each native combination. Each
+crosses the target at 0.35 seconds and returns to guard in 0.82 or 0.86 seconds.
+The importer caches these separately from the Human library, which uses fitted
+right- and left-hand cuts and retains the original combinations for Flurry.
+Both Human cuts take 1.06 seconds and meet the same 0.35-second contact.
+A lone off-hand blade uses the left cut and its trail, including on a repeated
+attack. Paired weapons use the primary blade. Changing that blade mid-swing
+clears the old trail so the ribbon never spans a swap. The contact marker
+controls presentation only. The server still decides hits.
 
 The confirmed melee opponent or ranged aim target wears a coral ground ring and
 an overhead pointer, independently of clicked selection and banner visibility.
@@ -94,38 +109,24 @@ Jadefeather Raptor is recorded separately for animation review.
 
 ## Assets and visual effects
 
-The original `amberwood_ranger_bow.glb`, `sunmane_ranger_bow.glb`, and
-`ranger_arrow.glb` use faceted yew, leather wrapping, brass collars, antler tips,
-a steel broadhead and teal fletching. Regenerate them with:
+The current Amberwood and Sunmane bows use `amberwood_longbow.glb` and
+`sunmane_recurve_bow.glb` (equipment visuals 164 and 165). Their grip stays
+in the left hand and the drawing hand supplies the release position.
+The [model archive](procedural-model-archive.md) records the retired props.
 
-```sh
-python eloria-assets/tools/build_ranger_assets.py
-```
+The projectile's bright tip and tapered trail follow a shallow arc from
+the posed nock. Flight duration varies with distance. Ground shots end
+near the surface and aimed shots end at chest height.
 
-The bow grip is at its origin, limbs run along Y, and +Z points toward the
-drawing hand. The arrow origin is the nock and its point is at -Z. Bow visuals
-64–67 use the two-hand attachment mode; the existing Amberwood and Sunmane
-equipment entries 164/165 use the animated bow presentation too. These bows
-are outside the one-handed/off-hand visual bank.
-
-Both hands drive the bow: the grip stays in the left palm, the string and arrow
-nock follow the right fingers, limbs flex under tension and the string recoils
-on release. Props load lazily. Projectile flight uses the same arrow mesh from
-the nock, with a shallow arc, distance-dependent duration, and a tapered trail.
-Ground shots land near the surface rather than at chest height.
-
-Action effects follow animation time and posed hands. Sword trails follow the
-actual equipped blade. Healing uses rising green/gold motes, wards use thin blue
-seals, and offensive spells use hand sparks and contrasting impact particles.
-World effects distinguish healing, wards, poison and offensive impacts using the
-server's current effect mapping. Effects are world-depth-tested, cast no shadows,
-and respect Graphics → particles; bow geometry remains visible when effects are
-disabled. No additional textures or third-party assets are required.
+Hand cues follow animation time. Equipped blades leave a short, curved
+trail. A landed strike adds a flash at the contact marker. Casting gathers
+light around the hands, then releases it into the flight or local effect.
+See [Motion and effects](effect-motion.md) for the in-book controls, quality
+settings and how to check these cues against the clips.
 
 ### Caster-to-target spell exchanges
 
-Targeted magic uses a moving luminous core and short, tapered trails instead of
-the former straight cylinder spanning both actors. A soft procedural shader
+Targeted magic uses a moving luminous core and short, tapered trails. A soft procedural shader
 provides radial cores and feathered ribbon edges in the Compatibility renderer.
 Flights gather at the posed hands, release with the casting gesture, follow the
 target's chest, then trigger the contact flash, particles and ground runes on
@@ -180,10 +181,25 @@ to capture that comparison instead of the four spell families.
 
 ## Spell families and utility casting
 
-`SpellAnimationLibrary` generates eleven casting variants from each player rig's
-own aggressive, defensive and healing clips. Arm, forearm and hand rotations
-shape the gestures while preserving grounded feet and the existing release
-and recovery timing. The runtime installs these clips once per actor.
+`SpellAnimationLibrary` builds 22 gestures for 33 spell visuals from the
+rig's aggressive, defensive and healing clips. Fire uses a two-handed push.
+Magic Bolt and Frost Bolt leave the left palm. Poison sweeps low and
+Disrupt thrusts forward with the right hand. Drains pull toward the chest.
+Healing lifts both hands. Conceal draws a veil down while Reveal lifts it.
+Accuracy narrows a sight over one hand and Imbue winds light between both.
+
+Targeting uses the spell book's visual ID or the one sent with the
+location prompt. The channel keeps that color through the hold and
+cancellation. An unknown spell uses the default blue light.
+
+The client prepares a gesture when an actor first needs it. Actors with
+the same source clips and stance can share the pose. Each one starts a
+targeted release or cancellation from its own current hand positions.
+The feet stay planted even if combat starts or ends during a cast. Once
+the cast finishes, a standing player takes two steps into the new stance.
+Movement can interrupt either step. Seated and mounted casts keep their
+own support poses. See [Motion and effects](effect-motion.md) for timing
+and checks.
 
 Individual wards use distinct magic shells, heat wisps, frost rays and radiation
 orbits. Elemental Ward combines three colored arcs. Dispel sends cleansing
@@ -191,7 +207,7 @@ sparks outward; Transmute raises golden coin rings; Recall forms a layered
 portal. Area spells add expanding waves at the selected ground location.
 Power increases detail and intensity without changing the selected area.
 
-The 86 spell variants use one shared catalogue. The spellbook filters by name,
+The spell variants use one shared catalogue. The spellbook filters by name,
 effect, damage type and scope. `magic_selection.gd` captures the chosen power
 and routes actor, area, inventory and portal selections through request 202.
 Server state 212 supplies inventory conversion quotes, portal choices and area
@@ -226,7 +242,8 @@ godot --path godot-client --rendering-method gl_compatibility --script res://tes
 The combat test exercises all 16 creation rigs, transition recovery, interruption,
 full-draw arrow clearance, bow alignment after crossfades, nock attachment,
 command replay, spell-result and aim packets, and grounded projectile endpoints.
-The showcase capture writes `godot-client/test-artifacts/combat/combat-showcase.png`.
+The showcase capture writes `godot-client/test-artifacts/combat/combat-showcase.png`
+by default. Set `ELORIA_ARTIFACT_DIR` to select a different output directory.
 The existing world-effects integration exercises the production main scene and
 real reduced packet fixtures. CI runs the new headless combat test.
 

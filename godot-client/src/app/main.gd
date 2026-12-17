@@ -16124,8 +16124,18 @@ func _on_actor_animation_requested(animation: Dictionary) -> void:
 		(node as ReplicatedActor3D).set_spell_variant(int(animation.visual_effect))
 	(node as ReplicatedActor3D).play_action(
 		StringName(str(animation.get("action", ""))))
-	if animation.has("power") and (node as ReplicatedActor3D).combat_presentation != null:
+	if animation.get("action", "") == &"cast_channel_enter":
+		_set_channel_light(node, int(animation.get("visual_effect", -1)), int(animation.get("power", 1)))
+	elif animation.has("power") and (node as ReplicatedActor3D).combat_presentation != null:
 		(node as ReplicatedActor3D).combat_presentation.set_spell_power(int(animation.power))
+
+# Ground prompts carry a visual ID. Targeted casts carry a spell book ID.
+# Older messages can leave both out, in which case the channel is neutral.
+func _set_channel_light(caster: ReplicatedActor3D, visual: int, power: int) -> void:
+	if caster.combat_presentation == null: return
+	var known := not SpellPresentation.action_for_effect(visual).is_empty()
+	var tint := WorldEffect3D.palette_for(visual) if known else Color.TRANSPARENT
+	caster.combat_presentation.set_spell_palette(tint, power)
 
 func _actor_effect_position(actor_id: int) -> Variant:
 	if actor_id < 0:
@@ -18082,8 +18092,8 @@ func _present_target_cast(data: Dictionary) -> void:
 		caster.face_for_spell(caster_adapter.rotation_to_godot(int(data.rotation)))
 		caster.set_combat_effects_enabled(_effects_enabled)
 		caster.play_action(&"cast_channel_enter")
-		if caster.combat_presentation != null:
-			caster.combat_presentation.set_spell_power(int(data.get("power", 1)))
+		var definition := spell_catalog.spell(int(data.get("id", -1)))
+		_set_channel_light(caster, int(definition.get("visual", -1)), int(data.get("power", 1)))
 	elif data.get("phase") in ["approach", "cancelled"] and caster.current_action in [&"cast_channel_enter", &"cast_channel"]:
 		caster.play_action(&"cast_exit")
 

@@ -62,7 +62,8 @@ extends RefCounted
 const FULL_META := &"crowd_hands_full_library"
 const VARIANT_META := &"crowd_hands_variant"
 const RESTART_LIBRARY := &"action_restarts"
-const MANAGED_LIBRARIES: Array[StringName] = [&"", &"action_restarts", &"spell_variants"]
+# Posed spells keep their own full finger tracks on either main library.
+const MANAGED_LIBRARIES: Array[StringName] = [&"", &"action_restarts", &"spell_variants", &"spell_poses"]
 const MIN_FINGER_BONES := 30
 const CACHE_LIMIT := 16
 ## Main's drain budget. On configured luminous actors (their 88-clip library) a

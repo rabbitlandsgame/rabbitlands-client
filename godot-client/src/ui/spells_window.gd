@@ -1,5 +1,6 @@
 extends Control
 ## Compact action library. The server remains authoritative for costs and use.
+const PreviewPane := preload("res://src/ui/action_preview_pane.gd")
 const UI := preload("res://src/ui/action_book_ui.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const TechniquesPanel := preload("res://src/ui/techniques_panel.gd")
@@ -46,6 +47,8 @@ var requirements_rows: VBoxContainer
 var cast_button: Button
 var status_label: Label
 var effect_preview
+var preview_pane: PreviewPane
+var _hint: Label
 var selected_icon: TextureRect
 var favorite_button: Button
 var search: LineEdit
@@ -104,6 +107,10 @@ func _ready() -> void:
 	_item_atlas.configure(JSON.parse_string(FileAccess.get_file_as_string("res://data/items/atlases.json")))
 	_build()
 	panel.visibility_changed.connect(_restore_lesson_filters)
+	panel.visibility_changed.connect(func():
+		if not panel.visible:
+			preview_pane.collapse()
+			techniques_panel.preview_pane.collapse())
 	AppState.magic_state_received.connect(_quote_state)
 	AppState.state_changed.connect(_on_state_changed)
 	get_viewport().size_changed.connect(_fit_panel)
@@ -199,6 +206,8 @@ func _restore_lesson_filters() -> void:
 
 func set_tab(tab: String) -> void:
 	current_tab = tab if tab in ["magic", "techniques", "tactics"] else "magic"
+	if current_tab != "magic": preview_pane.collapse()
+	if current_tab != "techniques": techniques_panel.preview_pane.collapse()
 	_magic_page.visible = current_tab == "magic"
 	techniques_panel.visible = current_tab == "techniques"
 	tactics_panel.visible = current_tab == "tactics"
@@ -214,11 +223,12 @@ func _style_tactics_chrome(active: bool) -> void:
 	var title := panel.get_node("SpellsBody/SpellsHeader/SpellsTitle") as Label
 	var header := title.get_parent()
 	var column := panel.get_node("SpellsBody")
-	var destination: Node = header if active else column
+	var compact_header := active or _short
+	var destination: Node = header if compact_header else column
 	if _tabs.get_parent() != destination:
 		_tabs.reparent(destination)
 		destination.move_child(_tabs, 1)
-	_tabs.size_flags_horizontal = Control.SIZE_SHRINK_END if active else Control.SIZE_FILL
+	_tabs.size_flags_horizontal = Control.SIZE_SHRINK_END if compact_header else Control.SIZE_FILL
 	title.text = "Tactics" if active else "Spells & Techniques"
 	title.add_theme_font_size_override("font_size", 23 if active else 18)
 	if active:
@@ -317,6 +327,7 @@ func _refresh_availability() -> void:
 
 func set_filter(value: String, save := true) -> void:
 	if save:
+		preview_pane.collapse()
 		_lesson_filters.clear()
 	_filter = value if value in _filter_buttons else "all"
 	for key in _filter_buttons:
@@ -428,9 +439,11 @@ func _refresh_details() -> void:
 		numbers_label.text = ""
 		potency_label.text = ""
 		casts_label.text = ""
+		casts_label.hide()
 		knowledge_label.text = ""
 		reagents_label.text = ""
 		selected_icon.texture = null
+		preview_pane.set_available(false)
 		favorite_button.disabled = true
 		status_label.text = ""
 		cast_button.disabled = true
@@ -442,6 +455,7 @@ func _refresh_details() -> void:
 	selected_icon.texture = catalog.icon_for(selected_spell_id)
 	description_label.text = str(definition.get("description", ""))
 	description_label.tooltip_text = description_label.text
+	preview_pane.set_available(int(definition.get("visual", -1)) >= 0)
 	favorite_button.disabled = false
 	favorite_button.set_pressed_no_signal(selected_spell_id in _favorites)
 	favorite_button.text = "★" if selected_spell_id in _favorites else "☆"
@@ -459,6 +473,7 @@ func _refresh_details() -> void:
 	var recommended := int(definition.get("recommended_level", level))
 	potency_label.text = "Unlock %d · Recommended %d" % [level, recommended]
 	casts_label.text = ""
+	casts_label.hide()
 	UI.requirement(requirements_rows, "Magic %d" % level, "Current %d" % magic, magic >= level)
 	var tome := catalog.knowledge_for(selected_spell_id)
 	var known := catalog.knows(selected_spell_id, AppState.known_knowledge)
@@ -520,6 +535,7 @@ func _quote_state(data: Dictionary) -> void:
 	if catalog.max_power(selected_spell_id) == 1:
 		numbers_label.text = "Choose destination · Ether %d" % int(data.get("mana", 0))
 	var quality: Dictionary = data.get("potency", {})
+	casts_label.visible = data.has("casts_remaining")
 	if data.has("casts_remaining"):
 		casts_label.text = "Casts now: %s · Supplies: %s" % [preload("res://src/ui/reagent_pouch.gd").grouped(int(data.casts_remaining)) if data.casts_remaining != null else "Unlimited", preload("res://src/ui/reagent_pouch.gd").grouped(int(data.get("reagent_casts"))) if data.get("reagent_casts") != null else "Unlimited"]
 		casts_label.tooltip_text = "Casts now includes current ether and the selected power's reagent costs. Supplies includes usable anchors after focus charges run out. Ether recovery is not predicted."
@@ -728,10 +744,12 @@ func _build() -> void:
 	_build_details()
 	var hint := UI.label("Select to inspect · Drag to a quick slot", 12, true)
 	TextColors.bind(hint, "book_muted")
+	_hint = hint
 	_magic_page.add_child(hint)
 	techniques_panel = TechniquesPanel.new()
 	techniques_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(techniques_panel)
+	effect_preview.rigs = techniques_panel.preview.rigs
 	techniques_panel.close_requested.connect(close)
 	tactics_panel = TacticsPanel.new()
 	column.add_child(tactics_panel)
@@ -775,6 +793,9 @@ func _build_details() -> void:
 	_hero.add_child(effect_preview)
 	effect_preview.custom_minimum_size = Vector2(120, 72)
 	effect_preview.get("_caption").hide()
+	preview_pane = PreviewPane.new()
+	preview_pane.setup(_browser, effect_preview, header, search)
+	effect_preview.selection_changed.connect(preview_pane.resume)
 	description_label = UI.label("", 13, true)
 	description_label.max_lines_visible = 3
 	description_label.name = "SpellDescription"
@@ -790,6 +811,7 @@ func _build_details() -> void:
 	info.add_child(potency_label)
 	casts_label = UI.label("", 13, true)
 	casts_label.name = "SpellRemainingCasts"
+	casts_label.hide()
 	TextColors.bind(casts_label, "spell_cost")
 	info.add_child(casts_label)
 	requirements_rows = VBoxContainer.new()
@@ -858,9 +880,16 @@ func _fit_panel() -> void:
 	var short := available.y < 500
 	if short != _short:
 		_short = short
+		_style_tactics_chrome(current_tab == "tactics")
 		cast_button.reparent(_power_row if short else _details_column)
-		if not short: _details_column.move_child(cast_button, _power_row.get_index() + 1)
+		if not short:
+			_details_column.move_child(cast_button, _power_row.get_index() + 1)
+			# Restore any skill or knowledge rows hidden by the short layout.
+			if panel.visible and current_tab == "magic" and selected_spell_id >= 0:
+				_refresh_details()
 		cast_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.visible = not short
+	reagents_label.visible = not short
 	_hero.visible = not short
 	description_label.visible = not short
 	_preparation_label.visible = not short

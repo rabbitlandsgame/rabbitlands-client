@@ -515,7 +515,7 @@ func _carry_shield(skeleton: Skeleton3D, weight: float) -> void:
 	var forearm := (hand.origin - skeleton.get_bone_global_pose(_shield.elbow).origin).normalized()
 	# A strapped shield follows the forearm, with a little of the wrist's
 	# roll. Keep the boss outside the knuckles and the crest above the grip.
-	var outward := Vector3(1.0, 0.0, 0.51).lerp(Vector3(1.0, -0.50, 0.40), guard)
+	var outward := Vector3(1.0, 0.0, 0.51).lerp(Vector3(1.0, -0.32, 0.40), guard)
 	var normal := (outward - hand.basis.x * 0.42).normalized()
 	var up := (Vector3.UP + forearm * 0.24).normalized()
 	var across := up.cross(normal).normalized()

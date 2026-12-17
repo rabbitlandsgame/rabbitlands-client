@@ -20,6 +20,7 @@ Subcommands (one per workflow job; every input is an argument or an artifact):
                   caches), then desktop_content.py pack --source ci (GitHub pool
                   URLs) and the parts to the GitHub pools through GitHubSink;
                   writes artifact content-P. No signing key, no R2.
+  reuse-content   recheck a successful same-commit Linux dry run before building again
   content-cache-key  the exact keys of the ci leg's content caches
   executables     the CI-owned binaries: the native client_runtime (rebuilt, no
                   cache), the engine executable, the updater helper (reused from
@@ -37,6 +38,8 @@ Subcommands (one per workflow job; every input is an argument or an artifact):
   e2e             a fresh install with the shipped updater from the signed
                   envelope (R2 parts, GitHub CI packages and helpers), both
                   smoke profiles, a zero-download re-check, download.sh / setup.exe
+  merge-e2e       check both runners' receipts against the same signed manifest
+                  and reassemble the complete per-platform receipt
   pointer         sign a release pointer (publish and repoint jobs)
   artifact-digest the content digest of an artifact folder (producers export
                   it, consumers check it)
@@ -51,6 +54,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -69,6 +73,7 @@ import zipfile
 import zlib
 
 import desktop_content as dc
+import desktop_dry_run as dry
 import desktop_r2 as r2
 import desktop_helpers as helpers
 import helper_template
@@ -97,6 +102,7 @@ ARTIFACT_INDEX = "ARTIFACT-INDEX.json"
 HELPER_EXTENSIONS = rm.HELPER_EXTENSIONS
 GITHUB_LATEST = f"https://github.com/{r2.REPOSITORY}/releases/latest/download/"
 DOWNLOAD_WAIT_SECONDS = 3600
+LAUNCH_POLL_SECONDS = 2
 SMOKE_TIMEOUT = 300
 
 
@@ -127,7 +133,8 @@ def _write(path: Path, data: bytes) -> Path:
 
 
 def _read_json(path: Path, limit: int = MAX_INVENTORY_BYTES):
-    data = Path(path).read_bytes()
+    with Path(path).open("rb") as source:
+        data = source.read(limit + 1)
     if len(data) > limit:
         raise CiError("json-too-large", Path(path).name)
     value = r2._parse_json(data)
@@ -171,6 +178,8 @@ class Fetcher(up.Http):
         except urllib.error.HTTPError as error:
             error.close()
             return error.code, 0, ""
+        except up.UploadError:
+            raise  # a rejected redirect is not a transient transport error
         except Exception as error:  # noqa: BLE001 - reduced to its class name
             raise CiError("http-error", type(error).__name__) from None
         with response, Path(path).open("wb") as output:
@@ -187,10 +196,34 @@ class Fetcher(up.Http):
         return response.status, total, hasher.hexdigest()
 
 
-def head_ok(http, url: str, size: int) -> bool:
-    response = http.request("HEAD", url, limit=0)
+def _matches_head(response, size: int) -> bool:
     length = response.headers.get("content-length")
     return response.status == 200 and length is not None and length.isdigit() and int(length) == size
+
+
+def head_ok(http, url: str, size: int) -> bool:
+    return _matches_head(http.request("HEAD", url, limit=0), size)
+
+
+def _read_content(read):
+    """Retry transient anonymous transport failures only. Never retry an integrity check."""
+    delays = (0, 2, 8)
+    for attempt, delay in enumerate(delays, 1):
+        if delay:
+            time.sleep(delay)
+        try:
+            result = read()
+        except r2.DesktopR2Error as error:
+            if attempt == len(delays) or error.code != "http-error":
+                raise
+            continue
+        except (ConnectionError, TimeoutError, http.client.IncompleteRead) as error:
+            if attempt == len(delays):
+                raise CiError("http-error", type(error).__name__) from None
+            continue
+        status = result[0] if isinstance(result, tuple) else result.status
+        if status not in (408, 429, 500, 502, 503, 504) or attempt == len(delays):
+            return result
 
 
 def fetch_verified(http, url: str, path: Path, *, size: int, sha256: str) -> Path:
@@ -201,7 +234,11 @@ def fetch_verified(http, url: str, path: Path, *, size: int, sha256: str) -> Pat
     """
     if not head_ok(http, url, size):
         raise CiError("part-head", url)
-    status, length, digest = http.download(url, path, limit=size)
+    return _download_after_head(http, url, path, size, sha256)
+
+
+def _download_after_head(http, url: str, path: Path, size: int, sha256: str) -> Path:
+    status, length, digest = _read_content(lambda: http.download(url, path, limit=size))
     if status != 200 or length != size or digest != sha256:
         Path(path).unlink(missing_ok=True)
         raise CiError("part-hash", url)
@@ -448,6 +485,61 @@ def _check_builder(content_set: dict) -> None:
         raise CiError("builder", "the set was not packed by a clean release-mode pack (desktop_content.py)")
 
 
+def _ordered(packages):
+    # Read the core before the packs whose layout it declares.
+    return sorted(packages, key=lambda p: (p["id"] not in r2.REQUIRED_PACKAGES, p["id"]))
+
+
+def verify_selected(content_set: dict, selected: list, identity: dict, work: Path, part_path, *,
+                    consume: bool = True) -> tuple[dict, list]:
+    """Check the core and descriptor first, then decode every other selected package.
+    Consume downloads after their last use, retaining parts that still need uploading.
+    """
+    extracted = work / "extracted"
+    (extracted / "packs").mkdir(parents=True, exist_ok=True)
+    targets = {DESCRIPTOR: extracted / "client-release.json", DESCRIPTOR_COPY: extracted / "client_release.json",
+               CORE_PCK: extracted / "RabbitLands.pck"}
+    files = {entry["path"]: entry for package in content_set["packages"] for entry in package["files"]}
+    uses = {}
+    for package in selected:
+        for part in package["parts"]:
+            uses[part["sha256"]] = uses.get(part["sha256"], 0) + 1
+    verified, checked_packs = [], []
+    core = pck = layout = declared = None
+    for package in selected:
+        paths = [part_path(part) for part in package["parts"]]
+        wanted = {path: target for path, target in targets.items()
+                  if any(entry["path"] == path for entry in package["files"])}
+        packs = {entry["path"]: extracted / "packs" / entry["path"].rsplit("/", 1)[1] for entry in package["files"]
+                 if entry["path"].startswith(dc.PACKS_PREFIX)}
+        verified.append(verify_package(package, paths, extract={**wanted, **packs}))
+        for part, path in zip(package["parts"], paths):
+            uses[part["sha256"]] -= 1
+            if consume and not uses[part["sha256"]]:
+                path.unlink(missing_ok=True)
+        if core is None and targets[CORE_PCK].is_file():
+            pck, core, rows = check_core_pck(targets[CORE_PCK], identity)
+            layout = dc.check_split_layout(rows, files)
+            declared = {"app/" + row["file"]: row for row in rows or []}
+        for path, local in sorted(packs.items()):
+            if core is None:
+                raise CiError("descriptor", f"{CORE_PCK} is not in a checked package")
+            checked_packs.append(dc.check_content_pack(local, declared[path], core))
+            local.unlink()
+
+    missing = [path for path, target in targets.items() if not target.is_file()]
+    if missing:
+        raise CiError("descriptor", f"{missing[0]} is not in a checked package")
+    descriptor = targets[DESCRIPTOR].read_bytes()
+    if r2._parse_json(descriptor) != identity:
+        raise CiError("descriptor", "app/client-release.json differs from the commit's recomputed identity")
+    if targets[DESCRIPTOR_COPY].read_bytes() != descriptor:
+        raise CiError("descriptor", "app/data/client_release.json differs from app/client-release.json")
+    targets[CORE_PCK].unlink()
+    pck = {**pck, "layout": layout, "content_packs_checked": [row["file"] for row in checked_packs]}
+    return pck, verified
+
+
 def verify_content(*, platform: str, set_sha256: str, commit: str, repo: Path, http, work: Path, out: Path,
                    published="auto") -> dict:
     """The r2 content job: refuse anything CI must not sign. Writes set.json, verified.json, summary.md."""
@@ -460,9 +552,9 @@ def verify_content(*, platform: str, set_sha256: str, commit: str, repo: Path, h
     if problem:
         raise CiError("reader-lacks-r2", f"the commit's updater does not read R2 rows: {problem}; use the ci source")
     url = r2.set_url(platform, set_sha256)
-    if not head_ok_any(http, url):
+    if _read_content(lambda: http.request("HEAD", url, limit=0)).status != 200:
         raise CiError("set-missing", url)
-    response = http.request("GET", url, limit=r2.MAX_SET_BYTES)
+    response = _read_content(lambda: http.request("GET", url, limit=r2.MAX_SET_BYTES))
     if response.status != 200 or r2.sha256_hex(response.body) != set_sha256:
         raise CiError("set-hash", url)
     set_bytes = response.body
@@ -487,70 +579,36 @@ def verify_content(*, platform: str, set_sha256: str, commit: str, repo: Path, h
     for package in content_set["packages"]:
         for part in package["parts"]:
             parts[part["sha256"]] = part
+
+    def present(part):
+        return _matches_head(_read_content(lambda: http.request("HEAD", part["url"], limit=0)), part["size"])
+
     with ThreadPoolExecutor(WORKERS) as pool:
-        heads = dict(zip(parts, pool.map(lambda part: head_ok(http, part["url"], part["size"]), parts.values())))
+        heads = dict(zip(parts, pool.map(present, parts.values())))
     missing = sorted(digest for digest, ok in heads.items() if not ok)
     if missing:
         raise CiError("part-missing", f"{len(missing)} parts, first {parts[missing[0]]['url']}")
 
     downloads = work / "parts"
     downloads.mkdir(parents=True, exist_ok=True)
-    extracted = work / "extracted"
-    (extracted / "packs").mkdir(parents=True, exist_ok=True)
-    targets = {DESCRIPTOR: extracted / "client-release.json", DESCRIPTOR_COPY: extracted / "client_release.json",
-               CORE_PCK: extracted / "RabbitLands.pck"}
-    files = {entry["path"]: entry for package in content_set["packages"] for entry in package["files"]}
-    # Packages the published signed release already holds (same bytes and files)
-    # were verified when that release was made: HEAD only. Every other package is
-    # downloaded part by part and checked member by member. The descriptor and
-    # the core pack are always checked, first: they carry the identity, and the
-    # core declares the content packs (pck_split layout) a new pack is held to.
-    selected = sorted((package for package in content_set["packages"]
-                       if package["id"] in r2.REQUIRED_PACKAGES or not known(package)),
-                      key=lambda package: (package["id"] not in r2.REQUIRED_PACKAGES, package["id"]))
-    uses = {}
-    for package in selected:
-        for part in package["parts"]:
-            uses[part["sha256"]] = uses.get(part["sha256"], 0) + 1
-    verified, fetched, checked_packs = [], set(), []
-    core = pck = layout = declared = None
-    for package in selected:
-        paths = []
-        for part in package["parts"]:
-            path = downloads / f"{part['sha256']}.bin"
-            if part["sha256"] not in fetched:
-                fetch_verified(http, part["url"], path, size=part["size"], sha256=part["sha256"])
-                fetched.add(part["sha256"])
-            paths.append(path)
-        wanted = {path: target for path, target in targets.items()
-                  if any(entry["path"] == path for entry in package["files"])}
-        packs = {entry["path"]: extracted / "packs" / entry["path"].rsplit("/", 1)[1] for entry in package["files"]
-                 if entry["path"].startswith(dc.PACKS_PREFIX)}
-        verified.append(verify_package(package, paths, extract={**wanted, **packs}))
-        for part in package["parts"]:
-            uses[part["sha256"]] -= 1
-            if not uses[part["sha256"]]:
-                (downloads / f"{part['sha256']}.bin").unlink(missing_ok=True)
-        if core is None and targets[CORE_PCK].is_file():
-            pck, core, rows = check_core_pck(targets[CORE_PCK], identity)
-            layout = dc.check_split_layout(rows, files)
-            declared = {"app/" + row["file"]: row for row in rows or []}
-        for path, local in sorted(packs.items()):
-            if core is None:
-                raise CiError("descriptor", f"{CORE_PCK} is not in a checked package")
-            checked_packs.append(dc.check_content_pack(local, declared[path], core))
-            local.unlink()
+    selected = _ordered(package for package in content_set["packages"]
+                        if package["id"] in r2.REQUIRED_PACKAGES or not known(package))
+    # Every distinct part just passed HEAD. Keep at most WORKERS future parts on disk
+    # ahead of the decoder, even on the first release with no reusable signed rows.
+    fetched = dict.fromkeys(part["sha256"] for package in selected for part in package["parts"])
+    remaining = iter(fetched)
+    pending = {}
+    with ThreadPoolExecutor(WORKERS) as pool:
+        def download(part):
+            digest = part["sha256"]
+            if fetched[digest] is None:
+                while len(pending) < WORKERS and (key := next(remaining, None)) is not None:
+                    pending[key] = pool.submit(_download_after_head, http, parts[key]["url"],
+                                               downloads / f"{key}.bin", parts[key]["size"], key)
+                fetched[digest] = pending.pop(digest).result()
+            return fetched[digest]
 
-    missing = [path for path, target in targets.items() if not target.is_file()]
-    if missing:
-        raise CiError("descriptor", f"{missing[0]} is not in a checked package")
-    descriptor = targets[DESCRIPTOR].read_bytes()
-    if r2._parse_json(descriptor) != identity:
-        raise CiError("descriptor", "app/client-release.json differs from the commit's recomputed identity")
-    if targets[DESCRIPTOR_COPY].read_bytes() != descriptor:
-        raise CiError("descriptor", "app/data/client_release.json differs from app/client-release.json")
-    targets[CORE_PCK].unlink()
-    pck = {**pck, "layout": layout, "content_packs_checked": [row["file"] for row in checked_packs]}
+        pck, verified = verify_selected(content_set, selected, identity, work, download)
 
     diff = content_diff(content_set, published)
     record = {"kind": CONTENT_KIND, "schema": 1, "platform": platform, "commit": commit, "source": "r2",
@@ -567,10 +625,6 @@ def verify_content(*, platform: str, set_sha256: str, commit: str, repo: Path, h
     return record
 
 
-def head_ok_any(http, url: str) -> bool:
-    return http.request("HEAD", url, limit=0).status == 200
-
-
 # --- build-content: the ci content leg ------------------------------------------------------------
 #
 # The same workflow with GitHub-hosted content (design 4.5): the helper-train
@@ -581,9 +635,10 @@ def head_ok_any(http, url: str) -> bool:
 # blob (package_client's runner mode), package_client runs with
 # --no-client-updates and full qualification, desktop_content.py packs the
 # stage with --source ci (GitHub pool URLs, no reuse), and the parts go to the
-# GitHub pools through runner_release.GitHubSink. Trust is today's: the
-# content caches are restored by exact key only. The set then reaches `sign`
-# exactly like an R2 set (artifact content-P, digest-checked).
+# GitHub pools through runner_release.GitHubSink. A Linux release may instead
+# reverify the bytes from a successful dry run of this commit. Cache hits alone
+# never authorize reuse. The set reaches `sign` like an R2 set (artifact
+# content-P, digest-checked).
 
 CONTENT_CACHE_PREFIX = "rl-desktop-ci-"
 WORLD_CACHE_SCHEMA = 1
@@ -676,13 +731,13 @@ class _NoPackageUploads:
 
 
 def _check_ci_content(directory: Path, *, platform: str, commit: str, set_sha256: str) -> dict:
-    """A ci set is signed only as build-content left it: this commit's, every part in the pools."""
+    """A ci set needs a finished upload for this commit, including after dry-run reuse."""
     path = Path(directory) / "verified.json"
     record = _read_json(path) if path.is_file() else None
     if (not isinstance(record, dict) or record.get("kind") != CONTENT_KIND or record.get("source") != "ci"
             or record.get("platform") != platform or record.get("commit") != commit
             or record.get("set_sha256") != set_sha256 or record.get("uploaded") is not True):
-        raise CiError("ci-content", f"{platform}: the ci content artifact is not a finished build-content "
+        raise CiError("ci-content", f"{platform}: the ci content artifact is not a finished runner "
                                     "upload of this set (a dry run uploads nothing)")
     return record
 
@@ -792,7 +847,7 @@ class ContentLeg:
             raise CiError("descriptor", "the stage's app/client-release.json is not the commit's identity")
         return stage
 
-    def _pool_rows(self, content_set: dict, parts: Path) -> list:
+    def _pool_rows(self, content_set: dict, parts: Path, *, needed: set | None = None) -> list:
         """Every distinct part, named and placed exactly as GitHubSink stores it."""
         import shared_release_assets
         rows = {}
@@ -806,9 +861,13 @@ class ContentLeg:
                 if rows.setdefault(part["sha256"], row) != row:
                     raise CiError("pool-url", f"{name} is named with two sizes")
         for row in rows.values():
+            if needed is not None and row["name"] not in needed:
+                continue
             path = parts / row["name"]
             if path.is_symlink() or not path.is_file() or path.stat().st_size != row["size"]:
                 raise CiError("local-part", row["name"])
+            if needed is not None and _digest(path) != row["sha256"]:
+                raise CiError("cached-part", row["name"])
         return sorted(rows.values(), key=lambda row: row["name"])
 
     def _confirm_pool(self, rows: list) -> None:
@@ -830,7 +889,7 @@ class ContentLeg:
         raise CiError("pool-missing", f"{len(pending)} uploaded parts are not downloadable, "
                                       f"first {pending[0]['url']}")
 
-    def _upload(self, rows: list, parts: Path) -> dict:
+    def _upload(self, rows: list, parts: Path, *, sink=None, needed: set | None = None) -> dict:
         record = {"uploaded": False, "parts": len(rows), "bytes": sum(row["size"] for row in rows),
                   "uploaded_bytes": 0, "reused_bytes": 0,
                   "rows": [{key: row[key] for key in ("name", "size", "sha256")} for row in rows]}
@@ -838,8 +897,11 @@ class ContentLeg:
             for row in rows:  # a dry run sends nothing: release the disk
                 (parts / row["name"]).unlink()
             return record
-        sink = self.sink()
+        if sink is None:
+            sink = self.sink()
         for row in rows:
+            if needed is not None and row["name"] not in needed:
+                continue  # already confirmed by this sink against the previous signed inventory
             path = parts / row["name"]
             # GitHubSink re-hashes the file and returns only once GitHub records this exact size and SHA-256.
             sink.accept(path, {"name": row["name"], "size": row["size"], "sha256": row["sha256"]})
@@ -862,11 +924,66 @@ class ContentLeg:
             self.git("worktree", "remove", "--force", str(source))
         shutil.rmtree(stage)
 
+    def reuse(self) -> dict | None:
+        """A miss before upload requests a normal build. Upload failures still stop the job."""
+        import actions_release
+        import shared_release_assets as shared
+        self._check_arguments()
+        if self.platform != "linux" or self.dry_run:
+            raise CiError("arguments", "only a real Linux release can resume a dry run")
+        parts = self.cache / "qualified-linux"
+        public_pem = rm.commit_public_key(self.repo, self.commit)
+        capabilities = rm.commit_capabilities(self.repo, self.commit)
+        try:
+            data, record, number = dry.read_artifact(parts, self.commit, actions_release.R2_WORKFLOW)
+            content_set = r2.parse_set_bytes(data)
+            summary = r2.validate_set(content_set, public_key_sha256=r2.public_key_sha256(public_pem),
+                                      commit=self.commit, platform=self.platform, source="ci",
+                                      reader_cap=capabilities.reader_cap)
+            _check_builder(content_set)
+            qualification = content_set.get("qualification")
+            if (record.get("kind") != CONTENT_KIND or record.get("summary") != summary
+                    or content_set.get("optional_packages") or content_set["builder"].get("tools_commit") != self.commit
+                    or not isinstance(qualification, dict) or not rm._is_hash(qualification.get("optimization_proof_sha256"))
+                    or qualification.get("smoke") != [profile for _, profile in dc.SMOKE_LOGS]):
+                raise CiError("dry-run-proof")
+            published = self.previous(public_pem) if self.published == "auto" else self.published
+            selected = _ordered(dry.changed_packages(content_set, published))
+            needed = dry.part_names(selected)
+            if (sum(package["size"] for package in selected) > dry.MAX_DELTA
+                    or {path.name for path in parts.iterdir()} != needed | {dry.MARKER}):
+                raise CiError("dry-run-delta")
+            rows = self._pool_rows(content_set, parts, needed=needed)
+            self.work.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=self.work, prefix="verify-dry-run-") as temp:
+                scratch = Path(temp)
+                identity = release_identity(self.repo, self.commit, self.platform, public_pem, scratch / "identity")
+                pck, verified = verify_selected(content_set, selected, identity, scratch,
+                                                lambda part: parts / shared.name(part["sha256"]), consume=False)
+        except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile, EOFError, zlib.error,
+                NotImplementedError, RuntimeError) as error:
+            _emit(f"Linux dry-run content unavailable ({getattr(error, 'code', type(error).__name__)}). "
+                  "Building from source.")
+            return None
+
+        # The cache cannot introduce a URL, replace a package, or declare a part present.
+        # Missing shared bytes can be regenerated, but a conflicting pool digest is fatal.
+        sink = self.sink()
+        old = [row for row in rows if row["name"] not in needed]
+        if old and not sink.reuse(old):
+            _emit("A signed part is missing from the GitHub pools. Building from source.")
+            return None
+        pool = self._upload(rows, parts, sink=sink, needed=needed)
+        return self._report(data, content_set, summary, capabilities, pool, published, pck,
+                            dry_run_id=number, verified_packages=verified)
+
     def run(self) -> dict:
         import release_asset_cache
         import runner_release
         from release_storage import DiskBudget, unique_bytes
         self._check_arguments()
+        if self.platform == "linux" and not self.dry_run:
+            dry.discard_restored_parts(self.cache, self.runner_temp)
         public_pem = rm.commit_public_key(self.repo, self.commit)
         capabilities = rm.commit_capabilities(self.repo, self.commit)
         root = self.work / f"content-{self.platform}-{self.commit}"
@@ -928,35 +1045,52 @@ class ContentLeg:
                                               for entry in package["files"]})
         checked = [dc.check_content_pack(stage / "app" / row["file"], row, core)["file"] for row in rows or []]
         pck = {**pck, "layout": layout, "content_packs_checked": checked}
-        pool_rows = self._pool_rows(content_set, result.set_path.parent / "parts")
-        pool = self._upload(pool_rows, result.set_path.parent / "parts")
+        parts = result.set_path.parent / "parts"
+        pool_rows = self._pool_rows(content_set, parts)
         published = self.previous(public_pem) if self.published == "auto" else self.published
+        retained = False
+        if self.dry_run and self.platform == "linux" and published:
+            try:
+                retained = dry.retain(self.cache / "qualified-linux", parts, dry.changed_packages(content_set, published))
+            except OSError:
+                _emit("Could not retain Linux parts. A real release will build them again.")
+        pool = self._upload(pool_rows, parts)
+        record = self._report(set_bytes, content_set, summary, capabilities, pool, published, pck,
+                              caches={**keys, "asset_hit": asset_cache.hit},
+                              disk={"free_before_pack": free, "budget_peak": budget.peak})
+        self._cleanup(root, stage)
+        try:
+            scratch = unique_bytes([dirs["assets"], dirs["world"]])
+            if retained:
+                # The save actions run sequentially. Leave room for the largest archive.
+                scratch = max(scratch, unique_bytes([self.cache / "qualified-linux"]))
+            storage.check("before cache save", scratch + self.CACHE_SAVE_SCRATCH)
+            if retained:
+                _output("retained", "true")
+        except ValueError as error:
+            _emit(f"warning: {error} The content cache save may fail; it is optional.", error=True)
+        return record
+
+    def _report(self, set_bytes, content_set, summary, capabilities, pool, published, pck, **evidence) -> dict:
         diff = content_diff(content_set, published)
         set_sha256 = r2.sha256_hex(set_bytes)
         record = {"kind": CONTENT_KIND, "schema": 1, "platform": self.platform, "commit": self.commit,
                   "source": "ci", "set_sha256": set_sha256, "set_bytes": len(set_bytes), "summary": summary,
                   "reader": {"schema": capabilities.schema, "reader_cap": capabilities.reader_cap},
                   "dry_run": self.dry_run, "uploaded": pool["uploaded"], "pool": pool,
-                  "caches": {"asset_key": keys["asset_key"], "asset_hit": asset_cache.hit,
-                             "world_key": keys["world_key"]},
                   "published": {"commit": diff["previous_commit"], "version": diff["previous_version"]},
-                  "core_pck": pck, "diff": diff,
-                  "disk": {"free_before_pack": free, "budget_peak": budget.peak}}
+                  "core_pck": pck, "diff": diff, **evidence}
         hosting = ("dry run: built and packed, nothing uploaded" if self.dry_run else
                    f"{pool['parts']} parts in the GitHub pools ({pool['uploaded_bytes'] or 0:,} bytes uploaded, "
                    f"{pool['reused_bytes'] or 0:,} bytes already there)")
+        origin = ("built on this runner" if "dry_run_id" not in evidence
+                  else f"reverified from successful dry run {evidence['dry_run_id']}")
         self.out.mkdir(parents=True, exist_ok=True)
         _write(self.out / "set.json", set_bytes)
         _write(self.out / "verified.json", _json_bytes(record))
         _write(self.out / "summary.md", (summary_markdown(self.platform, set_sha256, self.commit, diff, pck)
-                                         + f"- source: ci, built on this runner; {hosting}\n"
+                                         + f"- source: ci, {origin}; {hosting}\n"
                                          ).encode("ascii", "replace"))
-        self._cleanup(root, stage)
-        try:
-            storage.check("before cache save",
-                          unique_bytes([dirs["assets"], dirs["world"]]) + self.CACHE_SAVE_SCRATCH)
-        except ValueError as error:
-            _emit(f"warning: {error} The content cache save may fail; it is optional.", error=True)
         return record
 
 
@@ -1400,24 +1534,36 @@ def stage(*, commit: str, release_id: int, exec_dirs: dict, envelopes: Path, ins
 # --- e2e ---------------------------------------------------------------------------------------
 
 def run_logged(command: list, log: Path, *, timeout: int, env: dict | None = None,
-               cwd: Path | None = None) -> tuple[int, str]:
+               cwd: Path | None = None, on_poll=None) -> tuple[int, str]:
     """Run a command with stdout+stderr to `log`; a timeout kills it (and its group on Linux)."""
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("wb") as output:
         process = subprocess.Popen([str(item) for item in command], stdout=output, stderr=subprocess.STDOUT,
                                    env=env, cwd=cwd, start_new_session=os.name != "nt")
         try:
-            code = process.wait(timeout=timeout)
+            deadline = time.monotonic() + timeout
+            while True:
+                left = max(0, deadline - time.monotonic())
+                try:
+                    code = process.wait(timeout=min(left, LAUNCH_POLL_SECONDS) if on_poll else left)
+                    break
+                except subprocess.TimeoutExpired:
+                    if not on_poll or time.monotonic() >= deadline:
+                        raise
+                    on_poll()
         except subprocess.TimeoutExpired:
-            try:
-                if os.name != "nt":
-                    os.killpg(process.pid, 9)  # a sudo'd child may refuse: the job timeout is the backstop
-                else:
+            code = 124
+        finally:
+            # Also reap the child if the launch observer raises an exception.
+            if process.poll() is None:
+                try:
+                    if os.name != "nt":
+                        os.killpg(process.pid, 9)  # a sudo'd child may refuse: the job timeout is the backstop
+                    else:
+                        process.kill()
+                except (PermissionError, ProcessLookupError):
                     process.kill()
-            except (PermissionError, ProcessLookupError):
-                process.kill()
-            process.wait()
-            code = -9
+                process.wait()
     return code, log.read_text(encoding="utf-8", errors="replace")
 
 
@@ -1470,10 +1616,12 @@ class E2E:
     def __init__(self, *, platform: str, envelope: Path, exec_dir: Path, work: Path, public_pem: bytes, run=run_logged,
                  user: str | None = None, alive=None, clock=time.monotonic, sleep=time.sleep, display_server=None):
         self.platform, self.envelope, self.exec_dir, self.work = platform, Path(envelope), Path(exec_dir), Path(work)
-        _, self.release = rm.verify(self.envelope.read_bytes(), public_pem, limit=r2.MAX_ENVELOPE_BYTES)
+        self.manifest = self.envelope.read_bytes()
+        _, self.release = rm.verify(self.manifest, public_pem, limit=r2.MAX_ENVELOPE_BYTES)
         if self.release.get("platform") != platform:
             raise CiError("envelope", "the envelope is for another platform")
         self.run, self.user = run, user
+        self.user_stopped = False
         self.alive = alive or self._alive
         self.clock, self.sleep = clock, sleep
         self.root = self.work / "install" / "RabbitLands"
@@ -1481,7 +1629,8 @@ class E2E:
         self.display_server = display_server or (VirtualDisplay() if platform == "linux" else None)
         self.display = None
         self.receipt = {"kind": E2E_KIND, "schema": 1, "platform": platform, "commit": self.release["commit"],
-                        "version": self.release["version"], "steps": []}
+                        "version": self.release["version"], "manifest_sha256": r2.sha256_hex(self.manifest),
+                        "steps": []}
 
     # Linux runs everything as an unprivileged throwaway user, on start_display's display.
     def command(self, argv: list, env: dict | None = None, *, display: bool = True) -> list:
@@ -1542,10 +1691,15 @@ class E2E:
             self.display = self.display_server.start(self.command(VirtualDisplay.COMMAND, display=False),
                                                      self.logs / "xvfb.log")
 
+    def stop_user(self) -> None:
+        if self.user and not self.user_stopped:
+            code, _ = self.run(["sudo", "-n", "pkill", "-KILL", "-u", self.user],
+                               self.logs / "end-session.log", timeout=60)
+            self.user_stopped = code == 0
+
     def end_session(self) -> None:
         """Stop what outlives the steps: the display, and on Linux the game download.sh's helper started."""
-        if self.user:
-            self.run(["sudo", "-n", "pkill", "-KILL", "-u", self.user], self.logs / "end-session.log", timeout=60)
+        self.stop_user()
         if self.display_server is not None:
             self.display_server.stop()
 
@@ -1565,7 +1719,7 @@ class E2E:
         self.step("updater-row", updater.stat().st_size == row["size"] and _digest(updater) == row["sha256"])
         if self.platform == "linux":
             updater.chmod(0o755)
-        shutil.copyfile(self.envelope, self.work / "install-manifest.json")
+        (self.work / "install-manifest.json").write_bytes(self.manifest)
         for folder in (self.root.parent, self.work / "home", self.work / "download-sh", self.logs):
             folder.mkdir(parents=True, exist_ok=True)
         if installer is None:
@@ -1658,25 +1812,71 @@ class E2E:
         quiet = f"0 of {total} packages needed downloads" in text and "Downloading changed packages" not in text
         self.step("recheck", code == 0 and quiet and self._snapshot() == before, code=code)
 
+    def game_started(self, root: Path) -> bool:
+        """The installed game writes a PID lease under Release.cache_for(install_root).
+
+        Match both that install and the throwaway user's live game process. Never
+        use a PID from a file as a signal target.
+        """
+        key = hashlib.sha256(str(root).encode()).hexdigest()[:24]
+        data = self.work / "home/.local/share"
+        pattern = f"*/app_userdata/*/client-updates/{key}/running-*.json"
+        for lease in data.glob(pattern):
+            try:
+                if lease.is_symlink() or not lease.is_file() or not lease.resolve().is_relative_to(data):
+                    continue
+                record = _read_json(lease, 1024)
+            except (OSError, r2.DesktopR2Error):
+                continue  # The game can still be writing the file.
+            pid = record.get("pid") if isinstance(record, dict) else None
+            if type(pid) is not int or pid <= 0 or lease.name != f"running-{pid}.json":
+                continue
+            binary = root / rm.ENGINE_PATHS["linux"]
+            result = subprocess.run(["pgrep", "-u", self.user, "-f", "^" + re.escape(str(binary)) + "( |$)"],
+                                    capture_output=True, text=True, timeout=10)
+            if result.returncode == 0 and str(pid) in result.stdout.splitlines():
+                return True
+        return False
+
     def download_script(self, script: Path) -> None:
         text = Path(script).read_text(encoding="utf-8")
         row = self.release["updater"]
         embedded = text.split("<<'RABBITLANDS_MANIFEST'\n", 1)[-1].split("\nRABBITLANDS_MANIFEST", 1)[0]
         ok = (row["url"] in text and f"printf '%s  %s\\n' '{row['sha256']}'" in text
-              and json.loads(embedded) == json.loads(self.envelope.read_bytes()))
+              and json.loads(embedded) == json.loads(self.manifest))
         self.step("download-sh-content", ok)
         target = self.work / "download-sh"
-        # The script ends when its updater hands over. The installed helper then installs
-        # alone and starts the game, which runs until end_session stops it.
-        code, _ = self.run(self.command(["timeout", "-k", "10", "900", "sh", script, target]),
-                           self.logs / "download-sh.log", timeout=1000)
-        installed = target / "RabbitLands" / DESCRIPTOR
+        root = target / "RabbitLands"
+        installed = root / DESCRIPTOR
 
         def complete() -> bool:
-            value = r2._parse_json(installed.read_bytes()) if installed.is_file() else None
+            try:
+                if installed.is_symlink() or not installed.is_file() or not installed.resolve().is_relative_to(root):
+                    return False
+                value = _read_json(installed, dc.MAX_DESCRIPTOR_BYTES)
+            except (OSError, r2.DesktopR2Error):
+                return False
             return isinstance(value, dict) and value.get("commit") == self.release["commit"]
-        quiet = self.wait_quiet(DOWNLOAD_WAIT_SECONDS, complete)
-        self.step("download-sh-run", complete(), code=code, quiet_polls=quiet)
+
+        # The terminal launcher stays with the graphical game until it exits.
+        # Stop only this test session once the installed game has actually started.
+        launched = False
+
+        def observe():
+            nonlocal launched
+            if not launched and self.user and complete() and self.game_started(root):
+                self.stop_user()
+                if not self.user_stopped:
+                    raise CiError("e2e-session", "could not end the installer test session")
+                launched = True
+
+        code, _ = self.run(self.command(["timeout", "-k", "10", str(DOWNLOAD_WAIT_SECONDS), "sh", script, target]),
+                           self.logs / "download-sh.log", timeout=DOWNLOAD_WAIT_SECONDS + 60, on_poll=observe)
+        # Earlier launchers can return successfully while their helper is still installing.
+        quiet = self.wait_quiet(DOWNLOAD_WAIT_SECONDS, complete) if code == 0 else 0
+        self.step("download-sh-run", complete() and (code == 0 or (launched and code in (-9, 137))),
+                  code=code, quiet_polls=quiet,
+                  game_started=launched)
 
     def setup(self, installer: Path) -> None:
         import package_client
@@ -1694,17 +1894,21 @@ class E2E:
         self.step("setup-exe", code == 0 and isinstance(value, dict) and value.get("commit") == self.release["commit"],
                   code=code)
 
-    def run_all(self, *, installer: Path | None = None) -> dict:
+    def run_all(self, *, installer: Path | None = None, suite: str = "all") -> dict:
+        if suite not in ("all", "updater", "installer") or (suite == "installer" and not installer):
+            raise CiError("e2e-suite", "the installer suite requires the shipped installer")
         started = self.clock()
-        installer = self.stage_inputs(installer)
+        self.receipt["suite"] = suite
+        installer = self.stage_inputs(installer if suite != "updater" else None)
         self.prepare_user()
         try:
             self.start_display()
-            self.install()
-            self.check_files()
-            for profile in ("legacy", "human-testing"):
-                self.smoke(profile)
-            self.recheck()
+            if suite != "installer":
+                self.install()
+                self.check_files()
+                for profile in ("legacy", "human-testing"):
+                    self.smoke(profile)
+                self.recheck()
             if installer and self.platform == "linux":
                 self.download_script(installer)
             elif installer:
@@ -1714,6 +1918,47 @@ class E2E:
         self.receipt["seconds"] = round(self.clock() - started, 1)
         self.receipt["disk_free"] = shutil.disk_usage(self.work).free
         return self.receipt
+
+
+def merge_e2e(platform: str, envelopes: Path, updater: Path, installer: Path, out: Path) -> dict:
+    """Reconstruct the original per-platform report only from two complete, matching suites."""
+    import actions_release
+    import finalize_runner_release as final
+    commit = actions_release.dispatch_commit(actions_release.R2_WORKFLOW)
+    actions_release.no_signing_key()
+    signed = actions_release.sign_record(envelopes, commit)[platform]
+    manifest = (envelopes / signed["manifest"]).read_bytes()
+    if r2.sha256_hex(manifest) != signed["sha256"]:
+        raise CiError("e2e-manifest", platform)
+    _, release = rm.verify(manifest, rm.commit_public_key(REPO, commit), limit=r2.MAX_ENVELOPE_BYTES)
+    if release["commit"] != commit or release["platform"] != platform:
+        raise CiError("e2e-manifest", platform)
+    common = {"kind": E2E_KIND, "schema": 1, "commit": commit, "platform": platform,
+              "version": release["version"], "manifest_sha256": signed["sha256"]}
+    combined = {**common, "steps": [], "suite_seconds": {}}
+    for suite, directory, required in (
+            ("updater", updater, final.E2E_STEPS),
+            ("installer", installer, ("updater-row", *final.E2E_PLATFORM_STEPS[platform]))):
+        record = _read_json(directory / "e2e.json")
+        if (not isinstance(record, dict) or record.get("suite") != suite
+                or any(record.get(key) != value for key, value in common.items())
+                or type(record.get("seconds")) not in (int, float) or not 0 <= record["seconds"] <= 180 * 60
+                or not isinstance(record.get("steps"), list)
+                or any(not isinstance(row, dict) for row in record["steps"])
+                or tuple(row.get("step") for row in record["steps"]) != required
+                or record["steps"][0].get("ok") is not True):
+            raise CiError("e2e-receipt", f"{platform} {suite} is incomplete or for another manifest")
+        combined["suite_seconds"][suite] = record["seconds"]
+        # Both runners independently verify the updater. Report that check once.
+        combined["steps"].extend(record["steps"][1:] if suite == "installer" else record["steps"])
+    combined["seconds"] = max(combined["suite_seconds"].values())
+    # Apply finalize's own checks before making a combined receipt available.
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out) as temp:
+        receipt = _write(Path(temp) / "e2e.json", _json_bytes(combined))
+        proof = final.check_e2e(Path(temp), release)
+        receipt.replace(out / "e2e.json")
+        return proof
 
 
 # --- Artifact digests ---------------------------------------------------------------------------
@@ -1778,14 +2023,15 @@ def build_parser() -> argparse.ArgumentParser:
     content.add_argument("--commit", required=True)
     content.add_argument("--work", type=Path, required=True)
     content.add_argument("--out", type=Path, required=True)
-    leg = commands.add_parser("build-content")
-    leg.add_argument("--platform", choices=r2.PLATFORMS, required=True)
-    leg.add_argument("--commit", required=True)
-    leg.add_argument("--release-id", required=True)
-    leg.add_argument("--dry-run", choices=("true", "false"), required=True)
-    leg.add_argument("--cache", type=Path, required=True)
-    leg.add_argument("--work", type=Path, required=True)
-    leg.add_argument("--out", type=Path, required=True)
+    for command in ("build-content", "reuse-content"):
+        leg = commands.add_parser(command)
+        leg.add_argument("--platform", choices=r2.PLATFORMS, required=True)
+        leg.add_argument("--commit", required=True)
+        leg.add_argument("--release-id", required=True)
+        leg.add_argument("--dry-run", choices=("true", "false"), required=True)
+        leg.add_argument("--cache", type=Path, required=True)
+        leg.add_argument("--work", type=Path, required=True)
+        leg.add_argument("--out", type=Path, required=True)
     keys = commands.add_parser("content-cache-key")
     keys.add_argument("--platform", choices=r2.PLATFORMS, required=True)
     keys.add_argument("--commit", required=True)
@@ -1831,15 +2077,20 @@ def build_parser() -> argparse.ArgumentParser:
         upload.add_argument(f"--{platform}-installer", type=Path, required=True)
     upload.add_argument("--work", type=Path, required=True)
     test = commands.add_parser("e2e")
+    test.add_argument("--suite", choices=("all", "updater", "installer"), default="all")
     test.add_argument("--platform", choices=r2.PLATFORMS, required=True)
     test.add_argument("--envelope", type=Path, required=True)
     test.add_argument("--exec", type=Path, required=True)
     test.add_argument("--installer", type=Path)
     test.add_argument("--work", type=Path, required=True)
     test.add_argument("--receipt", type=Path, required=True)
+    merge = commands.add_parser("merge-e2e")
+    merge.add_argument("--platform", choices=r2.PLATFORMS, required=True)
+    for name in ("envelopes", "updater", "installer", "out"):
+        merge.add_argument("--" + name, type=Path, required=True)
     digest = commands.add_parser("artifact-digest")
     digest.add_argument("--dir", type=Path, required=True)
-    digest.add_argument("--expect", default="")
+    digest.add_argument("--expect")
     digest.add_argument("--output-name", default="")
     return parser
 
@@ -1855,15 +2106,22 @@ def _dispatch(args) -> dict | str:
         for name, value in keys.items():
             _output(name, value)
         return keys
-    if args.command == "build-content":
+    if args.command in ("build-content", "reuse-content"):
         import actions_release
         dispatched = actions_release.dispatch_commit(actions_release.R2_WORKFLOW)
         actions_release.no_signing_key()
         if args.commit != dispatched:
             raise CiError("commit", "build-content builds the dispatched commit only")
-        record = ContentLeg(platform=args.platform, commit=args.commit, release_id=args.release_id,
-                            dry_run=args.dry_run == "true", repo=REPO, work=args.work, out=args.out,
-                            cache=args.cache).run()
+        leg = ContentLeg(platform=args.platform, commit=args.commit, release_id=args.release_id,
+                         dry_run=args.dry_run == "true", repo=REPO, work=args.work, out=args.out,
+                         cache=args.cache)
+        if args.command == "reuse-content":
+            record = leg.reuse()
+            if record is None:
+                return {"reused": False}
+            _output("reused", "true")
+        else:
+            record = leg.run()
         _summary((args.out / "summary.md").read_text(encoding="ascii"))
         return {key: record[key] for key in ("platform", "commit", "source", "set_sha256", "uploaded")}
     if args.command == "executables":
@@ -1893,10 +2151,12 @@ def _dispatch(args) -> dict | str:
         runner = E2E(platform=args.platform, envelope=args.envelope, exec_dir=args.exec, work=args.work,
                      public_pem=(CLIENT / "data/update_public.pem").read_bytes(), user=user)
         try:
-            return runner.run_all(installer=args.installer)
+            return runner.run_all(installer=args.installer, suite=args.suite)
         finally:
             _write(args.receipt, _json_bytes(runner.receipt))
-    value = tree_digest(args.dir) if not args.expect else check_artifact(args.dir, args.expect)
+    if args.command == "merge-e2e":
+        return merge_e2e(args.platform, args.envelopes, args.updater, args.installer, args.out)
+    value = tree_digest(args.dir) if args.expect is None else check_artifact(args.dir, args.expect)
     if args.output_name:
         _output(args.output_name, value)
     return value

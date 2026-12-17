@@ -27,6 +27,7 @@ ALL_FILES = tuple(sorted(path.name for path in WORKFLOWS.glob("*.yml")))  # ever
 KEY = "CLIENT_UPDATE_SIGNING_KEY"
 KEY_VALUE = "${{ secrets.CLIENT_UPDATE_SIGNING_KEY }}"
 PLATFORMS = ("windows", "linux")
+SUITES = ("updater", "installer")
 ALLOWED_ACTIONS = {"actions/checkout", "actions/setup-python", "actions/upload-artifact",
                    "actions/download-artifact", "actions/cache"}
 RUNNERS = {"ubuntu-24.04", "windows-2025"}
@@ -97,12 +98,16 @@ def uses(step: dict) -> str:
 def expand(value: str) -> set:
     """Artifact names and folders with `${{ matrix.platform }}` expanded to both platforms."""
     value = value.replace("${{ runner.temp }}", "$RUNNER_TEMP")
+    if "${{ matrix.suite }}" in value:
+        return set().union(*(expand(value.replace("${{ matrix.suite }}", suite)) for suite in SUITES))
     if "${{ matrix.platform }}" in value:
         return {value.replace("${{ matrix.platform }}", platform) for platform in PLATFORMS}
     return {value}
 
 
 def run_dir(value: str) -> set:
+    if "$SUITE" in value:
+        return set().union(*(run_dir(value.replace("$SUITE", suite)) for suite in SUITES))
     return {value.replace("$PLATFORM", platform) for platform in PLATFORMS} if "$PLATFORM" in value else {value}
 
 
@@ -221,8 +226,10 @@ def test_top_level_read_and_write_only_in_the_listed_jobs(name, writers):
     workflow = load(name)
     assert workflow["permissions"] == {"contents": "read"}
     for job_name, job in workflow["jobs"].items():
-        assert set(job["permissions"]) == {"contents"}, job_name  # explicit, nothing else (no id-token, actions)
-        assert job["permissions"]["contents"] == ("write" if job_name in writers else "read"), job_name
+        expected = {"contents": "write" if job_name in writers else "read"}
+        if name == R2_FILE and job_name == "content-ci":
+            expected["actions"] = "read"  # fetch the qualified set independently of cached bytes
+        assert job["permissions"] == expected, job_name
 
 
 def test_e2e_and_r2_content_jobs_have_no_write_token():
@@ -558,7 +565,7 @@ def test_artifacts_are_downloaded_by_exact_name_and_checked_against_their_produc
                     found = True
             assert found, (job_name, options["name"])
             checked += 1
-    assert checked == 24  # finalize also checks installers-windows (Q18)
+    assert checked == 26  # finalize checks all four e2e suites as well as installers-windows
 
 
 def test_every_consumed_artifact_exports_its_digest_from_the_producing_job():
@@ -578,7 +585,13 @@ def test_every_consumed_artifact_exports_its_digest_from_the_producing_job():
             (command,) = commands(digest)
             assert run_dir(command[command.index("--dir") + 1]) == expand(step["with"]["path"]), job_name
             name = command[command.index("--output-name") + 1]
-            if "matrix" in job.get("strategy", {}):
+            if job_name == "e2e":
+                assert name == "${SUITE}_${PLATFORM}_digest"
+                assert digest["env"] == {"SUITE": "${{ matrix.suite }}", "PLATFORM": "${{ matrix.platform }}"}
+                assert job["outputs"] == {
+                    f"{s}_{p}_digest": f"${{{{ steps.digest.outputs.{s}_{p}_digest }}}}"
+                    for s in SUITES for p in PLATFORMS}
+            elif "matrix" in job.get("strategy", {}):
                 assert name == "${PLATFORM}_digest" and digest["env"]["PLATFORM"] == "${{ matrix.platform }}"
                 assert {key: value for key, value in job["outputs"].items() if key.endswith("_digest")} == {
                     f"{p}_digest": f"${{{{ steps.digest.outputs.{p}_digest }}}}" for p in PLATFORMS}, job_name
@@ -645,10 +658,30 @@ def test_matrix_legs_come_from_validated_prepare_outputs():
         assert workflow[job_name]["strategy"]["matrix"] == "${{ fromJSON(needs.prepare.outputs.build_matrix) }}"
         assert workflow[job_name]["strategy"]["fail-fast"] is False
     assert workflow["e2e"]["strategy"]["matrix"]["include"] == [
-        {"platform": "windows", "runner": "windows-2025"}, {"platform": "linux", "runner": "ubuntu-24.04"}]
+        {"platform": platform, "runner": actions_release.RUNNERS[platform], "suite": suite}
+        for suite in SUITES for platform in PLATFORMS]
     assert workflow["e2e"]["strategy"]["fail-fast"] is False
     for job_name in ("sign", "stage", "e2e"):
         assert "needs.prepare.outputs.dry_run == 'false'" in workflow[job_name]["if"], job_name
+
+
+def test_finalizer_checks_both_suites_before_uploading_the_original_reports():
+    job = jobs(R2_FILE)["finalize"]
+    commands_in_order = [command for step in runs(job) for command in commands(step)]
+    merges = [command for command in commands_in_order if command[2] == "merge-e2e"]
+    assert len(merges) == 2
+    for platform in PLATFORMS:
+        (merge,) = [command for command in merges if command[command.index("--platform") + 1] == platform]
+        for suite in SUITES:
+            path = f"$RUNNER_TEMP/e2e-{suite}-{platform}"
+            assert merge[merge.index(f"--{suite}") + 1] == path
+            assert any(command[2] == "artifact-digest" and path in command and "--expect" in command
+                       for command in commands_in_order[:commands_in_order.index(merge)])
+        assert merge[merge.index("--out") + 1] == f"$RUNNER_TEMP/e2e-{platform}"
+        assert f"e2e-{platform}" in [step["with"]["name"] for step in steps(job)
+                                  if uses(step) == "actions/upload-artifact"]
+    assert commands_in_order.index(merges[-1]) < next(i for i, c in enumerate(commands_in_order)
+                                                       if c[2] == "r2-finalize")
 
 
 def test_windows_source_offers_none_for_a_linux_only_dry_run():
@@ -697,7 +730,7 @@ def test_every_tool_command_exists_with_its_flags(name):
 
 def test_ci_leg_command_exists_so_prepare_accepts_ci_sources():
     assert actions_release.CI_CONTENT_COMMAND == "build-content"
-    assert {"build-content", "content-cache-key"} <= set(subcommands(desktop_release_ci.build_parser()))
+    assert {"build-content", "reuse-content", "content-cache-key"} <= set(subcommands(desktop_release_ci.build_parser()))
     assert actions_release.CI_CONTENT_COMMAND in actions_release.ci_tool_commands()
     assert not PENDING_CI_COMMANDS
 
@@ -709,13 +742,20 @@ def _build_content_step(job: dict) -> dict:
     return step
 
 
-def test_ci_leg_writes_only_through_build_content_and_never_sees_the_key():
+def test_ci_leg_writes_only_through_the_content_tools_and_never_sees_the_key():
     workflow = jobs(R2_FILE)
     job = workflow["content-ci"]
     tokened = [step for step in steps(job)
                if any("github.token" in value or "GH_TOKEN" in value for value in every_string(step))]
     step = _build_content_step(job)
-    assert tokened == [step]  # pip, apt, rustup, the cache keys, caches, digests and logs hold no token
+    (reuse,) = [item for item in steps(job) if item.get("id") == "reuse"]
+    assert tokened == [reuse, step]  # no token in tool installs, cache actions, digests or logs
+    assert reuse["env"] == step["env"]
+    assert reuse["run"] == step["run"].replace(" build-content ", " reuse-content ")
+    assert reuse["if"] == ("matrix.platform == 'linux' && needs.prepare.outputs.dry_run == 'false' "
+                           "&& steps.dry-cache.outputs.cache-hit == 'true'")
+    assert step["if"] == "steps.reuse.outputs.reused != 'true'"
+    assert "continue-on-error" not in reuse
     assert step["env"] == {"GH_TOKEN": "${{ github.token }}", "PLATFORM": "${{ matrix.platform }}",
                            "RELEASE_ID": "${{ needs.prepare.outputs.release_id }}",
                            "DRY_RUN": "${{ needs.prepare.outputs.dry_run }}"}
@@ -725,7 +765,7 @@ def test_ci_leg_writes_only_through_build_content_and_never_sees_the_key():
     assert command[command.index("--dry-run") + 1] == "$DRY_RUN"
     assert command[command.index("--commit") + 1] == "$GITHUB_SHA"
     assert not any("secrets." in value or KEY in value for value in every_string(job))
-    assert job["permissions"] == {"contents": "write"} and "environment" not in job
+    assert job["permissions"] == {"contents": "write", "actions": "read"} and "environment" not in job
     # the r2 content leg verifies anonymously: no token at all
     assert workflow["content"]["permissions"] == {"contents": "read"}
     assert not any("GH_TOKEN" in value for value in every_string(workflow["content"]))
@@ -743,9 +783,22 @@ def test_ci_leg_caches_use_exact_keys_and_the_tools_layout():
     assert "GH_TOKEN" not in key_step.get("env", {})
     restores = {step["id"]: step for step in caches if uses(step) == "actions/cache/restore"}
     saves = [step for step in caches if uses(step) == "actions/cache/save"]
-    assert set(restores) == {"asset-cache", "world-cache"} and len(saves) == 2
+    assert set(restores) == {"asset-cache", "world-cache", "dry-cache"} and len(saves) == 3
+    restore = restores.pop("dry-cache")
+    (save,) = [step for step in saves if step["with"] == restore["with"]]
+    saves.remove(save)
+    assert restore["with"] == {"path": "${{ runner.temp }}/rabbitlands-content-cache/qualified-linux",
+                               "key": "rl-desktop-ci-qualified-linux-v1-${{ github.sha }}"}
+    assert restore["if"] == "matrix.platform == 'linux' && needs.prepare.outputs.dry_run == 'false'"
+    assert save["if"] == ("matrix.platform == 'linux' && needs.prepare.outputs.dry_run == 'true' "
+                          "&& steps.build-content.outputs.retained == 'true'")
+    assert restore["continue-on-error"] is save["continue-on-error"] is True
+    (reuse,) = [step for step in items if step.get("id") == "reuse"]
+    assert index[id(restore)] < index[id(reuse)] < index[id(key_step)]
+    assert index[id(_build_content_step(job))] < index[id(save)]
+    assert all(step.get("if") == "steps.reuse.outputs.reused != 'true'" for step in [key_step, *restores.values()])
     names = set()
-    for step in caches:
+    for step in [*restores.values(), *saves]:
         # exactly a path and a key: no restore-keys, lookup-only, fail-on-cache-miss or cross-OS archive
         assert set(step["with"]) == {"path", "key"}, step.get("name")
         assert step["continue-on-error"] is True  # a cache outage is a cold build, never a failure
@@ -763,7 +816,7 @@ def test_ci_leg_caches_use_exact_keys_and_the_tools_layout():
     assert {(step["with"]["path"], step["with"]["key"]) for step in saves} == pairs
     for step in saves:
         (restore,) = [item for item in restores.values() if item["with"]["key"] == step["with"]["key"]]
-        assert step["if"] == f"steps.{restore['id']}.outputs.cache-hit != 'true'"
+        assert step["if"] == f"steps.reuse.outputs.reused != 'true' && steps.{restore['id']}.outputs.cache-hit != 'true'"
     # the folders are the ones build-content uses under its --cache root
     build = _build_content_step(job)
     (command,) = commands(build)

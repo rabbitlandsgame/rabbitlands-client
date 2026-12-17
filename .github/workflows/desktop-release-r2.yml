@@ -186,6 +186,7 @@ jobs:
     timeout-minutes: 180
     permissions:
       contents: write
+      actions: read  # check the prior run and its immutable content-linux artifact
     outputs:
       windows_digest: ${{ steps.digest.outputs.windows_digest }}
       linux_digest: ${{ steps.digest.outputs.linux_digest }}
@@ -219,12 +220,30 @@ jobs:
       - name: Install the hash-locked Python dependencies of the content build
         run: |
           python -m pip install --require-hashes --no-deps --only-binary=:all: --requirement godot-client/tools/desktop-content-requirements.txt
+      - name: Look for Linux parts from this commit's dry run
+        id: dry-cache
+        if: matrix.platform == 'linux' && needs.prepare.outputs.dry_run == 'false'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/rabbitlands-content-cache/qualified-linux
+          key: rl-desktop-ci-qualified-linux-v1-${{ github.sha }}
+      - name: Reverify Linux dry-run content and stage its parts if complete
+        id: reuse
+        if: matrix.platform == 'linux' && needs.prepare.outputs.dry_run == 'false' && steps.dry-cache.outputs.cache-hit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ matrix.platform }}
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+          DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
+        run: python godot-client/tools/desktop_release_ci.py reuse-content --platform "$PLATFORM" --commit "$GITHUB_SHA" --release-id "$RELEASE_ID" --dry-run "$DRY_RUN" --cache "$RUNNER_TEMP/rabbitlands-content-cache" --work "$RUNNER_TEMP/content-work" --out "$RUNNER_TEMP/content-$PLATFORM"
       - name: Install native Linux build, editor and software graphics libraries
-        if: matrix.platform == 'linux'
+        if: matrix.platform == 'linux' && steps.reuse.outputs.reused != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libfontconfig1 libx11-6 libxcursor1 libxinerama1 libxi6 libxrandr2 libasound2t64 libgl1 libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers xvfb xauth cmake ninja-build g++
       - name: Install the pinned native runtime toolchain
+        if: steps.reuse.outputs.reused != 'true'
         run: |
           export RUSTUP_HOME="$RUNNER_TEMP/rabbitlands-native-toolchain/rustup"
           export CARGO_HOME="$RUNNER_TEMP/rabbitlands-native-toolchain/cargo"
@@ -233,11 +252,13 @@ jobs:
           rustup toolchain install 1.99.1 --profile minimal --no-self-update
       - name: Compute the exact content cache keys
         id: cache-key
+        if: steps.reuse.outputs.reused != 'true'
         env:
           PLATFORM: ${{ matrix.platform }}
         run: python godot-client/tools/desktop_release_ci.py content-cache-key --platform "$PLATFORM" --commit "$GITHUB_SHA"
       - name: Restore the import and graphics cache (exact key)
         id: asset-cache
+        if: steps.reuse.outputs.reused != 'true'
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -245,12 +266,15 @@ jobs:
           key: ${{ steps.cache-key.outputs.asset_key }}
       - name: Restore the world preparation cache (exact key)
         id: world-cache
+        if: steps.reuse.outputs.reused != 'true'
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/rabbitlands-content-cache/world
           key: ${{ steps.cache-key.outputs.world_key }}
       - name: Build the content on this runner and upload its parts to the GitHub pools
+        id: build-content
+        if: steps.reuse.outputs.reused != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PLATFORM: ${{ matrix.platform }}
@@ -263,19 +287,26 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: python godot-client/tools/actions_release.py disk-probe --label "content-ci-$PLATFORM"
       - name: Retain the import and graphics cache for later ci builds
-        if: steps.asset-cache.outputs.cache-hit != 'true'
+        if: steps.reuse.outputs.reused != 'true' && steps.asset-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/rabbitlands-content-cache/assets-${{ matrix.platform }}
           key: ${{ steps.cache-key.outputs.asset_key }}
       - name: Retain the world preparation cache for later ci builds
-        if: steps.world-cache.outputs.cache-hit != 'true'
+        if: steps.reuse.outputs.reused != 'true' && steps.world-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/rabbitlands-content-cache/world
           key: ${{ steps.cache-key.outputs.world_key }}
+      - name: Retain only changed Linux package parts for a same-commit release
+        if: matrix.platform == 'linux' && needs.prepare.outputs.dry_run == 'true' && steps.build-content.outputs.retained == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/rabbitlands-content-cache/qualified-linux
+          key: rl-desktop-ci-qualified-linux-v1-${{ github.sha }}
       - name: Record the content artifact digest
         id: digest
         env:
@@ -661,7 +692,7 @@ jobs:
         run: python godot-client/tools/desktop_release_ci.py stage --commit "$GITHUB_SHA" --release-id "$RELEASE_ID" --envelopes "$RUNNER_TEMP/envelopes" --windows-exec "$RUNNER_TEMP/exec-windows" --windows-installer "$RUNNER_TEMP/installers-windows" --linux-exec "$RUNNER_TEMP/exec-linux" --linux-installer "$RUNNER_TEMP/installers-linux" --work "$RUNNER_TEMP/stage-work"
 
   e2e:
-    name: End-to-end ${{ matrix.platform }}
+    name: End-to-end ${{ matrix.platform }} (${{ matrix.suite }})
     needs: [prepare, build, sign, installers, stage]
     if: >-
       ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.dry_run == 'false'
@@ -672,16 +703,26 @@ jobs:
       matrix:
         include:
           - platform: windows
+            suite: updater
             runner: windows-2025
           - platform: linux
+            suite: updater
+            runner: ubuntu-24.04
+          - platform: windows
+            suite: installer
+            runner: windows-2025
+          - platform: linux
+            suite: installer
             runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     permissions:
       contents: read
     outputs:
-      windows_digest: ${{ steps.digest.outputs.windows_digest }}
-      linux_digest: ${{ steps.digest.outputs.linux_digest }}
+      updater_windows_digest: ${{ steps.digest.outputs.updater_windows_digest }}
+      updater_linux_digest: ${{ steps.digest.outputs.updater_linux_digest }}
+      installer_windows_digest: ${{ steps.digest.outputs.installer_windows_digest }}
+      installer_linux_digest: ${{ steps.digest.outputs.installer_linux_digest }}
     steps:
       # Windows images set core.autocrlf=true: without this every text file would be
       # checked out with CRLF, not the commit's bytes (runner_release.exact_checkout).
@@ -746,19 +787,21 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
         run: python godot-client/tools/actions_release.py disk-probe --label "e2e-$PLATFORM"
-      - name: Install from R2 and GitHub with the shipped updater, smoke both profiles, re-check
+      - name: Test the shipped updater or installer in a fresh runner
         env:
           PLATFORM: ${{ matrix.platform }}
-        run: python godot-client/tools/actions_release.py r2-e2e --platform "$PLATFORM" --envelopes "$RUNNER_TEMP/envelopes" --exec "$RUNNER_TEMP/exec-$PLATFORM" --installers "$RUNNER_TEMP/installers-$PLATFORM" --receipt "$RUNNER_TEMP/e2e-$PLATFORM/e2e.json" --logs "$RUNNER_TEMP/e2e-logs-$PLATFORM"
+          SUITE: ${{ matrix.suite }}
+        run: python godot-client/tools/actions_release.py r2-e2e --platform "$PLATFORM" --suite "$SUITE" --envelopes "$RUNNER_TEMP/envelopes" --exec "$RUNNER_TEMP/exec-$PLATFORM" --installers "$RUNNER_TEMP/installers-$PLATFORM" --receipt "$RUNNER_TEMP/e2e-$SUITE-$PLATFORM/e2e.json" --logs "$RUNNER_TEMP/e2e-logs-$PLATFORM"
       - name: Record the e2e receipt digest
         id: digest
         env:
           PLATFORM: ${{ matrix.platform }}
-        run: python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-$PLATFORM" --output-name "${PLATFORM}_digest"
+          SUITE: ${{ matrix.suite }}
+        run: python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-$SUITE-$PLATFORM" --output-name "${SUITE}_${PLATFORM}_digest"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-${{ matrix.platform }}
-          path: ${{ runner.temp }}/e2e-${{ matrix.platform }}
+          name: e2e-${{ matrix.suite }}-${{ matrix.platform }}
+          path: ${{ runner.temp }}/e2e-${{ matrix.suite }}-${{ matrix.platform }}
           if-no-files-found: error
           include-hidden-files: true
           overwrite: true
@@ -767,10 +810,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-logs-${{ matrix.platform }}
+          name: e2e-logs-${{ matrix.suite }}-${{ matrix.platform }}
           path: |
             ${{ runner.temp }}/e2e-logs-${{ matrix.platform }}
-            ${{ runner.temp }}/e2e-${{ matrix.platform }}
+            ${{ runner.temp }}/e2e-${{ matrix.suite }}-${{ matrix.platform }}
           if-no-files-found: ignore
           include-hidden-files: true
           overwrite: true
@@ -829,12 +872,20 @@ jobs:
           path: ${{ runner.temp }}/content-linux
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: e2e-windows
-          path: ${{ runner.temp }}/e2e-windows
+          name: e2e-updater-windows
+          path: ${{ runner.temp }}/e2e-updater-windows
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: e2e-linux
-          path: ${{ runner.temp }}/e2e-linux
+          name: e2e-updater-linux
+          path: ${{ runner.temp }}/e2e-updater-linux
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e2e-installer-windows
+          path: ${{ runner.temp }}/e2e-installer-windows
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e2e-installer-linux
+          path: ${{ runner.temp }}/e2e-installer-linux
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: installers-windows
@@ -844,16 +895,38 @@ jobs:
           ENVELOPES: ${{ needs.sign.outputs.digest }}
           CONTENT_WINDOWS: ${{ needs.content.outputs.windows_digest }}${{ needs.content-ci.outputs.windows_digest }}
           CONTENT_LINUX: ${{ needs.content.outputs.linux_digest }}${{ needs.content-ci.outputs.linux_digest }}
-          E2E_WINDOWS: ${{ needs.e2e.outputs.windows_digest }}
-          E2E_LINUX: ${{ needs.e2e.outputs.linux_digest }}
+          UPDATER_WINDOWS: ${{ needs.e2e.outputs.updater_windows_digest }}
+          UPDATER_LINUX: ${{ needs.e2e.outputs.updater_linux_digest }}
+          INSTALLER_WINDOWS: ${{ needs.e2e.outputs.installer_windows_digest }}
+          INSTALLER_LINUX: ${{ needs.e2e.outputs.installer_linux_digest }}
           INSTALLERS_WINDOWS: ${{ needs.installers.outputs.windows_digest }}
         run: |
           python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/envelopes" --expect "$ENVELOPES"
           python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/content-windows" --expect "$CONTENT_WINDOWS"
           python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/content-linux" --expect "$CONTENT_LINUX"
-          python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-windows" --expect "$E2E_WINDOWS"
-          python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-linux" --expect "$E2E_LINUX"
+          python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-updater-windows" --expect "$UPDATER_WINDOWS"
+          python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-updater-linux" --expect "$UPDATER_LINUX"
+          python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-installer-windows" --expect "$INSTALLER_WINDOWS"
+          python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/e2e-installer-linux" --expect "$INSTALLER_LINUX"
           python godot-client/tools/desktop_release_ci.py artifact-digest --dir "$RUNNER_TEMP/installers-windows" --expect "$INSTALLERS_WINDOWS"
+      - name: Match each pair of reports to the signed manifest and require every check
+        run: |
+          python godot-client/tools/desktop_release_ci.py merge-e2e --platform windows --envelopes "$RUNNER_TEMP/envelopes" --updater "$RUNNER_TEMP/e2e-updater-windows" --installer "$RUNNER_TEMP/e2e-installer-windows" --out "$RUNNER_TEMP/e2e-windows"
+          python godot-client/tools/desktop_release_ci.py merge-e2e --platform linux --envelopes "$RUNNER_TEMP/envelopes" --updater "$RUNNER_TEMP/e2e-updater-linux" --installer "$RUNNER_TEMP/e2e-installer-linux" --out "$RUNNER_TEMP/e2e-linux"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-windows
+          path: ${{ runner.temp }}/e2e-windows
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-linux
+          path: ${{ runner.temp }}/e2e-linux
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
       - name: Verify every download and finalize the draft
         env:
           GH_TOKEN: ${{ github.token }}

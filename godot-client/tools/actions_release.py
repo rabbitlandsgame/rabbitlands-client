@@ -518,7 +518,8 @@ def r2_installers(platform: str, envelopes: Path | None, exec_dir: Path, out: Pa
         return _ci().main(argv)
 
 
-def r2_e2e(platform: str, envelopes: Path, exec_dir: Path, installers: Path, receipt: Path, logs: Path) -> int:
+def r2_e2e(platform: str, envelopes: Path, exec_dir: Path, installers: Path, receipt: Path, logs: Path,
+           suite: str = "all") -> int:
     sha = dispatch_commit(R2_WORKFLOW)
     no_signing_key()
     platform = _platform(platform)
@@ -531,7 +532,7 @@ def r2_e2e(platform: str, envelopes: Path, exec_dir: Path, installers: Path, rec
     try:
         return _ci().main(["e2e", "--platform", platform, "--envelope", str(Path(envelopes) / name),
                            "--exec", str(exec_dir), "--installer", str(installer), "--work", str(work),
-                           "--receipt", str(receipt)])
+                           "--receipt", str(receipt), "--suite", suite])
     finally:
         if (work / "logs").is_dir():
             shutil.copytree(work / "logs", Path(logs), dirs_exist_ok=True)
@@ -828,6 +829,7 @@ def build_parser() -> argparse.ArgumentParser:
     setup.add_argument("--out", type=Path, required=True)
     setup.add_argument("--dry-run", choices=("true", "false"), required=True)
     test = commands.add_parser("r2-e2e")
+    test.add_argument("--suite", choices=("all", "updater", "installer"), default="all")
     test.add_argument("--platform", choices=PLATFORMS, required=True)
     test.add_argument("--envelopes", type=Path, required=True)
     test.add_argument("--exec", type=Path, required=True)
@@ -885,7 +887,7 @@ def _run(options) -> int:
                              options.dry_run == "true")
     elif command == "r2-e2e":
         return r2_e2e(options.platform, options.envelopes, options.exec, options.installers, options.receipt,
-                      options.logs)
+                      options.logs, options.suite)
     elif command == "r2-finalize":
         r2_finalize(options.release_id, options.envelopes,
                     {p: getattr(options, f"{p}_content") for p in PLATFORMS},

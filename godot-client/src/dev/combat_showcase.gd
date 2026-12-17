@@ -6,7 +6,7 @@ const PANELS := [
 	["AGGRESSIVE CAST", "luminous_male", "cast_aggressive", "Anticipation → two-hand release", {}],
 	["DEFENSIVE CAST", "glasswarden_female", "cast_defensive", "Brace → ward seal", {}],
 	["HEALING", "votary_female", "heal", "Gather → rising restoration", {}],
-	["RANGING", "luminous_male", "ranged_draw", "Nock → draw → hold → release", {0: 64}],
+	["RANGING", "luminous_male", "ranged_draw", "Nock → draw → hold → release", {0: 164}],
 	["MELEE", "greyhaven_male", "attack_primary", "Alternating cuts → recovery", {0: 114}]]
 var actors: Array[ReplicatedActor3D] = []
 var stages: Array[Node3D] = []

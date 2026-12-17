@@ -14,6 +14,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
 import time
 import zipfile
 
@@ -288,7 +289,64 @@ def test_head_comes_before_every_get(scene, repo, tmp_path):
             seen.add(url)
         else:
             assert url in seen, url
-    assert len([1 for method, _ in scene.http.calls if method == "HEAD"]) >= len(scene.parts) + 1
+    assert len([1 for method, _ in scene.http.calls if method == "HEAD"]) == len(scene.parts) + 1
+
+
+def test_parallel_downloads_are_bounded_and_never_repeat_a_part(scene, repo, tmp_path, monkeypatch):
+    active = high_water = calls = 0
+    lock = threading.Lock()
+    barrier = threading.Barrier(ci.WORKERS, timeout=10)
+    original = scene.http.download
+    assert len(scene.parts) > ci.WORKERS
+
+    def download(*args, **kwargs):
+        nonlocal active, high_water, calls
+        with lock:
+            active += 1
+            calls += 1
+            high_water = max(active, high_water)
+            wait = calls <= ci.WORKERS
+        if wait:
+            barrier.wait()
+        try:
+            return original(*args, **kwargs)
+        finally:
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(scene.http, "download", download)
+    record = run_verify(scene, repo, tmp_path)
+    assert high_water == ci.WORKERS and record["downloaded_parts"] == len(scene.parts)
+    assert sorted(url for url in scene.http.gets() if url in scene.parts) == sorted(scene.parts)
+
+
+def test_content_reads_retry_transient_failures_only(monkeypatch):
+    delays = []
+    monkeypatch.setattr(ci.time, "sleep", delays.append)
+    reads = iter([up.HttpResponse(503, {}), up.HttpResponse(429, {}), up.HttpResponse(200, {})])
+    assert ci._read_content(lambda: next(reads)).status == 200
+    assert delays == [2, 8]
+    delays.clear()
+    assert ci._read_content(lambda: (404, 0, ""))[0] == 404 and not delays
+    assert ci._read_content(lambda: (503, 0, ""))[0] == 503 and delays == [2, 8]
+    delays.clear()
+
+    def unavailable():
+        if not delays:
+            raise up.UploadError("http-error", "timeout")
+        raise ci.CiError("http-too-large")
+
+    with pytest.raises(ci.CiError, match="http-too-large"):
+        ci._read_content(unavailable)
+    assert delays == [2]
+    delays.clear()
+
+    def interrupted():
+        raise ci.http.client.IncompleteRead(b"partial")
+
+    with pytest.raises(ci.CiError, match="http-error"):
+        ci._read_content(interrupted)
+    assert delays == [2, 8]
 
 
 def test_only_packages_the_published_release_lacks_are_downloaded(scene, repo, tmp_path):
@@ -1204,7 +1262,7 @@ class FakeRuns:
         self.native, self.recheck_downloads = native, recheck_downloads
         self.commands = []
 
-    def __call__(self, command, log, *, timeout, env=None, cwd=None):
+    def __call__(self, command, log, *, timeout, env=None, cwd=None, on_poll=None):
         command = [str(item) for item in command]
         self.commands.append(command)
         text = ""
@@ -1229,6 +1287,10 @@ class FakeRuns:
             target = Path(command[-1]) / "RabbitLands"
             (target / "app").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(self.stage / "app/client-release.json", target / "app/client-release.json")
+        elif "/VERYSILENT" in command:  # setup.exe
+            target = Path(next(arg[5:] for arg in command if arg.startswith("/DIR=")))
+            (target / "app").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.stage / ci.DESCRIPTOR, target / ci.DESCRIPTOR)
         Path(log).parent.mkdir(parents=True, exist_ok=True)
         Path(log).write_text(text, encoding="utf-8")
         return 0, text
@@ -1258,7 +1320,7 @@ class HandoverRuns(FakeRuns):
         super().__init__(*args, **options)
         self.display, self.helpers, self.game = display, [], False
 
-    def __call__(self, command, log, *, timeout, env=None, cwd=None):
+    def __call__(self, command, log, *, timeout, env=None, cwd=None, on_poll=None):
         command = [str(item) for item in command]
         if "--install-update" in command or "sh" in command:
             self.commands.append(command)
@@ -1343,7 +1405,107 @@ def test_e2e_linux_download_script_fails_when_its_helper_dies(repo, checkout, ke
     with pytest.raises(ci.CiError) as error:
         runner.run_all(installer=script)
     assert error.value.code == "e2e-download-sh-run"
-    assert runner.receipt["steps"][-1] == {"step": "download-sh-run", "ok": False, "code": 0, "quiet_polls": 3}
+    assert runner.receipt["steps"][-1] == {"step": "download-sh-run", "ok": False, "code": 0, "quiet_polls": 3,
+                                          "game_started": False}
+
+
+@pytest.mark.parametrize("started,code,passes", [(True, -9, True), (True, 137, True), (True, 124, False),
+                                                  (True, 1, False), (False, 124, False)])
+def test_terminal_installer_waits_for_the_game_and_never_passes_on_timeout_alone(
+        repo, checkout, key, tmp_path, started, code, passes, monkeypatch):
+    runner, runs, script = handover_scene(repo, checkout, key, tmp_path)
+    root = runner.work / "download-sh/RabbitLands"
+    leases = runner.work / "home/.local/share/godot/app_userdata/Eloria/client-updates" / sha(str(root).encode())[:24]
+    leases.mkdir(parents=True)
+    monkeypatch.setattr(ci.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "987\n"))
+
+    def terminal(command, log, *, timeout, on_poll=None, **options):
+        if "sh" not in command:
+            return runs(command, log, timeout=timeout, **options)
+        FakeRuns.__call__(runs, command, log, timeout=timeout)
+        on_poll()  # descriptor exists but the game hasn't started
+        (leases / "running-987.json").write_text('{"pid": 123}')
+        on_poll()
+        assert not any("pkill" in row for row in runs.commands)
+        if started:
+            (leases / "running-987.json").write_text('{"pid": 987}')
+            on_poll()
+            assert "pkill" in runs.commands[-1]
+        return code, ""
+    runner.run = terminal
+    if passes:
+        receipt = runner.run_all(installer=script, suite="installer")
+        assert receipt["steps"][-1]["game_started"] is True
+    else:
+        with pytest.raises(ci.CiError, match="download-sh-run"):
+            runner.run_all(installer=script, suite="installer")
+    assert sum("pkill" in command for command in runs.commands) == 1
+
+
+def test_parallel_e2e_combines_only_matching_complete_receipts(repo, checkout, key, tmp_path, monkeypatch):
+    import actions_release
+    import finalize_runner_release as final
+    runner, runs, script = handover_scene(repo, checkout, key, tmp_path)
+    updater = runner.run_all(installer=script, suite="updater")
+    assert not any("sh" in row for row in runs.commands)
+    other = ci.E2E(platform="linux", envelope=runner.envelope, exec_dir=runner.exec_dir, work=tmp_path / "separate",
+                   public_pem=key.public, run=runs, user=runner.user, alive=runs.alive,
+                   sleep=lambda _: None, display_server=runner.display_server)
+    installer = other.run_all(installer=script, suite="installer")
+    assert [row["step"] for row in installer["steps"]] == ["updater-row", "download-sh-content", "download-sh-run"]
+    monkeypatch.setattr(ci, "REPO", checkout)
+    monkeypatch.setattr(actions_release, "dispatch_commit", lambda workflow: repo.commit)
+    monkeypatch.setattr(actions_release, "sign_record", lambda *a: {"linux": {
+        "manifest": runner.envelope.name, "sha256": sha(runner.envelope.read_bytes())}})
+
+    def merge(first, second):
+        for name, data in (("updater", first), ("installer", second)):
+            ci._write(tmp_path / name / "e2e.json", ci._json_bytes(data))
+        return ci.merge_e2e("linux", runner.envelope.parent, tmp_path / "updater", tmp_path / "installer",
+                            tmp_path / "merged")
+
+    assert merge(updater, installer)["steps"] == 13
+    rows = json.loads((tmp_path / "merged/e2e.json").read_text())["steps"]
+    assert tuple(row["step"] for row in rows) == (*final.E2E_STEPS, *final.E2E_PLATFORM_STEPS["linux"])
+    for invalid in (updater, dict(installer, manifest_sha256="0" * 64), dict(installer, commit="0" * 40),
+                    dict(installer, steps=installer["steps"][:-1]),
+                    dict(installer, steps=[dict(r, ok=False) for r in installer["steps"]])):
+        with pytest.raises(ci.CiError, match="receipt"):
+            merge(updater, invalid)
+    installer["steps"][-1]["ok"] = False
+    with pytest.raises(ValueError, match="did not pass"):
+        merge(updater, installer)
+    assert json.loads((tmp_path / "merged/e2e.json").read_text())["steps"] == rows
+
+
+@pytest.mark.parametrize("disk_available", [True, False])
+def test_parallel_windows_receipts_preserve_setup_and_its_disk_exception(
+        repo, checkout, key, tmp_path, monkeypatch, disk_available):
+    import actions_release
+    import finalize_runner_release as final
+    runner, runs, release = e2e_scene(repo, checkout, key, tmp_path, "windows")
+    setup = ci._write(tmp_path / "setup.exe", b"fixture setup")
+    updater = runner.run_all(installer=setup, suite="updater")
+    assert not any("/VERYSILENT" in command for command in runs.commands)
+    other = ci.E2E(platform="windows", envelope=runner.envelope, exec_dir=runner.exec_dir,
+                   work=tmp_path / "separate", public_pem=key.public, run=runs)
+    disk = shutil.disk_usage(tmp_path)._replace(free=10**12 if disk_available else 0)
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: disk)
+    installer = other.run_all(installer=setup, suite="installer")
+    assert (other.work / "setup-install" / ci.DESCRIPTOR).is_file() == disk_available
+    assert not other.root.exists()
+    assert [row["step"] for row in installer["steps"]] == ["updater-row", "setup-exe"]
+    monkeypatch.setattr(ci, "REPO", checkout)
+    monkeypatch.setattr(actions_release, "dispatch_commit", lambda workflow: repo.commit)
+    monkeypatch.setattr(actions_release, "sign_record", lambda *a: {"windows": {
+        "manifest": runner.envelope.name, "sha256": sha(runner.envelope.read_bytes())}})
+    ci._write(tmp_path / "updater/e2e.json", ci._json_bytes(dict(updater, seconds=12)))
+    ci._write(tmp_path / "installer/e2e.json", ci._json_bytes(dict(installer, seconds=9)))
+    output = tmp_path / "merged"
+    result = ci.merge_e2e("windows", runner.envelope.parent, tmp_path / "updater", tmp_path / "installer", output)
+    assert result == final.check_e2e(output, release)
+    assert result["seconds"] == 12 and result["setup_exe"] == ("passed" if disk_available else "skipped-disk")
+    assert json.loads((output / "e2e.json").read_bytes())["suite_seconds"] == {"updater": 12, "installer": 9}
 
 
 def test_e2e_linux_stops_the_session_when_a_step_fails(repo, checkout, key, tmp_path):
@@ -1393,6 +1555,42 @@ def test_virtual_display_reports_its_number_and_stops(tmp_path):
     display.stop()
     assert process.poll() is not None and display.process is None
     display.stop()
+
+
+def test_logged_run_observes_a_live_child_before_it_exits(tmp_path, monkeypatch):
+    monkeypatch.setattr(ci, "LAUNCH_POLL_SECONDS", 0.02)
+    ready, close = tmp_path / "ready", tmp_path / "close"
+    program = ("from pathlib import Path\nimport sys, time\nPath(sys.argv[1]).touch()\n"
+               "while not Path(sys.argv[2]).exists(): time.sleep(0.01)\nprint('stopped')")
+
+    def observe():
+        if ready.exists():
+            close.touch()
+
+    code, log = ci.run_logged([sys.executable, "-c", program, ready, close], tmp_path / "log", timeout=10,
+                              on_poll=observe)
+    assert code == 0 and log.strip() == "stopped"
+
+
+def test_logged_run_reaps_the_child_if_launch_detection_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(ci, "LAUNCH_POLL_SECONDS", 0.02)
+    created = []
+    spawn = subprocess.Popen
+
+    def track(*args, **kwargs):
+        created.append(spawn(*args, **kwargs))
+        return created[-1]
+
+    def refuse():
+        raise ci.CiError("observer")
+
+    monkeypatch.setattr(ci.subprocess, "Popen", track)
+    command = [sys.executable, "-c", "import time; time.sleep(10)"]
+    with pytest.raises(ci.CiError, match="observer"):
+        ci.run_logged(command, tmp_path / "log", timeout=5, on_poll=refuse)
+    assert created[0].returncode is not None
+    assert ci.run_logged(command, tmp_path / "log", timeout=0.1)[0] == 124
+    assert created[1].returncode is not None
 
 
 def test_virtual_display_stop_tolerates_a_server_it_may_not_signal():
@@ -1734,6 +1932,199 @@ def test_a_dry_run_builds_and_packs_but_sends_nothing_and_cannot_be_signed(repo,
     assert error.value.code == "ci-content"
 
 
+def dry_api(monkeypatch, commit, files):
+    """The cache contains no trusted metadata, only a pointer to this GitHub run."""
+    import actions_release
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/develop")
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        for name, value in files.items():
+            archive.writestr(name, value)
+    blob = data.getvalue()
+    source = {"full_name": r2.REPOSITORY}
+    run = {"id": 42, "run_attempt": 1, "path": actions_release.R2_WORKFLOW, "event": "workflow_dispatch",
+           "status": "completed", "conclusion": "success", "head_sha": commit, "head_branch": "develop",
+           "head_repository": source, "repository": source}
+    item = {"name": "content-linux", "id": 7, "size_in_bytes": len(blob), "digest": "sha256:" + sha(blob),
+            "expired": False, "workflow_run": {"id": 42, "head_sha": commit}}
+
+    def api(path):
+        return {"runs/42": ci._json_bytes(run), "artifacts/7/zip": blob,
+                "runs/42/artifacts?name=content-linux": ci._json_bytes({"total_count": 1, "artifacts": [item]})}[path]
+    monkeypatch.setattr(ci.dry, "_api", api)
+    return run, item
+
+
+def test_dry_run_provenance_checks_run_attempt_repository_branch_and_artifact(tmp_path, monkeypatch):
+    import actions_release
+    folder = tmp_path / "cache"
+    ci._write(folder / ci.dry.MARKER, b'{"run":42,"attempt":1}')
+    record = {"schema": 1, "dry_run": True, "uploaded": False, "source": "ci", "platform": "linux",
+              "commit": fx.COMMIT, "set_bytes": 2, "set_sha256": sha(b"{}")}
+    files = {"set.json": b"{}", "summary.md": b"dry", "verified.json": ci._json_bytes(record)}
+    run, item = dry_api(monkeypatch, fx.COMMIT, files)
+
+    def read():
+        return ci.dry.read_artifact(folder, fx.COMMIT, actions_release.R2_WORKFLOW)
+
+    assert read() == (b"{}", record, 42)
+    for target, changes in (
+            (run, {"id": 33, "run_attempt": 2, "path": "other.yml", "head_branch": "master",
+                   "event": "pull_request", "head_sha": fx.PARENT, "status": "waiting", "conclusion": "failure",
+                   "repository": None, "head_repository": {"full_name": "fork/client"}}),
+            (item, {"expired": True, "name": "exec-linux", "size_in_bytes": 12, "digest": "sha256:" + "0" * 64,
+                    "workflow_run": {"id": 3, "head_sha": fx.COMMIT}})):
+        for field, bad in changes.items():
+            with monkeypatch.context() as m:
+                m.setitem(target, field, bad)
+                with pytest.raises(ValueError):
+                    read()
+    for changed in ({"set.json": b"[]"}, {"../unexpected": b"no"},
+                    {"verified.json": ci._json_bytes(dict(record, dry_run=False, uploaded=True))}):
+        dry_api(monkeypatch, fx.COMMIT, {**files, **changed})
+        with pytest.raises(ValueError):
+            read()
+
+
+def test_dry_run_caps_the_delta_and_frees_only_the_runner_copy(tmp_path, monkeypatch):
+    import shared_release_assets as shared
+    cache = tmp_path / "rabbitlands-content-cache"
+    delta = cache / "qualified-linux"
+    digest = sha(b"test")
+    name = shared.name(digest)
+    source = ci._write(tmp_path / "parts" / name, b"test")
+    rows = [{"size": 4, "parts": [{"sha256": digest}]}]
+    monkeypatch.setenv("GITHUB_RUN_ID", "42")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setattr(ci.dry, "MAX_DELTA", 3)
+    assert not ci.dry.retain(delta, source.parent, rows) and not delta.exists()
+    monkeypatch.setattr(ci.dry, "MAX_DELTA", 4)
+    assert ci.dry.retain(delta, source.parent, rows)
+    unrelated = ci._write(delta / "unrelated", b"leave alone")
+    ci.dry.discard_restored_parts(cache, tmp_path / "another-runner")
+    assert (delta / name).is_file()
+    ci.dry.discard_restored_parts(cache, tmp_path)
+    assert list(delta.iterdir()) == [unrelated] and source.read_bytes() == b"test"
+
+
+def test_dry_run_api_outage_falls_back_to_the_full_build_in_the_same_job(
+        repo, ci_checkout, key, tmp_path, codeload, monkeypatch):
+    import shared_release_assets as shared
+    cache = tmp_path / "rabbitlands-content-cache"
+    delta = cache / "qualified-linux"
+    ci._write(delta / ci.dry.MARKER, b'{"run":42,"attempt":1}')
+    leftover = ci._write(delta / shared.name(sha(b"leftover")), b"leftover")
+    leg = content_leg(repo, ci_checkout, key, tmp_path, "linux", cache=cache)
+
+    def unavailable(path):
+        assert path == "runs/42"
+        raise subprocess.TimeoutExpired("gh", 90)
+
+    monkeypatch.setattr(ci.dry, "_api", unavailable)
+    assert leg.reuse() is None and not leg.out.exists() and not leg.calls
+    # build-content is invoked with the very same work, output and cache paths.
+    record = leg.run()
+    assert not leftover.exists() and not (delta / ci.dry.MARKER).exists()
+    assert record["uploaded"] is True and "dry_run_id" not in record
+    assert leg.calls == ["tools", "graphics", "native", "package", "sink"]
+    assert codeload == [CODELOAD + repo.commit]
+
+
+def test_linux_dry_run_rechecks_the_delta_and_pool_before_signing(repo, ci_checkout, key, tmp_path,
+                                                                  codeload, monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "42")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    outputs = tmp_path / "outputs"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(outputs))
+    # Produce a previous inventory with some identical packages.
+    identity = identity_of(repo, "linux", key, tmp_path / "old-id")
+    previous, old_parts = make_set(make_stage(tmp_path / "old", "linux", identity), "linux", identity,
+                                   key.public, tmp_path / "old-parts", source="ci")
+    previous["packages"] = [p for p in previous["packages"] if p["id"] not in r2.REQUIRED_PACKAGES]
+    dry = content_leg(repo, ci_checkout, key, tmp_path / "dry", "linux", dry_run=True, published=previous)
+    evidence = dry.run()
+    assert evidence["uploaded"] is False and "sink" not in dry.calls
+    assert "retained=true" in outputs.read_text()
+    files = {p.name: p.read_bytes() for p in dry.out.iterdir()}
+    run, _ = dry_api(monkeypatch, repo.commit, files)
+    packages = json.loads(files["set.json"])["packages"]
+    delta = dry.cache / "qualified-linux"
+    assert {p.name for p in delta.iterdir()} == ci.dry.part_names(
+        ci.dry.changed_packages({"packages": packages}, previous)) | {ci.dry.MARKER}
+    assert len(list(delta.glob("*.part"))) < evidence["pool"]["parts"]
+
+    def release(name):
+        leg = content_leg(repo, ci_checkout, key, tmp_path / name, "linux", cache=dry.cache, published=previous)
+        leg.http.objects.update(old_parts)
+
+        def reuse(rows):
+            assert all(r["url"] in old_parts and sha(old_parts[r["url"]]) == r["sha256"] for r in rows)
+            leg.pool_sink.reused_bytes = sum(row["size"] for row in rows)
+            return True
+        leg.pool_sink.reuse = reuse
+        return leg
+
+    # Poison the cache without changing its size. No upload can be attempted.
+    path = next(delta.glob("*.part"))
+    good = path.read_bytes()
+    path.write_bytes(bytes([good[0] ^ 1]) + good[1:])
+    invalid = release("damaged")
+    assert invalid.reuse() is None and invalid.calls == [] and not invalid.out.exists()
+    path.write_bytes(good)
+    missing = release("missing")
+    missing.pool_sink.reuse = lambda rows: False
+    assert missing.reuse() is None and not missing.pool_sink.accepted and not missing.out.exists()
+
+    def conflicting_digest(rows):
+        raise ValueError("A completed shared download conflicts with its signed checksum.")
+
+    conflict = release("conflict")
+    conflict.pool_sink.reuse = conflicting_digest
+    with pytest.raises(ValueError, match="conflicts"):
+        conflict.reuse()
+    assert not conflict.pool_sink.accepted and not conflict.out.exists()
+    with monkeypatch.context() as m:
+        m.setitem(run, "conclusion", "failure")
+        invalid = release("failed")
+        assert invalid.reuse() is None and not invalid.calls
+    with monkeypatch.context() as m:
+        changed = json.loads(files["set.json"])
+        changed["qualification"]["smoke"] = ["legacy"]
+        data = r2.canonical_bytes(changed)
+        proof = dict(evidence, set_bytes=len(data), set_sha256=sha(data))
+        dry_api(m, repo.commit, {**files, "set.json": data, "verified.json": ci._json_bytes(proof)})
+        invalid = release("incomplete-qualification")
+        assert invalid.reuse() is None and not invalid.calls
+    real = release("real")
+    result = real.reuse()
+    assert real.calls == ["sink"] and codeload == [CODELOAD + repo.commit]
+    assert result["dry_run_id"] == 42 and result["uploaded"] is True and result["dry_run"] is False
+    assert result["set_sha256"] == sha(files["set.json"]) and (real.out / "set.json").read_bytes() == files["set.json"]
+    assert result["pool"]["reused_bytes"] and result["pool"]["uploaded_bytes"]
+    assert result["pool"]["bytes"] == result["pool"]["reused_bytes"] + result["pool"]["uploaded_bytes"]
+    assert len([url for method, url in real.http.calls if method == "HEAD"]) == evidence["pool"]["parts"]
+    assert ci._check_ci_content(real.out, platform="linux", commit=repo.commit,
+                                set_sha256=result["set_sha256"]) == result
+    assert {"client", "release-descriptor"} <= {p["id"] for p in result["verified_packages"]}
+    # The normal executable job still supplies its own fresh engine and runtime.
+    godot, template = tmp_path / "godot-linux", tmp_path / "template-linux"
+    godot.write_bytes(b"editor")
+    template.write_bytes(b"template")
+    binaries = tmp_path / "exec-linux"
+    ci.executables(platform="linux", commit=repo.commit, repo=ci_checkout, godot=godot, template=template,
+                   content_dir=real.out, out=binaries, work=tmp_path / "exec-work",
+                   run_godot=fake_godot([]), native_builder=fake_native(ci_checkout, "linux"),
+                   engine_exporter=fake_engine, http=None, previous=None)
+    signed = ci.sign(commit=repo.commit, repo=ci_checkout, key_pem=key.private, out=tmp_path / "envelopes",
+                     inputs={"linux": {"source": "ci", "content": real.out, "exec": binaries}}, sequence=SEQUENCE)
+    _, release_data = rm.verify((tmp_path / "envelopes" / signed["linux"]["manifest"]).read_bytes(), key.public)
+    assert release_data["content"]["set"]["sha256"] == sha(files["set.json"])
+    with pytest.raises(ci.CiError, match="arguments"):
+        content_leg(repo, ci_checkout, key, tmp_path / "bad", "linux", dry_run=True).reuse()
+    with pytest.raises(ci.CiError, match="arguments"):
+        content_leg(repo, ci_checkout, key, tmp_path / "win", "windows").reuse()
+
+
 def test_sign_takes_a_ci_set_only_as_build_content_left_it(repo, checkout, key, tmp_path):
     identity = identity_of(repo, "windows", key, tmp_path)
     stage = make_stage(tmp_path / "local-ci", "windows", identity)
@@ -2012,10 +2403,13 @@ def test_cli_refusals_exit_2_and_print_no_key(tmp_path, monkeypatch, capsys, key
     output = capsys.readouterr()
     assert code == 2 and "PRIVATE" not in output.out + output.err and ci.SIGNING_SECRET not in os.environ
     assert ci.main(["artifact-digest", "--dir", str(tmp_path), "--expect", "0" * 64]) == 2
+    assert ci.main(["artifact-digest", "--dir", str(tmp_path), "--expect", ""]) == 2
+    assert ci.main(["artifact-digest", "--dir", str(tmp_path)]) == 0
 
 
 def test_source_is_ascii_without_machine_paths_or_r2_writes():
-    text = (TOOLS / "desktop_release_ci.py").read_bytes().decode("ascii")
+    text = "".join((TOOLS / name).read_bytes().decode("ascii")
+                   for name in ("desktop_release_ci.py", "desktop_dry_run.py"))
     for needle in ("C:/", "C:\\", "/Users/", "scratchpad", "AppData/Local/Temp", "put_object", "delete_object",
                    "boto3", "load_r2_config", "r2-upload"):
         assert needle not in text, needle

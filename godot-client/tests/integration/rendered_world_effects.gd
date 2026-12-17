@@ -16,6 +16,7 @@ func _init() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	OS.set_environment("ELORIA_NO_MAP_CACHE", "1")
 	_artifacts = OS.get_environment("ELORIA_ARTIFACT_DIR")
 	if _artifacts.is_empty():
 		_artifacts = ProjectSettings.globalize_path("res://test-artifacts/phase2")
@@ -45,18 +46,36 @@ func _run() -> void:
 	sun.rotation_degrees = Vector3(-52.0, 38.0, 0.0)
 	stage.add_child(sun)
 
-	# Two players, four tiles apart, from the server's own actor builder.
+	# The crowd gate may defer an unselected remote body. Give both actors
+	# priority while the live client builds their rigs.
+	app_state.set("local_actor_id", 91)
+	app_state.set("selected_actor_id", 77)
+	# Two players four tiles apart. The scale field after each name is
+	# 0x8000 (life size). The old 0x4000 hid both bodies under the labels.
 	app_state.call("_on_packet", 51, _hex(
 		"5b00020004000000000001000001020304050b001e14071400120001416c696365"
-		+ "000040ff0600"))
+		+ "000080ff0600"))
 	app_state.call("_on_packet", 51, _hex(
 		"4d00060004000000000001000001020304050b001e1407140012000142657373"
-		+ "000040ff0600"))
-	for _settle: int in range(6):
-		await process_frame
+		+ "000080ff0600"))
 	main.call("_sync_world")
-	for _settle: int in range(6):
+	var deadline := Time.get_ticks_msec() + 30000
+	while not _actors_ready(main) and Time.get_ticks_msec() < deadline:
 		await process_frame
+		main.call("_sync_world", app_state.call("take_changed_actors"))
+	if not _expect(_actors_ready(main), "both player rigs are ready before the first effect"):
+		main.queue_free()
+		await process_frame
+		quit(_failures)
+		return
+	for id in [91, 77]:
+		_expect(is_equal_approx((main.get("actor_nodes")[id] as ReplicatedActor3D).server_scale, 1.0),
+			"the full-size player is framed")
+	app_state.set("selected_actor_id", -1)
+	var rig := main.get("camera_rig") as IsometricCameraController
+	rig.pitch_degrees = -23.0
+	rig.distance = 9.0
+	rig.follow_offset = Vector3(2.0, -0.25, 0.0)
 
 	var camera: Camera3D = main.get_node(
 		"GameView/ViewportContainer/Viewport/WorldRoot/CameraRig/Camera") as Camera3D
@@ -134,12 +153,22 @@ func _run() -> void:
 		arrow.set_process(false)
 	for _settle: int in range(3):
 		await process_frame
-	_expect(arrow != null and arrow.get_node_or_null("Shaft") != null,
-		"the arrow is in flight between the two actors")
+	if not _expect(arrow != null, "a shot is in flight between the two actors"):
+		main.queue_free()
+		await process_frame
+		quit(_failures)
+		return
 	# A quarter-second flight is over in a handful of headless frames. The
 	# capture advances it to its midpoint so the frame shows the arrow
 	# between the two actors rather than at the moment it left the bow.
 	arrow._process(arrow.flight_seconds * 0.5)
+	# The old equipment model is retired. Check the live visual at the
+	# midpoint of the actual path, independent of that optional asset.
+	var streak := arrow.get_node("Trail") as MeshInstance3D
+	_expect(streak.is_visible_in_tree() and streak.mesh.get_surface_count() == 1
+		and streak.get_aabb().size.length() > 0.25
+		and arrow.global_position.is_equal_approx(arrow.point_at(0.5)),
+		"the streak follows the shot to the midpoint")
 	await process_frame
 	await _capture("world-effect-missile.png",
 		"the arrow the server loosed, between the two actors it named")
@@ -174,6 +203,13 @@ func _run() -> void:
 	print("rendered world effects: ",
 		"PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(_failures)
+
+func _actors_ready(main: Node) -> bool:
+	for id in [91, 77]:
+		var actor := (main.get("actor_nodes") as Dictionary).get(id) as ReplicatedActor3D
+		if not is_instance_valid(actor) or actor.combat_presentation == null:
+			return false
+	return true
 
 func _hex(value: String) -> PackedByteArray:
 	var bytes := PackedByteArray()

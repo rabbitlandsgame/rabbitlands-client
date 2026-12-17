@@ -1,16 +1,24 @@
 extends VBoxContainer
 ## A local demonstration of the catalog's production effect, in its own world.
-## No actors, packets or gameplay state are created or changed by this view.
+## The thumbnail uses simple markers. The expanded view borrows the technique
+## book's offline pair. Neither sends packets or changes gameplay actors.
+signal selection_changed
+
+const PreviewRigs = preload("res://src/ui/action_preview_rigs.gd")
+const PreviewStage := preload("res://src/ui/action_preview_stage.gd")
 const LOOP_SECONDS := 2.1
 
 var viewport: SubViewport
-var stage: Node3D
+var stage: PreviewStage
 var effects: Node3D
 var power_level := 1
 var definition: Dictionary = {}
 var clock := 0.0
 var _camera: Camera3D
 var _figures: Node3D
+var _performers: Node3D
+var rigs: PreviewRigs
+var _expanded := false
 var _caption: Label
 var _empty: Label
 var _view: SubViewportContainer
@@ -47,12 +55,20 @@ func set_spell(spell: Dictionary, power: int) -> void:
 		return
 	definition = spell.duplicate(true)
 	power_level = tier
+	selection_changed.emit()
 	_empty.visible = definition.is_empty()
 	_view.visible = not definition.is_empty()
 	_caption.text = "Effect preview" if definition.is_empty() else "%s · Power %d" % [
 		str(definition.get("scope", "self")).capitalize(), power_level]
 	if int(definition.get("max_power", 10)) == 1: _caption.text = "Choose destination"
 	_update_visibility()
+
+# The pane calls this during the transfer, before the view becomes visible.
+func set_expanded(value: bool) -> void:
+	_expanded = value and rigs != null
+	if not _expanded and _performers != null:
+		_performers.hide()
+		_performers.process_mode = Node.PROCESS_MODE_DISABLED
 
 func _update_visibility() -> void:
 	var active := is_visible_in_tree() and not definition.is_empty()
@@ -69,38 +85,16 @@ func _update_visibility() -> void:
 		replay()
 
 func _build_stage() -> void:
-	viewport = SubViewport.new()
-	viewport.name = "PreviewWorld"
-	viewport.own_world_3d = true
-	viewport.handle_input_locally = false
-	viewport.gui_disable_input = true
-	viewport.msaa_3d = Viewport.MSAA_2X
-	_view.add_child(viewport)
-	stage = Node3D.new()
-	viewport.add_child(stage)
-	var environment := WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("111c29")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("b2c8df")
-	environment.environment.ambient_light_energy = 0.8
-	stage.add_child(environment)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-45, -25, 0)
-	stage.add_child(light)
-	_camera = Camera3D.new()
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	stage.add_child(_camera)
-	_camera.position = Vector3(0, 5.8, 9)
-	_camera.look_at(Vector3(0, 0.6, 0))
-	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = Vector2(24, 18)
-	_add_mesh(stage, floor_mesh, Vector3(0, -0.035, 0), Color("1d2c3b"))
+	stage = PreviewStage.new()
+	viewport = stage.setup(_view, "PreviewWorld")
+	_camera = stage.camera
+	_view.resized.connect(_fit_cast)
 	_figures = Node3D.new()
 	_figures.name = "PreviewFigures"
 	stage.add_child(_figures)
+	_performers = Node3D.new()
+	_performers.name = "PreviewActors"
+	stage.add_child(_performers)
 	effects = Node3D.new()
 	effects.name = "PreviewEffects"
 	stage.add_child(effects)
@@ -109,6 +103,15 @@ func _arrange_stage() -> void:
 	for child in _figures.get_children():
 		child.free()
 	var scope := str(definition.get("scope", "self"))
+	if _expanded:
+		rigs.attach(_performers)
+		_performers.show()
+		_performers.process_mode = Node.PROCESS_MODE_INHERIT
+		rigs.source.apply_equipment_visuals({})
+		_fit_cast()
+		return
+	stage.place_shadows()
+	stage.aim(Vector3(0, 5.8, 9), Vector3(0, 0.6, 0))
 	_camera.size = maxf(6.8, 4.8 + SpellPresentation.power_radius(power_level) * 2.0)
 	if scope == "target":
 		_add_figure(Vector3(-1.7, 0, 0), Color("93bbd1"))
@@ -167,7 +170,9 @@ func replay() -> void:
 	var visual := int(definition.get("visual", -1))
 	if visual < 0:
 		return
-	if scope == "target":
+	if _expanded:
+		_cast(visual, scope)
+	elif scope == "target":
 		_add_effect(visual, Vector3(-1.7, 0, 0), Vector3(1.7, 0, 0))
 	elif scope == "burst":
 		var effect := _add_effect(visual, Vector3(1.5, 0, 0))
@@ -178,6 +183,61 @@ func replay() -> void:
 	else:
 		_add_effect(visual, Vector3.ZERO)
 
+func _fit_cast() -> void:
+	if not _expanded or _camera == null or not is_visible_in_tree(): return
+	var scope := str(definition.get("scope", "self"))
+	var radius := SpellPresentation.power_radius(power_level)
+	var width := 2.0 + 2.2 * radius
+	if scope == "target": width = 5.2 + 2.0 * radius
+	if scope == "burst": width = 9.0
+	if scope == "allies": width = 3.8 + 2.0 * radius
+	_camera.size = maxf(width, 3.1 * _view.size.x / maxf(1.0, _view.size.y))
+	stage.aim(Vector3(0.65, 3.4, 7), Vector3(0, 0.85, 0))
+
+func _cast(visual: int, scope: String) -> void:
+	var caster := rigs.source
+	var receiver := rigs.target
+	var paired := scope in ["target", "burst", "allies"]
+	receiver.visible = paired
+	var spread := 1.45 if scope == "allies" else 2.1
+	caster.position = Vector3.LEFT * spread if paired else Vector3.ZERO
+	receiver.position = Vector3.RIGHT * spread
+	if scope == "burst":
+		caster.position.x = -2.9
+		receiver.position.x = 1.25
+	for actor in [caster, receiver]:
+		actor.server_target = actor.position
+		actor.rotation.y = actor.desired_facing_yaw()
+	# A three-quarter view separates both boots and the two wrist paths.
+	if not paired: caster.rotation.y = -2.08
+	if scope == "allies":
+		caster.rotation.y = -2.6
+		receiver.rotation.y = 2.6
+	stage.place_shadows(caster, receiver)
+	var action := SpellPresentation.action_for_effect(visual)
+	caster.set_spell_variant(visual)
+	caster.play_action(action if not action.is_empty() else &"idle", true)
+	rigs.reset_target()
+	for actor in [caster, receiver]:
+		actor.animation_player.advance(0.0)
+		actor._advance_facing_offset(1.0)
+		actor.set_physics_process(false)
+	if scope in ["target", "burst"]:
+		var exchange := _add_effect(visual, caster.global_position, receiver.global_position)
+		if scope == "burst": exchange.configure_area(2.5, scope)
+		exchange.bind_actors(caster, receiver)
+		if visual in WorldEffect3D.HARM_EFFECTS and exchange.flight != null:
+			# Drain starts at the opponent. Its arrival belongs to the caster.
+			var travel := 0.0 if visual in [10, 86] else float(exchange.flight.duration)
+			rigs.queue_reaction(exchange.release_delay + travel)
+	else:
+		var local := _add_effect(visual, caster.global_position)
+		local.bind_actors(caster, null)
+		local.configure_timing(SpellPresentation.release_marker(action), 0.0)
+		if scope == "allies":
+			var ally := _add_effect(visual, receiver.global_position)
+			ally.configure_timing(SpellPresentation.release_marker(action), 0.0)
+
 func _add_effect(visual: int, origin: Vector3, target: Variant = null) -> WorldEffect3D:
 	var effect := WorldEffect3D.new()
 	effects.add_child(effect)
@@ -186,5 +246,7 @@ func _add_effect(visual: int, origin: Vector3, target: Variant = null) -> WorldE
 
 func _process(delta: float) -> void:
 	clock += delta
+	if _expanded:
+		rigs.advance_reaction(clock)
 	if clock >= LOOP_SECONDS:
 		replay()

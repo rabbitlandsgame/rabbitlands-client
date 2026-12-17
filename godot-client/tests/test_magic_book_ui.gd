@@ -1,12 +1,6 @@
 extends SceneTree
 var failures := 0
 
-class CaptureNetwork extends EloriaNetworkClient:
-	var sent: PackedByteArray
-	func send_frame(frame: PackedByteArray, _sensitive := false) -> Error:
-		sent = frame
-		return OK
-
 func _init() -> void: call_deferred("run")
 func check(condition: bool, message: String) -> void:
 	if not condition:
@@ -15,18 +9,20 @@ func check(condition: bool, message: String) -> void:
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)
-	var capture := CaptureNetwork.new()
+	var capture = load("res://tests/fixtures/viewport_actions_network.gd").new()
 	capture.magic_pending = {"op":"cast", "id":6, "power":8}
 	capture.magic_scope = "target"
 	capture.touch_actor(44)
-	var request: Dictionary = JSON.parse_string(capture.sent.slice(3).get_string_from_utf8())
-	check(capture.sent[0] == 202 and request.target_id == 44 and request.power == 8, "actor selection preserves the chosen power")
+	check(capture.frames.size() == 1, "actor selection sends one request")
+	var request: Dictionary = JSON.parse_string(capture.frames.back().slice(3).get_string_from_utf8())
+	check(capture.frames.back()[0] == 202 and request.target_id == 44 and request.power == 8, "actor selection preserves the chosen power")
 	check(capture.magic_pending.is_empty(), "selection is consumed once")
 	capture.magic_pending = {"op":"cast", "id":20, "power":5}
 	capture.magic_scope = "burst"
 	capture.move_to(Vector2i(12, 14))
-	request = JSON.parse_string(capture.sent.slice(3).get_string_from_utf8())
-	check(capture.sent[0] == 202 and request.x == 12 and request.y == 14, "ground selection casts a Burst instead of moving")
+	check(capture.frames.size() == 2, "ground selection sends one more request")
+	request = JSON.parse_string(capture.frames.back().slice(3).get_string_from_utf8())
+	check(capture.frames.back()[0] == 202 and request.x == 12 and request.y == 14, "ground selection casts a Burst instead of moving")
 	capture.free()
 	var main := (load("res://src/app/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -59,6 +55,7 @@ func run() -> void:
 	selector.cancel()
 	var window: Control = main.get("spells_window")
 	window.call("toggle")
+	window.set_filter("all", false)
 	window.search.text = "ward"
 	window.scope_filter.select(3)
 	window.call("_filter_spells")

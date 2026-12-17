@@ -4,6 +4,7 @@ signal place_on_bar(key: String)
 signal used(key: String)
 signal close_requested
 const REFRESH_MSEC := 200
+const PreviewPane := preload("res://src/ui/action_preview_pane.gd")
 const UI := preload("res://src/ui/action_book_ui.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const Icons := preload("res://src/ui/technique_icons.gd")
@@ -41,6 +42,7 @@ var assign_button: Button
 var slot_picker: OptionButton
 var favorite_button: Button
 var preview
+var preview_pane: PreviewPane
 var selected_icon: TextureRect
 var loadout
 var request_sender: Callable
@@ -169,6 +171,7 @@ func tooltip_for(key: String) -> String:
 	return tip
 
 func set_filter(value: String, save := true) -> void:
+	if save: preview_pane.collapse()
 	_filter = value if value in _filter_buttons else "all"
 	for key in _filter_buttons: (_filter_buttons[key] as Button).set_pressed_no_signal(key == _filter)
 	if save: _save_preferences()
@@ -265,6 +268,7 @@ func _refresh_selected() -> void:
 		cooldown_label.text = ""
 		status_label.text = ""
 		selected_icon.texture = null
+		preview_pane.set_available(false)
 		preview.set_technique({})
 		use_button.disabled = true
 		assign_button.disabled = true
@@ -273,6 +277,8 @@ func _refresh_selected() -> void:
 	var row: Dictionary = rows[selected_key]
 	name_label.text = str(row.get("name", selected_key))
 	selected_icon.texture = Icons.icon_for(selected_key)
+	preview_pane.set_available(Preview.Presentation.PROFILES.has(selected_key))
+	if preview.row.get("key") != selected_key: preview_pane.resume()
 	preview.set_technique(row)
 	description_label.text = str(row.get("description", ""))
 	description_label.tooltip_text = description_label.text
@@ -439,6 +445,7 @@ func set_compact(value: bool) -> void:
 func set_short(value: bool) -> void:
 	_short = value
 	if _hero == null: return
+	hint_label.visible = not value
 	_hero.visible = not value
 	description_label.visible = not value
 	numbers_label.visible = not value
@@ -543,6 +550,8 @@ func _build() -> void:
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hero.add_child(preview)
 	preview.custom_minimum_size = Vector2(120, 92)
+	preview_pane = PreviewPane.new()
+	preview_pane.setup(browser, preview, header, search)
 	description_label = UI.label("", 13, true)
 	description_label.max_lines_visible = 3
 	info.add_child(description_label)

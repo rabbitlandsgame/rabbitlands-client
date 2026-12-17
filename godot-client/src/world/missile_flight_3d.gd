@@ -1,7 +1,7 @@
 class_name MissileFlight3D
 extends Node3D
-## Cosmetic flight over the authoritative shot. Same broadhead/fletching asset
-## as the nocked arrow, launched from the fingers, tangent to a shallow arc.
+## Cosmetic flight over the authoritative shot. A tapered streak follows
+## the actual arc and stays legible when the optional prop art is absent.
 const FLIGHT_SECONDS := 0.25
 const ARROW_PATH := RangerBow3D.ARROW_PATH
 const ARROW_LENGTH := 0.84034
@@ -43,6 +43,8 @@ func _direction(progress: float) -> Vector3:
 ## The mesh origin is the nock. Start it at the fingers and finish with
 ## the point at the target. The flight clock and reported landing stay fixed.
 func _tail_at(progress: float) -> Vector3:
+	if _arrow == null:
+		return point_at(progress)
 	return point_at(progress) - _direction(progress) * (progress * ARROW_LENGTH)
 
 func _update_visual(progress: float) -> void:
@@ -54,12 +56,24 @@ func _update_visual(progress: float) -> void:
 	_trail.clear_surfaces()
 	_trail.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _trail_material)
 	var tail_fraction := minf(progress, 0.055 / flight_seconds)
-	var previous := to_local(_tail_at(progress - tail_fraction))
-	for i: int in 8:
-		var b := float(i+1) / 8.0
-		var next := to_local(_tail_at(progress - tail_fraction * (1.0 - b)))
-		CombatEffectMesh.line(_trail, previous, next, 0.022*b, Color(0.88, 0.79, 0.51, b*0.42))
-		previous = next
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var normal := camera.global_basis.z if camera != null else Vector3.UP
+	var last := to_local(_tail_at(progress - tail_fraction))
+	var previous_side := Vector3.ZERO
+	var previous_ink := Color.TRANSPARENT
+	for i in range(1, 9):
+		var t := float(i) / 8.0
+		var point := to_local(_tail_at(progress - tail_fraction * (1.0 - t)))
+		var side := (point - last).cross(normal).normalized() * 0.052 * t
+		var ink := Color(1.0, 0.64 + 0.25 * t, 0.23 + 0.44 * t, 0.65 * t * t)
+		CombatEffectMesh.ribbon(_trail, last - previous_side, last, point - side, point, previous_ink, ink)
+		CombatEffectMesh.ribbon(_trail, last + previous_side, last, point + side, point, previous_ink, ink)
+		CombatEffectMesh.line(_trail, last, point, 0.022 * t, ink, normal)
+		previous_side = side
+		previous_ink = ink
+		last = point
+	if progress > 0.0:
+		CombatEffectMesh.spark(_trail, last, 0.063, Color(1.0, 0.92, 0.64, 0.84))
 	_trail.surface_end()
 
 func _process(delta: float) -> void:

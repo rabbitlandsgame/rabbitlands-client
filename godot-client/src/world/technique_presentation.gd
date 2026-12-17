@@ -4,7 +4,7 @@ extends RefCounted
 const PROFILES := {
 	"heavy_blow": ["dcb77c", "Technique_Heavy", "attack_primary", 0.34],
 	"measured_strike": ["d7edf1", "Technique_Precise", "attack_primary", 0.26],
-	"fighting_retreat": ["9bb9ce", "", "", 0.0],
+	"fighting_retreat": ["9bb9ce", "Technique_Retreat", "defend", 0.0],
 	"charge": ["e4c28a", "Technique_Charge_Strike", "attack_primary", 0.22],
 	"challenge": ["dd996e", "Technique_Challenge", "defend", 0.0],
 	"provoke": ["dd996e", "Technique_Challenge", "defend", 0.0],
@@ -25,7 +25,7 @@ const PROFILES := {
 	"aimed_shot": ["e5c882", "Combat_Bow_Release", "ranged_attack", 0.0],
 	"pinning_shot": ["a8c4c8", "Combat_Bow_Release", "ranged_attack", 0.0],
 	"volley": ["d3c493", "Combat_Bow_Release", "ranged_attack", 0.0],
-	"step_back": ["adbfc9", "", "", 0.0],
+	"step_back": ["adbfc9", "Technique_Step_Back", "defend", 0.0],
 	"mark_target": ["dfad85", "Combat_Bow_Release", "ranged_attack", 0.0],
 }
 const RANGED := ["aimed_shot", "pinning_shot", "volley", "mark_target"]
