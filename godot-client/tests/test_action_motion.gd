@@ -169,6 +169,16 @@ func _casts(caster: ReplicatedActor3D) -> void:
 		"channel holds its pose across the enter and exit seams")
 	expect(_difference(exit.back(), enter.front()) < 0.08, "channel lowers its hands only once")
 
+# Positive means the knee bends toward the toes. A hyperextended
+# starting pose can otherwise keep both feet planted and bend backwards.
+func _knee_bend(side: String) -> float:
+	var hip := _bone(StringName("thigh_" + side)).origin
+	var knee := _bone(StringName("calf_" + side)).origin
+	var foot := _bone(StringName("foot_" + side))
+	var line := (foot.origin - hip).normalized()
+	var forward := foot.basis.y.slide(line).normalized()
+	return (knee - hip).dot(forward)
+
 func _switch_stance(caster: ReplicatedActor3D) -> void:
 	for fighting in [false, true]:
 		caster._in_combat = fighting
@@ -190,6 +200,9 @@ func _switch_stance(caster: ReplicatedActor3D) -> void:
 				player.advance(1.0 / 120.0)
 				skeleton.force_update_all_bone_transforms()
 				worst = maxf(worst, _difference(support, _positions(FEET)))
+				if i == 36:
+					expect(minf(_knee_bend("l"), _knee_bend("r")) > 0.035,
+						"both knees flex forward in cast %d from %s" % [visual, idle])
 			expect(worst < 0.01 and caster.current_action == idle,
 				"cast %d recovers to %s without a foot swap (%.4f m)" % [visual, idle, worst])
 

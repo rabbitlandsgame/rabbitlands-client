@@ -212,7 +212,12 @@ static func _plant_legs(clip: Animation, rotations: Dictionary, rest: Dictionary
 			var goal := a + b - offset
 			if goal.is_zero_approx(): continue
 			var direction := goal.normalized()
-			var pole := a.slide((a + b).normalized()).slide(direction).normalized()
+			var pole := a.slide((a + b).normalized())
+			# Idle_Subtle leaves the knees less than 3 mm behind a
+			# straight leg. Use the toes to choose the bend direction.
+			if pole.length_squared() < 0.0001 and not offset.is_zero_approx():
+				pole = sole * Vector3.UP
+			pole = pole.slide(direction).normalized()
 			var along := (a.length_squared() - b.length_squared() + goal.length_squared()) / (2.0 * goal.length())
 			var knee := direction * along + pole * sqrt(maxf(0.0, a.length_squared() - along * along))
 			upper = (Quaternion(a.normalized(), knee.normalized()) * upper).normalized()

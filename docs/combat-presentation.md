@@ -224,7 +224,8 @@ godot --path godot-client --rendering-method gl_compatibility --script res://tes
 The combat test exercises all 16 creation rigs, transition recovery, interruption,
 full-draw arrow clearance, bow alignment after crossfades, nock attachment,
 command replay, spell-result and aim packets, and grounded projectile endpoints.
-The showcase capture writes `godot-client/test-artifacts/combat/combat-showcase.png`.
+The showcase capture writes `godot-client/test-artifacts/combat/combat-showcase.png`
+by default. Set `ELORIA_ARTIFACT_DIR` to select a different output directory.
 The existing world-effects integration exercises the production main scene and
 real reduced packet fixtures. CI runs the new headless combat test.
 
