@@ -412,7 +412,7 @@ SHEET_6 = _sheet(6, [
         layers=(Cuff(style="fold", flare=.022),
                 Wrap(top=.62, bottom=.98, turns=3.0, radius=.010),
                 Tassels(travel=.66, count=2)))),
-    ("travel_tassel", "Tasselled Roadboots", dict(
+    ("travel_tassel", "Tasseled Roadboots", dict(
         finish="leather", base=(126, 78, 52), accent=BRASS, shaft_top=MID,
         shaft_thickness=.012, sole="lug",
         layers=(Cuff(style="band"), Strap(travel=.72), Strap(travel=.88),

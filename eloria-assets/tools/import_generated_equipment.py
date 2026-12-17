@@ -285,11 +285,11 @@ NAMES = {
     "eloria_frontier_shirt": [
         "Homespun Shirt", "Redtrim Tunic", "Patched Workshirt", "Whipstitch Shirt",
         "Sashwrap Shirt", "Laced Field Tunic", "Tattered Blue Shirt",
-        "Woollen Tunic"],
+        "Woolen Tunic"],
     "humble_frontier_pants": [
         "Patched Trousers", "Work Trousers", "Ragged Trousers",
         "Redtrim Trousers", "Sashed Breeches", "Kneepad Trousers",
-        "Faded Trousers", "Woollen Breeches"],
+        "Faded Trousers", "Woolen Breeches"],
     "frontier_hat": [
         "Wool Cap", "Drover Hat", "Patched Sunhat", "Earflap Cap",
         "Linen Kerchief", "Felt Hat", "Field Hood", "Fur Cap"],
@@ -299,7 +299,7 @@ NAMES = {
 
     # --- Sunmane steppe ---
     "sunmane_steppe_shirt": [
-        "Tasselled Tunic", "Fringed Kaftan", "Rider Vest", "Bone Clasp Coat",
+        "Tasseled Tunic", "Fringed Kaftan", "Rider Vest", "Bone Clasp Coat",
         "Sundisc Cuirass", "Red Sash Wrap", "Riding Jacket", "Boneplate Coat"],
     "sunmane_steppe_legwear": [
         "Rider Breeches", "Wrapskirt Trousers", "Steppe Chaps",
@@ -309,7 +309,7 @@ NAMES = {
         "Riding Hat", "Steppe Headcloth", "Rider Helm", "Steppe Turban",
         "Sundisc Helm", "Sun Headband", "Scarf Hood", "Redplume Helm"],
     "sunmane_steppe_boots": [
-        "Tasselled Boots", "Steppe Wrap Boots", "Bronze Boots",
+        "Tasseled Boots", "Steppe Wrap Boots", "Bronze Boots",
         "Bonepeg Boots", "Sunplate Boots", "Sashed Boots", "Corded Boots",
         "Ivory Riding Boots"],
 }
