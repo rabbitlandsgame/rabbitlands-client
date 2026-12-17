@@ -62,12 +62,6 @@ func open(first_entry: bool = false) -> void:
 		"mouse_filter": preview.mouse_filter, "distance": _main.get("preview_distance"),
 		"yaw": _main.get("preview_yaw"), "pitch": _main.get("preview_pitch"),
 		"face": _main.get("creation_face_focus")}
-	_saved["stage_visibility"] = {}
-	for path: String in ["PreviewGround", "OldcraftStage"]:
-		var stage := _main.get_node("%PreviewRoot").get_node_or_null(path) as Node3D
-		if stage != null:
-			_saved.stage_visibility[stage] = stage.visible
-			stage.hide()
 	_main.get_node("%ClassRail").hide()
 	_main.get_node("%FormPanel").hide()
 	preview.z_index = 200
@@ -80,7 +74,7 @@ func open(first_entry: bool = false) -> void:
 		_main.get_node("CreationPanel/Columns").add_child(_spacer)
 	_spacer.show()
 	_main.set("preview_yaw", PI + 0.12)
-	_main.set("preview_pitch", 0.04)
+	_main.set("preview_pitch", 0.075)
 	_main.set("creation_face_focus", false)
 	picker.setup(_rows, _current_basis(), {"registry": _registry,
 		"equipment": _main.get("equipment_config")})
@@ -134,6 +128,8 @@ func _find(id: String) -> Dictionary:
 func _preview(id: String) -> void:
 	var row := _find(id)
 	if is_open() and not row.is_empty():
+		if is_instance_valid(_heading):
+			(_heading.get_child(1) as Label).text = str(row.label)
 		_main.call("_refresh_creation_preview", row.look)
 
 
@@ -154,24 +150,12 @@ func _use_basis(id: String) -> void:
 	_main.call("_populate_creation_sexes")
 	sex.select(sex.get_item_index(actor_type))
 	_main.call("_populate_creation_choices", true)
-	var appearance: Dictionary = row.look.appearance
-	var values := {"CreateSkin": int(appearance.get("skin", 0)),
-		"CreateHair": AppearanceVariants.hair_style(int(appearance.get("hair", 0))),
-		"CreateHairColor": AppearanceVariants.hair_color_index(int(appearance.get("hair", 0))),
-		"CreateEyes": int(appearance.get("eyes", 0)),
-		"CreateShirt": int(appearance.get("shirt", 0)),
-		"CreatePants": int(appearance.get("pants", 0)),
-		"CreateBoots": int(appearance.get("boots", 0))}
-	for name: String in values:
-		var option := _main.get_node("%" + name) as OptionButton
-		var index := option.get_item_index(int(values[name]))
-		if index >= 0:
-			option.select(index)
-	if actor_type in [0, 1]:
-		_main.get("portrait_form").set_values(appearance)
-		_main.get("creation_colours").set_values(appearance)
+	_main.call("_fill_creation_appearance", row.look.appearance)
+	var first := _first_entry
 	_basis_id = id
 	_restore_layout()
+	if first:
+		_main.call("_begin_creation_edits")
 	_main.call("_refresh_creation_preview", {}, true)
 	_button.grab_focus.call_deferred()
 
@@ -196,6 +180,8 @@ func _update_layout() -> void:
 	preview.size_flags_horizontal = Control.SIZE_FILL
 	if is_instance_valid(_heading):
 		_heading.visible = width >= 1100
+		_heading.position.x = 10
+		_heading.size.x = preview.custom_minimum_size.x
 	_main.call("_frame_preview_actor")
 
 
@@ -204,7 +190,7 @@ func _ensure_heading() -> void:
 		return
 	_heading = VBoxContainer.new()
 	_heading.z_index = 201
-	_heading.position = Vector2(28, 18)
+	_heading.position = Vector2(28, 14)
 	_heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_main.add_child(_heading)
 	var logo := TextureRect.new()
@@ -242,8 +228,6 @@ func _restore_layout() -> void:
 		_spacer.hide()
 	if is_instance_valid(_heading):
 		_heading.hide()
-	for node: Node3D in _saved.get("stage_visibility", {}):
-		if is_instance_valid(node):
-			node.visible = bool(_saved.stage_visibility[node])
 	_saved.clear()
+	_main.call("_fit_creation")
 	_first_entry = false

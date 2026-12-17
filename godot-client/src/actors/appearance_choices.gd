@@ -21,17 +21,17 @@ static func options(category: String, culture := "luminous", part := 0) -> Array
 			# slider saves Soft tan as its stop on golden tan's byte). A save
 			# that already has it keeps it (soft_tan_option). Other races offer
 			# 0 as their own Race default below.
-			names = ["Soft tan", "Pale beige", "Golden tan", "Warm brown", "Deep brown", "Ebony brown", "Frost blue", "Moss green", "Dusk violet", "Stone grey"]
+			names = ["Soft tan", "Pale beige", "Golden tan", "Warm brown", "Deep brown", "Ebony brown", "Frost blue", "Moss green", "Dusk violet", "Stone gray"]
 			order = [1, 2, 3, 4, 5, 9, 7, 6, 8]
 			for id: int in range(names.size()):
 				colors.append(AppearanceVariants.skin_color(id))
 		"eyes":
-			names = ["Sky blue", "Emerald green", "Chestnut brown", "Amber gold", "Violet purple", "Turquoise blue", "Brick red", "Silver grey", "Slate blue", "Amber orange", "Lime green", "Rose pink"]
+			names = ["Sky blue", "Emerald green", "Chestnut brown", "Amber gold", "Violet purple", "Turquoise blue", "Brick red", "Silver gray", "Slate blue", "Amber orange", "Lime green", "Rose pink"]
 			order = [7, 8, 2, 3, 9, 6, 10, 1, 5, 0, 4, 11]
 			for id: int in range(names.size()):
 				colors.append(AppearanceVariants.eye_color(id))
 		"hair_color":
-			names = ["Soft black", "Dark brown", "Chestnut brown", "Golden blond", "Copper red", "Silver grey", "Ivory white", "Steel blue", "Pine green", "Violet purple", "Rose pink", "Teal blue", "Sandy brown", "Charcoal grey", "Copper orange", "Auburn brown", "Pale pink", "Jade green", "Pale gold", "Midnight blue"]
+			names = ["Soft black", "Dark brown", "Chestnut brown", "Golden blond", "Copper red", "Silver gray", "Ivory white", "Steel blue", "Pine green", "Violet purple", "Rose pink", "Teal blue", "Sandy brown", "Charcoal gray", "Copper orange", "Auburn brown", "Pale pink", "Jade green", "Pale gold", "Midnight blue"]
 			order = [6, 5, 13, 0, 18, 3, 12, 2, 1, 14, 15, 4, 17, 8, 11, 7, 19, 9, 16, 10]
 			for id: int in range(names.size()):
 				colors.append(AppearanceVariants.hair_color(id))
@@ -98,15 +98,15 @@ static func wardrobe_names(culture: String, part: int) -> Array:
 	# Names describe the actual palette for each garment, independent of race.
 	var palettes := {
 		"luminous": ["Teal blue", "Slate blue", "Walnut brown", "Champagne gold"],
-		"votary": ["Steel blue", "Slate blue", "Blue grey", "Ice white"],
+		"votary": ["Steel blue", "Slate blue", "Blue gray", "Ice white"],
 		"glasswarden": ["Indigo purple", "Ink blue", "Walnut brown", "Antique gold"],
 		"orun": ["Burnt orange", "Umber brown", "Walnut brown", "Turquoise blue"],
 		"greyhaven": ["Ivory white", "Slate blue", "Espresso brown", "Bronze gold"],
 		"ssarathi": ["Jade green", "Pine green", "Olive brown", "Antique gold"],
-		"stoneborn": ["Warm grey", "Slate grey", "Taupe brown", "Turquoise blue"],
+		"stoneborn": ["Warm gray", "Slate gray", "Taupe brown", "Turquoise blue"],
 		"mycelari": ["Moss green", "Olive green", "Walnut brown", "Apricot orange"]}
 	var row: Array = palettes.get(culture, palettes["luminous"])
 	var column := 1 if part == AppearanceVariants.PART_PANTS else (2 if part == AppearanceVariants.PART_BOOTS else 0)
 	var base: String = row[column]
 	return [base, "Light " + base.to_lower(), "Dark " + base.to_lower(), row[3],
-		"Crimson red", "Forest green", "Navy blue", "Ochre gold", "Plum purple", "Rust orange", "Cream white", "Charcoal grey"]
+		"Crimson red", "Forest green", "Navy blue", "Ochre gold", "Plum purple", "Rust orange", "Cream white", "Charcoal gray"]

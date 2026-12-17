@@ -110,5 +110,15 @@ func run() -> void:
 	form.queue_free()
 	editor.queue_free()
 	await process_frame
+	call_deferred("_finish")
+
+func _finish() -> void:
+	# Let the editor release its last actor and shader references before
+	# the engine begins to shut down.
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	RLHeadLibrary.clear()
+	GlbSceneCache.clear()
+	NativeAnimationImporter.clear()
+	RLHeadRig.clear_caches()
 	print("Portrait customization: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

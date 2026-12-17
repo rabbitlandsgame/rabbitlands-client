@@ -1,5 +1,7 @@
 class_name OldcraftEntryStyle
 extends RefCounted
+const AppearanceStyle := preload("res://src/ui/appearance_style.gd")
+const StudioLight := preload("res://src/ui/appearance_lighting.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 ## Low-cost entry-screen styling inspired by Oldcraft's fantasy materials and
 ## open, scenic login composition.
@@ -46,7 +48,6 @@ static func apply(main: Control) -> void:
 	_style_panel(main.get_node_or_null("%LoginPanel") as PanelContainer, false)
 	_style_panel(main.get_node_or_null("%CreationPanel") as PanelContainer, true)
 	_style_controls(main.get_node_or_null("%LoginPanel") as Control)
-	_style_controls(main.get_node_or_null("%CreationPanel") as Control)
 	_style_login_layout(main)
 	_style_creation_layout(main)
 	_style_titles(main)
@@ -194,94 +195,61 @@ static func _style_login_layout(main: Control) -> void:
 
 
 static func _style_creation_layout(main: Control) -> void:
+	var creation := main.get_node_or_null("%CreationPanel") as PanelContainer
+	if creation == null:
+		return
+	creation.theme = AppearanceStyle.controls()
+	creation.add_theme_stylebox_override("panel", AppearanceStyle.box(AppearanceStyle.FIELD, GOLD_DARK, 2, 10))
 	var rail := main.get_node_or_null("%ClassRail") as PanelContainer
 	if rail != null:
-		var rail_box := _flat_box(Color(0.055, 0.06, 0.075, 0.94),
-			GOLD_DARK, 3, 4, 10.0)
-		rail_box.shadow_color = Color(0.0, 0.0, 0.0, 0.72)
-		rail_box.shadow_size = 8
-		rail.add_theme_stylebox_override("panel", rail_box)
-	# Toggle buttons keep their pressed style after selection. A broad bright
-	# brass edge makes the current class legible even when two icon silhouettes
-	# have similar values or the player is using a dim display.
-	var class_normal := _flat_box(BURGUNDY, GOLD_DARK, 2, 4, 5.0)
-	var class_hover := _flat_box(BURGUNDY_HOVER, GOLD_BRIGHT, 3, 4, 5.0)
-	var class_selected := _flat_box(Color(0.36, 0.055, 0.03, 1.0),
-		GOLD_BRIGHT, 4, 4, 5.0)
-	for node_name: StringName in [&"ClassChoice0", &"ClassChoice1",
-			&"ClassChoice2", &"ClassChoice3"]:
-		var class_button := main.get_node_or_null("%" + str(node_name)) as Button
-		if class_button == null:
-			continue
-		class_button.add_theme_stylebox_override("normal", class_normal)
-		class_button.add_theme_stylebox_override("hover", class_hover)
-		class_button.add_theme_stylebox_override("pressed", class_selected)
-		class_button.add_theme_stylebox_override("hover_pressed", class_selected)
+		rail.add_theme_stylebox_override("panel", AppearanceStyle.frame(14, 3, GOLD_DARK))
+		var content := rail.find_child("ClassContent", true, false) as VBoxContainer
+		content.add_theme_constant_override("separation", 8)
+		(content.get_node("ClassButtons") as GridContainer).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var title := content.get_node("ClassTitle") as Label
+		title.add_theme_font_override("font", AppearanceStyle.ART.title_font())
+		title.add_theme_font_size_override("font_size", 20)
+		title.add_theme_color_override("font_color", AppearanceStyle.GOLD)
+		(content.get_node("ClassDescription") as Label).custom_minimum_size.y = 0
+		(content.get_node("ClassHeader") as Label).text = "Starting class"
+		(content.get_node("StartingHeader") as Label).text = "Starting equipment"
+		(content.get_node("ProgressionHint") as Label).text = "Every class can learn every skill."
+		for child: Node in content.get_children():
+			if child is Label and child != title:
+				var heading := child.name in ["ClassHeader", "StartingHeader"]
+				child.add_theme_font_size_override("font_size", 16 if heading else 14)
+				if heading:
+					child.add_theme_font_override("font", AppearanceStyle.ART.title_font())
+					child.add_theme_color_override("font_color", AppearanceStyle.GOLD)
+				if child.name in ["ClassDescription", "ProgressionHint"]:
+					child.add_theme_color_override("font_color", AppearanceStyle.MUTED)
+	var normal := AppearanceStyle.box(Color("223039"), Color("786446"), 1, 5)
+	var hover := AppearanceStyle.box(Color("3b4a52"), GOLD_BRIGHT, 2, 5)
+	var selected := AppearanceStyle.box(Color("5f3223"), GOLD_BRIGHT, 4, 5)
+	for key: String in ["ClassChoice0", "ClassChoice1", "ClassChoice2", "ClassChoice3"]:
+		var button := main.get_node_or_null("%" + key) as Button
+		if button != null:
+			button.add_theme_stylebox_override("normal", normal)
+			button.add_theme_stylebox_override("hover", hover)
+			button.add_theme_stylebox_override("pressed", selected)
+			button.add_theme_stylebox_override("hover_pressed", selected)
+			button.accessibility_name = button.tooltip_text
 	var form_panel := main.get_node_or_null("%FormPanel") as PanelContainer
 	if form_panel != null:
-		var form_frame := _flat_box(Color(0.055, 0.06, 0.075, 0.96),
-			GOLD_DARK, 3, 4, 24.0)
-		form_frame.shadow_color = Color(0.0, 0.0, 0.0, 0.78)
-		form_frame.shadow_size = 10
-		form_frame.shadow_offset = Vector2(0.0, 4.0)
-		form_panel.add_theme_stylebox_override("panel", form_frame)
-		for value: Node in form_panel.find_children("*", "Label", true, false):
-			var label := value as Label
-			TextColors.bind(label, "login_label")
-			label.add_theme_color_override("font_outline_color", Color.TRANSPARENT)
-			label.add_theme_constant_override("outline_size", 0)
+		form_panel.add_theme_stylebox_override("panel", AppearanceStyle.frame(18, 2, GOLD_DARK))
 	var parchment := main.get_node_or_null("%FormParchment") as Panel
 	if parchment != null:
-		# Expanding the painted insert beyond the shared content rectangle gives
-		# the form a true inset margin without changing any established node path.
-		var parchment_box := _flat_box(Color(PARCHMENT, 0.975),
-			Color(0.43, 0.26, 0.095, 1.0), 2, 2, 0.0)
-		parchment_box.expand_margin_left = 10.0
-		parchment_box.expand_margin_top = 10.0
-		parchment_box.expand_margin_right = 10.0
-		parchment_box.expand_margin_bottom = 10.0
-		parchment.add_theme_stylebox_override("panel", parchment_box)
-	var option_normal := _flat_box(Color(0.055, 0.047, 0.042, 0.98),
-		GOLD_DARK, 2, 3, 6.0)
-	var option_hover := _flat_box(Color(0.09, 0.072, 0.054, 1.0),
-		GOLD_BRIGHT, 2, 3, 6.0)
-	for node_name: StringName in [&"CreateRace", &"CreateGender", &"CreateSkin",
-			&"CreateHair", &"CreateEyes", &"CreateHairColor", &"CreateShirt",
-			&"CreatePants", &"CreateBoots"]:
-		var option := main.get_node_or_null("%" + str(node_name)) as OptionButton
-		if option == null:
-			continue
-		option.add_theme_stylebox_override("normal", option_normal)
-		option.add_theme_stylebox_override("hover", option_hover)
-		option.add_theme_stylebox_override("pressed", option_hover)
-		option.add_theme_stylebox_override("focus", option_hover)
-		TextColors.bind(option, "login_label")
-		TextColors.bind(option, "ui_hover", "font_hover_color")
+		var inset := AppearanceStyle.box(Color("111820f7"), Color("3e3931"), 1, 0)
+		inset.set_expand_margin_all(10.0)
+		parchment.add_theme_stylebox_override("panel", inset)
 	var randomize := main.get_node_or_null("%RandomizeAppearance") as Button
 	if randomize != null:
-		randomize.add_theme_stylebox_override("normal", _flat_box(
-			Color(0.105, 0.095, 0.09, 0.98), GOLD_DARK, 2, 4, 6.0))
-		randomize.add_theme_stylebox_override("hover", _flat_box(
-			Color(0.16, 0.125, 0.08, 1.0), GOLD_BRIGHT, 2, 4, 6.0))
 		TextColors.bind(randomize, "login_label")
-	for path: String in [
-			"CreationPanel/Columns/FormPanel/Form/CreationFieldsScroll/CreationFields/AccountSection",
-			"CreationPanel/Columns/FormPanel/Form/CreationFieldsScroll/CreationFields/IdentitySection",
-			"CreationPanel/Columns/FormPanel/Form/CreationFieldsScroll/CreationFields/AppearanceSection"]:
-		var section := main.get_node_or_null(path) as Label
-		if section == null:
-			continue
-		TextColors.bind(section, "login_label")
-		section.add_theme_font_size_override("font_size", 12)
-	var class_header := main.get_node_or_null("CreationPanel/Columns/ClassRail/ClassContent/ClassHeader") as Label
-	if class_header != null:
-		TextColors.bind(class_header, "ui_bright")
-	var class_title := main.get_node_or_null("%ClassTitle") as Label
-	if class_title != null:
-		TextColors.bind(class_title, "ui_bright")
-	var class_tagline := main.get_node_or_null("%ClassTagline") as Label
-	if class_tagline != null:
-		TextColors.bind(class_tagline, "login_label")
+	for key: String in ["CreateName", "CreatePassword", "CreateConfirm"]:
+		var field := main.get_node_or_null("%" + key) as LineEdit
+		if field != null:
+			TextColors.bind(field, "login_input")
+			TextColors.bind(field, "login_input", "caret_color")
 
 
 static func _style_titles(main: Control) -> void:
@@ -291,13 +259,6 @@ static func _style_titles(main: Control) -> void:
 		TextColors.bind(login_title, "login_label")
 		login_title.add_theme_font_size_override("font_size", 18)
 		login_title.add_theme_constant_override("outline_size", 3)
-	var creation_title := main.get_node_or_null(
-		"CreationPanel/Columns/FormPanel/Form/CreationFieldsScroll/CreationFields/Title") as Label
-	if creation_title != null:
-		creation_title.text = "FORGE YOUR HERO"
-		TextColors.bind(creation_title, "login_label")
-		creation_title.add_theme_font_size_override("font_size", 27)
-		creation_title.add_theme_constant_override("outline_size", 0)
 	var status := main.get_node_or_null("%Status") as Label
 	if status != null:
 		TextColors.bind(status, "login_status")
@@ -322,35 +283,46 @@ static func _style_preview(main: Control) -> void:
 	if preview_viewport != null:
 		preview_viewport.transparent_bg = true
 	var key := main.get_node_or_null("%KeyLight") as DirectionalLight3D
-	if key != null:
-		key.light_color = Color(1.0, 0.78, 0.48, 1.0)
-		key.light_energy = 1.42
 	var fill := main.get_node_or_null("%FillLight") as DirectionalLight3D
 	if fill != null:
-		fill.light_color = Color(0.22, 0.48, 0.78, 1.0)
-		fill.light_energy = 0.52
+		fill.visible = false
 	var rim := main.get_node_or_null("%RimLight") as DirectionalLight3D
-	if rim != null:
-		rim.light_color = Color(0.18, 0.72, 0.68, 1.0)
-		rim.light_energy = 0.5
-	var ground := main.get_node_or_null(
-		"CreationPanel/Columns/CharacterPreview/Viewport/PreviewRoot/PreviewGround") \
-		as MeshInstance3D
-	if ground != null and ground.mesh != null:
-		var ground_material := ground.get_active_material(0) as BaseMaterial3D
-		if ground_material != null:
-			ground_material.albedo_color = Color(0.13, 0.18, 0.19, 1.0)
-			ground_material.roughness = 0.92
-			ground_material.metallic_specular = 0.18
-	if preview_root == null or preview_root.get_node_or_null("OldcraftStage") != null:
+	if key != null and rim != null and world_environment != null:
+		StudioLight.apply(world_environment.environment, key, rim)
+	if preview_root != null:
+		install_stage(preview_root)
+
+
+## One small plinth, shared with the in-game editor. Its top is at y = 0.
+## The brass band sits outside the stone cylinder, clear of the bevel.
+static func install_stage(preview_root: Node3D) -> void:
+	if preview_root.get_node_or_null("OldcraftStage") != null:
 		return
+	var ground := preview_root.get_node_or_null("PreviewGround") as MeshInstance3D
+	if ground == null:
+		_add_cylinder(preview_root, "PreviewGround", 0.78, 0.88, 0.09, -0.045,
+			Color.WHITE, 64)
+		ground = preview_root.get_node("PreviewGround") as MeshInstance3D
+	ground.scale = Vector3(0.65, 1.0, 0.65)
+	var top := ShaderMaterial.new()
+	top.shader = preload("res://src/ui/appearance_plinth.gdshader")
+	ground.material_override = top
 	var stage := Node3D.new()
 	stage.name = "OldcraftStage"
 	preview_root.add_child(stage)
-	_add_cylinder(stage, "StonePlinth", 0.95, 0.86, 0.14, -0.12,
-		Color(0.075, 0.085, 0.09, 1.0), 24)
-	_add_cylinder(stage, "BrassPlinthRing", 0.84, 0.84, 0.025, -0.035,
-		Color(0.42, 0.29, 0.105, 1.0), 48, 0.58)
+	_add_cylinder(stage, "StonePlinth", 0.566, 0.61, 0.054, -0.076,
+		Color(0.17, 0.185, 0.20), 64)
+	_add_cylinder(stage, "BrassPlinthRing", 0.572, 0.586, 0.012, -0.054,
+		Color(0.72, 0.49, 0.26), 64, 0.38)
+
+
+## Actors are placed at the center of a tile. Only move the horizontal
+## origin so both the stone and its brass edge keep their authored heights.
+static func center_stage(preview_root: Node3D, stand: Vector3) -> void:
+	for part: String in ["PreviewGround", "OldcraftStage"]:
+		var piece := preview_root.get_node_or_null(part) as Node3D
+		if piece != null:
+			piece.position = Vector3(stand.x, piece.position.y, stand.z)
 
 
 static func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:

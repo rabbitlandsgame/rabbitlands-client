@@ -34,7 +34,7 @@ const DETAIL_GROUPS: Array = [
 		["nose_tip", "Nose tip", "Lowered", "Upturned"]]],
 	["Lips", [["mouth_width", "Mouth width", "Narrow", "Wide"],
 		["cupid_bow", "Cupid's bow", "Flat", "Defined"],
-		["lip_tint", "Lip colour", "", ""]]],
+		["lip_tint", "Lip color", "", ""]]],
 	["Cheeks", [["cheek_fullness", "Cheek fullness", "Hollow", "Full"]]],
 	["Jaw & chin", [["chin_projection", "Chin projection", "Receding", "Forward"],
 		["chin_width", "Chin width", "Narrow", "Broad"]]],
@@ -42,7 +42,7 @@ const DETAIL_GROUPS: Array = [
 	["Skin details", [["freckles", "Freckles", "None", "Many"],
 		["liner", "Eyeliner", "None", "Bold"],
 		["liner_wing", "Liner wing", "None", "Long"],
-		["stubble", "Stubble shadow (male only)", "None", "Dense"]]],
+		["stubble", "Stubble shadow", "None", "Dense"]]],
 	["Hair", [["hair_module", "Hair variation", "", ""]]],
 ]
 ## Detail fields with an Auto box (0 = Auto, then an explicit 1..maximum).
@@ -81,6 +81,27 @@ var _hair_style := -1
 var _stubble_row: Array[Control] = []
 var _tie_height_row: Array[Control] = []
 var _quiet := false
+# Standalone labs retain the full form. Both game hosts select one page of
+# the same controls, so changing tabs never replaces a slider or its value.
+const PAGES := {
+	"Body": ["height", "build", "skin_age"],
+	"Shape": ["jaw", "cheekbones", "face_length", "cheek_fullness", "chin_projection", "chin_width", "ear_size"],
+	"Eyes": ["eye_size", "eye_tilt", "eye_spacing", "brow_depth", "eyelid", "eye_style", "eye_depth",
+		"brow_height", "brow_style", "brow_thickness"],
+	"Nose & lips": ["nose", "nose_width", "lip_fullness", "nose_length", "nose_bridge", "nose_tip",
+		"mouth_width", "cupid_bow"],
+	"Details": ["freckles", "liner", "liner_wing", "lip_tint"],
+	"Color": ["hair_grey"],
+	"Grooming": ["hair_detail", "hair_length", "hair_volume", "hair_tie_height",
+		"facial_hair", "hair_module", "stubble"],
+}
+var _page := ""
+var _labels: Dictionary = {}
+var _full_only: Array[Control] = []
+var _presets: HBoxContainer
+var _heading: Label
+var _base_grid: GridContainer
+var _detail_grid: GridContainer
 
 func _init() -> void:
 	name = "PortraitCustomization"
@@ -92,20 +113,22 @@ func _init() -> void:
 	add_child(_timer)
 	_timer.timeout.connect(func() -> void: changed.emit())
 	var title := Label.new()
+	_heading = title
 	title.text = "Face & silhouette"
 	add_child(title)
 	var grid := GridContainer.new()
+	_base_grid = grid
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(grid)
-	_add_choice(grid, "facial_hair", "Facial hair", ["Clean shaven", "Stubble", "Moustache", "Goatee", "Short beard", "Full beard"])
+	_add_choice(grid, "facial_hair", "Facial hair", ["Clean-shaven", "Stubble", "Mustache", "Goatee", "Short beard", "Full beard"])
 	_add_choice(grid, "hair_detail", "Hair finish", ["Classic", "Tousled", "Swept"])
 	_add_finish_slider(controls["hair_detail"] as OptionButton)
 	_add_slider(grid, "hair_length", "Hair length", "Shorter", "Longer")
 	_add_slider(grid, "hair_volume", "Hair volume", "Close", "Full")
 	var tie_start := grid.get_child_count()
 	_add_slider(grid, "hair_tie_height", "Hair tie height", "Lower", "Higher",
-		"centre keeps this style's original tie height")
+		"center keeps this style's original tie height")
 	_tie_height_row = [grid.get_child(tie_start), grid.get_child(tie_start + 1)]
 	_add_slider(grid, "jaw", "Jaw width", "Narrow", "Broad")
 	_add_slider(grid, "cheekbones", "Cheekbones", "Soft", "Defined")
@@ -120,13 +143,14 @@ func _init() -> void:
 	_add_slider(grid, "height", "Height", "90%", "110%")
 	_add_slider(grid, "build", "Body breadth", "85%", "115%")
 	var presets := HBoxContainer.new()
+	_presets = presets
 	add_child(presets)
 	# Keep the starting looks above the longer list of individual controls.
 	move_child(presets, 2)
 	for preset_name: String in PRESETS.LOOKS:
 		var button := Button.new()
 		button.text = preset_name
-		button.tooltip_text = "Editable face and hair from the Human player studies; keeps your selected sex and class"
+		button.tooltip_text = "Try this face and hair while keeping your selected body and class."
 		button.accessibility_name = "Preset " + preset_name
 		presets.add_child(button)
 		button.pressed.connect(func() -> void: apply_preset(preset_name))
@@ -146,18 +170,20 @@ func _init() -> void:
 	hint.text = "Appearance only. Your movement, reach and equipment stats stay the same."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(hint)
+	_full_only.append(hint)
 	_carry(CUSTOMIZATION.normalized({}))
 	_apply_detail_enabled()
 	_apply_age_enabled()
 
-func _label(grid: GridContainer, text: String) -> Label:
+func _label(grid: GridContainer, text: String, field: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	grid.add_child(label)
+	_labels[field] = label
 	return label
 
 func _add_choice(grid: GridContainer, field: String, title: String, entries: Array) -> void:
-	_label(grid, title)
+	_label(grid, title, field)
 	var control := OptionButton.new()
 	control.name = field.to_pascal_case()
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -284,8 +310,8 @@ func _on_finish_slider(value: float) -> void:
 		_timer.start()
 
 func _add_slider(grid: GridContainer, field: String, title: String, low: String, high: String,
-		tooltip_tail := "centre keeps the authored proportions") -> HSlider:
-	_label(grid, title)
+		tooltip_tail := "center keeps the authored proportions") -> HSlider:
+	_label(grid, title, field)
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(row)
@@ -336,16 +362,17 @@ func _add_age_section() -> void:
 	age_box.name = "AgeControls"
 	add_child(age_box)
 	var heading := Label.new()
-	heading.text = "Age & greying"
+	heading.text = "Age & graying"
 	age_box.add_child(heading)
+	_full_only.append(heading)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	age_box.add_child(grid)
 	var age := _add_slider(grid, "skin_age", "Skin age", "Smooth", "Weathered",
 		"fine lines and skin relief on the High Human face")
-	var grey := _add_slider(grid, "hair_grey", "Greying", "Original colour", "Silver",
-		"mixes grey into your hair, brows and beard")
+	var grey := _add_slider(grid, "hair_grey", "Graying", "Original color", "Silver",
+		"mixes gray into your hair, brows and beard")
 	for slider: HSlider in [age, grey]:
 		slider.set_value_no_signal(0)
 		(slider.get_meta("readout") as Label).text = "0%"
@@ -378,6 +405,8 @@ func _add_detail_section() -> void:
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail_box.add_child(subtitle)
 	var grid := GridContainer.new()
+	_detail_grid = grid
+	_full_only.append(subtitle)
 	grid.name = "FaceDetailGrid"
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -387,7 +416,10 @@ func _add_detail_section() -> void:
 		heading.text = str(group[0]).to_upper()
 		heading.add_theme_font_size_override("font_size", 11)
 		grid.add_child(heading)
-		grid.add_child(Control.new())
+		var spacer := Control.new()
+		grid.add_child(spacer)
+		_full_only.append(heading)
+		_full_only.append(spacer)
 		for entry: Array in group[1]:
 			var field := str(entry[0])
 			if field in AUTO_FIELDS:
@@ -397,10 +429,10 @@ func _add_detail_section() -> void:
 			elif field == "hair_module":
 				_add_module(grid, str(entry[1]))
 			else:
-				_add_slider(grid, field, str(entry[1]), str(entry[2]), str(entry[3]), "centre keeps your face's default")
+				_add_slider(grid, field, str(entry[1]), str(entry[2]), str(entry[3]), "center keeps your face's default")
 
 func _add_auto(grid: GridContainer, field: String, title: String, low: String, high: String) -> void:
-	var label := _label(grid, title)
+	var label := _label(grid, title, field)
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(row)
@@ -466,7 +498,7 @@ func _sync_auto_readout(field: String) -> void:
 	slider.accessibility_description = text
 
 func _add_lip_tint(grid: GridContainer, title: String) -> void:
-	_label(grid, title)
+	_label(grid, title, "lip_tint")
 	var option := OptionButton.new()
 	option.name = "LipTint"
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -482,7 +514,7 @@ func _add_lip_tint(grid: GridContainer, title: String) -> void:
 		changed.emit())
 
 func _add_module(grid: GridContainer, title: String) -> void:
-	_label(grid, title)
+	_label(grid, title, "hair_module")
 	var cell := VBoxContainer.new()
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(cell)
@@ -568,6 +600,7 @@ func values() -> Dictionary:
 	return result
 
 func set_values(appearance: Dictionary) -> void:
+	_timer.stop()
 	var normalized := CUSTOMIZATION.normalized(appearance)
 	_carry(normalized)
 	_quiet = true
@@ -667,7 +700,7 @@ func _apply_age_enabled() -> void:
 	_update_notices()
 
 func _sync_age_controls() -> void:
-	var tied := _age_enabled and _hair_style != 0 \
+	var tied := _age_enabled and _page in ["", "Grooming"] and _hair_style != 0 \
 		and HAIR_MODULE_LOOKUP.supports_tie_height(_module, _sex, _module_entries())
 	for widget: Control in _tie_height_row:
 		widget.visible = tied
@@ -702,7 +735,7 @@ func _apply_detail_enabled() -> void:
 func set_body(actor_type: int, reset_incompatible := false) -> void:
 	_sex = "female" if actor_type == 0 else "male"
 	for control: Control in _stubble_row:
-		control.visible = _sex == "male"
+		control.visible = _sex == "male" and _page in ["", "Grooming"]
 	if reset_incompatible:
 		if _sex == "female":
 			var stubble: Dictionary = detail_controls["stubble"]
@@ -717,7 +750,11 @@ func set_body(actor_type: int, reset_incompatible := false) -> void:
 	_update_notices()
 
 ## The hairstyle (0 Bald disables the finish slider and the hair module).
-func set_hair_style(style: int) -> void:
+func set_hair_style(style: int, explicit_pick := false) -> void:
+	# An intentional family pick replaces the pinned variation in one edit.
+	# Reframing and tint changes must never clear it.
+	if explicit_pick and _detail_enabled and _module > 1:
+		_module = 0
 	_hair_style = style
 	finish_slider.editable = style != 0
 	finish_previous.disabled = style == 0
@@ -809,3 +846,45 @@ func _update_notices() -> void:
 	detail_notice.visible = not _detail_enabled and unsupported_detail()
 	if age_notice != null:
 		age_notice.visible = not _age_enabled and unsupported_age()
+
+
+## Only the game hosts use the section navigator. The full-form lab and
+## compatibility notices retain their existing controls and semantics.
+func show_page(page: String, version: int) -> void:
+	_page = page
+	for item: Control in _full_only:
+		item.hide()
+	_presets.visible = page == "Saved" and version >= 2
+	_heading.visible = _presets.visible
+	_heading.text = "Face and hair presets"
+	detail_toggle.hide()
+	var fields: Array = PAGES.get(page, [])
+	var has_base := false
+	var has_detail := false
+	var has_age := false
+	for field: String in _labels:
+		var label := _labels[field] as Label
+		var parent := label.get_parent()
+		var cell := parent.get_child(label.get_index() + 1) as Control
+		var supported := CUSTOMIZATION.field_version(field) <= version
+		var offered := field in fields and supported
+		if field == "stubble":
+			offered = offered and _sex == "male"
+		elif field == "hair_tie_height":
+			offered = offered and _hair_style != 0 and HAIR_MODULE_LOOKUP.supports_tie_height(_module, _sex, _module_entries())
+		elif field == "facial_hair":
+			offered = offered and (_sex == "male" or (controls.facial_hair as OptionButton).selected != 0)
+		label.visible = offered
+		cell.visible = offered
+		if offered:
+			label.custom_minimum_size.x = 120
+			cell.custom_minimum_size.y = 32
+			if parent == _detail_grid:
+				has_detail = true
+			elif parent == _base_grid:
+				has_base = true
+			else:
+				has_age = true
+	_base_grid.visible = has_base
+	detail_box.visible = _detail_enabled and has_detail
+	age_box.visible = _age_enabled and has_age

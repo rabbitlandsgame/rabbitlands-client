@@ -134,11 +134,7 @@ func _build_ui() -> void:
 	_editor = EDITOR.new()
 	_canvas.add_child(_editor)
 	_editor.set_preview_quality(_quality.selected)
-	# The workshop's explicit equipment selector owns its loadout. The live
-	# appearance editor keeps its own Show equipment switch outside this lab.
-	for node: Node in _editor.find_children("*", "CheckBox", true, false):
-		if (node as CheckBox).text == "Show equipment":
-			(node as CheckBox).hide()
+	# The toolbar picks the loadout. Gear still uncovers the face or clothes.
 	for node: Node in _editor.find_children("*", "Button", true, false):
 		var button := node as Button
 		if button.text == "Close":
@@ -228,12 +224,9 @@ func _select_sex(index: int) -> void:
 	var dto := {"actor_id": 1, "actor_type": index, "kind": 1, "x": 0, "y": 0,
 		"rotation": 0, "name": "", "appearance": look, "equipment_visuals": _loadout()}
 	_editor.set_preview_quality(_quality.selected)
-	_editor.open_for(dto, _preview_model(index), _animations, _equipment, _save_preview)
-	for node: Node in _editor.find_children("*", "CheckBox", true, false):
-		var check := node as CheckBox
-		if check.text == "Show equipment":
-			check.set_pressed_no_signal(true)
-	_editor.set("_show_equipment", true)
+	_editor.open_for(dto, _preview_model(index), _animations, _equipment, _save_preview,
+		func() -> int: return PortraitCustomization.LATEST)
+	_editor.get("_preview_controls").gear.button_pressed = true
 	_refresh_outfit()
 	(_editor.get("_status") as Label).text = "Try the portrait presets, face sliders, hair and beard choices. Your live character is unchanged."
 	_changing = false
@@ -256,7 +249,7 @@ func _refresh_outfit() -> void:
 	dto["equipment_visuals"] = _loadout()
 	# Raised attacks extend beyond the normal appearance framing. Keep the
 	# hands and weapon tips visible while retaining the closer unarmed view.
-	(_editor.get("_camera") as Camera3D).fov = 50.0 if _held_equipment.selected > 0 else 35.0
+	_editor.get("_preview_controls").set_workshop_pose(_held_equipment.selected > 0)
 	var actor: ReplicatedActor3D = _editor.get("_actor")
 	if is_instance_valid(actor):
 		actor.apply_equipment_visuals(_loadout() if bool(_editor.get("_show_equipment")) else {})
@@ -275,8 +268,8 @@ func _play_pose(restart := true) -> void:
 		actor.animation_player.pause()
 
 func _front_view() -> void:
-	_editor.set("_yaw", PI)
-	_editor.call("_frame")
+	var preview = _editor.get("_preview_controls")
+	preview.set_front_view()
 
 func _save_preview(_command: String) -> int:
 	_looks[str(_current_sex)] = _editor.call("_values")
@@ -329,8 +322,11 @@ func _run_smoke() -> void:
 					(button as Button).pressed.emit()
 					break
 			var presets = preload("res://src/actors/human_portrait_presets.gd")
-			_expect(form.values() == PortraitCustomization.normalized(presets.shape(preset_name)), "all face eye and hair controls follow the selected study preset")
-			_expect(_editor.call("_values").hair == presets.pick(preset_name).hair, "study preset sets the nearest palette hair style and colour")
+			var study: Dictionary = presets.shape(preset_name).merged(presets.detail(preset_name), true)
+			if sex == 0:
+				study.stubble = 0
+			_expect(form.values() == PortraitCustomization.normalized(study), "all face, eye and hair controls follow the selected study preset")
+			_expect(_editor.call("_values").hair == presets.pick(preset_name).hair, "study preset sets the nearest palette hairstyle and color")
 			_expect((_editor.get("_actor") as ReplicatedActor3D)._model_config.gender == ("female" if sex == 0 else "male"), "study preset preserves the selected Human sex")
 		for outfit: int in range(5):
 			_outfit.select(outfit)
@@ -414,18 +410,32 @@ func _run_smoke() -> void:
 	_editor.call("_release_preview")
 	_canvas.queue_free()
 	await process_frame
-	quit(0 if _failures == 0 else 1)
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	RLHeadLibrary.clear()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	quit.call_deferred(0 if _failures == 0 else 1)
 
 func _smoke_equipment_options() -> void:
 	var actor: ReplicatedActor3D = _editor.get("_actor")
 	var outfit: Dictionary = _loadout()
+	var unarmed_span := 0.0
 	for choice: int in HELD_EQUIPMENT.size():
 		_held_equipment.select(choice)
 		_refresh_outfit()
 		await process_frame
 		var diagnostics := actor.equipment_diagnostics()
 		_expect(diagnostics.fallback == 0, "equipment preview uses the native assets")
-		_expect(is_equal_approx((_editor.get("_camera") as Camera3D).fov, 50.0 if choice > 0 else 35.0), "armed preview uses wider framing for raised hands and weapon tips")
+		var camera := _editor.get("_camera") as Camera3D
+		var target := actor.position + Vector3.UP * actor.head_height() * 0.515
+		var span := 2.0 * tan(deg_to_rad(camera.fov * 0.5)) * camera.position.distance_to(target)
+		if choice == 0:
+			unarmed_span = span
+		else:
+			_expect(span > unarmed_span * 1.25, "armed preview uses wider framing for raised hands and weapon tips")
 		for part: int in [0, 1]:
 			var expected := int(HELD_EQUIPMENT[choice].get(part, 0))
 			_expect(int(diagnostics.visuals.get(part, 0)) == expected, "equipment selection replaces both hands without stale props")
@@ -468,6 +478,8 @@ func _smoke_head_choice() -> void:
 		_pose.select(5)
 		_refresh_outfit()
 		_select_head(1)
+		# Release the previous queued actor before inspecting shared resources.
+		await process_frame
 		var actor: ReplicatedActor3D = _editor.get("_actor")
 		_expect(actor.rl_head() == null and actor.render_quality() == 2, "Classic draws no RL head at High")
 		_expect(ReplicatedActor3D.HIGH_PORTRAIT.cache_metrics().texture_bundles == 1, "Classic draws the classic High portrait")

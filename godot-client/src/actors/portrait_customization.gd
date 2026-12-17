@@ -62,10 +62,10 @@ const V2_TAG := [80, 67, 2]
 const V3_TAG := [80, 67, 3]
 const V4_TAG := [80, 67, 4]
 const LATEST := 4
-const V4_MESSAGE := "This server cannot save skin age, greying or tied-hair height yet. Reset those sliders or use an updated server."
+const V4_MESSAGE := "This server cannot save skin age, graying or tied-hair height yet. Reset those sliders or use an updated server."
 const V2_MESSAGE := "This server does not support the new face, eye and hair controls yet. Return those controls to neutral (50) or use an updated server."
-const V3_DETAIL_MESSAGE := "This server cannot save the High-detail face options yet. Set them back to Auto (or the centre for shape sliders), or use an updated server."
-const COLOUR_MESSAGE := "This server cannot save custom colours yet. Pick a palette colour (or press Use nearest palette colours), or use an updated server."
+const V3_DETAIL_MESSAGE := "This server cannot save the High-detail face options yet. Set them back to Auto (or the center for shape sliders), or use an updated server."
+const COLOUR_MESSAGE := "This server cannot save custom colors yet. Pick a palette color (or press Use nearest palette colors), or use an updated server."
 
 static func maximum(field: String) -> int:
 	return int(MAXIMA.get(field, 100))

@@ -17,10 +17,11 @@ signal changed
 ## The wheel opened (true) or closed (false).
 signal toggled_open(open: bool)
 
+const STYLE := preload("res://src/ui/appearance_style.gd")
 const COLOURS := preload("res://src/actors/appearance_colours.gd")
 const HAIR_FINISH := preload("res://src/actors/hair_finish.gd")
 const KIT := preload("res://src/ui/appearance_ui_kit.gd")
-const TITLES := {"hair": "Hair colour", "eyes": "Eye colour", "shirt": "Shirt dye",
+const TITLES := {"hair": "Hair color", "eyes": "Eye color", "shirt": "Shirt dye",
 	"pants": "Pants dye", "boots": "Boots dye"}
 ## Hairstyle slots 1..9 (0 is Bald): the reach ceiling over every hairstyle.
 const HAIR_STYLES := 9
@@ -39,6 +40,8 @@ var light_bar: Control
 var reach_notice: HBoxContainer
 var limit_notice: HBoxContainer
 var _row: HBoxContainer
+var _dyes := HBoxContainer.new()
+var _dye_ids := PackedInt32Array()
 var _wire := Vector3i.ZERO
 var _wire_id := -1
 var _enabled := false
@@ -73,7 +76,7 @@ func _init(colour_group := "hair") -> void:
 	custom_button.text = "Custom…"
 	custom_button.toggle_mode = true
 	custom_button.custom_minimum_size = Vector2(KIT.TARGET, KIT.TARGET)
-	custom_button.tooltip_text = "Open a colour wheel for any %s" % title_label.text.to_lower()
+	custom_button.tooltip_text = "Open a color wheel for any %s" % title_label.text.to_lower()
 	custom_button.accessibility_name = "Custom " + title_label.text.to_lower()
 	_row.add_child(custom_button)
 	custom_button.toggled.connect(func(pressed: bool) -> void: set_open(pressed))
@@ -97,13 +100,15 @@ func _init(colour_group := "hair") -> void:
 	color_picker.color_modes_visible = false
 	color_picker.hex_visible = false
 	color_picker.sliders_visible = true
-	color_picker.presets_visible = true
+	color_picker.presets_visible = false
 	color_picker.can_add_swatches = false
 	color_picker.deferred_mode = false
 	color_picker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	color_picker.accessibility_name = title_label.text + " wheel"
 	color_picker.color_changed.connect(_on_pick)
-	_tidy_picker(color_picker)
+	_dyes.name = "DyeSwatches"
+	_dyes.hide()
+	panel.add_child(_dyes)
 	var shown_row := HBoxContainer.new()
 	shown_row.name = "Shown"
 	panel.add_child(shown_row)
@@ -131,34 +136,6 @@ func _init(colour_group := "hair") -> void:
 	add_child(_commit)
 	_commit.timeout.connect(_show_decoded)
 	set_custom_enabled(false)
-
-
-## The wheel shows the palette as open swatches and nothing a player cannot
-## use here: no swatch menu, recent colours or colour-space link.
-static func _tidy_picker(picker_node: ColorPicker) -> void:
-	var pending: Array[Node] = [picker_node]
-	while not pending.is_empty():
-		var node: Node = pending.pop_back()
-		for child: Node in node.get_children(true):
-			pending.append(child)
-		if node is LinkButton:
-			(node as Control).hide()
-		elif node is MenuButton and (node as MenuButton).tooltip_text == "Show all options available.":
-			(node as Control).hide()
-		elif node is Button and (node as Button).text == "Recent Colors":
-			(node as Control).hide()
-			var index := node.get_index(true)
-			var parent := node.get_parent()
-			if index + 1 < parent.get_child_count(true):
-				var recent := parent.get_child(index + 1, true) as Control
-				if recent != null:
-					recent.hide()
-		elif node is Button and (node as Button).text == "Swatches":
-			var button := node as Button
-			if button.toggle_mode:
-				button.button_pressed = true
-			else:
-				button.pressed.emit()
 
 
 ## The palette dropdown this choice wraps (connected once).
@@ -199,13 +176,15 @@ func set_open(open: bool) -> void:
 	panel.visible = open
 	custom_button.set_pressed_no_signal(open)
 	if open:
-		_load_presets()
+		_load_dyes()
 		_quiet = true
 		color_picker.color = current_colour()
 		_quiet = false
 		_last_pick = COLOURS.quantise(color_picker.color)
 		_sync()
 	if was != open:
+		if not open:
+			_sync(false)
 		toggled_open.emit(open)
 
 
@@ -217,7 +196,7 @@ func is_open() -> bool:
 func set_sex(sex: String) -> void:
 	_sex = "male" if sex == "male" else "female"
 	if panel.visible:
-		_load_presets()
+		_load_dyes()
 	_sync()
 
 
@@ -380,16 +359,41 @@ func _show_decoded() -> void:
 	_quiet = false
 
 
-func _load_presets() -> void:
-	for preset: Color in color_picker.get_presets():
-		color_picker.erase_preset(preset)
-	var seen := {}
-	for row: int in (picker.item_count if picker != null else 0):
-		var colour := palette_colour(picker.get_item_id(row))
-		var key := colour.to_html(false)
-		if not seen.has(key):
-			seen[key] = true
-			color_picker.add_preset(colour)
+func _load_dyes() -> void:
+	# The hair and eye pages already have their own palette rows. Keep
+	# garment swatches local to this item, with the same IDs as its menu.
+	if not COLOURS.PARTS.has(group) or picker == null:
+		return
+	var ids := PackedInt32Array()
+	for i: int in picker.item_count:
+		ids.append(picker.get_item_id(i))
+	if _dye_ids == ids:
+		return
+	_dye_ids = ids
+	for previous: Node in _dyes.get_children():
+		_dyes.remove_child(previous)
+		previous.queue_free()
+	for index: int in ids.size():
+		var title := picker.get_item_text(index)
+		var button := STYLE.button(_dyes, "", title)
+		STYLE.tint_button(button, palette_colour(ids[index]))
+		button.accessibility_name = title_label.text + ", " + title
+		button.pressed.connect(_choose_dye.bind(index))
+	_dyes.visible = not ids.is_empty()
+
+
+func _choose_dye(index: int) -> void:
+	_commit.stop()
+	picker.select(index)
+	_wire = Vector3i.ZERO
+	_wire_id = -1
+	_quiet = true
+	color_picker.color = current_colour()
+	_quiet = false
+	_last_pick = COLOURS.quantise(color_picker.color)
+	picker.item_selected.emit(index)
+	_sync()
+	changed.emit()
 
 
 ## The name readout: the palette entry's, or "Custom, near <entry>".
@@ -408,7 +412,11 @@ func _sync(full := true) -> void:
 	var colour := current_colour()
 	chip.color = _chip_colour(colour)
 	name_label.text = readout()
-	name_label.visible = _enabled and is_custom()
+	name_label.visible = _enabled and (is_custom() or panel.visible)
+	if _dyes.visible:
+		for index: int in _dyes.get_child_count():
+			var button := _dyes.get_child(index) as Button
+			button.set_pressed_no_signal(not is_custom() and picker.selected == index)
 	custom_button.accessibility_description = name_label.text
 	picker.accessibility_description = name_label.text
 	if not panel.visible or not full:

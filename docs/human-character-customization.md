@@ -1,85 +1,100 @@
 # Human character appearance
 
-Human male and female characters can customize their face, grooming and body
-proportions. Other races keep their current appearance options.
+Start with a portrait and a class. **All looks** returns to the portrait gallery.
+A portrait gives you an editable appearance. Your class determines your starting
+equipment, and every class can learn every skill. For a character you already
+play, open **Statistics → Appearance** to use the dressing room.
 
-During character creation, scroll to **Face & silhouette**. Choose facial hair
-and a hair finish, then adjust jaw width, cheekbones, face length, nose profile
-and width, lip fullness, brow definition, eye size, eye angle and eye spacing.
-Hair length and volume adjust the selected hairstyle. Height and body breadth
-control the overall silhouette. Rowan, Mira and Tavi offer editable starting
-looks guided by the archived Human player studies. They also select the study's
-hair, eye and skin colours, and preserve your selected sex and starting class.
-**Soft tan**, the Human bodies' own painted skin tone, is a named stop on the
-skin tone slider (below); a character who already has it keeps it in the
-dressing room's skin list.
-Use **Inspect face** for a close-up while adjusting your facial features.
-**Reset shape** returns the face, grooming and proportions to their original
-settings without changing your hair colour or wardrobe dyes.
+## Customize a look
 
-For an existing Human, open **Statistics → Appearance**. The dressing room
-previews your choices before you apply them. Drag the model to rotate it, use
-**Face / full body** for a closer look, and toggle **Show equipment** to check
-your current outfit. **Apply appearance** asks the server to save the complete
-look; its confirmation appears in chat. Close or Escape leaves unapplied
-changes behind.
+| Tab | What you can change |
+| --- | --- |
+| **Body** | Try Compact, Slender, Balanced, Broad or Tall. Fine-tune height, body breadth, skin tone, undertone and age. Character creation also lets you switch bodies. |
+| **Face** | Pick a face shape without changing your coloring, build or hair. Use **Shape**, **Eyes** and **Nose & lips** for individual features. In **Details**, try one of six combinations of freckles, eyeliner, wings and lip color. Each setting remains editable. |
+| **Hair** | Browse fitted styles, pick a color and adjust grooming. The available length, volume, tie height, gray hair and facial hair controls depend on your choices and server. |
+| **Outfit** | Preview any of twelve coordinated color sets or dye your shirt, pants and boots separately. The three swatches on each set follow that order. |
+| **Saved** | Keep up to six looks per body on this device. The Rowan, Mira and Tavi presets combine face, coloring and hair choices. **Reset shape** restores the default face, grooming and proportions. |
 
-Saving the new face, eye and hair controls online requires a server with the
-matching appearance update. The client checks support before sending the look
-and explains when an older server cannot save it. Local previews and local
-preview saves support all controls without a server connection.
+**Shuffle** or **Reset** changes just the selected tab. **Revert all** restores
+your starting appearance. Undo with Ctrl+Z and redo with Ctrl+Y or Ctrl+Shift+Z.
+Dragging a slider or a color wheel counts as one change. While typing, those
+shortcuts edit the text in the field.
 
-### Colours, hair finish and face detail (updated servers)
+## Check the result
 
-On a server with the latest appearance update, Human creation and the dressing
-room offer finer controls. Other races, and servers without the update, keep the
-lists described above.
+Drag the preview to turn or tilt the camera. Scroll over the model to zoom.
+The lower controls turn the character, switch between face and full body, and
+recenter the view. **Face** and **Hair** start close up with headgear hidden.
+**Outfit** hides equipment so you can see the dyes. Use **Gear** at any time
+to check the result with equipment. The preview remembers whether equipment
+was visible when you started editing these tabs.
 
-* **Skin tone.** A slider runs through the natural tones from pale beige to
-  ebony brown, with marks at the named tones; **‹** and **›** jump between
-  them. The **Undertone** slider below moves the tone towards Pink, Rosy,
-  Golden or Olive; its centre keeps the tone as designed and snaps back there.
-  Very strong undertones are limited to natural skin colours, and a note says
-  so. The four Eloria tones are swatches beside the slider.
-* **Hair, eyes, shirt, pants and boots.** Each keeps its list and adds
-  **Custom…**, which opens a colour wheel with lightness and saturation sliders
-  and the list's colours as swatches. A custom colour shows as "Custom, near"
-  the closest list colour, and choosing from the list replaces it. The hair
-  wheel shows the colour the hair appears, so one choice looks alike on every
-  hairstyle, at every graphics level and on the beard. Some hairstyles cannot
-  show the very lightest colours: the wheel marks how light this hairstyle and
-  every hairstyle can go, and the **On this hairstyle** swatch shows the
-  result. Opening the eye wheel switches the preview to a face close-up, and
-  very dark or very light irises are kept readable. A shirt or trousers too
-  close to the skin colour is drawn a little lighter or darker so it stands out.
-* **Hair finish.** A **Sleek ↔ Messy** slider replaces the three finishes, with
-  Swept, Classic and Tousled marked on it. It applies at every graphics level;
-  High also shows fine flyaway strands. It is disabled for Bald.
-* **More face detail.** This section, closed until you open it, adds eyelids,
-  brow height, shape and thickness, nose length, bridge and tip, mouth width,
-  cupid's bow, cheek fullness, chin projection and width, ear size, freckles,
-  eyeliner and its wing, stubble shadow (men), lip colour and a choice of
-  High-detail hair. These show at High graphics; Low and Medium keep the
-  classic look. Details marked **Auto** follow your skin tone, sex and facial
-  hair.
-* **Presets and Randomize.** Rowan, Mira and Tavi also set the skin tone,
-  undertone and hair colour of their concept art, and their face detail.
-  Randomize also rolls a skin tone and a near-neutral undertone.
+The layers button beside **Gear** lets you show individual items. Choose
+**Cape only** to see the cape over your shirt. Turn on **Upper armor** to
+compare the fit over your chest piece. Packs work the same way. **Weapons**
+includes shields and quivers. **Gear** hides or restores the selection, and
+**Show all gear** brings everything back. These controls affect the preview
+only. They never change what you have equipped.
 
-Without the update, each list shows the closest colour, and other players on
-older clients see those closest colours. If you return to an older server with
-custom values, they are kept and a note offers **Use nearest palette colours**,
-**Use nearest finish** or **Reset to Auto**; the server cannot save them until
-you do. Every slider takes the arrow keys, Page Up and Page Down, Home and End,
-and every control has a name for screen readers.
+Check your colors in **Daylight**, **Sunset** and **Moonlight**. The motion
+menu offers **Idle**, **Walk**, **Run**, **Guard**, **Wave**, **Attack**,
+**Cast** and **Dance**. Use the pause button below the character to inspect
+a pose. You can still rotate the camera, zoom, change lighting and compare
+gear. Press play to continue. Try an attack with the starting bow to watch
+the draw, hold and release. Changing weapons ends the attack.
+
+## Keep a look or apply it
+
+Use **Save current** in an empty slot. Select its label to give it a name of up
+to 24 characters. Clearing the name brings back the hairstyle label. **Try**
+loads a copy you can edit and undo. **Replace** keeps the slot name, and the
+× button lets you forget a slot. Both ask for confirmation. Local looks store
+appearance settings and the optional slot label. Equipment, class and account
+details stay separate. Trying a look does not apply it to a character.
+
+* When creating a character, choose **Name & finish** to review your class and
+  enter your name and password. **Edit appearance** returns to the last tab.
+* In the dressing room, **Apply appearance** asks the server to save the look.
+  Watch for confirmation in chat. **Close** or Escape leaves pending edits behind.
+
+## Color and detail
+
+Available options depend on the server. Older servers offer a smaller selection.
+The editor keeps unsupported saved settings until you choose how to handle them.
+A saved look requires a server that can represent all its settings before you
+can try it.
+
+* **Skin tone** has marks at named tones, including Soft tan. Use the arrows
+  to jump between tones. Move **Undertone** toward Pink, Rosy, Golden or Olive.
+  The center snaps to Neutral. A note appears when the selected undertone
+  reaches the natural range for that tone. Four Eloria tones are available
+  as separate swatches.
+* **Hair, eyes and dyes** offer palette colors and a **Custom** wheel with
+  saturation and lightness controls. The hair wheel shows how light your
+  current style and all styles can go. **On this hairstyle** shows the result.
+  Eye colors stay readable at the extremes. A shirt or pair of pants too
+  close to skin color is drawn slightly lighter or darker for contrast.
+* **Hair finish** runs from Sleek to Messy, with Swept, Classic and Tousled
+  marked on it. High graphics adds fine flyaway strands. Bald has no finish.
+* **Face detail** includes eyelids, brows, nose bridge and tip, mouth width,
+  Cupid’s bow, cheek fullness, chin, ears, freckles, liner and lip color.
+  Options marked **Auto** adapt to your coloring and grooming. High graphics
+  shows the finest detail. Lower settings keep your choices.
+* **Older servers** may ask you to **Use nearest palette colors**,
+  **Use nearest finish** or **Reset to Auto** before saving. Players on older
+  clients see the closest supported values.
+
+Use the arrow keys, Page Up, Page Down, Home and End to adjust sliders.
+
+## Appearance in motion
 
 Height ranges from 90% to 110% of the authored body height. Body breadth ranges
-from 85% to 115%. These choices change appearance only: movement speed, reach,
-tile footprint, combat rules and equipment statistics stay the same. Clothes,
-armour, hair, held items and capes follow the same chosen proportions.
+from 85% to 115%. These choices leave movement speed, reach,
+tile footprint, combat rules and equipment statistics unchanged. Clothes,
+armor, hair, held items and capes follow the same chosen proportions.
 
-The available facial hair includes clean shaven, stubble, moustache, goatee,
-short beard and full beard. Facial hair uses the selected hair colour. Classic
+The available facial hair includes clean shaven, stubble, mustache, goatee,
+short beard and full beard. Facial hair uses the selected hair color. Classic
 hair uses the authored style; Tousled adds uneven locks and Swept gives a
 more arranged silhouette. Swept on the female Buns style gathers the buns into
 an asymmetric crown updo. Length and volume adjustments follow the same scalp
@@ -94,9 +109,9 @@ headgear restores the selected beard.
 Both Human bodies have subtle chest and waist definition,
 arm taper and palm refinements. Skinned garments and equipment receive the
 same adjustment in the wearer's rest space. The shirt has woven trim at the
-neck and wrists. Swapping boots changes the cut of the trousers around the
+neck and wrists. Swapping boots changes the cut of the pants around the
 calf. Low hip plates keep the waist belt and use a longer tucked hem. The
-shirt, trousers and leather retain the colours chosen at creation.
+shirt, pants and leather retain the colors chosen at creation.
 
 On heads with live facial expressions, a greeting lifts the eyebrows and
 brings up a smile. Cheering, refusing, meditating and other gestures have
@@ -116,8 +131,7 @@ bows and shields. The shield arm opens to clear the body during travel.
 Standing arms settle toward the midpoint of the walk while
 retaining the standing animation's breathing. The male idle has a small
 shoulder extension that moves the relaxed hands about 6–7 cm farther back.
-The original lower body movement,
-travel clip lengths and spell timing stay unchanged.
+Walking and running follow the distance traveled. The stride clock adjusts for body size.
 
 Normal Human weapon attacks use one deliberate cut with a windup and recovery,
 lasting 1.06 seconds. Opposing forehand and backhand cuts play in shuffled pairs;
@@ -133,12 +147,15 @@ same arrow appears in flight when combat effects are on. The server still
 determines hit, miss, damage and timing. See the [equipment fit notes](human-equipment-fit.md)
 for model sources and checks.
 
-Low and Medium graphics use the lightweight Human appearance. High graphics
-draws the RL head (see **High graphics: the RL head** below). The earlier
-High portrait pass described next is kept, dormant, behind the developer
-switch `RL_HEADS=classic` for side-by-side checks and rollback, until the RL
-head is accepted in game. That classic High pass
-adds face colour, facial regions and baked normal maps for both bodies, with
+The cape has a fitted lining, braided edges and a pair of shoulder clasps.
+Changing the shirt or chest armor changes its drape. The cape adjusts as
+the arms rise and switches to a seated fit while riding. The hands follow
+the reins through a change of gait.
+
+## Graphics settings
+
+Low and Medium graphics use the lightweight Human appearance. Classic High,
+used by the Compatibility renderer, adds face color, facial regions and baked normal maps for both bodies, with
 refined head geometry recovering eyelid, nose and lip form from the retained
 high-resolution sources. The face controls deform the eyes, lids, brows and
 grooming together. High eyes add a defined pupil and limbal ring, irregular iris
@@ -146,9 +163,9 @@ detail, a continuous upper lid and warm inner corners, with a restrained corneal
 reflection. The mouth has a defined Cupid bow, lip border, corners and philtrum.
 Bounded relief reduces the under-eye roll and adds male cheek definition while
 following the face controls. The three study presets tune eye opening, spacing,
-lip fullness, brow and jaw proportions together. Eye colour retains source iris
+lip fullness, brow and jaw proportions together. Eye color retains source iris
 detail. Human
-eye colours also have a more restrained brightness in Low and Medium.
+eye colors also have a more restrained brightness in Low and Medium.
 High hair adds overlapping tapered locks, curved edges, asymmetric sweeps and
 the female updo while reusing its existing textures and materials. Filtered
 strand highlights give the locks more definition. The swept female fringe sits
@@ -157,67 +174,46 @@ their positions. The maps
 follow fixed mesh UVs during animation.
 Switching back to Low or Medium restores the lightweight geometry and materials
 and releases unused High portrait resources. All graphics levels use the
-same body proportions, facial settings and animation controls, and the same
-saved grooming choices; the RL head at High shows two of them differently
-(see below).
+same body proportions, facial settings and animation controls and saved grooming choices.
 
-## High graphics: the RL head
+## The RL head at High
 
-At High every Human - players, NPCs and leaderboard and dialogue portraits -
-draws the RL head in the Forward+ and Mobile renderers (the Compatibility
-renderer keeps the classic High head for now: even with its face shapes baked
-the RL head costs that renderer 1.2-1.5 times the crowd frame time, and large
-crowds run out of its per-instance colour slots): a new head, upper neck and
-eyes fitted to the shipped Human
-bodies, with painted skin, freckles, liner and brows, blinking, and
-spring-lock hair on the two RL hairstyles. It is derived entirely from the
-saved appearance, so no new data is saved or sent and every older save and
-server shows it. Low and Medium, other races and every saved value are
-unchanged; switching quality swaps the heads in place.
+Forward+ and Mobile draw the RL head at High for Human characters, including
+NPCs and dialogue and leaderboard portraits. The head, upper neck and eyes
+fit the existing bodies. The game derives the face, hair and grooming from
+the saved appearance. Changing quality switches the head in place.
 
 * **Face.** The ten face controls drive the RL head's matching shape controls
   around the Rowan (male) and Mira (female) presets: those presets reproduce
   the authored RL faces, and moving a slider moves the RL face about as far per
   step as the Low/Medium face moves. The default face (every slider at 50) is
   therefore a different face from Rowan and Mira at High.
-* **Hair.** Male Parted is drawn as the RL `rowan_shag` and female Buns as the
-  RL `mira_bun` hairstyle; every other hairstyle keeps its fitted Low/Medium
-  model with the High hair finish. On the RL hairstyles, Hair length and
-  volume lengthen or shorten each lock and loft or flatten the hair around
-  the Rowan and Mira presets, which show the hairstyles as authored. The hair
-  finish runs from sleek to messy: Swept is sleekest and Tousled messiest, and
-  the preset's own finish (Tousled for Rowan, Swept for Mira) shows the
-  authored strands. A sleeker finish drops loose flyaway strands, and a
-  messier one adds strays, frizz and loose locks and breaks the strands up
-  more (only Mira's Classic and Tousled are messier than her preset). The
-  hair covers the scalp from every side, and the RL hair and beards are shaded
-  as a soft, flat colour mass with a faint sheen, like the concept art. The
-  other hairstyles take length, volume and finish as before.
-* **Facial hair.** Moustache, goatee, short and full beards are RL beards that
-  follow facial expressions and light like hair of the same colour. Stubble is
+* **Hair.** The fitted style follows the available hair modules for the body.
+  Hair length and volume adjust the locks. A sleeker finish reduces flyaways,
+  while a messier finish adds loose strands. The gallery shows each cut
+  under the same light.
+* **Facial hair.** Mustache, goatee, short and full beards are RL beards that
+  follow facial expressions and light like hair of the same color. Stubble is
   painted into the RL skin. Women show no beard and no stubble at High for now;
   their saved choice is kept and shows at Low and Medium.
-* **Colour.** Skin, eye and hair colour use the same palette choices, tuned so
+* **Color.** Skin, eye and hair color use the same palette choices, tuned so
   the High head matches what Low and Medium show for the same choice, the RL
-  hair and beards included. Freckles, liner, brow shape and lip colour follow
+  hair and beards included. Freckles, liner, brow shape and lip color follow
   per-sex defaults by skin tone.
 * **Portraits.** Dialogue and leaderboard portraits show the full-detail head
   with a neutral expression and open eyes.
 
-Developer switches: `RL_HEADS=classic` draws the classic High head instead,
-`RL_HEADS=all` draws the RL head in the Compatibility renderer too (its face
-shapes baked per face there; `RL_HEAD_BAKE=1`/`0` bakes in every renderer or
-none);
-`RL_HEADWEAR_FIT=shipped` also refits open headwear on the Low/Medium heads
-(off by default, pending an owner decision). Mapping data is
-`data/actors/rl_head_wire_defaults.json`; see
-[the RL head notes](../godot-client/docs/rl-head-prototype.md).
+Developers can set `RL_HEADS=classic` to use classic High or
+`RL_HEADS=all` to try the RL head in Compatibility. `RL_HEAD_BAKE=1`
+enables identity baking on all renderers and `RL_HEAD_BAKE=0` disables it.
+See the [RL head notes](../godot-client/docs/rl-head-prototype.md) and
+`data/actors/rl_head_wire_defaults.json`.
 
 The High pass is a foundation for further painting and anatomy work. The
 leaderboard portraits remain the art direction; the current models do not yet
 match their fine painted detail.
 
-## Resource budget
+## Historical resource measurements
 
 The RL head at High (measured 2026-10-28; details and method in
 [the RL head notes](../godot-client/docs/rl-head-prototype.md#cost-at-high-perf-gate-2026-10-28)):
@@ -249,9 +245,7 @@ not add a per-frame script modifier. On the development machine, a new High
 study look took roughly 0.2–0.35 seconds to prepare after loading the source
 assets. Novel hair length choices with warmed assets took roughly 42–174 ms;
 repeated controls took 4–11 ms. These are debug preview measurements, not a frame-rate
-guarantee for other devices or scenes. Hand, idle and attack refinements derive
-shared clips at load time; they add no model or animation asset files and no
-extra per-frame pose modifier.
+guarantee for other devices or scenes. The original hand, idle and attack study derived shared clips at load time.
 The combined stance, grip and single-cut derivatives used about 1.35 MiB of
 debug process memory per body, roughly 2.18 MiB more for both bodies together
 than the accepted travel-only pass. Preparing a new shared set took 17–35 ms

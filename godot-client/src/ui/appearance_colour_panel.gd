@@ -26,7 +26,7 @@ const COLOUR_CHOICE := preload("res://src/ui/colour_choice.gd")
 const GROUPS: Array[String] = ["hair", "eyes", "shirt", "pants", "boots"]
 ## The host dropdown each colour wraps.
 const PICKER_KEYS := {"hair": "hair_color", "eyes": "eyes", "shirt": "shirt", "pants": "pants", "boots": "boots"}
-const HELD_TEXT := "Custom colours are set, but this server can't save them."
+const HELD_TEXT := "Custom colors are set, but this server can't save them."
 
 var skin_slider: SKIN_SLIDER
 var choices: Dictionary = {}
@@ -34,6 +34,9 @@ var notice: HBoxContainer
 var hair_row: HBoxContainer
 var content: VBoxContainer
 var _pickers: Dictionary = {}
+## Some Human dyes were merged in the menus. Keep their original byte
+## while the nearest listed swatch is displayed, including on Undo.
+var _merged_dyes := {}
 var _grid: Control
 var _enabled := false
 var _sex := "male"
@@ -55,7 +58,7 @@ func _init() -> void:
 	_timer.wait_time = 0.12
 	add_child(_timer)
 	_timer.timeout.connect(func() -> void: changed.emit())
-	notice = KIT.notice(HELD_TEXT, "Use nearest palette colours", "HeldColours")
+	notice = KIT.notice(HELD_TEXT, "Use nearest palette colors", "HeldColours")
 	add_child(notice)
 	(notice.get_meta("button") as Button).pressed.connect(use_nearest_palette)
 	content = VBoxContainer.new()
@@ -117,6 +120,7 @@ func set_custom_colours_enabled(value: bool) -> void:
 			moved.append(_pickers.get(PICKER_KEYS[group]))
 		for picker: Variant in moved:
 			if picker is OptionButton and (picker as Node).get_parent() != null:
+				(picker as OptionButton).show()
 				_homes.append([picker, (picker as Node).get_parent(), (picker as Node).get_index()])
 		var hair := _pickers.get("hair") as OptionButton
 		if hair != null:
@@ -159,10 +163,33 @@ func set_body(sex: String, model_config: Dictionary = {}) -> void:
 		hair.set_wire(hair.wire(), true)
 
 
-## Shows a saved look's colours. The host first selects its dropdowns from the
+func select_palette(look: Dictionary) -> void:
+	for category: String in _pickers:
+		var key := "hair" if category == "hair_color" else category
+		if not look.has(key):
+			continue
+		var value := int(look[key])
+		if category == "hair":
+			value = AppearanceVariants.hair_style(value)
+		elif category == "hair_color":
+			value = AppearanceVariants.hair_color_index(value)
+		var picker := _pickers[category] as OptionButton
+		var index := picker.get_item_index(value)
+		_merged_dyes.erase(category)
+		if index == -1 and COLOURS.PARTS.has(category):
+			var dye := AppearanceVariants.wardrobe_color("luminous", COLOURS.PARTS[category], value)
+			var nearest := COLOURS.nearest_dye_index(dye, category)
+			index = picker.get_item_index(nearest)
+			_merged_dyes[category] = {"saved": value, "shown": nearest}
+		if index >= 0:
+			picker.select(index)
+
+
+## Shows a saved look's colors. The host first selects its dropdowns from the
 ## look's palette bytes. A custom value the renderer would not draw (its
 ## nearest entry is not the saved byte) is dropped, as the renderer drops it.
 func set_values(appearance: Dictionary) -> void:
+	_timer.stop()
 	var values := PortraitCustomization.normalized(appearance)
 	var skin := (_pickers.skin as OptionButton).get_selected_id() if _pickers.has("skin") else int(appearance.get("skin", 1))
 	var tone := int(values.skin_tone)
@@ -203,6 +230,7 @@ func apply_preset(colours: Dictionary) -> void:
 ## nothing while custom colours are not offered, so develop's seeded sequence
 ## is unchanged there.
 func randomise(rng: RandomNumberGenerator) -> void:
+	_merged_dyes.clear()
 	for group: String in GROUPS:
 		(choices[group] as COLOUR_CHOICE).clear_custom()
 	_skin_custom = {"tone": 0, "undertone": 0, "id": -1}
@@ -225,6 +253,10 @@ func randomise(rng: RandomNumberGenerator) -> void:
 ## become palette bytes, custom values write the nearest palette bytes).
 func values(base: Dictionary) -> Dictionary:
 	var result := base.duplicate()
+	for category: String in _merged_dyes:
+		var kept: Dictionary = _merged_dyes[category]
+		if result.get(category) == kept.shown:
+			result[category] = kept.saved
 	var skin := int(result.get("skin", 0))
 	if int(_skin_custom.id) == skin and skin >= 0 and skin <= 5:
 		result["skin_tone"] = int(_skin_custom.tone)
@@ -266,6 +298,9 @@ func use_nearest_palette() -> void:
 
 ## The host's current look and model, for the wheels' indications.
 func update_context(look: Dictionary, model_config: Dictionary = {}) -> void:
+	for category: String in _merged_dyes.keys():
+		if look.get(category) != _merged_dyes[category].saved:
+			_merged_dyes.erase(category)
 	_look = look.duplicate()
 	if not model_config.is_empty():
 		_model_config = model_config
@@ -275,6 +310,25 @@ func update_context(look: Dictionary, model_config: Dictionary = {}) -> void:
 func close_wheels() -> void:
 	for group: String in GROUPS:
 		(choices[group] as COLOUR_CHOICE).set_open(false)
+
+
+## A palette-only server keeps the very same controls in their grid.
+## On a newer server each picker lives in its own colour wheel's row.
+func show_page(page: String) -> void:
+	skin_slider.visible = page == "Body"
+	hair_row.visible = page == "Grooming"
+	var pages := {"hair": "Color", "eyes": "Eyes", "shirt": "Outfit", "pants": "Outfit", "boots": "Outfit"}
+	for group: String in GROUPS:
+		(choices[group] as Control).visible = page == pages[group]
+	if _grid == null or _enabled:
+		return
+	var visible_keys := {"skin": "Body", "hair": "Grooming", "hair_color": "Color",
+		"eyes": "Eyes", "shirt": "Outfit", "pants": "Outfit", "boots": "Outfit"}
+	for category: String in _pickers:
+		var picker := _pickers[category] as OptionButton
+		if picker.get_parent() == _grid and picker.get_index() > 0:
+			picker.visible = page == visible_keys[category]
+			(_grid.get_child(picker.get_index() - 1) as Control).visible = picker.visible
 
 
 func _refresh_context() -> void:

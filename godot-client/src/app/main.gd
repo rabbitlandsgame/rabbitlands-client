@@ -48,6 +48,13 @@ const AppearanceChoices = preload("res://src/actors/appearance_choices.gd")
 const PLAYER_CREATION := preload("res://src/actors/player_creation_policy.gd")
 const PortraitFormScript = preload("res://src/ui/portrait_customization_form.gd")
 const AppearanceEditorScript = preload("res://src/ui/appearance_editor.gd")
+const AppearanceWorkspaceScript = preload("res://src/ui/appearance_workspace.gd")
+const AppearancePreviewScript = preload("res://src/ui/appearance_preview.gd")
+const AppearanceStyleScript = preload("res://src/ui/appearance_style.gd")
+var creation_workspace: AppearanceWorkspaceScript
+var creation_stage: AppearancePreviewScript
+var _creation_class_menu: OptionButton
+var _creation_class_hint: Label
 const AppearanceColourPanelScript = preload("res://src/ui/appearance_colour_panel.gd")
 var portrait_form
 var appearance_editor
@@ -2956,6 +2963,12 @@ func _on_new_character_pressed() -> void:
 func _on_creation_visibility_changed() -> void:
 	var showing := creation_panel.is_visible_in_tree()
 	_update_preview_viewport()
+	if is_instance_valid(creation_workspace):
+		if not showing:
+			creation_workspace.stop()
+			creation_stage.clear()
+		elif not creation_base_flow.entry_opening:
+			_begin_creation_edits()
 	if not showing:
 		# Its prewarmed files go after their retention time; a later visit
 		# prewarms again.
@@ -2963,7 +2976,7 @@ func _on_creation_visibility_changed() -> void:
 		if OS.has_feature("web"): _cancel_browser_creation_preview()
 	if not showing and is_instance_valid(creation_base_flow):
 		creation_base_flow.close_for_exit()
-	if showing and not is_instance_valid(preview_actor) and not creation_base_flow.entry_opening:
+	if showing and not creation_base_flow.entry_opening:
 		var began := Time.get_ticks_usec()
 		_refresh_creation_preview()
 		Diagnostics.record("creation_preview_ready", {
@@ -3006,6 +3019,10 @@ func _on_create_gender_item_selected(_index: int) -> void:
 	_refresh_creation_preview()
 
 func _on_create_appearance_changed(_value: float) -> void:
+	_refresh_creation_preview()
+
+func _on_create_hairstyle_selected(_index: int) -> void:
+	portrait_form.set_hair_style(%CreateHair.get_selected_id(), true)
 	_refresh_creation_preview()
 
 func _on_randomize_creation_pressed() -> void:
@@ -3064,34 +3081,38 @@ func _randomize_creation_appearance(rng: RandomNumberGenerator = null) -> void:
 		creation_colours.randomise(source)
 	_refresh_creation_preview()
 
+func _set_creation_status(message: String) -> void:
+	create_status.text = message
+	create_status.visible = not message.is_empty()
+
 func _on_create_pressed() -> void:
 	TextColors.bind(create_status, "login_error")
 	var username := create_name.text.strip_edges()
 	var password := create_password.text
 	if username.length() < 3 or username.length() > 20:
-		create_status.text = "Name must contain 3–20 characters."
+		_set_creation_status("Name must contain 3–20 characters.")
 		return
 	if password.length() < 4:
-		create_status.text = "Password must contain at least 4 characters."
+		_set_creation_status("Password must contain at least 4 characters.")
 		return
 	if password != create_confirm.text:
-		create_status.text = "Passwords do not match."
+		_set_creation_status("Passwords do not match.")
 		return
 	var appearance: Dictionary = _creation_appearance()
 	appearance["actor_type"] = create_gender.get_selected_id()
 	var appearance_error := Network.validate_creation_appearance(appearance)
 	if appearance_error != OK:
-		create_status.text = Network.appearance_error
+		_set_creation_status(Network.appearance_error)
 		TextColors.bind(create_status, "login_error")
 		return
 	pending_create_username = username
 	pending_create_password = password
-	create_status.text = "Creating character…"
+	_set_creation_status("Creating character…")
 	TextColors.bind(create_status, "login_status")
 	var error := Network.create_character(username, password, appearance,
 		CreationArchetypes.id_at(selected_creation_class))
 	if error != OK:
-		create_status.text = Network.appearance_error if error == ERR_UNAVAILABLE else "Creation request failed: " + error_string(error)
+		_set_creation_status(Network.appearance_error if error == ERR_UNAVAILABLE else "Creation request failed: " + error_string(error))
 		TextColors.bind(create_status, "login_error")
 		_clear_pending_creation()
 
@@ -3105,7 +3126,7 @@ func _on_character_created() -> void:
 	if not OS.has_feature("web"):
 		character_intro.prewarm(MapRegistry.resolve(map_registry, NewCharacterIntroScript.MAP), world_root)
 	character_intro.arm(main_viewport)
-	create_status.text = "Character created. Entering Eloria…"
+	_set_creation_status("Character created. Entering Eloria…")
 	user_edit.text = pending_create_username
 	var username := pending_create_username
 	var password := pending_create_password
@@ -3115,14 +3136,14 @@ func _on_character_created() -> void:
 	var error := Network.login(username, password)
 	if error != OK:
 		TextColors.bind(create_status, "login_error")
-		create_status.text = "Created, but login failed to send: " + error_string(error)
+		_set_creation_status("Created, but login failed to send: " + error_string(error))
 		character_intro.cancel()
 		creation_panel.hide()
 		_set_login_screen_visible(true)
 
 func _on_character_creation_failed(message: String) -> void:
 	TextColors.bind(create_status, "login_error")
-	create_status.text = "Creation failed: " + message
+	_set_creation_status("Creation failed: " + message)
 	_clear_pending_creation()
 
 func _clear_pending_creation() -> void:
@@ -3141,9 +3162,11 @@ func _refresh_creation_preview(starting_look: Dictionary = {}, reset_actor: bool
 	var choosing_base := not starting_look.is_empty()
 	var actor_type: int = int(starting_look.get("actor_type", create_gender.get_selected_id()))
 	if not PLAYER_CREATION.allows_actor_type(actor_type):
-		create_status.text = PLAYER_CREATION.MESSAGE
+		_set_creation_status(PLAYER_CREATION.MESSAGE)
 		return
 	var appearance: Dictionary = (starting_look.get("appearance", {}) as Dictionary).duplicate(true) if choosing_base else _creation_appearance()
+	if not choosing_base and is_instance_valid(creation_workspace):
+		creation_workspace.observe(actor_type, appearance)
 	# Modified 2026-08-28 for Eloria Client: the creation bytes are equipment
 	# visual ids now, so the preview resolves them exactly as the world does.
 	# Building the dto by hand here would preview a different wardrobe from the
@@ -3155,8 +3178,7 @@ func _refresh_creation_preview(starting_look: Dictionary = {}, reset_actor: bool
 	# race and sex.  Its creation-screen equipment is a representative preview;
 	# the same selected class id is sent separately from the eight appearance
 	# bytes when the player creates the character.
-	dto["equipment_visuals"] = (_creation_class_loadout()
-		if creation_class_gear_visible and not choosing_base else {})
+	dto["equipment_visuals"] = {} if choosing_base else _creation_visible_equipment()
 	var model_id := _model_for_actor(dto)
 	var model_config: Dictionary = models.get(model_id, {}) as Dictionary
 	if OS.has_feature("web"):
@@ -3176,7 +3198,7 @@ func _refresh_creation_preview(starting_look: Dictionary = {}, reset_actor: bool
 		portrait_form.update_derived(appearance)
 	# Whole bases and hair-module route changes start from a fresh cached scene;
 	# changing native/High grooming in place can leave a stale render material.
-	# Colour and face sliders still update the existing actor without rebuilding.
+	# Color and face sliders still update the existing actor without rebuilding.
 	var new_basis := choosing_base and _creation_preview_appearance != appearance
 	var hair_route_changed := int(_creation_preview_appearance.get("hair_module", 0)) != int(appearance.get("hair_module", 0))
 	if reset_actor or new_basis or hair_route_changed or not is_instance_valid(preview_actor) \
@@ -3200,10 +3222,9 @@ func _refresh_creation_preview(starting_look: Dictionary = {}, reset_actor: bool
 	if not OS.has_feature("web"): _prewarm_creation_rl_heads(model_config)
 	_frame_preview_actor()
 	if not _creation_preview_errors.is_empty():
-		create_status.text = "Preview warnings: " + "; ".join(_creation_preview_errors)
+		_set_creation_status("Preview warnings: " + "; ".join(_creation_preview_errors))
 	else:
-		create_status.text = "%s starting items will be granted. Drag to rotate." % \
-			creation_class_title.text
+		_set_creation_status("")
 
 func _browser_creation_assets_ready(model_id: String, equipment: Dictionary, appearance: Dictionary,
 		selected: Array, quality: int) -> bool:
@@ -3214,7 +3235,7 @@ func _browser_creation_assets_ready(model_id: String, equipment: Dictionary, app
 		selected, [appearance, quality]))
 
 func _browser_creation_progress(message: String, can_retry := false) -> void:
-	create_status.text = message
+	_set_creation_status(message)
 	if not is_instance_valid(_browser_creation_retry_button):
 		_browser_creation_retry_button = Button.new()
 		_browser_creation_retry_button.name = "BrowserCreationRetry"
@@ -3350,6 +3371,8 @@ func _apply_creation_protocol() -> void:
 		var model_config: Dictionary = models.get("luminous_female" if actor_type == 0 else "luminous_male", {})
 		creation_colours.set_body("female" if actor_type == 0 else "male", model_config)
 	creation_colours.set_custom_colours_enabled(human and version >= 3)
+	if is_instance_valid(creation_workspace):
+		creation_workspace.protocol(actor_type, version)
 
 func _on_appearance_protocol_changed(version: int) -> void:
 	_apply_creation_protocol()
@@ -3398,16 +3421,15 @@ func _configure_creation_layout() -> void:
 	portrait_form = PortraitFormScript.new()
 	fields.add_child(portrait_form)
 	portrait_form.visible = AppearanceVariants.culture_for_actor_type(create_gender.get_selected_id()) == "luminous"
-	var inspect_face := CheckButton.new()
-	inspect_face.text = "Inspect face"
-	inspect_face.accessibility_name = "Inspect face"
-	portrait_form.add_child(inspect_face)
-	portrait_form.move_child(inspect_face, 0)
+	creation_stage = AppearancePreviewScript.new()
+	creation_stage.setup(preview_container, preview_viewport, preview_camera,
+		(preview_root.get_node("PreviewEnvironment") as WorldEnvironment).environment,
+		preview_key_light, preview_rim_light, show_creation_class_gear)
+	creation_stage.layers.selection_changed.connect(_preview_class_gear)
+	var inspect_face := creation_stage.inspect
 	creation_inspect_face = inspect_face
 	inspect_face.toggled.connect(func(enabled: bool) -> void:
-		creation_face_focus = enabled
-		preview_distance = 1.5 if enabled else 4.2
-		_frame_preview_actor())
+		creation_face_focus = enabled)
 	portrait_form.changed.connect(_refresh_creation_preview)
 	portrait_form.preset_selected.connect(func(look: Dictionary) -> void:
 		%CreateHair.select(%CreateHair.get_item_index(AppearanceVariants.hair_style(look.hair)))
@@ -3417,6 +3439,8 @@ func _configure_creation_layout() -> void:
 		if is_instance_valid(creation_colours):
 			creation_colours.apply_preset(look.get("colours", {}) as Dictionary))
 	var appearance_grid := fields.get_node("AppearanceGrid") as GridContainer
+	appearance_grid.columns = 2
+	_configure_compact_classes(fields)
 	creation_colours = AppearanceColourPanelScript.new()
 	fields.add_child(creation_colours)
 	fields.move_child(creation_colours, appearance_grid.get_index() + 1)
@@ -3430,8 +3454,6 @@ func _configure_creation_layout() -> void:
 		if enabled:
 			_creation_face_before_eyes = inspect_face.button_pressed
 		inspect_face.button_pressed = enabled or _creation_face_before_eyes)
-	(get_node("%CreateHair") as OptionButton).item_selected.connect(func(_index: int) -> void:
-		portrait_form.set_hair_style((get_node("%CreateHair") as OptionButton).get_selected_id()))
 	if not Network.appearance_protocol_changed.is_connected(_on_appearance_protocol_changed):
 		Network.appearance_protocol_changed.connect(_on_appearance_protocol_changed)
 	_apply_creation_protocol()
@@ -3441,11 +3463,10 @@ func _configure_creation_layout() -> void:
 	stats_panel.get_node("Content/Header").add_child(appearance_button)
 	stats_panel.get_node("Content/Header").move_child(appearance_button, 1)
 	appearance_button.pressed.connect(_open_appearance_editor)
-	(get_node("%FormPanel") as Control).custom_minimum_size.x = 520
 	for picker: OptionButton in [get_node("%CreateSkin"), get_node("%CreateHair"),
 			get_node("%CreateEyes"), get_node("%CreateHairColor"), get_node("%CreateShirt"),
 			get_node("%CreatePants"), get_node("%CreateBoots")]:
-		picker.custom_minimum_size.x = 180
+		picker.custom_minimum_size.x = 106
 		picker.item_selected.connect(func(index: int) -> void:
 			picker.tooltip_text = picker.get_item_text(index))
 	creation_base_flow = CreationBaseFlowScript.new()
@@ -3459,6 +3480,101 @@ func _configure_creation_layout() -> void:
 	rail.add_child(class_scroll)
 	class_content.reparent(class_scroll)
 	class_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	class_scroll.follow_focus = true
+	creation_workspace = AppearanceWorkspaceScript.new()
+	form.add_child(creation_workspace)
+	creation_workspace.setup(form, scroll, portrait_form, creation_colours, creation_stage,
+		_creation_appearance, _restore_creation_look, form.get_node("ChooseStartingLook"), %RandomizeAppearance)
+	_update_creation_class_ui()
+	var actions := form.get_node("Actions")
+	var back := actions.get_node("Back") as Button
+	back.text = "Back to login"
+	var edit := AppearanceStyleScript.button(actions, "Edit appearance")
+	edit.name = "EditAppearance"
+	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	edit.pressed.connect(creation_workspace.edit)
+	var proceed := AppearanceStyleScript.button(actions, "Name & finish")
+	proceed.name = "NameCharacter"
+	proceed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	proceed.pressed.connect(creation_workspace.choose.bind("Account"))
+	var create := actions.get_node("Create") as Button
+	create.text = "Create character"
+	create_confirm.text_submitted.connect(func(_value: String) -> void: create.grab_focus())
+	for input: LineEdit in [create_name, create_password, create_confirm]:
+		input.text_changed.connect(func(_value: String) -> void:
+			if pending_create_username.is_empty():
+				_set_creation_status(""))
+	actions.move_child(create, -1)
+	AppearanceStyleScript.primary(proceed)
+	AppearanceStyleScript.primary(create)
+	creation_workspace.checkout_changed.connect(func(checking: bool) -> void:
+		create.visible = checking
+		edit.visible = checking
+		back.visible = not checking
+		proceed.visible = not checking
+		_set_creation_status(""))
+	create_status.add_theme_font_size_override("font_size", 14)
+	_set_creation_status("")
+	resized.connect(_fit_creation)
+	_fit_creation()
+
+func _configure_compact_classes(fields: VBoxContainer) -> void:
+	var identity := fields.get_node("IdentityRow") as HBoxContainer
+	var column := VBoxContainer.new()
+	column.name = "CompactClass"
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_child(column)
+	AppearanceStyleScript.label(column, "Starting class", 15, AppearanceStyleScript.PAPER)
+	_creation_class_menu = OptionButton.new()
+	_creation_class_menu.accessibility_name = "Starting class"
+	_creation_class_menu.custom_minimum_size.y = 34
+	_creation_class_menu.add_theme_constant_override("icon_max_width", 21)
+	for index: int in CreationArchetypes.count():
+		var row := CreationArchetypes.at(index)
+		_creation_class_menu.add_icon_item(CreationClassIcons.icon_for(row.key), row.label, index)
+	column.add_child(_creation_class_menu)
+	_creation_class_menu.item_selected.connect(_set_creation_class)
+	_creation_class_hint = AppearanceStyleScript.label(fields, "", 13)
+	_creation_class_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fields.move_child(_creation_class_hint, identity.get_index() + 1)
+	identity.visibility_changed.connect(func() -> void:
+		_creation_class_hint.visible = identity.visible and column.visible)
+
+func _fit_creation() -> void:
+	var width := size.x
+	var compact := width < 920
+	var rail := get_node("%ClassRail") as PanelContainer
+	_creation_class_menu.get_parent().visible = compact
+	create_race.get_parent().visible = not compact
+	_creation_class_hint.visible = compact and create_gender.get_parent().get_parent().visible
+	rail.custom_minimum_size.x = clampf(width * 0.183, 154.0, 274.0)
+	(get_node("%FormPanel") as Control).custom_minimum_size.x = clampf(width * 0.395, 412.0, 628.0)
+	if not creation_base_flow.is_open():
+		rail.visible = not compact
+		preview_container.custom_minimum_size = Vector2(200, 0)
+	for button: Button in _creation_class_buttons():
+		var extent := clampf((rail.custom_minimum_size.x - 42.0) * 0.5, 48.0, 86.0)
+		button.custom_minimum_size = Vector2(extent, extent)
+		button.add_theme_constant_override("icon_max_width", int(extent) - 14)
+
+func _begin_creation_edits() -> void:
+	creation_stage.reset(creation_class_gear_visible)
+	creation_face_focus = false
+	creation_workspace.start(create_gender.get_selected_id(), Network.appearance_protocol_version())
+
+func _restore_creation_look(actor_type: int, appearance: Dictionary) -> void:
+	creation_base_flow.forget_basis()
+	if create_gender.get_selected_id() != actor_type:
+		create_gender.select(create_gender.get_item_index(actor_type))
+		_populate_creation_choices(true)
+	_fill_creation_appearance(appearance)
+	_refresh_creation_preview()
+
+func _fill_creation_appearance(appearance: Dictionary) -> void:
+	creation_colours.select_palette(appearance)
+	if create_gender.get_selected_id() in [0, 1]:
+		portrait_form.set_values(appearance)
+		creation_colours.set_values(appearance)
 
 func _update_creation_class_ui() -> void:
 	selected_creation_class = posmod(selected_creation_class,
@@ -3473,9 +3589,18 @@ func _update_creation_class_ui() -> void:
 	var buttons := _creation_class_buttons()
 	for index: int in range(buttons.size()):
 		buttons[index].set_pressed_no_signal(index == selected_creation_class)
+	if is_instance_valid(creation_workspace):
+		creation_workspace.review_class(creation_class_title.text, buttons[selected_creation_class].icon)
+	if is_instance_valid(_creation_class_menu):
+		_creation_class_menu.select(selected_creation_class)
+		_creation_class_hint.text = creation_class_description.text + " " + creation_class_starting_items.text + "."
+		_creation_class_menu.tooltip_text = _creation_class_hint.text
 
 func _creation_class_loadout() -> Dictionary:
 	return CreationArchetypes.loadout_at(selected_creation_class)
+
+func _creation_visible_equipment() -> Dictionary:
+	return creation_stage.layers.visuals(_creation_class_loadout(), creation_class_gear_visible, equipment_config)
 
 func _on_creation_class_chosen(index: int) -> void:
 	_set_creation_class(index)
@@ -3486,20 +3611,23 @@ func _on_creation_class_rotated(direction: int) -> void:
 func _set_creation_class(index: int) -> void:
 	selected_creation_class = posmod(index, CreationArchetypes.count())
 	_update_creation_class_ui()
-	if is_instance_valid(preview_actor):
-		preview_actor.apply_equipment_visuals(_creation_class_loadout()
-			if creation_class_gear_visible else {})
-		_frame_preview_actor()
-	create_status.text = "%s selected. These starting items apply to every race." % \
-		creation_class_title.text
+	_preview_class_gear()
 
 func _on_creation_class_gear_toggled(enabled: bool) -> void:
 	creation_class_gear_visible = enabled
+	show_creation_class_gear.set_pressed_no_signal(enabled)
+	_preview_class_gear()
+
+func _preview_class_gear() -> void:
 	if is_instance_valid(preview_actor):
-		preview_actor.apply_equipment_visuals(_creation_class_loadout() if enabled else {})
+		var visible_gear := _creation_visible_equipment()
+		creation_stage.equipment_changed(visible_gear)
+		if OS.has_feature("web"):
+			_refresh_creation_preview()
+			return
+		preview_actor.apply_equipment_visuals(visible_gear)
 		_frame_preview_actor()
-	create_status.text = ("Class gear preview shown."
-		if enabled else "Class gear hidden so you can inspect wardrobe colours.")
+	_set_creation_status("")
 
 func _creation_appearance() -> Dictionary:
 	var result := {
@@ -3540,84 +3668,35 @@ func _open_appearance_editor() -> void:
 		Network.appearance_protocol_version)
 
 func _on_character_preview_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-		if not mouse_button.pressed:
-			return
-		if mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP:
-			preview_distance = maxf(1.5, preview_distance - 0.3)
-		elif mouse_button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			preview_distance = minf(7.0, preview_distance + 0.3)
-		else:
-			return
-		_update_preview_camera()
-		preview_container.accept_event()
-	elif event is InputEventMouseMotion:
-		var mouse_motion: InputEventMouseMotion = event as InputEventMouseMotion
-		if (mouse_motion.button_mask & (MOUSE_BUTTON_MASK_LEFT |
-				MOUSE_BUTTON_MASK_RIGHT)) == 0:
-			return
-		preview_yaw -= mouse_motion.relative.x * 0.01
-		preview_pitch = clampf(preview_pitch + mouse_motion.relative.y * 0.008,
-			-0.35, 0.65)
-		_update_preview_camera()
+	if creation_stage.input(event):
 		preview_container.accept_event()
 
-## Put the camera, and the disc, where the body actually stands.
+## The gallery borrows the same actor and camera with a fixed pose. The
+## editable preview keeps its chosen orbit, motion and lights while browsing.
 func _frame_preview_actor() -> void:
 	if not is_instance_valid(preview_actor):
 		return
 	var stand: Vector3 = preview_actor.position
-	preview_focus = Vector3(stand.x, 1.0, stand.z)
-	if is_instance_valid(creation_base_flow) and creation_base_flow.is_open():
-		preview_focus.y = stand.y + preview_actor.head_height() * 0.57
-		preview_distance = maxf(1.6, preview_actor.head_height() * 2.25)
+	var choosing: bool = is_instance_valid(creation_base_flow) and creation_base_flow.is_open()
+	creation_stage.set_quality(LookProfile.quality())
+	creation_stage.set_actor(preview_actor, choosing)
+	if choosing:
+		var height := maxf(0.8, preview_actor.head_height())
+		var room := maxf(0.42, 1.0 - 211.0 / maxf(1.0, size.y))
+		preview_focus = stand + Vector3.UP * height * (0.515 + 26.0 / maxf(1, size.y - 211))
+		preview_distance = height * maxf(1.075 / room, 0.67 * size.y / maxf(1.0, preview_container.custom_minimum_size.x)) / (2.0 * tan(deg_to_rad(17.5)))
 		preview_camera.fov = 35.0
-	elif creation_face_focus and create_gender.get_selected_id() in [0, 1]:
-		preview_focus.y = stand.y + preview_actor.head_height() * 0.88
-		preview_camera.fov = 35.0
-	else:
-		preview_camera.fov = 75.0
-	var ground: Node3D = preview_root.get_node_or_null("PreviewGround") as Node3D
-	if ground != null:
-		ground.position = Vector3(stand.x, ground.position.y, stand.z)
-	var styled_stage: Node3D = preview_root.get_node_or_null("OldcraftStage") as Node3D
-	if styled_stage != null:
-		styled_stage.position = Vector3(stand.x, 0.0, stand.z)
-	_update_preview_camera()
+		_update_preview_camera()
+	OldcraftEntryStyleScript.center_stage(preview_root, stand)
 
 func _update_preview_camera() -> void:
 	if preview_camera == null:
 		return
-	var focus := preview_focus
-	var horizontal: float = cos(preview_pitch) * preview_distance
-	preview_camera.position = focus + Vector3(sin(preview_yaw) * horizontal,
+	var horizontal := cos(preview_pitch) * preview_distance
+	preview_camera.position = preview_focus + Vector3(sin(preview_yaw) * horizontal,
 		sin(preview_pitch) * preview_distance, cos(preview_yaw) * horizontal)
-	preview_camera.look_at(focus)
-	_update_preview_lights()
-
-## Modified 2026-08-28 for Eloria Client: the creation preview used to be lit by
-## one fixed shadow-casting sun in a viewport with no environment.  Whatever the
-## sun pointed away from rendered black, so the face was in shadow the moment
-## the panel opened and only the side the player rotated *away* from was ever
-## visible.  The rig now orbits with the camera - key over the viewer's
-## shoulder, fill opposite it, rim behind the model - on top of the ambient the
-## preview environment contributes, so no facing is ever unlit.
-func _update_preview_lights() -> void:
-	_aim_preview_light(preview_key_light, preview_yaw + 0.55,
-		clampf(preview_pitch + 0.50, 0.20, 1.10))
-	_aim_preview_light(preview_fill_light, preview_yaw - 1.95, 0.22)
-	_aim_preview_light(preview_rim_light, preview_yaw + PI, 0.42)
-
-func _aim_preview_light(light: DirectionalLight3D, yaw: float, pitch: float) -> void:
-	# A DirectionalLight3D shines down its own -Z, so aiming it at the focus
-	# from a point on the orbit is the same as choosing a light direction.
-	if light == null:
-		return
-	var horizontal: float = cos(pitch)
-	var source := Vector3(sin(yaw) * horizontal, sin(pitch), cos(yaw) * horizontal)
-	light.look_at_from_position(source * 4.0 + Vector3(0.0, 1.0, 0.0),
-		Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	preview_camera.look_at(preview_focus)
+	AppearancePreviewScript.LIGHT.aim(preview_key_light, preview_rim_light, preview_yaw, preview_pitch)
 
 func _on_login_pressed() -> void:
 	TextColors.bind(status_label, "login_error")
@@ -3977,9 +4056,9 @@ func _sync_diagnostics() -> void:
 		"  (reconnect attempt %d)" % Network.reconnect_attempt()
 		if Network.is_reconnecting() else ""])
 	lines.append("  server clock: %s" % (
-		"%d (synchronised %s ago)" % [AppState.server_timestamp,
+		"%d (synchronized %s ago)" % [AppState.server_timestamp,
 			_elapsed_text(AppState.last_clock_sync_msec)]
-		if AppState.last_clock_sync_msec > 0 else "never synchronised"))
+		if AppState.last_clock_sync_msec > 0 else "never synchronized"))
 	lines.append("  game minute: %d (%02d:%02d)" % [AppState.game_minute,
 		AppState.game_minute / 60, AppState.game_minute % 60])
 	diagnostics_output.text = "
@@ -4063,7 +4142,7 @@ func _configure_unified_settings() -> void:
 	settings_window.add_choice("Minimap", "minimap_marker_scale", "Marker size",
 		MINIMAP_MARKER_SCALE_LABELS, MINIMAP_MARKER_SCALES)
 	settings_window._add_number(settings_window.page_body("Minimap"),
-		"minimap_zoom", "Visible map range (metres)", MINIMAP_ZOOM_MIN,
+		"minimap_zoom", "Visible map range (meters)", MINIMAP_ZOOM_MIN,
 		MINIMAP_ZOOM_MAX, MINIMAP_ZOOM_DEFAULT)
 	for type: StringName in MINIMAP_MARKER_TYPES:
 		settings_window._add_toggle(settings_window.page_body("Minimap"),
@@ -4899,7 +4978,7 @@ func _on_trade_reject_pressed() -> void:
 func _on_trade_cancel_pressed() -> void:
 	if not bool(AppState.trade.get("open", false)):
 		return
-	trade_status.text = "Cancelling trade and restoring offers…"
+	trade_status.text = "Canceling trade and restoring offers…"
 	var error: Error = Network.exit_trade()
 	if error != OK:
 		push_warning("EXIT_TRADE failed: " + error_string(error))
@@ -10576,7 +10655,7 @@ func _sync_ground_bag() -> void:
 		_ground_bag_get_all_requested_msec = -1
 		_ground_bag_get_all_bag_id = -1
 		if inventory_description.text == "Opening the ground bag below you…":
-			inventory_description.text = "Ground bag request cancelled."
+			inventory_description.text = "Ground bag request canceled."
 	var is_open: bool = bool(AppState.ground_bag.get("open", false))
 	ground_bag_panel.visible = is_open
 	if not is_open:
@@ -17096,7 +17175,9 @@ func _sync_trailer_capture() -> void:
 ## and so does this one; the file goes to the user directory, because a client
 ## may be installed somewhere it cannot write.
 func _save_screenshot() -> String:
-	var image: Image = get_viewport().get_texture().get_image()
+	var image: Image
+	if DisplayServer.get_name() != "headless":
+		image = get_viewport().get_texture().get_image()
 	if image == null:
 		AppState.append_local_line(tr("ELORIA_SCREENSHOT_FAILED").format(
 			{"reason": "there is nothing rendered yet"}))

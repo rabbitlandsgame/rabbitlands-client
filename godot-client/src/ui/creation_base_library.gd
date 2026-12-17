@@ -31,7 +31,7 @@ const HUMAN_NAMES := {
 const PUBLIC_DESCRIPTIONS := {
 	"human_01": "Cornrows and low knot", "human_08": "Receding sweep and short beard",
 	"human_14": "Curly twin buns", "human_20": "Rounded Afro",
-	"human_27": "Shoulder waves", "human_34": "Grey beard",
+	"human_27": "Shoulder waves", "human_34": "Gray beard",
 }
 
 
@@ -212,5 +212,5 @@ static func _hair_tags(appearance: Dictionary, sex: String, human: bool) -> Arra
 	var beard := int(appearance.get("facial_hair", 0))
 	if human and sex == "male" and beard > 0:
 		tags.append("Facial hair")
-		tags.append(["", "Stubble", "Moustache", "Goatee", "Short beard", "Full beard"][clampi(beard, 0, 5)])
+		tags.append(["", "Stubble", "Mustache", "Goatee", "Short beard", "Full beard"][clampi(beard, 0, 5)])
 	return tags

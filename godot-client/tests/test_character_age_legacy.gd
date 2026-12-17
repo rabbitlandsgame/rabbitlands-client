@@ -27,8 +27,10 @@ func modern_values(actor: ReplicatedActor3D) -> Dictionary:
 			var material := mesh.get_active_material(index) as ShaderMaterial
 			if material == null: continue
 			var uniforms := RLHeadLibrary.shader_values(material)
+			# Modern fades read skin_color for scalp coverage, too. The
+			# finish uniform identifies hair and beard surfaces unambiguously.
 			if not uniforms.has("hair_color") or not uniforms.has("eye_color") \
-					or uniforms.has("skin_color"): continue
+					or not uniforms.has("hair_detail"): continue
 			var dye: Variant = material.get_shader_parameter("hair_color") if RLHeadLibrary.material_values() \
 				else mesh.get_instance_shader_parameter("hair_color")
 			var carrier: Variant = material.get_shader_parameter("eye_color") if RLHeadLibrary.material_values() \

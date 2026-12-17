@@ -13,7 +13,7 @@ const COLOURS := preload("res://src/actors/appearance_colours.gd")
 const KIT := preload("res://src/ui/appearance_ui_kit.gd")
 ## The natural tones in slider order (AppearanceColours.SKIN_STOP_INDEX).
 const STOP_NAMES: Array[String] = ["Pale beige", "Soft tan", "Golden tan", "Warm brown", "Deep brown", "Ebony brown"]
-const ELORIA := {6: "Frost blue", 7: "Moss green", 8: "Dusk violet", 9: "Stone grey"}
+const ELORIA := {6: "Frost blue", 7: "Moss green", 8: "Dusk violet", 9: "Stone gray"}
 const LANDMARKS: Array = [[1, "Pink"], [51, "Rosy"], [101, "Neutral"], [151, "Golden"], [201, "Olive"]]
 const NEUTRAL := 101
 ## The undertone's centre detent: positions within 3 of Neutral snap to it.
@@ -64,6 +64,15 @@ func _init() -> void:
 	var under_title := Label.new()
 	under_title.text = "Undertone"
 	under_header.add_child(under_title)
+	# Keep the height stable when the slider crosses the natural color range.
+	limit_notice = KIT.notice("Natural limit", "", "UndertoneLimit")
+	limit_notice.tooltip_text = "The undertone has reached the natural color limit for this skin tone."
+	limit_notice.accessibility_description = limit_notice.tooltip_text
+	var limit_text := limit_notice.get_meta("label") as Label
+	limit_text.custom_minimum_size.x = 0
+	limit_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	limit_text.add_theme_font_size_override("font_size", 13)
+	under_header.add_child(limit_notice)
 	undertone_readout = _readout_label("UndertoneReadout")
 	under_header.add_child(undertone_readout)
 	var under_row := HBoxContainer.new()
@@ -72,13 +81,11 @@ func _init() -> void:
 	under_row.add_child(undertone_previous)
 	undertone_slider = _slider("SkinUndertone", "Skin undertone")
 	undertone_slider.value = NEUTRAL
-	undertone_slider.tooltip_text = "Pink, Rosy, Neutral, Golden or Olive. The centre keeps the tone as designed."
+	undertone_slider.tooltip_text = "Pink, Rosy, Neutral, Golden or Olive. The center keeps the tone as designed."
 	under_row.add_child(undertone_slider)
 	undertone_next = _step_button("›", "Next undertone landmark")
 	under_row.add_child(undertone_next)
 	add_child(_tick_row(undertone_slider, LANDMARKS))
-	limit_notice = KIT.notice("Limited to natural skin colours", "", "UndertoneLimit")
-	add_child(limit_notice)
 	var eloria_row := HBoxContainer.new()
 	eloria_row.name = "EloriaTones"
 	add_child(eloria_row)

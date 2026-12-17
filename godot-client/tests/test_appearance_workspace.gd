@@ -1,0 +1,460 @@
+extends "res://tests/test_creation_base_flow.gd"
+## Real UI event routing, cross-host look persistence and animation playback.
+## Launch with -- --no-map-cache. Only simulated connection state is used.
+const WORKSPACE := preload("res://src/ui/appearance_workspace.gd")
+const PREVIEW := preload("res://src/ui/appearance_preview.gd")
+const EDITOR := preload("res://src/ui/appearance_editor.gd")
+const HISTORY := preload("res://src/ui/appearance_history.gd")
+var workspace: WORKSPACE
+var stage: PREVIEW
+var folder: String
+var requests: Array[String] = []
+
+
+func click(button: BaseButton) -> void:
+	var label := str(button.name) + " " + button.accessibility_name
+	check(button.is_visible_in_tree() and not button.disabled, "Available " + label)
+	var point := button.get_global_rect().get_center()
+	var hover := InputEventMouseMotion.new()
+	hover.position = point
+	hover.global_position = point
+	root.push_input(hover, true)
+	var target := root.gui_get_hovered_control()
+	check(target == button or (target != null and button.is_ancestor_of(target)),
+		"Mouse reaches " + label + " at " + str(point) + " (found " + str(target) + ")")
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		event.position = point
+		event.global_position = point
+		event.pressed = pressed
+		root.push_input(event, true)
+	await settle()
+
+
+func shortcut(code: Key, shift := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	event.ctrl_pressed = true
+	event.shift_pressed = shift
+	root.push_input(event, true)
+	await settle()
+
+
+func size_check(resolution: Vector2i) -> void:
+	root.content_scale_size = resolution
+	root.size = resolution
+	await settle()
+	var bounds := Rect2(Vector2.ZERO, Vector2(resolution))
+	var panel := main.get_node("%FormPanel") as Control
+	for node: Control in [panel, stage, stage._top, stage._bottom, workspace._nav,
+			workspace._tools, workspace._restore, panel.find_child("NameCharacter", true, false)]:
+		check(bounds.encloses(node.get_global_rect()), "%s contains %s (%s)" % [
+			resolution, node.name, node.get_global_rect()])
+	check(stage.get_global_rect().encloses(stage._top.get_global_rect()), "Gear menus fit " + str(resolution))
+	if resolution.x >= 1280 and resolution.y >= 720:
+		var age := workspace._portrait.controls.skin_age as Control
+		check(workspace._scroll.get_global_rect().encloses(age.get_global_rect()),
+			"The last body slider fits without scrolling " + str(resolution))
+	var compact := resolution.x < 920
+	check(main.get("_creation_class_menu").is_visible_in_tree() == compact
+		and main.get_node("%ClassRail").is_visible_in_tree() != compact, "One class selector " + str(resolution))
+	for button: Button in workspace._gallery._buttons:
+		check(button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, button.get_theme_font_size("font_size")).x <= button.size.x - 10.0,
+			button.text + " build label fits " + str(resolution))
+
+
+func check_wheel_history(lost_focus: bool) -> void:
+	var saved := appearance()
+	var choice: Control = workspace._colours.choices.hair
+	var picker: ColorPicker = choice.get("color_picker")
+	choice.call("set_open", true)
+	await settle()
+	var event := InputEventMouseButton.new()
+	event.pressed = true
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = picker.get_global_rect().intersection(workspace._scroll.get_global_rect()).get_center()
+	workspace._input(event)
+	check(workspace._picking_color, "A press inside the color wheel starts a single edit")
+	for value: Color in [Color("cb9f6e"), Color("856549"), Color("714236")]:
+		picker.color_changed.emit(value)
+		main.call("_refresh_creation_preview")
+	if lost_focus:
+		root.focus_exited.emit()
+	else:
+		event.pressed = false
+		event.position = Vector2.ZERO
+		workspace._input(event)
+	check(not workspace._picking_color and not workspace._dragging
+		and appearance() != saved, "The entire color gesture finishes even if the window lost focus")
+	await click(workspace._undo)
+	check(appearance() == saved, "One undo restores the prior hair color")
+
+
+func edits() -> void:
+	var original := appearance()
+	var cls: int = main.get("selected_creation_class")
+	var previous := stage.gear.button_pressed
+	await click(stage.gear)
+	check(stage.gear.button_pressed != previous and main.get("creation_class_gear_visible") == not previous,
+		"Gear overlay controls preview visibility")
+	await click(stage.gear)
+	await click(workspace._tabs.Face)
+	check(workspace.page == "Faces" and stage.inspect.button_pressed and not stage.gear.button_pressed,
+		"Face automatically frames and uncovers the head")
+	var first := workspace._gallery._buttons[0]
+	await click(first)
+	var shaped := appearance()
+	check(first.button_pressed and shaped != original, "Face card applies a distinct shape")
+	for key: String in ["skin", "hair", "eyes", "shirt", "pants", "boots", "build", "skin_age"]:
+		check(original[key] == shaped[key], "Face shape leaves " + key)
+	await shortcut(KEY_Z)
+	check(appearance() == original, "Ctrl+Z undoes a face")
+	await shortcut(KEY_Z, true)
+	check(appearance() == shaped, "Ctrl+Shift+Z reapplies it")
+	await click(workspace._tabs.Hair)
+	await click(workspace._gallery._buttons[3])
+	var pinned := appearance()
+	check(int(pinned.hair_module) > 1, "A hairstyle pins a fitted variant")
+	await click(workspace._pages.Grooming)
+	var hair := main.get_node("%CreateHair") as OptionButton
+	hair.select(hair.get_item_index(2))
+	hair.item_selected.emit(hair.selected)
+	await settle()
+	check(appearance().hair_module == 0 and AppearanceVariants.hair_style(appearance().hair) == 2,
+		"A deliberate family pick automatically selects its fitted variation")
+	await click(workspace._undo)
+	check(appearance() == pinned, "Picking a family is a single undo step")
+	await click(workspace._pages.Color)
+	await click(workspace._gallery._buttons[1])
+	check(appearance().hair_module == pinned.hair_module, "A tint keeps the pinned style")
+	await check_wheel_history(false)
+	await check_wheel_history(true)
+	await click(workspace._tabs.Outfit)
+	check(not stage.inspect.button_pressed and not stage.gear.button_pressed, "Outfit uncovers all garments")
+	await click(workspace._gallery._buttons[2])
+	var outfit := appearance()
+	check(outfit.shirt_hue > 0 and outfit.pants_hue > 0 and outfit.boots_hue > 0, "All three dyes applied")
+	var shirt: ColourChoice = workspace._colours.choices.shirt
+	shirt.set_open(true)
+	await settle()
+	check(shirt._dyes.get_child_count() == shirt.picker.item_count, "Each named shirt dye gets a swatch")
+	var swatch := shirt._dyes.get_child(0) as Button
+	await click(swatch)
+	check(appearance().shirt_hue == 0 and appearance().shirt == shirt.picker.get_item_id(0)
+		and swatch.button_pressed and not swatch.accessibility_name.is_empty(),
+		"A swatch replaces a custom dye with the exact named color")
+	check(appearance().pants_hue == outfit.pants_hue and appearance().boots_hue == outfit.boots_hue,
+		"A shirt swatch does not affect pants or boots")
+	await click(workspace._undo)
+	check(appearance() == outfit, "Undo recovers the custom dye after a swatch pick")
+	await click(workspace._reset)
+	check(appearance().shirt == original.shirt and appearance().hair == outfit.hair, "Outfit reset keeps hair")
+	await shortcut(KEY_Z)
+	check(appearance() == outfit, "Undo recovers the full dye set")
+	await click(workspace._tabs.Body)
+	check(stage.gear.button_pressed == previous, "Leaving customization restores gear")
+	var slider := workspace._portrait.controls.height as HSlider
+	slider.drag_started.emit()
+	for value: int in [53, 59, 62, 68]:
+		slider.value = value
+		main.call("_refresh_creation_preview")
+	slider.drag_ended.emit(true)
+	await click(workspace._undo)
+	check(appearance() == outfit, "One undo covers a whole drag")
+	await shortcut(KEY_Y)
+	check(appearance().height == 68, "Ctrl+Y redoes a whole drag")
+	var saved := appearance()
+	await click(workspace._tabs.Saved)
+	await click(workspace._slots._rows.get_node("Look1/Save"))
+	var record := workspace.history.recall(0, 0)
+	check(record == HISTORY.snapshot(0, saved), "The slot stores only appearance values")
+	var rows := workspace._slots._rows
+	var edits := workspace.history._index
+	await click(rows.get_node("Look1/Rename"))
+	var title := rows.get_node("Look1/Title") as LineEdit
+	check(title.has_focus() and title.max_length == HISTORY.TITLE_LIMIT, "Name field takes keyboard focus")
+	title.insert_text_at_caret("Night")
+	await shortcut(KEY_Z)
+	check(title.has_focus() and workspace.history._index == edits and appearance() == saved,
+		"Undo in a name field stays in the field")
+	title.text = "Moonlit Harbor"
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	root.push_input(enter, true)
+	await settle()
+	check((rows.get_node("Look1/Rename") as Button).text == "Moonlit Harbor" and
+		workspace.history.recall(0, 0) == record and workspace.history._index == edits and appearance() == saved,
+		"Naming a look leaves the preview, appearance and history alone")
+	await click(workspace._restore)
+	check(appearance() == original and workspace._restore.disabled, "Revert returns to the initial look")
+	var try_look := workspace._slots._rows.get_node("Look1/Try") as Button
+	try_look.grab_focus()
+	await click(try_look)
+	check(is_instance_valid(try_look) and try_look.has_focus(), "Trying a saved look retains keyboard focus")
+	check(appearance() == saved, "Trying a saved look restores all fields")
+	var legacy := workspace.history.original.duplicate(true)
+	legacy.appearance.merge({"skin": 0, "skin_tone": 0, "skin_undertone": 0,
+		"pants": 11, "pants_hue": 0, "pants_sat": 0, "pants_light": 0}, true)
+	check(workspace.history.save(1, legacy) == OK, "A legacy dressing room look can be stored")
+	workspace.choose("Saved")
+	await settle()
+	await click(workspace._slots._rows.get_node("Look2/Try"))
+	check(appearance().skin_tone == AppearanceColours.SOFT_TAN_POSITION and appearance().skin != 0
+		and appearance().pants == 11, "Legacy Soft tan and merged pants dye transfer to creation")
+	await click(workspace._undo)
+	check(appearance() == saved, "Undo restores the previous dyes")
+	workspace.history.forget(0, 1)
+	check(main.get("selected_creation_class") == cls, "Look edits preserve the starting class")
+	check_preview_budget("applying a saved look")
+
+
+func finish() -> void:
+	var before := appearance()
+	var form := main.get_node("%FormPanel")
+	await click(form.find_child("NameCharacter", true, false))
+	var name := main.get_node("%CreateName") as LineEdit
+	var password := main.get_node("%CreatePassword") as LineEdit
+	var confirm := main.get_node("%CreateConfirm") as LineEdit
+	check(name.has_focus() and password.secret and confirm.secret, "Finish focuses name and masks both passwords")
+	name.text = "ab"
+	await click(form.find_child("Create", true, false))
+	check(main.get_node("%CreateStatus").is_visible_in_tree() and main.get("pending_create_username").is_empty(),
+		"Invalid name shows validation locally")
+	password.text = "test-only"
+	confirm.text = "test-only"
+	confirm.text_changed.emit(confirm.text)
+	check(workspace._confirmation.text == "Passwords match", "Matching input gets feedback")
+	await click(form.find_child("EditAppearance", true, false))
+	check(workspace.section == "Saved" and not password.is_visible_in_tree() and before == appearance(),
+		"Edit returns to the current tab with the appearance intact")
+	await click(workspace._tabs.Body)
+	var sex := main.get_node("%CreateGender") as OptionButton
+	sex.select(sex.get_item_index(1))
+	sex.item_selected.emit(sex.selected)
+	await settle()
+	check(workspace._body == 1 and workspace.history.recall(1, 0).is_empty(), "Look slots are separated by body")
+	await click(workspace._undo)
+	check(sex.get_selected_id() == 0 and appearance() == before, "Undo restores body and all appearance fields")
+	check(name.text == "ab" and password.text == confirm.text and password.text == "test-only", "Undo excludes account fields")
+	flow.open(false)
+	await settle()
+	flow.picker._select_card("human_08")
+	await settle()
+	flow.picker._dismiss()
+	await settle()
+	check(appearance() == before and stage.visible, "Canceling a preview keeps edits and restores camera controls")
+
+
+func layers_and_pause() -> void:
+	var layers := stage.layers
+	var actor := stage._actor
+	var loadout: Dictionary = main.call("_creation_class_loadout")
+	var initial := loadout.duplicate()
+	var appearance_before := appearance()
+	stage.gear.button_pressed = true
+	await click(layers)
+	var menu := layers.get_popup()
+	check(menu.visible and not menu.is_item_disabled(menu.get_item_index(layers.ONLY_BACK)),
+		"Opening the gear menu offers a cape-only view")
+	menu.id_pressed.emit(layers.ONLY_BACK)
+	menu.hide()
+	await settle()
+	var cape: Dictionary = {2: initial[2]}
+	check(actor._equipment_visuals == cape, "A cape over the starting shirt has no other gear")
+	var shirt_cape := (actor._equipment_nodes[2][0] as MeshInstance3D).mesh
+	menu.id_pressed.emit(layers.CHEST)
+	await settle()
+	check(actor._equipment_visuals == {2: initial[2], 5: initial[5]}
+		and (actor._equipment_nodes[2][0] as MeshInstance3D).mesh != shirt_cape,
+		"The same cape refits immediately over armor")
+	await click(stage.gear)
+	check(actor._equipment_visuals.is_empty(), "Gear hides a partial selection")
+	await click(stage.gear)
+	check(actor._equipment_visuals.size() == 2, "Gear restores the partial selection")
+	menu.id_pressed.emit(layers.ALL)
+	await settle()
+	check(actor._equipment_visuals == initial and main.call("_creation_class_loadout") == initial
+		and appearance() == appearance_before, "Show all restores the original gear without modifying the look")
+	menu.id_pressed.emit(layers.HANDS)
+	check(not actor._equipment_visuals.has(0) and not actor._equipment_visuals.has(8),
+		"Hiding weapons also removes the quiver")
+	menu.id_pressed.emit(layers.ALL)
+	stage._perform(PREVIEW.MOTIONS.find(&"run"))
+	await settle()
+	var normal_mode := actor.process_mode
+	await click(stage.pause)
+	var player: Dictionary = actor._cape_cloth.call("approved_motion_stats")
+	var drape: PackedVector3Array = actor._cape_cloth.get("_preview_pose")
+	check(not player.fallback and drape.size() == 12 and drape == player.controls,
+		"An in-place run uses the gameplay cape motion (%s / %s, fallback %s, %d points, stable %s)" % [
+			player.profile, player.clip, player.fallback, drape.size(), drape == player.controls])
+	menu.id_pressed.emit(layers.CHEST)
+	await settle()
+	player = actor._cape_cloth.call("approved_motion_stats")
+	var distance := 0.0
+	if drape.size() == 12 and player.controls.size() == 12:
+		for i: int in 12:
+			distance = maxf(distance, drape[i].distance_to(player.controls[i]))
+	else:
+		distance = INF
+	check(distance < 0.00001 and actor._cape_cloth.get("_preview_pose") == drape,
+		"Pausing preserves the running cape across armor changes (max change %.3f m)" % distance)
+	menu.id_pressed.emit(layers.ALL)
+	await settle()
+	var orbit := stage._yaw
+	var position := actor.animation_player.current_animation_position
+	var held := actor.get_skeleton().get_bone_global_pose(4)
+	stage._turn(0.45)
+	await settle()
+	check(stage.pause.button_pressed and actor.process_mode == Node.PROCESS_MODE_DISABLED
+		and stage._yaw != orbit and actor.animation_player.current_animation_position == position
+		and actor.get_skeleton().get_bone_global_pose(4) == held, "The camera turns while the whole rig holds still")
+	await click(stage.pause)
+	await settle()
+	check(actor.process_mode == normal_mode and actor.animation_player.current_animation_position != position,
+		"Resume continues motion")
+	stage._perform(PREVIEW.MOTIONS.find(&"attack_primary"))
+	stage.pause.button_pressed = true
+	var time := stage._timer.time_left
+	menu.id_pressed.emit(layers.CHEST)
+	await settle()
+	check(stage._phase == &"ranged_draw" and stage._timer.paused and stage._timer.time_left == time,
+		"Pausing the draw also holds the release timer")
+	menu.id_pressed.emit(layers.ALL)
+	stage._perform(0)
+	check(actor.process_mode == normal_mode and not stage._timer.paused and not stage.pause.button_pressed,
+		"A new animation restores playback")
+
+
+func motion() -> void:
+	var actor := stage._actor
+	var origin := actor.position
+	for option: int in range(1, PREVIEW.MOTIONS.size()):
+		stage.motion.select(option)
+		stage.motion.item_selected.emit(option)
+		await settle()
+		check(actor.current_action == PREVIEW.MOTIONS[option], "Actor plays " + PREVIEW.MOTION_NAMES[option])
+		check(actor.position.distance_to(origin) < 0.001, "Motion stays on stage")
+		if actor.current_action in [&"walk", &"run"]:
+			check(actor.animation_player.speed_scale > 0.85, "Travel previews run at authored pace")
+	stage._perform(0)
+	main.call("_set_creation_class", 1)
+	stage.gear.button_pressed = true
+	await settle()
+	await layers_and_pause()
+	stage._perform(PREVIEW.MOTIONS.find(&"attack_primary"))
+	for action: StringName in [&"ranged_draw", &"ranged_hold", &"ranged_attack"]:
+		check(actor.current_action == action, "Ranger preview " + action)
+		stage._advance()
+	check(actor.current_action == &"idle" and stage._timer.is_stopped(), "Ranger returns to idle")
+	stage._perform(PREVIEW.MOTIONS.find(&"attack_primary"))
+	await click(stage.gear)
+	check(actor.current_action == &"idle" and stage._timer.is_stopped(), "Hiding gear cancels the shot")
+	var day := stage._key.light_color
+	stage.light.select(2)
+	stage.light.item_selected.emit(2)
+	check(stage._key.light_color != day, "Light choice changes the preview lighting")
+	var yaw := stage._yaw
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.relative = Vector2(95, 4)
+	check(stage.input(event) and stage._yaw != yaw, "Dragging rotates the preview")
+	check_preview_budget("motion and lights")
+
+
+func send(command: String) -> int:
+	requests.append(command)
+	return OK
+
+
+func dressing() -> void:
+	var model: Dictionary = main.get("models").luminous_female
+	var saved := workspace.history.recall(0, 0)
+	var data := {"actor_id": 1, "actor_type": 0, "x": 0, "y": 0, "rotation": 0,
+		"kind": 1, "name": "", "appearance": workspace.history.original.appearance.duplicate(),
+		"equipment_visuals": main.call("_creation_class_loadout")}
+	data.appearance.pants = 11
+	var before := data.duplicate(true)
+	var editor := EDITOR.new()
+	main.add_child(editor)
+	editor._workspace.history._folder = folder
+	editor.open_for(data, model, main.call("_animation_for_model", model),
+		main.get("equipment_config"), send, func() -> int: return 4)
+	await settle()
+	var controls := editor._workspace
+	for key: String in ["PreviewGround", "OldcraftStage"]:
+		var stand := editor._stage.get_node(key) as Node3D
+		var offset := stand.position - editor._actor.position
+		check(Vector2(offset.x, offset.z).length() < 0.0001, key + " is centered on the player")
+	var layers := editor._preview_controls.layers
+	layers.get_popup().id_pressed.emit(layers.ONLY_BACK)
+	await settle()
+	check(editor._actor._equipment_visuals == {2: before.equipment_visuals[2]}
+		and data == before and requests.is_empty(), "A cape-only preview also leaves the live player untouched")
+	layers.get_popup().id_pressed.emit(layers.ALL)
+	await click(controls._tabs.Saved)
+	await click(controls._slots._rows.get_node("Look1/Try"))
+	check(HISTORY.snapshot(0, editor._values()) == saved, "A created look also works in the dressing room")
+	await click(controls._undo)
+	check(editor._values().pants == 11, "Undo restores a legacy dye byte")
+	await click(controls._redo)
+	check(requests.is_empty() and data == before, "Previewing never sends or changes the live player")
+	editor._apply()
+	check(requests.size() == 1 and requests[0].begins_with("#appearance ") and not "test-only" in requests[0],
+		"Only explicit Apply calls the sender")
+	editor._close()
+	await settle()
+	check(editor._actor == null and editor._viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"Closing releases the actor and pauses the viewport")
+	editor.queue_free()
+
+
+func run() -> void:
+	var state := root.get_node("AppState")
+	network = root.get_node("Network")
+	var previous: String = state.get("connection_state")
+	var protocol: int = network.call("appearance_protocol_version")
+	state.set("connection_state", "connected")
+	network.call("_set_appearance_protocol", 4)
+	main = (load("res://src/app/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	await settle()
+	main.set("map_registry", {})
+	flow = main.get("creation_base_flow")
+	_scene_viewport_budget = main.find_children("*", "SubViewport", true, false).size()
+	main.call("_on_new_character_pressed")
+	await settle()
+	await choose("human_03")
+	workspace = main.get("creation_workspace")
+	stage = main.get("creation_stage")
+	folder = "user://test_appearance_workspace_%d" % OS.get_process_id()
+	workspace.history._folder = folder
+	for size: Vector2i in [Vector2i(800, 600), Vector2i(960, 640), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		await size_check(size)
+	await edits()
+	await finish()
+	await motion()
+	main.get_node("%CreationPanel").hide()
+	await settle()
+	await dressing()
+	workspace.history.forget(0, 0)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
+	main.queue_free()
+	await settle()
+	state.set("connection_state", previous)
+	network.call("_set_appearance_protocol", protocol)
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	RLHeadLibrary.clear()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	await settle()
+	print("Appearance workspace: %d checks, %d failures" % [checks, failures.size()])
+	quit.call_deferred(0 if failures.is_empty() else 1)

@@ -8,4 +8,13 @@ The manifest uses `schema_version: 1` and a `portraits` dictionary keyed by cata
 
 The offline authoring tool is `godot-client/tools/bake_creation_base_portraits.gd`. Run it with the supported real renderer in a task worktree under the shared GPU lock. It renders one look at a time using the existing portrait framing and lighting, and writes 512px PNGs plus a hash-bound manifest for protocols 0–4. Matching look fingerprints and image hashes reuse existing portraits; temporarily disabled body portraits remain in the manifest. Review all current catalog entries and protocol variants before integrating a rebake. Appearance, model, material or portrait-rendering changes require invalidating affected descriptors even if their look fingerprints stay the same.
 
+The face gallery uses the same portraits and applies only face fields. Hair cards
+use a separate atlas of identically lit cuts. To refresh it, run Godot with
+`--path godot-client --script res://tools/bake_appearance_hairstyles.gd` under
+the shared GPU lock in the task worktree. This writes
+`godot-client/assets/ui/appearance_hairstyles.png`. The atlas reserves a fixed
+192-pixel cell for each body and module ID. Check the front, side and rear
+views of tied styles, import the PNG and run `test_appearance_designs.gd` and
+`test_appearance_workspace.gd`.
+
 Keep native actor GLBs protected from editor importing. Import the new portrait PNGs using the established image-resource contract; local caches and authoring evidence remain ignored. The focused static-portrait, picker and creation-flow tests check manifest coverage, exact-look matching, missing-image behavior, interactions, and a single active character preview. The Flow fixture can save UI evidence with `-- --no-map-cache --capture-dir=<ignored-directory>` when run with the real renderer.

@@ -1,6 +1,6 @@
 class_name CreationBasePicker
 extends Control
-## A modal appearance library. Selection is local until Use this basis emits
+## A modal appearance library. Selection is local until Use this look emits
 ## basis_selected; the creation controller owns all model/editor changes.
 ## Rows: id, portrait_id, label, race_id, race_label, sex, hair_tags, search_text, look.
 ## Context: optional portrait_manifest_path, filter_options and
@@ -13,12 +13,13 @@ signal preview_requested(id: String)
 const Portraits := preload("res://src/ui/creation_base_portraits.gd")
 const Art := preload("res://src/ui/leaderboard_art.gd")
 const EntryStyle := preload("res://src/ui/oldcraft_entry_style.gd")
-const TEXT := Color("f0e8d8")
-const MUTED := Color("b9b5aa")
-const GOLD := Color("d7b574")
-const GOLD_DARK := Color("897347")
-const FIELD := Color("121419")
-const CARD_FOOTER_HEIGHT := 40.0
+const STYLE := preload("res://src/ui/appearance_style.gd")
+const TEXT := STYLE.PAPER
+const MUTED := STYLE.MUTED
+const GOLD := STYLE.GOLD
+const GOLD_DARK := STYLE.BRASS
+const FIELD := STYLE.FIELD
+const CARD_FOOTER_HEIGHT := 34.0
 const MIN_PORTRAIT_HEIGHT := 96.0
 
 var panel: PanelContainer
@@ -179,9 +180,12 @@ func _selection_is_visible() -> bool:
 
 func _update_selection() -> void:
 	for id: String in _cards:
-		(_cards[id] as Button).set_pressed_no_signal(id == _selected_id)
+		var card := _cards[id] as Button
+		card.set_pressed_no_signal(id == _selected_id)
+		(card.get_meta("marker") as Control).visible = id == _selected_id
+		(card.get_meta("caption") as Label).add_theme_color_override("font_color", GOLD if id == _selected_id else TEXT)
 	var selected: Dictionary = _by_id.get(_selected_id, {})
-	selected_label.text = "Selected: " + str(selected.get("label", "")) if not selected.is_empty() else "Choose a starting look"
+	selected_label.text = str(selected.get("label", "")) + "  ·  " + str(selected.get("sex", "")).capitalize() if not selected.is_empty() else "Choose a starting look"
 	selected_label.tooltip_text = selected_label.text
 	use_button.disabled = not _selection_is_visible()
 	if not selected.is_empty() and use_button.disabled:
@@ -203,6 +207,7 @@ func _populate_filters(options: Dictionary) -> void:
 	_add_filter(race_filter, "Race: Any", options.get("races", []), races)
 	_add_filter(sex_filter, "Sex: Any", options.get("sexes", []), sexes)
 	_add_filter(hair_filter, "Hair: Any", options.get("hair_tags", []), hair)
+	race_filter.visible = race_filter.item_count > 2
 
 
 func _add_filter(option: OptionButton, any_label: String, supplied: Array, fallback: Dictionary) -> void:
@@ -301,16 +306,16 @@ func _make_card(row: Dictionary) -> Button:
 	button.accessibility_name = button.tooltip_text
 	button.pressed.connect(_select_card.bind(id))
 	button.focus_entered.connect(func() -> void: scroll.ensure_control_visible(button))
-	button.add_theme_stylebox_override("normal", _box(Color("202329"), Color("61543c"), 1, 4, 0))
+	button.add_theme_stylebox_override("normal", _box(STYLE.STONE, STYLE.LINE, 1, 4, 0))
 	button.add_theme_stylebox_override("hover", _box(Color("2e3035"), GOLD, 2, 4, 0))
-	button.add_theme_stylebox_override("pressed", _box(Color("3a3023"), GOLD, 3, 4, 0))
-	button.add_theme_stylebox_override("hover_pressed", _box(Color("473a29"), GOLD.lightened(.15), 3, 4, 0))
+	button.add_theme_stylebox_override("pressed", _box(STYLE.CHOSEN, GOLD, 3, 4, 0))
+	button.add_theme_stylebox_override("hover_pressed", _box(STYLE.CHOSEN.lightened(0.08), GOLD.lightened(.15), 3, 4, 0))
 	button.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), Color("fff0ba"), 2, 4, 0))
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
+		margin.add_theme_constant_override("margin_" + side, 4)
 	button.add_child(margin)
 	var body := VBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -318,13 +323,13 @@ func _make_card(row: Dictionary) -> Button:
 	margin.add_child(body)
 	var portrait_frame := PanelContainer.new()
 	portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait_frame.add_theme_stylebox_override("panel", _box(Color("19212a"), Color("3e4144"), 1, 2, 0))
+	portrait_frame.add_theme_stylebox_override("panel", _box(STYLE.FIELD, STYLE.LINE, 0, 2, 0))
 	body.add_child(portrait_frame)
 	var portrait := TextureRect.new()
 	portrait.name = "Portrait"
 	portrait.custom_minimum_size.y = _portrait_height
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_frame.add_child(portrait)
 	var placeholder := _label("—", 28, MUTED)
@@ -339,6 +344,18 @@ func _make_card(row: Dictionary) -> Button:
 	body.add_child(label)
 	button.set_meta("portrait", portrait)
 	button.set_meta("caption", label)
+	var marker := TextureRect.new()
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.texture = STYLE.icon("Check")
+	marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	marker.modulate = STYLE.GOLD
+	button.add_child(marker)
+	marker.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	marker.offset_left = -33
+	marker.offset_top = 6
+	marker.offset_right = -7
+	marker.offset_bottom = 32
+	button.set_meta("marker", marker)
 	button.set_meta("placeholder", placeholder)
 	button.custom_minimum_size.y = _portrait_height + CARD_FOOTER_HEIGHT
 	_cards[id] = button
@@ -352,6 +369,7 @@ func _ensure_ui() -> void:
 		return
 	_built = true
 	name = "CreationBasePicker"
+	theme = STYLE.controls()
 	var shade := ColorRect.new()
 	shade.name = "Backdrop"
 	shade.color = Color(0.015, 0.018, 0.024, .38)
@@ -360,7 +378,7 @@ func _ensure_ui() -> void:
 	add_child(shade)
 	panel = PanelContainer.new()
 	panel.name = "Library"
-	var frame := _box(Color("1a1c22"), GOLD_DARK, 2, 5, 20)
+	var frame := STYLE.frame(20, 2)
 	frame.shadow_color = Color(0, 0, 0, .7)
 	frame.shadow_size = 14
 	panel.add_theme_stylebox_override("panel", frame)
@@ -379,11 +397,12 @@ func _ensure_ui() -> void:
 	_title = _label("Choose a starting look", 28, TEXT)
 	_title.add_theme_font_override("font", Art.title_font())
 	titles.add_child(_title)
-	titles.add_child(_label("All traits remain editable.", 14, MUTED))
+	titles.add_child(_label("You can change every feature in the next step.", 14, MUTED))
 	close_button = _button("×", false)
 	close_button.name = "Close"
-	close_button.custom_minimum_size = Vector2(36, 36)
-	close_button.add_theme_font_size_override("font_size", 24)
+	close_button.custom_minimum_size = Vector2(38, 38)
+	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	close_button.add_theme_font_size_override("font_size", 18)
 	close_button.tooltip_text = "Close starting looks [Esc]"
 	close_button.accessibility_name = "Close starting looks"
 	close_button.pressed.connect(_dismiss)
@@ -391,7 +410,7 @@ func _ensure_ui() -> void:
 	_body.add_child(HSeparator.new())
 	search = LineEdit.new()
 	search.name = "Search"
-	search.placeholder_text = "Search looks…"
+	search.placeholder_text = "Search by name or hairstyle"
 	search.accessibility_name = "Search starting looks"
 	search.clear_button_enabled = true
 	search.custom_minimum_size.y = 36
@@ -458,7 +477,7 @@ func _ensure_ui() -> void:
 	cancel_button.custom_minimum_size.x = 88
 	cancel_button.pressed.connect(_dismiss)
 	_footer.add_child(cancel_button)
-	use_button = _button("Use this basis", true)
+	use_button = _button("Use this look", true)
 	use_button.name = "UseBasis"
 	use_button.custom_minimum_size.x = 152
 	use_button.disabled = true
@@ -471,7 +490,7 @@ func _layout() -> void:
 	if not _built:
 		return
 	var bounds := size if size.x > 0 and size.y > 0 else get_viewport_rect().size
-	var margin := 18.0 if bounds.x < 800 else 38.0
+	var margin := 16.0 if bounds.x < 800 or bounds.y < 680 else 26.0
 	var start := ceilf(bounds.x * .32) + 12 if bounds.x >= 1100 else margin
 	var region_width := bounds.x - start - margin
 	var compact := bounds.y < 600
@@ -512,7 +531,10 @@ func _fit_card_height() -> void:
 
 
 func _focus_order() -> Array[Control]:
-	var result: Array[Control] = [search, race_filter, sex_filter, hair_filter]
+	var result: Array[Control] = [search]
+	for filter: OptionButton in [race_filter, sex_filter, hair_filter]:
+		if filter.visible:
+			result.append(filter)
 	if not clear_filters.disabled:
 		result.append(clear_filters)
 	for row: Dictionary in _visible_rows:

@@ -1,10 +1,13 @@
 extends PanelContainer
 ## Existing-player dressing room. Nothing changes in-world until the server
 ## accepts the explicit Apply command. Closing frees the preview actor.
-## On a server that negotiated PC/3 (the version comes from the host through a
-## callable, as `send` does) it offers the skin tone slider, the colour wheels,
-## the hair finish slider and More face detail; otherwise develop's controls.
+## The dressing room and new characters share one workspace. The host owns
+## its one preview, the server connection and the original palette bytes.
 
+const STYLE := preload("res://src/ui/appearance_style.gd")
+const STAGE := preload("res://src/ui/oldcraft_entry_style.gd")
+const PREVIEW := preload("res://src/ui/appearance_preview.gd")
+const WORKSPACE := preload("res://src/ui/appearance_workspace.gd")
 const FORM = preload("res://src/ui/portrait_customization_form.gd")
 const CHOICES = preload("res://src/actors/appearance_choices.gd")
 const CUSTOMIZATION = preload("res://src/actors/portrait_customization.gd")
@@ -26,13 +29,11 @@ var _animations: Dictionary
 var _equipment: Dictionary
 var _send: Callable
 var _status: Label
-var _yaw := PI + 0.2
-var _closeup := false
+var _workspace: WORKSPACE
+var _preview_controls: PREVIEW
+var _panel: VBoxContainer
+var _hair_module := -1
 var _show_equipment := false
-## category -> {"saved": the save's byte its dropdown does not list,
-## "shown": the listed entry shown for it}: the byte is kept unless the player
-## picks another entry (a merged dye, e.g. Human pants 11, typed on develop).
-var _unlisted: Dictionary = {}
 var quality_level := -1
 var _browser_asset_pending := false
 var _browser_asset_poll := 0
@@ -55,67 +56,68 @@ func refresh_render_quality() -> void:
 		_refresh()
 		return
 	if is_instance_valid(_actor):
-		_actor.apply_render_quality(quality_level if quality_level >= 0 else LookProfile.quality(), true)
+		var level := quality_level if quality_level >= 0 else LookProfile.quality()
+		_actor.apply_render_quality(level, true)
+		_preview_controls.set_quality(level)
 
 func _ready() -> void:
 	name = "AppearanceEditor"
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	z_index = 50
-	var content := VBoxContainer.new()
-	add_child(content)
-	var header := HBoxContainer.new()
-	content.add_child(header)
-	var title := Label.new()
-	title.text = "Character appearance"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var close := Button.new()
-	close.text = "Close"
-	header.add_child(close)
-	close.pressed.connect(_close)
-	var columns := HBoxContainer.new()
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(columns)
+	theme = STYLE.controls()
+	add_theme_stylebox_override("panel", STYLE.frame(14, 2))
+	var columns := STYLE.row(self, 16)
+	var stage_frame := PanelContainer.new()
+	stage_frame.add_theme_stylebox_override("panel", STYLE.box(STYLE.FIELD, STYLE.LINE, 1, 1))
+	stage_frame.custom_minimum_size = Vector2(214, 250)
+	stage_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(stage_frame)
+	var backdrop := TextureRect.new()
+	backdrop.texture = PREVIEW.LIGHT.backdrop()
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage_frame.add_child(backdrop)
 	var preview := SubViewportContainer.new()
-	preview.custom_minimum_size = Vector2(300, 440)
-	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.stretch = true
-	columns.add_child(preview)
+	stage_frame.add_child(preview)
 	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(360, 540)
+	_viewport.transparent_bg = true
 	_viewport.own_world_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	preview.add_child(_viewport)
 	_stage = Node3D.new()
 	_viewport.add_child(_stage)
+	STAGE.install_stage(_stage)
 	_camera = Camera3D.new()
 	_camera.cull_mask = 3
-	_camera.fov = 35.0
 	_camera.current = true
 	_stage.add_child(_camera)
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
 	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color(0.035, 0.045, 0.055)
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color(0.62, 0.68, 0.78)
-	environment.environment.ambient_light_energy = 0.7
 	_stage.add_child(environment)
-	for angle: float in [-0.6, 2.2]:
-		var light := DirectionalLight3D.new()
-		light.rotation = Vector3(-0.5, angle, 0)
-		light.light_color = Color(1.0, 0.83, 0.66) if angle < 0 else Color(0.6, 0.8, 1.0)
-		light.light_energy = 1.2 if angle < 0 else 0.6
-		_stage.add_child(light)
+	var key := DirectionalLight3D.new()
+	var rim := DirectionalLight3D.new()
+	_stage.add_child(key)
+	_stage.add_child(rim)
+	_preview_controls = PREVIEW.new()
+	var gear := CheckBox.new()
+	_preview_controls.setup(preview, _viewport, _camera, environment.environment, key, rim, gear)
+	_preview_controls.layers.selection_changed.connect(_refresh)
+	gear.toggled.connect(func(enabled: bool) -> void:
+		_show_equipment = enabled
+		_refresh())
 	preview.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-			_yaw -= event.relative.x * 0.01
-			_frame())
+		if _preview_controls.input(event):
+			preview.accept_event())
+
+	_panel = VBoxContainer.new()
+	columns.add_child(_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.x = 390
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.add_child(scroll)
+	_panel.add_child(scroll)
 	var options := VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(options)
@@ -131,46 +133,36 @@ func _ready() -> void:
 		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(picker)
 		_pickers[category] = picker
-		picker.item_selected.connect(func(_index: int) -> void: _refresh())
+		picker.item_selected.connect(func(_index: int) -> void:
+			if category == "hair":
+				_form.set_hair_style(picker.get_selected_id(), true)
+			_refresh())
 	_colours = COLOUR_PANEL.new()
 	options.add_child(_colours)
 	_colours.setup(_pickers, grid)
 	_colours.changed.connect(_refresh)
 	_colours.face_focus.connect(func(enabled: bool) -> void:
-		# The eye wheel inspects the face; closing it restores the framing.
 		if enabled:
-			_closeup_before = _closeup
-		_closeup = enabled or _closeup_before
-		_frame())
+			_closeup_before = _preview_controls.inspect.button_pressed
+		_preview_controls.inspect.button_pressed = enabled or _closeup_before)
 	_form = FORM.new()
 	options.add_child(_form)
 	_form.changed.connect(_refresh)
 	_form.preset_selected.connect(_apply_preset)
-	var actions := HBoxContainer.new()
-	content.add_child(actions)
-	var gear := CheckBox.new()
-	gear.text = "Show equipment"
-	actions.add_child(gear)
-	gear.toggled.connect(func(enabled: bool) -> void:
-		_show_equipment = enabled
-		if OS.has_feature("web"):
-			_refresh()
-		elif is_instance_valid(_actor):
-			_actor.apply_equipment_visuals(_dto.get("equipment_visuals", {}) if enabled else {}))
-	var zoom := Button.new()
-	zoom.text = "Face / full body"
-	actions.add_child(zoom)
-	zoom.pressed.connect(func() -> void:
-		_closeup = not _closeup
-		_frame())
-	var apply := Button.new()
-	apply.text = "Apply appearance"
-	actions.add_child(apply)
-	apply.pressed.connect(_apply)
-	_status = Label.new()
-	_status.custom_minimum_size.x = 400
+	_workspace = WORKSPACE.new()
+	add_child(_workspace)
+	_workspace.setup(_panel, scroll, _form, _colours, _preview_controls, _values, _restore_look)
+	_status = STYLE.label(_panel, "", 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(_status)
+	var actions := STYLE.row(_panel)
+	var close := STYLE.button(actions, "Close", "Leave the editor without sending changes")
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close.pressed.connect(_close)
+	var apply := STYLE.button(actions, "Apply appearance", "Send this look to the server")
+	apply.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	STYLE.primary(apply)
+	apply.pressed.connect(_apply)
+	get_viewport().size_changed.connect(_fit)
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			_release_preview())
@@ -181,6 +173,9 @@ func _ready() -> void:
 ## appearance_protocol_version); without one the editor behaves as offline (1).
 func open_for(dto: Dictionary, model: Dictionary, animations: Dictionary,
 		equipment: Dictionary, send: Callable, version: Callable = Callable()) -> void:
+	_release_preview()
+	_show_equipment = false
+	_preview_controls.reset(false)
 	_dto = dto.duplicate(true)
 	_model = model
 	_animations = animations
@@ -197,17 +192,17 @@ func open_for(dto: Dictionary, model: Dictionary, animations: Dictionary,
 			# as a new pick) shows and keeps it.
 			choices.insert(mini(1, choices.size()), CHOICES.soft_tan_option())
 		CHOICES.populate(_pickers[category], choices)
-	_set_palette(appearance)
+	_colours.select_palette(appearance)
 	_form.set_values(appearance)
 	_form.set_body(int(dto.get("actor_type", 0)))
 	_form.set_hair_style(AppearanceVariants.hair_style(int(appearance.get("hair", 0))))
 	_colours.set_body("female" if int(dto.get("actor_type", 0)) == 0 else "male", model)
 	_colours.set_values(appearance)
 	set_protocol_version(protocol_version())
-	_status.text = "Drag the preview to rotate. Apply saves your choices for everyone to see."
-	size = Vector2(780, 650).min(get_viewport_rect().size - Vector2(24, 24))
-	position = (get_viewport_rect().size - size) * 0.5
+	_status.text = "Only Apply appearance sends your changes to the server."
+	_workspace.start(int(dto.get("actor_type", 0)), protocol_version())
 	show()
+	_fit()
 	_refresh()
 	_fit.call_deferred()
 
@@ -222,72 +217,49 @@ func set_protocol_version(version: int) -> void:
 	set_detail_enabled(enabled)
 	_form.set_age_enabled(version >= 4 and human)
 	_colours.set_custom_colours_enabled(enabled)
+	if is_instance_valid(_workspace):
+		_workspace.protocol(int(_dto.get("actor_type", 0)), version)
 
 func set_detail_enabled(enabled: bool) -> void:
 	_form.set_detail_enabled(enabled)
 
 func _apply_preset(look: Dictionary) -> void:
-	_set_palette(look)
+	_colours.select_palette(look)
 	_colours.apply_preset(look.get("colours", {}) as Dictionary)
 
 func _fit() -> void:
 	if not is_visible_in_tree():
 		return
-	size = Vector2(780, 650).min(get_viewport_rect().size - Vector2(24, 24))
-	position = (get_viewport_rect().size - size) * 0.5
+	var window := get_viewport_rect().size
+	var bounds := Vector2(1130, 808).min(window - Vector2(28, 28))
+	_panel.custom_minimum_size.x = clampf(bounds.x * 0.497, 380, 552)
+	size = bounds
+	position = ((window - size) * 0.5).round()
 
-func _set_palette(appearance: Dictionary) -> void:
-	for category: String in _pickers:
-		if not appearance.has(category) and category != "hair_color":
-			continue
-		_unlisted.erase(category)
-		var value := int(appearance.get(category, 0))
-		if category == "hair":
-			value = AppearanceVariants.hair_style(int(appearance.get("hair", 0)))
-		elif category == "hair_color":
-			value = AppearanceVariants.hair_color_index(int(appearance.get("hair", 0)))
-		var picker := _pickers[category] as OptionButton
-		var index := picker.get_item_index(value)
-		if index < 0 and category in ["shirt", "pants", "boots"]:
-			index = _nearest_listed(picker, category, value)
-			if index >= 0:
-				_unlisted[category] = {"saved": value, "shown": picker.get_item_id(index)}
-		if index >= 0:
-			picker.select(index)
-
-## The listed dye nearest (OKLab) to a byte the dropdown merged away.
-func _nearest_listed(picker: OptionButton, category: String, value: int) -> int:
-	var culture := AppearanceVariants.culture_for_actor_type(int(_dto.get("actor_type", 0)))
-	var part: int = {"shirt": AppearanceVariants.PART_SHIRT, "pants": AppearanceVariants.PART_PANTS,
-		"boots": AppearanceVariants.PART_BOOTS}[category]
-	var target := COLOURS.oklab(AppearanceVariants.wardrobe_color(culture, part, value))
-	var best := -1
-	var distance := INF
-	for row: int in picker.item_count:
-		var d := target.distance_to(COLOURS.oklab(AppearanceVariants.wardrobe_color(culture, part, picker.get_item_id(row))))
-		if d < distance:
-			distance = d
-			best = row
-	return best
+func _restore_look(actor_type: int, look: Dictionary) -> void:
+	if actor_type != int(_dto.get("actor_type", -1)):
+		return
+	_colours.select_palette(look)
+	_form.set_values(look)
+	_colours.set_values(look)
+	_refresh()
 
 func _values() -> Dictionary:
 	var result: Dictionary = _form.values()
 	for category: String in ["skin", "eyes", "shirt", "pants", "boots"]:
 		result[category] = (_pickers[category] as OptionButton).get_selected_id()
-		var kept: Dictionary = _unlisted.get(category, {})
-		if not kept.is_empty() and int(result[category]) == int(kept.shown):
-			result[category] = int(kept.saved)
 	result.hair = AppearanceVariants.pack_hair((_pickers.hair as OptionButton).get_selected_id(), (_pickers.hair_color as OptionButton).get_selected_id())
-	# The colour panel adds the skin tone and colour fields in saved form.
+	# The color panel adds the skin tone and color fields in saved form.
 	result = _colours.values(result)
-	# A palette pick replaces a custom colour or slider position it opened with.
+	# A palette pick replaces a custom color or slider position it opened with.
 	return COLOURS.clear_replaced(_dto.get("appearance", {}) as Dictionary, result)
 
 func _refresh() -> void:
 	if not is_visible_in_tree():
 		return
-	var visuals: Dictionary = _dto.get("equipment_visuals", {}) if _show_equipment else {}
+	var visuals := _preview_controls.layers.visuals(_dto.get("equipment_visuals", {}), _show_equipment, _equipment)
 	var look := _values()
+	_workspace.observe(int(_dto.get("actor_type", 0)), look)
 	var level := quality_level if quality_level >= 0 else LookProfile.quality()
 	if OS.has_feature("web"):
 		var selection := [look, visuals, level]
@@ -322,28 +294,38 @@ func _refresh() -> void:
 	_form.set_hair_style(AppearanceVariants.hair_style(int(look.get("hair", 0))))
 	_form.update_derived(look)
 	_colours.update_context(look, _model)
+	# A different High haircut can switch between native and fitted meshes.
+	# Retain the browser asset lease throughout the swap.
+	var module := int(look.get("hair_module", 0))
+	if is_instance_valid(_actor) and module != _hair_module:
+		_actor.queue_free()
+		_actor = null
+	_hair_module = module
 	if not is_instance_valid(_actor):
 		_actor = ReplicatedActor3D.new()
 		_stage.add_child(_actor)
-		_actor.apply_render_quality(quality_level if quality_level >= 0 else LookProfile.quality(), true)
+		_actor.apply_render_quality(level, true)
 		var dto := _dto.duplicate(true)
 		dto.x = 0
 		dto.y = 0
 		dto.rotation = 0
 		dto.appearance = look
-		dto.equipment_visuals = _dto.get("equipment_visuals", {}) if _show_equipment else {}
+		dto.equipment_visuals = visuals.duplicate()
 		dto.equipment_fallback_parts = []
 		_actor.configure(dto, CoordinateAdapter.new({"walkingHeight": 0.0}), _model, _animations, _equipment)
+		STAGE.center_stage(_stage, _actor.position)
 		_actor.set_nameplate_visible(false)
 		_preview_equipment = visuals.duplicate(true)
 	else:
 		_actor.apply_appearance_variants(look)
-		if OS.has_feature("web") and _preview_equipment != visuals:
+		if _preview_equipment != visuals:
+			_preview_controls.equipment_changed(visuals)
 			_actor.apply_equipment_visuals(visuals)
 			_preview_equipment = visuals.duplicate(true)
 	if OS.has_feature("web"): _actor.apply_render_quality(level, true)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_frame()
+	_preview_controls.set_quality(level)
+	_preview_controls.set_actor(_actor)
 
 func _process(_delta: float) -> void:
 	if not _browser_asset_pending: return
@@ -351,15 +333,6 @@ func _process(_delta: float) -> void:
 	if now < _browser_asset_poll: return
 	_browser_asset_poll = now + 100
 	_refresh()
-
-func _frame() -> void:
-	if not is_instance_valid(_actor):
-		return
-	var rise := _actor.head_height()
-	var focus := _actor.position + Vector3(0, rise * (0.86 if _closeup else 0.48), 0)
-	var distance := rise * (0.7 if _closeup else 1.9)
-	_camera.position = focus + Vector3(sin(_yaw), 0.08, cos(_yaw)) * distance
-	_camera.look_at(focus)
 
 ## Sends the palette bytes and every field the negotiated version carries;
 ## a value the server cannot save is refused here, with the gate's message.
@@ -389,6 +362,11 @@ func _apply() -> void:
 		_status.text = "Could not send. Reconnect and try again."
 
 func _release_preview() -> void:
+	if is_instance_valid(_workspace):
+		_workspace.stop()
+	if is_instance_valid(_preview_controls):
+		_preview_controls.clear()
+	_hair_module = -1
 	_browser_asset_pending = false
 	set_process(false)
 	_preview_equipment.clear()

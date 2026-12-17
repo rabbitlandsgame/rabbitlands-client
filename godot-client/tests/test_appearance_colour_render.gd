@@ -110,7 +110,11 @@ func run() -> void:
 	await check_rl_head()
 	print("Appearance colour render: %d checks, %d failures" % [checks, failures])
 	NativeAnimationImporter.clear()
-	quit(1 if failures else 0)
+	GlbSceneCache.clear()
+	RLHeadLibrary.clear()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	await process_frame
+	quit.call_deferred(1 if failures else 0)
 
 # R4: custom skin, eyes, brows, hair and garments at Low and Medium.
 func check_custom_parameters() -> void:
@@ -310,7 +314,7 @@ func check_rl_head() -> void:
 		return
 	var look := {"skin": 2, "skin_tone": 60, "skin_undertone": 140, "eyes": 1, "eye_hue": 106, "eye_sat": 87, "eye_light": 63,
 		"hair": AppearanceVariants.pack_hair(1, 2), "hair_hue": 36, "hair_sat": 79, "hair_light": 22, "facial_hair": 5,
-		"hair_detail": 1, "hair_finish": 91}
+		"hair_detail": 1, "hair_finish": 91, "hair_module": 2}
 	var actor := await _actor("luminous_male", 2, look)
 	var head := actor.rl_head()
 	expect(head != null, "the male RL head is drawn")

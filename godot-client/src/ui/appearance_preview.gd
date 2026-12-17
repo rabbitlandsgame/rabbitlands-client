@@ -1,0 +1,361 @@
+extends Control
+## Orbit, light and animate the host's one existing SubViewport. Nothing
+## here references the live player, alters equipment data or sends commands.
+const STYLE := preload("res://src/ui/appearance_style.gd")
+const LAYERS := preload("res://src/ui/appearance_layers.gd")
+const LIGHT := preload("res://src/ui/appearance_lighting.gd")
+const MOTIONS := [&"idle", &"walk", &"run", &"combat_idle", &"emote_greet",
+	&"attack_primary", &"cast", &"emote_dance"]
+const MOTION_NAMES := ["Idle", "Walk", "Run", "Guard", "Wave", "Attack", "Cast", "Dance"]
+var inspect: CheckButton
+var gear: CheckBox
+var layers: LAYERS
+var pause: Button
+var motion: OptionButton
+var light: OptionButton
+var _viewport: SubViewport
+var _camera: Camera3D
+var _environment: Environment
+var _key: DirectionalLight3D
+var _rim: DirectionalLight3D
+var _actor: ReplicatedActor3D
+var _timer: Timer
+var _playback_mode := Node.PROCESS_MODE_INHERIT
+var _yaw := PI + 0.18
+var _pitch := 0.065
+var _zoom := 1.0
+var _section := ""
+var _prior_gear := false
+var _picking := false
+var _active_motion := 0
+var _phase: StringName
+var _quality := -1
+var _wide_pose := false
+var _compact := false
+var _top: PanelContainer
+var _bottom: PanelContainer
+
+
+func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
+		environment: Environment, key: DirectionalLight3D, rim: DirectionalLight3D,
+		gear_button: CheckBox) -> void:
+	name = "AppearancePreview"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	theme = STYLE.controls()
+	view.add_child(self)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_viewport = viewport
+	_camera = camera
+	_environment = environment
+	_key = key
+	_rim = rim
+	gear = gear_button
+	var header := _bar(true)
+	if gear.get_parent() != null:
+		gear.reparent(header, false)
+	else:
+		header.add_child(gear)
+	gear.text = "Gear"
+	gear.custom_minimum_size = Vector2(0, 32)
+	gear.accessibility_name = "Show equipment"
+	gear.tooltip_text = "Preview equipment over your outfit"
+	layers = LAYERS.new()
+	layers.setup(header, gear)
+	motion = _choice(header, "Motion", "Preview animation", MOTION_NAMES)
+	motion.item_selected.connect(_perform)
+	light = _choice(header, "Light", "Preview lighting", LIGHT.NAMES)
+	light.item_selected.connect(_light)
+	_timer = Timer.new()
+	_timer.one_shot = true
+	add_child(_timer)
+	_timer.timeout.connect(_advance)
+	var footer := _bar(false)
+	pause = STYLE.button(footer, "", "Pause preview", "Pause")
+	pause.name = "PausePreview"
+	pause.toggle_mode = true
+	pause.toggled.connect(_pause)
+	var left := STYLE.button(footer, "", "Turn left", "Left")
+	left.pressed.connect(_turn.bind(-PI / 4.0))
+	inspect = CheckButton.new()
+	inspect.name = "InspectFace"
+	inspect.text = "Face"
+	inspect.custom_minimum_size.y = 34
+	inspect.accessibility_name = "Inspect face"
+	inspect.tooltip_text = "Switch between face and full body"
+	footer.add_child(inspect)
+	inspect.toggled.connect(_focus)
+	var right := STYLE.button(footer, "", "Turn right", "Right")
+	right.pressed.connect(_turn.bind(PI / 4.0))
+	var center := STYLE.button(footer, "", "Center the camera and reset zoom", "Center")
+	center.pressed.connect(_center)
+	resized.connect(_resize)
+	_light(0)
+	_resize()
+
+
+func _bar(top: bool) -> HBoxContainer:
+	var panel := PanelContainer.new()
+	add_child(panel)
+	panel.add_theme_stylebox_override("panel", STYLE.box(Color("10161de8"), STYLE.BRASS, 1, 4, 6))
+	if top:
+		_top = panel
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		panel.grow_vertical = Control.GROW_DIRECTION_END
+	else:
+		_bottom = panel
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	var row := STYLE.row(panel, 4)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	return row
+
+
+func _choice(parent: Control, symbol: String, description: String, options: Array) -> OptionButton:
+	var menu := OptionButton.new()
+	menu.name = symbol
+	menu.add_theme_constant_override("icon_max_width", 18)
+	menu.accessibility_name = description
+	menu.tooltip_text = description
+	for label: String in options:
+		menu.add_icon_item(STYLE.icon(symbol), label)
+	menu.select(0)
+	parent.add_child(menu)
+	return menu
+
+
+func _resize() -> void:
+	if not is_instance_valid(light):
+		return
+	# Drop the two decorative icons first on narrow previews.
+	var compact := size.x < 394
+	for menu: OptionButton in [motion, light]:
+		menu.add_theme_font_size_override("font_size", 13 if compact else 14)
+		if compact != _compact:
+			var symbol := STYLE.icon(menu.name) if not compact else null
+			for index: int in menu.item_count:
+				menu.set_item_icon(index, symbol)
+		menu.fit_to_longest_item = not compact
+	_compact = compact
+	for panel: PanelContainer in [_top, _bottom]:
+		var minimum := panel.get_combined_minimum_size()
+		panel.size = minimum
+		panel.position = Vector2(roundf((size.x - minimum.x) / 2.0),
+			8 if panel == _top else size.y - minimum.y - 8)
+	frame()
+
+
+func set_quality(level: int) -> void:
+	level = clampi(level, 0, 2)
+	if _quality == level:
+		return
+	_quality = level
+	_viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
+	_key.shadow_enabled = level == 2
+	_light(light.selected)
+
+
+func set_actor(actor: ReplicatedActor3D, picking := false) -> void:
+	var changed := not is_instance_valid(_actor) or _actor != actor or _picking != picking
+	if changed:
+		pause.button_pressed = false
+	_actor = actor
+	_picking = picking
+	visible = not picking
+	if is_instance_valid(_actor):
+		_actor.set_outfit_preview_paused(pause.button_pressed)
+	if picking:
+		_timer.stop()
+		if is_instance_valid(_actor) and _active_motion != 0:
+			_actor.end_cinematic_presentation()
+	elif changed:
+		_perform(motion.selected)
+	frame()
+
+
+func clear() -> void:
+	pause.button_pressed = false
+	_timer.stop()
+	if is_instance_valid(_actor) and _active_motion != 0:
+		_actor.end_cinematic_presentation()
+	_actor = null
+	_active_motion = 0
+	_phase = &"idle"
+	_section = ""
+
+
+func reset(show_gear: bool) -> void:
+	_section = ""
+	_prior_gear = show_gear
+	gear.set_pressed_no_signal(show_gear)
+	layers.reset()
+	inspect.set_pressed_no_signal(false)
+	light.select(0)
+	_light(0)
+	_perform(0)
+	_center()
+
+
+func section_changed(section: String) -> void:
+	if _section == section:
+		return
+	var before := _section in ["Hair", "Face", "Outfit"]
+	var uncover := section in ["Hair", "Face", "Outfit"]
+	if not before and uncover:
+		_prior_gear = gear.button_pressed
+	if uncover:
+		gear.button_pressed = false
+	elif before:
+		gear.button_pressed = _prior_gear
+	_section = section
+	inspect.button_pressed = section in ["Face", "Hair"]
+	if inspect.button_pressed:
+		_perform(0)
+	_center()
+
+
+func _focus(closeup: bool) -> void:
+	_zoom = 1.0
+	_pitch = 0.025 if closeup else 0.065
+	frame()
+
+
+func _center() -> void:
+	_yaw = PI + (0.13 if inspect.button_pressed else 0.18)
+	_focus(inspect.button_pressed)
+
+
+func _turn(delta: float) -> void:
+	_yaw += delta
+	frame()
+
+
+func set_front_view() -> void:
+	_yaw = PI
+	_focus(inspect.button_pressed)
+
+
+## The offline workshop has a separate pose picker and can hold an attack.
+## Leave headshots close, and frame the full upper reach on every resize.
+func set_workshop_pose(armed: bool) -> void:
+	motion.hide()
+	pause.hide()
+	layers.hide()
+	_wide_pose = armed
+	_resize()
+
+
+## Hold the whole preview rig, including cloth, expressions, and the timer
+## between draw, hold and release. Orbit and lighting live outside this node.
+func _pause(enabled: bool) -> void:
+	if is_instance_valid(_actor):
+		if enabled:
+			_playback_mode = _actor.process_mode
+		_actor.process_mode = Node.PROCESS_MODE_DISABLED if enabled else _playback_mode
+		_actor.set_outfit_preview_paused(enabled)
+	_timer.paused = enabled
+	pause.icon = STYLE.icon("Play" if enabled else "Pause")
+	pause.tooltip_text = "Resume preview" if enabled else "Pause preview"
+	pause.accessibility_name = pause.tooltip_text
+	pause.accessibility_description = pause.tooltip_text
+
+
+func _perform(index: int) -> void:
+	pause.button_pressed = false
+	_timer.stop()
+	motion.select(index)
+	if is_instance_valid(_actor) and not _picking:
+		var action: StringName = MOTIONS[index]
+		if action == &"attack_primary":
+			action = _actor.preview_attack_action()
+		if action == &"idle":
+			if _active_motion != 0:
+				_actor.end_cinematic_presentation()
+			_phase = action
+		else:
+			_play(action)
+	_active_motion = index
+	_resize()
+
+
+func _play(action: StringName) -> void:
+	var rate := 0.0
+	if action in [&"walk", &"run"] and _actor.resolver != null:
+		# In place, the normal travel clock has no displacement to measure.
+		# Pass the clip's authored ground speed, accounting for body scale.
+		var stride := _actor.resolver.stride_speed_for_action(action)
+		rate = stride * _actor.resolver.playback_speed_for_action(action)
+	_phase = action
+	_actor.set_cinematic_presentation(_actor.global_position, _actor.rotation.y, action, rate)
+	if action == &"ranged_hold":
+		_timer.start(0.65)
+	elif action in [&"emote_greet", &"cast", &"attack_primary", &"ranged_draw", &"ranged_attack"]:
+		_timer.start(maxf(_actor.cinematic_action_duration(action), 0.1))
+
+
+func _advance() -> void:
+	if not is_instance_valid(_actor) or _picking:
+		return
+	if _phase == &"ranged_draw":
+		_play(&"ranged_hold")
+	elif _phase == &"ranged_hold":
+		_play(&"ranged_attack")
+	else:
+		_perform(0)
+
+
+func equipment_changed(visuals: Dictionary) -> void:
+	if MOTIONS[_active_motion] != &"attack_primary" or not is_instance_valid(_actor):
+		return
+	for slot: int in [0, 1, 8]:
+		if int(visuals.get(slot, visuals.get(str(slot), 0))) != int(_actor._equipment_visuals.get(slot, 0)):
+			_perform(0)
+			return
+
+
+func _light(index: int) -> void:
+	LIGHT.apply(_environment, _key, _rim, index)
+	_resize()
+
+
+func input(event: InputEvent) -> bool:
+	if _picking or not is_visible_in_tree():
+		return false
+	var drag := Vector2.ZERO
+	if event is InputEventMouseButton and event.pressed and event.button_index in [
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom = clampf(_zoom * (0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.88), 0.45, 1.65)
+	elif event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT):
+		drag = event.relative
+	elif event is InputEventScreenDrag:
+		drag = event.relative
+	else:
+		return false
+	_yaw -= drag.x * 0.01
+	_pitch = clampf(_pitch + drag.y * 0.006, -0.32, 0.55)
+	frame()
+	return true
+
+
+func frame() -> void:
+	if not is_instance_valid(_actor) or _picking or size.x <= 1.0 or size.y <= 1.0:
+		return
+	var closeup := inspect.button_pressed
+	var height := maxf(_actor.head_height(), 0.8)
+	var focus := _actor.position + Vector3.UP * height * (0.915 if closeup else 0.515)
+	# Fit both dimensions. Leave room for the top and bottom controls
+	# at short heights, and for the shield at narrow aspect ratios.
+	var room := maxf(0.5, 1.0 - 118.0 / size.y)
+	var vertical := (0.315 if closeup else 1.11) / room
+	var action: StringName = MOTIONS[_active_motion]
+	var reach := 1.22 if action in [&"attack_primary", &"cast", &"emote_dance"] else 0.79
+	if _wide_pose and not closeup:
+		vertical = maxf(vertical, 1.5 / room)
+		reach = 1.68
+	var across := (0.285 if closeup else reach) * size.y / size.x
+	_camera.fov = 30.0
+	var distance := height * maxf(vertical, across) * _zoom / (2.0 * tan(deg_to_rad(_camera.fov * 0.5)))
+	var horizontal := cos(_pitch) * distance
+	_camera.position = focus + Vector3(sin(_yaw) * horizontal, sin(_pitch) * distance, cos(_yaw) * horizontal)
+	_camera.look_at(focus)
+	LIGHT.aim(_key, _rim, _yaw, _pitch)

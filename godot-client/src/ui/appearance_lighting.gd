@@ -20,6 +20,10 @@ static func apply(environment: Environment, key: DirectionalLight3D, rim: Direct
 	key.light_energy = lights[3]
 	rim.light_color = lights[4]
 	rim.light_energy = lights[5]
+	# A rear specular highlight shines straight through open hair cards
+	# at grazing angles. Keep the cool edge on the silhouette and let the
+	# front light own the highlights on skin, eyes, teeth and metal.
+	rim.light_specular = 0.0
 	if key.shadow_enabled:
 		key.shadow_opacity = 0.55
 		key.shadow_blur = 3.5

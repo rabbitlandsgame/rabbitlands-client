@@ -36,6 +36,21 @@ func _run() -> void:
 	quit(int(failures > 0))
 
 func _check_outfit(actor: ReplicatedActor3D, sex: String) -> void:
+	var body := actor.get_node("NativeModel").find_child("body", true, false) as MeshInstance3D
+	var sleeve_faces := 0
+	var neck_faces := 0
+	for surface: int in body.mesh.get_surface_count():
+		var arrays := body.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, indices.size(), 3):
+			var p := (points[indices[i]] + points[indices[i + 1]] + points[indices[i + 2]]) / 3.0
+			if p.y > 1.34 and p.y < 1.53:
+				if absf(p.x) < .10:
+					neck_faces += 1
+				elif absf(p.x) > .14 and absf(p.x) < .23:
+					sleeve_faces += 1
+	_expect(sleeve_faces == 0 and neck_faces > 80, sex + " covers the old sleeve caps and retains the neck")
 	var parts := {}
 	var originals := {}
 	for part: String in Fitted.PARTS:

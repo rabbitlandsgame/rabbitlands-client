@@ -103,11 +103,15 @@ func u7_gating() -> void:
 	expect(not grid.visible and panel.content.visible and panel.skin_slider.is_visible_in_tree(),
 		"U7 version 3: the skin tone slider and wheels replace the grid")
 	expect(hair_color.get_parent() == panel.choices.hair.get_node("Row"), "U7 the hair colour wheel wraps the palette dropdown")
+	var workspace = main.get("creation_workspace")
+	workspace.choose("Hair")
+	workspace.show_page("Color")
 	expect(panel.choices.hair.custom_button.is_visible_in_tree(), "U7 Custom… is offered at version 3")
 	# Custom values survive 3 -> 2 -> 3.
 	panel.skin_slider.tone_slider.value = 60
 	pick("hair", Color.from_ok_hsl(0.10, 0.55, 0.30))
 	panel.choices.hair.set_open(false)
+	workspace.choose("Body")
 	var custom := look()
 	expect(int(custom.skin_tone) == 60 and int(custom.hair_hue) >= 1, "U7 custom skin tone and hair are set")
 	network.call("_set_appearance_protocol", 2)
@@ -130,17 +134,10 @@ func u7_gating() -> void:
 		"U7 Use nearest palette colours keeps the nearest palette bytes")
 	expect(Custom.validate(nearest, 2).ok, "U7 the nearest palette look saves at version 2")
 	network.call("_set_appearance_protocol", 3)
-	# Non-Humans keep develop's dropdowns.
+	# Current character creation only offers Humans.
 	var race := node("%CreateRace") as OptionButton
-	var human_index := race.selected
-	for index: int in race.item_count:
-		if race.get_item_metadata(index) == "orun":
-			race.select(index)
-			race.item_selected.emit(index)
-	expect(grid.visible and not panel.visible, "U7 a non-Human race shows develop's dropdowns")
-	race.select(human_index)
-	race.item_selected.emit(human_index)
-	expect(not grid.visible and panel.visible, "U7 back to Human offers the slider and wheels")
+	expect(race.item_count == 1 and race.get_selected_metadata() == "luminous", "U7 creation is Human-only")
+	expect(not grid.visible and panel.visible, "U7 the Human form offers the slider and wheels")
 	await process_frame
 
 # ------------------------------------------------------------------ U8
@@ -439,7 +436,7 @@ func u12_accessibility() -> void:
 	expect(unfocusable.is_empty(), "U12 every control takes keyboard focus: %s" % [unfocusable.slice(0, 6)])
 	expect(small.is_empty(), "U12 every button target is at least 24 px: %s" % [small.slice(0, 6)])
 	for named: Array in [[panel.skin_slider.tone_slider, "Skin tone"], [panel.skin_slider.undertone_slider, "Skin undertone"],
-			[node("%CreateHairColor"), "Hair colour"], [node("%CreateEyes"), "Eye colour"],
+			[node("%CreateHairColor"), "Hair color"], [node("%CreateEyes"), "Eye color"],
 			[node("%CreateShirt"), "Shirt dye"], [form.finish_slider, "Hair finish"]]:
 		expect((named[0] as Control).accessibility_name == str(named[1]), "U12 %s is named" % named[1])
 	expect(not panel.skin_slider.tone_slider.accessibility_description.is_empty()
