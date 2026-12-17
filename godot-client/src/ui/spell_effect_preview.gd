@@ -214,7 +214,7 @@ func _cast(visual: int, scope: String) -> void:
 	var action := SpellPresentation.action_for_effect(visual)
 	caster.set_spell_variant(visual)
 	caster.play_action(action if not action.is_empty() else &"idle", true)
-	receiver.play_action(&"combat_idle", true)
+	rigs.reset_target()
 	for actor in [caster, receiver]:
 		actor.animation_player.advance(0.0)
 		actor._advance_facing_offset(1.0)
@@ -223,6 +223,10 @@ func _cast(visual: int, scope: String) -> void:
 		var exchange := _add_effect(visual, caster.global_position, receiver.global_position)
 		if scope == "burst": exchange.configure_area(2.5, scope)
 		exchange.bind_actors(caster, receiver)
+		if visual in WorldEffect3D.HARM_EFFECTS and exchange.flight != null:
+			# Drain starts at the opponent. Its arrival belongs to the caster.
+			var travel := 0.0 if visual in [10, 86] else float(exchange.flight.duration)
+			rigs.queue_reaction(exchange.release_delay + travel)
 	else:
 		var local := _add_effect(visual, caster.global_position)
 		local.bind_actors(caster, null)
@@ -239,5 +243,7 @@ func _add_effect(visual: int, origin: Vector3, target: Variant = null) -> WorldE
 
 func _process(delta: float) -> void:
 	clock += delta
+	if _expanded:
+		rigs.advance_reaction(clock)
 	if clock >= LOOP_SECONDS:
 		replay()

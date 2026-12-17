@@ -216,7 +216,7 @@ func _update_anchors() -> void:
 	var source: Node3D = _source_actor.get_ref() as Node3D if _source_actor != null else null
 	var receiver: Node3D = _target_actor.get_ref() as Node3D if _target_actor != null else null
 	if is_instance_valid(source) and (not _launched or effect_id in [10, 86]):
-		from = to_local(source.spell_release_origin() if source is ReplicatedActor3D
+		from = to_local(SpellAnimationLibrary.release_origin(source, effect_id) if source is ReplicatedActor3D
 			else source.global_position + Vector3.UP)
 	if is_instance_valid(receiver) and (not _launched or effect_id not in [10, 86]):
 		to = to_local(receiver.spell_target_position() if receiver is ReplicatedActor3D

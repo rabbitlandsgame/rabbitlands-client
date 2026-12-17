@@ -13,8 +13,22 @@ action. On the Magic tab, changing power starts a fresh cast. The preview
 does not spend resources or activate an ability.
 
 The two tabs share a pair of local actors in isolated viewports. A hidden
-preview stops updating. On short screens the same controls are available
-without the thumbnail.
+preview stops updating. The opponent reacts when a damaging spell or
+strike arrives. For drains, the reaction starts when the energy leaves the
+opponent. Healing does not trigger a flinch. Replay and tab changes clear
+the queued reaction and reset the opponent's equipment.
+
+Step Back shows an incoming cut and a dodge. Fighting Retreat holds a
+defensive stance. Riposte answers an incoming attack, and the two-weapon
+Flurry demonstration shows three successive strikes. The preview alone
+reconstructs travel for the dodge. Live movement follows the server.
+
+Lunge and Keep at Bay draw the spear back past the hip, then drive the
+point forward as the leading foot lands. The preview places the opponent
+at spear range. Charge leaves guard, tucks a leg in flight and returns to
+the same stance on landing. The landing and strike are separate events.
+
+On short screens the same controls are available without the thumbnail.
 
 ## Offline review
 
@@ -31,6 +45,29 @@ Pause the exchange with Space, then restart with R. Look for a clean gap
 between gathering and impact. Ether and life drain return to the caster.
 On the technique stage, replay a single cut, a flurry and a counter. Check
 that the trail follows the held item and a flash coincides with contact.
+
+## Authoring an action
+
+- Add a visual ID to the appropriate list in `SpellAnimationLibrary.PROFILES`.
+  A new gesture needs three poses in `spell_gesture.gd` for preparation,
+  release and follow-through. Wrist targets are fractions of reach from
+  the shoulder. The keys also set chest angles and palm bend. Single-hand
+  launches use `LEAD_HAND`. The release marker is 0.45 s for offensive
+  and defensive casts and 0.48 s for healing actions.
+- `action_stance.gd` bakes weight transfer and knee motion into the clips.
+  The Universal importer restores constant channels after creating technique
+  clips. If the shared rig changes, compare its leg offsets and root rotation
+  with the guard defaults before checking foot placement.
+- For a stepping strike, add the lead foot and hip displacement at contact
+  to `STRIDES`. Start the recipe on `Fighting_Idle`. The last two segments
+  carry the weapon past contact and back to guard. The supporting boot
+  should stay put and both toes should clear the ground on the return.
+- Lunge and Keep at Bay use the arm solver in `action_arm.gd`. Check the
+  spear at 0.25 s, then scrub back to make sure the shaft clears the knee.
+- Check Shield Bash at 0.30 s. The grip, leading edge and lit rim should
+  move together. The shield center and normal are defined in left-hand
+  space in `technique_animation_library.gd`. Unarmed parries have a
+  separate guard effect.
 
 ## Timing and geometry
 
@@ -68,6 +105,7 @@ A declaration with zones needs its own placement data and stays untouched.
 ## Checks
 
 ```sh
+godot --headless --path godot-client --script res://tests/test_action_motion.gd
 godot --headless --path godot-client --script res://tests/test_effect_motion.gd
 godot --headless --path godot-client --script res://tests/test_spell_visual_material.gd
 godot --headless --path godot-client --script res://tests/test_technique_presentation.gd

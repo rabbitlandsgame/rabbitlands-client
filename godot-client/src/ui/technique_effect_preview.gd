@@ -13,6 +13,7 @@ var effects: Node3D
 var source: ReplicatedActor3D
 var target: ReplicatedActor3D
 var _released := false
+var _incoming := false
 var _flurry_hits := 0
 var _countered := false
 var _camera: Camera3D
@@ -61,6 +62,7 @@ func replay() -> void:
 	source.set_physics_process(false)
 	clock = 0.0
 	_released = false
+	_incoming = false
 	_flurry_hits = 0
 	_countered = false
 	for effect in effects.get_children(): effect.free()
@@ -73,7 +75,17 @@ func replay() -> void:
 	if key == "charge":
 		source.position.x = -2.4
 		target.position.x = 0.9
-	target.visible = not support or key in ["intercept", "challenge", "provoke", "riposte"]
+	elif key == "shield_bash":
+		source.position.x = -0.47
+		target.position.x = 0.47
+	elif key in ["lunge", "keep_at_bay"]:
+		# Stand at the spear's reach, outside the drawn-back point.
+		source.position.x = -0.95
+		target.position.x = 0.95
+	elif key == "step_back":
+		source.position.x = -0.18
+		target.position.x = 1.22
+	target.visible = not support or key in ["intercept", "challenge", "provoke", "riposte", "step_back"]
 	if support and not target.visible: source.position.x = 0
 	for actor in [source, target]:
 		actor.server_target = actor.position
@@ -88,7 +100,7 @@ func replay() -> void:
 	elif key == "flurry": equipment = {0: 114, 1: 160}
 	elif ranged or key == "step_back": equipment = {0: 164}
 	source.apply_equipment_visuals(equipment)
-	target.play_action(&"combat_idle", true)
+	rigs.reset_target(key in ["riposte", "step_back"])
 	if ranged: source.play_action(&"ranged_draw", true)
 	else: source.play_action(&"combat_idle", true)
 
@@ -100,6 +112,20 @@ func _process(delta: float) -> void:
 	var key := str(row.get("key", ""))
 	var ranged := key in Presentation.RANGED
 	var release := 0.85 if ranged else 0.3
+	if key in ["riposte", "step_back"] and not _incoming and clock >= (0.48 if key == "riposte" else 0.26):
+		_incoming = true
+		target.play_technique("measured_strike", "strike")
+		var incoming := Effect.new()
+		effects.add_child(incoming)
+		incoming.configure("measured_strike", "strike", target, source, false, false)
+	if key == "step_back" and clock >= release:
+		# Reconstruct the library dodge's travel only on this offline stage.
+		# The supporting foot leaves the ground as the back foot takes over.
+		var t := clock - release
+		var travel := 0.28 * smoothstep(0.14, 0.27, t) + 0.76 * smoothstep(0.26, 0.515, t)
+		source.position.x = -0.18 - travel - 0.14 * smoothstep(0.49, 0.72, t)
+		source.server_target = source.position
+		stage.place_shadows(source, target)
 	if key == "charge":
 		if clock >= release and not _released:
 			_released = true
@@ -116,6 +142,7 @@ func _process(delta: float) -> void:
 				source.end_charge_leap()
 				_emit_cue(key, "land", false)
 				_emit_cue(key, "strike", true)
+		rigs.advance_reaction(clock)
 		if clock >= LOOP_SECONDS: replay()
 		return
 	if clock >= release and not _released:
@@ -135,6 +162,7 @@ func _process(delta: float) -> void:
 	if key == "riposte" and not _countered and clock >= release + 0.9:
 		_countered = true
 		_emit_cue(key, "counter", true)
+	rigs.advance_reaction(clock)
 	if clock >= LOOP_SECONDS: replay()
 
 func _emit_cue(key: String, phase: String, landed: bool) -> void:
@@ -142,11 +170,17 @@ func _emit_cue(key: String, phase: String, landed: bool) -> void:
 	var effect := Effect.new()
 	effects.add_child(effect)
 	effect.configure(key, phase, source, target if target.visible else null, landed, false)
+	if landed and phase in ["strike", "counter", "shot"]:
+		rigs.queue_reaction(clock + effect.contact)
 
 func _fit_camera() -> void:
 	if _camera == null: return
 	var key := str(row.get("key", ""))
 	var width := 6.2 if key == "charge" else 5.8 if key in Presentation.RANGED or key == "war_cry" else 3.9
-	# The book is a wide strip, while the review scene is nearly square.
-	# Preserve enough vertical room for heads, feet and overhead impact cues.
-	_camera.size = maxf(width, 2.6 * size.x / maxf(1.0, size.y))
+	if key == "step_back": width = 4.7
+	# Allow for the whole swing in a wide preview, including the
+	# upright spear during recovery. Reset when the selection changes.
+	var high := key in ["heavy_blow", "executioners_stroke", "cleave", "flurry", "riposte", "lunge", "keep_at_bay"]
+	_camera.v_offset = 0.20 if high else 0.0
+	var height := 2.78 if high else 2.6
+	_camera.size = maxf(width, height * size.x / maxf(1.0, size.y))

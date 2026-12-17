@@ -2,6 +2,7 @@ extends Node3D
 ## Bounded transient combat cues. Uses the same draw path in game and preview;
 ## no hit tests, actor movement, status duration, or gameplay state live here.
 const Presentation = preload("res://src/world/technique_presentation.gd")
+const TechniqueClips := preload("res://src/actors/technique_animation_library.gd")
 const MAX_LIFETIME := 2.1
 var key := ""
 var phase := "strike"
@@ -212,6 +213,84 @@ func _breath(center: Vector3, color: Color) -> void:
 			previous = point
 			last = tint
 
+# Project the rim from the actual grip through the bash, including the
+# blend from guard. A bare-handed parry keeps its analytic guard plane.
+func _shield_cue(source: Node3D, chest: Vector3, color: Color) -> void:
+	var bash := key == "shield_bash"
+	var fade := 1.0 - smoothstep(0.36, 0.53, elapsed) if bash else 1.0 - smoothstep(0.66, 0.91, elapsed)
+	if fade <= 0.0: return
+	var brace := smoothstep(0.0, 0.18, elapsed)
+	var shove := 0.0
+	if bash:
+		shove = smoothstep(contact - 0.16, contact, elapsed) * (1.0 - smoothstep(contact, contact + 0.18, elapsed))
+	var normal := _forward
+	var center := chest + normal * (0.31 + 0.14 * brace + 0.33 * shove)
+	var equipped := false
+	if source is ReplicatedActor3D:
+		var visual := int(source._equipment_visuals.get(1, 0))
+		var skeleton: Skeleton3D = source.get_skeleton()
+		var hand: int = skeleton.find_bone(&"hand_l") if skeleton != null and visual >= 106 and visual <= 125 else -1
+		if hand >= 0:
+			var grip: Transform3D = global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(hand)
+			normal = (grip.basis * TechniqueClips.SHIELD_NORMAL).normalized()
+			center = grip * TechniqueClips.SHIELD_CENTER + normal * 0.042
+			equipped = true
+		else:
+			center += to_local(source.spell_target_position()) - chest
+	var right := normal.cross(Vector3.UP).normalized()
+	if right.is_zero_approx(): right = _right
+	var up := right.cross(normal)
+	var plane := Basis(right, normal, up)
+	var extent := (0.40 + 0.045 * shove) * brace
+	color.a *= fade
+	var glow := Color(color.lerp(Color.WHITE, 0.24), color.a * 0.65)
+	var last := right * extent
+	for i in range(1, 33):
+		var angle := i * TAU / 32.0
+		var edge := (right * cos(angle) + up * sin(angle)) * extent
+		var inner := center + normal * (0.07 if equipped else 0.14)
+		CombatEffectMesh.ribbon(_mesh, inner + last * 0.74, center + last,
+			inner + edge * 0.74, center + edge, glow, glow)
+		last = edge
+	for side: int in [-1, 1]:
+		_arc(center, extent, 0.026, color, PI * 0.5, PI * side * brace, plane)
+		if equipped: continue
+		var span := right * side * (0.12 + 0.18 * brace)
+		_line(center + span, center - up * 0.34, 0.04, color)
+		_line(center + span, center + span * 0.84 + up * 0.17, 0.022, color)
+	CombatEffectMesh.spark(_mesh, center + normal * 0.06, 0.07 + 0.05 * shove, color)
+
+# A short gust at the push-off, then the weight settles back onto the
+# rear foot. Only the dodge leaves a mark at the original world position.
+func _withdraw(color: Color) -> void:
+	var dodge := key == "step_back"
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var start := 0.06 if i == 0 else (0.49 if dodge else 0.18)
+		var t := (elapsed - start) / (0.44 if dodge else 0.67)
+		if t <= 0.0 or t >= 1.0: continue
+		var push := t * (2.0 - t)
+		var center := Vector3.ZERO if dodge and i == 0 else _origin
+		center += _right * side * (0.13 if dodge else 0.04)
+		var radius := 0.08 + (0.42 if dodge else 0.58) * push
+		var height := (0.11 if dodge else 0.19) * sin(t * PI)
+		var last := Vector3.ZERO
+		var inner := Vector3.ZERO
+		var previous := Color.TRANSPARENT
+		for j in 17:
+			var s := j / 16.0
+			var turn := (s + 0.32 * t) * PI * 1.18 - 0.57
+			var axis := _forward * cos(turn) + _right * side * sin(turn)
+			var tip := center + axis * radius + Vector3.UP * (0.035 + height * s)
+			var base := tip - axis * (0.16 * sin(PI * s)) + Vector3.UP * height * (1.0 - s)
+			var light := Color(color.lerp(Color.WHITE, s * 0.55), sin(PI * s) * sin(PI * t) * 0.72)
+			if j > 0:
+				CombatEffectMesh.ribbon(_mesh, inner, last, base, tip, previous, light)
+			last = tip
+			inner = base
+			previous = light
+		_motes(center, t, Color(color, 0.52 * (1.0 - t)), 6, radius)
+
 func _source_cue(source: Node3D, p: float, color: Color) -> void:
 	var chest := _origin + Vector3.UP * 1.0
 	var axis := Basis(_right, Vector3.UP, -_forward).orthonormalized()
@@ -226,31 +305,7 @@ func _source_cue(source: Node3D, p: float, color: Color) -> void:
 			if key == "riposte" and phase == "counter":
 				_thrust(chest, color)
 				return
-			var brace := smoothstep(0.0, 0.18, elapsed)
-			var shove := 0.0
-			if key == "shield_bash":
-				shove = smoothstep(contact - 0.16, contact, elapsed) * (1.0 - smoothstep(contact, contact + 0.18, elapsed))
-			if source is ReplicatedActor3D:
-				chest = to_local(source.spell_target_position())
-			var center := chest + _forward * (0.31 + 0.14 * brace + 0.33 * shove)
-			var plane := axis * Basis(Vector3.RIGHT, PI * 0.5)
-			# Curve the rim back around the arm to keep it visible in profile.
-			var extent := (0.42 + 0.055 * shove) * brace
-			var glow := Color(color.lerp(Color.WHITE, 0.24), color.a * 0.65)
-			var last := _right * extent
-			for i in range(1, 33):
-				var angle := i * TAU / 32.0
-				var edge := (_right * cos(angle) + Vector3.UP * sin(angle)) * extent
-				var inner := center + _forward * 0.14
-				CombatEffectMesh.ribbon(_mesh, inner + last * 0.74, center + last,
-					inner + edge * 0.74, center + edge, glow, glow)
-				last = edge
-			for side: int in [-1, 1]:
-				var span := _right * side * (0.12 + 0.18 * brace)
-				_arc(center, extent, 0.032, color, PI * 0.5, PI * side * brace, plane)
-				_line(center + span, center + Vector3.DOWN * 0.34, 0.04, color)
-				_line(center + span, center + span * 0.84 + Vector3.UP * 0.17, 0.022, color)
-			CombatEffectMesh.spark(_mesh, center, 0.07 + 0.05 * shove, color)
+			_shield_cue(source, chest, color)
 		"intercept":
 			var end := to_local(_target_point)
 			for i: int in 6:
@@ -261,23 +316,23 @@ func _source_cue(source: Node3D, p: float, color: Color) -> void:
 			var light := chest.lerp(end, travel) + Vector3.UP * sin(travel * PI) * 0.35
 			CombatEffectMesh.spark(_mesh, light, 0.115 * sin(travel * PI), color)
 			_arc(_origin + Vector3.UP * 0.06, 0.48, 0.025, color, 0, TAU * 0.75)
-		"charge", "fighting_retreat", "step_back":
-			if key == "charge" and phase == "land":
+		"fighting_retreat", "step_back":
+			_withdraw(color)
+		"charge":
+			if phase == "land":
 				var land := minf(elapsed / 0.53, 1.0)
 				_wave(_origin + Vector3.UP * 0.04, 0.25 + land * (2.0 - land) * 0.74,
 					0.18, Color(color, 0.92 * (1.0 - land)))
 				_motes(_origin, p, color, 10, 0.9)
 				return
-			if key == "charge" and phase == "strike":
+			if phase == "strike":
 				_thrust(chest, color)
 				return
-			if key == "charge":
-				if elapsed > 0.38: return
-				color.a *= 1.0 - smoothstep(0.28, 0.38, elapsed)
-			var direction := _forward if key == "charge" else -_forward
+			if elapsed > 0.38: return
+			color.a *= 1.0 - smoothstep(0.28, 0.38, elapsed)
 			for side: int in [-1, 1]:
 				var at := _origin + _right * side * 0.30 + Vector3.UP * 0.12
-				_line(at - direction * (0.25 + p * 0.7), at + direction * 0.25, 0.045, color)
+				_line(at - _forward * (0.25 + p * 0.7), at + _forward * 0.25, 0.045, color)
 			_motes(_origin, p, Color(color, color.a * 0.5), 10, 0.65)
 		"challenge", "provoke", "war_cry":
 			for i in 3:

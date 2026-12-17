@@ -5750,6 +5750,10 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	if not resolver.action_to_clip.has(String(action)):
 		return
 	var clip := resolver.clip_for_action(action)
+	# A stationary hit keeps the current stance. Retain the pain
+	# action for its cooldown, blend, and return to idle.
+	if action == &"pain" and not _in_combat and resolver.action_to_clip.has("pain_idle"):
+		clip = resolver.clip_for_action(&"pain_idle")
 	if clip.is_empty() or not animation_player.has_animation(clip):
 		return
 	if action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal", &"cast_exit"]:

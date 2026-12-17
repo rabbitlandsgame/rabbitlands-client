@@ -16,9 +16,11 @@ For spell impacts, technique trails, weather and fire, see the
 The existing `cast` action remains an alias for aggressive casting.
 
 `CombatAnimationLibrary` composes and retimes the existing native skeletal
-poses into ten additional clips. Faster releases follow deliberate anticipation,
-then recover to idle or combat idle. Channeling and bow hold loop. Draw enters
-hold automatically. Movement and death can interrupt. A location prompt
+poses into the player actions. A hit bends the upper body away from contact
+while both feet stay in the player's relaxed or fighting stance. A new
+hit can restart the reaction before it finishes. Casts and strikes recover
+to idle or combat idle. Channeling and bow hold loop. Draw enters hold
+automatically. Movement and death can interrupt. A location prompt
 starts channeling. An actor prompt waits for the recipient to be chosen.
 Remote casters use the existing special-effect IDs. Harvest effects skip
 the casting action. Damage, hit/miss decisions and cast timing remain server-owned.
@@ -169,10 +171,17 @@ to capture that comparison instead of the four spell families.
 
 ## Spell families and utility casting
 
-`SpellAnimationLibrary` generates eleven casting variants from each player rig's
-own aggressive, defensive and healing clips. Arm, forearm and hand rotations
-shape the gestures while preserving grounded feet and the existing release
-and recovery timing. The runtime installs these clips once per actor.
+`SpellAnimationLibrary` builds fourteen gestures from the rig's aggressive,
+defensive and healing clips. The poses share the same release markers. Fire
+uses a two-handed push, Frost Bolt leads high, Poison sweeps low, and drains
+pull back toward the chest. Magic Bolt and Frost Bolt leave the left palm.
+Poison leaves the right. A heal rises through its release and settles slowly.
+
+Actors with the same source clips and stance share a library of full-hand
+poses. A second stance is prepared only when needed. Standing casts shift
+weight over planted feet. Location targeting holds the hands up until a
+selection or cancellation. Seated and mounted casts keep their own support
+poses. See [Motion and effects](effect-motion.md) for timing and checks.
 
 Individual wards use distinct magic shells, heat wisps, frost rays and radiation
 orbits. Elemental Ward combines three colored arcs. Dispel sends cleansing
