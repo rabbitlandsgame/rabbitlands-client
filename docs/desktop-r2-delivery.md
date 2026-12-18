@@ -657,6 +657,14 @@ as a path, and never print, copy or commit it.
      free on the work volume. The optional Python module `psutil` supplies
      the memory reading. Missing capacity information, `--serial-preparation`
      and runner disk budgets all keep the checks serial.
+   - After the world is ready, the six prepared resource variants use a
+     separate renderer process, profile, output directory and log each.
+     Local Windows builds can run two on the same capacity checks, or three
+     with at least 12 logical processors and 10 GiB of available memory.
+     Checks cover the actual software renderer, the complete input list and
+     every generated payload. The coordinator merges the six catalogs in
+     quality and policy order after all workers exit. A failed job blocks
+     installation and all running processes finish before inputs are restored.
    - The first import must settle over at least two passes. Local full
      Windows builds that cook the world with an explicit cache and split the
      Godot 4.7.2 pack can reuse this build's first export. The packager

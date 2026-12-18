@@ -247,7 +247,8 @@ class FullOptimizationBuild:
             self.run_engine(invocation["argv"], invocation["environment"], invocation["log"], invocation["timeout_seconds"])
         result = release_prepared_content.prepare_generation(self.project, self.stage,
             platform=self.platform, godot=self.godot, run_cook=cook, check_budget=self.check_budget,
-            work_root=self.root / "prepared-work")
+            work_root=self.root / "prepared-work",
+            workers=min(3, graphics.local_render_workers(self.root, self.project)) if self.parallel_checks else 1)
         result["graphics"] = [graphics.validate_observation(self.graphics, row["renderer"]) for row in result["variants"]]
         self.receipt["prepared"] = result
         self.save()

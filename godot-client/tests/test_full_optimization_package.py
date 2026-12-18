@@ -480,6 +480,18 @@ def test_renderer_pair_requires_known_spare_capacity(tmp_path, monkeypatch, plat
     assert graphics.can_run_pair(tmp_path.parent, tmp_path) is expected
 
 
+@pytest.mark.parametrize("cpus,available,workers", [(6, 16, 1), (8, 9, 2), (12, 9, 2), (12, 10, 3)])
+def test_admit_three_only_with_spare_cpu_and_memory(tmp_path, monkeypatch, cpus, available, workers):
+    from types import SimpleNamespace
+    graphics = full.graphics
+    monkeypatch.setattr(graphics, "host_platform", lambda: "windows")
+    monkeypatch.setattr(graphics.os, "process_cpu_count", lambda: cpus, raising=False)
+    monkeypatch.setitem(sys.modules, "psutil", SimpleNamespace(
+        virtual_memory=lambda: SimpleNamespace(available=available * 1024**3)))
+    monkeypatch.setattr(graphics.shutil, "disk_usage", lambda _: SimpleNamespace(free=8 * 1024**3))
+    assert graphics.local_render_workers(tmp_path) == workers
+
+
 def test_mounted_positive_completion_requires_nonzero_work(context, monkeypatch):
     build, _, _ = context
     def run(argv, *args, **kwargs):

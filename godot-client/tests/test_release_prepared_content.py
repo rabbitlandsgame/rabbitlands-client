@@ -174,6 +174,84 @@ class ReleasePreparedTests(unittest.TestCase):
         write_pck(self.stage / "app/RabbitLands.pck", rows)
         self.assertEqual(prepared.check_export(self.project / "prepared-content/index.json", self.stage)["status"], "complete")
 
+    def test_parallel_variants_have_private_outputs_and_merge_in_serial_order(self):
+        from threading import Barrier
+        started = Barrier(3)
+
+        def render(invocation):
+            env = invocation["environment"]
+            self.assertEqual({env[key] for key in ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
+                                                   "TEMP", "TMP", "TMPDIR")},
+                             {str(self.work / "users" / invocation["variant"])})
+            self.assertTrue(Path(env["TEMP"]).is_dir())
+            job = json.loads(Path(invocation["argv"][-1]).read_text())
+            self.assertEqual(job["output"], "res://prepared-content/" + invocation["variant"])
+            self.assertEqual(len(list((self.work / "jobs").glob("*.json"))), 6)
+            if invocation["variant"].endswith("-retain"):
+                started.wait(timeout=10)
+            self.fake_cook(invocation)
+
+        report = self.run_prepare(render, workers=3)
+        self.assertEqual(report["workers"], 3)
+        self.assertEqual(report["entries"], 9)
+        self.assertEqual([r["variant"] for r in report["variants"]],
+                         [quality + "-" + policy for quality in release.TEXTURES for policy in ("retain", "lazy-source-v1")])
+        self.assertEqual(len({i["environment"]["APPDATA"] for i in self.invocations}), 6)
+        self.assertEqual(len({i["log"] for i in self.invocations}), 6)
+        generation = Path(report["catalog"]).parent
+        entries = json.loads((generation / "index.json").read_text())["entries"]
+        self.assertEqual(entries, [row for job in report["variants"] for row in
+                         json.loads((generation / job["variant"] / "variant-catalog.json").read_text())["entries"]])
+        self.assert_restored()
+
+    def test_failed_parallel_cook_joins_readers_before_restoring_inputs(self):
+        from threading import Event
+        reading, rejected, finished = Event(), Event(), Event()
+
+        def render(invocation):
+            if invocation["variant"] == "full-retain":
+                self.assertTrue(reading.wait(10))
+                rejected.set()
+                raise TimeoutError("one cook failed")
+            if invocation["variant"] == "half-retain":
+                reading.set()
+                self.assertTrue(rejected.wait(10))
+                self.fake_cook(invocation)
+                self.assertEqual(self.remap.read_bytes(), self.runtime_remap)
+                finished.set()
+                return
+            self.fake_cook(invocation)
+
+        with self.assertRaisesRegex(TimeoutError, "one cook failed"):
+            self.run_prepare(render, workers=2)
+        self.assertTrue(finished.is_set())
+        self.assert_restored()
+        self.assertFalse((self.work / "generation").exists())
+        self.assertEqual(json.loads((self.work / "prepared-release.json").read_text())["status"], "incomplete")
+
+    def test_reject_another_variants_payload_before_merging(self):
+        def render(invocation):
+            self.fake_cook(invocation)
+            if invocation["variant"] == "full-retain":
+                path = self.project / "prepared-content/full-retain/variant-catalog.json"
+                catalog = json.loads(path.read_text())
+                row = catalog["entries"][0]["payloads"][0]
+                row["path"] = row["path"].replace("full-retain/", "half-retain/")
+                path.write_text(json.dumps(catalog))
+
+        with self.assertRaisesRegex(prepared.PreparedError, "outside its own output"):
+            self.run_prepare(render, workers=2)
+        self.assert_restored()
+        self.assertFalse((self.work / "generation").exists())
+
+    def test_unsupported_concurrency_stops_before_snapshot(self):
+        for workers, platform in [(False, "windows"), (0, "windows"), (4, "windows"), (2, "linux")]:
+            with self.subTest(workers=workers, platform=platform):
+                with self.assertRaisesRegex(prepared.PreparedError, "parallel"):
+                    self.run_prepare(workers=workers, platform=platform)
+                self.assertFalse(self.work.exists())
+                self.assert_restored()
+
     def test_linux_native_userdata_mapping_is_lowercase_and_environment_is_isolated(self):
         result = self.run_prepare(platform="linux")
         self.assertEqual(result["platform"], "linux")

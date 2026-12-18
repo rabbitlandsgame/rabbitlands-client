@@ -1,10 +1,11 @@
-"""Fresh, serial prepared pilot cooking inside an owned release build tree.
+"""Fresh prepared pilot cooking inside an owned release build tree.
 
-The caller owns Godot execution and final import/export. This module never
+The caller owns Godot execution and final export. This module never
 starts a process, downloads assets, uploads a release, or trusts an old catalog.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 from pathlib import Path
@@ -193,6 +194,12 @@ def _validate_variant(path: Path, expected: list[tuple[str, str, str]], quality:
     entries = catalog.get("entries")
     if not isinstance(entries, list) or len(entries) != len(expected):
         raise ReleasePreparedError("cooker did not produce the complete source-planned target set")
+    own = re.compile(re.escape("res://prepared-content/" + path.parent.name + "/") + r"[0-9a-f]{64}\.(scn|res)")
+    for row in entries:
+        payloads = row.get("payloads") if isinstance(row, dict) else None
+        if not isinstance(payloads, list) or not payloads or any(
+                not isinstance(item, dict) or not own.fullmatch(str(item.get("path", ""))) for item in payloads):
+            raise ReleasePreparedError("variant references a native file outside its own output")
     expected_set = set(expected)
     actual = [(row.get("kind"), row.get("source"), row.get("node_policy", "retain")) for row in entries]
     if len(set(actual)) != len(actual) or set(actual) != expected_set:
@@ -224,8 +231,8 @@ def _validate_log(path: Path, count: int) -> None:
 def prepare_generation(project: Path, stage: Path, *, platform: str, godot: Path,
                        run_cook: Callable[[dict], object], check_budget: Callable | None,
                        work_root: Path, rendering_method: str | None = None,
-                       timeout_seconds: int = 900) -> dict:
-    """Return an external fresh index; caller installs, imports and checks final PCK.
+                       timeout_seconds: int = 900, workers: int = 1) -> dict:
+    """Return an external fresh index for installation and final PCK checks.
 
     run_cook receives {argv, environment, log, timeout_seconds, variant}; argv
     includes the engine path. It must wait for/terminate its owned process and
@@ -236,6 +243,9 @@ def prepare_generation(project: Path, stage: Path, *, platform: str, godot: Path
     rendering_method = rendering_method or ("forward_plus" if platform == "windows" else "gl_compatibility")
     if platform not in {"windows", "linux"} or rendering_method not in {"gl_compatibility", "forward_plus"}:
         raise ReleasePreparedError("native Windows/Linux with an explicit supported renderer is required")
+    if type(workers) is not int or not 1 <= workers <= 3 or (workers > 1 and
+            (platform != "windows" or rendering_method != "forward_plus")):
+        raise ReleasePreparedError("parallel prepared cooks require two or three Windows Forward+ processes")
     if type(timeout_seconds) is not int or not 30 <= timeout_seconds <= 3600:
         raise ReleasePreparedError("bounded cook timeout must be 30..3600 seconds")
     if project.name != "godot-client" or not (project / "project.godot").is_file() \
@@ -255,14 +265,14 @@ def prepare_generation(project: Path, stage: Path, *, platform: str, godot: Path
     all_targets = retained
     required = {quality: [(kind, source, "retain") for kind, source in retained]
         + [("world", FOUR_GATES, "lazy-source-v1")] for quality in TEXTURES}
-    _check(check_budget, "preflight", 256 * 1024**2)
+    _check(check_budget, "preflight", workers * 256 * 1024**2)
     work_root.mkdir(parents=True)
     overlay = _Overlay(project.parent, work_root / "input-backups", check_budget)
     receipt = {"schema_version": 1, "policy": POLICY, "platform": platform,
         "status": "incomplete", "fresh_generation": True, "catalog_reused": False,
         "qualification": "pending_final_export_and_rendered_runtime_parity",
         "required_entries": required, "full_mip_world_sources": sorted(invariant_scenes),
-        "variants": [], "limitations": [
+        "variants": [], "workers": workers, "limitations": [
             "selected pilot only; unlisted format tokens, content or policies retain validated raw fallback",
             "cooking/resource identity is not a performance or low-end hardware qualification"]}
     receipt_file = work_root / "prepared-release.json"
@@ -271,55 +281,84 @@ def prepare_generation(project: Path, stage: Path, *, platform: str, godot: Path
         discovered = _discover(project, all_targets)
         receipt["staged_sidecars"] = _overlay_sidecars(project, stage, discovered, overlay)
         # Snapshot only exact selected imports/products; restore their editor
-        # source generation before the caller's second import/export.
+        # source generation before the caller assembles the final pack.
         for name in discovered:
             if name.endswith(".import") or name.startswith("godot-client/.godot/imported/"):
                 overlay.isolate(prepared.scoped(project.parent, name))
         receipt["runtime_import_snapshot"] = prepared.snapshot_runtime_imports(project, stage, all_targets)
+
+        def make_job(quality, policy):
+            variant = quality + "-" + policy
+            targets = ([target for target in retained if quality == "full"
+                or target[1] not in invariant_scenes] if policy == "retain" else [("world", FOUR_GATES)])
+            job = work_root / "jobs" / (variant + ".json")
+            user_root = work_root / "users" / variant
+            prepared.write_job(project, quality, "res://prepared-content/" + variant,
+                targets, job, user_root, node_policy=policy, platform=platform)
+            document = _json(job)
+            document["require_rendered_resource_buffers"] = True
+            document["require_software_renderer"] = True
+            if workers > 1:
+                user_root.mkdir(parents=True)
+                document["required_environment"].update({name: str(user_root)
+                    for name in ("LOCALAPPDATA", "XDG_CONFIG_HOME", "TEMP", "TMP", "TMPDIR")})
+            job.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+            subset = [(kind, source, policy if kind == "world" else "retain") for kind, source in targets]
+            return variant, quality, subset, job, document["required_environment"]
+
+        def cook(item):
+            variant, quality, subset, job, environment = item
+            log = work_root / "logs" / (variant + ".log")
+            _check(check_budget, "before " + variant, 256 * 1024**2)
+            position = ["--position", "-20000,-20000"] if workers > 1 else []
+            run_cook({"argv": [str(godot), *position, "--path", str(project), "--rendering-method", rendering_method,
+                "--script", "res://tools/cook_prepared_assets.gd", "--", str(job)],
+                "environment": {**environment,
+                    "RABBITLANDS_OPTIMIZATION_PROFILE": "legacy", "RABBITLANDS_CLIENT_RUNTIME": "legacy",
+                    "RABBITLANDS_REMOTE_PRESENTATION": "legacy", "RABBITLANDS_RUST_EFFECTS": "legacy",
+                    "RABBITLANDS_RESOURCE_ADMISSION": "legacy", "RABBITLANDS_PREPARED_CONTENT": "raw",
+                    "RABBITLANDS_PREPARED_NODE_POLICY": "retain", "ELORIA_NATIVE_PRESENTATION": "0",
+                    "ELORIA_NATIVE_CROWD": "0", "ELORIA_VRAM_TEXTURES": "", "ELORIA_LOOK": "0"},
+                "log": log, "timeout_seconds": timeout_seconds, "variant": variant})
+            catalog = generated / variant / "variant-catalog.json"
+            _validate_log(log, len(subset))
+            mask, attestation = _validate_variant(catalog, subset, quality)
+            if any(row["source"] in invariant_scenes and not full_mip_world_entry(row)
+                   for row in _json(catalog)["entries"]):
+                raise ReleasePreparedError("full-mip scenery did not produce its invariant runtime token")
+            if attestation.get("platform") != platform or attestation.get("rendering_method") != rendering_method:
+                raise ReleasePreparedError("cooker actual native platform/renderer differs from requested release")
+            _check(check_budget, "after " + variant)
+            return catalog, {"variant": variant, "entries": len(subset), "format_mask": mask,
+                "catalog_sha256": prepared.digest(catalog), "renderer": attestation,
+                "log": str(log), "job_sha256": prepared.digest(job)}
+
         catalogs = []
-        observed = None
-        for quality in TEXTURES:
-            for policy in ("retain", "lazy-source-v1"):
-                variant = quality + "-" + policy
-                targets = ([target for target in retained if quality == "full"
-                    or target[1] not in invariant_scenes] if policy == "retain" else [("world", FOUR_GATES)])
-                job = work_root / "jobs" / (variant + ".json")
-                user_root = work_root / "users" / variant
-                prepared.write_job(project, quality, "res://prepared-content/" + variant,
-                    targets, job, user_root, node_policy=policy, platform=platform)
-                document = _json(job)
-                document["require_rendered_resource_buffers"] = True
-                document["require_software_renderer"] = True
-                job.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
-                log = work_root / "logs" / (variant + ".log")
-                log.parent.mkdir(exist_ok=True)
-                _check(check_budget, "before " + variant, 256 * 1024**2)
-                run_cook({"argv": [str(godot), "--path", str(project), "--rendering-method", rendering_method,
-                    "--script", "res://tools/cook_prepared_assets.gd", "--", str(job)],
-                    "environment": {**document["required_environment"],
-                        "RABBITLANDS_OPTIMIZATION_PROFILE": "legacy", "RABBITLANDS_CLIENT_RUNTIME": "legacy",
-                        "RABBITLANDS_REMOTE_PRESENTATION": "legacy", "RABBITLANDS_RUST_EFFECTS": "legacy",
-                        "RABBITLANDS_RESOURCE_ADMISSION": "legacy", "RABBITLANDS_PREPARED_CONTENT": "raw",
-                        "RABBITLANDS_PREPARED_NODE_POLICY": "retain", "ELORIA_NATIVE_PRESENTATION": "0",
-                        "ELORIA_NATIVE_CROWD": "0", "ELORIA_VRAM_TEXTURES": "", "ELORIA_LOOK": "0"},
-                    "log": log, "timeout_seconds": timeout_seconds, "variant": variant})
-                catalog = generated / variant / "variant-catalog.json"
-                subset = [(kind, source, policy if kind == "world" else "retain") for kind, source in targets]
-                _validate_log(log, len(subset))
-                mask, attestation = _validate_variant(catalog, subset, quality)
-                if any(row["source"] in invariant_scenes and not full_mip_world_entry(row)
-                       for row in _json(catalog)["entries"]):
-                    raise ReleasePreparedError("full-mip scenery did not produce its invariant runtime token")
-                if attestation.get("platform") != platform or attestation.get("rendering_method") != rendering_method:
-                    raise ReleasePreparedError("cooker actual native platform/renderer differs from requested release")
-                if observed is not None and mask != observed:
-                    raise ReleasePreparedError("renderer capability token changed between serial variant processes")
-                observed = mask
-                catalogs.append(catalog)
-                receipt["variants"].append({"variant": variant, "entries": len(subset),
-                    "format_mask": mask, "catalog_sha256": prepared.digest(catalog), "renderer": attestation,
-                    "log": str(log), "job_sha256": prepared.digest(job)})
-                _check(check_budget, "after " + variant)
+        (work_root / "logs").mkdir()
+        variants = [(quality, policy) for quality in TEXTURES for policy in ("retain", "lazy-source-v1")]
+        if workers == 1:
+            # Keep the storage-limited path serial, including input discovery.
+            results = (cook(make_job(*pair)) for pair in variants)
+        else:
+            # All inputs must be ready before the first engine starts. Only the
+            # coordinator owns the common directories and writes the receipt.
+            generated.mkdir()
+            jobs = [make_job(*pair) for pair in variants]
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                pending = {pool.submit(cook, item): item[0]
+                           for item in sorted(jobs, key=lambda item: -len(item[2]))}
+                try:
+                    finished = {pending[f]: f.result() for f in as_completed(pending)}
+                finally:
+                    for f in pending:
+                        f.cancel()  # The pool joins running engines before overlay restoration.
+            results = (finished[item[0]] for item in jobs)
+        for catalog, detail in results:
+            catalogs.append(catalog)
+            receipt["variants"].append(detail)
+        observed = receipt["variants"][0]["format_mask"]
+        if any(row["format_mask"] != observed for row in receipt["variants"]):
+            raise ReleasePreparedError("renderer capability token changed between variant processes")
         result = prepared.merge_catalogs(project, catalogs, generated / "index.json")
         expected_count = sum(row["entries"] for row in receipt["variants"])
         if result["entries"] != expected_count:

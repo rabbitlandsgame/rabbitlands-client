@@ -510,7 +510,7 @@ def write_job(project: Path, texture: str, output: str, targets: list[tuple[str,
            "platform": platform,
            "expected_user_directory": str(expected_user),
            "required_environment": {"APPDATA": str(user_root.resolve()), "XDG_DATA_HOME": str(user_root.resolve())},
-           "required_runtime": "native " + platform + "; fresh isolated user data; exact renderer/format mask; serial coordinator"}
+           "required_runtime": "native " + platform + " with fresh isolated user data, exact renderer/format mask and one variant per process"}
     if format_mask is not None:
         job["format_mask"] = format_mask
     path.parent.mkdir(parents=True, exist_ok=True)

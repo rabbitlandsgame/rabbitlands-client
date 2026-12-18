@@ -40,16 +40,24 @@ def host_platform():
     return {"win32": "windows", "linux": "linux"}.get(sys.platform, "unsupported")
 
 
-def can_run_pair(*paths: Path) -> bool:
-    """Leave local builds serial when a second software renderer may not fit."""
-    if host_platform() != "windows" or (getattr(os, "process_cpu_count", os.cpu_count)() or 1) < 8:
-        return False
+def local_render_workers(*paths: Path) -> int:
+    """Limit local WARP jobs to the capacity available when the phase starts."""
+    cpus = getattr(os, "process_cpu_count", os.cpu_count)() or 1
+    if host_platform() != "windows" or cpus < 8 or not paths:
+        return 1
     try:
-        import psutil  # Optional on local builders. Unknown capacity keeps the serial path.
-        return (psutil.virtual_memory().available >= 8 * 1024**3
-                and all(shutil.disk_usage(path).free >= 4 * 1024**3 for path in paths))
+        import psutil  # Optional. Unknown capacity keeps the serial path.
+        memory = psutil.virtual_memory().available
+        space = min(shutil.disk_usage(path).free for path in paths)
     except (ImportError, OSError, NotImplementedError):
-        return False
+        return 1
+    if cpus >= 12 and memory >= 10 * 1024**3 and space >= 4 * 1024**3:
+        return 3
+    return 2 if memory >= 8 * 1024**3 and space >= 4 * 1024**3 else 1
+
+
+def can_run_pair(*paths: Path) -> bool:
+    return local_render_workers(*paths) >= 2
 
 
 def _linux_packages(required=LINUX_PACKAGES):
