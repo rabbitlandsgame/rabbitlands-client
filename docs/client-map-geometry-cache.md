@@ -250,6 +250,16 @@ name `Shape`. That keeps earlier maps and cache hits from renumbering the
 children in later scenes and changing otherwise identical download hashes.
 The body paths, triangle data and collision layers are unchanged.
 
+Local builds with an explicit `--world-preparation-cache` keep a completion
+record after a verified installation. The record contains the previous cook's
+scope and a relative path inside its profile. A repeat build checks the exact
+plan, engine, producer, project settings, registry and exported texture state.
+The packager reads the sources and cached native files again, reconstructs
+every catalog entry and checks the resulting catalog against the previous
+SHA-256. Incomplete or changed caches resume the normal engine job. Both
+paths check the full source closure against the actual export, check the
+staged files and verify the descriptor in the final pack.
+
 Release packages supply the complete scoped preparation as read-only loose
 assets. A checksum-bound catalog provides geometry, collision and paving entries
 for a compatible engine and renderer family (a Forward+ catalog also serves

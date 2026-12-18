@@ -268,6 +268,108 @@ def test_collect_rejects_duplicate_entry_writes(generation, tmp_path):
         world.collect(project, plan, report, tmp_path / "duplicate")
 
 
+def test_repeat_preparation_requires_a_complete_byte_identical_generation(generation, tmp_path, monkeypatch):
+    import prepared_content_package
+    import release_graphics_preflight
+    import release_software_graphics
+    import shutil
+
+    project, plan, report, _, source = generation
+    seed = tmp_path / "seed"
+    (project / "prepared-world").rename(seed)
+    editor = put(tmp_path / "godot", b"engine")
+    profile = tmp_path / "cache"
+    meta = report["release_metadata"]
+    meta["engine_executable_sha256"] = world.digest(editor)
+    calls, preflights, checks = [], [], []
+
+    class View:
+        entries = {}
+
+        def __init__(self, stage):
+            self.stage = stage
+
+        def runtime_hash(self, name):
+            checks.append((self.stage.name, name))
+            return world.digest(project.parent / name)
+
+    def cook(*args, user_root, **kwargs):
+        calls.append(user_root)
+        data = user_root / "Godot/app_userdata/test"
+        if not data.exists():
+            shutil.copytree(tmp_path / "user", data)
+        meta["user_data_path"] = str(data)
+        shutil.copytree(seed, project / "prepared-world", dirs_exist_ok=True)
+        path = user_root / "last-report.json"
+        world.write_json(path, report)
+        return {"prepared": 1, "reused": 0, "report": str(path)}
+
+    def build(name, *, reuse=True):
+        world.reset_build(project)
+        stage = tmp_path / "stages" / name
+        result = world.prepare(project, stage, editor, platform="windows", plan=plan,
+                               cache_root=profile, work_root=tmp_path / "logs" / name, reuse_completed=reuse)
+        assert not (project / ".prepared-cook-project.json").exists()
+        assert not (calls[-1] / ".release-preparation.lock").exists()
+        return result
+
+    monkeypatch.setattr(prepared_content_package, "ExportView", View)
+    monkeypatch.setattr(release_software_graphics, "prepare_world_graphics", lambda *a, **k: None)
+    monkeypatch.setattr(release_graphics_preflight, "run_preflight", lambda *a: preflights.append(1))
+    monkeypatch.setattr(world.geometry, "build", cook)
+    first = build("first")
+    assert first["prepared"] == 1 and not first["verified_cache_hit"]
+    marker = calls[-1] / "complete-world.json"
+    receipt = json.loads(marker.read_bytes())
+    assert receipt["user_directory"] == "Godot/app_userdata/test"
+    assert "user_data_path" not in receipt["metadata"]
+    repeat = build("repeat")
+    assert repeat["verified_cache_hit"] and len(calls) == 1 and len(preflights) == 2
+    assert repeat["prepared"] == 0 and repeat["reused"] == 1
+    assert repeat["catalog_sha256"] == first["catalog_sha256"]
+    assert Path(repeat["path"]).read_bytes() == Path(first["path"]).read_bytes()
+    assert checks.count(("repeat", source.relative_to(project.parent).as_posix())) == 2
+
+    # A receipt is only a hint. A missing item, new import, corrupt record
+    # or unverified profile must take the normal path, even for the same plan.
+    saved = json.loads(marker.read_bytes())
+    world.write_json(marker, {**saved, "user_directory": "../outside"})
+    assert not build("outside")["verified_cache_hit"]
+    assert not (profile / "windows/outside").exists()
+    marker.write_text("{")
+    assert not build("broken")["verified_cache_hit"]
+    world.write_json(marker, {**saved, "catalog_sha256": "0" * 64})
+    assert not build("wrong-hash")["verified_cache_hit"]
+    next((calls[-1] / "native").rglob("*.scn")).unlink()
+    assert not build("partial")["verified_cache_hit"]
+    assert build("recovered")["verified_cache_hit"]
+    (project / "project.godot").write_bytes(b"config_version=5\n; new setting\n")
+    assert not build("settings")["verified_cache_hit"]
+    plan["map_publication_sha256"] = "8" * 64
+    assert not build("map")["verified_cache_hit"]
+    assert build("map-repeat")["verified_cache_hit"]
+    assert "verified_cache_hit" not in build("ordinary", reuse=False)
+    assert len(calls) == 8
+    source.write_bytes(b"changed behind the plan")
+    with pytest.raises(ValueError, match="source changed"):
+        build("stale")
+    assert len(calls) == 9 and not (tmp_path / "stages/stale").exists()
+    assert not (calls[-1] / ".release-preparation.lock").exists()
+
+
+def test_complete_world_key_binds_runtime_and_ignores_only_checkout_locations(generation):
+    project, plan, *_ = generation
+    inputs = {"hidden_unshipped_sources": ["asset.png"], "exported_texture_sha256": "1" * 64}
+    first = world._reuse_key(project, plan, "engine", inputs)
+    assert first == world._reuse_key(project, dict(plan, project="elsewhere", scope="elsewhere/scope"), "engine", inputs)
+    assert first != world._reuse_key(project, plan, "other", inputs)
+    assert first != world._reuse_key(project, plan, "engine", dict(inputs, hidden_unshipped_sources=[]))
+    assert first != world._reuse_key(project, plan, "engine", dict(inputs, exported_texture_sha256="2" * 64))
+    assert first != world._reuse_key(project, dict(plan, source_closure_sha256="1" * 64), "engine", inputs)
+    (project / world.geometry.REGISTRY).write_bytes(b"{}")
+    assert first != world._reuse_key(project, plan, "engine", inputs)
+
+
 def test_complete_generation_is_portable_and_native_bytes_unchanged(generation, tmp_path):
     project, plan, report, native, _ = generation
     output = tmp_path / "generation"

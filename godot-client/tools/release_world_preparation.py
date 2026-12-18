@@ -17,6 +17,7 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import shutil
+import tempfile
 
 import map_geometry_cache as geometry
 
@@ -514,7 +515,7 @@ def runtime_import_overlay(project, stage, overlay):
     from prepared_content_package import ExportView
     project, stage = Path(project).resolve(), Path(stage).resolve()
     view = ExportView(stage)
-    updates, hidden = {}, set()
+    updates, hidden, textures = {}, set(), {}
     for name in sorted(view.entries):
         if not name.endswith(".import"):
             continue
@@ -524,12 +525,14 @@ def runtime_import_overlay(project, stage, overlay):
             continue
         original = regular(project, name)
         updates[name] = raw
+        textures[name] = hashlib.sha256(raw).hexdigest()
         for product in products:
             local = product.decode("utf-8")[6:]
             require(local in view.entries, "Exported world texture remap lacks its product")
             # Exact product bytes are checked even when no rewrite is necessary.
             path = regular(project, local)
-            if digest(path) != view.runtime_hash("godot-client/" + local):
+            textures[local] = view.runtime_hash("godot-client/" + local)
+            if digest(path) != textures[local]:
                 updates[local] = view.read(local, maximum=256 * 1024**2)
         image = name.removesuffix(".import")
         if image not in view.entries and not (stage / "app" / image).is_file():
@@ -551,11 +554,65 @@ def runtime_import_overlay(project, stage, overlay):
         path = project / name
         overlay.remember(path)
         path.unlink()
-    return {"changed": changed, "hidden_unshipped_sources": sorted(hidden)}
+    return {"changed": changed, "hidden_unshipped_sources": sorted(hidden),
+            "exported_texture_sha256": data_digest(textures)}
+
+
+def _reuse_key(project, plan, namespace, inputs):
+    # Project and scope are absolute checkout locations. Everything else in
+    # the plan must match, including every target, source and producer digest.
+    portable_plan = {k: v for k, v in plan.items() if k not in ("project", "scope")}
+    return data_digest([namespace, portable_plan, digest(project / "project.godot"),
+                        digest(project / geometry.SCOPE), digest(project / geometry.REGISTRY),
+                        inputs["exported_texture_sha256"], inputs["hidden_unshipped_sources"]])
+
+
+def _completion(users, key, report, catalog_sha):
+    # A portable receipt for the *existing* native/physics caches. Do not
+    # duplicate the world or trust an absolute path from an earlier build.
+    metadata = dict(report["release_metadata"])
+    data = Path(metadata.pop("user_data_path")).resolve()
+    relative = data.relative_to(users.resolve()).as_posix()
+    portable(relative)
+    return {"key": key, "user_directory": relative, "metadata": metadata, "catalog_sha256": catalog_sha}
+
+
+def _reuse_completed(project, plan, users, key, generation, engine_sha):
+    """Recreate the full generation. A partial or changed cache needs the engine."""
+    record = users / "complete-world.json"
+    if not record.is_file():
+        return None
+    try:
+        saved = geometry.read_json(regular(users, record.name))
+        if saved.get("key") != key:
+            return None
+        data = users
+        for part in portable(saved["user_directory"]).parts:
+            data = data / part
+            require(data.is_dir() and not data.is_symlink() and not data.is_junction(),
+                    "Linked or missing cached world profile")
+        metadata = saved["metadata"]
+        require(isinstance(metadata, dict) and metadata.get("engine_executable_sha256") == engine_sha,
+                "Cached world engine differs")
+        report = {"ok": True, "release_metadata": {**metadata, "user_data_path": str(data)}}
+        # Reopen source files under the actual import overlay, rehash every
+        # referenced native payload and regenerate all catalog metadata. Never
+        # publish a candidate until it matches a previously installed catalog.
+        with tempfile.TemporaryDirectory(dir=generation.parent) as scratch:
+            candidate = Path(scratch) / "generation"
+            collect(project, plan, report, candidate)
+            require(digest(candidate / "catalog.json") == saved["catalog_sha256"],
+                    "Regenerated world differs from the last verified installation")
+            candidate.rename(generation)
+        return report
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        if generation.exists():
+            raise
+        return None
 
 
 def prepare(project, stage, godot, *, platform, plan, cache_root, work_root,
-            check_budget=None, software_gpu_index=None, catalog_path=None, links=False):
+            check_budget=None, software_gpu_index=None, catalog_path=None, links=False, reuse_completed=False):
     """Run during packaging only; callers never invoke this for normal play."""
     project, stage = Path(project).resolve(), Path(stage).resolve()
     if catalog_path is not None:
@@ -576,7 +633,8 @@ def prepare(project, stage, godot, *, platform, plan, cache_root, work_root,
     config = graphics.prepare_world_graphics(platform, godot.parent, godot.parent, budget,
                                              gpu_index=software_gpu_index)
     release_graphics_preflight.run_preflight(config, godot, work_root / "graphics-preflight", budget)
-    namespace = data_digest([POLICY, platform, "forward_plus", digest(godot), plan["producer_sha256"]])
+    engine_sha = digest(godot)
+    namespace = data_digest([POLICY, platform, "forward_plus", engine_sha, plan["producer_sha256"]])
     users = cache_root / platform / namespace
     require(not users.is_symlink() and not users.is_junction(), "World cache profile is linked")
     users.mkdir(parents=True, exist_ok=True)
@@ -613,20 +671,36 @@ def prepare(project, stage, godot, *, platform, plan, cache_root, work_root,
             hydrate_native(project, users)
             inputs = runtime_import_overlay(project, stage, overlay)
             write_json(work_root / "runtime-import-overlay.json", inputs)
-            result = geometry.build(project, godot, user_root=users, plan_path=plan_path, resume=True,
-                                    rendering_method="forward_plus", release_preparation=True, run_engine=run)
-            report = geometry.read_json(Path(result["report"]))
-            require(report.get("release_metadata", {}).get("platform") == PLATFORMS[platform],
-                    "World producer ran on the wrong platform")
             generation = work_root / "generation"
-            catalog = collect(project, plan, report, generation, links=links)
-            retain_native(project, users, catalog)
+            key = _reuse_key(project, plan, namespace, inputs) if reuse_completed else None
+            report = _reuse_completed(project, plan, users, key, generation, engine_sha) if key else None
+            verified = report is not None
+            if verified:
+                report_path = work_root / "verified-world.json"
+                report.update(prepared=0, reused=len(plan["targets"]), targets=len(plan["targets"]))
+                write_json(report_path, report)
+                result = {"prepared": 0, "reused": len(plan["targets"]), "report": str(report_path)}
+            else:
+                result = geometry.build(project, godot, user_root=users, plan_path=plan_path, resume=True,
+                                        rendering_method="forward_plus", release_preparation=True, run_engine=run)
+                report = geometry.read_json(Path(result["report"]))
+                require(report.get("release_metadata", {}).get("platform") == PLATFORMS[platform],
+                        "World producer ran on the wrong platform")
+                catalog = collect(project, plan, report, generation, links=links)
+                retain_native(project, users, catalog)
         finally:
             overlay.restore()
             marker.unlink()
         receipt = install(project, stage, generation / "catalog.json", plan=plan, platform=platform, links=links)
         receipt.update({"prepared": result["prepared"], "reused": result["reused"],
                         "report": result["report"], "cache_namespace": namespace})
+        if key:
+            receipt["verified_cache_hit"] = verified
+            if not verified:
+                record = users / "complete-world.json"
+                require(not record.is_symlink() and not record.with_suffix(".json.tmp").is_symlink(),
+                        "Linked world completion record")
+                write_json(record, _completion(users, key, report, receipt["catalog_sha256"]))
         receipt["retired_cache_namespaces"] = prune_cache_namespaces(users)
         write_json(work_root / "receipt.json", receipt)
         return receipt
