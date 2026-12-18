@@ -165,7 +165,8 @@ func _ready() -> void:
 			return
 		var prepared_plan: Dictionary = {}
 		var manifest_sha256: String = fetched.get("sha256", "")
-		error = await Download.prepare(_root, release, _transport.fetch, _transport.worker, _progress, Callable(), prepared_plan)
+		error = await Download.prepare(_root, release, _transport.fetch, _transport.worker, _progress, Callable(), prepared_plan,
+			Download.RETRY_WAITS_SEC, _new_downloader)
 		if error == "":
 			error = await _transport.worker(func() -> String: return Packages.install(_root, release, identity, _progress, prepared_plan.get("checked"), manifest_sha256))
 		if error != "":
@@ -459,6 +460,11 @@ func _discover(identity: Dictionary, target: String, target_url: String) -> Dict
 		print("Release discovery: %s, commit %s" % [via, str(release.commit).left(9)])
 		return {"body": fetched.body, "sha256": digest, "via": via, "rollback": false}
 	return last
+
+func _new_downloader() -> Node:
+	var transport := _new_transport()
+	add_child(transport)
+	return transport
 
 func _new_transport() -> Node:
 	return Transport.new()

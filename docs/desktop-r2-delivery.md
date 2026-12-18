@@ -223,10 +223,14 @@ messages and log lines are in
    offline, DNS, a challenge page, a 404, a bad, foreign or stale signature, or a
    manifest that differs from its pointer.
 4. **Downloads.** Content parts come from `desktop/v1/parts/<sha256>.bin`. The
-   `engine` and `native-runtime` packages and the updater come from GitHub. Each part
-   gets at most three attempts: at once, after 5 seconds and after 30 seconds. A 404
-   or 410 ends the update at once. Every part, package and file is checked against
-   the signed SHA-256 rows before anything installed changes.
+   `engine` and `native-runtime` packages and the updater come from GitHub.
+   The standalone updater can fetch up to four independent packages at once.
+   Each package still downloads its parts in order, with at most three
+   attempts per part. Retries wait 5 seconds and then 30 seconds. A 404 or
+   410 stops new requests and cancels pending transfers. Every part, package
+   and file is checked against the signed SHA-256 rows before installation.
+   Shipping the downloader change updates the helper fingerprint, so expect
+   the usual verified handover on the first upgrade.
 5. **Freshness.** After installing, the updater records the installed release. It
    refuses an older signed manifest unless a signed rollback pointer names it (see
    [freshness, rollback and downgrade](#freshness-rollback-and-downgrade)).

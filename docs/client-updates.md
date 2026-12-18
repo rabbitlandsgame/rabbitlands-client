@@ -742,9 +742,13 @@ Start with `RabbitLands.bat`, `RabbitLands.sh`, or the installer shortcut. The g
 itself downloads no update in the background: it asks when it opens, or when the
 game server requires a release, and an accepted update starts the updater. The
 updater shows download progress, verifies the signed manifest, every download
-part and each assembled package, then installs. Hashing and assembly run on a
-worker thread. Compatible clients receive only the compatibility notice and
-download nothing.
+part and each assembled package, then installs. The updater downloads up to
+four independent packages at once. Parts of one package stay in order.
+Packages sharing a cache file use the serial path. On a permanent error the
+updater stops assigning work, cancels outstanding transfers and waits for
+verification and assembly workers to finish before releasing the installation
+lock. Compatible clients receive only the compatibility notice and download
+nothing.
 
 Each download part gets at most three attempts: at once, after 5 seconds and after
 30 seconds, and the progress line shows `<package> (retrying in N s)` meanwhile.

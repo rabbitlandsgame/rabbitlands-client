@@ -212,6 +212,49 @@ func check_transport_status() -> void:
 	expect(result.has("error") and int(result.get("status", 0)) == 404 and Download.missing(result), "a missing R2 part was not reported as 404: %s" % [result])
 	DirAccess.remove_absolute(temporary)
 
+func new_downloader() -> Node:
+	var transport := LocalTransport.new()
+	transport.certificate_path = _transport.certificate_path
+	root.add_child(transport)
+	return transport
+
+func check_parallel_downloads(release: Dictionary) -> void:
+	# A blocked transfer must be cancelled when a different package is
+	# missing. The server sends the 410 only once both GETs are in flight.
+	old_install()
+	faults({"client/1": ["stall"], "world/1": ["missing-after-stall"]})
+	var before := requests()
+	var plan := {}
+	var error := await Download.prepare(_root, release, _transport.fetch, _transport.worker,
+		Callable(), Callable(), plan, FAST_WAITS, new_downloader)
+	expect(error == Download.MISSING_ERROR and plan.is_empty(), "a peer overwrote the first error or returned a plan: " + error)
+	expect(delta(before, requests()) == {"client/1": 1, "world/1": 1}, "missing data retried or skipped ahead")
+	expect(leftovers().is_empty() and read("app/RabbitLands.pck") == "old pck", "a cancelled peer left an incomplete download or changed the game")
+
+	# Both packages can retry, but each package still processes parts in
+	# order. Only the second world part has a mismatched SHA-256.
+	faults({"client/1": ["503"], "world/1": ["429", "drop"], "world/2": ["garbage"]})
+	before = requests()
+	var totals: Array[int] = []
+	var progress := func(phase: String, done: int, total: int, _detail := "") -> void:
+		if phase == "Downloading changed packages":
+			expect(done <= total and (totals.is_empty() or done >= totals.back()), "parallel download progress went backwards")
+			totals.append(done)
+	error = await Download.prepare(_root, release, _transport.fetch, _transport.worker,
+		progress, Callable(), plan, FAST_WAITS, new_downloader)
+	expect(error == "" and not totals.is_empty(), "parallel download did not recover: " + error)
+	expect(delta(before, requests()) == {"client/1": 2, "world/1": 3, "world/2": 2, "world/3": 1}, "wrong parallel retry counts")
+	expect(leftovers().is_empty() and await installed_release(release, plan), "the parallel update installed the wrong files")
+
+func check_shared_cache_names(release: Dictionary) -> void:
+	var packages: Array = release.packages.duplicate(true)
+	expect(Download._independent(packages), "unrelated packages cannot overlap")
+	packages[1].parts[0].sha256 = packages[0].parts[0].sha256
+	expect(not Download._independent(packages), "two writers could share a part")
+	packages = release.packages.duplicate(true)
+	packages[1].sha256 = packages[0].sha256
+	expect(not Download._independent(packages), "two writers could share an archive")
+
 func check_cold_and_resumed_cache(release: Dictionary) -> void:
 	old_install()
 	faults({})
@@ -326,6 +369,8 @@ func run() -> void:
 	check_rules(release)
 	if not release.has("error"):
 		await check_transport_status()
+		check_shared_cache_names(release)
+		await check_parallel_downloads(release)
 		await check_cold_and_resumed_cache(release)
 		await check_retried_download(release)
 		await check_missing_then_resume(release)

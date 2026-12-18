@@ -67,6 +67,13 @@ func worker(callable: Callable) -> Variant:
 	_thread = null
 	return result
 
+func cancel_download() -> void:
+	if _request != null:
+		_request.cancel_request()
+		# Godot leaves the fetch coroutine waiting on cancellation. Wake it
+		# to remove its partial file before the installation lock is released.
+		_request.request_completed.emit(HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray())
+
 func _exit_tree() -> void:
 	if _request != null:
 		_request.cancel_request()
