@@ -320,6 +320,99 @@ def test_parallel_downloads_are_bounded_and_never_repeat_a_part(scene, repo, tmp
     assert sorted(url for url in scene.http.gets() if url in scene.parts) == sorted(scene.parts)
 
 
+def test_content_checks_every_part_on_independent_reused_connections(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    client = ci.Fetcher(timeout=11)
+    monkeypatch.setattr(ci.urllib.request, "getproxies", lambda: {})
+    monkeypatch.setattr(client, "request", lambda *a, **k: pytest.fail("unexpected fallback"))
+    parts = {}
+    for i in range(40):
+        digest = sha(str(i).encode())
+        parts[digest] = {"url": r2.part_url(digest), "size": 50 + i, "sha256": digest}
+    expected = {"/" + r2.part_key(key): row["size"] for key, row in parts.items()}
+    connections, checked = [], []
+    barrier = threading.Barrier(ci.WORKERS, timeout=10)
+
+    class Connection:
+        def __init__(self, origin, timeout):
+            assert origin == ci.urllib.parse.urlsplit(r2.PUBLIC_ORIGIN).hostname and timeout == 11
+            self.owner = threading.get_ident()
+            self.closed = False
+            connections.append(self)
+            barrier.wait()
+
+        def request(self, method, path, headers):
+            assert not self.closed and self.owner == threading.get_ident()
+            assert method == "HEAD" and headers == {"User-Agent": up.USER_AGENT}
+            checked.append(path)
+            self.path = path
+
+        def getresponse(self):
+            def header(name):
+                assert name == "Content-Length"
+                return str(expected[self.path])
+            return nullcontext(SimpleNamespace(read=lambda: b"", status=200, getheader=header))
+
+        def close(self):
+            self.closed = True
+
+    monkeypatch.setattr(ci.http.client, "HTTPSConnection", Connection)
+    assert ci._part_heads(client, parts) == dict.fromkeys(parts, True)
+    assert sorted(checked) == sorted(expected)
+    assert len(connections) == ci.WORKERS and all(conn.closed for conn in connections)
+
+
+@pytest.mark.parametrize("case", ["proxy", "redirect", "interrupted", "missing", "wrong-size", "disallowed"])
+def test_content_connections_preserve_transport_and_integrity_rules(monkeypatch, case):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    client = ci.Fetcher()
+    digest = "a" * 64
+    url = r2.part_url(digest)
+    part = {"url": url, "size": 5, "sha256": digest}
+    if case == "disallowed":
+        part["url"] = r2.github_pool_url(digest)
+    attempts, closed, delays, fallback = [], [], [], []
+
+    class Connection:
+        def __init__(self, *a, **kw):
+            assert case not in ("proxy", "disallowed")
+
+        def request(self, method, path, headers):
+            attempts.append(path)
+            if case == "interrupted" and len(attempts) == 1:
+                raise ci.http.client.RemoteDisconnected()
+
+        def getresponse(self):
+            status = {"missing": 404, "redirect": 302}.get(case, 200)
+            value = "6" if case == "wrong-size" else "5"
+            return nullcontext(SimpleNamespace(read=lambda: b"", status=status, getheader=lambda name: value))
+
+        def close(self):
+            closed.append(True)
+
+    def guarded(method, target, *, limit):
+        assert (method, target, limit) == ("HEAD", url, 0)
+        fallback.append(target)
+        return up.HttpResponse(200, {"content-length": "5"})
+
+    monkeypatch.setattr(client, "request", guarded)
+    monkeypatch.setattr(ci.urllib.request, "getproxies", lambda: {"https": "configured"} if case == "proxy" else {})
+    monkeypatch.setattr(ci.http.client, "HTTPSConnection", Connection)
+    monkeypatch.setattr(ci.time, "sleep", delays.append)
+    if case == "disallowed":
+        with pytest.raises(ci.CiError, match="part-url"):
+            ci._part_heads(client, {digest: part})
+        assert not attempts and not fallback
+        return
+    assert ci._part_heads(client, {digest: part}) == {digest: case not in ("missing", "wrong-size")}
+    assert fallback == ([url] if case in ("proxy", "redirect") else [])
+    assert len(attempts) == {"proxy": 0, "interrupted": 2}.get(case, 1)
+    assert delays == ([2] if case == "interrupted" else [])
+    assert bool(closed) == (case != "proxy")
+
+
 def test_content_reads_retry_transient_failures_only(monkeypatch):
     delays = []
     monkeypatch.setattr(ci.time, "sleep", delays.append)

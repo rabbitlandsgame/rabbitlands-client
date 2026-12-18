@@ -72,6 +72,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 import zlib
@@ -207,6 +208,49 @@ def _matches_head(response, size: int) -> bool:
 
 def head_ok(http, url: str, size: int) -> bool:
     return _matches_head(http.request("HEAD", url, limit=0), size)
+
+
+def _part_heads(fetcher, parts: dict) -> dict:
+    """Check every R2 part, reusing one anonymous TLS connection per worker."""
+    # Keep configured proxies, redirects and injected clients on the existing
+    # guarded opener. Only canonical part URLs qualify for direct requests.
+    direct = type(fetcher) is Fetcher and not {"https", "all"}.intersection(urllib.request.getproxies())
+    origin = urllib.parse.urlsplit(r2.PUBLIC_ORIGIN).hostname
+    local, lock, connections = threading.local(), threading.Lock(), []
+
+    def request(part):
+        if not r2.part_url_matches(part, "r2"):
+            raise CiError("part-url")
+        if not direct:
+            return fetcher.request("HEAD", part["url"], limit=0)
+        if not hasattr(local, "connection"):
+            local.connection = http.client.HTTPSConnection(origin, timeout=fetcher.timeout)
+            with lock:
+                connections.append(local.connection)
+        connection = local.connection
+        try:
+            connection.request("HEAD", "/" + r2.part_key(part["sha256"]), headers={"User-Agent": up.USER_AGENT})
+            with connection.getresponse() as response:
+                response.read()
+                result = up.HttpResponse(response.status, {"content-length": response.getheader("Content-Length")})
+        except (OSError, http.client.HTTPException) as error:
+            connection.close()
+            raise CiError("http-error", type(error).__name__) from None
+        if result.status != 200:
+            connection.close()
+        if result.status in (301, 302, 303, 307, 308):
+            return fetcher.request("HEAD", part["url"], limit=0)
+        return result
+
+    def present(part):
+        return _matches_head(_read_content(lambda: request(part)), part["size"])
+
+    try:
+        with ThreadPoolExecutor(WORKERS) as pool:
+            return dict(zip(parts, pool.map(present, parts.values())))
+    finally:
+        for connection in connections:
+            connection.close()
 
 
 def _read_content(read):
@@ -584,11 +628,7 @@ def verify_content(*, platform: str, set_sha256: str, commit: str, repo: Path, h
         for part in package["parts"]:
             parts[part["sha256"]] = part
 
-    def present(part):
-        return _matches_head(_read_content(lambda: http.request("HEAD", part["url"], limit=0)), part["size"])
-
-    with ThreadPoolExecutor(WORKERS) as pool:
-        heads = dict(zip(parts, pool.map(present, parts.values())))
+    heads = _part_heads(http, parts)
     missing = sorted(digest for digest, ok in heads.items() if not ok)
     if missing:
         raise CiError("part-missing", f"{len(missing)} parts, first {parts[missing[0]]['url']}")

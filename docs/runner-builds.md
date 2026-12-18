@@ -197,6 +197,8 @@ checks:
    development set never reaches signing.
 3. **The identity.** It recomputes the release identity from the commit.
 4. **Every part exists.** It HEADs every distinct part (200 and the exact length).
+   On direct connections each worker can reuse its HTTPS connection to the
+   fixed R2 origin. Proxies and redirects use the normal guarded client.
    Once all pass, the verifier uses those results to start up to four concurrent
    downloads. It requests each needed part once and removes it after its last
    package check. Transient read failures get two retries after 2 and 8 seconds.
