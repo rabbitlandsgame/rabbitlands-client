@@ -278,7 +278,10 @@ static func prepare_reply(button: Button, option: Dictionary, index: int,
 		mark = ReplyMark.RUMOUR
 	elif not quest and response >= QUEST_ADVANCE_BASE and response < QUEST_ABOUT_BASE:
 		mark = ReplyMark.REPORT
-	var work := quest or response == QUEST_BOARD or (response >= QUEST_OFFER_BASE and response < QUEST_BLOCK_END)
+	# The watch's public dispatches can start and finish in an ordinary
+	# shop conversation. Use the same diamond as other work in that menu.
+	var dispatch := (response >= 4401 and response <= 4436) or (response >= 4482 and response <= 4490) or response == 4492
+	var work := quest or dispatch or response == QUEST_BOARD or (response >= QUEST_OFFER_BASE and response < QUEST_BLOCK_END)
 	var glyph := "◆" if work else "›"
 	if mark == ReplyMark.RUMOUR:
 		glyph = MapMarker3D.RUMOUR_SYMBOL

@@ -78,12 +78,36 @@ func _run() -> void:
 	var link: Button = main.extension_windows.button_run_link
 	_expect(not link.visible and main.get("_button_run") == null, "No empty page on an older server.")
 	_send({"view":"link", "available":1, "cleared":0})
-	_expect(link.visible and main.get("_button_run") == null, "The journal link alone never opens a window.")
-	main.extension_windows.quest_panel.show()
+	var journal = main.extension_windows
+	app.quest_archive.assign([
+		{"title":"Help for the Watchpost", "location":"Landfall", "detail":"A dressing for Ilyon."},
+		{"title":"Another job", "location":"Landfall", "detail":"Paid."},
+		{"title":"The Last Lantern", "location":"Lantern Reach", "detail":"Home."}])
+	journal._sync_quests()
+	journal.quest_panel.show()
 	await process_frame
-	var views := link.get_parent() as HBoxContainer
-	_expect(views.size.x <= main.extension_windows.quest_panel.size.x,
-		"The new link fits the quest journal.")
+	_expect(not link.visible and main.get("_button_run") == null, "No puzzle tab or popup while questing.")
+	journal._on_quest_view(true)
+	await process_frame
+	_expect(link.is_visible_in_tree() and link.get_parent().name == "QuestActions",
+		"The book is an action in the finished Watchpost story.")
+	_expect(journal.quest_panel.get_global_rect().encloses(link.get_global_rect()), "The link fits the journal.")
+	_expect("puzzle" in link.text and not journal.quest_track_button.visible,
+		"Identify the optional puzzle and leave no disabled Track action beside it.")
+	journal.quest_list.select(1)
+	journal._on_quest_selected(1)
+	_expect(not link.visible, "The link stays out of other stories.")
+	journal.quest_list.select(2)
+	journal._on_quest_selected(2)
+	_expect(link.visible, "The original opening also keeps its book.")
+	_send({"view":"link", "available":0, "cleared":0})
+	_expect(not link.visible, "An unavailable book disappears even on an open page.")
+	_send({"view":"link", "available":1, "cleared":0})
+	_expect(link.visible, "A delayed unlock also reaches an open page.")
+	journal._on_quest_view(false)
+	_expect(not link.visible, "An empty active journal still leads to work.")
+	journal._on_quest_view(true)
+	await process_frame
 	var guide := {"version":1, "active":true, "title":"Carry on"}
 	app.set("lantern_tutorial", guide.duplicate())
 	var book := _book()

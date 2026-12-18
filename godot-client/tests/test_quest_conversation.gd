@@ -134,6 +134,20 @@ func _return_to_nash() -> void:
 	_expect(notices.notice_texts().is_empty(), "No new map button over a fight.")
 	app.combat_state.active = false
 	app.map_markers.clear()
+	app.map_markers[539] = {"map_id": "landfall", "label": "Wynn Vell"}
+	app.state_changed.emit(&"map_markers")
+	rows = notices._live_notices()
+	_expect(rows.size() == 1 and notices.notice_texts()[0].contains("Wynn Vell"), "Show the named route.")
+	app.map_markers[539].label = "Hanne Ashby"
+	if not rows.is_empty():
+		rows[0].get_node("Line/Action").pressed.emit()
+	_expect(requests == ["map"], "An old button cannot follow the next contact.")
+	app.state_changed.emit(&"map_markers")
+	rows = notices._live_notices()
+	if not rows.is_empty():
+		rows[0].get_node("Line/Action").pressed.emit()
+	_expect(requests == ["map", "map"] and commands.is_empty(), "View a visit without starting it.")
+	app.map_markers.clear()
 	notices.free()
 
 

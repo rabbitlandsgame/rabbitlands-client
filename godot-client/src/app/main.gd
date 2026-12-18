@@ -1253,8 +1253,6 @@ const MountControls := preload("res://src/mounts/mount_controls.gd")
 var _mount_banner_options: Dictionary = MountControls.default_options()
 var _actor_hud_menu: Variant
 
-const FLOATING_FEEDBACK_ROW_HEIGHT := 21.0
-const FLOATING_FEEDBACK_MAX_ROWS := 4
 const FLOATING_FEEDBACK_RISE := 58.0
 const FLOATING_FEEDBACK_LIFETIME := 1.5
 const FLOATING_FEEDBACK_FADE_DELAY := 0.5
@@ -4395,12 +4393,43 @@ func _start_mix(recipe_index: int, wanted: int, position: int, instance_ids: Arr
 		manufacturing_server_status = "Mix request failed: " + error_string(error)
 		manufacturing_status.text = manufacturing_server_status
 		return
-	_mix_pending.append({"output": str(definition.get("output", "")),
-		"entry": position})
+	_mix_pending.append(_quest_mix_run(recipe_index, wanted, position))
 	manufacturing_server_status = "Making %d × %s from %s." % [wanted,
 		str(definition.get("output", "")),
 		"storage" if from_storage else "your pack"]
 	manufacturing_status.text = manufacturing_server_status
+
+## A Mix Now opened from the guide may stop on the second of three
+## attempts. Offer the balance only while the same order and quantity
+## are selected. This never sends a request or changes a queued batch.
+func _quest_mix_run(recipe_index: int, wanted: int, position: int) -> Dictionary:
+	var recipe := manufacturing_catalog.recipe(recipe_index)
+	var run := {"output": str(recipe.output), "entry": position}
+	var guide := AppState.lantern_tutorial
+	if position == -1 and _training_recipe_open and guide.get("active", false) and not guide.get("paused", false) \
+			and guide.get("control") == "manufacture" and guide.get("item") == recipe.output \
+			and guide.get("recipe_skill") == recipe.skill and int(recipe.get("outputQuantity", 1)) == 1 \
+			and wanted == int(guide.get("required", 0)) - int(guide.get("count", 0)):
+		run["step"] = guide.key
+		run["recipe"] = recipe_index
+		run["wanted"] = wanted
+	return run
+
+
+func _spoiled_mix(run: Dictionary, made: int, spoiled: String) -> String:
+	var cost := "Ingredients kept" if spoiled == "kept" else "Ingredients lost"
+	var guide := AppState.lantern_tutorial
+	if run.has("step") and _training_recipe_open and manufacturing_panel.visible \
+			and not manufacturing_queue_running and _mix_pending.is_empty() \
+			and guide.get("active", false) and not guide.get("paused", false) \
+			and guide.get("key") == run.step and guide.get("item") == run.output \
+			and selected_manufacturing_recipe == int(run.recipe) and not manufacturing_quantity.has_focus() \
+			and _manufacturing_quantity_value() == int(run.wanted) and made < int(run.wanted):
+		var left := int(run.wanted) - made
+		_set_manufacturing_quantity(left)
+		return "Mix failed. %s. %d left to make." % [cost, left]
+	return ("Made %d. " % made if made else "") + "Mix failed. %s." % cost
+
 
 ## Send the batch the queue is on, or stop when the list runs out. One at a
 ## time and from the top: that is what the server can do, and what a list
@@ -4431,12 +4460,14 @@ func _on_mix_state_changed() -> void:
 		if str(state.get("output", "")) == str(run.get("output", "")):
 			_mix_pending.remove_at(0)
 			_settle_mix_run(run, int(state.get("made", 0)),
-				bool(state.get("interrupted", false)), bool(state.get("rare", false)))
+				bool(state.get("interrupted", false)), bool(state.get("rare", false)), str(state.get("spoiled", "")))
 	_sync_manufacturing()
 	_sync_inventory_if_shown()
 
-func _settle_mix_run(run: Dictionary, made: int, interrupted := false, rare := false) -> void:
-	if not interrupted:
+func _settle_mix_run(run: Dictionary, made: int, interrupted := false, rare := false, spoiled := "") -> void:
+	if not interrupted and not rare and spoiled in ["kept", "lost"]:
+		manufacturing_server_status = _spoiled_mix(run, made, spoiled)
+	elif not interrupted:
 		manufacturing_server_status = ("Crafting failed: no %s made. Check the recipe requirements and supplies." % str(run.get("output", "items"))
 			if made == 0 else "Made %d %s." % [made, str(run.get("output", "items"))])
 	var position: int = int(run.get("entry", -1))
@@ -5220,6 +5251,8 @@ func _on_connection_state_changed(value: String) -> void:
 			_button_run.clear_session()
 		if _forge_song != null:
 			_forge_song.clear_session()
+		if night_lamps != null:
+			night_lamps.apply_watch_work({})
 		if _training != null:
 			stats_tabs.remove_child(_training)
 			_training.queue_free()
@@ -7299,6 +7332,7 @@ func _on_state_changed(path: StringName) -> void:
 			_snap_all_map_objects_to_surface.call_deferred()
 		&"map_markers":
 			_sync_map_markers()
+			_refresh_training()
 		&"spell_power":
 			_queue_character_ui_sync(CHARACTER_UI_SPELLS)
 		&"harvest":
@@ -7334,6 +7368,8 @@ func _flush_character_ui_sync() -> void:
 		_sync_spells()
 	if dirty & CHARACTER_UI_CRAFTING:
 		_sync_manufacturing()
+		if not dirty & CHARACTER_UI_STATS:
+			_refresh_training()
 
 func _flush_world_sync() -> void:
 	if not _world_sync_queued:
@@ -11070,11 +11106,14 @@ func _sync_manufacturing_detail() -> void:
 		return
 	var from_storage: bool = _manufacturing_from_storage()
 	var lines: Array[String] = ["[b]%s[/b]" % str(definition.get("output", "Unknown")),
-		"%s level %d  •  %d experience  •  food %d  •  mana %d" % [
+		"%s %d recommended  •  %d XP  •  food %d  •  mana %d" % [
 			str(definition.get("skill", "skill")).capitalize(),
 			int(definition.get("level", 0)), int(definition.get("experience", 0)),
 			int(definition.get("food", 0)), int(definition.get("mana", 0))],
 		"", "Ingredients:"]
+	var skill := str(definition.get("skill", ""))
+	if AppState.stats.has(skill + "_base"):
+		lines.insert(2, ManufacturingCatalog.chances(definition, int(AppState.stats[skill + "_base"])))
 	if int(definition.get("outputQuantity", 1)) > 1:
 		lines.insert(1, "Makes %d per successful batch" % int(definition.outputQuantity))
 	var ingredients_value: Variant = definition.get("ingredients", [])
@@ -14841,7 +14880,7 @@ func _receive_button_run(value: Dictionary) -> void:
 		return
 	if value.view == "open" and (AppState.combat_state.get("active", false) or _world_input_blocked() \
 			or trade_panel.visible or popup_panel.visible or purchase_confirm.visible):
-		AppState.append_local_message("Finish what you're doing first. Button's Run will wait in Quests.")
+		AppState.append_local_message("Finish what you're doing first. Button's Run will wait under Quests → Completed.")
 		return
 	if _button_run == null:
 		_button_run = ButtonRun.new()
@@ -14862,14 +14901,17 @@ func _receive_button_run(value: Dictionary) -> void:
 
 ## A server that does not offer training keeps the original five tabs.
 func _receive_skill_training() -> void:
+	if night_lamps != null:
+		night_lamps.apply_watch_work(AppState.skill_training)
 	if _training == null:
 		_training = SkillTraining.new()
-		_training.configure(manufacturing_catalog, _grouped)
+		_training.configure(manufacturing_catalog, _grouped, _practice_in_pack, _named_icon)
 		if _selected_experience_skill in EloriaProtocol.TRAINING_SKILLS:
 			_training.selected = _selected_experience_skill
 		_training.selection_changed.connect(_refresh_training)
 		_training.watch_requested.connect(_watch_skill)
 		_training.job_requested.connect(_training_job)
+		_training.visit_requested.connect(_training_visit)
 		_training.story_requested.connect(_training_story)
 		_training.practice_requested.connect(_training_practice)
 		stats_tabs.add_child(_training)
@@ -14881,7 +14923,25 @@ func _refresh_training() -> void:
 		return
 	_training.refresh(AppState.skill_training, AppState.stats,
 		_experience_total(_training.selected, AppState.stats), _selected_experience_skill, AppState.lantern_tutorial,
-		AppState.rumour_link.get("enabled", false) and AppState.rumour_link.get("awards", false))
+		AppState.rumour_link.get("enabled", false) and AppState.rumour_link.get("awards", false),
+		MapMarker3D.visit_label(AppState))
+
+func _practice_in_pack(index: int) -> bool:
+	var check := manufacturing_catalog.availability(index, AppState.inventory,
+		AppState.known_knowledge, AppState.stats, AppState.inventory_names)
+	return check.reasons.is_empty()
+
+func _training_visit(skill: String, clear: bool) -> void:
+	var row: Dictionary = AppState.skill_training.get("skills", {}).get(skill, {})
+	if not row.has("contact") or row.get("active", false) or _world_input_blocked() \
+			or AppState.trade.get("open", false) or AppState.storage.get("open", false):
+		return
+	if Network.send_chat("#tutorial visit " + ("off" if clear else str(row.id))) != OK:
+		AppState.append_local_message("Could not mark the route. Reconnect and try again.")
+		return
+	if not clear:
+		stats_panel.hide()
+		_sync_hud_button_states(true)
 
 func _show_training(key: String) -> void:
 	if _training == null or key not in EloriaProtocol.TRAINING_SKILLS \
@@ -16213,54 +16273,43 @@ func _spawn_floating_feedback(feedback: Dictionary) -> void:
 		TextColors.bind(label, "float_xp_loss" if amount < 0 else "float_xp")
 	_floating_feedback_layer.add_child(label)
 	label.reset_size()
-	# Out of the top of your own banner, a line clear of the name, or out of
-	# the top of your head when the banner is switched off.
-	var floor_y: float = ((actor_resource_overlay.position.y
-		if actor_resource_overlay.visible else screen_position.y) - label.size.y)
-	label.position = Vector2(screen_position.x - label.size.x * 0.5,
-		_floating_feedback_row(floor_y - FLOATING_FEEDBACK_ROW_HEIGHT, floor_y))
-	_active_floating_labels.append(label)
+	# Keep the lowest line clear of the banner even when a level and XP arrive together.
+	var bottom: float = actor_resource_overlay.position.y if actor_resource_overlay.visible else screen_position.y
+	if kind == "level":
+		# A batch can cross several levels in successive packets. Keep the latest per skill.
+		for other: Label in _active_floating_labels:
+			if is_instance_valid(other) and other.get_meta("level_skill", "") == skill:
+				other.hide()
+		label.set_meta("level_skill", skill)
 	if is_instance_valid(quest_notices):
 		quest_notices.track_gain(label, feedback)
+	_float_above(label, screen_position.x, bottom)
+
+
+func _float_above(label: Label, center_x: float, bottom: float) -> void:
+	# Level, XP and combat labels have different sizes. Pack by their live
+	# rectangles, then give them the same speed so newer ones cannot catch up.
+	var box := Rect2(Vector2(center_x - label.size.x * 0.5, bottom - label.size.y - 5.0), label.size)
+	var occupied: Array[Rect2] = []
+	for other: Label in _active_floating_labels:
+		if is_instance_valid(other) and other.visible and not other.is_queued_for_deletion():
+			occupied.append(other.get_rect().grow(4.0))
+	occupied.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y > b.position.y)
+	for row: Rect2 in occupied:
+		if box.intersects(row):
+			box.position.y = row.position.y - box.size.y
+	label.position = box.position
+	_active_floating_labels.append(label)
 	var tween: Tween = create_tween().set_parallel(true)
 	tween.tween_property(label, "position",
 		label.position - Vector2(0.0, FLOATING_FEEDBACK_RISE),
-		FLOATING_FEEDBACK_LIFETIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		FLOATING_FEEDBACK_LIFETIME)
 	tween.tween_property(label, "modulate:a", 0.0,
 		FLOATING_FEEDBACK_LIFETIME - FLOATING_FEEDBACK_FADE_DELAY).set_delay(
 		FLOATING_FEEDBACK_FADE_DELAY)
 	tween.finished.connect(func() -> void:
 		_active_floating_labels.erase(label)
 		label.queue_free())
-
-func _floating_feedback_row(preferred_y: float, lowest_y: float) -> float:
-	# Messages drift upwards, so a new one takes the first free row at or below
-	# the preferred height rather than landing on top of one still on screen -
-	# down as far as `lowest_y`, which keeps it off the banner, and upwards
-	# from the preferred row once that room is used.
-	var occupied: Array[float] = []
-	for index: int in range(_active_floating_labels.size() - 1, -1, -1):
-		var other: Label = _active_floating_labels[index]
-		if is_instance_valid(other):
-			occupied.append(other.position.y)
-		else:
-			_active_floating_labels.remove_at(index)
-	var candidates: Array[float] = []
-	var row_y: float = preferred_y
-	while row_y <= lowest_y:
-		candidates.append(row_y)
-		row_y += FLOATING_FEEDBACK_ROW_HEIGHT
-	for step: int in range(1, FLOATING_FEEDBACK_MAX_ROWS + 1):
-		candidates.append(preferred_y - FLOATING_FEEDBACK_ROW_HEIGHT * float(step))
-	for candidate: float in candidates:
-		var free := true
-		for y: float in occupied:
-			if absf(y - candidate) < FLOATING_FEEDBACK_ROW_HEIGHT:
-				free = false
-				break
-		if free:
-			return candidate
-	return candidates[candidates.size() - 1]
 
 func _on_window_size_changed() -> void:
 	_fit_hud_action_buttons.call_deferred()
@@ -18421,19 +18470,7 @@ func _spawn_health_change_label(actor: ReplicatedActor3D, delta: int) -> void:
 	_floating_feedback_layer.add_child(label)
 	effect_budget.track(label, &"number")
 	label.reset_size()
-	label.position = Vector2(screen_position.x - label.size.x * 0.5,
-		_floating_feedback_row(screen_position.y, screen_position.y))
-	_active_floating_labels.append(label)
-	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(label, "position",
-		label.position - Vector2(0.0, FLOATING_FEEDBACK_RISE),
-		FLOATING_FEEDBACK_LIFETIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(label, "modulate:a", 0.0,
-		FLOATING_FEEDBACK_LIFETIME - FLOATING_FEEDBACK_FADE_DELAY).set_delay(
-		FLOATING_FEEDBACK_FADE_DELAY)
-	tween.finished.connect(func() -> void:
-		_active_floating_labels.erase(label)
-		label.queue_free())
+	_float_above(label, screen_position.x, screen_position.y + label.size.y)
 
 ## One skill's experience for the statistics table.
 ##

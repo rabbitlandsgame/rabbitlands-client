@@ -421,10 +421,16 @@ func sync() -> void:
 	_render_detail()
 	_render_queue()
 	tabs.set_tab_title(2, "Queue %d" % main.manufacturing_queue.size())
-	var reasons: Array = main._manufacturing_availability(main.selected_manufacturing_recipe).reasons
+	# Spending the last ingredient can remove the selected row. Keep the
+	# server's result instead of asking for the requirements of recipe -1.
+	var reasons: Array = []
 	var server_status: String = main.manufacturing_server_status
-	if main.selected_manufacturing_recipe >= 0 and server_status in ["Ready for server validation.", "Select a recipe."]:
-		server_status = "Ready for storage check." if main._manufacturing_from_storage() else "Ready to mix."
+	if main.selected_manufacturing_recipe >= 0:
+		reasons = main._manufacturing_availability(main.selected_manufacturing_recipe).reasons
+		if server_status in ["Ready for server validation.", "Select a recipe."]:
+			server_status = "Ready for storage check." if main._manufacturing_from_storage() else "Ready to mix."
+	elif server_status == "Ready for server validation.":
+		server_status = "Select a recipe."
 	var failed := server_status.to_lower().contains("fail") or server_status.to_lower().contains("interrupted")
 	main.manufacturing_status.text = ItemNames.in_text(str(reasons[0]) if not failed and not main._manufacturing_from_storage() and not reasons.is_empty() else server_status)
 	main.manufacturing_status.add_theme_color_override("font_color", Color("f49b79") if failed else (Color("e1b67f") if not reasons.is_empty() else model.working.text))
@@ -551,6 +557,19 @@ func _render_detail() -> void:
 		main.manufacturing_quantity.tooltip_text = "Number of batches; each successful batch makes %d items." % int(definition.outputQuantity)
 	else:
 		main.manufacturing_quantity.tooltip_text = "Number of mixing attempts."
+	var skill := str(definition.get("skill", ""))
+	if AppState.stats.has(skill + "_base"):
+		var level := int(AppState.stats[skill + "_base"])
+		var odds := _label(ManufacturingCatalog.chances(definition, level, true))
+		odds.name = "MixingOdds"
+		odds.set_meta("mix_small_text", true)
+		odds.set_meta("mix_semantic_color", true)
+		odds.add_theme_color_override("font_color", Color("9ade78") if level >= int(definition.level) else Color("e1b67f"))
+		odds.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		odds.mouse_filter = Control.MOUSE_FILTER_PASS
+		odds.tooltip_text = "%s %d recommended. %s per attempt." % [skill.capitalize(), int(definition.level),
+			ManufacturingCatalog.chances(definition, level)]
+		details.add_child(odds)
 	if bool(definition.get("equipmentOutput", false)) and AppState.enchanting_available:
 		var rules: Dictionary = AppState.enchanting.get("rules", {})
 		var crafting: Dictionary = rules.get("crafting", {})
@@ -559,7 +578,8 @@ func _render_detail() -> void:
 			if weights.size() == 5:
 				var total := float(weights[0]) + float(weights[1]) + float(weights[2]) + float(weights[3]) + float(weights[4])
 				var note := _label("Base results outside tutorials: %.1f%% plain · %.1f%% blue · %.1f%% yellow. Perks and events may improve these chances." % [100 * float(weights[0]) / total, 100 * (float(weights[1]) + float(weights[2])) / total, 100 * (float(weights[3]) + float(weights[4])) / total])
-				if str(definition.get("modifierProfile", "")) == "plain" or str(definition.get("output", "")) in crafting.get("plain_outputs", []): note.text = "This teaching recipe produces plain equipment."
+				if str(definition.get("modifierProfile", "")) == "plain" or str(definition.get("output", "")) in crafting.get("plain_outputs", []):
+					note.text = "Plain equipment only."
 				note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				note.add_theme_font_size_override("font_size", 11)
 				details.add_child(note)

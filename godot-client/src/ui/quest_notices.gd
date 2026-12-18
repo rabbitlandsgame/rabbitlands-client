@@ -55,7 +55,7 @@ var obstacles: Callable
 var sender: Callable
 ## Opens the current map if the player can use it now.
 var training_map: Callable
-var _showed_training := false
+var _shown_route := ""
 ## Seconds a banner or a notice stays at full strength. Tests shorten them.
 var banner_hold := 3.4
 var notice_hold := 5.0
@@ -165,20 +165,28 @@ func _on_state_changed(path: StringName) -> void:
 		if _app != null and not bool(_app.get("authenticated")):
 			clear()
 
-## Ask Nash can come from three windows. Wait for the actual marker,
-## leave movement to the player and never interrupt a fight.
+func _current_training_route() -> String:
+	var visit := MapMarker3D.visit_label(_app)
+	if not visit.is_empty():
+		return visit
+	return "Nash - Training" if MapMarker3D.training_marked(_app) else ""
+
+
+## Wait for the actual marker. A visit may lead through more than one door.
 func _training_route() -> void:
-	var marked := MapMarker3D.training_marked(_app)
-	if _showed_training == marked:
+	var route := _current_training_route()
+	if _shown_route == route:
 		return
-	_showed_training = marked
-	if not marked:
-		for row: Node in _live_notices():
-			if row.has_meta("training"):
-				_drop_notice(row as Control)
-	elif training_map.is_valid() and not _in_fight():
-		show_notice({"kind": "training", "text": "Nash is by the beacon. Click Nash - Training on your map to walk there.",
-			"action": {"label": "View map", "tooltip": "Open the map. Look for the gold ! beside Nash."}})
+	_shown_route = route
+	for row: Node in _live_notices():
+		if row.has_meta("training"):
+			_drop_notice(row as Control)
+	if not route.is_empty() and training_map.is_valid() and not _in_fight():
+		var text := "Nash is by the beacon. Click Nash - Training on your map to walk there."
+		if route != "Nash - Training":
+			text = "%s   ·   Click the gold label on your map to walk there." % route
+		show_notice({"kind": "training", "text": text,
+			"action": {"label": "View map", "tooltip": "Open the map and look for the gold quest marker."}})
 
 ## A finished quest: {"title", "rewards": Array of lines, "kind"}. Shown at
 ## once, or after the one already on screen.
@@ -235,7 +243,7 @@ func show_notice(notice: Dictionary) -> void:
 ## Forget everything on screen and waiting (a logout).
 func clear() -> void:
 	_queue.clear()
-	_showed_training = false
+	_shown_route = ""
 	_recent_gains.clear()
 	_sheet_levels.clear()
 	_paid_xp.clear()
@@ -529,8 +537,10 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 		button.add_theme_font_size_override("font_size", 13)
 		if kind == "training":
 			row.set_meta("training", true)
+			var route := _shown_route
 			button.pressed.connect(func() -> void:
-				if MapMarker3D.training_marked(_app) and training_map.is_valid() and training_map.call():
+				if not route.is_empty() and route == _current_training_route() and not _in_fight() \
+						and training_map.is_valid() and training_map.call():
 					_drop_notice(row))
 			line.add_child(button)
 			return row
