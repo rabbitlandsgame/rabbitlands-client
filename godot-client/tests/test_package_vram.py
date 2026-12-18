@@ -691,9 +691,9 @@ REAL_TOOL = CLIENT / "tools" / "build_vram_textures.py"
 # files, accepting every image a material samples (with its roles) and excluding the others. The real encode is
 # covered by test_build_vram_textures.py ActorBuild and by ActorStageReal below.
 FAKE_ACTOR_TOOL = r"""
-import hashlib, importlib.util, json, os, sys
+import hashlib, importlib.util, json, sys
 from pathlib import Path
-spec = importlib.util.spec_from_file_location("real_vram_tool", os.environ["REAL_VRAM_TOOL"])
+spec = importlib.util.spec_from_file_location("real_vram_tool", Path(__file__).with_name("real_vram_tool.py"))
 real = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(real)
 args = sys.argv[1:]
@@ -702,7 +702,7 @@ def values(flag):
 cache = Path(values("--cache")[0])
 cache.mkdir(parents=True, exist_ok=True)
 (cache / "argv.json").write_text(json.dumps(args), encoding="utf-8")
-if os.environ.get("FAKE_ACTOR_TOOL_FAIL"):
+if Path(__file__).with_suffix(".fail").exists():
     print("[00:00:00] FAILED: the fake encoder broke")
     sys.exit(1)
 client = Path(__file__).resolve().parents[1]
@@ -761,6 +761,9 @@ def _actor_build_tree(root: Path, tool_text: str | None = FAKE_ACTOR_TOOL) -> Pa
         shutil.copyfile(REAL_TOOL, client / "tools" / "build_vram_textures.py")
         shutil.copyfile(CLIENT / "tools" / "vram_encode.gd", client / "tools" / "vram_encode.gd")
     else:
+        # Keep the stub and its switches local to this fixture. Restoring a
+        # patched process environment drops empty Git settings on Windows.
+        shutil.copyfile(REAL_TOOL, client / "tools" / "real_vram_tool.py")
         (client / "tools" / "build_vram_textures.py").write_text(tool_text, encoding="utf-8")
     return root
 
@@ -783,11 +786,8 @@ class ActorSidecarStage(unittest.TestCase):
         self.logs.mkdir()
         self.cache = self.scratch / "cache"
         _stage_actor_glbs(self.build, self.app)
-        self.env = mock.patch.dict(packager.os.environ, {"REAL_VRAM_TOOL": str(REAL_TOOL)})
-        self.env.start()
 
     def tearDown(self):
-        self.env.stop()
         shutil.rmtree(self.scratch, ignore_errors=True)
 
     def run_stage(self, **options):
@@ -867,9 +867,9 @@ class ActorSidecarStage(unittest.TestCase):
         self.assertGreater(int(argv[argv.index("--cache-budget-bytes") + 1]), 0)
 
     def test_a_failed_tool_fails_the_package_with_its_log(self):
-        with mock.patch.dict(packager.os.environ, {"FAKE_ACTOR_TOOL_FAIL": "1"}):
-            with self.assertRaisesRegex(packager.PackageError, "(?s)--actor-dir failed.*fake encoder broke"):
-                self.run_stage()
+        (self.build / "godot-client/tools/build_vram_textures.fail").touch()
+        with self.assertRaisesRegex(packager.PackageError, "(?s)--actor-dir failed.*fake encoder broke"):
+            self.run_stage()
 
     def test_no_summary_is_a_failure(self):
         for text in ("[00:00:00] done\n", "", "{\n \"encoded\": \n"):
@@ -887,8 +887,7 @@ class ActorSidecarChecks(unittest.TestCase):
         self.build = _actor_build_tree(self.scratch / "build")
         self.app = self.scratch / "stage" / "app"
         _stage_actor_glbs(self.build, self.app)
-        with mock.patch.dict(packager.os.environ, {"REAL_VRAM_TOOL": str(REAL_TOOL)}), \
-                mock.patch.object(packager, "log"):
+        with mock.patch.object(packager, "log"):
             packager.stage_actor_vram_textures(self.build, self.scratch / "stage", Path("godot.exe"),
                                                self.scratch / "cache", self.scratch, self.app)
         self.native = self.app / "assets" / "actors" / "native"
