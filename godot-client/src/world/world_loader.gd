@@ -2027,6 +2027,9 @@ func _create_static_collision(mesh_instance: MeshInstance3D,
 	body.name = mesh_instance.name + suffix
 	body.collision_layer = layer
 	var shape := CollisionShape3D.new()
+	# This fresh body has one child. Keep Godot's process-wide auto-name
+	# counter out of the saved scene when earlier chunks change or get reused.
+	if geometry_capture: shape.name = &"Shape"
 	shape.shape = _trimesh_shape(mesh_instance.mesh,str(world_root.get_path_to(mesh_instance)))
 	body.add_child(shape)
 	mesh_instance.add_child(body)

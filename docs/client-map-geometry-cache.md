@@ -237,6 +237,11 @@ collision check, the release process can hash independent files together
 through `ContentDigest`. Each check reads the current bytes. Scene creation
 and serialization stay on the main thread.
 
+Captured mesh collision bodies give their single generated child the local
+name `Shape`. That keeps earlier maps and cache hits from renumbering the
+children in later scenes and changing otherwise identical download hashes.
+The body paths, triangle data and collision layers are unchanged.
+
 Release packages supply the complete scoped preparation as read-only loose
 assets. A checksum-bound catalog provides geometry, collision and paving entries
 for a compatible engine and renderer family (a Forward+ catalog also serves

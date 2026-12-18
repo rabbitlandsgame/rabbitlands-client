@@ -37,6 +37,31 @@ func _scene(mesh: Mesh) -> PackedScene:
 	origin.free()
 	return packed
 
+func _collision_scene(mesh: Mesh) -> PackedScene:
+	var loader := WorldLoader.new()
+	loader.geometry_capture = true
+	var origin := Node3D.new()
+	origin.name = "Fixture"
+	loader.world_root = origin
+	var ground := MeshInstance3D.new()
+	ground.name = "Ground"
+	ground.mesh = mesh
+	origin.add_child(ground)
+	loader._create_static_collision(ground)
+	loader._create_static_collision(ground,WorldLoader.NAVIGATION_SURFACE_LAYER,"_WalkSurfaceCollision")
+	for node: Node in origin.find_children("*","",true,false):
+		node.owner = origin
+	var first := origin.get_node_or_null("Ground/Ground_Collision/Shape") as CollisionShape3D
+	var walk := origin.get_node_or_null("Ground/Ground_WalkSurfaceCollision/Shape") as CollisionShape3D
+	_expect(first != null and walk != null and first.shape is ConcavePolygonShape3D \
+		and first.shape == walk.shape,"capture preserves shared collision under stable body-local names")
+	var packed := PackedScene.new()
+	_expect(packed.pack(origin) == OK,"generated collision scene packs")
+	loader.world_root = null
+	origin.free()
+	loader.free()
+	return packed
+
 func _texture() -> ImageTexture:
 	return ImageTexture.create_from_image(Image.create_from_data(1,1,false,Image.FORMAT_RGBA8,
 		PackedByteArray([12,34,56,255])))
@@ -49,6 +74,13 @@ func _run() -> void:
 	material.albedo_color = Color(.25,.5,.75,1)
 	material.roughness = .6
 	var mesh := _triangle(material)
+	var first_capture: Dictionary = writer.write(_collision_scene(mesh))
+	var unrelated := Node.new()
+	unrelated.add_child(CollisionShape3D.new())
+	unrelated.free()
+	var next_capture: Dictionary = writer.write(_collision_scene(mesh))
+	_expect(bool(first_capture.ok) and bool(next_capture.ok) and first_capture.path == next_capture.path,
+		"unrelated collision nodes cannot change a captured scene's content address")
 	var packed := _scene(mesh)
 	var original_editor_ids: Variant = (packed.get("_bundled") as Dictionary).get("node_ids")
 	var result: Dictionary = writer.write(packed)
