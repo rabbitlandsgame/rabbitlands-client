@@ -928,7 +928,8 @@ class ContentLeg:
                   "rows": [{key: row[key] for key in ("name", "size", "sha256")} for row in rows]}
         if self.dry_run:
             for row in rows:  # a dry run sends nothing: release the disk
-                (parts / row["name"]).unlink()
+                if needed is None or row["name"] in needed:
+                    (parts / row["name"]).unlink()
             return record
         if sink is None:
             sink = self.sink()
@@ -1066,7 +1067,9 @@ class ContentLeg:
         import desktop_content
         free = shutil.disk_usage(root).free
         published = self.previous(public_pem) if self.published == "auto" else self.published
-        candidates = {} if self.dry_run else _pool_candidates(published, self.platform)
+        # Only Linux can carry a dry run's delta into a real release.
+        full_rehearsal = self.dry_run and self.platform != "linux"
+        candidates = {} if full_rehearsal else _pool_candidates(published, self.platform)
         sink = None
         while True:
             result = desktop_content.pack(stage, platform=self.platform, out=root / "content-pack", source="ci",
@@ -1100,6 +1103,10 @@ class ContentLeg:
                 raise CiError("pool-reuse", "A reused package differs from the signed release.")
             needed = dry.part_names([p for pid, p in packages.items() if pid not in reused])
             pool_rows = self._pool_rows(content_set, parts, needed=needed)
+            if self.dry_run:
+                # No sink or availability claim. reuse() must derive the delta
+                # again from the live signed release and confirm the whole pool.
+                break
             sink = self.sink()
             if sink.reuse([row for row in pool_rows if row["name"] not in needed]):
                 _emit(f"Reused {len(reused)} verified packages from the previous release.")
@@ -1116,7 +1123,9 @@ class ContentLeg:
                 _emit("Could not retain Linux parts. A real release will build them again.")
         pool = self._upload(pool_rows, parts, sink=sink, needed=needed)
         record = self._report(set_bytes, content_set, summary, capabilities, pool, published, pck,
-                              caches={**keys, "asset_hit": asset_cache.hit}, reused_packages=len(reused),
+                              caches={**keys, "asset_hit": asset_cache.hit},
+                              reused_packages=0 if self.dry_run else len(reused),
+                              deferred_packages=len(reused) if self.dry_run else 0,
                               disk={"free_before_pack": free, "budget_peak": budget.peak})
         self._cleanup(root, stage)
         try:
@@ -1147,6 +1156,8 @@ class ContentLeg:
                   else f"reverified from successful dry run {evidence['dry_run_id']}")
         if evidence.get("reused_packages"):
             origin += f" with {evidence['reused_packages']} unchanged packages reused"
+        if evidence.get("deferred_packages"):
+            origin += f" with pool checks deferred for {evidence['deferred_packages']} unchanged packages"
         self.out.mkdir(parents=True, exist_ok=True)
         _write(self.out / "set.json", set_bytes)
         _write(self.out / "verified.json", _json_bytes(record))

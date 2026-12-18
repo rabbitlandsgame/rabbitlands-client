@@ -2119,17 +2119,39 @@ def test_linux_dry_run_rechecks_the_delta_and_pool_before_signing(repo, ci_check
     identity = identity_of(repo, "linux", key, tmp_path / "old-id")
     previous, old_parts = make_set(make_stage(tmp_path / "old", "linux", identity), "linux", identity,
                                    key.public, tmp_path / "old-parts", source="ci")
-    previous["packages"] = [p for p in previous["packages"] if p["id"] not in r2.REQUIRED_PACKAGES]
-    dry = content_leg(repo, ci_checkout, key, tmp_path / "dry", "linux", dry_run=True, published=previous)
-    evidence = dry.run()
+    # Even a byte-identical core must be packed and decoded again.
+    import asset_packages
+    import desktop_content
+    signed = up.sign_envelope(r2.canonical_bytes(previous), key.private)
+    dry = content_leg(repo, ci_checkout, key, tmp_path / "dry", "linux", dry_run=True, published="auto",
+                      extra={"app/assets/audio/howl.ogg": b"OggSchanged"})
+    dry.http.objects[desktop_content.GITHUB_LATEST + "RabbitLands-linux.json"] = signed
+    packed = []
+    original = asset_packages.write_payload
+
+    def track(stage, rows, output):
+        packed.extend(row["path"] for row in rows)
+        return original(stage, rows, output)
+
+    with monkeypatch.context() as m:
+        m.setattr(asset_packages, "write_payload", track)
+        evidence = dry.run()
     assert evidence["uploaded"] is False and "sink" not in dry.calls
+    assert not [url for method, url in dry.http.calls if method == "HEAD"]
+    assert evidence["reused_packages"] == evidence["pool"]["reused_bytes"] == evidence["pool"]["uploaded_bytes"] == 0
+    assert b"pool checks deferred" in (dry.out / "summary.md").read_bytes()
+    with pytest.raises(ci.CiError, match="ci-content"):
+        ci._check_ci_content(dry.out, platform="linux", commit=repo.commit, set_sha256=evidence["set_sha256"])
     assert "retained=true" in outputs.read_text()
     files = {p.name: p.read_bytes() for p in dry.out.iterdir()}
     run, _ = dry_api(monkeypatch, repo.commit, files)
     packages = json.loads(files["set.json"])["packages"]
     delta = dry.cache / "qualified-linux"
-    assert {p.name for p in delta.iterdir()} == ci.dry.part_names(
-        ci.dry.changed_packages({"packages": packages}, previous)) | {ci.dry.MARKER}
+    changed = ci.dry.changed_packages({"packages": packages}, previous)
+    assert {p["id"] for p in changed} == set(r2.REQUIRED_PACKAGES) | {asset_packages.package_id("app/assets/audio/howl.ogg")}
+    assert evidence["deferred_packages"] == len(packages) - len(changed) > 0
+    assert sorted(packed) == sorted(f["path"] for p in changed for f in p["files"])
+    assert {p.name for p in delta.iterdir()} == ci.dry.part_names(changed) | {ci.dry.MARKER}
     assert len(list(delta.glob("*.part"))) < evidence["pool"]["parts"]
 
     def release(name):

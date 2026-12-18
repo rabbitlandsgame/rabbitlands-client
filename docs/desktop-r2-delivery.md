@@ -1101,7 +1101,9 @@ The [CI content job](runner-builds.md#the-ci-content-leg) builds and qualifies
 the full stage. On a real release it can reuse unchanged packages after
 matching the previous signed file inventories and checking the size and
 SHA-256 of every reused part against the GitHub pools. A missing part causes
-a full repack. A conflicting digest stops the job.
+a full repack. A conflicting digest stops the job. Linux dry runs can also
+skip compression for these exact matches. The release rechecks the live signed
+inventory and the GitHub pools before using the dry run's changed packages.
 
 The runner restores import, graphics, world and Linux dry-run caches by exact key
 only. It checks Linux package bytes against the completed run's independently

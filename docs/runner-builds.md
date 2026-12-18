@@ -568,10 +568,11 @@ in a dry run, `desktop_release_ci.py build-content` performs the full build.
 5. **Packing.** It packs the stage with `desktop_content.py --source ci`. That
    applies the same rules as a local pack, keeps the partitioned GitHub pool URLs,
    and validates the set with the commit's own package limit. The runner hashes
-   all staged files. On a real release, it can skip compression for packages with
-   the same ID and full file inventory in the previous signed release for that
-   platform. Only the current partitioned GitHub pools qualify. It always packs
-   the core PCK and release descriptor. Dry runs still pack every file.
+   all staged files. Real releases and Linux dry runs can skip compression for
+   packages with the same ID and full file inventory in the previous signed
+   release for that platform. Only the current partitioned GitHub pools qualify.
+   The runner always packs the core PCK and release descriptor. A Windows dry
+   run still packs every file.
 6. **Upload.** Before uploading, the runner compares the signed size and SHA-256
    of every skipped part with GitHub's records. A missing part triggers a full
    repack of the same qualified stage. A conflicting digest stops the job. It
@@ -600,6 +601,8 @@ that of the earlier hosted workflow; no shipped executable comes from this job.
 Use the same branch and commit for both dispatches. There is no new input.
 The dry run keeps the core and release descriptor plus any package that differs
 from the previous signed inventory, including its file rows and part URLs.
+The summary counts packages with deferred pool checks separately. The dry run
+makes no upload or claim that those parts remain available.
 It links the parts into the cache before releasing its local copies. The cache
 holds up to 2 GiB of parts and a run number and attempt. It contains no signing
 key, executable package or authorization to publish.
