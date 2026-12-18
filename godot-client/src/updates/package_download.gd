@@ -33,8 +33,7 @@ static func prepare(root: String, release: Dictionary, fetch: Callable, worker: 
 	for package: Dictionary in needed:
 		if _cancelled(cancelled):
 			return CANCELLED_ERROR
-		var ready: Variant = await worker.call(func() -> bool: return Release.check_file(Packages.package_path(cache, package), int(package.size), package.sha256))
-		if ready != true:
+		if not await _cached(Packages.package_path(cache, package), package, worker):
 			for part: Dictionary in package.parts:
 				Release.report_progress(progress, "Downloading changed packages", completed, total, package.id)
 				var path := cache.path_join("packages/" + part.sha256 + ".part")
@@ -42,8 +41,7 @@ static func prepare(root: String, release: Dictionary, fetch: Callable, worker: 
 					return "The package cache files must not be links."
 				# A verified part is kept until its package is assembled, so a
 				# rerun after any failure resumes at part granularity.
-				var valid: Variant = await worker.call(func() -> bool: return Release.check_file(path, int(part.size), part.sha256))
-				if valid != true:
+				if not await _cached(path, part, worker):
 					var error: String = await download_part(part, path, fetch, worker, cancelled, retry_waits,
 						func(seconds: float) -> void:
 							Release.report_progress(progress, "Downloading changed packages", completed, total, "%s (retrying in %d s)" % [package.id, ceili(seconds)]))
@@ -58,6 +56,14 @@ static func prepare(root: String, release: Dictionary, fetch: Callable, worker: 
 	Release.report_progress(progress, "Changed packages ready", 1, 1, "%d of %d packages needed downloads" % [needed.size(), release.packages.size()])
 	prepared_plan["checked"] = checked
 	return ""
+
+static func _cached(path: String, row: Dictionary, worker: Callable) -> bool:
+	# A miss needs no verification thread or frame wait. A hit still needs
+	# both the signed size and the SHA-256, even on a resumed download.
+	if not FileAccess.file_exists(path):
+		return false
+	var valid: Variant = await worker.call(func() -> bool: return Release.check_file(path, int(row.size), row.sha256))
+	return valid == true
 
 static func download_part(part: Dictionary, path: String, fetch: Callable, worker: Callable, cancelled := Callable(), retry_waits: Array = RETRY_WAITS_SEC, waiting := Callable()) -> String:
 	# Fetches one signed part into path + ".tmp", checks its size and SHA-256,

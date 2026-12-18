@@ -329,7 +329,9 @@ The updater checks actual installed file hashes, file by file. A package with a
 missing, damaged or differently spelled member downloads again, but only those
 members are unpacked; matching files stay where they are and are never copied.
 This also works with an older installation that has no package receipt.
-Downloads resume from checksum-verified cached parts. A corrupt or interrupted
+The updater skips the verification thread when a cached package or part is
+absent. Every existing file still needs the signed size and SHA-256 to qualify
+for reuse. Downloads resume from verified parts. A corrupt or interrupted
 download never replaces the live game. Package and updater-helper downloads read
 1 MiB per pass of Godot's download thread, which sleeps until the next timer tick
 after each read (15.6 ms at Windows' default timer resolution, about 2 ms when a

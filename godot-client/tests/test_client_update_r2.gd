@@ -212,6 +212,34 @@ func check_transport_status() -> void:
 	expect(result.has("error") and int(result.get("status", 0)) == 404 and Download.missing(result), "a missing R2 part was not reported as 404: %s" % [result])
 	DirAccess.remove_absolute(temporary)
 
+func check_cold_and_resumed_cache(release: Dictionary) -> void:
+	old_install()
+	faults({})
+	var before := requests()
+	var counts := {"workers": 0}
+	var worker := func(job: Callable) -> Variant:
+		counts.workers += 1
+		return await _transport.worker(job)
+	var error: String = await Download.prepare(_root, release, _transport.fetch, worker)
+	expect(error == "", "could not fill the empty package cache: " + error)
+	expect(delta(before, requests()) == {"client/1": 1, "world/1": 1, "world/2": 1, "world/3": 1}, "wrong parts fetched")
+	# Inspect once, verify four downloads and assemble two packages.
+	expect(counts.workers == 7, "an absent file consumed a worker, or verification was skipped")
+	before = requests()
+	counts.workers = 0
+	error = await Download.prepare(_root, release, _transport.fetch, worker)
+	expect(error == "" and counts.workers == 3 and requests() == before, "cached packages were not both verified and reused")
+	var path := Packages.package_path(Release.cache_for(_root), release.packages[0])
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		expect(false, "the client package was not cached")
+		return
+	bytes[0] ^= 1
+	write_bytes(path, bytes)
+	var result: Array = await prepare(release)
+	expect(result[0] == "" and delta(before, requests()) == {"client/1": 1}, "a same-size damaged package did not get repaired")
+	expect(await installed_release(release, result[1]), "the repaired release installed the wrong files")
+
 func check_retried_download(release: Dictionary) -> void:
 	# Each part meets a different fault and is retried from an empty file.
 	old_install()
@@ -298,6 +326,7 @@ func run() -> void:
 	check_rules(release)
 	if not release.has("error"):
 		await check_transport_status()
+		await check_cold_and_resumed_cache(release)
 		await check_retried_download(release)
 		await check_missing_then_resume(release)
 		await check_exhausted(release)
