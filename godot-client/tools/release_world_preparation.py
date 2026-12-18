@@ -214,9 +214,9 @@ def collect(project, plan, report, output, *, links=False):
     require(not output.exists(), "World catalog output must be fresh")
     output.mkdir(parents=True)
     user = Path(meta["user_data_path"]).resolve()
-    files, targets, checked_inputs = {}, {}, {}
+    files, targets, checked_inputs, blobs = {}, {}, {}, {}
 
-    def blob(value, kind, expected_sha):
+    def blob(references, value, kind, expected_sha):
         prefix = (geometry_root + "/blobs/" if kind == "geometry"
                   else f"user://{NAMESPACES[kind]}/{policies[kind]}/blobs/")
         require(isinstance(value, str) and value.startswith(prefix), "World metadata contains a foreign blob")
@@ -226,65 +226,66 @@ def collect(project, plan, report, output, *, links=False):
                 and name.rsplit(".", 1)[-1] in ({"scn", "res"} if kind == "geometry" else {"rlc"} if kind == "collision" else {"res"}),
                 "World blob is not content-addressed")
         relative = f"{kind}/{policies[kind]}/blobs/{name}"
-        if relative not in files:
-            # Only open the producer path once per content address. The prefix,
-            # file type and expected digest above must match on every reference.
-            source = regular(project, value[6:]) if kind == "geometry" else regular(user, value[7:])
-            require(digest(source) == expected_sha, "World blob changed after cooking")
-            _copy(source, output / relative, links=links)
-            files[relative] = {"sha256": expected_sha, "bytes": source.stat().st_size}
+        # A digest and namespace determine the producer path uniquely.
+        # Check the spelling on every reference and read each blob once.
+        references[relative] = (kind, value, expected_sha)
         return relative
 
-    # Resolve sources and shared references once on the calling thread.
-    # Each worker owns one distinct output path and its parsed entry.
-    def entries():
-        coverage = {kind: set(meta[kind + "_target_keys"]) for kind in ("collision", "paving")}
-        for key in expected:
-            kind, source = key.split("|", 1)
-            paths = {}
-            for cache_kind, policy in policies.items():
-                if cache_kind != "geometry" and key not in coverage[cache_kind]:
-                    continue
-                if cache_kind == "geometry":
-                    identity = data_digest([kind, source])
-                    original = regular(project, geometry_root[6:] + "/entries/" + identity + ".json")
-                    relative = f"geometry/{policy}/entries/{identity}.json"
-                else:
-                    original, relative = _metadata(user, cache_kind, policy, key)
-                entry = geometry.read_json(original)
-                require(entry.get("policy") == policy and entry.get("source") == source
-                        and entry.get("schema") == (meta.get("geometry_schema") if cache_kind == "geometry" else 1)
-                        and HASH.fullmatch(str(entry.get("source_digest", "")))
-                        and (cache_kind != "geometry" or entry.get("kind") == kind),
-                        "World entry identity differs from its scope")
-                _verify_inputs(project, entry, checked_inputs)
-                if cache_kind == "geometry":
-                    payloads = entry.get("payloads", {})
-                    require(isinstance(payloads, dict) and entry.get("primary") in payloads,
-                            "World geometry primary is undeclared")
-                    aliases = {path: blob(path, cache_kind, sha) for path, sha in payloads.items()}
-                    entry["primary"] = aliases[entry["primary"]]
-                    entry["payloads"] = {aliases[path]: sha for path, sha in payloads.items()}
-                    require(isinstance(entry.get("shared_meshes", {}), dict)
-                            and set(entry.get("shared_meshes", {})).issubset(payloads), "World shared mesh table is malformed")
-                    entry["shared_meshes"] = {aliases[path]: sha for path, sha in entry.get("shared_meshes", {}).items()}
-                elif cache_kind == "collision":
-                    entry["blob"] = blob(entry.get("blob"), cache_kind, entry.get("sha256", ""))
-                else:
-                    require(isinstance(entry.get("meshes"), dict), "World paving table is malformed")
-                    for row in entry["meshes"].values():
-                        row["blob"] = blob(row.get("blob"), cache_kind, row.get("sha256", ""))
-                yield relative, entry
-                paths[cache_kind] = relative
-            targets[key] = paths
+    def publish_blob(item):
+        relative, (kind, value, sha) = item
+        source = regular(project, value[6:]) if kind == "geometry" else regular(user, value[7:])
+        require(digest(source) == sha, "World blob changed after cooking")
+        _copy(source, output / relative, links=links)
+        return relative, {"sha256": sha, "bytes": source.stat().st_size}
+
+    coverage = {kind: set(meta[kind + "_target_keys"]) for kind in ("collision", "paving")}
 
     def publish_entry(item):
-        relative, entry = item
+        key, cache_kind, policy = item
+        kind, source = key.split("|", 1)
+        if cache_kind == "geometry":
+            identity = data_digest([kind, source])
+            original = regular(project, geometry_root[6:] + "/entries/" + identity + ".json")
+            relative = f"geometry/{policy}/entries/{identity}.json"
+        else:
+            original, relative = _metadata(user, cache_kind, policy, key)
+        entry = geometry.read_json(original)
+        require(entry.get("policy") == policy and entry.get("source") == source
+                and entry.get("schema") == (meta.get("geometry_schema") if cache_kind == "geometry" else 1)
+                and HASH.fullmatch(str(entry.get("source_digest", "")))
+                and (cache_kind != "geometry" or entry.get("kind") == kind),
+                "World entry identity differs from its scope")
+        references = {}
+        if cache_kind == "geometry":
+            payloads = entry.get("payloads", {})
+            require(isinstance(payloads, dict) and entry.get("primary") in payloads,
+                    "World geometry primary is undeclared")
+            aliases = {path: blob(references, path, cache_kind, sha) for path, sha in payloads.items()}
+            entry["primary"] = aliases[entry["primary"]]
+            entry["payloads"] = {aliases[path]: sha for path, sha in payloads.items()}
+            require(isinstance(entry.get("shared_meshes", {}), dict)
+                    and set(entry.get("shared_meshes", {})).issubset(payloads), "World shared mesh table is malformed")
+            entry["shared_meshes"] = {aliases[path]: sha for path, sha in entry.get("shared_meshes", {}).items()}
+        elif cache_kind == "collision":
+            entry["blob"] = blob(references, entry.get("blob"), cache_kind, entry.get("sha256", ""))
+        else:
+            require(isinstance(entry.get("meshes"), dict), "World paving table is malformed")
+            for row in entry["meshes"].values():
+                row["blob"] = blob(references, row.get("blob"), cache_kind, row.get("sha256", ""))
         path = output / relative
         write_json(path, entry)
-        return relative, {"sha256": digest(path), "bytes": path.stat().st_size}
+        return key, cache_kind, relative, {"sha256": digest(path), "bytes": path.stat().st_size}, entry, references
 
-    files.update(_file_jobs(publish_entry, entries()))
+    # Unique targets own disjoint entry paths. Merge their references in
+    # plan order before opening any shared source or native payload.
+    jobs = ((key, kind, policy) for key in expected for kind, policy in policies.items()
+            if kind == "geometry" or key in coverage[kind])
+    for key, kind, relative, row, entry, references in _file_jobs(publish_entry, jobs):
+        _verify_inputs(project, entry, checked_inputs)
+        files[relative] = row
+        targets.setdefault(key, {})[kind] = relative
+        blobs.update(references)
+    files.update(_file_jobs(publish_blob, blobs.items()))
     catalog = {"schema": SCHEMA, "policy": POLICY, "compatibility": compatibility,
                "platform": meta["platform"], "renderer": meta["renderer"], "engine": meta["engine"],
                "engine_executable_sha256": meta["engine_executable_sha256"],

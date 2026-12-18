@@ -223,6 +223,34 @@ def test_collect_checks_each_shared_blob_once_and_every_reference(generation, tm
         world.collect(project, plan, report, tmp_path / "bad-reference")
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_collect_overlaps_distinct_blobs_and_waits_before_publishing(generation, tmp_path, monkeypatch, fail):
+    from threading import Barrier
+    project, plan, report, *_ = generation
+    output = tmp_path / "collected"
+    arrived = Barrier(3, timeout=10)
+    done = []
+    original = world._copy
+
+    def copy_blob(source, target, **kwargs):
+        assert target.parent.name == "blobs" and not (output / "catalog.json").exists()
+        arrived.wait()
+        if fail and target.suffix == ".rlc":
+            raise OSError("fixture blob copy failed")
+        original(source, target, **kwargs)
+        done.append(target.suffix)
+
+    monkeypatch.setattr(world, "_copy", copy_blob)
+    if fail:
+        with pytest.raises(OSError, match="blob copy failed"):
+            world.collect(project, plan, report, output)
+        assert sorted(done) == [".res", ".scn"] and not (output / "catalog.json").exists()
+    else:
+        catalog = world.collect(project, plan, report, output)
+        assert sorted(done) == [".res", ".rlc", ".scn"]
+        assert world.validate(project, output / "catalog.json", plan=plan)["catalog"] == catalog
+
+
 def test_entry_write_failure_leaves_no_catalog(generation, tmp_path, monkeypatch):
     project, plan, report, *_ = generation
     output = tmp_path / "failed"
