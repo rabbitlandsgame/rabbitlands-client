@@ -8,6 +8,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import package_client
 
+# Reach the plan checks on both desktop builders, before any actual cook.
+NATIVE_TARGET = "linux" if sys.platform.startswith("linux") else "windows"
+
 
 class BenchmarkActorPlanCacheTests(unittest.TestCase):
     def _invoke_until_first_external_step(self, callback, *, benchmark=True):
@@ -16,12 +19,13 @@ class BenchmarkActorPlanCacheTests(unittest.TestCase):
             callback()
             raise package_client.PackageError("controlled stop before build")
 
-        arguments = ["--no-fetch"]
+        arguments = ["--platform", NATIVE_TARGET, "--no-fetch"]
         if benchmark:
             arguments.extend(["--distribution", "standalone", "--benchmark-profile"])
-        with mock.patch.object(package_client, "find_godot", side_effect=stop), \
+        with mock.patch.object(package_client, "find_godot", side_effect=stop) as lookup, \
                 mock.patch.object(package_client, "log"):
             self.assertEqual(package_client.main(arguments), 1)
+            lookup.assert_called_once()
 
     def test_benchmark_profile_reuses_plan_for_resolved_build_path(self):
         build = Path("fixture-build")
@@ -71,7 +75,7 @@ class BenchmarkActorPlanCacheTests(unittest.TestCase):
                 mock.patch.object(package_client, "_actor_shipping", side_effect=[{"k": 1}, {"k": 2}]) as actors:
             for _ in range(2):
                 with self.assertRaisesRegex(RuntimeError, "stop before export"):
-                    package_client.main(["--distribution", "standalone", "--full-optimizations"])
+                    package_client.main(["--platform", NATIVE_TARGET, "--distribution", "standalone", "--full-optimizations"])
                 self.assertIs(package_client.LOCAL_BUILD_PLANS, previous)
             self.assertEqual(world.call_count, 4)
             self.assertEqual(actors.call_count, 2)
@@ -124,7 +128,7 @@ class BenchmarkActorPlanCacheTests(unittest.TestCase):
                 mock.patch.object(package_client, "STORAGE", prior_storage), \
                 mock.patch.object(package_client, "find_godot", side_effect=stop):
             with self.assertRaisesRegex(RuntimeError, "unexpected failure"):
-                package_client.main(["--distribution", "standalone", "--benchmark-profile"])
+                package_client.main(["--platform", NATIVE_TARGET, "--distribution", "standalone", "--benchmark-profile"])
             self.assertIs(package_client.BENCHMARK_ACTOR_PLANS, caller_cache)
             self.assertIs(package_client.STORAGE, prior_storage)
             self.assertFalse(package_client.BENCHMARK_LINKS)

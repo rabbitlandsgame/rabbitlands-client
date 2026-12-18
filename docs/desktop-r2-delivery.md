@@ -639,8 +639,11 @@ as a path, and never print, copy or commit it.
      split-pack proof, the static and native checks, both startup smokes, and the
      final package check.
    - The map publication check runs alongside the check for missing or
-     outdated map backgrounds. Both must finish before the packager hides
-     or removes any authoring sources.
+     outdated map backgrounds. On local Windows builds with room for two
+     renderers, the packager also reads the actor and world asset lists
+     during those checks. The read operations finish before any changes
+     to import settings or editor-only folders. The serial preparation
+     switch keeps the asset list scans separate from map verification.
    - Local full builds stage loose map files while Godot imports the client.
      Both steps must pass before export. Up to four workers copy files or
      check staged references in each batch. Runners retain hard links and

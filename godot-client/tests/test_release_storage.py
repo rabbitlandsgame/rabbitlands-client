@@ -628,6 +628,45 @@ def test_map_preflight_checks_must_overlap_and_join_before_retirement(tmp_path, 
     assert package.prepare_map_sources(project, verify=True, storage=Runner()) == "a" * 64
 
 
+@pytest.mark.parametrize("failure", ["", "actors", "world", "maps", "coverage"])
+def test_local_source_readers_finish_before_any_import_settings(tmp_path, monkeypatch, failure):
+    from threading import Barrier
+    project = tmp_path / "godot-client"
+    actors = {"loose_folders": {"body"}}
+    world = {"raw_models": {"tree.glb"}}
+    arrived, finished, writes = Barrier(4, timeout=10), set(), []
+    monkeypatch.setattr(package, "_checkout_build_tree", lambda root, sha: project)
+
+    def scan(name, root, value):
+        assert root == (project if name == "maps" else tmp_path)
+        arrived.wait()
+        assert not writes
+        finished.add(name)
+        if failure == name:
+            raise package.PackageError(name)
+        return value
+
+    def configure(actual, a, w):
+        assert actual == project and a is actors and w is world
+        assert finished == {"actors", "world", "maps", "coverage"}
+        writes.append("imports")
+
+    monkeypatch.setattr(package, "actor_shipping", lambda path: scan("actors", path, actors))
+    monkeypatch.setattr(package, "world_import_shipping", lambda path: scan("world", path, world))
+    monkeypatch.setattr(package.map_release, "check", lambda path: scan("maps", path, "b" * 64))
+    monkeypatch.setattr(package, "check_map_backgrounds", lambda path: scan("coverage", path, None))
+    monkeypatch.setattr(package, "_configure_imports", configure)
+    monkeypatch.setattr(package, "_configure_editor", lambda path: writes.append("editor"))
+    if failure:
+        with pytest.raises(package.PackageError, match=failure):
+            package._prepare_local_sources(tmp_path, "a" * 40)
+        assert not writes
+    else:
+        assert package._prepare_local_sources(tmp_path, "a" * 40) == (project, "b" * 64)
+        assert writes == ["imports", "editor"]
+    assert finished == {"actors", "world", "maps", "coverage"}
+
+
 @pytest.mark.parametrize("change", ["complete", "no_sidecar", "other_import", "untracked", "orphan",
                                     "plain", "marker", "nested", "link"])
 def test_only_whole_skip_trees_can_leave_editor_scans(tmp_path, change):
@@ -766,7 +805,7 @@ def test_final_import_requires_a_complete_matching_scan_of_the_same_build(tmp_pa
         package.import_project("engine", tmp_path, tmp_path, settled=settled)
 
 
-@pytest.mark.parametrize("mode", ["local", "runner", "serial", "map_error", "import_error"])
+@pytest.mark.parametrize("mode", ["local", "runner", "serial", "limited", "map_error", "import_error"])
 def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeypatch, mode):
     from threading import Event
     from types import SimpleNamespace
@@ -784,8 +823,9 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
     importing, staging, imported, checked = (Event() for _ in range(4))
     runner = mode == "runner"
     native_checked = Event()
+    serial = mode in ("serial", "limited")
     native = SimpleNamespace(prepare_native=lambda: tmp_path / "payload", check_native=native_checked.set,
-                             render_workers=lambda: 1 if mode == "serial" else 2)
+                             render_workers=lambda: 1 if serial else 2)
     budget = SimpleNamespace(check=lambda *args: None, retire_unstaged_maps=lambda *args: None)
     monkeypatch.setattr(package.full_optimization_package, "FullOptimizationBuild", lambda *a, **kw: native)
     monkeypatch.setattr(package.client_release, "identity", lambda *a, **kw: {})
@@ -794,7 +834,10 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
                         "selected_source_inputs", lambda *args: set())
     monkeypatch.setattr(package, "git", lambda *a, **kw: "a" * 40)
     monkeypatch.setattr(package, "find_godot", lambda *args: tmp_path / "godot")
-    monkeypatch.setattr(package, "prepare_build_tree", lambda *args: project)
+    sources = []
+    monkeypatch.setattr(package.release_software_graphics, "local_render_workers", lambda *_: 1 if mode == "limited" else 3)
+    monkeypatch.setattr(package, "prepare_build_tree", lambda *_: sources.append("ordinary") or project)
+    monkeypatch.setattr(package, "_prepare_local_sources", lambda *_: sources.append("parallel") or (project, "b" * 64))
     for name in ("prepare_map_sources", "actor_sidecar_dirs", "split_pack_reason", "strip_rl_head_stage",
                  "check_map_backgrounds", "check_actor_imports", "check_scene_texture_imports",
                  "check_served_packages", "check_registry", "check_shared_meshes"):
@@ -830,7 +873,7 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
 
     def export(*args):
         assert imported.is_set() and checked.is_set()
-        assert native_checked.is_set() == (runner or mode == "serial")
+        assert native_checked.is_set() == (runner or serial)
         raise ReachedExport
 
     monkeypatch.setattr(package, "import_project", run_import)
@@ -848,6 +891,7 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
         with pytest.raises(ReachedExport):
             package.main(args, storage=budget if runner else None)
     assert imported.is_set() and checked.is_set()
+    assert sources == ["ordinary" if runner or serial else "parallel"]
     assert not guard.exists()
     assert raw.read_bytes() == b"raw"
 

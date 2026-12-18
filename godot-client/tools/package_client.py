@@ -190,6 +190,7 @@ import prepared_content_package
 import creature_compression
 import full_optimization_package
 import release_world_preparation
+import release_software_graphics
 import map_release
 import map_background_package
 import pck_split
@@ -1391,7 +1392,7 @@ def recover_build_worktree(build_dir: Path, sha: str) -> None:
     registration.rmdir()  # --no-checkout created only the .git link.
 
 
-def prepare_build_tree(build_dir: Path, sha: str) -> Path:
+def _checkout_build_tree(build_dir: Path, sha: str) -> Path:
     if build_dir.resolve() == REPO.resolve():
         raise PackageError("the build directory must not be the source checkout")
     # A checkout/reset begins a new source generation even if a caller reuses
@@ -1426,36 +1427,64 @@ def prepare_build_tree(build_dir: Path, sha: str) -> Path:
     project = build_dir / "godot-client"
     release_world_preparation.reset_build(project)
     (project / "export_presets.cfg").write_text(EXPORT_PRESETS, encoding="utf-8", newline="\n")
+    return project
+
+
+def _configure_imports(project: Path, shipping: dict, world=None) -> None:
+    build_dir = project.parent
     # The loose-only actor folders are neither imported nor exported. git
     # clean preserves ignored files, so set every marker explicitly: an older
     # build's assets/actors/.gdignore would also hide the face masks.
-    shipping = actor_shipping(build_dir)
     (project / "assets" / "actors" / ".gdignore").unlink(missing_ok=True)
     for folder in shipping["pck_folders"]:
         (build_dir / folder / ".gdignore").unlink(missing_ok=True)
     for folder in shipping["loose_folders"]:
         (build_dir / folder / ".gdignore").write_text("", encoding="utf-8")
     write_actor_import_settings(build_dir, shipping)
-    write_world_import_settings(build_dir)
+    write_world_import_settings(build_dir, world)
     write_scene_texture_import_settings(build_dir, scene_textures(build_dir))
     for image, where in sorted(shipping["kept"].items()):
         log(f"kept loose, named outside the catalogs: {image} ({'; '.join(sorted(where)[:3])})")
+
+
+def prepare_build_tree(build_dir: Path, sha: str) -> Path:
+    project = _checkout_build_tree(build_dir, sha)
+    _configure_imports(project, actor_shipping(build_dir))
     return project
+
+
+def _verify_map_sources(project: Path) -> str:
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        coverage = pool.submit(check_map_backgrounds, project.parent)
+        publication = map_release.check(project)
+        coverage.result()
+    log(f"verified map publication {publication}")
+    return publication
+
+
+def _prepare_local_sources(build_dir: Path, sha: str) -> tuple[Path, str]:
+    """Read all four source inventories before changing any import settings."""
+    project = _checkout_build_tree(build_dir, sha)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        maps = pool.submit(_verify_map_sources, project)
+        actors = pool.submit(actor_shipping, build_dir)
+        world = world_import_shipping(build_dir)
+        shipping, publication = actors.result(), maps.result()
+    _configure_imports(project, shipping, world)
+    _configure_editor(project)
+    return project, publication
 
 
 def prepare_map_sources(project: Path, *, verify: bool, storage=None) -> str | None:
     """Check immutable authoring inputs before a space-limited builder retires them."""
-    publication = None
-    if verify:
-        # These independent checks both require the original registry and
-        # complete source tree. Join them before retiring any editor inputs.
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            coverage = pool.submit(check_map_backgrounds, project.parent)
-            publication = map_release.check(project)
-            coverage.result()
-        log(f"verified map publication {publication}")
-    else:
+    publication = _verify_map_sources(project) if verify else None
+    if not verify:
         check_map_backgrounds(project.parent)
+    _configure_editor(project, storage)
+    return publication
+
+
+def _configure_editor(project: Path, storage=None) -> None:
     if storage:
         storage.retire_editor_sources(project)
     else:
@@ -1472,7 +1501,6 @@ def prepare_map_sources(project: Path, *, verify: bool, storage=None) -> str | N
     cooked = re.sub(r'(\[editor_plugins\]\s*)enabled\s*=\s*[^\n]*', r'\1enabled=PackedStringArray()', text)
     if cooked != text:
         config.write_text(cooked, encoding="utf-8", newline="\n")
-    return publication
 
 
 def _import_settings(sidecar: Path) -> tuple[str, dict[str, str]]:
@@ -5966,9 +5994,14 @@ def _main(argv=None, storage=None) -> int:
         (stage / MARKER).write_text(sha + "\n", encoding="utf-8")
 
         build_dir = options.build_dir.resolve()
-        project = prepare_build_tree(build_dir, sha)
-        publication_sha = prepare_map_sources(project, verify=options.release_build or want_prepared_world,
-                                              storage=storage)
+        verify_maps = options.release_build or want_prepared_world
+        if (LOCAL_BUILD_PLANS is not None and verify_maps and not options.serial_preparation
+                and options.platform == "windows"
+                and release_software_graphics.local_render_workers(logs) > 1):
+            project, publication_sha = _prepare_local_sources(build_dir, sha)
+        else:
+            project = prepare_build_tree(build_dir, sha)
+            publication_sha = prepare_map_sources(project, verify=verify_maps, storage=storage)
         if (project / "prepared-content").exists():
             raise PackageError("Disposable build has an old prepared-content directory; use a fresh build checkout to avoid unintended export.")
         # Decided before the import, so a request this commit or build cannot honour fails in seconds.
