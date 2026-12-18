@@ -578,16 +578,54 @@ def test_runner_checks_authoring_before_retiring_it(tmp_path, monkeypatch):
     def reject(_path):
         raise ValueError("different coast")
 
+    def backgrounds(root):
+        assert root == project.parent and scene.read_text() == "source"
+
+    monkeypatch.setattr(package, "check_map_backgrounds", backgrounds)
     monkeypatch.setattr(package.map_release, "check", reject)
     with pytest.raises(ValueError, match="different coast"):
         package.prepare_map_sources(project, verify=True, storage=runner)
     assert scene.exists() and '"editor"' in config.read_text()
     monkeypatch.setattr(package.map_release, "check", verify)
+    monkeypatch.setattr(package, "check_map_backgrounds", reject)
+    for verify_maps in (True, False):
+        with pytest.raises(ValueError, match="different coast"):
+            package.prepare_map_sources(project, verify=verify_maps, storage=runner)
+        assert scene.exists() and '"editor"' in config.read_text()
+    monkeypatch.setattr(package, "check_map_backgrounds", backgrounds)
     assert package.prepare_map_sources(project, verify=True) == "a" * 64
     assert scene.exists() and (folder / ".gdignore").exists()
     assert package.prepare_map_sources(project, verify=True, storage=runner) == "a" * 64
     assert not scene.exists() and (folder / ".gdignore").exists()
     assert config.read_text() == "[editor_plugins]\nenabled=PackedStringArray()\n[native]\nenabled=true\n"
+
+
+def test_map_preflight_checks_must_overlap_and_join_before_retirement(tmp_path, monkeypatch):
+    from threading import Event
+    project = tmp_path / "godot-client"
+    project.mkdir()
+    (project / "project.godot").write_text("config_version=5")
+    scanning, checking, finished = Event(), Event(), Event()
+
+    def scan(path):
+        assert path == tmp_path
+        scanning.set()
+        assert checking.wait(5)
+        finished.set()
+
+    def verify(path):
+        assert path == project
+        checking.set()
+        assert scanning.wait(5)
+        return "a" * 64
+
+    class Runner:
+        def retire_editor_sources(self, path):
+            assert path == project and finished.is_set()
+
+    monkeypatch.setattr(package, "check_map_backgrounds", scan)
+    monkeypatch.setattr(package.map_release, "check", verify)
+    assert package.prepare_map_sources(project, verify=True, storage=Runner()) == "a" * 64
 
 
 @pytest.mark.parametrize("flag", ["--import", "--export-release", "--export-pack", "--script"])

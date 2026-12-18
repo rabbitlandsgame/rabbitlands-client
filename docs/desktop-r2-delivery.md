@@ -634,6 +634,9 @@ as a path, and never print, copy or commit it.
    - This runs the full qualification: imports, VRAM, the prepared-world cook, the
      split-pack proof, the static and native checks, both startup smokes, and the
      final package check.
+   - The map publication check runs alongside the check for missing or
+     outdated map backgrounds. Both must finish before the packager hides
+     or removes any authoring sources.
    - Local full builds stage loose map files while Godot imports the client.
      Both steps must pass before export. Up to four workers copy files or
      check staged references in each batch. Runners retain hard links and

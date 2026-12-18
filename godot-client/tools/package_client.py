@@ -1442,8 +1442,15 @@ def prepare_map_sources(project: Path, *, verify: bool, storage=None) -> str | N
     """Check immutable authoring inputs before a space-limited builder retires them."""
     publication = None
     if verify:
-        publication = map_release.check(project)
+        # These independent checks both require the original registry and
+        # complete source tree. Join them before retiring any editor inputs.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            coverage = pool.submit(check_map_backgrounds, project.parent)
+            publication = map_release.check(project)
+            coverage.result()
         log(f"verified map publication {publication}")
+    else:
+        check_map_backgrounds(project.parent)
     if storage:
         storage.retire_editor_sources(project)
     else:
@@ -5908,7 +5915,6 @@ def _main(argv=None, storage=None) -> int:
         log("PCK: split into a core pack and content packs" if not split_reason
             else f"PCK: single pack ({split_reason})")
         content_packs = None
-        check_map_backgrounds(build_dir)
         optimization = None
         if options.full_optimizations:
             optimization = full_optimization_package.FullOptimizationBuild(project, stage, godot,
