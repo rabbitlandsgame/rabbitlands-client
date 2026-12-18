@@ -65,7 +65,21 @@ const STORM_LAMPS := 0.4
 
 var _material: ShaderMaterial
 var _quad: QuadMesh
-## Lamps by cell key: [{node, kind}].
+## Authored placements, never a radius around the player. The twin posts
+## flank the gate road. The signal hangs beside Ilyon on the bramble bend.
+## A normal lamp follows the sun. For a tended lamp the unused part of
+## colour alpha keeps a small flame behind the glass even at noon.
+const WATCH_POSTS := {
+	"Authored_sw_isle_kit_lantern_post_1_wg_top_a": "T05",
+	"Authored_sw_isle_kit_lantern_post_1_wg_top_b": "T05",
+	"Authored_landfall_bramble_turn_lantern_post_1_44": "T07",
+}
+const TORCH := {"colour": Color(1.0, 0.65, 0.28, 0.48), "energy": 4.2, "range": 10.5, "halo": 1.68}
+const SIGNAL := {"colour": Color(1.0, 0.92, 0.69, 0.28), "energy": 4.8, "range": 11.0, "halo": 2.04}
+var _watch: Dictionary = {}
+var _active := true
+
+## Lamps by cell key: [{node, kind, job}].
 var _lamps: Dictionary = {}
 ## The halo MultiMesh nodes by cell key.
 var _halos: Dictionary = {}
@@ -73,6 +87,40 @@ var _streams: Array[ContinentChunkStream] = []
 var _lights: Array[OmniLight3D] = []
 var _strength := -1.0
 var _refresh_at := 0.0
+
+## Only the character who did the work sees it. An empty page, logout
+## or an older server restores the unmodified lamps. The same lookup is
+## used when streaming the current cell back in after a crossing.
+func apply_watch_work(page: Dictionary) -> void:
+	var finished: Dictionary = page.get("finished", {})
+	var offer: Dictionary = page.get("skills", {}).get("manufacturing", {})
+	var state := {}
+	if finished.has("T05"):
+		state.T05 = TORCH
+	elif offer.get("id") == "T05" and (offer.has("contact") or offer.get("active", false)):
+		state.T05 = {} # knocked over until the two torches arrive
+	if finished.has("T07"):
+		state.T07 = SIGNAL
+	if state == _watch:
+		return
+	_watch = state
+	_refresh_at = 0.0
+	for key: String in _lamps:
+		if not is_instance_valid(_halos.get(key)):
+			continue
+		for lamp: Dictionary in _lamps[key]:
+			if not str(lamp.job).is_empty():
+				_fill_halos(_halos[key], _lamps[key])
+				break
+
+
+func _profile(lamp: Dictionary) -> Dictionary:
+	return _watch.get(lamp.job, LAMPS[lamp.kind])
+
+
+func _show_halos(halo: MultiMeshInstance3D) -> void:
+	halo.visible = _active and (_strength > 0.001 or halo.has_meta("day_flame"))
+
 
 func _ready() -> void:
 	name = "NightLamps"
@@ -132,12 +180,13 @@ func lit_count() -> int:
 ## hour does not drive its light) puts every lamp out.
 func update(focus: Vector3, minute: float, gloom: float, active := true) -> void:
 	var strength := strength_at(minute, gloom) if active else 0.0
-	if not is_equal_approx(strength, _strength):
+	if not is_equal_approx(strength, _strength) or _active != active:
 		_strength = strength
+		_active = active
 		_material_for_halos().set_shader_parameter(&"strength", strength)
 		for halo: Variant in _halos.values():
 			if is_instance_valid(halo):
-				(halo as Node3D).visible = strength > 0.001
+				_show_halos(halo)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < _refresh_at:
 		return
@@ -170,7 +219,9 @@ func _hand_out_lights(focus: Vector3, strength: float) -> void:
 				var at := flame_of(node as Node3D, str(lamp.kind))
 				var distance := at.distance_to(focus)
 				if distance < LIGHT_REACH:
-					nearest.append([distance, at, lamp.kind])
+					var profile := _profile(lamp)
+					if not profile.is_empty():
+						nearest.append([distance, at, profile])
 		nearest.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	while _lights.size() < mini(wanted, nearest.size()):
 		var light := OmniLight3D.new()
@@ -185,10 +236,10 @@ func _hand_out_lights(focus: Vector3, strength: float) -> void:
 			light.visible = false
 			continue
 		var entry: Array = nearest[index]
-		var lamp: Dictionary = LAMPS[entry[2]]
+		var lamp: Dictionary = entry[2]
 		var fade := 1.0 - smoothstep(LIGHT_REACH * 0.66, LIGHT_REACH, float(entry[0]))
 		light.global_position = entry[1]
-		light.light_color = lamp.colour
+		light.light_color = Color(lamp.colour, 1.0)
 		light.omni_range = lamp.range
 		light.light_energy = float(lamp.energy) * strength * fade
 		light.visible = light.light_energy > 0.01
@@ -205,7 +256,8 @@ func _on_cell_ready(identity: String, imported: Node3D, stream: ContinentChunkSt
 		if node is Node3D:
 			var kind := kind_of(String(node.name))
 			if not kind.is_empty():
-				found.append({"node": node, "kind": kind})
+				var job: String = WATCH_POSTS.get(str(node.get_parent().name), "")
+				found.append({"node": node, "kind": kind, "job": job})
 				continue
 		stack.append_array(node.get_children())
 	if found.is_empty():
@@ -256,22 +308,33 @@ func _build_halos(cell: Node3D, lamps: Array) -> MultiMeshInstance3D:
 	multimesh.use_colors = true
 	multimesh.mesh = _halo_quad()
 	multimesh.instance_count = lamps.size()
-	var into_cell := cell.global_transform.affine_inverse()
-	for index: int in lamps.size():
-		var lamp: Dictionary = lamps[index]
-		var kind: Dictionary = LAMPS[lamp.kind]
-		var at: Vector3 = into_cell * flame_of(lamp.node as Node3D, str(lamp.kind))
-		multimesh.set_instance_transform(index, Transform3D(Basis.from_scale(
-			Vector3.ONE * float(kind.halo)), at))
-		multimesh.set_instance_color(index, kind.colour)
 	var halos := MultiMeshInstance3D.new()
 	halos.name = "LampHalos"
 	halos.multimesh = multimesh
 	halos.material_override = _material_for_halos()
 	halos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	halos.visible = _strength > 0.001
 	cell.add_child(halos)
+	_fill_halos(halos, lamps)
 	return halos
+
+
+func _fill_halos(halos: MultiMeshInstance3D, lamps: Array) -> void:
+	var multimesh := halos.multimesh
+	var into_cell := halos.global_transform.affine_inverse()
+	halos.remove_meta("day_flame")
+	for index: int in lamps.size():
+		var lamp: Dictionary = lamps[index]
+		var profile := _profile(lamp)
+		if profile.is_empty() or not is_instance_valid(lamp.node):
+			multimesh.set_instance_color(index, Color.BLACK)
+			continue
+		var at: Vector3 = into_cell * flame_of(lamp.node as Node3D, str(lamp.kind))
+		multimesh.set_instance_transform(index, Transform3D(Basis.from_scale(
+			Vector3.ONE * float(profile.halo)), at))
+		multimesh.set_instance_color(index, profile.colour)
+		if profile.colour.a < 1.0:
+			halos.set_meta("day_flame", true)
+	_show_halos(halos)
 
 func _material_for_halos() -> ShaderMaterial:
 	if _material == null:

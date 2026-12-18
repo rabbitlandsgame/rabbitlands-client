@@ -72,6 +72,7 @@ func _init() -> void:
 		"mail_window_v1": EloriaProtocol.ServerMessage.ELORIA_MAIL_STATE,
 		"map_digest_v1": EloriaProtocol.ServerMessage.ELORIA_MAP_DIGEST,
 		"mix_window_v1": EloriaProtocol.ServerMessage.ELORIA_MIX_STATE,
+		"mix_result_v1": EloriaProtocol.ServerMessage.ELORIA_MIX_STATE,
 		"market_window_v1": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,
 		"market_window_v2": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,
 		"market_window_v3": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,

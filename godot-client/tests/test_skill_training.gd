@@ -41,6 +41,15 @@ func _protocol() -> void:
 		bad.skills.tailoring.merge(change, true)
 		_expect(P.decode_lantern(JSON.stringify(bad).to_utf8_buffer()).type == "invalid",
 			"reject partial or unsafe offer " + str(change))
+	for value: Variant in ["", "A".repeat(41), false]:
+		var bad := page.duplicate(true)
+		bad.skills.tailoring.contact = value
+		_expect(P.decode_lantern(JSON.stringify(bad).to_utf8_buffer()).type == "invalid", "validate contacts")
+	var done := {"title":"Two caps", "memory":"Hemmen is wearing one.", "skills":["tailoring"]}
+	for value: Variant in [{"T00":done}, {"T06":done, "T07":done}, {"T06":null},
+			{"T06":done.merged({"skills":["overall"]}, true)}, {"T06":done.merged({"memory":""}, true)}]:
+		var bad := page.merged({"finished":value})
+		_expect(P.decode_lantern(JSON.stringify(bad).to_utf8_buffer()).type == "invalid", "validate completed work")
 	page.mode = "opening"
 	page.opening = {"status":"offered", "reward":"75 Harvesting XP and 100 Potion XP"}
 	_expect(P.decode_lantern(JSON.stringify(page).to_utf8_buffer()).type == "invalid",
@@ -74,6 +83,21 @@ func _shortcuts(app: Node, main: Control, book: ManufacturingCatalog) -> void:
 	_expect(main.manufacturing_panel.visible and main.selected_manufacturing_recipe == Training.recipe_for(book, "tailoring", "Thread")
 		and main._manufacturing_quantity_value() == 2, "fill in the remaining quantity")
 	_expect(main._mix_pending.is_empty() and main.manufacturing_queue.is_empty(), "opening a recipe never starts work")
+	var run: Dictionary = main._quest_mix_run(main.selected_manufacturing_recipe, 2, -1)
+	main._settle_mix_run(run, 1, false, false, "lost")
+	_expect(main._manufacturing_quantity_value() == 1 and "Ingredients lost" in main.manufacturing_server_status,
+		"retry only the last Thread after losing one set of ingredients")
+	main._set_manufacturing_quantity(4)
+	main._settle_mix_run(run, 1, false, false, "kept")
+	_expect(main._manufacturing_quantity_value() == 4 and "Ingredients kept" in main.manufacturing_server_status,
+		"keep an edited quantity when the player changes plans")
+	_expect(not main._quest_mix_run(main.selected_manufacturing_recipe, 2, 0).has("step")
+		and not main._quest_mix_run(main.selected_manufacturing_recipe, 4, -1).has("step"),
+		"leave the queue and oversized practice batches alone")
+	main._set_manufacturing_quantity(2)
+	main._settle_mix_run(run, 1, true)
+	_expect(main._manufacturing_quantity_value() == 2 and main._mix_pending.is_empty(),
+		"an interrupted mix never restarts itself")
 	main.manufacturing_panel.hide()
 	card.merge({"tutorial":"watchpost", "chapter":"HELP FOR THE WATCHPOST", "paused":false,
 		"item":"Bandage", "recipe_skill":"potion", "count":0, "required":1}, true)
@@ -111,6 +135,33 @@ func _shortcuts(app: Node, main: Control, book: ManufacturingCatalog) -> void:
 		_expect(main.lantern_guide._item_button() == main.equipment_slot_buttons[slot - 36],
 			"inspect the cap in this character's equipment")
 	card.erase("equipment_slot")
+	card.control = "world"
+	card.item = ""
+	card.target_actor = 41
+	card.hint = "Defeat 2 Rabbits. Keep 1 Raw Meat for Ilyon. Search south and west of his gate."
+	_send(app, card)
+	_expect(objective.text == "Defeat 2 Rabbits. Keep 1 Raw Meat for Ilyon." and objective.tooltip_text == card.hint,
+		"hunters can see what to keep before leaving the bag behind")
+	card.hint = "Hit a Rabbit from two to four tiles away. Moving targets earn extra Ranging XP. Keep 1 Raw Meat."
+	_send(app, card)
+	_expect(objective.text == "Hit a Rabbit from two to four tiles away." and objective.tooltip_text == card.hint,
+		"show shot distance in the tracker and keep moving-target advice in the tooltip")
+	# Open Training immediately after taking the next job at the gate.
+	main._show_training("ranging")
+	main.stats_panel.position = Vector2(183, 6)
+	main.stats_panel.size = Vector2(690, 545)
+	main.quest_notices.show_notice({"text":"Achievement unlocked: Errand Run"})
+	main.quest_notices.show_completion({"title":"Help for the Watchpost",
+		"rewards":["325 Overall XP", "75 Harvesting XP", "100 Potion XP"]})
+	for frame in 6: await process_frame
+	var next_step: Rect2 = main.lantern_guide.card.get_global_rect()
+	_expect(main.lantern_guide.card.is_visible_in_tree() and main.quest_notices.banner.is_visible_in_tree()
+		and not main.quest_notices.banner.get_global_rect().intersects(next_step)
+		and not main.quest_notices.notices.get_global_rect().intersects(next_step),
+		"the Watchpost receipt leaves the next quest and shortcut readable alongside Training")
+	main.quest_notices.clear()
+	main.stats_panel.hide()
+	card.erase("target_actor")
 	card.control = "summoning"
 	card.item = "Otter"
 	card.hint = "Call an Otter out of combat. Choose Otter in Summoning."
@@ -186,7 +237,68 @@ func _meter(app: Node, main: Control) -> void:
 	main.call("_watch_skill", "tailoring")
 	strip.free()
 
+func _local_work(app: Node, main: Control, training: Training, book: ManufacturingCatalog) -> void:
+	# The same recipe table powers Training, the pack check and the real Mixing window.
+	for trade: String in Training.Projects.TRADES:
+		for item: Array in Training.Projects.TRADES[trade]:
+			_expect(Training.recipe_for(book, trade, item[0]) >= 0, "available method for " + str(item[0]))
+	var vial := Training.recipe_for(book, "engineering", "Empty Vial")
+	var quiver := Training.recipe_for(book, "engineering", "Basic Quiver")
+	_expect(ManufacturingCatalog.success_percent(book.recipe(vial), 4) == 65
+		and ManufacturingCatalog.chances(book.recipe(vial), 4).contains("68% at Engineering 5")
+		and ManufacturingCatalog.chances(book.recipe(vial), 30) == "97% success", "show improving odds up to the cap")
+	var otter := book.recipe(Training.recipe_for(book, "summoning", "Otter"))
+	_expect(ManufacturingCatalog.success_percent(otter, 0) == 50
+		and ManufacturingCatalog.success_percent(otter, -17) == 0, "summoning has its own curve")
+	var page := _page()
+	page.skills.engineering.merge({"id":"T08", "active":false, "side":true, "contact":"Hanne Ashby",
+		"title":"The Spare That Matters", "xp":300, "project":"Basic Quiver"}, true)
+	var stats: Dictionary = app.stats
+	app.stats = {"engineering_base":4, "engineering_exp":460, "food":20, "ether":32}
+	_send(app, page)
+	training.select_skill("engineering")
+	_expect(training._visit.visible and training._visit.text == "Find Hanne Ashby"
+		and training._job.text == "Ask Nash", "either person can offer the same job")
+	training.refresh(page, app.stats, 460, "", {}, false, "Leave this building for Hanne Ashby")
+	_expect(training._visit.text == "Clear route", "doorway still belongs to this visit")
+	var projects := training._projects
+	_expect(projects.visible and training._recipe == quiver, "show the job recipe first")
+	projects._buttons[2].pressed.emit()
+	_expect(training._recipe == vial and training._project.text.contains("3 successes")
+		and training._tip.text.contains("potions") and training._chance.text.contains("65% success")
+		and training._materials.text.contains("2 Quartz"), "select another method without mixing")
+	page.skills.engineering.erase("contact")
+	page.skills.engineering.merge({"active":true, "objective":"Make three Basic Quivers."}, true)
+	_send(app, page)
+	_expect(not projects.visible and not training._visit.visible and training._recipe == quiver,
+		"the job takes priority when accepted")
+	page.skills.engineering.project = "Empty Vial"
+	page.skills.engineering.objective = "Make two vials."
+	_send(app, page)
+	_expect(training._recipe == vial and not projects.visible, "the second order changes the active method")
+	var pack: Dictionary = app.inventory
+	var names: Dictionary = app.inventory_names
+	app.inventory = {0:{"quantity":2}, 1:{"quantity":1}, 2:{"quantity":1}}
+	app.inventory_names = {0:"Quartz", 1:"Coal", 2:"Hatchet"}
+	page.skills.engineering = {"project":"Mortar and Pestle", "tip":"Make a tool."}
+	page.finished = {"T08":{"title":"The Spare That Matters", "memory":"The medicine chest has two vials.",
+		"skills":["engineering"]}}
+	_send(app, page)
+	_expect(projects.visible and not training._job.visible and training._objective.text.contains("medicine chest")
+		and training._recipe == vial and training._chance.text.contains("Ready to make"),
+		"remember the delivery and suggest a project available in the pack")
+	projects._buttons[1].pressed.emit()
+	main._refresh_training()
+	_expect(training._recipe == quiver and main._mix_pending.is_empty() and main.manufacturing_queue.is_empty(),
+		"a deliberate choice survives refresh without spending materials")
+	app.inventory = pack
+	app.inventory_names = names
+	app.stats = stats
+	training.select_skill("tailoring")
+	_send(app, _page())
+
 func _run() -> void:
+	root.size = Vector2i(1280, 720)
 	create_timer(75).timeout.connect(func() -> void: quit(99))
 	_protocol()
 	root.get_node("Network").block_for_hud_preview()
@@ -327,6 +439,7 @@ func _run() -> void:
 	_expect(training.is_visible_in_tree() and training.selected == "tailoring" and not win.quest_panel.visible,
 		"Training returns to the selected skill without choosing a job")
 	_expect(not training._story.visible, "no dead story button with an older realm")
+	_local_work(app, main, training, book)
 	var sent: Array[String] = []
 	win.rumours.sender = func(command: String) -> Error:
 		sent.append(command)
@@ -345,7 +458,7 @@ func _run() -> void:
 		"no unrelated offers if the requested skill runs dry")
 	win.quest_panel.hide()
 	main.stats_panel.hide()
-	_shortcuts(app, main, book)
+	await _shortcuts(app, main, book)
 	app.call("_on_connection_state_changed", "disconnected")
 	main.call("_on_connection_state_changed", "disconnected")
 	_expect(app.get("skill_training").is_empty() and tabs.get_tab_count() == 5, "logout clears character-specific work")

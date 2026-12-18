@@ -22,7 +22,26 @@ func configure(config: Dictionary) -> void:
 			if not _outputs.has(output): _outputs[output] = []
 			(_outputs[output] as Array).append(_recipes.size() - 1)
 
-## Catalogue positions remain the server's recipe identities; grouping only
+## Server curves in recipes.mix_success_chance and summoning.success_chance.
+## These are per attempt, independent of the cost of a spoiled batch.
+static func success_percent(definition: Dictionary, level: int) -> int:
+	var difference := level - int(definition.get("level", 0))
+	if definition.get("skill") == "summoning":
+		return 0 if difference <= -17 else clampi(50 + 3 * difference, 2, 97)
+	return clampi(65 + 3 * difference, 5, 97)
+
+
+static func chances(definition: Dictionary, level: int, compact := false) -> String:
+	var skill: String = definition.skill
+	var now := success_percent(definition, level)
+	var next := success_percent(definition, level + 1)
+	var text := "%d%% success" % now
+	if next > now and level < preload("res://src/state/experience_curve.gd").max_level_for(skill):
+		text += " · %d%% at %s %d" % [next, "Lv" if compact else skill.capitalize(), level + 1]
+	return text
+
+
+## Catalogue positions remain the server's recipe identities. Grouping only
 ## changes how recipes are presented.
 func output_count() -> int:
 	return _outputs.size()

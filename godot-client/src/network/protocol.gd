@@ -373,6 +373,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"mail_window_v1",
 	"map_digest_v1",
 	"mix_window_v1",
+	"mix_result_v1",
 	"market_window_v1",
 	"market_window_v2",
 	"market_window_v3",
@@ -1587,6 +1588,9 @@ static func decode_mix_state(payload: PackedByteArray) -> Dictionary:
 		storage_known = true
 		for index: int in count:
 			storage_recipes.append(payload.decode_u16(offset + index * 2))
+	# mix_result_v1 reports the cost of the last spoiled attempt. A clean
+	# stop, a refusal and an older server all leave both bits clear.
+	var flags := int(payload[after_name]) if after_name < payload.size() else 0
 	return {
 		"type": "mix_state",
 		"storage_known": storage_known,
@@ -1596,8 +1600,9 @@ static func decode_mix_state(payload: PackedByteArray) -> Dictionary:
 		"remaining": payload.decode_u16(2),
 		"made": payload.decode_u16(4),
 		"output": output,
-		"interrupted": after_name < payload.size() and (payload[after_name] & 1) != 0,
-		"rare": after_name < payload.size() and (payload[after_name] & 2) != 0,
+		"interrupted": (flags & 1) != 0,
+		"rare": (flags & 2) != 0,
+		"spoiled": {4: "kept", 8: "lost"}.get(flags & 12, ""),
 	}
 
 static func decode_counter_layout(payload: PackedByteArray) -> Dictionary:
@@ -5314,6 +5319,23 @@ static func _decode_skill_training(value: Dictionary) -> Dictionary:
 			return invalid
 	elif value.has("opening"):
 		return invalid
+	# Finished work has no command or action attached. Keep one memory
+	# per first job even when it trained several different skills.
+	if value.has("finished"):
+		if value.mode != "open" or not value.finished is Dictionary or value.finished.size() > 9:
+			return invalid
+		var shown := {}
+		for id: String in value.finished:
+			var done: Variant = value.finished[id]
+			if id not in ["T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10"] \
+					or not done is Dictionary or not _journal_text(done.get("title"), 120) \
+					or not _journal_text(done.get("memory"), 200) or not done.get("skills") is Array \
+					or done.skills.is_empty() or done.skills.size() > TRAINING_SKILLS.size():
+				return invalid
+			for name: Variant in done.skills:
+				if not name is String or name not in TRAINING_SKILLS or shown.has(name):
+					return invalid
+				shown[name] = true
 	for skill: String in TRAINING_SKILLS:
 		var row: Variant = value.skills.get(skill)
 		if not row is Dictionary or not _journal_text(row.get("tip"), 384) \
@@ -5330,6 +5352,8 @@ static func _decode_skill_training(value: Dictionary) -> Dictionary:
 				or row.id == "T00" or not _journal_text(row.get("title"), 120) \
 				or not _campaign_integer(row.get("xp"), 0, 4294967295) \
 				or not row.get("active") is bool or not row.get("side") is bool:
+			return invalid
+		if row.has("contact") and (row.active or not _journal_text(row.contact, 40)):
 			return invalid
 		if row.active:
 			if not _journal_text(row.get("objective"), 512) or row.has("goal"):

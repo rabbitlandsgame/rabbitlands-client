@@ -37,6 +37,9 @@ void fragment() {
 	// close and as a point of light across the harbour.
 	float halo = pow(clamp(1.0 - r, 0.0, 1.0), 2.2);
 	float glow = halo + core * pow(clamp(1.0 - r * 2.6, 0.0, 1.0), 3.0);
-	ALBEDO = lamp_colour.rgb * glow * strength * flicker;
+	// A tended gate flame stays visible in daylight. Its fitted glass
+	// steadies the light. Ordinary lamps (alpha 1) keep the hour's curve.
+	float tended = 1.0 - lamp_colour.a;
+	ALBEDO = lamp_colour.rgb * glow * max(strength, tended) * mix(flicker, 1.0, tended);
 	ALPHA = 1.0;
 }
