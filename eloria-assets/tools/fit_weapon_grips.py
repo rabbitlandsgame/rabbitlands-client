@@ -72,9 +72,9 @@ FITS = {
     166: (-16, -182, 0, 0, 0, 0.66, 0),  # siege great crossbow
     167: (-1, -194, -69, 0, 0, 0.324, 0),  # clockwork repeating arbalest
     168: (17, -237, 0, -7, 0, 0.75, 0),  # alchemical hand cannon
-    169: (0, 0, 2, 0, 0, 2.44, 0),  # arcane double staff
+    169: (0, 289, 2, 0, 0, 2.33, 0),  # arcane double staff
     170: (1, 0, 0, 0, 0, 1.22, 0),  # amberwood branch bowblade
-    171: (29, 175, 0, 0, 0, 0.95, 30),  # sunmane twin crescent glaive
+    171: (29, 472, 0, 0, 0, 0.911, 30),  # sunmane twin crescent glaive
     172: (17, 0, 0, 0, 0, 1.396, 0),  # knightly relic banner spear
     173: (-1, 5, 0, 0, 0, 1.392, 0),  # storm tuning fork spear
     174: (39, -89, 0, -20, 0, 0.66, -105),  # segmented whip sword
@@ -82,10 +82,10 @@ FITS = {
     176: (-1, -90, 0, 0, 0, 0.332, 0),  # bladed war fans
     177: (0, -9, 0, 0, 0, 1.063, 0),  # lantern flail
     178: (31, -81, 0, -18, 0, 0.579, 0),  # serpent coil whip
-    179: (8, 263, 0, 0, 0, 0.683, 45),  # double ended twinblade
+    179: (8, 320, 0, 0, 0, 0.657, 45),  # double ended twinblade
     180: (-130, 0, 0, 0, 0, 1.149, -90),  # circular ringblade
     181: (3, 18, 0, 0, 0, 0.51, 0),  # polarity war hammer
-    182: (-9, -4, 1, -6, 0, 0.62, 135),  # gravity anchor weapon
+    182: (-13.5, 38, 1, -6, 0, 0.55, 135),  # gravity anchor weapon
     183: (-1, -116, 0, -2, 0, 0.218, 180),  # folding crescent bow
     184: (7, -52, 0, 0, 0, 0.432, 0),  # rune battle gauntlet
     185: (35, -191, -10, 3, 0, 0.222, 180),  # alchemist cannon
@@ -128,6 +128,59 @@ WRAPS = {
     191: (17, 35, 0, 2, 0.34, 72, 128),
 }
 
+# Extend the wrap under the second palm before the pommel flares. Length
+# added in millimeters, followed by the radius scale near the lower fingers.
+TWO_HAND_GRIP = {
+    144: (13, 0.92),
+    145: (0, 0.943),
+    146: (21, 1.0),
+    147: (20, 0.975),
+    148: (15, 0.905),
+}
+
+# Match the rear hand on long shafts. The original blade and pommel
+# retain their proportions outside the two grips.
+POLE_WRAPS = {
+    134: 0.56,
+    135: 0.61,
+    136: 0.69,
+    137: 0.57,
+    138: 0.54,
+    149: 1,
+    150: 1.183,
+    151: 0.865,
+    152: 0.88,
+    153: 0.965,
+    154: 0.635,
+    155: 0.68,
+    156: 1.14,
+    157: 0.91,
+    160: 0.44,
+    163: 0.61,
+    169: 2.28,
+    171: 1.1,
+    172: 1.39,
+    173: 0.95,
+    187: 0.34,
+}
+
+# Two hands on a shorter haft. Additional room before the lower ornament
+# and the radius gain at the second grip.
+SHORT_WRAPS = {
+    132: (0, 0.25),
+    158: (0, 0.474),
+    159: (0, 0.574),
+    161: (0, 0.71),
+    179: (89, 0.885),
+    181: (95, 0.488),
+    182: (102, 0.845),
+    186: (0, 0.54),
+    189: (0, 0.476),
+    190: (119, 0.518),
+    192: (0, 0.485),
+    193: (52, 0.78),
+}
+
 # On irregular handles, place sections by hand between the ornaments.
 SECTIONS = {
     125: (-34,),
@@ -137,7 +190,10 @@ SECTIONS = {
     167: (-18,),
     174: (-18,),
     175: (-49, 37),
-    179: (-34,),
+    169: (-325, -240, -158, -62, 57, 152),
+    171: (-335, -240, -134, -55, 58, 135),
+    179: (-78, -26, 62),
+    182: (-87, -53, 24, 65),
     181: (-37, 28),
     185: (-18, 21),
     188: (-22, 31),
@@ -150,7 +206,9 @@ def profile(row):
     x, y, z, theta, alpha, gain, yaw = row
     a, b = np.deg2rad([theta, alpha])
     ca, sa, cb, sb = np.cos(a), np.sin(a), np.cos(b), np.sin(b)
-    tilt = np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, cb, -sb], [0, sb, cb]])
+    tilt = np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]) @ np.array(
+        [[1, 0, 0], [0, cb, -sb], [0, sb, cb]]
+    )
     c, s = np.cos(np.deg2rad(yaw)), np.sin(np.deg2rad(yaw))
     rotation = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ tilt
     return np.array([x, y, z]) * 0.001, rotation, gain
@@ -176,7 +234,9 @@ def section(data, tri, height):
     mask = side[~keep]
     start = np.argmax(mask != (mask.sum(1) > 1)[:, None], axis=1)
     a, b, c = np.take_along_axis(tri[~keep], (start[:, None] + np.arange(3)) % 3, 1).T
-    edges, index = np.unique(np.sort(np.r_[np.c_[a, b], np.c_[a, c]], axis=1), axis=0, return_inverse=True)
+    edges, index = np.unique(
+        np.sort(np.r_[np.c_[a, b], np.c_[a, c]], axis=1), axis=0, return_inverse=True
+    )
     x, y = edges.T
     u, v = data[x], data[y]
     t = d[x] / (d[x] - d[y])
@@ -188,7 +248,11 @@ def section(data, tri, height):
     ids[inserted] = np.arange(inserted.sum()) + len(data)
     h, k = ids[index.ravel()].reshape(2, -1)
     pieces = np.r_[np.c_[a, h, k], np.c_[h, b, c], np.c_[h, c, k]]
-    good = (pieces[:, 0] != pieces[:, 1]) & (pieces[:, 0] != pieces[:, 2]) & (pieces[:, 1] != pieces[:, 2])
+    good = (
+        (pieces[:, 0] != pieces[:, 1])
+        & (pieces[:, 0] != pieces[:, 2])
+        & (pieces[:, 1] != pieces[:, 2])
+    )
     return np.r_[data, p[inserted]], np.r_[tri[keep], pieces[good]]
 
 
@@ -204,10 +268,17 @@ def add_sections(visual, data, faces):
         for height in [-0.160, -0.054, 0.061, 0.167]:
             if ((y.max(1) > height) & (y.min(1) < height) & long).any():
                 data, faces = section(data, faces, height)
+    if visual in POLE_WRAPS or visual in SHORT_WRAPS:
+        heights = (142, 220, 350, 432) if visual in POLE_WRAPS else (52, 97, 171, 208)
+        for mm in heights:
+            height = -mm * 0.001
+            y = data[faces, 1]
+            if ((y.max(1) > height) & (y.min(1) < height) & (np.ptp(y, axis=1) > 0.042)).any():
+                data, faces = section(data, faces, height)
     return data, faces
 
 
-def cannon_parts(data, triangles):
+def connected_parts(data, triangles):
     """Use original corner numbers to follow separate pieces through cuts.
 
     Weld only to identify connected parts. Keep every UV split and hard
@@ -259,7 +330,49 @@ def sculpt(p, scale, visual, pieces):
         x, z = x * rg, z * rg
     X = (x - u) * scale
     Z = (z - v) * scale * skew
-    return np.column_stack((x + (X - x) * strength, t, z + (Z - z) * strength)) * 0.001
+    x, z = x + (X - x) * strength, z + (Z - z) * strength
+    if visual in TWO_HAND_GRIP:
+        length, radius = TWO_HAND_GRIP[visual]
+        below = fade(42, 92, -t)
+        t -= length * fade(48, 132, -t)
+        taper = 1 + (radius - 1) * below * (1 - fade(152, 193, -t))
+        x, z = x * taper, z * taper
+    if visual in POLE_WRAPS:
+        amount = fade(142, 218, -t) * (1 - fade(352, 436, -t))
+        taper = 1 + (POLE_WRAPS[visual] - 1) * amount
+        x, z = x * taper, z * taper
+    if visual in SHORT_WRAPS:
+        length, radius = SHORT_WRAPS[visual]
+        # Do not pull the Void Glass quillon down with the wrap.
+        region = 1 - fade(48, 75, np.hypot(x, z)) if visual == 190 else 1.0
+        pull = length * fade(40, 108, -t) * region
+        if visual == 181:
+            pull *= 1 - fade(108, 327, -t)
+        t -= pull
+        taper = 1 + (radius - 1) * fade(48, 89, -t) * (1 - fade(171, 232, -t))
+        taper = 1 + (taper - 1) * region
+        x, z = x * taper, z * taper
+    if visual in (132, 145, 154, 173, 181, 189, 190):
+        # Fill the recess under the finger pads and retain the raised
+        # rings. Leave the forward hand and both guards alone.
+        depth = 289 if visual in POLE_WRAPS else 125
+        region = 1 - fade(42, 76, np.abs(-t - depth))
+        if visual in (181, 190):
+            region *= 1 - fade(113, 152, -t)
+        pad = 1 + 0.30 * region * (1 - fade(7.0, 15.5, np.hypot(x, z)))
+        x, z = x * pad, z * pad
+    if visual in (160, 187):
+        # Preserve the swell between the wraps at haft scale.
+        middle = fade(62, 148, -t) * (1 - fade(148, 225, -t))
+        x, z = x * (1 - 0.36 * middle), z * (1 - 0.36 * middle)
+    if visual == 182:
+        # Distribute the longer handle along the run of chain between
+        # the eyelets. The center wrap must not squeeze individual links.
+        links = np.isin(pieces, (27, 157, 190, 217, 267, 485, 519, 624, 870, 1200, 1512))
+        for i, axis in ((0, x), (2, z)):
+            axis[links] = p[links, i] * 1000
+        t[links] = y[links] - length * (315 - y[links]) / 507
+    return np.column_stack((x, t, z)) * 0.001
 
 
 def area(v, triangles):
@@ -285,7 +398,7 @@ def fit(visual, source, target):
     data[:, :3] = (data[:, :3] - center) @ rot.T
     data[:, 3:6] = data[:, 3:6] @ rot.T
     data, triangles = add_sections(visual, data, triangles)
-    pieces = cannon_parts(data, triangles) if visual == 185 else None
+    pieces = connected_parts(data, triangles) if visual in (182, 185) else None
     original = data[:, :3]
     points = sculpt(original, gain, visual, pieces)
     if visual == 163:
@@ -301,7 +414,10 @@ def fit(visual, source, target):
     step = 1e-6
     gradient = np.stack(
         [
-            (sculpt(original + axis, gain, visual, pieces) - sculpt(original - axis, gain, visual, pieces))
+            (
+                sculpt(original + axis, gain, visual, pieces)
+                - sculpt(original - axis, gain, visual, pieces)
+            )
             / (2 * step)
             for axis in np.eye(3) * step
         ],

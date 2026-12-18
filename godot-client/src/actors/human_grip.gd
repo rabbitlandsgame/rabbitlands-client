@@ -87,9 +87,9 @@ const RADII := [
 	Vector4(14.8, 15.0, 13.8, 15.4), # 166
 	Vector4(13.0, 13.8, 13.0, 15.2), # 167
 	Vector4(15.4, 14.4, 14.6, 15.8), # 168
-	Vector4(14.2, 14.2, 14.2, 14.2), # 169
+	Vector4(16.8, 16.2, 15.6, 14.6), # 169
 	Vector4(13.4, 13.6, 13.6, 13.4), # 170
-	Vector4(12.2, 12.8, 13.2, 13.6), # 171
+	Vector4(14.5, 17.4, 14.6, 13.6), # 171
 	Vector4(13.6, 13.6, 13.6, 13.6), # 172
 	Vector4(13.6, 13.2, 13.6, 13.6), # 173
 	Vector4(15.8, 15.8, 15.6, 15.8), # 174
@@ -100,7 +100,7 @@ const RADII := [
 	Vector4(15.8, 16.2, 16.4, 16.4), # 179
 	Vector4(14.8, 14.8, 15.8, 15.8), # 180
 	Vector4(16.8, 17.2, 17.2, 17.2), # 181
-	Vector4(16.4, 16.8, 16.6, 17.2), # 182
+	Vector4(15.6, 15.6, 14.8, 14.4), # 182
 	Vector4(15.2, 15.6, 15.8, 15.8), # 183
 	Vector4(15.2, 15.0, 16.4, 17.2), # 184
 	Vector4(15.4, 15.0, 16.6, 17.2), # 185
@@ -115,9 +115,13 @@ const RADII := [
 ]
 
 static func pose_for(male: bool, side: String, visual: int) -> Dictionary:
-	var slim := FRAMES.MALE_SLIM if male else FRAMES.FEMALE_SLIM
-	var braced := FRAMES.MALE_BRACED if male else FRAMES.FEMALE_BRACED
 	var radii := Vector4.ONE * 15.0
 	if visual >= 114 and visual < 114 + RADII.size():
 		radii = RADII[visual - 114]
+	return pose_for_opening(male, side, radii)
+
+
+static func pose_for_opening(male: bool, side: String, radii: Vector4) -> Dictionary:
+	var slim := FRAMES.MALE_SLIM if male else FRAMES.FEMALE_SLIM
+	var braced := FRAMES.MALE_BRACED if male else FRAMES.FEMALE_BRACED
 	return FRAMES.finger_pose(slim, braced, (radii - Vector4.ONE * 11.5) / 6.5, side)

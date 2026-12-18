@@ -18,48 +18,31 @@ extends SkeletonModifier3D
 ## degrees, limited by the piece's reach to keep its far end above the floor.
 ## Long staves and blades use the same rule; the ranged bow follows its native
 ## palm fit, with finger closure and a small shoulder spread at ease.
+## Two-handed melee weapons use a separate path through both palms.
 
 const TRAVEL_ACTIONS: Array[StringName] = [&"walk", &"run"]
 const HUMAN_GRIP := preload("res://src/actors/human_grip.gd")
+const TWO_HAND := preload("res://src/actors/human_two_hand_pose.gd")
 const SHIELD_GRIP := preload("res://src/actors/human_shield_grip.gd")
 const BOW_POSE := preload("res://src/actors/human_bow_pose.gd")
 const HUMAN_CAPE := preload("res://src/actors/human_cape_fit.gd")
 const GUARD_ACTIONS: Array[StringName] = [&"combat_idle", &"attack_primary", &"attack_secondary",
 	&"attack_flurry", &"attack_flurry_secondary"]
 
-## How far a piece stood on one end may slide through the fist before that end
-## is dragged after it, in metres at the piece's full size. A planted haft is
-## held loosely and the hand rides up and down it - a quarter metre covers the
-## deepest an emote drops the hand - but a blade leant on its tip is held by
-## its hilt, which leaves only the play a fist has round a grip.
+## A resting staff can slide through the palm as the hand moves during
+## an emote. A sword can move only a little before the hand leaves the hilt.
 const PLANT_SLIDE := 0.25
 const LEAN_SLIDE := 0.02
-## How far off the floor the registry's grip may hold the point a planted or
-## leant piece rests on and still set it down there. Through the idle it holds
-## a butt a centimetre or two off and a leant tip up to eight at the top of its
-## sway; anything farther is a pose that is not the idle's - the bind pose an
-## actor is built in, which the first frames of a new actor can still be in
-## when they are blended - and setting the piece down there stood a staff on a
-## point at shoulder height for as long as it was held.
+## Wait until the pose puts the lower end near the floor. An actor can
+## briefly be in its bind pose before the first frame of an idle loop.
 const SET_DOWN_HEIGHT := 0.15
-## And the height it is set down at: the least the registry's grip lets a
-## butt or a leant tip come to the floor through the idle
-## (import_generated_weapons.FLOOR_CLEARANCE). Set down wherever the frame it
-## settles in happens to hold it, a leant greatsword rested its tip eight
-## centimetres up for good, at the top of the idle's sway.
+## Match the minimum clearance of the whole idle, independent of the
+## current frame (import_generated_weapons.FLOOR_CLEARANCE).
 const REST_HEIGHTS := {&"plant": 0.01, &"lean": 0.02}
-## How near the floor anything else is let come at ease before it is lifted.
 const GUARD_HEIGHT := 0.01
-## How long the grip has to have been at ease before a piece is set down: the
-## grip and the clip cross-fade together, so the last frames of a swing's
-## recovery still have the hand on its way back when the grip arrives, and a
-## twin-bladed staff set down then stood leant thirty degrees, a blade in the
-## floor, for the rest of the idle.
+## Let a swing finish before anchoring the lower end of the weapon.
 const SET_DOWN_AFTER := 0.1
-## How far the set-down end may stray from where the registry's grip would put
-## it before it is picked up and set down again. The idle sways that end six
-## or seven centimetres and a reel drops the hand a fifth of a metre; farther
-## than this, it was set down somewhere the hand has since left.
+## Allow the hand to drop 20 cm during a reel without resetting the anchor.
 const SET_DOWN_STRAY := 0.35
 ## Every rigid weapon stays in its fighting grip at ease. The standing
 ## idle opens the fingers, so close them and lower the piece at the wrist.
@@ -75,6 +58,7 @@ var actor: ReplicatedActor3D
 var _hands: Array[Dictionary] = []
 var _shield: Dictionary = {}
 var _aim: BOW_POSE
+var _two_hand: TWO_HAND
 var _aim_cape: MeshInstance3D
 var _human := false
 var _grip_weight := 0.0
@@ -154,6 +138,14 @@ func refresh_equipment() -> void:
 						if before.has(key):
 							entry[key] = before[key]
 					_hands.append(entry)
+	if _human and not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" \
+			and _shield.is_empty() and _hands[0].handle in TWO_HAND.SUPPORT:
+		var id: int = _hands[0].handle
+		if _two_hand == null or _two_hand.visual != id:
+			_two_hand = TWO_HAND.new(skeleton, id, actor._model_config.bodyTemplate == "luminous_male")
+			_two_hand.resume(_two_hand.engaged(actor, actor.current_action in GUARD_ACTIONS))
+	else:
+		_two_hand = null
 	if not bow_equipped:
 		_set_cape_draw(0.0)
 		_aim = null
@@ -336,6 +328,8 @@ func update_activity() -> void:
 			_shield.guard = _guard_target()
 		if _aim != null:
 			_aim.weight = 1.0 if actor.current_action in BOW_POSE.ACTIONS else 0.0
+		if _two_hand != null:
+			_two_hand.resume(_two_hand.engaged(actor, actor.current_action in GUARD_ACTIONS))
 		_at_ease_for = 0.0
 		for carry: Dictionary in _hands:
 			carry.erase("anchor")
@@ -486,6 +480,12 @@ func _process_modification_with_delta(delta: float) -> void:
 			_close_grip(skeleton, carry, _grip_weight)
 		if not _shield.is_empty():
 			_close_grip(skeleton, _shield, _grip_weight)
+	var supported := _two_hand != null and _two_hand.engaged(actor, actor.current_action in GUARD_ACTIONS)
+	# A two-handed stance owns the wrist and elbow path. Skip the
+	# single-hand floor and sleeve corrections once both hands are on it.
+	if supported and _two_hand.weight >= 1.0:
+		_two_hand.apply(actor, skeleton, delta, true)
+		return
 	if not _shield.is_empty():
 		_shield.guard = _eased(_shield.guard, _guard_target(), delta, crossfade)
 		_carry_shield(skeleton, holding)
@@ -525,8 +525,12 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _aim != null:
 		_aim.apply(actor, skeleton, delta)
 		_set_cape_draw(_aim.weight)
-	if _weight <= 0.0:
-		return
+	if _weight > 0.0:
+		_aim_travel(skeleton)
+	if _two_hand != null:
+		_two_hand.apply(actor, skeleton, delta, supported)
+
+func _aim_travel(skeleton: Skeleton3D) -> void:
 	var to_skeleton := skeleton.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()
 	# A slight lift keeps the point clear of the ground while aiming ahead.
 	var point := (to_skeleton * Vector3(0.0, 0.10, -1.0)).normalized()
@@ -797,7 +801,7 @@ func _rest(carry: Dictionary, hand: Transform3D) -> Transform3D:
 		return _stood(carry, hand)
 	return _lifted(carry, hand, idle)
 
-## Remembers where the lower end of a planted or leant piece meets the floor,
+## Remembers where the lower end of a planted or leaned piece meets the floor,
 ## in the actor's space, and how far it is from the fist - if the registry's
 ## grip puts it there in this pose (SET_DOWN_HEIGHT); says whether it did.
 func _set_down(carry: Dictionary, hand: Transform3D) -> bool:
@@ -817,7 +821,7 @@ func _set_down(carry: Dictionary, hand: Transform3D) -> bool:
 	var height: float = REST_HEIGHTS.get(carry.style, lowest) + anchor.y - lowest
 	if anchor.y > height:
 		# A haft is let down through the hand to the floor; a blade is held
-		# by its hilt, so it is leant over instead until its tip reaches it.
+		# by its hilt, so it is leaned over instead until its tip reaches it.
 		if carry.style == &"plant":
 			anchor.y = height
 			reach = fist.distance_to(anchor)
@@ -836,7 +840,7 @@ static func _floor_point(carry: Dictionary, lower: int) -> Vector3:
 	var point: Vector3 = carry.floor_point
 	return (carry.ends as Array)[lower] if point == Vector3.INF else point
 
-## The piece stood on its set-down end and leant through the fist, turned the
+## The piece stood on its set-down end and leaned through the fist, turned the
 ## least way from how the registry holds it, and slid along its length as far
 ## as that takes; beyond the slide it allows, the end is dragged after the fist.
 func _stood(carry: Dictionary, hand: Transform3D) -> Transform3D:

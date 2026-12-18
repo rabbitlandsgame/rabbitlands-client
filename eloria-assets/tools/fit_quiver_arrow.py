@@ -62,7 +62,7 @@ def fit(target):
     if target.exists():
         raise FileExistsError(target)
     quiver = imported(QUIVER, "4339558d97cb525ece8ba9858a3fccda5673411bd26fd2293dcf62d912c15371")
-    spear = imported(SPEAR, "851598532f7c4980dd380230de2bea74f638c4698793f46841d1883dd9f0587c")
+    spear = imported(SPEAR, "27f75abf41b1691cf62ac85458b8b10028a899d120ff94269f49d3298e968f5e")
     shaft, feather, tip = quiver(145, 127), quiver(307, 126), spear(44, 263)
     # This seated shaft has two rings, with its nock on the upper one.
     # Its feather's broad axis becomes the fin plane in flight (-Z).

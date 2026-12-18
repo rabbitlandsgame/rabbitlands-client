@@ -34,6 +34,7 @@ func run() -> void:
 		_check_guard(actor)
 		_check_interrupted_cut(actor)
 		_check_paired_blades(actor)
+		_check_two_hands(actor)
 		for visual: int in [164, 165]:
 			_check_archery(actor, visual)
 		actor.apply_equipment_visuals({})
@@ -179,6 +180,70 @@ func _check_paired_blades(actor: ReplicatedActor3D) -> void:
 			expect(prop.position.distance_to(center) < .001, "both hilts stay in the palms")
 			expect(prop.basis.y.normalized().dot(Vector3.BACK) > .9999,
 				"both hilts run straight across the four fingers")
+
+## Use the actual palm positions and the prop axis, including the
+## quarterstaff's offset socket. Neither hand should slide during a blend.
+func _check_two_hands(actor: ReplicatedActor3D) -> void:
+	var sk := actor.get_skeleton()
+	var player := actor.animation_player
+	var r := sk.find_bone("hand_r")
+	var l := sk.find_bone("hand_l")
+	var poses := preload("res://src/actors/human_two_hand_pose.gd")
+	expect(poses.SUPPORT.size() == 38, "every two-handed melee weapon has a path")
+	for item: int in poses.SUPPORT:
+		actor.apply_equipment_visuals({0: item, 5: 245})
+		var prop := actor._equipment_nodes[0][0].get_child(0) as Node3D
+		var gap: float = poses.SUPPORT[item][0].gap
+		for action: StringName in [&"idle", &"walk", &"run", &"combat_idle", &"attack_primary",
+				&"attack_secondary", &"attack_flurry", &"attack_flurry_secondary"]:
+			actor.play_action(action, true)
+			player.advance(0.0)
+			for n: int in 20:
+				player.seek(player.current_animation_length * n / 20.0, true)
+				_apply(actor, 1.0)
+				var right := sk.get_bone_global_pose(r)
+				var left := sk.get_bone_global_pose(l)
+				var grip := right * Vector3(-.032, .081, 0.0)
+				var haft := right * prop.transform
+				var along := haft.basis.y.normalized()
+				expect((grip - haft.origin).cross(along).length() < .0001, "right palm on %d" % item)
+				expect((left * Vector3(.032, .081, 0.0)).distance_to(grip - gap * along) < .0002,
+					"rear grip on %d in %s frame %d" % [item, action, n])
+				expect(left.basis.z.normalized().dot(along) > .9999, "rear fingers wrap across the shaft")
+	# Interrupt a swing and then change the armor while moving. The support
+	# point should follow the same side of the pommel at every frame rate.
+	for item: int in [134, 148, 179, 192]:
+		var gap: float = poses.SUPPORT[item][0].gap
+		for hz: int in [30, 60, 120]:
+			actor.apply_equipment_visuals({0: item})
+			actor.play_action(&"idle", true)
+			player.advance(0.0)
+			_apply(actor, 1.0)
+			actor.play_action(&"attack_primary", true)
+			# Advance through the incoming blend. One long advance would
+			# leave the shoulders on the first frame of the outgoing clip.
+			for tick: int in roundi(.47 * hz):
+				player.advance(1.0 / hz)
+				_apply(actor, 1.0 / hz)
+			var before := sk.get_bone_global_pose(r).origin
+			for next: StringName in [&"run", &"attack_secondary", &"attack_flurry", &"idle"]:
+				actor.play_action(next)
+				for frame: int in ceili(.22 * hz):
+					if frame == 2 and next == &"run":
+						actor.apply_equipment_visuals({0: item, 2: 5, 5: 195})
+					player.advance(1.0 / hz)
+					_apply(actor, 1.0 / hz)
+					var right := sk.get_bone_global_pose(r)
+					var palm := sk.get_bone_global_pose(l) * Vector3(.032, .081, 0.0)
+					expect(palm.distance_to(right * Vector3(-.032, .081, -gap)) < .0002,
+						"%d retains both grips into %s at %d Hz" % [item, next, hz])
+					var speed := before.distance_to(right.origin) * hz
+					expect(speed < 9.5, "wrist speed %.2f in %s at %d Hz frame %d for %d" % [speed, next, hz, frame, item])
+					before = right.origin
+	actor.apply_equipment_visuals({0: 134, 1: 106})
+	expect(actor._weapon_carry.get("_two_hand") == null, "shield keeps the left hand")
+	actor.apply_equipment_visuals({0: 134, 1: 160})
+	expect(actor._weapon_carry.get("_two_hand") == null, "offhand blade keeps the left hand")
 
 func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 	actor.apply_equipment_visuals({0: visual})
