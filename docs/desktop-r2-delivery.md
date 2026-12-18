@@ -669,9 +669,10 @@ as a path, and never print, copy or commit it.
      pointer and its verified manifest. Use `none` when no pointer exists yet.
      Packages whose files are unchanged are reused without re-zipping, once their
      parts answer a HEAD on R2.
-   - **Map updates.** Shared map models use 64 groups. Each chunk's mesh,
-     collision and coverage files stay together in one of 16 groups per map.
-     Shared continent images and underground assets have their own groups.
+   - **Map updates.** Shared map models use 64 groups. All continent-v2
+     territories share 16 chunk groups. Each chunk's mesh, collision and
+     coverage files stay together in one group. Shared continent images and
+     underground assets have their own groups.
      Map and world records travel separately from other game data, with the
      prepared-world descriptor on its own. Native world scenes under 1 MiB
      use up to 96 groups per variant. Larger scenes use up to 32 more. Shared
