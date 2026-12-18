@@ -16,8 +16,9 @@ const MAP_MARKER_LAYER := 4
 const STORY_ID := 560
 const RUMOUR_ID := 561
 const TRAINING_ID := 536
-## Signed Ashore, Watchpost, Nash, field dispatch, tracked story and rumour.
-const QUEST_PINS := [534, 535, TRAINING_ID, 537, STORY_ID, RUMOUR_ID]
+const VISIT_ID := 539
+## Signed Ashore, Watchpost, Nash, field dispatch, local job, story and rumour.
+const QUEST_PINS := [534, 535, TRAINING_ID, 537, VISIT_ID, STORY_ID, RUMOUR_ID]
 const RUMOUR_SYMBOL := "✦"
 const RUMOUR_COLOUR := Color("83efe0")
 const MARKER_COLOUR := Color(0.98, 0.78, 0.22)
@@ -42,6 +43,14 @@ static func training_marked(state: Node) -> bool:
 	var pin: Dictionary = state.map_markers.get(TRAINING_ID, {})
 	return not pin.is_empty() and not str(state.current_map).is_empty() \
 		and str(pin.get("map_id", "")) == EloriaProtocol.map_id_from_reference(state.current_map)
+
+
+static func visit_label(state: Node) -> String:
+	var pin: Dictionary = state.map_markers.get(VISIT_ID, {})
+	if not pin.is_empty() and not str(state.current_map).is_empty() \
+			and pin.get("map_id") == EloriaProtocol.map_id_from_reference(state.current_map):
+		return str(pin.get("label", ""))
+	return ""
 
 
 func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true) -> void:

@@ -75,6 +75,19 @@ func run() -> void:
 			var label: Label = main._active_floating_labels.back()
 			expect(label.position.y + label.size.y < main.actor_resource_overlay.position.y,
 				body + " " + kind + " appears above the lowered banner")
+		for i in 4:
+			main._spawn_floating_feedback({"kind":"experience", "skill":"engineering", "amount":32})
+		for lv in [2, 3]:
+			for skill: String in ["engineering", "overall"]:
+				main._spawn_floating_feedback({"kind":"level", "skill":skill, "level":lv})
+		var boxes: Array[Rect2] = []
+		for gain: Label in main._active_floating_labels:
+			if not gain.visible:
+				continue
+			expect(not gain.text.begins_with("Level 2 "), "the most recent level wins in a batch")
+			for box: Rect2 in boxes:
+				expect(not box.intersects(gain.get_rect()), "XP and simultaneous levels stay clear of each other")
+			boxes.append(gain.get_rect())
 		main._update_local_actor_follow()
 		expect(main.gameplay_camera.global_position.is_equal_approx(standing_camera + Vector3.UP * offset),
 			body + " camera lowers by the same amount")

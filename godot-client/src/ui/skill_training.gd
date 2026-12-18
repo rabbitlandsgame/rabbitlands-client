@@ -6,8 +6,10 @@ signal selection_changed
 signal watch_requested(skill: String)
 signal story_requested(skill: String)
 signal job_requested(skill: String)
+signal visit_requested(skill: String, clear: bool)
 signal practice_requested(skill: String, recipe: int)
 
+const Projects := preload("res://src/ui/skill_projects.gd")
 const XPTable := preload("res://src/state/experience_curve.gd")
 const SkillProgress := preload("res://src/ui/hud_skill_progress.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
@@ -28,6 +30,12 @@ var _title: Label
 var _reward: Label
 var _objective: Label
 var _job: Button
+var _visit: Button
+var _marked := false
+var _projects: Projects
+var _chance: Label
+var _ready_in_pack: Callable
+var _item_icon: Callable
 var _tip: Label
 var _project: Label
 var _materials: Label
@@ -36,7 +44,10 @@ var _story: Button
 var _recipe := -1
 var _method := ""
 
-func configure(book: ManufacturingCatalog, grouped: Callable) -> void:
+func configure(book: ManufacturingCatalog, grouped: Callable, ready_in_pack := Callable(),
+		item_icon := Callable()) -> void:
+	_ready_in_pack = ready_in_pack
+	_item_icon = item_icon
 	name = "Training"
 	_book = book
 	_grouped = grouped
@@ -108,11 +119,18 @@ func configure(book: ManufacturingCatalog, grouped: Callable) -> void:
 	var identity := _column(row, 2)
 	_kind = _label(identity, "Status", "stats_heading", 13)
 	_title = _label(identity, "Title", "quest_active", 18)
+	var actions := HBoxContainer.new()
+	card.add_child(actions)
+	_visit = Button.new()
+	_visit.name = "Visit"
+	_visit.pressed.connect(func() -> void: visit_requested.emit(selected, _marked))
+	_visit.hide()
+	actions.add_child(_visit)
 	_job = Button.new()
 	_job.name = "Job"
 	_job.size_flags_vertical = SIZE_SHRINK_CENTER
 	_job.pressed.connect(func() -> void: job_requested.emit(selected))
-	row.add_child(_job)
+	actions.add_child(_job)
 	_reward = _label(card, "Reward", "stats_spend", 15)
 	_objective = _label(card, "Objective", "party_text", 15)
 
@@ -131,7 +149,11 @@ func configure(book: ManufacturingCatalog, grouped: Callable) -> void:
 	_practice.name = "Open"
 	_practice.pressed.connect(func() -> void: practice_requested.emit(selected, _recipe))
 	practice.add_child(_practice)
+	_projects = Projects.new()
+	_projects.selected.connect(func() -> void: selection_changed.emit())
+	content.add_child(_projects)
 	_project = _label(content, "Recipe", "stats_pending", 15)
+	_chance = _label(content, "Chance", "party_text", 14)
 	_materials = _label(content, "Materials", "party_muted", 14)
 	_tip = _label(content, "Tip", "party_text", 15)
 
@@ -171,7 +193,7 @@ static func _level(key: String, stats: Dictionary) -> int:
 	return int(stats.get(key + "_base", stats.get(key, 0)))
 
 func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, guide: Dictionary,
-		can_browse := false) -> void:
+		can_browse := false, visit_label := "") -> void:
 	_story.visible = can_browse
 	_story.tooltip_text = "Look for an open island story offering %s XP." % selected.capitalize()
 	for key: String in _buttons:
@@ -195,11 +217,22 @@ func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, 
 		"%s XP to level %d    ·    %s / %s XP" % [_grouped.call(left), level + 1,
 			_grouped.call(earned), _grouped.call(target)])
 	var row: Dictionary = page.skills[selected]
+	var finished := {}
+	for job: Dictionary in page.get("finished", {}).values():
+		if selected in job.skills:
+			finished = job
+			break
+	_visit.visible = row.has("contact")
+	if _visit.visible:
+		_marked = visit_label.contains(str(row.contact))
+		_visit.text = "Clear route" if _marked else "Find " + str(row.contact)
+		_visit.tooltip_text = ("Remove the route to this job" if _marked else
+			"Mark the route to %s. You can hear the offer before deciding." % row.contact)
 	if page.mode == "opening":
 		_show_opening(page.opening, guide)
 	else:
-		_show_job(row, str(page.mode), level, earned)
-	_show_practice(row, left)
+		_show_job(row, str(page.mode), level, earned, finished)
+	_show_practice(row, left, level, page.mode == "open", not finished.is_empty())
 
 func _show_opening(opening: Dictionary, guide: Dictionary) -> void:
 	_kind.text = "GETTING STARTED"
@@ -221,13 +254,17 @@ func _show_opening(opening: Dictionary, guide: Dictionary) -> void:
 		_:
 			_objective.text = "Take the field kit from Nash by the beacon and make a Bandage for Ilyon. Then choose a job in any skill."
 
-func _show_job(row: Dictionary, mode: String, level: int, earned: int) -> void:
+func _show_job(row: Dictionary, mode: String, level: int, earned: int, finished: Dictionary) -> void:
 	_job.visible = row.has("id")
 	_reward.visible = row.has("id") and int(row.xp) > 0
 	_objective.visible = true
 	if not _job.visible:
 		_kind.text = "LANDFALL"
-		if mode == "away":
+		if not finished.is_empty():
+			_kind.text = "COMPLETED IN LANDFALL"
+			_title.text = finished.title
+			_objective.text = finished.memory
+		elif mode == "away":
 			_title.text = "Jobs at the beacon"
 			_objective.text = "Return to Nash in Landfall when you are ready to take on a dispatch."
 		else:
@@ -235,7 +272,7 @@ func _show_job(row: Dictionary, mode: String, level: int, earned: int) -> void:
 			_objective.text = "Try the practice below or pick another skill to see Nash's other jobs."
 		return
 	var active: bool = row.active
-	_kind.text = ("SIDE JOB" if row.side else "DISPATCH") + ("   ·   IN PROGRESS" if active else "   ·   NASH")
+	_kind.text = ("SIDE JOB" if row.side else "DISPATCH") + ("   ·   IN PROGRESS" if active else "   ·   LANDFALL")
 	_title.text = row.title
 	_job.text = "Track job" if active else "Ask Nash"
 	_job.tooltip_text = ("Show this job in the guide and on the map" if active
@@ -264,13 +301,22 @@ static func recipe_for(book: ManufacturingCatalog, skill: String, output: String
 			best = index
 	return best
 
-func _show_practice(row: Dictionary, left: int) -> void:
+func _show_practice(row: Dictionary, left: int, level: int, open: bool, finished: bool) -> void:
 	_tip.text = row.tip
 	var method := selected + "/" + str(row.project)
-	if _method != method:
+	_projects.hide()
+	if open and (finished or row.has("id")) and not row.get("active", false) and not str(row.project).is_empty():
+		var pick := _projects.refresh(selected, _book, level, str(row.project), finished,
+			recipe_for, _ready_in_pack, _item_icon)
+		if pick >= 0 and _projects.visible:
+			_recipe = pick
+			_method = ""
+			_tip.text = _projects.purpose(selected, pick)
+	if not _projects.visible and _method != method:
 		_method = method
 		_recipe = recipe_for(_book, selected, row.project)
 	_project.visible = _recipe >= 0
+	_chance.visible = _recipe >= 0
 	_materials.visible = _recipe >= 0
 	_practice.visible = _recipe >= 0 or selected in ["magic", "summoning"]
 	match selected:
@@ -280,6 +326,9 @@ func _show_practice(row: Dictionary, left: int) -> void:
 	if _recipe < 0:
 		return
 	var recipe := _book.recipe(_recipe)
+	_chance.text = ManufacturingCatalog.chances(recipe, level)
+	if _ready_in_pack.is_valid() and selected != "summoning":
+		_chance.text += "   ·   " + ("Ready to make" if _ready_in_pack.call(_recipe) else "Check supplies")
 	var xp := int(recipe.experience)
 	_project.text = "%s   ·   %d base XP" % [recipe.output, xp]
 	if xp > 0 and left > 0:

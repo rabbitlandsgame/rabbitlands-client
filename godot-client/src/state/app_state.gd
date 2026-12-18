@@ -2365,6 +2365,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				"output": str(event.get("output", "")),
 				"interrupted": bool(event.get("interrupted", false)),
 				"rare": bool(event.get("rare", false)),
+				"spoiled": str(event.get("spoiled", "")),
 			}
 			state_changed.emit(&"mix_state")
 		"counter_layout":

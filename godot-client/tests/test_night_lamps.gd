@@ -92,6 +92,36 @@ func _run() -> void:
 	_expect(energies.size() == 3 and energies[0] > energies[2],
 		"the farthest light is faded towards the edge of its reach: %s" % [energies])
 
+	# Reuse the actual streamed cell and identical models: only the named
+	# pair goes dark and only the post at the bend gets the clear lens.
+	near.get_parent().name = "Authored_landfall_bramble_turn_lantern_post_1_44"
+	cell.get_child(1).name = "Authored_sw_isle_kit_lantern_post_1_wg_top_a"
+	cell.get_child(2).name = "Authored_sw_isle_kit_lantern_post_1_wg_top_b"
+	stream.cell_ready.emit("01_02", cell)
+	halos = cell.get_node("LampHalos") as MultiMeshInstance3D
+	lamps.apply_watch_work({"skills":{"manufacturing":{"id":"T05", "active":true}}})
+	_tick(lamps, focus, 0.0)
+	_expect(lamps.lit_count() == 1 and is_equal_approx(nearest_light.light_energy, 2.5),
+		"the spare torches have not arrived yet")
+	lamps.apply_watch_work({"finished":{"T05":{}}})
+	_tick(lamps, focus, 0.0)
+	_expect(lamps.lit_count() == 3 and is_equal_approx(nearest_light.light_energy, 2.5),
+		"the two lamps burn without replacing the signal")
+	_tick(lamps, focus, 180.0)
+	_expect(halos.visible and lamps.lit_count() == 0, "a tended flame needs no extra point light by day")
+	lamps.update(focus, 0.0, 0.0, false)
+	_expect(not halos.visible, "inactive maps do not keep the daylight glow")
+	lamps.apply_watch_work({"finished":{"T05":{}, "T07":{}}})
+	stream.cell_retiring.emit("01_02", cell)
+	stream.cell_ready.emit("01_02", cell)
+	_tick(lamps, focus, 0.0)
+	_expect(lamps.lit_count() == 3 and is_equal_approx(nearest_light.light_energy, NightLamps.SIGNAL.energy),
+		"both deliveries survive a stream out and back")
+	lamps.apply_watch_work({})
+	_tick(lamps, focus, 0.0)
+	_expect(lamps.lit_count() == 3 and is_equal_approx(nearest_light.light_energy, 2.5),
+		"another character gets the original lights")
+
 	# The budget is the graphics quality's.
 	for index: int in 20:
 		_place(cell, "kit-lantern-post-1%d" % (index + 4), Vector3(4.0 + index, 10.0, 2.0), 0.0)

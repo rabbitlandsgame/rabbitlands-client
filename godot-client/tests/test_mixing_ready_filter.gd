@@ -35,6 +35,14 @@ func listed(recipe_index: int) -> bool:
 			return true
 	return false
 
+func check_readiness(index: int, can_mix: bool, label: String) -> void:
+	expect(listed(index), "still shows a stocked recipe " + label)
+	main.selected_manufacturing_recipe = index
+	main._sync_manufacturing_detail()
+	expect(main.manufacturing_mix_one.disabled != can_mix, "Mix button " + label)
+	if main.manufacturing_catalog.recipe(index).skill != "summoning":
+		expect(main._practice_in_pack(index) == can_mix, "Training recommendation " + label)
+
 func run() -> void:
 	app_state = root.get_node("AppState")
 	main = load("res://src/app/main.tscn").instantiate()
@@ -59,11 +67,12 @@ func run() -> void:
 		quit(failures)
 		return
 	stock(catalog.recipe(medicine))
+	await process_frame
 	main.call("_on_manufacturing_button_pressed")
 	var ready: CheckButton = main.get("manufacturing_ready_only")
 	var list: ItemList = main.get("manufacturing_list")
 	expect(ready.button_pressed and listed(medicine) and list.item_count < catalog.count(),
-		"mixing defaults to ready recipes, including the carried Bandage supplies")
+		"mixing defaults to recipes with ingredients, including the carried Bandage supplies")
 	ready.button_pressed = false
 	expect(list.item_count == catalog.output_count(), "turning off the option shows every output")
 	ready.button_pressed = true
@@ -73,56 +82,81 @@ func run() -> void:
 	main.call("_sync_manufacturing")
 	expect(list.item_count == 1 and listed(medicine), "readiness combines with skill and search filters")
 	main.call("_on_manufacturing_selected", 0)
+	main._settle_mix_run({"entry":-1, "output":"Bandage"}, 1)
 	app_state.inventory[0].quantity = 1
 	app_state.state_changed.emit(&"inventory")
-	expect(not listed(medicine) and list.item_count == 0, "spending Sage immediately removes the recipe")
+	await process_frame
+	expect(not listed(medicine) and list.item_count == 0, "spending Sage removes the recipe")
 	expect(int(main.get("selected_manufacturing_recipe")) == -1
 		and (main.get("manufacturing_mix_one") as Button).disabled,
 		"a hidden recipe loses selection and cannot be mixed")
+	main.mixing_workspace.sync()
+	expect(main.manufacturing_status.text == "Made 1 Bandage." and "Unknown" not in main.manufacturing_status.tooltip_text,
+		"the result stays visible after the last Sage disappears")
 	expect((main.get("manufacturing_detail") as RichTextLabel).text.contains("No recipes match"),
 		"an empty filtered list explains how to see recipes again")
 	stock(catalog.recipe(medicine))
-	expect(listed(medicine), "replenishing supplies restores the recipe")
+	await process_frame
+	check_readiness(medicine, true, "after replenishing supplies")
 	app_state.inventory.erase(2)
 	app_state.inventory_names.erase(2)
 	app_state.state_changed.emit(&"inventory")
-	expect(not listed(medicine), "missing tools hide an otherwise stocked recipe")
+	await process_frame
+	check_readiness(medicine, false, "without the tool")
 	stock(catalog.recipe(medicine))
+	await process_frame
 	app_state.stats.food = 0
 	app_state.state_changed.emit(&"stats")
-	expect(list.item_count == 0, "no food hides recipes until the player eats")
+	await process_frame
+	check_readiness(medicine, false, "without food")
 	main.set("manufacturing_skill", "")
 	search.text = ""
 	stock(catalog.recipe(researched))
-	expect(listed(researched), "a researched recipe is ready with its supplies")
+	await process_frame
+	check_readiness(researched, true, "after learning the recipe")
 	app_state.known_knowledge.clear()
 	app_state.state_changed.emit(&"knowledge")
-	expect(not listed(researched), "unread research hides its recipe")
+	await process_frame
+	check_readiness(researched, false, "while missing knowledge")
 	stock(catalog.recipe(mana_recipe))
-	expect(listed(mana_recipe), "sufficient mana allows a stocked potion recipe")
+	await process_frame
+	check_readiness(mana_recipe, true, "with enough ether")
 	app_state.stats.ether = 0
 	app_state.state_changed.emit(&"stats")
-	expect(not listed(mana_recipe), "insufficient mana hides a recipe")
+	await process_frame
+	check_readiness(mana_recipe, false, "without ether")
 	stock(catalog.recipe(summon))
-	expect(listed(summon), "a stocked summon with its nexus is ready")
+	await process_frame
+	check_readiness(summon, true, "with the right Nexus")
 	app_state.stats.animal_nexus = 0
 	app_state.state_changed.emit(&"stats")
-	expect(not listed(summon), "insufficient Animal Nexus hides a summon")
+	await process_frame
+	check_readiness(summon, false, "with low Animal Nexus")
 	app_state.stats.animal_nexus = 100
 	app_state.combat_state.active = true
 	app_state.state_changed.emit(&"combat_state")
-	expect(not listed(summon), "combat hides summons that the server would refuse")
+	await process_frame
+	check_readiness(summon, false, "in combat when summoning is forbidden")
 	app_state.combat_state.active = false
 	app_state.state_changed.emit(&"combat_state")
-	expect(listed(summon), "leaving combat restores eligible summons")
+	await process_frame
+	check_readiness(summon, true, "after leaving combat")
 	app_state.mix_state.near_storage = true
 	app_state.state_changed.emit(&"mix_state")
+	await process_frame
 	var source: CheckButton = main.get("manufacturing_source")
 	source.button_pressed = true
-	expect(ready.disabled and not ready.button_pressed and list.item_count == catalog.output_count(),
-		"storage allows browsing recipes without assuming its unseen stock")
+	expect(not ready.disabled and ready.button_pressed and list.item_count == 0,
+		"the storage filter waits for the server before showing available recipes")
+	app_state.mix_state.storage_known = true
+	app_state.mix_state.storage_recipes = [medicine]
+	app_state.state_changed.emit(&"mix_state")
+	await process_frame
+	expect(list.item_count == 1 and listed(medicine) and not listed(summon),
+		"storage filters on the supplied list, independently of the pack")
 	app_state.mix_state.near_storage = false
 	app_state.state_changed.emit(&"mix_state")
+	await process_frame
 	expect(not ready.disabled and ready.button_pressed and not source.button_pressed,
 		"leaving storage restores the player's readiness preference")
 	ready.button_pressed = false
