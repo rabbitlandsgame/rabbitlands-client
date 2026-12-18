@@ -40,14 +40,23 @@ def cold(tmp_path, monkeypatch):
     plan = {"producer_inputs": world.producer_inputs(project), "targets": [
         {"kind": "world", "id": f"land__chunk_{i}", "source": f"res://../eloria-assets/land/{i}.json"}
         for i in range(512)]}
-    monkeypatch.setattr(seed.graphics, "can_run_pair", lambda *args: True)
+    monkeypatch.setattr(seed.graphics, "local_render_workers", lambda *args: 2)
     return project, users, work, tmp_path / "editor", plan, None, "e" * 64
 
 
-@pytest.mark.parametrize("fault", ["", "foreign", "scope", "engine", "overlap", "worker", "policies"])
-def test_disjoint_cold_jobs_and_shared_blob_verification(cold, fault, monkeypatch):
+@pytest.mark.parametrize("workers, fault", [
+    (2, ""), (3, ""), (4, ""), (2, "foreign"), (3, "scope"), (4, "engine"),
+    (2, "overlap"), (3, "worker"), (4, "policies")])
+def test_disjoint_cold_jobs_and_shared_blob_verification(cold, workers, fault, monkeypatch):
     project, users, work, godot, plan, _, engine = cold
-    arrived = Barrier(2, timeout=10)
+    # A small plan uses two jobs even when four could fit.
+    if workers == 2:
+        monkeypatch.setattr(seed.graphics, "local_render_workers", lambda *args: 4)
+    else:
+        monkeypatch.setattr(seed.graphics, "local_render_workers", lambda *args: workers)
+        plan["targets"].extend(dict(row, source=row["source"].replace("land/", "extra/"), id="extra-" + row["id"])
+                               for row in plan["targets"].copy())
+    arrived = Barrier(workers, timeout=10)
     policies = ["a" * 64, "b" * 64, "c" * 64]
     compatibility = world.data_digest([world.POLICY, *policies, "Windows"])
     native = Path("prepared-world") / compatibility / "geometry" / policies[0]
@@ -55,11 +64,12 @@ def test_disjoint_cold_jobs_and_shared_blob_verification(cold, fault, monkeypatc
     roots = {}
 
     def cook(client, editor, *, user_root, plan_path, **kwargs):
-        second = client != project
+        index = int(plan_path.stem.removeprefix("seed-"))
+        assert (client != project) == (index != 0)
         assert editor == godot and kwargs["release_preparation"] and kwargs["resume"]
         subset = world.geometry.read_json(plan_path)["targets"]
-        roots[second] = client, user_root, subset
-        if second:
+        roots[index] = client, user_root, subset
+        if index:
             assert client.parent == project.parent and user_root != users
             assert not (client / "prepared-world/unrelated").exists()
             assert not (client / ".godot/editor").exists()
@@ -67,7 +77,7 @@ def test_disjoint_cold_jobs_and_shared_blob_verification(cold, fault, monkeypatc
             for name in ("project.godot", ".godot/uid_cache.bin", ".prepared-cook-project.json"):
                 assert not (client / name).samefile(project / name)
         user = user_root / "Godot/app_userdata/Eloria"
-        entry = (str(int(second)) * 64) + ".json"
+        entry = (str(index) * 64) + ".json"
         put(user / world.NAMESPACES["collision"] / policies[1] / "entries" / entry)
         put(client / native / "entries" / entry)
         put(client / native / "blobs" / (shared + ".res"))
@@ -77,7 +87,7 @@ def test_disjoint_cold_jobs_and_shared_blob_verification(cold, fault, monkeypatc
                 "geometry_root": "res://" + native.as_posix(), "user_data_path": str(user),
                 **dict(zip((k + "_policy" for k in world.NAMESPACES), policies))}
         arrived.wait()
-        if second and fault:
+        if index == workers - 1 and fault:
             if fault == "worker":
                 raise world.geometry.PlanError("failed engine")
             meta.update({"foreign": {"user_data_path": str(users)}, "scope": {"scope_complete": True},
@@ -95,16 +105,18 @@ def test_disjoint_cold_jobs_and_shared_blob_verification(cold, fault, monkeypatc
         assert not (project / native / "entries" / ("1" * 64 + ".json")).exists()
     else:
         result = seed.warm_cache(*cold)
-        assert [r["prepared"] for r in result] == [272, 240]
+        assert [r["prepared"] for r in result] == {2: [272, 240], 3: [352, 336, 336], 4: [288, 256, 240, 240]}[workers]
         assert all(Path(r["report"]).is_file() for r in result)
-        for index in (0, 1):
+        for index in range(workers):
             entry = str(index) * 64 + ".json"
             assert (project / native / "entries" / entry).is_file()
             assert (users / "Godot/app_userdata/Eloria" / world.NAMESPACES["collision"] / policies[1]
                     / "entries" / entry).is_file()
         assert (project / native / "blobs" / (shared + ".res")).read_bytes() == b"payload"
-    for i in (0, 1):
-        assert roots[bool(i)][2] == [row for n, row in enumerate(plan["targets"]) if n // seed.BATCH % 2 == i]
+    assert len({tree for tree, _, _ in roots.values()}) == workers
+    assert len({profile for _, profile, _ in roots.values()}) == workers
+    for i in range(workers):
+        assert roots[i][2] == [row for n, row in enumerate(plan["targets"]) if n // seed.BATCH % workers == i]
     assert not list(project.parent.glob(".rl-world-*"))
     assert (project / "prepared-world/unrelated").read_bytes() == b"payload"
     assert not (users / "complete-world.json").exists()
@@ -116,7 +128,7 @@ def test_seed_only_on_fresh_eligible_builds(cold, skip, monkeypatch):
     if skip == "earlier":
         put(users / "native/data")
     elif skip == "low-memory":
-        monkeypatch.setattr(seed.graphics, "can_run_pair", lambda *args: False)
+        monkeypatch.setattr(seed.graphics, "local_render_workers", lambda *args: 1)
     elif skip == "small":
         plan["targets"] = plan["targets"][:99]
     elif skip == "checkout":
@@ -130,6 +142,27 @@ def test_seed_only_on_fresh_eligible_builds(cold, skip, monkeypatch):
     monkeypatch.setattr(seed.geometry, "build", lambda *a, **k: pytest.fail("started a partial cook"))
     assert seed.warm_cache(*cold) is None
     assert not list(project.parent.glob(".rl-world-*")) and not list(work.iterdir())
+
+
+def test_last_clone_failure_keeps_single_process_fallback_available(cold, monkeypatch):
+    project, users, work, _, plan, *_ = cold
+    plan["targets"].extend(dict(row, source=row["source"] + ".extra") for row in plan["targets"].copy())
+    monkeypatch.setattr(seed.graphics, "local_render_workers", lambda *_: 4)
+    clone, copies = seed._clone, []
+
+    def fail_last(source, other):
+        assert source == project and not list(work.iterdir())
+        copies.append(other)
+        if len(copies) == 3:
+            raise OSError("no more links")
+        clone(source, other)
+
+    monkeypatch.setattr(seed, "_clone", fail_last)
+    monkeypatch.setattr(seed.geometry, "build", lambda *a, **k: pytest.fail("started a partial cook"))
+    assert seed.warm_cache(*cold) is None
+    assert len(copies) == 3 and not any(tree.exists() for tree in copies)
+    assert not list(work.iterdir()) and not list(users.iterdir())
+    assert (project / "prepared-world/unrelated").read_bytes() == b"payload"
 
 
 @pytest.mark.parametrize("bad", ["wrong", "conflicting", "foreign", "entry", "directory"])

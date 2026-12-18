@@ -1,11 +1,12 @@
-"""Seed a fresh Windows world cache using two isolated, partial Godot jobs.
+"""Seed a fresh Windows world cache using isolated, partial Godot jobs.
 
-Neither partial job can declare the world complete. The caller always runs
+No partial job can declare the world complete. The caller always runs
 the normal full-scope engine job, catalog checks, install and export checks.
 """
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import shutil
@@ -19,12 +20,12 @@ from release_world_preparation import (BUILD_OWNER, DESCRIPTOR, HASH, NAMESPACES
 
 
 # Keep adjacent chunks together for shared models, but distribute the larger
-# islands between both processes. Small builds do not amortize a second start.
+# islands between workers. Small builds do not amortize another start.
 BATCH = 48
 
 
 def _clone(project, other):
-    # Run the second project beside the first so both see the same read-only
+    # Run sibling projects so they all see the same read-only
     # ../eloria-assets. Never share the cook outputs, user profile or editor
     # state. Only link immutable inputs, including the runtime import overlay.
     def exclude(directory, names):
@@ -113,40 +114,55 @@ def warm_cache(project, users, work, godot, plan, run_engine, engine_sha):
     targets = plan["targets"]
     if (len(targets) < 512 or not (project.parent / ".git").is_file()
             or "res://tools/release_world_parallel.py" not in plan.get("producer_inputs", {})
-            or any(p.name not in {"world-cache-owner.json", ".release-preparation.lock"} for p in users.iterdir())
-            or not graphics.can_run_pair(project, users, work)):
+            or any(p.name not in {"world-cache-owner.json", ".release-preparation.lock"} for p in users.iterdir())):
+        return None
+    workers = min(graphics.local_render_workers(project, users, work), len(targets) // 256)
+    if workers < 2:
         return None
 
-    halves = [[], []]
+    groups = [[] for _ in range(workers)]
     for index, row in enumerate(targets):
-        halves[(index // BATCH) % 2].append(row)
+        groups[(index // BATCH) % workers].append(row)
     require(len({target_key(row) for row in targets}) == len(targets), "Duplicate world seed target")
-    with tempfile.TemporaryDirectory(dir=project.parent, prefix=".rl-world-") as scratch:
-        other = Path(scratch)
-        try:
-            _clone(project, other)
-        except OSError:
-            # No process has started or changed the primary cache. A volume
-            # without hard links can still use the ordinary verified build.
-            return None
-        require(producer_inputs(other) == plan["producer_inputs"], "World seed producer changed")
-        secondary = work / "secondary"
-        secondary.mkdir()
-        hydrate_native(other, secondary)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            jobs = [pool.submit(_seed, tree, profile, godot, work / f"seed-{i}.json", halves[i], run_engine, engine_sha)
-                    for i, (tree, profile) in enumerate(((project, users), (other, secondary)))]
-            (left, primary_user, first), (right, secondary_user, second) = [job.result() for job in jobs]
+    with ExitStack() as cleanup:
+        trees = [project]
+        # Finish every clone before starting a writer. A filesystem without
+        # hard links can still take the original verified single-process path.
+        for _ in range(1, workers):
+            other = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir=project.parent, prefix=".rl-world-")))
+            try:
+                _clone(project, other)
+            except OSError:
+                return None
+            require(producer_inputs(other) == plan["producer_inputs"], "World seed producer changed")
+            trees.append(other)
 
+        profiles = [users]
+        for i, tree in enumerate(trees[1:], 1):
+            profile = work / f"secondary-{i}"
+            profile.mkdir()
+            hydrate_native(tree, profile)
+            profiles.append(profile)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            jobs = [pool.submit(_seed, tree, profiles[i], godot, work / f"seed-{i}.json",
+                                groups[i], run_engine, engine_sha) for i, tree in enumerate(trees)]
+            results = [job.result() for job in jobs]
+
+        primary, primary_user, _ = results[0]
         local = {"target_keys", "collision_target_keys", "paving_target_keys", "user_data_path"}
-        require({k: v for k, v in left.items() if k not in local} == {k: v for k, v in right.items() if k not in local},
+
+        def shared(meta):
+            return {k: v for k, v in meta.items() if k not in local}
+
+        require(all(shared(meta) == shared(primary) for meta, _, _ in results[1:]),
                 "World seed policies or engine observations differ")
-        policies = [left.get(kind + "_policy") for kind in NAMESPACES]
+        policies = [primary.get(kind + "_policy") for kind in NAMESPACES]
         require(all(isinstance(key, str) and HASH.fullmatch(key) for key in policies), "Invalid world seed policies")
         compatibility = data_digest([POLICY, *policies, "Windows"])
-        native = Path("prepared-world") / compatibility / "geometry" / left["geometry_policy"]
-        require(left.get("geometry_root") == "res://" + native.as_posix(), "Unexpected world seed geometry root")
-        _merge(other, project, native)
-        for kind in ("collision", "paving"):
-            _merge(secondary_user, primary_user, Path(NAMESPACES[kind]) / left[kind + "_policy"])
-    return [first, second]
+        native = Path("prepared-world") / compatibility / "geometry" / primary["geometry_policy"]
+        require(primary.get("geometry_root") == "res://" + native.as_posix(), "Unexpected world seed geometry root")
+        for tree, (_, user, _) in zip(trees[1:], results[1:]):
+            _merge(tree, project, native)
+            for kind in ("collision", "paving"):
+                _merge(user, primary_user, Path(NAMESPACES[kind]) / primary[kind + "_policy"])
+    return [detail for _, _, detail in results]

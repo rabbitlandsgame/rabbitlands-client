@@ -51,13 +51,11 @@ def local_render_workers(*paths: Path) -> int:
         space = min(shutil.disk_usage(path).free for path in paths)
     except (ImportError, OSError, NotImplementedError):
         return 1
+    if cpus >= 16 and memory >= 12 * 1024**3 and space >= 6 * 1024**3:
+        return 4
     if cpus >= 12 and memory >= 10 * 1024**3 and space >= 4 * 1024**3:
         return 3
     return 2 if memory >= 8 * 1024**3 and space >= 4 * 1024**3 else 1
-
-
-def can_run_pair(*paths: Path) -> bool:
-    return local_render_workers(*paths) >= 2
 
 
 def _linux_packages(required=LINUX_PACKAGES):

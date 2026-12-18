@@ -251,14 +251,15 @@ children in later scenes and changing otherwise identical download hashes.
 The body paths, triangle data and collision layers are unchanged.
 
 On a cold local Windows build, the packager can seed a new cache with two
-isolated Godot jobs. They take alternating groups of 48 targets, each with a
-separate project and profile. Only a fresh explicit cache, a disposable
-worktree, sufficient free memory and disk space, and at least 512 targets
-qualify. The packager checks both partial reports, compares policies and
-hashes the shared blobs before merging the entries. A separate full-scope
-engine pass must then confirm every target without rebuilding any geometry,
-collision or paving. Neither partial report can be installed. The final
-receipt records both jobs under `parallel_preparation`. Use
+to four isolated Godot jobs. Each job gets a separate project and profile.
+The packager distributes groups of 48 consecutive targets in turn. Only a
+fresh explicit cache and a disposable worktree qualify. The worker count
+depends on available CPU, memory and disk space, with at least 256 targets
+per worker on average. The packager checks every partial report, compares
+policies and hashes the shared blobs before merging the entries. A separate
+full-scope engine pass must confirm every target without rebuilding any
+geometry, collision or paving. Only the complete output can be installed.
+The receipt records all jobs under `parallel_preparation`. Use
 `--serial-preparation` to run one Godot process at a time.
 
 Local builds with an explicit `--world-preparation-cache` keep a completion

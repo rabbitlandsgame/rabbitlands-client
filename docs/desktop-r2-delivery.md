@@ -693,12 +693,15 @@ as a path, and never print, copy or commit it.
      changed entries go through normal preparation. The graphics preflight,
      installation checks and final export check still run. Point to a fresh
      folder to force a cold cook.
-   - A fresh Windows world cache can use two Godot processes for large builds.
+   - A fresh Windows world cache can use up to four Godot processes.
      This requires the explicit cache option, a disposable build worktree and
-     the same capacity checks as the native tests, including free space on the
-     project, work and cache volumes. The packager runs a third, full check
-     before installation. Use `--serial-preparation` to use one process at
-     a time. A partial or warm cache already uses the usual resume path.
+     at least 256 targets per process on average. The first three use the
+     same capacity checks as the native tests. Four require at least 16
+     logical processors, 12 GiB of available memory and 6 GiB free on each
+     project, work and cache volume. After merging the outputs, the packager
+     runs a full check before installation. Use `--serial-preparation` to
+     run one process at a time. A partial or warm cache uses the usual
+     resume path.
    - `--no-client-updates` builds no updater and signs nothing, so no key is
      needed.
 2. **Build the Linux stage** the same way, with `--platform linux`, in the native
