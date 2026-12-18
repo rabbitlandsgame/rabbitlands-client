@@ -1,6 +1,8 @@
 """Fail-closed desktop optimization assembly before release signing/upload."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import json
 import hashlib
 import os
@@ -116,7 +118,7 @@ def stop_owned(child):
 
 class FullOptimizationBuild:
     def __init__(self, project, stage, godot, platform, commit, work_root, native_cache,
-                 check_budget=None, *, software_gpu_index=None, native_bootstrap=None):
+                 check_budget=None, *, software_gpu_index=None, native_bootstrap=None, parallel_checks=False):
         self.project, self.stage, self.godot = map(lambda value: Path(value).resolve(), (project, stage, godot))
         self.platform, self.commit = platform, commit
         self.root, self.cache = Path(work_root).resolve(), Path(native_cache).resolve()
@@ -130,6 +132,7 @@ class FullOptimizationBuild:
                         "default_profile": "legacy", "opt_in_profile": "human-testing",
                         "native_checks": [], "prepared_checks": []}
         self.budget_callback = check_budget
+        self.parallel_checks = parallel_checks and platform == "windows" and check_budget is None
         self.native_bootstrap = native_bootstrap
         self.graphics = graphics.prepare_graphics(platform, self.godot.parent, self.godot.parent,
                                                   self.check_budget, gpu_index=software_gpu_index)
@@ -211,9 +214,13 @@ class FullOptimizationBuild:
             ("spell", "test_rust_spell_flights.gd", ["--expect-native", "--optimization-profile=legacy"])]
         checks += [("upper-" + mount, "test_rust_mounted_upper.gd", ["--mount=" + mount, "--optimization-profile=legacy"])
                    for mount in ("moor_pony", "golden_plains_horse", "crystalback_tortoise", "rabbit", "jadefeather_raptor")]
-        for name, script, user_args in checks:
+        parallel = self.parallel_checks and graphics.can_run_pair(self.root)
+        position = ["--position", "-20000,-20000"] if parallel else []
+
+        def one(check):
+            name, script, user_args = check
             log = self.root / "native-checks" / (name + ".log")
-            text = self.run_engine([self.godot, "--path", self.project, "--script", "res://tests/" + script,
+            text = self.run_engine([self.godot, *position, "--path", self.project, "--script", "res://tests/" + script,
                                     "--", *user_args], self.user_environment(name), log, 300)
             require("SKIP" not in text, "native release qualification skipped actual work: " + name)
             markers = {"profile": "optimization profile: PASS", "remote": "remote presentation tests: PASS",
@@ -224,9 +231,15 @@ class FullOptimizationBuild:
                         "native mounted check omitted positive completion: " + name)
             else:
                 require(markers[name] in text, "native check omitted positive completion: " + name)
-            self.receipt["native_checks"].append({"name": name, "log": str(log), "exit": 0,
-                "script_sha256": native.sha256(self.project / "tests" / script)})
-            self.save()
+            return {"name": name, "log": str(log), "exit": 0,
+                    "script_sha256": native.sha256(self.project / "tests" / script)}
+
+        # The owning thread writes receipts in the same order in both modes.
+        # Join any in-flight checks before returning an error to the packager.
+        with (ThreadPoolExecutor(max_workers=2) if parallel else nullcontext()) as pool:
+            for result in (pool.map(one, checks) if pool else map(one, checks)):
+                self.receipt["native_checks"].append(result)
+                self.save()
 
     def prepare_content(self):
         def cook(invocation):

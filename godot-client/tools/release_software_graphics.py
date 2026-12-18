@@ -40,6 +40,18 @@ def host_platform():
     return {"win32": "windows", "linux": "linux"}.get(sys.platform, "unsupported")
 
 
+def can_run_pair(*paths: Path) -> bool:
+    """Leave local builds serial when a second software renderer may not fit."""
+    if host_platform() != "windows" or (getattr(os, "process_cpu_count", os.cpu_count)() or 1) < 8:
+        return False
+    try:
+        import psutil  # Optional on local builders. Unknown capacity keeps the serial path.
+        return (psutil.virtual_memory().available >= 8 * 1024**3
+                and all(shutil.disk_usage(path).free >= 4 * 1024**3 for path in paths))
+    except (ImportError, OSError, NotImplementedError):
+        return False
+
+
 def _linux_packages(required=LINUX_PACKAGES):
     result = subprocess.run(
         ["dpkg-query", "-W", "-f=${binary:Package}\t${Version}\t${db:Status-Status}\n", *required],

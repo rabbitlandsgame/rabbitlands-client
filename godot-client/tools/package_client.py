@@ -5815,6 +5815,8 @@ def _main(argv=None, storage=None) -> int:
     parser.add_argument("--world-preparation-cache", type=Path,
                         help="persistent per-engine/producer world cache. Local builds also reconstruct and "
                              "verify the last complete catalog before starting another cook")
+    parser.add_argument("--serial-preparation", action="store_true",
+                        help="use one Godot process at a time for native checks and cold world preparation")
     parser.add_argument("--software-gpu-index", type=int,
                         help="optional Windows WARP index; default identifies system WARP by DXGI identity")
     parser.add_argument("--installer", action="store_true", help="also build an Inno Setup installer")
@@ -5921,7 +5923,8 @@ def _main(argv=None, storage=None) -> int:
                 options.platform, sha, logs / "optimizations",
                 options.native_runtime_cache or options.out.resolve() / ".build/native-runtime-cache",
                 storage.check if storage else None, software_gpu_index=options.software_gpu_index,
-                native_bootstrap=getattr(storage, "native_bootstrap", None))
+                native_bootstrap=getattr(storage, "native_bootstrap", None),
+                parallel_checks=not options.serial_preparation)
             options.client_runtime = optimization.prepare_native()
         if options.benchmark_profile:
             benchmark_package.prepare_export(project)

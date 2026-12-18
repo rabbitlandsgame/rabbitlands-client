@@ -419,6 +419,67 @@ def test_native_zero_exit_without_completion_never_proves_checks(context, monkey
     assert not build.receipt["native_checks"]
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_local_native_jobs_have_independent_evidence_and_join_on_failure(context, monkeypatch, fail):
+    from threading import Event, current_thread
+    build, _, _ = context
+    build.budget_callback = None
+    build.parallel_checks = True
+    monkeypatch.setattr(full.graphics, "can_run_pair", lambda *_: True)
+    primary, started, finished = current_thread(), Event(), Event()
+    profiles = {}
+    writer = build.save
+
+    def save():
+        assert current_thread() is primary
+        writer()
+
+    def run(argv, environment, log, timeout):
+        assert timeout == 300 and current_thread() is not primary
+        assert log.parent == build.root / "native-checks"
+        profile = build.root / "users" / log.stem
+        assert set(environment.values()) == {str(profile)} and profile.is_dir()
+        profiles[log.stem] = profile
+        if log.stem == "profile":
+            assert started.wait(10)
+            if fail:
+                return "SKIP"
+        if log.stem == "remote":
+            started.set()
+            finished.set()
+        return native_completion(argv)
+
+    monkeypatch.setattr(build, "run_engine", run)
+    monkeypatch.setattr(build, "save", save)
+    if fail:
+        with pytest.raises(ValueError, match="skipped"):
+            build.check_native()
+        assert finished.is_set() and not build.receipt["native_checks"]
+    else:
+        build.check_native()
+        rows = json.loads((build.root / "full-optimizations.json").read_bytes())["native_checks"]
+        assert [row["name"] for row in rows] == [
+            "profile", "remote", "admission", "spell", "upper-moor_pony", "upper-golden_plains_horse",
+            "upper-crystalback_tortoise", "upper-rabbit", "upper-jadefeather_raptor"]
+        assert len(set(profiles.values())) == 9
+
+
+@pytest.mark.parametrize("platform, cpus, memory, disk, expected", [
+    ("windows", 8, 8, 4, True), ("linux", 8, 16, 8, False), ("windows", 4, 16, 8, False),
+    ("windows", 8, 7, 12, False), ("windows", 16, 24, 3, False), ("windows", 16, None, 8, False),
+])
+def test_renderer_pair_requires_known_spare_capacity(tmp_path, monkeypatch, platform, cpus, memory, disk, expected):
+    from types import SimpleNamespace
+    graphics = full.graphics
+    monkeypatch.setattr(graphics, "host_platform", lambda: platform)
+    monkeypatch.setattr(graphics.os, "process_cpu_count", lambda: cpus, raising=False)
+    monkeypatch.setitem(sys.modules, "psutil", None if memory is None else SimpleNamespace(
+        virtual_memory=lambda: SimpleNamespace(available=memory * 1024**3)))
+    monkeypatch.setattr(graphics.shutil, "disk_usage", lambda p: SimpleNamespace(
+        free=(disk if p == tmp_path else 16) * 1024**3))
+    assert graphics.can_run_pair(tmp_path.parent, tmp_path) is expected
+
+
 def test_mounted_positive_completion_requires_nonzero_work(context, monkeypatch):
     build, _, _ = context
     def run(argv, *args, **kwargs):

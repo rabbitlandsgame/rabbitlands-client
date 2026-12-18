@@ -643,6 +643,12 @@ as a path, and never print, copy or commit it.
      stage maps separately to stay within their disk budgets. Each Windows
      editor import and export uses a private temporary folder under its log
      directory. The editor keeps access to the installed export templates.
+   - Local Windows builds can run two native checks at once. Each has its own
+     Godot profile and log. Both processes finish before cleanup. This requires
+     at least eight logical processors, 8 GiB of available memory and 4 GiB
+     free on the work volume. The optional Python module `psutil` supplies
+     the memory reading. Missing capacity information, `--serial-preparation`
+     and runner disk budgets all keep the checks serial.
    - The first import must settle over at least two passes. After installing
      the prepared resources, the editor scans again. One final scan is enough
      only when its complete, error-free log and every imported filename, size and
