@@ -75,15 +75,26 @@ def test_changed_blob_updates_only_its_buckets_and_drops_obsolete_inventory(tmp_
     before_stage, after_stage = tmp_path / "before", tmp_path / "after"
     prefix, old_blob, entry, catalog = world_tree(before_stage)
     old_group = P.package_id(old_blob)
-    # An independent blob in another fixed bucket represents an unchanged map.
-    for index in range(1000):
-        content = f"unchanged native object {index}".encode()
+    # Model and physics files never share a bucket with a scene or its record,
+    # even when their path hashes happen to land in the same numbered slot.
+    unrelated = {}
+    for kind, extension in (("geometry", "res"), ("collision", "rlc"), ("paving", "res")):
+        content = f"unchanged native {kind}".encode()
         digest = hashlib.sha256(content).hexdigest()
-        survivor = f"{prefix}/collision/{'b' * 64}/blobs/{digest}.rlc"
-        if P.package_id(survivor) != old_group:
-            break
-    put(before_stage, survivor, content)
-    before = {row["id"]: row for row in P.build(before_stage, "https://example.invalid/before")}
+        payload = f"{prefix}/{kind}/{'b' * 64}/blobs/{digest}.{extension}"
+        put(before_stage, payload, content)
+        unrelated[kind] = payload
+        if kind != "geometry":
+            record = f"{prefix}/{kind}/{'b' * 64}/entries/{'d' * 64}.json"
+            put(before_stage, record, json.dumps({"blob": digest}).encode())
+            unrelated[kind + "_record"] = record
+    survivor = unrelated["collision"]
+    assert "-model-blobs-" in P.package_id(unrelated["geometry"])
+    for kind in ("paving", "collision"):
+        assert "-physics-blobs-" in P.package_id(unrelated[kind])
+        assert "-physics-metadata-" in P.package_id(unrelated[kind + "_record"])
+    base = "https://example.invalid/shared"
+    before = {row["id"]: row for row in P.build(before_stage, base, shared=True)}
     shutil.copytree(before_stage, after_stage)
     (after_stage / old_blob).unlink()
     changed = b"changed native mesh bytes"
@@ -92,12 +103,15 @@ def test_changed_blob_updates_only_its_buckets_and_drops_obsolete_inventory(tmp_
     put(after_stage, new_blob, changed)
     put(after_stage, entry, json.dumps({"blob": digest}, sort_keys=True).encode())
     put(after_stage, catalog, json.dumps({"entry": entry, "updated": digest}, sort_keys=True).encode())
-    after = {row["id"]: row for row in P.build(after_stage, "https://example.invalid/after")}
+    after = {row["id"]: row for row in P.build(after_stage, base, shared=True, workers=2,
+                                               previous_packages=before, reuse_package=lambda row: True)}
     allowed = {old_group, P.package_id(new_blob), P.package_id(entry), P.package_id(catalog)}
     changed_groups = {name for name in before.keys() | after.keys()
                       if before.get(name, {}).get("sha256") != after.get(name, {}).get("sha256")}
     assert changed_groups <= allowed
-    assert after[P.package_id(survivor)]["sha256"] == before[P.package_id(survivor)]["sha256"]
+    for path in unrelated.values():
+        group = P.package_id(path)
+        assert group not in allowed and after[group] is before[group]
     files = {item["path"]: item for row in after.values() for item in row["files"]}
     assert old_blob not in files and files[new_blob]["sha256"] == digest
     # The existing updater's matches() hashes each listed path. Its signed

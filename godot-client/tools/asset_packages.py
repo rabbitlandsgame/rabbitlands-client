@@ -18,6 +18,10 @@ import client_release
 from release_storage import PartWriter
 
 PREPARED_WORLD_BLOB_BUCKETS = 128
+PREPARED_SCENE_BUCKETS = 96
+PREPARED_MODEL_BUCKETS = 16
+PREPARED_PHYSICS_BUCKETS = 16
+PHYSICS_METADATA_BUCKETS = 4
 LARGE_SCENE_BYTES = 1024 * 1024
 LARGE_SCENE_BUCKETS = 32
 PREPARED_WORLD_METADATA_BUCKETS = 8
@@ -89,15 +93,24 @@ def package_id(relative: str, *, size: int = 0) -> str:
         prefix = "prepared-world-" + variant
         if len(parts) == 4 and parts[3] == "catalog.json":
             return prefix + "-catalog"
-        # Geometry, collision and paving may each have a policy directory.
-        # Content-addressed payloads stay separate from small entry metadata.
-        # A changed chunk should not force a multi-megabyte whole map to
-        # transfer with it. The size is fixed for each content address.
-        if (size >= LARGE_SCENE_BYTES and len(parts) == 7 and parts[3] == "geometry"
-                and parts[5] == "blobs" and re.fullmatch(r"[0-9a-f]{64}\.scn", parts[6])):
-            group, slots = prefix + "-large-scenes", LARGE_SCENE_BUCKETS
+        # Scenes, shared meshes and physics change independently. Divide the
+        # 128 ordinary payload buckets between them. Only content-addressed
+        # scenes use a size class, which is fixed for each content address.
+        native = len(parts) == 7 and parts[5] == "blobs"
+        physics = parts[3] in ("collision", "paving")
+        if native and parts[3] == "geometry" and re.fullmatch(r"[0-9a-f]{64}\.scn", parts[6]):
+            if size >= LARGE_SCENE_BYTES:
+                group, slots = prefix + "-large-scenes", LARGE_SCENE_BUCKETS
+            else:
+                group, slots = prefix + "-blobs", PREPARED_SCENE_BUCKETS
+        elif native and parts[3] == "geometry" and re.fullmatch(r"[0-9a-f]{64}\.res", parts[6]):
+            group, slots = prefix + "-model-blobs", PREPARED_MODEL_BUCKETS
+        elif native and physics and re.fullmatch(r"[0-9a-f]{64}\.(rlc|res)", parts[6]):
+            group, slots = prefix + "-physics-blobs", PREPARED_PHYSICS_BUCKETS
         elif "blobs" in parts[3:-1]:
             group, slots = prefix + "-blobs", PREPARED_WORLD_BLOB_BUCKETS
+        elif physics and len(parts) == 7 and parts[5] == "entries" and parts[6].endswith(".json"):
+            group, slots = prefix + "-physics-metadata", PHYSICS_METADATA_BUCKETS
         else:
             group, slots = prefix + "-metadata", PREPARED_WORLD_METADATA_BUCKETS
     elif relative == "app/data/maps/prepared-world.json":
