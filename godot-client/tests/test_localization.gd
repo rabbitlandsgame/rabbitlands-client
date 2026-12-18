@@ -81,6 +81,16 @@ func _run() -> void:
 	TranslationServer.set_locale("en_US")
 	_expect(window.tr("ELORIA_SETTINGS_CAPE_EMBLEMS_HINT").contains("Cape colors"),
 		"American English resolves to the shared English table and uses American spelling")
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/world/objects.json")) as Dictionary
+	var book_list := MapObject3D.new()
+	root.add_child(book_list)
+	book_list.configure({"object_id": 59288, "kind": EloriaProtocol.MAP_OBJECT_INTERACTIVE,
+		"label": "Notice"}, CoordinateAdapter.new({}), catalog)
+	var hover := book_list.get_node_or_null("ObjectLabel") as Label3D
+	_expect(hover != null and hover.text == "Ennis's catalog",
+		"Landfall Town uses American spelling on the visible hover label")
+	book_list.free()
 	_expect(window.tr("ELORIA_SETTINGS_TITLE") == "Settings",
 		"tr() resolves a key to its English string: %s"
 			% window.tr("ELORIA_SETTINGS_TITLE"))

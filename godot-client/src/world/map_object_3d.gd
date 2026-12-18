@@ -1179,7 +1179,8 @@ func _build_visual(catalog: Dictionary) -> void:
 	pick_only = bool(authored.get("pickOnly", false)) and not is_harvestable() and not is_portal() \
 		and not entrance and not is_storage()
 	if pick_only:
-		object_label = str(authored.get("label", label))
+		# Keep the certified map text intact and translate its hover label.
+		object_label = tr(str(authored["label"])) if authored.has("label") else label
 		_model_offset = _flat_offset(authored.get("modelOffset"))
 	# A role the region package authors is already standing in the world art:
 	# a secret's door is a `Secret_*` node in the region mesh, on the tile the
