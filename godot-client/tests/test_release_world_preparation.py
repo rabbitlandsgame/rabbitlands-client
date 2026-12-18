@@ -488,6 +488,50 @@ def test_complete_generation_is_portable_and_native_bytes_unchanged(generation, 
     assert (output / "catalog.json").read_bytes() == (another / "catalog.json").read_bytes()
 
 
+@pytest.mark.parametrize("padding", [1, 1 << 20])
+def test_validate_hashes_the_exact_metadata_it_parses(generation, tmp_path, monkeypatch, padding):
+    project, plan, report, *_ = generation
+    output = tmp_path / "generation"
+    catalog = world.collect(project, plan, report, output)
+    relative = catalog["targets"][catalog["target_keys"][0]]["geometry"]
+    path = output / relative
+    data = b"\xef\xbb\xbf" + path.read_bytes() + b" " * padding
+    path.write_bytes(data)
+    row = catalog["files"][relative]
+    row.update(bytes=len(data), sha256=world.digest(path))
+    world.write_json(output / "catalog.json", catalog)
+    opened, original = [], Path.open
+
+    def count_opens(self, *args, **kwargs):
+        if self == path:
+            opened.append(self)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", count_opens)
+    checked = world.validate(project, output / "catalog.json", plan=plan)
+    assert opened == [path]
+    assert checked["bytes"] == sum(f.stat().st_size for f in output.rglob("*") if f.is_file())
+    assert checked["files"] == 6 and checked["source_inputs"] == 1
+    # Another valid JSON encoding of the same length still needs its own digest.
+    path.write_bytes(data[:-1] + b"\n")
+    with pytest.raises(ValueError, match="changed"):
+        world.validate(project, output / "catalog.json", plan=plan)
+
+
+@pytest.mark.parametrize("bad", [b"[]", b"{", b"\xff"])
+def test_validate_rejects_malformed_entries_even_with_matching_hash(generation, tmp_path, bad):
+    project, plan, report, *_ = generation
+    output = tmp_path / "generation"
+    catalog = world.collect(project, plan, report, output)
+    relative = catalog["targets"][catalog["target_keys"][0]]["collision"]
+    path = output / relative
+    path.write_bytes(bad)
+    catalog["files"][relative].update(bytes=len(bad), sha256=world.digest(path))
+    world.write_json(output / "catalog.json", catalog)
+    with pytest.raises(ValueError, match="JSON"):
+        world.validate(project, output / "catalog.json", plan=plan)
+
+
 @pytest.mark.parametrize("failure", ["coverage", "source", "blob"])
 def test_incomplete_or_changed_generations_fail_closed(generation, tmp_path, failure):
     project, plan, report, native, source = generation

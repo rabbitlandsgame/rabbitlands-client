@@ -343,22 +343,7 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
             _verify_inputs(project, {"inputs": catalog["runtime_inputs"]}, {}, runtime_view)
     root = catalog_path.parent
 
-    def verify_file(item):
-        relative, row = item
-        path = regular(root, relative)
-        require(isinstance(row, dict) and HASH.fullmatch(str(row.get("sha256", "")))
-                and type(row.get("bytes")) is int and row["bytes"] > 0
-                and path.stat().st_size == row["bytes"] and digest(path) == row["sha256"],
-                "Installed world file is missing or changed: " + str(relative))
-        parts = portable(relative).parts
-        require(len(parts) == 4 and parts[0] in NAMESPACES
-                and parts[1] == catalog[parts[0] + "_policy"]
-                and parts[2] in {"entries", "blobs"}, "Installed world file has a foreign namespace")
-        require(path.stem == row["sha256"] if parts[2] == "blobs" else path.suffix == ".json",
-                "Installed world file is not content-addressed or metadata")
-        return row["bytes"]
-
-    total = sum(_file_jobs(verify_file, files.items()))
+    references = {}
     reached, checked_inputs = set(), {}
     for key in keys:
         require(isinstance(key, str) and "|" in key and key.split("|", 1)[0] in {"world", "asset"}
@@ -373,29 +358,70 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
             require(("collision" in row) == (kind == "world" and "__chunk_" in target["id"]),
                     "Installed collision coverage is incomplete")
         for cache_kind, relative in row.items():
-            require(relative in files and relative.startswith(cache_kind + "/")
+            require(isinstance(relative, str) and relative in files and relative.startswith(cache_kind + "/")
                     and "/entries/" in relative, "Installed metadata is undeclared")
             reached.add(relative)
-            entry = geometry.read_json(regular(root, relative))
-            require(entry.get("source") == source and entry.get("policy") == catalog[cache_kind + "_policy"]
-                    and HASH.fullmatch(str(entry.get("source_digest", ""))), "Installed metadata identity changed")
-            _verify_inputs(project, entry, checked_inputs, runtime_view)
-            if cache_kind == "geometry":
-                require(entry.get("kind") == kind and isinstance(entry.get("payloads"), dict)
-                        and entry.get("primary") in entry["payloads"], "Installed geometry primary is undeclared")
-                refs = entry["payloads"]
-                require(isinstance(entry.get("shared_meshes", {}), dict)
-                        and set(entry.get("shared_meshes", {})).issubset(refs), "Installed shared meshes are undeclared")
-            elif cache_kind == "collision":
-                refs = {entry.get("blob"): entry.get("sha256")}
-            else:
-                require(isinstance(entry.get("meshes"), dict), "Installed paving is malformed")
-                refs = {r.get("blob"): r.get("sha256") for r in entry["meshes"].values()}
-            for reference, sha in refs.items():
-                require(reference in files and reference.startswith(cache_kind + "/")
-                        and "/blobs/" in reference and files[reference]["sha256"] == sha,
-                        "Installed world blob closure is incomplete")
-                reached.add(reference)
+            identity = (cache_kind, kind, source)
+            require(references.setdefault(relative, identity) == identity, "Installed metadata identity changed")
+
+    def metadata(path, row):
+        data = path.read_bytes()
+        require(len(data) == row["bytes"] and hashlib.sha256(data).hexdigest() == row["sha256"],
+                "Installed world file is missing or changed: " + str(path))
+        return data
+
+    def verify_file(item):
+        relative, row = item
+        parts = portable(relative).parts
+        require(len(parts) == 4 and parts[0] in NAMESPACES
+                and parts[1] == catalog[parts[0] + "_policy"]
+                and parts[2] in {"entries", "blobs"}, "Installed world file has a foreign namespace")
+        path = regular(root, relative)
+        require(isinstance(row, dict) and HASH.fullmatch(str(row.get("sha256", "")))
+                and type(row.get("bytes")) is int and row["bytes"] > 0
+                and path.stat().st_size == row["bytes"], "Installed world file is missing or changed: " + str(relative))
+        require(path.stem == row["sha256"] if parts[2] == "blobs" else path.suffix == ".json",
+                "Installed world file is not content-addressed or metadata")
+        # Parse the same bytes we hashed. Keep the queue bounded even for
+        # unusually large entries by reading those on the consuming thread.
+        if parts[2] == "entries":
+            require(relative in references, "Installed world catalog contains unused or unverified files")
+            return relative, metadata(path, row) if row["bytes"] <= 1 << 20 else None
+        require(digest(path) == row["sha256"], "Installed world file is missing or changed: " + relative)
+        return relative, None
+
+    total = 0
+    for relative, data in _file_jobs(verify_file, files.items()):
+        total += files[relative]["bytes"]
+        if relative not in references:
+            continue
+        if data is None:
+            data = metadata(regular(root, relative), files[relative])
+        cache_kind, kind, source = references[relative]
+        try:
+            entry = json.loads(data.decode("utf-8-sig"))
+        except ValueError as exc:
+            raise geometry.PlanError(f"Cannot read JSON: {relative}: {exc}") from exc
+        require(isinstance(entry, dict), "Expected a JSON object: " + relative)
+        require(entry.get("source") == source and entry.get("policy") == catalog[cache_kind + "_policy"]
+                and HASH.fullmatch(str(entry.get("source_digest", ""))), "Installed metadata identity changed")
+        _verify_inputs(project, entry, checked_inputs, runtime_view)
+        if cache_kind == "geometry":
+            require(entry.get("kind") == kind and isinstance(entry.get("payloads"), dict)
+                    and entry.get("primary") in entry["payloads"], "Installed geometry primary is undeclared")
+            refs = entry["payloads"]
+            require(isinstance(entry.get("shared_meshes", {}), dict)
+                    and set(entry.get("shared_meshes", {})).issubset(refs), "Installed shared meshes are undeclared")
+        elif cache_kind == "collision":
+            refs = {entry.get("blob"): entry.get("sha256")}
+        else:
+            require(isinstance(entry.get("meshes"), dict), "Installed paving is malformed")
+            refs = {r.get("blob"): r.get("sha256") for r in entry["meshes"].values()}
+        for reference, sha in refs.items():
+            require(reference in files and reference.startswith(cache_kind + "/")
+                    and "/blobs/" in reference and files[reference]["sha256"] == sha,
+                    "Installed world blob closure is incomplete")
+            reached.add(reference)
     require(reached == set(files), "Installed world catalog contains unused or unverified files")
     return {"catalog": catalog, "files": len(files), "bytes": total + catalog_path.stat().st_size,
             "catalog_sha256": digest(catalog_path), "source_inputs": len(checked_inputs)}
