@@ -124,6 +124,36 @@ class ScopedInventory(unittest.TestCase):
         path.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, len(payload) + 20, len(payload), b"JSON") + payload)
         return uri
 
+    def test_image_paths_are_shared_only_within_one_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            maps = Path(tmp).resolve() / "maps"
+            image = maps / "pixels/stone.png"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"stone")
+            sha = hashlib.sha256(image.read_bytes()).hexdigest()
+            for group in ("east", "west"):
+                glb = maps / group / "world.glb"
+                uri = self._glb(glb, image)
+                (glb.parent / "world.json").write_text(json.dumps({"externalResources": {uri: sha}}))
+            self._glb(maps / "_shared/meshes/test.glb", image)
+            original = Path.resolve
+            visits = []
+
+            def count(path, *args, **kwargs):
+                if path == image:
+                    visits.append(path)
+                return original(path, *args, **kwargs)
+
+            with mock.patch.object(Path, "resolve", count):
+                found = tool.inventory([maps])
+                self.assertEqual(visits, [image])
+                self.assertEqual(found[image.parent, sha]["maps"], {"east", "west", "_shared/meshes"})
+                image.write_bytes(b"changed")
+                updated = hashlib.sha256(image.read_bytes()).hexdigest()
+                second = tool.inventory([maps])
+                self.assertEqual(visits, [image, image])
+                self.assertEqual(second[image.parent, updated]["maps"], {"_shared/meshes"})
+
     def test_shared_uri_does_not_erase_the_other_directory_in_a_partial_bake(self):
         with tempfile.TemporaryDirectory() as tmp:
             maps = Path(tmp).resolve() / "maps"

@@ -91,7 +91,7 @@ class Check(unittest.TestCase):
         except OSError as error:
             self.skipTest(f"cannot create symbolic links on this machine: {error}")
         root = self.stage / "eloria-assets"
-        resolve = packager._image_path_resolver()
+        resolve = packager.vram_tool.image_path_resolver()
         for path in ("linked/" + source.name, "linked/../" + source.name):
             location = self.stage / MAP / path
             self.assertEqual(resolve(location), location.resolve())

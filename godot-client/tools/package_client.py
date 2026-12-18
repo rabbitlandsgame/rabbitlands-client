@@ -166,7 +166,6 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 import datetime
-from functools import lru_cache
 import hashlib
 import io
 import json
@@ -4626,24 +4625,6 @@ def check_actor_vram_coverage(build_dir: Path, app_dir: Path, dirs: tuple[str, .
 TEXTURE_POLICY_DIRECTORY_KEY = "rl_texture_policy_directory"
 
 
-def _image_path_resolver():
-    """Share canonical paths within a single check of a completed stage.
-
-    Many chunk directories refer to the same images via different ../ paths.
-    Resolve the parent first, then follow any link at the leaf. Never collapse
-    '..' lexically. Use the original spelling as the key even on Windows.
-    """
-    @lru_cache(maxsize=8192)
-    def canonical(text: str) -> Path:
-        return Path(text).resolve()
-
-    def resolve(path: Path) -> Path:
-        parent = canonical(str(path.parent))
-        return canonical(str(parent / path.name))
-
-    return resolve
-
-
 def external_image_policy_directories(base: Path, resources: dict, policies, asset_root: Path, *,
                                       resolve=Path.resolve) -> dict[str, set[Path]]:
     """Original sidecar directories, independent of a canonical image's URI.
@@ -4719,7 +4700,7 @@ def check_vram_textures(stage: Path) -> None:
     problems: list[str] = []
     indexes: dict[Path, dict] = {}
     digests: dict[Path, str] = {}
-    resolve = _image_path_resolver()
+    resolve = vram_tool.image_path_resolver()
     asset_root = (stage / "eloria-assets").resolve()
     checked = 0
 
