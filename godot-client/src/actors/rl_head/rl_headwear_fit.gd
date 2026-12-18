@@ -161,6 +161,49 @@ static func fit_name(entry: Dictionary, base: String, hair: String) -> String:
 	return base if fits.has(base) else ""
 
 
+## An open band leaves room for the crest to stand. Ease only its ends
+## toward the crown, preserving the selected height and width. Zero is a
+## closed crown with no opening for an upright crest.
+static func crest_depth(visual_id: int, base: String, hair: String) -> float:
+	var entry := piece(visual_id)
+	if bool(entry.get("coversCrest", false)):
+		return 0.0
+	var key := base + "/" + hair
+	var fit: Dictionary = (entry.get("fits", {}) as Dictionary).get(key, {})
+	return clampf(float(fit.get("crestDepth", 1.0)), 0.0, 1.0)
+
+
+## Modern locks ride a head socket. The classic locks ride a skin. Both
+## are authored in the same rest space, with the crown 12 mm behind the
+## origin. Always start from the bare fit so switching bands is reversible.
+static func fit_crest(holder: Node3D, depth: float) -> void:
+	if is_equal_approx(float(holder.get_meta(&"crest_depth", 1.0)), depth):
+		return
+	holder.set_meta(&"crest_depth", depth)
+	var tuck := Transform3D(Basis.from_scale(Vector3(1.0, 1.0, depth)),
+		Vector3(0.0, 0.0, -.012 * (1.0 - depth)))
+	var frame := holder.get_node_or_null(^"RLHairFrame") as Node3D
+	if frame != null:
+		if not frame.has_meta(&"bare_crest_frame"):
+			frame.set_meta(&"bare_crest_frame", frame.transform)
+		var original: Transform3D = frame.get_meta(&"bare_crest_frame")
+		frame.transform = original * tuck
+		return
+	for mesh: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+		if mesh.skin == null:
+			continue
+		if not mesh.has_meta(&"bare_crest_skin"):
+			mesh.set_meta(&"bare_crest_skin", mesh.skin)
+		var bare := mesh.get_meta(&"bare_crest_skin") as Skin
+		if depth == 1.0:
+			mesh.skin = bare
+			continue
+		var fitted := bare.duplicate() as Skin
+		for i: int in bare.get_bind_count():
+			fitted.set_bind_pose(i, bare.get_bind_pose(i) * tuck)
+		mesh.skin = fitted
+
+
 ## The fit's similarity in model space, applied after the shipped placement.
 static func fit_transform(fit: Dictionary) -> Transform3D:
 	var s := float(fit.get("scale", 1.0))

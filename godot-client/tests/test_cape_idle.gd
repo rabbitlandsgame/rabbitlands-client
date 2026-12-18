@@ -46,10 +46,15 @@ func _run() -> void:
 			actor.set_process(false)
 			actor.set_physics_process(false)
 			var player := actor.animation_player
+			# Sample the walk-to-idle blend at the game cadence. A single
+			# advance of 0.4 s can freeze the outgoing stride on its first frame.
 			actor.play_action(&"idle")
-			player.advance(0.4)
+			for tick: int in 24:
+				player.advance(STEP)
 			player.pause()
 			var skeleton := _skeleton_of(actor)
+			var foot := skeleton.find_bone("foot_l")
+			var planted := skeleton.get_bone_global_pose(foot).origin
 			var cloth := skeleton.get_node("CapeCloth")
 			_check((cloth.get("_fabric_rest") as Array).size() == 3,
 				"%s body %d hangs the cloth's own measured line" % [rig, body])
@@ -70,8 +75,12 @@ func _run() -> void:
 				player.advance(STEP)
 				_step_cloth(cloth, 1)
 			actor.play_action(&"idle")
-			player.advance(0.4)
+			for tick: int in 24:
+				player.advance(STEP)
+				_step_cloth(cloth, 1)
 			player.pause()
+			_check(skeleton.get_bone_global_pose(foot).origin.distance_to(planted) < .002,
+				"%s body %d returns to its idle stance" % [rig, body])
 			_step_cloth(cloth, 180)
 			_check_hang(skeleton, "%s body %d stopped walking" % [rig, body])
 			actor.queue_free()

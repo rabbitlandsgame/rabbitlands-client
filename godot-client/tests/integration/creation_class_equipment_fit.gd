@@ -98,7 +98,17 @@ func run() -> void:
 			var label := "%s %s" % [slug, str(entry.get("label", "class"))]
 			var loadout := CreationArchetypes.loadout_at(class_index)
 			actor.apply_equipment_visuals(loadout)
+			# BoneAttachment3D receives the final pose. Once the frame has
+			# finished, the skeleton has already restored the animation.
+			var skeleton := actor.get_skeleton()
+			var wrists := {}
+			var sample := func() -> void:
+				for side: String in ["r", "l"]:
+					var bone := skeleton.find_bone("hand_" + side)
+					wrists[side] = skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+			skeleton.skeleton_updated.connect(sample)
 			await process_frame
+			skeleton.skeleton_updated.disconnect(sample)
 			var diagnostics := actor.equipment_diagnostics()
 			expect((diagnostics.get("visuals", {}) as Dictionary) == loadout,
 				label + " replaces the previous class without stale equipment")
@@ -111,7 +121,7 @@ func run() -> void:
 			_check_skin_contract(actor, label, loadout)
 			_check_class_torso_mesh(actor, label, loadout)
 			_check_fitted_backings(actor, label, loadout)
-			_check_hand_socket(actor, label, str(entry.get("label", "class")))
+			_check_hand_socket(actor, label, str(entry.get("label", "class")), wrists)
 		var mixed_backing_loadouts: Array[Dictionary] = [
 			{5: 216},
 			{4: 179},
@@ -336,7 +346,10 @@ func _same_surface(before: Mesh, after: Mesh) -> bool:
 
 
 func _check_hand_socket(actor: ReplicatedActor3D, label: String,
-		class_label: String) -> void:
+		class_label: String, wrists: Dictionary) -> void:
+	expect(wrists.size() == 2, label + " captured both final wrist poses")
+	if wrists.size() != 2:
+		return
 	var attachments := 0
 	var skeleton := actor.get_skeleton()
 	var hand := skeleton.find_bone("hand_r")
@@ -366,15 +379,15 @@ func _check_hand_socket(actor: ReplicatedActor3D, label: String,
 		attachments += 1
 		var attachment := piece as BoneAttachment3D
 		var prop := piece.get_child(0) as Node3D
-		var hand_world := skeleton.global_transform * skeleton.get_bone_global_pose(hand).origin
-		# At rest the socket stays inside the fighting fist. Only the wrist
-		# lowers the weapon; the shoulder and elbow retain the idle clip.
+		var right: Transform3D = wrists.r
+		expect(attachment.global_transform.is_equal_approx(right),
+			label + " hand attachment follows the posed wrist")
 		var fighting: Transform3D = prop.get_meta(&"fighting_grip", prop.transform)
 		# Where the registry's fighting grip closes on the piece: its origin,
 		# or for the quarterstaff the hold that far up the staff from it.
 		var hold := Vector3(0.0, float(fighting_holds.get(class_label, 0.0)) * fit, 0.0)
 		var grip_point := attachment.global_transform * (fighting.origin + fighting.basis.orthonormalized() * hold)
-		var grip_distance := grip_point.distance_to(hand_world)
+		var grip_distance := grip_point.distance_to(right.origin)
 		expect(grip_distance >= 0.025 and grip_distance <= 0.13,
 			label + " places its weapon grip inside the palm reach (%.3f m)" % grip_distance)
 		var socket := model.get("socket", {}) as Dictionary
@@ -400,15 +413,26 @@ func _check_hand_socket(actor: ReplicatedActor3D, label: String,
 		expect(Vector2(held.x, held.z).length() < 0.03 and held.y > bounds.position.y
 				and held.y < bounds.end.y,
 			label + " holds the weapon in the fist, on its haft or hilt")
-		# The wrist lowers the staff ahead while keeping its entire mesh
-		# above the floor. It no longer slides through an open idle hand.
+		var human := HumanLocomotionPolish.supports(actor._model_config)
+		var shaft := prop.global_basis.y.normalized()
+		var right_palm := right * Vector3(-.032, .081, 0.0)
+		if human:
+			expect((right_palm - prop.global_position).cross(shaft).length() < 0.0002,
+				label + " weapon centerline crosses the right palm")
 		var lowest := _prop_lowest(prop) - actor.global_position.y
 		expect(lowest > 0.0, label + " idles with its weapon clear of the floor")
 		if class_label == "Warden":
 			expect(lowest >= 0.075, label + " keeps the closed-fist staff above the floor")
-			var shaft := prop.global_basis.y.normalized()
-			expect(shaft.y < -0.25 and shaft.dot(-actor.global_basis.z.normalized()) > 0.5,
-				label + " lowers the staff down and ahead from the fist")
+			var forward := shaft.dot(-actor.global_basis.z.normalized())
+			if human:
+				var left_palm := (wrists.l as Transform3D) * Vector3(.032, .081, 0.0)
+				expect(left_palm.distance_to(right_palm - 0.283 * shaft) < 0.0002,
+					label + " supports the quarterstaff at the rear grip")
+				expect(shaft.y > 0.25 and forward > 0.5,
+					label + " carries the staff forward and up in both hands")
+			else:
+				expect(shaft.y < -0.25 and forward > 0.5,
+					label + " lowers the staff down and ahead from the fist")
 	expect(attachments == 1, label + " has exactly one right-hand attachment")
 
 

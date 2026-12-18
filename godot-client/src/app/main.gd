@@ -15936,8 +15936,10 @@ func _banner_row_height() -> float:
 func _on_missile_fired(shot: Dictionary) -> void:
 	var source := actor_nodes.get(int(shot.get("source_actor_id", -1))) as ReplicatedActor3D
 	var release_origin: Variant = null
+	var bolt_length := 0.0
 	if is_instance_valid(source):
 		release_origin = source.ranged_release_origin()
+		bolt_length = source.ranged_bolt_length()
 		source.set_combat_effects_enabled(_effects_enabled)
 		source.play_action(&"ranged_attack", true)
 	if not _effects_enabled:
@@ -15953,7 +15955,7 @@ func _on_missile_fired(shot: Dictionary) -> void:
 		return
 	var missile := MissileFlight3D.new()
 	world_root.add_child(missile)
-	missile.configure(from_value as Vector3, to_value as Vector3, release_origin)
+	missile.configure(from_value as Vector3, to_value as Vector3, release_origin, false, bolt_length)
 	_track_effect(missile, &"missile")
 
 ## Objects the server put into this map after it loaded. Everything the client
@@ -16057,8 +16059,10 @@ func _on_thunder_struck(severity: int) -> void:
 func _on_ground_missile_fired(shot: Dictionary) -> void:
 	var source := actor_nodes.get(int(shot.get("source_actor_id", -1))) as ReplicatedActor3D
 	var release_origin: Variant = null
+	var bolt_length := 0.0
 	if is_instance_valid(source):
 		release_origin = source.ranged_release_origin()
+		bolt_length = source.ranged_bolt_length()
 		source.set_combat_effects_enabled(_effects_enabled)
 		source.play_action(&"ranged_attack", true)
 	if not _effects_enabled:
@@ -16073,7 +16077,7 @@ func _on_ground_missile_fired(shot: Dictionary) -> void:
 		return
 	var missile := MissileFlight3D.new()
 	world_root.add_child(missile)
-	missile.configure(from_value as Vector3, landing, release_origin, true)
+	missile.configure(from_value as Vector3, landing, release_origin, true, bolt_length)
 	_track_effect(missile, &"missile")
 
 ## Draws what the server said just happened, where it happened.

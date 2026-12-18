@@ -2,6 +2,8 @@ extends SceneTree
 ## Exercise the player, skeleton modifiers, attachments and live string together
 ## without a render loop. Run with --headless --script res://tests/test_human_equipment_motion.gd.
 
+const Fit := preload("res://src/actors/human_cape_fit.gd")
+
 var checks := 0
 var failures := 0
 
@@ -34,11 +36,14 @@ func run() -> void:
 		_check_guard(actor)
 		_check_interrupted_cut(actor)
 		_check_paired_blades(actor)
+		_check_travel(actor)
 		_check_two_hands(actor)
 		for visual: int in [164, 165, 170, 183, 188]:
 			_check_archery(actor, visual)
+		for visual: int in [139, 166, 167, 168, 185]:
+			_check_stock(actor, visual)
 		actor.apply_equipment_visuals({})
-		expect(not actor._weapon_carry.active and not actor.combat_presentation.bow.visible,
+		expect(not actor._weapon_carry.active and (actor.combat_presentation.bow == null or not actor.combat_presentation.bow.visible),
 			"unequip stops the modifier and hides the bow immediately")
 		actor.free()
 		await process_frame
@@ -181,6 +186,35 @@ func _check_paired_blades(actor: ReplicatedActor3D) -> void:
 			expect(prop.basis.y.normalized().dot(Vector3.BACK) > .9999,
 				"both hilts run straight across the four fingers")
 
+## Sample the full stride on both sides of a fitted shirt and a cuirass.
+## A high running elbow used to twist the wrist down, especially at the
+## outer turn. Check the final hand against the actual posed sleeve.
+func _check_travel(actor: ReplicatedActor3D) -> void:
+	var sk := actor.get_skeleton()
+	var player := actor.animation_player
+	for gear: Dictionary in [{0: 114, 1: 160}, {0: 114, 1: 160, 2: 5, 5: 184}]:
+		actor.apply_equipment_visuals(gear)
+		for action: StringName in [&"idle", &"walk", &"run"]:
+			actor.play_action(action, true)
+			player.advance(0.0)
+			for i: int in 64:
+				player.seek(player.current_animation_length * i / 64.0, true)
+				_apply(actor, 1.0)
+				for side: String in ["r", "l"]:
+					var shoulder := sk.get_bone_global_pose(sk.find_bone("upperarm_" + side)).origin
+					var elbow := sk.get_bone_global_pose(sk.find_bone("lowerarm_" + side)).origin
+					var wrist := sk.get_bone_global_pose(sk.find_bone("hand_" + side))
+					var direction := wrist.origin - elbow
+					var label := "%s %s %d " % [action, side, i]
+					expect(wrist.basis.y.angle_to(direction) < deg_to_rad(30.0),
+						label + "wrist follows the forearm inside its cuff")
+					expect((elbow - shoulder).angle_to(direction) > deg_to_rad(8.0),
+						label + "elbow keeps a small bend")
+					var palm := wrist.basis.x.normalized() * (1.0 if side == "l" else -1.0)
+					expect(palm.y > -0.5, label + "palm stays turned toward the body")
+					if action == &"idle":
+						expect(wrist.origin.z > -0.11, label + "hilt rests beside the hip")
+
 ## Use the actual palm positions and the prop axis, including the
 ## quarterstaff's offset socket. Neither hand should slide during a blend.
 func _check_two_hands(actor: ReplicatedActor3D) -> void:
@@ -245,6 +279,103 @@ func _check_two_hands(actor: ReplicatedActor3D) -> void:
 	actor.apply_equipment_visuals({0: 134, 1: 160})
 	expect(actor._weapon_carry.get("_two_hand") == null, "offhand blade keeps the left hand")
 
+func _check_stock(actor: ReplicatedActor3D, visual: int) -> void:
+	var profiles := preload("res://src/actors/human_bolt_pose.gd")
+	var profile: Array = profiles.STOCKS[visual]
+	actor.apply_equipment_visuals({0: visual, 2: 5})
+	var player := actor.animation_player
+	var rig := actor.get_skeleton()
+	var prop := actor._equipment_nodes[0][0].get_child(0) as Node3D
+	var right := rig.find_bone("hand_r")
+	var left := rig.find_bone("hand_l")
+	var angle: Vector2 = profile[0] * (PI / 180.0)
+	var radial := Vector3(cos(angle.x), 0, sin(angle.x))
+	var axis := Vector3.UP * cos(angle.y) + radial * sin(angle.y)
+	var up := radial * cos(angle.y) - Vector3.UP * sin(angle.y)
+	var step := 1.0 / 60.0
+	expect(actor.preview_attack_action() == &"ranged_draw", "try %d as a ranged weapon" % visual)
+	var spring := prop.get_child(0) as MeshInstance3D
+	var crossbow := visual in [139, 166, 167]
+	var fired := false
+	var cocking := false
+	var max_lift := Vector3.ZERO
+	expect(spring != null and spring.get_blend_shape_count() == (2 if crossbow else 0),
+		"crossbows have loaded and unloaded limb poses")
+	var previous := Vector3.ZERO
+	for part: Array in [[&"idle", 24], [&"run", 36], [&"walk", 23], [&"combat_idle", 21],
+			[&"ranged_draw", 32], [&"ranged_hold", 29], [&"ranged_attack", 14], [&"run", 24],
+			[&"ranged_draw", 3], [&"ranged_attack", 24], [&"idle", 16]]:
+		actor.play_action(part[0], part[0] == &"ranged_attack")
+		if part[0] == &"ranged_attack":
+			expect(actor.action_crossfade_seconds > 0.0, "a fired bolt keeps the outgoing pose")
+		for frame: int in part[1]:
+			if part[0] == &"ranged_hold" and frame == 9:
+				actor.apply_equipment_visuals({0: visual, 2: 5, 5: 218})
+			player.advance(step)
+			_apply(actor, step)
+			var wrist := rig.get_bone_global_pose(right)
+			var cape := actor._equipment_nodes[2][0] as MeshInstance3D
+			expect(cape.get_blend_shape_count() == Fit.CORRECTIONS.size() and
+				is_equal_approx(Fit.stock_amount(cape), 1.0) and is_zero_approx(Fit.bow_amount(cape) +
+					cape.get_blend_shape_value(1) + cape.get_blend_shape_value(2)),
+				"stock clears the cape throughout %s" % part[0])
+			var lift := Vector3(cape.get_blend_shape_value(4), cape.get_blend_shape_value(5),
+				cape.get_blend_shape_value(6))
+			max_lift = max_lift.max(lift)
+			expect(lift[lift.min_axis_index()] >= 0.0 and lift.x + lift.y + lift.z <= 1.00001,
+				"the cape moves with each elbow and their sweep across the chest")
+			if crossbow and spring.get_blend_shape_count() == 2:
+				var empty := spring.get_blend_shape_value(0)
+				var loose := spring.get_blend_shape_value(1)
+				var spent := empty + loose
+				expect(empty >= 0.0 and loose >= 0.0 and spent <= 1.00001, "one bolt at a time")
+				if actor.current_action == &"ranged_attack":
+					var phase := player.current_animation_position / player.current_animation_length
+					if phase < .83:
+						expect(is_equal_approx(spent, 1.0), "no loaded bolt during recoil")
+					if phase >= .1 and phase <= .36:
+						fired = fired or is_equal_approx(loose, 1.0)
+					if phase > .56 and phase < .86:
+						cocking = cocking or empty > .25
+				else:
+					expect(is_zero_approx(spent), "new shot or interruption resets the stock")
+			var model := wrist * prop.transform
+			var forward := (model.basis * axis).normalized()
+			var top := (model.basis * up).normalized()
+			var line := Basis(top.cross(forward), top, forward)
+			var size := model.basis.get_scale().y / profiles.SCALE
+			var stock := Transform3D(line.scaled(Vector3.ONE * size), model.origin)
+			var tip := rig.global_transform * (stock * (profile[1] as Vector3))
+			expect((stock * (profile[2][0] as Vector3)).distance_to(wrist.origin) < .0002,
+				"trigger hand around %d" % visual)
+			expect((stock * (profile[3][0] as Vector3)).distance_to(rig.get_bone_global_pose(left).origin) < .0002,
+				"support hand stays on %d during %s" % [visual, part[0]])
+			expect(prop.is_visible_in_tree() and (actor.combat_presentation.bow == null or not actor.combat_presentation.bow.visible),
+				"only the equipped stock is visible")
+			expect(actor.ranged_release_origin().distance_to(tip) < .0002,
+				"release follows this frame's barrel or bolt")
+			if part[0] == &"ranged_hold" and frame > 12:
+				expect((rig.global_basis * forward).normalized().dot(-actor.global_basis.z.normalized()) > .999,
+					"rail or barrel aimed at the target")
+			if previous != Vector3.ZERO and part[0] != &"idle":
+				expect(previous.distance_to(tip) < .18, "smooth transition for %d in %s" % [visual, part[0]])
+			previous = tip
+	if crossbow:
+		expect(fired and cocking, "limbs run forward and recock for %d" % visual)
+	expect(max_lift.x > .7 and max_lift.y > .5 and max_lift.z > .65,
+		"both individual sleeves and the lift between them move for %d" % visual)
+	var length := actor.ranged_bolt_length()
+	expect(length > .18 and length < .60, "shorter projectile for %d" % visual)
+	actor.apply_equipment_visuals({0: visual, 1: 106, 2: 5})
+	var drape := actor._equipment_nodes[2][0] as MeshInstance3D
+	expect(is_zero_approx(Fit.stock_amount(drape)) and is_equal_approx(drape.get_blend_shape_value(2), 1.0),
+		"freeing the support arm immediately settles the cape")
+	expect(not actor._holds_bolt_weapon(), "a shield occupies the support arm")
+	actor.apply_equipment_visuals({})
+	expect(not actor._holds_bolt_weapon() and is_zero_approx(actor.ranged_bolt_length())
+		and actor.preview_attack_action() == &"attack_primary",
+		"remove stock and clear the preview")
+
 func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 	actor.apply_equipment_visuals({0: visual})
 	var player := actor.animation_player
@@ -266,7 +397,7 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 		var previous := Basis.IDENTITY
 		for segment: Array in [[start, 24], [&"ranged_draw", 36], [&"ranged_hold", 62],
 				[&"ranged_attack", 26], [start, 21]]:
-			actor.play_action(segment[0])
+			actor.play_action(segment[0], segment[0] == &"ranged_attack")
 			for i: int in segment[1]:
 				if start == &"run" and segment[0] == &"ranged_hold":
 					# A replicated outfit update can arrive during a shot.
@@ -339,7 +470,9 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 	for stage: Array in [[&"walk", 31], [&"ranged_hold", 22], [&"ranged_draw", 23],
 			[&"ranged_attack", 15], [&"ranged_hold", 22], [&"run", 23],
 			[&"ranged_attack", 18], [&"walk", 22]]:
-		actor.play_action(stage[0])
+		actor.play_action(stage[0], stage[0] == &"ranged_attack")
+		if stage[0] == &"ranged_attack":
+			expect(actor.action_crossfade_seconds > 0.0, "a late arrow keeps the outgoing pose")
 		for tick: int in stage[1]:
 			player.advance(step)
 			_apply(actor, step)

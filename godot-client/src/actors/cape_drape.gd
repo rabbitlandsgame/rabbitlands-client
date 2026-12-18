@@ -815,10 +815,10 @@ static func _knot_weights(knots: PackedFloat32Array, across: float) -> PackedFlo
 ## within 45 degrees of the first shin's back. Each cell carries its neighbours along
 ## and around the shin, as `axis_reach` does along its axis.
 static func shin_reach(pieces: Array, from: Vector3, to: Vector3,
-		floor_radius: float, below: float = 0.0) -> PackedFloat32Array:
+		floor_radius: float, below: float = 0.0, margin := 0.0) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(REACH_SAMPLES * SHIN_BEARINGS)
-	out.fill(floor_radius)
+	out.fill(floor_radius + margin)
 	var axis: Vector3 = to - from
 	var span: float = axis.length_squared()
 	if span < 1e-9:
@@ -846,7 +846,7 @@ static func shin_reach(pieces: Array, from: Vector3, to: Vector3,
 				var bearing: float = rad_to_deg(acos(clampf(away.dot(back) / gap, -1.0, 1.0)))
 				var column: int = mini(int(bearing / SHIN_BEARING_STEP), SHIN_BEARINGS - 1)
 				var at: int = int(round(travel * float(REACH_SAMPLES - 1))) * SHIN_BEARINGS + column
-				out[at] = maxf(out[at], gap + LEG_CLEARANCE)
+				out[at] = maxf(out[at], gap + LEG_CLEARANCE + margin)
 	var smeared := out.duplicate()
 	for slot: int in range(REACH_SAMPLES):
 		for column: int in range(SHIN_BEARINGS):

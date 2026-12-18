@@ -6,6 +6,7 @@ extends RefCounted
 ## The projection adds UV2 only, so the surface keeps its LOD chains.
 const MESH_LODS := preload("res://src/actors/mesh_lods.gd")
 const HUMAN_FIT := preload("res://src/actors/human_cape_fit.gd")
+const DATA := preload("res://src/actors/cape_approved_data.gd")
 
 static var enabled := true
 static var _materials: Array[WeakRef] = []
@@ -51,15 +52,15 @@ static func apply(node: MeshInstance3D, texture_path: String) -> void:
 	if _materials.size() > 256:
 		set_enabled(enabled)
 
-## Match the embroidered variant when the rider changes posture. The UV2
-## projection is independent of the user's live emblem visibility setting.
+## Rider geometry already includes its own rest projection.
 static func fitted_rider(on_foot: Mesh) -> Mesh:
-	var rider := HUMAN_FIT.for_rider(on_foot)
-	if rider != null and on_foot.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2:
-		return _projected_mesh(rider)
-	return rider
+	return HUMAN_FIT.for_rider(on_foot)
 
 static func _projected_mesh(source: Mesh) -> Mesh:
+	# A different emblem needs a material override only. Avoid copying the
+	# fitted mesh and every shoulder correction for the same garment.
+	if source.has_meta(DATA.EMBROIDERY_UV):
+		return source
 	var key := source.get_instance_id()
 	if _meshes.has(key):
 		return _meshes[key][1] as Mesh
@@ -70,23 +71,13 @@ static func _projected_mesh(source: Mesh) -> Mesh:
 			mesh.add_blend_shape(source.get_blend_shape_name(shape))
 	for surface: int in range(source.get_surface_count()):
 		var arrays := source.surface_get_arrays(surface)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var uv := PackedVector2Array()
-		for point: Vector3 in vertices:
-			# Half-meter embroidery across the upper-middle back. SVG transparency
-			# outside the design and clamp sampling leave the rest plain cloth.
-			uv.append(Vector2(0.5 - point.x / 0.52, (1.45 - point.y) / 0.52))
-		arrays[Mesh.ARRAY_TEX_UV2] = uv
+		arrays[Mesh.ARRAY_TEX_UV2] = DATA.embroidery_uv(arrays[Mesh.ARRAY_VERTEX])
 		MESH_LODS.add_surface(mesh, source.surface_get_primitive_type(surface),
 			arrays, source.surface_get_blend_shape_arrays(surface), MESH_LODS.read(source, surface),
 			source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 		mesh.surface_set_material(surface, source.surface_get_material(surface))
 		mesh.surface_set_name(surface, source.surface_get_name(surface))
-	var reference := HUMAN_FIT.mounted_source(source)
-	if source != reference:
-		mesh.set_meta(HUMAN_FIT.REFERENCE, _projected_mesh(reference))
-	if source.has_meta(HUMAN_FIT.OUTFIT):
-		mesh.set_meta(HUMAN_FIT.OUTFIT, source.get_meta(HUMAN_FIT.OUTFIT))
+	mesh.set_meta(DATA.EMBROIDERY_UV, true)
 	if _meshes.size() >= CACHE_LIMIT:
 		_meshes.erase(_meshes.keys()[0])
 	# Retain the source as well: an instance id cannot be reused while cached.

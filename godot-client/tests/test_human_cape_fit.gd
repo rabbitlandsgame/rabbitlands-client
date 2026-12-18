@@ -10,6 +10,8 @@ const CLASPS := 444
 
 func _run() -> void:
 	RLHeadLibrary.retain_seconds = 0.0
+	_lower_bow()
+	_test_folds()
 	_models = _json("res://data/actors/models.json").get("models", {})
 	_equipment = _json("res://data/actors/equipment.json")
 	for sex: String in ["male", "female"]:
@@ -24,9 +26,15 @@ func _run() -> void:
 		_draw(actor, rig)
 		await _swap_while_riding(actor, sex)
 		actor.free()
+		var preview := _spawn(rig, 0)
+		preview.animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_check_hem(preview, rig)
+		_preview_hem(preview, rig)
+		preview.free()
 		await process_frame
 	await _shutdown_fixture()
 	ReplicatedActor3D.clear_static_caches()
+	_check(HUMAN_FIT.Hem._patterns.is_empty(), "session releases the legwear contact cache")
 	_check(HUMAN_FIT._meshes.is_empty() and HUMAN_FIT._layouts.is_empty(), "session releases the fitted meshes")
 	var cloth := preload("res://src/actors/cape_cloth.gd")
 	_check(cloth.MountedFit._templates.is_empty() and cloth.MountedBodySurface._templates.is_empty()
@@ -96,14 +104,19 @@ func _outfits(actor: ReplicatedActor3D, rig: String) -> void:
 		_check(mesh == HUMAN_FIT.for_outfit(rig, id, source), label + "selects and shares its fit")
 		var rider := HUMAN_FIT.for_rider(mesh)
 		_check(rider != null and rider != mesh and rider != source and rider.get_surface_count() == 3 and
-			rider.get_blend_shape_count() == 0 and rider == HUMAN_FIT.for_rider(mesh),
+			rider.get_blend_shape_count() == HUMAN_FIT.RIDING.size() and
+			rider.get_blend_shape_name(0) == HUMAN_FIT.RIDING[0] and rider == HUMAN_FIT.for_rider(mesh),
 			label + "selects and shares a separate seated fit")
 		_check(HUMAN_FIT._meshes.size() <= HUMAN_FIT.CACHE_LIMIT, label + "bounded fit cache")
-		_check(mesh.get_surface_count() == 3 and mesh.get_blend_shape_count() == 2 and
-			mesh.get_blend_shape_name(0) == HUMAN_FIT.DRAW and mesh.get_blend_shape_name(1) == HUMAN_FIT.REACH,
-			label + "three materials, bow draw, and reaching shapes")
-		if mesh == source or rider == null or mesh.get_blend_shape_count() != 2:
+		_check(mesh.get_surface_count() == 3 and mesh.get_blend_shape_count() == HUMAN_FIT.CORRECTIONS.size() and
+			mesh.get_blend_shape_name(0) == HUMAN_FIT.DRAW and mesh.get_blend_shape_name(1) == HUMAN_FIT.REACH and
+			mesh.get_blend_shape_name(2) == HUMAN_FIT.IDLE and mesh.get_blend_shape_name(3) == HUMAN_FIT.STOCK,
+			label + "three materials with distinct travel and action fits")
+		if mesh == source or rider == null or mesh.get_blend_shape_count() != HUMAN_FIT.CORRECTIONS.size():
 			continue
+		for id_shape: int in HUMAN_FIT.CORRECTIONS.size():
+			_check(mesh.get_blend_shape_name(id_shape) == HUMAN_FIT.CORRECTIONS[id_shape],
+				label + " loads " + str(HUMAN_FIT.CORRECTIONS[id_shape]))
 		var signature := hash(mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX])
 		seen[signature] = true
 		seated[hash(rider.surface_get_arrays(1)[Mesh.ARRAY_VERTEX])] = true
@@ -117,7 +130,7 @@ func _outfits(actor: ReplicatedActor3D, rig: String) -> void:
 				rider.surface_get_material(surface) == source.surface_get_material(surface),
 				label + "retains the material on foot and mounted")
 			_geometry(rows, shapes, surface, pattern[2 + surface][0], label + str(surface))
-			_geometry(rider.surface_get_arrays(surface), [], surface,
+			_geometry(rider.surface_get_arrays(surface), rider.surface_get_blend_shape_arrays(surface), surface,
 				mounted[2 + surface][0], label + "seated " + str(surface))
 		var held := HUMAN_FIT.for_outfit(rig, id, source, true)
 		_check(held != mesh and HUMAN_FIT.for_rider(held) == rider,
@@ -161,6 +174,9 @@ func _geometry(rows: Array, shapes: Array, surface: int, stations: PackedInt32Ar
 		valid = valid and absf(total - 1.0) < .001 and uv[i].is_finite()
 		if surface == 1 and stations[i] >= STATIONS:
 			valid = valid and cloth < .0001 and p.y > 1.36 and p.z > -.01
+			for correction: Array in shapes:
+				var pin: Vector3 = correction[Mesh.ARRAY_VERTEX][i]
+				valid = valid and pin.y > 1.36 and pin.z > -.01 and pin.x * p.x > 0.0
 			clasps[int(p.x > 0)] += 1
 		if p.y < .70:
 			valid = valid and cloth > .99
@@ -234,13 +250,17 @@ func _variants(actor: ReplicatedActor3D, label: String) -> void:
 			continue
 		count += 1
 		var mesh := item.mesh
-		_check(item.get_blend_shape_count() == 2 and mesh.has_meta(HUMAN_FIT.REFERENCE),
+		_check(item.get_blend_shape_count() == HUMAN_FIT.CORRECTIONS.size() and mesh.has_meta(HUMAN_FIT.REFERENCE),
 			label + " " + key + " retains the fitted cape")
 		if model.has("emblem"):
 			emblems += 1
-			var riding := ReplicatedActor3D.CapeEmblems.fitted_rider(mesh)
+			var reference := HUMAN_FIT.mounted_source(mesh)
+			var riding := HUMAN_FIT.for_rider(mesh)
+			_check(mesh == HUMAN_FIT.for_outfit(label, 0, reference) and riding != null and
+				ReplicatedActor3D.CapeEmblems._projected_mesh(riding) == riding,
+				key + " uses the same geometry for embroidered and plain capes")
 			_check(riding != null, key + " retains the outfit through the emblem projection")
-			for shape: Mesh in [mesh, HUMAN_FIT.mounted_source(mesh), riding]:
+			for shape: Mesh in [mesh, reference, riding]:
 				if shape == null:
 					continue
 				for surface: int in 3:
@@ -297,6 +317,9 @@ func _swap_while_riding(actor: ReplicatedActor3D, sex: String) -> void:
 		_check(bool(source.direct) == (pair.x != 0), label + " fits the current chest")
 		_check((driver.get("_positions") as PackedVector3Array).size() ==
 			(5494 if pair.x else 11523), label + " solves the right garment")
+		_check(is_equal_approx(node.get_blend_shape_value(0), 1.0), label + " holds both reins")
+		if pair.y == 5 and pair.x in [0, 195]:
+			_mounted_draw(visual, node, label)
 		if pair.y in [140, 141]:
 			var material := node.get_active_material(0) as StandardMaterial3D
 			for state: bool in [false, true]:
@@ -307,8 +330,148 @@ func _swap_while_riding(actor: ReplicatedActor3D, sex: String) -> void:
 	actor.set_mount_state({}, _models)
 	var on_foot := _cape(actor)
 	_check(on_foot != null and on_foot.mesh == foot and not on_foot.has_meta("cape_mounted_attachment")
-		and on_foot.get_blend_shape_count() == 2, sex + " dismount restores the last outfit and bow clearance")
+		and on_foot.get_blend_shape_count() == HUMAN_FIT.CORRECTIONS.size(), sex + " dismount restores the last outfit and bow clearance")
+	if on_foot != null:
+		_check(is_zero_approx(HUMAN_FIT.bow_amount(on_foot)) and
+			is_zero_approx(HUMAN_FIT.stock_amount(on_foot)), sex + " releases the reins on dismount")
 	ReplicatedActor3D.CapeEmblems.set_enabled(emblems)
+
+func _mounted_draw(visual: Node3D, node: MeshInstance3D, label: String) -> void:
+	visual.call("play_action", &"ranged_hold", true)
+	var last := 1.0
+	var partial := false
+	for tick: int in 10:
+		visual.call("_process", STEP)
+		var value := node.get_blend_shape_value(0)
+		_check(value >= 0.0 and value <= last, label + " lifts the tabs before the elbow")
+		partial = partial or (value > 0.0 and value < 1.0)
+		last = value
+	_check(partial and is_zero_approx(last), label + " eases into a mounted draw")
+	visual.call("play_action", &"cast_channel", true)
+	visual.call("_process", STEP)
+	_check(is_zero_approx(node.get_blend_shape_value(0)), label + " keeps clearance between gestures")
+	visual.call("play_action", &"idle", true)
+	partial = false
+	for tick: int in 15:
+		visual.call("_process", STEP)
+		var value := node.get_blend_shape_value(0)
+		_check(value <= 1.0 and value >= last, label + " settles on return")
+		partial = partial or (value > 0.0 and value < 1.0)
+		last = value
+	_check(partial and is_equal_approx(last, 1.0), label + " settles when both hands return")
+
+## The heel of a tall boot used to pull all three strips back by more than
+## a foot in one frame. Sample the running turn on both sides at 120 Hz.
+func _check_hem(actor: ReplicatedActor3D, rig: String) -> void:
+	var cloth := actor._cape_cloth
+	var player := actor.animation_player
+	var skeleton := actor.get_skeleton()
+	const DT := 1.0 / 120.0
+	for top: int in [0, 184]:
+		for shins: bool in [false, true]:
+			var gear := {2: 5}
+			if top:
+				gear[5] = top
+			if shins:
+				gear.merge({4: 239, 6: 114})
+			var label := "%s top %d leg armor %s " % [rig, top, shins]
+			actor.apply_equipment_visuals(gear)
+			var hem := cloth.get("_hem") as HUMAN_FIT.Hem
+			_check(hem != null and hem.armor == (top != 0), label + "uses the correct pattern")
+			if hem == null:
+				continue
+			_check((hem.guards != null) == shins and (hem.shoes != null) == shins,
+				label + "samples only worn gear")
+			if shins:
+				_check(hem.guards.ends.size() > 3 and hem.shoes.ends.size() > 3,
+					label + "retains weighted samples at the rear of both pieces")
+			actor.set_cape_cloth_allowed(false)
+			var held: PackedVector3Array = _stats(actor).controls
+			cloth.call("hold_approved_idle")
+			_check(held == _stats(actor).controls, label + "the sleeping pose does not accumulate pressure")
+			actor.set_cape_cloth_allowed(true)
+			var points := _samples(skeleton)
+			actor._presentation_speed = 0.0
+			actor.play_action(&"idle", true)
+			cloth.active = false
+			for i: int in 25:
+				player.advance(DT)
+				cloth.call("_process_modification_with_delta", DT)
+			actor._presentation_speed = 5.0
+			cloth.active = true
+			actor.play_action(&"run")
+			cloth.active = false
+			var previous := _posed(skeleton, points, "free")
+			var worst := 0.0
+			var start := actor.global_position
+			for i: int in 190:
+				player.advance(DT)
+				actor.global_position += actor.global_basis * Vector3(0, 0, -5.0 * DT)
+				cloth.call("_process_modification_with_delta", DT)
+				var current := _posed(skeleton, points, "free")
+				worst = maxf(worst, _points_error(previous, current))
+				previous = current
+			_check(worst > .005 and worst < .080, label + "moves smoothly, largest step " + str(worst))
+			actor.global_position = start
+			actor._presentation_speed = 0.0
+			cloth.call("reset")
+	actor.apply_equipment_visuals({2: 5})
+	actor.play_action(&"idle", true)
+	cloth.active = true
+
+
+func _preview_hem(actor: ReplicatedActor3D, rig: String) -> void:
+	var cloth := actor._cape_cloth
+	var player := actor.animation_player
+	var start := actor.process_mode
+	actor.set_outfit_preview_paused(false)
+	for armored: bool in [false, true]:
+		var shirt := {2: 5}
+		var boots := {2: 5, 4: 239, 6: 114}
+		actor.apply_equipment_visuals(boots if armored else shirt)
+		cloth.active = true
+		actor.play_action(&"combat_idle", true)
+		for tick: int in 60:
+			player.advance(STEP)
+			cloth.call("_process_modification_with_delta", STEP)
+		actor.process_mode = Node.PROCESS_MODE_DISABLED
+		actor.set_outfit_preview_paused(true)
+		var time := player.current_animation_position
+		_check(_fallback(_stats(actor)), rig + " uses the live solver for an unarmed guard")
+		var first: PackedVector3Array = _stats(actor).controls.duplicate()
+		var second := PackedVector3Array()
+		for i: int in 3:
+			actor.apply_equipment_visuals(shirt if armored else boots)
+			actor.set_outfit_preview_paused(true)
+			var change: PackedVector3Array = _stats(actor).controls
+			if i == 0:
+				second = change.duplicate()
+				var travel := 0.0
+				for j: int in 12:
+					var delta := change[j] - first[j]
+					_check(absf(delta.x) < .000002 and absf(delta.y) < .000002
+						and (j % 4 != 0 or absf(delta.z) < .000002),
+						rig + " gear changes only the depth of the free fabric")
+					travel = maxf(travel, delta.z if armored else -delta.z)
+				_check(travel > .005, rig + " the cloth follows the leg armor in both directions")
+			actor.set_outfit_preview_paused(true)
+			_check(second == _stats(actor).controls, rig + " held clearance is repeatable")
+			actor.apply_equipment_visuals(boots if armored else shirt)
+			actor.set_outfit_preview_paused(true)
+			_check(first == _stats(actor).controls and time == player.current_animation_position,
+				rig + " restoring the outfit restores its exact held pose")
+		actor.step_outfit_preview(STEP)
+		# Flush the queued step in this manual fixture like a frame in the viewport.
+		cloth.call("_process_modification_with_delta", STEP)
+		var advanced: PackedVector3Array = _stats(actor).controls.duplicate()
+		_check(advanced != first and player.current_animation_position != time, rig + " a single step advances the fold")
+		actor.set_outfit_preview_paused(true)
+		_check(_stats(actor).controls == advanced, rig + " the preview holds the advanced fold")
+		actor.process_mode = start
+		actor.set_outfit_preview_paused(false)
+	actor.apply_equipment_visuals({2: 5})
+	actor.play_action(&"idle", true)
+
 
 func _held_strides(actor: ReplicatedActor3D, rig: String) -> void:
 	for torso: int in [0, 184]:
@@ -334,7 +497,7 @@ func _reach_and_bend(actor: ReplicatedActor3D, rig: String) -> void:
 	for item: int in [0, 195]:
 		actor.apply_equipment_visuals({2: 5, 5: item} if item else {2: 5})
 		var cape := _cape(actor)
-		if cape == null or cape.get_blend_shape_count() != 2:
+		if cape == null or cape.get_blend_shape_count() != HUMAN_FIT.CORRECTIONS.size():
 			return
 		for action: StringName in phases:
 			actor.play_action(action, true)
@@ -355,7 +518,20 @@ func _reach_and_bend(actor: ReplicatedActor3D, rig: String) -> void:
 				_check(absf(offset.x) < .11 and offset.y < .07 and offset.z < .13,
 					label + " yoke stays on back, offset " + str(offset))
 		actor.play_action(&"idle", true)
-		_check(is_zero_approx(cape.get_blend_shape_value(1)), rig + " idle relaxes the cloth")
+		_check(is_zero_approx(cape.get_blend_shape_value(1)) and is_equal_approx(cape.get_blend_shape_value(2), 1.0),
+			rig + " idle relaxes the cloth")
+		actor.play_action(&"run", true)
+		_check(is_zero_approx(cape.get_blend_shape_value(2)), rig + " running uses the wider shoulder fit")
+		cloth.active = true
+		actor.play_action(&"idle")
+		for tick: int in 32:
+			player.advance(STEP)
+			cloth.call("_process_modification_with_delta", STEP)
+			var seated := cape.get_blend_shape_value(2)
+			if tick == 1:
+				_check(is_zero_approx(seated), rig + " the shoulders finish lowering before the cape settles")
+			if tick == 31:
+				_check(is_equal_approx(seated, 1.0), rig + " cape settles after movement")
 
 	# Repeat in the normal blend path, then put the actor to sleep during it.
 	actor.set_cape_cloth_allowed(true)
@@ -373,10 +549,55 @@ func _reach_and_bend(actor: ReplicatedActor3D, rig: String) -> void:
 	actor.set_cape_cloth_allowed(true)
 	actor.play_action(&"idle", true)
 
+## A runner's knee can rise while the waist catches on the belt. The
+## fold should curve around the legs and leave the hem free to trail.
+func _test_folds() -> void:
+	var rest := PackedVector3Array()
+	rest.resize(12)
+	var still := rest.duplicate()
+	HUMAN_FIT.fit_drape(still, .031, 0.0, false)
+	_check(still == rest, "a relaxed recorded pose keeps the original drape")
+	for simulated: bool in [true, false]:
+		var pose := rest.duplicate()
+		for chain: int in 3:
+			var side := float(chain - 1)
+			pose[chain * 4 + 1] = Vector3(.14 * side, -.167, -.142)
+			pose[chain * 4 + 2] = Vector3(.21 * side, .221, -.105)
+			pose[chain * 4 + 3] = Vector3(.35 * side, .04, -.55)
+		HUMAN_FIT.fit_drape(pose, -.031, 0.0, simulated)
+		for chain: int in 3:
+			var waist := pose[chain * 4 + 1]
+			var knee := pose[chain * 4 + 2]
+			var hem := pose[chain * 4 + 3]
+			_check(pose[chain * 4] == Vector3.ZERO, "trailing cloth leaves the clasp fixed")
+			_check(waist.z < -.012 and absf(waist.x) < .046, "the waist follows the belt")
+			_check(knee.y - waist.y < .16 and knee.z < waist.z - .08, "the running fold opens")
+			_check(hem.z < knee.z - .10 and hem.y > .12 and absf(hem.x) < .18,
+				"the lower edge lifts clear of the heels without snapping sideways")
+	var compressed := rest.duplicate()
+	compressed[5] = Vector3(.034, -.014, .082)
+	HUMAN_FIT.fit_drape(compressed, -.029, 0.0, false)
+	_check(compressed[5].z < -.01, "the nearer hip protects the belt on a turn")
+
+func _lower_bow() -> void:
+	# Measured at the first tick of lowering a bow on the Noble plate.
+	for side: int in [0, 2]:
+		var fall := Vector3(-.066 if side == 0 else .066, -.0084, .02594)
+		var folded := HUMAN_FIT.forward_limit(fall, side, .92)
+		_check(folded < -.04, "dropped shoulder keeps the corner outside the plate")
+		_check(is_zero_approx(HUMAN_FIT.forward_limit(fall, side)), "relaxed shoulder releases the yoke")
+		_check(is_equal_approx(HUMAN_FIT.forward_limit(fall, side, .46), folded * .5),
+			"slack follows the pose weight")
+		fall.x = -fall.x
+		_check(is_zero_approx(HUMAN_FIT.forward_limit(fall, side, 1.0)), "inward swing stays free")
+		fall.z = -.12
+		fall.x = -fall.x
+		_check(is_zero_approx(HUMAN_FIT.forward_limit(fall, side, 1.0)), "backward swing stays free")
+
 func _draw_transition(actor: ReplicatedActor3D, label: String) -> void:
 	var cloth := actor._cape_cloth
 	var cape := _cape(actor)
-	if cape == null or cape.get_blend_shape_count() != 2:
+	if cape == null or cape.get_blend_shape_count() != HUMAN_FIT.CORRECTIONS.size():
 		return
 	cloth.active = true
 	for action: StringName in [&"emote_greet", &"ranged_hold", &"attack_primary", &"idle"]:
@@ -385,17 +606,36 @@ func _draw_transition(actor: ReplicatedActor3D, label: String) -> void:
 			actor.animation_player.advance(STEP)
 			actor._weapon_carry.call("_process_modification_with_delta", STEP)
 			cloth.call("_process_modification_with_delta", STEP)
-			var draw := cape.get_blend_shape_value(0)
+			var draw := HUMAN_FIT.bow_amount(cape)
 			var reach := cape.get_blend_shape_value(1)
-			_check(draw >= 0.0 and reach >= 0.0 and draw + reach <= 1.00001,
-				label + " independent arm and bow poses stay normalized")
+			var seated := cape.get_blend_shape_value(2)
+			_check(draw >= 0.0 and reach >= 0.0 and seated >= 0.0 and draw + reach + seated <= 1.00001
+				and is_zero_approx(HUMAN_FIT.stock_amount(cape)),
+				label + " bow, arm, and rest poses stay normalized")
 		var expected := 1.0 if action in [&"emote_greet", &"attack_primary"] else 0.0
 		_check(is_equal_approx(cape.get_blend_shape_value(1), expected), label + " reach settles for " + str(action))
-		_check(is_equal_approx(cape.get_blend_shape_value(0), 1.0 if action == &"ranged_hold" else 0.0),
+		_check(is_equal_approx(HUMAN_FIT.bow_amount(cape), 1.0 if action == &"ranged_hold" else 0.0),
 			label + " draw settles for " + str(action))
 
+	# Releasing a paused draw must give its room back, even when the
+	# current action already finished blending while aiming.
+	cloth.active = false
+	for current: StringName in [&"idle", &"attack_primary"]:
+		cloth.call("set_cape_draw", 1.0)
+		cloth.call("set_cape_action", current, 0.0)
+		var channel := 2 if current == &"idle" else 1
+		_check(is_zero_approx(cape.get_blend_shape_value(channel)), label + " draw takes priority")
+		cloth.call("set_cape_draw", .32)
+		_check(is_equal_approx(cape.get_blend_shape_value(channel), .68), label + " releasing returns room")
+		cloth.call("set_cape_draw", 0.0, .75)
+		_check(is_zero_approx(HUMAN_FIT.bow_amount(cape)) and
+			is_equal_approx(cape.get_blend_shape_value(channel), .25), label + " stock replaces the draw")
+		cloth.call("set_cape_draw", 0.0)
+		_check(is_equal_approx(cape.get_blend_shape_value(channel), 1.0), label + " recovers after draw")
+	cloth.active = true
+
 func _draw(actor: ReplicatedActor3D, label: String) -> void:
-	for bow: int in [164, 165]:
+	for bow: int in [164, 165, 170, 183, 188]:
 		var gear := {0: bow, 2: 5}
 		actor.apply_equipment_visuals(gear)
 		_draw_transition(actor, label + str(bow))
@@ -409,16 +649,16 @@ func _draw(actor: ReplicatedActor3D, label: String) -> void:
 					else:
 						gear.erase(5)
 					actor.apply_equipment_visuals(gear)
-					_check(is_equal_approx(_cape(actor).get_blend_shape_value(0), 1.0),
+					_check(is_equal_approx(HUMAN_FIT.bow_amount(_cape(actor)), 1.0),
 						label + " swapping a cape or torso at full draw keeps shoulder clearance")
 				actor.animation_player.advance(STEP)
 				actor._advance_facing_offset(STEP)
 				actor._weapon_carry.call("_process_modification_with_delta", STEP)
 				var aim := float(actor._weapon_carry.call("bow_aim_weight"))
-				_check(is_equal_approx(_cape(actor).get_blend_shape_value(0), aim),
+				_check(is_equal_approx(HUMAN_FIT.bow_amount(_cape(actor)), aim),
 					label + " shoulder clearance follows the bow through " + state)
-		_check(is_zero_approx(_cape(actor).get_blend_shape_value(0)), label + " shoulder settles after release")
+		_check(is_zero_approx(HUMAN_FIT.bow_amount(_cape(actor))), label + " shoulder settles after release")
 		actor.play_action(&"ranged_hold", true)
 		actor._weapon_carry.call("_process_modification_with_delta", 1.0)
 		actor.apply_equipment_visuals({2: 5})
-		_check(is_zero_approx(_cape(actor).get_blend_shape_value(0)), label + " removing a drawn bow resets the cape")
+		_check(is_zero_approx(HUMAN_FIT.bow_amount(_cape(actor))), label + " removing a drawn bow resets the cape")

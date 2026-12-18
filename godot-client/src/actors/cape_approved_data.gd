@@ -3,6 +3,7 @@ extends RefCounted
 ## Files contain only fitted surfaces and twelve-control motion, never a body
 ## animation library. All vectors/binds are in the native skeleton's space.
 
+const EMBROIDERY_UV := &"cape_emblem_uv"
 const CATALOG := "res://data/actors/cape_motion/catalog.json"
 const TEMPLATE := "res://assets/actors/native/equipment/generic_cape.glb"
 static var _catalog: Dictionary = {}
@@ -228,6 +229,17 @@ static func _shade_layer(layer: Array, passes: int) -> void:
 		layer[s][Mesh.ARRAY_NORMAL] = normals
 		layer[s][Mesh.ARRAY_TANGENT] = tangents
 
+## Map the emblem once in the rest pose. The half-meter square stays in
+## place through all cloth and shoulder corrections. Clamp at its clear edge.
+static func embroidery_uv(vertices: PackedVector3Array) -> PackedVector2Array:
+	var uv := PackedVector2Array()
+	uv.resize(vertices.size())
+	for i: int in vertices.size():
+		var point := vertices[i]
+		uv[i] = Vector2(0.5 - point.x / 0.52, (1.45 - point.y) / 0.52)
+	return uv
+
+
 static func fit_mesh(profile: String, template: Mesh) -> ArrayMesh:
 	var key := "%s|%s" % [profile, template.get_instance_id()]
 	if _meshes.has(key):
@@ -267,10 +279,12 @@ static func fit_mesh(profile: String, template: Mesh) -> ArrayMesh:
 		# still leaves facing against their corners.
 		arrays[Mesh.ARRAY_INDEX] = wound(arrays[Mesh.ARRAY_INDEX], arrays[Mesh.ARRAY_VERTEX],
 			arrays[Mesh.ARRAY_NORMAL], linings[i])
+		arrays[Mesh.ARRAY_TEX_UV2] = embroidery_uv(arrays[Mesh.ARRAY_VERTEX])
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
 			Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 		mesh.surface_set_material(i, template.surface_get_material(i))
 		mesh.surface_set_name(i, template.surface_get_name(i))
+	mesh.set_meta(EMBROIDERY_UV, true)
 	_meshes[key] = mesh
 	return mesh
 

@@ -11,12 +11,14 @@ var elapsed := 0.0
 var flight_seconds := FLIGHT_SECONDS
 var _arc_height := 0.12
 var _arrow: Node3D
+var _bolt_length := 0.0
 var _trail := ImmediateMesh.new()
 var _trail_material := CombatEffectMesh.material()
 var _trail_node: MeshInstance3D
 
 func configure(from_position: Vector3, to_position: Vector3,
-		release_origin: Variant = null, ground_target := false) -> void:
+		release_origin: Variant = null, ground_target := false, bolt_length := 0.0) -> void:
+	_bolt_length = bolt_length
 	origin = release_origin as Vector3 if release_origin is Vector3 else from_position + Vector3.UP * 1.1
 	destination = to_position + Vector3.UP * (0.06 if ground_target else 1.0)
 	var distance := origin.distance_to(destination)
@@ -40,19 +42,24 @@ func point_at(progress: float) -> Vector3:
 func _direction(progress: float) -> Vector3:
 	return (destination - origin + Vector3.UP * (4.0 * _arc_height * (1.0 - 2.0 * progress))).normalized()
 
-## The mesh origin is the nock. Start it at the fingers and finish with
-## the point at the target. The flight clock and reported landing stay fixed.
+## Bows release at the nock. Crossbows and cannons release at the point,
+## so the shorter shaft starts behind the tip for their whole flight.
+## The flight clock and reported landing stay fixed.
 func _tail_at(progress: float) -> Vector3:
 	if _arrow == null:
 		return point_at(progress)
-	return point_at(progress) - _direction(progress) * (progress * ARROW_LENGTH)
+	var behind := _bolt_length if _bolt_length > 0.0 else progress * ARROW_LENGTH
+	return point_at(progress) - _direction(progress) * behind
 
 func _update_visual(progress: float) -> void:
 	global_position = point_at(progress)
 	var tangent := _direction(progress)
 	if _arrow != null and tangent.length_squared() > 0.00001:
 		var up := Vector3.RIGHT if absf(tangent.dot(Vector3.UP)) > 0.99 else Vector3.UP
-		_arrow.global_transform = Transform3D(Basis.looking_at(tangent, up), _tail_at(progress))
+		var heading := Basis.looking_at(tangent, up)
+		if _bolt_length > 0.0:
+			heading.z *= _bolt_length / ARROW_LENGTH
+		_arrow.global_transform = Transform3D(heading, _tail_at(progress))
 	_trail.clear_surfaces()
 	_trail.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _trail_material)
 	var tail_fraction := minf(progress, 0.055 / flight_seconds)

@@ -398,6 +398,8 @@ func _finish_visual(delta: float, seat: Transform3D, gait: String) -> void:
 			"returning": upper._returning,
 			"blend_settled": upper._blend_time >= upper.BLEND_SECONDS})
 		actor.get_skeleton().force_update_all_bone_transforms()
+	if actor._cape_cloth != null:
+		actor._cape_cloth.call("set_mounted_reach", upper.grip_weight)
 	actor._lift_overhead(actor.server_scale)
 	if not native_secondary or rust_pose._mode() != "rust":
 		var head_frame := pony.get_skeleton().global_transform * pony.get_skeleton().get_bone_global_pose(head)

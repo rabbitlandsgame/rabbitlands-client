@@ -148,7 +148,7 @@ func contact_plane(point: Vector3) -> Plane:
 	return result
 
 func flow_acceleration(chain: int, fraction: float) -> Vector3:
-	# A travelling wave reaches the hem after the upper sheet. Phase the
+	# A traveling wave reaches the hem after the upper sheet. Phase the
 	# columns slightly apart so the whole cape does not flap like a board.
 	# This goes through the ordinary length/contact solve, never into the
 	# rendered vertices directly; the collar stays attached and cloth keeps
@@ -156,7 +156,7 @@ func flow_acceleration(chain: int, fraction: float) -> Vector3:
 	var phase := TAU * 2.2 * flow_time - fraction * 4.2 + float(chain - 1) * .08
 	var weight := fraction * fraction
 	# Keep the reviewed fore/aft wave in the fabric response. The lateral
-	# travelling-wave constraint below keeps it visible against the closer
+	# traveling-wave constraint below keeps it visible against the closer
 	# trot contact, with twice the displacement at gallop.
 	var ripple := Vector3.UP * (24.0 * sin(phase) + 8.0 * sin(phase * 1.47)) \
 		+ back * (12.0 * sin(phase - .6))
@@ -164,24 +164,30 @@ func flow_acceleration(chain: int, fraction: float) -> Vector3:
 	var settle := Vector3.DOWN * (28.0 * (1.0 - moving_blend))
 	return weight * (lift + settle + ripple * moving_blend * float(motion.get("rippleMultiplier", 1.0)))
 
+# The fitted sheet and straight chains share the same wave and gait settings.
+func lateral_wave(fraction: float) -> float:
+	return .0166 * moving_blend * (1.0 + gallop_blend) * fraction * fraction \
+		* sin(TAU * 2.2 * flow_time - fraction * 4.2) * float(motion.get("rippleMultiplier", 1.0))
+
+func hang_fraction() -> float:
+	var hang := lerpf(float(motion.get("hangFraction", .68)),
+		float(motion.get("gallopHangFraction", .45)), gallop_blend)
+	return lerpf(hang, float(motion.get("idleHangFraction", hang)), idle_blend)
+
 func limit_lift(point: Vector3, root: Vector3, material_length: float, fraction: float,
 		material_side_offset := 0.0) -> Vector3:
-	# Keep the lower sheet draped while travelling rather than letting all
+	# Keep the lower sheet draped while traveling rather than letting all
 	# four links stream horizontally from the shoulders. Contact wins where
 	# the rump stands above the free-hanging limit.
 	# With only three independent columns, lateral contact can otherwise
 	# spread the two edges apart during a gait change and stretch the sheet.
-	# Carry all columns on the same small travelling wave, retaining their
+	# Carry all columns on the same small traveling wave, retaining their
 	# shoulder spacing. Feeding this through length/contact relaxation keeps
 	# the sheet from stretching; the wave fades to zero at its attachment.
-	var wave := .0166 * moving_blend * (1.0 + gallop_blend) * fraction * fraction \
-		* sin(TAU * 2.2 * flow_time - fraction * 4.2) * float(motion.get("rippleMultiplier", 1.0))
+	var wave := lateral_wave(fraction)
 	var sideways := (point - root).dot(side)
 	point += side * (wave + material_side_offset - sideways)
-	var hang := lerpf(float(motion.get("hangFraction", .68)),
-		float(motion.get("gallopHangFraction", .45)), gallop_blend)
-	hang = lerpf(hang, float(motion.get("idleHangFraction", hang)), idle_blend)
-	point.y = minf(point.y, root.y - material_length * hang)
+	point.y = minf(point.y, root.y - material_length * hang_fraction())
 	return project(point)
 
 ## Stable packed storage: only the sampled frames/blends change each step.
@@ -206,9 +212,7 @@ func native_snapshot(step: float) -> PackedFloat64Array:
 	_native_surface_values[6] = flow_time
 	_native_surface_values[7] = float(motion.get("rippleMultiplier", 1.0))
 	_native_surface_values[8] = float(motion.get("liftMultiplier", 1.0))
-	var hang := lerpf(float(motion.get("hangFraction", .68)),
-		float(motion.get("gallopHangFraction", .45)), gallop_blend)
-	_native_surface_values[9] = lerpf(hang, float(motion.get("idleHangFraction", hang)), idle_blend)
+	_native_surface_values[9] = hang_fraction()
 	_native_store_vector(10, back)
 	_native_store_vector(13, side)
 	_native_surface_values[16] = step

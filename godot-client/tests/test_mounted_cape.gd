@@ -134,6 +134,17 @@ func run() -> void:
 		check_motion(actor, visual, body)
 		actor.set_mount_state({}, models)
 		expect(cloth.get("_mount_surface") == null and cloth.active, "dismount restores ordinary cape cloth")
+		# Give the shirt's narrower collar and clasp weights the same test.
+		# Let the previous meshes leave the tree before taking samples.
+		actor.apply_equipment_visuals({"2": 1})
+		await process_frame
+		actor.set_mount_state({"mode": "mounted", "mount_id": "moor_pony", "gait": "walk", "step_us": 600000}, models)
+		visual = actor._mount_visual
+		for frame: int in 15:
+			visual.call("_process", 1.0 / 60.0)
+		check_motion(actor, visual, body + "/shirt")
+		actor.set_mount_state({}, models)
+		expect(cloth.get("_mount_surface") == null and cloth.active, "the shirt also returns to its standing fit")
 		await _retire_fixtures([actor])
 	var output_directory := ProjectSettings.globalize_path("res://../.local/qa")
 	var output_ready := DirAccess.make_dir_recursive_absolute(output_directory) == OK
@@ -170,6 +181,40 @@ func _drain() -> void:
 	await process_frame
 	await process_frame
 
+# Use the visible panel, including the reins shape. Keep the same material
+# samples through the entire run so a sideways ripple cannot change membership.
+func _panel_arrays(mesh: MeshInstance3D) -> Array:
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var rest: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var shapes := mesh.mesh.surface_get_blend_shape_arrays(0)
+	if not shapes.is_empty():
+		var correction: PackedVector3Array = shapes[0][Mesh.ARRAY_VERTEX]
+		for index: int in rest.size():
+			rest[index] = rest[index].lerp(correction[index], mesh.get_blend_shape_value(0))
+		arrays[Mesh.ARRAY_VERTEX] = rest
+	return arrays
+
+func _hem_samples(rest: PackedVector3Array) -> Array[PackedInt32Array]:
+	var samples: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+	var low := INF
+	for point: Vector3 in rest:
+		low = minf(point.y, low)
+	for index: int in rest.size():
+		var point := rest[index]
+		if point.y <= low + .04:
+			samples[0 if point.x < -.16 else (2 if point.x > .16 else 1)].append(index)
+	for strip: PackedInt32Array in samples:
+		expect(strip.size() >= 3, "visible hem has enough points across the width")
+	return samples
+
+func _hem_heights(posed: PackedVector3Array, samples: Array[PackedInt32Array]) -> Vector3:
+	var result := Vector3.ZERO
+	for side: int in 3:
+		for index: int in samples[side]:
+			result[side] += posed[index].y
+		result[side] /= maxi(samples[side].size(), 1)
+	return result
+
 func check_motion(actor: ReplicatedActor3D, visual: Node3D, body: String) -> void:
 	# Freeze the pony/rider pose to distinguish fabric flow from pony bobbing.
 	actor.current_action = &"idle"
@@ -178,6 +223,11 @@ func check_motion(actor: ReplicatedActor3D, visual: Node3D, body: String) -> voi
 	var cloth := actor._cape_cloth
 	var surface: RefCounted = visual.get("cape_surface")
 	var rig := actor.get_skeleton()
+	var mesh := actor._equipment_nodes[2][0] as MeshInstance3D
+	var panel := _panel_arrays(mesh)
+	var samples := _hem_samples(panel[Mesh.ARRAY_VERTEX])
+	var visible := {}
+	var visible_idle := PackedVector3Array()
 	var heights: Dictionary = {}
 	var trot_points := PackedVector3Array()
 	var gallop_points := PackedVector3Array()
@@ -189,6 +239,8 @@ func check_motion(actor: ReplicatedActor3D, visual: Node3D, body: String) -> voi
 	var collar := Vector3.ZERO
 	for stage: String in ["trot", "gallop", "return_trot", "idle"]:
 		var sum := 0.0
+		var panel_sum := Vector3.ZERO
+		var panel_count := 0
 		for frame: int in range(300):
 			surface.call("update", 1.0 / 60.0, "trot" if stage == "return_trot" else stage)
 			cloth.call("_process_modification_with_delta", 1.0 / 60.0)
@@ -203,6 +255,12 @@ func check_motion(actor: ReplicatedActor3D, visual: Node3D, body: String) -> voi
 			previous = hem
 			if frame >= 180:
 				sum += hem.y
+				if frame % 10 == 0:
+					var sections := _hem_heights(posed_mesh(mesh, rig, panel), samples)
+					panel_sum += sections
+					if stage == "idle":
+						visible_idle.append(sections)
+					panel_count += 1
 				if stage == "trot":
 					trot_points.append(hem)
 				elif stage == "gallop":
@@ -212,12 +270,20 @@ func check_motion(actor: ReplicatedActor3D, visual: Node3D, body: String) -> voi
 				else:
 					idle_points.append(hem)
 		heights[stage] = sum / 120.0
+		visible[stage] = panel_sum / panel_count
+	expect(visible_idle.size() == 12 and span(visible_idle) < .005, body + " all three panel sections settle at idle")
+	var rise: Vector3 = visible.gallop - visible.trot
+	var returned: Vector3 = visible.return_trot - visible.trot
+	for side: int in 3:
+		expect(rise[side] > .08, "%s hem section %d lifts with the gallop" % [body, side])
+		expect(absf(returned[side]) < .015, "%s hem section %d settles back at a trot" % [body, side])
 	var trot_span := span(trot_points)
 	var flow_span := span(gallop_points)
 	var return_span := span(return_points)
 	var quiet_span := span(idle_points)
 	var lift := float(heights.gallop) - float(heights.trot)
 	var row := {"body": body, "frozen_pose_gallop_lift_m": lift,
+		"panel_lift_m": [rise.x, rise.y, rise.z],
 		"steady_trot_hem_motion_m": trot_span, "steady_gallop_hem_motion_m": flow_span,
 		"return_trot_hem_motion_m": return_span, "settled_idle_hem_motion_m": quiet_span,
 		"largest_hem_frame_step_m": largest_step, "collar_drift_m": collar_drift}

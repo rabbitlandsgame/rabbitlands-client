@@ -34,6 +34,7 @@ const CapeEmblems := preload("res://src/actors/cape_emblems.gd")
 const PACK_FIT := preload("res://src/actors/pack_fit.gd")
 const CapeApprovedData := preload("res://src/actors/cape_approved_data.gd")
 const HUMAN_CAPE_FIT := preload("res://src/actors/human_cape_fit.gd")
+const BOLT_POSE := preload("res://src/actors/human_bolt_pose.gd")
 const GLB_MESH_EXTRAS := preload("res://src/actors/glb_mesh_extras.gd")
 const WARDROBE_SHIRT_FIT := preload("res://src/actors/wardrobe_shirt_fit.gd")
 const HUMAN_WARDROBE := preload("res://src/actors/fitted_human_wardrobe.gd")
@@ -384,6 +385,7 @@ var _hand_prop_weapon_has_ranged_animation := false
 var _equipment_applied: bool = false
 var _equipment_hides: Dictionary = {}
 var _hidden_body_surfaces: Dictionary = {}
+var _crest_visible := false
 ## The RL head (src/actors/rl_head/), drawn in place of a Human's own head,
 ## upper neck and hair at High quality; null for every other actor and tier,
 ## and then none of the RL hooks below changes anything.
@@ -4136,6 +4138,8 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 	_refresh_quiver_cape_fit()
 	if _weapon_carry != null:
 		_weapon_carry.call("refresh_equipment")
+		if current_action in BOLT_POSE.RANGED and resolver != null:
+			_retarget_facing(current_action)
 	if combat_presentation != null:
 		var weapon := _equipment_model_config(0, int(_equipment_visuals.get(0, 0)))
 		var bow_path := _ranged_bow_path(weapon)
@@ -4523,6 +4527,16 @@ func set_outfit_preview_paused(paused: bool) -> void:
 	if _cape_cloth != null:
 		_cape_cloth.call("set_preview_paused", paused)
 
+func step_outfit_preview(seconds: float) -> void:
+	if process_mode != Node.PROCESS_MODE_DISABLED or animation_player == null or seconds <= 0.0:
+		return
+	if _cape_cloth != null:
+		_cape_cloth.call("step_preview", seconds)
+	animation_player.advance(seconds)
+	var rig := get_skeleton()
+	if rig != null:
+		rig.advance(seconds)
+
 func cape_cloth_allowed() -> bool:
 	return _cape_cloth_allowed
 
@@ -4576,6 +4590,9 @@ func _tell_cloth_what_is_worn() -> void:
 	_cape_cloth.call("set_fabric_line", fabric[0], fabric[1])
 	_cape_cloth.call("set_surface_samples", fabric[2])
 	_cape_cloth.call("set_shin_reach", _shin_reach(torso_scene))
+	if _uses_portrait_customization() and _cape_cloth.has_method("set_legwear"):
+		_cape_cloth.call("set_legwear", _equipment_nodes.get(LEGS_PART, []),
+			_equipment_nodes.get(BOOTS_PART, []))
 	var empty := PackedFloat32Array()
 	if torso_scene.is_empty():
 		_cape_cloth.call("set_torso_reach", empty, empty)
@@ -4594,8 +4611,8 @@ func _update_cape_geometry_guard() -> void:
 	if _cape_cloth == null:
 		return
 	var torso_scene := _worn_torso_scene()
-	# Keep the reviewed reference fit exact; other proportions and equipment
-	# additionally use the measured body/garment capsule guard.
+	# The original reference garment can replay its captured outfit
+	# directly. A tailored panel always checks the current leg surfaces.
 	var reference_body := str(_model_config.get("scene", "")).contains("luminous_male")
 	var reference_kit := (torso_scene.is_empty() and int(_equipment_visuals.get(4, 0)) == 0 and int(_equipment_visuals.get(6, 0)) == 0 \
 		and int(_equipment_visuals.get(0, 0)) == 0 and int(_equipment_visuals.get(1, 0)) == 0) \
@@ -4646,6 +4663,19 @@ func _shin_reach(torso_scene: String) -> Array:
 			body = native_model.find_child("body", true, false) as MeshInstance3D
 		if body != null and body.mesh != null:
 			pieces.append({"mesh": body.mesh})
+		var margin := 0.0
+		if native_model != null and _uses_portrait_customization():
+			# The starter clothes have their own meshes. Check the slot
+			# instead of visibility, which is updated after the cape.
+			for part: int in [1, 2]:
+				if scenes[part].is_empty():
+					var tag := "wardrobe_pants" if part == 1 else "wardrobe_boots"
+					var piece := native_model.find_child(tag, true, false) as MeshInstance3D
+					if piece != null and piece.mesh != null:
+						pieces.append({"mesh": piece.mesh})
+			# Allow for the rolled edge and the depth of the lining between
+			# adjacent samples on a bent calf.
+			margin = .009
 		for scene: String in scenes:
 			if not scene.is_empty():
 				pieces.append_array(_equipment_pieces(scene))
@@ -4659,7 +4689,7 @@ func _shin_reach(torso_scene: String) -> Array:
 						_native_skeleton.get_bone_global_rest(top).origin,
 						_native_skeleton.get_bone_global_rest(bottom).origin,
 						CapeDrape.BARE_SHIN_RADIUS,
-						CapeDrape.THIGH_FROM if segment[0] == "thigh" else 0.0))
+						CapeDrape.THIGH_FROM if segment[0] == "thigh" else 0.0, margin))
 		_shin_reaches[key] = reaches
 	return _shin_reaches[key] as Array
 
@@ -4964,14 +4994,30 @@ func _refresh_body_surface_visibility() -> void:
 			mesh_node.visible = false
 		elif not mesh_node.has_meta("appearance_hidden"):
 			mesh_node.visible = true
+	_crest_visible = false
 	if _native_skeleton != null:
 		var hide_hair: bool = _hidden_body_surfaces.has("hair")
-		# Module attachments share the normal headwear visibility contract.
-		var module_hair := _module_hair_rig() != null
+		var module := _module_hair_rig()
+		var headwear := int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0
 		for node_value: Node in _native_skeleton.get_children():
-			if node_value.name.begins_with("AppearanceHair_"):
-				(node_value as Node3D).visible = not hide_hair and not (module_hair \
-					and node_value.name != RLHeadRig.HAIR_NODE_NAME)
+			if not node_value.name.begins_with("AppearanceHair_") or node_value.is_queued_for_deletion():
+				continue
+			var holder := node_value as Node3D
+			var modern := holder.name == RLHeadRig.HAIR_NODE_NAME
+			holder.visible = not hide_hair and (module == null or modern)
+			if not holder.visible:
+				continue
+			var crest := (module != null and module.appearance.hair.begins_with("feathered_mohawk_")) \
+				if modern else holder.name == &"AppearanceHair_9"
+			if not crest:
+				continue
+			var depth := 1.0
+			if headwear > 0 and rig_name() in ["luminous_male", "luminous_female"]:
+				var hair := _rl_headwear_hair(_equipment_model_config(3, headwear))
+				depth = RLHeadwearFit.crest_depth(headwear, _headwear_fit_base(headwear, hair), hair)
+			holder.visible = depth > 0.0
+			_crest_visible = holder.visible
+			RLHeadwearFit.fit_crest(holder, depth if holder.visible else 1.0)
 	if _rl_head != null:
 		_rl_head.set_beard_headwear(int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0)
 		_hide_rl_head_body_meshes(native_model)
@@ -5228,7 +5274,7 @@ func _socket_placement(socket: Dictionary, bone_rest: Transform3D, fit: float,
 		_vector3(socket.get("rotationDegrees", []), Vector3.ZERO) * (PI / 180.0))
 	var bone: String = socket.get("bone", "")
 	if fit_grip and bone in ["hand_l", "hand_r"] and HUMAN_LOCOMOTION.supports(_model_config):
-		# Move the common hilt centre into this mesh's finger curl. A staff's
+		# Move the common hilt center into this mesh's finger curl. A staff's
 		# additional distance along its haft remains in the authored socket.
 		var side := 1.0 if bone == "hand_l" else -1.0
 		var palm: Vector3 = preload("res://src/actors/human_grip.gd").LEFT_PALM
@@ -5944,10 +5990,15 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 				animation_player.play(animation_player.assigned_animation, 0.0,
 					outgoing_speed / animation_player.speed_scale)
 	elif action in [&"ranged_attack", &"ranged_hold"] and outgoing_action not in [&"ranged_draw", &"ranged_hold", &"ranged_attack"] \
-			and HUMAN_LOCOMOTION.supports(_model_config) and _hand_prop_uses_ranged_animation():
+			and HUMAN_LOCOMOTION.supports(_model_config) and (_hand_prop_uses_ranged_animation() or _holds_bolt_weapon()):
 		# A late packet can skip the draw. Give both hands time to get
 		# into position without changing the release clock.
 		blend = 0.20
+	elif action == &"ranged_attack" and outgoing_action == &"ranged_draw" and _holds_bolt_weapon():
+		# On an interrupted lift, turn the shoulders with the stock. At
+		# full aim the arms are in place for the short recoil blend.
+		var lift := animation_player.current_animation_position / maxf(.001, animation_player.current_animation_length)
+		blend = lerpf(.14, .045, smoothstep(.06, .75, lift))
 	elif action in [&"ranged_attack", &"pain", &"death"]:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
@@ -5960,7 +6011,12 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		blend = minf(blend, 0.065)
 	# Preview/cinematic cold starts retain their explicit reset semantics.
 	# New strikes and hit reactions instead keep the pose they blend from.
-	var cold_restart := restart and action not in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"pain"]
+	# Both missile packets restart the release clock, including late
+	# shots. Keep the arms where they are when starting that blend.
+	var release := action == &"ranged_attack" and HUMAN_LOCOMOTION.supports(_model_config) \
+		and (_hand_prop_uses_ranged_animation() or _holds_bolt_weapon())
+	var cold_restart := restart and not release and action not in [
+		&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"pain"]
 	if cold_restart:
 		animation_player.stop(true)
 	var had_pose := not cold_restart and not animation_player.assigned_animation.is_empty()
@@ -5987,10 +6043,17 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		absf(animation_player.speed_scale), 0.01) if had_pose and not same_loop else 0.0
 	if _cape_cloth_worn and _cape_cloth != null:
 		_cape_cloth.call("set_cape_action", action, action_crossfade_seconds)
+	_retarget_facing(action)
+
+func _retarget_facing(action: StringName) -> void:
 	# Retarget the facing correction to this action and ease to it over the same
 	# crossfade the clips blend across, so the body's turn tracks the pose change
 	# rather than snapping ahead of or behind it.
 	var target: float = deg_to_rad(resolver.facing_offset_for_action(action))
+	if action in BOLT_POSE.RANGED and _holds_bolt_weapon():
+		# A stock sits across the chest. Face a little more squarely
+		# toward the target to keep the rear elbow within reach.
+		target = deg_to_rad(BOLT_POSE.STANCE)
 	if not is_equal_approx(target, _facing_offset_to):
 		_facing_offset_from = _facing_offset
 		_facing_offset_to = target
@@ -6104,14 +6167,27 @@ func _hand_prop_uses_ranged_animation() -> bool:
 		_hand_prop_ranged_cache_valid = true
 	return _hand_prop_weapon_has_ranged_animation
 
-## First pose for a local preview. Reuse the equipped weapon's registry
-## settings so a bow can be tried without a target or a combat command.
+func _holds_bolt_weapon() -> bool:
+	return _weapon_carry != null and _weapon_carry.holds_bolt_weapon()
+
+func ranged_bolt_length() -> float:
+	return _weapon_carry.bolt_length() if _holds_bolt_weapon() else 0.0
+
+## Legacy slot 9 and its replacement share the same tall silhouette.
+func preview_has_crest() -> bool:
+	return _crest_visible
+
+## Local previews can try ranged weapons without a combat command.
 func preview_attack_action() -> StringName:
-	return &"ranged_draw" if _hand_prop_uses_ranged_animation() else &"attack_primary"
+	return &"ranged_draw" if _hand_prop_uses_ranged_animation() or _holds_bolt_weapon() else &"attack_primary"
 
 func ranged_release_origin() -> Vector3:
 	if combat_presentation != null and combat_presentation.bow != null and combat_presentation.bow.visible:
 		return combat_presentation.bow.nock_position()
+	if _holds_bolt_weapon():
+		var origin: Variant = _weapon_carry.bolt_origin()
+		if origin is Vector3:
+			return origin
 	return global_position + Vector3.UP * 1.1
 
 func spell_release_origin() -> Vector3:

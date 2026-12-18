@@ -2,14 +2,20 @@ extends RefCounted
 ## Each Human cape shares the native materials, binds and motion player.
 ## The same point drives both sides of a trim seam, and the lining is an inward
 ## offset from that point. Mounted armor uses the seated garment directly.
-## The shirt retains the original cloth driver and defensive clasp pivot.
+## A shirt uses its own closer cut, at rest and in motion.
 
+const Hem := preload("res://src/actors/human_cape_hem.gd")
+const DATA := preload("res://src/actors/cape_approved_data.gd")
 const SLING := preload("res://src/actors/cape_quiver_fit.gd")
 const PATH := "res://data/actors/cape_motion/human-fit.bin"
-const MAGIC := "RLCAPE04"
+const MAGIC := "RLCAPE08"
 const DRAW := &"Bow_Clearance"
 const REACH := &"Reach_Clearance"
-const CORRECTIONS := [DRAW, REACH]
+const IDLE := &"Resting_Yoke"
+const STOCK := &"Stock_Clearance"
+const CORRECTIONS := [DRAW, REACH, IDLE, STOCK, &"Trigger_Elbow", &"Support_Elbow",
+	&"Stock_Raise", &"Bow_Ready"]
+const RIDING := [&"Holding_Reins"]
 const RELAXED := [&"idle", &"turn", &"combat_idle", &"walk", &"run",
 	&"ranged_draw", &"ranged_hold", &"ranged_attack"]
 const REFERENCE := &"cape_mounted_source"
@@ -19,13 +25,86 @@ const MAX_RECORD := 1024 * 1024
 const CACHE_LIMIT := 32
 const YOKE_CARRY := [0.0, 1.0, .68, .40]
 
+## The offline fitting pass plays a candidate in its staging folder.
+## Decoded rows and layouts always belong to the same archive.
+static var archive_path := PATH:
+	set(value):
+		if archive_path != value:
+			clear()
+			archive_path = value
+
 static var _records: Dictionary = {}
 static var _start := 0
 static var _layouts: Dictionary = {}
 static var _meshes: Dictionary = {}
 
 
+## Convert the upper arms into the two shoulder lifts in the same frame as
+## the fitter. Inward is positive on both sides. A crossbow can bring both
+## elbows in front of the chest on the way to the firing position. That brief
+## pose needs its own clearance, especially over broad shoulder plates.
+class Shoulders:
+	var spine: int
+	var right: Vector2i
+	var left: Vector2i
+
+	func _init(rig: Skeleton3D) -> void:
+		spine = rig.find_bone("spine_03")
+		right = Vector2i(rig.find_bone("upperarm_r"), rig.find_bone("lowerarm_r"))
+		left = Vector2i(rig.find_bone("upperarm_l"), rig.find_bone("lowerarm_l"))
+
+	func _direction(rig: Skeleton3D, arm: Vector2i, frame: Basis) -> Vector3:
+		var elbow := rig.get_bone_global_pose(arm.y).origin
+		return (frame * (elbow - rig.get_bone_global_pose(arm.x).origin)).normalized()
+
+	func pose(node: MeshInstance3D, rig: Skeleton3D, draw: float, stock: float) -> void:
+		var low := 0.0
+		var trigger := 0.0
+		var support := 0.0
+		var crossing := 0.0
+		if (draw > 0.0 or stock > 0.0) and rig != null and spine >= 0 and node.skin != null and \
+				node.skin.get_bind_count() > 12 and mini(right.x, right.y) >= 0 and mini(left.x, left.y) >= 0:
+			# Bind 12 is the torso after the twelve free cloth links.
+			var frame := (rig.get_bone_global_pose(spine).basis * node.skin.get_bind_pose(12).basis).inverse()
+			var r := _direction(rig, right, frame)
+			if draw > 0.0:
+				# The drawing elbow sweeps inward, then opens out at full draw.
+				var high := smoothstep(-.53, .305, r.dot(Vector3(.4, .8, .43)))
+				high *= 1.0 - .455 * (1.0 - smoothstep(-.31, .14, r.x)) * smoothstep(-.3, .02, r.y)
+				low = draw * (1.0 - high)
+			if stock > 0.0:
+				var l := _direction(rig, left, frame)
+				l.x = -l.x
+				var lift := Vector3(.5, 1.0, .35)
+				var a := smoothstep(-.435, .535, r.dot(lift))
+				var b := smoothstep(-.435, .34, l.dot(lift))
+				crossing = stock * smoothstep(1.057, 1.4, r.z + l.z + .4 * (r.y + l.y))
+				var room := (stock - crossing) / maxf(1.0, a + b)
+				trigger = a * room
+				support = b * room
+		_set_weight(node, 0, draw - low)
+		_set_weight(node, 3, maxf(0.0, stock - crossing - trigger - support))
+		_set_weight(node, 4, trigger)
+		_set_weight(node, 5, support)
+		_set_weight(node, 6, crossing)
+		_set_weight(node, 7, low)
+
+	func _set_weight(node: MeshInstance3D, index: int, value: float) -> void:
+		if not is_equal_approx(node.get_blend_shape_value(index), value):
+			node.set_blend_shape_value(index, value)
+
+
+static func bow_amount(node: MeshInstance3D) -> float:
+	return node.get_blend_shape_value(0) + node.get_blend_shape_value(7)
+
+
+static func stock_amount(node: MeshInstance3D) -> float:
+	return node.get_blend_shape_value(3) + node.get_blend_shape_value(4) \
+		+ node.get_blend_shape_value(5) + node.get_blend_shape_value(6)
+
+
 static func clear() -> void:
+	Hem.clear()
 	_records.clear()
 	_layouts.clear()
 	_meshes.clear()
@@ -52,9 +131,90 @@ static func yoke_offset(displacement: Vector3) -> Vector3:
 ## across the ribs. The center fold runs over the spine and has less slack.
 ## Keep the first free row behind the torso even when a bent leg pushes a
 ## chain toward the body. Do not constrain its backward swing.
-static func forward_limit(shift: Vector3, chain: int) -> float:
+static func forward_limit(shift: Vector3, chain: int, draw := 0.0) -> float:
 	var room := .057 if chain == 1 else .086
+	if draw > 0.0 and chain != 1:
+		# Lowering a bow can pull a side panel down and out over the
+		# pointed back of a pauldron. Keep slack for that corner until
+		# the shoulder relaxes, even on the first tick of the transition.
+		var outward := -shift.x if chain == 0 else shift.x
+		room -= .05 * draw * smoothstep(.035, .071, outward) * (1.0 - smoothstep(-.004, .008, shift.y))
 	return minf(room - .91 * absf(shift.x) - .89 * maxf(shift.y, 0.0) - shift.z, 0.0)
+
+
+## Project all three strips in the cape's spine frame. The nearer hip
+## determines how much room is left for the belt when the pelvis turns.
+## Leg and boot clearance follows this pass, after the final fold shape.
+static func fit_drape(pose: PackedVector3Array, hip: float, draw: float, simulated: bool) -> void:
+	var belt := .018 + hip + .65 * maxf(hip, 0.0)
+	var links := YOKE_CARRY.size()
+	for chain: int in 3:
+		var start := chain * links
+		var first := pose[start + 1]
+		var relief := yoke_offset(first) if simulated else Vector3.ZERO
+		var waist := first + relief
+		relief.z += minf(forward_limit(waist, chain, draw), belt - waist.z)
+		waist = first + relief
+		if simulated:
+			# The coarse chest capsule can bow the waist away from an
+			# already fitted back. Relax this row toward the fold below
+			# it as the cloth settles. Keep the hem free to trail a turn.
+			var knee := pose[start + 2]
+			var still := 1.0 - smoothstep(.048, .181, maxf(absf(knee.x), absf(knee.y)))
+			var target := waist
+			target.z += still * maxf(.034 + .59 * knee.z - waist.z, 0.0)
+			target.z += minf(forward_limit(target, chain, draw), belt - target.z)
+			waist.z = maxf(waist.z, target.z)
+		for link: int in range(2, links):
+			var shift := pose[start + link] + relief * float(YOKE_CARRY[link])
+			# During a fast twist the hem can fly sideways and rise as
+			# high as the belt. Leave less room to swing forward then.
+			var lift := maxf(shift.y, absf(shift.x) * .5) / float(link - 1)
+			var limit := lerpf(.157, -.059, smoothstep(.009, .173, lift))
+			shift.z = minf(shift.z, limit)
+			pose[start + link] = shift
+		pose[start + 1] = waist
+		_smooth_fold(pose, start, chain, belt, draw)
+
+
+## The weave has a little free travel, then pulls taut. Leave more
+## freedom below the hands and round off the end of a sideways swing.
+static func _sway(x: float, slack: float, room: float) -> float:
+	var pull := absf(x) - slack
+	return x if pull <= 0.0 else signf(x) * (slack + room * tanh(pull / room))
+
+
+static func _smooth_fold(pose: PackedVector3Array, start: int, chain: int, belt: float, draw: float) -> void:
+	var waist := pose[start + 1]
+	var knee := pose[start + 2]
+	var hem := pose[start + 3]
+	waist.x = _sway(waist.x, .013, .032)
+	knee.x = _sway(knee.x, .030, .079)
+	# A running stride can drag the waist down as the knee comes up.
+	# Spread the bend over both rows to avoid folding the cloth in half.
+	var tension := smoothstep(.046, .167, maxf(-waist.z, .82 * (knee.y - waist.y)))
+	var back := .17 * waist.z + .19 * knee.z - .018
+	waist.z += tension * maxf(0.0, back - waist.z)
+	waist.y += tension * maxf(0.0, .16 * knee.y - waist.y)
+	waist.z += minf(forward_limit(waist, chain, draw), belt - waist.z)
+	var target := waist.lerp(hem, .52)
+	knee.z += tension * .76 * minf(0.0, target.z - .043 - knee.z)
+	knee.y += tension * .73 * minf(0.0, maxf(target.y, .024) - knee.y)
+
+	# A flying hem rises as it trails the runner. Let the knee and waist
+	# take most of a sudden pull so the edge stays clear of the heel.
+	hem.x = _sway(hem.x, .057, .119)
+	var taut := smoothstep(.086, .412, maxf(absf(hem.x), -hem.z))
+	hem.y += taut * maxf(0.0, .139 - hem.y)
+	knee.y += taut * maxf(0.0, .055 - knee.y)
+	var dip := maxf(0.0, knee.z - hem.z - .128)
+	var excess := dip - .082 * tanh(dip / .082)
+	waist.z -= .28 * excess
+	knee.z -= .70 * excess
+	hem.z += .30 * excess
+	pose[start + 1] = waist
+	pose[start + 2] = knee
+	pose[start + 3] = hem
 
 
 static func mounted_source(mesh: Mesh) -> Mesh:
@@ -98,9 +258,9 @@ static func _cached(layout: String, name: String, source: Mesh, riding: bool, qu
 static func _load_fit(layout: String, name: String, source: Mesh, riding: bool, quiver := false) -> ArrayMesh:
 	# Decode one torso at a time. Missing or newer equipment keeps its normal
 	# shared fit, including when the optional data has not arrived yet.
-	if not FileAccess.file_exists(PATH):
+	if not FileAccess.file_exists(archive_path):
 		return null
-	var file := FileAccess.open(PATH, FileAccess.READ)
+	var file := FileAccess.open(archive_path, FileAccess.READ)
 	if file == null:
 		return null
 	if _records.is_empty():
@@ -121,77 +281,94 @@ static func _load_fit(layout: String, name: String, source: Mesh, riding: bool, 
 		if not _valid_layout(shared):
 			return null
 		_layouts[layout] = shared
-	var fit := _read(file, name, 5 if riding else 5 + CORRECTIONS.size() * 2)
+	var corrections := RIDING if riding else CORRECTIONS
+	var fit := _read(file, name, 5 + corrections.size() * 2)
 	if fit.is_empty() or fit[0].size() != fit[1].size():
 		return null
 	var cut: Array = _layouts[layout]
-	# Packed arrays pulled from an Array are shared. Never append a torso's
-	# data into the common hem or the next outfit will inherit both fits.
+	if cut[0].size() + fit[0].size() == 0:
+		return null
+	for k: int in corrections.size():
+		var index := 5 + 2 * k
+		if not fit[index] is PackedVector3Array or not fit[index + 1] is PackedVector3Array:
+			return null
+		if fit[index].size() != fit[0].size() or fit[index + 1].size() != fit[1].size():
+			return null
+	for i: int in 3:
+		var layer: Array = cut[2 + i]
+		if not fit[2 + i] is PackedFloat32Array or layer[4].size() + fit[2 + i].size() != layer[3].size():
+			return null
+
+	# Each job owns its arrays. Only the caller creates and publishes the
+	# mesh, in the archive's stable order, once every surface is ready.
+	var jobs: Array[Dictionary] = []
+	for k: int in corrections.size() + 1:
+		jobs.append({})
+	var build := func(k: int) -> void: jobs[k].layers = _layers(cut, fit, k, name, quiver)
+	if OS.get_thread_caller_id() == OS.get_main_thread_id() and OS.get_processor_count() > 1:
+		var task := WorkerThreadPool.add_group_task(build, jobs.size(), -1, true, "Cape fit")
+		WorkerThreadPool.wait_for_group_task_completion(task)
+	else:
+		for k: int in jobs.size():
+			build.call(k)
+	for job: Dictionary in jobs:
+		if not job.has("layers") or job.layers.size() != 3:
+			return null
+	var mesh := ArrayMesh.new()
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for correction: StringName in corrections:
+		mesh.add_blend_shape(correction)
+	for i: int in 3:
+		var shapes: Array[Array] = []
+		for k: int in corrections.size():
+			shapes.append(jobs[k + 1].layers[i])
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, jobs[0].layers[i], shapes, {},
+			Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		mesh.surface_set_material(i, source.surface_get_material(i))
+		mesh.surface_set_name(i, source.surface_get_name(i))
+	mesh.set_meta(DATA.EMBROIDERY_UV, true)
+	return mesh
+
+
+static func _layers(cut: Array, fit: Array, pose: int, name: String, quiver: bool) -> Array:
+	# Keep the shared hem immutable. Each pose has its own shoulder piece.
 	var points: PackedVector3Array = cut[0].duplicate()
 	var normals: PackedVector3Array = cut[1].duplicate()
+	var start := points.size()
 	points.append_array(fit[0])
 	normals.append_array(fit[1])
-	if points.is_empty() or points.size() != normals.size():
-		return null
-	# At rest the clasps sit close to the garment. An open draw and a
-	# reach across the chest need different shoulder elevations. Reuse the
-	# hem in both corrections and apply them on the GPU before skinning.
-	var mesh := ArrayMesh.new()
-	var poses: Array[PackedVector3Array] = []
-	var directions: Array[PackedVector3Array] = []
-	if not riding:
-		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
-		var start: int = cut[0].size()
-		for k: int in CORRECTIONS.size():
-			var index := 5 + 2 * k
-			if not fit[index] is PackedVector3Array or not fit[index + 1] is PackedVector3Array:
-				return null
-			var lift: PackedVector3Array = fit[index]
-			var turn: PackedVector3Array = fit[index + 1]
-			if lift.size() != fit[0].size() or turn.size() != fit[1].size():
-				return null
-			var shifted := points.duplicate()
-			var rotated := normals.duplicate()
-			for j: int in lift.size():
-				shifted[j + start] += lift[j]
-				rotated[j + start] += turn[j]
-			poses.append(shifted)
-			directions.append(rotated)
-			mesh.add_blend_shape(CORRECTIONS[k])
+	# On foot, travel is the base shape. Only points beyond the shared hem
+	# need deltas. A rider has a separate correction for holding the reins.
+	if pose > 0:
+		var index := 5 + 2 * (pose - 1)
+		var lift: PackedVector3Array = fit[index]
+		var turn: PackedVector3Array = fit[index + 1]
+		for j: int in lift.size():
+			points[j + start] += lift[j]
+			normals[j + start] += turn[j]
 	if quiver:
 		SLING.fit(name, points, normals)
-		for k: int in poses.size():
-			SLING.fit(name, poses[k], directions[k])
+	var surfaces := []
 	for i: int in 3:
-		if not fit[2 + i] is PackedFloat32Array:
-			return null
 		var layer: Array = cut[2 + i]
 		var arrays := _shape(points, normals, layer[0])
 		if arrays.is_empty():
-			return null
+			return []
+		surfaces.append(arrays)
+		if pose > 0:
+			continue
 		var weights: PackedFloat32Array = layer[4].duplicate()
 		weights.append_array(fit[2 + i])
-		if weights.size() != layer[3].size():
-			return null
-		arrays[Mesh.ARRAY_TEX_UV] = layer[1]
-		arrays[Mesh.ARRAY_INDEX] = layer[2]
 		var bones: PackedInt32Array = layer[3]
 		if quiver:
 			bones = bones.duplicate()
 			SLING.anchor_skin(points, layer[0], bones, weights)
+		arrays[Mesh.ARRAY_TEX_UV] = layer[1]
+		arrays[Mesh.ARRAY_TEX_UV2] = DATA.embroidery_uv(arrays[Mesh.ARRAY_VERTEX])
+		arrays[Mesh.ARRAY_INDEX] = layer[2]
 		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
-		var shapes: Array[Array] = []
-		for k: int in poses.size():
-			var pose := _shape(poses[k], directions[k], layer[0])
-			if pose.is_empty():
-				return null
-			shapes.append(pose)
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes, {},
-			Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
-		mesh.surface_set_material(i, source.surface_get_material(i))
-		mesh.surface_set_name(i, source.surface_get_name(i))
-	return mesh
+	return surfaces
 
 
 ## Every outfit with the same cut uses the same triangles and joint order.

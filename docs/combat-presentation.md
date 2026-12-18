@@ -103,7 +103,7 @@ overlap-hidden block returns once six render pixels clear. This small gap keeps
 names and health bars steady during slight camera movement; range, wall and
 visibility rules still apply immediately.
 
-Creature imports specify `visualBacksetMetres` in gameplay metres after import
+Creature imports specify `visualBacksetMetres` in gameplay meters after import
 scaling, before runtime small-creature enlargement and server actor scale.
 The 2026-10-19 expansion applies measured setbacks to 76 pronounced projections
 and 28 smaller projections, alongside the three existing wolf adjustments.
@@ -130,9 +130,17 @@ The nocked arrow rides the shelf until release. A character entering view
 mid-shot can raise the bow or follow through without replaying the draw.
 The [model archive](procedural-model-archive.md) records the retired props.
 
-The projectile's bright tip and tapered trail follow a shallow arc from
-the posed nock. Flight duration varies with distance. Ground shots end
-near the surface and aimed shots end at chest height.
+Humans raise crossbows (139, 166, 167) and hand cannons (168, 185)
+in both hands. The support hand follows the fore-end through the lift and
+recoil. The trigger finger pulls through at release. The crossbow limbs
+unload, cock again and accept a fresh bolt as the weapon comes down. An
+interruption resets the trigger and the loaded state.
+
+The projectile's bright tip and tapered trail follow a shallow arc. A bow
+shot starts at the posed nock. A bolt starts at the end of its own rail or
+barrel, with the projectile length scaled to the shooter. Flight duration
+varies with distance. Ground shots end near the surface and aimed shots end
+at chest height.
 
 Hand cues follow animation time. Equipped blades leave a short, curved
 trail. A landed strike adds a flash at the contact marker. Casting gathers
@@ -257,7 +265,7 @@ godot --path godot-client --rendering-method gl_compatibility --script res://tes
 
 The combat test exercises all 16 creation rigs, transition recovery, interruption,
 full-draw arrow clearance, bow alignment after crossfades, nock attachment,
-command replay, spell-result and aim packets, and grounded projectile endpoints.
+bolt release positions and lengths, command replay, spell-result and aim packets, and grounded projectile endpoints.
 The showcase capture writes `godot-client/test-artifacts/combat/combat-showcase.png`
 by default. Set `ELORIA_ARTIFACT_DIR` to select a different output directory.
 The existing world-effects integration exercises the production main scene and

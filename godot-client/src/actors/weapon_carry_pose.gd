@@ -4,28 +4,24 @@ extends SkeletonModifier3D
 ## Walking and running aim the wrists after locomotion, keeping each weapon in
 ## its grip. Wide heads, long shafts, shields, and bows need extra clearance
 ## when the leading hand swings toward the center of the chest.
-## The skeleton restores the animation pose after modifiers, so
-## this never changes shared clips or leaves a wrist correction behind in
-## another action. Each wrist is turned the least way that points its weapon
-## ahead, so the hand keeps the roll the stride gives it: hanging palm to the
-## thigh with the thumb forward, which is the side the fist grip's blade
-## leaves by. Writing one roll for the weapon instead - its edge out to the
-## right, as this did while every weapon shared the old socket - lays the
-## knuckles of a fist grip out flat, palm down over the hilt.
+## The Human arms share the turn between shoulder, elbow and wrist.
+## Start from the clip's own wrist roll so the fingers stay around
+## the hilt as the elbow lifts. The skeleton restores the animation
+## pose after modifiers, leaving the shared clips unchanged.
 ##
 ## At ease every rigid held weapon stays in its fighting socket, with the
 ## fingers closed around that grip. The wrist lowers it ahead by up to 45
 ## degrees, limited by the piece's reach to keep its far end above the floor.
-## Long staves and blades use the same rule; the ranged bow follows its native
+## Long staves and blades use the same rule. The bow follows its own
 ## palm fit, with finger closure and a small shoulder spread at ease.
-## Two-handed melee weapons use a separate path through both palms.
+## A two-handed melee grip or shouldered stock drives both palms together.
 
 const TRAVEL_ACTIONS: Array[StringName] = [&"walk", &"run"]
 const HUMAN_GRIP := preload("res://src/actors/human_grip.gd")
+const BOLT := preload("res://src/actors/human_bolt_pose.gd")
 const TWO_HAND := preload("res://src/actors/human_two_hand_pose.gd")
 const SHIELD_GRIP := preload("res://src/actors/human_shield_grip.gd")
 const BOW_POSE := preload("res://src/actors/human_bow_pose.gd")
-const HUMAN_CAPE := preload("res://src/actors/human_cape_fit.gd")
 const GUARD_ACTIONS: Array[StringName] = [&"combat_idle", &"attack_primary", &"attack_secondary",
 	&"attack_flurry", &"attack_flurry_secondary"]
 
@@ -59,12 +55,13 @@ var _hands: Array[Dictionary] = []
 var _shield: Dictionary = {}
 var _aim: BOW_POSE
 var _two_hand: TWO_HAND
-var _aim_cape: MeshInstance3D
+var _bolt: BOLT
 var _human := false
 var _grip_weight := 0.0
 var _weight := 0.0
 var _armor := 0.0
 var _paired := 0.0
+var _relaxed := 0.0
 var _armor_target := 0.0
 var _paired_target := 0.0
 var _bow_idle_turn := Quaternion.IDENTITY
@@ -139,8 +136,19 @@ func refresh_equipment() -> void:
 						if before.has(key):
 							entry[key] = before[key]
 					_hands.append(entry)
-	if _human and not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" \
-			and _shield.is_empty() and _hands[0].handle in TWO_HAND.SUPPORT:
+	var both: bool = _human and not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" and _shield.is_empty()
+	if both and _hands[0].handle in BOLT.STOCKS:
+		var id: int = _hands[0].handle
+		if _bolt == null or not is_instance_valid(_bolt.prop) or _bolt.prop != _hands[0].prop or _bolt.visual != id:
+			_bolt = BOLT.new(skeleton, id, _hands[0].prop, actor._model_config.bodyTemplate == "luminous_male")
+			_bolt.resume(_bolt.engaged(actor, actor.current_action in GUARD_ACTIONS))
+		else:
+			_bolt.fit_stock()
+	else:
+		if _bolt != null:
+			_bolt.resume(false)
+		_bolt = null
+	if both and _hands[0].handle in TWO_HAND.SUPPORT:
 		var id: int = _hands[0].handle
 		if _two_hand == null or _two_hand.visual != id:
 			_two_hand = TWO_HAND.new(skeleton, id, actor._model_config.bodyTemplate == "luminous_male")
@@ -148,21 +156,15 @@ func refresh_equipment() -> void:
 	else:
 		_two_hand = null
 	if not bow_equipped:
-		_set_cape_draw(0.0)
 		_aim = null
-	_aim_cape = null
-	if _aim != null:
-		for node: Node in actor._equipment_nodes.get(2, []):
-			if node is MeshInstance3D and node.has_meta("cape_approved_profile"):
-				_aim_cape = node as MeshInstance3D
-				_set_cape_draw(_aim.weight)
-				break
+	_sync_cape()
 	_armor_target = 1.0 if int(actor._equipment_visuals.get(5, 0)) > 0 else 0.0
 	_paired_target = 1.0 if _human and not bow_equipped and _hands.size() == 2 else 0.0
 	if was_empty:
 		_armor = _armor_target
 		_paired = _paired_target
 		_idle_weight = _idle_target()
+		_relaxed = _relaxed_target()
 		_grip_weight = _grip_target()
 	_place_idle_grips()
 	update_activity()
@@ -222,7 +224,9 @@ func _hand_entry(skeleton: Skeleton3D, hand: int, side: String, prop: Node3D) ->
 			# The wide limb of a folding bow can swing around a raised
 			# cuff and catch the belt as the arm passes behind the hip.
 			room += 0.014 * smoothstep(0.299, 0.346, radius)
-			entry["width"] = maxf(width, 0.315) * fit
+			# A bare wrist hangs closer to the hip. Keep the pommel
+			# outside the side seam as the cape swings around a step.
+			entry["width"] = (maxf(width, 0.389) + 0.071 * smoothstep(0.127, 0.205, reach)) * fit
 			entry["sleeve_width"] = room * fit
 			entry["span"] = width
 			# Leave room for the bell of a sleeve behind the pommel.
@@ -251,11 +255,14 @@ func _fist(skeleton: Skeleton3D, side: String) -> Array:
 	var fist: Array = []
 	if _human:
 		var visual := 0 # A shield strap unless this hand holds a weapon.
+		var wrap_thumb := true
 		for hand: Dictionary in _hands:
 			if hand.side == side:
 				visual = hand.handle
+				wrap_thumb = not hand.has("bow") and visual not in BOLT.STOCKS
 				break
-		var profile := HUMAN_GRIP.pose_for(actor._model_config.bodyTemplate == "luminous_male", side, visual)
+		var male: bool = actor._model_config.bodyTemplate == "luminous_male"
+		var profile := HUMAN_GRIP.pose_for(male, side, visual, wrap_thumb)
 		for key: String in profile:
 			var index := skeleton.find_bone(key)
 			if index >= 0:
@@ -323,12 +330,16 @@ func update_activity() -> void:
 		_armor = _armor_target
 		_paired = _paired_target
 		_idle_weight = _idle_target()
+		_relaxed = _relaxed_target()
 		_grip_weight = _grip_target()
 		_weight = 1.0 if actor.current_action in TRAVEL_ACTIONS else 0.0
 		if not _shield.is_empty():
 			_shield.guard = _guard_target()
 		if _aim != null:
 			_aim.weight = 1.0 if actor.current_action in BOW_POSE.ACTIONS else 0.0
+		if _bolt != null:
+			_bolt.resume(_bolt.engaged(actor, actor.current_action in GUARD_ACTIONS))
+		_sync_cape()
 		if _two_hand != null:
 			_two_hand.resume(_two_hand.engaged(actor, actor.current_action in GUARD_ACTIONS))
 		_at_ease_for = 0.0
@@ -341,6 +352,11 @@ func _at_ease() -> bool:
 
 func _idle_target() -> float:
 	return 1.0 if _at_ease() else 0.0
+
+## Lower the blade farther during conversation and the longer resting
+## idle. The regular idle stays ready for the first step or attack.
+func _relaxed_target() -> float:
+	return 1.0 if _at_ease() and actor.current_action not in [&"idle", &"turn"] else 0.0
 
 func _guard_target() -> float:
 	return 1.0 if actor.current_action in GUARD_ACTIONS and int(actor._equipment_visuals.get(0, 0)) > 0 else 0.0
@@ -459,18 +475,22 @@ static func _eased(value: float, target: float, delta: float, crossfade: float) 
 		return target
 	return move_toward(value, target, maxf(delta, 0.0) / crossfade)
 
-func _set_cape_draw(value: float) -> void:
-	# Riding swaps in another mesh on this node. Only the fitted on-foot
-	# cape has a draw shape, including when it carries an embroidered emblem.
-	if not is_instance_valid(_aim_cape) or _aim_cape.get_blend_shape_count() == 0:
-		return
-	if _aim_cape.find_blend_shape_by_name(HUMAN_CAPE.DRAW) == 0 \
-			and not is_equal_approx(_aim_cape.get_blend_shape_value(0), value):
-		# Keep normalized corrections inside the triangle even when the
-		# cloth modifier is asleep or runs before the weapon in this frame.
-		if _aim_cape.get_blend_shape_count() == 2 and _aim_cape.get_blend_shape_value(1) > 1.0 - value:
-			_aim_cape.set_blend_shape_value(1, 1.0 - value)
-		_aim_cape.set_blend_shape_value(0, value)
+func holds_bolt_weapon() -> bool:
+	return _bolt != null
+
+func bolt_origin() -> Variant:
+	return _bolt.release_origin(get_skeleton()) if _bolt != null else null
+
+func bolt_length() -> float:
+	return _bolt.projectile_length(get_skeleton()) if _bolt != null else 0.0
+
+## The string hand reaches across the chest. A stock lifts both elbows.
+## Follow the same blend as the arms, including a mid-shot outfit change.
+func _sync_cape() -> void:
+	if actor.wears_cape_cloth():
+		var draw := _aim.weight if _aim != null else 0.0
+		var stock := smoothstep(0.0, 1.0, _bolt.weight) if _bolt != null else 0.0
+		actor._cape_cloth.call("set_cape_draw", draw, stock)
 
 func _process_modification_with_delta(delta: float) -> void:
 	var crossfade := actor.action_crossfade_seconds
@@ -479,6 +499,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	# weapon into the new space over several frames.
 	_armor = _eased(_armor, _armor_target, delta, crossfade)
 	_paired = _eased(_paired, _paired_target, delta, crossfade)
+	_relaxed = _eased(_relaxed, _relaxed_target(), delta, crossfade)
 	# At ease, or leaving it: the last step of the way out still has to be
 	# written. Once in the fist and staying there, nothing is.
 	var easing := _idle_weight > 0.0 or idle_target > 0.0
@@ -490,6 +511,11 @@ func _process_modification_with_delta(delta: float) -> void:
 	# A change in stance or a stride transition should never let go.
 	_grip_weight = _eased(_grip_weight, _grip_target(), delta, crossfade)
 	var holding := minf(_idle_weight + _weight, 1.0)
+	var aiming := _bolt != null and _bolt.engaged(actor, actor.current_action in GUARD_ACTIONS)
+	if aiming and _bolt.weight == 1.0:
+		_bolt.apply(actor, skeleton, delta, true)
+		_sync_cape()
+		return
 	if _grip_weight > 0.0 and actor.hand_detail_full():
 		for carry: Dictionary in _hands:
 			_close_grip(skeleton, carry, _grip_weight)
@@ -514,7 +540,10 @@ func _process_modification_with_delta(delta: float) -> void:
 					var elbow := skeleton.get_bone_global_pose(carry.elbow)
 					var palm := skeleton.get_bone_global_pose(carry.hand).origin
 					var arm := (palm - elbow.origin).normalized()
-					var relax := 0.35 * smoothstep(-0.29, 0.57, arm.y)
+					var slope := atan2(arm.z, -arm.y)
+					# Round off the top of the backswing without locking the elbow.
+					var high := maxf(0.0, slope - .68)
+					var relax := high - .782 * tanh(high / .782)
 					var basis := Basis(Vector3.RIGHT, _weight * relax) * elbow.basis.orthonormalized()
 					_set_basis(skeleton, carry.elbow, basis, 1.0)
 			if _grip_weight > holding:
@@ -541,30 +570,105 @@ func _process_modification_with_delta(delta: float) -> void:
 				_carry_bow(skeleton, carry)
 	if _aim != null:
 		_aim.apply(actor, skeleton, delta)
-		_set_cape_draw(_aim.weight)
+		_sync_cape()
 	if _weight > 0.0:
 		_aim_travel(skeleton)
+	if _human and _grip_weight > holding and _bolt == null:
+		_lift_clear(skeleton, holding)
 	if _two_hand != null:
 		_two_hand.apply(actor, skeleton, delta, supported)
+	if _bolt != null:
+		_bolt.apply(actor, skeleton, delta, aiming)
+		_sync_cape()
+
+## The shortest wrist blend swings a pommel through the hip. Guide the
+## whole arm around it while entering or leaving guard. A long second
+## blade needs the widest part of the arc near the upright end.
+func _lift_clear(skeleton: Skeleton3D, holding: float) -> void:
+	var sweep := 4.0 * holding * (_grip_weight - holding)
+	for carry: Dictionary in _hands:
+		if not carry.has("width") or carry.upperarm < 0:
+			continue
+		var side := -1.0 if carry.side == "r" else 1.0
+		var length := float(carry.tail)
+		var counterblade := smoothstep(0.486, 0.865, length)
+		var arc := lerpf(0.245, 0.498, smoothstep(0.14, 0.56, length))
+		var bend := sweep * (1.0 + counterblade * (1.11 - 2.07 * holding)) * arc
+		if counterblade > 0.0:
+			# A strike out of a run can finish its crossfade with the
+			# back blade still alongside the knees. Clear the trailing
+			# hem until the hand reaches the front of the swing.
+			var wrist := skeleton.get_bone_global_pose(carry.hand).origin
+			var swing := smoothstep(0.234, 0.39, wrist.x * side)
+			swing *= 1.0 - smoothstep(0.419, 0.623, wrist.x * side)
+			swing *= smoothstep(0.037, 0.204, wrist.z) * (1.0 - smoothstep(1.01, 1.21, wrist.y))
+			bend += 0.166 * swing * counterblade * _grip_weight * (1.0 - smoothstep(0.0, 0.351, holding))
+		if bend > 0.00001:
+			var joint := skeleton.get_bone_global_pose(carry.upperarm)
+			var roll := Basis(Vector3.BACK, side * bend)
+			_set_basis(skeleton, carry.upperarm, roll * joint.basis.orthonormalized(), 1.0)
+
 
 func _aim_travel(skeleton: Skeleton3D) -> void:
 	var to_skeleton := skeleton.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()
-	# A slight lift keeps the point clear of the ground while aiming ahead.
 	var point := (to_skeleton * Vector3(0.0, 0.10, -1.0)).normalized()
 	for carry: Dictionary in _hands:
 		if carry.has("finger_only"):
 			continue
-		# Aim last by the shortest arc so the wrist keeps the roll of the
-		# animated arm, including partway through raising a lowered blade.
 		var hand := skeleton.get_bone_global_pose(carry.hand).basis.orthonormalized()
 		var length := (hand * (carry.grip as Basis) * Vector3.UP).normalized()
-		var heading := point
-		if carry.has("width"):
-			heading = _travel_axis(skeleton, carry, to_skeleton)
-		_set_basis(skeleton, carry.hand, Basis(Quaternion(length, heading)) * hand, _weight)
+		if not carry.has("width"):
+			_set_basis(skeleton, carry.hand, Basis(Quaternion(length, point)) * hand, _weight)
+			continue
+		var heading := _travel_axis(skeleton, carry, to_skeleton)
+		var aimed := Basis(Quaternion(length, heading)) * hand
+		aimed = _follow_arm(skeleton, carry, aimed, heading)
+		aimed = _steer_palm(carry, aimed, heading, to_skeleton * Vector3.RIGHT)
+		_align_elbow(skeleton, carry, aimed)
+		# Use one wrist turn. Applying the two partial turns in sequence
+		# swings the rear blade across the cape on the first step.
+		var weight := _weight + _idle_weight
+		if _idle_weight > 0.0:
+			var low: Basis = carry.resting
+			aimed = low.slerp(aimed, _weight / weight)
+			weight = minf(1.0, weight)
+		_set_basis(skeleton, carry.hand, aimed, weight)
+		_share_roll(skeleton, carry, weight)
 
-		if carry.has("width"):
-			_share_roll(skeleton, carry, _weight)
+
+## Rotation about the shaft moves the knuckles without changing the
+## direction of the weapon. Ease into a limit as the palm turns down,
+## and retain some of the wrist roll from the original animation.
+static func _steer_palm(carry: Dictionary, aimed: Basis, heading: Vector3, across: Vector3) -> Basis:
+	var lean := aimed.x.slide(heading).signed_angle_to(across, heading)
+	var squeeze := maxf(0.0, absf(lean) - .232)
+	aimed = Basis(heading, signf(lean) * (squeeze - .228 * tanh(squeeze / .228))) * aimed
+	var reference: Basis = carry.travel
+	var from := (reference * (carry.grip as Basis) * Vector3.UP).normalized()
+	var straight := Basis(Quaternion(from, heading)) * reference
+	var roll := straight.y.slide(heading).signed_angle_to(aimed.y.slide(heading), heading)
+	var room := minf(.812, .257 + .62 * from.angle_to(heading))
+	var excess := maxf(0.0, absf(roll) - room + .114)
+	return Basis(heading, -signf(roll) * (excess - .114 * tanh(excess / .114))) * aimed
+
+
+## Roll the bend plane toward the raised fist without moving the
+## endpoints. Let a nearly straight arm keep its original bend plane.
+func _align_elbow(skeleton: Skeleton3D, carry: Dictionary, aimed: Basis) -> void:
+	var shoulder := skeleton.get_bone_global_pose(carry.upperarm)
+	var elbow := skeleton.get_bone_global_pose(carry.elbow).origin
+	var wrist := skeleton.get_bone_global_pose(carry.hand)
+	var axis := (wrist.origin - shoulder.origin).normalized()
+	var arm := (wrist.origin - elbow).normalized()
+	var bend := arm.slide(axis)
+	var pull := maxf(arm.angle_to(aimed.y) - .336, 0.0) * smoothstep(.175, .515, bend.length())
+	if pull <= .001:
+		return
+	var turn := bend.signed_angle_to(aimed.y.slide(axis), axis)
+	var share := .425 * tanh(turn / .565) * _weight * smoothstep(0.0, .26, pull)
+	_set_basis(skeleton, carry.upperarm, Basis(axis, share) * shoulder.basis.orthonormalized(), 1.0)
+	_set_basis(skeleton, carry.hand, wrist.basis.orthonormalized(), 1.0)
+
 
 ## Turn the sleeve with the fist, keeping the palm and prop exactly
 ## where the reach and floor checks placed them. The forearm can roll
@@ -587,8 +691,17 @@ func _travel_axis(skeleton: Skeleton3D, carry: Dictionary, to_skeleton: Basis) -
 	var forearm := skeleton.get_bone_global_pose(carry.elbow)
 	var hand := skeleton.get_bone_global_pose(carry.hand)
 	var arm := (hand.origin - forearm.origin).normalized()
-	var lift := smoothstep(-0.62, 0.61, arm.y)
-	var pitch := 0.34 + 0.96 * lift
+	var slope := atan2(arm.dot(to_skeleton * Vector3.FORWARD), arm.dot(to_skeleton * Vector3.DOWN))
+	# Let the point rise with the forearm but round off the lower
+	# limit at 0.30 radians to clear the ground through the stride.
+	var rise := slope - .644
+	var pitch := .30 + .5 * (rise + sqrt(rise * rise + .0081))
+	# The hand comes forward late on the first running step. Start
+	# lifting the point while the elbow is still beside the hip.
+	if actor.current_action == &"run" and _idle_weight > 0.0:
+		var lead := smoothstep(0.0, .124, _idle_weight) * smoothstep(0.0, .68, _weight)
+		var first_step := lerpf(.842, 1.042, smoothstep(.54, .97, pitch))
+		pitch = lerpf(pitch, first_step, lead)
 	return (to_skeleton * Vector3(0.0, sin(pitch), -cos(pitch))).normalized()
 
 func _brace(skeleton: Skeleton3D, carry: Dictionary, weight: float) -> void:
@@ -611,14 +724,19 @@ func _brace(skeleton: Skeleton3D, carry: Dictionary, weight: float) -> void:
 
 func _make_room(skeleton: Skeleton3D, carry: Dictionary, weight: float) -> void:
 	var side := -1.0 if carry.side == "r" else 1.0
-	var hand := skeleton.get_bone_global_pose(carry.hand).origin
+	var frame := skeleton.get_bone_global_pose(carry.hand)
+	if _weight > 0.0:
+		carry["travel"] = frame.basis.orthonormalized()
+	var hand := frame.origin
 	var width := lerpf(carry.width, carry.sleeve_width, _armor)
 	var gap := width - hand.x * side
 	if gap <= 0.0:
 		return
 	# Preserve part of the original side-to-side motion through the stride.
 	# A fixed X position makes the thumb slide along a straight line.
-	var target := width - gap * 0.24
+	# The hand can come back toward the center once it clears the ribs.
+	var front := smoothstep(.19, .382, hand.z)
+	var target := width - gap * (.172 + .185 * front)
 	gap = target - hand.x * side
 	# Rotate the bend plane around the upper arm first. The elbow stays
 	# hinged and the forearm keeps both its length and its flexion. Finish
@@ -681,6 +799,10 @@ func _carry_shield(skeleton: Skeleton3D, weight: float) -> void:
 		var room := lerpf(0.37, 0.421, _armor)
 		room -= 0.26 * maxf(room - wrist.x / fit, 0.0)
 		_clear_arm(skeleton, _shield, weight, room)
+		var elbow := skeleton.get_bone_global_pose(_shield.elbow)
+		# The rim follows the elbow out of the cape on the back step.
+		var rise := .526 * (1.0 - smoothstep(.020, .402, wrist.z / fit))
+		_set_basis(skeleton, _shield.elbow, Basis(Vector3.RIGHT, -rise) * elbow.basis.orthonormalized(), weight)
 	# The cuts already clear the guard. Give a little with the elbow as
 	# the sword rises, keeping the shield up through a quick reversal.
 	if guard > 0.0 and _shield.sword_hand >= 0:
@@ -693,7 +815,7 @@ func _carry_shield(skeleton: Skeleton3D, weight: float) -> void:
 	var forearm := (hand.origin - skeleton.get_bone_global_pose(_shield.elbow).origin).normalized()
 	# A strapped shield follows the forearm, with a little of the wrist's
 	# roll. Keep the boss outside the knuckles and the crest above the grip.
-	var outward := Vector3(1.0, -0.29, 0.32).lerp(Vector3(1.0, -0.32, 0.40), guard)
+	var outward := Vector3(1.0, -0.29, 0.404).lerp(Vector3(1.0, -0.32, 0.40), guard)
 	var normal := (outward - hand.basis.x * 0.42).normalized()
 	# Raise the near rim off the sleeve at the back of a running stride.
 	var gap := maxf(0.616 - normal.dot(forearm), 0.0)
@@ -727,6 +849,43 @@ func _clear_side(skeleton: Skeleton3D, hand: int, bone: int, minimum: float, wei
 	var turn := Basis(axis.normalized(), minf(angle, deg_to_rad(36.0)) * weight)
 	_set_basis(skeleton, bone, turn * joint.basis.orthonormalized(), 1.0)
 
+## Let a hanging weapon settle with the forearm. Keep the original lateral
+## spacing around the hips. Share the turn with the shoulder, leaving a small
+## bend in the elbow even when a blade hangs well below the fist.
+func _drop_forearm(skeleton: Skeleton3D, carry: Dictionary, down: Vector3, ahead: Vector3) -> void:
+	var wrist := skeleton.get_bone_global_pose(carry.hand).origin
+	var elbow := skeleton.get_bone_global_pose(carry.elbow)
+	var arm := (wrist - elbow.origin).normalized()
+	var angle := atan2(arm.dot(ahead), arm.dot(down))
+	var ready := lerpf(.14, .052, _armor)
+	var rest := lerpf(ready, lerpf(-.156, -.069, _armor), _relaxed)
+	var amount := clampf(angle - rest, 0.0, .897) * .94 * _idle_weight
+	if amount <= 0.0:
+		return
+	var axis := ahead.cross(down).normalized()
+	var shoulder := skeleton.get_bone_global_pose(carry.upperarm)
+	var upper := elbow.origin - shoulder.origin
+	var shoulder_pitch := atan2(upper.dot(ahead), upper.dot(down))
+	var flex := maxf(0.0, angle - shoulder_pitch - .175)
+	var share := amount - minf(amount * .72, flex)
+	_set_basis(skeleton, carry.upperarm, Basis(axis, share) * shoulder.basis.orthonormalized(), 1.0)
+	_set_basis(skeleton, carry.elbow, Basis(axis, amount) * elbow.basis.orthonormalized(), 1.0)
+
+
+## Once the blade direction is fixed, roll around it to align the
+## wrist with the forearm. This leaves the tip and pommel in place.
+func _follow_arm(skeleton: Skeleton3D, carry: Dictionary, grip: Basis, axis: Vector3) -> Basis:
+	var wrist := skeleton.get_bone_global_pose(carry.hand).origin
+	var elbow := skeleton.get_bone_global_pose(carry.elbow).origin
+	var arm := (wrist - elbow).normalized()
+	var projected := arm.slide(axis)
+	if projected.length_squared() < .01:
+		return grip
+	var along := grip.y.slide(axis).normalized()
+	var roll := along.signed_angle_to(projected.normalized(), axis)
+	return Basis(axis, clampf(roll, -.54, .54) * .95) * grip
+
+
 ## Aims a rigid piece ahead and slightly outward,
 ## mirrored on the left. The wrist lowers it by up to 45 degrees, reduced
 ## when any mesh corner would cross the floor-clearance plane.
@@ -737,6 +896,8 @@ func _hold_lowered(skeleton: Skeleton3D) -> void:
 	for carry: Dictionary in _hands:
 		if not carry.has("lowered"):
 			continue
+		if carry.has("width"):
+			_drop_forearm(skeleton, carry, down, to_skeleton * Vector3.FORWARD)
 		var hand := skeleton.get_bone_global_pose(carry.hand)
 		var basis := hand.basis.orthonormalized()
 		var length := (basis * (carry.grip as Basis) * Vector3.UP).normalized()
@@ -749,7 +910,8 @@ func _hold_lowered(skeleton: Skeleton3D) -> void:
 		if carry.has("width"):
 			# A short hilt can hang low without levering the butt into
 			# the elbow. A long haft rests closer to level.
-			var tilt := lerpf(41.0, 21.0, smoothstep(.16, .28, carry.tail))
+			var short := lerpf(19.5, 39.5, _relaxed)
+			var tilt := lerpf(short, 17.0, smoothstep(.16, .28, carry.tail))
 			high_angle = deg_to_rad(lerpf(tilt, minf(tilt, carry.sleeve_angle), _armor))
 		var angle := high_angle
 		# Predict the lowest point after the turn about the wrist. A length
@@ -757,6 +919,8 @@ func _hold_lowered(skeleton: Skeleton3D) -> void:
 		for attempt: int in 9:
 			var wanted := level * cos(angle) + down * sin(angle)
 			var wanted_basis := Basis(Quaternion(length, wanted)) * basis
+			if carry.has("width"):
+				wanted_basis = _follow_arm(skeleton, carry, wanted_basis, wanted)
 			var pose := Transform3D(wanted_basis, hand.origin)
 			var lowest := INF
 			for corner: Vector3 in carry.corners:
@@ -769,7 +933,13 @@ func _hold_lowered(skeleton: Skeleton3D) -> void:
 				high_angle = angle
 			angle = (low_angle + high_angle) * 0.5
 		var wanted := level * cos(low_angle) + down * sin(low_angle)
-		_set_basis(skeleton, carry.hand, Basis(Quaternion(length, wanted)) * basis, _idle_weight)
+		var turned := Basis(Quaternion(length, wanted)) * basis
+		if carry.has("width"):
+			turned = _follow_arm(skeleton, carry, turned, wanted)
+			if _weight > 0.0:
+				carry["resting"] = turned
+				continue
+		_set_basis(skeleton, carry.hand, turned, _idle_weight)
 		if carry.has("width"):
 			_share_roll(skeleton, carry, _idle_weight)
 

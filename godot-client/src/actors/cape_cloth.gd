@@ -2,9 +2,15 @@ extends SkeletonModifier3D
 const ApprovedPlayer := preload("res://src/actors/cape_approved_player.gd")
 const HumanFit := preload("res://src/actors/human_cape_fit.gd")
 var _human_cape: MeshInstance3D
+var _hem: HumanFit.Hem
+var _shoulders: HumanFit.Shoulders
+var _weapon_clearance := false
 var _reach := 0.0
 var _reach_target := 0.0
 var _reach_blend := 0.0
+var _rest := 0.0
+var _rest_target := 0.0
+var _rest_delay := 0.0
 const MountedFit := preload("res://src/actors/cape_mounted_fit.gd")
 const MountedAttachment := preload("res://src/actors/cape_mounted_attachment.gd")
 const Emblems := preload("res://src/actors/cape_emblems.gd")
@@ -31,6 +37,7 @@ var _approved_profile := ""
 var _approved_geometry_guard := true
 var _outfit_preview := false
 var _preview_paused := false
+var _preview_step := 0.0
 var _preview_pose := PackedVector3Array()
 ## Verlet cloth for the cape chains on the player rig.
 ##
@@ -236,6 +243,8 @@ static func clear_mounted_caches() -> void:
 
 func configure_approved_motion(actor: Node, profile: String, fitted: MeshInstance3D = null) -> void:
 	_human_cape = fitted
+	if fitted != null and _hem == null:
+		_hem = HumanFit.Hem.new()
 	if profile == _approved_profile and _approved_player != null:
 		return
 	var skeleton := get_skeleton()
@@ -311,6 +320,8 @@ func _install_mounted_attachment(actor: Node) -> void:
 			"solver_mesh": fitted.mesh, "solver_skin": fitted.skin, "direct": direct})
 		node.mesh = visible_mesh
 		node.skin = visible_skin
+		if rider != null:
+			node.set_blend_shape_value(0, 1.0)
 		node.set_meta("cape_mounted_attachment", fitted.get("reference_error_m", 0.0))
 	if not _mounted_sources.is_empty():
 		_refresh_attachment_silhouette()
@@ -323,6 +334,22 @@ func _refresh_attachment_silhouette() -> void:
 	if silhouette != null and bool(silhouette.call("is_enabled")):
 		silhouette.call("rebuild")
 
+## Pull the tabs down against the coat while traveling. Lift them ahead of
+## a raised elbow and keep them clear until the hands approach the reins.
+## Follow the same blend even when a second action interrupts the first.
+func set_mounted_reach(grip_weight: float) -> void:
+	if _mounted_sources.is_empty():
+		return
+	var source: Dictionary = _mounted_sources[0]
+	var node := (source.node as WeakRef).get_ref() as MeshInstance3D
+	if node == null or node.mesh != source.fitted_mesh or not source.mesh.has_meta(HumanFit.OUTFIT):
+		return
+	if node.get_blend_shape_count() != HumanFit.RIDING.size():
+		return
+	var rest := 1.0 - smoothstep(0.0, .75, grip_weight)
+	if not is_equal_approx(node.get_blend_shape_value(0), rest):
+		node.set_blend_shape_value(0, rest)
+
 func _restore_mounted_attachment() -> void:
 	var changed := false
 	for source: Dictionary in _mounted_sources:
@@ -332,6 +359,12 @@ func _restore_mounted_attachment() -> void:
 		if node.mesh == source.fitted_mesh and node.skin == source.fitted_skin:
 			node.mesh = source.mesh
 			node.skin = source.skin
+			# Shape zero is a bow draw on foot. A rider holding the reins
+			# must not keep that weight when the standing mesh is restored.
+			if node.mesh.has_meta(HumanFit.OUTFIT):
+				for shape: int in node.get_blend_shape_count():
+					node.set_blend_shape_value(shape, 0.0)
+				_apply_reach()
 			node.remove_meta("cape_mounted_attachment")
 			changed = true
 	_mounted_sources.clear()
@@ -504,8 +537,6 @@ func _fit_mounted_static_material(skeleton: Skeleton3D) -> void:
 	var anchor_pose := skeleton.get_bone_global_pose(_anchor)
 	for chain: int in 3:
 		var points := _points[chain]
-		points[LINKS] = fabrics[chain][LINKS] + points[LINKS - 1] - fabrics[chain][LINKS - 1]
-		_points[chain] = points
 		_previous[chain] = points.duplicate()
 		_write_chain_bones(skeleton, chain, fabrics[chain], anchor_pose, world, world.affine_inverse())
 	_settled = true
@@ -582,25 +613,54 @@ func _resume_mounted_static(skeleton: Skeleton3D) -> void:
 	_mounted_wake_active = true
 	_mounted_wake_elapsed = 0.0
 
-## Lift across the shoulder as the arms cross or reach. The archer's draw
-## takes precedence on its own track. Sleeping crowd actors need to pick a
+## Lift across the shoulder as the arms cross or reach. A draw or a raised
+## stock takes precedence. Sleeping crowd actors need to pick a
 ## shape just once at the action boundary, even with simulation switched off.
 func set_cape_action(action: StringName, crossfade: float) -> void:
 	if not is_instance_valid(_human_cape):
 		return
 	_reach_target = 0.0 if action in HumanFit.RELAXED or action == &"" else 1.0
 	_reach_blend = minf(crossfade, .075) if _reach_target > 0.0 else maxf(crossfade, .14)
+	# The shirt and armor both have a closer cut with the arms at ease.
+	# Lower the tabs only once the shoulders have left the previous pose.
+	_rest_target = 1.0 if action == &"idle" else 0.0
+	_rest_delay = maxf(.18, crossfade) if _rest_target > _rest else 0.0
 	if not active or crossfade <= 0.0:
-		_reach = _reach_target
-		_apply_reach()
+		_finish_yoke()
+
+func _finish_yoke() -> void:
+	_reach = _reach_target
+	_rest = _rest_target
+	_rest_delay = 0.0
+	_apply_reach()
+
+## The weapon and cloth can advance in either order. Restore the
+## intended reach as soon as an interrupted draw releases the shoulder,
+## even if the reach blend has finished or the cloth goes to sleep.
+func set_cape_draw(value: float, stock := 0.0) -> void:
+	if not is_instance_valid(_human_cape) or _human_cape.get_blend_shape_count() != HumanFit.CORRECTIONS.size():
+		return
+	if not _weapon_clearance and value <= 0.0 and stock <= 0.0:
+		return
+	var rig := get_skeleton()
+	if rig == null:
+		return
+	_weapon_clearance = value > 0.0 or stock > 0.0
+	if _shoulders == null:
+		_shoulders = HumanFit.Shoulders.new(rig)
+	_shoulders.pose(_human_cape, rig, value, stock)
+	_apply_reach()
 
 func _apply_reach() -> void:
-	if not is_instance_valid(_human_cape) or _human_cape.get_blend_shape_count() != 2:
+	if not is_instance_valid(_human_cape) or _human_cape.get_blend_shape_count() != HumanFit.CORRECTIONS.size():
 		return
-	var room := 1.0 - _human_cape.get_blend_shape_value(0)
+	var room := maxf(0.0, 1.0 - HumanFit.bow_amount(_human_cape) - HumanFit.stock_amount(_human_cape))
 	var weight := minf(smoothstep(0.0, 1.0, _reach), room)
 	if not is_equal_approx(weight, _human_cape.get_blend_shape_value(1)):
 		_human_cape.set_blend_shape_value(1, weight)
+	var rest := minf(smoothstep(0.0, 1.0, _rest), room - weight)
+	if not is_equal_approx(rest, _human_cape.get_blend_shape_value(2)):
+		_human_cape.set_blend_shape_value(2, rest)
 
 ## The dressing room uses a cinematic clock to run in place. It still
 ## needs the gameplay cape clips. Keep a copy of the last 12 offsets
@@ -610,6 +670,7 @@ func set_preview_paused(paused: bool) -> void:
 	var starting := paused and not _preview_paused
 	_preview_paused = paused
 	if not paused:
+		_preview_step = 0.0
 		if not _preview_pose.is_empty() and _approved_player != null:
 			_approved_player.call("resume_preview")
 		_preview_pose.clear()
@@ -624,26 +685,58 @@ func set_preview_paused(paused: bool) -> void:
 		return
 	_apply_preview_pose(skeleton)
 
+func step_preview(seconds: float) -> void:
+	if active and _preview_paused and _approved_player != null:
+		_approved_player.call("resume_preview")
+		_preview_step += seconds
+
+
 func _apply_preview_pose(skeleton: Skeleton3D) -> void:
 	# A cape first put on during the hold should match the frozen stride.
 	if _preview_pose.is_empty():
 		_preview_pose = _approved_player.call("step", skeleton, 0.0, true)
+		if _preview_pose.is_empty() and is_instance_valid(_human_cape):
+			# A newly equipped cape has no simulation history. Fit the
+			# player's starting fold to the current, motionless body.
+			_preview_pose = _approved_player.call("snapshot")
 		if _preview_pose.size() == 12:
 			_apply_approved_frame(skeleton, skeleton.global_transform, _preview_pose, 0.0)
 	elif _preview_pose.size() == 12:
-		# The stored displacements already include collision corrections.
-		# Change only the fitted mesh under the held controls.
-		_approved_player.call("write_pose", skeleton, _preview_pose)
-		_approved_player.call("commit", _preview_pose, 0.0)
+		# The stored pose already includes clearance for its original outfit.
+		var shown := _preview_pose
+		if _hem != null and is_instance_valid(_human_cape):
+			shown = _hem.for_preview(skeleton, _approved_player.call("skin_frame", skeleton), shown)
+		_approved_player.call("write_pose", skeleton, shown)
+		_approved_player.call("commit", shown, 0.0)
 
 func hold_approved_idle() -> void:
 	# These local cape poses remain under spine_03. Body clips name only the
 	# original 65 joints, so a sleeping modifier keeps the fitted idle at no
 	# per-frame simulation cost.
 	if _approved_player != null and _mount_surface == null:
-		_reach = _reach_target
-		_apply_reach()
-		_approved_player.call("hold_idle", get_skeleton())
+		_finish_yoke()
+		var rig := get_skeleton()
+		_approved_player.call("hold_idle", rig)
+		if _hem != null and is_instance_valid(_human_cape) and (_hem.guards != null or _hem.shoes != null):
+			var idle: PackedVector3Array = _approved_player.call("snapshot")
+			if idle.size() == 12:
+				_hem.project(rig, _approved_player.call("skin_frame", rig), idle)
+				_approved_player.call("write_pose", rig, idle)
+				_approved_player.call("commit", idle, 0.0)
+
+
+func set_legwear(legs: Array, boots: Array) -> void:
+	if _hem == null or not is_instance_valid(_human_cape):
+		return
+	_hem.fit(get_skeleton(), legs, boots, _approved_profile == "armour")
+	if not active and not _preview_paused and _mount_surface == null:
+		hold_approved_idle()
+
+
+func _cape_draw() -> float:
+	if is_instance_valid(_human_cape) and _human_cape.get_blend_shape_count() == HumanFit.CORRECTIONS.size():
+		return HumanFit.bow_amount(_human_cape)
+	return 0.0
 
 func _apply_approved_frame(skeleton: Skeleton3D, to_world: Transform3D,
 		values: PackedVector3Array, delta: float) -> void:
@@ -653,7 +746,8 @@ func _apply_approved_frame(skeleton: Skeleton3D, to_world: Transform3D,
 	var frame: Transform3D = _approved_player.call("skin_frame", skeleton)
 	var vectors := to_world.basis * frame.basis
 	var inverse_vectors := vectors.inverse()
-	var guard := _approved_geometry_guard or bool(_approved_player.call("needs_geometry_guard"))
+	var fitted := is_instance_valid(_human_cape)
+	var guard := not fitted and (_approved_geometry_guard or bool(_approved_player.call("needs_geometry_guard")))
 	var fabrics: Array[PackedVector3Array] = []
 	_snapshot_collision_world(skeleton, to_world)
 	for chain: int in _bones.size():
@@ -663,24 +757,25 @@ func _apply_approved_frame(skeleton: Skeleton3D, to_world: Transform3D,
 		var points := fabric.duplicate()
 		for link: int in points.size():
 			points[link] += vectors * values[chain * LINKS + mini(link, LINKS - 1)]
+			# Fitted backs already include the depth of the garment.
+			# Radial pushes here would count that thickness twice.
 			if guard and link > 0:
 				points[link] = _push_out_of_collision_snapshot(to_world, points[link])
 		_points[chain] = points
-	var forward := _torso_forward_from_pose(to_world, anchor_pose)
-	# The reviewed cage supplies flow, not particle integration. Keep the
-	# existing measured leg/fold guards for the wearer's actual kit/proportions.
+	# The legacy sheet uses capsule pushes. Its final step aligns every
+	# strip to a single contact, which would erase the independent folds
+	# and snap the whole fitted hem when one corner grazes a boot.
 	if guard:
+		var forward := _torso_forward_from_pose(to_world, anchor_pose)
 		if _keeps_off_legs():
 			_keep_off_legs(forward, carried)
 		_keep_surface_clear(fabrics, to_world * anchor_pose.origin, carried, forward)
 	for chain: int in _bones.size():
 		for link: int in LINKS:
 			values[chain * LINKS + link] = inverse_vectors * (_points[chain][link] - fabrics[chain][link])
-		if guard and is_instance_valid(_human_cape):
-			var nudge := HumanFit.forward_limit(values[chain * LINKS + 1], chain)
-			for link: int in range(1, LINKS):
-				values[chain * LINKS + link].z += nudge * float(HumanFit.YOKE_CARRY[link])
 		_previous[chain] = _points[chain].duplicate()
+	if fitted:
+		_fit_human_drape(skeleton, frame, to_world * frame, values, false)
 	_approved_player.call("write_pose", skeleton, values)
 	_approved_player.call("commit", values, delta)
 	_remember_chain_pose(skeleton)
@@ -1539,8 +1634,13 @@ func _process_modification_with_delta(delta: float) -> void:
 	# A dirty skeleton can still request a modifier pass when its actor
 	# is paused, for instance when a newly equipped mesh gets its binds.
 	if _preview_paused and _approved_player != null and _mount_surface == null:
-		_apply_preview_pose(skeleton)
-		return
+		if _preview_step <= 0.0:
+			_apply_preview_pose(skeleton)
+			return
+		# A step is consumed once. A later change of outfit can request
+		# another skeleton update without advancing the frozen pose.
+		delta = _preview_step
+		_preview_step = 0.0
 	if _mount_surface != null and _approved_player != null and _mounted_fit == null:
 		# Delay the mounted-only allocation until the first visible rider pose.
 		# Its attachment adapter uses a deterministic canonical reference.
@@ -1560,14 +1660,18 @@ func _process_modification_with_delta(delta: float) -> void:
 	_last_anchor = anchor_world
 	_last_translation = world.origin
 	if _approved_player != null and _mount_surface == null:
-		if _reach != _reach_target:
-			_reach = move_toward(_reach, _reach_target, maxf(delta, 0.0) / maxf(_reach_blend, .001))
+		if _reach != _reach_target or _rest != _rest_target:
+			var elapsed_pose := maxf(delta, 0.0)
+			_reach = move_toward(_reach, _reach_target, elapsed_pose / maxf(_reach_blend, .001))
+			var available := maxf(0.0, elapsed_pose - _rest_delay)
+			_rest_delay = maxf(0.0, _rest_delay - elapsed_pose)
+			_rest = move_toward(_rest, _rest_target, available / (.18 if _rest_target > 0.0 else .067))
 			_apply_reach()
-		elif _reach > 0.0:
-			_apply_reach() # Follow a releasing bow until the full shape fits.
 		var authored: PackedVector3Array = _approved_player.call("step", skeleton, delta, _outfit_preview)
 		if authored.size() == 12:
 			_apply_approved_frame(skeleton, world, authored, delta)
+			if _preview_paused:
+				_preview_pose = _approved_player.call("snapshot")
 			_previous_frame_world = world
 			_frame_world_ready = true
 			_step_owed = 0.0
@@ -1606,6 +1710,8 @@ func _process_modification_with_delta(delta: float) -> void:
 				index += 1
 	if _approved_player != null and _mount_surface == null:
 		_approved_player.call("observe_fallback", skeleton, delta)
+		if _preview_paused:
+			_preview_pose = _approved_player.call("snapshot")
 
 
 func _remember_valid_mounted_rendered_pose(skeleton: Skeleton3D) -> void:
@@ -1778,6 +1884,7 @@ func _simulate_step(delta: float, simulation_world: Transform3D) -> void:
 		_carry_guard_corrections(guarded, guard_carry)
 	if _mount_surface != null and _mounted_fit != null:
 		_keep_mounted_material_spacing(fabrics)
+		_drape_over_saddle(fabrics)
 		if not wake_from.is_empty():
 			var blend := pow(clampf(_mounted_wake_elapsed / MOUNTED_WAKE_SECONDS, 0.0, 1.0), 2.0)
 			for chain: int in _points.size():
@@ -1791,8 +1898,7 @@ func _simulate_step(delta: float, simulation_world: Transform3D) -> void:
 			_mounted_wake_elapsed += step
 			_mounted_wake_active = _mounted_wake_elapsed < MOUNTED_WAKE_SECONDS
 		_project_mounted_skin(skeleton, to_world, fabrics)
-	for chain in range(_bones.size()):
-		_write_chain_bones(skeleton, chain, fabrics[chain], anchor_pose, to_world, to_local)
+	_write_simulated_pose(skeleton, fabrics, anchor_pose, to_world, to_local)
 	_settled = true
 
 func _keep_mounted_material_spacing(fabrics: Array[PackedVector3Array]) -> void:
@@ -1850,6 +1956,56 @@ func _mounted_skin_plane(point: Vector3) -> Plane:
 			depth = gap
 	return result
 
+# The mounted mesh has four weighted rows. The last two cross the
+# saddle, where the outside folds drape down farther than the center.
+# Use the vertical share of each link at trot and gallop. A negative
+# value lets the center climb over the rump. The two cuts have different
+# control points even on the same wearer.
+# Vectors hold the center spans followed by the two outer spans.
+const RIDING_ARMOR := Vector4(.045, -.26, .51, .30)
+const GALLOP_ARMOR := Vector4(.00, -.47, .43, .13)
+const RIDING_SHIRT := Vector4(.285, .11, .675, .46)
+const GALLOP_SHIRT := Vector4(.21, -.085, .60, .32)
+
+func _drape_over_saddle(fabrics: Array[PackedVector3Array]) -> void:
+	var side: Vector3 = _mount_surface.get("side")
+	var back: Vector3 = _mount_surface.get("back")
+	var motion: Dictionary = _mount_surface.get("motion")
+	var gait := float(_mount_surface.get("gallop_blend"))
+	var lift := gait * float(motion.get("liftMultiplier", 1.0))
+	var wave := float(_mount_surface.call("lateral_wave", 1.0))
+	var hang := float(_mount_surface.call("hang_fraction"))
+	var sag := .45 * (hang - lerpf(.68, .45, lift))
+	var armor := _approved_profile == "armour"
+	# The shirt rests against the saddle sooner, damping the sideways motion
+	# at a trot. Ease off the additional drive as the cape lifts.
+	var sweep := Vector2(.33, .87)
+	if not armor:
+		sweep = Vector2(.47, .96).lerp(sweep, gait)
+	var slopes := RIDING_ARMOR.lerp(GALLOP_ARMOR, lift) if armor else RIDING_SHIRT.lerp(GALLOP_SHIRT, lift)
+	for chain: int in 3:
+		var points := _points[chain]
+		var previous := _previous[chain]
+		var free := points[1]
+		for link: int in range(2, LINKS):
+			var original := points[link]
+			var length := _lengths[chain][link - 1]
+			var across := (fabrics[chain][link] - fabrics[chain][link - 1]).dot(side)
+			# The yoke carries the beginning of the wave. Share the remaining
+			# travel between the belly of the cape and the edge of the skirt.
+			across += sweep[link - 2] * wave
+			var slope := slopes[link - 2] if chain == 1 else slopes[link]
+			var drop := length * clampf(slope + sag, -.85, .85)
+			# Retain some vertical give from this step's free swing. Spend the
+			# remaining length trailing behind the rider. Contact is solved last.
+			drop += .05 * clampf(free.y - original.y - drop, -.10, .10)
+			var depth := sqrt(maxf(0.0, length * length - across * across - drop * drop))
+			points[link] = points[link - 1] + side * across + Vector3.DOWN * drop + back * depth
+			previous[link] += (points[link] - original) * .25
+			free = original
+		_points[chain] = points
+		_previous[chain] = previous
+
 func _project_mounted_skin(skeleton: Skeleton3D, world: Transform3D, fabrics: Array[PackedVector3Array]) -> void:
 	var frame: Transform3D = _approved_player.call("skin_frame", skeleton)
 	frame = _mounted_fit.call("shape_frame", frame, _mount_surface)
@@ -1880,6 +2036,12 @@ func _project_mounted_skin(skeleton: Skeleton3D, world: Transform3D, fabrics: Ar
 			var correction := projected[bone] - translations[bone]
 			_points[chain][link] += correction
 			_previous[chain][link] += correction
+		# The tip and last weighted row share a transform. Carry the same
+		# displacement into both Verlet states after contact. An independent
+		# tip can otherwise lag the rendered hem, then pull the sheet back.
+		var tip := _points[chain][LINKS - 1] + (fabrics[chain][LINKS] - fabrics[chain][LINKS - 1])
+		_previous[chain][LINKS] += tip - _points[chain][LINKS]
+		_points[chain][LINKS] = tip
 
 
 func _try_native_constraint_step(skeleton: Skeleton3D, to_world: Transform3D,
@@ -1930,10 +2092,45 @@ func _try_native_constraint_step(skeleton: Skeleton3D, to_world: Transform3D,
 	_keep_surface_clear(fabrics, to_world * anchor_pose.origin, carried, forward)
 	if guard_carry > 0.0:
 		_carry_guard_corrections(guarded, guard_carry)
-	for chain: int in range(_bones.size()):
-		_write_chain_bones(skeleton, chain, fabrics[chain], anchor_pose,
-			to_world, to_local)
+	_write_simulated_pose(skeleton, fabrics, anchor_pose, to_world, to_local)
 	return true
+
+
+func _fit_human_drape(rig: Skeleton3D, skin: Transform3D, world: Transform3D,
+		pose: PackedVector3Array, simulated: bool) -> void:
+	var inverse := world.affine_inverse()
+	var hip := INF
+	if _shin_world.size() == 8:
+		# Each leg segment contributes two points. Thighs precede calves.
+		hip = minf((inverse * _shin_world[0]).z, (inverse * _shin_world[2]).z)
+	HumanFit.fit_drape(pose, hip, _cape_draw(), simulated)
+	_hem.follow(pose, _simulation_step() if simulated else 0.0)
+	if _shin_world.size() == 8:
+		HumanFit.Hem.sweep(pose, inverse * _shin_world[5], inverse * _shin_world[7])
+	if _outfit_preview:
+		_hem.remember_gear(pose)
+	_hem.project(rig, skin, pose)
+
+
+## A fitted Human on foot has the same displacement skin for recorded
+## motion and the live solver. Keep these final corrections out of the
+## Verlet positions so they cannot inject velocity into the next step.
+func _write_simulated_pose(skeleton: Skeleton3D, fabrics: Array[PackedVector3Array],
+		anchor_pose: Transform3D, to_world: Transform3D, to_local: Transform3D) -> void:
+	if _mount_surface == null and _approved_player != null and is_instance_valid(_human_cape) \
+			and _fabric_measured(0) and _fabric_measured(1) and _fabric_measured(2):
+		var skin: Transform3D = _approved_player.call("skin_frame", skeleton)
+		var frame := to_world * skin
+		var inverse := frame.basis.inverse()
+		var pose := PackedVector3Array()
+		for chain: int in _bones.size():
+			for link: int in LINKS:
+				pose.append(inverse * (_points[chain][link] - fabrics[chain][link]))
+		_fit_human_drape(skeleton, skin, frame, pose, true)
+		_approved_player.call("write_pose", skeleton, pose)
+		return
+	for chain: int in _bones.size():
+		_write_chain_bones(skeleton, chain, fabrics[chain], anchor_pose, to_world, to_local)
 
 
 ## Measured unmounted cloth uses a displacement lattice: the original bone
@@ -1945,16 +2142,6 @@ func _write_chain_bones(skeleton: Skeleton3D, chain: int,
 		to_world: Transform3D, to_local: Transform3D) -> void:
 	var points := _points[chain]
 	var measured := _fabric_measured(chain)
-	var yoke_adjustment := Vector3.ZERO
-	if measured and _mount_surface == null and _approved_player != null and is_instance_valid(_human_cape):
-		# Project only at skinning time. Leave the simulated velocity and
-		# independent leg and ground contacts intact for the next step.
-		var spine_frame: Transform3D = _approved_player.call("skin_frame", skeleton)
-		var axes := to_world.basis * spine_frame.basis
-		var shift := axes.inverse() * (points[1] - fabric[1])
-		var relief := HumanFit.yoke_offset(shift)
-		relief.z += HumanFit.forward_limit(shift + relief, chain)
-		yoke_adjustment = axes * relief
 	var parent := anchor_pose
 	var authored := to_world * parent
 	var rest_direction := (fabric[1] - fabric[0]).normalized()
@@ -1984,7 +2171,7 @@ func _write_chain_bones(skeleton: Skeleton3D, chain: int,
 			# segment folds its vertices over the neighbouring row in a run.
 			# Shared translations retain the authored cross-section and let
 			# the existing skin weights interpolate a continuous curved sheet.
-			var displacement := points[link] - fabric[link] + yoke_adjustment * float(HumanFit.YOKE_CARRY[link])
+			var displacement := points[link] - fabric[link]
 			posed = to_local * Transform3D(authored.basis, authored.origin + displacement)
 		var local_pose := parent.affine_inverse() * posed
 		skeleton.set_bone_pose_position(bone, local_pose.origin)
@@ -1996,6 +2183,8 @@ func _write_chain_bones(skeleton: Skeleton3D, chain: int,
 func reset() -> void:
 	"""Drop the chains back onto their rest hang, for a teleport or a respawn."""
 	_settled = false
+	if _hem != null:
+		_hem.reset()
 	_step_owed = 0.0
 	_last_anchor = Vector3.INF
 	_last_translation = Vector3.INF

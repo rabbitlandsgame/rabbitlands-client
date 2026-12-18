@@ -135,8 +135,8 @@ func _init(rig: Skeleton3D, item: int, male: bool) -> void:
 	visual = item
 	_path = SUPPORT[item][0]
 	_ready_pose()
-	_right = _arm(rig, "r")
-	_left = _arm(rig, "l")
+	_right = arm_indices(rig, "r")
+	_left = arm_indices(rig, "l")
 	var grip := GRIP.pose_for_opening(male, "l", SUPPORT[item][1])
 	for name: String in grip:
 		var bone := rig.find_bone(name)
@@ -144,7 +144,7 @@ func _init(rig: Skeleton3D, item: int, male: bool) -> void:
 			_fingers.append([bone, grip[name]])
 
 
-static func _arm(rig: Skeleton3D, side: String) -> Vector3i:
+static func arm_indices(rig: Skeleton3D, side: String) -> Vector3i:
 	return Vector3i(rig.find_bone("upperarm_" + side), rig.find_bone("lowerarm_" + side),
 		rig.find_bone("hand_" + side))
 
@@ -320,10 +320,15 @@ static func _place(rig: Skeleton3D, arm: Vector3i, shoulder: Vector3, palm: Vect
 	var fingers := across.normalized().rotated(shaft, offset)
 	var hand := Basis(fingers.cross(shaft), fingers, shaft)
 	var wrist := grip - hand * palm
+	orient_arm(rig, arm, shoulder, elbow, wrist, hand, amount)
+
+
+static func orient_arm(rig: Skeleton3D, arm: Vector3i, shoulder: Vector3, elbow: Vector3,
+		wrist: Vector3, hand: Basis, amount: float) -> void:
 	var bicep := (elbow - shoulder).normalized()
 	var forearm := (wrist - elbow).normalized()
 	var hinge := bicep.cross(forearm).normalized()
-	if hinge.is_zero_approx() or fingers.is_zero_approx():
+	if hinge.is_zero_approx() or hand.y.is_zero_approx():
 		return
 	# Distribute pronation along the sleeves, keeping the elbow hinge
 	# stable while the fingers turn all the way around the hilt.
@@ -331,12 +336,12 @@ static func _place(rig: Skeleton3D, arm: Vector3i, shoulder: Vector3, palm: Vect
 	var top := Basis(bicep, .15 * roll) * Basis(hinge, bicep, hinge.cross(bicep))
 	var bottom := Basis(forearm, .79 * roll) * Basis(hinge, forearm, hinge.cross(forearm))
 	var parent := rig.get_bone_global_pose(rig.get_bone_parent(arm.x)).basis.orthonormalized()
-	_turn(rig, arm.x, parent.transposed() * top, amount)
-	_turn(rig, arm.y, top.transposed() * bottom, amount)
-	_turn(rig, arm.z, bottom.transposed() * hand, amount)
+	turn(rig, arm.x, parent.transposed() * top, amount)
+	turn(rig, arm.y, top.transposed() * bottom, amount)
+	turn(rig, arm.z, bottom.transposed() * hand, amount)
 
 
-static func _turn(rig: Skeleton3D, bone: int, orientation: Basis, amount: float) -> void:
+static func turn(rig: Skeleton3D, bone: int, orientation: Basis, amount: float) -> void:
 	var target := orientation.orthonormalized().get_rotation_quaternion()
 	if amount < 1.0:
 		target = rig.get_bone_pose_rotation(bone).slerp(target, amount)

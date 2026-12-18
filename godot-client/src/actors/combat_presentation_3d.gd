@@ -322,7 +322,8 @@ func update_pose() -> void:
 	if melee:
 		_draw_trail(time)
 	else:
-		CombatEffectMesh.spark(_mesh, to_local(left), 0.08 * (1.0 - time / 0.15), Color(0.94, 0.78, 0.43, 0.7))
+		var origin := actor.ranged_release_origin() if actor._holds_bolt_weapon() else left
+		CombatEffectMesh.spark(_mesh, to_local(origin), 0.08 * (1.0 - time / 0.15), Color(0.94, 0.78, 0.43, 0.7))
 	_mesh.surface_end()
 
 func _draw_spell(action: StringName, channel: bool, time: float, left: Vector3, right: Vector3) -> void:

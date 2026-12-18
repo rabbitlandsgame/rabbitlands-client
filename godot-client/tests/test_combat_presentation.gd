@@ -402,6 +402,18 @@ func run() -> void:
 	var tip := shaft.to_global(Vector3(0, 0, shaft.get_aabb().position.z))
 	check(tip.distance_to(missile.destination) < .001, "broadhead reaches the landing without overshooting")
 	missile.free()
+	for length: float in [.52, .21, .239, .24]:
+		var bolt := MissileFlight3D.new()
+		root.add_child(bolt)
+		bolt.configure(Vector3.ZERO, Vector3(5, 0, -4), release, false, length)
+		var flight := bolt._arrow.find_child("FletchedArrow", true, false) as MeshInstance3D
+		for progress: float in [0.0, .35, 1.0]:
+			bolt._update_visual(progress)
+			var front := flight.to_global(Vector3(0, 0, flight.get_aabb().position.z))
+			check(front.distance_to(bolt.point_at(progress)) < .001, "bolt tip follows the barrel-to-target arc")
+			check(absf(front.distance_to(bolt._tail_at(progress)) - length) < .001,
+				"the trail stays behind a short shaft")
+		bolt.free()
 	check(SpellPresentation.action_for_effect(17).is_empty(), "harvest interruption is not a cast")
 	check(SpellPresentation.action_for_spell(21) == &"heal", "group healing uses healing action")
 	check(SpellPresentation.action_for_effect(73) == &"cast_aggressive", "poison uses aggressive action")
