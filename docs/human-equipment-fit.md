@@ -323,6 +323,14 @@ weapon handles, all five bows and three crossbow release shapes. Run
 `test_human_foot_contact.gd`, `test_human_equipment_motion.gd` and
 `integration/creation_class_equipment_fit.gd`
 with Godot using the client project and the scripts in `res://tests/`.
+
+`test_human_animation_integration.gd` checks clip choices and replays with
+controlled decisions. To require the installed native runtime too, add
+`-- --expect-native` after the script path. The test sends eight fresh
+strikes and eight repeated packets through the remote service on each
+Human rig and the Orun comparison rig. A repeated packet must preserve
+the clip, playback time and strike count.
+
 Check torso coverage changes with `integration/armour_body_cover.gd`,
 `integration/torso_body_cover.gd`, `integration/neckline_skin.gd` and
 `test_torso_body_cover_lods.gd`. The first script cycles 528 outfits on the

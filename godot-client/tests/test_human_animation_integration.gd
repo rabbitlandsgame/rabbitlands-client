@@ -2,6 +2,7 @@ extends SceneTree
 ## Real Human equipment/action integration. The optional native binary is not
 ## required: its thin choose_action wrapper is exercised with controlled native
 ## outputs and the real actor sink, including the once-only swing counter.
+## With --expect-native, also replay whole packets through the Rust service.
 const POLISH := preload("res://src/actors/human_locomotion_polish.gd")
 const Remote := preload("res://src/runtime/remote_presentation.gd")
 var checks := 0
@@ -186,6 +187,52 @@ func native_wrapper(actor: ReplicatedActor3D, label: String, human := true) -> v
 		expect(actor._swing_index == before+1 and actor.current_action == action and starts.size() == started and is_equal_approx(actor.animation_player.current_animation_position,clock), label+" no native replay increments or restarts")
 	service.free()
 
+# Require the real native owner on request. Count decisions as well as
+# checking the final animations, so a silent fallback cannot pass here.
+func native_strikes() -> int:
+	var total := 0
+	var app_state := root.get_node("AppState")
+	var old_local: int = app_state.local_actor_id
+	app_state.local_actor_id = 9110
+	var preserved := {}
+	for key: String in ["RABBITLANDS_CLIENT_RUNTIME", "RABBITLANDS_REMOTE_PRESENTATION"]:
+		preserved[key] = OS.get_environment(key) if OS.has_environment(key) else null
+		OS.set_environment(key, "rust")
+	var controller := ClientRuntimeController.new()
+	controller.initialize()
+	var service := Remote.new()
+	root.add_child(service)
+	service.initialize(controller, AnimationGate.new())
+	service.set_physics_process(false)
+	expect(controller.is_rust_mode() and service._ready_native, "Rust remote presentation loads")
+	if service._ready_native:
+		var id := 9210
+		for slug: String in ["luminous_female", "luminous_male", "orun_male"]:
+			var actor := make_actor(slug, id)
+			id += 1
+			actor.apply_render_quality(1, false)
+			actor._remote_enrollment_ready = true
+			var before := int(service.snapshot().action_decisions)
+			server_strikes(actor, slug, slug != "orun_male")
+			expect(service.owns(actor), slug + " retains native presentation")
+			var choices := int(service.snapshot().action_decisions) - before
+			expect(choices == 16, slug + " sends 8 fresh attacks and 8 replays through Rust")
+			total += choices
+			service.release_departing(actor)
+			actor.free()
+			await process_frame
+	service.close()
+	controller.close()
+	service.free()
+	app_state.local_actor_id = old_local
+	for key: String in preserved:
+		if preserved[key] == null:
+			OS.unset_environment(key)
+		else:
+			OS.set_environment(key, preserved[key])
+	return total
+
+
 func run() -> void:
 	models=JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	equipment=JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
@@ -207,9 +254,20 @@ func run() -> void:
 	server_strikes(control,"orun_male",false)
 	native_wrapper(control,"orun_male",false)
 	control.free()
+	var decisions := 0
+	if "--expect-native" in OS.get_cmdline_user_args():
+		decisions = await native_strikes()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
 	NativeAnimationImporter.clear()
 	GlbSceneCache.clear()
+	RLHeadLibrary.clear()
 	var destination := OS.get_environment("RL_HUMAN_ANIMATION_METRICS")
-	if not destination.is_empty(): FileAccess.open(destination,FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"native_binary_executed":false,"native_choose_action_wrapper_executed":true,"models":metrics},"  "))
-	print("Human animation integration: %d checks, %d failures; optional native binary absent, real wrapper with controlled outputs tested" % [checks,failures])
+	if not destination.is_empty():
+		FileAccess.open(destination, FileAccess.WRITE).store_string(JSON.stringify({
+			"checks": checks, "failures": failures, "native_binary_executed": decisions > 0,
+			"native_action_decisions": decisions, "native_choose_action_wrapper_executed": true,
+			"models": metrics,
+		}, "  "))
+	print("Human animation integration: %d checks, %d failures, %d native action decisions" % [
+		checks, failures, decisions])
 	quit(1 if failures else 0)
