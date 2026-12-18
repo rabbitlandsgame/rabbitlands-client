@@ -329,18 +329,19 @@ func _packed_data_only(source: PackedScene) -> bool:
 				return false
 	return true
 
-func _stable_scene_ids(bundle: Dictionary) -> Dictionary:
-	if not bundle.has("node_ids"): return bundle
+## Apply only to a copied PackedScene bundle. Both offline writers use node
+## order for generated editor IDs so fresh imports have stable file hashes.
+static func stabilize_scene_ids(bundle: Dictionary) -> bool:
+	if not bundle.has("node_ids"):
+		return true
 	var source: Variant = bundle.node_ids
 	if not source is PackedInt32Array and not source is PackedInt64Array:
-		_error("unsupported generated scene editor-ID storage")
-		return bundle
+		return false
 	var ids: Variant = source.duplicate()
-	for index: int in ids.size(): ids[index] = index + 1
-	# _walk already copied the dictionary; replacing this value never mutates
-	# the source PackedScene. Names, hierarchy, order and NodePaths are unchanged.
+	for index: int in ids.size():
+		ids[index] = index + 1
 	bundle.node_ids = ids
-	return bundle
+	return true
 
 func _save_resource(source: Resource, depth: int, owner: Dictionary, force_file := false) -> Resource:
 	if depth > MAX_DEPTH or source == null:
@@ -455,7 +456,9 @@ func _save_resource(source: Resource, depth: int, owner: Dictionary, force_file 
 				or value is Callable or value is Signal or value is RID:
 			var rewritten: Variant = _walk(value, context, depth + 1, file_owner)
 			if native is PackedScene and name == "_bundled" and rewritten is Dictionary:
-				rewritten = _stable_scene_ids(rewritten)
+				if not stabilize_scene_ids(rewritten):
+					_error("unsupported generated scene editor-ID storage")
+					continue
 			native.set(name, rewritten)
 	if native is Material:
 		if not slots.is_empty(): native.set_meta(SLOT_META, slots)

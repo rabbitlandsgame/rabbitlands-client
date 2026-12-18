@@ -163,6 +163,15 @@ func _release_writer() -> void:
 	_expect(writer.configure(CACHE_ROOT) and writer.release_meshes == null,"reconfiguration releases the previous job")
 
 func _run() -> void:
+	for ids: Variant in [PackedInt32Array([340, 102, 97]), PackedInt64Array([701, 324, 810])]:
+		var original: Variant = ids.duplicate()
+		var bundle := {"node_ids": ids, "node_count": 3}
+		_expect(Writer.stabilize_scene_ids(bundle) and Array(bundle.node_ids) == [1, 2, 3],
+			"both native writers use stable editor IDs in packed node order")
+		_expect(ids == original and typeof(ids) == typeof(bundle.node_ids) and bundle.node_count == 3,
+			"normalization preserves the source IDs, array type and other bundled fields")
+	_expect(Writer.stabilize_scene_ids({}) and not Writer.stabilize_scene_ids({"node_ids": [1]}),
+		"missing editor IDs are optional and unexpected storage is refused")
 	_release_reuse()
 	_release_writer()
 	var writer := Writer.new()
