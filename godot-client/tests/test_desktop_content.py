@@ -1113,6 +1113,25 @@ def test_compare_reports_installed_file_drift_against_a_signed_manifest(tmp_path
         dc.compare(stage, platform="linux", reference=reference, kind="manifest", public_pem=key.public)
 
 
+def test_large_scene_reuse_and_compare_agree_on_grouping(tmp_path, repo, key, build, monkeypatch):
+    import asset_packages
+    data = hashlib.shake_256(b"large scene").digest(asset_packages.LARGE_SCENE_BYTES)
+    path = f"app/prepared-world/{'a' * 64}/geometry/{'b' * 64}/blobs/{sha(data)}.scn"
+    stage = make_stage(tmp_path / "dist", repo.commit, "windows", key, extra={path: data})
+    result = run_pack(stage, tmp_path / "out", repo, build=build)
+    name = asset_packages.package_id(path, size=len(data))
+    package = next(p for p in set_of(result)["packages"] if p["id"] == name)
+    assert dc.local_rows(stage, {name}) == {name: package["files"]}
+    reference = result.set_path.read_bytes()
+    report = dc.compare(stage, platform="windows", reference=reference, kind="set")
+    assert report["packages"]["repack_unpacked_bytes"] == report["packages"]["download_unpacked_bytes"] == 0
+    # Simulate an earlier layout with the exact same installed scene.
+    monkeypatch.setattr(asset_packages, "LARGE_SCENE_BYTES", len(data) + 1)
+    report = dc.compare(stage, platform="windows", reference=reference, kind="set")
+    assert report["packages"]["repack_unpacked_bytes"] == len(data)
+    assert report["packages"]["download_unpacked_bytes"] == 0
+
+
 def test_compare_against_a_set(tmp_path, repo, key, build):
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key)
     result = run_pack(stage, tmp_path / "out", repo, build=build)

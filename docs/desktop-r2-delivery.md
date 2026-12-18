@@ -650,6 +650,21 @@ as a path, and never print, copy or commit it.
      pointer and its verified manifest. Use `none` when no pointer exists yet.
      Packages whose files are unchanged are reused without re-zipping, once their
      parts answer a HEAD on R2.
+   - **Map updates.** Shared map models use 64 groups. Each chunk's mesh,
+     collision and coverage files stay together in one of 16 groups per map.
+     Shared continent images and underground assets have their own groups.
+     Map and world records travel separately from other game data, with the
+     prepared-world descriptor on its own. Content-addressed scenes of at least
+     1 MiB use up to 32 groups per world variant, so changing a small chunk leaves those scenes
+     alone. The first build with new groups has to pack and upload the new parts.
+     The updater checks each installed file, so moving unchanged files between
+     packages alone costs players no download. A first cook with stable collision
+     names does change scene bytes and may require a larger update.
+   - **Compare estimates.** `desktop_content.py compare` reports uncompressed
+     package sizes for repacking and player downloads separately. Downloads
+     assume a matching installation of the reference version. They include a
+     whole package whenever a file in it is new or changed. Use the actual pack
+     and upload plan for compressed transfer sizes.
    - **The output folder** must be on the stage's volume.
    - **Output.** Pack prints the set SHA-256 and the exact dispatch inputs. A rerun
      on the same inputs gives byte-identical set bytes.

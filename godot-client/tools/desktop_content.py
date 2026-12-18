@@ -585,7 +585,7 @@ def local_rows(view: Path, ids) -> dict:
             if not path.is_file():
                 continue
             relative = path.relative_to(view).as_posix()
-            name = asset_packages.package_id(relative)
+            name = asset_packages.file_package_id(path, relative)
             if name in ids:
                 rows.setdefault(name, []).append({"path": relative, "size": path.stat().st_size,
                                                   "sha256": client_release.digest(path)})
@@ -1122,8 +1122,9 @@ def compare(root, *, platform: str, reference: bytes, kind: str, public_pem: byt
     Files: equal, changed, only local, only in the reference (CI-owned paths
     excluded on both sides). Packages: grouped with asset_packages.package_id
     as a pack at this checkout would group them; a package is unchanged when
-    its files equal the reference package of the same id, which is what reuse
-    needs (players would download every other package again).
+    its files equal the reference package of the same id. The updater checks
+    installed paths individually, so regrouping or retiring files alone costs
+    the publisher a repack but requires no player download.
     """
     import asset_packages
     root = Path(root).resolve()
@@ -1151,11 +1152,14 @@ def compare(root, *, platform: str, reference: bytes, kind: str, public_pem: byt
                       for path, (size, digest) in sorted(expected.items()) if path not in local]
     groups = {}
     for relative, value in local.items():
-        groups.setdefault(asset_packages.package_id(relative), {})[relative] = value
+        groups.setdefault(asset_packages.package_id(relative, size=value[0]), {})[relative] = value
     unchanged, different, new = [], [], []
+    download_bytes = 0
     for pid in sorted(groups):
         files = groups[pid]
         unpacked = sum(size for size, _ in files.values())
+        if any(expected.get(path) != value for path, value in files.items()):
+            download_bytes += unpacked
         if pid not in reference_packages:
             new.append({"id": pid, "files": len(files), "unpacked_size": unpacked})
         elif reference_packages[pid][0] == files:
@@ -1178,7 +1182,8 @@ def compare(root, *, platform: str, reference: bytes, kind: str, public_pem: byt
                       "local_only": sorted(local_only, key=lambda r: r["path"]), "reference_only": reference_only},
             "packages": {"unchanged": len(unchanged), "unchanged_bytes": sum(r["size"] or 0 for r in unchanged),
                          "changed": different, "new": new, "removed": removed,
-                         "download_unpacked_bytes": sum(r["unpacked_size"] for r in different + new)}}
+                         "repack_unpacked_bytes": sum(r["unpacked_size"] for r in different + new),
+                         "download_unpacked_bytes": download_bytes}}
 
 
 def _reference_from_argument(args, http) -> tuple[bytes, str]:
@@ -1283,8 +1288,9 @@ def _run_compare(args) -> dict:
           f"{report['reference']['version']} ({report['reference']['sha256']})")
     _emit(f"  files: {files['same']} equal, {len(files['changed'])} changed, {len(files['local_only'])} only local, "
           f"{len(files['reference_only'])} only in the reference")
-    _emit(f"  packages: {packages['unchanged']} unchanged, {len(packages['changed'])} changed, "
-          f"{len(packages['new'])} new, {len(packages['removed'])} removed; "
+    _emit(f"  {packages['unchanged']} packages unchanged, {len(packages['changed'])} changed, "
+          f"{len(packages['new'])} new, {len(packages['removed'])} removed")
+    _emit(f"  {packages['repack_unpacked_bytes']:,} unpacked bytes to repack, "
           f"{packages['download_unpacked_bytes']:,} unpacked bytes to download again")
     if report_path is not None:
         up.write_private(report_path, _json_bytes(report))

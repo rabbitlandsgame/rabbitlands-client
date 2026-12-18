@@ -106,6 +106,76 @@ def test_changed_blob_updates_only_its_buckets_and_drops_obsolete_inventory(tmp_
     assert client_release.digest(after_stage / survivor) != files[survivor]["sha256"]
 
 
+def test_large_content_addressed_scenes_are_isolated_from_chunk_replacements(tmp_path):
+    stage = tmp_path / "stage"
+    prefix, small, *_ = world_tree(stage)
+    data = hashlib.shake_256(b"large scene").digest(P.LARGE_SCENE_BYTES)
+    large = f"{prefix}/geometry/{'b' * 64}/blobs/{hashlib.sha256(data).hexdigest()}.scn"
+    path = put(stage, large, data)
+    name = P.file_package_id(path, large)
+    assert name == P.package_id(large, size=len(data)) and "-large-scenes-" in name
+    assert "-blobs-" in P.package_id(large, size=len(data) - 1)
+    assert "-blobs-" in P.package_id(large.replace(".scn", ".res"), size=len(data))
+    assert "-blobs-" in P.package_id(large.replace("geometry", "paving"), size=len(data))
+    previous = {row["id"]: row for row in P.build(stage, "https://example.invalid/shared", shared=True)}
+    assert [item["path"] for item in previous[name]["files"]] == [large]
+    (stage / small).unlink()
+    reused = []
+    after = P.build(stage, "https://example.invalid/shared", shared=True, workers=2,
+                    previous_packages=previous, reuse_package=lambda row: reused.append(row["id"]) or True)
+    assert name in reused and previous[name] in after
+
+
+def test_shared_models_and_world_records_stay_out_of_unrelated_updates(tmp_path):
+    stage = tmp_path / "stage"
+    models = "eloria-assets/maps/_shared/meshes/"
+    first = models + "a" * 64 + ".glb"
+    candidates = (models + hashlib.sha256(str(i).encode()).hexdigest() + ".glb" for i in range(100))
+    second = next(path for path in candidates if P.package_id(path) != P.package_id(first))
+    index = models + "index.json"
+    description = "app/data/maps/prepared-world.json"
+    records = "app/data/maps/registry.json"
+    lighting = "app/data/world/light.bin"
+    for name in (first, index, description, records, lighting, "app/data/actors/faces.json",
+                 "eloria-assets/maps/_shared/images/shared.png"):
+        put(stage, name, name.encode())
+    assert P.package_id(first).startswith("shared-models-")
+    assert P.package_id(index).startswith("map--shared-metadata-")
+    assert P.package_id(records).startswith("world-records-")
+    assert P.package_id(lighting).startswith("world-records-")
+    previous = {p["id"]: p for p in P.build(stage, "https://example.invalid", shared=True)}
+    for path in (second, description, index):
+        put(stage, path, b"new data")
+    current = P.build(stage, "https://example.invalid", shared=True, previous_packages=previous,
+                      reuse_package=lambda row: True, workers=2)
+    assert {p["id"] for p in current if p != previous.get(p["id"])} == {
+        P.package_id(second), P.package_id(index), "world-descriptor"}
+
+
+def test_chunk_patch_leaves_shared_images_and_other_world_assets_alone(tmp_path):
+    stage = tmp_path / "stage"
+    maps = "eloria-assets/maps/continent-v2/"
+    chunk = maps + "boarsend/client/chunks/00_01/"
+    assets = maps + "_continent_v2/shared-assets/"
+    files = [chunk + name for name in ("world.glb", "collision.bin", "coverage-mip8.png", "triangle-ids.bin.zst")]
+    unrelated = [assets + "terrain.jpg", assets + "vram/terrain.evt", chunk + "map.json",
+                 maps + "landfall_insides/client/world.glb", "app/assets/world/underground/mine.glb"]
+    heraldry = "app/assets/world/heraldry/emblems.svg"
+    for path in files + unrelated + [heraldry]:
+        put(stage, path, path.encode())
+    group = P.package_id(files[0])
+    assert all(P.package_id(path) == group for path in files)
+    assert len({P.package_id(path) for path in unrelated + [heraldry, files[0]]}) == len(unrelated) + 2
+    assert "-textures-" in P.package_id(unrelated[1])
+    assert "-metadata-" in P.package_id(unrelated[2])
+    previous = {p["id"]: p for p in P.build(stage, "https://example.invalid", shared=True)}
+    for path in files + [heraldry]:
+        put(stage, path, b"changed")
+    current = P.build(stage, "https://example.invalid", shared=True, previous_packages=previous,
+                      reuse_package=lambda row: True, workers=2)
+    assert {p["id"] for p in current if p != previous.get(p["id"])} == {group, P.package_id(heraldry)}
+
+
 def test_package_count_and_streamed_part_bounds_stay_bounded(tmp_path, monkeypatch):
     groups = set()
     for compatibility in ("a" * 64, "b" * 64):
@@ -116,7 +186,8 @@ def test_package_count_and_streamed_part_bounds_stay_bounded(tmp_path, monkeypat
             for kind, extension in (("geometry", "scn"), ("collision", "rlc"), ("paving", "res")):
                 groups.add(P.package_id(f"{prefix}/{kind}/policy/blobs/{digest}.{extension}"))
                 groups.add(P.package_id(f"{prefix}/{kind}/policy/entries/{digest}.json"))
-    assert len(groups) <= 2 * (1 + 8 + 128) < 850
+            groups.add(P.package_id(f"{prefix}/geometry/policy/blobs/{digest}.scn", size=P.LARGE_SCENE_BYTES))
+    assert len(groups) <= 2 * (1 + 8 + 128 + P.LARGE_SCENE_BUCKETS) < 850
     monkeypatch.setattr(client_release, "PART_BYTES", 1024)
     stage = tmp_path / "small"
     put(stage, "app/prepared-world/compat/geometry/policy/blobs/mesh.scn",

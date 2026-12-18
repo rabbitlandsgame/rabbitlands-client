@@ -306,14 +306,39 @@ def tracked_stage_paths() -> list[str]:
     return paths
 
 
-def test_every_existing_path_keeps_its_package():
+def expected_stage_package(path):
+    """List the intentional map moves separately from the frozen reference."""
+    key = path
+    if path == "app/data/maps/prepared-world.json":
+        return "world-descriptor"
+    if path.startswith(("app/data/maps/", "app/data/world/")):
+        group, buckets = "world-records", 8
+    elif path.startswith("app/assets/world/underground/"):
+        group, buckets = "assets-world-underground", 8
+    elif re.fullmatch(r"eloria-assets/maps/_shared/meshes/[0-9a-f]{64}\.glb", path):
+        group, buckets = "shared-models", 64
+    elif path.endswith(".json") or ("/vram/" in path and path.endswith(".evt")):
+        return reference_package_id(path)
+    elif path.startswith("eloria-assets/maps/continent-v2/_continent_v2/shared-assets/"):
+        group, buckets = "map-continent-v2-images", 8
+    elif match := re.fullmatch(r"(eloria-assets/maps/continent-v2/[^/]+/client/chunks/[^/]+)/.+", path):
+        group, buckets = "map-continent-v2-chunks", 16
+        key = match.group(1)
+    else:
+        return reference_package_id(path)
+    bucket = int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "big") % buckets
+    return f"{group}-{bucket:02d}"
+
+
+def test_every_existing_path_keeps_its_package_except_the_expected_map_groups():
     paths = tracked_stage_paths()
     assert len(paths) > 10000, "the walk saw the whole tree"
     paths += ["app/RabbitLands.exe", "app/RabbitLands.x86_64", "app/RabbitLands.pck", "app/client-release.json",
               "app/data/client_release.json", "app/prepared-world/" + "a" * 64 + "/catalog.json",
               "app/prepared-world/" + "a" * 64 + "/geometry/policy/blobs/" + "b" * 64 + ".bin"]
-    moved = [path for path in paths if P.package_id(path) != reference_package_id(path)]
-    assert moved == [], moved[:10]
+    paths.append("app/data/maps/prepared-world.json")
+    wrong = [path for path in paths if P.package_id(path) != expected_stage_package(path)]
+    assert wrong == [], wrong[:10]
 
 
 def actor_stage(stage, sidecars=True, evt=b"sidecar", glb=b"glb"):
