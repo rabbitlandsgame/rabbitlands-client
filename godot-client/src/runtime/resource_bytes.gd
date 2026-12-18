@@ -276,6 +276,14 @@ static func gltf_state_resources(state: GLTFState, mipmaps := MIPMAPS_UNKNOWN,
 static func gltf_state_bytes(state: GLTFState, mipmaps := MIPMAPS_UNKNOWN) -> int:
 	return int(gltf_state_resources(state, mipmaps).bytes)
 
+## Charge the textures reachable from one mesh, including material passes
+## and shadow meshes. Shared images count once per call. As with scene_resources,
+## use the main thread to include ShaderMaterial parameters.
+static func mesh_texture_bytes(mesh: Mesh) -> int:
+	var result := {"mesh_bytes": 0, "texture_bytes": 0, "meshes": [], "textures": [], "skipped_shader_materials": 0}
+	_collect(mesh, result, {}, MIPMAPS_UNKNOWN, 0)
+	return int(result.texture_bytes)
+
 ## The meshes and textures a packed scene references, found by walking its
 ## SceneState node properties (meshes, their surface materials and shadow
 ## meshes, materials and their texture parameters, next passes, MultiMesh

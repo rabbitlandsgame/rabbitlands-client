@@ -151,6 +151,7 @@ static func _prototype_inputs(path: String, expected: String, inputs: Dictionary
 
 static func _base_inputs(kind: String, source: String, indexes: Dictionary) -> Dictionary:
 	var inputs := {}
+	var declared_keys := {}
 	var first := _add_input(inputs,source)
 	if not bool(first.ok): return first
 	if kind == "world":
@@ -170,11 +171,10 @@ static func _base_inputs(kind: String, source: String, indexes: Dictionary) -> D
 		if not bool(meshes.ok): return meshes
 		var actual := _gltf_inputs(glb,images,true,inputs)
 		if not bool(actual.ok): return actual
-		var declared_keys := {}
 		for logical: String in meshes.paths:
 			var prototype := _prototype_inputs(Sources.source_path(logical),str(meshes.paths[logical]),inputs,indexes)
 			if not bool(prototype.ok): return prototype
-			declared_keys[str(prototype.key)] = true
+			declared_keys[str(prototype.key)] = [logical,str(meshes.paths[logical])]
 		for key: String in actual.prototypes:
 			if not declared_keys.has(key): return {"ok":false,"error":"Undeclared shared model: "+key}
 		for path: String in Cache.PIPELINE_INPUTS:
@@ -190,7 +190,7 @@ static func _base_inputs(kind: String, source: String, indexes: Dictionary) -> D
 	var paths: Array = inputs.keys()
 	paths.sort()
 	for path: String in paths: rows.append({"path":path,"sha256":inputs[path]})
-	return {"ok":true,"inputs":rows}
+	return {"ok":true,"inputs":rows,"models":declared_keys}
 
 static func _target_keys(targets: Array) -> Dictionary:
 	var unique := {}
@@ -265,6 +265,7 @@ func run(job: Dictionary = {}) -> Dictionary:
 	if not writer.configure(Cache.blobs_path()):
 		report.failed.append({"error":"The prepared world folder is not writable."})
 	else:
+		if bool(job.get("release_preparation",false)): writer.release_meshes = Writer.ReleaseMeshes.new()
 		for index: int in targets.size():
 			if _cancelled:
 				report.cancelled = true
@@ -300,7 +301,7 @@ func run(job: Dictionary = {}) -> Dictionary:
 				report.entries.append({"id":label,"kind":kind,"source":Cache.logical(source),"reused":true})
 				await get_tree().process_frame
 				continue
-			var indexes := release_indexes if bool(job.get("release_preparation",false)) else {}
+			var indexes := release_indexes if writer.release_meshes != null else {}
 			var prepared := _prepare_one(target,source,digest,writer,indexes)
 			if bool(prepared.get("ok",false)):
 				report.prepared += 1
@@ -367,6 +368,7 @@ func _prepare_one(target: Dictionary, source: String, digest: String, writer: Re
 	var kind := str(target.kind)
 	var base := _base_inputs(kind,source,indexes)
 	if not bool(base.get("ok",false)): return base
+	if writer.release_meshes != null: writer.release_meshes.begin(base.models)
 	var loader: WorldLoader
 	var packed: PackedScene
 	if kind == "world":

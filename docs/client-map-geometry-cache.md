@@ -237,6 +237,14 @@ collision check, the release process can hash independent files together
 through `ContentDigest`. Each check reads the current bytes. Scene creation
 and serialization stay on the main thread.
 
+A release job can retain up to 64 immutable shared models, with a 128 MiB
+estimate covering the source meshes, textures, LODs and saved native meshes.
+A chunk must declare the same source path and hash and use the same mesh
+instance to reuse its saved resource. The writer rechecks source inputs and
+hashes the native dependency files before accepting the scene. A fresh job
+starts empty. Normal gameplay and local player preparation keep the existing
+weak mesh pool.
+
 Captured mesh collision bodies give their single generated child the local
 name `Shape`. That keeps earlier maps and cache hits from renumbering the
 children in later scenes and changing otherwise identical download hashes.

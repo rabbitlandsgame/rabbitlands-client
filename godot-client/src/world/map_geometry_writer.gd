@@ -5,9 +5,54 @@ extends RefCounted
 const Bindings := preload("res://src/world/map_geometry_texture_bindings.gd")
 const Prepared := preload("res://src/world/prepared_content.gd")
 const Installed := preload("res://src/world/installed_world_cache.gd")
+const MeshPool := preload("res://src/world/external_mesh_pool.gd")
+const ResourceBytes := preload("res://src/runtime/resource_bytes.gd")
 const SLOT_META := &"rl_geometry_texture_slots"
 const POLICY := "map-geometry-native-writer-v2"
 const MAX_DEPTH := 96
+
+## During an offline release only, keep a small set of immutable prototypes
+## and their texture-free native files alive between chunks. The ordinary mesh
+## pool stays weak. Never retain scenes, loaders or per-chunk materials.
+class ReleaseMeshes:
+	const MAX_MESHES := 64
+	const MAX_BYTES := 128 * 1024 * 1024
+	var sources := {}
+	var meshes := {}
+	var bytes := 0
+
+	func _remove(key: String) -> void:
+		bytes -= int(meshes[key].bytes)
+		meshes.erase(key)
+
+	func begin(models: Dictionary) -> void:
+		sources = models
+		for key: String in sources:
+			if meshes.has(key) and meshes[key].source != sources[key]: _remove(key)
+
+	func lookup(key: String, mesh: Mesh) -> Dictionary:
+		if not sources.has(key) or not meshes.has(key): return {}
+		var record: Dictionary = meshes[key]
+		if record.mesh != mesh or record.saved.resource.resource_path != record.saved.path:
+			_remove(key)
+			return {}
+		meshes.erase(key)
+		meshes[key] = record
+		return record.saved
+
+	func retain(key: String, mesh: Mesh, saved: Dictionary) -> void:
+		if not sources.has(key) or saved.payloads.size() != 1: return
+		# Charge shared textures to every holder and include both meshes' LODs.
+		var cost := MeshPool.mesh_bytes(mesh) + ResourceBytes.mesh_texture_bytes(mesh) \
+			+ MeshPool.mesh_bytes(saved.resource)
+		if cost <= 0 or cost > MAX_BYTES: return
+		if meshes.has(key): _remove(key)
+		while meshes.size() >= MAX_MESHES or bytes + cost > MAX_BYTES:
+			_remove(meshes.keys()[0])
+		meshes[key] = {"mesh":mesh,"source":sources[key],"bytes":cost,"saved":saved}
+		bytes += cost
+
+var release_meshes: ReleaseMeshes
 
 var root_path := ""
 ## Only declared pooled prototype meshes are separate blobs. A map/asset's
@@ -32,6 +77,7 @@ var _configure_error := ""
 func configure(path: String) -> bool:
 	if OS.get_thread_caller_id() != OS.get_main_thread_id(): return false
 	root_path = ""
+	release_meshes = null
 	_configure_error = ""
 	_clear_entry()
 	var normalized := path.replace("\\", "/").simplify_path().trim_suffix("/")
@@ -305,6 +351,20 @@ func _save_resource(source: Resource, depth: int, owner: Dictionary, force_file 
 	var named_shader := source is Shader and original.begins_with("res://") and original.get_extension() == "gdshader"
 	var separate_file := force_file or (source is Mesh and (external_mesh_ids.has(identity) or external_mesh_ids.has(str(identity))))
 	var memo_key := ("shader:" if named_shader else ("file:" if separate_file else str(owner.get("token", "missing")) + ":")) + str(identity)
+	var prototype := ""
+	if release_meshes != null and separate_file and not force_file and not _records.has(memo_key) \
+			and not _visiting.has(identity) and source.get_script() == null:
+		prototype = str(external_mesh_ids.get(identity,""))
+		var saved := release_meshes.lookup(prototype, source as Mesh)
+		if not saved.is_empty() and _owned(str(saved.path)):
+			# Repeat the ordinary input checks. The final closure still walks
+			# the on-disk dependencies and hashes every referenced blob.
+			var checked := _context()
+			for logical: String in saved.inputs:
+				_add_input(checked, logical, str(saved.inputs[logical]))
+			if not _errors.is_empty(): return null
+			_records[memo_key] = saved
+			_records_by_path[saved.path] = saved
 	if _records.has(memo_key):
 		var prior: Dictionary = _records[memo_key]
 		_latest_records[identity] = prior
@@ -447,6 +507,7 @@ func _save_resource(source: Resource, depth: int, owner: Dictionary, force_file 
 	_records_by_path[final] = context
 	saved_resources[identity] = native
 	saved_paths[identity] = final
+	if not prototype.is_empty(): release_meshes.retain(prototype, source as Mesh, context)
 	return native
 
 static func _digest(value: Variant) -> bool:
