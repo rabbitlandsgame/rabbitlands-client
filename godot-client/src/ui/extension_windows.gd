@@ -3162,7 +3162,7 @@ func _build() -> void:
 	quest_record_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	record.add_child(quest_record_strip)
 	rumour_button = Button.new()
-	rumour_button.name = "Rumors"
+	rumour_button.name = "Rumours"
 	rumour_button.text = "Rumors"
 	_style_quest_button(rumour_button, false)
 	rumour_button.add_theme_font_size_override("font_size", 14)

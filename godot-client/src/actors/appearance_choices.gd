@@ -109,4 +109,4 @@ static func wardrobe_names(culture: String, part: int) -> Array:
 	var column := 1 if part == AppearanceVariants.PART_PANTS else (2 if part == AppearanceVariants.PART_BOOTS else 0)
 	var base: String = row[column]
 	return [base, "Light " + base.to_lower(), "Dark " + base.to_lower(), row[3],
-		"Crimson red", "Forest green", "Navy blue", "Ochre gold", "Plum purple", "Rust orange", "Cream white", "Charcoal gray"]
+		"Crimson red", "Forest green", "Navy blue", "Ocher gold", "Plum purple", "Rust orange", "Cream white", "Charcoal gray"]

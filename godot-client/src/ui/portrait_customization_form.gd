@@ -24,7 +24,7 @@ const FINISH_TOOLTIP := "How sleek or loose your hair looks at every graphics le
 ## The More face detail section (PC/3 spec 8.3): [group, [[field, label, low, high]]].
 const DETAIL_GROUPS: Array = [
 	["Eyes", [["eyelid", "Eyelids", "Hooded", "Open"],
-		["eye_style", "Eye style", "Almond", "Large stylised"],
+		["eye_style", "Eye style", "Almond", "Large stylized"],
 		["eye_depth", "Eye position", "Forward", "Set deeper"]]],
 	["Brows", [["brow_height", "Brow height", "Lower", "Higher"],
 		["brow_style", "Brow shape", "Arched", "Angled"],

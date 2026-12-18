@@ -160,8 +160,8 @@ func _run() -> void:
 		"No quest or tracking change on close.")
 	win.toggle_quest_journal()
 	await _wait()
-	_check(win.quest_detail.get_parsed_text().contains("Open Rumours to find") and not win.quest_detail.text.contains(marked.via),
-		"Clearing the rumour restores discovery guidance.")
+	_check(win.quest_detail.get_parsed_text().contains("Open Rumors to find") and not win.quest_detail.text.contains(marked.via),
+		"Clearing the rumor restores discovery guidance.")
 	_check(win._isle_invitation.is_visible_in_tree() and not win.quest_list.visible and win._draw_rumour.visible,
 		"Empty journal offers a direct way to find a story.")
 	await _click(win._draw_rumour)

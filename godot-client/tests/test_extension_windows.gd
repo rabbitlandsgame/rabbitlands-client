@@ -378,8 +378,8 @@ func _run() -> void:
 		"my rows say how long each has left")
 	_expect(windows.market_returns_box.visible and windows.market_returns.item_count == 2
 		and windows.market_returns.get_item_text(0).contains("expired")
-		and windows.market_returns.get_item_text(1).contains("cancelled"),
-		"expired and cancelled items are shown waiting in return escrow")
+		and windows.market_returns.get_item_text(1).contains("canceled"),
+		"expired and canceled items are shown waiting in return escrow")
 	_expect(not windows.market_collect.disabled
 		and windows.market_header.text.contains("4"),
 		"Collect is offered while something waits")
