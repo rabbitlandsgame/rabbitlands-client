@@ -107,7 +107,7 @@ class GodotLocator(unittest.TestCase):
             editor = primary / tool.GODOT_EXE.replace("_console", "")
             editor.touch()
             with mock.patch.object(tool, "CLIENT", client), mock.patch.object(tool, "REPO", worktree), \
-                    mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(tool.shutil, "which", return_value=None):
+                    mock.patch.object(tool, "os", environ={}), mock.patch.object(tool.shutil, "which", return_value=None):
                 self.assertEqual(tool.find_godot(None), editor)
 
 
