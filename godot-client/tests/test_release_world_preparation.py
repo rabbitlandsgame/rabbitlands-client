@@ -350,11 +350,80 @@ def test_repeat_preparation_requires_a_complete_byte_identical_generation(genera
     assert build("map-repeat")["verified_cache_hit"]
     assert "verified_cache_hit" not in build("ordinary", reuse=False)
     assert len(calls) == 8
+    next((calls[-1] / "native").glob("*/geometry/*/entries/*.json")).unlink()
+    with monkeypatch.context() as patch:
+        patch.setattr(world, "_reuse_completed", lambda *a: pytest.fail("missing native entry is already known"))
+        assert not build("missing-entry")["verified_cache_hit"]
+    assert build("restored-entry")["verified_cache_hit"]
     source.write_bytes(b"changed behind the plan")
     with pytest.raises(ValueError, match="source changed"):
         build("stale")
-    assert len(calls) == 9 and not (tmp_path / "stages/stale").exists()
+    assert len(calls) == 10 and not (tmp_path / "stages/stale").exists()
     assert not (calls[-1] / ".release-preparation.lock").exists()
+
+
+@pytest.mark.parametrize("fault", ["", "recooked", "collision", "paving", "incomplete", "scope"])
+def test_seeded_build_requires_complete_independent_engine_check(generation, tmp_path, monkeypatch, fault):
+    from types import SimpleNamespace
+    import prepared_content_package
+    import release_graphics_preflight
+    import release_software_graphics
+    import release_world_parallel
+    import shutil
+
+    project, plan, report, _, _ = generation
+    cache = tmp_path / "cache"
+    editor = put(tmp_path / "godot", b"engine")
+    (project / "prepared-world").rename(tmp_path / "private-seed")
+    stage = tmp_path / "stage"
+    work = tmp_path / "work"
+    events = []
+
+    def seed(root, users, output, executable, captured, run, engine_sha):
+        assert (root, output, executable, captured) == (project, work, editor, plan)
+        events.append("seed")
+        shutil.copytree(tmp_path / "private-seed", project / "prepared-world", dirs_exist_ok=True)
+        user = users / "Godot/app_userdata/Eloria"
+        shutil.copytree(tmp_path / "user", user)
+        report["release_metadata"].update(user_data_path=str(user), engine_executable_sha256=engine_sha)
+        return [{"prepared": len(plan["targets"])}]
+
+    def recheck(tree, executable, *, user_root, plan_path, **kwargs):
+        assert events == ["seed"] and (tree, executable) == (project, editor)
+        assert kwargs["resume"] and kwargs["release_preparation"] and world.geometry.read_json(plan_path) == plan
+        events.append("check")
+        report.update(prepared=int(fault == "recooked"), reused=int(fault != "incomplete"),
+                      collisions_prepared=int(fault == "collision"), paving_prepared=int(fault == "paving"))
+        report["release_metadata"]["scope_complete"] = fault != "scope"
+        path = user_root / "report.json"
+        world.write_json(path, report)
+        return {"prepared": report["prepared"], "reused": report["reused"], "report": str(path)}
+
+    overlay = {"exported_texture_sha256": "6" * 64, "hidden_unshipped_sources": []}
+    view = SimpleNamespace(runtime_hash=lambda name: world.digest(project.parent / name))
+    monkeypatch.setattr(prepared_content_package, "ExportView", lambda root: view)
+    monkeypatch.setattr(world, "runtime_import_overlay", lambda *args: overlay)
+    monkeypatch.setattr(release_software_graphics, "prepare_world_graphics", lambda *a, **k: None)
+    monkeypatch.setattr(release_graphics_preflight, "run_preflight", lambda *a: None)
+    monkeypatch.setattr(release_world_parallel, "warm_cache", seed)
+    monkeypatch.setattr(world.geometry, "build", recheck)
+
+    def build():
+        return world.prepare(project, stage, editor, platform="windows", plan=plan, cache_root=cache,
+                             work_root=work, parallel=True, reuse_completed=True)
+
+    if fault:
+        with pytest.raises(ValueError, match="exact production scope|Full world check"):
+            build()
+        assert not list(cache.rglob("complete-world.json")) and not stage.exists()
+    else:
+        receipt = build()
+        assert receipt["prepared"] == 1 and receipt["reused"] == 0 and not receipt["verified_cache_hit"]
+        assert receipt["parallel_preparation"] == {"seeds": [{"prepared": 1}], "verified": 1}
+        assert len(list(cache.rglob("complete-world.json"))) == 1
+    assert events == ["seed", "check"]
+    assert not (project / ".prepared-cook-project.json").exists()
+    assert not list(cache.rglob(".release-preparation.lock"))
 
 
 def test_complete_world_key_binds_runtime_and_ignores_only_checkout_locations(generation):

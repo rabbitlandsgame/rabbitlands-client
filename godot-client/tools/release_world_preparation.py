@@ -91,6 +91,9 @@ def producer_inputs(project):
     pending = list((project / "src/world").rglob("*.gd"))
     pending += [project / "src/actors/glb_scene_cache.gd"]
     pending += [project / "tools/map_geometry_cache.py", project / "tools/release_world_preparation.py"]
+    parallel = project / "tools/release_world_parallel.py"
+    if parallel.is_file():
+        pending.append(parallel)
     found = {}
     pattern = re.compile(r'[\"\'](res://[^\"\']+\.(?:gd|gdshader|gdshaderinc))[\"\']')
     while pending:
@@ -471,6 +474,7 @@ def hydrate_native(project, users):
     _claim_build(project)
     root.mkdir()
     (root / ".gdignore").write_text("", encoding="utf-8")
+    entries = set()
     if saved.exists():
         _regular_tree(saved)
         for path in saved.rglob("*"):
@@ -481,6 +485,9 @@ def hydrate_native(project, users):
                         and HASH.fullmatch(parts[2]) and parts[3] in {"entries", "blobs"},
                         "Persistent native cache contains a foreign path")
                 _copy(path, root / relative, links=True)
+                if parts[3] == "entries":
+                    entries.add(parts[4])
+    return entries
 
 
 def retain_native(project, users, catalog):
@@ -612,7 +619,8 @@ def _reuse_completed(project, plan, users, key, generation, engine_sha):
 
 
 def prepare(project, stage, godot, *, platform, plan, cache_root, work_root,
-            check_budget=None, software_gpu_index=None, catalog_path=None, links=False, reuse_completed=False):
+            check_budget=None, software_gpu_index=None, catalog_path=None, links=False,
+            reuse_completed=False, parallel=False):
     """Run during packaging only; callers never invoke this for normal play."""
     project, stage = Path(project).resolve(), Path(stage).resolve()
     if catalog_path is not None:
@@ -668,24 +676,37 @@ def prepare(project, stage, godot, *, platform, plan, cache_root, work_root,
         require(not marker.exists(), "World cook requires an unclaimed disposable project")
         marker.write_text(json.dumps({"purpose": "disposable-native-cook", "policy": POLICY}), encoding="utf-8")
         try:
-            hydrate_native(project, users)
+            native_entries = hydrate_native(project, users)
             inputs = runtime_import_overlay(project, stage, overlay)
             write_json(work_root / "runtime-import-overlay.json", inputs)
             generation = work_root / "generation"
             key = _reuse_key(project, plan, namespace, inputs) if reuse_completed else None
-            report = _reuse_completed(project, plan, users, key, generation, engine_sha) if key else None
+            # Missing geometry cannot yield a complete catalog. Go straight
+            # to engine recovery instead of partially recreating one first.
+            complete = key and all(data_digest(target_key(target).split("|", 1)) + ".json" in native_entries
+                                   for target in plan["targets"])
+            report = _reuse_completed(project, plan, users, key, generation, engine_sha) if complete else None
             verified = report is not None
+            seeds = None
             if verified:
                 report_path = work_root / "verified-world.json"
                 report.update(prepared=0, reused=len(plan["targets"]), targets=len(plan["targets"]))
                 write_json(report_path, report)
                 result = {"prepared": 0, "reused": len(plan["targets"]), "report": str(report_path)}
             else:
+                if parallel and key and platform == "windows" and check_budget is None and not links:
+                    import release_world_parallel
+                    seeds = release_world_parallel.warm_cache(project, users, work_root, godot, plan, run, engine_sha)
+                # Only a full engine job can complete the scope and prune caches.
                 result = geometry.build(project, godot, user_root=users, plan_path=plan_path, resume=True,
                                         rendering_method="forward_plus", release_preparation=True, run_engine=run)
                 report = geometry.read_json(Path(result["report"]))
                 require(report.get("release_metadata", {}).get("platform") == PLATFORMS[platform],
                         "World producer ran on the wrong platform")
+                if seeds:
+                    require(report.get("prepared") == 0 and report.get("reused") == len(plan["targets"])
+                            and report.get("collisions_prepared") == 0 and report.get("paving_prepared") == 0,
+                            "Full world check did not reproduce all seeded targets")
                 catalog = collect(project, plan, report, generation, links=links)
                 retain_native(project, users, catalog)
         finally:
@@ -694,6 +715,10 @@ def prepare(project, stage, godot, *, platform, plan, cache_root, work_root,
         receipt = install(project, stage, generation / "catalog.json", plan=plan, platform=platform, links=links)
         receipt.update({"prepared": result["prepared"], "reused": result["reused"],
                         "report": result["report"], "cache_namespace": namespace})
+        if seeds:
+            # Report actual cold work separately from the final full-scope check.
+            receipt["parallel_preparation"] = {"seeds": seeds, "verified": result["reused"]}
+            receipt.update(prepared=sum(seed["prepared"] for seed in seeds), reused=0)
         if key:
             receipt["verified_cache_hit"] = verified
             if not verified:

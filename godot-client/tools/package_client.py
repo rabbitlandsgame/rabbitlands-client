@@ -6096,7 +6096,10 @@ def _main(argv=None, storage=None) -> int:
                 cache_root=options.world_preparation_cache or options.out.resolve() / ".build/world-preparation-cache",
                 work_root=logs / "world-preparation", check_budget=storage.check if storage else None,
                 software_gpu_index=options.software_gpu_index, catalog_path=options.prepared_world_catalog,
-                links=bool(storage), reuse_completed=storage is None and options.world_preparation_cache is not None)
+                links=bool(storage), reuse_completed=storage is None and options.world_preparation_cache is not None,
+                parallel=not options.serial_preparation)
+            if world_receipt.get("parallel_preparation"):
+                log("Verified the complete world after two independent cold preparation jobs")
             if world_receipt.get("verified_cache_hit"):
                 log("Rebuilt and verified the complete world catalog from the local release cache")
             # The immutable native payloads live outside the PCK. Only the
