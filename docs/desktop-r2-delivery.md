@@ -643,6 +643,10 @@ as a path, and never print, copy or commit it.
      stage maps separately to stay within their disk budgets. Each Windows
      editor import and export uses a private temporary folder under its log
      directory. The editor keeps access to the installed export templates.
+   - The packager can keep entire equipment variant, underground and harvestable
+     folders out of repeated local editor scans. Every file must have a matching
+     skip instruction. A new file, link or different import setting keeps the
+     folder in the ordinary scan. Loose file staging and pack checks still run.
    - Local Windows builds can run two native checks at once. Each has its own
      Godot profile and log. Both processes finish before cleanup. This requires
      at least eight logical processors, 8 GiB of available memory and 4 GiB

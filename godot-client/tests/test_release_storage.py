@@ -628,6 +628,50 @@ def test_map_preflight_checks_must_overlap_and_join_before_retirement(tmp_path, 
     assert package.prepare_map_sources(project, verify=True, storage=Runner()) == "a" * 64
 
 
+@pytest.mark.parametrize("change", ["complete", "no_sidecar", "other_import", "untracked", "orphan",
+                                    "plain", "marker", "nested", "link"])
+def test_only_whole_skip_trees_can_leave_editor_scans(tmp_path, change):
+    project = tmp_path / "godot-client"
+    root = project / package.SKIP_SUBTREES[0]
+    model = root / "variant/mesh.glb"
+    model.parent.mkdir(parents=True)
+    files = [model, root / "tex.jpg"]
+    for path in files:
+        path.write_bytes(b"raw")
+        path.with_name(path.name + ".import").write_bytes(package.SKIP_IMPORT.encode())
+    sidecar = model.with_suffix(".glb.import")
+    guard = root / ".gdignore"
+    if change == "no_sidecar":
+        sidecar.unlink()
+    elif change == "other_import":
+        sidecar.write_bytes(b'[remap]\nimporter="scene"\n')
+    elif change == "untracked":
+        (root / "new.png").write_bytes(b"new")
+    elif change == "orphan":
+        (root / "removed.glb.import").write_bytes(package.SKIP_IMPORT.encode())
+    elif change == "plain":
+        (root / "metadata.json").write_text("{}")
+    elif change == "marker":
+        guard.write_bytes(b"existing")
+    elif change == "nested":
+        (model.parent / "future.glb").write_bytes(b"later")
+    elif change == "link":
+        try:
+            (root / "linked").symlink_to(model.parent, target_is_directory=True)
+        except OSError as error:
+            pytest.skip(f"cannot create directory links here: {error}")
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    guards = []
+    if change == "marker":
+        with pytest.raises(package.PackageError, match="Unexpected import guard"):
+            package.guard_skipped_subtrees(project, guards)
+    else:
+        package.guard_skipped_subtrees(project, guards)
+    assert guards == ([guard] if change == "complete" else [])
+    assert guard.exists() == (change in {"complete", "marker"})
+    assert {p: p.read_bytes() for p in before} == before
+
+
 @pytest.mark.parametrize("flag", ["--import", "--export-release", "--export-pack", "--script"])
 def test_editor_temp_does_not_change_the_parent_profile(tmp_path, monkeypatch, flag):
     original = {"TEMP": "original", "APPDATA": "templates"}
@@ -732,6 +776,11 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
     registry = build / package.REGISTRY_FILE
     registry.parent.mkdir(parents=True)
     registry.write_text('{"maps":{}}')
+    raw = project / package.SKIP_SUBTREES[0] / "mesh.glb"
+    raw.parent.mkdir(parents=True)
+    raw.write_bytes(b"raw")
+    raw.with_suffix(".glb.import").write_bytes(package.SKIP_IMPORT.encode())
+    guard = raw.parent / ".gdignore"
     importing, staging, imported, checked = (Event() for _ in range(4))
     runner = mode == "runner"
     native = SimpleNamespace(prepare_native=lambda: tmp_path / "payload", check_native=lambda: None)
@@ -750,6 +799,7 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
         monkeypatch.setattr(package, name, lambda *a, **kw: None)
 
     def run_import(*args):
+        assert guard.exists() == (not runner)
         importing.set()
         if runner:
             assert not staging.is_set()
@@ -793,6 +843,8 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
         with pytest.raises(ReachedExport):
             package.main(args, storage=budget if runner else None)
     assert imported.is_set() and checked.is_set()
+    assert not guard.exists()
+    assert raw.read_bytes() == b"raw"
 
 
 def test_editor_sources_are_removed_only_after_reference_proof(tmp_path, monkeypatch):

@@ -1593,6 +1593,55 @@ def write_scene_texture_import_settings(build_dir: Path, textures: dict[str, boo
     return counts
 
 
+# These mixed actor/world trees ship loose files alongside imported ones.
+# A complete skip-only subtree has no reason to take part in *any* editor
+# scan. Keep all per-file sidecars for import validation and later rebuilds.
+SKIP_SUBTREES = ("assets/actors/native/equipment/variants",
+                 "assets/world/underground", "assets/world/harvestables")
+
+
+def _only_skipped(folder: Path) -> int:
+    if not folder.is_dir() or folder.is_symlink() or folder.is_junction():
+        return 0
+    expected = SKIP_IMPORT.encode("utf-8")
+    pending = [folder]
+    assets, sidecars = set(), set()
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                if entry.is_symlink() or entry.is_junction():
+                    return 0
+                if entry.is_dir():
+                    pending.append(entry.path)
+                elif not entry.is_file():
+                    return 0
+                elif entry.name.endswith((".glb", ".jpg")):
+                    assets.add(entry.path)
+                elif entry.name.endswith(".import") and entry.stat().st_size == len(expected):
+                    if Path(entry.path).read_bytes() != expected:
+                        return 0
+                    sidecars.add(entry.path.removesuffix(".import"))
+                else:
+                    return 0
+    return len(assets) if assets == sidecars else 0
+
+
+def guard_skipped_subtrees(project: Path, guards: list[Path]) -> None:
+    for name in SKIP_SUBTREES:
+        folder = project / name
+        if folder.resolve() != project.resolve() / name:
+            continue
+        marker = folder / ".gdignore"
+        if marker.is_symlink() or marker.exists():
+            raise PackageError(f"Unexpected import guard {marker}. Use a fresh build directory.")
+        count = _only_skipped(folder)
+        if count:
+            with marker.open("xb"):
+                pass
+            guards.append(marker)
+            log(f"excluded {count} skipped files from editor scans in {name}")
+
+
 def run_godot(godot: Path, args: list[str], log_file: Path, timeout: int,
               env: dict | None = None, cwd: Path | None = None) -> str:
     # An inaccessible shared Windows temp folder can leave the editor without
@@ -5832,6 +5881,7 @@ def _main(argv=None, storage=None) -> int:
 
     started = time.time()
     platform = PLATFORMS[options.platform]
+    scan_guards: list[Path] = []
     try:
         want_prepared_world = (options.prepared_world if options.prepared_world is not None
                                else options.platform in {"windows", "linux"} or bool(options.prepared_world_catalog))
@@ -5968,6 +6018,7 @@ def _main(argv=None, storage=None) -> int:
             return messages
 
         if optimization and storage is None:
+            guard_skipped_subtrees(project, scan_guards)
             # Map selection reads committed sources and the pruned registry.
             # It writes only stage/eloria-assets, outside the editor's project.
             # Finish both tasks before export, VRAM generation or cleanup.
@@ -6200,6 +6251,9 @@ def _main(argv=None, storage=None) -> int:
     except (PackageError, ValueError, subprocess.CalledProcessError) as error:
         log(f"FAILED: {error}")
         return 1
+    finally:
+        for guard in scan_guards:
+            guard.unlink(missing_ok=True)
 
     for warning in warnings[:20]:
         log(f"warning: {warning}")
