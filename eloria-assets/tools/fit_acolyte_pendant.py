@@ -38,7 +38,7 @@ def fit(source: Path, output: Path) -> None:
     if not np.array_equal(selected.any(axis=1), selected.all(axis=1)):
         raise ValueError("Jewel shares a face with the hood")
     # Retain the two top corners at the link. The old point extends as far
-    # as the lips. Centre it under the link, ending just between the brows.
+    # as the lips. Center it under the link, ending just between the brows.
     # Keep the pentagonal girdle's width and slight hand-cut tilt. Flatten
     # its back to clear the bridge at the extremes of the facial controls.
     gem = points[JEWEL].copy()

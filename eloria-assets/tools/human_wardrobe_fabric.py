@@ -1,4 +1,4 @@
-"""Paint and fit the imported Human shirts in their bind space, in metres."""
+"""Paint and fit the imported Human shirts in their bind space, in meters."""
 
 import cv2
 import numpy as np
@@ -32,7 +32,9 @@ def piping(d, run, width):
 
 def trim(value, distance, along, width):
     fading = smooth(width + 0.001, width - 0.0006, distance)
-    shadow = -0.19 * line(distance - width - 0.0009, 0.0024) + 0.08 * line(distance - width - 0.004, 0.0019)
+    shadow = -0.19 * line(distance - width - 0.0009, 0.0024) + 0.08 * line(
+        distance - width - 0.004, 0.0019
+    )
     flat = value * (1 - fading) + piping(distance, along, width) * fading
     return flat + shadow
 
@@ -101,7 +103,9 @@ def trunk(sex, front, x, y):
     gather = y - 1.054 + 0.014 * np.sin(x * 27.0) - 0.009 * np.cos(x * 48.0)
     base -= 0.135 * (line(gather, 0.010) - 0.60 * line(gather - 0.012, 0.013)) * line(x, 0.145)
     base -= (
-        0.09 * (line(gather + 0.018, 0.008) - 0.62 * line(gather + 0.029, 0.009)) * line(x - 0.067, 0.084)
+        0.09
+        * (line(gather + 0.018, 0.008) - 0.62 * line(gather + 0.029, 0.009))
+        * line(x - 0.067, 0.084)
     )
     # Shoulder yoke and long seams running into the sleeves.
     yoke = 1.424 if front else 1.397
@@ -109,7 +113,7 @@ def trunk(sex, front, x, y):
     ridge = line(seam, 0.0021) - 0.44 * line(seam - 0.004, 0.0028)
     base -= (0.18 * ridge + 0.07 * smooth(-0.001, 0.001, seam)) * smooth(0.065, 0.106, a)
     base += 0.10 * line(seam + 0.004, 0.0011) * smooth(0.06, 0.10, a) * np.cos(800 * x)
-    # Centre front placket, with two crossed ties.
+    # Center front placket, with two crossed ties.
     if front:
         top = 1.395 if sex == "male" else 1.425
         bottom = top - 0.090
@@ -142,8 +146,11 @@ def trunk(sex, front, x, y):
     return 0.882 + (base - 0.882) * smooth(0.189, 0.135, a)
 
 
+CUFF = {"male": 0.717, "female": 0.727}
+
+
 def sleeve(sex, x, theta):
-    end = 0.717 if sex == "male" else 0.751
+    end = CUFF[sex]
     d = end - x
     run = (theta + np.pi) * 0.045
     base = 0.92 - 0.092 * smooth(0.30, 0.18, x)
@@ -219,7 +226,9 @@ def charts(points, faces, sex):
     u = np.where(hand, (np.abs(xx) - 0.11) * 1500, 256 + k * 512 + xx * 910)
     vy = np.where(k == 0, panel_height(yy, zz, True), panel_height(yy, zz, False))
     v = np.where(
-        hand, np.minimum(1018, 512 + 53 + 390 * (0.5 + theta[indices] / TAU + (k == 3))), (1.61 - vy) * 830
+        hand,
+        np.minimum(1018, 512 + 53 + 390 * (0.5 + theta[indices] / TAU + (k == 3))),
+        (1.61 - vy) * 830,
     )
     uv = np.column_stack([u, v]) / 1024
     uv[~hand, 1] = np.minimum(505 / 1024, uv[~hand, 1])
@@ -228,7 +237,7 @@ def charts(points, faces, sex):
 
 def split_junctions(points, faces):
     # At a T-junction the long edge on one panel passes over a vertex on
-    # its neighbour. Bending opens the seam. Give the vertex to both sides.
+    # its neighbor. Bending opens the seam. Give the vertex to both sides.
     unique, ids = np.unique(points.round(7), axis=0, return_inverse=True)
     welded = ids[faces]
     edges = np.sort(welded[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
@@ -267,7 +276,11 @@ def cloth_fit(points, sex):
     a = abs(x)
     cap = smooth(0.126, 0.18, a) * smooth(0.285, 0.205, a) * smooth(1.26, 1.36, y)
     axis = np.column_stack(
-        [np.zeros_like(x), y - (1.424 if sex == "male" else 1.415), z + (0.058 if sex == "male" else 0.054)]
+        [
+            np.zeros_like(x),
+            y - (1.424 if sex == "male" else 1.415),
+            z + (0.058 if sex == "male" else 0.054),
+        ]
     )
     radial = axis / np.maximum(0.03, np.linalg.norm(axis, axis=1, keepdims=True))
     fitted = points + 0.005 * cap[:, None] * radial

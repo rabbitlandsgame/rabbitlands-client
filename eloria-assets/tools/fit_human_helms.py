@@ -15,17 +15,18 @@ FILES = {
     113: "arcane_ethereal_circlet_05",
     127: "legendary_eloria_helm_03",
     131: "legendary_eloria_helm_07",
+    134: "militia_helmet_02",
     137: "militia_helmet_05",
     **{140 + i: f"knightly_headgear_{i:02d}" for i in (1, 2, 3, 4, 8)},
 }
-SOURCE_SHA256 = "367360b591dc311bc4c41a4558fa4e7851ed1b9717965a0b22d5c84c0703d1d1"
-# Canonical equipment sockets in metres relative to the Head joint.
+SOURCE_SHA256 = "3734bedcaf632dfe76dd73b2c560a577f58c1156d25d98bad69fa11aeaf68782"
+# Canonical equipment sockets in meters relative to the Head joint.
 SOCKETS = {
     "male": [-0.0003285333513616804, 0.03865753503758951, -0.024350251905341333],
     "female": [0.001361720264017653, 0.035942543468070465, -0.013917721710820383],
 }
 # Male and female in mm. Ear relief, forward clearance, existing slit
-# centre and extra height on either side. The coif needs no slit adjustment.
+# center and extra height on either side. The coif needs no slit adjustment.
 FITS = {
     113: ((0, 0, 90, 1), (0, 0, 82, 1)),
     127: ((6, 23, 91, 3), (0, 2, 82, 3)),
@@ -59,6 +60,44 @@ def offset(points, which, sex):
     target = 67 if sex == "female" else 75
     dy = (target - slit + widen * np.tanh((y - slit) * 0.16)) * front if slit else np.zeros_like(y)
     return points + np.column_stack([dx, dy, dz]) * 0.001
+
+
+def nasal_guard(points, normals, triangles, sex):
+    """Taper the Leather Helm's nasal over the bridge and clear the nose tip."""
+    xyz = points.astype(float) + SOCKETS[sex]
+    # Follow just the metal, including the bevel and all UV seams. The
+    # leather cap, ear flaps, edge rivets and socket keep their placement.
+    _, weld = np.unique(points.round(6), axis=0, return_inverse=True)
+    weld = weld.ravel()
+    faces = weld[triangles]
+    x, y, z = xyz.T
+    selected = np.unique(weld[(abs(x) < 0.020) & (z > 0.090) & (y < 0.06)])
+    while True:
+        linked = np.unique(faces[np.isin(faces, selected).any(axis=1)])
+        if np.array_equal(linked, selected):
+            break
+        selected = linked
+    mask = np.isin(weld, selected)
+    if mask.sum() != 58:
+        raise ValueError("Expected the original Leather Helm nose guard")
+
+    p = xyz[mask]
+    base, shoulder = (0.060, 0.117) if sex == "male" else (0.057, 0.113)
+    tip = p[:, 1].min()
+    # The lower corners share the new tilt. Keep the thickened
+    # edge and carry the ridge into the forehead plate.
+    lower = p[:, 1] < 0.080
+    change = np.eye(3)
+    change[1, 1] = (shoulder - base) / (shoulder - tip)
+    change[2, 1] = 0.011 / (shoulder - tip)
+    p[lower, 1:] = (p[lower, 1:] - [shoulder, 0]) @ change[1:, 1:].T + [shoulder, 0]
+    narrowing = np.where(lower, 0.57, 0.73)
+    p[:, 0] = (p[:, 0] - SOCKETS[sex][0]) * narrowing
+    n = normals[mask].astype(float)
+    n[lower] = n[lower] @ np.linalg.inv(change)
+    n[:, 0] /= narrowing
+    normals[mask] = n / np.linalg.norm(n, axis=1, keepdims=True)
+    points[mask] = p - SOCKETS[sex]
 
 
 def remap(points, normals, which, sex):
@@ -127,7 +166,10 @@ def fit(source: Path, stage: Path) -> None:
             return np.cross(b - a, c - a)
 
         before = area(points)
-        points[:], normals[:] = remap(points, normals, which, sex)
+        if which == 134:
+            nasal_guard(points, normals, triangles, sex)
+        else:
+            points[:], normals[:] = remap(points, normals, which, sex)
         if np.any(np.sum(area(points) * before, axis=1) < 0):
             raise ValueError(f"A triangle flipped in {path}")
         acc = doc["accessors"][attrs["POSITION"]]

@@ -104,7 +104,7 @@ def test_headwear_clearance_and_sight_lines(sex):
     skin = np.vstack([positions("rl_skin"), body.positions - body.rest["Head"][:3, 3]])
     skin = skin[(skin[:, 1] > 0.0) & (skin[:, 1] < 0.12) & (abs(skin[:, 0]) < 0.13)]
     nose = skin[np.argmax(skin[:, 2])]
-    for item in (113, 127, 131, 137, 141, 142, 143, 144, 148):
+    for item in (113, 127, 131, 134, 137, 141, 142, 143, 144, 148):
         points, faces = headpiece(sex, item)
         for sign in (-1, 1):
             eye = eyes[eyes[:, 0] * sign > 0]
@@ -120,6 +120,37 @@ def test_headwear_clearance_and_sight_lines(sex):
         if item == 144:
             # Unreferenced collar vertices leave only rivets around the neck.
             assert len(np.unique(faces)) == len(points)
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_leather_helm_guard_clears_both_eyes_and_extreme_noses(sex):
+    points, faces = headpiece(sex, 134)
+    eye = 0.075 if sex == "male" else 0.067
+    for y in eye + np.array([-0.004, 0.0, 0.004]):
+        assert (depths(points, faces, 0, y) > 0.080).sum() >= 2
+        for x in (-0.011, 0.011):
+            assert not np.any(depths(points, faces, x, y) > 0.05)
+
+    # Bound the protruding part of the nasal in front of the brow.
+    metal = points[faces]
+    front = (abs(metal[:, :, 0]) < 0.020) & (metal[:, :, 2] > 0.08)
+    guard = metal[front.all(axis=1) & (metal[:, :, 1].min(axis=1) < 0.112)]
+    assert len(guard) and 0.052 < guard[:, :, 1].min() < eye - 0.007
+    body = ea.load_rig(NATIVE / "races" / f"luminous_{sex}.glb", ("body",))
+    origin = body.rest["Head"][:3, 3]
+    doc, binary = ea.read_glb(NATIVE / "rl_heads" / f"rl_head_{sex}.glb")
+    part = doc["meshes"][0]["primitives"][0]
+    attrs, indices = surface(doc, binary, part)
+    # Overestimate nose depth and height using every positive morph delta.
+    high = attrs["POSITION"] - origin
+    for target in part["targets"]:
+        high += morph(doc, binary, target["POSITION"]).clip(min=0)
+    axes = np.array([[0, t, 1] for t in (0, 0.15, 0.3, 0.51, 0.73, 1, 1.25, 1.7, 2.2, 3, 5, 12)])
+    axes /= np.linalg.norm(axes, axis=1)[:, None]
+    near = (guard @ axes.T).min(axis=1)
+    for v, f in [(high, indices), (body.positions - origin, body.faces)]:
+        far = (v @ axes.T)[f].max(axis=1)
+        assert all((tri - far).max(axis=1).min() > 0.003 for tri in near)
 
 
 @pytest.mark.parametrize("sex", ["male", "female"])
@@ -214,9 +245,20 @@ def test_shirt_binding_and_motion_seams(sex):
                 waist.setdefault(name, set()).update(map(tuple, v[(y > 1.04) & (y < 1.13)]))
             if name == "wardrobe_shirt" and len(v) > 1000:
                 # The embroidered cuffs end before the first thumb joint.
-                reach = 0.718 if sex == "male" else 0.752
-                for sign in (-1, 1):
-                    assert (sign * v[:, 0]).max() == pytest.approx(reach, abs=0.001)
+                reach = 0.7175 if sex == "male" else 0.7275
+                for sign, side in [(-1, "r"), (1, "l")]:
+                    x = sign * v[:, 0]
+                    assert x.max() == pytest.approx(reach, abs=1e-5)
+                    cuff = x > reach - 0.035
+                    assert cuff.sum() >= 160
+                    wrist = influences[cuff, bones(doc).index("hand_" + side)]
+                    arm = influences[cuff, bones(doc).index("lowerarm_" + side)]
+                    np.testing.assert_allclose(wrist + arm, 1, atol=1e-6)
+                    # The turned edge follows the hand only at the opening.
+                    assert wrist.min() < 0.03
+                    assert np.diff(wrist[np.argsort(x[cuff])]).min() >= -1e-6
+                    tip = 0.09 if sex == "male" else 0.191
+                    assert wrist.max() == pytest.approx(tip, abs=0.001)
             if name == "wardrobe_tuck":
                 assert 0.94 < y.min() < 0.96
             if name == "wardrobe_long_tuck":
@@ -429,6 +471,49 @@ def test_every_rigid_weapon_has_a_handle_through_the_palm():
         points[:, 1] += model["socket"]["offset"][2]
         check_handle(points, faces, visual)
     assert paired == 32
+
+
+@pytest.mark.parametrize("visual", [139, 166, 167])
+def test_crossbow_shot_carries_string_and_releases_one_bolt(visual):
+    from fit_weapon_grips import CROSSBOWS, GRIP_MM, area, connected_parts, rail_frame
+
+    model = ITEMS[f"0:{visual}"]
+    doc, data = ea.read_glb(CLIENT / model["scene"].removeprefix("res://"))
+    mesh, = doc["meshes"]
+    part, = mesh["primitives"]
+    assert mesh["extras"]["targetNames"] == ["Empty", "Fired"]
+    assert mesh["weights"] == [0, 0]
+    attr, faces = surface(doc, data, part)
+    p = attr["POSITION"].astype(float)
+    islands = connected_parts(p, faces)
+    angles, _, _, _, throw, arms, string, ties, bolt = CROSSBOWS[visual]
+    basis = rail_frame(angles)
+    rail = p @ basis.T * GRIP_MM
+    nocked = np.isin(islands, bolt)
+    assert rail[nocked, 2].max() > 580.0
+    original = area(p, faces)
+    poses = []
+    for target in part["targets"]:
+        moved = p + morph(doc, data, target["POSITION"])
+        normal = attr["NORMAL"] + morph(doc, data, target["NORMAL"])
+        np.testing.assert_allclose(np.linalg.norm(normal, axis=1), 1, atol=2e-5)
+        poses.append(moved)
+        # Even a partial reload must not invert the point or any string.
+        for t in [.25, .5, .75, 1.0]:
+            sample = p + t * (moved - p)
+            assert np.all((original * area(sample, faces)).sum(1) > 0)
+        assert (moved[nocked] @ basis[2] * GRIP_MM).max() < 530
+    empty, fired = poses
+    np.testing.assert_array_equal(empty[~nocked], p[~nocked])
+    np.testing.assert_array_equal(fired[nocked], empty[nocked])
+    dr = (fired - empty) @ basis.T * GRIP_MM
+    # Both hands must stay put as the limbs spring forward.
+    np.testing.assert_array_equal(dr[rail[:, 2] < 165], 0)
+    np.testing.assert_allclose(dr[np.isin(islands, ties), 2], throw, atol=.001)
+    for island in arms + string:
+        assert dr[islands == island, 2].max() > 20
+    for island in string:
+        assert abs(dr[islands == island, 2].max() - throw) < 3.0
 
 
 def test_quiver_arrow_keeps_the_imported_islands_and_flight_origin(tmp_path):

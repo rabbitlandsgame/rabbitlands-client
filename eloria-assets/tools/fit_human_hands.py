@@ -92,7 +92,7 @@ class HandCut:
         # Joint section, depth, breadth, offset to center the palm, wrist
         # weight. The wrist continues under both the shirt and armor cuffs.
         # Cross sections reference both sleeve openings. The shirt ends
-        # 32 mm behind the male wrist and 2 mm beyond the female wrist.
+        # about 32 mm behind the male wrist and 22 mm behind the female wrist.
         # Move the blend toward the forearm ahead of the hidden end.
         sections = [
             (-108, 11, 14, 3, 2, 0),
@@ -135,9 +135,7 @@ class HandCut:
                 if row == 9:
                     dx -= ease((x - 0.15) / 0.47) * (0.9 + 0.8 * z * z)
                 if y < 0:
-                    zc0 = ((-4 * self.sign if self.sex == "male" else 4.5) - zc) * ease(
-                        (-y + 6) / 51
-                    )
+                    zc0 = ((-4 * self.sign if self.sex == "male" else 4.5) - zc) * ease((-y + 6) / 51)
                     dx *= 1.0 - 0.059 * ease((-y - 6) / 28) if self.sex == "female" else 1.0
                     dz *= 1.0 - 0.06 * ease((-y - 6) / 28) if self.sex == "female" else 1.0
                 else:
@@ -280,8 +278,18 @@ class HandCut:
                     + axis * y_off
                 )
                 if is_thumb and r < 2:
-                    point = point * 0.53 + self.p[section[i]] * 0.47
-                    point += np.array([6, -5, 1]) * max(x, 0) ** 0.75
+                    # Curve the thumb into the web and support the index side
+                    # of the palm all the way up to the knuckle.
+                    section0 = self.p[section[i]]
+                    point = point * (0.55 if r == 0 else 0.72) + section0 * (0.45 if r == 0 else 0.28)
+                    web = max(0, x) ** 0.85
+                    heel = max(0, z) ** 0.8
+                    point += np.array(
+                        [9.2 * web + 9.7 * heel, 0.1 * web - 0.6, 4.1 * web - 6.5 * heel]
+                    ) * (1.0 if r == 0 else 0.78)
+                if is_thumb and 2 <= r <= 5:
+                    toward = max(0.0, z + 0.3 * x)
+                    point += np.array([1.2, -0.6, -3.9]) * toward * [1, 0.72, 0.4, 0.13][r - 2]
                 # The inside of a bent finger needs a broader transition.
                 # A short ramp folds the pad through itself at a right angle.
                 span = 0.5 * (1.0 + x) * girth
@@ -321,6 +329,12 @@ class HandCut:
             np.add.at(t, e[:, 0], p[e[:, 1]] * area[:, None])
             q = t / np.bincount(e[:, 0], area)[:, None]
             p = p + (q - p) * m[:, None]
+        # Taper the thenar pad out before the flexion crease at the base of the fingers.
+        row, arc = np.divmod(used, 36)
+        gain = np.interp(row, [5, 6, 7, 8, 9], [0, 3.2, 17.5, 16.3, 0])
+        swell = gain * np.exp(-(((arc - 6.20) / 4.41) ** 2))
+        p[:, 0] += swell
+        p[:, 2] -= 0.13 * swell
         return p
 
     def build(self):

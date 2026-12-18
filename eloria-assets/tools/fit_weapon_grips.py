@@ -371,6 +371,231 @@ def area(v, triangles):
     return np.cross(b - a, c - a)
 
 
+# Rail frame (roll and elevation), limb root, string notch, spring travel
+# in degrees, and the forward stroke of the nut. Distances are in mm.
+# Islands are keyed by the first original UV corner, as in connected_parts.
+CROSSBOWS = {
+    # angles, pivot, notch, sweep, throw, limbs, string, ties, bolt
+    139: (
+        (-135, -38),
+        (33, 450),
+        (194, 320),
+        24,
+        168,
+        (26, 46, 111, 374),
+        (133, 137),
+        (357, 772),
+        (90, 251),
+    ),
+    166: (
+        (180, 0),
+        (28, 529),
+        (149, 478),
+        16,
+        85,
+        (58, 143, 157, 206),
+        (76, 385, 661, 943, 1263),
+        (10, 111, 150, 338, 540, 609, 749),
+        (546,),
+    ),
+    167: ((-90, -2), (35, 497), (142, 428), 15, 71, (24, 339, 116, 180), (538, 894), (), (1214,)),
+}
+
+
+def rail_frame(angles):
+    roll, tilt = np.deg2rad(angles)
+    a = np.array([np.cos(roll), 0, np.sin(roll)])
+    b = np.array([0, 1, 0])
+    return np.stack(
+        [np.cross(a, b), a * np.cos(tilt) - b * np.sin(tilt), b * np.cos(tilt) + a * np.sin(tilt)]
+    )
+
+
+# The Frontier model already has a guard with a curved trigger blade.
+# For the four long stocks, reuse the weapon's own textured lock hardware
+# for a short release lever within reach of the index finger. The table
+# gives the original islands, two endpoints in the barrel frame (mm),
+# and the width and thickness relative to the donor.
+LEVERS = {
+    166: ((849, 101), (5, -4, -20), (29, -45, -2.2), 0.68, 0.67),
+    167: ((74,), (4, -4, -19), (27, -42, -6.5), 0.8, 0.58),
+    168: ((120,), (5, -8, -7), (24, -48, 15.8), 1.2, 0.63),
+    185: ((80,), (7, -34, 46), (6, -1, 49.8), 0.98, 0.47),
+}
+BARRELS = {168: (0, 11), 185: (0, 34)}
+GRIP_MM = 980.429
+
+
+def guard(points):
+    """Seat the back of the guard between the index and middle fingers."""
+    result = points.copy()
+    y, z = points[:, 1:].T
+    lower = fade(-6, -26, y)
+    rear = 1 - fade(95, 123, z)
+    hook = (1 - rear) * (1 - fade(137, 197, z)) * (1 - fade(15, 36, y))
+    # Preserve the rounded lower loop as the back edge seats against
+    # the stock. The bridge passes above the middle finger.
+    shift = fade(260, 166, z)
+    rim = np.maximum(fade(-22, -54, y), fade(139, 190, z))
+    shift += 0.7 * rim * (fade(225, 87, z) - shift)
+    result[:, 2] -= shift * (0.25 * z + 21)
+    bridge = rear + (fade(172, 99, z) - rear) * fade(-23, -29, y)
+    lip = fade(81, 70, z) * fade(4, -6, y) * (1 - lower)
+    result[:, 2] -= bridge * (19 - 35 * lower - 5.5 * lip)
+    result[:, 2] -= hook * (47 - 27 * lower) * (1 - fade(-25, -45, y))
+    return result
+
+
+def fit_trigger(visual, points, normals, tex, faces):
+    basis = rail_frame(BARRELS[visual] if visual in BARRELS else CROSSBOWS[visual][0])
+    ids = connected_parts(points, faces)
+    rail = points.astype(float) @ basis.T * GRIP_MM
+    if visual == 139:
+        original = rail[ids == 0]
+        step = 1.0e-4
+        gradient = np.stack(
+            [
+                (guard(original + axis) - guard(original - axis)) / (2 * step)
+                for axis in np.eye(3) * step
+            ],
+            axis=1,
+        )
+        if np.linalg.det(gradient).min() <= 0:
+            raise ValueError("Folded trigger guard")
+        n = np.linalg.solve(gradient, (normals[ids == 0] @ basis.T)[..., None])[..., 0] @ basis
+        normals[ids == 0] = n / np.linalg.norm(n, axis=1, keepdims=True)
+        before = area(points.astype(float), faces)
+        points[ids == 0] = guard(original) @ basis / GRIP_MM
+        if np.any((before * area(points.astype(float), faces)).sum(1) <= 0):
+            raise ValueError("Inverted trigger guard")
+        return points, normals, tex, faces
+
+    islands, a, b, width, depth = LEVERS[visual]
+    copy = faces[np.isin(ids[faces[:, 0]], islands)]
+    use, remap = np.unique(copy, return_inverse=True)
+    part = rail[use]
+    center = (part.min(0) + part.max(0)) * 0.5
+    stem = np.subtract(a, b)
+    along = stem / np.linalg.norm(stem)
+    across = np.cross(along, [0, 0, 1])
+    across /= np.linalg.norm(across)
+    scale = np.diag([width, np.linalg.norm(stem) / np.ptp(part[:, 1]), depth])
+    axes = np.stack([across, along, np.cross(across, along)])
+    lever = (part - center) @ scale @ axes + np.add(a, b) * 0.5
+    n = normals[use] @ basis.T @ np.linalg.inv(scale) @ axes @ basis
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    return (
+        np.vstack([points, (lever @ basis / GRIP_MM).astype("<f4")]),
+        np.vstack([normals, n]),
+        np.vstack([tex, tex[use]]),
+        np.vstack([faces, remap.reshape(-1, 3) + len(points)]),
+    )
+
+
+def swing_arm(radius, depth, pivot, sweep):
+    c, s = np.cos(sweep), np.sin(sweep)
+    r, z = radius - pivot[0], depth - pivot[1]
+    return (c - 1) * r - s * z, s * r + (c - 1) * z
+
+
+def relax_limbs(points, groups, visual):
+    """Release the paired limbs or the four arms of the Siege Great Crossbow."""
+    _, pivot, notch, degrees, throw, arms, string, ties, _ = CROSSBOWS[visual]
+    out = points.copy()
+    # Each arm bends around the end of its socket. Leave the stock,
+    # magazine, and the inner end of the spring in the grip frame.
+    arm = np.isin(groups, arms)
+    sweep = np.deg2rad(degrees)
+    axis = (
+        np.isin(groups[arm], (58, 143)).astype(int) if visual == 166 else np.zeros(arm.sum(), int)
+    )
+    radial = points[arm, axis]
+    radius = abs(radial)
+    bend = sweep * fade(pivot[0] - 7, pivot[0] + 22, radius)
+    dr, dz = swing_arm(radius, points[arm, 2], pivot, bend)
+    out[arm, axis] += np.sign(radial) * dr
+    out[arm, 2] += dz
+    out[np.isin(groups, ties), 2] += throw
+
+    # The inside of each string follows the sliding catch. The outside
+    # follows its notch, including the transverse ties between the arms.
+    transverse = (189, 313, 1488) if visual == 166 else (1123, 1686) if visual == 167 else ()
+    wire = np.isin(groups, string + transverse)
+    xy = points[wire, :2]
+    reach = np.abs(xy).max(1) if visual == 166 else abs(xy[:, 0])
+    brace = np.isin(groups[wire], transverse)
+    if visual == 139:
+        # Project the rings along the original line to keep the round
+        # string from flattening as it swings toward the fore-end.
+        path = np.array(notch) - [24, 190]
+        span = np.column_stack([reach - 24, points[wire, 2] - 190])
+        weight = np.clip(span @ path / (path @ path), 0, 1)
+    else:
+        start = 30 if visual == 166 else 13
+        weight = np.clip((reach - start) / (notch[0] - start - 4), 0, 1)
+        if visual == 167:
+            weight[brace] = (reach[brace] - 7) / (notch[0] - 7)
+    dr, dz = swing_arm(*notch, pivot, sweep)
+    direction = np.sign(xy)
+    if visual == 166:
+        direction *= np.abs(xy) >= reach[:, None]
+    else:
+        direction[:, 1] = 0
+    out[wire, :2] += direction * (weight * dr)[:, None]
+    advance = np.where(brace, 0, throw)
+    out[wire, 2] += advance * (1 - weight) + dz * weight
+    return out
+
+
+def add_crossbow_action(out, visual, points, normals, faces):
+    groups = connected_parts(points, faces)
+    angles, _, _, _, _, arms, string, ties, bolt = CROSSBOWS[visual]
+    if not set(arms + string + ties + bolt).issubset(groups):
+        raise ValueError(f"Unexpected crossbow parts on {visual}")
+    basis = rail_frame(angles)
+    rail = points.astype(float) @ basis.T * GRIP_MM
+    # A fired prop and the missile must never draw the same bolt.
+    # Retract it inside the stock in both unloaded states. A positive
+    # uniform scale preserves the faces, UVs, and normals.
+    mask = np.isin(groups, bolt)
+    pocket = {139: (0, 60, 300), 166: (0, 0, 460), 167: (0, 0, 510)}[visual]
+    rail[mask] = pocket + (rail[mask] - rail[mask].mean(0)) * 0.08
+    fired = relax_limbs(rail, groups, visual)
+    step = 1.0e-4
+    gradient = np.stack(
+        [
+            (relax_limbs(rail + axis, groups, visual) - relax_limbs(rail - axis, groups, visual))
+            / (2 * step)
+            for axis in np.eye(3) * step
+        ],
+        axis=1,
+    )
+    if np.min(np.linalg.det(gradient)) <= 0:
+        raise ValueError(f"Invalid crossbow deformation on {visual}")
+    braced = np.linalg.solve(gradient, (normals @ basis.T)[..., None])[..., 0] @ basis
+    braced /= np.linalg.norm(braced, axis=1, keepdims=True)
+    mesh = out.doc["meshes"][0]
+    mesh["extras"] = {"targetNames": ["Empty", "Fired"]}
+    mesh["weights"] = [0.0, 0.0]
+    targets = []
+    base = area(points.astype(float), faces)
+    for positions, directions in ((rail, normals), (fired, braced)):
+        delta = (positions @ basis / GRIP_MM - points).astype("<f4")
+        delta[np.abs(delta) < 1.0e-10] = 0
+        turn = (directions - normals).astype("<f4")
+        turn[np.abs(turn) < 1.0e-8] = 0
+        for amount in (0.25, 0.50, 0.75, 1.0):
+            if np.any((base * area(points.astype(float) + amount * delta, faces)).sum(1) <= 0):
+                raise ValueError(f"Crossed surface on {visual}")
+        targets.append(
+            {
+                "POSITION": out.accessor(delta, "VEC3", target=34962, bounds=True),
+                "NORMAL": out.accessor(turn, "VEC3", target=34962),
+            }
+        )
+    mesh["primitives"][0]["targets"] = targets
+
+
 def fit(visual, source, target):
     if target.exists():
         raise FileExistsError(target)
@@ -426,6 +651,9 @@ def fit(visual, source, target):
     if not np.isfinite(normals).all():
         raise ValueError(f"Invalid normals on {source.name}")
 
+    tex = data[:, 6:]
+    if visual == 139 or visual in LEVERS:
+        points, normals, tex, triangles = fit_trigger(visual, points, normals, tex, triangles)
     # The imported texture precedes the four mesh accessors.
     texture = doc["bufferViews"][0]
     out = ea.EquipmentGLB()
@@ -435,8 +663,10 @@ def fit(visual, source, target):
     out.view(blob[: texture["byteLength"]])
     out.accessor(points, "VEC3", target=34962, bounds=True)
     out.accessor(normals.astype("<f4"), "VEC3", target=34962)
-    out.accessor(data[:, 6:].astype("<f4"), "VEC2", target=34962)
+    out.accessor(tex.astype("<f4"), "VEC2", target=34962)
     out.accessor(triangles.astype("<u4").ravel(), "SCALAR", target=34963)
+    if visual in CROSSBOWS:
+        add_crossbow_action(out, visual, points, normals, triangles)
     out.write(target)
     return {
         "vertices": len(points),
@@ -466,7 +696,9 @@ def main():
     receipt = {}
     for visual, source in sources.items():
         receipt[source.stem] = fit(visual, source, args.stage / source.name)
-    (args.stage / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    (args.stage / "receipt.json").write_text(
+        json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"Fitted {len(receipt)} weapons in {args.stage}")
 
 

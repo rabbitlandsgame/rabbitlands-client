@@ -166,7 +166,7 @@ func run() -> void:
 			await process_frame
 		actor.free()
 	expect(maximum_error < 0.00002, "all skinned parts share the final wearer-rest field")
-	expect(maximum_displacement < 0.012, "body refinement stays within twelve millimetres")
+	expect(maximum_displacement < 0.012, "body refinement stays within twelve millimeters")
 	print("Human body refinement: %d checks, %d failures; maximum fit error %.8f m; maximum displacement %.6f m" % [checks, failures, maximum_error, maximum_displacement])
 	var output := OS.get_environment("RL_BODY_METRICS")
 	if not output.is_empty():

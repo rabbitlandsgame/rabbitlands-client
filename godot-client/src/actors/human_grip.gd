@@ -112,14 +112,34 @@ const RADII := [
 	Vector4(16.6, 16.6, 16.6, 16.4), # 193
 ]
 
-static func pose_for(male: bool, side: String, visual: int) -> Dictionary:
+# Rest the thumb across the curled index finger. These rotations are
+# authored for the left hand and mirrored in the local joint frame.
+const MALE_THUMB := [
+	Quaternion(-0.31065608, -0.92465810, -0.22022224, -0.00154018),
+	Quaternion(0.60540257, -0.10023322, 0.27786498, 0.73907516),
+	Quaternion(0.53712530, -0.12178111, -0.42834486, 0.71637034),
+]
+const FEMALE_THUMB := [
+	Quaternion(-0.28199217, -0.93603424, -0.21050101, -0.00310425),
+	Quaternion(0.53199968, 0.00921239, 0.38654345, 0.75330978),
+	Quaternion(0.51953653, -0.03206110, -0.56083097, 0.64383422),
+]
+
+static func pose_for(male: bool, side: String, visual: int, wrap_thumb := true) -> Dictionary:
 	var radii := Vector4.ONE * 15.0
 	if visual >= 114 and visual < 114 + RADII.size():
 		radii = RADII[visual - 114]
-	return pose_for_opening(male, side, radii)
+	# The quarterstaff's raised collar occupies part of the thumb opening.
+	return pose_for_opening(male, side, radii, wrap_thumb and visual != 163)
 
 
-static func pose_for_opening(male: bool, side: String, radii: Vector4) -> Dictionary:
+static func pose_for_opening(male: bool, side: String, radii: Vector4, wrap_thumb := true) -> Dictionary:
 	var slim := FRAMES.MALE_SLIM if male else FRAMES.FEMALE_SLIM
 	var braced := FRAMES.MALE_BRACED if male else FRAMES.FEMALE_BRACED
-	return FRAMES.finger_pose(slim, braced, (radii - Vector4.ONE * 11.5) / 6.5, side)
+	var pose := FRAMES.finger_pose(slim, braced, (radii - Vector4.ONE * 11.5) / 6.5, side)
+	if wrap_thumb:
+		var thumb := MALE_THUMB if male else FEMALE_THUMB
+		for i: int in 3:
+			var q: Quaternion = thumb[i]
+			pose["thumb_%02d_" % (i + 1) + side] = FRAMES.mirror(q) if side == "r" else q
+	return pose

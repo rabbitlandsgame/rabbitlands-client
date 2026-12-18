@@ -135,7 +135,7 @@ def tuck(attrs, faces, sex, low_belt=False):
         z = (ahead + behind) * 0.5 + (0.5 * (ahead - behind) + r) * front
         if low_belt:
             # Follow the V of the rigid belt. Its side plates come up
-            # higher than the centre, particularly on Phoenix legguards.
+            # higher than the center, particularly on Phoenix legguards.
             side = shirt.smooth(0.92, 0.41, front) * shirt.smooth(-0.36, 0.12, front)
             roll = side * shirt.smooth(1.058, 0.979, y)
             x -= 0.014 * roll * np.sin(theta)
@@ -172,7 +172,9 @@ def transfer(attrs, faces, pos, normal):
     factor = 1.0 / np.maximum(0.0003, dist) ** 2
     index = ids[idx]
     total = np.zeros((len(pos), int(joint.max()) + 1))
-    np.add.at(total, (np.arange(len(pos))[:, None, None], joint[index]), weight[index] * factor[:, :, None])
+    np.add.at(
+        total, (np.arange(len(pos))[:, None, None], joint[index]), weight[index] * factor[:, :, None]
+    )
     j = np.argsort(-total, axis=1, kind="stable")[:, :4]
     w = np.take_along_axis(total, j, axis=1)
     return {
@@ -184,24 +186,77 @@ def transfer(attrs, faces, pos, normal):
     }
 
 
-def rolled_cuffs(attrs, faces, sex):
-    """Turn the last few millimetres of woven trim in over the wrist opening."""
+def sleeve_centers(x, side, male):
+    # The thumbs lie toward +Z. The wrist bones share a height, but the
+    # forearm sections turn slightly on the way into the hand.
+    y = 1.4365 + 0.002 * shirt.smooth(0.676, 0.745, x)
+    z = -0.068 + (-0.004 * side if male else 0.004) * shirt.smooth(0.75, 0.714, x)
+    return y, z
+
+
+def set_cuff_weights(attrs, names):
+    """Blend the sleeve with the same hand weights as the wrist inside it."""
+    joint = attrs["JOINTS_0"]
+    weight = attrs["WEIGHTS_0"]
+    for sign, side in [(-1, "r"), (1, "l")]:
+        distance = sign * attrs["POSITION"][:, 0]
+        ids = np.flatnonzero(distance > 0.568)
+        x = distance[ids]
+        use = shirt.smooth(0.568, 0.604, x)
+        hand = np.interp(
+            x,
+            [0.669, 0.692, 0.717, 0.733, 0.744, 0.754],
+            [0.0, 0.006, 0.085, 0.247, 0.41, 0.56],
+        )
+        total = np.zeros((len(ids), len(names)))
+        np.add.at(total, (np.arange(len(ids))[:, None], joint[ids]), weight[ids] * (1 - use[:, None]))
+        total[:, names.index("hand_" + side)] += use * hand
+        total[:, names.index("lowerarm_" + side)] += use * (1.0 - hand)
+        keep = np.argsort(-total, axis=1, kind="stable")[:, :4]
+        part = np.take_along_axis(total, keep, axis=1)
+        joint[ids] = keep
+        weight[ids] = part / part.sum(1, keepdims=True)
+
+
+def rolled_cuffs(attrs, faces, sex, names):
+    """Turn the embroidered band over the sleeve and inside the wrist."""
     male = sex == "male"
-    # The male wrists have different depths in the unposed skin. Follow
-    # those axes on each side. Keep the roll attached to the sleeve bones.
-    end = 0.710 if male else 0.744
+    original = 0.710 if male else 0.744
+    end = shirt.CUFF[sex] - 0.007
+    radius = np.array([0.024, 0.0293]) if male else np.array([0.023, 0.0277])
+
+    def sleeve(p):
+        # Ease the compressed folds out over the wrist, then turn the
+        # original hem under the band. Leave the weave near the elbow alone.
+        side = np.sign(p[:, 0])
+        x = abs(p[:, 0])
+        span = 0.124 if male else 0.132
+        turn = shirt.smooth(original - span, original + 0.019, x)
+        d = x - (original - end + 0.020) * turn
+        y, z = sleeve_centers(d, side, male)
+        center = np.column_stack([y, z])
+        offset = p[:, 1:] - center
+        margin = 0.0067 + 0.0021 * shirt.smooth(0.659, 0.607, d)
+        length = np.linalg.norm(offset / (radius + margin[:, None]), axis=1).clip(0.01)
+        width = 0.057 + 0.19 * shirt.smooth(end - 0.035, 0.613, d)
+        full = 1.0 + width * np.tanh((length - 1.0) * 0.32 / width)
+        outer = center + offset * (full / length)[:, None]
+        target = np.column_stack([side * d, outer])
+        return p + (target - p) * shirt.smooth(0.558, 0.654 if male else 0.659, x)[:, None]
+
+    attrs = tailor(attrs, faces, sleeve)
     count = 32
     theta = np.arange(count) * 2 * np.pi / count
     band = np.array(
         [
             [-0.036, -0.007],
-            [-0.032, 0.0035],
-            [-0.028, 0.0055],
-            [-0.012, 0.005],
-            [0.003, 0.006],
-            [0.007, 0.003],
+            [-0.032, 0.0025],
+            [-0.028, 0.0045],
+            [-0.012, 0.004],
+            [0.003, 0.005],
+            [0.007, 0.002],
             [0.0075, -0.003],
-            [0.004, -0.016],
+            [0.004, -0.014],
         ]
     )
     x, ease = band.T
@@ -211,17 +266,9 @@ def rolled_cuffs(attrs, faces, sex):
     arrays = {k: [v] for k, v in attrs.items()}
     panels = [faces]
     for side in [-1, 1]:
-        t = (x + 0.036) / 0.043
-        if male:
-            cy = 1.432 - 0.0017 * side + 0.004 * t
-            cz = -0.069 - 0.005 * side - 0.0015 * side * t
-        else:
-            cy = 1.436 + 0.0005 * side - 0.001 * t
-            cz = -0.057 - 0.003 * t
-        radius = 0.032 if male else 0.031
-        depth = 0.041 if male else 0.0375
-        y = cy[:, None] + (radius + ease)[:, None] * np.cos(theta)
-        z = cz[:, None] + (depth + ease)[:, None] * np.sin(theta)
+        cy, cz = sleeve_centers(end + x, side, male)
+        y = cy[:, None] + (radius[0] + 0.008 + ease)[:, None] * np.cos(theta)
+        z = cz[:, None] + (radius[1] + 0.009 + ease)[:, None] * np.sin(theta)
         p = np.stack([np.broadcast_to(side * (end + x[:, None]), y.shape), y, z], axis=-1)
         tangent = np.roll(p, -1, axis=1) - np.roll(p, 1, axis=1)
         n = side * np.cross(tangent, np.gradient(p, axis=0))
@@ -231,7 +278,9 @@ def rolled_cuffs(attrs, faces, sex):
         panels.append((strip if side > 0 else strip[:, ::-1]) + offset)
         for key in arrays:
             arrays[key].append(values[key])
-    return {k: np.vstack(values) for k, values in arrays.items()}, np.vstack(panels)
+    cloth = {k: np.vstack(values) for k, values in arrays.items()}
+    set_cuff_weights(cloth, names)
+    return cloth, np.vstack(panels)
 
 
 def calf_panel(attrs, pants, boots, sex):
@@ -242,7 +291,7 @@ def calf_panel(attrs, pants, boots, sex):
     a, _, upper = partition(attrs, pants, attrs["POSITION"][:, 1].astype(float) - height)
     ids = np.arange(len(attrs["POSITION"]), len(a["POSITION"]))
     faces = [upper]
-    # From the measured boot shaft and trouser contour, in millimetres.
+    # From the measured boot shaft and trouser contour, in millimeters.
     rows = (
         np.array(
             [
@@ -279,7 +328,9 @@ def calf_panel(attrs, pants, boots, sex):
         pos = np.stack(contours)
         normal = np.cross(np.gradient(pos, axis=0), np.roll(pos, -1, axis=1) - np.roll(pos, 1, axis=1))
         normal /= np.linalg.norm(normal, axis=2, keepdims=True)
-        extra = transfer(attrs, np.vstack([pants, boots]), pos[1:].reshape(-1, 3), normal[1:].reshape(-1, 3))
+        extra = transfer(
+            attrs, np.vstack([pants, boots]), pos[1:].reshape(-1, 3), normal[1:].reshape(-1, 3)
+        )
         first = len(a["POSITION"])
         a = {k: np.vstack([arr, extra[k]]) for k, arr in a.items()}
         rings = np.vstack([ring, np.arange(first, len(a["POSITION"])).reshape(-1, len(ring))])
@@ -353,7 +404,9 @@ def sections(doc, b, sex, neckline):
 
     def belt_line(a):
         x, y, z = a["POSITION"].astype(float).T
-        rise = (0.017 if sex == "male" else 0.009) * (0.5 - 0.5 * np.cos(np.arctan2(x * 0.78, z + 0.012)))
+        rise = (0.017 if sex == "male" else 0.009) * (
+            0.5 - 0.5 * np.cos(np.arctan2(x * 0.78, z + 0.012))
+        )
         return y - (middle + rise)
 
     # The source material boundaries cut through the buckle, the collar
@@ -384,7 +437,20 @@ def inside_boot(points, sex, plate):
     mid = np.interp(
         y,
         h,
-        [-0.058, -0.063, -0.066, -0.071, -0.077, -0.078, -0.076, -0.074, -0.072, -0.070, -0.069, -0.062],
+        [
+            -0.058,
+            -0.063,
+            -0.066,
+            -0.071,
+            -0.077,
+            -0.078,
+            -0.076,
+            -0.074,
+            -0.072,
+            -0.070,
+            -0.069,
+            -0.062,
+        ],
     )
     if sex == "female":
         mid += 0.017
@@ -406,7 +472,8 @@ def garment(out, name, node, panels, doc, texture, sex):
     out.doc["meshes"].append(mesh)
     for p, attrs, faces in panels:
         if name == "wardrobe_shirt" and np.max(np.abs(attrs["POSITION"][faces, 0])) > 0.65:
-            attrs, faces = rolled_cuffs(attrs, faces, sex)
+            names = [doc["nodes"][i]["name"] for i in doc["skins"][node["skin"]]["joints"]]
+            attrs, faces = rolled_cuffs(attrs, faces, sex, names)
         points, normals = attrs["POSITION"], attrs["NORMAL"]
         if name in SHIRT_PARTS or name == "wardrobe_belt":
             normals = shirt.cloth_normals(points, normals, sex)
@@ -449,7 +516,10 @@ def garment(out, name, node, panels, doc, texture, sex):
                 targets.append(
                     {
                         k: out.accessor(
-                            (fitted_calf[k] - attrs[k])[sel], "VEC3", target=34962, bounds=k == "POSITION"
+                            (fitted_calf[k] - attrs[k])[sel],
+                            "VEC3",
+                            target=34962,
+                            bounds=k == "POSITION",
                         )
                         for k in ["POSITION", "NORMAL"]
                     }
@@ -520,7 +590,9 @@ def main() -> None:
         "outputs": {},
         "tools": {
             p.name: sha(p)
-            for p in map(Path, [__file__, hands.__file__, shirt.__file__, leather.__file__, ea.__file__])
+            for p in map(
+                Path, [__file__, hands.__file__, shirt.__file__, leather.__file__, ea.__file__]
+            )
         },
     }
     for sex, body in sources.items():

@@ -203,7 +203,7 @@ def hardware(sex, t, y, waist):
             rivet(abs(along) - x, h, 0.0033)
     else:
         for i in range(6):
-            # Eyelets retain a dark centre for the lace.
+            # Eyelets retain a dark center for the lace.
             ring = np.hypot(abs(t * 0.052) - 0.016, y - 0.154 - 0.022 * i)
             inlay(ring - 0.0034, 0.00105, 0.56)
         cuff = 0.365 if sex == "male" else 0.384
@@ -272,7 +272,7 @@ def lower_charts(points, faces, sex, part):
         mid_z = (-0.060 if sex == "male" else -0.044) + 0.008 * smooth(0.11, 0.05, y)
         phi = np.arctan2(abs(x) - mid_x, (z - mid_z) * 0.88)
         w = 422
-    # Choose the nearest repeat of the chart to each face centre.
+    # Choose the nearest repeat of the chart to each face center.
     anchor = np.angle(np.exp(1j * phi[faces]).mean(1))
     wraps = np.rint((anchor[:, None] - phi[faces]) / TAU).astype(int)
     keys, idx = np.unique(np.c_[faces.ravel(), wraps.ravel()], axis=0, return_inverse=True)

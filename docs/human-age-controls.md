@@ -21,5 +21,5 @@ the new age and tied-hair placement settings so the older server can accept the
 remaining appearance.
 
 **Hair tie height** appears only for a selected style fitted to support it. The
-centre retains that style's authored height; other hairstyles ignore it. Length,
+center retains that style's original height. Other hairstyles ignore it. Length,
 volume and messiness remain independent of these new controls.

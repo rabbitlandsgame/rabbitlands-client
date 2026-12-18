@@ -134,7 +134,7 @@ void fragment() {
 	float gloss = clamp(1.0 - iris_lid_gloss * in_shade * (shade / max(iris_lid_shade, 0.001)), 0.0, 1.0);
 	ROUGHNESS = mix(0.4, mix(0.3, 0.06, gloss), iris);
 	SPECULAR = 0.5 * mix(sclera, gloss, iris);
-	// The painted iris and the fitted mesh centre can be a full radius
+	// The painted iris and the fitted mesh center can be a full radius
 	// apart. Anchor the highlight to the visible iris, even as it looks
 	// around. Filter the small disc so a distant eye cannot sparkle.
 	vec2 glint = magnify_centre + (up * 0.34 - across * 0.29) * disc_radius;
