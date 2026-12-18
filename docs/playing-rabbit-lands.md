@@ -16,7 +16,7 @@ him to resume the errand if you skipped it.
 
 Once Ilyon pays you, choose **I'll ask Nash about the herb road** to
 mark the beacon. Nash will show you **Hold the Herb Road**. Defeating two
-rabbits earns 80 Attack XP and 80 Defense XP towards the reward. Take the
+rabbits earns 80 Attack XP and 80 Defense XP toward the reward. Take the
 meat back to Ilyon for the rest. You decide whether to take the job when
 you talk to Nash.
 
@@ -75,7 +75,7 @@ away, click **Nash - Training** on the map to walk to him. The last five
 jobs in the table are optional. For the relief caravan, finish two dispatches
 in each of the four lines to earn the seals.
 
-## Practising a skill
+## Practicing a skill
 
 **Watch XP** puts the chosen skill on your experience bar. Under **Practice**,
 compare projects, check their tools and ingredients and see how another level
@@ -100,7 +100,7 @@ equip the bow. Try a Rabbit two to four tiles away. Moving targets are
 harder to hit and earn extra Ranging XP. Save the Raw Meat for Ilyon.
 
 For **A Companion on the Road**, find a Rabbit before calling your Otter.
-Choose **Behaviour** in Summoning, then **Attack at will**. Let the Otter
+Choose **Behavior** in Summoning, then **Attack at will**. Let the Otter
 land a hit before you finish the fight.
 
 For **A Little Fire**, talk to Ilka Tarn in Landfall Town. Open **Spellbook**
@@ -120,7 +120,7 @@ then reach either flag. Each square is good for one visit. Jump a low rail in
 one hop. A burrow brings you out of its twin and uses both holes.
 
 - Tap a paw print to go back, or press **Backspace** to undo one hop.
-- Choose **Hint A** or **Hint B** for one step towards that flag. A gold ring
+- Choose **Hint A** or **Hint B** for one step toward that flag. A gold ring
   on your trail shows where to rewind. **H** repeats the hint and **R** restarts.
 - **Next** or **N** takes you to another trail or shows which job opens one.
   Use **Ask Nash** on a closed page to see the job. **Esc** closes the book.
@@ -247,7 +247,7 @@ Each season lasts one real calendar month. Winter, spring, summer and autumn rep
 | Summer | March, July, November |
 | Autumn | April, August, December |
 
-Spring favours showers, summer favours clearer skies and warmer sunlight, autumn brings more fog and rain with amber light, and winter brings cooler light and more snow in temperate and mountain climates. Local climates still matter: deserts, tropical regions and volcanic lands keep their characteristic weather.
+Spring brings more showers. Summer skies are clearer and the sunlight is warmer. Expect more fog, rain and amber light in the fall. Winter brings cooler light and more snow in temperate and mountain regions. Deserts, tropical regions and volcanic lands keep their characteristic weather.
 
 Winter coats exposed ground and tree crowns with snow. Spring brings fresh greens, summer deeper greens, and autumn turns deciduous foliage gold, orange and rust red. Evergreens retain their green foliage. Tropical, desert and volcanic regions keep their local character. Snow cover follows the season and clears when winter ends.
 
@@ -255,7 +255,7 @@ Use **#day** or click the clock to see the current season and when the next one 
 
 ## Companions
 
-Open Summoning and choose **Behaviour** to direct your summons at any level, including level zero. The six choices control which targets a companion may attack. New companions assist against your opponent; a saved passive choice stays passive. Directions do not bypass a recipe's skill, Animal Nexus, ingredients, ether or food requirements.
+Open Summoning and choose **Behavior** to direct your summons at any level, including level zero. The six choices control which targets a companion may attack. New companions help you fight your opponent. If you saved a passive setting, it stays in effect. Directions do not bypass a recipe's skill, Animal Nexus, ingredients, ether or food requirements.
 
 Companions follow their owner through ordinary walkable routes. Their health decays over time, so plan supplies and replacements. A small companion normally lasts about five minutes without fighting or healing.
 
@@ -329,4 +329,4 @@ Right-click your character or your name and status bars to open Banner display. 
 
 Trot / gallop status and available gallop time appear directly below your character's resource bars while mounted. Right-click that status line to adjust its display. You can ride in outdoor areas and gauntlets, including gated and trail routes. Riding continues across supported maps and ends when entering a restricted map. Gauntlet gates and encounter requirements still apply while mounted.
 
-The quick spell bar supports a horizontal layout and twelve visible slots. Its orientation and position are saved with your interface layout. Spell and technique wheels leave the character visible in the centre and use translucent backgrounds.
+The quick spell bar supports a horizontal layout and twelve visible slots. Its orientation and position are saved with your interface layout. Spell and technique wheels leave the character visible in the center and use translucent backgrounds.

@@ -245,18 +245,22 @@ func _run() -> void:
 		and windows.mail_body.text.contains("Meet me at the gate."),
 		"the inbox marks unread mail and shows the selected body")
 
-	# 225 item detail, which the server opens rather than the player.
+	# Packet 225 from the server for a Leather Helm in the backpack
+	# with a Twilight Helm equipped. This includes a two-value armor range.
 	app_state.call("_on_packet", 225, _hex(
-		"a000020000000053756e6c656166005265736f75726365730000412070616c65206c"
-		+ "6561662e00454d55203100477561726420436170650041726d6f757220322"
-		+ "02d3e203000"))
+		"bf0001000000004c6561746865722048656c6d0041726d6f7200686561640041207072"
+		+ "6f746563746976652068656c6d65742077697468207374697463686564206c65617468"
+		+ "65722e0041726d6f7220322d352c20446566656e7365202d312c205765696768742031"
+		+ "3420454d55005477696c696768742048656c6d0041726d6f72202b302f2d322c204465"
+		+ "66656e7365202d312c204d616769632050726f74656374696f6e202d322c204d617820"
+		+ "4574686572202d382c20576569676874202b313020454d5500"))
 	await process_frame
 	var inspection: Control = main.inventory_workspace
 	_expect(windows.detail_panel.visible
-		and inspection.inspection_title.text.contains("Sunleaf")
-		and inspection.inspection_text.text.contains("A pale leaf.")
-		and inspection.inspection_text.text.contains("Guard Cape")
-		and inspection.inspection_text.text.contains("Armour 2 -> 0"),
+		and inspection.inspection_title.text.contains("Leather Helm")
+		and inspection.inspection_text.text.contains("A protective helmet with stitched leather.")
+		and inspection.inspection_text.text.contains("Twilight Helm")
+		and inspection.inspection_text.text.contains("Armor +0/-2, Defense -1"),
 		"item detail shows the description and the equipped-item comparison")
 
 	# 223 merchant.
@@ -584,14 +588,14 @@ func _row_text(row: Control) -> String:
 	return " ".join(parts)
 
 ## The journal as somewhere to look: a record strip from the achievements
-## catalogue, people with work when nothing is in hand, a newly accepted
+## catalog, people with work when nothing is in hand, a newly accepted
 ## quest pinned by itself, and a window that fits a 150% interface scale.
 func _journal_round(app_state: Node, windows: Control) -> void:
 	var strip: Label = windows.quest_record_strip
 	if not windows.quest_panel.visible:
 		windows.toggle_quest_journal()
 	await process_frame
-	_expect(strip != null and not strip.visible, "no record strip before a catalogue has arrived")
+	_expect(strip != null and not strip.visible, "no record strip before a catalog has arrived")
 	var rows := [["errand_run", 1, 1], ["isle_stories_three", 3, 3], ["isle_stories_all", 12, 20],
 		["long_hunt_first", 1, 1], ["long_hunt_bailiff", 1, 1], ["long_hunt_column_1", 9, 15],
 		["long_hunt_all", 9, 75], ["contracts_first", 1, 1], ["contracts_hand", 31, 40],
@@ -605,17 +609,17 @@ func _journal_round(app_state: Node, windows: Control) -> void:
 	_expect(record.get_parent() == header.get_parent() and record.get_index() == header.get_index() + 1
 			and strip.get_index() == 0 and windows.rumour_button.get_parent() == record,
 		"the record and Rumours share the row directly under the journal's header")
-	# What a count is out of is the catalogue's number, not the client's.
+	# What a count is out of is the catalog's number, not the client's.
 	rows[2] = ["isle_stories_all", 13, 23]
 	rows[6] = ["long_hunt_all", 10, 90]
 	rows[9] = ["contracts_fixture", 120, 120]
 	app_state.call("_on_packet", 219, _catalogue(rows))
 	await process_frame
 	_expect(strip.text == "Isle stories 13 / 23 · Long Hunt 10 / 90 · Contracts 120+",
-		"the totals follow the catalogue, and a count at its last rung says it may be more: " + strip.text)
+		"the totals follow the catalog, and a count at its last rung says it may be more: " + strip.text)
 	app_state.call("_on_packet", 219, _catalogue([["errand_run", 1, 1], ["contracts_first", 1, 1]]))
 	await process_frame
-	_expect(strip.visible and strip.text == "Contracts 1+", "a catalogue with one family shows one: " + strip.text)
+	_expect(strip.visible and strip.text == "Contracts 1+", "a catalog with one family shows one: " + strip.text)
 	app_state.call("_on_packet", 219, _catalogue([["errand_run", 1, 1]]))
 	await process_frame
 	_expect(not strip.visible, "and one with none shows no strip")
@@ -721,7 +725,7 @@ func _journal_round(app_state: Node, windows: Control) -> void:
 	app_state.call("_on_packet", 219, _hex("000000"))
 	await process_frame
 
-## A line on the server's popup channel in the quest colour.
+## A line on the server's popup channel in the quest color.
 func _popup_line(text: String) -> PackedByteArray:
 	var payload := PackedByteArray([255, 127 + 6])
 	payload.append_array(text.to_utf8_buffer())
@@ -736,7 +740,7 @@ func _journal(titles: Array) -> PackedByteArray:
 			payload.append(0)
 	return payload
 
-## The achievements catalogue (219): rows of [key, progress, target].
+## The achievements catalog (219): rows of [key, progress, target].
 func _catalogue(rows: Array) -> PackedByteArray:
 	var payload := PackedByteArray([0, rows.size() & 0xff, rows.size() >> 8])
 	for row: Array in rows:
