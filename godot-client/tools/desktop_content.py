@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 import datetime
 import hashlib
@@ -496,43 +497,73 @@ def import_cache(build_dir, commit: str, *, dev: bool = False) -> tuple[dict, li
 
 # --- Hard-link view ----------------------------------------------------------------
 
-def make_view(stage: Path, view: Path) -> dict:
-    """Hard links to the stage's content files: app/ and eloria-assets/ without
-    the CI-owned paths (in any spelling). Root files are never linked. No copy
-    fallback: a view on another volume is refused, not silently duplicated."""
+def _stage_file_groups(stage: Path, *, kind: str):
+    """Enumerate regular files by folder. Reject links before descending, even on Windows."""
+    for root in STAGE_ROOTS:
+        base = stage / root
+        if _is_link(base):
+            raise ContentError(f"{kind}-link", root)
+        if not base.exists():
+            continue
+        pending = [root]
+        while pending:
+            folder = pending.pop()
+            directories, files = [], []
+            try:
+                with os.scandir(stage / folder) as entries:
+                    for entry in sorted(entries, key=lambda item: item.name):
+                        relative = f"{folder}/{entry.name}"
+                        if entry.is_symlink() or (hasattr(entry, "is_junction") and entry.is_junction()):
+                            raise ContentError(f"{kind}-link", relative)
+                        if entry.is_dir(follow_symlinks=False):
+                            directories.append(relative)
+                        elif entry.is_file(follow_symlinks=False):
+                            files.append(relative)
+                        else:
+                            raise ContentError(f"{kind}-link", relative)
+            except OSError as error:
+                # Never return a partial inventory on an unreadable directory.
+                raise ContentError(f"{kind}-read", folder) from error
+            if files:
+                yield files
+            pending.extend(reversed(directories))
+
+
+def make_view(stage: Path, view: Path, *, workers: int = 1) -> dict:
+    """Hard links to the stage's content files under app/ and eloria-assets/.
+    Skip all CI-owned spellings and refuse copying across volumes."""
     import release_storage
     stage = Path(stage)
     view.mkdir(exist_ok=False)
     (view / VIEW_MARKER).write_bytes(b"")
-    size = 0
+
+    def link_folder(paths):
+        size = 0
+        included, excluded = [], []
+        for relative in paths:
+            if r2.is_ci_path(relative):
+                excluded.append(relative)
+                continue
+            try:
+                size += release_storage.link_file(stage / relative, view / relative)
+            except (OSError, ValueError):
+                raise ContentError("view-link", "hard links need a new output folder on the stage's volume "
+                                                "(no copy fallback)") from None
+            included.append(relative)
+        return size, included, excluded
+
+    # One job per directory. Join every writer before the caller can reclaim
+    # the view on error. Only the caller collects paths and byte counts.
+    total = 0
     linked, ci_files = [], []
-    for root in STAGE_ROOTS:
-        base = stage / root
-        if _is_link(base):
-            raise ContentError("stage-link", root)
-        if not base.exists():
-            continue
-        for directory, names, files in os.walk(base):
-            folder = Path(directory)
-            for name in names:
-                if _is_link(folder / name):
-                    raise ContentError("stage-link", (folder / name).relative_to(stage).as_posix())
-            names.sort()
-            for name in sorted(files):
-                source = folder / name
-                relative = source.relative_to(stage).as_posix()
-                if _is_link(source) or not source.is_file():
-                    raise ContentError("stage-link", relative)
-                if r2.is_ci_path(relative):
-                    ci_files.append(relative)
-                    continue
-                try:
-                    size += release_storage.link_file(source, view / relative)
-                except (OSError, ValueError):
-                    raise ContentError("view-link", "hard links need a new output folder on the stage's volume "
-                                                    "(no copy fallback)") from None
-                linked.append(relative)
-    return {"files": len(linked), "bytes": size, "ci_files": sorted(ci_files), "paths": sorted(linked)}
+    groups = _stage_file_groups(stage, kind="stage")
+    with (ThreadPoolExecutor(max_workers=min(workers, MAX_WORKERS)) if workers > 1 else nullcontext()) as pool:
+        results = pool.map(link_folder, groups) if pool else map(link_folder, groups)
+        for size, included, excluded in results:
+            total += size
+            linked.extend(included)
+            ci_files.extend(excluded)
+    return {"files": len(linked), "bytes": total, "ci_files": sorted(ci_files), "paths": sorted(linked)}
 
 
 def remove_view(view: Path) -> bool:
@@ -803,7 +834,7 @@ def _view_with_probes(stage, view, candidates, probe, workers, timings):
     with ThreadPoolExecutor(max_workers=1) as pool:
         pending = pool.submit(check_parts) if candidates and workers > 1 else None
         started = time.monotonic()
-        info = make_view(stage, view)
+        info = make_view(stage, view, workers=workers)
         timings["view"] = round(time.monotonic() - started, 3)
         available, timings["probe"] = pending.result() if pending else check_parts()
     return info, available
@@ -1079,26 +1110,8 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
 # --- Compare ---------------------------------------------------------------------------
 
 def _tree_files(root: Path) -> list:
-    files = []
-    for top in STAGE_ROOTS:
-        base = root / top
-        if _is_link(base):
-            raise ContentError("tree-link", top)
-        if not base.exists():
-            continue
-        for directory, names, entries in os.walk(base):
-            folder = Path(directory)
-            for name in names:
-                if _is_link(folder / name):
-                    raise ContentError("tree-link", (folder / name).relative_to(root).as_posix())
-            for name in entries:
-                path = folder / name
-                relative = path.relative_to(root).as_posix()
-                if _is_link(path):
-                    raise ContentError("tree-link", relative)
-                if not r2.is_ci_path(relative):
-                    files.append(relative)
-    return sorted(files)
+    return sorted(path for group in _stage_file_groups(root, kind="tree")
+                  for path in group if not r2.is_ci_path(path))
 
 
 def hash_tree(root, *, workers: int = MAX_WORKERS) -> dict:

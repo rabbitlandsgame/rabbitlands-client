@@ -347,13 +347,14 @@ def test_fixture_stage_gives_a_valid_set_and_upload_plan(tmp_path, repo, key, bu
     assert printed == ""  # pack() itself is quiet; the CLI prints
 
 
-def test_ci_paths_and_root_files_are_excluded_through_a_hard_link_view(tmp_path, key, repo):
+@pytest.mark.parametrize("workers", [1, 4])
+def test_ci_paths_and_root_files_are_excluded_through_a_hard_link_view(tmp_path, key, repo, workers):
     # A case variant of a CI folder is CI-owned too (NTFS keeps the first spelling, so no other CI files here).
     ci = {"app/RabbitLands.exe": CI_FILES["app/RabbitLands.exe"], "app/bin/Client_Runtime/extra.json": b"{}"}
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key, ci=ci,
                        extra={"app/RabbitLands.EXE.txt": b"not ci"})
     view = tmp_path / "view"
-    info = dc.make_view(stage, view)
+    info = dc.make_view(stage, view, workers=workers)
     linked = {path.relative_to(view).as_posix() for path in view.rglob("*") if path.is_file()}
     expected = (set(CONTENT) | {"app/client-release.json", "app/data/client_release.json", "app/RabbitLands.EXE.txt"})
     assert linked == expected | {dc.VIEW_MARKER}
@@ -390,6 +391,81 @@ def directory_link(link: Path, target: Path) -> None:
         _winapi.CreateJunction(str(target), str(link))
     else:
         os.symlink(target, link, target_is_directory=True)
+
+
+@pytest.mark.parametrize("workers", [1, 4])
+def test_view_and_compare_reject_linked_or_unreadable_subtrees(tmp_path, monkeypatch, workers):
+    stage = tmp_path / "stage"
+    folder = stage / "app/content"
+    folder.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "private").write_bytes(b"keep")
+    link = folder / "junction"
+    directory_link(link, outside)
+    view = tmp_path / "view"
+
+    def reject(reason):
+        with pytest.raises(dc.ContentError) as caught:
+            dc.make_view(stage, view, workers=workers)
+        assert caught.value.code == "stage-" + reason
+        assert not (view / "app/content/junction/private").exists()
+        assert dc.remove_view(view)
+        with pytest.raises(dc.ContentError) as caught:
+            dc.hash_tree(stage, workers=workers)
+        assert caught.value.code == "tree-" + reason
+        assert (outside / "private").read_bytes() == b"keep"
+
+    try:
+        reject("link")
+    finally:
+        if os.name == "nt":
+            os.rmdir(link)
+        else:
+            link.unlink()
+    scan = os.scandir
+
+    def inaccessible(directory):
+        if directory == folder:
+            raise PermissionError("cannot read directory")
+        return scan(directory)
+
+    monkeypatch.setattr(os, "scandir", inaccessible)
+    reject("read")
+
+
+def test_view_joins_other_directory_writers_after_link_failure(tmp_path, monkeypatch):
+    from threading import Event
+    import release_storage
+
+    stage = tmp_path / "stage"
+    view = tmp_path / "view"
+    for child in ("a", "b"):
+        folder = stage / "app" / child
+        folder.mkdir(parents=True)
+        (folder / "file").write_bytes(b"unchanged")
+
+    started, failed, finished = Event(), Event(), Event()
+    link = release_storage.link_file
+
+    def fail_one(source, target):
+        if source.parent.name == "a":
+            assert started.wait(10)
+            failed.set()
+            raise OSError("link refused")
+        started.set()
+        assert failed.wait(10)
+        size = link(source, target)
+        finished.set()
+        return size
+
+    monkeypatch.setattr(release_storage, "link_file", fail_one)
+    with pytest.raises(dc.ContentError) as caught:
+        dc.make_view(stage, view, workers=2)
+    assert caught.value.code == "view-link" and finished.is_set()
+    assert dc.remove_view(view)
+    for child in ("a", "b"):
+        assert (stage / "app" / child / "file").read_bytes() == b"unchanged"
 
 
 def test_removing_a_view_never_follows_a_link(tmp_path, capsys):
@@ -522,6 +598,7 @@ def test_view_and_previous_probes_join_before_reuse_or_cleanup(tmp_path, repo, k
     def link(*args, **kwargs):
         if workers > 1:
             assert started.wait(10)
+        assert kwargs["workers"] == workers
         result = make(*args, **kwargs)
         linked.set()
         if failure == "view":
