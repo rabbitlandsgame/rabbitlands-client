@@ -5,6 +5,11 @@ const STYLE := preload("res://src/ui/appearance_style.gd")
 const LAYERS := preload("res://src/ui/appearance_layers.gd")
 const EXPRESSIONS := preload("res://src/ui/appearance_expressions.gd")
 const LIGHT := preload("res://src/ui/appearance_lighting.gd")
+enum View { FRONT, LEFT, BACK, RIGHT, FACE, CHEST, CAPE, LEGS }
+const VIEWS := {
+	View.FRONT: "Front", View.LEFT: "Left side", View.BACK: "Back", View.RIGHT: "Right side",
+	View.FACE: "Face", View.CHEST: "Chest & shoulders", View.CAPE: "Cape & back", View.LEGS: "Legs & boots",
+}
 const MOTIONS := [&"idle", &"walk", &"run", &"combat_idle", &"emote_greet",
 	&"attack_primary", &"cast", &"emote_dance", &"attack_secondary", &"attack_flurry",
 	&"defend", &"emote_cheer"]
@@ -19,6 +24,10 @@ var inspect: CheckButton
 var gear: CheckBox
 var layers: LAYERS
 var pause: Button
+var views: MenuButton
+var _view: int = View.FRONT
+var _center_button: Button
+var _original: Label
 var motion: OptionButton
 var light: OptionButton
 var _viewport: SubViewport
@@ -94,10 +103,33 @@ func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
 	inspect.toggled.connect(_focus)
 	var right := STYLE.button(footer, "", "Turn right", "Right")
 	right.pressed.connect(_turn.bind(PI / 4.0))
-	var center := STYLE.button(footer, "", "Center the camera and reset zoom", "Center")
-	center.pressed.connect(_center)
+	_center_button = STYLE.button(footer, "", "Center the camera and reset zoom", "Center")
+	_center_button.pressed.connect(_center)
+	views = MenuButton.new()
+	views.name = "CameraViews"
+	views.icon = STYLE.icon("Camera")
+	views.flat = false
+	views.custom_minimum_size = Vector2(34, 34)
+	views.add_theme_constant_override("icon_max_width", 19)
+	views.accessibility_name = "Camera views"
+	views.tooltip_text = "View the front, sides, back or a close-up"
+	footer.add_child(views)
+	var menu := views.get_popup()
+	for id: int in VIEWS:
+		if id == View.FACE:
+			menu.add_separator()
+		menu.add_item(VIEWS[id], id)
+	menu.id_pressed.connect(_select_view)
+	menu.visibility_changed.connect(_place_views)
 	expression = EXPRESSIONS.new()
 	footer.add_child(expression)
+	_original = STYLE.label(self, "Starting look", 14, STYLE.PAPER)
+	_original.add_theme_stylebox_override("normal", STYLE.box(STYLE.PANEL, STYLE.BRASS, 1, 6))
+	_original.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_original.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_original.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_original.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_original.hide()
 	resized.connect(_resize)
 	_light(0)
 	_resize()
@@ -139,7 +171,11 @@ func _resize() -> void:
 		return
 	# Drop the decorative icons first on narrow previews.
 	var compact := size.x < 420
-	var narrow := size.x < 342
+	var narrow := size.x < 375
+	var caption := size.x >= (495.0 if expression.visible else 410.0)
+	views.text = "View" if caption else ""
+	views.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if caption else HORIZONTAL_ALIGNMENT_CENTER
+	_center_button.visible = size.x >= 328.0 or not expression.visible
 	# Keep the camera and expression controls on one line beside the
 	# class rail. The highlighted face icon is still a toggle.
 	if narrow != inspect.text.is_empty():
@@ -163,6 +199,9 @@ func _resize() -> void:
 		panel.size = minimum
 		panel.position = Vector2(roundf((size.x - minimum.x) / 2.0),
 			8 if panel == _top else size.y - minimum.y - 8)
+	var box := _original.get_combined_minimum_size()
+	_original.size = box
+	_original.position = Vector2(roundf((size.x - box.x) * .5), _bottom.position.y - box.y - 6)
 	frame()
 
 
@@ -252,7 +291,42 @@ func section_changed(section: String) -> void:
 	_center()
 
 
+func _place_views() -> void:
+	var menu := views.get_popup()
+	if not menu.visible:
+		return
+	# PopupMenu may already have shifted up to fit in the window.
+	# Align with the actual button, including in the narrow class layout.
+	var anchor := views.get_global_rect().position if menu.is_embedded() else views.get_screen_position()
+	var edge := get_global_rect().end.x if menu.is_embedded() else get_screen_position().x + size.x
+	menu.position = Vector2i(mini(menu.position.x, roundi(edge) - menu.size.x - 4),
+		roundi(anchor.y) - menu.size.y - 6)
+
+
+## Dedicated close-ups keep their anchor while orbiting or changing gear.
+## Pick a new view without interrupting playback or disturbing a held pose.
+func _select_view(id: int) -> void:
+	if id not in VIEWS:
+		return
+	_view = id
+	inspect.set_pressed_no_signal(id == View.FACE)
+	_zoom = 1.0
+	_pitch = .025 if id == View.FACE else .065
+	match id:
+		View.LEFT: _yaw = PI * .5
+		View.RIGHT: _yaw = PI * 1.5
+		View.BACK, View.CAPE: _yaw = 0.0
+		_: _yaw = PI
+	_update_choices()
+	frame()
+
+
+func original_visible(enabled: bool) -> void:
+	_original.visible = enabled
+
+
 func _focus(closeup: bool) -> void:
+	_view = View.FACE if closeup else View.FRONT
 	_zoom = 1.0
 	_pitch = 0.025 if closeup else 0.065
 	_update_choices()
@@ -384,16 +458,25 @@ func frame() -> void:
 		return
 	var closeup := inspect.button_pressed
 	var height := maxf(_actor.head_height(), 0.8)
-	var focus := _actor.position + Vector3.UP * height * (0.915 if closeup else 0.515)
+	var anchor := 0.915 if closeup else 0.515
 	# Fit both dimensions. Leave room for the top and bottom controls
 	# at short heights, and for the shield at narrow aspect ratios.
 	var room := maxf(0.5, 1.0 - 118.0 / size.y)
 	var vertical := (0.315 if closeup else 1.11) / room
 	var action: StringName = MOTIONS[_active_motion]
 	var reach := 1.22 if action in ATTACKS or action in [&"cast", &"emote_dance", &"emote_cheer"] else 0.79
-	if _wide_pose and not closeup:
+	if _view in [View.CHEST, View.CAPE]:
+		anchor = .808
+		vertical = .64 / room
+		reach = .58
+	elif _view == View.LEGS:
+		anchor = .272
+		vertical = .595 / room
+		reach = .51
+	elif _wide_pose and not closeup:
 		vertical = maxf(vertical, 1.5 / room)
 		reach = 1.68
+	var focus := _actor.position + Vector3.UP * height * anchor
 	var across := (0.285 if closeup else reach) * size.y / size.x
 	_camera.fov = 30.0
 	var distance := height * maxf(vertical, across) * _zoom / (2.0 * tan(deg_to_rad(_camera.fov * 0.5)))

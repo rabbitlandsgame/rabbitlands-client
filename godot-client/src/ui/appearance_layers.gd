@@ -16,6 +16,7 @@ const GROUPS := {0: HANDS, 1: HANDS, 2: BACK, 3: HEAD, 4: LEGS, 5: CHEST, 6: FEE
 const LABELS := {HEAD: "Headgear", CHEST: "Upper armor", LEGS: "Leg armor", FEET: "Boots",
 	BACK: "Cape", HANDS: "Weapons"}
 const ONLY_BACK := 100
+const WITH_ARMOR := 101
 
 var _gear: CheckBox
 var _available := 0
@@ -38,6 +39,7 @@ func setup(parent: Control, gear: CheckBox) -> void:
 	menu.hide_on_checkable_item_selection = false
 	menu.add_item("Show all gear", ALL)
 	menu.add_item("Cape only", ONLY_BACK)
+	menu.add_item("Cape & upper armor", WITH_ARMOR)
 	menu.add_separator()
 	for group: int in LABELS:
 		menu.add_check_item(LABELS[group], group)
@@ -78,6 +80,8 @@ func _sync() -> void:
 	add_theme_color_override("icon_normal_color", STYLE.GOLD if partial else STYLE.MUTED)
 	menu.set_item_disabled(menu.get_item_index(ONLY_BACK), not (_available & BACK))
 	menu.set_item_text(menu.get_item_index(ONLY_BACK), _back_label + " only")
+	menu.set_item_disabled(menu.get_item_index(WITH_ARMOR), (_available & (BACK | CHEST)) != (BACK | CHEST))
+	menu.set_item_text(menu.get_item_index(WITH_ARMOR), _back_label + " & upper armor")
 	menu.set_item_text(menu.get_item_index(BACK), _back_label)
 	for group: int in LABELS:
 		var index := menu.get_item_index(group)
@@ -88,6 +92,8 @@ func _sync() -> void:
 func _choose(group: int) -> void:
 	if group == ONLY_BACK:
 		_selected = BACK
+	elif group == WITH_ARMOR:
+		_selected = BACK | CHEST
 	elif group == ALL:
 		_selected = ALL
 	else:

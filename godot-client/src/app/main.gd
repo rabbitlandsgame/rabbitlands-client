@@ -3165,8 +3165,14 @@ func _refresh_creation_preview(starting_look: Dictionary = {}, reset_actor: bool
 		_set_creation_status(PLAYER_CREATION.MESSAGE)
 		return
 	var appearance: Dictionary = (starting_look.get("appearance", {}) as Dictionary).duplicate(true) if choosing_base else _creation_appearance()
+	var comparing := false
 	if not choosing_base and is_instance_valid(creation_workspace):
 		creation_workspace.observe(actor_type, appearance)
+		var before := creation_workspace.comparison()
+		comparing = not before.is_empty()
+		if comparing:
+			actor_type = before.actor_type
+			appearance = before.appearance.duplicate()
 	# Modified 2026-08-28 for Eloria Client: the creation bytes are equipment
 	# visual ids now, so the preview resolves them exactly as the world does.
 	# Building the dto by hand here would preview a different wardrobe from the
@@ -3192,16 +3198,14 @@ func _refresh_creation_preview(starting_look: Dictionary = {}, reset_actor: bool
 			return
 		_browser_creation_pending.clear()
 		if is_instance_valid(_browser_creation_retry_button): _browser_creation_retry_button.hide()
-	if not choosing_base and is_instance_valid(creation_colours) and actor_type in [0, 1]:
+	if not choosing_base and not comparing and is_instance_valid(creation_colours) and actor_type in [0, 1]:
 		creation_colours.update_context(appearance, model_config)
 		portrait_form.set_hair_style(AppearanceVariants.hair_style(int(appearance.get("hair", 0))))
 		portrait_form.update_derived(appearance)
-	# Whole bases and hair-module route changes start from a fresh cached scene;
-	# changing native/High grooming in place can leave a stale render material.
-	# Color and face sliders still update the existing actor without rebuilding.
+	# Browsing a different base can replace the body. Keep the current rig
+	# for edits, including hair swaps, so paused poses survive comparison.
 	var new_basis := choosing_base and _creation_preview_appearance != appearance
-	var hair_route_changed := int(_creation_preview_appearance.get("hair_module", 0)) != int(appearance.get("hair_module", 0))
-	if reset_actor or new_basis or hair_route_changed or not is_instance_valid(preview_actor) \
+	if reset_actor or new_basis or not is_instance_valid(preview_actor) \
 			or _creation_preview_model_id != model_id or _creation_preview_actor_type != actor_type:
 		if is_instance_valid(preview_actor):
 			preview_actor.queue_free()
@@ -3485,6 +3489,7 @@ func _configure_creation_layout() -> void:
 	form.add_child(creation_workspace)
 	creation_workspace.setup(form, scroll, portrait_form, creation_colours, creation_stage,
 		_creation_appearance, _restore_creation_look, form.get_node("ChooseStartingLook"), %RandomizeAppearance)
+	creation_workspace.comparison_changed.connect(_refresh_creation_preview)
 	_update_creation_class_ui()
 	var actions := form.get_node("Actions")
 	var back := actions.get_node("Back") as Button

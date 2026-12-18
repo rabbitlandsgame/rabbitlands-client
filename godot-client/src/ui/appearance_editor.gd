@@ -32,7 +32,6 @@ var _status: Label
 var _workspace: WORKSPACE
 var _preview_controls: PREVIEW
 var _panel: VBoxContainer
-var _hair_module := -1
 var _show_equipment := false
 var quality_level := -1
 var _browser_asset_pending := false
@@ -152,6 +151,7 @@ func _ready() -> void:
 	_workspace = WORKSPACE.new()
 	add_child(_workspace)
 	_workspace.setup(_panel, scroll, _form, _colours, _preview_controls, _values, _restore_look)
+	_workspace.comparison_changed.connect(_refresh)
 	_status = STYLE.label(_panel, "", 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var actions := STYLE.row(_panel)
@@ -258,8 +258,9 @@ func _refresh() -> void:
 	if not is_visible_in_tree():
 		return
 	var visuals := _preview_controls.layers.visuals(_dto.get("equipment_visuals", {}), _show_equipment, _equipment)
-	var look := _values()
-	_workspace.observe(int(_dto.get("actor_type", 0)), look)
+	var edited := _values()
+	_workspace.observe(int(_dto.get("actor_type", 0)), edited)
+	var look: Dictionary = _workspace.comparison().get("appearance", edited).duplicate()
 	var level := quality_level if quality_level >= 0 else LookProfile.quality()
 	if OS.has_feature("web"):
 		var selection := [look, visuals, level]
@@ -291,16 +292,9 @@ func _refresh() -> void:
 		if not _browser_active_owner.is_empty() and _browser_active_owner != _browser_owner:
 			WebPrototype.retire_groups(_browser_active_owner)
 		_browser_active_owner = _browser_owner
-	_form.set_hair_style(AppearanceVariants.hair_style(int(look.get("hair", 0))))
-	_form.update_derived(look)
-	_colours.update_context(look, _model)
-	# A different High haircut can switch between native and fitted meshes.
-	# Retain the browser asset lease throughout the swap.
-	var module := int(look.get("hair_module", 0))
-	if is_instance_valid(_actor) and module != _hair_module:
-		_actor.queue_free()
-		_actor = null
-	_hair_module = module
+	_form.set_hair_style(AppearanceVariants.hair_style(int(edited.get("hair", 0))))
+	_form.update_derived(edited)
+	_colours.update_context(edited, _model)
 	if not is_instance_valid(_actor):
 		_actor = ReplicatedActor3D.new()
 		_stage.add_child(_actor)
@@ -366,7 +360,6 @@ func _release_preview() -> void:
 		_workspace.stop()
 	if is_instance_valid(_preview_controls):
 		_preview_controls.clear()
-	_hair_module = -1
 	_browser_asset_pending = false
 	set_process(false)
 	_preview_equipment.clear()

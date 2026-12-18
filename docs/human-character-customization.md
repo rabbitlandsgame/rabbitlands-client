@@ -16,7 +16,11 @@ play, open **Statistics → Appearance** to use the dressing room.
 | **Saved** | Keep up to six looks per body on this device. The Rowan, Mira and Tavi presets combine face, coloring and hair choices. **Reset shape** restores the default face, grooming and proportions. |
 
 **Shuffle** or **Reset** changes just the selected tab. **Revert all** restores
-your starting appearance. Undo with Ctrl+Z and redo with Ctrl+Y or Ctrl+Shift+Z.
+your starting appearance. Hold **Compare** (the split arrows on small screens)
+to see your starting look. Release to return to your edits. The class, gear,
+lighting and camera stay as you set them. Comparing leaves undo history intact.
+
+Undo with Ctrl+Z and redo with Ctrl+Y or Ctrl+Shift+Z.
 Dragging a slider or a color wheel counts as one change. While typing, those
 shortcuts edit the text in the field.
 
@@ -24,14 +28,20 @@ shortcuts edit the text in the field.
 
 Drag the preview to turn or tilt the camera. Scroll over the model to zoom.
 The lower controls turn the character, switch between face and full body, and
-recenter the view. **Face** and **Hair** start close up with headgear hidden.
+recenter the view. Open **View** (the camera icon) to see the front, back or
+either side. There are also close-ups for the face, chest and shoulders, cape
+and back, and legs and boots. You can rotate around any close-up.
+
+**Face** and **Hair** start close up with headgear hidden.
 **Outfit** hides equipment so you can see the dyes. Use **Gear** at any time
 to check the result with equipment. The preview remembers whether equipment
 was visible when you started editing these tabs.
 
 The layers button beside **Gear** lets you show individual items. Choose
-**Cape only** to see the cape over your shirt. Turn on **Upper armor** to
-compare the fit over your chest piece. Packs work the same way. **Weapons**
+**Cape only** to see the cape over your shirt. Select **Cape & upper armor**
+to compare the fit over your chest piece. Try pausing a run, switching to
+**Cape & back** and changing between the two gear options to compare the
+shoulders in the same pose. Packs work the same way. **Weapons**
 includes shields and quivers. **Gear** hides or restores the selection, and
 **Show all gear** brings everything back. These controls affect the preview
 only. They never change what you have equipped.
@@ -39,8 +49,9 @@ only. They never change what you have equipped.
 Check your colors in **Daylight**, **Sunset** and **Moonlight**. Try
 **Walk**, **Run**, **Guard**, **Wave**, **Dance** or **Cheer**. For combat,
 try **Attack**, **Backhand**, **Flurry**, **Block** or **Cast**. With a
-bow, **Attack** shows the draw, hold and release. The two extra melee
-options are unavailable while holding a bow. Changing weapons ends the attack.
+ranged weapon, **Attack** shows the draw or raise, aim and release. The
+two extra melee options are unavailable while holding a ranged weapon.
+Changing weapons ends the attack.
 
 Pause to inspect a pose. You can still turn, zoom, change lighting and compare
 gear. Press play to continue. In close-up, the expression menu lets you try
@@ -142,14 +153,18 @@ Walking and running follow the distance traveled. The stride clock adjusts for b
 Normal Human weapon attacks use one deliberate cut with a windup and recovery,
 lasting 1.06 seconds. Opposing forehand and backhand cuts play in shuffled pairs.
 A lone offhand blade uses the mirrored left-hand cuts. Unarmed attacks keep
-their jabs. The shield stays upright in guard and drops clear of the sword.
+their jabs. Fingers close into a fist on the way out and relax on recovery.
+The shield stays upright in guard and drops clear of the sword. Greatswords,
+mauls and polearms have separate two-handed grips and swings.
 In a Flurry preview, a sword and shield use two connected cuts from a planted
 stance. Removing the shield restores the original spinning combinations.
 
 On foot, the bow hand rises as the other hand draws the string to the jaw.
-Both bows flex, and a fletched arrow sits above the grip. On release the
+All five bows flex, and a fletched arrow sits above the grip. On release the
 drawing hand follows through and the string settles back into place. The
-same arrow appears in flight when combat effects are on. The server still
+same arrow appears in flight when combat effects are on. Crossbows and hand
+cannons rise in both hands. The trigger finger pulls back, the weapon recoils,
+and the supporting hand follows as the character lowers it. The server still
 determines hit, miss, damage and timing. See the [equipment fit notes](human-equipment-fit.md)
 for model sources and checks.
 

@@ -15,22 +15,51 @@ func click(button: BaseButton) -> void:
 	var label := str(button.name) + " " + button.accessibility_name
 	check(button.is_visible_in_tree() and not button.disabled, "Available " + label)
 	var point := button.get_global_rect().get_center()
-	var hover := InputEventMouseMotion.new()
-	hover.position = point
-	hover.global_position = point
-	root.push_input(hover, true)
-	var target := root.gui_get_hovered_control()
-	check(target == button or (target != null and button.is_ancestor_of(target)),
-		"Mouse reaches " + label + " at " + str(point) + " (found " + str(target) + ")")
-	for pressed: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
-		event.position = point
-		event.global_position = point
-		event.pressed = pressed
-		root.push_input(event, true)
+	pointer(point, true, button)
+	pointer(point, false, button)
 	await settle()
+
+
+func pointer(point: Vector2, pressed: bool, button: BaseButton) -> void:
+	if pressed:
+		var hover := InputEventMouseMotion.new()
+		hover.position = point
+		hover.global_position = point
+		root.push_input(hover, true)
+		var target := root.gui_get_hovered_control()
+		check(target == button or (target != null and button.is_ancestor_of(target)),
+			"Mouse reaches " + str(button.name) + " at " + str(point) + " (found " + str(target) + ")")
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	event.position = point
+	event.global_position = point
+	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func compare_look() -> void:
+	var button := workspace._compare
+	var edited := form_state()
+	var step := workspace.history._index
+	var before := workspace.history.original.duplicate(true)
+	var state := stage.gear.button_pressed
+	check(not button.disabled and not stage._original.visible, "Comparison is offered after an edit")
+	pointer(button.get_global_rect().get_center(), true, button)
+	await settle()
+	check(workspace.comparison() == before and stage._original.visible
+		and HISTORY.snapshot(main.get("_creation_preview_actor_type"), stage._actor._appearance) == before,
+		"Holding shows the starting character with a visible label")
+	check_preview_budget("held")
+	check(form_state() == edited and workspace.history._index == step and stage.gear.button_pressed == state,
+		"The edited controls, history and gear stay put")
+	pointer(Vector2(3, 3), false, button)
+	await settle()
+	check(workspace.comparison().is_empty() and not stage._original.visible
+		and workspace.history.original == before and workspace.history._index == step and form_state() == edited
+		and HISTORY.snapshot(edited.actor_type, stage._actor._appearance) == HISTORY.snapshot(edited.actor_type, edited.appearance),
+		"Releasing outside returns to the edited look without another undo step")
+	check_preview_budget("released")
 
 
 func shortcut(code: Key, shift := false) -> void:
@@ -50,10 +79,14 @@ func size_check(resolution: Vector2i) -> void:
 	var bounds := Rect2(Vector2.ZERO, Vector2(resolution))
 	var panel := main.get_node("%FormPanel") as Control
 	for node: Control in [panel, stage, stage._top, stage._bottom, workspace._nav,
-			workspace._tools, workspace._restore, panel.find_child("NameCharacter", true, false)]:
+			workspace._tools, workspace._restore, workspace._compare, stage.views, panel.find_child("NameCharacter", true, false)]:
 		check(bounds.encloses(node.get_global_rect()), "%s contains %s (%s)" % [
 			resolution, node.name, node.get_global_rect()])
 	check(stage.get_global_rect().encloses(stage._top.get_global_rect()), "Gear menus fit " + str(resolution))
+	var title := workspace._heading
+	check(title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, title.get_theme_font_size("font_size")).x <= title.size.x,
+		"Full character title " + str(resolution))
 	stage.inspect.button_pressed = true
 	stage.motion.select(PREVIEW.MOTIONS.find(&"attack_secondary"))
 	stage.expression.select(stage.expression.OPTIONS.keys().find("blink"))
@@ -108,6 +141,7 @@ func check_wheel_history(lost_focus: bool) -> void:
 
 func edits() -> void:
 	var original := appearance()
+	check(workspace._compare.disabled, "The unchanged appearance has nothing to compare")
 	var cls: int = main.get("selected_creation_class")
 	var previous := stage.gear.button_pressed
 	await click(stage.gear)
@@ -121,6 +155,7 @@ func edits() -> void:
 	await click(first)
 	var shaped := appearance()
 	check(first.button_pressed and shaped != original, "Face card applies a distinct shape")
+	await compare_look()
 	for key: String in ["skin", "hair", "eyes", "shirt", "pants", "boots", "build", "skin_age"]:
 		check(original[key] == shaped[key], "Face shape leaves " + key)
 	await shortcut(KEY_Z)
@@ -131,6 +166,14 @@ func edits() -> void:
 	await click(workspace._gallery._buttons[3])
 	var pinned := appearance()
 	check(int(pinned.hair_module) > 1, "A hairstyle pins a fitted variant")
+	await click(stage.pause)
+	var preview := stage._actor
+	var position := preview.animation_player.current_animation_position
+	await compare_look()
+	check(preview == stage._actor and stage.pause.button_pressed and preview.animation_player.current_animation_position == position,
+		"Alternating a pinned style with native hair keeps the same paused rig")
+	if stage.pause.button_pressed:
+		await click(stage.pause)
 	await click(workspace._pages.Grooming)
 	var hair := main.get_node("%CreateHair") as OptionButton
 	hair.select(hair.get_item_index(2))
@@ -279,7 +322,7 @@ func layers_and_pause() -> void:
 	var cape: Dictionary = {2: initial[2]}
 	check(actor._equipment_visuals == cape, "A cape over the starting shirt has no other gear")
 	var shirt_cape := (actor._equipment_nodes[2][0] as MeshInstance3D).mesh
-	menu.id_pressed.emit(layers.CHEST)
+	menu.id_pressed.emit(layers.WITH_ARMOR)
 	await settle()
 	check(actor._equipment_visuals == {2: initial[2], 5: initial[5]}
 		and (actor._equipment_nodes[2][0] as MeshInstance3D).mesh != shirt_cape,
@@ -321,6 +364,7 @@ func layers_and_pause() -> void:
 	var orbit := stage._yaw
 	var position := actor.animation_player.current_animation_position
 	var held := actor.get_skeleton().get_bone_global_pose(4)
+	await camera_views()
 	stage._turn(0.45)
 	await settle()
 	check(stage.pause.button_pressed and actor.process_mode == Node.PROCESS_MODE_DISABLED
@@ -341,6 +385,40 @@ func layers_and_pause() -> void:
 	stage._perform(0)
 	check(actor.process_mode == normal_mode and not stage._timer.paused and not stage.pause.button_pressed,
 		"A new animation restores playback")
+
+
+func camera_views() -> void:
+	await click(stage.views)
+	var menu := stage.views.get_popup()
+	check(menu.visible and menu.position.y >= 0 and absf(menu.position.y + menu.size.y + 6 - stage.views.get_global_rect().position.y) <= 1.0,
+		"Camera choices open above the footer (%s %s)" % [menu.position, menu.size])
+	menu.hide()
+	var whole := 0.0
+	var upper := 0.0
+	var yaws: Array[float] = []
+	for id: int in PREVIEW.VIEWS:
+		check(menu.get_item_index(id) != -1, "Offers " + PREVIEW.VIEWS[id])
+		menu.id_pressed.emit(id)
+		await settle()
+		check(stage._view == id and stage.inspect.button_pressed == (id == PREVIEW.View.FACE)
+			and stage.pause.button_pressed, "Held view " + PREVIEW.VIEWS[id])
+		var camera := stage._camera.position
+		var target := stage._actor.position
+		var distance := Vector2(camera.x - target.x, camera.z - target.z).length()
+		if id <= PREVIEW.View.RIGHT:
+			whole = distance
+			if not yaws.has(stage._yaw):
+				yaws.append(stage._yaw)
+		else:
+			check(distance < whole, "Closer framing for " + PREVIEW.VIEWS[id])
+		if id == PREVIEW.View.CHEST:
+			upper = camera.y
+		if id == PREVIEW.View.CAPE:
+			check(camera.z > target.z and is_equal_approx(camera.y, upper), "Cape faces out with the shoulders in view")
+		if id == PREVIEW.View.LEGS:
+			check(camera.y < upper and camera.z < target.z, "Lower camera faces the boots")
+	check(yaws.size() == 4, "Four full-length views")
+	stage._center()
 
 
 func expressions() -> void:
@@ -457,6 +535,20 @@ func dressing() -> void:
 	await click(controls._tabs.Saved)
 	await click(controls._slots._rows.get_node("Look1/Try"))
 	check(HISTORY.snapshot(0, editor._values()) == saved, "A created look also works in the dressing room")
+	await click(editor._preview_controls.pause)
+	var preview := editor._actor
+	var held := controls._compare
+	pointer(held.get_global_rect().get_center(), true, held)
+	await settle()
+	check(editor._preview_controls._original.visible and editor._actor._appearance.pants == 11
+		and HISTORY.snapshot(0, editor._values()) == saved and data == before and requests.is_empty(),
+		"Dressing room comparison uses the current player's appearance without sending it")
+	pointer(held.get_global_rect().get_center(), false, held)
+	await settle()
+	check(not editor._preview_controls._original.visible and HISTORY.snapshot(0, editor._actor._appearance) == saved,
+		"Dressing room comparison ends on release")
+	check(editor._actor == preview and editor._preview_controls.pause.button_pressed,
+		"The dressing room stays paused while comparing hairstyles")
 	await click(controls._undo)
 	check(editor._values().pants == 11, "Undo restores a legacy dye byte")
 	await click(controls._redo)

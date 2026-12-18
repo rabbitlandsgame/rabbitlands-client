@@ -2,6 +2,7 @@ extends Node
 ## One editor over the two hosts' existing controls. All value changes still
 ## cross the original palette, color and negotiated protocol boundaries.
 signal checkout_changed(open: bool)
+signal comparison_changed
 const STYLE := preload("res://src/ui/appearance_style.gd")
 const FORM := preload("res://src/ui/portrait_customization_form.gd")
 const COLOURS := preload("res://src/ui/appearance_colour_panel.gd")
@@ -28,6 +29,8 @@ var _subnav: HBoxContainer
 var _heading: Label
 var _look_button: Button
 var _tools: HBoxContainer
+var _compare: Button
+var _comparing := false
 var _undo: Button
 var _redo: Button
 var _shuffle: Button
@@ -101,6 +104,7 @@ func setup(panel: VBoxContainer, scroll: ScrollContainer, portrait: FORM, colour
 		choice.connect("toggled_open", _wheel.bind(choice))
 	_fields.resized.connect(_fit)
 	panel.get_window().focus_exited.connect(_finish_gesture)
+	panel.get_window().focus_exited.connect(_end_compare)
 	set_process_input(false)
 
 
@@ -122,6 +126,11 @@ func _make_navigation(panel: VBoxContainer) -> void:
 		_look_button.icon = STYLE.icon("Gallery")
 		_look_button.add_theme_constant_override("icon_max_width", 16)
 		_look_button.custom_minimum_size.y = 34
+	_compare = STYLE.button(header, "", "Hold to compare with your starting look", "Compare")
+	_compare.name = "CompareLook"
+	_compare.button_down.connect(_begin_compare)
+	_compare.button_up.connect(_end_compare)
+	_compare.focus_exited.connect(_end_compare)
 	_undo = STYLE.button(header, "", "Undo last change (Ctrl+Z)", "Undo")
 	_redo = STYLE.button(header, "", "Redo change (Ctrl+Y)", "Redo")
 	_undo.name = "Undo"
@@ -239,11 +248,41 @@ func _fit() -> void:
 		var tab := _tabs[key] as Button
 		tab.icon = null if compact else STYLE.icon(key)
 		tab.add_theme_font_size_override("font_size", 13 if compact else 14)
-	_heading.add_theme_font_size_override("font_size", 19 if compact else 22)
+	_heading.add_theme_font_size_override("font_size", 18 if compact else 22)
+	var caption := _fields.size.x >= (474 if _creation() else 345)
+	_compare.text = "Compare" if caption else ""
+	_compare.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if caption else HORIZONTAL_ALIGNMENT_CENTER
+	if _creation():
+		_look_button.icon = null if compact else STYLE.icon("Gallery")
+		_look_button.add_theme_font_size_override("font_size", 13 if compact else 14)
 
 
 func _snapshot() -> Dictionary:
 	return BOOK.snapshot(_body, _read.call())
+
+
+## Comparison is a preview override only. Keep the form, history,
+## local saves, and outgoing character data on the edited values.
+func comparison() -> Dictionary:
+	return history.original if _comparing else {}
+
+
+func _begin_compare() -> void:
+	if _comparing or not _active or _compare.disabled or not _compare.is_visible_in_tree():
+		return
+	_finish_gesture()
+	_comparing = true
+	_preview.original_visible(true)
+	comparison_changed.emit()
+
+
+func _end_compare() -> void:
+	if not _comparing:
+		return
+	_comparing = false
+	_preview.original_visible(false)
+	if _active:
+		comparison_changed.emit()
 
 
 func start(actor_type: int, version: int) -> void:
@@ -261,6 +300,7 @@ func start(actor_type: int, version: int) -> void:
 
 func stop() -> void:
 	_active = false
+	_end_compare()
 	_picking_color = false
 	set_process_input(false)
 	_colours.close_wheels()
@@ -283,7 +323,7 @@ func observe(actor_type: int, look: Dictionary) -> void:
 	if not _active:
 		return
 	_body = actor_type
-	if not _loading and not _dragging and not _picking_color:
+	if not _loading and not _comparing and not _dragging and not _picking_color:
 		_record(BOOK.snapshot(actor_type, look))
 	_gallery.select(look)
 
@@ -297,6 +337,7 @@ func _buttons() -> void:
 	_undo.disabled = not history.can_step(-1)
 	_redo.disabled = not history.can_step(1)
 	_restore.disabled = history.at_original()
+	_compare.disabled = _restore.disabled or history.original.is_empty()
 	_reset.disabled = history.original.is_empty()
 
 
@@ -316,6 +357,7 @@ func _available_pages() -> Array:
 func choose(tab: String) -> void:
 	if tab not in TABS and not (tab == "Account" and _creation()):
 		return
+	_end_compare()
 	_colours.close_wheels()
 	var checking := tab == "Account"
 	if not checking:
@@ -323,6 +365,7 @@ func choose(tab: String) -> void:
 	section = tab
 	_nav.visible = not checking
 	_look_button_visible(not checking)
+	_compare.visible = not checking
 	_undo.visible = not checking
 	_redo.visible = not checking
 	_tools.visible = not checking
@@ -406,6 +449,7 @@ func _reveal(choice: Control) -> void:
 func step(direction: int) -> void:
 	if not _active:
 		return
+	_end_compare()
 	_dragging = false
 	_picking_color = false
 	_record(_snapshot())
@@ -479,7 +523,9 @@ func _input(event: InputEvent) -> void:
 	# ColorPicker emits live changes as a pointer crosses its wheel. Keep
 	# those previews live and make one undo step for the entire gesture.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if not event.pressed and _picking_color:
+		if not event.pressed and _comparing:
+			_end_compare()
+		elif not event.pressed and _picking_color:
 			_finish_gesture()
 		elif event.pressed:
 			_finish_gesture()
