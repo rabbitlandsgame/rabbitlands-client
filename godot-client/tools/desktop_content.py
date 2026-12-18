@@ -27,6 +27,10 @@ published manifest does not already name. The previous set is reached only
 through a signed manifest (the live pointer, or a manifest file for the first
 R2 release) whose `content.set` hash it must match.
 
+The CI runner may provide packages from its verified previous platform
+manifest. It must confirm every reused part against the GitHub pool or pack
+again without candidates. The command line has no such input.
+
 Provenance (informational in the set, but refused when wrong): the tools
 checkout must be clean, on an origin branch and contain the packaged commit,
 with packaging modules equal to the commit's; the stage must carry a release
@@ -819,6 +823,7 @@ class PackResult:
     summary: dict
     counts: dict
     dispatch: dict = field(default_factory=dict)
+    reused_packages: frozenset[str] = frozenset()
 
 
 def _prepare_out(out: Path, stage: Stage, source: str) -> Path:
@@ -884,14 +889,17 @@ def _privacy_check(data: bytes, paths) -> None:
 
 def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file=None, reuse_set=None,
          probe=None, build_dir=None, godot=None, logs=None, source: str = "r2", dev: bool = False,
-         tools_repo=None, http=None, workers: int = MAX_WORKERS, check_modules: bool = True) -> PackResult:
+         tools_repo=None, http=None, workers: int = MAX_WORKERS, check_modules: bool = True,
+         _ci_packages: dict | None = None) -> PackResult:
     """Pack a qualified stage; see the module docstring. Returns a PackResult."""
     started = time.monotonic()
     timings = {}
     if platform not in r2.PLATFORMS or source not in r2.SOURCES:
         raise ContentError("arguments", "platform or source")
     if source == "ci" and (previous != "none" or reuse_set is not None or probe is not None):
-        raise ContentError("arguments", "a ci set is rebuilt in full: no --previous, --reuse-set or --probe")
+        raise ContentError("arguments", "a ci set takes no --previous, --reuse-set or --probe")
+    if _ci_packages is not None and (source != "ci" or dev):
+        raise ContentError("arguments", "only the release runner can supply CI package candidates")
     if (previous != "none" or reuse_set is not None) and probe is None:
         raise ContentError("arguments", "reuse needs a probe: --probe s3 --credentials <file>, or --probe public")
     if build_dir is None and not dev:
@@ -946,7 +954,7 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
 
         moment = time.monotonic()
         available = probe_parts(probe, candidates, workers=workers) if candidates else {}
-        chosen = choose_candidates(view, candidates, available)
+        chosen = _ci_packages if _ci_packages is not None else choose_candidates(view, candidates, available)
         timings["probe"] = round(time.monotonic() - moment, 3)
         receipt["probes"] = {"kind": getattr(probe, "name", None), "parts": len(available),
                              "available": sum(available.values()), "candidates": len(chosen)}
@@ -1043,7 +1051,7 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
         receipt.update(result="complete", set_sha256=set_sha256, set_bytes=len(set_bytes), summary=summary,
                        counts=counts, plan_rows=len(plan_rows), unreferenced_local_parts=unreferenced,
                        timings=timings, dispatch=dispatch, finished_utc=_utc_now())
-        return PackResult(True, set_sha256, set_path, plan_path, summary, counts, dispatch)
+        return PackResult(True, set_sha256, set_path, plan_path, summary, counts, dispatch, frozenset(reused))
     except Exception as error:
         receipt.update(error_code=up.error_code(error), finished_utc=_utc_now())
         raise

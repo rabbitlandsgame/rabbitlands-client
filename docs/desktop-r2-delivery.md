@@ -1062,6 +1062,12 @@ Uses:
 - **a Linux fallback** while Linux content is not built locally;
 - **an R2 outage** (below).
 
+The [CI content job](runner-builds.md#the-ci-content-leg) builds and qualifies
+the full stage. On a real release it can reuse unchanged packages after
+matching the previous signed file inventories and checking the size and
+SHA-256 of every reused part against the GitHub pools. A missing part causes
+a full repack. A conflicting digest stops the job.
+
 The runner restores import, graphics, world and Linux dry-run caches by exact key
 only. It checks Linux package bytes against the completed run's independently
 retrieved content artifact before reuse. A `ci` release

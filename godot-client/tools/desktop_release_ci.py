@@ -18,7 +18,9 @@ Subcommands (one per workflow job; every input is an argument or an artifact):
                   streamed and checked blob by blob, package_client with
                   --no-client-updates and full qualification, exact-key content
                   caches), then desktop_content.py pack --source ci (GitHub pool
-                  URLs) and the parts to the GitHub pools through GitHubSink;
+                  URLs). Identical signed packages can skip compression after
+                  matching the stage. GitHubSink checks reused parts and uploads
+                  new ones before the public availability check. The job
                   writes artifact content-P. No signing key, no R2.
   reuse-content   recheck a successful same-commit Linux dry run before building again
   content-cache-key  the exact keys of the ci leg's content caches
@@ -744,6 +746,35 @@ def _check_ci_content(directory: Path, *, platform: str, commit: str, set_sha256
     return record
 
 
+def _pool_candidates(published: dict | None, platform: str) -> dict:
+    """Only the signed platform inventory can supply candidates for a runner build.
+
+    Never import CI executables, optional features, another codec, legacy URLs
+    or R2 parts. The packer must still match the entire current file inventory.
+    """
+    if (not isinstance(published, dict) or published.get("repository") != r2.REPOSITORY
+            or published.get("platform") != platform or not isinstance(published.get("packages"), list)):
+        return {}
+    candidates = {}
+    for package in published["packages"]:
+        if not isinstance(package, dict) or set(package) != {
+                "id", "files", "file_count", "unpacked_size", "size", "sha256", "parts"}:
+            continue
+        try:
+            r2._check_package(package, optional=False, source="ci", ids=set(), folded={}, part_sizes={}, files_out=[])
+        except r2.SetError:
+            continue
+        if package["id"] in r2.REQUIRED_PACKAGES:
+            continue  # Always rebuild the core PCK and release descriptor.
+        if any(set(part) != {"url", "size", "sha256"} or part["url"] != r2.github_pool_url(part["sha256"])
+               for part in package["parts"]):
+            continue
+        if package["id"] in candidates:
+            return {}
+        candidates[package["id"]] = package
+    return candidates
+
+
 class ContentLeg:
     """build-content for one platform. Methods named as seams reach outside
     systems (tools, graphics, the native toolchain, package_client, GitHub);
@@ -1029,36 +1060,63 @@ class ContentLeg:
         stage = self._stage(output, identity)
         pck, core, rows = check_core_pck(stage / CORE_PCK, identity)
         asset_cache.built_packages = 0
-        asset_cache.finish(b"{}\n")  # the ci leg reuses no package through the cache: pack rebuilds in full
+        asset_cache.finish(b"{}\n")  # The build cache never supplies packages.
         storage.check("content stage qualified")
 
         import desktop_content
         free = shutil.disk_usage(root).free
-        result = desktop_content.pack(stage, platform=self.platform, out=root / "content-pack", source="ci",
-                                      build_dir=source, godot=godot, tools_repo=self.repo, workers=WORKERS)
-        set_bytes = result.set_path.read_bytes()
-        content_set = r2.parse_set_bytes(set_bytes)
-        summary = r2.validate_set(content_set, public_key_sha256=r2.public_key_sha256(public_pem),
-                                  commit=self.commit, platform=self.platform, source="ci",
-                                  reader_cap=capabilities.reader_cap)
-        _check_builder(content_set)
-        # The packed rows against the core's content pack list, and every content pack's directory (pck_split).
-        layout = dc.check_split_layout(rows, {entry["path"]: entry for package in content_set["packages"]
-                                              for entry in package["files"]})
-        checked = [dc.check_content_pack(stage / "app" / row["file"], row, core)["file"] for row in rows or []]
-        pck = {**pck, "layout": layout, "content_packs_checked": checked}
-        parts = result.set_path.parent / "parts"
-        pool_rows = self._pool_rows(content_set, parts)
         published = self.previous(public_pem) if self.published == "auto" else self.published
+        candidates = {} if self.dry_run else _pool_candidates(published, self.platform)
+        sink = None
+        while True:
+            result = desktop_content.pack(stage, platform=self.platform, out=root / "content-pack", source="ci",
+                                          build_dir=source, godot=godot, tools_repo=self.repo, workers=WORKERS,
+                                          _ci_packages=candidates or None)
+            set_bytes = result.set_path.read_bytes()
+            if r2.sha256_hex(set_bytes) != result.set_sha256:
+                raise CiError("content-set-changed")
+            content_set = r2.parse_set_bytes(set_bytes)
+            summary = r2.validate_set(content_set, public_key_sha256=r2.public_key_sha256(public_pem),
+                                      commit=self.commit, platform=self.platform, source="ci",
+                                      reader_cap=capabilities.reader_cap)
+            _check_builder(content_set)
+            # The packed rows against the core's content pack list, and every content pack's directory (pck_split).
+            layout = dc.check_split_layout(rows, {entry["path"]: entry for package in content_set["packages"]
+                                                  for entry in package["files"]})
+            checked = [dc.check_content_pack(stage / "app" / row["file"], row, core)["file"] for row in rows or []]
+            pck = {**pck, "layout": layout, "content_packs_checked": checked}
+            parts = result.set_path.parent / "parts"
+            reused = result.reused_packages
+            if not reused:
+                needed = None
+                pool_rows = self._pool_rows(content_set, parts)
+                break
+
+            # The packer checked every staged file and the split packs. Before
+            # any upload, bind each omitted archive to the signed row and
+            # confirm every skipped part against GitHub's size and digest.
+            packages = {p["id"]: p for p in content_set["packages"]}
+            if any(pid not in candidates or packages.get(pid) != candidates[pid] for pid in reused):
+                raise CiError("pool-reuse", "A reused package differs from the signed release.")
+            needed = dry.part_names([p for pid, p in packages.items() if pid not in reused])
+            pool_rows = self._pool_rows(content_set, parts, needed=needed)
+            sink = self.sink()
+            if sink.reuse([row for row in pool_rows if row["name"] not in needed]):
+                _emit(f"Reused {len(reused)} verified packages from the previous release.")
+                break
+            # A missing part triggers one full repack of the qualified stage.
+            # Conflicting pool digests raise in reuse() and remain fatal.
+            _emit("A signed part is missing from the GitHub pools. Repacking the qualified stage.")
+            candidates = {}
         retained = False
         if self.dry_run and self.platform == "linux" and published:
             try:
                 retained = dry.retain(self.cache / "qualified-linux", parts, dry.changed_packages(content_set, published))
             except OSError:
                 _emit("Could not retain Linux parts. A real release will build them again.")
-        pool = self._upload(pool_rows, parts)
+        pool = self._upload(pool_rows, parts, sink=sink, needed=needed)
         record = self._report(set_bytes, content_set, summary, capabilities, pool, published, pck,
-                              caches={**keys, "asset_hit": asset_cache.hit},
+                              caches={**keys, "asset_hit": asset_cache.hit}, reused_packages=len(reused),
                               disk={"free_before_pack": free, "budget_peak": budget.peak})
         self._cleanup(root, stage)
         try:
@@ -1087,6 +1145,8 @@ class ContentLeg:
                    f"{pool['reused_bytes'] or 0:,} bytes already there)")
         origin = ("built on this runner" if "dry_run_id" not in evidence
                   else f"reverified from successful dry run {evidence['dry_run_id']}")
+        if evidence.get("reused_packages"):
+            origin += f" with {evidence['reused_packages']} unchanged packages reused"
         self.out.mkdir(parents=True, exist_ok=True)
         _write(self.out / "set.json", set_bytes)
         _write(self.out / "verified.json", _json_bytes(record))

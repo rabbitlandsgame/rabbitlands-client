@@ -447,6 +447,13 @@ def test_pack_leaves_the_stage_unchanged_and_removes_its_view(tmp_path, repo, ke
     assert all(os.stat(path).st_nlink == 1 for path in stage.rglob("*") if path.is_file())
 
 
+def test_runner_candidates_are_not_an_input_to_local_or_dev_packs(tmp_path, repo, key, build):
+    stage = make_stage(tmp_path / "stage", repo.commit, "windows", key)
+    for source, dev in (("r2", False), ("r2", True), ("ci", True)):
+        with pytest.raises(dc.ContentError, match="only the release runner"):
+            run_pack(stage, tmp_path / "out", repo, build=build, source=source, dev=dev, _ci_packages={})
+
+
 def test_rerun_is_byte_identical(tmp_path, repo, key, build):
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key)
     first = run_pack(stage, tmp_path / "out", repo, build=build)

@@ -1817,6 +1817,85 @@ def flag(argv, name):
     return argv[argv.index(name) + 1]
 
 
+def test_ci_reuse_requires_current_platform_and_partitioned_signed_rows(scene):
+    package = next(p for p in scene.set["packages"] if p["id"].startswith("audio-"))
+    previous = dict(scene.set, packages=[package])
+    assert ci._pool_candidates(previous, "windows") == {}  # R2
+    for part in package["parts"]:
+        part["url"] = r2.github_pool_url(part["sha256"])
+    assert ci._pool_candidates(previous, "windows") == {package["id"]: package}
+    assert ci._pool_candidates(previous, "linux") == {}
+    assert ci._pool_candidates(dict(previous, repository="other/owner"), "windows") == {}
+    assert ci._pool_candidates(dict(previous, packages=[package, package]), "windows") == {}
+    for changes in ({"id": "engine"}, {"id": "native-runtime"}, {"id": "client"},
+                    {"id": "release-descriptor"}, {"feature": "music"}, {"codec": "zstd"},
+                    {"parts": []}, {"size": package["size"] + 1}):
+        assert ci._pool_candidates(dict(previous, packages=[dict(package, **changes)]), "windows") == {}
+    for part in package["parts"]:
+        part["url"] = r2.github_pool_url(part["sha256"], partitioned=False)
+    assert ci._pool_candidates(previous, "windows") == {}
+
+
+@pytest.mark.parametrize("state", ["present", "missing", "conflicting", "wrong-key"])
+def test_runner_reuses_only_identical_signed_archives_after_building_the_stage(
+        repo, ci_checkout, key, tmp_path, codeload, monkeypatch, state):
+    import asset_packages
+    import desktop_content
+    identity = identity_of(repo, "linux", key, tmp_path / "old-id")
+    old_stage = make_stage(tmp_path / "old", "linux", identity)
+    old, objects = make_set(old_stage, "linux", identity, key.public, tmp_path / "old-parts", source="ci")
+    release = {"repository": r2.REPOSITORY, "platform": "linux", "commit": fx.PARENT,
+               "version": "prior", "packages": old["packages"]}
+    signed = up.sign_envelope(r2.canonical_bytes(release), fx.rsa_key().private if state == "wrong-key" else key.private)
+    audio = "app/assets/audio/howl.ogg"
+    leg = content_leg(repo, ci_checkout, key, tmp_path / "next", "linux", published="auto",
+                      extra={audio: b"OggS" + b"b" * 1000})
+    leg.http.objects[desktop_content.GITHUB_LATEST + "RabbitLands-linux.json"] = signed
+    leg.http.objects.update(objects)
+    confirmed, packed = [], []
+    original = asset_packages.write_payload
+
+    def track(stage, files, output):
+        packed.extend(f["path"] for f in files)
+        return original(stage, files, output)
+
+    def confirm(rows):
+        assert not leg.pool_sink.accepted and rows and not confirmed
+        assert all(len(objects[r["url"]]) == r["size"] and sha(objects[r["url"]]) == r["sha256"] for r in rows)
+        confirmed.extend(rows)
+        if state == "conflicting":
+            raise ValueError("conflicting pool digest")
+        if state == "missing":
+            del leg.http.objects[rows[0]["url"]]
+            return False
+        assert state == "present"
+        leg.pool_sink.reused_bytes = sum(row["size"] for row in rows)
+        return True
+
+    monkeypatch.setattr(asset_packages, "write_payload", track)
+    leg.pool_sink.reuse = confirm
+    if state == "conflicting":
+        with pytest.raises(ValueError, match="conflicting pool digest"):
+            leg.run()
+        assert confirmed and not leg.pool_sink.accepted and not leg.out.exists()
+        return
+    record = leg.run()
+    assert leg.calls == ["tools", "graphics", "native", "package", "sink"]
+    now = json.loads((leg.out / "set.json").read_bytes())
+    changed = ci.dry.changed_packages(now, release)
+    assert {p["id"] for p in changed} == set(r2.REQUIRED_PACKAGES) | {asset_packages.package_id(audio)}
+    expected = changed if state == "present" else now["packages"]
+    assert record["reused_packages"] == len(now["packages"]) - len(expected)
+    assert ("unchanged packages reused" in (leg.out / "summary.md").read_text()) == (state == "present")
+    assert {r["name"] for r in leg.pool_sink.accepted} == ci.dry.part_names(expected)
+    assert set(packed) == {f["path"] for p in expected for f in p["files"]}
+    assert packed.count(audio) == (2 if state == "missing" else 1)
+    assert bool(confirmed) == (state != "wrong-key")
+    assert {url for method, url in leg.http.calls if method == "HEAD"} == {
+        part["url"] for p in now["packages"] for part in p["parts"]}
+    assert record["pool"]["bytes"] == record["pool"]["reused_bytes"] + record["pool"]["uploaded_bytes"]
+
+
 def test_build_content_materializes_packages_packs_with_pool_urls_and_uploads_through_the_sink(
         repo, ci_checkout, key, tmp_path, codeload):
     import runner_release

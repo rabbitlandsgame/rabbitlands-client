@@ -567,10 +567,16 @@ in a dry run, `desktop_release_ci.py build-content` performs the full build.
    [content check](#content-check-r2-sources).
 5. **Packing.** It packs the stage with `desktop_content.py --source ci`. That
    applies the same rules as a local pack, keeps the partitioned GitHub pool URLs,
-   and validates the set with the commit's own package limit.
-6. **Upload.** It uploads every part through the digest-verified pool sink. It
-   deletes each local part once GitHub confirms it, then HEADs every pool URL
-   anonymously.
+   and validates the set with the commit's own package limit. The runner hashes
+   all staged files. On a real release, it can skip compression for packages with
+   the same ID and full file inventory in the previous signed release for that
+   platform. Only the current partitioned GitHub pools qualify. It always packs
+   the core PCK and release descriptor. Dry runs still pack every file.
+6. **Upload.** Before uploading, the runner compares the signed size and SHA-256
+   of every skipped part with GitHub's records. A missing part triggers a full
+   repack of the same qualified stage. A conflicting digest stops the job. It
+   sends new parts through the digest-verified pool sink, deletes each local part
+   once GitHub confirms it, then checks every pool URL with an anonymous HEAD.
 7. **The artifact.** It writes `content-<platform>` in the same shape as the `r2`
    check, with `uploaded: true` and an owner summary that compares the content with
    the live release.
@@ -645,8 +651,9 @@ Space is saved by the following:
   failed restore or validation, the full build frees the restored parts before
   reserving space for the source.
 
-Unlike the earlier workflow, the pack writes all local parts while the stage and
-caches still exist. That is about 3.9 GB of deflate-1 parts for a 5.7 GB stage. The
+The runner reserves space for a full pack while the stage and caches still
+exist, including when it expects to reuse packages. A 5.7 GB stage produced
+about 3.9 GB of deflate-1 parts in an earlier run. The
 pack refuses cleanly when free space is short. The job's disk probe records every
 volume; the dry run measures it before a real release. An earlier cold-cache Windows
 rehearsal of the older packaging path peaked at 11.10 GB, which is not a guarantee
