@@ -14,6 +14,7 @@ import subprocess
 import time
 
 import client_runtime_package as native
+import pck_split
 import prepared_content_package as prepared
 import release_native_runtime
 import release_prepared_content
@@ -257,8 +258,25 @@ class FullOptimizationBuild:
         self.receipt["prepared_export"] = receipt
         self.save()
 
-    def retire_intermediate_pck(self, installed):
-        """The first pack's cook readers have exited; reserve a fresh final pack."""
+    def first_export(self):
+        """Pin this build's unmodified editor output before either runtime cook."""
+        if self.platform != "windows" or self.budget_callback is not None:
+            return None
+        pack = self.stage / "app/RabbitLands.pck"
+        binary = self.stage / "app/RabbitLands.exe"
+        require(all(p.is_file() and not p.is_symlink() and p.resolve() == p for p in (pack, binary)),
+                "Missing or linked initial export")
+        try:
+            source = pck_split.read_pack(pack)
+        except pck_split.SplitError as error:
+            raise ValueError(str(error)) from error
+        if (source.format, source.version) != (4, (4, 7, 2)):
+            return None
+        return {"sha256": pck_split.sha256(pack), "bytes": pack.stat().st_size,
+                "executable_sha256": pck_split.sha256(binary)}
+
+    def _intermediate_pck(self, installed):
+        """Both final export paths require the same completed, restored cook."""
         pack = self.stage / "app/RabbitLands.pck"
         catalog = self.project / "prepared-content/index.json"
         cook_receipt = self.receipt.get("prepared", {})
@@ -266,7 +284,8 @@ class FullOptimizationBuild:
                 "intermediate pack is outside this selected stage")
         require(cook_receipt.get("status") == "cooked_pending_final_export"
                 and cook_receipt.get("selected_source_inputs_restored") is True
-                and not (self.project / prepared.RUNTIME_IMPORT_MARKER).exists(),
+                and not (self.project / prepared.RUNTIME_IMPORT_MARKER).exists()
+                and not (self.project / ".prepared-cook-project.json").exists(),
                 "intermediate pack still belongs to an unfinished runtime cook")
         require(installed.get("index_sha256") == native.sha256(catalog)
                 and installed.get("index_sha256") == cook_receipt.get("index_sha256"),
@@ -274,6 +293,21 @@ class FullOptimizationBuild:
         require(pack.is_file() and not pack.is_symlink() and pack.resolve() == pack
                 and "intermediate_export" not in self.receipt,
                 "intermediate pack must be a fresh owned regular file")
+        return pack, catalog
+
+    def compose_prepared_export(self, installed, world, first):
+        """Append only declared native bytes before the normal split and engine proofs."""
+        pack, catalog = self._intermediate_pck(installed)
+        require(first and first == self.first_export(), "The editor export changed during preparation")
+        self.check_budget("before composing final prepared export", first["bytes"] + 64 * 1024**2 +
+                          sum(p.stat().st_size for p in catalog.parent.rglob("*") if p.is_file()))
+        result = prepared.compose_export(self.project, pack, installed, world)
+        self.receipt["intermediate_export"] = {**first, "status": "composed_before_split", "final": result}
+        self.save()
+
+    def retire_intermediate_pck(self, installed):
+        """The first pack's cook readers have exited. Reserve a fresh final pack."""
+        pack, catalog = self._intermediate_pck(installed)
         prepared_bytes = sum(path.stat().st_size for path in catalog.parent.rglob("*") if path.is_file())
         # Ordinary content is unchanged. Add the entire installed native tree,
         # catalog/path overhead and a conservative fixed metadata allowance.

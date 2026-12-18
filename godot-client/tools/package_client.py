@@ -5858,6 +5858,8 @@ def _main(argv=None, storage=None) -> int:
     parser.add_argument("--world-preparation-cache", type=Path,
                         help="persistent per-engine/producer world cache. Local builds also reconstruct and "
                              "verify the last complete catalog before starting another cook")
+    parser.add_argument("--editor-final-export", action="store_true",
+                        help="repeat the editor import and export after installing prepared resources")
     parser.add_argument("--serial-preparation", action="store_true",
                         help="use one Godot process at a time for native checks and cold world preparation")
     parser.add_argument("--software-gpu-index", type=int,
@@ -6042,6 +6044,13 @@ def _main(argv=None, storage=None) -> int:
             storage.check("before export", 1_500_000_000)
         app_dir = stage / "app"
         export_project(godot, project, app_dir, logs, platform)
+        # Only the deterministic split layout has been qualified for adding
+        # native resources directly. Keep the editor path for other builds.
+        first_export = None
+        if (optimization and world_plan and not split_reason and storage is None
+                and options.platform == "windows" and options.world_preparation_cache is not None
+                and not options.prepared_world_catalog and not options.editor_final_export):
+            first_export = optimization.first_export()
         stage_loose_client_files(build_dir, app_dir, options.platform)
         check_rl_head_strip_pack(build_dir, app_dir, logs, options.platform)
         if options.client_runtime:
@@ -6108,14 +6117,15 @@ def _main(argv=None, storage=None) -> int:
             try:
                 prepared_receipt = prepared_content_package.install_generation(
                     options.prepared_catalog.resolve(), project, stage, **({"link_payloads": True} if optimization else {}))
-                # Two-pass pilot: final map/sidecar generation now exists.
-                # Import/export only the newly copied native resources; retain
-                # raw actor/map payloads and all ordinary package checks.
-                (logs / "prepared").mkdir(parents=True, exist_ok=True)
-                import_project(godot, project, logs / "prepared", settled=initial_import)
-                if storage and optimization:
-                    optimization.retire_intermediate_pck(prepared_receipt)
-                export_project(godot, project, app_dir, logs / "prepared", platform)
+                if first_export:
+                    optimization.compose_prepared_export(prepared_receipt, world_receipt, first_export)
+                    log("Verified the original editor export with the installed native resources and world descriptor")
+                else:
+                    (logs / "prepared").mkdir(parents=True, exist_ok=True)
+                    import_project(godot, project, logs / "prepared", settled=initial_import)
+                    if storage and optimization:
+                        optimization.retire_intermediate_pck(prepared_receipt)
+                    export_project(godot, project, app_dir, logs / "prepared", platform)
                 check_actor_pack(build_dir, app_dir)
                 check_world_import_pack(build_dir, app_dir)
                 check_loose_duplicates(build_dir, app_dir, options.platform)

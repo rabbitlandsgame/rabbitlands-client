@@ -513,6 +513,116 @@ def intermediate_ready(build):
     return {"index_sha256": digest}
 
 
+def native_export(context, *, conflict=False, variant="full-retain"):
+    import release_world_preparation as worlds
+    build, _, _ = context
+    build.budget_callback = None
+    pack = build.stage / "app/RabbitLands.pck"
+    (build.stage / "app/RabbitLands.exe").write_bytes(b"template")
+    original = {"project.binary": full.pck_split.Source(data=b"settings"),
+                "src/boot.gdc": full.pck_split.Source(data=b"script")}
+    if conflict:
+        original["Prepared-Content/OLD.res"] = full.pck_split.Source(data=b"foreign")
+    full.pck_split.write_pack(pack, original, fmt=4, version=(4, 7, 2))
+    first = build.first_export()
+    assert first and first["sha256"] == full.pck_split.sha256(pack)
+    root = build.project / "prepared-content"
+    payloads = []
+    for extension, data in (("res", b"material"), ("scn", b"scene")):
+        sha = hashlib.sha256(data).hexdigest()
+        target = root / variant / (sha + "." + extension)
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(data)
+        payloads.append({"path": "res://" + target.relative_to(build.project).as_posix(), "sha256": sha})
+    full.write_json(root / "index.json", {"schema_version": full.prepared.SCHEMA, "policy": full.prepared.POLICY,
+                    "entries": [{"payloads": payloads}, {"payloads": payloads[:1]}]})
+    installed = dict(intermediate_ready(build), entries=2, payloads=2)
+    key = "c" * 64
+    world = {"compatibility": key, "catalog_sha256": "d" * 64}
+    descriptor = build.project / worlds.DESCRIPTOR
+    descriptor.parent.mkdir(parents=True)
+    full.write_json(descriptor, {"schema": worlds.SCHEMA, "policy": worlds.POLICY,
+                    "variants": {key: {"catalog": key + "/catalog.json", "sha256": world["catalog_sha256"]}}})
+    full.write_json(build.project / worlds.BUILD_OWNER, {"project": str(build.project),
+                    "schema": worlds.SCHEMA, "policy": worlds.POLICY, "descriptor_sha256": full.native.sha256(descriptor)})
+    return build, pack, first, installed, world
+
+
+def test_compose_only_verified_generated_entries(context):
+    build, pack, first, installed, world = native_export(context)
+    build.compose_prepared_export(installed, world, first)
+    final = full.pck_split.read_pack(pack)
+    assert final.read("project.binary") == b"settings" and final.read("src/boot.gdc") == b"script"
+    assert final.read("data/maps/prepared-world.json") == (build.project / "data/maps/prepared-world.json").read_bytes()
+    files = [p for p in (build.project / "prepared-content").rglob("*") if p.is_file()]
+    assert len(files) == 3 and len(final.entries) == 6
+    for path in files:
+        assert final.read(path.relative_to(build.project).as_posix()) == path.read_bytes()
+    proof = build.receipt["intermediate_export"]
+    assert proof["sha256"] == first["sha256"] and proof["status"] == "composed_before_split"
+    assert proof["final"]["sha256"] == full.pck_split.sha256(pack)
+    assert proof["final"]["added"] == 4
+    with pytest.raises(ValueError):
+        build.compose_prepared_export(installed, world, first)
+
+
+@pytest.mark.parametrize("fault", ["index", "payload", "foreign", "count", "variant", "descriptor", "owner",
+                                    "pack", "binary", "marker", "overlap", "write", "disk", "uid"])
+def test_compose_fails_closed_without_replacing_first_pack(context, monkeypatch, fault):
+    import release_world_preparation as worlds
+    build, pack, first, installed, world = native_export(
+        context, conflict=fault == "overlap", variant="test-only" if fault == "variant" else "full-retain")
+    root = build.project / "prepared-content"
+    if fault == "index":
+        (root / "index.json").write_bytes(b"{}")
+    elif fault == "payload":
+        next(root.rglob("*.res")).write_bytes(b"Material")
+    elif fault == "foreign":
+        (root / "extra.res").write_bytes(b"stray")
+    elif fault == "count":
+        installed["payloads"] += 1
+    elif fault == "descriptor":
+        world["catalog_sha256"] = "e" * 64
+    elif fault == "owner":
+        (build.project / worlds.BUILD_OWNER).write_bytes(b"{}")
+    elif fault == "pack":
+        full.pck_split.write_pack(pack, {"project.binary": full.pck_split.Source(data=b"other")},
+                                 fmt=4, version=(4, 7, 2))
+    elif fault == "binary":
+        pack.with_suffix(".exe").write_bytes(b"replaced")
+    elif fault == "marker":
+        (build.project / ".prepared-cook-project.json").write_bytes(b"{}")
+    elif fault == "write":
+        def fail(path, *args, **kwargs):
+            path.write_bytes(b"partial")
+            raise full.pck_split.SplitError("disk write failed")
+        monkeypatch.setattr(full.pck_split, "write_pack", fail)
+    elif fault == "disk":
+        from types import SimpleNamespace
+        monkeypatch.setattr(full.shutil, "disk_usage", lambda path: SimpleNamespace(free=1))
+    elif fault == "uid":
+        monkeypatch.setattr(full.pck_split, "uid_paths", lambda p: {"uid://a": worlds.DESCRIPTOR})
+    before = pack.read_bytes()
+    others = set(pack.parent.iterdir())
+    with pytest.raises(ValueError):
+        build.compose_prepared_export(installed, world, first)
+    assert pack.read_bytes() == before and set(pack.parent.iterdir()) == others
+    assert "intermediate_export" not in build.receipt
+
+
+def test_editor_export_fallback_for_unqualified_combinations(context):
+    build, _, _ = context
+    assert build.first_export() is None  # Storage-constrained runner.
+    build.budget_callback = None
+    build.platform = "linux"
+    assert build.first_export() is None
+    build.platform = "windows"
+    (build.stage / "app/RabbitLands.exe").write_bytes(b"exe")
+    for fmt, version in ((4, (4, 8, 0)), (3, (4, 7, 2))):
+        full.pck_split.write_pack(build.stage / "app/RabbitLands.pck", {}, fmt=fmt, version=version)
+        assert build.first_export() is None
+
+
 def test_first_pack_retirement_keeps_proof_and_reserves_entire_final_pack(context):
     build, _, budget = context
     installed = intermediate_ready(build)

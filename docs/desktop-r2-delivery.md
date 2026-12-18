@@ -657,11 +657,19 @@ as a path, and never print, copy or commit it.
      free on the work volume. The optional Python module `psutil` supplies
      the memory reading. Missing capacity information, `--serial-preparation`
      and runner disk budgets all keep the checks serial.
-   - The first import must settle over at least two passes. After installing
-     the prepared resources, the editor scans again. One final scan is enough
-     only when its complete, error-free log and every imported filename, size and
-     modification time match the settled scan in the same build. Otherwise the
-     packager repeats the import until the product list and sizes stabilize.
+   - The first import must settle over at least two passes. Local full
+     Windows builds that cook the world with an explicit cache and split the
+     Godot 4.7.2 pack can reuse this build's first export. The packager
+     checks the executable and pack hashes after cooking and writes a new
+     pack with the declared native resources, index and world descriptor.
+     Every original entry must match. Unexpected files and hash differences
+     stop the build. The normal readbacks, split checks, rendered checks and
+     both startup profiles still run.
+   - Use `--editor-final-export` to repeat the import and export for comparison.
+     The editor also handles other configurations. One final scan is enough
+     only when its complete, error-free log and every imported filename, size
+     and modification time match the settled scan in the same build. Otherwise
+     the packager repeats the import until the product list and sizes stabilize.
    - For repeated local builds, pass the same private
      `--world-preparation-cache <folder>` outside the stage and source tree.
      A successful install records the producer, plan, exported textures and
