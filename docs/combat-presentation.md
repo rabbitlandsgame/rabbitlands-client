@@ -34,9 +34,15 @@ that merely restates the previous command.
 New melee strikes and hit reactions preserve their transition blends. Repeating
 the same clip starts a new clock through a per-actor animation alias, so a fresh
 event neither resumes an old swing nor snaps to its first pose. The shared
-animation resources remain immutable. Unarmed players use the reference left
-and right jabs; equipping a main-hand weapon restores the sword cuts. Equipment
-changes are applied before choosing the strike from the same actor packet.
+animation resources remain immutable. Unarmed players use left and right jabs.
+Equipping a main-hand weapon restores the sword cuts. Equipment changes are
+applied before choosing the strike from the same actor packet.
+
+On a Human rig, the jab follows the original footwork and elbow bend. The
+lower back, chest, and neck share the turn so the eyes stay on the opponent.
+The knuckles line up with the forearm at contact. The fingers curl into
+the palm and the thumb folds over them. Weapon clips draw from the original
+guard so a closed fist never overrides the grip on a handle.
 
 The standard sword clips use one interval of each native combination. Each
 crosses the target at 0.35 seconds and returns to guard in 0.82 or 0.86 seconds.

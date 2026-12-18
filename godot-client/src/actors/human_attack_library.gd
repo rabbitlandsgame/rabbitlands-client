@@ -51,9 +51,11 @@ static func append(result: AnimationLibrary, source: AnimationLibrary,
 		model: Dictionary, skeleton: Skeleton3D) -> void:
 	if result == null or source == null or skeleton == null or not supports(model):
 		return
-	if not source.has_animation(SOURCE_STROKE) or not result.has_animation(GUARD):
+	if not source.has_animation(SOURCE_STROKE) or not source.has_animation(GUARD):
 		return
-	var guard := result.get_animation(GUARD)
+	# Only the unarmed guard in the derived library tucks the thumb over
+	# the fingers. Keep the original hand shape underneath a weapon grip.
+	var guard := source.get_animation(GUARD)
 	var key := "%s:%s:%s" % [source.get_instance_id(), guard.get_instance_id(), str(model.get("bodyTemplate", ""))]
 	if not _cache.has(key):
 		var clips: Dictionary = {}

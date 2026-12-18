@@ -121,6 +121,66 @@ func held_variants(source: AnimationLibrary, result: AnimationLibrary, sex: Stri
 			var selected := (mask & (1 if side == "l" else 2)) != 0
 			expect(int(restored[side]) > 0 if selected else int(restored[side]) == 0, "only the requested hand restores its pre-fist finger motion")
 
+func fist_alignment(clip: Animation, lead: String, male: bool) -> void:
+	const Frames := POLISH.HANDS.FRAMES
+	var ready := Frames.MALE_GUARD if male else Frames.FEMALE_GUARD
+	var punch := Frames.MALE_STRIKE if male else Frames.FEMALE_STRIKE
+	var guard: Dictionary = Frames.pose(ready, punch, 0.0)
+	var strike: Dictionary = Frames.finger_pose(ready, punch, Vector4.ONE, lead) if not lead.is_empty() else {}
+	var tracks := POLISH._pose_channels(clip)
+	for joint: String in guard:
+		var index: int = tracks.get(joint, {}).get(Animation.TYPE_ROTATION_3D, -1)
+		expect(index >= 0, "unarmed pose covers " + joint)
+		if index < 0:
+			continue
+		var contact: Quaternion = strike.get(joint, guard[joint])
+		expect(clip.rotation_track_interpolate(index, 0.0).is_equal_approx(guard[joint]) and
+			clip.rotation_track_interpolate(index, clip.length).is_equal_approx(guard[joint]),
+			"both hands start and finish in guard " + joint)
+		expect(clip.rotation_track_interpolate(index, clip.length * .5).is_equal_approx(contact),
+			"only the leading hand closes at contact " + joint)
+
+func jab_alignment(clip: Animation, left: bool, rig: Skeleton3D) -> void:
+	var side := "l" if left else "r"
+	var head := rig.find_bone("Head")
+	var spine := rig.find_bone("spine_03")
+	var chest := rig.get_bone_global_rest(spine).basis.orthonormalized()
+	var elbow := rig.find_bone("lowerarm_" + side)
+	var hand := rig.find_bone("hand_" + side)
+	var index := rig.find_bone("index_01_" + side)
+	var ring := rig.find_bone("ring_01_" + side)
+	var tracks := POLISH._pose_channels(clip)
+	var rest := rig.get_bone_global_rest(head).basis.orthonormalized()
+	var longest := Vector3.ZERO
+	var bend := PI
+	var last := Vector3.ZERO
+	for step: int in 61:
+		var time := minf(clip.length - .000001, clip.length * step / 60.0)
+		var frame: Array[Transform3D] = POLISH._pose_at(clip, rig, tracks, time).global
+		var look := frame[head].basis.orthonormalized() * rest.inverse()
+		expect(look.z.angle_to(Vector3.BACK) < deg_to_rad(16.0), "jab keeps the opponent in sight")
+		if left:
+			var forward := (frame[spine].basis.orthonormalized() * chest.inverse()).z
+			expect(absf(atan2(forward.x, forward.z)) < deg_to_rad(48.0),
+				"the lead shoulder stays under the jaw through windup")
+		var fist := (frame[index].origin + frame[ring].origin) * .5
+		if step:
+			expect(last.distance_to(fist) < .25, "jab keeps a continuous arc")
+		last = fist
+		if fist.z > longest.z:
+			longest = fist
+			bend = (fist - frame[hand].origin).angle_to(frame[hand].origin - frame[elbow].origin)
+	expect(longest.z > .90 and absf(longest.x) < .075 and absf(longest.y - 1.35) < .025,
+		"both fists reach the same target near the centerline")
+	expect(bend < deg_to_rad(6.0), "knuckles line up with the forearm through impact")
+	var thumb := "thumb_02_" + side
+	var curl: int = tracks[thumb][Animation.TYPE_ROTATION_3D]
+	var relaxed := clip.rotation_track_interpolate(curl, 0.0)
+	var contact := clip.rotation_track_interpolate(curl, clip.length * .5)
+	expect(rotation_delta(relaxed, contact) > deg_to_rad(5.0) and
+		rotation_delta(relaxed, clip.rotation_track_interpolate(curl, clip.length)) < .001,
+		"the thumb folds over the closed fist and comes back to guard")
+
 func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
@@ -162,13 +222,15 @@ func run() -> void:
 			expect(snapshot(old) == original[name], "source remains immutable " + str(name))
 			var travel := name in POLISH.CLIPS
 			var idle := name in POLISH.IDLE_CLIPS
-			if not human or (not travel and not idle):
+			var jab := name in POLISH.JABS
+			var unarmed := jab or name == &"Fighting_Idle"
+			if not human or (not travel and not idle and not unarmed):
 				expect(old == new, "unchanged original action resources remain shared " + str(name))
 				continue
 			if slug == "luminous_female" and travel:
 				expect(arm_digest(new) == FEMALE_V1[name], "female locomotion remains exactly the accepted v1 output")
 			var idle_baseline := POLISH._idle_arms(old,result.get_animation(&"Walk")) if idle else null
-			expect(old != new and new.length == old.length and new.loop_mode == old.loop_mode and new.step == old.step, "standing/travel derivatives preserve original timing " + str(name))
+			expect(old != new and new.length == old.length and new.loop_mode == old.loop_mode and new.step == old.step, "derived clips preserve original timing " + str(name))
 			expect(new.get_track_count() == old.get_track_count(), "no track added or removed " + str(name))
 			expect(new.get_marker_names() == old.get_marker_names(), "original event marker names persist")
 			for marker: StringName in old.get_marker_names():
@@ -189,6 +251,12 @@ func run() -> void:
 					and old.track_get_type(track) == Animation.TYPE_ROTATION_3D
 					and bone in ["spine_01", "spine_02", "neck_01"])
 				var permitted_rotation := arm_rotation or run_fingers or male_run_detail
+				if unarmed:
+					var side := "l" if name == POLISH.JABS[0] else "r"
+					var finger := bone.get_slice("_", 0) in ["thumb", "index", "middle", "ring", "pinky"]
+					var strike := jab and bone in ["neck_01", "Head", "upperarm_" + side, "hand_" + side]
+					var back := name == POLISH.JABS[0] and bone in ["spine_01", "spine_02", "spine_03"]
+					permitted_rotation = old.track_get_type(track) == Animation.TYPE_ROTATION_3D and (finger or strike or back)
 				expect(new.track_get_path(track) == old.track_get_path(track) and new.track_get_type(track) == old.track_get_type(track), "track identity preserved")
 				expect(new.track_get_key_count(track) == old.track_get_key_count(track), "source cadence preserved")
 				var changed := false
@@ -223,8 +291,14 @@ func run() -> void:
 					worst_loop = maxf(worst_loop, rotation_delta(first, last))
 					source_worst_loop = maxf(source_worst_loop, rotation_delta(old.rotation_track_interpolate(track,0.0),old.rotation_track_interpolate(track,old.length)))
 				expect(new.track_get_interpolation_type(track) == old.track_get_interpolation_type(track), "interpolation unchanged")
-			expect(modified > 0 and worst_loop < (source_worst_loop*0.15+0.0001 if idle else 0.0001), "arm polish is visible and retains cyclic continuity " + str(name))
-			expect(largest_arm_step < deg_to_rad(25), "no abrupt arm/wrist key jump " + str(name))
+			if unarmed:
+				var lead := ("l" if name == POLISH.JABS[0] else "r") if jab else ""
+				fist_alignment(new, lead, slug == "luminous_male")
+			if jab:
+				jab_alignment(new, name == POLISH.JABS[0], actor.get_skeleton())
+			else:
+				expect(modified > 0 and worst_loop < (source_worst_loop*0.15+0.0001 if idle else 0.0001), "arm polish is visible and retains cyclic continuity " + str(name))
+				expect(largest_arm_step < deg_to_rad(25), "no abrupt arm/wrist key jump " + str(name))
 			if idle and slug == "luminous_male":
 				idle_shoulder_placement(idle_baseline,new,actor.get_skeleton())
 			if slug == "luminous_male" and travel:
@@ -312,5 +386,15 @@ func run() -> void:
 	var destination := OS.get_environment("RL_HUMAN_LOCOMOTION_METRICS")
 	if not destination.is_empty():
 		FileAccess.open(destination, FileAccess.WRITE).store_string(JSON.stringify({"checks": checks, "failures": failures, "metrics": metrics, "action_audit": action_audit}, "  "))
+	previous_source = null
+	previous_result = null
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	await process_frame
 	print("Human locomotion polish: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

@@ -1,6 +1,6 @@
 class_name HumanLocomotionPolish
 extends RefCounted
-## Human-only, immutable derivatives of the imported stance/travel clips. The source
+## Human-only, immutable derivatives of the imported stance, travel and jab clips. The source
 ## library, body/skin/rest pose, root and lower-body channels stay exact. The
 ## accepted travel arms stay exact; finger poses and standing arms are separate.
 ## Runtime playback uses ordinary cached Animation resources at every quality.
@@ -8,6 +8,7 @@ extends RefCounted
 const SOURCE_META := &"human_locomotion_source"
 const RESULT_META := &"human_locomotion_result"
 const CACHE_LIMIT := 8
+const JABS: Array[StringName] = [&"Fighting_Left_Jab", &"Fighting_Right_Jab"]
 const CLIPS: Array[StringName] = [&"Walk", &"Run_Female"]
 const IDLE_CLIPS: Array[StringName] = [&"Idle_Subtle", &"Idle_A"]
 const HELD_RUN_CLIPS: Array[StringName] = [&"Human_Run_Hold_L", &"Human_Run_Hold_R", &"Human_Run_Hold_Both"]
@@ -52,7 +53,7 @@ static func derive(source: AnimationLibrary, profile := "female", skeleton: Skel
 	# baked arm placement, never a mutation of that shared source clip.
 	if profile != "male" or skeleton == null:
 		profile = "female"
-	var key := "%s:%s" % [source.get_instance_id(), profile]
+	var key := "%s:%s:%s" % [source.get_instance_id(), profile, skeleton != null]
 	if _libraries.has(key):
 		return _libraries[key].result as AnimationLibrary
 	var result := AnimationLibrary.new()
@@ -61,9 +62,16 @@ static func derive(source: AnimationLibrary, profile := "female", skeleton: Skel
 	var held_run: Animation
 	for name: StringName in source.get_animation_list():
 		var animation := source.get_animation(name)
-		# Sharing these resources is intentional: attacks, casts, RESET and all
+		# Sharing these resources is intentional. Casts, RESET and all
 		# remaining actions retain their exact original keys and hit timings.
 		var clip := _travel(animation, name == &"Run_Female", neutral) if name in CLIPS else animation
+		if skeleton != null and name in JABS:
+			clip = _jab(animation, skeleton, name == JABS[0])
+			if clip != animation:
+				HANDS.unarmed(clip, profile, "l" if name == JABS[0] else "r")
+		elif name == &"Fighting_Idle":
+			clip = _copy_animation(animation)
+			HANDS.unarmed(clip, profile, "")
 		if name in CLIPS and profile == "male":
 			_male_placement(clip, skeleton, name == &"Run_Female")
 			if name == &"Run_Female" and source.has_animation(&"Fighting_Idle"):
@@ -129,11 +137,7 @@ static func _idle_arms(source: Animation, walk: Animation, profile := "female", 
 		# A small shoulder extension lets the whole relaxed arm hang farther
 		# back in side view. Keep the accepted elbow bend, wrist and fingers;
 		# equipped grips still aim afterwards through WeaponCarryPose.
-		var channels := {}
-		for track: int in result.get_track_count():
-			var bone := str(result.track_get_path(track).get_concatenated_subnames()).get_slice(":",0)
-			if not channels.has(bone): channels[bone] = {}
-			channels[bone][result.track_get_type(track)] = track
+		var channels := _pose_channels(result)
 		for name: String in ["upperarm_l", "upperarm_r"]:
 			var bone := skeleton.find_bone(name)
 			if bone < 0 or not channels.get(name,{}).has(Animation.TYPE_ROTATION_3D): continue
@@ -161,15 +165,100 @@ static func _target_skeleton(player: AnimationPlayer, library: AnimationLibrary)
 			return skeleton
 	return null
 
-## Evaluate the existing v1 arm pose in canonical rig space, then bake a
-## male-specific elbow/forearm plane. This runs once per shared clip variant;
-## no Skeleton3D pose is written and no per-frame modifier is installed.
-static func _male_placement(animation: Animation, skeleton: Skeleton3D, running: bool) -> void:
+static func _pose_channels(animation: Animation) -> Dictionary:
 	var channels := {}
 	for track: int in animation.get_track_count():
 		var bone := str(animation.track_get_path(track).get_concatenated_subnames()).get_slice(":", 0)
 		if not channels.has(bone): channels[bone] = {}
 		channels[bone][animation.track_get_type(track)] = track
+	return channels
+
+## Keep the eyes on the opponent during the windup. The imported left jab
+## pitches the face down into the raised shoulder and bends the wrist back.
+## Bake the adjustment once, in the same rig space as the held-arm clips.
+static func _jab(source: Animation, skeleton: Skeleton3D, left: bool) -> Animation:
+	var side := "l" if left else "r"
+	var names := ["neck_01", "Head", "upperarm_"+side, "hand_"+side]
+	if left:
+		names.append_array(["spine_01", "spine_02", "spine_03"])
+	var tracks := _pose_channels(source)
+	for name: String in names:
+		if skeleton.find_bone(name) < 0 or not tracks.get(name, {}).has(Animation.TYPE_ROTATION_3D):
+			return source
+	var index := skeleton.find_bone("index_01_"+side)
+	var ring := skeleton.find_bone("ring_01_"+side)
+	if index < 0 or ring < 0:
+		return source
+	var neck := skeleton.find_bone(names[0])
+	var head := skeleton.find_bone(names[1])
+	var arm := skeleton.find_bone(names[2])
+	var hand := skeleton.find_bone(names[3])
+	var elbow := skeleton.get_bone_parent(hand)
+	var rest := skeleton.get_bone_global_rest(head).basis.orthonormalized()
+	var lower := skeleton.find_bone("spine_01")
+	var middle := skeleton.find_bone("spine_02")
+	var chest := skeleton.find_bone("spine_03")
+	var neutral := skeleton.get_bone_global_rest(chest).basis.orthonormalized() if left else Basis.IDENTITY
+	var clip := _copy_animation(source)
+	var frames := {}
+	for name: String in names:
+		var bone := skeleton.find_bone(name)
+		var track: int = tracks[name][Animation.TYPE_ROTATION_3D]
+		for key: int in source.track_get_key_count(track):
+			var time := source.track_get_key_time(track, key)
+			if not frames.has(time):
+				var pose := _pose_at(source, skeleton, tracks, minf(time, source.length - 0.000001))
+				var world: Array[Transform3D] = pose.global
+				var facing := (world[head].basis.orthonormalized() * rest.inverse()).get_rotation_quaternion()
+				# Leave a small chin tuck and part of the original turn.
+				var aim := Quaternion(Vector3.RIGHT, deg_to_rad(2.8)) * facing.inverse().slerp(Quaternion.IDENTITY, .17)
+				# A long left windup turns the chest nearly side-on. Keep
+				# the lead shoulder under the chin and distribute the
+				# reduction over the back, above the planted pelvis.
+				var unwind := 0.0
+				if left:
+					var forward := (world[chest].basis.orthonormalized() * neutral.inverse()).z
+					var excess := maxf(0.0, atan2(forward.x, forward.z) - deg_to_rad(36.0))
+					unwind = -.92 * excess * smoothstep(0.0, .23, excess)
+					aim = Quaternion(Vector3.UP, -unwind) * aim
+				var upper := Basis(Quaternion.IDENTITY.slerp(aim, .60))
+				var a := world[arm].origin
+				var b := world[elbow].origin
+				var c := world[hand].origin
+				var fist := (world[index].origin + world[ring].origin) * .5 - c
+				var contact := smoothstep(.26, .73 if left else .86, c.z)
+				# Align the knuckles with the forearm, then guide the whole
+				# swing while preserving elbow flexion.
+				var wrist := Quaternion(fist.normalized(), (c - b).normalized())
+				var brace := Basis(Quaternion.IDENTITY.slerp(wrist, contact * .94))
+				var swing := c + brace * fist - a
+				var target := Vector3((.048 if left else -.048) - a.x, 1.35 - a.y, 0.0)
+				target.z = sqrt(maxf(.02, swing.length_squared() - target.length_squared()))
+				var line := Quaternion(swing.normalized(), target.normalized())
+				var lead := Basis(Quaternion.IDENTITY.slerp(line, contact))
+				frames[time] = {
+					neck: upper,
+					head: upper.inverse() * Basis(aim),
+					arm: lead,
+					hand: brace,
+				}
+				if left:
+					frames[time][lower] = Basis(Vector3.UP, .24 * unwind)
+					frames[time][middle] = Basis(Vector3.UP, .38 * unwind)
+					frames[time][chest] = Basis(Vector3.UP, .38 * unwind)
+				for joint: int in frames[time]:
+					var parent := world[skeleton.get_bone_parent(joint)].basis.orthonormalized()
+					var change: Basis = frames[time][joint]
+					var applied := parent.inverse() * change * world[joint].basis
+					frames[time][joint] = applied.orthonormalized().get_rotation_quaternion()
+			clip.track_set_key_value(track, key, frames[time][bone])
+	return clip
+
+## Evaluate the existing v1 arm pose in canonical rig space, then bake a
+## male-specific elbow/forearm plane. This runs once per shared clip variant;
+## no Skeleton3D pose is written and no per-frame modifier is installed.
+static func _male_placement(animation: Animation, skeleton: Skeleton3D, running: bool) -> void:
+	var channels := _pose_channels(animation)
 	if running:
 		_male_running_torso(animation, skeleton, channels)
 	var frames := {}
