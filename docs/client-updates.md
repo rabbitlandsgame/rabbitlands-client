@@ -380,9 +380,10 @@ file still receives its signed SHA-256 check,
 staged files are hashed again before anything live changes, and untouched files
 are checked at the commit point as described above. The plan is never loaded
 from disk or reused by a later updater run, and a plan made before an
-interrupted update was recovered is discarded. Single-part packages are promoted
-directly from their verified download instead of making another complete archive
-copy.
+interrupted update was recovered is discarded. When a new download is a single
+part with the same signed size and SHA-256 as its ZIP, the updater can verify
+both at once. Existing parts still go through assembly. Installation checks the
+archive again before extracting any files.
 
 When explicitly run or accepted from the game, the updater finds the release as
 described under [release discovery](#release-discovery-and-freshness): the signed R2

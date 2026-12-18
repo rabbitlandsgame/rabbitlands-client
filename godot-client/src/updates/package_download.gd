@@ -111,9 +111,11 @@ static func _drain(jobs: DownloadQueue, cache: String, fetch: Callable, worker: 
 static func _prepare_one(jobs: DownloadQueue, package: Dictionary, cache: String, fetch: Callable, worker: Callable) -> String:
 	if jobs.stopped():
 		return CANCELLED_ERROR
-	if await _cached(Packages.package_path(cache, package), package, worker):
+	var archive := Packages.package_path(cache, package)
+	if await _cached(archive, package, worker):
 		jobs.completed += int(package.size)
 		return ""
+	var whole := false
 	for part: Dictionary in package.parts:
 		if jobs.stopped():
 			return CANCELLED_ERROR
@@ -125,7 +127,12 @@ static func _prepare_one(jobs: DownloadQueue, package: Dictionary, cache: String
 		if not await _cached(path, part, worker):
 			if jobs.stopped():
 				return CANCELLED_ERROR
-			var error := await download_part(part, path, fetch, worker, jobs.stopped, jobs.waits,
+			# A single part can also be the complete signed archive. Check
+			# both identities before committing the download directly to its
+			# ZIP name. Existing partials stay on the recovery path.
+			whole = Packages.is_whole_part(package) and not FileAccess.file_exists(path) \
+				and not FileAccess.file_exists(path + ".tmp")
+			var error := await download_part(part, archive if whole else path, fetch, worker, jobs.stopped, jobs.waits,
 				func(seconds: float) -> void:
 					Release.report_progress(jobs.progress, "Downloading changed packages", jobs.completed, jobs.total, "%s (retrying in %d s)" % [package.id, ceili(seconds)]))
 			if error != "":
@@ -133,6 +140,8 @@ static func _prepare_one(jobs: DownloadQueue, package: Dictionary, cache: String
 		jobs.completed += int(part.size)
 	if jobs.stopped():
 		return CANCELLED_ERROR
+	if whole:
+		return ""
 	return await worker.call(func() -> String: return Packages.assemble(cache, package))
 
 static func _cached(path: String, row: Dictionary, worker: Callable) -> bool:

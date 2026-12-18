@@ -266,22 +266,47 @@ func check_cold_and_resumed_cache(release: Dictionary) -> void:
 	var error: String = await Download.prepare(_root, release, _transport.fetch, worker)
 	expect(error == "", "could not fill the empty package cache: " + error)
 	expect(delta(before, requests()) == {"client/1": 1, "world/1": 1, "world/2": 1, "world/3": 1}, "wrong parts fetched")
-	# Inspect once, verify four downloads and assemble two packages.
-	expect(counts.workers == 7, "an absent file consumed a worker, or verification was skipped")
+	# Inspect once, verify all four parts and assemble only the three-part world.
+	expect(counts.workers == 6, "unexpected download verification or assembly count")
 	before = requests()
 	counts.workers = 0
 	error = await Download.prepare(_root, release, _transport.fetch, worker)
 	expect(error == "" and counts.workers == 3 and requests() == before, "cached packages were not both verified and reused")
-	var path := Packages.package_path(Release.cache_for(_root), release.packages[0])
+	var client: Dictionary = release.packages[0]
+	var path := Packages.package_path(Release.cache_for(_root), client)
+	# A previous client could stop between verifying a part and assembling it.
+	var part := Release.cache_for(_root).path_join("packages/" + client.sha256 + ".part")
+	expect(DirAccess.rename_absolute(path, part) == OK, "could not stage a verified part")
+	var resumed: Array = await prepare(release)
+	expect(resumed[0] == "" and requests() == before and not FileAccess.file_exists(part), "a verified part was not resumed")
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if bytes.is_empty():
 		expect(false, "the client package was not cached")
 		return
 	bytes[0] ^= 1
 	write_bytes(path, bytes)
+	error = await _transport.worker(func() -> String: return Packages.install(_root, release, _identity, Callable(), resumed[1].get("checked")))
+	expect(error == "A package is missing or damaged. Run the updater again." and read("app/RabbitLands.pck") == "old pck",
+		"the installer did not recheck a changed archive")
 	var result: Array = await prepare(release)
 	expect(result[0] == "" and delta(before, requests()) == {"client/1": 1}, "a same-size damaged package did not get repaired")
 	expect(await installed_release(release, result[1]), "the repaired release installed the wrong files")
+
+func check_inconsistent_package() -> void:
+	old_install()
+	faults({})
+	var changed := _release.duplicate(true)
+	changed.packages[0].sha256 = "0".repeat(64)
+	var verified := Release.verify_manifest(envelope(changed), _identity)
+	if verified.has("error"):
+		expect(false, "fixture for the separate package digest was refused before downloading")
+		return
+	var before := requests()
+	var result: Array = await prepare(verified)
+	expect(result[0] == "The complete package failed verification." and delta(before, requests()) == {"client/1": 1},
+		"the updater accepted a whole package with a different signed hash")
+	expect(not FileAccess.file_exists(Packages.package_path(Release.cache_for(_root), verified.packages[0])),
+		"the mismatched archive was cached")
 
 func check_retried_download(release: Dictionary) -> void:
 	# Each part meets a different fault and is retried from an empty file.
@@ -372,6 +397,7 @@ func run() -> void:
 		check_shared_cache_names(release)
 		await check_parallel_downloads(release)
 		await check_cold_and_resumed_cache(release)
+		await check_inconsistent_package()
 		await check_retried_download(release)
 		await check_missing_then_resume(release)
 		await check_exhausted(release)
