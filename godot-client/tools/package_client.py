@@ -1003,7 +1003,12 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
               and is_shipped_map_file(PurePosixPath(path).relative_to("eloria-assets/maps"))]
     for path in texts:
         text = (build_dir / path).read_text(encoding="utf-8-sig", errors="replace")
-        if path != reader_path or not raw_reader_known:
+        # All three patterns require a resource URI. Most map JSON has
+        # thousands of quoted strings but no URI. Still read every file
+        # and preserve case-insensitive matching of explicit resources.
+        if "://" not in text:
+            continue
+        if "res://assets/world/" in text and (path != reader_path or not raw_reader_known):
             for match in SOURCE_LITERAL.finditer(text):
                 literal = match.group(2)
                 if literal.startswith("res://assets/world/") and (literal.endswith("/") or "%" in literal or "{" in literal):
@@ -1017,7 +1022,8 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
                     prefix = "godot-client/" + re.split(r"[%{]", literal[6:], maxsplit=1)[0]
                     imported.update(model for model in models if model.startswith(prefix))
                     independent.update(image for image in images if image.startswith(prefix))
-        for target in WORLD_RESOURCE_LITERAL.findall(text):
+        resources = WORLD_RESOURCE_LITERAL.findall(text)
+        for target in resources:
             target = "godot-client/" + target
             if target in images:
                 independent.add(target)
@@ -1028,7 +1034,7 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
             if re.search(r"\b(?:load|preload)\s*\(\s*[A-Za-z_]", text):
                 # A constant/variable resource path is still an explicit user.
                 # Conservatively keep every world-model literal in that script.
-                imported.update("godot-client/" + target for target in WORLD_RESOURCE_LITERAL.findall(text)
+                imported.update("godot-client/" + target for target in resources
                                 if target.lower().endswith(GLTF_SUFFIXES))
     if not raw_reader_known:
         # Packaging another revision must not assume the current raw-world
