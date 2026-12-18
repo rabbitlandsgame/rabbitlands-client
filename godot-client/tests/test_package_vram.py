@@ -59,6 +59,52 @@ class Check(unittest.TestCase):
     def test_committed_fixture_passes(self):
         packager.check_vram_textures(self.stage)
 
+    def test_repeated_references_resolve_once_per_check_and_sources_are_rechecked(self):
+        manifest, _ = self.canonicalize_sources()
+        source = (self.stage / MAP / next(iter(manifest["externalResources"]))).resolve()
+        original = Path.resolve
+        visits = []
+
+        def counted(path, *args, **kwargs):
+            if path == source:
+                visits.append(path)
+            return original(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "resolve", counted):
+            packager.check_vram_textures(self.stage)
+            self.assertEqual(visits, [source])
+            source.write_bytes(b"changed")
+            with self.assertRaisesRegex(packager.PackageError, "source sha256 differs"):
+                packager.check_vram_textures(self.stage)
+            self.assertEqual(visits, [source, source])
+
+    def test_image_resolution_follows_directory_and_leaf_links_before_containment(self):
+        manifest = json.loads((self.stage / MAP / "world.json").read_text(encoding="utf-8"))
+        uri = next(iter(manifest["externalResources"]))
+        source = self.stage / MAP / uri
+        outside = self.stage / "outside"
+        outside.mkdir()
+        copy = outside / source.name
+        shutil.copyfile(source, copy)
+        try:
+            (self.stage / MAP / "linked").symlink_to(outside, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"cannot create symbolic links on this machine: {error}")
+        root = self.stage / "eloria-assets"
+        resolve = packager._image_path_resolver()
+        for path in ("linked/" + source.name, "linked/../" + source.name):
+            location = self.stage / MAP / path
+            self.assertEqual(resolve(location), location.resolve())
+            if not location.resolve().is_relative_to(root.resolve()):
+                with self.assertRaisesRegex(packager.PackageError, "outside eloria-assets"):
+                    packager.external_image_policy_directories(self.stage / MAP, {path: "unused"}, None,
+                                                              root, resolve=resolve)
+        packager.check_vram_textures(self.stage)
+        source.unlink()
+        source.symlink_to(copy)
+        with self.assertRaisesRegex(packager.PackageError, "outside eloria-assets"):
+            packager.check_vram_textures(self.stage)
+
     def test_a_changed_sidecar_fails(self):
         entry = next(iter(self.index["images"].values()))
         path = self.vram / entry["file"]

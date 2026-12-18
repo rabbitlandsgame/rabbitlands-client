@@ -165,6 +165,7 @@ import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+from functools import lru_cache
 import hashlib
 import io
 import json
@@ -4514,7 +4515,26 @@ def check_actor_vram_coverage(build_dir: Path, app_dir: Path, dirs: tuple[str, .
 TEXTURE_POLICY_DIRECTORY_KEY = "rl_texture_policy_directory"
 
 
-def external_image_policy_directories(base: Path, resources: dict, policies, asset_root: Path) -> dict[str, set[Path]]:
+def _image_path_resolver():
+    """Share canonical paths within a single check of a completed stage.
+
+    Many chunk directories refer to the same images via different ../ paths.
+    Resolve the parent first, then follow any link at the leaf. Never collapse
+    '..' lexically. Use the original spelling as the key even on Windows.
+    """
+    @lru_cache(maxsize=8192)
+    def canonical(text: str) -> Path:
+        return Path(text).resolve()
+
+    def resolve(path: Path) -> Path:
+        parent = canonical(str(path.parent))
+        return canonical(str(parent / path.name))
+
+    return resolve
+
+
+def external_image_policy_directories(base: Path, resources: dict, policies, asset_root: Path, *,
+                                      resolve=Path.resolve) -> dict[str, set[Path]]:
     """Original sidecar directories, independent of a canonical image's URI.
 
     An unannotated image keeps the legacy directory beside its source pixels.
@@ -4527,13 +4547,13 @@ def external_image_policy_directories(base: Path, resources: dict, policies, ass
     unknown = set(policies) - set(resources)
     if unknown:
         raise PackageError("externalImagePolicies names an undeclared image: " + str(sorted(unknown)[0]))
-    root = asset_root.resolve()
+    root = resolve(asset_root)
 
     def path_for(uri: str) -> Path:
         if (not isinstance(uri, str) or not uri or "\\" in uri or ":" in uri or "%" in uri
                 or PurePosixPath(uri).is_absolute()):
             raise PackageError(f"unsafe external image policy path: {uri!r}")
-        path = (base / uri).resolve()
+        path = resolve(base / uri)
         if not path.is_relative_to(root):
             raise PackageError(f"external image policy path resolves outside eloria-assets: {uri}")
         return path
@@ -4552,9 +4572,9 @@ def external_image_policy_directories(base: Path, resources: dict, policies, ass
 
 
 def _check_image_policy_descriptors(document: dict, base: Path, policies: dict[str, set[Path]],
-                                    asset_root: Path, label: str, problems: list[str]) -> None:
+                                    asset_root: Path, label: str, problems: list[str], *, resolve=Path.resolve) -> None:
     """An image's actual runtime policy must be one its manifest/index declares."""
-    root = asset_root.resolve()
+    root = resolve(asset_root)
     for image in document.get("images", []):
         if not isinstance(image, dict):
             continue
@@ -4575,7 +4595,7 @@ def _check_image_policy_descriptors(document: dict, base: Path, policies: dict[s
                        or PurePosixPath(policy).is_absolute()):
             problems.append(f"{label}: image {uri} has unsafe {TEXTURE_POLICY_DIRECTORY_KEY}")
             continue
-        directory = (base / policy).resolve() if tagged else (base / uri).resolve().parent
+        directory = resolve(base / policy) if tagged else resolve(base / uri).parent
         if not directory.is_relative_to(root) or directory not in policies[uri]:
             problems.append(f"{label}: image {uri} policy directory disagrees with declared image policies")
 
@@ -4588,18 +4608,19 @@ def check_vram_textures(stage: Path) -> None:
     problems: list[str] = []
     indexes: dict[Path, dict] = {}
     digests: dict[Path, str] = {}
+    resolve = _image_path_resolver()
     asset_root = (stage / "eloria-assets").resolve()
     checked = 0
 
     def check_sources(base: Path, resources: dict, policies, label: str, *, sidecars: bool = True):
         nonlocal checked
         try:
-            directories = external_image_policy_directories(base, resources, policies, asset_root)
+            directories = external_image_policy_directories(base, resources, policies, asset_root, resolve=resolve)
         except PackageError as error:
             problems.append(f"{label}: {error}")
             return {}
         for uri, sha in resources.items():
-            image = (base / uri).resolve()
+            image = resolve(base / uri)
             if not image.is_file():
                 problems.append(f"{label}: external image {uri} is not in the package")
                 continue
@@ -4638,7 +4659,8 @@ def check_vram_textures(stage: Path) -> None:
         glb = manifest_path.parent / str(manifest.get("asset", {}).get("glb", "world.glb"))
         label = manifest_path.relative_to(stage).as_posix()
         policies = check_sources(glb.parent, resources, manifest.get("externalImagePolicies"), label)
-        _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems)
+        _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems,
+                                        resolve=resolve)
         # Road-only style uses retain their original source fallback. Validate
         # the source/policy metadata without creating a new sidecar requirement.
         road = manifest.get("roadGround")
@@ -4653,7 +4675,7 @@ def check_vram_textures(stage: Path) -> None:
                                               path.relative_to(stage).as_posix(), sidecars=False)
                 for style in metadata.get("styles", []):
                     _check_image_policy_descriptors(style.get("material_document", {}), path.parent, road_policies,
-                                                    asset_root, label + " roadGround", problems)
+                                                    asset_root, label + " roadGround", problems, resolve=resolve)
             except (RoadGroundDependencyError, OSError, ValueError, KeyError, TypeError) as error:
                 problems.append(f"{label} roadGround: {error}")
     # A shared prototype can be the only consumer of an image. Its source and
@@ -4672,7 +4694,8 @@ def check_vram_textures(stage: Path) -> None:
                 continue
             label = glb.relative_to(stage).as_posix()
             policies = check_sources(glb.parent, resources, entry.get("imagePolicies"), label)
-            _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems)
+            _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems,
+                                            resolve=resolve)
     sidecars = 0
     for directory, index in indexes.items():
         for sha, entry in index.get("images", {}).items():
