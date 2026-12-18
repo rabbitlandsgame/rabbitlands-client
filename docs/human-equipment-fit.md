@@ -111,6 +111,22 @@ zero. The two cannons (168 and 185) have no exposed projectile or bow arms.
 Keep the five stock frames, trigger lever positions and launch points
 together when refitting a model.
 
+## First steps and landings
+
+`HumanFootContact` runs on the two Human skeletons after animation mixing
+and before the cape. It uses the actor's local floor, which moves with
+terrain tilt and body proportions. The imported root, hips, toe tracks,
+stride timing and footfall events stay in the animation. A bent knee can
+lift the ankle by up to 35 mm while keeping both bone lengths. The ankle
+then rolls around the heel, ball and toe. Keep the support distances in
+meters relative to the shared rest pose when changing the boot shapes.
+
+When a step interrupts a strike or hit that is still blending in, the
+player saves its current joint transforms in one actor-local pose. The
+next stride blends from there. A settled strike keeps playing through
+its blend. The foot modifier supports the last landing, releases the leg
+during the following 60 ms and stays off at rest and in the saddle.
+
 ## Fitting the cape
 
 The native cape and motion clips provide the reference cut, material, attachment
@@ -285,7 +301,8 @@ client root. This checks both binds, waist seams, calf continuity, hood and
 visor clearance, legguard connections, all 128 fitted tops, the wrists,
 weapon handles, all five bows and three crossbow release shapes. Run
 `test_human_wardrobe.gd`, `test_human_face_cues.gd`,
-`test_human_equipment_motion.gd` and `integration/creation_class_equipment_fit.gd`
+`test_human_foot_contact.gd`, `test_human_equipment_motion.gd` and
+`integration/creation_class_equipment_fit.gd`
 with Godot using the client project and the scripts in `res://tests/`.
 Check torso coverage changes with `integration/armour_body_cover.gd`,
 `integration/torso_body_cover.gd`, `integration/neckline_skin.gd` and

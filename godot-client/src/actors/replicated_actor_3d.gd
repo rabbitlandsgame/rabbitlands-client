@@ -349,6 +349,7 @@ var _facing_offset_from := 0.0
 var _facing_offset_to := 0.0
 var _facing_offset_elapsed := 0.0
 var _cape_cloth: SkeletonModifier3D = null
+var _foot_contact: SkeletonModifier3D = null
 var _weapon_carry: SkeletonModifier3D = null
 var _attachment_bones: Dictionary = {}
 var _model_config: Dictionary = {}
@@ -817,6 +818,13 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 				errors.append("Skeleton3D missing")
 		else:
 			_native_skeleton = skeleton
+			if HUMAN_LOCOMOTION.supports(_model_config) and skeleton.find_bone("ball_l") >= 0 \
+					and skeleton.find_bone("ball_r") >= 0:
+				_foot_contact = (load("res://src/actors/human_foot_contact.gd") as Script).new()
+				_foot_contact.name = "HumanFootContact"
+				_foot_contact.active = false
+				skeleton.add_child(_foot_contact)
+				_foot_contact.call("setup", self)
 			if model_config.has("culture"):
 				_weapon_carry = (load("res://src/actors/weapon_carry_pose.gd") as Script).new()
 				_weapon_carry.name = "WeaponCarryPose"
@@ -5073,6 +5081,8 @@ func _set_mount_state_legacy(state: Dictionary, models: Dictionary) -> void:
 		was_mounted = false
 	mount_state = state.duplicate(true)
 	if riding and not was_mounted:
+		if _foot_contact != null:
+			_foot_contact.active = false
 		# Seat fitting records the neutral imported root, without terrain lean.
 		_clear_native_surface_tilt()
 		# A previously stepped player must leave the gate before mounted sampling
@@ -5985,10 +5995,14 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 			# fast first step, an interrupted sword cut would accelerate up
 			# to 3.5x. Replaying the same name preserves its current position
 			# and gives just the outgoing clip a compensating playback rate.
-			if not restart and outgoing_speed > 0.0 and animation_player.speed_scale > outgoing_speed \
-					and outgoing_action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary"]:
-				animation_player.play(animation_player.assigned_animation, 0.0,
-					outgoing_speed / animation_player.speed_scale)
+			var cut := outgoing_action in [
+				&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary"]
+			if not restart and outgoing_speed > 0.0 and (cut or outgoing_action == &"pain"):
+				if animation_player.current_animation_position < action_crossfade_seconds * outgoing_speed:
+					HUMAN_LOCOMOTION.hold_interrupted_pose(animation_player, _native_skeleton)
+				elif cut and animation_player.speed_scale > outgoing_speed:
+					animation_player.play(animation_player.assigned_animation, 0.0,
+						outgoing_speed / animation_player.speed_scale)
 	elif action in [&"ranged_attack", &"ranged_hold"] and outgoing_action not in [&"ranged_draw", &"ranged_hold", &"ranged_attack"] \
 			and HUMAN_LOCOMOTION.supports(_model_config) and (_hand_prop_uses_ranged_animation() or _holds_bolt_weapon()):
 		# A late packet can skip the draw. Give both hands time to get
@@ -6041,6 +6055,8 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		animation_player.play(clip, blend)
 	action_crossfade_seconds = blend / maxf(
 		absf(animation_player.speed_scale), 0.01) if had_pose and not same_loop else 0.0
+	if _foot_contact != null and not same_loop:
+		_foot_contact.call("set_gait", action, action_crossfade_seconds)
 	if _cape_cloth_worn and _cape_cloth != null:
 		_cape_cloth.call("set_cape_action", action, action_crossfade_seconds)
 	_retarget_facing(action)

@@ -26,6 +26,44 @@ static func clear() -> void:
 	_libraries.clear()
 	ATTACKS.clear()
 
+## A step can interrupt a strike or hit while the previous run is still
+## blended into it. Changing speed or replaying the outgoing clip then
+## discards most of the visible stride. Hold this actor's mixed pose for
+## the ordinary step blend. Use local transforms before the grip, foot and
+## cape modifiers so each correction runs once on the new mixed pose.
+static func hold_interrupted_pose(player: AnimationPlayer, rig: Skeleton3D) -> void:
+	var source := player.get_animation(player.assigned_animation)
+	var pose := Animation.new()
+	for index: int in source.get_track_count():
+		var path := source.track_get_path(index)
+		if path.get_subname_count() != 1 or not source.track_is_enabled(index):
+			continue
+		var joint := rig.find_bone(path.get_subname(0))
+		if joint < 0:
+			continue
+		var kind := source.track_get_type(index)
+		var value: Variant
+		match kind:
+			Animation.TYPE_ROTATION_3D:
+				value = rig.get_bone_pose_rotation(joint)
+			Animation.TYPE_POSITION_3D:
+				value = rig.get_bone_pose_position(joint)
+			Animation.TYPE_SCALE_3D:
+				value = rig.get_bone_pose_scale(joint)
+			_:
+				continue
+		var track := pose.add_track(kind)
+		pose.track_set_path(track, path)
+		pose.track_insert_key(track, 0.0, value)
+	player.stop(true)
+	if not player.has_animation_library(&"step_from"):
+		player.add_animation_library(&"step_from", AnimationLibrary.new())
+	var library := player.get_animation_library(&"step_from")
+	if library.has_animation(&"pose"):
+		library.remove_animation(&"pose")
+	library.add_animation(&"pose", pose)
+	player.play(&"step_from/pose", 0.0)
+
 ## Bits describe the actual held hands, including the separate left-hand bow.
 static func run_clip_for_hands(mask: int) -> StringName:
 	return HELD_RUN_CLIPS[clampi(mask, 1, 3)-1] if mask != 0 else &"Run_Female"
