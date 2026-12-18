@@ -610,11 +610,11 @@ is not measured yet):
 
 - **Disk.** The build root (build folder with its import cache, stage, local parts
   and caches) peaked at about 24 GB.
-- **One build folder per release.** A second full-optimization build in a
-  `--build-dir` that an earlier one used currently stops on the leftover
-  `bin/client_runtime` payload. Pass a fresh `--build-dir` for each release, or
-  delete that build folder's ignored `godot-client/bin/client_runtime/` first (the
-  native cache supplies it again and keeps the warm import).
+- **One build folder per release.** Use a fresh `--build-dir` each time.
+  A previous build can leave a native runtime and a prepared catalog in that
+  folder. Keep `--native-runtime-cache`, `--vram-cache` and
+  `--world-preparation-cache` outside the disposable source and stage so
+  subsequent builds can verify and reuse their contents.
 - **Local and CI bytes.** Local deflate archives reproduce CI's bytes for the same
   files. BC7 VRAM sidecars encoded on the build machine differ slightly from the
   CI runner's (the other sidecar formats match), so the first R2 release
@@ -632,12 +632,16 @@ as a path, and never print, copy or commit it.
 1. **Build the Windows stage** (natively, on Windows):
 
    ```
-   python godot-client/tools/package_client.py --platform windows --ref <X> --no-fetch --distribution github --no-client-updates --release-build --full-optimizations --prepared-world --no-zip --build-dir <build-dir> --out <out>
+   python godot-client/tools/package_client.py --platform windows --ref <X> --no-fetch --distribution github --no-client-updates --release-build --full-optimizations --prepared-world --world-preparation-cache <persistent-world-cache> --native-runtime-cache <persistent-native-cache> --no-zip --build-dir <build-dir> --out <out>
    ```
 
    - This runs the full qualification: imports, VRAM, the prepared-world cook, the
      split-pack proof, the static and native checks, both startup smokes, and the
      final package check.
+   - For a fresh Windows build with the capacity described below, the packager
+     asks Git to check out the build tree with four workers. An existing
+     `checkout.workers` setting takes precedence. The option applies to
+     that checkout only. `--serial-preparation` keeps Git's usual settings.
    - The map publication check runs alongside the check for missing or
      outdated map backgrounds. On local Windows builds with room for two
      renderers, the packager also reads the actor and world asset lists

@@ -1392,7 +1392,14 @@ def recover_build_worktree(build_dir: Path, sha: str) -> None:
     registration.rmdir()  # --no-checkout created only the .git link.
 
 
-def _checkout_build_tree(build_dir: Path, sha: str) -> Path:
+def _fresh_checkout_options() -> list[str]:
+    # An explicit setting (including 0 or 1) belongs to the builder.
+    if git("config", "--default=", "--get", "checkout.workers").strip():
+        return []
+    return ["-c", "checkout.workers=4"]
+
+
+def _checkout_build_tree(build_dir: Path, sha: str, *, parallel=False) -> Path:
     if build_dir.resolve() == REPO.resolve():
         raise PackageError("the build directory must not be the source checkout")
     # A checkout/reset begins a new source generation even if a caller reuses
@@ -1410,7 +1417,8 @@ def _checkout_build_tree(build_dir: Path, sha: str) -> Path:
             git("worktree", "add", "--detach", "--no-checkout", str(build_dir), sha)
             runner_source.materialize(build_dir, sha, git, STORAGE)
         else:
-            git("worktree", "add", "--detach", str(build_dir), sha)
+            options = _fresh_checkout_options() if parallel else []
+            git(*options, "worktree", "add", "--detach", str(build_dir), sha)
     else:
         if STORAGE:
             raise PackageError("Runner builds require a fresh disposable build worktree.")
@@ -1464,7 +1472,7 @@ def _verify_map_sources(project: Path) -> str:
 
 def _prepare_local_sources(build_dir: Path, sha: str) -> tuple[Path, str]:
     """Read all four source inventories before changing any import settings."""
-    project = _checkout_build_tree(build_dir, sha)
+    project = _checkout_build_tree(build_dir, sha, parallel=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         maps = pool.submit(_verify_map_sources, project)
         actors = pool.submit(actor_shipping, build_dir)
@@ -5906,7 +5914,7 @@ def _main(argv=None, storage=None) -> int:
     parser.add_argument("--editor-final-export", action="store_true",
                         help="repeat the editor import and export after installing prepared resources")
     parser.add_argument("--serial-preparation", action="store_true",
-                        help="run the native, world, prepared resource and final quality checks serially")
+                        help="keep normal Git settings, scan assets separately and use one renderer for qualification")
     parser.add_argument("--software-gpu-index", type=int,
                         help="optional Windows WARP index; default identifies system WARP by DXGI identity")
     parser.add_argument("--installer", action="store_true", help="also build an Inno Setup installer")

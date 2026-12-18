@@ -635,7 +635,11 @@ def test_local_source_readers_finish_before_any_import_settings(tmp_path, monkey
     actors = {"loose_folders": {"body"}}
     world = {"raw_models": {"tree.glb"}}
     arrived, finished, writes = Barrier(4, timeout=10), set(), []
-    monkeypatch.setattr(package, "_checkout_build_tree", lambda root, sha: project)
+    def checkout(root, sha, *, parallel):
+        assert root == tmp_path and sha == "a" * 40 and parallel
+        return project
+
+    monkeypatch.setattr(package, "_checkout_build_tree", checkout)
 
     def scan(name, root, value):
         assert root == (project if name == "maps" else tmp_path)
