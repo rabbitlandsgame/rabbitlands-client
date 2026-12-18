@@ -196,6 +196,78 @@ def test_post_load_files_and_map_pair_are_locked_to_the_export(generation, tmp_p
         world.validate(project, catalog, plan=plan)
 
 
+def test_collect_checks_each_shared_blob_once_and_every_reference(generation, tmp_path, monkeypatch):
+    project, plan, report, native, _ = generation
+    user = Path(report["release_metadata"]["user_data_path"])
+    path = next((user / world.NAMESPACES["paving"]).glob("*/entries/*.json"))
+    entry = json.loads(path.read_bytes())
+    entry["meshes"]["Other"] = dict(entry["meshes"]["Ground"])
+    world.write_json(path, entry)
+    reads = []
+    regular = world.regular
+
+    def track(root, relative):
+        if relative.endswith(".res"):
+            reads.append(relative)
+        return regular(root, relative)
+
+    monkeypatch.setattr(world, "regular", track)
+    output = tmp_path / "shared"
+    world.collect(project, plan, report, output)
+    assert reads == [native["paving"][0].removeprefix("user://")]
+    assert json.loads(path.read_bytes()) == entry
+    assert world.validate(project, output / "catalog.json", plan=plan)["files"] == 6
+    entry["meshes"]["Other"]["sha256"] = "f" * 64
+    world.write_json(path, entry)
+    with pytest.raises(ValueError, match="content-addressed"):
+        world.collect(project, plan, report, tmp_path / "bad-reference")
+
+
+def test_entry_write_failure_leaves_no_catalog(generation, tmp_path, monkeypatch):
+    project, plan, report, *_ = generation
+    output = tmp_path / "failed"
+    real = world.write_json
+
+    def fail(path, value):
+        if Path(path).is_relative_to(output / "collision"):
+            raise OSError("fixture metadata write failed")
+        real(path, value)
+
+    monkeypatch.setattr(world, "write_json", fail)
+    with pytest.raises(OSError, match="metadata write failed"):
+        world.collect(project, plan, report, output)
+    assert not (output / "catalog.json").exists()
+
+
+def test_failed_cache_retention_preserves_the_last_complete_generation(generation, tmp_path, monkeypatch):
+    project, plan, report, *_ = generation
+    catalog = world.collect(project, plan, report, tmp_path / "generation")
+    user = tmp_path / "profile"
+    marker = put(user / "native/old", b"preserve")
+    copy = world._copy
+
+    def fail(source, target, **kwargs):
+        if target.parent.name == "blobs":
+            raise OSError("fixture native copy failed")
+        copy(source, target, **kwargs)
+
+    monkeypatch.setattr(world, "_copy", fail)
+    with pytest.raises(OSError, match="native copy failed"):
+        world.retain_native(project, user, catalog)
+    assert marker.read_bytes() == b"preserve"
+    assert (user / "native.pending").is_dir()
+    assert not (user / "native.previous").exists()
+
+
+def test_collect_rejects_duplicate_entry_writes(generation, tmp_path):
+    project, plan, report, *_ = generation
+    plan["targets"] *= 2
+    for field in ("target_keys", "collision_target_keys"):
+        report["release_metadata"][field] *= 2
+    with pytest.raises(ValueError, match="Duplicate world cook target"):
+        world.collect(project, plan, report, tmp_path / "duplicate")
+
+
 def test_complete_generation_is_portable_and_native_bytes_unchanged(generation, tmp_path):
     project, plan, report, native, _ = generation
     output = tmp_path / "generation"

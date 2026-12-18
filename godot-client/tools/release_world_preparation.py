@@ -8,7 +8,8 @@ pixels are added to this geometry/collision/paving generation.
 """
 from __future__ import annotations
 
-import copy
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -171,11 +172,24 @@ def _copy(source, target, *, links=False):
         shutil.copyfile(source, target)
 
 
+def _file_jobs(function, items):
+    """Bound open files and in-flight metadata. Drain workers before publishing."""
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pending = deque()
+        for item in items:
+            pending.append(pool.submit(function, item))
+            if len(pending) == 8:
+                yield pending.popleft().result()
+        for job in pending:
+            yield job.result()
+
+
 def collect(project, plan, report, output, *, links=False):
     """Translate one successful runtime generation; never rewrite native bytes."""
     project, output = Path(project).resolve(), Path(output).resolve()
     meta = report.get("release_metadata", {})
     expected = sorted(target_key(row) for row in plan["targets"])
+    require(len(expected) == len(set(expected)), "Duplicate world cook target")
     require(report.get("ok") is True and meta.get("scope_complete") is True
             and meta.get("target_keys") == expected, "World cook did not complete the exact production scope")
     collision_keys = sorted(target_key(row) for row in plan["targets"]
@@ -208,53 +222,65 @@ def collect(project, plan, report, output, *, links=False):
                 and name.rsplit(".", 1)[-1] in ({"scn", "res"} if kind == "geometry" else {"rlc"} if kind == "collision" else {"res"}),
                 "World blob is not content-addressed")
         relative = f"{kind}/{policies[kind]}/blobs/{name}"
-        source = regular(project, value[6:]) if kind == "geometry" else regular(user, value[7:])
         if relative not in files:
+            # Only open the producer path once per content address. The prefix,
+            # file type and expected digest above must match on every reference.
+            source = regular(project, value[6:]) if kind == "geometry" else regular(user, value[7:])
             require(digest(source) == expected_sha, "World blob changed after cooking")
             _copy(source, output / relative, links=links)
             files[relative] = {"sha256": expected_sha, "bytes": source.stat().st_size}
         return relative
 
-    for key in expected:
-        kind, source = key.split("|", 1)
-        paths = {}
-        for cache_kind, policy in policies.items():
-            if cache_kind != "geometry" and key not in meta.get(cache_kind + "_target_keys", []):
-                continue
-            if cache_kind == "geometry":
-                identity = data_digest([kind, source])
-                original = regular(project, geometry_root[6:] + "/entries/" + identity + ".json")
-                relative = f"geometry/{policy}/entries/{identity}.json"
-            else:
-                original, relative = _metadata(user, cache_kind, policy, key)
-            entry = geometry.read_json(original)
-            require(entry.get("policy") == policy and entry.get("source") == source
-                    and entry.get("schema") == (meta.get("geometry_schema") if cache_kind == "geometry" else 1)
-                    and HASH.fullmatch(str(entry.get("source_digest", "")))
-                    and (cache_kind != "geometry" or entry.get("kind") == kind),
-                    "World entry identity differs from its scope")
-            _verify_inputs(project, entry, checked_inputs)
-            entry = copy.deepcopy(entry)
-            if cache_kind == "geometry":
-                payloads = entry.get("payloads", {})
-                require(isinstance(payloads, dict) and entry.get("primary") in payloads,
-                        "World geometry primary is undeclared")
-                aliases = {path: blob(path, cache_kind, sha) for path, sha in payloads.items()}
-                entry["primary"] = aliases[entry["primary"]]
-                entry["payloads"] = {aliases[path]: sha for path, sha in payloads.items()}
-                require(isinstance(entry.get("shared_meshes", {}), dict)
-                        and set(entry.get("shared_meshes", {})).issubset(payloads), "World shared mesh table is malformed")
-                entry["shared_meshes"] = {aliases[path]: sha for path, sha in entry.get("shared_meshes", {}).items()}
-            elif cache_kind == "collision":
-                entry["blob"] = blob(entry.get("blob"), cache_kind, entry.get("sha256", ""))
-            else:
-                require(isinstance(entry.get("meshes"), dict), "World paving table is malformed")
-                for row in entry["meshes"].values():
-                    row["blob"] = blob(row.get("blob"), cache_kind, row.get("sha256", ""))
-            write_json(output / relative, entry)
-            files[relative] = {"sha256": digest(output / relative), "bytes": (output / relative).stat().st_size}
-            paths[cache_kind] = relative
-        targets[key] = paths
+    # Resolve sources and shared references once on the calling thread.
+    # Each worker owns one distinct output path and its parsed entry.
+    def entries():
+        coverage = {kind: set(meta[kind + "_target_keys"]) for kind in ("collision", "paving")}
+        for key in expected:
+            kind, source = key.split("|", 1)
+            paths = {}
+            for cache_kind, policy in policies.items():
+                if cache_kind != "geometry" and key not in coverage[cache_kind]:
+                    continue
+                if cache_kind == "geometry":
+                    identity = data_digest([kind, source])
+                    original = regular(project, geometry_root[6:] + "/entries/" + identity + ".json")
+                    relative = f"geometry/{policy}/entries/{identity}.json"
+                else:
+                    original, relative = _metadata(user, cache_kind, policy, key)
+                entry = geometry.read_json(original)
+                require(entry.get("policy") == policy and entry.get("source") == source
+                        and entry.get("schema") == (meta.get("geometry_schema") if cache_kind == "geometry" else 1)
+                        and HASH.fullmatch(str(entry.get("source_digest", "")))
+                        and (cache_kind != "geometry" or entry.get("kind") == kind),
+                        "World entry identity differs from its scope")
+                _verify_inputs(project, entry, checked_inputs)
+                if cache_kind == "geometry":
+                    payloads = entry.get("payloads", {})
+                    require(isinstance(payloads, dict) and entry.get("primary") in payloads,
+                            "World geometry primary is undeclared")
+                    aliases = {path: blob(path, cache_kind, sha) for path, sha in payloads.items()}
+                    entry["primary"] = aliases[entry["primary"]]
+                    entry["payloads"] = {aliases[path]: sha for path, sha in payloads.items()}
+                    require(isinstance(entry.get("shared_meshes", {}), dict)
+                            and set(entry.get("shared_meshes", {})).issubset(payloads), "World shared mesh table is malformed")
+                    entry["shared_meshes"] = {aliases[path]: sha for path, sha in entry.get("shared_meshes", {}).items()}
+                elif cache_kind == "collision":
+                    entry["blob"] = blob(entry.get("blob"), cache_kind, entry.get("sha256", ""))
+                else:
+                    require(isinstance(entry.get("meshes"), dict), "World paving table is malformed")
+                    for row in entry["meshes"].values():
+                        row["blob"] = blob(row.get("blob"), cache_kind, row.get("sha256", ""))
+                yield relative, entry
+                paths[cache_kind] = relative
+            targets[key] = paths
+
+    def publish_entry(item):
+        relative, entry = item
+        path = output / relative
+        write_json(path, entry)
+        return relative, {"sha256": digest(path), "bytes": path.stat().st_size}
+
+    files.update(_file_jobs(publish_entry, entries()))
     catalog = {"schema": SCHEMA, "policy": POLICY, "compatibility": compatibility,
                "platform": meta["platform"], "renderer": meta["renderer"], "engine": meta["engine"],
                "engine_executable_sha256": meta["engine_executable_sha256"],
@@ -310,8 +336,10 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
         require(isinstance(catalog["runtime_inputs"], list), "Invalid runtime input table")
         if catalog["runtime_inputs"]:
             _verify_inputs(project, {"inputs": catalog["runtime_inputs"]}, {}, runtime_view)
-    root, total = catalog_path.parent, 0
-    for relative, row in files.items():
+    root = catalog_path.parent
+
+    def verify_file(item):
+        relative, row = item
         path = regular(root, relative)
         require(isinstance(row, dict) and HASH.fullmatch(str(row.get("sha256", "")))
                 and type(row.get("bytes")) is int and row["bytes"] > 0
@@ -323,7 +351,9 @@ def validate(project, catalog_path, *, plan=None, platform=None, runtime_view=No
                 and parts[2] in {"entries", "blobs"}, "Installed world file has a foreign namespace")
         require(path.stem == row["sha256"] if parts[2] == "blobs" else path.suffix == ".json",
                 "Installed world file is not content-addressed or metadata")
-        total += row["bytes"]
+        return row["bytes"]
+
+    total = sum(_file_jobs(verify_file, files.items()))
     reached, checked_inputs = set(), {}
     for key in keys:
         require(isinstance(key, str) and "|" in key and key.split("|", 1)[0] in {"world", "asset"}
@@ -373,8 +403,11 @@ def install(project, stage, catalog_path, *, plan, platform, links=False):
     catalog, source = checked["catalog"], Path(catalog_path).resolve().parent
     target = Path(stage) / "app/prepared-world" / catalog["compatibility"]
     require(not target.exists(), "Installed world destination must be fresh")
-    for relative in sorted(catalog["files"]):
+
+    def install_file(relative):
         _copy(regular(source, relative), target / relative, links=links)
+
+    list(_file_jobs(install_file, sorted(catalog["files"])))
     _copy(Path(catalog_path), target / "catalog.json", links=links)
     staged = validate(project, target / "catalog.json", plan=plan, platform=platform, runtime_view=view)
     require(staged["catalog_sha256"] == checked["catalog_sha256"], "Staged world catalog changed")
