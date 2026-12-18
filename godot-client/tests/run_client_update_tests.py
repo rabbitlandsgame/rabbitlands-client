@@ -46,6 +46,7 @@ def fault_handler(directory: Path):
     of other bytes) or "drop" (no reply), and counts requests in requests.json."""
     lock = threading.Lock()
     counts: dict[str, int] = {}
+    stalled = threading.Event()
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def do_GET(self):
@@ -59,6 +60,18 @@ def fault_handler(directory: Path):
                 (directory / "requests.json").write_text(json.dumps(counts), encoding="utf-8")
             if action == "ok":
                 super().do_GET()
+            elif action == "stall":
+                # Let a different package fail while this GET is open. The
+                # client should close the socket before its install lock exits.
+                stalled.set()
+                self.connection.settimeout(8)
+                try:
+                    self.connection.recv(1)
+                except OSError:
+                    pass
+                self.close_connection = True
+            elif action == "missing-after-stall":
+                self.send_error(410 if stalled.wait(4) else 500, "parallel fixture")
             elif action == "drop":
                 self.close_connection = True
             elif action == "garbage":
@@ -132,7 +145,7 @@ def main() -> None:
     shutil.copyfile(SOURCE / "src/ui/text_colors.gd", discovery / "src/ui/text_colors.gd")
     (discovery / "data").mkdir()
     (discovery / "data/client_release.json").write_text(json.dumps({
-        "schema": 1, "platform": "windows", "distribution": "github",
+        "schema": 1, "platform": "linux" if sys.platform.startswith("linux") else "windows", "distribution": "github",
         "repository": "rabbitlandsgame/rabbitlands-client", "public_key": public.read_text()}))
     shutil.copyfile(SOURCE / "data/update_public.pem", discovery / "data/update_public.pem")
     (discovery / "project.godot").write_text('config_version=5\n[application]\nconfig/name="Release discovery fixture"\n')

@@ -223,14 +223,19 @@ Windows and Linux builds split the exported PCK (W2-UD-06, `tools/pck_split.py`)
 scripts, scenes, data, every `.import`/`.remap`, the UID and class caches, the
 resources the engine reads before the first autoload, and
 `data/content_packs.json`. The prepared index and scenes stay in the core.
-The imported textures, audio, login videos and prepared binary resources
-ship in required content packs in `app/packs/` (`equipment-textures-0..3`,
-`textures-0..1`, `audio`, `video`, `prepared-resources-0..7`). Each gets its
-own `pck-<name>` package. Only `prepared-content/<variant>/<sha256>.res` files
-from the full, half and quarter retain or lazy-source-v1 variants can move.
-The packager chooses their bucket by path hash, so a new resource leaves
-other buckets alone. The first update with this layout delivers all new
-packs once. They keep their bytes from release to release, so a
+Required content packs in `app/packs/` each get their own `pck-<name>`
+package. Textures, audio and login videos use `equipment-textures-0..3`,
+`textures-0..1`, `audio` and `video`. The `prepared-resources-0..7` packs
+hold only `prepared-content/<variant>/<sha256>.res` files from the full,
+half and quarter retain or lazy-source-v1 variants. The path hash chooses
+their bucket, so a new resource leaves other buckets alone.
+
+Four smaller packs isolate the two Landfall lighting files (`world-lighting`),
+the cape and portrait tables (`actor-tables`), the ICNS icon (`branding`)
+and the background catalog (`map-backgrounds`). Only the exact files in
+`pck_split.DATA_PACKS` qualify. A file needed during engine startup always
+stays in the core. The first update with this layout delivers all new packs
+once. They keep their bytes from release to release, so a
 code-only release downloads only `client` and `release-descriptor`, and a content
 release also downloads the packs whose files changed. The first autoload,
 `ContentPacks` (`src/boot/content_packs.gd`), checks each pack's size and mounts
@@ -324,7 +329,9 @@ The updater checks actual installed file hashes, file by file. A package with a
 missing, damaged or differently spelled member downloads again, but only those
 members are unpacked; matching files stay where they are and are never copied.
 This also works with an older installation that has no package receipt.
-Downloads resume from checksum-verified cached parts. A corrupt or interrupted
+The updater skips the verification thread when a cached package or part is
+absent. Every existing file still needs the signed size and SHA-256 to qualify
+for reuse. Downloads resume from verified parts. A corrupt or interrupted
 download never replaces the live game. Package and updater-helper downloads read
 1 MiB per pass of Godot's download thread, which sleeps until the next timer tick
 after each read (15.6 ms at Windows' default timer resolution, about 2 ms when a
@@ -373,9 +380,10 @@ file still receives its signed SHA-256 check,
 staged files are hashed again before anything live changes, and untouched files
 are checked at the commit point as described above. The plan is never loaded
 from disk or reused by a later updater run, and a plan made before an
-interrupted update was recovered is discarded. Single-part packages are promoted
-directly from their verified download instead of making another complete archive
-copy.
+interrupted update was recovered is discarded. When a new download is a single
+part with the same signed size and SHA-256 as its ZIP, the updater can verify
+both at once. Existing parts still go through assembly. Installation checks the
+archive again before extracting any files.
 
 When explicitly run or accepted from the game, the updater finds the release as
 described under [release discovery](#release-discovery-and-freshness): the signed R2
@@ -735,9 +743,13 @@ Start with `RabbitLands.bat`, `RabbitLands.sh`, or the installer shortcut. The g
 itself downloads no update in the background: it asks when it opens, or when the
 game server requires a release, and an accepted update starts the updater. The
 updater shows download progress, verifies the signed manifest, every download
-part and each assembled package, then installs. Hashing and assembly run on a
-worker thread. Compatible clients receive only the compatibility notice and
-download nothing.
+part and each assembled package, then installs. The updater downloads up to
+four independent packages at once. Parts of one package stay in order.
+Packages sharing a cache file use the serial path. On a permanent error the
+updater stops assigning work, cancels outstanding transfers and waits for
+verification and assembly workers to finish before releasing the installation
+lock. Compatible clients receive only the compatibility notice and download
+nothing.
 
 Each download part gets at most three attempts: at once, after 5 seconds and after
 30 seconds, and the progress line shows `<package> (retrying in N s)` meanwhile.

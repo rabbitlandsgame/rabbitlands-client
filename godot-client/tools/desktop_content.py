@@ -27,6 +27,10 @@ published manifest does not already name. The previous set is reached only
 through a signed manifest (the live pointer, or a manifest file for the first
 R2 release) whose `content.set` hash it must match.
 
+The CI runner may provide packages from its verified previous platform
+manifest. It must confirm every reused part against the GitHub pool or pack
+again without candidates. The command line has no such input.
+
 Provenance (informational in the set, but refused when wrong): the tools
 checkout must be clean, on an origin branch and contain the packaged commit,
 with packaging modules equal to the commit's; the stage must carry a release
@@ -39,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 import datetime
 import hashlib
@@ -431,7 +436,8 @@ def check_content_pack(path: Path, row: dict, core: pck_split.Pack) -> dict:
     """One content pack's directory: the core's format and engine version, the
     declared entry count, and only entries pck_split's rules put in this pack
     (pck_split.classify), none of which the core holds too. Check the actual
-    bytes of each prepared resource against its SHA-256 filename."""
+    bytes of named data files and each prepared resource, including the
+    SHA-256 filename of a prepared resource."""
     name = _PACK_FILE.fullmatch(row["file"])[1]
     pack = read_pck(path)
     if (pack.format, pack.version) != (core.format, core.version):
@@ -447,7 +453,8 @@ def check_content_pack(path: Path, row: dict, core: pck_split.Pack) -> dict:
                                                    f"{'in the core pack' if target is None else 'in ' + target[0]}")
         if entry in core.entries:
             raise ContentError("pck-content-pack", f"{row['file']} holds {entry}, which the core pack holds too")
-    if any(pck_split.PREPARED_RESOURCE.fullmatch(entry) for entry in pack.entries):
+    if any(entry in pck_split.DATA_FILES or pck_split.PREPARED_RESOURCE.fullmatch(entry)
+           for entry in pack.entries):
         try:
             with pack.path.open("rb") as handle:
                 for entry in pack.entries.values():
@@ -492,43 +499,73 @@ def import_cache(build_dir, commit: str, *, dev: bool = False) -> tuple[dict, li
 
 # --- Hard-link view ----------------------------------------------------------------
 
-def make_view(stage: Path, view: Path) -> dict:
-    """Hard links to the stage's content files: app/ and eloria-assets/ without
-    the CI-owned paths (in any spelling). Root files are never linked. No copy
-    fallback: a view on another volume is refused, not silently duplicated."""
+def _stage_file_groups(stage: Path, *, kind: str):
+    """Enumerate regular files by folder. Reject links before descending, even on Windows."""
+    for root in STAGE_ROOTS:
+        base = stage / root
+        if _is_link(base):
+            raise ContentError(f"{kind}-link", root)
+        if not base.exists():
+            continue
+        pending = [root]
+        while pending:
+            folder = pending.pop()
+            directories, files = [], []
+            try:
+                with os.scandir(stage / folder) as entries:
+                    for entry in sorted(entries, key=lambda item: item.name):
+                        relative = f"{folder}/{entry.name}"
+                        if entry.is_symlink() or (hasattr(entry, "is_junction") and entry.is_junction()):
+                            raise ContentError(f"{kind}-link", relative)
+                        if entry.is_dir(follow_symlinks=False):
+                            directories.append(relative)
+                        elif entry.is_file(follow_symlinks=False):
+                            files.append(relative)
+                        else:
+                            raise ContentError(f"{kind}-link", relative)
+            except OSError as error:
+                # Never return a partial inventory on an unreadable directory.
+                raise ContentError(f"{kind}-read", folder) from error
+            if files:
+                yield files
+            pending.extend(reversed(directories))
+
+
+def make_view(stage: Path, view: Path, *, workers: int = 1) -> dict:
+    """Hard links to the stage's content files under app/ and eloria-assets/.
+    Skip all CI-owned spellings and refuse copying across volumes."""
     import release_storage
     stage = Path(stage)
     view.mkdir(exist_ok=False)
     (view / VIEW_MARKER).write_bytes(b"")
-    size = 0
+
+    def link_folder(paths):
+        size = 0
+        included, excluded = [], []
+        for relative in paths:
+            if r2.is_ci_path(relative):
+                excluded.append(relative)
+                continue
+            try:
+                size += release_storage.link_file(stage / relative, view / relative)
+            except (OSError, ValueError):
+                raise ContentError("view-link", "hard links need a new output folder on the stage's volume "
+                                                "(no copy fallback)") from None
+            included.append(relative)
+        return size, included, excluded
+
+    # One job per directory. Join every writer before the caller can reclaim
+    # the view on error. Only the caller collects paths and byte counts.
+    total = 0
     linked, ci_files = [], []
-    for root in STAGE_ROOTS:
-        base = stage / root
-        if _is_link(base):
-            raise ContentError("stage-link", root)
-        if not base.exists():
-            continue
-        for directory, names, files in os.walk(base):
-            folder = Path(directory)
-            for name in names:
-                if _is_link(folder / name):
-                    raise ContentError("stage-link", (folder / name).relative_to(stage).as_posix())
-            names.sort()
-            for name in sorted(files):
-                source = folder / name
-                relative = source.relative_to(stage).as_posix()
-                if _is_link(source) or not source.is_file():
-                    raise ContentError("stage-link", relative)
-                if r2.is_ci_path(relative):
-                    ci_files.append(relative)
-                    continue
-                try:
-                    size += release_storage.link_file(source, view / relative)
-                except (OSError, ValueError):
-                    raise ContentError("view-link", "hard links need a new output folder on the stage's volume "
-                                                    "(no copy fallback)") from None
-                linked.append(relative)
-    return {"files": len(linked), "bytes": size, "ci_files": sorted(ci_files), "paths": sorted(linked)}
+    groups = _stage_file_groups(stage, kind="stage")
+    with (ThreadPoolExecutor(max_workers=min(workers, MAX_WORKERS)) if workers > 1 else nullcontext()) as pool:
+        results = pool.map(link_folder, groups) if pool else map(link_folder, groups)
+        for size, included, excluded in results:
+            total += size
+            linked.extend(included)
+            ci_files.extend(excluded)
+    return {"files": len(linked), "bytes": total, "ci_files": sorted(ci_files), "paths": sorted(linked)}
 
 
 def remove_view(view: Path) -> bool:
@@ -585,7 +622,7 @@ def local_rows(view: Path, ids) -> dict:
             if not path.is_file():
                 continue
             relative = path.relative_to(view).as_posix()
-            name = asset_packages.package_id(relative)
+            name = asset_packages.file_package_id(path, relative)
             if name in ids:
                 rows.setdefault(name, []).append({"path": relative, "size": path.stat().st_size,
                                                   "sha256": client_release.digest(path)})
@@ -787,6 +824,24 @@ def probe_parts(probe, rows, *, workers: int = MAX_WORKERS) -> dict:
         return dict(results)
 
 
+def _view_with_probes(stage, view, candidates, probe, workers, timings):
+    """Probe only the previous inventories while linking the current stage."""
+    def check_parts():
+        started = time.monotonic()
+        available = probe_parts(probe, candidates, workers=workers)
+        return available, round(time.monotonic() - started, 3)
+
+    # No candidate depends on a local path. Wait for both operations before
+    # picking any rows, starting compression or unwinding the hard links.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(check_parts) if candidates and workers > 1 else None
+        started = time.monotonic()
+        info = make_view(stage, view, workers=workers)
+        timings["view"] = round(time.monotonic() - started, 3)
+        available, timings["probe"] = pending.result() if pending else check_parts()
+    return info, available
+
+
 def choose_candidates(view: Path, candidates, available: dict) -> dict:
     """One reuse candidate per package id: every part available, and, where
     candidates disagree about the files, the one equal to the local files."""
@@ -819,6 +874,7 @@ class PackResult:
     summary: dict
     counts: dict
     dispatch: dict = field(default_factory=dict)
+    reused_packages: frozenset[str] = frozenset()
 
 
 def _prepare_out(out: Path, stage: Stage, source: str) -> Path:
@@ -884,14 +940,17 @@ def _privacy_check(data: bytes, paths) -> None:
 
 def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file=None, reuse_set=None,
          probe=None, build_dir=None, godot=None, logs=None, source: str = "r2", dev: bool = False,
-         tools_repo=None, http=None, workers: int = MAX_WORKERS, check_modules: bool = True) -> PackResult:
+         tools_repo=None, http=None, workers: int = MAX_WORKERS, check_modules: bool = True,
+         _ci_packages: dict | None = None) -> PackResult:
     """Pack a qualified stage; see the module docstring. Returns a PackResult."""
     started = time.monotonic()
     timings = {}
     if platform not in r2.PLATFORMS or source not in r2.SOURCES:
         raise ContentError("arguments", "platform or source")
     if source == "ci" and (previous != "none" or reuse_set is not None or probe is not None):
-        raise ContentError("arguments", "a ci set is rebuilt in full: no --previous, --reuse-set or --probe")
+        raise ContentError("arguments", "a ci set takes no --previous, --reuse-set or --probe")
+    if _ci_packages is not None and (source != "ci" or dev):
+        raise ContentError("arguments", "only the release runner can supply CI package candidates")
     if (previous != "none" or reuse_set is not None) and probe is None:
         raise ContentError("arguments", "reuse needs a probe: --probe s3 --credentials <file>, or --probe public")
     if build_dir is None and not dev:
@@ -934,9 +993,7 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
         receipt.update(previous=previous_info, reuse_set=reuse_info, stale_removed=stale)
 
         view = parts / f".v{secrets.token_hex(4)}"
-        moment = time.monotonic()
-        view_info = make_view(info.path, view)
-        timings["view"] = round(time.monotonic() - moment, 3)
+        view_info, available = _view_with_probes(info.path, view, candidates, probe, workers, timings)
         if shutil.disk_usage(parts).free < view_info["bytes"] + FREE_RESERVE_BYTES:
             raise ContentError("disk-space", "not enough free space for the new parts")
         ci_rows, engine_sha256, library_sha256 = _local_ci_hashes(info, view_info["ci_files"])
@@ -945,9 +1002,8 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
                                          if entry.name not in STAGE_ROOTS))
 
         moment = time.monotonic()
-        available = probe_parts(probe, candidates, workers=workers) if candidates else {}
-        chosen = choose_candidates(view, candidates, available)
-        timings["probe"] = round(time.monotonic() - moment, 3)
+        chosen = _ci_packages if _ci_packages is not None else choose_candidates(view, candidates, available)
+        timings["choose"] = round(time.monotonic() - moment, 3)
         receipt["probes"] = {"kind": getattr(probe, "name", None), "parts": len(available),
                              "available": sum(available.values()), "candidates": len(chosen)}
         reuse_ids = {id(row) for row in chosen.values()}
@@ -1043,7 +1099,7 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
         receipt.update(result="complete", set_sha256=set_sha256, set_bytes=len(set_bytes), summary=summary,
                        counts=counts, plan_rows=len(plan_rows), unreferenced_local_parts=unreferenced,
                        timings=timings, dispatch=dispatch, finished_utc=_utc_now())
-        return PackResult(True, set_sha256, set_path, plan_path, summary, counts, dispatch)
+        return PackResult(True, set_sha256, set_path, plan_path, summary, counts, dispatch, frozenset(reused))
     except Exception as error:
         receipt.update(error_code=up.error_code(error), finished_utc=_utc_now())
         raise
@@ -1056,26 +1112,8 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
 # --- Compare ---------------------------------------------------------------------------
 
 def _tree_files(root: Path) -> list:
-    files = []
-    for top in STAGE_ROOTS:
-        base = root / top
-        if _is_link(base):
-            raise ContentError("tree-link", top)
-        if not base.exists():
-            continue
-        for directory, names, entries in os.walk(base):
-            folder = Path(directory)
-            for name in names:
-                if _is_link(folder / name):
-                    raise ContentError("tree-link", (folder / name).relative_to(root).as_posix())
-            for name in entries:
-                path = folder / name
-                relative = path.relative_to(root).as_posix()
-                if _is_link(path):
-                    raise ContentError("tree-link", relative)
-                if not r2.is_ci_path(relative):
-                    files.append(relative)
-    return sorted(files)
+    return sorted(path for group in _stage_file_groups(root, kind="tree")
+                  for path in group if not r2.is_ci_path(path))
 
 
 def hash_tree(root, *, workers: int = MAX_WORKERS) -> dict:
@@ -1122,8 +1160,9 @@ def compare(root, *, platform: str, reference: bytes, kind: str, public_pem: byt
     Files: equal, changed, only local, only in the reference (CI-owned paths
     excluded on both sides). Packages: grouped with asset_packages.package_id
     as a pack at this checkout would group them; a package is unchanged when
-    its files equal the reference package of the same id, which is what reuse
-    needs (players would download every other package again).
+    its files equal the reference package of the same id. The updater checks
+    installed paths individually, so regrouping or retiring files alone costs
+    the publisher a repack but requires no player download.
     """
     import asset_packages
     root = Path(root).resolve()
@@ -1151,11 +1190,14 @@ def compare(root, *, platform: str, reference: bytes, kind: str, public_pem: byt
                       for path, (size, digest) in sorted(expected.items()) if path not in local]
     groups = {}
     for relative, value in local.items():
-        groups.setdefault(asset_packages.package_id(relative), {})[relative] = value
+        groups.setdefault(asset_packages.package_id(relative, size=value[0]), {})[relative] = value
     unchanged, different, new = [], [], []
+    download_bytes = 0
     for pid in sorted(groups):
         files = groups[pid]
         unpacked = sum(size for size, _ in files.values())
+        if any(expected.get(path) != value for path, value in files.items()):
+            download_bytes += unpacked
         if pid not in reference_packages:
             new.append({"id": pid, "files": len(files), "unpacked_size": unpacked})
         elif reference_packages[pid][0] == files:
@@ -1178,7 +1220,8 @@ def compare(root, *, platform: str, reference: bytes, kind: str, public_pem: byt
                       "local_only": sorted(local_only, key=lambda r: r["path"]), "reference_only": reference_only},
             "packages": {"unchanged": len(unchanged), "unchanged_bytes": sum(r["size"] or 0 for r in unchanged),
                          "changed": different, "new": new, "removed": removed,
-                         "download_unpacked_bytes": sum(r["unpacked_size"] for r in different + new)}}
+                         "repack_unpacked_bytes": sum(r["unpacked_size"] for r in different + new),
+                         "download_unpacked_bytes": download_bytes}}
 
 
 def _reference_from_argument(args, http) -> tuple[bytes, str]:
@@ -1283,8 +1326,9 @@ def _run_compare(args) -> dict:
           f"{report['reference']['version']} ({report['reference']['sha256']})")
     _emit(f"  files: {files['same']} equal, {len(files['changed'])} changed, {len(files['local_only'])} only local, "
           f"{len(files['reference_only'])} only in the reference")
-    _emit(f"  packages: {packages['unchanged']} unchanged, {len(packages['changed'])} changed, "
-          f"{len(packages['new'])} new, {len(packages['removed'])} removed; "
+    _emit(f"  {packages['unchanged']} packages unchanged, {len(packages['changed'])} changed, "
+          f"{len(packages['new'])} new, {len(packages['removed'])} removed")
+    _emit(f"  {packages['repack_unpacked_bytes']:,} unpacked bytes to repack, "
           f"{packages['download_unpacked_bytes']:,} unpacked bytes to download again")
     if report_path is not None:
         up.write_private(report_path, _json_bytes(report))

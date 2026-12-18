@@ -3,22 +3,40 @@ const CreaturePayload := preload("res://src/actors/creature_payload.gd")
 ## Texture provenance for the offline geometry cooker. Ordinary play takes the
 ## disabled fast path; discovery owns WeakRefs and portable data, never pixels.
 const Prepared := preload("res://src/world/prepared_content.gd")
+const ContentDigest := preload("res://src/runtime/content_digest.gd")
 const Vram := preload("res://src/world/vram_textures.gd")
 const POLICY := "map-geometry-texture-sources-v3"
 const MAX_IMAGE_BYTES := 268435456
 static var _recording := false
+static var _release_cook := false
 static var _records: Dictionary = {}
 static var _resolver: Callable
 static var _notes := 0
 
-static func set_recording(enabled: bool) -> void:
+static func set_recording(enabled: bool, release_cook := false) -> void:
 	if OS.get_thread_caller_id() != OS.get_main_thread_id():
 		return
 	if enabled != _recording:
 		_records.clear()
 		_notes = 0
 	_recording = enabled
+	_release_cook = enabled and release_cook
 	Vram.set_policy_discovery(enabled)
+
+static func batch_hashes() -> bool:
+	return _release_cook and OS.get_thread_caller_id() == OS.get_main_thread_id()
+
+## Only the raw file reads run on digest workers. Give the large shared mesh
+## index a head start and collect a fresh proof at every verification boundary.
+static func verify_hashes(inputs: Dictionary) -> bool:
+	var rows := []
+	for logical: String in inputs:
+		var actual := source_path(logical)
+		if actual.is_empty(): return false
+		var row := {"path":actual,"sha256":inputs[logical]}
+		if actual.ends_with("/index.json"): rows.push_front(row)
+		else: rows.append(row)
+	return not rows.is_empty() and bool(ContentDigest.verify(rows).ok)
 
 static func set_external_resolver(resolver: Callable) -> void:
 	_resolver = resolver

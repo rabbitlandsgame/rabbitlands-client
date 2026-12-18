@@ -315,19 +315,23 @@ static func _list_files(root: String, relative: String, files: Dictionary, check
 		else:
 			_list_files(root, relative + "/" + name, files, checked)
 
+static func is_whole_part(package: Dictionary) -> bool:
+	if package.parts.size() != 1:
+		return false
+	var part: Dictionary = package.parts[0]
+	return int(part.size) == int(package.size) and part.sha256 == package.sha256
+
 static func assemble(cache: String, package: Dictionary) -> String:
 	var destination := package_path(cache, package)
 	if DirAccess.make_dir_recursive_absolute(destination.get_base_dir()) != OK:
 		return "The package cache is not writable."
-	if package.parts.size() == 1:
-		var part: Dictionary = package.parts[0]
-		if int(part.size) == int(package.size) and part.sha256 == package.sha256:
-			var path := cache.path_join("packages/" + part.sha256 + ".part")
-			if not Release.check_file(path, int(part.size), part.sha256):
-				return "A package download failed verification."
-			if DirAccess.rename_absolute(path, destination) != OK:
-				return "The verified package could not be recorded."
-			return ""
+	if is_whole_part(package):
+		var path := cache.path_join("packages/" + package.sha256 + ".part")
+		if not Release.check_file(path, int(package.size), package.sha256):
+			return "A package download failed verification."
+		if DirAccess.rename_absolute(path, destination) != OK:
+			return "The verified package could not be recorded."
+		return ""
 	var output := FileAccess.open(destination + ".tmp", FileAccess.WRITE)
 	if output == null:
 		return "There is not enough space for this package."

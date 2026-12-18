@@ -162,6 +162,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 
 CLIENT = Path(__file__).resolve().parents[1]
@@ -549,27 +550,49 @@ def scoped_inputs(maps_roots: list[Path], manifests: list[Path],
 POLICY_DIRECTORY_EXTRA = "rl_texture_policy_directory"
 POLICY_COLLECTION = "externalImagePolicies"
 
-def image_policy_directory(image: dict, glb: Path, maps_roots: list[Path]) -> Path:
+def image_path_resolver():
+    """Share canonical paths during one read of an immutable image tree.
+
+    Many chunk directories refer to the same images via different ../ paths.
+    Resolve the parent first, then follow any link at the leaf. Never collapse
+    '..' lexically. Use the original spelling as the key even on Windows.
+    """
+    @lru_cache(maxsize=8192)
+    def canonical(text: str) -> Path:
+        return Path(text).resolve()
+
+    def resolve(path: Path) -> Path:
+        parent = canonical(str(path.parent))
+        return canonical(str(parent / path.name))
+
+    return resolve
+
+
+def image_policy_directory(image: dict, glb: Path, maps_roots: list[Path], *,
+                           resolve=Path.resolve) -> Path:
     extras = image.get("extras", {})
     if not isinstance(extras, dict) or POLICY_DIRECTORY_EXTRA not in extras:
-        return (glb.parent / str(image.get("uri", ""))).resolve().parent
+        return resolve(glb.parent / str(image.get("uri", ""))).parent
     uri = extras[POLICY_DIRECTORY_EXTRA]
     if not isinstance(uri, str) or not uri or ":" in uri or "%" in uri or "\\" in uri or Path(uri).is_absolute():
         raise BuildError(f"invalid texture policy directory in {glb}: {uri!r}")
-    directory = (glb.parent / uri).resolve()
+    directory = resolve(glb.parent / uri)
     _containing_root(maps_roots, directory)
     return directory
 
-def declared_policy_directories(manifest: dict, uri: str, glb: Path, maps_roots: list[Path]) -> list[Path]:
+
+def declared_policy_directories(manifest: dict, uri: str, glb: Path, maps_roots: list[Path], *,
+                                resolve=Path.resolve) -> list[Path]:
     policies = manifest.get(POLICY_COLLECTION, {})
     if not isinstance(policies, dict):
         raise BuildError(f"invalid {POLICY_COLLECTION} for {glb}")
     if uri not in policies:
-        return [(glb.parent / uri).resolve().parent]
+        return [resolve(glb.parent / uri).parent]
     values = policies[uri]
     if not isinstance(values, list) or not values:
         raise BuildError(f"invalid texture policy collection for {glb}: {uri}")
-    return sorted({image_policy_directory({"extras": {POLICY_DIRECTORY_EXTRA: value}}, glb, maps_roots) for value in values})
+    return sorted({image_policy_directory({"extras": {POLICY_DIRECTORY_EXTRA: value}}, glb,
+                                          maps_roots, resolve=resolve) for value in values})
 
 
 def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scenery: list[Path] | None = None,
@@ -585,6 +608,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
     alone, the first manifest found named every shared image's directory, the
     other pool's index lost them and an in-place run deleted their sidecars."""
     maps_roots = [root.resolve() for root in maps_roots]
+    resolve = image_path_resolver()
     found: dict[tuple[Path, str], dict] = {}
     image_hashes: dict[Path, str] = {}
     manifest_count = 0
@@ -592,7 +616,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
     prototype_indexes: dict[Path, dict] = {}
 
     def record_for(path: Path, sha: str, policy_directory: Path | None = None) -> dict:
-        path = path.resolve()
+        path = resolve(path)
         if selected is not None:
             _containing_root(maps_roots, path.parent)
             if not path.is_file():
@@ -608,7 +632,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
         for uri, sha in resources.items():
             if not isinstance(sha, str) or len(sha) != 64:
                 continue
-            declared = declared_policy_directories(owner, uri, source, maps_roots)
+            declared = declared_policy_directories(owner, uri, source, maps_roots, resolve=resolve)
             indices = by_uri.get(uri, [])
             # A chunk can refer to the same bytes both inline and through
             # a pooled mesh. Deduplication then leaves a single URI but
@@ -620,7 +644,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                     record_for(source.parent / uri, sha, directory)
             for index in indices:
                 image = document["images"][index]
-                directory = image_policy_directory(image, source, maps_roots)
+                directory = image_policy_directory(image, source, maps_roots, resolve=resolve)
                 if directory not in declared:
                     raise BuildError(f"undeclared texture policy in {source}: {uri}")
                 record = record_for(source.parent / uri, sha, directory)
@@ -671,7 +695,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                 glb = manifest_path.parent / str(manifest.get("asset", {}).get("glb", "world.glb"))
                 for uri, sha in resources.items():
                     if isinstance(sha, str) and len(sha) == 64:
-                        for directory in declared_policy_directories(manifest, uri, glb, maps_roots):
+                        for directory in declared_policy_directories(manifest, uri, glb, maps_roots, resolve=resolve):
                             record_for(glb.parent / uri, sha, directory)
                 continue
             glb = manifest_path.parent / str(manifest.get("asset", {}).get("glb", "world.glb"))
@@ -708,7 +732,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                 uri = str(image.get("uri", ""))
                 if not uri or uri.startswith("data:"):
                     continue
-                path = (glb.parent / uri).resolve()
+                path = resolve(glb.parent / uri)
                 if selected is not None:
                     _containing_root(maps_roots, path.parent)
                 if not path.is_file():
@@ -730,7 +754,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                     sha = _check_source_sha(path, declared_images.get(uri), image_hashes)
                 else:
                     sha = _source_sha(path, image_hashes)
-                policy_directory = image_policy_directory(image, glb, maps_roots)
+                policy_directory = image_policy_directory(image, glb, maps_roots, resolve=resolve)
                 if isinstance(image.get("extras"), dict) and POLICY_DIRECTORY_EXTRA in image["extras"]:
                     index_path = glb.parent / "index.json"
                     if index_path not in prototype_indexes:
@@ -738,7 +762,7 @@ def inventory(maps_roots: list[Path], manifests: list[Path] | None = None, scene
                     entry = prototype_indexes[index_path].get("prototypes", {}).get(glb.stem, {})
                     collection = entry.get("imagePolicies", {})
                     if uri not in collection or policy_directory not in declared_policy_directories(
-                            {POLICY_COLLECTION: collection}, uri, glb, maps_roots):
+                            {POLICY_COLLECTION: collection}, uri, glb, maps_roots, resolve=resolve):
                         raise BuildError(f"undeclared prototype texture policy in {glb}: {uri}")
                 record = record_for(path, sha, policy_directory)
                 record["roles"] |= roles.get(index, set())

@@ -320,6 +320,99 @@ def test_parallel_downloads_are_bounded_and_never_repeat_a_part(scene, repo, tmp
     assert sorted(url for url in scene.http.gets() if url in scene.parts) == sorted(scene.parts)
 
 
+def test_content_checks_every_part_on_independent_reused_connections(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    client = ci.Fetcher(timeout=11)
+    monkeypatch.setattr(ci.urllib.request, "getproxies", lambda: {})
+    monkeypatch.setattr(client, "request", lambda *a, **k: pytest.fail("unexpected fallback"))
+    parts = {}
+    for i in range(40):
+        digest = sha(str(i).encode())
+        parts[digest] = {"url": r2.part_url(digest), "size": 50 + i, "sha256": digest}
+    expected = {"/" + r2.part_key(key): row["size"] for key, row in parts.items()}
+    connections, checked = [], []
+    barrier = threading.Barrier(ci.WORKERS, timeout=10)
+
+    class Connection:
+        def __init__(self, origin, timeout):
+            assert origin == ci.urllib.parse.urlsplit(r2.PUBLIC_ORIGIN).hostname and timeout == 11
+            self.owner = threading.get_ident()
+            self.closed = False
+            connections.append(self)
+            barrier.wait()
+
+        def request(self, method, path, headers):
+            assert not self.closed and self.owner == threading.get_ident()
+            assert method == "HEAD" and headers == {"User-Agent": up.USER_AGENT}
+            checked.append(path)
+            self.path = path
+
+        def getresponse(self):
+            def header(name):
+                assert name == "Content-Length"
+                return str(expected[self.path])
+            return nullcontext(SimpleNamespace(read=lambda: b"", status=200, getheader=header))
+
+        def close(self):
+            self.closed = True
+
+    monkeypatch.setattr(ci.http.client, "HTTPSConnection", Connection)
+    assert ci._part_heads(client, parts) == dict.fromkeys(parts, True)
+    assert sorted(checked) == sorted(expected)
+    assert len(connections) == ci.WORKERS and all(conn.closed for conn in connections)
+
+
+@pytest.mark.parametrize("case", ["proxy", "redirect", "interrupted", "missing", "wrong-size", "disallowed"])
+def test_content_connections_preserve_transport_and_integrity_rules(monkeypatch, case):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    client = ci.Fetcher()
+    digest = "a" * 64
+    url = r2.part_url(digest)
+    part = {"url": url, "size": 5, "sha256": digest}
+    if case == "disallowed":
+        part["url"] = r2.github_pool_url(digest)
+    attempts, closed, delays, fallback = [], [], [], []
+
+    class Connection:
+        def __init__(self, *a, **kw):
+            assert case not in ("proxy", "disallowed")
+
+        def request(self, method, path, headers):
+            attempts.append(path)
+            if case == "interrupted" and len(attempts) == 1:
+                raise ci.http.client.RemoteDisconnected()
+
+        def getresponse(self):
+            status = {"missing": 404, "redirect": 302}.get(case, 200)
+            value = "6" if case == "wrong-size" else "5"
+            return nullcontext(SimpleNamespace(read=lambda: b"", status=status, getheader=lambda name: value))
+
+        def close(self):
+            closed.append(True)
+
+    def guarded(method, target, *, limit):
+        assert (method, target, limit) == ("HEAD", url, 0)
+        fallback.append(target)
+        return up.HttpResponse(200, {"content-length": "5"})
+
+    monkeypatch.setattr(client, "request", guarded)
+    monkeypatch.setattr(ci.urllib.request, "getproxies", lambda: {"https": "configured"} if case == "proxy" else {})
+    monkeypatch.setattr(ci.http.client, "HTTPSConnection", Connection)
+    monkeypatch.setattr(ci.time, "sleep", delays.append)
+    if case == "disallowed":
+        with pytest.raises(ci.CiError, match="part-url"):
+            ci._part_heads(client, {digest: part})
+        assert not attempts and not fallback
+        return
+    assert ci._part_heads(client, {digest: part}) == {digest: case not in ("missing", "wrong-size")}
+    assert fallback == ([url] if case in ("proxy", "redirect") else [])
+    assert len(attempts) == {"proxy": 0, "interrupted": 2}.get(case, 1)
+    assert delays == ([2] if case == "interrupted" else [])
+    assert bool(closed) == (case != "proxy")
+
+
 def test_content_reads_retry_transient_failures_only(monkeypatch):
     delays = []
     monkeypatch.setattr(ci.time, "sleep", delays.append)
@@ -1796,7 +1889,8 @@ class FakeContentLeg(ci.ContentLeg):
             (logs / name).write_text("RABBITLANDS_OPTIMIZATION_STARTUP {}\n")
         return 0
 
-    def sink(self):
+    def sink(self, rows):
+        assert rows and all(row["name"] for row in rows)
         self.calls.append("sink")
         return self.pool_sink
 
@@ -1815,6 +1909,85 @@ def content_leg(repo, ci_checkout, key, tmp_path, platform="windows", *, dry_run
 
 def flag(argv, name):
     return argv[argv.index(name) + 1]
+
+
+def test_ci_reuse_requires_current_platform_and_partitioned_signed_rows(scene):
+    package = next(p for p in scene.set["packages"] if p["id"].startswith("audio-"))
+    previous = dict(scene.set, packages=[package])
+    assert ci._pool_candidates(previous, "windows") == {}  # R2
+    for part in package["parts"]:
+        part["url"] = r2.github_pool_url(part["sha256"])
+    assert ci._pool_candidates(previous, "windows") == {package["id"]: package}
+    assert ci._pool_candidates(previous, "linux") == {}
+    assert ci._pool_candidates(dict(previous, repository="other/owner"), "windows") == {}
+    assert ci._pool_candidates(dict(previous, packages=[package, package]), "windows") == {}
+    for changes in ({"id": "engine"}, {"id": "native-runtime"}, {"id": "client"},
+                    {"id": "release-descriptor"}, {"feature": "music"}, {"codec": "zstd"},
+                    {"parts": []}, {"size": package["size"] + 1}):
+        assert ci._pool_candidates(dict(previous, packages=[dict(package, **changes)]), "windows") == {}
+    for part in package["parts"]:
+        part["url"] = r2.github_pool_url(part["sha256"], partitioned=False)
+    assert ci._pool_candidates(previous, "windows") == {}
+
+
+@pytest.mark.parametrize("state", ["present", "missing", "conflicting", "wrong-key"])
+def test_runner_reuses_only_identical_signed_archives_after_building_the_stage(
+        repo, ci_checkout, key, tmp_path, codeload, monkeypatch, state):
+    import asset_packages
+    import desktop_content
+    identity = identity_of(repo, "linux", key, tmp_path / "old-id")
+    old_stage = make_stage(tmp_path / "old", "linux", identity)
+    old, objects = make_set(old_stage, "linux", identity, key.public, tmp_path / "old-parts", source="ci")
+    release = {"repository": r2.REPOSITORY, "platform": "linux", "commit": fx.PARENT,
+               "version": "prior", "packages": old["packages"]}
+    signed = up.sign_envelope(r2.canonical_bytes(release), fx.rsa_key().private if state == "wrong-key" else key.private)
+    audio = "app/assets/audio/howl.ogg"
+    leg = content_leg(repo, ci_checkout, key, tmp_path / "next", "linux", published="auto",
+                      extra={audio: b"OggS" + b"b" * 1000})
+    leg.http.objects[desktop_content.GITHUB_LATEST + "RabbitLands-linux.json"] = signed
+    leg.http.objects.update(objects)
+    confirmed, packed = [], []
+    original = asset_packages.write_payload
+
+    def track(stage, files, output):
+        packed.extend(f["path"] for f in files)
+        return original(stage, files, output)
+
+    def confirm(rows):
+        assert not leg.pool_sink.accepted and rows and not confirmed
+        assert all(len(objects[r["url"]]) == r["size"] and sha(objects[r["url"]]) == r["sha256"] for r in rows)
+        confirmed.extend(rows)
+        if state == "conflicting":
+            raise ValueError("conflicting pool digest")
+        if state == "missing":
+            del leg.http.objects[rows[0]["url"]]
+            return False
+        assert state == "present"
+        leg.pool_sink.reused_bytes = sum(row["size"] for row in rows)
+        return True
+
+    monkeypatch.setattr(asset_packages, "write_payload", track)
+    leg.pool_sink.reuse = confirm
+    if state == "conflicting":
+        with pytest.raises(ValueError, match="conflicting pool digest"):
+            leg.run()
+        assert confirmed and not leg.pool_sink.accepted and not leg.out.exists()
+        return
+    record = leg.run()
+    assert leg.calls == ["tools", "graphics", "native", "package", "sink"]
+    now = json.loads((leg.out / "set.json").read_bytes())
+    changed = ci.dry.changed_packages(now, release)
+    assert {p["id"] for p in changed} == set(r2.REQUIRED_PACKAGES) | {asset_packages.package_id(audio)}
+    expected = changed if state == "present" else now["packages"]
+    assert record["reused_packages"] == len(now["packages"]) - len(expected)
+    assert ("unchanged packages reused" in (leg.out / "summary.md").read_text()) == (state == "present")
+    assert {r["name"] for r in leg.pool_sink.accepted} == ci.dry.part_names(expected)
+    assert set(packed) == {f["path"] for p in expected for f in p["files"]}
+    assert packed.count(audio) == (2 if state == "missing" else 1)
+    assert bool(confirmed) == (state != "wrong-key")
+    assert {url for method, url in leg.http.calls if method == "HEAD"} == {
+        part["url"] for p in now["packages"] for part in p["parts"]}
+    assert record["pool"]["bytes"] == record["pool"]["reused_bytes"] + record["pool"]["uploaded_bytes"]
 
 
 def test_build_content_materializes_packages_packs_with_pool_urls_and_uploads_through_the_sink(
@@ -1918,7 +2091,7 @@ def test_a_dry_run_builds_and_packs_but_sends_nothing_and_cannot_be_signed(repo,
         def accept(self, path, row):
             pytest.fail("a dry run uploads nothing")
     leg = content_leg(repo, ci_checkout, key, tmp_path, dry_run=True, sink=NoSink())
-    leg.sink = lambda: pytest.fail("a dry run opens no GitHub sink")
+    leg.sink = lambda rows: pytest.fail("a dry run opens no GitHub sink")
     record = leg.run()
     assert record["dry_run"] is True and record["uploaded"] is False and record["pool"]["uploaded_bytes"] == 0
     assert not [url for method, url in leg.http.calls if method == "HEAD"]
@@ -2040,17 +2213,39 @@ def test_linux_dry_run_rechecks_the_delta_and_pool_before_signing(repo, ci_check
     identity = identity_of(repo, "linux", key, tmp_path / "old-id")
     previous, old_parts = make_set(make_stage(tmp_path / "old", "linux", identity), "linux", identity,
                                    key.public, tmp_path / "old-parts", source="ci")
-    previous["packages"] = [p for p in previous["packages"] if p["id"] not in r2.REQUIRED_PACKAGES]
-    dry = content_leg(repo, ci_checkout, key, tmp_path / "dry", "linux", dry_run=True, published=previous)
-    evidence = dry.run()
+    # Even a byte-identical core must be packed and decoded again.
+    import asset_packages
+    import desktop_content
+    signed = up.sign_envelope(r2.canonical_bytes(previous), key.private)
+    dry = content_leg(repo, ci_checkout, key, tmp_path / "dry", "linux", dry_run=True, published="auto",
+                      extra={"app/assets/audio/howl.ogg": b"OggSchanged"})
+    dry.http.objects[desktop_content.GITHUB_LATEST + "RabbitLands-linux.json"] = signed
+    packed = []
+    original = asset_packages.write_payload
+
+    def track(stage, rows, output):
+        packed.extend(row["path"] for row in rows)
+        return original(stage, rows, output)
+
+    with monkeypatch.context() as m:
+        m.setattr(asset_packages, "write_payload", track)
+        evidence = dry.run()
     assert evidence["uploaded"] is False and "sink" not in dry.calls
+    assert not [url for method, url in dry.http.calls if method == "HEAD"]
+    assert evidence["reused_packages"] == evidence["pool"]["reused_bytes"] == evidence["pool"]["uploaded_bytes"] == 0
+    assert b"pool checks deferred" in (dry.out / "summary.md").read_bytes()
+    with pytest.raises(ci.CiError, match="ci-content"):
+        ci._check_ci_content(dry.out, platform="linux", commit=repo.commit, set_sha256=evidence["set_sha256"])
     assert "retained=true" in outputs.read_text()
     files = {p.name: p.read_bytes() for p in dry.out.iterdir()}
     run, _ = dry_api(monkeypatch, repo.commit, files)
     packages = json.loads(files["set.json"])["packages"]
     delta = dry.cache / "qualified-linux"
-    assert {p.name for p in delta.iterdir()} == ci.dry.part_names(
-        ci.dry.changed_packages({"packages": packages}, previous)) | {ci.dry.MARKER}
+    changed = ci.dry.changed_packages({"packages": packages}, previous)
+    assert {p["id"] for p in changed} == set(r2.REQUIRED_PACKAGES) | {asset_packages.package_id("app/assets/audio/howl.ogg")}
+    assert evidence["deferred_packages"] == len(packages) - len(changed) > 0
+    assert sorted(packed) == sorted(f["path"] for p in changed for f in p["files"])
+    assert {p.name for p in delta.iterdir()} == ci.dry.part_names(changed) | {ci.dry.MARKER}
     assert len(list(delta.glob("*.part"))) < evidence["pool"]["parts"]
 
     def release(name):
@@ -2301,16 +2496,17 @@ def test_default_seams_are_the_hosted_builds_tools(monkeypatch, tmp_path):
     import runner_release
     import setup_runner_tools
     seen = {}
-    monkeypatch.setattr(runner_release, "GitHubSink", lambda release_id: seen.setdefault("sink", release_id))
+    monkeypatch.setattr(runner_release, "GitHubSink",
+                        lambda release_id, expected: seen.setdefault("sink", (release_id, list(expected))))
     monkeypatch.setattr(package_client, "main", lambda argv, storage: seen.setdefault("main", (argv, storage)) and 0)
     monkeypatch.setattr(setup_runner_tools, "install",
                         lambda platform, root, installers=True: seen.setdefault("tools", (platform, root, installers)))
     leg = ci.ContentLeg(platform="linux", commit=fx.COMMIT, release_id=12, dry_run=False, repo=tmp_path / "repo",
                         work=tmp_path / "w", out=tmp_path / "o", cache=tmp_path / "c", http=FakeHttp())
-    leg.sink()
+    leg.sink([{"name": "part"}])
     leg.package(["--platform", "linux"], "storage")
     leg.install_tools(tmp_path / "t")
-    assert seen == {"sink": 12, "main": (["--platform", "linux"], "storage"),
+    assert seen == {"sink": (12, ["part"]), "main": (["--platform", "linux"], "storage"),
                     "tools": ("linux", tmp_path / "t", False)}  # no Inno: this leg builds no installer
     source = inspect.getsource(ci.ContentLeg)
     assert "update-signing-key" not in source and "SIGNING_SECRET in os.environ" in source

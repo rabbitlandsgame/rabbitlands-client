@@ -72,6 +72,37 @@ def test_failed_registration_restores_the_original_git_link(tmp_path, monkeypatc
     assert (build / "keep.txt").read_text() == "keep"
 
 
+@pytest.mark.parametrize("parallel, setting, expected", [
+    (True, "", ["-c", "checkout.workers=4"]), (True, "0", []),
+    (True, "1", []), (True, "8", []), (False, "", [])])
+def test_only_request_workers_for_a_fresh_unconfigured_local_build(tmp_path, monkeypatch, parallel, setting, expected):
+    build = tmp_path / "build"
+    sha = "a" * 40
+    calls = []
+
+    def git(*args, **kwargs):
+        calls.append(args)
+        if args[0] == "config":
+            assert parallel and args == ("config", "--default=", "--get", "checkout.workers")
+            return setting + "\n"
+        assert list(args) == [*expected, "worktree", "add", "--detach", str(build), sha]
+        (build / "godot-client").mkdir(parents=True)
+
+    monkeypatch.setattr(package, "git", git)
+    project = package._checkout_build_tree(build, sha, parallel=parallel)
+    assert project == build / "godot-client" and len(calls) == (2 if parallel else 1)
+
+
+def test_reused_build_keeps_its_original_git_options(tmp_path, monkeypatch):
+    build = tmp_path / "cached"
+    (build / "godot-client").mkdir(parents=True)
+    (build / ".git").write_text("gitdir: fixture")
+    calls = []
+    monkeypatch.setattr(package, "git", lambda *args, **kwargs: calls.append(args))
+    package._checkout_build_tree(build, "a" * 40, parallel=True)
+    assert [args[0] for args in calls] == ["rev-parse", "checkout", "clean"]
+
+
 def test_the_source_checkout_cannot_be_used_as_a_build(tmp_path, monkeypatch):
     monkeypatch.setattr(package, "REPO", tmp_path)
     with pytest.raises(package.PackageError, match="source checkout"):

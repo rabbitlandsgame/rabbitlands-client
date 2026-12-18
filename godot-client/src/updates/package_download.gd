@@ -15,7 +15,27 @@ const CANCELLED_ERROR := "Update canceled."
 # How often a retry wait checks for cancellation.
 const WAIT_SLICE_SEC := 0.25
 
-static func prepare(root: String, release: Dictionary, fetch: Callable, worker: Callable, progress := Callable(), cancelled := Callable(), prepared_plan: Dictionary = {}, retry_waits: Array = RETRY_WAITS_SEC) -> String:
+# The standalone updater supplies independent transports. The in-game
+# downloader and setup each own one transport and keep their serial path.
+const MAX_DOWNLOADS := 4
+
+class DownloadQueue:
+	var packages: Array
+	var progress: Callable
+	var cancelled: Callable
+	var waits: Array
+	var cursor := 0
+	var running := 0
+	var total := 0
+	var completed := 0
+	var error := ""
+
+	func stopped() -> bool:
+		return error != "" or (cancelled.is_valid() and cancelled.call() == true)
+
+static func prepare(root: String, release: Dictionary, fetch: Callable, worker: Callable,
+		progress := Callable(), cancelled := Callable(), prepared_plan: Dictionary = {},
+		retry_waits: Array = RETRY_WAITS_SEC, new_transport := Callable()) -> String:
 	prepared_plan.clear()
 	var cache := Release.cache_for(root)
 	if Release.is_link(cache) or Release.is_link(cache.path_join("packages")) or DirAccess.make_dir_recursive_absolute(cache.path_join("packages")) != OK:
@@ -24,40 +44,113 @@ static func prepare(root: String, release: Dictionary, fetch: Callable, worker: 
 	if not checked is Packages.CheckedPlan:
 		return "The package verification could not start."
 	var needed: Array = checked.needed
-	var total := 0
-	var completed := 0
+	var jobs := DownloadQueue.new()
+	jobs.packages = needed
+	jobs.progress = progress
+	jobs.cancelled = cancelled
+	jobs.waits = retry_waits
 	for package: Dictionary in needed:
 		if Release.is_link(Packages.package_path(cache, package)) or Release.is_link(Packages.package_path(cache, package) + ".tmp"):
 			return "The package cache files must not be links."
-		total += int(package.size)
-	for package: Dictionary in needed:
-		if _cancelled(cancelled):
-			return CANCELLED_ERROR
-		var ready: Variant = await worker.call(func() -> bool: return Release.check_file(Packages.package_path(cache, package), int(package.size), package.sha256))
-		if ready != true:
-			for part: Dictionary in package.parts:
-				Release.report_progress(progress, "Downloading changed packages", completed, total, package.id)
-				var path := cache.path_join("packages/" + part.sha256 + ".part")
-				if Release.is_link(path) or Release.is_link(path + ".tmp"):
-					return "The package cache files must not be links."
-				# A verified part is kept until its package is assembled, so a
-				# rerun after any failure resumes at part granularity.
-				var valid: Variant = await worker.call(func() -> bool: return Release.check_file(path, int(part.size), part.sha256))
-				if valid != true:
-					var error: String = await download_part(part, path, fetch, worker, cancelled, retry_waits,
-						func(seconds: float) -> void:
-							Release.report_progress(progress, "Downloading changed packages", completed, total, "%s (retrying in %d s)" % [package.id, ceili(seconds)]))
-					if error != "":
-						return error
-				completed += int(part.size)
-			var error: String = await worker.call(func() -> String: return Packages.assemble(cache, package))
-			if error != "":
-				return error
-		else:
-			completed += int(package.size)
+		jobs.total += int(package.size)
+	if new_transport.is_valid() and needed.size() > 1 and _independent(needed):
+		var transports: Array[Node] = []
+		for _index in mini(MAX_DOWNLOADS, needed.size()):
+			if jobs.error != "" or jobs.cursor >= needed.size():
+				break
+			var transport: Node = new_transport.call()
+			transports.append(transport)
+			_drain(jobs, cache, transport.fetch, transport.worker)
+		var tree := Engine.get_main_loop() as SceneTree
+		# On the first error, stop assigning work and wake any outstanding
+		# HTTP requests. Join every verifier before returning to the launcher.
+		while jobs.running > 0:
+			if jobs.stopped():
+				if jobs.error == "":
+					jobs.error = CANCELLED_ERROR
+				for transport in transports:
+					transport.cancel_download()
+			if jobs.running > 0:
+				await tree.process_frame
+		for transport in transports:
+			transport.queue_free()
+	else:
+		await _drain(jobs, cache, fetch, worker)
+	if jobs.error != "":
+		return jobs.error
 	Release.report_progress(progress, "Changed packages ready", 1, 1, "%d of %d packages needed downloads" % [needed.size(), release.packages.size()])
 	prepared_plan["checked"] = checked
 	return ""
+
+static func _independent(needed: Array) -> bool:
+	# The signed format allows the same part in different packages. Avoid
+	# concurrent writers or an assembly removing another download's part.
+	var archives := {}
+	var parts := {}
+	for package: Dictionary in needed:
+		if archives.has(package.sha256):
+			return false
+		archives[package.sha256] = true
+		for part: Dictionary in package.parts:
+			if parts.has(part.sha256):
+				return false
+			parts[part.sha256] = true
+	return true
+
+static func _drain(jobs: DownloadQueue, cache: String, fetch: Callable, worker: Callable) -> void:
+	# Claim work on the main thread before awaiting any network or file IO.
+	jobs.running += 1
+	while jobs.cursor < jobs.packages.size() and jobs.error == "":
+		var package: Dictionary = jobs.packages[jobs.cursor]
+		jobs.cursor += 1
+		var error := await _prepare_one(jobs, package, cache, fetch, worker)
+		if error != "" and jobs.error == "":
+			jobs.error = error
+	jobs.running -= 1
+
+static func _prepare_one(jobs: DownloadQueue, package: Dictionary, cache: String, fetch: Callable, worker: Callable) -> String:
+	if jobs.stopped():
+		return CANCELLED_ERROR
+	var archive := Packages.package_path(cache, package)
+	if await _cached(archive, package, worker):
+		jobs.completed += int(package.size)
+		return ""
+	var whole := false
+	for part: Dictionary in package.parts:
+		if jobs.stopped():
+			return CANCELLED_ERROR
+		Release.report_progress(jobs.progress, "Downloading changed packages", jobs.completed, jobs.total, package.id)
+		var path := cache.path_join("packages/" + part.sha256 + ".part")
+		if Release.is_link(path) or Release.is_link(path + ".tmp"):
+			return "The package cache files must not be links."
+		# Keep verified parts until assembly. A retry resumes at part granularity.
+		if not await _cached(path, part, worker):
+			if jobs.stopped():
+				return CANCELLED_ERROR
+			# A single part can also be the complete signed archive. Check
+			# both identities before committing the download directly to its
+			# ZIP name. Existing partials stay on the recovery path.
+			whole = Packages.is_whole_part(package) and not FileAccess.file_exists(path) \
+				and not FileAccess.file_exists(path + ".tmp")
+			var error := await download_part(part, archive if whole else path, fetch, worker, jobs.stopped, jobs.waits,
+				func(seconds: float) -> void:
+					Release.report_progress(jobs.progress, "Downloading changed packages", jobs.completed, jobs.total, "%s (retrying in %d s)" % [package.id, ceili(seconds)]))
+			if error != "":
+				return error
+		jobs.completed += int(part.size)
+	if jobs.stopped():
+		return CANCELLED_ERROR
+	if whole:
+		return ""
+	return await worker.call(func() -> String: return Packages.assemble(cache, package))
+
+static func _cached(path: String, row: Dictionary, worker: Callable) -> bool:
+	# A miss needs no verification thread or frame wait. A hit still needs
+	# both the signed size and the SHA-256, even on a resumed download.
+	if not FileAccess.file_exists(path):
+		return false
+	var valid: Variant = await worker.call(func() -> bool: return Release.check_file(path, int(row.size), row.sha256))
+	return valid == true
 
 static func download_part(part: Dictionary, path: String, fetch: Callable, worker: Callable, cancelled := Callable(), retry_waits: Array = RETRY_WAITS_SEC, waiting := Callable()) -> String:
 	# Fetches one signed part into path + ".tmp", checks its size and SHA-256,

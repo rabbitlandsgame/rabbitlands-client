@@ -13,6 +13,7 @@ const Archived := preload("res://src/actors/archived_model_policy.gd")
 const TextureSizes := preload("res://src/world/prepared_texture_sizes.gd")
 const AnimationKeys := preload("res://src/world/prepared_animation_keys.gd")
 const NativeStorage := preload("res://tools/prepared_native_storage.gd")
+const GeometryWriter := preload("res://src/world/map_geometry_writer.gd")
 const ReleaseGraphics := preload("res://tools/release_graphics_probe.gd")
 var _root_path := ""
 var _saved: Dictionary = {}
@@ -223,7 +224,12 @@ func _save_resource(source: Resource) -> Resource:
 			continue
 		var original: Variant = resource.get(name)
 		if original is Resource or original is Array or original is Dictionary or original is String:
-			resource.set(name, _walk_value(original))
+			var rewritten: Variant = _walk_value(original)
+			if resource is PackedScene and name == "_bundled" and rewritten is Dictionary:
+				if not GeometryWriter.stabilize_scene_ids(rewritten):
+					_error("unsupported prepared scene editor-ID storage")
+					continue
+			resource.set(name, rewritten)
 	if not _errors.is_empty():
 		_visiting.erase(identity)
 		return null

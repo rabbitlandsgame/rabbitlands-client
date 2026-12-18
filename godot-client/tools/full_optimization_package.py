@@ -1,6 +1,8 @@
 """Fail-closed desktop optimization assembly before release signing/upload."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import json
 import hashlib
 import os
@@ -12,6 +14,7 @@ import subprocess
 import time
 
 import client_runtime_package as native
+import pck_split
 import prepared_content_package as prepared
 import release_native_runtime
 import release_prepared_content
@@ -116,7 +119,7 @@ def stop_owned(child):
 
 class FullOptimizationBuild:
     def __init__(self, project, stage, godot, platform, commit, work_root, native_cache,
-                 check_budget=None, *, software_gpu_index=None, native_bootstrap=None):
+                 check_budget=None, *, software_gpu_index=None, native_bootstrap=None, parallel_checks=False):
         self.project, self.stage, self.godot = map(lambda value: Path(value).resolve(), (project, stage, godot))
         self.platform, self.commit = platform, commit
         self.root, self.cache = Path(work_root).resolve(), Path(native_cache).resolve()
@@ -130,6 +133,7 @@ class FullOptimizationBuild:
                         "default_profile": "legacy", "opt_in_profile": "human-testing",
                         "native_checks": [], "prepared_checks": []}
         self.budget_callback = check_budget
+        self.parallel_checks = parallel_checks and platform == "windows" and check_budget is None
         self.native_bootstrap = native_bootstrap
         self.graphics = graphics.prepare_graphics(platform, self.godot.parent, self.godot.parent,
                                                   self.check_budget, gpu_index=software_gpu_index)
@@ -160,7 +164,7 @@ class FullOptimizationBuild:
         self.save()
         return payload
 
-    def run_engine(self, argv, environment, log, timeout_seconds, *, rendered=True):
+    def run_engine(self, argv, environment, log, timeout_seconds, *, rendered=True, working_directory=None):
         require(1 <= timeout_seconds <= 3600, "bounded owned engine timeout required")
         log = Path(log)
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -176,7 +180,8 @@ class FullOptimizationBuild:
         launch = log.with_suffix(".launch.log")
         started = time.monotonic()
         with launch.open("x", encoding="utf-8") as stream:
-            working_directory = self.stage / "app" if (self.stage / "app").is_dir() else self.project
+            if working_directory is None:
+                working_directory = self.stage / "app" if (self.stage / "app").is_dir() else self.project
             child = subprocess.Popen(command, env=env, cwd=working_directory, stdout=stream,
                 stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
             try:
@@ -202,7 +207,21 @@ class FullOptimizationBuild:
     def user_environment(self, name):
         root = self.root / "users" / name
         root.mkdir(parents=True, exist_ok=False)
-        return {key: str(root) for key in ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
+        names = ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME")
+        if self.parallel_checks:
+            names += ("TEMP", "TMP", "TMPDIR")
+        return {key: str(root) for key in names}
+
+    def render_workers(self):
+        return min(3, graphics.local_render_workers(self.root, self.project)) if self.parallel_checks else 1
+
+    def _record_checks(self, field, one, items, workers):
+        # Only the coordinator writes the receipt, in input order. Wait for
+        # running guards before the caller can remove any shared inputs.
+        with (ThreadPoolExecutor(max_workers=workers) if workers > 1 else nullcontext()) as pool:
+            for result in (pool.map(one, items) if pool else map(one, items)):
+                self.receipt[field].append(result)
+                self.save()
 
     def check_native(self):
         checks = [("profile", "test_optimization_profile.gd", []),
@@ -211,10 +230,15 @@ class FullOptimizationBuild:
             ("spell", "test_rust_spell_flights.gd", ["--expect-native", "--optimization-profile=legacy"])]
         checks += [("upper-" + mount, "test_rust_mounted_upper.gd", ["--mount=" + mount, "--optimization-profile=legacy"])
                    for mount in ("moor_pony", "golden_plains_horse", "crystalback_tortoise", "rabbit", "jadefeather_raptor")]
-        for name, script, user_args in checks:
+        workers = self.render_workers()
+        position = ["--position", "-20000,-20000"] if workers > 1 else []
+
+        def one(check):
+            name, script, user_args = check
             log = self.root / "native-checks" / (name + ".log")
-            text = self.run_engine([self.godot, "--path", self.project, "--script", "res://tests/" + script,
-                                    "--", *user_args], self.user_environment(name), log, 300)
+            text = self.run_engine([self.godot, *position, "--path", self.project, "--script", "res://tests/" + script,
+                                    "--", *user_args], self.user_environment(name), log, 300,
+                                    working_directory=self.project)
             require("SKIP" not in text, "native release qualification skipped actual work: " + name)
             markers = {"profile": "optimization profile: PASS", "remote": "remote presentation tests: PASS",
                        "admission": "native resource admission tests: PASS", "spell": "Rust spell flights: PASS"}
@@ -224,16 +248,18 @@ class FullOptimizationBuild:
                         "native mounted check omitted positive completion: " + name)
             else:
                 require(markers[name] in text, "native check omitted positive completion: " + name)
-            self.receipt["native_checks"].append({"name": name, "log": str(log), "exit": 0,
-                "script_sha256": native.sha256(self.project / "tests" / script)})
-            self.save()
+            return {"name": name, "log": str(log), "exit": 0,
+                    "script_sha256": native.sha256(self.project / "tests" / script)}
+
+        self._record_checks("native_checks", one, checks, workers)
 
     def prepare_content(self):
         def cook(invocation):
             self.run_engine(invocation["argv"], invocation["environment"], invocation["log"], invocation["timeout_seconds"])
         result = release_prepared_content.prepare_generation(self.project, self.stage,
             platform=self.platform, godot=self.godot, run_cook=cook, check_budget=self.check_budget,
-            work_root=self.root / "prepared-work")
+            work_root=self.root / "prepared-work",
+            workers=self.render_workers())
         result["graphics"] = [graphics.validate_observation(self.graphics, row["renderer"]) for row in result["variants"]]
         self.receipt["prepared"] = result
         self.save()
@@ -244,8 +270,25 @@ class FullOptimizationBuild:
         self.receipt["prepared_export"] = receipt
         self.save()
 
-    def retire_intermediate_pck(self, installed):
-        """The first pack's cook readers have exited; reserve a fresh final pack."""
+    def first_export(self):
+        """Pin this build's unmodified editor output before either runtime cook."""
+        if self.platform != "windows" or self.budget_callback is not None:
+            return None
+        pack = self.stage / "app/RabbitLands.pck"
+        binary = self.stage / "app/RabbitLands.exe"
+        require(all(p.is_file() and not p.is_symlink() and p.resolve() == p for p in (pack, binary)),
+                "Missing or linked initial export")
+        try:
+            source = pck_split.read_pack(pack)
+        except pck_split.SplitError as error:
+            raise ValueError(str(error)) from error
+        if (source.format, source.version) != (4, (4, 7, 2)):
+            return None
+        return {"sha256": pck_split.sha256(pack), "bytes": pack.stat().st_size,
+                "executable_sha256": pck_split.sha256(binary)}
+
+    def _intermediate_pck(self, installed):
+        """Both final export paths require the same completed, restored cook."""
         pack = self.stage / "app/RabbitLands.pck"
         catalog = self.project / "prepared-content/index.json"
         cook_receipt = self.receipt.get("prepared", {})
@@ -253,7 +296,8 @@ class FullOptimizationBuild:
                 "intermediate pack is outside this selected stage")
         require(cook_receipt.get("status") == "cooked_pending_final_export"
                 and cook_receipt.get("selected_source_inputs_restored") is True
-                and not (self.project / prepared.RUNTIME_IMPORT_MARKER).exists(),
+                and not (self.project / prepared.RUNTIME_IMPORT_MARKER).exists()
+                and not (self.project / ".prepared-cook-project.json").exists(),
                 "intermediate pack still belongs to an unfinished runtime cook")
         require(installed.get("index_sha256") == native.sha256(catalog)
                 and installed.get("index_sha256") == cook_receipt.get("index_sha256"),
@@ -261,6 +305,21 @@ class FullOptimizationBuild:
         require(pack.is_file() and not pack.is_symlink() and pack.resolve() == pack
                 and "intermediate_export" not in self.receipt,
                 "intermediate pack must be a fresh owned regular file")
+        return pack, catalog
+
+    def compose_prepared_export(self, installed, world, first):
+        """Append only declared native bytes before the normal split and engine proofs."""
+        pack, catalog = self._intermediate_pck(installed)
+        require(first and first == self.first_export(), "The editor export changed during preparation")
+        self.check_budget("before composing final prepared export", first["bytes"] + 64 * 1024**2 +
+                          sum(p.stat().st_size for p in catalog.parent.rglob("*") if p.is_file()))
+        result = prepared.compose_export(self.project, pack, installed, world)
+        self.receipt["intermediate_export"] = {**first, "status": "composed_before_split", "final": result}
+        self.save()
+
+    def retire_intermediate_pck(self, installed):
+        """The first pack's cook readers have exited. Reserve a fresh final pack."""
+        pack, catalog = self._intermediate_pck(installed)
         prepared_bytes = sum(path.stat().st_size for path in catalog.parent.rglob("*") if path.is_file())
         # Ordinary content is unchanged. Add the entire installed native tree,
         # catalog/path overhead and a conservative fixed metadata allowance.
@@ -344,7 +403,15 @@ class FullOptimizationBuild:
         index = self.project / "prepared-content/index.json"
         catalog = json.loads(index.read_text(encoding="utf-8"))
         require(self.receipt.get("prepared_export", {}).get("export"), "final PCK readback must precede runtime checks")
-        for quality, required in self.receipt["prepared"]["required_entries"].items():
+        workers = self.render_workers()
+        position = ["--position", "-20000,-20000"] if workers > 1 else []
+        required_entries = self.receipt["prepared"]["required_entries"]
+
+        require(set(required_entries) == set(release_prepared_content.TEXTURES),
+                "final package must qualify every texture quality")
+
+        def one(quality):
+            required = required_entries[quality]
             selected = release_prepared_content.entries_for_quality(catalog, ("full", "half", "quarter").index(quality))
             require({(row["kind"], row["source"], row.get("node_policy", "retain")) for row in selected}
                     == {tuple(row) for row in required}, "final catalog quality coverage differs from the committed plan")
@@ -361,7 +428,7 @@ class FullOptimizationBuild:
             path = self.root / ("prepared-check-" + quality + "-job.json")
             write_json(path, job)
             log = self.root / "prepared-checks" / (quality + ".log")
-            self.run_engine([editor, "--main-pack", self.stage / "app/RabbitLands.pck",
+            self.run_engine([editor, *position, "--main-pack", self.stage / "app/RabbitLands.pck",
                 "--script", self.project / "tools/check_prepared_release.gd", "--", path],
                 environment, log, 600)
             evidence = json.loads(Path(job["report"]).read_text())
@@ -381,8 +448,9 @@ class FullOptimizationBuild:
                     and set(ids) == {row["entry_id"] for row in selected}
                     and evidence.get("nodes_before") == evidence.get("nodes_after"),
                     "actual final PCK acquisition did not cover every exact prepared entry")
-            self.receipt["prepared_checks"].append(evidence)
-            self.save()
+            return evidence
+
+        self._record_checks("prepared_checks", one, required_entries, workers)
 
     def record_startup(self, log, *, profile="legacy"):
         value = validate_startup(Path(log).read_text(encoding="utf-8-sig"), profile=profile)

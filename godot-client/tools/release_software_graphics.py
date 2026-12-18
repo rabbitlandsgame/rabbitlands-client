@@ -40,6 +40,24 @@ def host_platform():
     return {"win32": "windows", "linux": "linux"}.get(sys.platform, "unsupported")
 
 
+def local_render_workers(*paths: Path) -> int:
+    """Limit local WARP jobs to the capacity available when the phase starts."""
+    cpus = getattr(os, "process_cpu_count", os.cpu_count)() or 1
+    if host_platform() != "windows" or cpus < 8 or not paths:
+        return 1
+    try:
+        import psutil  # Optional. Unknown capacity keeps the serial path.
+        memory = psutil.virtual_memory().available
+        space = min(shutil.disk_usage(path).free for path in paths)
+    except (ImportError, OSError, NotImplementedError):
+        return 1
+    if cpus >= 16 and memory >= 12 * 1024**3 and space >= 6 * 1024**3:
+        return 4
+    if cpus >= 12 and memory >= 10 * 1024**3 and space >= 4 * 1024**3:
+        return 3
+    return 2 if memory >= 8 * 1024**3 and space >= 4 * 1024**3 else 1
+
+
 def _linux_packages(required=LINUX_PACKAGES):
     result = subprocess.run(
         ["dpkg-query", "-W", "-f=${binary:Package}\t${Version}\t${db:Status-Status}\n", *required],

@@ -196,6 +196,277 @@ def test_post_load_files_and_map_pair_are_locked_to_the_export(generation, tmp_p
         world.validate(project, catalog, plan=plan)
 
 
+def test_collect_checks_each_shared_blob_once_and_every_reference(generation, tmp_path, monkeypatch):
+    project, plan, report, native, _ = generation
+    user = Path(report["release_metadata"]["user_data_path"])
+    path = next((user / world.NAMESPACES["paving"]).glob("*/entries/*.json"))
+    entry = json.loads(path.read_bytes())
+    entry["meshes"]["Other"] = dict(entry["meshes"]["Ground"])
+    world.write_json(path, entry)
+    reads = []
+    regular = world.regular
+
+    def track(root, relative):
+        if relative.endswith(".res"):
+            reads.append(relative)
+        return regular(root, relative)
+
+    monkeypatch.setattr(world, "regular", track)
+    output = tmp_path / "shared"
+    world.collect(project, plan, report, output)
+    assert reads == [native["paving"][0].removeprefix("user://")]
+    assert json.loads(path.read_bytes()) == entry
+    assert world.validate(project, output / "catalog.json", plan=plan)["files"] == 6
+    entry["meshes"]["Other"]["sha256"] = "f" * 64
+    world.write_json(path, entry)
+    with pytest.raises(ValueError, match="content-addressed"):
+        world.collect(project, plan, report, tmp_path / "bad-reference")
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_collect_overlaps_distinct_blobs_and_waits_before_publishing(generation, tmp_path, monkeypatch, fail):
+    from threading import Barrier
+    project, plan, report, *_ = generation
+    output = tmp_path / "collected"
+    arrived = Barrier(3, timeout=10)
+    done = []
+    original = world._copy
+
+    def copy_blob(source, target, **kwargs):
+        assert target.parent.name == "blobs" and not (output / "catalog.json").exists()
+        arrived.wait()
+        if fail and target.suffix == ".rlc":
+            raise OSError("fixture blob copy failed")
+        original(source, target, **kwargs)
+        done.append(target.suffix)
+
+    monkeypatch.setattr(world, "_copy", copy_blob)
+    if fail:
+        with pytest.raises(OSError, match="blob copy failed"):
+            world.collect(project, plan, report, output)
+        assert sorted(done) == [".res", ".scn"] and not (output / "catalog.json").exists()
+    else:
+        catalog = world.collect(project, plan, report, output)
+        assert sorted(done) == [".res", ".rlc", ".scn"]
+        assert world.validate(project, output / "catalog.json", plan=plan)["catalog"] == catalog
+
+
+def test_entry_write_failure_leaves_no_catalog(generation, tmp_path, monkeypatch):
+    project, plan, report, *_ = generation
+    output = tmp_path / "failed"
+    real = world.write_json
+
+    def fail(path, value):
+        if Path(path).is_relative_to(output / "collision"):
+            raise OSError("fixture metadata write failed")
+        real(path, value)
+
+    monkeypatch.setattr(world, "write_json", fail)
+    with pytest.raises(OSError, match="metadata write failed"):
+        world.collect(project, plan, report, output)
+    assert not (output / "catalog.json").exists()
+
+
+def test_failed_cache_retention_preserves_the_last_complete_generation(generation, tmp_path, monkeypatch):
+    project, plan, report, *_ = generation
+    catalog = world.collect(project, plan, report, tmp_path / "generation")
+    user = tmp_path / "profile"
+    marker = put(user / "native/old", b"preserve")
+    copy = world._copy
+
+    def fail(source, target, **kwargs):
+        if target.parent.name == "blobs":
+            raise OSError("fixture native copy failed")
+        copy(source, target, **kwargs)
+
+    monkeypatch.setattr(world, "_copy", fail)
+    with pytest.raises(OSError, match="native copy failed"):
+        world.retain_native(project, user, catalog)
+    assert marker.read_bytes() == b"preserve"
+    assert (user / "native.pending").is_dir()
+    assert not (user / "native.previous").exists()
+
+
+def test_collect_rejects_duplicate_entry_writes(generation, tmp_path):
+    project, plan, report, *_ = generation
+    plan["targets"] *= 2
+    for field in ("target_keys", "collision_target_keys"):
+        report["release_metadata"][field] *= 2
+    with pytest.raises(ValueError, match="Duplicate world cook target"):
+        world.collect(project, plan, report, tmp_path / "duplicate")
+
+
+def test_repeat_preparation_requires_a_complete_byte_identical_generation(generation, tmp_path, monkeypatch):
+    import prepared_content_package
+    import release_graphics_preflight
+    import release_software_graphics
+    import shutil
+
+    project, plan, report, _, source = generation
+    seed = tmp_path / "seed"
+    (project / "prepared-world").rename(seed)
+    editor = put(tmp_path / "godot", b"engine")
+    profile = tmp_path / "cache"
+    meta = report["release_metadata"]
+    meta["engine_executable_sha256"] = world.digest(editor)
+    calls, preflights, checks = [], [], []
+
+    class View:
+        entries = {}
+
+        def __init__(self, stage):
+            self.stage = stage
+
+        def runtime_hash(self, name):
+            checks.append((self.stage.name, name))
+            return world.digest(project.parent / name)
+
+    def cook(*args, user_root, **kwargs):
+        calls.append(user_root)
+        data = user_root / "Godot/app_userdata/test"
+        if not data.exists():
+            shutil.copytree(tmp_path / "user", data)
+        meta["user_data_path"] = str(data)
+        shutil.copytree(seed, project / "prepared-world", dirs_exist_ok=True)
+        path = user_root / "last-report.json"
+        world.write_json(path, report)
+        return {"prepared": 1, "reused": 0, "report": str(path)}
+
+    def build(name, *, reuse=True):
+        world.reset_build(project)
+        stage = tmp_path / "stages" / name
+        result = world.prepare(project, stage, editor, platform="windows", plan=plan,
+                               cache_root=profile, work_root=tmp_path / "logs" / name, reuse_completed=reuse)
+        assert not (project / ".prepared-cook-project.json").exists()
+        assert not (calls[-1] / ".release-preparation.lock").exists()
+        return result
+
+    monkeypatch.setattr(prepared_content_package, "ExportView", View)
+    monkeypatch.setattr(release_software_graphics, "prepare_world_graphics", lambda *a, **k: None)
+    monkeypatch.setattr(release_graphics_preflight, "run_preflight", lambda *a: preflights.append(1))
+    monkeypatch.setattr(world.geometry, "build", cook)
+    first = build("first")
+    assert first["prepared"] == 1 and not first["verified_cache_hit"]
+    marker = calls[-1] / "complete-world.json"
+    receipt = json.loads(marker.read_bytes())
+    assert receipt["user_directory"] == "Godot/app_userdata/test"
+    assert "user_data_path" not in receipt["metadata"]
+    repeat = build("repeat")
+    assert repeat["verified_cache_hit"] and len(calls) == 1 and len(preflights) == 2
+    assert repeat["prepared"] == 0 and repeat["reused"] == 1
+    assert repeat["catalog_sha256"] == first["catalog_sha256"]
+    assert Path(repeat["path"]).read_bytes() == Path(first["path"]).read_bytes()
+    assert checks.count(("repeat", source.relative_to(project.parent).as_posix())) == 2
+
+    # A receipt is only a hint. A missing item, new import, corrupt record
+    # or unverified profile must take the normal path, even for the same plan.
+    saved = json.loads(marker.read_bytes())
+    world.write_json(marker, {**saved, "user_directory": "../outside"})
+    assert not build("outside")["verified_cache_hit"]
+    assert not (profile / "windows/outside").exists()
+    marker.write_text("{")
+    assert not build("broken")["verified_cache_hit"]
+    world.write_json(marker, {**saved, "catalog_sha256": "0" * 64})
+    assert not build("wrong-hash")["verified_cache_hit"]
+    next((calls[-1] / "native").rglob("*.scn")).unlink()
+    assert not build("partial")["verified_cache_hit"]
+    assert build("recovered")["verified_cache_hit"]
+    (project / "project.godot").write_bytes(b"config_version=5\n; new setting\n")
+    assert not build("settings")["verified_cache_hit"]
+    plan["map_publication_sha256"] = "8" * 64
+    assert not build("map")["verified_cache_hit"]
+    assert build("map-repeat")["verified_cache_hit"]
+    assert "verified_cache_hit" not in build("ordinary", reuse=False)
+    assert len(calls) == 8
+    next((calls[-1] / "native").glob("*/geometry/*/entries/*.json")).unlink()
+    with monkeypatch.context() as patch:
+        patch.setattr(world, "_reuse_completed", lambda *a: pytest.fail("missing native entry is already known"))
+        assert not build("missing-entry")["verified_cache_hit"]
+    assert build("restored-entry")["verified_cache_hit"]
+    source.write_bytes(b"changed behind the plan")
+    with pytest.raises(ValueError, match="source changed"):
+        build("stale")
+    assert len(calls) == 10 and not (tmp_path / "stages/stale").exists()
+    assert not (calls[-1] / ".release-preparation.lock").exists()
+
+
+@pytest.mark.parametrize("fault", ["", "recooked", "collision", "paving", "incomplete", "scope"])
+def test_seeded_build_requires_complete_independent_engine_check(generation, tmp_path, monkeypatch, fault):
+    from types import SimpleNamespace
+    import prepared_content_package
+    import release_graphics_preflight
+    import release_software_graphics
+    import release_world_parallel
+    import shutil
+
+    project, plan, report, _, _ = generation
+    cache = tmp_path / "cache"
+    editor = put(tmp_path / "godot", b"engine")
+    (project / "prepared-world").rename(tmp_path / "private-seed")
+    stage = tmp_path / "stage"
+    work = tmp_path / "work"
+    events = []
+
+    def seed(root, users, output, executable, captured, run, engine_sha):
+        assert (root, output, executable, captured) == (project, work, editor, plan)
+        events.append("seed")
+        shutil.copytree(tmp_path / "private-seed", project / "prepared-world", dirs_exist_ok=True)
+        user = users / "Godot/app_userdata/Eloria"
+        shutil.copytree(tmp_path / "user", user)
+        report["release_metadata"].update(user_data_path=str(user), engine_executable_sha256=engine_sha)
+        return [{"prepared": len(plan["targets"])}]
+
+    def recheck(tree, executable, *, user_root, plan_path, **kwargs):
+        assert events == ["seed"] and (tree, executable) == (project, editor)
+        assert kwargs["resume"] and kwargs["release_preparation"] and world.geometry.read_json(plan_path) == plan
+        events.append("check")
+        report.update(prepared=int(fault == "recooked"), reused=int(fault != "incomplete"),
+                      collisions_prepared=int(fault == "collision"), paving_prepared=int(fault == "paving"))
+        report["release_metadata"]["scope_complete"] = fault != "scope"
+        path = user_root / "report.json"
+        world.write_json(path, report)
+        return {"prepared": report["prepared"], "reused": report["reused"], "report": str(path)}
+
+    overlay = {"exported_texture_sha256": "6" * 64, "hidden_unshipped_sources": []}
+    view = SimpleNamespace(runtime_hash=lambda name: world.digest(project.parent / name))
+    monkeypatch.setattr(prepared_content_package, "ExportView", lambda root: view)
+    monkeypatch.setattr(world, "runtime_import_overlay", lambda *args: overlay)
+    monkeypatch.setattr(release_software_graphics, "prepare_world_graphics", lambda *a, **k: None)
+    monkeypatch.setattr(release_graphics_preflight, "run_preflight", lambda *a: None)
+    monkeypatch.setattr(release_world_parallel, "warm_cache", seed)
+    monkeypatch.setattr(world.geometry, "build", recheck)
+
+    def build():
+        return world.prepare(project, stage, editor, platform="windows", plan=plan, cache_root=cache,
+                             work_root=work, parallel=True, reuse_completed=True)
+
+    if fault:
+        with pytest.raises(ValueError, match="exact production scope|Full world check"):
+            build()
+        assert not list(cache.rglob("complete-world.json")) and not stage.exists()
+    else:
+        receipt = build()
+        assert receipt["prepared"] == 1 and receipt["reused"] == 0 and not receipt["verified_cache_hit"]
+        assert receipt["parallel_preparation"] == {"seeds": [{"prepared": 1}], "verified": 1}
+        assert len(list(cache.rglob("complete-world.json"))) == 1
+    assert events == ["seed", "check"]
+    assert not (project / ".prepared-cook-project.json").exists()
+    assert not list(cache.rglob(".release-preparation.lock"))
+
+
+def test_complete_world_key_binds_runtime_and_ignores_only_checkout_locations(generation):
+    project, plan, *_ = generation
+    inputs = {"hidden_unshipped_sources": ["asset.png"], "exported_texture_sha256": "1" * 64}
+    first = world._reuse_key(project, plan, "engine", inputs)
+    assert first == world._reuse_key(project, dict(plan, project="elsewhere", scope="elsewhere/scope"), "engine", inputs)
+    assert first != world._reuse_key(project, plan, "other", inputs)
+    assert first != world._reuse_key(project, plan, "engine", dict(inputs, hidden_unshipped_sources=[]))
+    assert first != world._reuse_key(project, plan, "engine", dict(inputs, exported_texture_sha256="2" * 64))
+    assert first != world._reuse_key(project, dict(plan, source_closure_sha256="1" * 64), "engine", inputs)
+    (project / world.geometry.REGISTRY).write_bytes(b"{}")
+    assert first != world._reuse_key(project, plan, "engine", inputs)
+
+
 def test_complete_generation_is_portable_and_native_bytes_unchanged(generation, tmp_path):
     project, plan, report, native, _ = generation
     output = tmp_path / "generation"
@@ -215,6 +486,50 @@ def test_complete_generation_is_portable_and_native_bytes_unchanged(generation, 
     another = tmp_path / "other-output"
     world.collect(project, plan, report, another)
     assert (output / "catalog.json").read_bytes() == (another / "catalog.json").read_bytes()
+
+
+@pytest.mark.parametrize("padding", [1, 1 << 20])
+def test_validate_hashes_the_exact_metadata_it_parses(generation, tmp_path, monkeypatch, padding):
+    project, plan, report, *_ = generation
+    output = tmp_path / "generation"
+    catalog = world.collect(project, plan, report, output)
+    relative = catalog["targets"][catalog["target_keys"][0]]["geometry"]
+    path = output / relative
+    data = b"\xef\xbb\xbf" + path.read_bytes() + b" " * padding
+    path.write_bytes(data)
+    row = catalog["files"][relative]
+    row.update(bytes=len(data), sha256=world.digest(path))
+    world.write_json(output / "catalog.json", catalog)
+    opened, original = [], Path.open
+
+    def count_opens(self, *args, **kwargs):
+        if self == path:
+            opened.append(self)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", count_opens)
+    checked = world.validate(project, output / "catalog.json", plan=plan)
+    assert opened == [path]
+    assert checked["bytes"] == sum(f.stat().st_size for f in output.rglob("*") if f.is_file())
+    assert checked["files"] == 6 and checked["source_inputs"] == 1
+    # Another valid JSON encoding of the same length still needs its own digest.
+    path.write_bytes(data[:-1] + b"\n")
+    with pytest.raises(ValueError, match="changed"):
+        world.validate(project, output / "catalog.json", plan=plan)
+
+
+@pytest.mark.parametrize("bad", [b"[]", b"{", b"\xff"])
+def test_validate_rejects_malformed_entries_even_with_matching_hash(generation, tmp_path, bad):
+    project, plan, report, *_ = generation
+    output = tmp_path / "generation"
+    catalog = world.collect(project, plan, report, output)
+    relative = catalog["targets"][catalog["target_keys"][0]]["collision"]
+    path = output / relative
+    path.write_bytes(bad)
+    catalog["files"][relative].update(bytes=len(bad), sha256=world.digest(path))
+    world.write_json(output / "catalog.json", catalog)
+    with pytest.raises(ValueError, match="JSON"):
+        world.validate(project, output / "catalog.json", plan=plan)
 
 
 @pytest.mark.parametrize("failure", ["coverage", "source", "blob"])

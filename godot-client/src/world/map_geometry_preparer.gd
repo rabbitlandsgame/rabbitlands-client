@@ -112,6 +112,23 @@ static func _gltf_inputs(path: String, declarations: Dictionary, require_declare
 		if not str(key).is_empty(): prototypes[str(key)] = true
 	return {"ok":true,"prototypes":prototypes}
 
+## Retain at most one decoded index. Every dependent map still hashes the file
+## independently. On a miss verify the exact bytes we parse, so a change between
+## hashing and opening cannot seed the next map with a mismatched dictionary.
+static func _index_prototypes(path: String, digest: String, indexes: Dictionary) -> Dictionary:
+	if indexes.has(digest): return indexes[digest]
+	var file := FileAccess.open(path,FileAccess.READ)
+	if file == null: return {}
+	var size := file.get_length()
+	if size <= 0 or size > Cache.MAX_METADATA_BYTES: return {}
+	var bytes := file.get_buffer(size)
+	if bytes.size() != size or Sources.digest_bytes(bytes) != digest: return {}
+	var parsed: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	if not parsed is Dictionary or not parsed.get("prototypes") is Dictionary: return {}
+	indexes.clear()
+	indexes[digest] = parsed.prototypes
+	return parsed.prototypes
+
 static func _prototype_inputs(path: String, expected: String, inputs: Dictionary, indexes: Dictionary) -> Dictionary:
 	var key := path.get_file().get_basename()
 	if not Cache._hash_valid(key) or path.get_extension().to_lower() != "glb":
@@ -119,11 +136,7 @@ static func _prototype_inputs(path: String, expected: String, inputs: Dictionary
 	var index_path := path.get_base_dir().path_join("index.json")
 	var row := _add_input(inputs,index_path)
 	if not bool(row.ok): return row
-	# Many prototypes in one chunk share this index. Parse its current bytes
-	# once per source, while retaining its hash in every dependent entry.
-	if not indexes.has(index_path): indexes[index_path] = Cache._read(index_path).get("prototypes",{})
-	var fresh: Variant = indexes[index_path]
-	var current: Variant = fresh.get(key) if fresh is Dictionary else null
+	var current: Variant = _index_prototypes(index_path,str(row.sha256),indexes).get(key)
 	var pooled: Variant = MeshPool.index_for(path).get(key)
 	if not current is Dictionary or not pooled is Dictionary or Cache._digest(current) != Cache._digest(pooled) \
 			or str(current.get("sha256","")) != expected:
@@ -136,8 +149,9 @@ static func _prototype_inputs(path: String, expected: String, inputs: Dictionary
 		return {"ok":false,"error":"Nested shared model dependencies are unsupported."}
 	return {"ok":true,"key":key}
 
-static func _base_inputs(kind: String, source: String) -> Dictionary:
+static func _base_inputs(kind: String, source: String, indexes: Dictionary) -> Dictionary:
 	var inputs := {}
+	var declared_keys := {}
 	var first := _add_input(inputs,source)
 	if not bool(first.ok): return first
 	if kind == "world":
@@ -157,12 +171,10 @@ static func _base_inputs(kind: String, source: String) -> Dictionary:
 		if not bool(meshes.ok): return meshes
 		var actual := _gltf_inputs(glb,images,true,inputs)
 		if not bool(actual.ok): return actual
-		var declared_keys := {}
-		var indexes := {}
 		for logical: String in meshes.paths:
 			var prototype := _prototype_inputs(Sources.source_path(logical),str(meshes.paths[logical]),inputs,indexes)
 			if not bool(prototype.ok): return prototype
-			declared_keys[str(prototype.key)] = true
+			declared_keys[str(prototype.key)] = [logical,str(meshes.paths[logical])]
 		for key: String in actual.prototypes:
 			if not declared_keys.has(key): return {"ok":false,"error":"Undeclared shared model: "+key}
 		for path: String in Cache.PIPELINE_INPUTS:
@@ -178,7 +190,7 @@ static func _base_inputs(kind: String, source: String) -> Dictionary:
 	var paths: Array = inputs.keys()
 	paths.sort()
 	for path: String in paths: rows.append({"path":path,"sha256":inputs[path]})
-	return {"ok":true,"inputs":rows}
+	return {"ok":true,"inputs":rows,"models":declared_keys}
 
 static func _target_keys(targets: Array) -> Dictionary:
 	var unique := {}
@@ -243,15 +255,17 @@ func run(job: Dictionary = {}) -> Dictionary:
 	Graphics._texture_skip = 0
 	Vram.reconfigure()
 	Cache.cooking = true
-	Sources.set_recording(true)
+	Sources.set_recording(true,bool(job.get("release_preparation",false)))
 	Sources.set_external_resolver(TexturePool.source_description)
 	Quantization.ensure_registered()
 	Vram.ensure_registered()
 	MapMesh.ensure_registered()
 	var writer := Writer.new()
+	var release_indexes := {}
 	if not writer.configure(Cache.blobs_path()):
 		report.failed.append({"error":"The prepared world folder is not writable."})
 	else:
+		if bool(job.get("release_preparation",false)): writer.release_meshes = Writer.ReleaseMeshes.new()
 		for index: int in targets.size():
 			if _cancelled:
 				report.cancelled = true
@@ -287,7 +301,8 @@ func run(job: Dictionary = {}) -> Dictionary:
 				report.entries.append({"id":label,"kind":kind,"source":Cache.logical(source),"reused":true})
 				await get_tree().process_frame
 				continue
-			var prepared := _prepare_one(target,source,digest,writer)
+			var indexes := release_indexes if writer.release_meshes != null else {}
+			var prepared := _prepare_one(target,source,digest,writer,indexes)
 			if bool(prepared.get("ok",false)):
 				report.prepared += 1
 				if bool(prepared.entry.get("collision_prepared",false)): report.collisions_prepared += 1
@@ -349,10 +364,11 @@ func run(job: Dictionary = {}) -> Dictionary:
 	_unlock()
 	return report
 
-func _prepare_one(target: Dictionary, source: String, digest: String, writer: RefCounted) -> Dictionary:
+func _prepare_one(target: Dictionary, source: String, digest: String, writer: RefCounted, indexes: Dictionary) -> Dictionary:
 	var kind := str(target.kind)
-	var base := _base_inputs(kind,source)
+	var base := _base_inputs(kind,source,indexes)
 	if not bool(base.get("ok",false)): return base
+	if writer.release_meshes != null: writer.release_meshes.begin(base.models)
 	var loader: WorldLoader
 	var packed: PackedScene
 	if kind == "world":

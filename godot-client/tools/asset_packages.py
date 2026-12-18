@@ -1,7 +1,7 @@
 """Stable, deterministic update packages, streamed one bounded part at a time.
 
-Package membership depends on paths, never release dates or byte offsets in a
-whole-game ZIP. Adding a file does not move its neighbours to another package.
+Package membership depends on paths and the size class of content-addressed
+world scenes. Adding a file never moves its neighbours to another package.
 """
 from __future__ import annotations
 
@@ -18,7 +18,15 @@ import client_release
 from release_storage import PartWriter
 
 PREPARED_WORLD_BLOB_BUCKETS = 128
+PREPARED_SCENE_BUCKETS = 96
+PREPARED_MODEL_BUCKETS = 16
+PREPARED_PHYSICS_BUCKETS = 16
+PHYSICS_METADATA_BUCKETS = 4
+LARGE_SCENE_BYTES = 1024 * 1024
+LARGE_SCENE_BUCKETS = 32
 PREPARED_WORLD_METADATA_BUCKETS = 8
+SHARED_MODEL_BUCKETS = 64
+MAP_CHUNK_BUCKETS = 16
 MAP_TEXTURE_BUCKETS = 128
 MAP_METADATA_BUCKETS = 8
 # Actor VRAM sidecars (AT-C3: app/assets/actors/<a>/<b>/.../vram/*, the .evt
@@ -64,8 +72,10 @@ def package_limit(source: Path = CLIENT) -> int:
     return min(MAX_PARTS, release_manifest.reader_capabilities("", text).package_limit)
 
 
-def package_id(relative: str) -> str:
+def package_id(relative: str, *, size: int = 0) -> str:
+    """Pass the inventory size for native scenes, whose paths include their digest."""
     parts = relative.split("/")
+    bucket_key = relative
     if relative in ("app/RabbitLands.exe", "app/RabbitLands.x86_64"):
         return "engine"
     if relative in RELEASE_DESCRIPTOR_PATHS:
@@ -83,24 +93,53 @@ def package_id(relative: str) -> str:
         prefix = "prepared-world-" + variant
         if len(parts) == 4 and parts[3] == "catalog.json":
             return prefix + "-catalog"
-        # Geometry, collision and paving may each have a policy directory.
-        # Content-addressed payloads stay separate from small entry metadata.
-        if "blobs" in parts[3:-1]:
+        # Scenes, shared meshes and physics change independently. Divide the
+        # 128 ordinary payload buckets between them. Only content-addressed
+        # scenes use a size class, which is fixed for each content address.
+        native = len(parts) == 7 and parts[5] == "blobs"
+        physics = parts[3] in ("collision", "paving")
+        if native and parts[3] == "geometry" and re.fullmatch(r"[0-9a-f]{64}\.scn", parts[6]):
+            if size >= LARGE_SCENE_BYTES:
+                group, slots = prefix + "-large-scenes", LARGE_SCENE_BUCKETS
+            else:
+                group, slots = prefix + "-blobs", PREPARED_SCENE_BUCKETS
+        elif native and parts[3] == "geometry" and re.fullmatch(r"[0-9a-f]{64}\.res", parts[6]):
+            group, slots = prefix + "-model-blobs", PREPARED_MODEL_BUCKETS
+        elif native and physics and re.fullmatch(r"[0-9a-f]{64}\.(rlc|res)", parts[6]):
+            group, slots = prefix + "-physics-blobs", PREPARED_PHYSICS_BUCKETS
+        elif "blobs" in parts[3:-1]:
             group, slots = prefix + "-blobs", PREPARED_WORLD_BLOB_BUCKETS
+        elif physics and len(parts) == 7 and parts[5] == "entries" and parts[6].endswith(".json"):
+            group, slots = prefix + "-physics-metadata", PHYSICS_METADATA_BUCKETS
         else:
             group, slots = prefix + "-metadata", PREPARED_WORLD_METADATA_BUCKETS
+    elif relative == "app/data/maps/prepared-world.json":
+        return "world-descriptor"
+    elif relative.startswith(("app/data/maps/", "app/data/world/")):
+        group, slots = "world-records", MAP_METADATA_BUCKETS
     elif relative.startswith("app/assets/actors/"):
         group, slots = "actors-" + "-".join(parts[3:5]), 16
         if SIDECAR_DIRECTORY in parts[5:-1]:
             group, slots = group + "-textures", ACTOR_TEXTURE_BUCKETS
     elif relative.startswith("eloria-assets/maps/"):
         group = "map-" + parts[2]
-        if "/vram/" in relative and relative.endswith(".evt"):
+        if re.fullmatch(r"eloria-assets/maps/_shared/meshes/[0-9a-f]{64}\.glb", relative):
+            group, slots = "shared-models", SHARED_MODEL_BUCKETS
+        elif "/vram/" in relative and relative.endswith(".evt"):
             group, slots = group + "-textures", MAP_TEXTURE_BUCKETS
         elif relative.endswith(".json"):
             group, slots = group + "-metadata", MAP_METADATA_BUCKETS
+        elif len(parts) >= 8 and parts[4:6] == ["client", "chunks"]:
+            # A chunk's mesh, collision, coverage and triangle IDs are normally
+            # updated together. Keep the whole chunk in one download.
+            group, slots = group + "-chunks", MAP_CHUNK_BUCKETS
+            bucket_key = "/".join(parts[:7])
+        elif relative.startswith("eloria-assets/maps/continent-v2/_continent_v2/shared-assets/"):
+            group, slots = group + "-images", 8
         else:
             slots = 8
+    elif relative.startswith("app/assets/world/underground/"):
+        group, slots = "assets-world-underground", 8
     elif relative.startswith("app/assets/audio/"):
         group, slots = "audio", 8
     elif relative.startswith("app/assets/"):
@@ -109,8 +148,13 @@ def package_id(relative: str) -> str:
         group, slots = "records", 8
     # Fixed buckets also bound large collections of models and shared textures.
     group = re.sub(r"[^a-z0-9-]", "-", group.lower())[:72].strip("-")
-    bucket = int(hashlib.sha256(relative.encode()).hexdigest()[:8], 16) % slots
+    bucket = int(hashlib.sha256(bucket_key.encode()).hexdigest()[:8], 16) % slots
     return f"{group}-{bucket:02d}"
+
+
+def file_package_id(path: Path, relative: str) -> str:
+    """Use the same grouping on disk as for an already hashed inventory."""
+    return package_id(relative, size=path.stat().st_size if relative.endswith(".scn") else 0)
 
 
 def write_payload(stage: Path, files: list[dict], output) -> None:
@@ -163,7 +207,7 @@ def build(stage: Path, base: str, *, accept_part=None, budget=None, shared=False
             if relative.lower() in seen:
                 raise ValueError("Update packages contain case-colliding paths.")
             seen.add(relative.lower())
-            groups[package_id(relative)].append((path, relative))
+            groups[file_package_id(path, relative)].append((path, relative))
 
     def inventory(name):
         return [{"path": relative, "size": path.stat().st_size, "sha256": client_release.digest(path)}

@@ -212,6 +212,102 @@ func check_transport_status() -> void:
 	expect(result.has("error") and int(result.get("status", 0)) == 404 and Download.missing(result), "a missing R2 part was not reported as 404: %s" % [result])
 	DirAccess.remove_absolute(temporary)
 
+func new_downloader() -> Node:
+	var transport := LocalTransport.new()
+	transport.certificate_path = _transport.certificate_path
+	root.add_child(transport)
+	return transport
+
+func check_parallel_downloads(release: Dictionary) -> void:
+	# A blocked transfer must be cancelled when a different package is
+	# missing. The server sends the 410 only once both GETs are in flight.
+	old_install()
+	faults({"client/1": ["stall"], "world/1": ["missing-after-stall"]})
+	var before := requests()
+	var plan := {}
+	var error := await Download.prepare(_root, release, _transport.fetch, _transport.worker,
+		Callable(), Callable(), plan, FAST_WAITS, new_downloader)
+	expect(error == Download.MISSING_ERROR and plan.is_empty(), "a peer overwrote the first error or returned a plan: " + error)
+	expect(delta(before, requests()) == {"client/1": 1, "world/1": 1}, "missing data retried or skipped ahead")
+	expect(leftovers().is_empty() and read("app/RabbitLands.pck") == "old pck", "a cancelled peer left an incomplete download or changed the game")
+
+	# Both packages can retry, but each package still processes parts in
+	# order. Only the second world part has a mismatched SHA-256.
+	faults({"client/1": ["503"], "world/1": ["429", "drop"], "world/2": ["garbage"]})
+	before = requests()
+	var totals: Array[int] = []
+	var progress := func(phase: String, done: int, total: int, _detail := "") -> void:
+		if phase == "Downloading changed packages":
+			expect(done <= total and (totals.is_empty() or done >= totals.back()), "parallel download progress went backwards")
+			totals.append(done)
+	error = await Download.prepare(_root, release, _transport.fetch, _transport.worker,
+		progress, Callable(), plan, FAST_WAITS, new_downloader)
+	expect(error == "" and not totals.is_empty(), "parallel download did not recover: " + error)
+	expect(delta(before, requests()) == {"client/1": 2, "world/1": 3, "world/2": 2, "world/3": 1}, "wrong parallel retry counts")
+	expect(leftovers().is_empty() and await installed_release(release, plan), "the parallel update installed the wrong files")
+
+func check_shared_cache_names(release: Dictionary) -> void:
+	var packages: Array = release.packages.duplicate(true)
+	expect(Download._independent(packages), "unrelated packages cannot overlap")
+	packages[1].parts[0].sha256 = packages[0].parts[0].sha256
+	expect(not Download._independent(packages), "two writers could share a part")
+	packages = release.packages.duplicate(true)
+	packages[1].sha256 = packages[0].sha256
+	expect(not Download._independent(packages), "two writers could share an archive")
+
+func check_cold_and_resumed_cache(release: Dictionary) -> void:
+	old_install()
+	faults({})
+	var before := requests()
+	var counts := {"workers": 0}
+	var worker := func(job: Callable) -> Variant:
+		counts.workers += 1
+		return await _transport.worker(job)
+	var error: String = await Download.prepare(_root, release, _transport.fetch, worker)
+	expect(error == "", "could not fill the empty package cache: " + error)
+	expect(delta(before, requests()) == {"client/1": 1, "world/1": 1, "world/2": 1, "world/3": 1}, "wrong parts fetched")
+	# Inspect once, verify all four parts and assemble only the three-part world.
+	expect(counts.workers == 6, "unexpected download verification or assembly count")
+	before = requests()
+	counts.workers = 0
+	error = await Download.prepare(_root, release, _transport.fetch, worker)
+	expect(error == "" and counts.workers == 3 and requests() == before, "cached packages were not both verified and reused")
+	var client: Dictionary = release.packages[0]
+	var path := Packages.package_path(Release.cache_for(_root), client)
+	# A previous client could stop between verifying a part and assembling it.
+	var part := Release.cache_for(_root).path_join("packages/" + client.sha256 + ".part")
+	expect(DirAccess.rename_absolute(path, part) == OK, "could not stage a verified part")
+	var resumed: Array = await prepare(release)
+	expect(resumed[0] == "" and requests() == before and not FileAccess.file_exists(part), "a verified part was not resumed")
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		expect(false, "the client package was not cached")
+		return
+	bytes[0] ^= 1
+	write_bytes(path, bytes)
+	error = await _transport.worker(func() -> String: return Packages.install(_root, release, _identity, Callable(), resumed[1].get("checked")))
+	expect(error == "A package is missing or damaged. Run the updater again." and read("app/RabbitLands.pck") == "old pck",
+		"the installer did not recheck a changed archive")
+	var result: Array = await prepare(release)
+	expect(result[0] == "" and delta(before, requests()) == {"client/1": 1}, "a same-size damaged package did not get repaired")
+	expect(await installed_release(release, result[1]), "the repaired release installed the wrong files")
+
+func check_inconsistent_package() -> void:
+	old_install()
+	faults({})
+	var changed := _release.duplicate(true)
+	changed.packages[0].sha256 = "0".repeat(64)
+	var verified := Release.verify_manifest(envelope(changed), _identity)
+	if verified.has("error"):
+		expect(false, "fixture for the separate package digest was refused before downloading")
+		return
+	var before := requests()
+	var result: Array = await prepare(verified)
+	expect(result[0] == "The complete package failed verification." and delta(before, requests()) == {"client/1": 1},
+		"the updater accepted a whole package with a different signed hash")
+	expect(not FileAccess.file_exists(Packages.package_path(Release.cache_for(_root), verified.packages[0])),
+		"the mismatched archive was cached")
+
 func check_retried_download(release: Dictionary) -> void:
 	# Each part meets a different fault and is retried from an empty file.
 	old_install()
@@ -298,6 +394,10 @@ func run() -> void:
 	check_rules(release)
 	if not release.has("error"):
 		await check_transport_status()
+		check_shared_cache_names(release)
+		await check_parallel_downloads(release)
+		await check_cold_and_resumed_cache(release)
+		await check_inconsistent_package()
 		await check_retried_download(release)
 		await check_missing_then_resume(release)
 		await check_exhausted(release)

@@ -108,7 +108,7 @@ def exact_checkout(repo: Path) -> int:
 
 class GitHubSink:
     """Only acknowledge a part after GitHub records its exact SHA-256 and size."""
-    def __init__(self, release_id: int):
+    def __init__(self, release_id: int, *, expected=()):
         authorize()
         self.release_id = release_id
         draft = json.loads(release.gh("api", f"repos/{release.REPOSITORY}/releases/{release_id}"))
@@ -118,7 +118,7 @@ class GitHubSink:
         self.previous = {asset["name"]: asset for asset in release.github_assets(release_id)}
         self.pool = None
         self.shared_previous = {}
-        self.storage = shared.Storage(self.tag.removeprefix("client-"))
+        self.storage = shared.Storage(self.tag.removeprefix("client-"), expected=expected)
         self.uploaded_bytes = self.reused_bytes = 0
 
     def shared_inventory(self):

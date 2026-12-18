@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 import re
 import struct
 import shutil
+import tempfile
 import creature_compression
 from road_ground_dependencies import dependencies as road_dependencies, RoadGroundDependencyError
 from urllib.parse import unquote
@@ -509,7 +510,7 @@ def write_job(project: Path, texture: str, output: str, targets: list[tuple[str,
            "platform": platform,
            "expected_user_directory": str(expected_user),
            "required_environment": {"APPDATA": str(user_root.resolve()), "XDG_DATA_HOME": str(user_root.resolve())},
-           "required_runtime": "native " + platform + "; fresh isolated user data; exact renderer/format mask; serial coordinator"}
+           "required_runtime": "native " + platform + " with fresh isolated user data, exact renderer/format mask and one variant per process"}
     if format_mask is not None:
         job["format_mask"] = format_mask
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -651,6 +652,76 @@ def install_generation(index: Path, project: Path, stage: Path, *, link_payloads
             shutil.copyfile(scoped(source,relative),target)
     shutil.copyfile(index,destination/"index.json")
     return {"entries":len(document["entries"]),"payloads":len(payloads),"index_sha256":digest(index)}
+
+
+def compose_export(project: Path, pack: Path, installed: dict, world: dict) -> dict:
+    """Rebuild the split input from the validated first export and the exact cook outputs.
+
+    The editor has already handled scripts, imports, UIDs, project settings and
+    the executable. These newly installed native resources are loaded by path.
+    Reject collisions, foreign files and digest changes before replacing the
+    intermediate pack. The ordinary final package and engine checks follow.
+    """
+    import pck_split as pck
+    import release_world_preparation as worlds
+
+    def require(ok, reason):
+        if not ok:
+            raise PreparedError("Prepared export: " + reason)
+
+    index = "prepared-content/index.json"
+    source = worlds.regular(project, index)
+    require(digest(source) == installed["index_sha256"], "installed index changed")
+    catalog = json.loads(source.read_bytes())
+    require(catalog.get("schema_version") == SCHEMA and catalog.get("policy") == POLICY
+            and len(catalog["entries"]) == installed["entries"] > 0, "unexpected installed catalog")
+    additions = {}
+    for entry in catalog["entries"]:
+        for row in entry["payloads"]:
+            match = re.fullmatch(r"res://(prepared-content/(?:full|half|quarter)-(?:retain|lazy-source-v1)/"
+                                 r"([0-9a-f]{64})\.(?:res|scn))", row["path"])
+            require(match and match[2] == row["sha256"], "unexpected native resource path or hash")
+            additions[match[1]] = row["sha256"]
+    require(len(additions) == installed["payloads"] > 0, "incomplete payload list")
+    additions[index] = installed["index_sha256"]
+    root = source.parent
+    require({f.relative_to(project).as_posix() for f in root.rglob("*") if f.is_file()} == additions.keys(),
+            "unexpected installed files")
+    owner = json.loads(worlds.regular(project, worlds.BUILD_OWNER).read_bytes())
+    descriptor = worlds.regular(project, worlds.DESCRIPTOR)
+    key = world["compatibility"]
+    require(owner.get("project") == str(project) and owner.get("policy") == worlds.POLICY
+            and owner.get("schema") == worlds.SCHEMA and json.loads(descriptor.read_bytes()) == {
+                "schema": worlds.SCHEMA, "policy": worlds.POLICY, "variants": {
+                    key: {"catalog": key + "/catalog.json", "sha256": world["catalog_sha256"]}}},
+            "world descriptor differs from the installed world")
+    additions[worlds.DESCRIPTOR] = owner["descriptor_sha256"]
+
+    try:
+        original = pck.read_pack(pack)
+        require((original.format, original.version) == (4, (4, 7, 2)), "unsupported editor export")
+        names = set(original.entries) | set(pck.uid_paths(original).values())
+        require(not any(name.lower().startswith("prepared-content/") or name.lower() == worlds.DESCRIPTOR
+                        for name in names), "prepared path already present in the editor export")
+        spans = {name: pck.Source(pack, e.offset, e.size, e.md5) for name, e in original.entries.items()}
+        for name in additions:
+            path = worlds.regular(project, name)
+            spans[name] = pck.Source(path=path, size=path.stat().st_size)
+        # A failed build leaves the initial PCK untouched. write_pack checks
+        # the recorded MD5 of every input span while streaming its bytes.
+        with tempfile.TemporaryDirectory(dir=pack.parent) as scratch:
+            output = Path(scratch) / pack.name
+            result = pck.write_pack(output, spans, fmt=original.format, version=original.version)
+            final = pck.read_pack(output)
+            require(final.entries.keys() == spans.keys(), "final entry set differs")
+            require(all((e.size, e.md5) == (final.entries[n].size, final.entries[n].md5)
+                        for n, e in original.entries.items()), "editor entries changed")
+            for name, sha in additions.items():
+                require(hashlib.sha256(final.read(name)).hexdigest() == sha, "hash mismatch for " + name)
+            output.replace(pack)
+        return {**result, "added": len(additions)}
+    except pck.SplitError as error:
+        raise PreparedError(str(error)) from error
 
 
 def check_export(index: Path, stage: Path) -> dict:

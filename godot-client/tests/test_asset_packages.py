@@ -519,6 +519,68 @@ def test_prepared_pack_upgrade_code_update_and_repair(fixture, already_split):
     assert_no_transaction(f["installed"])
 
 
+def test_regrouped_world_update_keeps_models_and_physics_then_repairs_one_large_scene(fixture):
+    f = fixture
+    target = f["tmp_path"] / "RabbitLands-Windows-20261024-bbbbbbbbb"
+    source(target, f["newer"])
+    models = "eloria-assets/maps/_shared/meshes/"
+    previous = models + "a" * 64 + ".glb"
+    candidates = (models + hashlib.sha256(str(i).encode()).hexdigest() + ".glb" for i in range(100))
+    added = next(p for p in candidates if asset_packages.package_id(p) != asset_packages.package_id(previous))
+    large = hashlib.shake_256(b"whole map").digest(asset_packages.LARGE_SCENE_BYTES)
+    folder = f"app/prepared-world/{'c' * 64}/geometry/{'d' * 64}/blobs/"
+    scene = folder + hashlib.sha256(large).hexdigest() + ".scn"
+    updated = b"chunk scene with stable shape names"
+    replacement = folder + hashlib.sha256(updated).hexdigest() + ".scn"
+    maps = "eloria-assets/maps/continent-v2/"
+    chunk = maps + "boarsend/client/chunks/00_03/"
+    keep = {previous: b"existing model", scene: large, "app/data/maps/registry.json": b"unchanged registry",
+            maps + "_continent_v2/shared-assets/ground.jpg": b"unchanged ground",
+            "app/assets/world/underground/mine.glb": b"unchanged interior"}
+
+    def old_bucket(relative):
+        return int(hashlib.sha256(relative.encode()).hexdigest()[:8], 16) % 128
+
+    # These unchanged files would have travelled in the same old archive as
+    # the new scene. Their installed identities must survive the update.
+    for kind, suffix in (("geometry", ".res"), ("collision", ".rlc")):
+        for number in range(4096):
+            data = f"{kind}-{number}".encode()
+            path = folder.replace("geometry", kind) + hashlib.sha256(data).hexdigest() + suffix
+            if old_bucket(path) == old_bucket(replacement):
+                keep[path] = data
+                break
+        else:
+            pytest.fail("could not construct a shared bucket")
+    for root in (target, f["installed"]):
+        (root / chunk).mkdir(parents=True)
+        for name in ("collision.bin", "world.glb", "coverage-mip8.png"):
+            (root / chunk / name).write_bytes(b"new" if root == target else b"old")
+        for relative, data in keep.items():
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_bytes(data)
+    (target / added).write_bytes(b"added model")
+    (target / replacement).write_bytes(updated)
+    obsolete = b"scene with an old generated name"
+    (f["installed"] / folder / (hashlib.sha256(obsolete).hexdigest() + ".scn")).write_bytes(obsolete)
+    before = identities(f["installed"], keep)
+    payload = manifest(target, f["newer"], build=functools.partial(asset_packages.build, workers=4))
+    code, error, output = f["run"](payload=payload)
+    assert code == 0 and not error, output
+    assert sorted(f["downloads"]) == sorted(part_name(payload, key) for key in (
+        descriptor_package(), asset_packages.package_id(added), asset_packages.package_id(chunk + "world.glb"),
+        asset_packages.package_id(replacement)))
+    assert identities(f["installed"], keep) == before
+    assert tree(f["installed"]) == tree(target)
+    f["downloads"].clear()
+    (f["installed"] / scene).write_bytes(b"!" + large[1:])
+    code, error, output = f["run"](payload=payload)
+    assert code == 0 and not error, output
+    assert f["downloads"] == [part_name(payload, asset_packages.package_id(scene, size=len(large)))]
+    assert tree(f["installed"]) == tree(target)
+    assert_no_transaction(f["installed"])
+
+
 def test_corrupt_package_preserves_existing_install(fixture):
     f = fixture
     (f["tmp_path"] / part_name(f["payload"], descriptor_package()).lstrip("/")).write_bytes(b"broken zip")

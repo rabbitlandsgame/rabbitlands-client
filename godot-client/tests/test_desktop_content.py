@@ -347,13 +347,14 @@ def test_fixture_stage_gives_a_valid_set_and_upload_plan(tmp_path, repo, key, bu
     assert printed == ""  # pack() itself is quiet; the CLI prints
 
 
-def test_ci_paths_and_root_files_are_excluded_through_a_hard_link_view(tmp_path, key, repo):
+@pytest.mark.parametrize("workers", [1, 4])
+def test_ci_paths_and_root_files_are_excluded_through_a_hard_link_view(tmp_path, key, repo, workers):
     # A case variant of a CI folder is CI-owned too (NTFS keeps the first spelling, so no other CI files here).
     ci = {"app/RabbitLands.exe": CI_FILES["app/RabbitLands.exe"], "app/bin/Client_Runtime/extra.json": b"{}"}
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key, ci=ci,
                        extra={"app/RabbitLands.EXE.txt": b"not ci"})
     view = tmp_path / "view"
-    info = dc.make_view(stage, view)
+    info = dc.make_view(stage, view, workers=workers)
     linked = {path.relative_to(view).as_posix() for path in view.rglob("*") if path.is_file()}
     expected = (set(CONTENT) | {"app/client-release.json", "app/data/client_release.json", "app/RabbitLands.EXE.txt"})
     assert linked == expected | {dc.VIEW_MARKER}
@@ -390,6 +391,81 @@ def directory_link(link: Path, target: Path) -> None:
         _winapi.CreateJunction(str(target), str(link))
     else:
         os.symlink(target, link, target_is_directory=True)
+
+
+@pytest.mark.parametrize("workers", [1, 4])
+def test_view_and_compare_reject_linked_or_unreadable_subtrees(tmp_path, monkeypatch, workers):
+    stage = tmp_path / "stage"
+    folder = stage / "app/content"
+    folder.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "private").write_bytes(b"keep")
+    link = folder / "junction"
+    directory_link(link, outside)
+    view = tmp_path / "view"
+
+    def reject(reason):
+        with pytest.raises(dc.ContentError) as caught:
+            dc.make_view(stage, view, workers=workers)
+        assert caught.value.code == "stage-" + reason
+        assert not (view / "app/content/junction/private").exists()
+        assert dc.remove_view(view)
+        with pytest.raises(dc.ContentError) as caught:
+            dc.hash_tree(stage, workers=workers)
+        assert caught.value.code == "tree-" + reason
+        assert (outside / "private").read_bytes() == b"keep"
+
+    try:
+        reject("link")
+    finally:
+        if os.name == "nt":
+            os.rmdir(link)
+        else:
+            link.unlink()
+    scan = os.scandir
+
+    def inaccessible(directory):
+        if directory == folder:
+            raise PermissionError("cannot read directory")
+        return scan(directory)
+
+    monkeypatch.setattr(os, "scandir", inaccessible)
+    reject("read")
+
+
+def test_view_joins_other_directory_writers_after_link_failure(tmp_path, monkeypatch):
+    from threading import Event
+    import release_storage
+
+    stage = tmp_path / "stage"
+    view = tmp_path / "view"
+    for child in ("a", "b"):
+        folder = stage / "app" / child
+        folder.mkdir(parents=True)
+        (folder / "file").write_bytes(b"unchanged")
+
+    started, failed, finished = Event(), Event(), Event()
+    link = release_storage.link_file
+
+    def fail_one(source, target):
+        if source.parent.name == "a":
+            assert started.wait(10)
+            failed.set()
+            raise OSError("link refused")
+        started.set()
+        assert failed.wait(10)
+        size = link(source, target)
+        finished.set()
+        return size
+
+    monkeypatch.setattr(release_storage, "link_file", fail_one)
+    with pytest.raises(dc.ContentError) as caught:
+        dc.make_view(stage, view, workers=2)
+    assert caught.value.code == "view-link" and finished.is_set()
+    assert dc.remove_view(view)
+    for child in ("a", "b"):
+        assert (stage / "app" / child / "file").read_bytes() == b"unchanged"
 
 
 def test_removing_a_view_never_follows_a_link(tmp_path, capsys):
@@ -447,6 +523,13 @@ def test_pack_leaves_the_stage_unchanged_and_removes_its_view(tmp_path, repo, ke
     assert all(os.stat(path).st_nlink == 1 for path in stage.rglob("*") if path.is_file())
 
 
+def test_runner_candidates_are_not_an_input_to_local_or_dev_packs(tmp_path, repo, key, build):
+    stage = make_stage(tmp_path / "stage", repo.commit, "windows", key)
+    for source, dev in (("r2", False), ("r2", True), ("ci", True)):
+        with pytest.raises(dc.ContentError, match="only the release runner"):
+            run_pack(stage, tmp_path / "out", repo, build=build, source=source, dev=dev, _ci_packages={})
+
+
 def test_rerun_is_byte_identical(tmp_path, repo, key, build):
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key)
     first = run_pack(stage, tmp_path / "out", repo, build=build)
@@ -489,6 +572,61 @@ def test_url_rewrite_is_idempotent_and_ci_keeps_pool_urls(tmp_path, repo, key, b
 
 
 # --- Reuse --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("workers, failure", [(1, None), (4, None), (4, "probe"), (4, "view")])
+def test_view_and_previous_probes_join_before_reuse_or_cleanup(tmp_path, repo, key, build, released,
+                                                               monkeypatch, workers, failure):
+    from threading import Event
+    stage = make_stage(tmp_path / "dist", repo.commit, "windows", key)
+    before = tree(stage)
+    probe = FakeProbe(present=all_parts(released.set))
+    started, linked, finished = Event(), Event(), Event()
+    make, check, choose = dc.make_view, dc.probe_parts, dc.choose_candidates
+
+    def probes(*args, **kwargs):
+        if workers == 1:
+            assert linked.is_set()
+        started.set()
+        assert linked.wait(10)
+        try:
+            if failure == "probe":
+                raise dc.ContentError("probe-public", "failed read")
+            return check(*args, **kwargs)
+        finally:
+            finished.set()
+
+    def link(*args, **kwargs):
+        if workers > 1:
+            assert started.wait(10)
+        assert kwargs["workers"] == workers
+        result = make(*args, **kwargs)
+        linked.set()
+        if failure == "view":
+            raise dc.ContentError("view-link", "failed link")
+        return result
+
+    def pick(*args):
+        assert linked.is_set() and finished.is_set() and failure is None
+        return choose(*args)
+
+    monkeypatch.setattr(dc, "make_view", link)
+    monkeypatch.setattr(dc, "probe_parts", probes)
+    monkeypatch.setattr(dc, "choose_candidates", pick)
+    out = tmp_path / "out"
+    options = dict(build=build, previous=str(released.manifest), previous_set_file=released.result.set_path,
+                   probe=probe, workers=workers)
+    if failure:
+        with pytest.raises(dc.ContentError) as caught:
+            run_pack(stage, out, repo, **options)
+        assert caught.value.code == ("probe-public" if failure == "probe" else "view-link")
+        assert not (out / dc.SET_NAME).exists() and not (out / dc.PLAN_NAME).exists()
+    else:
+        result = run_pack(stage, out, repo, **options)
+        assert result.counts["reused"] == len(released.set["packages"]) - 1
+        assert set(probe.calls) == all_parts(released.set)
+    assert finished.is_set() and not list((out / dc.PARTS_DIR).glob(".v*"))
+    assert tree(stage) == before
+
 
 def test_reuse_from_the_previous_signed_manifests_content_set(tmp_path, repo, key, build, released):
     changed = {**CONTENT, "app/assets/audio/howl.ogg": b"OggS" + b"A" * 1200}
@@ -752,6 +890,27 @@ def test_split_pck_is_recorded(tmp_path, repo, key, build):
                                      + len(layout[f"app/packs/{texture_pack()}.pck"])}
     # each content pack is a package of its own (asset_packages: pck-<name>)
     assert package(content_set, "pck-audio")["files"][0]["path"] == "app/packs/audio.pck"
+
+
+def test_named_pck_entry_must_match_its_directory_digest(tmp_path):
+    for group, names in pck_split.DATA_PACKS.items():
+        name = min(names)
+        layout = split_pck({group: {name: b"raw payload"}})
+        files = {}
+        for entry, raw in layout.items():
+            path = tmp_path / entry
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(raw)
+            files[entry] = {"size": len(raw), "sha256": sha(raw)}
+        assert dc.read_pck_layout(tmp_path, files)["packs"] == 1
+        path = tmp_path / f"app/packs/{group}.pck"
+        offset = pck_split.read_pack(path).entries[name].offset
+        with path.open("r+b") as stream:
+            stream.seek(offset)
+            stream.write(b"X")
+        with pytest.raises(dc.ContentError, match="md5") as error:
+            dc.read_pck_layout(tmp_path, files)
+        assert error.value.code == "pck-content-pack"
 
 
 def test_content_pack_checks_prepared_resource_hash_and_kind(tmp_path):
@@ -1111,6 +1270,25 @@ def test_compare_reports_installed_file_drift_against_a_signed_manifest(tmp_path
     assert caught.value.code == "signature"
     with pytest.raises(dc.ContentError):
         dc.compare(stage, platform="linux", reference=reference, kind="manifest", public_pem=key.public)
+
+
+def test_large_scene_reuse_and_compare_agree_on_grouping(tmp_path, repo, key, build, monkeypatch):
+    import asset_packages
+    data = hashlib.shake_256(b"large scene").digest(asset_packages.LARGE_SCENE_BYTES)
+    path = f"app/prepared-world/{'a' * 64}/geometry/{'b' * 64}/blobs/{sha(data)}.scn"
+    stage = make_stage(tmp_path / "dist", repo.commit, "windows", key, extra={path: data})
+    result = run_pack(stage, tmp_path / "out", repo, build=build)
+    name = asset_packages.package_id(path, size=len(data))
+    package = next(p for p in set_of(result)["packages"] if p["id"] == name)
+    assert dc.local_rows(stage, {name}) == {name: package["files"]}
+    reference = result.set_path.read_bytes()
+    report = dc.compare(stage, platform="windows", reference=reference, kind="set")
+    assert report["packages"]["repack_unpacked_bytes"] == report["packages"]["download_unpacked_bytes"] == 0
+    # Simulate an earlier layout with the exact same installed scene.
+    monkeypatch.setattr(asset_packages, "LARGE_SCENE_BYTES", len(data) + 1)
+    report = dc.compare(stage, platform="windows", reference=reference, kind="set")
+    assert report["packages"]["repack_unpacked_bytes"] == len(data)
+    assert report["packages"]["download_unpacked_bytes"] == 0
 
 
 def test_compare_against_a_set(tmp_path, repo, key, build):

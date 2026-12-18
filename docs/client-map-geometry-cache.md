@@ -228,6 +228,50 @@ stop that process promptly. The default preparation timeout is two hours and can
 be changed with `--timeout-seconds`. Logs and any partial report remain available
 for diagnosis and resumption.
 
+During a release cook, chunks can share one decoded prototype index. Each
+chunk still hashes the current index and records that hash in its own inputs.
+The producer verifies the bytes it decodes against that hash and checks every
+referenced prototype against both the mesh pool and the map declaration.
+The decoded index expires with the preparation job. At each geometry and
+collision check, the release process can hash independent files together
+through `ContentDigest`. Each check reads the current bytes. Scene creation
+and serialization stay on the main thread.
+
+A release job can retain up to 64 immutable shared models, with a 128 MiB
+estimate covering the source meshes, textures, LODs and saved native meshes.
+A chunk must declare the same source path and hash and use the same mesh
+instance to reuse its saved resource. The writer rechecks source inputs and
+hashes the native dependency files before accepting the scene. A fresh job
+starts empty. Normal gameplay and local player preparation keep the existing
+weak mesh pool.
+
+Captured mesh collision bodies give their single generated child the local
+name `Shape`. That keeps earlier maps and cache hits from renumbering the
+children in later scenes and changing otherwise identical download hashes.
+The body paths, triangle data and collision layers are unchanged.
+
+On a cold local Windows build, the packager can seed a new cache with two
+to four isolated Godot jobs. Each job gets a separate project and profile.
+The packager distributes groups of 48 consecutive targets in turn. Only a
+fresh explicit cache and a disposable worktree qualify. The worker count
+depends on available CPU, memory and disk space, with at least 256 targets
+per worker on average. The packager checks every partial report, compares
+policies and hashes the shared blobs before merging the entries. A separate
+full-scope engine pass must confirm every target without rebuilding any
+geometry, collision or paving. Only the complete output can be installed.
+The receipt records all jobs under `parallel_preparation`. Use
+`--serial-preparation` to run one Godot process at a time.
+
+Local builds with an explicit `--world-preparation-cache` keep a completion
+record after a verified installation. The record contains the previous cook's
+scope and a relative path inside its profile. A repeat build checks the exact
+plan, engine, producer, project settings, registry and exported texture state.
+The packager reads the sources and cached native files again, reconstructs
+every catalog entry and checks the resulting catalog against the previous
+SHA-256. Incomplete or changed caches resume the normal engine job. Both
+paths check the full source closure against the actual export, check the
+staged files and verify the descriptor in the final pack.
+
 Release packages supply the complete scoped preparation as read-only loose
 assets. A checksum-bound catalog provides geometry, collision and paving entries
 for a compatible engine and renderer family (a Forward+ catalog also serves

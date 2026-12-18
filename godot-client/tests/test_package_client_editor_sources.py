@@ -151,6 +151,68 @@ def test_the_map_data_check_refuses_a_path_into_the_region_sources(tmp_path):
     package.check_map_data_names_no_editor_sources(stage)
 
 
+def test_map_scan_overlaps_reads_and_reports_errors_in_path_order(tmp_path, monkeypatch):
+    from threading import Event
+
+    folder = tmp_path / "eloria-assets/maps"
+    folder.mkdir(parents=True)
+    for index in range(131):
+        (folder / f"{index:03}.json").write_text("{}")
+    second_read = Event()
+    read = package._gltf_json_bytes
+
+    def reordered(path):
+        if path.stem == "000":
+            assert second_read.wait(5)
+        if path.stem == "001":
+            second_read.set()
+        if path.stem in ("000", "001", "130"):
+            return b'{"file":"res://world_authoring/coast.png"}'
+        return read(path)
+
+    monkeypatch.setattr(package, "_gltf_json_bytes", reordered)
+    with pytest.raises(package.PackageError, match="3 staged map files") as error:
+        package.check_map_data_names_no_editor_sources(tmp_path)
+    report = str(error.value)
+    assert report.index("000.json") < report.index("001.json") < report.index("130.json")
+
+
+def test_map_copy_failure_joins_workers_before_leaving_stage(tmp_path, monkeypatch):
+    from threading import Event
+
+    files = {f"eloria-assets/maps/{i:03}.json" for i in range(130)}
+    monkeypatch.setattr(package, "shipped_eloria_assets", lambda *args: (files, [], []))
+    first_failed, second_started, finished = Event(), Event(), Event()
+    copied_later_batch = Event()
+
+    def copy(source, target):
+        if source.stem == "000":
+            assert second_started.wait(5)
+            first_failed.set()
+            raise FileNotFoundError(source)
+        if source.stem == "001":
+            second_started.set()
+            assert first_failed.wait(5)
+            finished.set()
+        if int(source.stem) >= 64:
+            copied_later_batch.set()
+        return 1
+
+    monkeypatch.setattr(package, "copy_file", copy)
+    with pytest.raises(FileNotFoundError, match="000.json"):
+        package.stage_eloria_assets(tmp_path / "build", tmp_path / "stage")
+    assert finished.is_set()
+    assert not copied_later_batch.is_set()
+
+
+def test_case_colliding_map_files_cannot_race_during_copy(tmp_path, monkeypatch):
+    files = {"eloria-assets/maps/Kit.glb", "eloria-assets/maps/kit.glb"}
+    monkeypatch.setattr(package, "shipped_eloria_assets", lambda *args: (files, [], []))
+    with pytest.raises(package.PackageError, match="collide"):
+        package.stage_eloria_assets(tmp_path / "build", tmp_path / "stage")
+    assert not (tmp_path / "stage").exists()
+
+
 # --- what the game can reach ---------------------------------------------------------
 
 TEXT_SUFFIXES = (".gd", ".tscn", ".tres", ".gdshader", ".gdshaderinc", ".godot", ".cfg", ".json", ".csv",

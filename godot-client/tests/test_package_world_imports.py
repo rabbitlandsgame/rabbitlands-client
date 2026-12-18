@@ -144,6 +144,23 @@ class WorldImports(unittest.TestCase):
         self.write("godot-client/src/sample.gd", 'const SCENE=preload("res://assets/world/props/bookcase.glb")\n')
         self.assertEqual(package.world_import_shipping(self.root)["imported_models"], {self.model})
 
+    def test_non_resource_text_never_needs_the_world_literal_parser(self):
+        self.write("godot-client/data/maps/records.json", json.dumps(["trees", "door", "props/bookcase.glb"] * 600))
+        self.write("godot-client/src/marker.gd", 'const ICON="res://assets/branding/icon.png"\n')
+        with mock.patch.object(package, "SOURCE_LITERAL", wraps=package.SOURCE_LITERAL) as parser:
+            result = package.world_import_shipping(self.root)
+        parser.finditer.assert_not_called()
+        self.assertEqual(result["raw_models"], {self.model})
+        self.assertEqual(result["dropped_images"], {self.image})
+
+    def test_explicit_resource_scan_keeps_case_insensitive_scheme_and_variable_load(self):
+        self.write("godot-client/src/sample.gd", 'const SCENE="RES://assets/world/props/bookcase.glb"\n'
+                   'func load_scene(): return load(SCENE)\n')
+        self.write("godot-client/data/texture.json", '{"source":"ReS://assets/world/props/bookcase_wood.png"}')
+        result = package.world_import_shipping(self.root)
+        self.assertEqual(result["imported_models"], {self.model})
+        self.assertNotIn(self.image, result["dropped_images"])
+
     def test_another_raw_glTF_image_uri_preserves_the_texture(self):
         raw = json.dumps({"asset": {"version": "2.0"}, "images": [{"uri": "../../world/props/bookcase_wood.png"}]}).encode()
         raw += b" " * (-len(raw) % 4)

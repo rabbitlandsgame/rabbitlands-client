@@ -419,6 +419,192 @@ def test_native_zero_exit_without_completion_never_proves_checks(context, monkey
     assert not build.receipt["native_checks"]
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_local_native_jobs_have_independent_evidence_and_join_on_failure(context, monkeypatch, fail):
+    from threading import Event, current_thread
+    build, _, _ = context
+    build.budget_callback = None
+    build.parallel_checks = True
+    monkeypatch.setattr(full.graphics, "local_render_workers", lambda *_: 2)
+    primary, started, finished = current_thread(), Event(), Event()
+    profiles = {}
+    writer = build.save
+
+    def save():
+        assert current_thread() is primary
+        writer()
+
+    def run(argv, environment, log, timeout, *, working_directory):
+        assert working_directory == build.project
+        assert timeout == 300 and current_thread() is not primary
+        assert log.parent == build.root / "native-checks"
+        profile = build.root / "users" / log.stem
+        assert set(environment.values()) == {str(profile)} and profile.is_dir()
+        profiles[log.stem] = profile
+        if log.stem == "profile":
+            assert started.wait(10)
+            if fail:
+                return "SKIP"
+        if log.stem == "remote":
+            started.set()
+            finished.set()
+        return native_completion(argv)
+
+    monkeypatch.setattr(build, "run_engine", run)
+    monkeypatch.setattr(build, "save", save)
+    if fail:
+        with pytest.raises(ValueError, match="skipped"):
+            build.check_native()
+        assert finished.is_set() and not build.receipt["native_checks"]
+    else:
+        build.check_native()
+        rows = json.loads((build.root / "full-optimizations.json").read_bytes())["native_checks"]
+        assert [row["name"] for row in rows] == [
+            "profile", "remote", "admission", "spell", "upper-moor_pony", "upper-golden_plains_horse",
+            "upper-crystalback_tortoise", "upper-rabbit", "upper-jadefeather_raptor"]
+        assert len(set(profiles.values())) == 9
+
+
+@pytest.mark.parametrize("failure", [None, "native", "textures"])
+def test_staged_texture_and_source_readers_both_finish_before_return(tmp_path, monkeypatch, failure):
+    from threading import Event, current_thread
+    from types import SimpleNamespace
+    import package_client as package
+    started, native_done, textures_done = Event(), Event(), Event()
+    owner = current_thread()
+
+    def native():
+        assert current_thread() is owner
+        assert started.wait(10)
+        native_done.set()
+        if failure == "native":
+            raise RuntimeError("native")
+
+    def staged(stage):
+        assert stage == tmp_path and current_thread() is not owner
+        started.set()
+        assert native_done.wait(10)
+
+    def loose(app):
+        assert app == tmp_path / "app" and current_thread() is not owner
+        textures_done.set()
+        if failure == "textures":
+            raise RuntimeError("textures")
+
+    monkeypatch.setattr(package, "check_vram_textures", staged)
+    monkeypatch.setattr(package, "check_loose_vram_textures", loose)
+    deferred = SimpleNamespace(render_workers=lambda: 2, check_native=native)
+    if failure:
+        with pytest.raises(RuntimeError, match=failure):
+            package.check_staged_graphics(tmp_path, tmp_path / "app", deferred_native=deferred)
+    else:
+        package.check_staged_graphics(tmp_path, tmp_path / "app", deferred_native=deferred)
+    assert native_done.is_set() and textures_done.is_set()
+
+
+@pytest.mark.parametrize("defer", [True, False])
+def test_reduced_capacity_keeps_all_deferred_checks_serial(tmp_path, monkeypatch, defer):
+    from threading import current_thread
+    from types import SimpleNamespace
+    import package_client as package
+    owner, done = current_thread(), []
+
+    def record(name):
+        assert current_thread() is owner
+        done.append(name)
+
+    monkeypatch.setattr(package, "check_vram_textures", lambda stage: record("staged"))
+    monkeypatch.setattr(package, "check_loose_vram_textures", lambda app: record("loose"))
+    deferred = SimpleNamespace(render_workers=lambda: 1, check_native=lambda: record("native"))
+    package.check_staged_graphics(tmp_path, tmp_path / "app", deferred_native=deferred if defer else None)
+    assert done == (["native"] if defer else []) + ["staged", "loose"]
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_parallel_qualities_use_distinct_profiles_and_join_before_editor_removal(context, monkeypatch, fail):
+    from threading import Barrier, Event, current_thread
+    build, rows, _ = context
+    build.budget_callback = None
+    build.parallel_checks = True
+    monkeypatch.setattr(full.graphics, "local_render_workers", lambda *_: 4)
+    owner, all_running, released = current_thread(), Barrier(3), Event()
+    reports = []
+    run = final_engine(build, rows, reports)
+    save_receipt = build.save
+
+    def save():
+        assert current_thread() is owner
+        save_receipt()
+
+    def guard(argv, env, log, timeout):
+        assert current_thread() is not owner and "--position" in argv
+        assert log.parent == build.root / "prepared-checks"
+        assert set(env.values()) == {str(build.root / "users" / ("prepared-" + log.stem))}
+        assert env["TEMP"] == env["APPDATA"]
+        all_running.wait(timeout=10)
+        if log.stem == "full":
+            released.set()
+            if fail:
+                raise RuntimeError("full quality failed")
+        assert released.wait(10)
+        return run(argv, env, log, timeout)
+
+    monkeypatch.setattr(build, "run_engine", guard)
+    monkeypatch.setattr(build, "save", save)
+    if fail:
+        with pytest.raises(RuntimeError, match="full quality failed"):
+            build.check_final_package()
+        assert build.receipt["status"] == "incomplete"
+        assert not build.receipt["prepared_checks"]
+        assert len(reports) == 2
+    else:
+        build.check_final_package()
+        assert build.receipt["status"] == "verified_before_signing"
+        assert [r["texture_quality"] for r in build.receipt["prepared_checks"]] == ["full", "half", "quarter"]
+        assert len({r["expected_user_directory"] for r in reports}) == 3
+    assert not guard_editor(build).exists()
+
+
+def test_final_pack_requires_each_quality_even_if_the_plan_is_incomplete(context, monkeypatch):
+    build, _, _ = context
+    del build.receipt["prepared"]["required_entries"]["half"]
+    monkeypatch.setattr(build, "run_engine", lambda *a, **k: pytest.fail("incomplete quality plan"))
+    with pytest.raises(ValueError, match="every texture quality"):
+        build.check_final_package()
+    assert build.receipt["status"] == "incomplete"
+    assert not guard_editor(build).exists()
+
+
+@pytest.mark.parametrize("platform, cpus, memory, disk, expected", [
+    ("windows", 8, 8, 4, True), ("linux", 8, 16, 8, False), ("windows", 4, 16, 8, False),
+    ("windows", 8, 7, 12, False), ("windows", 16, 24, 3, False), ("windows", 16, None, 8, False),
+])
+def test_renderer_pair_requires_known_spare_capacity(tmp_path, monkeypatch, platform, cpus, memory, disk, expected):
+    from types import SimpleNamespace
+    graphics = full.graphics
+    monkeypatch.setattr(graphics, "host_platform", lambda: platform)
+    monkeypatch.setattr(graphics.os, "process_cpu_count", lambda: cpus, raising=False)
+    monkeypatch.setitem(sys.modules, "psutil", None if memory is None else SimpleNamespace(
+        virtual_memory=lambda: SimpleNamespace(available=memory * 1024**3)))
+    monkeypatch.setattr(graphics.shutil, "disk_usage", lambda p: SimpleNamespace(
+        free=(disk if p == tmp_path else 16) * 1024**3))
+    assert (graphics.local_render_workers(tmp_path.parent, tmp_path) >= 2) is expected
+
+
+@pytest.mark.parametrize("cpus,available,disk,workers", [
+    (6, 16, 8, 1), (8, 9, 8, 2), (12, 9, 8, 2), (12, 10, 8, 3), (12, 16, 8, 3),
+    (16, 11, 8, 3), (16, 12, 5, 3), (16, 12, 6, 4), (32, 32, 32, 4)])
+def test_bounded_render_workers(tmp_path, monkeypatch, cpus, available, disk, workers):
+    from types import SimpleNamespace
+    graphics = full.graphics
+    monkeypatch.setattr(graphics, "host_platform", lambda: "windows")
+    monkeypatch.setattr(graphics.os, "process_cpu_count", lambda: cpus, raising=False)
+    monkeypatch.setitem(sys.modules, "psutil", SimpleNamespace(
+        virtual_memory=lambda: SimpleNamespace(available=available * 1024**3)))
+    monkeypatch.setattr(graphics.shutil, "disk_usage", lambda _: SimpleNamespace(free=disk * 1024**3))
+    assert graphics.local_render_workers(tmp_path) == workers
+
+
 def test_mounted_positive_completion_requires_nonzero_work(context, monkeypatch):
     build, _, _ = context
     def run(argv, *args, **kwargs):
@@ -450,6 +636,116 @@ def intermediate_ready(build):
     build.receipt["prepared"].update(status="cooked_pending_final_export",
         selected_source_inputs_restored=True, index_sha256=digest)
     return {"index_sha256": digest}
+
+
+def native_export(context, *, conflict=False, variant="full-retain"):
+    import release_world_preparation as worlds
+    build, _, _ = context
+    build.budget_callback = None
+    pack = build.stage / "app/RabbitLands.pck"
+    (build.stage / "app/RabbitLands.exe").write_bytes(b"template")
+    original = {"project.binary": full.pck_split.Source(data=b"settings"),
+                "src/boot.gdc": full.pck_split.Source(data=b"script")}
+    if conflict:
+        original["Prepared-Content/OLD.res"] = full.pck_split.Source(data=b"foreign")
+    full.pck_split.write_pack(pack, original, fmt=4, version=(4, 7, 2))
+    first = build.first_export()
+    assert first and first["sha256"] == full.pck_split.sha256(pack)
+    root = build.project / "prepared-content"
+    payloads = []
+    for extension, data in (("res", b"material"), ("scn", b"scene")):
+        sha = hashlib.sha256(data).hexdigest()
+        target = root / variant / (sha + "." + extension)
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(data)
+        payloads.append({"path": "res://" + target.relative_to(build.project).as_posix(), "sha256": sha})
+    full.write_json(root / "index.json", {"schema_version": full.prepared.SCHEMA, "policy": full.prepared.POLICY,
+                    "entries": [{"payloads": payloads}, {"payloads": payloads[:1]}]})
+    installed = dict(intermediate_ready(build), entries=2, payloads=2)
+    key = "c" * 64
+    world = {"compatibility": key, "catalog_sha256": "d" * 64}
+    descriptor = build.project / worlds.DESCRIPTOR
+    descriptor.parent.mkdir(parents=True)
+    full.write_json(descriptor, {"schema": worlds.SCHEMA, "policy": worlds.POLICY,
+                    "variants": {key: {"catalog": key + "/catalog.json", "sha256": world["catalog_sha256"]}}})
+    full.write_json(build.project / worlds.BUILD_OWNER, {"project": str(build.project),
+                    "schema": worlds.SCHEMA, "policy": worlds.POLICY, "descriptor_sha256": full.native.sha256(descriptor)})
+    return build, pack, first, installed, world
+
+
+def test_compose_only_verified_generated_entries(context):
+    build, pack, first, installed, world = native_export(context)
+    build.compose_prepared_export(installed, world, first)
+    final = full.pck_split.read_pack(pack)
+    assert final.read("project.binary") == b"settings" and final.read("src/boot.gdc") == b"script"
+    assert final.read("data/maps/prepared-world.json") == (build.project / "data/maps/prepared-world.json").read_bytes()
+    files = [p for p in (build.project / "prepared-content").rglob("*") if p.is_file()]
+    assert len(files) == 3 and len(final.entries) == 6
+    for path in files:
+        assert final.read(path.relative_to(build.project).as_posix()) == path.read_bytes()
+    proof = build.receipt["intermediate_export"]
+    assert proof["sha256"] == first["sha256"] and proof["status"] == "composed_before_split"
+    assert proof["final"]["sha256"] == full.pck_split.sha256(pack)
+    assert proof["final"]["added"] == 4
+    with pytest.raises(ValueError):
+        build.compose_prepared_export(installed, world, first)
+
+
+@pytest.mark.parametrize("fault", ["index", "payload", "foreign", "count", "variant", "descriptor", "owner",
+                                    "pack", "binary", "marker", "overlap", "write", "disk", "uid"])
+def test_compose_fails_closed_without_replacing_first_pack(context, monkeypatch, fault):
+    import release_world_preparation as worlds
+    build, pack, first, installed, world = native_export(
+        context, conflict=fault == "overlap", variant="test-only" if fault == "variant" else "full-retain")
+    root = build.project / "prepared-content"
+    if fault == "index":
+        (root / "index.json").write_bytes(b"{}")
+    elif fault == "payload":
+        next(root.rglob("*.res")).write_bytes(b"Material")
+    elif fault == "foreign":
+        (root / "extra.res").write_bytes(b"stray")
+    elif fault == "count":
+        installed["payloads"] += 1
+    elif fault == "descriptor":
+        world["catalog_sha256"] = "e" * 64
+    elif fault == "owner":
+        (build.project / worlds.BUILD_OWNER).write_bytes(b"{}")
+    elif fault == "pack":
+        full.pck_split.write_pack(pack, {"project.binary": full.pck_split.Source(data=b"other")},
+                                 fmt=4, version=(4, 7, 2))
+    elif fault == "binary":
+        pack.with_suffix(".exe").write_bytes(b"replaced")
+    elif fault == "marker":
+        (build.project / ".prepared-cook-project.json").write_bytes(b"{}")
+    elif fault == "write":
+        def fail(path, *args, **kwargs):
+            path.write_bytes(b"partial")
+            raise full.pck_split.SplitError("disk write failed")
+        monkeypatch.setattr(full.pck_split, "write_pack", fail)
+    elif fault == "disk":
+        from types import SimpleNamespace
+        monkeypatch.setattr(full.shutil, "disk_usage", lambda path: SimpleNamespace(free=1))
+    elif fault == "uid":
+        monkeypatch.setattr(full.pck_split, "uid_paths", lambda p: {"uid://a": worlds.DESCRIPTOR})
+    before = pack.read_bytes()
+    others = set(pack.parent.iterdir())
+    with pytest.raises(ValueError):
+        build.compose_prepared_export(installed, world, first)
+    assert pack.read_bytes() == before and set(pack.parent.iterdir()) == others
+    assert "intermediate_export" not in build.receipt
+
+
+def test_editor_export_fallback_for_unqualified_combinations(context):
+    build, _, _ = context
+    assert build.first_export() is None  # Storage-constrained runner.
+    build.budget_callback = None
+    build.platform = "linux"
+    assert build.first_export() is None
+    build.platform = "windows"
+    (build.stage / "app/RabbitLands.exe").write_bytes(b"exe")
+    for fmt, version in ((4, (4, 8, 0)), (3, (4, 7, 2))):
+        full.pck_split.write_pack(build.stage / "app/RabbitLands.pck", {}, fmt=fmt, version=version)
+        assert build.first_export() is None
 
 
 def test_first_pack_retirement_keeps_proof_and_reserves_entire_final_pack(context):

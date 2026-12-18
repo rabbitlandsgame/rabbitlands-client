@@ -11,12 +11,17 @@ const StartupUpdate = preload("res://src/updates/startup_update.gd")
 const Launcher = preload("res://src/updates/launcher.gd")
 const REPOSITORY := "rabbitlandsgame/rabbitlands-client"
 const PRODUCTION_ASSETS := "https://assets.rabbitlandsgame.com/desktop/v1/"
-const ALIAS := "https://github.com/rabbitlandsgame/rabbitlands-client/releases/latest/download/RabbitLands-windows.json"
-const POINTER := PRODUCTION_ASSETS + "channels/live/windows.json"
 const S := 1762300000
 # A server notice address that would add `--uninstall --confirm` to the
 # updater's Windows command line if it were passed on.
 const INJECTED_URL := "https://github.com/rabbitlandsgame/rabbitlands-client/releases/download/client-x/RabbitLands-windows.json\"\t--uninstall\t--confirm\t\""
+# Startup discovery selects the editor host. Sign the same platform that
+# the game will request, and keep a separate foreign-platform test case.
+var _platform := "linux" if OS.get_name() == "Linux" else "windows"
+var _other := "windows" if _platform == "linux" else "linux"
+var _extension := "x86_64" if _platform == "linux" else "exe"
+var _alias_url := "https://github.com/rabbitlandsgame/rabbitlands-client/releases/latest/download/RabbitLands-%s.json" % _platform
+var _pointer_url := PRODUCTION_ASSETS + "channels/live/%s.json" % _platform
 var A := "a".repeat(40)
 var B := "b".repeat(40)
 var C := "c".repeat(40)
@@ -124,15 +129,15 @@ func bytes_of(envelope: Dictionary) -> PackedByteArray:
 	return JSON.stringify(envelope).to_utf8_buffer()
 
 func version_of(commit: String) -> String:
-	return "RabbitLands-Windows-20261104-" + commit.left(9)
+	return "RabbitLands-%s-20261104-" % _platform.capitalize() + commit.left(9)
 
 func manifest(commit: String, sequence: int, ancestors: Array = []) -> Dictionary:
 	# Enough for Bootstrap.verify and published_identity (helpers in the shared pool).
-	var payload := {"schema": 3, "bootstrap_schema": 1, "commit": commit, "platform": "windows", "repository": REPOSITORY,
+	var payload := {"schema": 3, "bootstrap_schema": 1, "commit": commit, "platform": _platform, "repository": REPOSITORY,
 		"version": version_of(commit), "ancestors": [commit] + ancestors}
 	for kind: String in ["updater", "uninstall"]:
 		var digest := (kind + commit).sha256_text()
-		payload[kind] = {"url": "https://github.com/%s/releases/download/client-assets/RabbitLands-%s-%s.exe" % [REPOSITORY, kind, digest], "size": 1000, "sha256": digest}
+		payload[kind] = {"url": "https://github.com/%s/releases/download/client-assets/RabbitLands-%s-%s.%s" % [REPOSITORY, kind, digest, _extension], "size": 1000, "sha256": digest}
 	if sequence > 0:
 		payload["sequence"] = sequence
 	return payload
@@ -141,26 +146,26 @@ func served(transport: FakeTransport, payload: Dictionary, url := "") -> Diction
 	# Signs `payload` and serves it at its R2 manifest URL (or `url`).
 	var bytes := bytes_of(signed(payload))
 	var digest := Release.bytes_sha256(bytes)
-	var at := url if url != "" else Release.r2_manifest_url("windows", digest)
+	var at := url if url != "" else Release.r2_manifest_url(_platform, digest)
 	transport.responses[at] = bytes
-	return {"bytes": bytes, "sha256": digest, "url": Release.r2_manifest_url("windows", digest), "size": bytes.size()}
+	return {"bytes": bytes, "sha256": digest, "url": Release.r2_manifest_url(_platform, digest), "size": bytes.size()}
 
 func pointer_payload(release: Dictionary, copy: Dictionary, sequence: int, rollback := false) -> Dictionary:
-	return {"kind": "rabbitlands-release-pointer", "pointer_schema": 1, "repository": REPOSITORY, "platform": "windows",
+	return {"kind": "rabbitlands-release-pointer", "pointer_schema": 1, "repository": REPOSITORY, "platform": _platform,
 		"channel": "live", "sequence": sequence, "rollback": rollback, "release_id": 123456789, "run_id": 987654321,
 		"target": {"commit": release.commit, "version": release.version, "manifest_sequence": release.get("sequence", 0),
 			"manifest": {"url": copy.url, "sha256": copy.sha256, "size": copy.size}}}
 
 func serve_pointer(transport: FakeTransport, payload: Dictionary) -> void:
-	transport.responses[POINTER] = bytes_of(signed(payload))
+	transport.responses[_pointer_url] = bytes_of(signed(payload))
 
 func installed(commit: String, sequence := 0, mark := 0) -> void:
 	# The fixture installation: its descriptor, record and stored pointer mark.
 	DirAccess.make_dir_recursive_absolute(_root.path_join("app"))
-	Release.save_json(_root.path_join("app/client-release.json"), {"commit": commit, "platform": "windows", "repository": REPOSITORY})
+	Release.save_json(_root.path_join("app/client-release.json"), {"commit": commit, "platform": _platform, "repository": REPOSITORY})
 	DirAccess.remove_absolute(_root.path_join(Release.INSTALL_RECORD))
 	if sequence > 0:
-		expect(Release.save_install_record(_root, {"commit": commit, "platform": "windows", "sequence": sequence}) == OK, "the install record could not be written")
+		expect(Release.save_install_record(_root, {"commit": commit, "platform": _platform, "sequence": sequence}) == OK, "the install record could not be written")
 	DirAccess.remove_absolute(Release.cache_for(_root).path_join(Release.POINTER_RECORD))
 	if mark > 0:
 		Release.store_pointer_sequence(_root, mark)
@@ -182,7 +187,7 @@ func changed(base: Dictionary, path: Array, value: Variant) -> Dictionary:
 
 func check_pointer_rules() -> void:
 	expect(Release.DESKTOP_ASSETS == PRODUCTION_ASSETS, "the shipped R2 base changed")
-	expect(Release.pointer_url("windows") == POINTER, "the pointer is not at its derived URL")
+	expect(Release.pointer_url(_platform) == _pointer_url, "the pointer is not at its derived URL")
 	var transport := new_transport()
 	var release := manifest(B, S + 100)
 	var copy := served(transport, release)
@@ -205,7 +210,7 @@ func check_pointer_rules() -> void:
 		"no kind": [["kind"], null], "extra field": [["extra"], 1], "no run id": [["run_id"], null],
 		"release field": [["commit"], B], "schema field": [["schema"], 3], "packages field": [["packages"], []],
 		"pointer schema": [["pointer_schema"], 2], "pointer schema text": [["pointer_schema"], "1"],
-		"repository": [["repository"], "someone/else"], "platform": [["platform"], "linux"],
+		"repository": [["repository"], "someone/else"], "platform": [["platform"], _other],
 		"channel": [["channel"], "test"], "sequence in ms": [["sequence"], (S + 200) * 1000],
 		"sequence text": [["sequence"], str(S + 200)], "sequence too small": [["sequence"], 1000],
 		"fractional sequence": [["sequence"], S + 200.5], "rollback text": [["rollback"], "false"],
@@ -219,10 +224,10 @@ func check_pointer_rules() -> void:
 		"manifest size": [["target", "manifest", "size"], Release.MAX_MANIFEST_BYTES + 1],
 		"manifest size zero": [["target", "manifest", "size"], 0],
 		"manifest url host": [["target", "manifest", "url"], copy.url.replace("assets.rabbitlandsgame.com", "assets.example.com")],
-		"manifest url platform": [["target", "manifest", "url"], copy.url.replace("/windows/", "/linux/")],
+		"manifest url platform": [["target", "manifest", "url"], copy.url.replace("/" + _platform + "/", "/" + _other + "/")],
 		"manifest url query": [["target", "manifest", "url"], copy.url + "?x=1"],
-		"manifest url github": [["target", "manifest", "url"], "https://github.com/%s/releases/download/client-%s/RabbitLands-windows.json" % [REPOSITORY, B]],
-		"manifest url other hash": [["target", "manifest", "url"], Release.r2_manifest_url("windows", "e".repeat(64))],
+		"manifest url github": [["target", "manifest", "url"], "https://github.com/%s/releases/download/client-%s/RabbitLands-%s.json" % [REPOSITORY, B, _platform]],
+		"manifest url other hash": [["target", "manifest", "url"], Release.r2_manifest_url(_platform, "e".repeat(64))],
 		"manifest url number": [["target", "manifest", "url"], 5],
 	}
 	for name: String in refused:
@@ -230,8 +235,8 @@ func check_pointer_rules() -> void:
 		var result := Release.verify_pointer(signed(changed(base, case[0], case[1])), _trust)
 		expect(result.has("error"), "a pointer with a wrong %s was accepted" % [name])
 	# Another platform's pointer, even one naming its own platform's manifest.
-	var linux := changed(changed(base, ["platform"], "linux"), ["target", "manifest", "url"], copy.url.replace("/windows/", "/linux/"))
-	expect(Release.verify_pointer(signed(linux), _trust).has("error"), "a pointer of another platform was accepted")
+	var foreign := changed(changed(base, ["platform"], _other), ["target", "manifest", "url"], copy.url.replace("/" + _platform + "/", "/" + _other + "/"))
+	expect(Release.verify_pointer(signed(foreign), _trust).has("error"), "a pointer of another platform was accepted")
 	# Domain separation: a pointer is no release, and a release is no pointer.
 	var pointer_envelope := signed(base)
 	expect(Release.verify_manifest(pointer_envelope, _trust).has("error"), "verify_manifest accepted a pointer")
@@ -255,14 +260,14 @@ func check_pointer_rules() -> void:
 func check_records() -> void:
 	installed(A)
 	expect(Release.installed_sequence(_root, A) == 0, "an installation without a record has a sequence")
-	expect(Release.save_install_record(_root, {"commit": A, "platform": "windows", "sequence": S}, "f".repeat(64)) == OK, "the record was not saved")
+	expect(Release.save_install_record(_root, {"commit": A, "platform": _platform, "sequence": S}, "f".repeat(64)) == OK, "the record was not saved")
 	var record := Release.read_json(_root.path_join(Release.INSTALL_RECORD))
-	expect(record.get("schema") == 1 and record.get("commit") == A and record.get("platform") == "windows" and int(record.get("sequence", 0)) == S and record.get("manifest_sha256") == "f".repeat(64), "the record fields are wrong: %s" % [record])
+	expect(record.get("schema") == 1 and record.get("commit") == A and record.get("platform") == _platform and int(record.get("sequence", 0)) == S and record.get("manifest_sha256") == "f".repeat(64), "the record fields are wrong: %s" % [record])
 	expect(not FileAccess.file_exists(_root.path_join(Release.INSTALL_RECORD + ".tmp")), "the record was not written by rename")
 	expect(Release.installed_sequence(_root, A) == S, "the record's sequence was not read")
 	expect(Release.installed_sequence(_root, B) == 0, "a record of another commit was trusted")
 	expect(Release.installed_sequence(_root, "not a commit") == 0, "an invalid installed commit was trusted")
-	Release.save_install_record(_root, {"commit": A, "platform": "windows"}, "not a hash")
+	Release.save_install_record(_root, {"commit": A, "platform": _platform}, "not a hash")
 	record = Release.read_json(_root.path_join(Release.INSTALL_RECORD))
 	expect(int(record.get("sequence", -1)) == 0 and not record.has("manifest_sha256"), "a pre-R2 release's record is wrong: %s" % [record])
 	expect(Release.installed_sequence(_root, A) == 0, "a pre-R2 release has a sequence")
@@ -308,28 +313,28 @@ func check_downgrade_guard() -> void:
 
 func check_urls_and_arguments() -> void:
 	var digest := "e".repeat(64)
-	var r2 := Release.r2_manifest_url("windows", digest)
-	expect(r2 == PRODUCTION_ASSETS + "manifests/windows/" + digest + ".json", "the R2 manifest URL changed")
-	expect(Release.r2_manifest_sha256(r2, "windows") == digest, "the R2 manifest name was not read")
-	expect(Release.target_manifest_url(r2, REPOSITORY, "windows"), "an R2 manifest copy was refused as a server target")
-	expect(Release.target_manifest_url("https://github.com/%s/releases/download/client-%s/RabbitLands-windows.json" % [REPOSITORY, B], REPOSITORY, "windows"), "a GitHub release manifest was refused")
-	for url: Variant in [r2.replace("/windows/", "/linux/"), r2.to_upper(), r2 + "?x", r2.replace(".json", ".bin"), PRODUCTION_ASSETS + "manifests/windows/" + "E".repeat(64) + ".json",
+	var r2 := Release.r2_manifest_url(_platform, digest)
+	expect(r2 == PRODUCTION_ASSETS + "manifests/" + _platform + "/" + digest + ".json", "the R2 manifest URL changed")
+	expect(Release.r2_manifest_sha256(r2, _platform) == digest, "the R2 manifest name was not read")
+	expect(Release.target_manifest_url(r2, REPOSITORY, _platform), "an R2 manifest copy was refused as a server target")
+	expect(Release.target_manifest_url("https://github.com/%s/releases/download/client-%s/RabbitLands-%s.json" % [REPOSITORY, B, _platform], REPOSITORY, _platform), "a GitHub release manifest was refused")
+	for url: Variant in [r2.replace("/" + _platform + "/", "/" + _other + "/"), r2.to_upper(), r2 + "?x", r2.replace(".json", ".bin"), PRODUCTION_ASSETS + "manifests/" + _platform + "/" + "E".repeat(64) + ".json",
 			"http://github.com/%s/releases/download/x/y.json" % REPOSITORY, "https://github.com/other/repo/releases/download/x/y.json",
-			PRODUCTION_ASSETS + "channels/live/windows.json", "https://assets.example.com/desktop/v1/manifests/windows/%s.json" % digest, 5, null]:
-		expect(not Release.target_manifest_url(url, REPOSITORY, "windows"), "an unknown manifest source was accepted: %s" % [str(url)])
-		expect(Release.r2_manifest_sha256(url, "windows") == "", "a non-derived R2 name was read: %s" % [str(url)])
+			PRODUCTION_ASSETS + "channels/live/" + _platform + ".json", "https://assets.example.com/desktop/v1/manifests/%s/%s.json" % [_platform, digest], 5, null]:
+		expect(not Release.target_manifest_url(url, REPOSITORY, _platform), "an unknown manifest source was accepted: %s" % [str(url)])
+		expect(Release.r2_manifest_sha256(url, _platform) == "", "a non-derived R2 name was read: %s" % [str(url)])
 	# A server's GitHub address reaches the updater's command line, where
 	# Windows splits a quoted argument at an embedded quote and a tab: only two
 	# plain names (<tag>/<name>.json) are accepted, so no option can be added.
 	var github := "https://github.com/%s/releases/download/" % REPOSITORY
-	expect(Release.target_manifest_url(github + "client-%s/RabbitLands-Windows-20261104-bbbbbbbbb-windows.json" % B, REPOSITORY, "windows"), "a versioned GitHub manifest name was refused")
+	expect(Release.target_manifest_url(github + "client-%s/%s-%s.json" % [B, version_of(B), _platform], REPOSITORY, _platform), "a versioned GitHub manifest name was refused")
 	for url: String in [INJECTED_URL, github + "client-%s/a\"b.json" % B, github + "client-%s/a\tb.json" % B, github + "client-%s/a%%22.json" % B,
 			github + "client-%s/a.json?x=1" % B, github + "client-%s/a.json#x" % B, github + "client-%s\\a.json" % B, github + "client-%s/x/a.json" % B,
 			github + "a.json", github + "client-%s//a.json" % B, github + "../a.json", github + "./a.json", github + "client-%s/.json" % B,
 			github + "client-%s/a.bin" % B, github + "client-%s/" % B, github + "-x/a.json", github + "client-%s/a.json\u00a0" % B]:
-		expect(not Release.target_manifest_url(url, REPOSITORY, "windows"), "an address that needs quoting was accepted: %s" % [url.c_escape()])
+		expect(not Release.target_manifest_url(url, REPOSITORY, _platform), "an address that needs quoting was accepted: %s" % [url.c_escape()])
 		expect(Launcher.update_request(PackedStringArray(["--target-commit=" + B, "--target-manifest-url=" + url])).has("error"), "the updater accepted an address that needs quoting: %s" % [url.c_escape()])
-	expect(not Release.target_manifest_url(github.replace(REPOSITORY, "") + "client-%s/a.json" % B, "", "windows"), "an address was accepted without a repository")
+	expect(not Release.target_manifest_url(github.replace(REPOSITORY, "") + "client-%s/a.json" % B, "", _platform), "an address was accepted without a repository")
 	# Updater-only requests never reach the game or a saved launch context.
 	var args := PackedStringArray(["--server=game.example", "--target-commit=" + B, "--target-manifest-url=" + r2, "--handoff-hops=2", "--client-debug"])
 	expect(LaunchOptions.without_launcher_flags(args) == PackedStringArray(["--server=game.example", "--client-debug"]), "updater requests leaked to the game")
@@ -368,7 +373,7 @@ func check_game_launch_arguments() -> void:
 	var launcher := TestLauncher.new()
 	launcher._root = _root
 	root.add_child(launcher)
-	var url := Release.r2_manifest_url("windows", "e".repeat(64))
+	var url := Release.r2_manifest_url(_platform, "e".repeat(64))
 	await launcher._launch_game(_trust, PackedStringArray(["--server=game.example", "--install-update", "--target-commit=" + B, "--target-manifest-url=" + url, "--handoff-hops=2", "--client-debug"]))
 	expect(launcher.failed.contains("could not start"), "the fixture game start was not reached: " + launcher.failed)
 	var user := launcher.launched.slice(launcher.launched.find("--") + 1)
@@ -403,20 +408,20 @@ func check_launcher_discovery() -> void:
 	var transport := new_transport()
 	var copy := served(transport, newer)
 	serve_pointer(transport, pointer_payload(newer, copy, S + 200))
-	transport.responses[ALIAS] = bytes_of(signed(current))
+	transport.responses[_alias_url] = bytes_of(signed(current))
 	var found := await discover(transport)
 	expect(found.get("via") == "pointer" and found.get("body") == copy.bytes and found.get("sha256") == copy.sha256 and found.get("rollback") == false, "the pointer was not used: %s" % [found.get("error", found.get("via"))])
-	expect(transport.urls() == [POINTER, copy.url], "pointer discovery requests: %s" % [transport.urls()])
+	expect(transport.urls() == [_pointer_url, copy.url], "pointer discovery requests: %s" % [transport.urls()])
 	expect(transport.requests[0].limit == Release.MAX_POINTER_BYTES and is_equal_approx(transport.requests[0].timeout, 15.0), "the pointer is not read with 64 KiB and 15 s: %s" % [transport.requests[0]])
 	expect(transport.requests[1].limit == copy.size and is_zero_approx(transport.requests[1].timeout), "the manifest is not limited to its size: %s" % [transport.requests[1]])
 	expect(Release.stored_pointer_sequence(_root) == S + 200, "the accepted pointer did not raise the mark")
 	# 2. Each pointer failure falls back to the GitHub alias.
 	var cases := {
-		"missing": func(t: FakeTransport) -> void: t.responses.erase(POINTER),
-		"server error": func(t: FakeTransport) -> void: t.responses[POINTER] = {"error": "The update download failed.", "status": 503, "result": 0},
-		"challenge page": func(t: FakeTransport) -> void: t.responses[POINTER] = "<html>Just a moment...</html>".to_utf8_buffer(),
-		"too large": func(t: FakeTransport) -> void: t.responses[POINTER] = bytes_of(signed(pointer_payload(newer, copy, S + 200))) + " ".repeat(Release.MAX_POINTER_BYTES).to_utf8_buffer(),
-		"other key": func(t: FakeTransport) -> void: t.responses[POINTER] = bytes_of(sign_with(pointer_payload(newer, copy, S + 200), _other_key)),
+		"missing": func(t: FakeTransport) -> void: t.responses.erase(_pointer_url),
+		"server error": func(t: FakeTransport) -> void: t.responses[_pointer_url] = {"error": "The update download failed.", "status": 503, "result": 0},
+		"challenge page": func(t: FakeTransport) -> void: t.responses[_pointer_url] = "<html>Just a moment...</html>".to_utf8_buffer(),
+		"too large": func(t: FakeTransport) -> void: t.responses[_pointer_url] = bytes_of(signed(pointer_payload(newer, copy, S + 200))) + " ".repeat(Release.MAX_POINTER_BYTES).to_utf8_buffer(),
+		"other key": func(t: FakeTransport) -> void: t.responses[_pointer_url] = bytes_of(sign_with(pointer_payload(newer, copy, S + 200), _other_key)),
 		"stale": func(t: FakeTransport) -> void: serve_pointer(t, pointer_payload(newer, copy, S + 199)),
 		"manifest missing": func(t: FakeTransport) -> void: t.responses.erase(copy.url),
 		"manifest changed": func(t: FakeTransport) -> void: t.responses[copy.url] = bytes_of(signed(changed(newer, ["launch_args"], ["--x"]))),
@@ -427,38 +432,38 @@ func check_launcher_discovery() -> void:
 		"manifest signed by another key": func(t: FakeTransport) -> void:
 			var bytes := bytes_of(sign_with(newer, _other_key))
 			var digest := Release.bytes_sha256(bytes)
-			t.responses[Release.r2_manifest_url("windows", digest)] = bytes
-			serve_pointer(t, pointer_payload(newer, {"url": Release.r2_manifest_url("windows", digest), "sha256": digest, "size": bytes.size()}, S + 300)),
+			t.responses[Release.r2_manifest_url(_platform, digest)] = bytes
+			serve_pointer(t, pointer_payload(newer, {"url": Release.r2_manifest_url(_platform, digest), "sha256": digest, "size": bytes.size()}, S + 300)),
 	}
 	for name: String in cases:
 		installed(A, S, S + 200)
 		transport = new_transport()
 		copy = served(transport, newer)
 		serve_pointer(transport, pointer_payload(newer, copy, S + 200))
-		transport.responses[ALIAS] = bytes_of(signed(current))
+		transport.responses[_alias_url] = bytes_of(signed(current))
 		cases[name].call(transport)
 		found = await discover(transport)
 		expect(found.get("via") == "GitHub alias" and not found.has("error"), "a pointer (%s) did not fall back to the alias: %s" % [name, found])
-		expect(transport.urls().back() == ALIAS and transport.urls().count(ALIAS) == 1, "the alias was not read last (%s): %s" % [name, transport.urls()])
+		expect(transport.urls().back() == _alias_url and transport.urls().count(_alias_url) == 1, "the alias was not read last (%s): %s" % [name, transport.urls()])
 		expect(Release.stored_pointer_sequence(_root) >= S + 200, "the mark was lowered (%s)" % [name])
 	# 3. A pointer older than the installed release is stale even without a mark.
 	installed(A, S + 250)
 	transport = new_transport()
 	copy = served(transport, newer)
 	serve_pointer(transport, pointer_payload(newer, copy, S + 200))
-	transport.responses[ALIAS] = bytes_of(signed(manifest(A, S + 250)))
+	transport.responses[_alias_url] = bytes_of(signed(manifest(A, S + 250)))
 	found = await discover(transport)
 	expect(found.get("via") == "GitHub alias", "a pointer older than the installed release was used: %s" % [found])
-	expect(transport.urls() == [POINTER, ALIAS], "a stale pointer's manifest was fetched: %s" % [transport.urls()])
+	expect(transport.urls() == [_pointer_url, _alias_url], "a stale pointer's manifest was fetched: %s" % [transport.urls()])
 	# 4. The downgrade guard: an older manifest only through a rollback pointer naming it.
 	installed(B, S + 100)
 	transport = new_transport()
 	copy = served(transport, older)
 	serve_pointer(transport, pointer_payload(older, copy, S + 300))
-	transport.responses[ALIAS] = bytes_of(signed(older))
+	transport.responses[_alias_url] = bytes_of(signed(older))
 	found = await discover(transport)
 	expect(found.get("error") == Release.OLDER_RELEASE_MESSAGE and found.get("fatal") == false, "an older release was installed without a rollback pointer: %s" % [found])
-	expect(transport.urls() == [POINTER, copy.url, ALIAS], "downgrade requests: %s" % [transport.urls()])
+	expect(transport.urls() == [_pointer_url, copy.url, _alias_url], "downgrade requests: %s" % [transport.urls()])
 	installed(B, S + 100)
 	serve_pointer(transport, pointer_payload(older, copy, S + 300, true))
 	transport.requests.clear()
@@ -474,14 +479,14 @@ func check_launcher_discovery() -> void:
 	# A pre-R2 install (no record) accepts the alias as before, even without a sequence.
 	installed(A)
 	transport = new_transport()
-	transport.responses[ALIAS] = bytes_of(signed(manifest(C, 0)))
+	transport.responses[_alias_url] = bytes_of(signed(manifest(C, 0)))
 	found = await discover(transport)
 	expect(found.get("via") == "GitHub alias", "a pre-R2 installation refused the alias: %s" % [found])
 	# A tampered alias stops the update (as before W1b).
-	transport.responses[ALIAS] = bytes_of(sign_with(current, _other_key))
+	transport.responses[_alias_url] = bytes_of(sign_with(current, _other_key))
 	found = await discover(transport)
 	expect(found.get("fatal") == true, "a tampered alias did not stop the update: %s" % [found])
-	transport.responses.erase(ALIAS)
+	transport.responses.erase(_alias_url)
 	found = await discover(transport)
 	expect(found.has("error") and found.get("fatal") == false, "an unreachable alias stopped a launch: %s" % [found])
 	# 5. A server target: a pointer naming another commit is skipped, then the
@@ -490,19 +495,19 @@ func check_launcher_discovery() -> void:
 	transport = new_transport()
 	copy = served(transport, newer)
 	serve_pointer(transport, pointer_payload(newer, copy, S + 200))
-	transport.responses[ALIAS] = bytes_of(signed(newer))
+	transport.responses[_alias_url] = bytes_of(signed(newer))
 	var required := manifest(D, S + 150, [A])
 	var required_copy := served(transport, required)
 	found = await discover(transport, D, required_copy.url)
 	expect(found.get("via") == "server target" and found.get("sha256") == required_copy.sha256, "the server target was not found: %s" % [found])
-	expect(transport.urls() == [POINTER, ALIAS, required_copy.url], "server target requests: %s" % [transport.urls()])
+	expect(transport.urls() == [_pointer_url, _alias_url, required_copy.url], "server target requests: %s" % [transport.urls()])
 	transport.requests.clear()
 	found = await discover(transport, B)
 	expect(found.get("via") == "pointer", "a pointer naming the target was not used: %s" % [found])
 	transport.responses[required_copy.url] = bytes_of(signed(changed(required, ["launch_args"], ["--x"])))
 	found = await discover(transport, D, required_copy.url)
 	expect(found.get("fatal") == true, "an R2 manifest whose bytes differ from its name was used: %s" % [found])
-	var github_url := "https://github.com/%s/releases/download/client-%s/RabbitLands-windows.json" % [REPOSITORY, D]
+	var github_url := "https://github.com/%s/releases/download/client-%s/RabbitLands-%s.json" % [REPOSITORY, D, _platform]
 	transport.responses[github_url] = bytes_of(signed(newer))
 	found = await discover(transport, D, github_url)
 	expect(found.get("fatal") == true and found.get("error") == "The release does not match the server's client commit.", "a manifest of another commit was used for a target: %s" % [found])
@@ -511,17 +516,17 @@ func check_launcher_discovery() -> void:
 	expect(found.get("via") == "server target", "a GitHub target manifest was refused: %s" % [found])
 	found = await discover(transport, D)
 	expect(found.get("fatal") == true, "a target without its manifest was not reported: %s" % [found])
-	transport.responses[ALIAS] = bytes_of(signed(required))
+	transport.responses[_alias_url] = bytes_of(signed(required))
 	found = await discover(transport, D)
 	expect(found.get("via") == "GitHub alias", "a target named by the alias was not used: %s" % [found])
 	installed(A, S + 200)
-	transport.responses[ALIAS] = bytes_of(signed(required))
+	transport.responses[_alias_url] = bytes_of(signed(required))
 	found = await discover(transport, D, github_url)
 	expect(found.get("error") == Release.OLDER_RELEASE_MESSAGE and found.get("fatal") == true, "the downgrade guard did not apply to a server target: %s" % [found])
 
 func probe(transport: FakeTransport, commit: String, ancestors: Array = []) -> Probe:
 	var startup := Probe.new()
-	startup.identity = {"commit": commit, "ancestors": [commit] + ancestors, "platform": "windows", "distribution": "github", "repository": REPOSITORY, "public_key": _trust.public_key, "release_build": true}
+	startup.identity = {"commit": commit, "ancestors": [commit] + ancestors, "platform": _platform, "distribution": "github", "repository": REPOSITORY, "public_key": _trust.public_key, "release_build": true}
 	startup.install_dir = _root
 	startup.fake = transport
 	root.add_child(startup)
@@ -535,10 +540,10 @@ func check_game_start() -> void:
 		var transport := new_transport()
 		var copy := served(transport, newer)
 		serve_pointer(transport, pointer_payload(newer, copy, S + 200))
-		transport.responses[ALIAS] = bytes_of(signed(newer))
+		transport.responses[_alias_url] = bytes_of(signed(newer))
 		var startup := probe(transport, case[0], case[1])
 		await startup._check()
-		expect(transport.urls() == [POINTER], "the game fetched more than the pointer for a current build: %s" % [transport.urls()])
+		expect(transport.urls() == [_pointer_url], "the game fetched more than the pointer for a current build: %s" % [transport.urls()])
 		expect(startup.finished and not is_instance_valid(startup.dialog) and startup.discovered_via == "pointer", "a current build was prompted")
 		expect(Release.stored_pointer_sequence(_root) == S + 200, "the game did not keep the pointer mark")
 		startup.free()
@@ -549,7 +554,7 @@ func check_game_start() -> void:
 	serve_pointer(transport, pointer_payload(newer, copy, S + 200))
 	var startup := probe(transport, A)
 	await startup._check()
-	expect(transport.urls() == [POINTER, copy.url], "the game's pointer discovery requests: %s" % [transport.urls()])
+	expect(transport.urls() == [_pointer_url, copy.url], "the game's pointer discovery requests: %s" % [transport.urls()])
 	expect(is_instance_valid(startup.dialog) and startup.published.commit == B and startup.discovered_via == "pointer", "the pointed update was not offered")
 	startup._accept_update()
 	expect(startup.closed and "--install-update" in startup.started and not startup.started.has("--target-commit=" + B), "the update did not start normally: %s" % [startup.started])
@@ -564,21 +569,21 @@ func check_game_start() -> void:
 		copy = served(transport, newer)
 		serve_pointer(transport, pointer_payload(newer, copy, S + 200))
 		if name == "missing":
-			transport.responses.erase(POINTER)
+			transport.responses.erase(_pointer_url)
 		elif name == "manifest changed":
 			transport.responses[copy.url] = bytes_of(signed(changed(newer, ["launch_args"], ["--x"])))
 		else:
 			transport.responses[copy.url] = bytes_of(signed(same_size))
 			expect(transport.responses[copy.url].size() == copy.size, "the same-size substitute differs in size")
-		transport.responses[ALIAS] = bytes_of(signed(newer))
+		transport.responses[_alias_url] = bytes_of(signed(newer))
 		startup = probe(transport, A)
 		await startup._check()
-		expect(transport.urls().back() == ALIAS and is_instance_valid(startup.dialog) and startup.discovered_via == "alias", "the game did not fall back to the alias (%s): %s" % [name, transport.urls()])
+		expect(transport.urls().back() == _alias_url and is_instance_valid(startup.dialog) and startup.discovered_via == "alias", "the game did not fall back to the alias (%s): %s" % [name, transport.urls()])
 		startup.free()
 	# 4. An alias release older than the installed one is never offered.
 	installed(A, S + 500)
 	transport = new_transport()
-	transport.responses[ALIAS] = bytes_of(signed(newer))
+	transport.responses[_alias_url] = bytes_of(signed(newer))
 	startup = probe(transport, A)
 	await startup._check()
 	expect(not is_instance_valid(startup.dialog), "the game offered a release older than the installed one")
@@ -592,14 +597,14 @@ func check_game_start() -> void:
 		var frozen := served(transport, manifest(A, S))
 		serve_pointer(transport, pointer_payload(manifest(A, S), frozen, S + 50))
 		var required_copy := served(transport, required)
-		transport.responses[ALIAS] = bytes_of(signed(required if source == "alias" else newer))
+		transport.responses[_alias_url] = bytes_of(signed(required if source == "alias" else newer))
 		startup = probe(transport, A)
 		await startup._check()
-		expect(not is_instance_valid(startup.dialog) and transport.urls() == [POINTER], "a frozen pointer was not 'current'")
+		expect(not is_instance_valid(startup.dialog) and transport.urls() == [_pointer_url], "a frozen pointer was not 'current'")
 		transport.requests.clear()
 		await startup.server_target(D, required_copy.url)
-		expect(not transport.urls().has(POINTER), "server-target rediscovery read the pointer")
-		expect(transport.urls() == ([ALIAS] if source == "alias" else [ALIAS, required_copy.url]), "server-target requests (%s): %s" % [source, transport.urls()])
+		expect(not transport.urls().has(_pointer_url), "server-target rediscovery read the pointer")
+		expect(transport.urls() == ([_alias_url] if source == "alias" else [_alias_url, required_copy.url]), "server-target requests (%s): %s" % [source, transport.urls()])
 		expect(is_instance_valid(startup.dialog) and startup.published.commit == D and startup.discovered_via == "server target", "the required release was not offered (%s)" % [source])
 		expect(startup.dialog.dialog_text.begins_with("The game server requires Rabbit Lands release " + D.left(9)), "the server-target prompt text: " + startup.dialog.dialog_text)
 		startup._accept_update()
@@ -610,12 +615,12 @@ func check_game_start() -> void:
 	# asked only for the commit (no option can be added through the address).
 	installed(A, S)
 	transport = new_transport()
-	transport.responses[ALIAS] = bytes_of(signed(required))
+	transport.responses[_alias_url] = bytes_of(signed(required))
 	startup = probe(transport, A)
 	startup.finished = true
 	startup._transport = transport
 	await startup.server_target(D, INJECTED_URL)
-	expect(transport.urls() == [ALIAS] and is_instance_valid(startup.dialog) and startup.published.commit == D, "the required release was not offered through the alias: %s" % [transport.urls()])
+	expect(transport.urls() == [_alias_url] and is_instance_valid(startup.dialog) and startup.published.commit == D, "the required release was not offered through the alias: %s" % [transport.urls()])
 	startup._accept_update()
 	expect(("--target-commit=" + D) in startup.started and not startup.started.has("--uninstall") and not Array(startup.started).any(func(argument: String) -> bool: return argument.begins_with("--target-manifest-url=") or "\"" in argument or "\t" in argument),
 		"a server address reached the updater's command line: %s" % [startup.started])
@@ -642,7 +647,7 @@ func check_game_start() -> void:
 	startup.free()
 	installed(A, S + 400)
 	transport = new_transport()
-	transport.responses[ALIAS] = bytes_of(signed(required))
+	transport.responses[_alias_url] = bytes_of(signed(required))
 	startup = probe(transport, A)
 	startup.finished = true
 	startup._transport = transport
@@ -662,7 +667,7 @@ func check_game_start() -> void:
 	startup.server_target(D, required_copy.url)
 	startup.server_target(C, other_copy.url)
 	await settle(startup)
-	expect(slow.urls() == [ALIAS, required_copy.url], "server-target rediscoveries overlapped: %s" % [slow.urls()])
+	expect(slow.urls() == [_alias_url, required_copy.url], "server-target rediscoveries overlapped: %s" % [slow.urls()])
 	expect(is_instance_valid(startup.dialog) and startup.published.commit == D and startup.dialog.dialog_text.contains(D.left(9)), "the first required release was not offered")
 	startup._accept_update()
 	expect(("--target-commit=" + D) in startup.started and not ("--target-commit=" + C) in startup.started, "the prompt and the updater arguments disagree: %s" % [startup.started])
@@ -676,7 +681,7 @@ func check_game_start() -> void:
 	await process_frame
 	startup.declined = true
 	await settle(startup)
-	expect(slow.urls() == [ALIAS, required_copy.url] and not is_instance_valid(startup.dialog), "a refused update was offered: %s" % [slow.urls()])
+	expect(slow.urls() == [_alias_url, required_copy.url] and not is_instance_valid(startup.dialog), "a refused update was offered: %s" % [slow.urls()])
 	expect(startup.published.is_empty() and startup._target_args.is_empty(), "a refused rediscovery changed the offered release: %s" % [startup.published])
 	startup.free()
 
@@ -700,7 +705,7 @@ func check_server_notice() -> void:
 	var transport := new_transport()
 	var copy := served(transport, required)
 	var client := Client.new()
-	client.identity = {"commit": A, "ancestors": [A], "platform": "windows", "distribution": "github", "repository": REPOSITORY, "public_key": _trust.public_key, "release_build": true}
+	client.identity = {"commit": A, "ancestors": [A], "platform": _platform, "distribution": "github", "repository": REPOSITORY, "public_key": _trust.public_key, "release_build": true}
 	client._status = Label.new()
 	client.add_child(client._status)
 	root.add_child(client)
@@ -712,7 +717,7 @@ func check_server_notice() -> void:
 	expect(transport.urls().is_empty() and client._status.text == "", "a notice for the installed commit started rediscovery")
 	client._on_packet(206, notice(D, copy.url))
 	expect(client._status.text == StartupUpdate.COMPATIBILITY_NOTE, "a required update did not show the compatibility note")
-	expect(transport.urls() == [ALIAS, copy.url] and is_instance_valid(startup.dialog) and startup.published.commit == D, "a required update was not rediscovered: %s" % [transport.urls()])
+	expect(transport.urls() == [_alias_url, copy.url] and is_instance_valid(startup.dialog) and startup.published.commit == D, "a required update was not rediscovered: %s" % [transport.urls()])
 	transport.requests.clear()
 	client._on_packet(206, notice(D, copy.url))
 	expect(transport.urls().is_empty(), "a repeated notice fetched the release again")
@@ -726,9 +731,9 @@ func check_server_notice() -> void:
 	startup.finished = true
 	startup._transport = transport
 	client._startup = startup
-	transport.responses[ALIAS] = copy.bytes
+	transport.responses[_alias_url] = copy.bytes
 	client._on_packet(206, notice(D, 5))
-	expect(transport.urls() == [ALIAS] and is_instance_valid(startup.dialog), "a notice without a usable URL did not use the alias: %s" % [transport.urls()])
+	expect(transport.urls() == [_alias_url] and is_instance_valid(startup.dialog), "a notice without a usable URL did not use the alias: %s" % [transport.urls()])
 	startup.free()
 	# The older background path (no startup checker) accepts the R2 manifest prefix too.
 	client._startup = null
@@ -736,7 +741,7 @@ func check_server_notice() -> void:
 	client._on_packet(206, notice(D, copy.url))
 	expect(client._latest_notice.get("url") == copy.url, "an R2 manifest URL was refused by the background path")
 	client._target = ""
-	client._on_packet(206, notice(D, "https://assets.example.com/desktop/v1/manifests/windows/%s.json" % copy.sha256))
+	client._on_packet(206, notice(D, "https://assets.example.com/desktop/v1/manifests/%s/%s.json" % [_platform, copy.sha256]))
 	expect(client._status.text == "The server's update source is not configured for this installation.", "an unknown manifest host was accepted")
 	client.free()
 
@@ -750,7 +755,7 @@ func _run() -> void:
 	expect(_key.load(args[1]) == OK, "the test signing key could not be loaded")
 	_other_key = Crypto.new().generate_rsa(2048)
 	_trust = Bootstrap.trust()
-	expect(_trust.get("repository") == REPOSITORY and _trust.get("platform") == "windows", "the fixture trust file is wrong")
+	expect(_trust.get("repository") == REPOSITORY and _trust.get("platform") == _platform, "the fixture trust file is wrong")
 	expect(_trust.get("public_key") != FileAccess.get_file_as_string("res://data/update_public.pem"), "the fixture uses the release key")
 	Release.remove_tree(_root)
 	DirAccess.make_dir_recursive_absolute(_root)

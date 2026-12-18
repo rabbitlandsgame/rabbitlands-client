@@ -164,6 +164,7 @@ from __future__ import annotations
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import datetime
 import hashlib
 import io
@@ -189,6 +190,7 @@ import prepared_content_package
 import creature_compression
 import full_optimization_package
 import release_world_preparation
+import release_software_graphics
 import map_release
 import map_background_package
 import pck_split
@@ -196,6 +198,7 @@ import strip_rl_head_images
 import build_vram_textures as vram_tool
 from road_ground_dependencies import dependencies as road_dependencies, RoadGroundDependencyError
 from pathlib import Path, PurePosixPath
+from typing import NamedTuple
 from urllib.parse import unquote
 
 CLIENT = Path(__file__).resolve().parents[1]
@@ -1001,7 +1004,12 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
               and is_shipped_map_file(PurePosixPath(path).relative_to("eloria-assets/maps"))]
     for path in texts:
         text = (build_dir / path).read_text(encoding="utf-8-sig", errors="replace")
-        if path != reader_path or not raw_reader_known:
+        # All three patterns require a resource URI. Most map JSON has
+        # thousands of quoted strings but no URI. Still read every file
+        # and preserve case-insensitive matching of explicit resources.
+        if "://" not in text:
+            continue
+        if "res://assets/world/" in text and (path != reader_path or not raw_reader_known):
             for match in SOURCE_LITERAL.finditer(text):
                 literal = match.group(2)
                 if literal.startswith("res://assets/world/") and (literal.endswith("/") or "%" in literal or "{" in literal):
@@ -1015,7 +1023,8 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
                     prefix = "godot-client/" + re.split(r"[%{]", literal[6:], maxsplit=1)[0]
                     imported.update(model for model in models if model.startswith(prefix))
                     independent.update(image for image in images if image.startswith(prefix))
-        for target in WORLD_RESOURCE_LITERAL.findall(text):
+        resources = WORLD_RESOURCE_LITERAL.findall(text)
+        for target in resources:
             target = "godot-client/" + target
             if target in images:
                 independent.add(target)
@@ -1026,7 +1035,7 @@ def _world_import_shipping(build_dir: Path) -> dict[str, set[str]]:
             if re.search(r"\b(?:load|preload)\s*\(\s*[A-Za-z_]", text):
                 # A constant/variable resource path is still an explicit user.
                 # Conservatively keep every world-model literal in that script.
-                imported.update("godot-client/" + target for target in WORLD_RESOURCE_LITERAL.findall(text)
+                imported.update("godot-client/" + target for target in resources
                                 if target.lower().endswith(GLTF_SUFFIXES))
     if not raw_reader_known:
         # Packaging another revision must not assume the current raw-world
@@ -1383,7 +1392,14 @@ def recover_build_worktree(build_dir: Path, sha: str) -> None:
     registration.rmdir()  # --no-checkout created only the .git link.
 
 
-def prepare_build_tree(build_dir: Path, sha: str) -> Path:
+def _fresh_checkout_options() -> list[str]:
+    # An explicit setting (including 0 or 1) belongs to the builder.
+    if git("config", "--default=", "--get", "checkout.workers").strip():
+        return []
+    return ["-c", "checkout.workers=4"]
+
+
+def _checkout_build_tree(build_dir: Path, sha: str, *, parallel=False) -> Path:
     if build_dir.resolve() == REPO.resolve():
         raise PackageError("the build directory must not be the source checkout")
     # A checkout/reset begins a new source generation even if a caller reuses
@@ -1401,7 +1417,8 @@ def prepare_build_tree(build_dir: Path, sha: str) -> Path:
             git("worktree", "add", "--detach", "--no-checkout", str(build_dir), sha)
             runner_source.materialize(build_dir, sha, git, STORAGE)
         else:
-            git("worktree", "add", "--detach", str(build_dir), sha)
+            options = _fresh_checkout_options() if parallel else []
+            git(*options, "worktree", "add", "--detach", str(build_dir), sha)
     else:
         if STORAGE:
             raise PackageError("Runner builds require a fresh disposable build worktree.")
@@ -1418,29 +1435,64 @@ def prepare_build_tree(build_dir: Path, sha: str) -> Path:
     project = build_dir / "godot-client"
     release_world_preparation.reset_build(project)
     (project / "export_presets.cfg").write_text(EXPORT_PRESETS, encoding="utf-8", newline="\n")
+    return project
+
+
+def _configure_imports(project: Path, shipping: dict, world=None) -> None:
+    build_dir = project.parent
     # The loose-only actor folders are neither imported nor exported. git
     # clean preserves ignored files, so set every marker explicitly: an older
     # build's assets/actors/.gdignore would also hide the face masks.
-    shipping = actor_shipping(build_dir)
     (project / "assets" / "actors" / ".gdignore").unlink(missing_ok=True)
     for folder in shipping["pck_folders"]:
         (build_dir / folder / ".gdignore").unlink(missing_ok=True)
     for folder in shipping["loose_folders"]:
         (build_dir / folder / ".gdignore").write_text("", encoding="utf-8")
     write_actor_import_settings(build_dir, shipping)
-    write_world_import_settings(build_dir)
+    write_world_import_settings(build_dir, world)
     write_scene_texture_import_settings(build_dir, scene_textures(build_dir))
     for image, where in sorted(shipping["kept"].items()):
         log(f"kept loose, named outside the catalogs: {image} ({'; '.join(sorted(where)[:3])})")
+
+
+def prepare_build_tree(build_dir: Path, sha: str) -> Path:
+    project = _checkout_build_tree(build_dir, sha)
+    _configure_imports(project, actor_shipping(build_dir))
     return project
+
+
+def _verify_map_sources(project: Path) -> str:
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        coverage = pool.submit(check_map_backgrounds, project.parent)
+        publication = map_release.check(project)
+        coverage.result()
+    log(f"verified map publication {publication}")
+    return publication
+
+
+def _prepare_local_sources(build_dir: Path, sha: str) -> tuple[Path, str]:
+    """Read all four source inventories before changing any import settings."""
+    project = _checkout_build_tree(build_dir, sha, parallel=True)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        maps = pool.submit(_verify_map_sources, project)
+        actors = pool.submit(actor_shipping, build_dir)
+        world = world_import_shipping(build_dir)
+        shipping, publication = actors.result(), maps.result()
+    _configure_imports(project, shipping, world)
+    _configure_editor(project)
+    return project, publication
 
 
 def prepare_map_sources(project: Path, *, verify: bool, storage=None) -> str | None:
     """Check immutable authoring inputs before a space-limited builder retires them."""
-    publication = None
-    if verify:
-        publication = map_release.check(project)
-        log(f"verified map publication {publication}")
+    publication = _verify_map_sources(project) if verify else None
+    if not verify:
+        check_map_backgrounds(project.parent)
+    _configure_editor(project, storage)
+    return publication
+
+
+def _configure_editor(project: Path, storage=None) -> None:
     if storage:
         storage.retire_editor_sources(project)
     else:
@@ -1457,7 +1509,6 @@ def prepare_map_sources(project: Path, *, verify: bool, storage=None) -> str | N
     cooked = re.sub(r'(\[editor_plugins\]\s*)enabled\s*=\s*[^\n]*', r'\1enabled=PackedStringArray()', text)
     if cooked != text:
         config.write_text(cooked, encoding="utf-8", newline="\n")
-    return publication
 
 
 def _import_settings(sidecar: Path) -> tuple[str, dict[str, str]]:
@@ -1583,9 +1634,66 @@ def write_scene_texture_import_settings(build_dir: Path, textures: dict[str, boo
     return counts
 
 
+# These mixed actor/world trees ship loose files alongside imported ones.
+# A complete skip-only subtree has no reason to take part in *any* editor
+# scan. Keep all per-file sidecars for import validation and later rebuilds.
+SKIP_SUBTREES = ("assets/actors/native/equipment/variants",
+                 "assets/world/underground", "assets/world/harvestables")
+
+
+def _only_skipped(folder: Path) -> int:
+    if not folder.is_dir() or folder.is_symlink() or folder.is_junction():
+        return 0
+    expected = SKIP_IMPORT.encode("utf-8")
+    pending = [folder]
+    assets, sidecars = set(), set()
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                if entry.is_symlink() or entry.is_junction():
+                    return 0
+                if entry.is_dir():
+                    pending.append(entry.path)
+                elif not entry.is_file():
+                    return 0
+                elif entry.name.endswith((".glb", ".jpg")):
+                    assets.add(entry.path)
+                elif entry.name.endswith(".import") and entry.stat().st_size == len(expected):
+                    if Path(entry.path).read_bytes() != expected:
+                        return 0
+                    sidecars.add(entry.path.removesuffix(".import"))
+                else:
+                    return 0
+    return len(assets) if assets == sidecars else 0
+
+
+def guard_skipped_subtrees(project: Path, guards: list[Path]) -> None:
+    for name in SKIP_SUBTREES:
+        folder = project / name
+        if folder.resolve() != project.resolve() / name:
+            continue
+        marker = folder / ".gdignore"
+        if marker.is_symlink() or marker.exists():
+            raise PackageError(f"Unexpected import guard {marker}. Use a fresh build directory.")
+        count = _only_skipped(folder)
+        if count:
+            with marker.open("xb"):
+                pass
+            guards.append(marker)
+            log(f"excluded {count} skipped files from editor scans in {name}")
+
+
 def run_godot(godot: Path, args: list[str], log_file: Path, timeout: int,
               env: dict | None = None, cwd: Path | None = None) -> str:
-    with open(log_file, "w", encoding="utf-8", errors="replace") as handle:
+    # An inaccessible shared Windows temp folder can leave the editor without
+    # a settings path even on a zero exit. Keep temporary files specific to
+    # this import/export while retaining the caller's export template profile.
+    editor = any(flag in args for flag in ("--editor", "--import", "--export-release", "--export-pack"))
+    scratch = (tempfile.TemporaryDirectory(dir=log_file.parent.resolve(), ignore_cleanup_errors=True)
+               if os.name == "nt" and editor else nullcontext())
+    with scratch as directory, open(log_file, "w", encoding="utf-8", errors="replace") as handle:
+        if directory is not None:
+            env = dict(os.environ if env is None else env, TMP=directory, TEMP=directory, TMPDIR=directory)
         try:
             result = subprocess.run([str(godot), *args], stdout=handle, stderr=subprocess.STDOUT,
                                     timeout=timeout, env=env, cwd=cwd)
@@ -1597,7 +1705,13 @@ def run_godot(godot: Path, args: list[str], log_file: Path, timeout: int,
     return text
 
 
-def import_project(godot: Path, project: Path, logs: Path) -> None:
+class _SettledImport(NamedTuple):
+    products: dict[str, tuple[int, int]]
+    output: str
+
+
+def import_project(godot: Path, project: Path, logs: Path, *,
+                   settled: _SettledImport | None = None) -> _SettledImport:
     # Godot can return 0 before it has finished importing. Two passes with
     # equal counts can still have different products or no files at all.
     imported = project / ".godot" / "imported"
@@ -1610,16 +1724,28 @@ def import_project(godot: Path, project: Path, logs: Path) -> None:
         products = {}
         if imported.is_dir():
             with os.scandir(imported) as scan:
-                products = {f.name: f.stat().st_size for f in scan if f.is_file()}
+                for item in scan:
+                    if item.is_file():
+                        stat = item.stat()
+                        products[item.name] = (stat.st_size, stat.st_mtime_ns)
         log(f"  {len(products)} imported files")
-        if products and products == previous:
-            clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
+        sizes = {name: entry[0] for name, entry in products.items()}
+        # The second export adds native resources and JSON. Always let the
+        # editor scan them. Its first complete scan can confirm the previous
+        # stable pass of this build only if the log and every product match.
+        clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
+        current = _SettledImport(products, output)
+        unchanged = (attempt == 1 and current == settled and "ERROR:" not in clean.upper()
+                     and "[ DONE ] first_scan_filesystem" in clean and "[ DONE ] loading_editor_layout" in clean)
+        if products and (unchanged or sizes == previous):
             error = re.search(r"(?mi)^\s*((?:SCRIPT|SHADER) ERROR:.*|ERROR: .*?(?:failed to (?:load|import)"
                               r"|error (?:loading|importing)|cannot open|can't open file).*)$", clean)
             if error:
                 raise PackageError(f"Godot import error: {error.group(1)}; log: {path}")
-            return
-        previous = products
+            if unchanged:
+                log("  final import matches the settled scan before preparation")
+            return current
+        previous = sizes
     raise PackageError("import never settled after 6 passes; see import-*.log")
 
 
@@ -3192,7 +3318,8 @@ def _split_check_job(monolith: pck_split.Pack, mode: str, report: Path) -> dict:
     return {"schema": 1, "mode": mode, "report": str(report),
             "resources": sorted(name[:-len(".import")] for name in monolith.entries if name.endswith(".import")),
             "files": sorted(name for name in monolith.entries
-                            if name.endswith(SPLIT_CHECK_FILES) or pck_split.PREPARED_RESOURCE.fullmatch(name)),
+                            if name.endswith(SPLIT_CHECK_FILES) or name in pck_split.DATA_FILES
+                            or pck_split.PREPARED_RESOURCE.fullmatch(name)),
             "mount_script": "res://src/boot/content_packs.gd"}
 
 
@@ -3214,6 +3341,12 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
             for name in monolith.entries:
                 if pck_split.PREPARED_RESOURCE.fullmatch(name) and not after.get(name, {}).get("class"):
                     problems.append(f"{name}: prepared resource did not load")
+                if name in pck_split.DATA_FILES:
+                    for source in (before, after):
+                        row = source.get(name, {})
+                        if row.get("error") or row.get("bytes") != monolith.entries[name].size:
+                            problems.append(f"{name}: data file missing or unreadable")
+                            break
         for path in sorted(set(before) & set(after)):
             a, b = before[path], after[path]
             keys = ("class", "detail", "error") if kind == "resources" else ("class", "bytes", "error")
@@ -3247,7 +3380,7 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
 
 def check_split_pack_resources(godot: Path, project: Path, monolith: Path, core: Path, packs_dir: Path,
                                logs: Path) -> dict:
-    """Loads the monolith's imported resources, prepared resources and videos once from the
+    """Loads imports, prepared resources, videos and named data files once from the
     monolith and once from the split layout (an editor binary, nothing loose beside it, a
     throwaway user directory), and compares the two (compare_split_reports)."""
     pack = pck_split.read_pack(monolith)
@@ -3604,6 +3737,13 @@ def shipped_eloria_assets(build_dir: Path, excluded: list[str] = (),
     return wanted, errors, warnings
 
 
+def _map_file_jobs(function, paths):
+    """Read at most four files at once and report problems in path order."""
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for offset in range(0, len(paths), 64):
+            yield from pool.map(function, paths[offset:offset + 64])
+
+
 def stage_eloria_assets(build_dir: Path, stage: Path, excluded: list[str] = (),
                         served: list[tuple[str, str]] = ()) -> list[str]:
     """Copy map packages and every eloria-assets file the client names, none under an `excluded` map folder, and
@@ -3615,7 +3755,16 @@ def stage_eloria_assets(build_dir: Path, stage: Path, excluded: list[str] = (),
     wanted, errors, warnings = shipped_eloria_assets(build_dir, excluded, served)
     if errors:
         raise PackageError("missing map files:\n  " + "\n  ".join(errors[:40]))
-    total = sum(copy_file(build_dir / p, stage / p) for p in sorted(wanted))
+    files = sorted(wanted)
+    if len({p.casefold() for p in files}) != len(files):
+        raise PackageError("Map staging paths collide on a case-insensitive filesystem")
+
+    def stage_file(relative):
+        return copy_file(build_dir / relative, stage / relative)
+
+    # Runner and benchmark hard links keep their original storage policy.
+    dispatch = map if STORAGE or BENCHMARK_LINKS else _map_file_jobs
+    total = sum(dispatch(stage_file, files))
     # Verify the bytes that will ship as well as the source selection. Road
     # style images can live outside the chunk's folder and their URI keys are
     # not covered by the generic JSON value walk.
@@ -3698,7 +3847,7 @@ def check_served_packages(stage: Path, served: list[tuple[str, str]]) -> None:
 
 
 def _gltf_json_bytes(path: Path) -> bytes:
-    """A .gltf's bytes, or a .glb's JSON chunk (b"" for a file that is not glTF)."""
+    """A .json or .gltf file, or the JSON chunk of a binary glTF."""
     if path.suffix.lower() != ".glb":
         return path.read_bytes()
     with open(path, "rb") as handle:
@@ -3721,22 +3870,26 @@ def check_map_data_names_no_editor_sources(stage: Path) -> None:
     chunk only.
     """
     needles = [b"res://" + folder.encode("utf-8") for folder in EDITOR_ONLY_PCK_DIRS]
+
+    def check(path: Path):
+        data = _gltf_json_bytes(path)
+        first = min((pos for pos in map(data.find, needles) if pos >= 0), default=-1)
+        if first < 0:
+            return None
+        return path.relative_to(stage).as_posix(), data[first:first + 160].split(b'"')[0].decode("utf-8", "replace")
+
+    files = sorted(path for path in (stage / "eloria-assets").rglob("*")
+                   if path.suffix.lower() in (".json", ".gltf", ".glb") and path.is_file())
+    scanned = len(files)
     problems: list[str] = []
-    provenance = scanned = 0
-    for path in sorted((stage / "eloria-assets").rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in (".json", ".gltf", ".glb"):
-            continue
-        relative = path.relative_to(stage).as_posix()
-        data = path.read_bytes() if path.suffix.lower() == ".json" else _gltf_json_bytes(path)
-        scanned += 1
-        if not any(needle in data for needle in needles):
-            continue
-        if EDITOR_SOURCE_PROVENANCE.search(relative):
-            provenance += 1
-            continue
-        first = min(data.find(needle) for needle in needles if needle in data)
-        named = data[first:first + 160].split(b'"')[0].decode("utf-8", "replace")
-        problems.append(f"{relative} names {named}")
+    provenance = 0
+    for hit in _map_file_jobs(check, files):
+        if hit is not None:
+            relative, named = hit
+            if EDITOR_SOURCE_PROVENANCE.search(relative):
+                provenance += 1
+            else:
+                problems.append(f"{relative} names {named}")
     if problems:
         raise PackageError(f"{len(problems)} staged map files name the map editor's sources, which the package "
                            "leaves out:\n  " + "\n  ".join(problems[:40]))
@@ -4514,7 +4667,8 @@ def check_actor_vram_coverage(build_dir: Path, app_dir: Path, dirs: tuple[str, .
 TEXTURE_POLICY_DIRECTORY_KEY = "rl_texture_policy_directory"
 
 
-def external_image_policy_directories(base: Path, resources: dict, policies, asset_root: Path) -> dict[str, set[Path]]:
+def external_image_policy_directories(base: Path, resources: dict, policies, asset_root: Path, *,
+                                      resolve=Path.resolve) -> dict[str, set[Path]]:
     """Original sidecar directories, independent of a canonical image's URI.
 
     An unannotated image keeps the legacy directory beside its source pixels.
@@ -4527,13 +4681,13 @@ def external_image_policy_directories(base: Path, resources: dict, policies, ass
     unknown = set(policies) - set(resources)
     if unknown:
         raise PackageError("externalImagePolicies names an undeclared image: " + str(sorted(unknown)[0]))
-    root = asset_root.resolve()
+    root = resolve(asset_root)
 
     def path_for(uri: str) -> Path:
         if (not isinstance(uri, str) or not uri or "\\" in uri or ":" in uri or "%" in uri
                 or PurePosixPath(uri).is_absolute()):
             raise PackageError(f"unsafe external image policy path: {uri!r}")
-        path = (base / uri).resolve()
+        path = resolve(base / uri)
         if not path.is_relative_to(root):
             raise PackageError(f"external image policy path resolves outside eloria-assets: {uri}")
         return path
@@ -4552,9 +4706,9 @@ def external_image_policy_directories(base: Path, resources: dict, policies, ass
 
 
 def _check_image_policy_descriptors(document: dict, base: Path, policies: dict[str, set[Path]],
-                                    asset_root: Path, label: str, problems: list[str]) -> None:
+                                    asset_root: Path, label: str, problems: list[str], *, resolve=Path.resolve) -> None:
     """An image's actual runtime policy must be one its manifest/index declares."""
-    root = asset_root.resolve()
+    root = resolve(asset_root)
     for image in document.get("images", []):
         if not isinstance(image, dict):
             continue
@@ -4575,7 +4729,7 @@ def _check_image_policy_descriptors(document: dict, base: Path, policies: dict[s
                        or PurePosixPath(policy).is_absolute()):
             problems.append(f"{label}: image {uri} has unsafe {TEXTURE_POLICY_DIRECTORY_KEY}")
             continue
-        directory = (base / policy).resolve() if tagged else (base / uri).resolve().parent
+        directory = resolve(base / policy) if tagged else resolve(base / uri).parent
         if not directory.is_relative_to(root) or directory not in policies[uri]:
             problems.append(f"{label}: image {uri} policy directory disagrees with declared image policies")
 
@@ -4588,18 +4742,19 @@ def check_vram_textures(stage: Path) -> None:
     problems: list[str] = []
     indexes: dict[Path, dict] = {}
     digests: dict[Path, str] = {}
+    resolve = vram_tool.image_path_resolver()
     asset_root = (stage / "eloria-assets").resolve()
     checked = 0
 
     def check_sources(base: Path, resources: dict, policies, label: str, *, sidecars: bool = True):
         nonlocal checked
         try:
-            directories = external_image_policy_directories(base, resources, policies, asset_root)
+            directories = external_image_policy_directories(base, resources, policies, asset_root, resolve=resolve)
         except PackageError as error:
             problems.append(f"{label}: {error}")
             return {}
         for uri, sha in resources.items():
-            image = (base / uri).resolve()
+            image = resolve(base / uri)
             if not image.is_file():
                 problems.append(f"{label}: external image {uri} is not in the package")
                 continue
@@ -4638,7 +4793,8 @@ def check_vram_textures(stage: Path) -> None:
         glb = manifest_path.parent / str(manifest.get("asset", {}).get("glb", "world.glb"))
         label = manifest_path.relative_to(stage).as_posix()
         policies = check_sources(glb.parent, resources, manifest.get("externalImagePolicies"), label)
-        _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems)
+        _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems,
+                                        resolve=resolve)
         # Road-only style uses retain their original source fallback. Validate
         # the source/policy metadata without creating a new sidecar requirement.
         road = manifest.get("roadGround")
@@ -4653,7 +4809,7 @@ def check_vram_textures(stage: Path) -> None:
                                               path.relative_to(stage).as_posix(), sidecars=False)
                 for style in metadata.get("styles", []):
                     _check_image_policy_descriptors(style.get("material_document", {}), path.parent, road_policies,
-                                                    asset_root, label + " roadGround", problems)
+                                                    asset_root, label + " roadGround", problems, resolve=resolve)
             except (RoadGroundDependencyError, OSError, ValueError, KeyError, TypeError) as error:
                 problems.append(f"{label} roadGround: {error}")
     # A shared prototype can be the only consumer of an image. Its source and
@@ -4672,7 +4828,8 @@ def check_vram_textures(stage: Path) -> None:
                 continue
             label = glb.relative_to(stage).as_posix()
             policies = check_sources(glb.parent, resources, entry.get("imagePolicies"), label)
-            _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems)
+            _check_image_policy_descriptors(gltf_document(glb), glb.parent, policies, asset_root, label, problems,
+                                            resolve=resolve)
     sidecars = 0
     for directory, index in indexes.items():
         for sha, entry in index.get("images", {}).items():
@@ -4694,6 +4851,23 @@ def check_vram_textures(stage: Path) -> None:
     if problems:
         raise PackageError(f"{len(problems)} VRAM sidecar problems:\n  " + "\n  ".join(problems[:40]))
     log(f"checked VRAM sidecars: {checked} external image references, {sidecars} sidecars")
+
+
+def check_staged_graphics(stage: Path, app_dir: Path, *, deferred_native=None) -> None:
+    """Finish all encoder writes first. Join both readers before any cook overlay."""
+    def textures():
+        check_vram_textures(stage)
+        check_loose_vram_textures(app_dir)
+
+    if deferred_native is not None and deferred_native.render_workers() > 1:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            checked = pool.submit(textures)
+            deferred_native.check_native()
+            checked.result()
+    else:
+        if deferred_native is not None:
+            deferred_native.check_native()
+        textures()
 
 
 # The pool of every legacy map's images (vram_textures.gd SHARED_ASSETS): its sidecars are never moved or rewritten.
@@ -5735,7 +5909,12 @@ def _main(argv=None, storage=None) -> int:
     parser.add_argument("--prepared-world-catalog", type=Path,
                         help="matching prebuilt complete world catalog instead of a native cook")
     parser.add_argument("--world-preparation-cache", type=Path,
-                        help="persistent per-engine/producer world cache, independent of release revisions")
+                        help="persistent per-engine/producer world cache. Local builds also reconstruct and "
+                             "verify the last complete catalog before starting another cook")
+    parser.add_argument("--editor-final-export", action="store_true",
+                        help="repeat the editor import and export after installing prepared resources")
+    parser.add_argument("--serial-preparation", action="store_true",
+                        help="keep normal Git settings, scan assets separately and use one renderer for qualification")
     parser.add_argument("--software-gpu-index", type=int,
                         help="optional Windows WARP index; default identifies system WARP by DXGI identity")
     parser.add_argument("--installer", action="store_true", help="also build an Inno Setup installer")
@@ -5751,6 +5930,7 @@ def _main(argv=None, storage=None) -> int:
 
     started = time.time()
     platform = PLATFORMS[options.platform]
+    scan_guards: list[Path] = []
     try:
         want_prepared_world = (options.prepared_world if options.prepared_world is not None
                                else options.platform in {"windows", "linux"} or bool(options.prepared_world_catalog))
@@ -5822,9 +6002,14 @@ def _main(argv=None, storage=None) -> int:
         (stage / MARKER).write_text(sha + "\n", encoding="utf-8")
 
         build_dir = options.build_dir.resolve()
-        project = prepare_build_tree(build_dir, sha)
-        publication_sha = prepare_map_sources(project, verify=options.release_build or want_prepared_world,
-                                              storage=storage)
+        verify_maps = options.release_build or want_prepared_world
+        if (LOCAL_BUILD_PLANS is not None and verify_maps and not options.serial_preparation
+                and options.platform == "windows"
+                and release_software_graphics.local_render_workers(logs) > 1):
+            project, publication_sha = _prepare_local_sources(build_dir, sha)
+        else:
+            project = prepare_build_tree(build_dir, sha)
+            publication_sha = prepare_map_sources(project, verify=verify_maps, storage=storage)
         if (project / "prepared-content").exists():
             raise PackageError("Disposable build has an old prepared-content directory; use a fresh build checkout to avoid unintended export.")
         # Decided before the import, so a request this commit or build cannot honour fails in seconds.
@@ -5836,14 +6021,14 @@ def _main(argv=None, storage=None) -> int:
         log("PCK: split into a core pack and content packs" if not split_reason
             else f"PCK: single pack ({split_reason})")
         content_packs = None
-        check_map_backgrounds(build_dir)
         optimization = None
         if options.full_optimizations:
             optimization = full_optimization_package.FullOptimizationBuild(project, stage, godot,
                 options.platform, sha, logs / "optimizations",
                 options.native_runtime_cache or options.out.resolve() / ".build/native-runtime-cache",
                 storage.check if storage else None, software_gpu_index=options.software_gpu_index,
-                native_bootstrap=getattr(storage, "native_bootstrap", None))
+                native_bootstrap=getattr(storage, "native_bootstrap", None),
+                parallel_checks=not options.serial_preparation)
             options.client_runtime = optimization.prepare_native()
         if options.benchmark_profile:
             benchmark_package.prepare_export(project)
@@ -5878,8 +6063,30 @@ def _main(argv=None, storage=None) -> int:
         # Package-time actor transforms run on the build tree before the import,
         # in the wave-2 order (schedule 1.1 #6): the RL image strip first.
         strip_rl_head_stage(build_dir, logs, options.platform)
-        import_project(godot, project, logs)
-        if optimization:
+
+        def stage_maps():
+            messages = stage_eloria_assets(build_dir, stage, previews, served)
+            check_map_backgrounds(build_dir, stage)
+            check_served_packages(stage, served)
+            check_map_data_names_no_editor_sources(stage)
+            return messages
+
+        if optimization and storage is None:
+            guard_skipped_subtrees(project, scan_guards)
+            # Map selection reads committed sources and the pruned registry.
+            # It writes only stage/eloria-assets, outside the editor's project.
+            # Finish both tasks before export, VRAM generation or cleanup.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                staged = pool.submit(stage_maps)
+                initial_import = import_project(godot, project, logs)
+                warnings = staged.result()
+        else:
+            initial_import = import_project(godot, project, logs)
+        # A local build can check the source project while reading texture
+        # files from the independent stage. Keep constrained builds fail-fast.
+        deferred_native = optimization if (optimization and storage is None and not options.no_vram_textures
+                                           and optimization.render_workers() > 1) else None
+        if optimization and deferred_native is None:
             optimization.check_native()
         if storage:
             storage.check("import complete")
@@ -5888,10 +6095,7 @@ def _main(argv=None, storage=None) -> int:
         if storage and optimization:
             # Stage/prove map shipping before the first export reservation, so
             # warm import+graphics caches do not overlap unused map sources.
-            warnings = stage_eloria_assets(build_dir, stage, previews, served)
-            check_map_backgrounds(build_dir, stage)
-            check_served_packages(stage, served)
-            check_map_data_names_no_editor_sources(stage)
+            warnings = stage_maps()
             check_registry(build_dir, stage)
             check_shared_meshes(build_dir, stage)
             protected = full_optimization_package.release_prepared_content.selected_source_inputs(project)
@@ -5902,6 +6106,13 @@ def _main(argv=None, storage=None) -> int:
             storage.check("before export", 1_500_000_000)
         app_dir = stage / "app"
         export_project(godot, project, app_dir, logs, platform)
+        # Only the deterministic split layout has been qualified for adding
+        # native resources directly. Keep the editor path for other builds.
+        first_export = None
+        if (optimization and world_plan and not split_reason and storage is None
+                and options.platform == "windows" and options.world_preparation_cache is not None
+                and not options.prepared_world_catalog and not options.editor_final_export):
+            first_export = optimization.first_export()
         stage_loose_client_files(build_dir, app_dir, options.platform)
         check_rl_head_strip_pack(build_dir, app_dir, logs, options.platform)
         if options.client_runtime:
@@ -5922,11 +6133,8 @@ def _main(argv=None, storage=None) -> int:
             if not optimization and not want_prepared_world:
                 storage.clear_cache(project / ".godot")
             storage.check("export validated")
-        if not (storage and optimization):
-            warnings = stage_eloria_assets(build_dir, stage, previews, served)
-            check_map_backgrounds(build_dir, stage)
-            check_served_packages(stage, served)
-            check_map_data_names_no_editor_sources(stage)
+        if not optimization:
+            warnings = stage_maps()
         check_loose_scenery_images(build_dir, stage)
         if not options.no_vram_textures:
             if storage:
@@ -5938,8 +6146,7 @@ def _main(argv=None, storage=None) -> int:
                                   if asset_cache and asset_cache.hit else ACTOR_ENCODE_ALLOWANCE)
                 actor_receipt = stage_actor_vram_textures(build_dir, stage, godot, options.vram_cache.resolve(),
                                                           logs, app_dir, actor_dirs)
-            check_vram_textures(stage)
-            check_loose_vram_textures(app_dir)
+            check_staged_graphics(stage, app_dir, deferred_native=deferred_native)
             if actor_receipt is not None:
                 actor_receipt["coverage"] = check_actor_vram_coverage(build_dir, app_dir, actor_dirs)
                 (logs / "actor-vram-textures.json").write_text(json.dumps(actor_receipt, indent=2) + "\n",
@@ -5953,7 +6160,13 @@ def _main(argv=None, storage=None) -> int:
                 cache_root=options.world_preparation_cache or options.out.resolve() / ".build/world-preparation-cache",
                 work_root=logs / "world-preparation", check_budget=storage.check if storage else None,
                 software_gpu_index=options.software_gpu_index, catalog_path=options.prepared_world_catalog,
-                links=bool(storage))
+                links=bool(storage), reuse_completed=storage is None and options.world_preparation_cache is not None,
+                parallel=not options.serial_preparation)
+            if world_receipt.get("parallel_preparation"):
+                seeds = world_receipt["parallel_preparation"]["seeds"]
+                log(f"Verified the complete world after {len(seeds)} independent cold preparation jobs")
+            if world_receipt.get("verified_cache_hit"):
+                log("Rebuilt and verified the complete world catalog from the local release cache")
             # The immutable native payloads live outside the PCK. Only the
             # small generated descriptor must be picked up by the final export.
             copy_file(project / release_world_preparation.DESCRIPTOR,
@@ -5966,14 +6179,15 @@ def _main(argv=None, storage=None) -> int:
             try:
                 prepared_receipt = prepared_content_package.install_generation(
                     options.prepared_catalog.resolve(), project, stage, **({"link_payloads": True} if optimization else {}))
-                # Two-pass pilot: final map/sidecar generation now exists.
-                # Import/export only the newly copied native resources; retain
-                # raw actor/map payloads and all ordinary package checks.
-                (logs / "prepared").mkdir(parents=True, exist_ok=True)
-                import_project(godot, project, logs / "prepared")
-                if storage and optimization:
-                    optimization.retire_intermediate_pck(prepared_receipt)
-                export_project(godot, project, app_dir, logs / "prepared", platform)
+                if first_export:
+                    optimization.compose_prepared_export(prepared_receipt, world_receipt, first_export)
+                    log("Verified the original editor export with the installed native resources and world descriptor")
+                else:
+                    (logs / "prepared").mkdir(parents=True, exist_ok=True)
+                    import_project(godot, project, logs / "prepared", settled=initial_import)
+                    if storage and optimization:
+                        optimization.retire_intermediate_pck(prepared_receipt)
+                    export_project(godot, project, app_dir, logs / "prepared", platform)
                 check_actor_pack(build_dir, app_dir)
                 check_world_import_pack(build_dir, app_dir)
                 check_loose_duplicates(build_dir, app_dir, options.platform)
@@ -5990,7 +6204,7 @@ def _main(argv=None, storage=None) -> int:
             # Ordinary packages also need their actual exported descriptor;
             # world cooking never writes to an existing PCK in place.
             (logs / "prepared-world").mkdir(parents=True, exist_ok=True)
-            import_project(godot, project, logs / "prepared-world")
+            import_project(godot, project, logs / "prepared-world", settled=initial_import)
             export_project(godot, project, app_dir, logs / "prepared-world", platform)
             check_actor_pack(build_dir, app_dir)
             check_world_import_pack(build_dir, app_dir)
@@ -6106,6 +6320,9 @@ def _main(argv=None, storage=None) -> int:
     except (PackageError, ValueError, subprocess.CalledProcessError) as error:
         log(f"FAILED: {error}")
         return 1
+    finally:
+        for guard in scan_guards:
+            guard.unlink(missing_ok=True)
 
     for warning in warnings[:20]:
         log(f"warning: {warning}")

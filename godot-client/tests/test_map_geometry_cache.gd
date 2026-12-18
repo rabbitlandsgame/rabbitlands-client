@@ -2,6 +2,7 @@ extends SceneTree
 ## Small isolated contract checks for geometry-cache validation/publication.
 ## No authored map or player cache is mutated by these fixtures.
 const Cache := preload("res://src/world/map_geometry_cache.gd")
+const Preparer := preload("res://src/world/map_geometry_preparer.gd")
 const Writer := preload("res://src/world/map_geometry_writer.gd")
 const SOURCE := "user://map-geometry-cache-tests/source.glb"
 const DEPENDENCY := "user://map-geometry-cache-tests/dependency.json"
@@ -76,6 +77,7 @@ func _run() -> void:
 	OS.unset_environment("ELORIA_NO_GEOMETRY_CACHE")
 	Cache.initialize()
 	_run_scope_contracts()
+	_run_index_contracts()
 	if str(Cache._read("res://data/client_release.json").get("platform","source")) == "source":
 		_expect(not Cache._has_release_identity(),"source release stub keeps development preparation hints enabled")
 	var old_targets: Dictionary = Cache._targets
@@ -89,6 +91,7 @@ func _run() -> void:
 	Cache.cooking = false
 	_expect(_fixture(),"isolated geometry fixture is writable")
 	if not _entry.is_empty():
+		_run_release_hash_contracts()
 		_run_contracts()
 	Cache._targets = old_targets
 	Cache._roots = old_roots
@@ -98,6 +101,68 @@ func _run() -> void:
 	else: OS.set_environment("ELORIA_NO_GEOMETRY_CACHE",old_environment)
 	print("map geometry cache: ","PASS" if _failures == 0 else "FAIL"," (",_failures,")")
 	quit(_failures)
+
+func _run_release_hash_contracts() -> void:
+	var sources := preload("res://src/world/map_geometry_texture_sources.gd")
+	var faces := preload("res://src/world/map_collision_cache.gd")
+	sources.set_recording(true,true)
+	var proof := {}
+	_expect(sources.batch_hashes() and Cache._validate_inputs(_entry) and faces._inputs(_entry.inputs,SOURCE,proof),
+		"release geometry and collision verify the complete dependency batch")
+	_expect(proof.get(SOURCE) == _source_digest and proof.get(DEPENDENCY) == FileAccess.get_sha256(DEPENDENCY),
+		"collision verification reports the exact hashes it checked")
+	_expect(_bytes(DEPENDENCY,"dependency-state-v2".to_utf8_buffer()),"release dependency can change between checks")
+	var failed := {}
+	_expect(not _publish(_entry) and not faces._inputs(_entry.inputs,SOURCE,failed) and failed.is_empty(),
+		"a changed dependency fails both publication checks without exposing a partial proof")
+	_expect(_bytes(DEPENDENCY,_dependency_bytes),"release dependency is restored")
+	var malformed := _entry.duplicate(true)
+	malformed.inputs.append({"path":SOURCE,"sha256":"0".repeat(64)})
+	_expect(not Cache._validate_inputs(malformed) and not faces._inputs(malformed.inputs,SOURCE),
+		"the release batch rejects conflicting declarations before hashing")
+	malformed.inputs = [{"path":"user://../escaped","sha256":_source_digest}]
+	_expect(not Cache._validate_inputs(malformed) and not faces._inputs(malformed.inputs,SOURCE),
+		"the release batch rejects paths outside its input roots")
+	sources.set_recording(false)
+	_expect(not sources.batch_hashes(),"release batch verification ends with the cook")
+
+func _run_index_contracts() -> void:
+	var folder := "user://map-geometry-cache-tests/meshes/"
+	var index := folder+"index.json"
+	var key := "a".repeat(64)
+	var path := folder+key+".glb"
+	var glb := "glTF".to_ascii_buffer()
+	glb.resize(20)
+	glb.append_array('{"nodes":[]}'.to_utf8_buffer())
+	glb.encode_u32(4,2)
+	glb.encode_u32(8,glb.size())
+	glb.encode_u32(12,glb.size()-20)
+	glb.encode_u32(16,0x4e4f534a)
+	_expect(_bytes(path,glb),"shared model fixture is writable")
+	var digest := FileAccess.get_sha256(path)
+	var text := JSON.stringify({"prototypes":{key:{"sha256":digest}}})
+	_expect(_bytes(index,text.to_utf8_buffer()),"shared model index is writable")
+	var original := FileAccess.get_sha256(index)
+	var indexes := {}
+	var inputs := {}
+	var first := Preparer._prototype_inputs(path,digest,inputs,indexes)
+	_expect(bool(first.ok) and inputs.get(index) == original,"first source records the shared index hash")
+	var parsed: Variant = indexes.get(original)
+	var other := {}
+	var next := Preparer._prototype_inputs(path,digest,other,indexes)
+	_expect(bool(next.ok) and other.get(index) == original and parsed is Dictionary \
+		and is_same(parsed,indexes.get(original)),"another source records its own hash and reuses the decoded index")
+	_expect(_bytes(index,text.replace(digest,"b".repeat(64)).to_utf8_buffer()),"same-size index edit is writable")
+	var changed := FileAccess.get_sha256(index)
+	var empty := {}
+	_expect(Preparer._index_prototypes(index,original,empty).is_empty() and empty.is_empty(),
+		"changed bytes cannot seed an index under an earlier digest")
+	var current := {}
+	var stale := Preparer._prototype_inputs(path,digest,current,indexes)
+	_expect(not bool(stale.ok) and current.get(index) == changed and indexes.size() == 1 and indexes.has(changed),
+		"a same-size edit replaces the prior index and fails the pooled model check")
+	_expect(_bytes(index,text.to_utf8_buffer()) and bool(Preparer._prototype_inputs(path,digest,{},indexes).ok),
+		"restoring the original index recovers without restarting the job")
 
 func _run_scope_contracts() -> void:
 	var registry: Dictionary = Cache._read(Cache.REGISTRY).get("maps",{})

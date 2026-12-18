@@ -223,10 +223,14 @@ messages and log lines are in
    offline, DNS, a challenge page, a 404, a bad, foreign or stale signature, or a
    manifest that differs from its pointer.
 4. **Downloads.** Content parts come from `desktop/v1/parts/<sha256>.bin`. The
-   `engine` and `native-runtime` packages and the updater come from GitHub. Each part
-   gets at most three attempts: at once, after 5 seconds and after 30 seconds. A 404
-   or 410 ends the update at once. Every part, package and file is checked against
-   the signed SHA-256 rows before anything installed changes.
+   `engine` and `native-runtime` packages and the updater come from GitHub.
+   The standalone updater can fetch up to four independent packages at once.
+   Each package still downloads its parts in order, with at most three
+   attempts per part. Retries wait 5 seconds and then 30 seconds. A 404 or
+   410 stops new requests and cancels pending transfers. Every part, package
+   and file is checked against the signed SHA-256 rows before installation.
+   Shipping the downloader change updates the helper fingerprint, so expect
+   the usual verified handover on the first upgrade.
 5. **Freshness.** After installing, the updater records the installed release. It
    refuses an older signed manifest unless a signed rollback pointer names it (see
    [freshness, rollback and downgrade](#freshness-rollback-and-downgrade)).
@@ -606,11 +610,11 @@ is not measured yet):
 
 - **Disk.** The build root (build folder with its import cache, stage, local parts
   and caches) peaked at about 24 GB.
-- **One build folder per release.** A second full-optimization build in a
-  `--build-dir` that an earlier one used currently stops on the leftover
-  `bin/client_runtime` payload. Pass a fresh `--build-dir` for each release, or
-  delete that build folder's ignored `godot-client/bin/client_runtime/` first (the
-  native cache supplies it again and keeps the warm import).
+- **One build folder per release.** Use a fresh `--build-dir` each time.
+  A previous build can leave a native runtime and a prepared catalog in that
+  folder. Keep `--native-runtime-cache`, `--vram-cache` and
+  `--world-preparation-cache` outside the disposable source and stage so
+  subsequent builds can verify and reuse their contents.
 - **Local and CI bytes.** Local deflate archives reproduce CI's bytes for the same
   files. BC7 VRAM sidecars encoded on the build machine differ slightly from the
   CI runner's (the other sidecar formats match), so the first R2 release
@@ -628,12 +632,83 @@ as a path, and never print, copy or commit it.
 1. **Build the Windows stage** (natively, on Windows):
 
    ```
-   python godot-client/tools/package_client.py --platform windows --ref <X> --no-fetch --distribution github --no-client-updates --release-build --full-optimizations --prepared-world --no-zip --build-dir <build-dir> --out <out>
+   python godot-client/tools/package_client.py --platform windows --ref <X> --no-fetch --distribution github --no-client-updates --release-build --full-optimizations --prepared-world --world-preparation-cache <persistent-world-cache> --native-runtime-cache <persistent-native-cache> --no-zip --build-dir <build-dir> --out <out>
    ```
 
    - This runs the full qualification: imports, VRAM, the prepared-world cook, the
      split-pack proof, the static and native checks, both startup smokes, and the
      final package check.
+   - For a fresh Windows build with the capacity described below, the packager
+     asks Git to check out the build tree with four workers. An existing
+     `checkout.workers` setting takes precedence. The option applies to
+     that checkout only. `--serial-preparation` keeps Git's usual settings.
+   - The map publication check runs alongside the check for missing or
+     outdated map backgrounds. On local Windows builds with room for two
+     renderers, the packager also reads the actor and world asset lists
+     during those checks. The read operations finish before any changes
+     to import settings or editor-only folders. The serial preparation
+     switch keeps the asset list scans separate from map verification.
+   - Local full builds stage loose map files while Godot imports the client.
+     Both steps must pass before export. Up to four workers copy files or
+     check staged references in each batch. Runners retain hard links and
+     stage maps separately to stay within their disk budgets. Each Windows
+     editor import and export uses a private temporary folder under its log
+     directory. The editor keeps access to the installed export templates.
+   - The packager can keep entire equipment variant, underground and harvestable
+     folders out of repeated local editor scans. Every file must have a matching
+     skip instruction. A new file, link or different import setting keeps the
+     folder in the ordinary scan. Loose file staging and pack checks still run.
+   - Local Windows builds can run the nine native checks in groups of two
+     or three while the packager verifies the staged textures. Each process
+     uses the source project and a private profile and log. Encoding must
+     finish first. Both sets of checks must pass before world or asset
+     preparation begins. The final pack also supports concurrent checks of
+     its three texture qualities. All checks exit before the temporary
+     editor is removed and the packager rechecks the stage inventory.
+   - Two rendering jobs require eight logical processors, 8 GiB of available
+     memory and 4 GiB free on each work volume. Three require at least
+     12 logical processors and 10 GiB of available memory. The optional
+     Python module `psutil` supplies the memory reading. Missing capacity
+     information, `--serial-preparation` and runner disk budgets keep these
+     checks serial.
+   - After the world is ready, the six prepared resource variants use a
+     separate renderer process, profile, output directory and log each.
+     Local Windows builds use the same limits for these jobs.
+     Checks cover the actual software renderer, the complete input list and
+     every generated payload. The coordinator merges the six catalogs in
+     quality and policy order after all workers exit. A failed job blocks
+     installation and all running processes finish before inputs are restored.
+   - The first import must settle over at least two passes. Local full
+     Windows builds that cook the world with an explicit cache and split the
+     Godot 4.7.2 pack can reuse this build's first export. The packager
+     checks the executable and pack hashes after cooking and writes a new
+     pack with the declared native resources, index and world descriptor.
+     Every original entry must match. Unexpected files and hash differences
+     stop the build. The normal readbacks, split checks, rendered checks and
+     both startup profiles still run.
+   - Use `--editor-final-export` to repeat the import and export for comparison.
+     The editor also handles other configurations. One final scan is enough
+     only when its complete, error-free log and every imported filename, size
+     and modification time match the settled scan in the same build. Otherwise
+     the packager repeats the import until the product list and sizes stabilize.
+   - For repeated local builds, pass the same private
+     `--world-preparation-cache <folder>` outside the stage and source tree.
+     A successful install records the producer, plan, exported textures and
+     catalog hash. On a match the packager rebuilds the catalog from the
+     cached files and rechecks the source and payload hashes. Only an exact
+     match with the previous catalog can skip the engine cook. Missing or
+     changed entries go through normal preparation. The graphics preflight,
+     installation checks and final export check still run. Point to a fresh
+     folder to force a cold cook.
+   - A fresh Windows world cache can use up to four Godot processes.
+     This requires the explicit cache option, a disposable build worktree and
+     at least 256 targets per process on average. The first three use the
+     same capacity checks as the native tests. Four require at least 16
+     logical processors, 12 GiB of available memory and 6 GiB free on each
+     project, work and cache volume. After merging the outputs, the packager
+     runs a full check before installation. Use `--serial-preparation` to
+     run one process at a time. A partial or warm cache uses the usual
+     resume path.
    - `--no-client-updates` builds no updater and signs nothing, so no key is
      needed.
 2. **Build the Linux stage** the same way, with `--platform linux`, in the native
@@ -650,13 +725,34 @@ as a path, and never print, copy or commit it.
      pointer and its verified manifest. Use `none` when no pointer exists yet.
      Packages whose files are unchanged are reused without re-zipping, once their
      parts answer a HEAD on R2.
+   - **Map updates.** Shared map models use 64 groups. All continent-v2
+     territories share 16 chunk groups. Each chunk's mesh, collision and
+     coverage files stay together in one group. Shared continent images and
+     underground assets have their own groups.
+     Map and world records travel separately from other game data, with the
+     prepared-world descriptor on its own. Native world scenes under 1 MiB
+     use up to 96 groups per variant. Larger scenes use up to 32 more. Shared
+     meshes and physics use 16 groups each, with physics records separate
+     from scene records. Updating a scene can leave all of those files alone.
+     The first build has to pack and upload the new groups.
+     The updater checks each installed file, so moving unchanged files between
+     packages alone costs players no download. A first cook with stable collision
+     names does change scene bytes and may require a larger update.
+   - **Compare estimates.** `desktop_content.py compare` reports uncompressed
+     package sizes for repacking and player downloads separately. Downloads
+     assume a matching installation of the reference version. They include a
+     whole package whenever a file in it is new or changed. Use the actual pack
+     and upload plan for compressed transfer sizes.
    - **The output folder** must be on the stage's volume.
    - **Output.** Pack prints the set SHA-256 and the exact dispatch inputs. A rerun
      on the same inputs gives byte-identical set bytes.
    - **Reruns resume.** An upload rerun skips objects that are already complete. A
      differing existing object is refused and listed in the receipt.
-   - **Pack workers.** `desktop_content.py pack` uses up to four workers to probe
-     previous parts, hash files and compress independent packages. Use
+   - **Pack workers.** `desktop_content.py pack` uses up to four local workers
+     to link files by directory, hash files and compress independent packages.
+     While linking the current stage, up to four additional workers can check
+     previous parts with read-only requests. Both steps must finish before
+     choosing reusable packages. Receipt timings for these steps can overlap. Use
      `--workers 1` for serial operation. Output order and part hashes are the
      same at either setting.
    - **Upload workers.** The uploader has its own `--workers` option. Use
@@ -1046,6 +1142,14 @@ Uses:
 - **the helper-train release T** (both platforms);
 - **a Linux fallback** while Linux content is not built locally;
 - **an R2 outage** (below).
+
+The [CI content job](runner-builds.md#the-ci-content-leg) builds and qualifies
+the full stage. On a real release it can reuse unchanged packages after
+matching the previous signed file inventories and checking the size and
+SHA-256 of every reused part against the GitHub pools. A missing part causes
+a full repack. A conflicting digest stops the job. Linux dry runs can also
+skip compression for these exact matches. The release rechecks the live signed
+inventory and the GitHub pools before using the dry run's changed packages.
 
 The runner restores import, graphics, world and Linux dry-run caches by exact key
 only. It checks Linux package bytes against the completed run's independently
