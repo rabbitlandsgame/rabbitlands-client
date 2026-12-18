@@ -892,6 +892,27 @@ def test_split_pck_is_recorded(tmp_path, repo, key, build):
     assert package(content_set, "pck-audio")["files"][0]["path"] == "app/packs/audio.pck"
 
 
+def test_named_pck_entry_must_match_its_directory_digest(tmp_path):
+    for group, names in pck_split.DATA_PACKS.items():
+        name = min(names)
+        layout = split_pck({group: {name: b"raw payload"}})
+        files = {}
+        for entry, raw in layout.items():
+            path = tmp_path / entry
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(raw)
+            files[entry] = {"size": len(raw), "sha256": sha(raw)}
+        assert dc.read_pck_layout(tmp_path, files)["packs"] == 1
+        path = tmp_path / f"app/packs/{group}.pck"
+        offset = pck_split.read_pack(path).entries[name].offset
+        with path.open("r+b") as stream:
+            stream.seek(offset)
+            stream.write(b"X")
+        with pytest.raises(dc.ContentError, match="md5") as error:
+            dc.read_pck_layout(tmp_path, files)
+        assert error.value.code == "pck-content-pack"
+
+
 def test_content_pack_checks_prepared_resource_hash_and_kind(tmp_path):
     payload = b"RSCC generated"
     for data, expected, problem in ((payload, payload, None), (b"RSCC stale", payload, "SHA-256"),

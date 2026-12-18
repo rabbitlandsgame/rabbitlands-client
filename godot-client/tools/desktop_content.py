@@ -436,7 +436,8 @@ def check_content_pack(path: Path, row: dict, core: pck_split.Pack) -> dict:
     """One content pack's directory: the core's format and engine version, the
     declared entry count, and only entries pck_split's rules put in this pack
     (pck_split.classify), none of which the core holds too. Check the actual
-    bytes of each prepared resource against its SHA-256 filename."""
+    bytes of named data files and each prepared resource, including the
+    SHA-256 filename of a prepared resource."""
     name = _PACK_FILE.fullmatch(row["file"])[1]
     pack = read_pck(path)
     if (pack.format, pack.version) != (core.format, core.version):
@@ -452,7 +453,8 @@ def check_content_pack(path: Path, row: dict, core: pck_split.Pack) -> dict:
                                                    f"{'in the core pack' if target is None else 'in ' + target[0]}")
         if entry in core.entries:
             raise ContentError("pck-content-pack", f"{row['file']} holds {entry}, which the core pack holds too")
-    if any(pck_split.PREPARED_RESOURCE.fullmatch(entry) for entry in pack.entries):
+    if any(entry in pck_split.DATA_FILES or pck_split.PREPARED_RESOURCE.fullmatch(entry)
+           for entry in pack.entries):
         try:
             with pack.path.open("rb") as handle:
                 for entry in pack.entries.values():

@@ -3277,7 +3277,8 @@ def _split_check_job(monolith: pck_split.Pack, mode: str, report: Path) -> dict:
     return {"schema": 1, "mode": mode, "report": str(report),
             "resources": sorted(name[:-len(".import")] for name in monolith.entries if name.endswith(".import")),
             "files": sorted(name for name in monolith.entries
-                            if name.endswith(SPLIT_CHECK_FILES) or pck_split.PREPARED_RESOURCE.fullmatch(name)),
+                            if name.endswith(SPLIT_CHECK_FILES) or name in pck_split.DATA_FILES
+                            or pck_split.PREPARED_RESOURCE.fullmatch(name)),
             "mount_script": "res://src/boot/content_packs.gd"}
 
 
@@ -3299,6 +3300,12 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
             for name in monolith.entries:
                 if pck_split.PREPARED_RESOURCE.fullmatch(name) and not after.get(name, {}).get("class"):
                     problems.append(f"{name}: prepared resource did not load")
+                if name in pck_split.DATA_FILES:
+                    for source in (before, after):
+                        row = source.get(name, {})
+                        if row.get("error") or row.get("bytes") != monolith.entries[name].size:
+                            problems.append(f"{name}: data file missing or unreadable")
+                            break
         for path in sorted(set(before) & set(after)):
             a, b = before[path], after[path]
             keys = ("class", "detail", "error") if kind == "resources" else ("class", "bytes", "error")
@@ -3332,7 +3339,7 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
 
 def check_split_pack_resources(godot: Path, project: Path, monolith: Path, core: Path, packs_dir: Path,
                                logs: Path) -> dict:
-    """Loads the monolith's imported resources, prepared resources and videos once from the
+    """Loads imports, prepared resources, videos and named data files once from the
     monolith and once from the split layout (an editor binary, nothing loose beside it, a
     throwaway user directory), and compares the two (compare_split_reports)."""
     pack = pck_split.read_pack(monolith)

@@ -18,6 +18,7 @@ whose files changed) and leaves a small core pack for everything else:
   app/packs/textures-N.pck            every other .godot/imported/*.ctex, sha256(path) mod 2
   app/packs/audio.pck                 .godot/imported/*.oggvorbisstr, *.sample, *.mp3str
   app/packs/video.pck                 *.ogv (the login backdrop opens them by path)
+  app/packs/<name>.pck                exact lighting, actor, icon and background files in DATA_PACKS
   app/packs/prepared-resources-N.pck  prepared-content/<variant>/<sha256>.res, sha256(path) mod 8
 
 The first matching rule in RULES decides each entry's pack. Unmatched entries,
@@ -103,6 +104,26 @@ class Rule:
     feature: str = ""  # "": required, mounted at every start (W2-UD-07a adds feature packs)
 
 
+# Only these data files move out of the core. Keep identity, configuration,
+# prepared indexes and any boot dependency with the executable.
+DATA_PACKS = {
+    "world-lighting": frozenset({
+        "data/world/landfall_town-light.bin",
+        "data/world/landfall_insides-light.bin",
+    }),
+    "actor-tables": frozenset({
+        "data/actors/cape_motion/armour-fit.bin",
+        "data/actors/cape_motion/wardrobe-fit.bin",
+        "data/actors/cape_motion/motion.bin",
+        "data/actors/portraits_high/female-sculpt.bin",
+        "data/actors/portraits_high/male-sculpt.bin",
+    }),
+    "branding": frozenset({"assets/branding/rabbitlands-icon.icns"}),
+    "map-backgrounds": frozenset({"data/maps/map-backgrounds.json"}),
+}
+DATA_FILES = frozenset().union(*DATA_PACKS.values())
+
+
 RULES = (
     Rule("equipment-textures", 4,
          lambda name: name.startswith(IMPORTED + "canonical_") and name.endswith(".ctex")),
@@ -111,6 +132,7 @@ RULES = (
          and name.endswith((".oggvorbisstr", ".sample", ".mp3str"))),
     Rule("video", 1, lambda name: name.endswith(".ogv")),
     Rule("prepared-resources", 8, PREPARED_RESOURCE.fullmatch),
+    *(Rule(group, 1, paths.__contains__) for group, paths in DATA_PACKS.items()),
 )
 # Project settings whose resources Godot loads after the first autoload (or never in a game).
 BOOT_CLOSURE_SKIPPED = re.compile(r"^(autoload/|editor_plugins/|application/run/main_scene$)")

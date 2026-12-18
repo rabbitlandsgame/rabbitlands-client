@@ -235,8 +235,10 @@ def test_buckets_follow_the_path_hash():
     assert S.classify(name) == ("equipment-textures-2", "")
     other = ".godot/imported/human.png-1.ctex"
     assert S.classify(other) == (f"textures-{S.bucket(other, 2)}", "")
-    assert [rule.pack for rule in S.RULES] == ["equipment-textures", "textures", "audio", "video", "prepared-resources"]
-    assert [rule.buckets for rule in S.RULES] == [4, 2, 1, 1, 8]
+    assert [rule.pack for rule in S.RULES] == [
+        "equipment-textures", "textures", "audio", "video", "prepared-resources",
+        "world-lighting", "actor-tables", "branding", "map-backgrounds"]
+    assert [rule.buckets for rule in S.RULES] == [4, 2, 1, 1, 8, 1, 1, 1, 1]
 
 
 def prepared_path(data: bytes, variant: str = "half-retain") -> str:
@@ -357,6 +359,40 @@ def test_split_is_deterministic_and_skips_empty_packs(tmp_path):
                        for path in [core, *sorted(packs.iterdir())]})
         assert "packs/video.pck" not in {row["file"] for row in receipt["packs"]}
     assert hashes[0] == hashes[1]
+
+
+def test_named_payloads_are_isolated_from_code_and_each_other(tmp_path):
+    files = monolith_files()
+    assert len(S.DATA_FILES) == sum(map(len, S.DATA_PACKS.values())) == 9
+    files.update({name: name.encode() for name in S.DATA_FILES})
+    for label, members in S.DATA_PACKS.items():
+        assert all(S.classify(name) == (label, "") for name in members)
+    for name in ("data/maps/other.json", "data/world/other-light.bin", "assets/branding/other.icns",
+                 "data/actors/cape_motion/other.bin", "data/client_release.json", "data/maps/prepared-world.json"):
+        assert S.classify(name) is None
+
+    def release(version):
+        path = tmp_path / version
+        path.mkdir()
+        mono, core, packs, receipt = split_fixture(path, files)
+        S.prove(mono, core, packs)
+        assert all(row["feature"] == "" for row in receipt["packs"])
+        return S.sha256(core), {item.stem: S.sha256(item) for item in packs.glob("*.pck")}
+
+    original, first = release("one")
+    assert set(S.DATA_PACKS) <= set(first)
+    files["a.gdc"] = b"GDSC changed"
+    changed, second = release("two")
+    assert original != changed and first == second
+    files["data/maps/map-backgrounds.json"] = b"{}"
+    _, third = release("three")
+    assert {name for name in first if second[name] != third[name]} == {"map-backgrounds"}
+
+    # Engine dependencies stay in the first pack regardless of classification.
+    icon = "assets/branding/rabbitlands-icon.icns"
+    files["ui/theme.tres"] += f'[ext_resource path="res://{icon}" id="2"]\n'.encode()
+    layout = S.plan(make_pack(tmp_path / "boot.pck", files))
+    assert icon in layout["core"] and "branding" not in layout["packs"]
 
 
 def test_prepared_resources_survive_code_and_catalog_changes(tmp_path):
@@ -645,6 +681,21 @@ def test_resource_checks_overlap_in_isolated_profiles_and_join_on_failure(tmp_pa
         assert P.check_split_pack_resources(*args)["mount"]["state"] == "mounted"
     assert done == {"record", "verify"} - {failure}
     assert len(set(profiles.values())) == 2 and not any(path.exists() for path in profiles.values())
+
+
+def test_named_payloads_must_be_read_from_both_layouts(tmp_path):
+    P = _packager()
+    name = "data/world/landfall_town-light.bin"
+    data = b"raw bytes"
+    pack = make_pack(tmp_path / "file.pck", {name: data, "data/world/other.bin": b"unrelated"})
+    assert P._split_check_job(pack, "verify", tmp_path / "report.json")["files"] == [name]
+    row = {"class": "", "bytes": len(data), "md5": hashlib.md5(data).hexdigest()}
+    complete = _report({}, {name: row})
+    assert P.compare_split_reports(pack, complete, complete)["files"] == 1
+    for bad in (_report({}), _report({}, {name: dict(row, error="unreadable")}),
+                _report({}, {name: dict(row, bytes=0)}), _report({}, {name: dict(row, md5="0" * 32)})):
+        with pytest.raises(P.PackageError):
+            P.compare_split_reports(pack, bad, bad)
 
 
 def test_prepared_resource_must_load_from_both_layouts(tmp_path):

@@ -388,7 +388,8 @@ def test_a_sidecar_change_moves_only_texture_packages_and_a_code_change_none(tmp
 import pck_split  # noqa: E402
 
 CONTENT_PACK_NAMES = ("audio", "video", *(f"equipment-textures-{i}" for i in range(4)),
-                      *(f"textures-{i}" for i in range(2)))
+                      *(f"textures-{i}" for i in range(2)), *(f"prepared-resources-{i}" for i in range(8)),
+                      *pck_split.DATA_PACKS)
 
 
 def test_each_content_pack_is_a_package_of_its_own():

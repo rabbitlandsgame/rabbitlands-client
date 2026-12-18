@@ -1,6 +1,6 @@
 extends SceneTree
 ## Loads, through the engine's resource system, every resource a PCK's .import
-## files name and each listed login video and prepared resource, and writes what
+## files name and each listed video, data file and prepared resource, and writes what
 ## it found as JSON (W2-UD-06). package_client runs it twice on a staged
 ## package, beside nothing loose (an empty working directory):
 ##

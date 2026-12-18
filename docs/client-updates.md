@@ -223,14 +223,19 @@ Windows and Linux builds split the exported PCK (W2-UD-06, `tools/pck_split.py`)
 scripts, scenes, data, every `.import`/`.remap`, the UID and class caches, the
 resources the engine reads before the first autoload, and
 `data/content_packs.json`. The prepared index and scenes stay in the core.
-The imported textures, audio, login videos and prepared binary resources
-ship in required content packs in `app/packs/` (`equipment-textures-0..3`,
-`textures-0..1`, `audio`, `video`, `prepared-resources-0..7`). Each gets its
-own `pck-<name>` package. Only `prepared-content/<variant>/<sha256>.res` files
-from the full, half and quarter retain or lazy-source-v1 variants can move.
-The packager chooses their bucket by path hash, so a new resource leaves
-other buckets alone. The first update with this layout delivers all new
-packs once. They keep their bytes from release to release, so a
+Required content packs in `app/packs/` each get their own `pck-<name>`
+package. Textures, audio and login videos use `equipment-textures-0..3`,
+`textures-0..1`, `audio` and `video`. The `prepared-resources-0..7` packs
+hold only `prepared-content/<variant>/<sha256>.res` files from the full,
+half and quarter retain or lazy-source-v1 variants. The path hash chooses
+their bucket, so a new resource leaves other buckets alone.
+
+Four smaller packs isolate the two Landfall lighting files (`world-lighting`),
+the cape and portrait tables (`actor-tables`), the ICNS icon (`branding`)
+and the background catalog (`map-backgrounds`). Only the exact files in
+`pck_split.DATA_PACKS` qualify. A file needed during engine startup always
+stays in the core. The first update with this layout delivers all new packs
+once. They keep their bytes from release to release, so a
 code-only release downloads only `client` and `release-descriptor`, and a content
 release also downloads the packs whose files changed. The first autoload,
 `ContentPacks` (`src/boot/content_packs.gd`), checks each pack's size and mounts
