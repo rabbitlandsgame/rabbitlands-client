@@ -635,10 +635,11 @@ as a path, and never print, copy or commit it.
      split-pack proof, the static and native checks, both startup smokes, and the
      final package check.
    - Local full builds stage loose map files while Godot imports the client.
-     Both steps must pass before export. Runners stage maps separately to stay
-     within their disk budgets. Each Windows editor import and export uses
-     a private temporary folder under its log directory. The editor keeps
-     access to the installed export templates.
+     Both steps must pass before export. Up to four workers copy files or
+     check staged references in each batch. Runners retain hard links and
+     stage maps separately to stay within their disk budgets. Each Windows
+     editor import and export uses a private temporary folder under its log
+     directory. The editor keeps access to the installed export templates.
    - The first import must settle over at least two passes. After installing
      the prepared resources, the editor scans again. One final scan is enough
      only when its complete, error-free log and every imported filename, size and

@@ -3633,6 +3633,13 @@ def shipped_eloria_assets(build_dir: Path, excluded: list[str] = (),
     return wanted, errors, warnings
 
 
+def _map_file_jobs(function, paths):
+    """Read at most four files at once and report problems in path order."""
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for offset in range(0, len(paths), 64):
+            yield from pool.map(function, paths[offset:offset + 64])
+
+
 def stage_eloria_assets(build_dir: Path, stage: Path, excluded: list[str] = (),
                         served: list[tuple[str, str]] = ()) -> list[str]:
     """Copy map packages and every eloria-assets file the client names, none under an `excluded` map folder, and
@@ -3644,7 +3651,16 @@ def stage_eloria_assets(build_dir: Path, stage: Path, excluded: list[str] = (),
     wanted, errors, warnings = shipped_eloria_assets(build_dir, excluded, served)
     if errors:
         raise PackageError("missing map files:\n  " + "\n  ".join(errors[:40]))
-    total = sum(copy_file(build_dir / p, stage / p) for p in sorted(wanted))
+    files = sorted(wanted)
+    if len({p.casefold() for p in files}) != len(files):
+        raise PackageError("Map staging paths collide on a case-insensitive filesystem")
+
+    def stage_file(relative):
+        return copy_file(build_dir / relative, stage / relative)
+
+    # Runner and benchmark hard links keep their original storage policy.
+    dispatch = map if STORAGE or BENCHMARK_LINKS else _map_file_jobs
+    total = sum(dispatch(stage_file, files))
     # Verify the bytes that will ship as well as the source selection. Road
     # style images can live outside the chunk's folder and their URI keys are
     # not covered by the generic JSON value walk.
@@ -3727,7 +3743,7 @@ def check_served_packages(stage: Path, served: list[tuple[str, str]]) -> None:
 
 
 def _gltf_json_bytes(path: Path) -> bytes:
-    """A .gltf's bytes, or a .glb's JSON chunk (b"" for a file that is not glTF)."""
+    """A .json or .gltf file, or the JSON chunk of a binary glTF."""
     if path.suffix.lower() != ".glb":
         return path.read_bytes()
     with open(path, "rb") as handle:
@@ -3750,22 +3766,26 @@ def check_map_data_names_no_editor_sources(stage: Path) -> None:
     chunk only.
     """
     needles = [b"res://" + folder.encode("utf-8") for folder in EDITOR_ONLY_PCK_DIRS]
+
+    def check(path: Path):
+        data = _gltf_json_bytes(path)
+        first = min((pos for pos in map(data.find, needles) if pos >= 0), default=-1)
+        if first < 0:
+            return None
+        return path.relative_to(stage).as_posix(), data[first:first + 160].split(b'"')[0].decode("utf-8", "replace")
+
+    files = sorted(path for path in (stage / "eloria-assets").rglob("*")
+                   if path.suffix.lower() in (".json", ".gltf", ".glb") and path.is_file())
+    scanned = len(files)
     problems: list[str] = []
-    provenance = scanned = 0
-    for path in sorted((stage / "eloria-assets").rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in (".json", ".gltf", ".glb"):
-            continue
-        relative = path.relative_to(stage).as_posix()
-        data = path.read_bytes() if path.suffix.lower() == ".json" else _gltf_json_bytes(path)
-        scanned += 1
-        if not any(needle in data for needle in needles):
-            continue
-        if EDITOR_SOURCE_PROVENANCE.search(relative):
-            provenance += 1
-            continue
-        first = min(data.find(needle) for needle in needles if needle in data)
-        named = data[first:first + 160].split(b'"')[0].decode("utf-8", "replace")
-        problems.append(f"{relative} names {named}")
+    provenance = 0
+    for hit in _map_file_jobs(check, files):
+        if hit is not None:
+            relative, named = hit
+            if EDITOR_SOURCE_PROVENANCE.search(relative):
+                provenance += 1
+            else:
+                problems.append(f"{relative} names {named}")
     if problems:
         raise PackageError(f"{len(problems)} staged map files name the map editor's sources, which the package "
                            "leaves out:\n  " + "\n  ".join(problems[:40]))
