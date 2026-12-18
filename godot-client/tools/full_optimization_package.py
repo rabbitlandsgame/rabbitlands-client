@@ -164,7 +164,7 @@ class FullOptimizationBuild:
         self.save()
         return payload
 
-    def run_engine(self, argv, environment, log, timeout_seconds, *, rendered=True):
+    def run_engine(self, argv, environment, log, timeout_seconds, *, rendered=True, working_directory=None):
         require(1 <= timeout_seconds <= 3600, "bounded owned engine timeout required")
         log = Path(log)
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -180,7 +180,8 @@ class FullOptimizationBuild:
         launch = log.with_suffix(".launch.log")
         started = time.monotonic()
         with launch.open("x", encoding="utf-8") as stream:
-            working_directory = self.stage / "app" if (self.stage / "app").is_dir() else self.project
+            if working_directory is None:
+                working_directory = self.stage / "app" if (self.stage / "app").is_dir() else self.project
             child = subprocess.Popen(command, env=env, cwd=working_directory, stdout=stream,
                 stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
             try:
@@ -206,7 +207,21 @@ class FullOptimizationBuild:
     def user_environment(self, name):
         root = self.root / "users" / name
         root.mkdir(parents=True, exist_ok=False)
-        return {key: str(root) for key in ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
+        names = ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME")
+        if self.parallel_checks:
+            names += ("TEMP", "TMP", "TMPDIR")
+        return {key: str(root) for key in names}
+
+    def render_workers(self):
+        return min(3, graphics.local_render_workers(self.root, self.project)) if self.parallel_checks else 1
+
+    def _record_checks(self, field, one, items, workers):
+        # Only the coordinator writes the receipt, in input order. Wait for
+        # running guards before the caller can remove any shared inputs.
+        with (ThreadPoolExecutor(max_workers=workers) if workers > 1 else nullcontext()) as pool:
+            for result in (pool.map(one, items) if pool else map(one, items)):
+                self.receipt[field].append(result)
+                self.save()
 
     def check_native(self):
         checks = [("profile", "test_optimization_profile.gd", []),
@@ -215,14 +230,15 @@ class FullOptimizationBuild:
             ("spell", "test_rust_spell_flights.gd", ["--expect-native", "--optimization-profile=legacy"])]
         checks += [("upper-" + mount, "test_rust_mounted_upper.gd", ["--mount=" + mount, "--optimization-profile=legacy"])
                    for mount in ("moor_pony", "golden_plains_horse", "crystalback_tortoise", "rabbit", "jadefeather_raptor")]
-        parallel = self.parallel_checks and graphics.can_run_pair(self.root)
-        position = ["--position", "-20000,-20000"] if parallel else []
+        workers = self.render_workers()
+        position = ["--position", "-20000,-20000"] if workers > 1 else []
 
         def one(check):
             name, script, user_args = check
             log = self.root / "native-checks" / (name + ".log")
             text = self.run_engine([self.godot, *position, "--path", self.project, "--script", "res://tests/" + script,
-                                    "--", *user_args], self.user_environment(name), log, 300)
+                                    "--", *user_args], self.user_environment(name), log, 300,
+                                    working_directory=self.project)
             require("SKIP" not in text, "native release qualification skipped actual work: " + name)
             markers = {"profile": "optimization profile: PASS", "remote": "remote presentation tests: PASS",
                        "admission": "native resource admission tests: PASS", "spell": "Rust spell flights: PASS"}
@@ -235,12 +251,7 @@ class FullOptimizationBuild:
             return {"name": name, "log": str(log), "exit": 0,
                     "script_sha256": native.sha256(self.project / "tests" / script)}
 
-        # The owning thread writes receipts in the same order in both modes.
-        # Join any in-flight checks before returning an error to the packager.
-        with (ThreadPoolExecutor(max_workers=2) if parallel else nullcontext()) as pool:
-            for result in (pool.map(one, checks) if pool else map(one, checks)):
-                self.receipt["native_checks"].append(result)
-                self.save()
+        self._record_checks("native_checks", one, checks, workers)
 
     def prepare_content(self):
         def cook(invocation):
@@ -248,7 +259,7 @@ class FullOptimizationBuild:
         result = release_prepared_content.prepare_generation(self.project, self.stage,
             platform=self.platform, godot=self.godot, run_cook=cook, check_budget=self.check_budget,
             work_root=self.root / "prepared-work",
-            workers=min(3, graphics.local_render_workers(self.root, self.project)) if self.parallel_checks else 1)
+            workers=self.render_workers())
         result["graphics"] = [graphics.validate_observation(self.graphics, row["renderer"]) for row in result["variants"]]
         self.receipt["prepared"] = result
         self.save()
@@ -392,7 +403,15 @@ class FullOptimizationBuild:
         index = self.project / "prepared-content/index.json"
         catalog = json.loads(index.read_text(encoding="utf-8"))
         require(self.receipt.get("prepared_export", {}).get("export"), "final PCK readback must precede runtime checks")
-        for quality, required in self.receipt["prepared"]["required_entries"].items():
+        workers = self.render_workers()
+        position = ["--position", "-20000,-20000"] if workers > 1 else []
+        required_entries = self.receipt["prepared"]["required_entries"]
+
+        require(set(required_entries) == set(release_prepared_content.TEXTURES),
+                "final package must qualify every texture quality")
+
+        def one(quality):
+            required = required_entries[quality]
             selected = release_prepared_content.entries_for_quality(catalog, ("full", "half", "quarter").index(quality))
             require({(row["kind"], row["source"], row.get("node_policy", "retain")) for row in selected}
                     == {tuple(row) for row in required}, "final catalog quality coverage differs from the committed plan")
@@ -409,7 +428,7 @@ class FullOptimizationBuild:
             path = self.root / ("prepared-check-" + quality + "-job.json")
             write_json(path, job)
             log = self.root / "prepared-checks" / (quality + ".log")
-            self.run_engine([editor, "--main-pack", self.stage / "app/RabbitLands.pck",
+            self.run_engine([editor, *position, "--main-pack", self.stage / "app/RabbitLands.pck",
                 "--script", self.project / "tools/check_prepared_release.gd", "--", path],
                 environment, log, 600)
             evidence = json.loads(Path(job["report"]).read_text())
@@ -429,8 +448,9 @@ class FullOptimizationBuild:
                     and set(ids) == {row["entry_id"] for row in selected}
                     and evidence.get("nodes_before") == evidence.get("nodes_after"),
                     "actual final PCK acquisition did not cover every exact prepared entry")
-            self.receipt["prepared_checks"].append(evidence)
-            self.save()
+            return evidence
+
+        self._record_checks("prepared_checks", one, required_entries, workers)
 
     def record_startup(self, log, *, profile="legacy"):
         value = validate_startup(Path(log).read_text(encoding="utf-8-sig"), profile=profile)

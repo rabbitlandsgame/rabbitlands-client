@@ -425,7 +425,7 @@ def test_local_native_jobs_have_independent_evidence_and_join_on_failure(context
     build, _, _ = context
     build.budget_callback = None
     build.parallel_checks = True
-    monkeypatch.setattr(full.graphics, "can_run_pair", lambda *_: True)
+    monkeypatch.setattr(full.graphics, "local_render_workers", lambda *_: 2)
     primary, started, finished = current_thread(), Event(), Event()
     profiles = {}
     writer = build.save
@@ -434,7 +434,8 @@ def test_local_native_jobs_have_independent_evidence_and_join_on_failure(context
         assert current_thread() is primary
         writer()
 
-    def run(argv, environment, log, timeout):
+    def run(argv, environment, log, timeout, *, working_directory):
+        assert working_directory == build.project
         assert timeout == 300 and current_thread() is not primary
         assert log.parent == build.root / "native-checks"
         profile = build.root / "users" / log.stem
@@ -462,6 +463,116 @@ def test_local_native_jobs_have_independent_evidence_and_join_on_failure(context
             "profile", "remote", "admission", "spell", "upper-moor_pony", "upper-golden_plains_horse",
             "upper-crystalback_tortoise", "upper-rabbit", "upper-jadefeather_raptor"]
         assert len(set(profiles.values())) == 9
+
+
+@pytest.mark.parametrize("failure", [None, "native", "textures"])
+def test_staged_texture_and_source_readers_both_finish_before_return(tmp_path, monkeypatch, failure):
+    from threading import Event, current_thread
+    from types import SimpleNamespace
+    import package_client as package
+    started, native_done, textures_done = Event(), Event(), Event()
+    owner = current_thread()
+
+    def native():
+        assert current_thread() is owner
+        assert started.wait(10)
+        native_done.set()
+        if failure == "native":
+            raise RuntimeError("native")
+
+    def staged(stage):
+        assert stage == tmp_path and current_thread() is not owner
+        started.set()
+        assert native_done.wait(10)
+
+    def loose(app):
+        assert app == tmp_path / "app" and current_thread() is not owner
+        textures_done.set()
+        if failure == "textures":
+            raise RuntimeError("textures")
+
+    monkeypatch.setattr(package, "check_vram_textures", staged)
+    monkeypatch.setattr(package, "check_loose_vram_textures", loose)
+    deferred = SimpleNamespace(render_workers=lambda: 2, check_native=native)
+    if failure:
+        with pytest.raises(RuntimeError, match=failure):
+            package.check_staged_graphics(tmp_path, tmp_path / "app", deferred_native=deferred)
+    else:
+        package.check_staged_graphics(tmp_path, tmp_path / "app", deferred_native=deferred)
+    assert native_done.is_set() and textures_done.is_set()
+
+
+@pytest.mark.parametrize("defer", [True, False])
+def test_reduced_capacity_keeps_all_deferred_checks_serial(tmp_path, monkeypatch, defer):
+    from threading import current_thread
+    from types import SimpleNamespace
+    import package_client as package
+    owner, done = current_thread(), []
+
+    def record(name):
+        assert current_thread() is owner
+        done.append(name)
+
+    monkeypatch.setattr(package, "check_vram_textures", lambda stage: record("staged"))
+    monkeypatch.setattr(package, "check_loose_vram_textures", lambda app: record("loose"))
+    deferred = SimpleNamespace(render_workers=lambda: 1, check_native=lambda: record("native"))
+    package.check_staged_graphics(tmp_path, tmp_path / "app", deferred_native=deferred if defer else None)
+    assert done == (["native"] if defer else []) + ["staged", "loose"]
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_parallel_qualities_use_distinct_profiles_and_join_before_editor_removal(context, monkeypatch, fail):
+    from threading import Barrier, Event, current_thread
+    build, rows, _ = context
+    build.budget_callback = None
+    build.parallel_checks = True
+    monkeypatch.setattr(full.graphics, "local_render_workers", lambda *_: 4)
+    owner, all_running, released = current_thread(), Barrier(3), Event()
+    reports = []
+    run = final_engine(build, rows, reports)
+    save_receipt = build.save
+
+    def save():
+        assert current_thread() is owner
+        save_receipt()
+
+    def guard(argv, env, log, timeout):
+        assert current_thread() is not owner and "--position" in argv
+        assert log.parent == build.root / "prepared-checks"
+        assert set(env.values()) == {str(build.root / "users" / ("prepared-" + log.stem))}
+        assert env["TEMP"] == env["APPDATA"]
+        all_running.wait(timeout=10)
+        if log.stem == "full":
+            released.set()
+            if fail:
+                raise RuntimeError("full quality failed")
+        assert released.wait(10)
+        return run(argv, env, log, timeout)
+
+    monkeypatch.setattr(build, "run_engine", guard)
+    monkeypatch.setattr(build, "save", save)
+    if fail:
+        with pytest.raises(RuntimeError, match="full quality failed"):
+            build.check_final_package()
+        assert build.receipt["status"] == "incomplete"
+        assert not build.receipt["prepared_checks"]
+        assert len(reports) == 2
+    else:
+        build.check_final_package()
+        assert build.receipt["status"] == "verified_before_signing"
+        assert [r["texture_quality"] for r in build.receipt["prepared_checks"]] == ["full", "half", "quarter"]
+        assert len({r["expected_user_directory"] for r in reports}) == 3
+    assert not guard_editor(build).exists()
+
+
+def test_final_pack_requires_each_quality_even_if_the_plan_is_incomplete(context, monkeypatch):
+    build, _, _ = context
+    del build.receipt["prepared"]["required_entries"]["half"]
+    monkeypatch.setattr(build, "run_engine", lambda *a, **k: pytest.fail("incomplete quality plan"))
+    with pytest.raises(ValueError, match="every texture quality"):
+        build.check_final_package()
+    assert build.receipt["status"] == "incomplete"
+    assert not guard_editor(build).exists()
 
 
 @pytest.mark.parametrize("platform, cpus, memory, disk, expected", [

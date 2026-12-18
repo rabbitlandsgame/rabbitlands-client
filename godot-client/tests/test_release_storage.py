@@ -766,7 +766,7 @@ def test_final_import_requires_a_complete_matching_scan_of_the_same_build(tmp_pa
         package.import_project("engine", tmp_path, tmp_path, settled=settled)
 
 
-@pytest.mark.parametrize("mode", ["local", "runner", "map_error", "import_error"])
+@pytest.mark.parametrize("mode", ["local", "runner", "serial", "map_error", "import_error"])
 def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeypatch, mode):
     from threading import Event
     from types import SimpleNamespace
@@ -783,7 +783,9 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
     guard = raw.parent / ".gdignore"
     importing, staging, imported, checked = (Event() for _ in range(4))
     runner = mode == "runner"
-    native = SimpleNamespace(prepare_native=lambda: tmp_path / "payload", check_native=lambda: None)
+    native_checked = Event()
+    native = SimpleNamespace(prepare_native=lambda: tmp_path / "payload", check_native=native_checked.set,
+                             render_workers=lambda: 1 if mode == "serial" else 2)
     budget = SimpleNamespace(check=lambda *args: None, retire_unstaged_maps=lambda *args: None)
     monkeypatch.setattr(package.full_optimization_package, "FullOptimizationBuild", lambda *a, **kw: native)
     monkeypatch.setattr(package.client_release, "identity", lambda *a, **kw: {})
@@ -828,6 +830,7 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
 
     def export(*args):
         assert imported.is_set() and checked.is_set()
+        assert native_checked.is_set() == (runner or mode == "serial")
         raise ReachedExport
 
     monkeypatch.setattr(package, "import_project", run_import)
@@ -837,6 +840,8 @@ def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeyp
     args = ["--platform", "windows", "--no-fetch", "--no-client-updates", "--no-zip", "--full-optimizations",
             "--prepared-world-catalog", str(tmp_path / "catalog.json"), "--build-dir", str(build),
             "--out", str(tmp_path / "out")]
+    if mode == "serial":
+        args.append("--serial-preparation")
     if mode.endswith("_error"):
         assert package.main(args) == 1
     else:

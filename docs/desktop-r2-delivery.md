@@ -651,16 +651,22 @@ as a path, and never print, copy or commit it.
      folders out of repeated local editor scans. Every file must have a matching
      skip instruction. A new file, link or different import setting keeps the
      folder in the ordinary scan. Loose file staging and pack checks still run.
-   - Local Windows builds can run two native checks at once. Each has its own
-     Godot profile and log. Both processes finish before cleanup. This requires
-     at least eight logical processors, 8 GiB of available memory and 4 GiB
-     free on the work volume. The optional Python module `psutil` supplies
-     the memory reading. Missing capacity information, `--serial-preparation`
-     and runner disk budgets all keep the checks serial.
+   - Local Windows builds can run the nine native checks in groups of two
+     or three while the packager verifies the staged textures. Each process
+     uses the source project and a private profile and log. Encoding must
+     finish first. Both sets of checks must pass before world or asset
+     preparation begins. The final pack also supports concurrent checks of
+     its three texture qualities. All checks exit before the temporary
+     editor is removed and the packager rechecks the stage inventory.
+   - Two rendering jobs require eight logical processors, 8 GiB of available
+     memory and 4 GiB free on each work volume. Three require at least
+     12 logical processors and 10 GiB of available memory. The optional
+     Python module `psutil` supplies the memory reading. Missing capacity
+     information, `--serial-preparation` and runner disk budgets keep these
+     checks serial.
    - After the world is ready, the six prepared resource variants use a
      separate renderer process, profile, output directory and log each.
-     Local Windows builds can run two on the same capacity checks, or three
-     with at least 12 logical processors and 10 GiB of available memory.
+     Local Windows builds use the same limits for these jobs.
      Checks cover the actual software renderer, the complete input list and
      every generated payload. The coordinator merges the six catalogs in
      quality and policy order after all workers exit. A failed job blocks

@@ -4817,6 +4817,23 @@ def check_vram_textures(stage: Path) -> None:
     log(f"checked VRAM sidecars: {checked} external image references, {sidecars} sidecars")
 
 
+def check_staged_graphics(stage: Path, app_dir: Path, *, deferred_native=None) -> None:
+    """Finish all encoder writes first. Join both readers before any cook overlay."""
+    def textures():
+        check_vram_textures(stage)
+        check_loose_vram_textures(app_dir)
+
+    if deferred_native is not None and deferred_native.render_workers() > 1:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            checked = pool.submit(textures)
+            deferred_native.check_native()
+            checked.result()
+    else:
+        if deferred_native is not None:
+            deferred_native.check_native()
+        textures()
+
+
 # The pool of every legacy map's images (vram_textures.gd SHARED_ASSETS): its sidecars are never moved or rewritten.
 PRIMARY_SIDECAR_POOL = "eloria-assets/maps/nymara-regions/_continent/shared-assets"
 # What must agree between two index entries before one file serves both.
@@ -5861,7 +5878,7 @@ def _main(argv=None, storage=None) -> int:
     parser.add_argument("--editor-final-export", action="store_true",
                         help="repeat the editor import and export after installing prepared resources")
     parser.add_argument("--serial-preparation", action="store_true",
-                        help="use one Godot process at a time for native checks and cold world preparation")
+                        help="run the native, world, prepared resource and final quality checks serially")
     parser.add_argument("--software-gpu-index", type=int,
                         help="optional Windows WARP index; default identifies system WARP by DXGI identity")
     parser.add_argument("--installer", action="store_true", help="also build an Inno Setup installer")
@@ -6024,7 +6041,11 @@ def _main(argv=None, storage=None) -> int:
                 warnings = staged.result()
         else:
             initial_import = import_project(godot, project, logs)
-        if optimization:
+        # A local build can check the source project while reading texture
+        # files from the independent stage. Keep constrained builds fail-fast.
+        deferred_native = optimization if (optimization and storage is None and not options.no_vram_textures
+                                           and optimization.render_workers() > 1) else None
+        if optimization and deferred_native is None:
             optimization.check_native()
         if storage:
             storage.check("import complete")
@@ -6084,8 +6105,7 @@ def _main(argv=None, storage=None) -> int:
                                   if asset_cache and asset_cache.hit else ACTOR_ENCODE_ALLOWANCE)
                 actor_receipt = stage_actor_vram_textures(build_dir, stage, godot, options.vram_cache.resolve(),
                                                           logs, app_dir, actor_dirs)
-            check_vram_textures(stage)
-            check_loose_vram_textures(app_dir)
+            check_staged_graphics(stage, app_dir, deferred_native=deferred_native)
             if actor_receipt is not None:
                 actor_receipt["coverage"] = check_actor_vram_coverage(build_dir, app_dir, actor_dirs)
                 (logs / "actor-vram-textures.json").write_text(json.dumps(actor_receipt, indent=2) + "\n",
