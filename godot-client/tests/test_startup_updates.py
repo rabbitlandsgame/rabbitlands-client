@@ -394,7 +394,11 @@ def test_exported_updater_relaunches_a_renderer_restart_once_and_gives_up_failed
         completed = subprocess.run([str(installed / "RabbitLands-updater.exe"), "--headless", "--", "--root",
             str(installed), "--launch-only", *user], cwd=installed / "app", env=f["env"], timeout=90,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        assert completed.returncode == returncode
+        if returncode is None:
+            # A native crash code varies by host. The launcher still reports failure.
+            assert completed.returncode != 0
+        else:
+            assert completed.returncode == returncode
         assert not (installed / ".eloria-launcher-lock").exists(), "the launcher releases the lock when it ends"
         records = json.loads((installed / "relaunch-runs.json").read_text())["runs"]
         return records, settings.read_text() if settings.exists() else None
@@ -415,7 +419,7 @@ def test_exported_updater_relaunches_a_renderer_restart_once_and_gives_up_failed
     assert settings_values(text)["auto_renderer_state"] == "trial"
 
     # The relaunched trial start fails at once: Automatic gives Mobile up ...
-    records, text = launch({"renderer": "auto"}, [{"exit": 75, "settings": TRIAL}, {"exit": 3}])
+    records, text = launch({"renderer": "auto"}, [{"exit": 75, "settings": TRIAL}, {"exit": 3}], returncode=3)
     values = settings_values(text)
     assert len(records) == 2 and engine_renderer(records[1]) == "mobile", records
     assert values["auto_renderer_state"] == "failed_start", text
@@ -427,12 +431,13 @@ def test_exported_updater_relaunches_a_renderer_restart_once_and_gives_up_failed
     assert after == settings_text(values)
 
     # An engine crash on an ordinary trial start (no relaunch) counts as well.
-    records, text = launch({"renderer": "auto", **TRIAL}, [{"crash": True}])
+    records, text = launch({"renderer": "auto", **TRIAL}, [{"crash": True}], returncode=None)
     assert len(records) == 1 and engine_renderer(records[0]) == "mobile", records
     assert settings_values(text)["auto_renderer_state"] == "failed_start", text
 
-    # A second request is not relaunched, and 75 is no failure.
-    records, text = launch(None, [{"exit": 75, "settings": {"renderer": "auto", **TRIAL}}, {"exit": 75}, {"exit": 0}])
+    # A second request fails the launch but leaves the renderer trial in place.
+    records, text = launch(None, [{"exit": 75, "settings": {"renderer": "auto", **TRIAL}}, {"exit": 75}, {"exit": 0}],
+                           returncode=1)
     assert len(records) == 2, records
     assert settings_values(text)["auto_renderer_state"] == "trial"
 
@@ -441,7 +446,7 @@ def test_exported_updater_relaunches_a_renderer_restart_once_and_gives_up_failed
     for initial, user, renderer in ((confirmed, (), "mobile"),
                                     ({**TRIAL, "renderer": "forward_plus"}, (), "forward_plus"),
                                     ({"renderer": "auto", **TRIAL}, ("--client-compatibility",), "gl_compatibility")):
-        records, text = launch(initial, [{"exit": 3}], *user)
+        records, text = launch(initial, [{"exit": 3}], *user, returncode=3)
         assert len(records) == 1 and engine_renderer(records[0]) == renderer, (initial, records)
         assert text == settings_text(initial), (initial, text)
 
