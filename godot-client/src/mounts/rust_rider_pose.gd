@@ -120,7 +120,7 @@ func _ensure_registered() -> bool:
 	var values := PackedFloat64Array()
 	_append_vector(values, _legacy.baseline_pelvis)
 	_append_affine(values, _legacy.visual_rest)
-	_append_affine(values, _legacy.visual_root.global_transform.affine_inverse() * skeleton.global_transform)
+	_append_affine(values, _legacy.rig_in_visual)
 	for side: String in ["l", "r"]:
 		_append_basis(values, _legacy.end_bases["foot_" + side])
 	for side: String in ["l", "r"]:

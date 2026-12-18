@@ -18,13 +18,14 @@ var palm_normals: Dictionary = {}
 var hand_directions: Dictionary = {}
 var visual_root: Node3D
 var visual_rest := Transform3D.IDENTITY
+var rig_in_visual := Transform3D.IDENTITY
+var _rig_from_seat := Transform3D.IDENTITY
 
 func configure(body: Node3D, rig: Skeleton3D, settings: Dictionary, grip: Animation,
 		visual: Node3D = null) -> Array[String]:
 	actor = body
 	visual_root = visual
-	if visual_root != null:
-		visual_rest = visual_root.transform
+	visual_rest = visual_root.transform if visual_root != null else Transform3D.IDENTITY
 	skeleton = rig
 	profile = settings
 	var errors: Array[String] = []
@@ -37,7 +38,19 @@ func configure(body: Node3D, rig: Skeleton3D, settings: Dictionary, grip: Animat
 		neutral.append(skeleton.get_bone_pose(bone))
 	pelvis = skeleton.find_bone("pelvis")
 	skeleton.force_update_all_bone_transforms()
-	baseline_pelvis = actor.to_local(skeleton.to_global(skeleton.get_bone_global_pose(pelvis).origin))
+	# Work in saddle coordinates. A world-space round trip loses precision
+	# at distant map positions, especially when an elbow is nearly straight.
+	var pivot := visual_root if visual_root != null else actor
+	rig_in_visual = Transform3D.IDENTITY
+	var part: Node3D = rig
+	while part != pivot and part != null:
+		rig_in_visual = part.transform * rig_in_visual
+		part = part.get_parent_node_3d()
+	if part == null:
+		rig_in_visual = pivot.global_transform.affine_inverse() * rig.global_transform
+	var rig_in_actor := visual_rest * rig_in_visual
+	baseline_pelvis = rig_in_actor * skeleton.get_bone_global_pose(pelvis).origin
+	_rig_from_seat = rig_in_actor.affine_inverse() * Transform3D(Basis(Vector3.UP, -PI), baseline_pelvis)
 	for endpoint: String in ["foot_l", "foot_r", "hand_l", "hand_r"]:
 		end_bases[endpoint] = skeleton.get_bone_global_pose(skeleton.find_bone(endpoint)).basis.orthonormalized()
 	for side: String in ["l", "r"]:
@@ -104,23 +117,23 @@ func fit(seat: Transform3D, gait: String, seconds: float, cycle_length: float) -
 	for side: String in ["l", "r"]:
 		var sign_value := 1.0 if side == "l" else -1.0
 		_solve("upperarm_" + side, "lowerarm_" + side, "hand_" + side,
-			skeleton.to_local(_world_target(seat, "handOffsetMetres", sign_value)),
-			skeleton.to_local(_world_target(seat, "elbowPoleOffsetMetres", sign_value)))
+			_rig_from_seat * _offset("handOffsetMetres", sign_value),
+			_rig_from_seat * _offset("elbowPoleOffsetMetres", sign_value))
 		grip_bases[side] = skeleton.global_basis.orthonormalized() * skeleton.get_bone_global_pose(skeleton.find_bone("hand_" + side)).basis.orthonormalized()
 	var motion := _arm_motion(gait, seconds, cycle_length)
 	last_targets.clear()
 	last_errors.clear()
 	for side: String in ["l", "r"]:
 		var sign_value := 1.0 if side == "l" else -1.0
-		var foot := _world_target(seat, "footOffsetMetres", sign_value)
-		var knee := _world_target(seat, "kneePoleOffsetMetres", sign_value)
-		var hand := _world_target(seat, "handOffsetMetres", sign_value)
-		var elbow := _world_target(seat, "elbowPoleOffsetMetres", sign_value)
+		var foot := _offset("footOffsetMetres", sign_value)
+		var knee := _offset("kneePoleOffsetMetres", sign_value)
+		var hand := _offset("handOffsetMetres", sign_value)
+		var elbow := _offset("elbowPoleOffsetMetres", sign_value)
 		var frame := seat.basis.orthonormalized()
-		hand += frame * Vector3(sign_value * motion.hand_sway, motion.hand_lift, motion.hand_follow)
-		elbow += frame * Vector3(sign_value * motion.elbow_open, motion.elbow_lift, motion.elbow_follow)
-		_solve("thigh_" + side, "calf_" + side, "foot_" + side, skeleton.to_local(foot), skeleton.to_local(knee))
-		_solve("upperarm_" + side, "lowerarm_" + side, "hand_" + side, skeleton.to_local(hand), skeleton.to_local(elbow))
+		hand += Vector3(sign_value * motion.hand_sway, motion.hand_lift, motion.hand_follow)
+		elbow += Vector3(sign_value * motion.elbow_open, motion.elbow_lift, motion.elbow_follow)
+		_solve("thigh_" + side, "calf_" + side, "foot_" + side, _rig_from_seat * foot, _rig_from_seat * knee)
+		_solve("upperarm_" + side, "lowerarm_" + side, "hand_" + side, _rig_from_seat * hand, _rig_from_seat * elbow)
 		var foot_basis: Basis = end_bases["foot_" + side]
 		foot_basis = Basis(Vector3.UP, sign_value * deg_to_rad(float(profile.get("footToeOutDegrees", 8)))) * foot_basis
 		_set_basis(skeleton.find_bone("foot_" + side), foot_basis)
@@ -135,8 +148,8 @@ func fit(seat: Transform3D, gait: String, seconds: float, cycle_length: float) -
 		_set_basis(skeleton.find_bone("hand_" + side), skeleton.global_basis.orthonormalized().inverse() * wrist)
 		skeleton.force_update_all_bone_transforms()
 		_close_grip(side)
-		last_targets["foot_" + side] = foot
-		last_targets["hand_" + side] = hand
+		last_targets["foot_" + side] = seat.origin + frame * foot
+		last_targets["hand_" + side] = seat.origin + frame * hand
 	skeleton.force_update_all_bone_transforms()
 	for key: String in last_targets:
 		var point := skeleton.to_global(skeleton.get_bone_global_pose(skeleton.find_bone(key)).origin)
@@ -183,9 +196,9 @@ func _arm_motion(gait: String, seconds: float, cycle_length: float) -> Dictionar
 		"elbow_follow": elbow_range * sin(beat - .8)}
 	return last_motion
 
-func _world_target(seat: Transform3D, key: String, sign_value: float) -> Vector3:
+func _offset(key: String, sign_value: float) -> Vector3:
 	var values: Array = profile[key]
-	return seat.origin + seat.basis.orthonormalized() * Vector3(float(values[0]) * sign_value, float(values[1]), float(values[2]))
+	return Vector3(float(values[0]) * sign_value, float(values[1]), float(values[2]))
 
 func _set_basis(bone: int, global_basis: Basis) -> void:
 	var parent := skeleton.get_bone_parent(bone)
@@ -198,9 +211,21 @@ func _aim(bone: int, child: int, target: Vector3) -> void:
 	var after := target - start.origin
 	if before.length_squared() < 1e-10 or after.length_squared() < 1e-10:
 		return
-	var turn := Quaternion(before.normalized(), after.normalized())
+	var turn := _limb_turn(before.normalized(), after.normalized())
 	_set_basis(bone, Basis(turn) * start.basis.orthonormalized())
 	skeleton.force_update_all_bone_transforms()
+
+func _limb_turn(before: Vector3, after: Vector3) -> Quaternion:
+	# Match Q::arc in mounted_pose.rs. Near parallel, a float32 dot can
+	# round across the zero-turn threshold on just one of the two arms.
+	# Half the squared chord is 1 - cos(angle) for unit vectors.
+	var half_chord := 0.5 * before.distance_squared_to(after)
+	if half_chord < 0.00000025:
+		return Quaternion.IDENTITY
+	if half_chord > 1.999:
+		return Quaternion(before, after)
+	var axis := before.cross(after)
+	return Quaternion(axis.x, axis.y, axis.z, 2.0 - half_chord).normalized()
 
 func _solve(upper_name: String, lower_name: String, end_name: String, target: Vector3, pole: Vector3) -> void:
 	var upper := skeleton.find_bone(upper_name)
