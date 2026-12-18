@@ -1,17 +1,17 @@
 {
   "schema": "eloria.encyclopedia/2",
   "title": "The Rabbit Lands Encyclopedia",
-  "note": "Search all entries by title, topic, material, tool or knowledge. Recipe, spell, book, map and skill pages use the installed game catalogues. The live server decides action eligibility and current prices.",
+  "note": "Search all entries by title, topic, material, tool or knowledge. Recipe, spell, book, map and skill pages use the installed game catalogs. The live server decides action eligibility and current prices.",
   "skillNotes": {
     "attack": "How hard you hit and how often you connect. The server rolls it; the client only shows what it said happened.",
-    "defense": "How often a blow misses you, and how much of one your armour is allowed to soak.",
+    "defense": "How often an attack misses you and how much damage your armor can absorb.",
     "harvesting": "Train by gathering resources. Skill and recommended resource level affect success and timing; tools and carrying capacity also matter.",
     "alchemy": "Essences, bars, and the ingredients the rest of the trades are built out of.",
     "magic": "Spell unlocks, power and potency depend on Magic level and Magic nexus; family tomes and reagents can also be required.",
-    "potion": "Everything that ends up in a vial, from the plain healing draught upwards.",
+    "potion": "What you can brew, starting with a simple healing potion.",
     "summoning": "Calling a creature to fight beside you, and the stones and flesh it costs.",
-    "manufacturing": "Metal work: armour, weapons, and the plates and rings they are made from.",
-    "crafting": "Rings, medallions and the small worked goods that need a mould.",
+    "manufacturing": "Metalwork, from the plates and rings you forge to the armor and weapons you make.",
+    "crafting": "Rings, medallions and the small worked goods that need a mold.",
     "engineering": "Devices and traps, and the tools that build them.",
     "tailoring": "Thread, cloth, dye, and every garment made from them.",
     "ranging": "Train by ranged combat. Ranging increases maximum distance; shooting remains possible in melee with penalties.",
@@ -28,7 +28,7 @@
           "id": "authority",
           "title": "What the server decides",
           "summary": "Actions are checked by the server",
-          "body": "The server decides movement, combat, inventory changes, harvesting and trades. The client displays those results and sends your requests.\n\nThe encyclopedia combines written guides with installed recipe, spell, book, skill and map catalogues. Those catalogues describe the client build; the live server still decides whether an action is allowed."
+          "body": "The server decides movement, combat, inventory changes, harvesting and trades. The client displays those results and sends your requests.\n\nThe encyclopedia combines written guides with installed recipe, spell, book, skill and map catalogs. The live server decides whether an action is allowed."
         },
         {
           "id": "time",
@@ -54,7 +54,7 @@
           "id": "markers",
           "title": "Marks and waypoints",
           "summary": "The server's marks and your own",
-          "body": "A waypoint is the server's: it appears on your map and reports the distance as you move.\n\nA mark is your own. It never leaves this client, and it is drawn in a different colour so you can tell your own note from something the world told you."
+          "body": "A waypoint appears on your map and shows how far you are from your destination as you move.\n\nYour own marks appear in a different color. They stay on this device."
         },
         {
           "id": "weather",
@@ -115,11 +115,11 @@
           "id": "ranging",
           "title": "Ranging",
           "summary": "Range, reusable ammunition and close combat",
-          "body": "Equip a ranged weapon and compatible ammunition or quiver. Maximum range starts at six tiles and increases by one tile for every ten Ranging levels. Perception improves damage and reduces distance loss.\n\nYou can keep shooting in melee, with reduced accuracy and damage. A distant hit can draw a creature towards you. Clicking the same target again stops shooting. The server resolves hit chance, damage, range and engagement."
+          "body": "Equip a ranged weapon and compatible ammunition or quiver. Maximum range starts at six tiles and increases by one tile for every ten Ranging levels. Perception improves damage and reduces distance loss.\n\nYou can keep shooting in melee, with reduced accuracy and damage. A distant hit can draw a creature toward you. Clicking the same target again stops shooting. The server resolves hit chance, damage, range and engagement."
         },
         {
           "id": "armour",
-          "title": "Armour and damage",
+          "title": "Armor and damage",
           "summary": "Protection depends on the equipped piece and the attack",
           "body": "Equipment contributes the protection and modifiers shown in its item details and the Equipment window. Different attacks can deal physical or elemental damage; resistance and other effects can change the result.\n\nUse the actual item details rather than judging protection by its appearance. Combat and damage are resolved by the server."
         }
@@ -991,7 +991,7 @@
                 ],
                 [
                   "Tier 2",
-                  "3 pick points, 4,000 gold. Party members within five tiles of you gain eight armour."
+                  "3 pick points, 4,000 gold. Party members within five tiles of you gain eight armor."
                 ],
                 [
                   "Tier 3",
@@ -1029,7 +1029,7 @@
             }
           ],
           "related": [],
-          "body": "Bought in 3 tiers, each one costing 3 pick points and more gold than the last.\n\nTier 1 - 3 pick points, 600 gold. Party members within three tiles of you gain four armor. On your own it does nothing at all.\nTier 2 - 3 pick points, 4,000 gold. Party members within five tiles of you gain eight armour.\nTier 3 - 3 pick points, 20,000 gold. Party members within eight tiles of you gain twelve armor.\n\nWorn gear adds tiers on top of what pick points buy, so this perk goes further than tier 3 for anybody who owns the right piece:\nTier 4 - Party members within ten tiles of you gain sixteen armor.\nTier 5 - Party members within twelve tiles of you gain twenty armor.\n\nCarried by: Standard Bearer's Cape.",
+          "body": "Bought in 3 tiers, each one costing 3 pick points and more gold than the last.\n\nTier 1 - 3 pick points, 600 gold. Party members within three tiles of you gain four armor. On your own it does nothing at all.\nTier 2 - 3 pick points, 4,000 gold. Party members within five tiles of you gain eight armor.\nTier 3 - 3 pick points, 20,000 gold. Party members within eight tiles of you gain twelve armor.\n\nWorn gear adds tiers on top of what pick points buy, so this perk goes further than tier 3 for anybody who owns the right piece:\nTier 4 - Party members within ten tiles of you gain sixteen armor.\nTier 5 - Party members within twelve tiles of you gain twenty armor.\n\nCarried by: Standard Bearer's Cape.",
           "facts": [
             [
               "Tiers",
@@ -3030,8 +3030,8 @@
     {
       "id": "manufacturing",
       "title": "Manufacturing",
-      "summary": "Armour, weapons and metalwork",
-      "intro": "Metal work. Armour is made in pieces - helm, torso, legs, boots and shield - and the same bars go into the weapons that beat them. Equipment results can carry individual effects; see Equipment & Enchanting → Crafting individual equipment for rare results and exact-copy ingredients.",
+      "summary": "Armor, weapons and metalwork",
+      "intro": "The same metal bars go into weapons, helmets, chest pieces, leg guards, boots, and shields. Individual pieces can have special effects. See Equipment & Enchanting → Crafting individual equipment for rare results and exact-copy ingredients.",
       "generate": "recipes:manufacturing",
       "entries": []
     },
@@ -3039,7 +3039,7 @@
       "id": "crafting",
       "title": "Crafting",
       "summary": "Rings, medallions and worked goods",
-      "intro": "Crafting wants a mould more often than it wants a fire. Equipment results can carry individual effects; see Equipment & Enchanting → Crafting individual equipment for rare results and exact-copy ingredients.",
+      "intro": "Crafting calls for a mold more often than a fire. Individual pieces can have special effects. See Equipment & Enchanting → Crafting individual equipment for rare results and exact-copy ingredients.",
       "generate": "recipes:crafting",
       "entries": []
     },
