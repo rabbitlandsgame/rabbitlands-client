@@ -462,13 +462,14 @@ def tool_environment(config: dict):
                 os.environ[name] = value
 
 
-def r2_build(platform: str, content: Path, out: Path) -> int:
+def r2_build(platform: str, content: Path, out: Path, native_digest: str) -> int:
     sha = dispatch_commit(R2_WORKFLOW)
     no_signing_key()
     platform = _platform(platform)
     config = tool_config(platform, installers=False)
     with tool_environment(config):
         return _ci().main(["executables", "--platform", platform, "--commit", sha, "--godot", str(config["godot"]),
+                           "--native-digest", native_digest,
                            "--content", str(content), "--work", str(_runner_temp() / "exec-work"),
                            "--out", str(out)])
 
@@ -821,6 +822,7 @@ def build_parser() -> argparse.ArgumentParser:
     build_step = commands.add_parser("r2-build")
     build_step.add_argument("--platform", choices=PLATFORMS, required=True)
     build_step.add_argument("--content", type=Path, required=True)
+    build_step.add_argument("--native-digest", required=True)
     build_step.add_argument("--out", type=Path, required=True)
     setup = commands.add_parser("r2-installers")
     setup.add_argument("--platform", choices=PLATFORMS, required=True)
@@ -881,7 +883,7 @@ def _run(options) -> int:
     elif command == "r2-prepare":
         r2_prepare()
     elif command == "r2-build":
-        return r2_build(options.platform, options.content, options.out)
+        return r2_build(options.platform, options.content, options.out, options.native_digest)
     elif command == "r2-installers":
         return r2_installers(options.platform, options.envelopes, options.exec, options.out,
                              options.dry_run == "true")

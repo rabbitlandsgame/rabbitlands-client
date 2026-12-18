@@ -14,10 +14,15 @@ If a mix fails, try again with the ingredients you kept. The guide shows how
 much Sage to replace if you lost some. Nash has more cloth. You can also ask
 him to resume the errand if you skipped it.
 
-After you help Ilyon, open **Quests** while you're still by his gate.
-Choose **Ask Ilyon** to hear about **The Missing Measure**. You can
-also choose **Train a skill**. Talking to Ilyon leaves your route to
-Nash in place.
+Once Ilyon pays you, choose **I'll ask Nash about the herb road** to
+mark the beacon. Nash will show you **Hold the Herb Road**. Defeating two
+rabbits earns 80 Attack XP and 80 Defense XP towards the reward. Take the
+meat back to Ilyon for the rest. You decide whether to take the job when
+you talk to Nash.
+
+**Goodbye** leaves your plans open. Talk to Ilyon again to pick up the
+patrol lead, or open **Quests** by his gate. **Ask Ilyon** leads to
+**The Missing Measure**. **Train a skill** lets you choose other work.
 
 By the meadow, look for **Pick Sage** above a plant. Click the plant
 or its name to start. When you have two Sage, click **Stop gathering**
@@ -41,35 +46,62 @@ When you hand in a quest, look for **↑ Level** beside each XP award in the
 full **Quest complete** banner. The number is the new level you reached.
 Your Overall XP already includes the XP earned in individual skills.
 
-Open **Statistics → Training**, or right-click a skill on the side of the screen.
-Select a skill to see your progress, a job and a way to practise. **Watch XP**
-puts that skill on your experience bar. **Ask Nash** shows the offer if you're
-beside him or marks him on your map. In Landfall, choose **View map** on
-the prompt or in an empty quest journal. Click **Nash - Training** to walk
-to the beacon, then talk to Nash. You choose whether to accept. **Track job**
-puts a job you've already accepted back on the guide.
+## Finding work around Landfall
 
-| What you want to train | What to ask Nash about |
-| --- | --- |
-| Attack and Defense | Hold the Herb Road |
-| Harvesting, Alchemy and Potion | A Remedy That Lasts |
-| Manufacturing | Light for the Late Patrol |
-| Magic | A Little Fire |
-| Ranging | A Clear Shot |
-| Summoning | A Companion on the Road |
-| Tailoring | A Cap for Cold Ears |
-| Crafting | A Lens for the Watch |
-| Engineering | The Spare That Matters |
+After **Help for the Watchpost**, ask Bryony about her bare Sage stalks,
+stop by the forge to see Hild's cracked glass, or go back to Ilyon and ask
+for a turn with the bow. You can hear the offer and leave it for later.
 
-The last five are optional side jobs. Ask **Which job will help me train a skill?**
-to take one straight after helping Ilyon. If you want to bring the relief caravan
-in, finish two dispatches in each of the four lines to earn the seals.
+| Skill | Who to ask | Job |
+| --- | --- | --- |
+| Attack and Defense | Bryony Larch, florist | Hold the Herb Road |
+| Harvesting, Alchemy and Potion | Ostrid Hollin, temple warden | A Remedy That Lasts |
+| Manufacturing | Oma-Nuri, watchwoman | Light for the Late Patrol |
+| Magic | Ilka Tarn, arcanist | A Little Fire |
+| Ranging | Gate Warden Ilyon | A Clear Shot |
+| Summoning | Jessamy Reel, net-mender | A Companion on the Road |
+| Tailoring | Wynn Vell, weaver | A Cap for Cold Ears |
+| Crafting | Hild Ashlar, blacksmith | A Lens for the Watch |
+| Engineering | Hanne Ashby, provisioner | The Spare That Matters |
 
-**A Cap for Cold Ears** pays 300 Tailoring XP. Make three Thread to earn 120 of
-that XP right away, on top of the normal recipe XP. **Open recipe** takes you
-to the method for the next step. Make two Cloth Rolls, then a Wool Cap.
-Put it on, inspect it and make another for the watch. Hand in the second cap
-to collect the remaining 180 Tailoring XP.
+Open **Statistics → Training**, or right-click a skill on the side of the
+screen. Choose **Find** beside the person's name, then **View map**.
+Click the gold label to walk there. If the person works indoors, follow the
+label to the door and look again inside. **Clear route** removes the visit.
+**Track job** brings an accepted job back onto your guide.
+
+**Ask Nash** lets you take the same work at the beacon. If he's too far
+away, click **Nash - Training** on the map to walk to him. The last five
+jobs in the table are optional. For the relief caravan, finish two dispatches
+in each of the four lines to earn the seals.
+
+## Practising a skill
+
+**Watch XP** puts the chosen skill on your experience bar. Under **Practice**,
+compare projects, check their tools and ingredients and see how another level
+can improve your chances. **Open recipe** fills in the method and quantity.
+You decide when to mix. A batch can stop partway through. Check how many
+succeeded and whether you kept the last ingredients before trying again.
+
+For **A Cap for Cold Ears**, spin three Thread to earn 120 of the job's
+300 Tailoring XP on top of your recipe XP. Weave two Cloth Rolls, make a
+Wool Cap, double-click it to wear it and inspect it with the eye tool.
+Take the second cap to Hemmen for the remaining 180 XP. Look for it on
+him next time you pass the beacon.
+
+For **The Spare That Matters**, take three Basic Quivers to Ilyon. Choose
+two more for the archers or two Empty Vials for the medicine chest. Both
+orders pay the same quest reward. If you already promised five quivers on a
+previous visit, finish that order.
+
+For **A Clear Shot**, double-click the Amberwood Yew Longbow and the Basic
+Quiver in your pack. Your old weapon and shield go into the pack as you
+equip the bow. Try a Rabbit two to four tiles away. Moving targets are
+harder to hit and earn extra Ranging XP. Save the Raw Meat for Ilyon.
+
+For **A Companion on the Road**, find a Rabbit before calling your Otter.
+Choose **Behaviour** in Summoning, then **Attack at will**. Let the Otter
+land a hit before you finish the fight.
 
 For **A Little Fire**, talk to Ilka Tarn in Landfall Town. Open **Spellbook**
 from the guide to see the spell and its cost. Cast Fire Bolt at a creature,
@@ -78,9 +110,10 @@ counts. You can do the two casts in either order. Return to Ilka for your pay.
 
 ## Button's Run
 
-After you give Ilyon the Bandage, follow the rabbit or come back later through
-**Quests → Button's Run**. Your pay is already in your pack. You can skip every
-trail and still finish the watch.
+For an optional trail puzzle, open **Quests → Completed**, select
+**Help for the Watchpost**, then choose **Button's Run (puzzle)**. If you started
+on Lantern Reach, look under **The Last Lantern**. You can earn every
+dispatch seal and finish the watch without opening the book.
 
 Tap a lit square or use the arrow keys to hop. Pick up everything on the page,
 then reach either flag. Each square is good for one visit. Jump a low rail in
@@ -94,9 +127,10 @@ one hop. A burrow brings you out of its twin and uses both holes.
 
 Hand in the first job in each of the four lines to open more trails. Each has
 two endings. Your exit sets a plan for one wave of **The Watch Between Lights**.
-Find both exits and you can switch between them. Ilyon explains your choices
-before you light the signal. Choose **Light it with Button's help** to use them,
-or hold the post on your own. Your choices stay put during that attempt.
+Find both exits and you can switch between them. To use a saved plan,
+ask Ilyon **What route will the runner take?** at the signal. Review the
+plan and choose **Light it with Button's help**. Your choices stay put
+during that attempt. Choose **Light the signal** for the ordinary watch.
 
 Find both flags on all five pages and look for a letter from Ilyon.
 
@@ -233,13 +267,13 @@ Automatic area quests wait while another quest is tracked. A system message name
 
 For **A Remedy That Lasts**, pick two Sage, three Hearthroot and one Bramble in any order. The guide crosses each herb off as you go. Mix Life Essence in Alchemy, then switch to Potion. You can make both bottles together. Take one to Ostrid and save the other for Nash.
 
-The crafting filter **Has ingredients only** checks ingredients. You may still need food, ether, a tool, knowledge or a higher skill. The recipe details explain those requirements, and an unsuccessful attempt shows a red result.
+In Mixing, switch between **All recipes** and **Available**. Available shows recipes with enough ingredients for one mix in the selected inventory or storage. The server reports which recipes your storage can supply. Check the recipe details for other requirements like food, ether, tools, knowledge and Animal Nexus. Training recommends projects you can start with what you carry.
 
-The small **i** button beside the mixing skill selector shows recipes with ingredients for at least one mix in your pack; it lights green when active. **A/L** switches the recipe list between alphabetical names and required level, low to high; level order shows each recipe's level. Hover for the controls' meanings. These choices are remembered across sessions. Storage counts are unchecked here, so i is disabled while mixing from storage. Shorter item labels such as **Iron Sword** appear in mixing and inventory; the original name still works in searches. Long selected names shrink to fit without enlarging the window, and the full name is available on hover.
+**A/L** sorts the list by name or by required level, low to high. The game remembers your filter and sort order. Shorter item labels such as **Iron Sword** appear in mixing and inventory; the original name still works in searches. Long selected names shrink to fit without enlarging the window, and the full name is available on hover.
 
 Choose a mixing design in **Settings → HUD → Mixing design**, or open **Mixing → ••• → Mixing design**. The five presets are **Compact workbench**, **Tabbed fieldbook**, **Narrow edge dock**, **Quick-mix popover**, and **Shallow mixing tray**. **Customize mixing…** opens the live editor: drag sections, resize their corners, or change positioning, text, colors and borders. Undo/Redo, section resets, per-preset edits and five named custom designs work independently of your inventory and main HUD. Save keeps edits; Cancel or Escape restores the previous design.
 
-The **Recipes**, **Mix** and **Queue** tabs share the fieldbook's footprint. The quick-mix card can be pinned; an unpinned card closes on a world click. Expand **Queue** to manage batches, or use **•••** for ingredient filtering, full requirements and clearing the queue. **Inventory / Storage** selects the ingredient source; storage counts stay unknown here, and the server checks the supplies. A missing tool offers **Take from storage** when a keeper is within reach.
+The **Recipes**, **Mix** and **Queue** tabs share the fieldbook's footprint. The quick-mix card can be pinned; an unpinned card closes on a world click. Expand **Queue** to manage batches, or use **•••** for ingredient filtering, full requirements and clearing the queue. **Inventory / Storage** selects the ingredient source; the server checks the exact quantities for your batch. A missing tool offers **Take from storage** when a keeper is within reach.
 
 ## Equipment and carrying
 

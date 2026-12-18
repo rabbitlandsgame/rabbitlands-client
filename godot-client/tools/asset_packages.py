@@ -6,6 +6,8 @@ whole-game ZIP. Adding a file does not move its neighbours to another package.
 from __future__ import annotations
 
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -47,6 +49,7 @@ CONTENT_PACK = re.compile(r"^app/packs/([a-z0-9][a-z0-9-]{0,62})\.pck$")
 # keep the older bound, which leaves room for the installers and manifests.
 MAX_PARTS = 2000
 MAX_RELEASE_PARTS = 850
+MAX_PACK_WORKERS = 4
 CLIENT = Path(__file__).resolve().parents[1]
 
 
@@ -130,16 +133,24 @@ def write_payload(stage: Path, files: list[dict], output) -> None:
 
 
 def build(stage: Path, base: str, *, accept_part=None, budget=None, shared=False,
-          previous_packages=None, reuse_package=None, part_bytes: int | None = None) -> list[dict]:
+          previous_packages=None, reuse_package=None, part_bytes: int | None = None, workers: int = 1) -> list[dict]:
     """Package rows for the stage's app/ and eloria-assets/ files.
 
     part_bytes: the size of each new part (default client_release.PART_BYTES;
     client_release.R2_PART_BYTES for content packed for R2). A reused package
     keeps its earlier parts, whatever their size.
+
+    Offline builds may hash and compress independent packages concurrently.
+    Keep the original single writer for streaming uploads and budgeted builds.
+    Reuse decisions and final inventory order always follow sorted package ids.
     """
     part_bytes = client_release.PART_BYTES if part_bytes is None else part_bytes
     if type(part_bytes) is not int or not 0 < part_bytes <= client_release.MAX_PART_BYTES:
         raise ValueError("Invalid package part size.")
+    if type(workers) is not int or not 1 <= workers <= MAX_PACK_WORKERS:
+        raise ValueError(f"Use 1 to {MAX_PACK_WORKERS} package workers.")
+    if accept_part is not None or budget is not None:
+        workers = 1
     groups = defaultdict(list)
     seen = set()
     for root in ("app", "eloria-assets"):
@@ -152,21 +163,40 @@ def build(stage: Path, base: str, *, accept_part=None, budget=None, shared=False
             if relative.lower() in seen:
                 raise ValueError("Update packages contain case-colliding paths.")
             seen.add(relative.lower())
-            groups[package_id(relative)].append({"path": relative, "size": path.stat().st_size,
-                                                "sha256": client_release.digest(path)})
-    packages = []
-    for name, files in sorted(groups.items()):
-        previous = (previous_packages or {}).get(name)
-        if (shared and previous and previous.get("files") == files and reuse_package
-                and reuse_package(previous)):
-            packages.append(previous)
-            continue
+            groups[package_id(relative)].append((path, relative))
+
+    def inventory(name):
+        return [{"path": relative, "size": path.stat().st_size, "sha256": client_release.digest(path)}
+                for path, relative in groups[name]]
+
+    def compress(name):
+        files = inventories[name]
         archive = stage.parent / f"{stage.name}.pkg.{name}.zip"
         with PartWriter(archive, base, part_bytes, accept_part, budget, shared=shared) as writer:
             write_payload(stage, files, writer)
-        packages.append({"id": name, "sha256": writer.sha256, "size": writer.size,
-                         "unpacked_size": sum(f["size"] for f in files),
-                         "file_count": len(files), "files": files, "parts": writer.parts})
+        return {"id": name, "sha256": writer.sha256, "size": writer.size,
+                "unpacked_size": sum(f["size"] for f in files),
+                "file_count": len(files), "files": files, "parts": writer.parts}
+
+    names = sorted(groups)
+    results, pending = {}, []
+    with (ThreadPoolExecutor(workers) if workers > 1 else nullcontext()) as pool:
+        rows = pool.map(inventory, names) if pool else map(inventory, names)
+        inventories = dict(zip(names, rows))
+        for name in names:
+            previous = (previous_packages or {}).get(name)
+            if (shared and previous and previous.get("files") == inventories[name] and reuse_package
+                    and reuse_package(previous)):
+                results[name] = previous
+            elif pool:
+                pending.append(name)
+            else:
+                results[name] = compress(name)
+        if pool:
+            # Start the largest archives first to avoid leaving a big file until last.
+            pending.sort(key=lambda key: sum(f["size"] for f in inventories[key]), reverse=True)
+            results.update(zip(pending, pool.map(compress, pending)))
+    packages = [results[name] for name in names]
     parts = sum(len(p["parts"]) for p in packages)
     if (not packages or len(packages) > package_limit()
             or parts > (MAX_PARTS if shared == "partitioned" else MAX_RELEASE_PARTS)):

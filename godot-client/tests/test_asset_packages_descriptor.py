@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import zipfile
 
 import pytest
@@ -55,6 +56,91 @@ def release_stage(stage, commit="a", pack=b"exported pack"):
 
 def build(stage, **options):
     return P.build(stage, "https://example.invalid/" + stage.name, **options)
+
+
+def test_parallel_packages_match_serial_bytes_despite_shared_prefixes(tmp_path, monkeypatch):
+    stage = release_stage(tmp_path / "serial/game")
+    # Independent archives with the same first chunk share several part names.
+    for i in range(8):
+        put(stage, f"app/packs/prepared-resources-{i}.pck", bytes(range(256)) * 128)
+    other = tmp_path / "parallel/game"
+    shutil.copytree(stage, other)
+    kwargs = {"shared": "partitioned", "part_bytes": 128}
+    serial = build(stage, **kwargs)
+    writer = P.write_payload
+    rendezvous = threading.Barrier(4, timeout=10)
+    threads = set()
+
+    def simultaneous(*args):
+        thread = threading.get_ident()
+        if thread not in threads:
+            threads.add(thread)
+            rendezvous.wait()
+        return writer(*args)
+
+    monkeypatch.setattr(P, "write_payload", simultaneous)
+    assert build(other, workers=4, **kwargs) == serial
+    assert len(threads) == 4
+    files = lambda folder: {f.name: f.read_bytes() for f in folder.iterdir() if f.is_file()}
+    assert files(other.parent) == files(stage.parent)
+    assert len(files(other.parent)) < sum(len(p["parts"]) for p in serial)
+
+
+def test_parallel_pack_reuses_in_order_and_rebuilds_only_changed_files(tmp_path):
+    stage = release_stage(tmp_path / "game")
+    rows = build(stage, shared="partitioned")
+    previous = {row["id"]: row for row in rows}
+    put(stage, "app/RabbitLands.pck", b"new core")
+    main = threading.get_ident()
+    decisions = []
+
+    def reuse(row):
+        assert threading.get_ident() == main
+        decisions.append(row["id"])
+        return True
+
+    rebuilt = build(stage, workers=4, shared="partitioned", previous_packages=previous, reuse_package=reuse)
+    assert decisions == sorted(set(previous) - {"client"})
+    assert [row["id"] for row in rebuilt if row is not previous[row["id"]]] == ["client"]
+    assert [row["id"] for row in rebuilt] == sorted(previous)
+
+
+def test_parallel_pack_does_not_overwrite_conflicting_part(tmp_path):
+    stage = release_stage(tmp_path / "game")
+    first = build(stage, shared="partitioned", workers=4)
+    part = first[-1]["parts"][0]
+    target = stage.parent / part["url"].rsplit("/", 1)[1]
+    target.write_bytes(b"conflict")
+    with pytest.raises(ValueError, match="conflicting bytes"):
+        build(stage, shared="partitioned", workers=4)
+    assert target.read_bytes() == b"conflict"
+
+
+def test_streaming_and_budgeted_writers_stay_serial(tmp_path):
+    main = threading.get_ident()
+    events = []
+
+    class Budget:
+        def check(self, *_):
+            events.append(("budget", threading.get_ident()))
+
+        def free_check(self, *_):
+            assert threading.get_ident() == main
+
+    def accept(*_):
+        events.append(("upload", threading.get_ident()))
+
+    for name, options in (("budget", {"budget": Budget()}), ("upload", {"accept_part": accept})):
+        stage = release_stage(tmp_path / name)
+        assert build(stage, workers=4, **options)
+        assert set(events) == {(name, main)}
+        events.clear()
+
+
+@pytest.mark.parametrize("workers", [0, 5, True, 2.5])
+def test_invalid_package_worker_count_is_refused(tmp_path, workers):
+    with pytest.raises(ValueError, match="package workers"):
+        build(tmp_path, workers=workers)
 
 
 def changed(before, after):

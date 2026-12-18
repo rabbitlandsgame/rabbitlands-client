@@ -655,9 +655,14 @@ as a path, and never print, copy or commit it.
      on the same inputs gives byte-identical set bytes.
    - **Reruns resume.** An upload rerun skips objects that are already complete. A
      differing existing object is refused and listed in the receipt.
-   - **`--workers`.** The default is 4. Add `--workers 1` or `--workers 2` on the
-     build machine's connection: with 4 workers, a full upload failed 34 of its 685
-     parts. A rerun uploads only what failed.
+   - **Pack workers.** `desktop_content.py pack` uses up to four workers to probe
+     previous parts, hash files and compress independent packages. Use
+     `--workers 1` for serial operation. Output order and part hashes are the
+     same at either setting.
+   - **Upload workers.** The uploader has its own `--workers` option. Use
+     `--workers 1` or `--workers 2` on the build machine's connection. With four
+     upload workers, a full upload failed 34 of its 685 parts. A rerun uploads
+     only what failed.
    - **`--release-local-parts`.** After a verified upload, this deletes the local
      part files. It deletes local files only.
 4. **Pack and upload Linux**, after the Windows upload is complete.

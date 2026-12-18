@@ -86,7 +86,8 @@ Otherwise it finds or creates the draft `client-<commit>` (none in a dry run).
 | `prepare` | Ubuntu 24.04 | write | - | validates the dispatch, finds or creates the draft |
 | `Content <platform> (r2)` | Ubuntu 24.04 | read | - | `desktop_release_ci.py verify-content`: checks the uploaded set ([below](#content-check-r2-sources)) |
 | `Content <platform> (ci)` | the platform's runner | contents write, Actions read | - | Builds content or [rechecks a successful Linux dry run](#reusing-a-linux-dry-run) |
-| `Executables <platform>` | Windows Server 2025 / Ubuntu 24.04 | read | - | engine, native runtime, helpers, root files, CI packages |
+| `Native runtime <platform>` | Windows Server 2025 / Ubuntu 24.04 | read | - | compiles and verifies the native library alongside content |
+| `Executables <platform>` | the platform's runner | read | - | checks the runtime and packages it with the engine, helpers and root files |
 | `Sign the release manifests` | Ubuntu 24.04 | read | **`desktop-sign`** | signs both platform manifests |
 | `Installer <platform>` | the platform's runner | read | - | verifies the envelope with Godot; builds `setup.exe` or `download.sh` |
 | `Stage the GitHub downloads` | Ubuntu 24.04 | write | - | uploads CI packages and helpers to the pools, and manifests and installers to the draft |
@@ -103,12 +104,12 @@ Windows is `none`.
 ### Dry run
 
 `dry_run: true` runs only `prepare` (no draft and no GitHub write), the content
-jobs, `Executables` and `Installer`. In a dry run:
+jobs, `Native runtime`, `Executables` and `Installer`. In a dry run:
 
 - the installer job only installs the tools and measures the disk;
 - with `windows_source: none`, only `prepare`, the Linux content leg (`Content linux
-  (ci)` or `(r2)`), `Executables linux` and `Installer linux` run: nothing that needs
-  Windows content, so it can start before that content exists;
+  (ci)` or `(r2)`), `Native runtime linux`, `Executables linux` and `Installer linux`
+  run. This can start before Windows content exists.
 - a `ci` content leg builds, qualifies and packs. It opens no release upload sink.
   Linux can save [changed parts](#reusing-a-linux-dry-run) alongside the usual build caches.
 
@@ -220,8 +221,11 @@ checks:
    `app/packs/` files, with their signed size and SHA-256; beside a single PCK there
    may be no `app/packs/` file at all. Every new or changed content pack must have
    the core's PCK format, engine version and declared entry count, and may hold only
-   entries that `pck_split` assigns to that pack and that the core does not hold. So
-   no script, identity or extension list can ride in a content pack.
+   entries that `pck_split` assigns to that pack and that the core does not hold.
+   Prepared resources must have a binary Godot header and match their SHA-256
+   filenames. During packaging, two isolated Godot processes load the original
+   and split layouts concurrently. The importer checks, video checks and every
+   prepared resource must agree before the packager replaces the original PCK.
 8. **The summary.** It writes the artifact `content-<platform>` (`set.json`,
    `verified.json`, `summary.md`) and appends the summary to the job page. The
    summary lists:
@@ -236,13 +240,20 @@ checks:
 
 ## Executables
 
-`desktop_release_ci.py executables` runs on the native runner for each platform,
-with no secret and no cache:
+After `prepare`, the native runtime job starts alongside the content jobs.
+The executable job waits for both. Each runs on the platform's own runner
+with read-only permissions and no signing key or binary cache.
 
 1. **Native runtime.** `app/bin/client_runtime/` (library, `.gdextension`,
    `runtime-manifest.json`) is compiled every run from the commit's native sources.
-   It uses Rust 1.99.1 (minimal profile), CMake, Ninja and MSVC x64 or GNU x86_64. A
-   cache hit is refused.
+   It uses Rust 1.99.1 (minimal profile), CMake, Ninja and MSVC x64 or GNU x86_64.
+   The Linux native job uses the pinned glibc 2.31 container for its compiler
+   and toolchain checks, avoiding a second Rust installation on the host.
+   `build-native` rejects cache hits and produces `native-<platform>`. Before
+   packaging, `executables` checks the producer's digest, workflow run, commit,
+   platform and native sources against its own checkout. It verifies the library,
+   descriptor, toolchain record and file hashes again. A standalone invocation
+   without a producer digest still compiles from scratch.
 2. **Engine.**
    - Windows: a tiny project exported with the game's preset (`embed_pck=false`)
      and the game's branding, giving `app/RabbitLands.exe`.

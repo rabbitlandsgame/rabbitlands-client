@@ -430,7 +430,8 @@ def check_split_layout(rows: list | None, files: dict) -> dict:
 def check_content_pack(path: Path, row: dict, core: pck_split.Pack) -> dict:
     """One content pack's directory: the core's format and engine version, the
     declared entry count, and only entries pck_split's rules put in this pack
-    (pck_split.classify), none of which the core holds too."""
+    (pck_split.classify), none of which the core holds too. Check the actual
+    bytes of each prepared resource against its SHA-256 filename."""
     name = _PACK_FILE.fullmatch(row["file"])[1]
     pack = read_pck(path)
     if (pack.format, pack.version) != (core.format, core.version):
@@ -446,6 +447,15 @@ def check_content_pack(path: Path, row: dict, core: pck_split.Pack) -> dict:
                                                    f"{'in the core pack' if target is None else 'in ' + target[0]}")
         if entry in core.entries:
             raise ContentError("pck-content-pack", f"{row['file']} holds {entry}, which the core pack holds too")
+    if any(pck_split.PREPARED_RESOURCE.fullmatch(entry) for entry in pack.entries):
+        try:
+            with pack.path.open("rb") as handle:
+                for entry in pack.entries.values():
+                    pck_split.verify_entry(handle, entry)
+        except pck_split.SplitError as error:
+            raise ContentError("pck-content-pack", f"{row['file']}: {error}") from None
+        except OSError:
+            raise ContentError("pck-content-pack", f"{row['file']} is unreadable") from None
     return {"file": row["file"], "entries": len(pack.entries)}
 
 
@@ -954,6 +964,7 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
             # package keeps its earlier parts.
             built = asset_packages.build(view, shared_release_assets.base(r2.REPOSITORY), shared="partitioned",
                                          previous_packages=dict(chosen), reuse_package=reuse_package,
+                                         workers=min(workers, MAX_WORKERS),
                                          part_bytes=client_release.R2_PART_BYTES if source == "r2" else None)
         except ValueError as error:
             raise ContentError("package-build", str(error)[:200]) from None

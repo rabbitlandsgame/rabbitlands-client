@@ -112,6 +112,16 @@ def test_corrupt_or_mismatched_cache_falls_back_to_cold_build(tmp_path, damage):
     assert not warm.hit and list(warm.root.iterdir()) == []
 
 
+def offline_sink():
+    """Exercise the real hash partition routing without a GitHub client."""
+    sink = object.__new__(GitHubSink)
+    sink.reused_bytes = sink.uploaded_bytes = 0
+    sink.storage = shared.Storage("a" * 40)
+    inventories = {}
+    sink.storage.pool = lambda tag: ({"id": 1}, inventories.setdefault(tag, {}))
+    return sink
+
+
 def test_code_only_build_skips_asset_zip_creation_and_reuses_remote_parts(tmp_path, monkeypatch):
     root = tmp_path / "runner"
     stage = root / "downloads/game"
@@ -119,19 +129,17 @@ def test_code_only_build_skips_asset_zip_creation_and_reuses_remote_parts(tmp_pa
     write(stage, "app/RabbitLands.pck", b"old code")
     write(stage, "app/assets/actors/native/creatures/rabbit.glb", b"rabbit")
     write(stage, "eloria-assets/maps/test/world.json", b"world")
-    uploaded = {}
+    sink = offline_sink()
     def accept(path, row):
+        _, uploaded = sink.storage.destination(path.name)
         uploaded[path.name] = {"name": path.name, "state": "uploaded", "size": row["size"],
                                "digest": "sha256:" + row["sha256"]}
-    old = asset_packages.build(stage, shared.base(REPO), shared=True, accept_part=accept)
+    old = asset_packages.build(stage, shared.base(REPO), shared="partitioned", accept_part=accept)
     manifest, public = signed(old)
     cache = AssetCache(tmp_path / "cache", "key")
     cache.finish(manifest)
     warm = AssetCache(cache.root, "key")
     previous = warm.packages(public, "windows", REPO)
-    sink = object.__new__(GitHubSink)
-    sink.pool, sink.shared_previous = {"id": 1}, uploaded
-    sink.reused_bytes = sink.uploaded_bytes = 0
     sink.accept = accept
     storage = RunnerStorage(root, DiskBudget([root, warm.root]), sink, warm)
     writes = []
@@ -143,7 +151,7 @@ def test_code_only_build_skips_asset_zip_creation_and_reuses_remote_parts(tmp_pa
     # No network mutation is permitted for the reused asset packages.
     monkeypatch.setattr(build_release, "upload_asset_api", lambda *a, **k: pytest.fail("Unexpected upload"))
     (stage / "app/RabbitLands.pck").write_bytes(b"new code")
-    current = asset_packages.build(stage, shared.base(REPO), shared=True, accept_part=storage.accept_part,
+    current = asset_packages.build(stage, shared.base(REPO), shared="partitioned", accept_part=storage.accept_part,
                                   previous_packages=previous, reuse_package=storage.reuse_package)
     assert writes == [["app/RabbitLands.pck"]]
     assert warm.reused_packages == len(old) - 1
@@ -158,19 +166,33 @@ def test_code_only_build_skips_asset_zip_creation_and_reuses_remote_parts(tmp_pa
     (stage / "app/assets/actors/native/creatures/rabbit.glb").write_bytes(b"new rabbit")
     (stage / "eloria-assets/maps/test/world.json").unlink()
     storage = RunnerStorage(root, DiskBudget([root, warm.root]), sink, warm)
-    changed = asset_packages.build(stage, shared.base(REPO), shared=True, accept_part=storage.accept_part,
+    changed = asset_packages.build(stage, shared.base(REPO), shared="partitioned", accept_part=storage.accept_part,
         previous_packages={p["id"]: p for p in current}, reuse_package=storage.reuse_package)
     assert writes == [["app/assets/actors/native/creatures/rabbit.glb"]]
     assert not any(p["id"].startswith("map-") for p in changed)
 
 
+def test_legacy_shared_parts_need_repacking_into_partitioned_storage(tmp_path):
+    sink = offline_sink()
+    stage = tmp_path / "game"
+    write(stage, "app/RabbitLands.pck", b"game")
+    legacy, = asset_packages.build(stage, shared.base(REPO), shared=True)
+    part, = legacy["parts"]
+    name = part["url"].rsplit("/", 1)[1]
+    # Even a matching part in the new pool cannot make a legacy URL reusable.
+    _, uploaded = sink.storage.destination(name)
+    uploaded[name] = {"name": name, "state": "uploaded", "size": part["size"], "digest": "sha256:" + part["sha256"]}
+    storage = RunnerStorage(tmp_path, DiskBudget([tmp_path]), sink)
+    assert not storage.reuse_package(legacy)
+    assert sink.reused_bytes == 0
+
+
 def test_missing_remote_part_rebuilds_and_conflicting_completed_part_stops(tmp_path):
-    sink = object.__new__(GitHubSink)
-    sink.pool, sink.shared_previous = {"id": 1}, {}
-    sink.reused_bytes = 0
+    sink = offline_sink()
     row = {"name": shared.name("a" * 64), "size": 5, "sha256": "a" * 64}
     assert not sink.reuse([row]) and sink.reused_bytes == 0
-    sink.shared_previous[row["name"]] = {**row, "state": "uploaded", "digest": "sha256:" + "b" * 64}
+    _, uploaded = sink.storage.destination(row["name"])
+    uploaded[row["name"]] = {**row, "state": "uploaded", "digest": "sha256:" + "b" * 64}
     with pytest.raises(ValueError, match="conflicts"):
         sink.reuse([row])
 

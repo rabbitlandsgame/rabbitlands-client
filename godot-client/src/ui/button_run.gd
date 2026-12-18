@@ -442,8 +442,8 @@ func _update(note := "") -> void:
 		_help.text = "Waiting for the watch."
 	elif finished:
 		_goal.text = "Saved    ·    " + str(row.exits[row.chosen].name)
-		_help.text = "Reopen Button's Run from Quests." if not current else \
-			"At the gate, light the signal with Button for help in wave %d." % current
+		_help.text = "Find this book under Quests → Completed." if not current else \
+			"Ask Ilyon about the runner for help in wave %d." % current
 	elif note == "":
 		var stuck := true
 		for direction: String in trail.links[trail.at]:

@@ -234,7 +234,7 @@ def test_top_level_read_and_write_only_in_the_listed_jobs(name, writers):
 
 def test_e2e_and_r2_content_jobs_have_no_write_token():
     workflow = jobs(R2_FILE)
-    for job_name in ("content", "build", "sign", "installers", "e2e"):
+    for job_name in ("content", "native", "build", "sign", "installers", "e2e"):
         job = workflow[job_name]
         assert job["permissions"] == {"contents": "read"}, job_name
         assert not any("github.token" in value or "GH_TOKEN" in value for value in every_string(job)), job_name
@@ -376,7 +376,8 @@ def test_windows_jobs_turn_off_line_ending_conversion_before_checkout(name):
 
 def test_the_windows_job_classifier_finds_exactly_the_known_windows_jobs():
     found = {(name, job_name) for name in ALL_FILES for job_name, job in jobs(name).items() if windows_capable(job)}
-    assert found == {(R2_FILE, "content-ci"), (R2_FILE, "build"), (R2_FILE, "installers"), (R2_FILE, "e2e"),
+    assert found == {(R2_FILE, "content-ci"), (R2_FILE, "native"), (R2_FILE, "build"),
+                     (R2_FILE, "installers"), (R2_FILE, "e2e"),
                      (OLD_FILE, "build"), ("store-build.yml", "build")}
     assert REPOINT_FILE in ALL_FILES  # its jobs run on Linux only
 
@@ -565,7 +566,7 @@ def test_artifacts_are_downloaded_by_exact_name_and_checked_against_their_produc
                     found = True
             assert found, (job_name, options["name"])
             checked += 1
-    assert checked == 26  # finalize checks all four e2e suites as well as installers-windows
+    assert checked == 27  # includes the same-run native runtime consumed by build
 
 
 def test_every_consumed_artifact_exports_its_digest_from_the_producing_job():
@@ -621,7 +622,9 @@ def test_release_job_graph_and_dry_run():
     assert workflow["content"]["if"] == "needs.prepare.outputs.r2_any == 'true'"
     assert workflow["content-ci"]["if"] == "needs.prepare.outputs.ci_any == 'true'"
     assert workflow["prepare"]["if"] == "github.repository == 'rabbitlandsgame/rabbitlands-client'"
-    order = {"build": {"prepare", "content", "content-ci"}, "sign": {"prepare", "content", "content-ci", "build"},
+    assert needs(workflow["native"]) == ["prepare"]  # compiles alongside both content sources
+    order = {"build": {"prepare", "content", "content-ci", "native"},
+             "sign": {"prepare", "content", "content-ci", "build"},
              "installers": {"prepare", "build", "sign"}, "stage": {"prepare", "build", "sign", "installers"},
              "e2e": {"prepare", "build", "sign", "installers", "stage"},
              "finalize": {"prepare", "content", "content-ci", "sign", "installers", "stage", "e2e"},
@@ -654,7 +657,7 @@ def test_matrix_legs_come_from_validated_prepare_outputs():
     # Executables and installers run for every platform with a source: both, except in a dry
     # run of Linux only (windows_source none, actions_release.r2_inputs). e2e runs only in a
     # real release, which always has both.
-    for job_name in ("build", "installers"):
+    for job_name in ("native", "build", "installers"):
         assert workflow[job_name]["strategy"]["matrix"] == "${{ fromJSON(needs.prepare.outputs.build_matrix) }}"
         assert workflow[job_name]["strategy"]["fail-fast"] is False
     assert workflow["e2e"]["strategy"]["matrix"]["include"] == [
@@ -663,6 +666,26 @@ def test_matrix_legs_come_from_validated_prepare_outputs():
     assert workflow["e2e"]["strategy"]["fail-fast"] is False
     for job_name in ("sign", "stage", "e2e"):
         assert "needs.prepare.outputs.dry_run == 'false'" in workflow[job_name]["if"], job_name
+
+
+def test_native_runtime_is_fresh_and_bound_to_the_executable_job():
+    workflow = jobs(R2_FILE)
+    native = workflow["native"]
+    assert "if" not in native and "environment" not in native
+    assert not any(uses(step) == "actions/download-artifact" for step in steps(native))
+    (upload,) = [step for step in steps(native) if uses(step) == "actions/upload-artifact"]
+    assert upload["with"]["name"] == "native-${{ matrix.platform }}"
+    assert upload["with"]["include-hidden-files"] is True  # the runtime's .gdignore
+    (rust,) = [step for step in runs(native) if "rustup toolchain install" in step["run"]]
+    assert rust["if"] == "matrix.platform == 'windows'"  # Linux uses the pinned container.
+    assert any(" build-native " in step["run"] and '--commit "$GITHUB_SHA"' in step["run"]
+               for step in runs(native))
+    build = workflow["build"]
+    assert "needs.native.result == 'success'" in build["if"]
+    (package,) = [step for step in runs(build) if " r2-build " in step["run"]]
+    assert '--native-digest "$NATIVE_DIGEST"' in package["run"]
+    assert package["env"]["NATIVE_DIGEST"] == "${{ needs.native.outputs[format('{0}_digest', matrix.platform)] }}"
+    assert not any("rustup toolchain install" in step["run"] for step in runs(build))
 
 
 def test_finalizer_checks_both_suites_before_uploading_the_original_reports():

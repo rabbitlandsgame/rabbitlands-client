@@ -28,6 +28,7 @@ sys.path.insert(0, str(CLIENT / "tools"))
 import asset_packages
 import client_release
 import package_client
+import pck_split
 from release_storage import PartWriter
 
 
@@ -471,6 +472,51 @@ def test_real_download_skips_unchanged_packages_repairs_and_removes_obsolete_fil
     actor_package = next(p for p in f["payload"]["packages"] if p["id"].startswith("actors-"))
     assert f["downloads"] == ["/" + actor_package["parts"][0]["url"].rsplit("/", 1)[1]]
     assert actor.read_bytes() == b"old rabbit"
+
+
+@pytest.mark.parametrize("already_split", [False, True])
+def test_prepared_pack_upgrade_code_update_and_repair(fixture, already_split):
+    f = fixture
+    target = f["tmp_path"] / "RabbitLands-Windows-20261024-bbbbbbbbb"
+    source(target, f["newer"])
+
+    def export(stage, version):
+        data = b"RSCC prepared payload"
+        name = f"prepared-content/full-retain/{hashlib.sha256(data).hexdigest()}.res"
+        entries = {"project.godot": b"config_version=5\n", "main.gdc": version,
+                   "prepared-content/index.json": version, name: data}
+        mono = f["tmp_path"] / (stage.name + ".pck")
+        pck_split.write_pack(mono, {n: pck_split.Source(data=b) for n, b in entries.items()},
+                             fmt=4, version=(4, 7, 2))
+        app = stage / "app"
+        core = app / "RabbitLands.pck"
+        core.unlink()  # replace the fixture's placeholder
+        pck_split.split(mono, app, core)
+        pck_split.prove(mono, core, app / "packs")
+        return "app/packs/" + pck_split.classify(name)[0] + ".pck"
+
+    path = export(target, b"new")
+    pack_id = asset_packages.package_id(path)
+    expected = {"client", descriptor_package()}
+    if already_split:
+        assert export(f["installed"], b"old") == path
+        before = identities(f["installed"], [path])
+    else:
+        expected.add(pack_id)
+    payload = manifest(target, f["newer"], build=functools.partial(asset_packages.build, workers=4))
+    code, error, output = f["run"](payload=payload)
+    assert code == 0 and not error, output
+    assert sorted(f["downloads"]) == sorted(part_name(payload, key) for key in expected)
+    if already_split:
+        assert identities(f["installed"], [path]) == before
+    assert tree(f["installed"]) == tree(target)
+    f["downloads"].clear()
+    (f["installed"] / path).write_bytes(b"damaged")
+    code, error, output = f["run"](payload=payload)
+    assert code == 0 and not error, output
+    assert f["downloads"] == [part_name(payload, pack_id)]
+    assert tree(f["installed"]) == tree(target)
+    assert_no_transaction(f["installed"])
 
 
 def test_corrupt_package_preserves_existing_install(fixture):

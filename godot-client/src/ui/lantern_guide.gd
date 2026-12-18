@@ -433,13 +433,18 @@ func _refresh() -> void:
 			"inventory": standard.shortcut = "Inventory"
 			"spells": standard.shortcut = "Spellbook"
 			"summoning": standard.shortcut = "Summoning"
-		# Keep one complete action in the compact card and the rest of
-		# the instructions, including supply advice, in its tooltip.
-		if field and (state.get("control") in ["spells", "summoning"] or (
+		# A short second instruction can tell hunters what to keep before
+		# they leave a bag behind. The tooltip retains the full directions.
+		var hunt: bool = state.get("control") == "world" and int(state.get("target_actor", 0)) > 0
+		if field and (hunt or state.get("control") in ["spells", "summoning"] or (
 				state.has("recipe_skill") and str(state.get("target_id", "")).is_empty())):
 			var hint := str(state.get("hint", ""))
 			var end := hint.find(". ")
 			if end > 0:
+				if hunt:
+					var second := hint.find(". ", end + 2)
+					if second == -1: second = hint.length() - 1
+					if second < 64: end = second
 				standard.objective = hint.left(end + 1)
 	_tracker.apply_presentation(quest_title(),standard,compact,_details_open)
 
@@ -675,6 +680,15 @@ func _fit_floating_card() -> void:
 	else:
 		_standard_scroll.custom_minimum_size.y = minf(220,minf(budget,maxf(32,_standard_body.get_combined_minimum_size().y)))
 	card.reset_size()
+	# Training and dialogue can shift the reward into the same narrow
+	# column as the next step. Keep the shortcut beneath it until it fades.
+	var feedback: Control = main.get("quest_notices")
+	if _visible(feedback):
+		for strip: Control in [feedback.notices, feedback.banner]:
+			if _visible(strip) and card.get_global_rect().intersects(strip.get_global_rect()):
+				var below := strip.get_global_rect().end.y + 8.0
+				if below + card.size.y <= get_viewport_rect().size.y - WindowDrag.RESERVED_BOTTOM_BAR:
+					card.global_position.y = below
 	_tracker.avoid_minimap_overlap()
 
 func _set_tracker_width(width: float) -> void:

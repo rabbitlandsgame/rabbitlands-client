@@ -251,11 +251,12 @@ func _run() -> void:
 		+ "6561662e00454d55203100477561726420436170650041726d6f757220322"
 		+ "02d3e203000"))
 	await process_frame
+	var inspection: Control = main.inventory_workspace
 	_expect(windows.detail_panel.visible
-		and windows.detail_text.text.contains("Sunleaf")
-		and windows.detail_text.text.contains("A pale leaf.")
-		and windows.detail_text.text.contains("Guard Cape")
-		and windows.detail_text.text.contains("Armour 2 -> 0"),
+		and inspection.inspection_title.text.contains("Sunleaf")
+		and inspection.inspection_text.text.contains("A pale leaf.")
+		and inspection.inspection_text.text.contains("Guard Cape")
+		and inspection.inspection_text.text.contains("Armour 2 -> 0"),
 		"item detail shows the description and the equipped-item comparison")
 
 	# 223 merchant.
@@ -265,7 +266,7 @@ func _run() -> void:
 	await process_frame
 	_expect(windows.merchant_panel.visible
 		and windows.merchant_header.text.contains("Salina")
-		and windows.merchant_header.text.contains("250")
+		and windows.merchant_totals.text.contains("Gold: 250 gc")
 		and windows.merchant_list.item_count == 1
 		and windows.merchant_list.get_item_text(0).contains("40"),
 		"the merchant window shows the NPC, the purse and the buy price")
@@ -362,12 +363,18 @@ func _run() -> void:
 		and windows._market_view_command("browse", -20, "iron ore") == "#auction ui browse 0 iron ore",
 		"paging and search ask for a page by offset and words")
 
-	# market_window_v2, My listings: renew, cancel, and the return escrow.
-	app_state.call("_on_packet", 222, _hex(
+	# My listings, first away from the Exchange, then beside its clerk.
+	var mine := _hex(
 		"013c05000004000000020009000000020000002800000000828b015700536c617465"
 		+ "005772656e000c000000050000001200000080f40300100053756e6c656166005772"
 		+ "656e000000000002000000140000000101020003000000570001536c617465000100"
-		+ "000010000253756e6c65616600"))
+		+ "000010000253756e6c65616600")
+	app_state.call("_on_packet", 222, mine)
+	await process_frame
+	_expect(windows.market_collect.disabled and windows.market_tabs["sell"].disabled,
+		"listings alone do not grant access to the Exchange")
+	var access := {"view":"mine", "filters":{}, "history":[], "categories":[], "types":[], "can_trade":true}
+	app_state.call("_on_packet", 222, mine + JSON.stringify(access).to_utf8_buffer() + PackedByteArray([0]))
 	await process_frame
 	_expect(windows.market_renew.visible and windows.market_cancel.visible
 		and not windows.market_buy.visible and not windows.market_quantity_box.visible,
@@ -438,6 +445,7 @@ func _run() -> void:
 	# 241 the completed-quest archive: the half of the journal that answers
 	# "what have I done", which no client-side log could survive a reinstall.
 	windows.close_all()
+	_expect(not windows.has_open_window(), "the item card and shop close before opening the journal")
 	app_state.call("_on_packet", 241, _hex(
 		"0200426567696e6e6572205475746f7269616c0049736c61205072696d6100596f75"
 		+ "206c6561726e656420746f206d6f76652c2066696768742c2067617468657220616e"

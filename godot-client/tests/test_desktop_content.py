@@ -754,6 +754,26 @@ def test_split_pck_is_recorded(tmp_path, repo, key, build):
     assert package(content_set, "pck-audio")["files"][0]["path"] == "app/packs/audio.pck"
 
 
+def test_content_pack_checks_prepared_resource_hash_and_kind(tmp_path):
+    payload = b"RSCC generated"
+    for data, expected, problem in ((payload, payload, None), (b"RSCC stale", payload, "SHA-256"),
+                                    (b"extends Node", b"extends Node", "binary Godot resource")):
+        path = f"prepared-content/full-retain/{sha(expected)}.res"
+        pack = pck_split.classify(path)[0]
+        layout = split_pck({pack: {path: data}})
+        files = {}
+        for entry, raw in layout.items():
+            (tmp_path / entry).parent.mkdir(exist_ok=True, parents=True)
+            (tmp_path / entry).write_bytes(raw)
+            files[entry] = {"size": len(raw), "sha256": sha(raw)}
+        if problem:
+            with pytest.raises(dc.ContentError, match=problem) as error:
+                dc.read_pck_layout(tmp_path, files)
+            assert error.value.code == "pck-content-pack"
+        else:
+            assert dc.read_pck_layout(tmp_path, files)["features"] == []
+
+
 def test_a_folder_of_pck_files_is_no_split_layout(tmp_path, repo, key, build):
     """Only the core pack's declaration makes a split layout: a stray pack is refused."""
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key,
@@ -1010,7 +1030,12 @@ def test_set_has_no_absolute_paths_or_user_names(tmp_path, repo, key, build):
     user = getpass.getuser()
     assert len(user) < 3 or user.casefold() not in folded
     assert not re.search(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:", text)  # no timestamps
-    assert re.findall(r"20[0-9]{6}", text) == ["20261104"]  # the only date is the stage version's
+    # A random Git id or SHA-256 can contain eight consecutive decimal digits.
+    # Check the version (including its short Git id) separately from other dates.
+    assert json.loads(text)["version"] == stage.name
+    other = text.replace(stage.name, "", 1)
+    other = re.sub(r"(?<![0-9a-f])(?:[0-9a-f]{40}|[0-9a-f]{64})(?![0-9a-f])", "", other)
+    assert not re.search(r"20[0-9]{6}", other)
     plan = result.plan_path.read_text()
     assert str(tmp_path) not in plan and tmp_path.as_posix() not in plan
 

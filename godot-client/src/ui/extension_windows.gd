@@ -114,7 +114,7 @@ var quest_active_button: Button
 var button_run_link: Button
 var quest_notes_button: Button
 var quest_song_button: Button
-var _song_title := ""
+var _quest_page_title := ""
 var rumour_button: Button
 var _isle_invitation: Rumours.Coast
 var _invitation_title: Label
@@ -377,6 +377,9 @@ func close_top(include_party := false) -> bool:
 			_close_marketplace()
 		elif panel == detail_panel:
 			AppState.close_item_detail()
+			# The inventory presenter defers layout. Close this card now so
+			# close_all() can reach the journal in the same frame.
+			panel.hide()
 		else:
 			panel.hide()
 		return true
@@ -449,7 +452,7 @@ func _on_state_changed(path: StringName) -> void:
 				_sync_tracked_quest()
 		&"quest_clocks", &"quest_actions":
 			if path == &"quest_actions":
-				_sync_song_button(_song_title)
+				_sync_song_button(_quest_page_title)
 			_sync_tracked_quest()
 		&"lantern_tutorial":
 			var guide: Dictionary = AppState.lantern_tutorial
@@ -981,11 +984,12 @@ func _quest_page_space() -> void:
 			else "Walk to Nash and hear his offer." if _offer_walk >= 0
 			else "Hear the offer nearby or mark Nash on your map." if first
 			else "See the jobs and practice available for each skill.")
+	# A completed page only needs this action if someone can be revisited.
+	quest_track_button.visible = not invite and (not _quest_showing_archive or not quest_track_button.disabled)
 	if _isle_invitation.visible == invite and quest_list.visible == list_needed:
 		return
 	_isle_invitation.visible = invite
 	_draw_rumour.visible = invite
-	quest_track_button.visible = not invite
 	quest_list.visible = list_needed
 	_fit_quest_journal()
 
@@ -1045,17 +1049,13 @@ func _leave_rumours() -> void:
 
 
 func _sync_button_run() -> void:
+	# Keep the optional book with the finished story, including the older opening.
 	var data: Dictionary = AppState.button_run_link
-	button_run_link.visible = int(data.get("available", 0)) > 0
-	button_run_link.tooltip_text = ("Guide Button through the herb beds. %d of %d open trails finished."
-		% [int(data.get("cleared", 0)), int(data.get("available", 0))])
-	for tab: Button in button_run_link.get_parent().get_children():
-		tab.custom_minimum_size.x = 0 if button_run_link.visible else 142
-		if button_run_link.visible:
-			tab.add_theme_font_size_override("font_size", 14)
-		else:
-			tab.remove_theme_font_size_override("font_size")
-	_fit_quest_journal()
+	button_run_link.visible = _quest_showing_archive and int(data.get("available", 0)) > 0 \
+		and _quest_page_title in ["Help for the Watchpost", "The Last Lantern"]
+	if button_run_link.visible:
+		button_run_link.tooltip_text = ("Optional trail puzzle. %d of %d open trails finished."
+			% [int(data.get("cleared", 0)), int(data.get("available", 0))])
 
 
 func _quest_is_tracked(title: String) -> bool:
@@ -1415,7 +1415,6 @@ func _recorded_song(title: String) -> Dictionary:
 
 
 func _sync_song_button(title: String) -> void:
-	_song_title = title
 	var play := _can_play_nails(title)
 	quest_song_button.visible = play or not _recorded_song(title).is_empty()
 	quest_song_button.text = "Play nails" if play else "Play tune"
@@ -1424,7 +1423,9 @@ func _sync_song_button(title: String) -> void:
 
 
 func _set_notes_page(title: String) -> bool:
+	_quest_page_title = title
 	_sync_song_button(title)
+	_sync_button_run()
 	var rows: Array = AppState.quest_notes.get(title, [])
 	quest_notes_button.visible = not rows.is_empty()
 	quest_track_button.custom_minimum_size.x = 154.0 if rows.is_empty() else 92.0
@@ -3193,14 +3194,6 @@ func _build() -> void:
 		if Network.contract_request("board") == OK: quest_panel.hide()
 		else: AppState.append_local_message("Could not open the contracts board. Reconnect and try again."))
 	quest_views.add_child(contracts_button)
-	button_run_link = Button.new()
-	button_run_link.name = "OpenButtonRun"
-	button_run_link.text = "Button's Run"
-	button_run_link.hide()
-	button_run_link.pressed.connect(func() -> void:
-		if Network.send_chat("#tutorial button") != OK:
-			AppState.append_local_message("Could not open Button's Run. Reconnect and try again."))
-	quest_views.add_child(button_run_link)
 	var quest_columns := VBoxContainer.new()
 	quest_columns.name = "QuestColumns"
 	quest_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3295,11 +3288,20 @@ func _build() -> void:
 	quest_song_button.hide()
 	_style_quest_button(quest_song_button, false)
 	quest_song_button.pressed.connect(func() -> void:
-		if _can_play_nails(_song_title):
+		if _can_play_nails(_quest_page_title):
 			forge_requested.emit({})
-		elif not _recorded_song(_song_title).is_empty():
-			forge_requested.emit(_recorded_song(_song_title)))
+		elif not _recorded_song(_quest_page_title).is_empty():
+			forge_requested.emit(_recorded_song(_quest_page_title)))
 	quest_actions.add_child(quest_song_button)
+	button_run_link = Button.new()
+	button_run_link.name = "OpenButtonRun"
+	button_run_link.text = "Button's Run (puzzle)"
+	button_run_link.hide()
+	button_run_link.pressed.connect(func() -> void:
+		if Network.send_chat("#tutorial button") != OK:
+			AppState.append_local_message("Could not open Button's Run. Reconnect and try again."))
+	_style_quest_button(button_run_link, false)
+	quest_actions.add_child(button_run_link)
 	quest_show_button = Button.new()
 	quest_show_button.name = "QuestShow"
 	quest_show_button.text = "Show quest"

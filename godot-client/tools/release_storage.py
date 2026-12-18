@@ -7,10 +7,14 @@ import os
 from pathlib import Path
 import shutil
 from stat import S_ISDIR, S_ISLNK
+from threading import Lock
 
 RUNNER_BYTES = 14_000_000_000
 RESERVE_BYTES = 2_000_000_000
 INVENTORY_ATTEMPTS = 8
+# Independent packages can produce the same content-addressed part. Serialize
+# only the final name check and rename, after the writer has closed its file.
+_SHARED_PART_LOCK = Lock()
 
 
 def unique_bytes(roots: list[Path], *, allow_internal_symlinks=False) -> int:
@@ -231,13 +235,14 @@ class PartWriter(io.RawIOBase):
         if self.shared:
             import shared_release_assets as shared
             target = self.path.with_name(shared.name(self.part_hasher.hexdigest()))
-            if target.exists():
-                with target.open("rb") as existing:
-                    if hashlib.file_digest(existing, "sha256").hexdigest() != self.part_hasher.hexdigest():
-                        raise ValueError("A local shared download has conflicting bytes.")
-                self.path.unlink()
-            else:
-                self.path.rename(target)
+            with _SHARED_PART_LOCK:
+                if target.exists():
+                    with target.open("rb") as existing:
+                        if hashlib.file_digest(existing, "sha256").hexdigest() != self.part_hasher.hexdigest():
+                            raise ValueError("A local shared download has conflicting bytes.")
+                    self.path.unlink()
+                else:
+                    self.path.rename(target)
             self.path = target
         download_base = self.base_url + "-" + self.part_hasher.hexdigest()[0] if self.shared == "partitioned" else self.base_url
         row = {"url": f"{download_base}/{self.path.name}", "size": self.part_size,
