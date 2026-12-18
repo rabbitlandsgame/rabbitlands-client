@@ -638,7 +638,7 @@ def verify_content(*, platform: str, set_sha256: str, commit: str, repo: Path, h
 # builds an installer: the commit's source is streamed and checked blob by
 # blob (package_client's runner mode), package_client runs with
 # --no-client-updates and full qualification, desktop_content.py packs the
-# stage with --source ci (GitHub pool URLs, no reuse), and the parts go to the
+# stage with --source ci (GitHub pool URLs, verified reuse), and new parts go to the
 # GitHub pools through runner_release.GitHubSink. A Linux release may instead
 # reverify the bytes from a successful dry run of this commit. Cache hits alone
 # never authorize reuse. The set reaches `sign` like an R2 set (artifact

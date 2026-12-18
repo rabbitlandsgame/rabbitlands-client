@@ -497,6 +497,60 @@ def test_url_rewrite_is_idempotent_and_ci_keeps_pool_urls(tmp_path, repo, key, b
 
 # --- Reuse --------------------------------------------------------------------------------
 
+@pytest.mark.parametrize("workers, failure", [(1, None), (4, None), (4, "probe"), (4, "view")])
+def test_view_and_previous_probes_join_before_reuse_or_cleanup(tmp_path, repo, key, build, released,
+                                                               monkeypatch, workers, failure):
+    from threading import Event
+    stage = make_stage(tmp_path / "dist", repo.commit, "windows", key)
+    before = tree(stage)
+    probe = FakeProbe(present=all_parts(released.set))
+    started, linked, finished = Event(), Event(), Event()
+    make, check, choose = dc.make_view, dc.probe_parts, dc.choose_candidates
+
+    def probes(*args, **kwargs):
+        if workers == 1:
+            assert linked.is_set()
+        started.set()
+        assert linked.wait(10)
+        try:
+            if failure == "probe":
+                raise dc.ContentError("probe-public", "failed read")
+            return check(*args, **kwargs)
+        finally:
+            finished.set()
+
+    def link(*args, **kwargs):
+        if workers > 1:
+            assert started.wait(10)
+        result = make(*args, **kwargs)
+        linked.set()
+        if failure == "view":
+            raise dc.ContentError("view-link", "failed link")
+        return result
+
+    def pick(*args):
+        assert linked.is_set() and finished.is_set() and failure is None
+        return choose(*args)
+
+    monkeypatch.setattr(dc, "make_view", link)
+    monkeypatch.setattr(dc, "probe_parts", probes)
+    monkeypatch.setattr(dc, "choose_candidates", pick)
+    out = tmp_path / "out"
+    options = dict(build=build, previous=str(released.manifest), previous_set_file=released.result.set_path,
+                   probe=probe, workers=workers)
+    if failure:
+        with pytest.raises(dc.ContentError) as caught:
+            run_pack(stage, out, repo, **options)
+        assert caught.value.code == ("probe-public" if failure == "probe" else "view-link")
+        assert not (out / dc.SET_NAME).exists() and not (out / dc.PLAN_NAME).exists()
+    else:
+        result = run_pack(stage, out, repo, **options)
+        assert result.counts["reused"] == len(released.set["packages"]) - 1
+        assert set(probe.calls) == all_parts(released.set)
+    assert finished.is_set() and not list((out / dc.PARTS_DIR).glob(".v*"))
+    assert tree(stage) == before
+
+
 def test_reuse_from_the_previous_signed_manifests_content_set(tmp_path, repo, key, build, released):
     changed = {**CONTENT, "app/assets/audio/howl.ogg": b"OggS" + b"A" * 1200}
     stage = make_stage(tmp_path / "dist", repo.commit, "windows", key, content=changed)

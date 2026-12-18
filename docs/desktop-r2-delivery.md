@@ -694,7 +694,10 @@ as a path, and never print, copy or commit it.
    - **Reruns resume.** An upload rerun skips objects that are already complete. A
      differing existing object is refused and listed in the receipt.
    - **Pack workers.** `desktop_content.py pack` uses up to four workers to probe
-     previous parts, hash files and compress independent packages. Use
+     previous parts, hash files and compress independent packages. While the
+     packager creates hard links to the current stage, it can check previous
+     parts with read-only requests. Both steps must finish before choosing
+     reusable packages. Receipt timings for these steps can overlap. Use
      `--workers 1` for serial operation. Output order and part hashes are the
      same at either setting.
    - **Upload workers.** The uploader has its own `--workers` option. Use

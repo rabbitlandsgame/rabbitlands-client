@@ -791,6 +791,24 @@ def probe_parts(probe, rows, *, workers: int = MAX_WORKERS) -> dict:
         return dict(results)
 
 
+def _view_with_probes(stage, view, candidates, probe, workers, timings):
+    """Probe only the previous inventories while linking the current stage."""
+    def check_parts():
+        started = time.monotonic()
+        available = probe_parts(probe, candidates, workers=workers)
+        return available, round(time.monotonic() - started, 3)
+
+    # No candidate depends on a local path. Wait for both operations before
+    # picking any rows, starting compression or unwinding the hard links.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(check_parts) if candidates and workers > 1 else None
+        started = time.monotonic()
+        info = make_view(stage, view)
+        timings["view"] = round(time.monotonic() - started, 3)
+        available, timings["probe"] = pending.result() if pending else check_parts()
+    return info, available
+
+
 def choose_candidates(view: Path, candidates, available: dict) -> dict:
     """One reuse candidate per package id: every part available, and, where
     candidates disagree about the files, the one equal to the local files."""
@@ -942,9 +960,7 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
         receipt.update(previous=previous_info, reuse_set=reuse_info, stale_removed=stale)
 
         view = parts / f".v{secrets.token_hex(4)}"
-        moment = time.monotonic()
-        view_info = make_view(info.path, view)
-        timings["view"] = round(time.monotonic() - moment, 3)
+        view_info, available = _view_with_probes(info.path, view, candidates, probe, workers, timings)
         if shutil.disk_usage(parts).free < view_info["bytes"] + FREE_RESERVE_BYTES:
             raise ContentError("disk-space", "not enough free space for the new parts")
         ci_rows, engine_sha256, library_sha256 = _local_ci_hashes(info, view_info["ci_files"])
@@ -953,9 +969,8 @@ def pack(stage, *, platform: str, out, previous: str = "none", previous_set_file
                                          if entry.name not in STAGE_ROOTS))
 
         moment = time.monotonic()
-        available = probe_parts(probe, candidates, workers=workers) if candidates else {}
         chosen = _ci_packages if _ci_packages is not None else choose_candidates(view, candidates, available)
-        timings["probe"] = round(time.monotonic() - moment, 3)
+        timings["choose"] = round(time.monotonic() - moment, 3)
         receipt["probes"] = {"kind": getattr(probe, "name", None), "parts": len(available),
                              "available": sum(available.values()), "candidates": len(chosen)}
         reuse_ids = {id(row) for row in chosen.values()}
