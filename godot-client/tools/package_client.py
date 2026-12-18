@@ -20,7 +20,8 @@ What goes in, and why it is more than an export:
       official 4.7.2 export templates installed beside the Windows ones.
       On Windows and Linux the exported pack is split after the static PCK
       checks (W2-UD-06, split_client_pack and tools/pck_split.py): the
-      imported textures, audio and login videos move into app/packs/*.pck,
+      imported textures, audio, login videos and content-addressed prepared
+      resources move into app/packs/*.pck,
       which keep their bytes from release to release, and RabbitLands.pck
       becomes a small core pack that lists them in data/content_packs.json.
       Its first autoload (src/boot/content_packs.gd) mounts them at start.
@@ -162,6 +163,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
 import io
@@ -3189,7 +3191,8 @@ def split_pack_reason(build_dir: Path, platform: str, *, disabled: bool, benchma
 def _split_check_job(monolith: pck_split.Pack, mode: str, report: Path) -> dict:
     return {"schema": 1, "mode": mode, "report": str(report),
             "resources": sorted(name[:-len(".import")] for name in monolith.entries if name.endswith(".import")),
-            "files": sorted(name for name in monolith.entries if name.endswith(SPLIT_CHECK_FILES)),
+            "files": sorted(name for name in monolith.entries
+                            if name.endswith(SPLIT_CHECK_FILES) or pck_split.PREPARED_RESOURCE.fullmatch(name)),
             "mount_script": "res://src/boot/content_packs.gd"}
 
 
@@ -3207,6 +3210,10 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
         before, after = record.get(kind, {}), verify.get(kind, {})
         if set(before) != set(after):
             problems.append(f"{kind}: the two runs checked different paths")
+        if kind == "files":
+            for name in monolith.entries:
+                if pck_split.PREPARED_RESOURCE.fullmatch(name) and not after.get(name, {}).get("class"):
+                    problems.append(f"{name}: prepared resource did not load")
         for path in sorted(set(before) & set(after)):
             a, b = before[path], after[path]
             keys = ("class", "detail", "error") if kind == "resources" else ("class", "bytes", "error")
@@ -3240,14 +3247,13 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
 
 def check_split_pack_resources(godot: Path, project: Path, monolith: Path, core: Path, packs_dir: Path,
                                logs: Path) -> dict:
-    """Loads every resource the monolith's .import files name, and its videos, once from the
+    """Loads the monolith's imported resources, prepared resources and videos once from the
     monolith and once from the split layout (an editor binary, nothing loose beside it, a
     throwaway user directory), and compares the two (compare_split_reports)."""
     pack = pck_split.read_pack(monolith)
     tool = project / "tools/check_split_pack_resources.gd"
-    reports: dict[str, tuple[dict, str]] = {}
     with tempfile.TemporaryDirectory(prefix="rl-split-check-") as scratch:
-        for mode, main_pack in (("record", monolith), ("verify", core)):
+        def check(mode: str, main_pack: Path) -> tuple[dict, str]:
             root = Path(scratch) / mode
             user, cwd = root / "user", root / "cwd"
             user.mkdir(parents=True)
@@ -3266,10 +3272,17 @@ def check_split_pack_resources(godot: Path, project: Path, monolith: Path, core:
             if not report.is_file():
                 raise PackageError(f"check_split_pack_resources wrote no {mode} report; "
                                    f"log: {logs / f'split-check-{mode}.log'}")
-            reports[mode] = (json.loads(report.read_text(encoding="utf-8")), text)
             if any(cwd.iterdir()):
                 raise PackageError(f"the {mode} resource check wrote into its working directory")
-    (record, record_log), (verify, verify_log) = reports["record"], reports["verify"]
+            return json.loads(report.read_text(encoding="utf-8")), text
+
+        # The two readers share no writable paths. Wait for both before removing
+        # their profiles, including when one process fails.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            original = pool.submit(check, "record", monolith)
+            mounted = pool.submit(check, "verify", core)
+            record, record_log = original.result()
+            verify, verify_log = mounted.result()
     return compare_split_reports(pack, record, verify, record_log, verify_log)
 
 

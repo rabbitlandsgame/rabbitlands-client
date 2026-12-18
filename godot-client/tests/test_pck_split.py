@@ -21,6 +21,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -211,6 +212,12 @@ def test_reader_reads_format_3(tmp_path):
     ("src/world/harvest_sparkle_3d.gdc", None),
     ("project.binary", None), (".godot/uid_cache.bin", None), (".godot/global_script_class_cache.cfg", None),
     ("data/maps/registry.json", None), ("prepared-content/half-retain/x.res", None),
+    ("prepared-content/index.json", None),
+    ("prepared-content/full-retain/" + "a" * 64 + ".scn", None),
+    ("prepared-content/full-retain/" + "A" * 64 + ".res", None),
+    ("prepared-content/full-retain/other/" + "a" * 64 + ".res", None),
+    ("prepared-content/unknown/" + "a" * 64 + ".res", None),
+    ("prepared-content/half-lazy-source-v1/" + "a" * 64 + ".res.remap", None),
     ("assets/textures/x.ctex", None),  # a .ctex outside .godot/imported is not an import product
     (S.MANIFEST, None),
 ])
@@ -228,8 +235,19 @@ def test_buckets_follow_the_path_hash():
     assert S.classify(name) == ("equipment-textures-2", "")
     other = ".godot/imported/human.png-1.ctex"
     assert S.classify(other) == (f"textures-{S.bucket(other, 2)}", "")
-    assert [rule.pack for rule in S.RULES] == ["equipment-textures", "textures", "audio", "video"]
-    assert [rule.buckets for rule in S.RULES] == [4, 2, 1, 1]
+    assert [rule.pack for rule in S.RULES] == ["equipment-textures", "textures", "audio", "video", "prepared-resources"]
+    assert [rule.buckets for rule in S.RULES] == [4, 2, 1, 1, 8]
+
+
+def prepared_path(data: bytes, variant: str = "half-retain") -> str:
+    return f"prepared-content/{variant}/{hashlib.sha256(data).hexdigest()}.res"
+
+
+@pytest.mark.parametrize("quality", ["full", "half", "quarter"])
+@pytest.mark.parametrize("policy", ["retain", "lazy-source-v1"])
+def test_prepared_resources_are_required_and_bucketed_by_path(quality, policy):
+    name = prepared_path(b"RSCC payload", f"{quality}-{policy}")
+    assert S.classify(name) == (f"prepared-resources-{S.bucket(name, 8)}", "")
 
 
 def test_uid_text_matches_godot():
@@ -339,6 +357,49 @@ def test_split_is_deterministic_and_skips_empty_packs(tmp_path):
                        for path in [core, *sorted(packs.iterdir())]})
         assert "packs/video.pck" not in {row["file"] for row in receipt["packs"]}
     assert hashes[0] == hashes[1]
+
+
+def test_prepared_resources_survive_code_and_catalog_changes(tmp_path):
+    files = monolith_files()
+    for i in range(80):
+        data = f"RSCC payload {i}".encode()
+        files[prepared_path(data)] = data
+    boot = prepared_path(b"RSRC startup")
+    files[boot] = b"RSRC startup"
+    files["ui/theme.tres"] += f'[ext_resource path="res://{boot}" id="2"]\n'.encode()
+
+    def release(version):
+        folder = tmp_path / version
+        folder.mkdir()
+        files["a.gdc"] = f"GDSC {version}".encode()
+        files["prepared-content/index.json"] = json.dumps({"build": version}).encode()
+        files["prepared-content/half-retain/chunk.scn"] = f"RSCC {version}".encode()
+        mono, core, packs, receipt = split_fixture(folder, files)
+        S.prove(mono, core, packs)
+        assert {boot, "a.gdc", "prepared-content/index.json", "prepared-content/half-retain/chunk.scn"} <= set(
+            S.read_pack(core).entries)
+        assert all(row["feature"] == "" for row in receipt["packs"])
+        return S.sha256(core), {path.stem: S.sha256(path) for path in packs.glob("prepared-resources-*.pck")}
+
+    original, packs = release("one")
+    changed, second = release("two")
+    assert original != changed and len(packs) == 8 and packs == second
+    old, new = prepared_path(b"RSCC payload 1"), prepared_path(b"RSCC new")
+    del files[old]
+    files[new] = b"RSCC new"
+    _, third = release("three")
+    assert {key for key in second if second[key] != third[key]} == {S.classify(old)[0], S.classify(new)[0]}
+
+
+@pytest.mark.parametrize("data, name, message", [
+    (b"RSCC other", prepared_path(b"RSCC target"), "SHA-256"),
+    (b"extends Node", prepared_path(b"extends Node"), "binary Godot resource"),
+    (b"", prepared_path(b""), "SHA-256"),
+])
+def test_proof_checks_prepared_bytes_even_when_the_monolith_agrees(tmp_path, data, name, message):
+    mono, core, packs, _ = split_fixture(tmp_path, {**monolith_files(), name: data})
+    with pytest.raises(S.SplitError, match=message):
+        S.prove(mono, core, packs)
 
 
 def test_split_refuses_a_core_or_a_used_stage(tmp_path):
@@ -552,6 +613,53 @@ def test_compare_split_reports(tmp_path):
     assert P.compare_split_reports(pack, broken, still)["broken_in_both"] == ["a.png"]
 
 
+@pytest.mark.parametrize("failure", [None, "record", "verify"])
+def test_resource_checks_overlap_in_isolated_profiles_and_join_on_failure(tmp_path, monkeypatch, failure):
+    P = _packager()
+    mono, core, packs, _ = split_fixture(tmp_path)
+    started = threading.Barrier(2, timeout=10)
+    profiles = {}
+    done = set()
+
+    def run(_godot, args, log, *, env, cwd, **_):
+        job = json.loads(Path(args[-1]).read_text())
+        mode = job["mode"]
+        profiles[mode] = Path(env["APPDATA"])
+        assert profiles[mode].is_dir() and profiles[mode].parent == cwd.parent
+        assert env.get(P.CONTENT_PACKS_VARIABLE) == (str(packs) if mode == "verify" else None)
+        assert args[args.index("--main-pack") + 1] == str(core if mode == "verify" else mono)
+        assert log.name == f"split-check-{mode}.log"
+        started.wait()
+        if failure == mode:
+            raise P.PackageError(f"{mode} failed")
+        Path(job["report"]).write_text(json.dumps(_report({})))
+        done.add(mode)
+        return ""
+
+    monkeypatch.setattr(P, "run_godot", run)
+    args = (GODOT, CLIENT, mono, core, packs, tmp_path)
+    if failure:
+        with pytest.raises(P.PackageError, match=f"{failure} failed"):
+            P.check_split_pack_resources(*args)
+    else:
+        assert P.check_split_pack_resources(*args)["mount"]["state"] == "mounted"
+    assert done == {"record", "verify"} - {failure}
+    assert len(set(profiles.values())) == 2 and not any(path.exists() for path in profiles.values())
+
+
+def test_prepared_resource_must_load_from_both_layouts(tmp_path):
+    P = _packager()
+    data = b"RSCC texture"
+    name = prepared_path(data)
+    pack = make_pack(tmp_path / "m.pck", {name: data, "prepared-content/index.json": b"{}"})
+    assert P._split_check_job(pack, "verify", tmp_path / "report.json")["files"] == [name]
+    loaded = _report({}, {name: {"class": "ImageTexture", "bytes": len(data), "md5": hashlib.md5(data).hexdigest()}})
+    assert P.compare_split_reports(pack, loaded, loaded)["files"] == 1
+    for missing in (_report({}), _report({}, {name: {**loaded["files"][name], "class": ""}})):
+        with pytest.raises(P.PackageError, match="prepared resource did not load"):
+            P.compare_split_reports(pack, missing, missing)
+
+
 def test_smoke_requires_the_mount():
     P = _packager()
     manifest = {"schema": 1, "packs": [{"file": "packs/audio.pck", "feature": ""},
@@ -697,6 +805,34 @@ def test_split_layout_runs(tmp_path):
     (layouts["split"] / mark_pack).unlink()
     code, text = _run_game(layouts["split"], tmp_path / "split/user")
     assert code == 0 and _probe(text) is None and _mount(text)["state"] == "failed"
+
+
+def test_godot_loads_a_real_prepared_resource_from_the_required_pack(tmp_path):
+    if not GODOT.is_file():
+        pytest.skip("a native Godot 4.7.2 editor binary is required (set ELORIA_GODOT)")
+    project = tmp_path / "fixture"
+    project.mkdir()
+    settings = b'config_version=5\n[application]\nconfig/name="Prepared pack test"\n'
+    (project / "project.godot").write_bytes(settings)
+    script = project / "resource.gd"
+    script.write_text('''extends SceneTree
+func _initialize() -> void:
+    quit(ResourceSaver.save(Gradient.new(), "res://fixture.res", ResourceSaver.FLAG_COMPRESS))
+''')
+    env = dict(os.environ, APPDATA=str(tmp_path), LOCALAPPDATA=str(tmp_path), HOME=str(tmp_path),
+               XDG_CONFIG_HOME=str(tmp_path), XDG_DATA_HOME=str(tmp_path))
+    subprocess.run([str(GODOT), "--headless", "--path", str(project), "--script", str(script)],
+                   cwd=project, env=env, timeout=60, check=True)
+    payload = (project / "fixture.res").read_bytes()
+    files = {"project.godot": settings, ".godot/global_script_class_cache.cfg": b"list=[]\n",
+             "src/boot/content_packs.gd": (CLIENT / "src/boot/content_packs.gd").read_bytes(),
+             prepared_path(payload): payload}
+    mono, core, packs, receipt = split_fixture(tmp_path, files)
+    assert len(receipt["packs"]) == 1 and receipt["packs"][0]["file"].startswith("packs/prepared-resources-")
+    S.prove(mono, core, packs)
+    result = _packager().check_split_pack_resources(GODOT, CLIENT, mono, core, packs, tmp_path)
+    assert result["files"] == 1 and not result["broken_in_both"]
+    assert result["mount"]["state"] == "mounted"
 
 
 def test_check_split_pack_resources_on_a_fixture(tmp_path):

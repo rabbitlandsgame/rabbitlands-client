@@ -18,11 +18,13 @@ whose files changed) and leaves a small core pack for everything else:
   app/packs/textures-N.pck            every other .godot/imported/*.ctex, sha256(path) mod 2
   app/packs/audio.pck                 .godot/imported/*.oggvorbisstr, *.sample, *.mp3str
   app/packs/video.pck                 *.ogv (the login backdrop opens them by path)
+  app/packs/prepared-resources-N.pck  prepared-content/<variant>/<sha256>.res, sha256(path) mod 8
 
-RULES is the table; the first rule an entry matches decides its pack, and an
-entry no rule matches stays in the core. Prepared content (prepared-content/)
-stays in the core until W2-UD-07a gives it a feature pack. An empty pack is not
-written. The first autoload, src/boot/content_packs.gd (ContentPacks), mounts
+The first matching rule in RULES decides each entry's pack. Unmatched entries,
+including the prepared index and scenes, stay in the core. All nonempty
+prepared resource packs are required. Empty packs are omitted.
+
+The first autoload, src/boot/content_packs.gd (ContentPacks), mounts
 the packs data/content_packs.json lists before any other autoload, scene or
 preload can name what they hold.
 
@@ -85,6 +87,8 @@ IMPORTED = ".godot/imported/"
 PROJECT_BINARY = "project.binary"
 PROJECT_TEXT = "project.godot"
 UID_CACHE = ".godot/uid_cache.bin"
+PREPARED_RESOURCE = re.compile(
+    r"prepared-content/(?:full|half|quarter)-(?:retain|lazy-source-v1)/([0-9a-f]{64})\.res")
 
 
 class SplitError(RuntimeError):
@@ -106,6 +110,7 @@ RULES = (
     Rule("audio", 1, lambda name: name.startswith(IMPORTED)
          and name.endswith((".oggvorbisstr", ".sample", ".mp3str"))),
     Rule("video", 1, lambda name: name.endswith(".ogv")),
+    Rule("prepared-resources", 8, PREPARED_RESOURCE.fullmatch),
 )
 # Project settings whose resources Godot loads after the first autoload (or never in a game).
 BOOT_CLOSURE_SKIPPED = re.compile(r"^(autoload/|editor_plugins/|application/run/main_scene$)")
@@ -482,18 +487,27 @@ def split(monolith: Path, app_dir: Path, core_out: Path) -> dict:
             "manifest": json.loads(manifest), "seconds": round(time.monotonic() - started, 2)}
 
 
-def _verify_bytes(pack: Pack, entry: Entry) -> bool:
-    digest = hashlib.md5()
-    with open(pack.path, "rb") as handle:
-        handle.seek(entry.offset)
-        remaining = entry.size
-        while remaining:
-            chunk = handle.read(min(COPY_BYTES, remaining))
-            if not chunk:
-                return False
-            digest.update(chunk)
-            remaining -= len(chunk)
-    return digest.digest() == entry.md5
+def verify_entry(handle, entry: Entry) -> None:
+    """Stream one entry. Prepared resources must also match their content address."""
+    prepared = PREPARED_RESOURCE.fullmatch(entry.name)
+    md5 = hashlib.md5()
+    sha = hashlib.sha256() if prepared else None
+    handle.seek(entry.offset)
+    remaining = entry.size
+    while remaining:
+        chunk = handle.read(min(COPY_BYTES, remaining))
+        if not chunk:
+            raise SplitError(f"{entry.name}: truncated entry")
+        md5.update(chunk)
+        if sha:
+            if remaining == entry.size and chunk[:4] not in (b"RSCC", b"RSRC"):
+                raise SplitError(f"{entry.name}: expected a binary Godot resource")
+            sha.update(chunk)
+        remaining -= len(chunk)
+    if md5.digest() != entry.md5:
+        raise SplitError(f"{entry.name}: the bytes do not hash to their md5")
+    if sha and (not entry.size or sha.hexdigest() != prepared[1]):
+        raise SplitError(f"{entry.name}: prepared resource SHA-256 differs from its name")
 
 
 def prove(monolith: Path, core_path: Path, packs_dir: Path) -> dict:
@@ -534,20 +548,24 @@ def prove(monolith: Path, core_path: Path, packs_dir: Path) -> dict:
             problems.append(f"{label}: format/version {pack.format} {pack.version} differs from the monolith's")
     owner: dict[str, str] = {}
     for label, pack in outputs:
-        for name, entry in pack.entries.items():
-            if label == "core" and name == MANIFEST:
-                continue
-            if name in owner:
-                problems.append(f"{name}: in {owner[name]} and in {label}")
-                continue
-            owner[name] = label
-            original = source.entries.get(name)
-            if original is None:
-                problems.append(f"{name}: in {label} but not in the monolith")
-            elif (entry.size, entry.md5) != (original.size, original.md5):
-                problems.append(f"{name}: size/md5 in {label} differ from the monolith's")
-            elif not _verify_bytes(pack, entry):
-                problems.append(f"{name}: the bytes in {label} do not hash to their md5")
+        with pack.path.open("rb") as handle:
+            for name, entry in pack.entries.items():
+                if label == "core" and name == MANIFEST:
+                    continue
+                if name in owner:
+                    problems.append(f"{name}: in {owner[name]} and in {label}")
+                    continue
+                owner[name] = label
+                original = source.entries.get(name)
+                if original is None:
+                    problems.append(f"{name}: in {label} but not in the monolith")
+                elif (entry.size, entry.md5) != (original.size, original.md5):
+                    problems.append(f"{name}: size/md5 in {label} differ from the monolith's")
+                else:
+                    try:
+                        verify_entry(handle, entry)
+                    except SplitError as error:
+                        problems.append(f"{label}: {error}")
     problems.extend(f"{name}: in the monolith but in no output" for name in sorted(set(source.entries) - set(owner)))
     if problems:
         raise SplitError(f"{len(problems)} partition problems:\n  " + "\n  ".join(problems[:40]))
