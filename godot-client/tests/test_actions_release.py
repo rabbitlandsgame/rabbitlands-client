@@ -918,17 +918,44 @@ def test_r2_build_installs_pinned_tools_and_runs_executables_with_their_environm
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     seen = []
     fake_tools(tmp_path, monkeypatch, seen)
-    assert actions.r2_build("linux", tmp_path / "content-linux", tmp_path / "exec-linux") == 0
+    assert actions.r2_build("linux", tmp_path / "content-linux", tmp_path / "exec-linux", "b" * 64) == 0
     root = tmp_path / "runner" / "rabbitlands-toolchain"
     assert seen[0] == ("install", "linux", False, root)
     assert seen[1] == ("ci", ["executables", "--platform", "linux", "--commit", SHA, "--godot", str(root / "godot"),
+                              "--native-digest", "b" * 64,
                               "--content", str(tmp_path / "content-linux"), "--work",
                               str(tmp_path / "runner" / "exec-work"), "--out", str(tmp_path / "exec-linux")],
                        str(root / "data"))
     assert "XDG_DATA_HOME" not in os.environ  # restored after the step
     monkeypatch.setenv(actions.SECRET, "never in the build job")
     with pytest.raises(ValueError, match=actions.SECRET):
-        actions.r2_build("linux", tmp_path / "content-linux", tmp_path / "exec-linux")
+        actions.r2_build("linux", tmp_path / "content-linux", tmp_path / "exec-linux", "b" * 64)
+
+
+def test_native_dispatch_checks_and_passes_the_same_run_payload_only(tmp_path, monkeypatch):
+    import desktop_release_ci as ci
+    dispatch(tmp_path, monkeypatch, inputs={"GITHUB_RUN_ID": "12345"})
+    native = ["build-native", "--platform", "linux", "--commit", SHA]
+    runner = tmp_path / "runner"
+    produced, consumed = [], []
+    monkeypatch.setattr(ci, "native_artifact", lambda *args: produced.append(args) or {})
+    payload = runner / "native-linux/payload"
+    monkeypatch.setattr(ci, "verified_native", lambda *args: consumed.append(args) or payload)
+    monkeypatch.setattr(ci, "build_native", lambda *_: pytest.fail("compiled the runtime twice"))
+    monkeypatch.setattr(ci, "executables", lambda **kwargs: kwargs["native_builder"](ci.REPO, SHA, "linux", runner))
+    assert ci.main(native) == 0
+    assert produced == [(ci.REPO, SHA, "linux", runner, "12345")]
+    consume = ["executables", "--platform", "linux", "--commit", SHA, "--content", "content", "--out", "out",
+               "--work", "work", "--godot", "godot", "--native-digest", "a" * 64]
+    assert ci._dispatch(ci.build_parser().parse_args(consume)) == payload
+    assert consumed == [(*produced[0], "a" * 64)]
+    monkeypatch.setenv(actions.SECRET, "must not see this")
+    assert ci.main(native) != 0 and ci.main(consume) != 0
+    monkeypatch.delenv(actions.SECRET)
+    assert ci.main([*native[:-1], "9" * 40]) != 0
+    monkeypatch.delenv("GITHUB_RUN_ID")
+    assert ci.main(native) != 0 and ci.main(consume) != 0
+    assert len(produced) == len(consumed) == 1
 
 
 def test_r2_installers_use_the_signed_manifest_and_inno_on_windows(tmp_path, monkeypatch, released):

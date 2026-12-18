@@ -177,6 +177,57 @@ class NativeReleaseTests(unittest.TestCase):
                 self.assertEqual(first["verification"]["files"], second["verification"]["files"])
                 self.assertTrue(any(size == release.BUILD_RESERVE_BYTES for _, size in budget))
 
+    def test_same_run_native_artifact_is_fresh_and_reverified_on_each_platform(self):
+        import desktop_release_ci as ci
+        for platform in ("windows", "linux"):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                repository, git = self.fixture(root)
+                actual = toolchain(platform)
+
+                def windows(args, target, env, identity, checkpoint=None):
+                    return self.payload(args.out, repository, target, identity)
+
+                def linux(repo, commit, work, *, jobs, run):
+                    self.payload(work / "payload", repo, "linux", actual)
+                    return work / "payload"
+
+                with mock.patch.object(build, "output", side_effect=git), \
+                        mock.patch.object(release, "tool_context", return_value=({}, actual)), \
+                        mock.patch.object(build, "build_payload", side_effect=windows) as win, \
+                        mock.patch.object(linux_native_baseline, "build", side_effect=linux) as lin:
+                    ci.native_artifact(repository, COMMIT, platform, root, "1234")
+                    self.assertEqual((win.call_count, lin.call_count), (int(platform == "windows"), int(platform == "linux")))
+                    folder = root / f"native-{platform}"
+                    self.assertEqual({p.name for p in folder.iterdir()}, {"native.json", "payload"})
+                    digest = ci.tree_digest(folder)
+                    consumer = root / "other-runner"
+                    copy = consumer / folder.name
+                    shutil.copytree(folder, copy)
+
+                    def check(expected=digest):
+                        return ci.verified_native(repository, COMMIT, platform, consumer, "1234", expected)
+
+                    self.assertEqual(check(), copy / "payload")
+                    self.assertEqual(win.call_count + lin.call_count, 1)
+                    with self.assertRaisesRegex(ci.CiError, "producer"):
+                        check("f" * 64)
+                    record_path = copy / "native.json"
+                    original = record_path.read_bytes()
+                    record = json.loads(original)
+                    for edit in ({"platform": "other"}, {"cache_hit": True}, {"run_id": "2345"},
+                                 {"commit": "c" * 40}, {"source": {}}, {"verification": {}}):
+                        record_path.write_text(json.dumps({**record, **edit}))
+                        with self.assertRaises(ci.CiError):
+                            check(ci.tree_digest(copy))
+                    record_path.write_bytes(original)
+                    library = copy / "payload" / package.LIBRARIES[platform]
+                    library.write_bytes(library.read_bytes() + b"changed")
+                    with self.assertRaisesRegex(ci.CiError, "producer"):
+                        check()
+                    with self.assertRaisesRegex(ci.CiError, "verification"):
+                        check(ci.tree_digest(copy))
+
     def test_corrupt_restored_cache_fails_without_rebuild_or_output(self):
         for mutation in ("library", "receipt", "extra"):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:

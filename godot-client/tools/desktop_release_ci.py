@@ -22,6 +22,8 @@ Subcommands (one per workflow job; every input is an argument or an artifact):
                   writes artifact content-P. No signing key, no R2.
   reuse-content   recheck a successful same-commit Linux dry run before building again
   content-cache-key  the exact keys of the ci leg's content caches
+  build-native    compile the native runtime from scratch alongside content
+                  and hand it to executables within this run only
   executables     the CI-owned binaries: the native client_runtime (rebuilt, no
                   cache), the engine executable, the updater helper (reused from
                   the previous signed release when its fingerprint is equal),
@@ -1104,8 +1106,8 @@ def default_template(godot: Path, platform: str) -> Path:
     return folder / "export_templates" / "4.7.2.stable" / name
 
 
-def build_native(repo: Path, commit: str, platform: str, work: Path) -> Path:
-    """The client_runtime payload, compiled in this run from a fresh, empty cache."""
+def _compile_native(repo: Path, commit: str, platform: str, work: Path, payload: Path) -> dict:
+    """Compile the client runtime from a fresh, empty cache."""
     import release_native_runtime
 
     def check(label, upcoming_bytes=0):
@@ -1115,11 +1117,54 @@ def build_native(repo: Path, commit: str, platform: str, work: Path) -> Path:
     cache = work / "native-cache"
     if cache.exists():
         raise CiError("native-cache", "the native build cache must start empty: no shipped binary from a cache")
-    receipt = release_native_runtime.prepare_runtime(repo, commit, platform, cache, work / "native-payload",
-                                                     work / "native-work", check)
+    receipt = release_native_runtime.prepare_runtime(repo, commit, platform, cache, payload, work / "native-work", check)
     if receipt.get("cache_hit") is not False:
         raise CiError("native-cache", "the native payload came from a cache")
-    return work / "native-payload"
+    return receipt
+
+
+def build_native(repo: Path, commit: str, platform: str, work: Path) -> Path:
+    """Compile the native runtime locally for a standalone executable build."""
+    payload = work / "native-payload"
+    _compile_native(repo, commit, platform, work, payload)
+    return payload
+
+
+def native_artifact(repo: Path, commit: str, platform: str, runner: Path, run_id: str) -> dict:
+    """The read-only native job. Export the verified payload and its provenance only."""
+    folder = runner / f"native-{platform}"
+    folder.mkdir(exist_ok=False)
+    proof = _compile_native(repo, commit, platform, runner / "native-build", folder / "payload")
+    if proof["built_for_commit"] != commit or proof["selected_commit"] != commit or proof["platform"] != platform:
+        raise CiError("native-source", "the compiled runtime is for another commit or platform")
+    record = {"schema": 1, "run_id": run_id, "commit": commit, "platform": platform,
+              "cache_hit": False, "source": proof["source"], "verification": proof["verification"]}
+    _write(folder / "native.json", _json_bytes(record))
+    return {"commit": commit, "platform": platform, "run_id": run_id}
+
+
+def verified_native(repo: Path, commit: str, platform: str, runner: Path, run_id: str, expected: str) -> Path:
+    """Recheck the native job's exact artifact and source against this job's checkout."""
+    import release_native_runtime as native
+    folder = runner / f"native-{platform}"
+    check_artifact(folder, expected)
+    if folder.is_symlink() or {path.name for path in folder.iterdir()} != {"payload", "native.json"}:
+        raise CiError("native-artifact", "unexpected native artifact layout")
+    record = r2._parse_json((folder / "native.json").read_bytes())
+    if (not isinstance(record, dict) or record.get("schema") != 1 or record.get("cache_hit") is not False
+            or record.get("commit") != commit or record.get("platform") != platform or record.get("run_id") != run_id
+            or record.get("source") != native.source_identity(repo, commit)):
+        raise CiError("native-source", "the native artifact does not match this run and checkout")
+    payload = folder / "payload"
+    try:
+        proof = record["verification"]
+        identity = {"toolchain": proof["manifest"]["build"]}
+        actual = native.verify_release_payload(payload, repo, platform, identity)
+    except (KeyError, TypeError, ValueError, OSError) as error:
+        raise CiError("native-artifact", "the native runtime failed verification") from error
+    if actual != proof:
+        raise CiError("native-artifact", "the native runtime differs from its build receipt")
+    return payload
 
 
 def export_engine(repo: Path, platform: str, godot: Path, template: Path, run_godot, work: Path, target: Path) -> Path:
@@ -2035,12 +2080,16 @@ def build_parser() -> argparse.ArgumentParser:
     keys = commands.add_parser("content-cache-key")
     keys.add_argument("--platform", choices=r2.PLATFORMS, required=True)
     keys.add_argument("--commit", required=True)
+    native = commands.add_parser("build-native")
+    native.add_argument("--platform", choices=r2.PLATFORMS, required=True)
+    native.add_argument("--commit", required=True)
     build = commands.add_parser("executables")
     build.add_argument("--platform", choices=r2.PLATFORMS, required=True)
     build.add_argument("--commit", required=True)
     build.add_argument("--godot", type=Path, required=True)
     build.add_argument("--template", type=Path)
     build.add_argument("--content", type=Path, required=True)
+    build.add_argument("--native-digest", help="SHA-256 from the native job of this dispatch")
     build.add_argument("--work", type=Path, required=True)
     build.add_argument("--out", type=Path, required=True)
     signing = commands.add_parser("sign")
@@ -2095,6 +2144,17 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _native_run(commit: str) -> tuple[Path, str]:
+    """Only the release workflow can exchange a compiled native artifact."""
+    import actions_release
+    actions_release.no_signing_key()
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    if (commit != actions_release.dispatch_commit(actions_release.R2_WORKFLOW)
+            or not re.fullmatch(r"[1-9][0-9]{0,19}", run_id)):
+        raise CiError("native-source", "native artifacts belong to the dispatched run and commit only")
+    return actions_release._runner_temp(), run_id
+
+
 def _dispatch(args) -> dict | str:
     if args.command == "verify-content":
         record = verify_content(platform=args.platform, set_sha256=args.sha256, commit=args.commit, repo=REPO,
@@ -2124,10 +2184,19 @@ def _dispatch(args) -> dict | str:
             record = leg.run()
         _summary((args.out / "summary.md").read_text(encoding="ascii"))
         return {key: record[key] for key in ("platform", "commit", "source", "set_sha256", "uploaded")}
+    if args.command == "build-native":
+        runner, run_id = _native_run(args.commit)
+        return native_artifact(REPO, args.commit, args.platform, runner, run_id)
     if args.command == "executables":
+        def runtime(repo, commit, platform, work):
+            if args.native_digest is None:
+                return build_native(repo, commit, platform, work)
+            runner, run_id = _native_run(commit)
+            return verified_native(repo, commit, platform, runner, run_id, args.native_digest)
+
         return executables(platform=args.platform, commit=args.commit, repo=REPO, godot=args.godot,
                            template=args.template, content_dir=args.content, out=args.out, work=args.work,
-                           http=Fetcher())
+                           native_builder=runtime, http=Fetcher())
     if args.command == "sign":
         inputs = {platform: {"source": getattr(args, f"{platform}_source"),
                              "set_sha256": getattr(args, f"{platform}_set_sha256"),
