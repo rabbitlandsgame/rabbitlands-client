@@ -228,6 +228,12 @@ stop that process promptly. The default preparation timeout is two hours and can
 be changed with `--timeout-seconds`. Logs and any partial report remain available
 for diagnosis and resumption.
 
+During a release cook, chunks can share one decoded prototype index. Each
+chunk still hashes the current index and records that hash in its own inputs.
+The producer verifies the bytes it decodes against that hash and checks every
+referenced prototype against both the mesh pool and the map declaration.
+The decoded index expires with the preparation job.
+
 Release packages supply the complete scoped preparation as read-only loose
 assets. A checksum-bound catalog provides geometry, collision and paving entries
 for a compatible engine and renderer family (a Forward+ catalog also serves
