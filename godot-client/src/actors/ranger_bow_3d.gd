@@ -1,9 +1,16 @@
 class_name RangerBow3D
 extends Node3D
 ## Shared native prop meshes; string and nocked arrow follow both posed hands.
+const DRAW := .756
 const ARROW_PATH := "res://assets/actors/native/equipment/quiver_arrow.glb"
 const DEFAULT_BOW := "res://assets/actors/native/equipment/amberwood_longbow.glb"
-const CURRENT_BOWS := [DEFAULT_BOW, "res://assets/actors/native/equipment/sunmane_recurve_bow.glb"]
+const CURRENT_BOWS := [
+	DEFAULT_BOW,
+	"res://assets/actors/native/equipment/sunmane_recurve_bow.glb",
+	"res://assets/actors/native/equipment/amberwood_branch_bowblade.glb",
+	"res://assets/actors/native/equipment/folding_crescent_bow.glb",
+	"res://assets/actors/native/equipment/living_vine_bow.glb",
+]
 static var _arrow_material: StandardMaterial3D
 # Upper string notch in the grip frame (Y, Z), at rest and at each of
 # fit_ranger_bows.py's three draw shapes. The lower notch mirrors Y.
@@ -11,11 +18,19 @@ const AMBERWOOD_NOTCHES: Array[Vector2] = [Vector2(.58, .0973), Vector2(.554359,
 	Vector2(.485215, .232248), Vector2(.345791, .304351)]
 const SUNMANE_NOTCHES: Array[Vector2] = [Vector2(.58, .0895), Vector2(.551366, .140011),
 	Vector2(.476676, .219576), Vector2(.318993, .285600)]
+const BRANCH_NOTCHES: Array[Vector2] = [Vector2(.58, .108), Vector2(.5564316, .1563422),
+	Vector2(.4894348, .2387869), Vector2(.3563404, .3123741)]
+const CRESCENT_NOTCHES: Array[Vector2] = [Vector2(.58, .124), Vector2(.557451, .1598489),
+	Vector2(.4861596, .233695), Vector2(.3362065, .2973847)]
+const VINE_NOTCHES: Array[Vector2] = [Vector2(.58, .121), Vector2(.5566859, .1572094),
+	Vector2(.4840767, .2305164), Vector2(.3289126, .2922799)]
+const NOTCHES := [AMBERWOOD_NOTCHES, SUNMANE_NOTCHES, BRANCH_NOTCHES, CRESCENT_NOTCHES, VINE_NOTCHES]
+const HANDLE_X := [-.0203, -.0315, 0.0, 0.0, 0.0]
 # The same bore through the closed left fingers as the off-hand sword (1:160).
 # In the native rest frame +X runs along the forearm, +Z across the palm.
 const CARRY_SOCKET_OFFSET := Vector3(0.0757, -0.05, 0.0)
 const CARRY_SOCKET_BASIS := Basis(Vector3.RIGHT, deg_to_rad(80.0))
-const HUMAN_CARRY_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
+const HUMAN_CARRY_SOCKET := Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, deg_to_rad(43.0))
 # Actor-space reference: upper limb forward/up, lower limb behind/down,
 # wooden belly in front of the string. Each body's native fist is calibrated
 # to this frame without changing its animated wrist or sleeve fit.
@@ -45,6 +60,7 @@ var _tip_y := 0.68
 var _tip_z := 0.18
 var _path := ""
 var _aim_back := Vector3.ZERO
+var _pull_depth := 0.0
 var _limbs: MeshInstance3D
 var _notches: Array[Vector2]
 var _local_geometry_valid := false
@@ -98,11 +114,12 @@ func set_asset(path: String) -> void:
 	bow = instance
 	_path = path
 	# Current imported bows stand on Y and curve in X; the live string curves
-	# in Z. Centre the actual wood at Y=0, excluding the string behind it.
-	var current := supports_asset(path)
-	var grip_x := -0.0315 if path == CURRENT_BOWS[1] else -0.0203
+	# in Z. Center the wood at Y=0, excluding the string behind it.
+	var index := CURRENT_BOWS.find(path)
+	var current := index >= 0
+	var grip_x: float = HANDLE_X[index] if current else 0.0
 	_asset_fit = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0, 0, -grip_x)) if current else Transform3D.IDENTITY
-	_notches = SUNMANE_NOTCHES if path == CURRENT_BOWS[1] else AMBERWOOD_NOTCHES
+	_notches = NOTCHES[index] if current else AMBERWOOD_NOTCHES
 	_tip_y = _notches[0].x if current else 0.68
 	_tip_z = _notches[0].y if current else 0.18
 	add_child(bow)
@@ -130,24 +147,42 @@ func set_idle_fit(enabled: bool) -> void:
 		_string_node.transform = fit
 
 func pose(grip: Vector3, draw_hand: Vector3, up: Vector3, forward: Vector3,
-		is_drawing: bool, release_time: float, size: float, arrow_size := 1.0) -> void:
+		is_drawing: bool, release_time: float, size: float, arrow_size := 1.0,
+		follow_through := false) -> void:
 	global_position = grip
 	var back := (draw_hand - grip).normalized() if is_drawing else -forward.normalized()
 	if is_drawing:
 		_aim_back = back
+	elif release_time >= 0.0 and follow_through:
+		# A release can be the first pose received from the server.
+		# Keep the shot frame tied to the actor if they turn or re-equip.
+		back = -shot_line(forward.normalized(), up, size / arrow_size)
 	elif release_time >= 0.0 and _aim_back.length_squared() > 0.01:
 		back = _aim_back
 	if absf(back.dot(up)) > 0.95:
 		back = -forward.normalized()
 	var right := up.cross(back).normalized()
 	var pose_basis := Basis(right, back.cross(right).normalized(), back)
+	if follow_through and release_time >= 0.0:
+		# Let the bow turn in the hand as the string passes the sleeve.
+		var roll := smoothstep(.014, .042, release_time) * deg_to_rad(31.0)
+		pose_basis *= Basis(Vector3.UP, roll)
 	if not is_drawing and release_time < 0.0 and is_inside_tree():
 		pose_basis = global_basis.orthonormalized().slerp(pose_basis, 0.2)
 	global_basis = pose_basis.scaled(Vector3.ONE * size)
 	var draw_point := to_local(draw_hand) if is_drawing else Vector3(0, 0, _tip_z)
 	draw_point.x = 0.0
 	# Damped string recoil immediately after release, then a quiet braced string.
-	if release_time >= 0.0:
+	if is_drawing:
+		_pull_depth = draw_point.z
+	elif follow_through and release_time >= 0.0:
+		var recoil := release_time - .045
+		if recoil < 0.0:
+			var draw := _pull_depth if _pull_depth > 0.0 else DRAW * arrow_size / size
+			draw_point.z = lerpf(maxf(draw, _tip_z), _tip_z, smoothstep(0.0, .045, release_time))
+		else:
+			draw_point.z -= sin(recoil * 105.0) * exp(-recoil * 30.0) * .020
+	elif release_time >= 0.0:
 		draw_point.z += sin(release_time * 95.0) * exp(-release_time * 24.0) * 0.055
 	_brace(draw_point, is_drawing, size, arrow_size)
 
@@ -156,6 +191,7 @@ func pose(grip: Vector3, draw_hand: Vector3, up: Vector3, forward: Vector3,
 ## the aiming frame the carry replaces.
 func carry(grip: Transform3D, size: float, arrow_size := 1.0) -> void:
 	_aim_back = Vector3.ZERO
+	_pull_depth = 0.0
 	global_transform = Transform3D(grip.basis.orthonormalized().scaled(Vector3.ONE * size),
 		grip.origin)
 	_brace(Vector3(0, 0, _tip_z), false, size, arrow_size)
@@ -166,7 +202,15 @@ func brace_height() -> float:
 ## Rest on the shelf above the fingers, on the drawing side of the
 ## handle. The Sunmane recurve has a much broader metal guard.
 func arrow_rest() -> Vector3:
-	return Vector3(.056, .058, 0) if _path == CURRENT_BOWS[1] else Vector3(.027, .058, 0)
+	return Vector3(.033, .081, 0) if _path == CURRENT_BOWS[1] else Vector3(.026, .084, 0)
+
+## The grip rests below and to one side of the shaft. Tilt the bow
+## enough to keep the nock, the shelf and the target on one line.
+func shot_line(forward: Vector3, up: Vector3, fit: float) -> Vector3:
+	var shelf := arrow_rest() * fit
+	var pitch := atan2(shelf.y, DRAW)
+	var yaw := atan2(shelf.x, Vector2(DRAW, shelf.y).length())
+	return (forward * cos(yaw) + up.cross(forward) * sin(yaw)) * cos(pitch) - up * sin(pitch)
 
 ## Intersect the moving notch with a circle about the draw hand. This keeps
 ## each half-string at its braced length even between the authored shapes.

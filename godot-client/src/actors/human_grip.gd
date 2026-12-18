@@ -6,12 +6,10 @@ const NOCK := Vector3(-.046, .098, .030)
 const FRAMES := preload("res://src/actors/human_hand_frames.gd")
 
 ## Roll about the handle axis, in degrees. Discs and hanging chains
-## must open away from the left forearm. On the right, the wide quillons
-## of the greatsword and the curved bow limbs need extra sleeve clearance.
+## must open away from the left forearm. On the right, the greatsword's
+## wide quillons need extra sleeve clearance.
 const MAIN_ROLL := {
 	146: -28.0, # Flamberge Zweihander
-	183: -54.0, # Folding Crescent Bow
-	188: 6.0, # Living Vine Bow
 }
 const OFFHAND_ROLL := {
 	177: 175.0, # Chain Morningstar
@@ -88,7 +86,7 @@ const RADII := [
 	Vector4(13.0, 13.8, 13.0, 15.2), # 167
 	Vector4(15.4, 14.4, 14.6, 15.8), # 168
 	Vector4(16.8, 16.2, 15.6, 14.6), # 169
-	Vector4(13.4, 13.6, 13.6, 13.4), # 170
+	Vector4(13.8, 14.0, 15.0, 14.4), # 170
 	Vector4(14.5, 17.4, 14.6, 13.6), # 171
 	Vector4(13.6, 13.6, 13.6, 13.6), # 172
 	Vector4(13.6, 13.2, 13.6, 13.6), # 173
@@ -101,12 +99,12 @@ const RADII := [
 	Vector4(14.8, 14.8, 15.8, 15.8), # 180
 	Vector4(16.8, 17.2, 17.2, 17.2), # 181
 	Vector4(15.6, 15.6, 14.8, 14.4), # 182
-	Vector4(15.2, 15.6, 15.8, 15.8), # 183
+	Vector4(14.2, 14.6, 14.2, 14.2), # 183
 	Vector4(15.2, 15.0, 16.4, 17.2), # 184
 	Vector4(15.4, 15.0, 16.6, 17.2), # 185
 	Vector4(16.3, 16.7, 16.9, 16.9), # 186
 	Vector4(16.0, 16.6, 17.2, 17.2), # 187
-	Vector4(15.8, 15.6, 15.2, 15.8), # 188
+	Vector4(14.5, 14.6, 13.7, 14.1), # 188
 	Vector4(12.3, 12.7, 13.7, 13.7), # 189
 	Vector4(12.6, 12.6, 13.6, 13.6), # 190
 	Vector4(12.8, 15.8, 15.4, 13.8), # 191

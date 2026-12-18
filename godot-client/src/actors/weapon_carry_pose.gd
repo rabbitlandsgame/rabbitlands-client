@@ -68,6 +68,7 @@ var _paired := 0.0
 var _armor_target := 0.0
 var _paired_target := 0.0
 var _bow_idle_turn := Quaternion.IDENTITY
+var _bow_upper_turn := Quaternion.IDENTITY
 var _bow_idle_socket := RangerBow3D.CARRY_SOCKET_BASIS
 ## 1 when every weapon is in its idle grip, 0 when every weapon is in its
 ## fighting grip. It starts at ease, which is how an actor arrives.
@@ -358,7 +359,13 @@ func _bow_travel_socket() -> Basis:
 	return RangerBow3D.HUMAN_CARRY_SOCKET if _human else RangerBow3D.CARRY_SOCKET_BASIS
 
 func bow_carry_socket_basis() -> Basis:
-	return _bow_travel_socket().slerp(_bow_idle_socket, _idle_weight)
+	var socket := _bow_travel_socket().slerp(_bow_idle_socket, minf(_idle_weight, 1.0 - bow_aim_weight()))
+	if _aim != null and _aim.weight > 0.0:
+		socket *= Basis(Vector3.UP, _aim.carry_turn(actor.current_action))
+	return socket
+
+func bow_nocking() -> bool:
+	return _aim != null and _aim.nocking(actor.current_action)
 
 func bow_aim_weight() -> float:
 	return _aim.weight if _aim != null else 0.0
@@ -367,6 +374,7 @@ func bow_aim_weight() -> float:
 ## Race rest frames differ even when they share an animation library.
 func _idle_bow_socket(skeleton: Skeleton3D, hand: int) -> Basis:
 	_bow_idle_turn = Quaternion.IDENTITY
+	_bow_upper_turn = Quaternion.IDENTITY
 	if actor.resolver == null or actor.animation_player == null:
 		return _bow_travel_socket()
 	var clip := actor.resolver.clip_for_action(&"idle")
@@ -393,21 +401,28 @@ func _idle_bow_socket(skeleton: Skeleton3D, hand: int) -> Basis:
 	var reference := _reference_pose(skeleton, poses, hand)
 	var upper := skeleton.find_bone("upperarm_l")
 	var across := skeleton.find_bone("upperarm_r")
+	# Remove the temporary action-facing offset when equipping during aiming.
+	var neutral := (skeleton.global_basis.inverse() * actor.global_basis * Basis(Vector3.UP, actor._facing_offset)).orthonormalized()
+	var idle := neutral * RangerBow3D.IDLE_CARRY_BASIS
 	if upper >= 0 and across >= 0:
 		var shoulder := _reference_pose(skeleton, poses, upper)
+		var lower := skeleton.find_bone("lowerarm_l")
+		if _human and lower >= 0:
+			# Relax the elbow in front of the hip. Turn the entire sleeve so
+			# the string stays behind the wood and clear of the bracer.
+			var elbow := _reference_pose(skeleton, poses, lower)
+			var bend := neutral * Vector3(-0.762, -0.557, -0.331).normalized()
+			_bow_upper_turn = Quaternion((elbow.origin - shoulder.origin).normalized(), bend)
+			reference.basis = Basis(_bow_upper_turn) * reference.basis
+			idle *= Basis(Vector3.RIGHT, deg_to_rad(-5)) * Basis(Vector3.BACK, deg_to_rad(-12)) * Basis(Vector3.UP, deg_to_rad(37.5))
+			var palm := Basis(Vector3.RIGHT, PI * .5) * Basis(Vector3.UP, deg_to_rad(51.5))
+			_bow_idle_turn = (idle * palm.inverse() * reference.basis.inverse()).orthonormalized().get_rotation_quaternion()
+			return (skeleton.get_bone_global_rest(hand).basis * palm).orthonormalized()
 		var out := shoulder.origin - _reference_pose(skeleton, poses, across).origin
 		out.y = 0.0
 		var axis := (reference.origin - shoulder.origin).cross(out)
 		if axis.length_squared() > 1e-10:
 			reference.basis = Basis(axis.normalized(), deg_to_rad(7.0)) * reference.basis
-	# Remove the temporary action-facing offset when equipping during aiming.
-	var neutral := skeleton.global_basis.inverse() * actor.global_basis * Basis(Vector3.UP, actor._facing_offset)
-	var idle := (neutral * RangerBow3D.IDLE_CARRY_BASIS).orthonormalized()
-	if _human:
-		# Turn the elbow so the grip runs straight through the palm.
-		# The bow keeps its idle angle, with the string behind the wood.
-		_bow_idle_turn = Quaternion(reference.basis.z.normalized(), idle.y)
-		idle = Basis(_bow_idle_turn.inverse()) * idle
 	return (skeleton.get_bone_global_rest(hand).basis * reference.basis.inverse() * idle).orthonormalized()
 
 static func _reference_pose(skeleton: Skeleton3D, poses: Array[Transform3D], bone: int) -> Transform3D:
@@ -515,11 +530,13 @@ func _process_modification_with_delta(delta: float) -> void:
 		for carry: Dictionary in _hands:
 			if not carry.get("bow", false):
 				continue
-			if carry.upperarm >= 0 and carry.across >= 0:
-				_spread(skeleton, carry)
-			if _idle_weight > 0.0 and carry.elbow >= 0 and _human:
+			if _idle_weight > 0.0 and carry.upperarm >= 0 and carry.elbow >= 0 and _human:
+				var upper := skeleton.get_bone_global_pose(carry.upperarm)
+				_set_basis(skeleton, carry.upperarm, Basis(_bow_upper_turn) * upper.basis.orthonormalized(), _idle_weight)
 				var elbow := skeleton.get_bone_global_pose(carry.elbow)
 				_set_basis(skeleton, carry.elbow, Basis(_bow_idle_turn) * elbow.basis.orthonormalized(), _idle_weight)
+			elif carry.upperarm >= 0 and carry.across >= 0:
+				_spread(skeleton, carry)
 			if _weight > 0.0 and carry.elbow >= 0 and carry.upperarm >= 0 and _human:
 				_carry_bow(skeleton, carry)
 	if _aim != null:
@@ -631,7 +648,7 @@ func _close_grip(skeleton: Skeleton3D, carry: Dictionary, weight: float) -> void
 ## Align the bow with the stride by rolling the forearm, leaving the wrist
 ## in its sleeve. Both tips should pass the thigh on the same side.
 func _carry_bow(skeleton: Skeleton3D, carry: Dictionary) -> void:
-	_clear_arm(skeleton, carry, _weight, 0.35)
+	_clear_arm(skeleton, carry, _weight, 0.458)
 	var elbow := skeleton.get_bone_global_pose(carry.elbow)
 	var hand := skeleton.get_bone_global_pose(carry.hand)
 	var axis := (hand.origin - elbow.origin).normalized()

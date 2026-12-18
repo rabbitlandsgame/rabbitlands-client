@@ -394,10 +394,23 @@ def test_rolled_sleeves_follow_the_wrist(sex):
             np.testing.assert_array_equal(arm[key][ids], hand[key][match], err_msg=f"{item} {key}")
 
 
+def check_handle(points, faces, visual):
+    edges = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    first, second = points[edges].transpose(1, 0, 2)
+    for y in np.arange(-35, 47, 8) / 1000:
+        crosses = (first[:, 1] < y) != (second[:, 1] < y)
+        a, b = first[crosses], second[crosses]
+        t = (y - a[:, 1]) / (b[:, 1] - a[:, 1])
+        section = (a + (b - a) * t[:, None])[:, [0, 2]]
+        grip = section[np.linalg.norm(section, axis=1) < 0.021]
+        assert len(grip) and np.ptp(grip, axis=0).max() > 0.016, (visual, y)
+        assert (grip.min(0) < 0).all() and (grip.max(0) > 0).all(), (visual, y)
+
+
 def test_every_rigid_weapon_has_a_handle_through_the_palm():
     from fit_weapon_grips import FITS
 
-    assert set(FITS) == set(range(114, 194)) - {164, 165}
+    assert set(FITS) == set(range(114, 194)) - {164, 165, 170, 183, 188}
     paired = 0
     for visual in FITS:
         model = ITEMS[f"0:{visual}"]
@@ -414,16 +427,7 @@ def test_every_rigid_weapon_has_a_handle_through_the_palm():
         # The staff socket slides 10 cm along the haft. Sample the whole
         # span of the four fingers, including shafts with long triangles.
         points[:, 1] += model["socket"]["offset"][2]
-        edges = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
-        first, second = points[edges].transpose(1, 0, 2)
-        for y in np.arange(-35, 47, 8) / 1000:
-            crosses = (first[:, 1] < y) != (second[:, 1] < y)
-            a, b = first[crosses], second[crosses]
-            t = (y - a[:, 1]) / (b[:, 1] - a[:, 1])
-            section = (a + (b - a) * t[:, None])[:, [0, 2]]
-            grip = section[np.linalg.norm(section, axis=1) < 0.021]
-            assert len(grip) and np.ptp(grip, axis=0).max() > 0.016, (visual, y)
-            assert (grip.min(0) < 0).all() and (grip.max(0) > 0).all(), (visual, y)
+        check_handle(points, faces, visual)
     assert paired == 32
 
 
@@ -469,13 +473,14 @@ def test_catalog_covers_current_wardrobe_and_equipped_bows():
         doc, _ = ea.read_glb(path)
         row = validation["results"][path.relative_to(CLIENT.parent).as_posix()]
         assert row["meshes"] == len(doc["meshes"]) and row["skins"] == 1
-    for item in (164, 165):
+    for item in (164, 165, 170, 183, 188):
+        assert "idleSocket" not in ITEMS[f"0:{item}"]
         path = CLIENT / ITEMS[f"0:{item}"]["scene"].removeprefix("res://")
         row = catalog["equipment"][path.stem]
         assert row["part"] == 0 and row["visual"] == item
         assert row["path"] == path.relative_to(CLIENT.parent).as_posix()
         assert row["bytes"] == path.stat().st_size
-        assert validation["results"][row["path"]]["meshes"] == 2
+        assert validation["results"][row["path"]]["meshes"] == (1 if item == 170 else 2)
 
 
 @pytest.mark.parametrize(
@@ -491,20 +496,40 @@ def test_catalog_covers_current_wardrobe_and_equipped_bows():
             -0.0315,
             [(0.58, 0.0895), (0.551366, 0.140011), (0.476676, 0.219576), (0.318993, 0.285600)],
         ),
+        (
+            "amberwood_branch_bowblade",
+            0.0,
+            [(0.58, 0.108), (0.5564316, 0.1563422), (0.4894348, 0.2387869), (0.3563404, 0.3123741)],
+        ),
+        (
+            "folding_crescent_bow",
+            0.0,
+            [(0.58, 0.124), (0.557451, 0.1598489), (0.4861596, 0.233695), (0.3362065, 0.2973847)],
+        ),
+        (
+            "living_vine_bow",
+            0.0,
+            [(0.58, 0.121), (0.5566859, 0.1572094), (0.4840767, 0.2305164), (0.3289126, 0.2922799)],
+        ),
     ],
 )
 def test_draw_keeps_a_rigid_grip_and_both_notches_inside_the_wood(name, grip, tips):
     doc, binary = ea.read_glb(NATIVE / "equipment" / (name + ".glb"))
-    limbs, rest = doc["meshes"]
-    assert rest["name"] == "RestString" and limbs["extras"]["targetNames"] == ["Draw_1", "Draw_2", "Draw_3"]
+    limbs, *rest = doc["meshes"]
+    assert [mesh["name"] for mesh in rest] == ([] if name == "amberwood_branch_bowblade" else ["RestString"])
+    assert limbs["extras"]["targetNames"] == ["Draw_1", "Draw_2", "Draw_3"]
     p = limbs["primitives"][0]
     a, faces = surface(doc, binary, p)
     v = a["POSITION"]
     center = np.abs(v[:, 1]) < 0.08
-    assert center.sum() > 100
+    # Check the bore even where long faces span most of the hand.
+    check_handle(v - [grip, 0, 0], faces, name)
+    assert center.sum() > (40 if name == "amberwood_branch_bowblade" else 100)
     handle = v[np.abs(v[:, 1]) < 0.045]
     radius = np.hypot(handle[:, 0] - grip, handle[:, 2])
-    assert len(handle) > 60 and radius.min() > 0.009
+    # The crescent grip has a carved channel down one face.
+    assert len(handle) >= (20 if grip == 0 else 61)
+    assert radius.min() > (0.006 if name == "folding_crescent_bow" else 0.009)
     assert radius.max() < (0.014 if grip > -0.03 else 0.016)
     poses = [v]
     for target in p["targets"]:

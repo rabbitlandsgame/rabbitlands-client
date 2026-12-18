@@ -116,9 +116,12 @@ Jadefeather Raptor is recorded separately for animation review.
 
 ## Assets and visual effects
 
-The current Amberwood and Sunmane bows use `amberwood_longbow.glb` and
-`sunmane_recurve_bow.glb` (equipment visuals 164 and 165). Their grip stays
-in the left hand and the drawing hand supplies the release position.
+The Amberwood longbow, Sunmane recurve, Amberwood branch bowblade, folding
+crescent bow and living vine bow (visuals 164, 165, 170, 183 and 188) use
+the same two-handed draw. Each bends along its own limbs. The handle stays
+in the left hand, and the drawing fingers supply the release position.
+The nocked arrow rides the shelf until release. A character entering view
+mid-shot can raise the bow or follow through without replaying the draw.
 The [model archive](procedural-model-archive.md) records the retired props.
 
 The projectile's bright tip and tapered trail follow a shallow arc from

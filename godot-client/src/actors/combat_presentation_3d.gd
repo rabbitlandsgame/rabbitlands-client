@@ -284,12 +284,10 @@ func update_pose() -> void:
 		var size := actor.rig_fit_scale() * skeleton_size
 		var fitted := not mounted and is_instance_valid(actor._weapon_carry) and HumanLocomotionPolish.supports(actor._model_config)
 		var aim: float = actor._weapon_carry.bow_aim_weight() if fitted else 0.0
-		if fitted and aim < 1.0:
+		if fitted and (aim < 1.0 or not ranging or (drawing and actor._weapon_carry.bow_nocking())):
 			# Keep the bow braced until the fingers reach the string. Blend
 			# the turn back into the palm when a shot ends or is interrupted.
-			var grip := carried_bow_grip()
-			grip.basis = grip.basis.orthonormalized().slerp(actor.global_basis.orthonormalized(), aim)
-			bow.carry(grip, size, skeleton_size)
+			bow.carry(carried_bow_grip(), size, skeleton_size)
 		elif ranging:
 			if fitted:
 				var rig := actor.get_skeleton()
@@ -297,7 +295,7 @@ func update_pose() -> void:
 				right = rig.global_transform * (rig.get_bone_global_pose(_hand_r) * HUMAN_GRIP.NOCK)
 			bow.pose(left, right,
 				actor.global_basis.y.normalized(), -actor.global_basis.z.normalized(),
-				drawing, time if action == &"ranged_attack" else -1.0, size, skeleton_size)
+				drawing, time if action == &"ranged_attack" else -1.0, size, skeleton_size, fitted)
 		else:
 			bow.carry(carried_bow_grip(), size, skeleton_size)
 	actor.set_hand_props_visible(not mounted and (not ranging or not _equipped_bow))

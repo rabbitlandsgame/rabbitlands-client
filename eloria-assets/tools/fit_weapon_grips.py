@@ -2,7 +2,7 @@
 
 Run against the native equipment/ directory at 25fc16ae in a separate
 checkout or extracted source tree. The output directory must be new.
-Both hands use the same mesh. The two working bows are fitted separately.
+Both hands use the same mesh. The five bows are fitted separately.
 """
 
 import argparse
@@ -73,7 +73,6 @@ FITS = {
     167: (-1, -194, -69, 0, 0, 0.324, 0),  # clockwork repeating arbalest
     168: (17, -237, 0, -7, 0, 0.75, 0),  # alchemical hand cannon
     169: (0, 289, 2, 0, 0, 2.33, 0),  # arcane double staff
-    170: (1, 0, 0, 0, 0, 1.22, 0),  # amberwood branch bowblade
     171: (29, 472, 0, 0, 0, 0.911, 30),  # sunmane twin crescent glaive
     172: (17, 0, 0, 0, 0, 1.396, 0),  # knightly relic banner spear
     173: (-1, 5, 0, 0, 0, 1.392, 0),  # storm tuning fork spear
@@ -86,12 +85,10 @@ FITS = {
     180: (-130, 0, 0, 0, 0, 1.149, -90),  # circular ringblade
     181: (3, 18, 0, 0, 0, 0.51, 0),  # polarity war hammer
     182: (-13.5, 38, 1, -6, 0, 0.55, 135),  # gravity anchor weapon
-    183: (-1, -116, 0, -2, 0, 0.218, 180),  # folding crescent bow
     184: (7, -52, 0, 0, 0, 0.432, 0),  # rune battle gauntlet
     185: (35, -191, -10, 3, 0, 0.222, 180),  # alchemist cannon
     186: (0, 0, -3, 0, 0, 0.874, 0),  # crystal prism staff
     187: (3, -4, 0, 5, 0, 0.456, 0),  # clockwork saw lance
-    188: (73, -38, 0, -6, 0, 0.297, 75),  # living vine bow
     189: (-16, 0, 0, -8, 0, 0.897, 0),  # phoenix feather spear
     190: (-52, -52, 0, 6, 0, 1.015, 0),  # void glass greatblade
     191: (-105, -3, 0, 0, 0, 0.971, -90),  # radiant sun disc chakram
@@ -121,10 +118,8 @@ WRAPS = {
     179: (42, 15, 0, 0, 1),
     180: (18, 28, 0, -1, 0.38),
     181: (28, 26, 0, 0, 1),
-    183: (18, 46, -23, -1, 2.25, 110, 177),
     184: (35, 22, 0, 0, 1),
     185: (16, 43, 9, 0, 1.62, 124, 209),
-    188: (23, 36, -2, 11, 1, 65, 132),
     191: (17, 35, 0, 2, 0.34, 72, 128),
 }
 
@@ -196,7 +191,6 @@ SECTIONS = {
     182: (-87, -53, 24, 65),
     181: (-37, 28),
     185: (-18, 21),
-    188: (-22, 31),
     192: (-147, -54, 61, 167),
 }
 # fmt: on
@@ -310,10 +304,7 @@ def sculpt(p, scale, visual, pieces):
         # the offhand wrist during the backswing.
         flare = 1.0 + 0.1 * fade(41.0, 61.0, -x) * (1.0 - fade(40.0, 105.0, abs(y)))
         x, z = x * flare, z * flare
-    strength = (1 - fade(69 if visual == 183 else 54, 164, np.abs(t - 4))) * (1 - fade(lo, hi, r))
-    # Leave the vine bow's offset string at its braced distance.
-    if visual == 188:
-        strength *= 1.0 - fade(27.0, 59.0, -z)
+    strength = (1 - fade(54, 164, np.abs(t - 4))) * (1 - fade(lo, hi, r))
     if visual == 185:
         # Keep the strap straight from its rear loop to the muzzle.
         strap = np.isin(pieces, [0, 161, 1133])
@@ -469,8 +460,8 @@ def main():
     for visual, source in sorted(sources.items()):
         digest.update(f"{visual}/{source.name} ".encode())
         digest.update(hashlib.sha256(source.read_bytes()).digest())
-    if digest.hexdigest() != "dee8377decad787c7c6b0b0a1251ca64a6a19a8c0bd21c5d22cb3d83d3dd5e5f":
-        raise ValueError("Expected the original 78 rigid weapons from 25fc16ae")
+    if digest.hexdigest() != "939b3bbe5f86d93cf54f1d12319cf047328a2b7e2984068bc8caa34602779fd7":
+        raise ValueError("Expected the original 75 rigid weapons from 25fc16ae")
     args.stage.mkdir(parents=True, exist_ok=False)
     receipt = {}
     for visual, source in sources.items():

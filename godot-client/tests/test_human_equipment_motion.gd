@@ -35,7 +35,7 @@ func run() -> void:
 		_check_interrupted_cut(actor)
 		_check_paired_blades(actor)
 		_check_two_hands(actor)
-		for visual: int in [164, 165]:
+		for visual: int in [164, 165, 170, 183, 188]:
 			_check_archery(actor, visual)
 		actor.apply_equipment_visuals({})
 		expect(not actor._weapon_carry.active and not actor.combat_presentation.bow.visible,
@@ -253,11 +253,14 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 	var left := sk.find_bone("hand_l")
 	var right := sk.find_bone("hand_r")
 	var head := sk.find_bone("Head")
+	var shoulder := sk.find_bone("upperarm_l")
+	var elbow := sk.find_bone("lowerarm_l")
 	var rest := bow.bow.find_child("RestString", true, false) as Node3D
 	var limbs := bow.get("_limbs") as MeshInstance3D
-	expect(rest != null and not rest.visible, "only the live string is visible")
+	expect(rest == null if visual == 170 else rest != null and not rest.visible,
+		"only the live string is visible")
 	expect(limbs != null and limbs.get_blend_shape_count() == 3, "three rigged limb shapes")
-	var grip_x := -.0203 if visual == 164 else -.0315
+	var grip_x := -.0203 if visual == 164 else (-.0315 if visual == 165 else 0.0)
 	var step := 1.0 / 60.0
 	for start: StringName in [&"idle", &"run", &"walk", &"combat_idle"]:
 		var previous := Basis.IDENTITY
@@ -314,7 +317,12 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 					var face := sk.global_transform * sk.get_bone_global_pose(head)
 					expect(bow.arrow.global_basis.z.normalized().dot(actor.global_basis.z.normalized()) > .9999,
 						"the arrow points down the line of the shot")
-					expect(absf(grip.distance_to(nock) - .68) < .002, "repeatable full draw")
+					expect(absf(grip.distance_to(nock) - .756) < .002, "repeatable full draw")
+					var joint := sk.get_bone_global_pose(elbow).origin
+					var extension := (joint - sk.get_bone_global_pose(shoulder).origin).angle_to(
+						sk.get_bone_global_pose(left).origin - joint)
+					expect(extension > deg_to_rad(7.0) and extension < deg_to_rad(41.0),
+						"extended bow arm keeps a soft elbow (%.1f deg)" % rad_to_deg(extension))
 					expect(nock.distance_to(face.origin) < .15, "draw anchors beside the jaw")
 					expect(face.basis.z.normalized().dot(-actor.global_basis.z) > .995, "head looks along the shot")
 				if segment[0] == &"ranged_attack" and i == 8:
@@ -323,3 +331,31 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 						"release follows through as the string recoils")
 		for k: int in 3:
 			expect(is_zero_approx(limbs.get_blend_shape_value(k)), "limb shape resets on return to carry")
+
+	# A viewer can join during a hold, or the archer can retarget
+	# before the last release finishes. Measure the real hand path.
+	var last := Vector3.ZERO
+	var last_turn := Quaternion.IDENTITY
+	for stage: Array in [[&"walk", 31], [&"ranged_hold", 22], [&"ranged_draw", 23],
+			[&"ranged_attack", 15], [&"ranged_hold", 22], [&"run", 23],
+			[&"ranged_attack", 18], [&"walk", 22]]:
+		actor.play_action(stage[0])
+		for tick: int in stage[1]:
+			player.advance(step)
+			_apply(actor, step)
+			var turn := bow.global_basis.orthonormalized().get_rotation_quaternion()
+			var palm := sk.get_bone_global_pose(right).origin
+			if not last.is_zero_approx():
+				expect(palm.distance_to(last) < .19, "no teleport on a late %s tick %d" % [stage[0], tick])
+				expect(turn.angle_to(last_turn) < deg_to_rad(32.0),
+					"no snap on a late %s tick %d (%.1f deg)" % [stage[0], tick, rad_to_deg(turn.angle_to(last_turn))])
+			last = palm
+			last_turn = turn
+			if stage[0] == &"ranged_hold" and tick == 0:
+				expect(not bow.arrow.visible, "allow time to nock the next arrow")
+			if stage[0] == &"ranged_hold" and tick >= 14:
+				var fingers := sk.global_transform * (sk.get_bone_global_pose(right) * Vector3(-.046, .098, .030))
+				expect(bow.arrow.visible and bow.nock_position().distance_to(fingers) < .001,
+					"next shot is ready in the archer's hand")
+			if stage[0] == &"ranged_attack":
+				expect(not bow.arrow.visible, "no nocked arrow during an interrupted shot")

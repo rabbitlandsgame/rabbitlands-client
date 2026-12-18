@@ -1,8 +1,10 @@
-"""Separate the rest strings and fit draw shapes on the two imported bows.
+"""Separate the rest strings and fit draw shapes on all five imported bows.
 
 Input is the original equipment GLB from 25fc16ae. Supply a fresh destination.
 The grip and notches are measured on cross-sections of the actual limbs in
-meters. The two halves bend symmetrically about the handle. No new triangles.
+meters. The two halves bend symmetrically about the handle. The
+living vine needs two extra rings through the grip. Each split edge uses the
+original UV chart. The branch bow has only the live string.
 """
 
 import argparse
@@ -14,6 +16,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
 
 import equipment_authoring as ea
+from fit_weapon_grips import connected_parts, section
 
 
 # Neutral axis across the handle, limb and outer curve of each design.
@@ -46,6 +49,109 @@ PROFILES = {
 }
 NOTCH_Y = 0.58
 DRAWS = {"Draw_1": 0.32, "Draw_2": 0.55, "Draw_3": 0.77}
+
+
+# Cross sections of the branch, crescent and vine bows, in millimeters.
+# Each row sets the original and fitted station along Y, original and fitted
+# core X, and widths in X and Z, preserving the underlying texture charts.
+# fmt: off
+BRANCH = [
+    (0, 0, 2, 0, 1.15, 1.25),
+    (40, 44, 1, 0, 1.1, 1.21),
+    (73, 81, 0, 0, 1.05, 1.1),
+    (165, 187, -13, -17, 1, 1),
+    (260, 300, 0, -23, 1, 1),
+    (340, 391, 55, 30, .90, 1),
+    (400, 471, 79, 55, .91, 1),
+    (452, 545, 85, 86, 1, 1),
+    (490, 580, 78, 108, 1, 1),
+    (620, 704, 21, 51, 1, 1),
+]
+CRESCENT = [
+    (-620, -738, 0, -74, .64, .90),
+    (-440, -580, 281, 124, .64, .90),
+    (-305, -451, 0, -45, .64, .90),
+    (-177, -320, 0, -34, .65, .91),
+    (-86, -234, 0, -24, .63, .91),
+    (0, -159, 0, -16, .52, .74),
+    (71, -100, -30, -12, .45, .67),
+    (94, -67, -33, 0, .30, .54),
+    (106, -44, -33, 0, .30, .53),
+    (115, -27, -30, 0, .24, .49),
+    (124, -10, -24, 0, .205, .47),
+    (135, 10, -21, 0, .193, .46),
+    (162, 60, -28, 0, .19, .45),
+    (198, 120, -49, -19, .46, .79),
+    (238, 193, -44, -27, .61, .86),
+    (309, 316, -38, -22, .65, .90),
+    (410, 496, 0, 28, .66, .90),
+    (460, 580, 138, 124, .66, .90),
+    (536, 657, 154, 142, .67, .90),
+    (620, 730, 130, 136, .67, .90),
+]
+VINE = [
+    (-620, -726, 0, -96, .78, .73),
+    (-469, -580, 208, 121, .80, .75),
+    (-412, -520, 125, 17.24, .79, .78),
+    (-327, -413, 38, -10, .83, .79),
+    (-218, -268, 11, -31, .80, .70),
+    (-143, -158, 30, -22, .68, .61),
+    (-98, -94, 55, -2, .38, .30),
+    (-77, -64, 60, 0, .235, .213),
+    (-52, -28, 60, 0, .24, .226),
+    (-29, 8, 57, 0, .271, .28),
+    (-10, 37, 53, 0, .27, .293),
+    (10, 66, 44, 0, .27, .31),
+    (65, 130, 6, -20, .51, .51),
+    (181, 250, -57, -38, .76, .71),
+    (310, 389, -62, -33, .82, .76),
+    (412, 498, -1, 20, .82, .76),
+    (488, 580, 62, 121, .82, .76),
+    (620, 710, 10, 77, .82, .76),
+]
+SHAPED = {
+    "4c5ae64176f95748dd6818271b281b10e387aaaaa68e4dd6fe31d5d36257ff47":
+        (BRANCH, None, [0, 0, -.017, -.023, .031, .048, .061, .084, .108, .097]),
+    "c76796c3124eb8ad35e3a2b2ceeb181bdc1caff08e6878d9e787119a858a66d6":
+        (CRESCENT, 200, [0, 0, -.024, -.029, -.016, -.002, .006, .065, .124, .141]),
+    "c8874cc6bc5b55d5c0e607e5d8461b894ebdff3ed5e52d2f050b5c4d114e81c4":
+        (VINE, 460, [0, 0, -.025, -.036, -.028, -.011, .002, .063, .121, .134]),
+}
+# fmt: on
+
+
+def custom_map(profile):
+    key = np.array(profile, dtype=float)
+    # Blend the translation itself. Interpolating the original and fitted
+    # center lines independently can introduce a kink at the string nock.
+    curves = PchipInterpolator(
+        key[:, 0], np.column_stack([key[:, 1], key[:, 3] - key[:, 2] * key[:, 4], key[:, 4:]])
+    )
+
+    def warp(points):
+        x, y, z = points.T * 1000.0
+        if profile is BRANCH:
+            q = curves(np.abs(y))
+            q[:, 0] *= np.sign(y)
+        else:
+            q = curves(y)
+        Y, offset, width, breadth = q.T
+        X = x * width + offset
+        Z = z * breadth
+        # Retain the inlays and rounded vines, easing the widest relief
+        # down into the fist. Leave the branch bow's round core alone.
+        if profile is not BRANCH:
+            radius = np.hypot(X, Z).clip(min=0.000001)
+            weight = np.clip((abs(Y) - 49) / 34, 0, 1)
+            diff = np.maximum(radius - 11, 0.0)
+            soften = (
+                (diff - 2.6 * np.tanh(diff / 2.6)) * 0.96 * (1 - weight * weight * (3 - 2 * weight)) / radius
+            )
+            X *= 1 - soften
+            Z *= 1 - soften
+        return np.column_stack((X, Y, Z)) * 0.001
+
+    return warp
 
 
 def bends(axis):
@@ -81,6 +187,9 @@ def deform(points, normals, ys, rest, moved, angle):
     # split hard edges, inlays and the imported decorative tips.
     shift = np.interp(y, ys, moved - rest)
     shift += (points[:, 0] - np.interp(y, ys, rest.real)) * (rotation - 1)
+    # Projecting horns beyond the end of the sampled axis are rigid.
+    if y.max() > ys[-1] + 1e-6:
+        shift += 1j * np.maximum(y - ys[-1], 0.0) * (rotation - 1)
     normal = (normals[:, 0] + 1j * sign * normals[:, 1]) * (rotation - 1)
     zero = np.zeros_like(y)
     return (
@@ -136,28 +245,25 @@ def form_handle(vertices, grip):
     return np.stack([horizontal + grip, y, vertical], axis=1)
 
 
-def grip_surface(vertices, normals, center):
+def grip_surface(vertices, normals, warp):
     """Carry hard edges and smooth normals through the grip deformation."""
     v = vertices.astype(float)
     step = 1e-6
     gradient = np.stack(
-        [
-            (form_handle(v + axis, center) - form_handle(v - axis, center)) / (2 * step)
-            for axis in np.eye(3) * step
-        ],
+        [(warp(v + axis) - warp(v - axis)) / (2 * step) for axis in np.eye(3) * step],
         axis=1,
     )
     if np.linalg.det(gradient).min() <= 0.0:
         raise ValueError("Folded bow handle")
     mapped = np.linalg.solve(gradient, normals[..., None])[:, :, 0]
-    return form_handle(v, center), mapped / np.linalg.norm(mapped, axis=1, keepdims=True)
+    return warp(v), mapped / np.linalg.norm(mapped, axis=1, keepdims=True)
 
 
 def fit(source: Path, output: Path):
     if output.exists():
         raise FileExistsError(output)
-    profile = PROFILES.get(hashlib.sha256(source.read_bytes()).hexdigest())
-    if profile is None:
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    if digest not in PROFILES and digest not in SHAPED:
         raise ValueError("Expected one of the original imported bows")
     doc, binary = ea.read_glb(source)
     prim = doc["meshes"][0]["primitives"][0]
@@ -165,17 +271,54 @@ def fit(source: Path, output: Path):
     vertices = attributes["POSITION"] = attributes["POSITION"].copy()
     attributes["NORMAL"] = attributes["NORMAL"].copy()
     faces = ea.accessor_array(doc, binary, prim["indices"]).reshape(-1, 3)
-    # On both imports the string and nocking serving have their own UV
-    # seams right up to the limb. Isolate them so only the live string
-    # draws in hand. An unequipped model still has its original string.
-    serving = (np.abs(vertices[:, 1]) < 0.05) & (vertices[:, 0] > 0.04)
+    if digest in SHAPED:
+        shape, island, profile = SHAPED[digest]
+        warp = custom_map(shape)
+        if shape is VINE:
+            # The original leaves cross the whole grip in one triangle.
+            # Add two transverse cuts so the carving can taper on both sides.
+            data = np.column_stack([vertices, attributes["NORMAL"], attributes["TEXCOORD_0"]]).astype(float)
+            for height in (-0.075, 0.005):
+                data, faces = section(data, faces, height)
+            vertices = attributes["POSITION"] = data[:, :3].astype("<f4")
+            attributes["NORMAL"] = data[:, 3:6].astype("<f4")
+            attributes["TEXCOORD_0"] = data[:, 6:].astype("<f4")
+        if island is None:
+            serving = np.zeros(len(vertices), bool)
+        else:
+            serving = connected_parts(vertices, faces) == island
+            # Both imported cords run diagonally. Keep the winding and
+            # original end caps, straightening only the string center line.
+            cord = vertices[serving].astype(float)
+            y = cord[:, 1]
+            t = (y - y.min()) / np.ptp(y)
+            gradient = np.diag([1.0, 2 * NOTCH_Y / np.ptp(y), 1.0])
+            for k in [0, 2]:
+                slope, intercept = np.polyfit(y, cord[:, k], 1)
+                cord[:, k] -= slope * y + intercept
+                gradient[k, 1] = -slope
+            cord[:, 0] += profile[-2]
+            cord[:, 1] = (2 * t - 1) * NOTCH_Y
+            vertices[serving] = cord
+            n = attributes["NORMAL"][serving] @ np.linalg.inv(gradient)
+            attributes["NORMAL"][serving] = n / np.linalg.norm(n, axis=1, keepdims=True)
+    else:
+        profile = PROFILES[digest]
+
+        def warp(points):
+            return form_handle(points, profile[0])
+
+        # These two imports have separate UV seams on the nocking serving.
+        serving = (np.abs(vertices[:, 1]) < 0.05) & (vertices[:, 0] > 0.04)
     string = serving[faces].any(axis=1)
-    if np.intersect1d(faces[string], faces[~string]).size or not string.any():
+    if np.intersect1d(faces[string], faces[~string]).size or (
+        not string.any() and (digest not in SHAPED or SHAPED[digest][1] is not None)
+    ):
         raise ValueError("String is not independent of the limbs")
 
     limb = np.unique(faces[~string])
     vertices[limb], attributes["NORMAL"][limb] = grip_surface(
-        vertices[limb], attributes["NORMAL"][limb], profile[0]
+        vertices[limb], attributes["NORMAL"][limb], warp
     )
     out = ea.EquipmentGLB()
     for field in ("asset", "images", "samplers", "textures", "materials"):
@@ -185,6 +328,8 @@ def fit(source: Path, output: Path):
     out.doc["images"][0]["bufferView"] = out.view(binary[start : start + view["byteLength"]])
     tips = [(NOTCH_Y, profile[-2] - profile[0])]
     for part, selection in ((doc["nodes"][0]["name"], ~string), ("RestString", string)):
+        if not selection.any():
+            continue
         ids, indices = np.unique(faces[selection].ravel(), return_inverse=True)
         attrs = {
             name: out.accessor(

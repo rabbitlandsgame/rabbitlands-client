@@ -5943,6 +5943,11 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 					and outgoing_action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary"]:
 				animation_player.play(animation_player.assigned_animation, 0.0,
 					outgoing_speed / animation_player.speed_scale)
+	elif action in [&"ranged_attack", &"ranged_hold"] and outgoing_action not in [&"ranged_draw", &"ranged_hold", &"ranged_attack"] \
+			and HUMAN_LOCOMOTION.supports(_model_config) and _hand_prop_uses_ranged_animation():
+		# A late packet can skip the draw. Give both hands time to get
+		# into position without changing the release clock.
+		blend = 0.20
 	elif action in [&"ranged_attack", &"pain", &"death"]:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:

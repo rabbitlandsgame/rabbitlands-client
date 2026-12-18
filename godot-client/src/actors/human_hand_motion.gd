@@ -51,7 +51,7 @@ static func _fit_hand(clip: Animation, name: StringName, side: String, tracks: A
 	var level := -1.0
 	match name:
 		&"Idle_Subtle", &"Combat_Recoil_Idle":
-			level = 1.0 if side == "l" else 0.9
+			level = 1.14
 		&"Idle_A":
 			level = 1.35 if side == "l" else 1.6
 		&"Walk":
@@ -89,7 +89,12 @@ static func _fit_hand(clip: Animation, name: StringName, side: String, tracks: A
 		var pose := Quaternion.IDENTITY
 		for key: int in keys:
 			var amount := level
-			if name == &"Walk":
+			if name == &"Idle_Subtle":
+				# A light squeeze and release, with the little finger leading.
+				# The equipment grip still takes over on either occupied hand.
+				var phase := clip.track_get_key_time(track, key) * TAU / clip.length
+				amount += 0.14 * cos(phase + float(i / 3) * 0.23 + (0.0 if side == "l" else 0.7))
+			elif name == &"Walk":
 				var phase := clip.track_get_key_time(track, key) * TAU / clip.length
 				amount += (-0.16 if side == "l" else 0.16) * cos(phase)
 			elif level < 0.0:

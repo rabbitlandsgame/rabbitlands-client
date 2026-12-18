@@ -20,7 +20,8 @@ func run() -> void:
 	for key: String in equipment.models:
 		if key.begins_with("0:") and RangerBow3D.supports_asset(str(equipment.models[key].get("scene", ""))):
 			bow_visuals.append(int(key.split(":")[1]))
-	check(bow_visuals.size() == 2, "both current imported bow designs are covered")
+	bow_visuals.sort()
+	check(bow_visuals == [164, 165, 170, 183, 188], "all five imported bow designs are covered")
 	for race: String in ["luminous","votary","glasswarden","orun","greyhaven","ssarathi","stoneborn","mycelari"]:
 		for sex: String in ["male","female"]:
 			var slug := race + "_" + sex

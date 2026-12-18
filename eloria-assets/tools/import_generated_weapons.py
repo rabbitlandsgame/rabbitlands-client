@@ -2088,7 +2088,8 @@ def define_held(registry: dict, everything: list["Piece"], solve: set[str], rig,
                 socket=shield, scale=SHIELD_SCALE)
             continue
         previous = registry["models"].get(key, {})
-        idle = "rangedAnimationScene" not in previous
+        # RangerBow3D sets the left-hand carry and the braced string together.
+        idle = p.kind != "bow" and "rangedAnimationScene" not in previous
         # The same mesh again, in the left hand, for the weapons a player may
         # hold two of.  A two-handed weapon has no off-hand entry because
         # nothing can be worn beside it.
@@ -2099,7 +2100,7 @@ def define_held(registry: dict, everything: list["Piece"], solve: set[str], rig,
             solved = solve_held(p, rig, race, library, registry, bodies, idle, cache, regrip)
             save_grip_cache(cache)
         else:
-            solved = {side: (entry["socket"], entry.get("idleSocket"), "kept")
+            solved = {side: (entry["socket"], entry.get("idleSocket") if idle else None, "kept")
                       for side, entry in kept.items()}
         for side, entry in keys.items():
             socket, idle_socket, description = solved[side]
