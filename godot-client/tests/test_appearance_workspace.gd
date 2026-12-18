@@ -145,6 +145,48 @@ func check_wheel_history(lost_focus: bool) -> void:
 	check(appearance() == saved, "One undo restores the prior hair color")
 
 
+func check_hue_ring(shirt: ColourChoice, outfit: Dictionary) -> void:
+	var colors := preload("res://src/actors/appearance_colours.gd")
+	var field := shirt.hex_input
+	var ring := shirt.channels._ring
+	for code: String in ["#000000", "#FFFFFF"]:
+		field.grab_focus()
+		field.text = code
+		field.text_changed.emit(code)
+		field.release_focus()
+		var history := workspace.history
+		check(history._edits[history._index] == workspace._snapshot(),
+			"Record a submitted color before a second edit or preview refresh")
+		await settle()
+		var plain := appearance()
+		var rgb := colors.triple(plain, "shirt")
+		check(ring.is_visible_in_tree() and field.text == code and ring.accessibility_name != "",
+			"Show a way back to color without changing " + code)
+		var expected := Vector3i(rgb.x, rgb.y, 59)
+		if code == "#000000":
+			var point := ring.get_global_rect().get_center() + Vector2.DOWN * ring.size.y * .375
+			pointer(point, true, ring)
+			pointer(point, false, ring)
+			expected = Vector3i(61, 81, 59)
+		else:
+			ring.grab_focus()
+			for pressed: bool in [true, false]:
+				var key := InputEventKey.new()
+				key.keycode = KEY_ENTER
+				key.pressed = pressed
+				root.push_input(key, true)
+		await settle()
+		check(not ring.visible and colors.triple(appearance(), "shirt") == expected
+			and shirt.color_picker.color.is_equal_approx(shirt.current_colour()),
+			"Hue selection and keyboard lightness return to the standard wheel")
+		await click(workspace._undo)
+		check(appearance() == plain, "Undo restores the exact original dye " + code)
+		await click(workspace._undo)
+		check(appearance() == outfit, "Hue selection adds a single edit")
+		shirt.set_open(true)
+		await settle()
+
+
 func color_codes(shirt: ColourChoice, outfit: Dictionary) -> void:
 	var colors := preload("res://src/actors/appearance_colours.gd")
 	var field := shirt.hex_input
@@ -389,6 +431,7 @@ func edits() -> void:
 	var shirt: ColourChoice = workspace._colours.choices.shirt
 	shirt.set_open(true)
 	await settle()
+	await check_hue_ring(shirt, outfit)
 	await color_codes(shirt, outfit)
 	check(shirt._dyes.get_child_count() == shirt.picker.item_count, "Each named shirt dye gets a swatch")
 	var swatch := shirt._dyes.get_child(0) as Button

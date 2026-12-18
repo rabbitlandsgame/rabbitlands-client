@@ -9,7 +9,7 @@ const STEPS := [1.5, 1.0, 1.0]
 const SAMPLES := 24
 
 var _wheel: ColorPicker
-var _hint := Label.new()
+var _ring := HueRing.new()
 var _ranges: Array[HSlider] = []
 var _tracks: Array[Gradient] = []
 var _last := Vector3i.ZERO
@@ -31,11 +31,14 @@ func setup(wheel: ColorPicker, title: String) -> void:
 	var guide := Control.new()
 	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dial.add_child(guide)
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_font_size_override("font_size", 13)
-	_hint.hide()
-	guide.add_child(_hint)
+	_ring.channel = title
+	_ring.hide()
+	guide.add_child(_ring)
+	_ring.chosen.connect(func(value: Vector3i) -> void:
+		var restore_focus := _ring.has_focus()
+		selected.emit(value)
+		if restore_focus and is_visible_in_tree():
+			_ranges[2].grab_focus())
 	var controls := VBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -48,8 +51,8 @@ func setup(wheel: ColorPicker, title: String) -> void:
 
 func _fit() -> void:
 	var side := clampi(roundi(size.x * 0.50) - 55, 128, 216)
-	_hint.position = Vector2(1, roundi(side * 0.69))
-	_hint.size = Vector2(side, 24)
+	_ring.position = Vector2.ONE
+	_ring.size = Vector2(side, side)
 	if _wheel.get_theme_constant("sv_width") == side:
 		return
 	_wheel.add_theme_constant_override("sv_width", side)
@@ -129,10 +132,86 @@ func show_value(value: Vector3i) -> void:
 			stops.append(p)
 		_tracks[i].offsets = stops
 		_tracks[i].colors = colors
-	# The actual OKHSL disc is solid black or white at the extremes.
-	_hint.visible = value.z <= 6 or value.z >= 96
-	if _hint.visible:
-		var dark := value.z <= 6
-		_hint.text = "Raise lightness" if dark else "Lower lightness"
-		_hint.add_theme_color_override("font_color", Color.WHITE if dark else Color("162533"))
+	_ring.show_for(value)
 	_last = value
+
+
+## At black and white the native OKHSL wheel has no visible hues.
+## Keep that exact selection until the player picks a hue or activates
+## the center to change lightness alone. Leave the lightness bar exposed.
+class HueRing extends BaseButton:
+	signal chosen(value: Vector3i)
+
+	const COUNT := 12
+	const STEP := TAU / COUNT
+	const LIGHTNESS := 58
+	const SATURATION := 80
+	var current := Vector3i.ZERO
+	var channel := ""
+	var _sector := -1
+
+	func _init() -> void:
+		name = "HueRing"
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tooltip_text = "Pick a hue at 58% lightness. Use the center to keep hue and saturation."
+		pressed.connect(_choose)
+		mouse_exited.connect(func() -> void: _highlight(-1))
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+
+	func show_for(value: Vector3i) -> void:
+		current = value
+		visible = value.z <= 6 or value.z >= 96
+		if visible:
+			accessibility_name = "%s %s to %d%%" % [_action(), channel.to_lower(), LIGHTNESS]
+			queue_redraw()
+		else:
+			_sector = -1
+
+	func _action() -> String:
+		return "Lighten" if current.z <= 6 else "Darken"
+
+	func _has_point(point: Vector2) -> bool:
+		return point.distance_to(size * .5) <= size.x * .5
+
+	func _highlight(index: int) -> void:
+		if index != _sector:
+			_sector = index
+			queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouse:
+			var offset: Vector2 = event.position - size * .5
+			var hue := posmod(roundi(offset.angle() / STEP), COUNT)
+			_highlight(hue if offset.length() >= size.x * .275 else -1)
+		elif event.is_action("ui_accept"):
+			_highlight(-1)
+
+	func _choose() -> void:
+		var value := current
+		value.z = LIGHTNESS + 1
+		if _sector >= 0:
+			value.x = 1 + roundi(240.0 * _sector / COUNT)
+			value.y = SATURATION + 1
+		chosen.emit(value)
+
+	func _draw() -> void:
+		var center := size * .5
+		var radius := center.x
+		var ink := Color.WHITE if current.z <= 6 else Color("162533")
+		draw_circle(center, radius, Color.from_ok_hsl(0.0, 0.0, (current.z - 1) * .01), true, -1, true)
+		for i: int in COUNT:
+			var hue := float(i) / COUNT
+			var color := Color.from_ok_hsl(hue, SATURATION * .01, LIGHTNESS * .01)
+			var start := STEP * (i - .5) + .018
+			var end := STEP * (i + .5) - .018
+			draw_arc(center, radius * .75, start, end, 16, color, radius * .40, true)
+			if i == _sector:
+				draw_arc(center, radius * .50, start, end, 16, ink, 2.0, true)
+		var font := get_theme_default_font()
+		var pixels := clampi(roundi(size.x * .105), 13, 16)
+		var baseline := (font.get_ascent(pixels) - font.get_descent(pixels)) * .5
+		draw_string(font, Vector2(0, center.y + baseline), _action(), HORIZONTAL_ALIGNMENT_CENTER,
+			size.x, pixels, ink)
+		if has_focus() or (_sector < 0 and is_hovered()):
+			draw_circle(center, radius * .49, ink, false, 1.5, true)

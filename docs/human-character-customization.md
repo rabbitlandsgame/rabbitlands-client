@@ -122,7 +122,10 @@ be able to try **Outfit only**.
   as separate swatches.
 * **Hair, eyes and dyes** offer palette colors and a **Custom** wheel. Drag
   the sliders or enter numbers to adjust hue (H), saturation (S) or lightness
-  (L). If the wheel looks black or white, move **L** toward the middle.
+  (L). Near black or white, the wheel shows a ring of 12 colors. Pick one
+  to start at 58% lightness, or use **Lighten** or **Darken** in the center
+  to keep your hue and saturation. Opening the wheel leaves your color
+  unchanged.
 * **Hex** accepts three or six digits, with or without the # sign. Press Enter
   or leave the field to see the closest available color. **Match** copies a
   color from another feature or garment. Point to a swatch to see its source.

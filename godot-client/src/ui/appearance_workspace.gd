@@ -107,6 +107,7 @@ func setup(panel: VBoxContainer, scroll: ScrollContainer, portrait: FORM, colour
 				_record(_snapshot()))
 	for choice: Control in colours.choices.values():
 		choice.connect("toggled_open", _wheel.bind(choice))
+		choice.connect("changed", _color_edit)
 	_fields.resized.connect(_fit)
 	panel.get_window().focus_exited.connect(_finish_gesture)
 	panel.get_window().focus_exited.connect(_end_compare)
@@ -438,6 +439,14 @@ func _arrange(refresh_slots := true) -> void:
 	_warning.text = "High graphics shows all hair variations and fine facial details."
 	_gallery.configure(page, _body, _version, _read.call())
 	_buttons()
+
+
+# The live preview batches color updates for 120 ms. Keep distinct typed
+# and keyboard edits in history even if the next one arrives sooner.
+# Wheel and slider drags record once when the gesture ends.
+func _color_edit() -> void:
+	if _active and not _loading and not _comparing and not _dragging and not _picking_color:
+		_record(_snapshot())
 
 
 func _wheel(open: bool, choice: ColourChoice) -> void:
