@@ -14,10 +14,15 @@ If a mix fails, try again with the ingredients you kept. The guide shows how
 much Sage to replace if you lost some. Nash has more cloth. You can also ask
 him to resume the errand if you skipped it.
 
-After you help Ilyon, open **Quests** while you're still by his gate.
-Choose **Ask Ilyon** to hear about **The Missing Measure**. You can
-also choose **Train a skill**. Talking to Ilyon leaves your route to
-Nash in place.
+Once Ilyon pays you, choose **I'll ask Nash about the herb road** to
+mark the beacon. Nash will show you **Hold the Herb Road**. Defeating two
+rabbits earns 80 Attack XP and 80 Defense XP towards the reward. Take the
+meat back to Ilyon for the rest. You decide whether to take the job when
+you talk to Nash.
+
+**Goodbye** leaves your plans open. Talk to Ilyon again to pick up the
+patrol lead, or open **Quests** by his gate. **Ask Ilyon** leads to
+**The Missing Measure**. **Train a skill** lets you choose other work.
 
 By the meadow, look for **Pick Sage** above a plant. Click the plant
 or its name to start. When you have two Sage, click **Stop gathering**
@@ -78,9 +83,10 @@ counts. You can do the two casts in either order. Return to Ilka for your pay.
 
 ## Button's Run
 
-After you give Ilyon the Bandage, follow the rabbit or come back later through
-**Quests → Button's Run**. Your pay is already in your pack. You can skip every
-trail and still finish the watch.
+For an optional trail puzzle, open **Quests → Completed**, select
+**Help for the Watchpost**, then choose **Button's Run (puzzle)**. If you started
+on Lantern Reach, look under **The Last Lantern**. You can earn every
+dispatch seal and finish the watch without opening the book.
 
 Tap a lit square or use the arrow keys to hop. Pick up everything on the page,
 then reach either flag. Each square is good for one visit. Jump a low rail in
@@ -94,9 +100,10 @@ one hop. A burrow brings you out of its twin and uses both holes.
 
 Hand in the first job in each of the four lines to open more trails. Each has
 two endings. Your exit sets a plan for one wave of **The Watch Between Lights**.
-Find both exits and you can switch between them. Ilyon explains your choices
-before you light the signal. Choose **Light it with Button's help** to use them,
-or hold the post on your own. Your choices stay put during that attempt.
+Find both exits and you can switch between them. To use a saved plan,
+ask Ilyon **What route will the runner take?** at the signal. Review the
+plan and choose **Light it with Button's help**. Your choices stay put
+during that attempt. Choose **Light the signal** for the ordinary watch.
 
 Find both flags on all five pages and look for a letter from Ilyon.
 

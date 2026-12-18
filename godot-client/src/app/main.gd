@@ -14841,7 +14841,7 @@ func _receive_button_run(value: Dictionary) -> void:
 		return
 	if value.view == "open" and (AppState.combat_state.get("active", false) or _world_input_blocked() \
 			or trade_panel.visible or popup_panel.visible or purchase_confirm.visible):
-		AppState.append_local_message("Finish what you're doing first. Button's Run will wait in Quests.")
+		AppState.append_local_message("Finish what you're doing first. Button's Run will wait under Quests → Completed.")
 		return
 	if _button_run == null:
 		_button_run = ButtonRun.new()
