@@ -109,9 +109,9 @@ static func _measure(rig: Skeleton3D, parts: Array, boots: bool) -> Profile:
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			for i: int in vertices.size():
 				var v := vertices[i]
-				# Leg flaps end above the shoe. Keep the whole heel for
-				# a boot, including the underside as the foot lifts.
-				if v.z > -.078 or v.y > 1.115 or (not boots and v.y < .216):
+				# A sharp turn can raise a low cuff into the outer fold.
+				# Include the full heel as the foot rolls off the ground.
+				if v.z > -.078 or v.y > 1.115 or (not boots and v.y < .04):
 					continue
 				var cell := Vector2i(floori(v.x / CELL.x), floori(v.y / CELL.y))
 				if not cells.has(cell) or v.z < float(cells[cell][0]):
@@ -225,6 +225,9 @@ func project(rig: Skeleton3D, frame: Transform3D, pose: PackedVector3Array) -> v
 			var push := 0.0
 			for p: Vector3 in points:
 				var need := z - p.z
+				# The braided corners curve forward beyond the last chain.
+				if row == 2:
+					need += .012 * smoothstep(.215, .305, absf(p.x))
 				if need <= push or p.y < bottom - .14:
 					continue
 				need *= 1.0 - smoothstep(.10, .255, absf(p.x - x))
