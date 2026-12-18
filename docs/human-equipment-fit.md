@@ -20,6 +20,7 @@ NumPy, SciPy, OpenCV and Pillow. Keep receipts beside the staged outputs.
 | `fit_human_helms.py source stage` | Supply the `equipment/variants` directory. Both Human variants of ten helms retain their texture paths and head sockets. The Leather Helm's tapered nose guard rests over the bridge and leaves the tip clear. |
 | `fit_acolyte_pendant.py source output` | Run once per body with the corresponding `equipment/variants/human_*/arcane_ethereal_circlet_07.glb`. Only the jewel changes. |
 | `fit_human_legguards.py source donor stage` | Use `equipment/variants` and the earlier local `human2` fit's `out` directory with `luminous_male` and `luminous_female` subdirectories. The donor supplies missing face connections between existing UV corners. The runtime GLBs are self-contained with their existing material references. |
+| `fit_human_lower_gear.py source donor stage` | Supply `equipment/variants` with its adjacent texture directory. The donor is the original `Sunmane_Steppe_Legwear_Concept_Sheet__r01_c03.glb`. The tool checks the geometry and atlas digests before staging 24 boot and legwear variants and a receipt. |
 | `fit_human_torsos.py source donor stage` | Use `equipment/variants` with the two Laced Field Tunic atlases at their relative texture paths. The donor is the local `meshy-armor-individual-glb` folder containing the original Riveted Jerkin, Laced Field Tunic and Tattered Blue Shirt. The tool checks all input digests and writes 128 GLBs and a receipt to a new directory. |
 | `fit_weapon_grips.py source stage` | Use the original `equipment` folder. The tool fits 75 weapons, including the five stocks. It also fits the five trigger levers and builds two release shapes on each of the three crossbows. The offhand sockets use 32 of the 75 models. Rebuild the spear before fitting the quiver arrow. |
 | `fit_ranger_bows.py source output` | Run on each original bow in `equipment` (visuals 164, 165, 170, 183 and 188). Check the printed notch coordinates against `RangerBow3D` when changing limb geometry. |
@@ -37,6 +38,24 @@ expose the full calf, narrow a cuff or tuck the cloth behind a shin plate.
 The two fit shapes belong to the equipment state. Keep them out of the
 animation reset tracks. Knee-length legguards use a longer shirt hem and
 keep the leather belt above the hip plates.
+
+The eight plate boots have rolled openings. The rim rides with the shin,
+the heel follows the foot and the forefoot bends with the toe. The two
+linings keep their floating-point weights. Check ground contact on the
+first step as well as at full speed. For the Cavalry Leggings, only restore
+missing connections between matching texture corners on the same leg.
+The front folds of the Herald Leggings overlap. Each follows its own
+thigh and shares the buckle's movement at the top. A third, recessed
+pleat hides the back seam when the stride opens the skirt.
+
+`human_boot_fit.gd` gathers full-length pants into the opening after the
+waist fit. Measure each opening across the shaft, below any shield or
+raised trim. The heights are in centimeters in the shared rest pose. A
+zero height leaves the ankle cut alone. The outer mesh keeps its UVs,
+weights and levels of detail. Adjust the lining through its calf, foot
+and toe binds. On a swap, start with the original mesh and skin, then
+let the cape measure the finished pair. Repeat with only one slot filled,
+both slots empty and the character preview paused.
 
 The wardrobe fitter uses `fit_human_hands.py` to cut the wrist and
 fit the palm, thumb web, four fingers and nails. The `fitted_skin` surface
@@ -297,10 +316,10 @@ the actual surfaces of the mount, body and gear.
 ## Checks
 
 Run `python -m pytest godot-client/tests/test_human_equipment_fit.py` from the
-client root. This checks both binds, waist seams, calf continuity, hood and
+client root. This checks both binds, waist seams, calf continuity, rolled boot openings, heel and toe weights, hood and
 visor clearance, legguard connections, all 128 fitted tops, the wrists,
 weapon handles, all five bows and three crossbow release shapes. Run
-`test_human_wardrobe.gd`, `test_human_face_cues.gd`,
+`test_human_wardrobe.gd`, `test_human_boot_fit.gd`, `test_human_face_cues.gd`,
 `test_human_foot_contact.gd`, `test_human_equipment_motion.gd` and
 `integration/creation_class_equipment_fit.gd`
 with Godot using the client project and the scripts in `res://tests/`.

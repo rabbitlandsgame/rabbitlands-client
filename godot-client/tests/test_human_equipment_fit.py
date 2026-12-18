@@ -357,6 +357,103 @@ def test_legguard_clasps_and_backing(sex):
                 assert np.all(a["WEIGHTS_0"][strap, 0] > 0.60)
 
 
+def lower_garment(sex, key):
+    config = ITEMS[key]["variants"][f"canonical_human_{sex}"]
+    path = CLIENT / config["scene"].removeprefix("res://")
+    doc, blob = ea.read_glb(path)
+    names = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]]
+    assert len(names) == 77 and len(doc["skins"]) == 1
+    pieces = []
+    for mesh in doc["meshes"]:
+        attrs, f = surface(doc, blob, mesh["primitives"][0])
+        assert np.diff(np.sort(f, axis=1), axis=1).min() > 0
+        assert attrs["JOINTS_0"].max() < len(names)
+        np.testing.assert_allclose(attrs["WEIGHTS_0"].sum(1), 1, atol=1e-6)
+        pieces.append((attrs, f))
+    a, f = pieces[0]
+    assert len(np.unique(f)) == len(a["POSITION"])
+    a0, b, c = a["POSITION"][f].transpose(1, 0, 2)
+    assert np.linalg.norm(np.cross(b - a0, c - a0), axis=1).min() > 1e-10
+    return names, pieces, path.parent / doc["images"][0]["uri"]
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_sabatons_contact_and_rolled_opening(sex):
+    for number in range(107, 115):
+        names, pieces, _ = lower_garment(sex, f"6:{number}")
+        assert len(pieces) == 3
+        for i, (a, faces) in enumerate(pieces):
+            p, w = a["POSITION"], a["WEIGHTS_0"]
+            joints = np.asarray(names)[a["JOINTS_0"]]
+            assert not np.any(w[joints == "root"])
+            left = np.sum(w * np.char.endswith(joints, "_l"), axis=1)
+            # A shared corner on opposite sides stretches through the opening.
+            assert np.ptp(left[faces], axis=1).max() < 1e-6
+            if i:
+                continue
+            for side, select in (("l", left > 0.99), ("r", left < 0.01)):
+                rim = select & (p[:, 1] > 0.303)
+                heel = select & (p[:, 1] < 0.035) & (p[:, 2] < -0.046)
+                assert rim.sum() > 340
+                assert np.ptp(p[rim, 0]) > 0.139 and np.ptp(p[rim, 2]) > 0.175
+                assert np.allclose((w[rim] * (joints[rim] == "calf_" + side)).sum(1), 1)
+                assert -0.008 < p[heel, 1].min() < 0.001
+                assert np.allclose((w[heel] * (joints[heel] == "foot_" + side)).sum(1), 1)
+                assert np.max(w * (joints == "ball_" + side)) > 0.95
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_lower_garment_seams_and_materials(sex):
+    from PIL import Image
+    from fit_human_lower_gear import islands, sample_atlas
+
+    for key in ("4:191", "4:237", "6:225", "6:243"):
+        names, pieces, atlas = lower_garment(sex, key)
+        a, faces = pieces[0]
+        p = a["POSITION"]
+        x, y, z = p[faces].mean(1).T
+        if key == "6:243":
+            # The embossed arch must be in front of its backing, on the left shin.
+            (arch,) = [f for f in islands(p, faces) if len(f) == 128]
+            (plate,) = [f for f in islands(p, faces) if len(f) == 236]
+            assert x[arch].min() > 0.0 and z[arch].mean() - z[plate].mean() > 0.057
+            continue
+        if key == "4:237":
+            # Count physical edges across the UV seams in the leather.
+            _, weld = np.unique(p.round(5), axis=0, return_inverse=True)
+            pairs = weld.ravel()[faces][:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+            _, n = np.unique(np.sort(pairs, axis=1), axis=0, return_counts=True)
+            assert np.count_nonzero(n == 1) < 155
+            patch = ((y < 0.90) & (z < 0.077)) | ((z < -0.070) & (y < 0.974))
+            limit = 320
+        elif key == "4:191":
+            # Each pleat hangs from the pelvis and follows just one thigh.
+            flaps = [
+                np.unique(faces[f]) for f in islands(p, faces) if len(f) == 160 and z[f].mean() > 0.06
+            ]
+            assert len(flaps) == 2
+            sides = set()
+            for v in flaps:
+                bound = np.asarray(names)[a["JOINTS_0"][v]][a["WEIGHTS_0"][v] > 0]
+                assert "pelvis" in bound and len(np.unique(bound)) == 2
+                sides.update(bound)
+            assert sides == {"pelvis", "thigh_l", "thigh_r"}
+            # A recessed red fold shields the plain seam under the split.
+            (insert,) = [f for f in islands(p, faces) if len(f) == 96 and z[f].max() < -0.06]
+            v = np.unique(faces[insert])
+            assert np.ptp(p[v, 1]) > 0.21 and p[v, 0].min() < -0.05 and p[v, 0].max() > 0.05
+            bound = np.asarray(names)[a["JOINTS_0"][v]][a["WEIGHTS_0"][v] > 0]
+            assert set(bound) == sides
+            patch = (y > 0.72) & (y < 1.03) & (z < -0.095) & (abs(x) < 0.117)
+            limit = 70
+        else:
+            patch = (y > 0.058) | (z > 0.018)
+            limit = 70
+        with Image.open(atlas) as texture:
+            rgb = sample_atlas(np.asarray(texture), a["TEXCOORD_0"], faces[patch])
+        assert np.count_nonzero(rgb.max(2) < 39) < limit, key
+
+
 @pytest.mark.parametrize("sex", ["male", "female"])
 def test_torso_skins_and_seams(sex):
     body, source = ea.read_glb(NATIVE / "races" / f"luminous_{sex}.glb")

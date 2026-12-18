@@ -38,6 +38,7 @@ const BOLT_POSE := preload("res://src/actors/human_bolt_pose.gd")
 const GLB_MESH_EXTRAS := preload("res://src/actors/glb_mesh_extras.gd")
 const WARDROBE_SHIRT_FIT := preload("res://src/actors/wardrobe_shirt_fit.gd")
 const HUMAN_WARDROBE := preload("res://src/actors/fitted_human_wardrobe.gd")
+const HUMAN_BOOT_FIT := preload("res://src/actors/human_boot_fit.gd")
 const QUIVER_STRAP_FIT := preload("res://src/actors/quiver_strap_fit.gd")
 const CHARACTER_PROPORTIONS := preload("res://src/actors/character_proportions.gd")
 const PORTRAIT_GROOM := preload("res://src/actors/portrait_groom.gd")
@@ -634,6 +635,7 @@ static func clear_wardrobe_texture_cache() -> void:
 	_wardrobe_texture_keys.clear()
 	NecklineSkin.clear()
 	HUMAN_WARDROBE.clear()
+	HUMAN_BOOT_FIT.clear()
 	CHARACTER_PROPORTIONS.clear()
 	PORTRAIT_GROOM.clear()
 	STUBBLE_APPEARANCE.clear()
@@ -1857,7 +1859,7 @@ func _remove_rl_head() -> void:
 	if native_model == null:
 		return
 	# The body's refinement was fitted to the cut mesh: undo it first, then the cut.
-	CHARACTER_PROPORTIONS.restore_body_refinement(native_model)
+	_restore_body_fit(native_model)
 	RLHeadBodyCut.restore(native_model.find_child("body", true, false) as MeshInstance3D)
 	for node_value: Node in native_model.find_children("*", "MeshInstance3D", true, false):
 		if node_value.has_meta(RL_HEAD_SHOWN_META):
@@ -2208,6 +2210,25 @@ func _restore_full_hands() -> void:
 func mounted_presentation_priority() -> bool:
 	return _render_quality_local_actor or _selected or _combat_target
 
+func _restore_body_fit(model: Node3D) -> void:
+	HUMAN_BOOT_FIT.restore(_equipment_nodes.get(LEGS_PART, []))
+	CHARACTER_PROPORTIONS.restore_body_refinement(model)
+
+
+func _fit_boot_cuffs() -> void:
+	if not _uses_portrait_customization():
+		return
+	var legs: Array = _equipment_nodes.get(LEGS_PART, [])
+	var boots: Array = _equipment_nodes.get(BOOTS_PART, [])
+	if not legs.is_empty() and not boots.is_empty():
+		HUMAN_BOOT_FIT.fit(legs, int(_equipment_visuals.get(BOOTS_PART, 0)),
+			_model_config.get("bodyTemplate", "") == "luminous_male")
+	# Measure the finished pair, including a paused preview or a change
+	# of actor tier. Removing either item also releases its clearance.
+	if _cape_cloth_worn and _cape_cloth != null and _cape_cloth.has_method("set_legwear"):
+		_cape_cloth.call("set_legwear", legs, boots)
+
+
 func _apply_render_quality_to_visuals() -> void:
 	var profile_started := _configuration_profile_tick()
 	if is_instance_valid(_native_model):
@@ -2233,6 +2254,7 @@ func _apply_render_quality_to_visuals() -> void:
 		if _human_shape_needs_finish or (_human_shape_finish != HumanShapeFinish.NONE
 				and _human_shape_finish != finish):
 			if not _human_shape_needs_finish:
+				HUMAN_BOOT_FIT.restore(_equipment_nodes.get(LEGS_PART, []))
 				# A change of quality or role regrooms a body still wearing the
 				# previous quality's shadow mode, which the groom copies onto the
 				# beard shell it builds. Give the body its authored values first;
@@ -2264,7 +2286,7 @@ func _apply_render_quality_to_visuals() -> void:
 				# player) gives its derived meshes back; one never finished has
 				# nothing to restore and these are walks over its meshes only.
 				CHARACTER_PROPORTIONS.restore(_native_model)
-				CHARACTER_PROPORTIONS.restore_body_refinement(_native_model)
+				_restore_body_fit(_native_model)
 				profile_started = _configuration_profile_step("finish.unfinished_restore", profile_started)
 				# The groom fits hair and beard to the face drawn, which is the
 				# neutral one here. Grooming with the player's face choices would
@@ -2277,6 +2299,10 @@ func _apply_render_quality_to_visuals() -> void:
 				elif not _rl_switching or _beard_shell_missing():
 					PORTRAIT_GROOM.apply(_native_model, _native_skeleton, _neutral_face_appearance(), _model_config)
 					profile_started = _configuration_profile_step("finish.groom", profile_started)
+			# The waist fit ends above the knee. Apply each cuff to the
+			# shared finished garment so a boot swap never refits its waist.
+			_fit_boot_cuffs()
+			profile_started = _configuration_profile_step("finish.boot_cuffs", profile_started)
 			_human_shape_finish = finish
 			_human_shape_needs_finish = false
 		if rl:
@@ -4086,7 +4112,7 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 		HIGH_HAIR.restore(_native_model)
 		HIGH_PORTRAIT.restore(_native_model)
 		CHARACTER_PROPORTIONS.restore(_native_model)
-		CHARACTER_PROPORTIONS.restore_body_refinement(_native_model)
+		_restore_body_fit(_native_model)
 	profile_started = _configuration_profile_step("restore", profile_started)
 	_equipment_applied = true
 	var torso_before: int = int(_equipment_visuals.get(BODY_PART, 0))
@@ -4130,8 +4156,8 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 		_equipment_visuals[CAPE_PART] = cape_visual
 		_create_equipment_part(CAPE_PART, cape_visual,
 			fallback_parts.has(CAPE_PART))
-	# The hem is kept off whatever is worn on the shins, so new trousers or
-	# boots are news to the cloth, whenever they went on relative to the cape.
+	# The fabric and shin profiles depend on both lower slots even when
+	# the cape itself stays on. Its exact hem samples follow the final cut.
 	if _equipment_nodes.has(CAPE_PART) and shins_before != Vector2i(
 			int(_equipment_visuals.get(LEGS_PART, 0)),
 			int(_equipment_visuals.get(BOOTS_PART, 0))):
@@ -4598,9 +4624,6 @@ func _tell_cloth_what_is_worn() -> void:
 	_cape_cloth.call("set_fabric_line", fabric[0], fabric[1])
 	_cape_cloth.call("set_surface_samples", fabric[2])
 	_cape_cloth.call("set_shin_reach", _shin_reach(torso_scene))
-	if _uses_portrait_customization() and _cape_cloth.has_method("set_legwear"):
-		_cape_cloth.call("set_legwear", _equipment_nodes.get(LEGS_PART, []),
-			_equipment_nodes.get(BOOTS_PART, []))
 	var empty := PackedFloat32Array()
 	if torso_scene.is_empty():
 		_cape_cloth.call("set_torso_reach", empty, empty)
@@ -4809,7 +4832,7 @@ func _refresh_wardrobe_cover() -> void:
 	HIGH_HAIR.restore(native_model)
 	HIGH_PORTRAIT.restore(native_model)
 	CHARACTER_PROPORTIONS.restore(native_model)
-	CHARACTER_PROPORTIONS.restore_body_refinement(native_model)
+	_restore_body_fit(native_model)
 	var torso_visual: int = int(_equipment_visuals.get(BODY_PART, 0))
 	var covered: bool = torso_visual != 0
 	HUMAN_WARDROBE.cover_skin(native_model,
@@ -5348,6 +5371,8 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 				var part_name := str(piece.get("name", ""))
 				if part == 4 and part_name.begins_with("GeneratedLegBacking") and _uses_portrait_customization():
 					HUMAN_WARDROBE.fit_lining(rebound)
+				if part == BOOTS_PART and part_name == "GeneratedBootBackingWithLegs" and _uses_portrait_customization():
+					HUMAN_BOOT_FIT.fit_lining(rebound, visual_id)
 				# Skeleton3D registers Skin resources by identity. Garment and
 				# backing meshes with identical finalized binds can share that
 				# binding while keeping their meshes and materials independent.
