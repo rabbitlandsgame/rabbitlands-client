@@ -1796,7 +1796,8 @@ class FakeContentLeg(ci.ContentLeg):
             (logs / name).write_text("RABBITLANDS_OPTIMIZATION_STARTUP {}\n")
         return 0
 
-    def sink(self):
+    def sink(self, rows):
+        assert rows and all(row["name"] for row in rows)
         self.calls.append("sink")
         return self.pool_sink
 
@@ -1997,7 +1998,7 @@ def test_a_dry_run_builds_and_packs_but_sends_nothing_and_cannot_be_signed(repo,
         def accept(self, path, row):
             pytest.fail("a dry run uploads nothing")
     leg = content_leg(repo, ci_checkout, key, tmp_path, dry_run=True, sink=NoSink())
-    leg.sink = lambda: pytest.fail("a dry run opens no GitHub sink")
+    leg.sink = lambda rows: pytest.fail("a dry run opens no GitHub sink")
     record = leg.run()
     assert record["dry_run"] is True and record["uploaded"] is False and record["pool"]["uploaded_bytes"] == 0
     assert not [url for method, url in leg.http.calls if method == "HEAD"]
@@ -2402,16 +2403,17 @@ def test_default_seams_are_the_hosted_builds_tools(monkeypatch, tmp_path):
     import runner_release
     import setup_runner_tools
     seen = {}
-    monkeypatch.setattr(runner_release, "GitHubSink", lambda release_id: seen.setdefault("sink", release_id))
+    monkeypatch.setattr(runner_release, "GitHubSink",
+                        lambda release_id, expected: seen.setdefault("sink", (release_id, list(expected))))
     monkeypatch.setattr(package_client, "main", lambda argv, storage: seen.setdefault("main", (argv, storage)) and 0)
     monkeypatch.setattr(setup_runner_tools, "install",
                         lambda platform, root, installers=True: seen.setdefault("tools", (platform, root, installers)))
     leg = ci.ContentLeg(platform="linux", commit=fx.COMMIT, release_id=12, dry_run=False, repo=tmp_path / "repo",
                         work=tmp_path / "w", out=tmp_path / "o", cache=tmp_path / "c", http=FakeHttp())
-    leg.sink()
+    leg.sink([{"name": "part"}])
     leg.package(["--platform", "linux"], "storage")
     leg.install_tools(tmp_path / "t")
-    assert seen == {"sink": 12, "main": (["--platform", "linux"], "storage"),
+    assert seen == {"sink": (12, ["part"]), "main": (["--platform", "linux"], "storage"),
                     "tools": ("linux", tmp_path / "t", False)}  # no Inno: this leg builds no installer
     source = inspect.getsource(ci.ContentLeg)
     assert "update-signing-key" not in source and "SIGNING_SECRET in os.environ" in source

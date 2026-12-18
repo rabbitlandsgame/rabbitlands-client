@@ -41,6 +41,65 @@ def test_more_than_one_thousand_packages_verify_across_bounded_destinations(monk
     assert set(shared.verify_storage(rows, ids)) == set(rows)
 
 
+def test_content_sink_lists_existing_destinations_once_and_fetches_each_inventory(monkeypatch):
+    from runner_release import GitHubSink
+    import runner_release
+    rows, ids, cloud = fixture_cloud(monkeypatch)
+    pools = [{"tag_name": tag, "id": pool_id, "prerelease": True, "author": {"login": release.ACCOUNT},
+              "assets": []} for tag, pool_id in ids.items()]
+    listing, reads = [], []
+    draft = {"draft": True, "author": {"login": release.ACCOUNT}, "tag_name": "client-" + "a" * 40}
+    monkeypatch.setattr(runner_release, "authorize", lambda: None)
+    monkeypatch.setattr(release, "gh", lambda *args: json.dumps(draft))
+    monkeypatch.setattr(release, "github_releases", lambda: listing.append(1) or pools)
+    monkeypatch.setattr(release, "github_assets", lambda i: reads.append(i) or cloud.get(i, []))
+    monkeypatch.setattr(shared, "ensure", lambda *a, **kw: pytest.fail("all pools are already present"))
+    sink = GitHubSink(999, expected=iter(rows))
+    assert reads == [999] and not sink.storage.ids
+    assert sink.reuse(list(rows.values()))
+    assert sink.reused_bytes == sum(row["size"] for row in rows.values())
+    assert sink.shared_inventory() == {}
+    assert sink.storage.ids == ids and listing == [1] and sorted(reads[1:]) == sorted(ids.values())
+
+    # No inventory survives this upload job. A new one sees a missing part.
+    cloud[ids[shared.storage_tag(next(iter(rows)))]].clear()
+    second = GitHubSink(999, expected=iter(rows))
+    assert not second.reuse(list(rows.values()))
+    assert second.reused_bytes == 0 and listing == [1, 1]
+
+
+@pytest.mark.parametrize("issue", ["missing", "wrong-owner", "duplicate-tag", "duplicate-id", "draft"])
+def test_pool_lookup_preserves_creation_and_identity_checks(monkeypatch, issue):
+    filename = shared.name("a" * 64)
+    tag = shared.storage_tag(filename)
+    old = {"tag_name": shared.TAG, "id": 1, "prerelease": True, "author": {"login": release.ACCOUNT}}
+    current = dict(old, tag_name=tag, id=2)
+    pools = [old, current]
+    if issue == "missing":
+        pools.pop()
+    elif issue == "wrong-owner":
+        current["author"] = {"login": "other"}
+    elif issue == "duplicate-tag":
+        pools.append(dict(current, id=3))
+    elif issue == "duplicate-id":
+        current["id"] = 1
+    else:
+        current["draft"] = True
+    calls = []
+    monkeypatch.setattr(release, "github_releases", lambda: pools)
+    monkeypatch.setattr(release, "github_assets", lambda i: [])
+    monkeypatch.setattr(shared, "ensure", lambda sha, tag: calls.append((sha, tag)) or current)
+    if issue == "missing":
+        store = shared.Storage("a" * 40, expected=[filename, "notes.txt"])
+        assert not calls
+        assert store.destination(filename) == (current, {})
+        assert calls == [("a" * 40, tag)]
+    else:
+        with pytest.raises(ValueError):
+            shared.Storage("a" * 40, expected=[filename])
+        assert not calls
+
+
 def test_matching_legacy_copy_cannot_mask_a_missing_shard_download(monkeypatch):
     rows, ids, cloud = fixture_cloud(monkeypatch, 1)
     tag = shared.storage_tag(next(iter(rows)))

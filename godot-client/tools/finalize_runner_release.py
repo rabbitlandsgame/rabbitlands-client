@@ -423,13 +423,7 @@ def check_e2e(directory: Path, release_value: dict) -> dict:
 def pool_release_ids(rows: dict) -> dict:
     """{storage tag: release id} of the pools that hold `rows`, each a valid project prerelease."""
     needed = {shared.storage_tag(name) for name in rows}
-    found = {}
-    for item in release.github_releases():
-        tag = item.get("tag_name")
-        if tag in needed:
-            if tag in found:
-                raise ValueError("Two shared storage releases use one tag.")
-            found[tag] = shared.validate_release(item, tag)["id"]
+    found = {tag: pool["id"] for tag, pool in shared.existing_pools(needed).items()}
     if set(found) != needed:
         raise ValueError("Shared storage is missing a required destination.")
     return found

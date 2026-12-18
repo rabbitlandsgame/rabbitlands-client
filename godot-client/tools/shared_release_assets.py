@@ -93,6 +93,24 @@ def ensure(sha: str | None = None, *, tag: str = TAG) -> dict:
     return validate_release(existing, tag)
 
 
+def existing_pools(tags: set[str]) -> dict:
+    """Resolve the requested destinations in one fresh, paginated release listing."""
+    import build_release as release
+    found, ids = {}, set()
+    for item in release.github_releases():
+        tag = item.get("tag_name")
+        if tag not in tags:
+            continue
+        if tag in found:
+            raise ValueError("Two shared storage releases use one tag.")
+        pool_id = item.get("id")
+        if type(pool_id) is not int or pool_id <= 0 or pool_id in ids:
+            raise ValueError("Invalid shared storage release identities.")
+        ids.add(pool_id)
+        found[tag] = validate_release(item, tag)
+    return found
+
+
 def verify_storage(rows: dict, release_ids: dict) -> dict:
     """Verify each immutable download at its declared deterministic destination.
 
@@ -157,9 +175,13 @@ def r2_checksum_inventory(text: str) -> dict[str, str]:
 
 class Storage:
     """Lazily load each pool once; never scan all assets per upload."""
-    def __init__(self, sha: str):
+    def __init__(self, sha: str, *, expected=()):
         self.sha = sha
         self.pools, self.inventories = {}, {}
+        # Share tag discovery only within this sink. Always read the full
+        # asset pages at first use, including for the legacy helper pool.
+        tags = {storage_tag(filename) for filename in expected if is_name(filename)}
+        self._existing = existing_pools(tags | {TAG}) if tags else {}
 
     @property
     def ids(self):
@@ -168,7 +190,7 @@ class Storage:
     def pool(self, tag=TAG):
         import build_release as release
         if tag not in self.pools:
-            self.pools[tag] = ensure(self.sha, tag=tag)
+            self.pools[tag] = self._existing.get(tag) or ensure(self.sha, tag=tag)
             self.inventories[tag] = {a["name"]: a for a in release.github_assets(self.pools[tag]["id"])}
         return self.pools[tag], self.inventories[tag]
 

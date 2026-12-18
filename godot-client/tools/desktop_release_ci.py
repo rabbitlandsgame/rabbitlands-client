@@ -836,9 +836,9 @@ class ContentLeg:
         import package_client
         return package_client.main(argv, storage)
 
-    def sink(self):
+    def sink(self, rows):
         import runner_release
-        return runner_release.GitHubSink(self.release_id)
+        return runner_release.GitHubSink(self.release_id, expected=(row["name"] for row in rows))
 
     def previous(self, public_pem: bytes):
         return helpers.previous_release(self.http, self.platform, public_pem)
@@ -932,7 +932,7 @@ class ContentLeg:
                     (parts / row["name"]).unlink()
             return record
         if sink is None:
-            sink = self.sink()
+            sink = self.sink(rows)
         for row in rows:
             if needed is not None and row["name"] not in needed:
                 continue  # already confirmed by this sink against the previous signed inventory
@@ -1002,7 +1002,7 @@ class ContentLeg:
 
         # The cache cannot introduce a URL, replace a package, or declare a part present.
         # Missing shared bytes can be regenerated, but a conflicting pool digest is fatal.
-        sink = self.sink()
+        sink = self.sink(rows)
         old = [row for row in rows if row["name"] not in needed]
         if old and not sink.reuse(old):
             _emit("A signed part is missing from the GitHub pools. Building from source.")
@@ -1107,7 +1107,7 @@ class ContentLeg:
                 # No sink or availability claim. reuse() must derive the delta
                 # again from the live signed release and confirm the whole pool.
                 break
-            sink = self.sink()
+            sink = self.sink(pool_rows)
             if sink.reuse([row for row in pool_rows if row["name"] not in needed]):
                 _emit(f"Reused {len(reused)} verified packages from the previous release.")
                 break
@@ -1640,7 +1640,7 @@ def stage(*, commit: str, release_id: int, exec_dirs: dict, envelopes: Path, ins
                          work=work, public_pem=public_pem)
     if sink is None:
         import runner_release
-        sink = runner_release.GitHubSink(release_id)
+        sink = runner_release.GitHubSink(release_id, expected=(row["name"] for _, row in rows))
     for path, row in rows:
         sink.accept(path, row)
     return {"uploads": [row for _, row in rows], "uploaded_bytes": getattr(sink, "uploaded_bytes", None),

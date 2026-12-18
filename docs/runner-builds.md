@@ -573,7 +573,10 @@ in a dry run, `desktop_release_ci.py build-content` performs the full build.
    release for that platform. Only the current partitioned GitHub pools qualify.
    The runner always packs the core PCK and release descriptor. A Windows dry
    run still packs every file.
-6. **Upload.** Before uploading, the runner compares the signed size and SHA-256
+6. **Upload.** Each job finds the known pool tags in one paginated release
+   listing. It still fetches every page of each pool's own assets on first
+   use. Finalization and publication make their own fresh checks.
+   Before uploading, the runner compares the signed size and SHA-256
    of every skipped part with GitHub's records. A missing part triggers a full
    repack of the same qualified stage. A conflicting digest stops the job. It
    sends new parts through the digest-verified pool sink, deletes each local part
