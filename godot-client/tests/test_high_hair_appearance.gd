@@ -55,6 +55,10 @@ func inspect(hair:MeshInstance3D,label:String,original:Dictionary)->void:
 	expect(max_error<0.0001,label+" normalized weights")
 	records.append({"look":label,"before_vertices":beforev,"before_triangles":beforetri,"after_vertices":afterv,"after_triangles":aftertri,"max_weight_error":max_error})
 func run()->void:
+	# This test exercises the Classic finish and its imported hero locks.
+	# Registered hair modules have a different rig and their own actor test.
+	OS.set_environment("RL_HEADS", "classic")
+	ReplicatedActor3D.reload_rl_heads_switch()
 	output=OS.get_environment("RL_HIGH_HAIR_OUTPUT")
 	if output.is_empty():output=ProjectSettings.globalize_path("res://test-artifacts/high-hair")
 	DirAccess.make_dir_recursive_absolute(output)

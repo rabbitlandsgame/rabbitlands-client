@@ -19,7 +19,8 @@ if HERE not in sys.path:
 
 def read(path):
     """(gltf json, binary chunk) of a .glb."""
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as stream:
+        data = stream.read()
     magic, _v, _n = struct.unpack_from('<III', data, 0)
     if magic != 0x46546C67:
         raise ValueError('%s is not a glb' % path)
@@ -159,6 +160,7 @@ def trs_from_matrix(M):
 
 
 def glb_json(path):
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as stream:
+        data = stream.read()
     jl = struct.unpack_from('<I', data, 12)[0]
     return json.loads(data[20:20 + jl])

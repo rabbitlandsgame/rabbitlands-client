@@ -2,20 +2,16 @@
 
     python validate.py <asset.glb> [...]
 
-Checks: GLB container and buffer sizes; every accessor's view bounds; sparse
-accessors (sorted, in range); per primitive attribute counts, index range,
-normalised weights, joint ids < skin joints; all primitives of a mesh carry the
-same number of morph targets and extras.targetNames matches; skin: one inverse
-bind per joint and node-global x inverse-bind == identity at rest (vertices then
-coincide with body model space); hair: hair_root rest global == body Head rest
-global, spring bones exist and chain parent->child, UV v in [0, 1].
-Hair modules also get the scalp coverage check (coverage.py): at hair_detail 0
-(only core A = 1 geometry drawn), no scalp sample inside the hairline may be seen
-through the hair from any view direction at rest or under hl_volume_n /
-hl_length_n (alone and together), on every LOD; the identity extremes and random
-identity mixes are measured too and reported as warnings ('coverage' in the
-summary). --no-coverage skips it.
-Prints a JSON summary per file; exit code 1 if anything fails.
+Check buffer and view sizes, sparse index order, attribute and morph counts,
+normalized skin weights, joint indices and inverse binds. Resting hair roots
+must align with the body Head joint, spring bones must form chains, and the
+vertical texture coordinate must stay within [0, 1].
+
+Full hairstyles cover the scalp at every level of detail with the core locks
+alone, even at minimum length and volume. Identity mixes get an additional
+coverage report. Bare-sided Mohawks instead need their roots embedded in the
+scalp, with skin deliberately exposed on both sides. Use --no-coverage to
+skip surface checks. Each file gets a JSON summary. Any failure exits with 1.
 """
 import os, sys, json, struct
 import numpy as np
@@ -30,7 +26,8 @@ SIZE = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 
 def validate(path):
     errs, info = [], {}
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as stream:
+        data = stream.read()
     magic, ver, length = struct.unpack_from('<III', data, 0)
     if magic != 0x46546C67 or ver != 2 or length != len(data):
         errs.append('bad GLB header')
@@ -141,11 +138,18 @@ GATE_CASES = ('rest', 'hl_volume_n', 'hl_length_n', 'hl_volume_n+hl_length_n')
 
 def coverage_check(path, info):
     """Scalp coverage of a hair module -> (errors, summary)."""
-    import coverage
     g, _ = rlglb.read(path)
     rh = g['asset'].get('extras', {}).get('rlHair')
     if not rh:
         return [], None
+    if rh.get('style') in ('feathered_mohawk_female', 'feathered_mohawk_male'):
+        # These styles intentionally expose the sides of the head.
+        import crest_coverage
+        try:
+            return [], {'crestOnly': True, 'levels': crest_coverage.check(path)}
+        except ValueError as err:
+            return ['coverage: ' + str(err)], None
+    import coverage
     rep = coverage.check(path, rh.get('sex', 'male'))
     errs, warn = [], []
     for c in rep['cases']:

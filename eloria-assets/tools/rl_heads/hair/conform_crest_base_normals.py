@@ -8,8 +8,7 @@ from pathlib import Path
 import argparse, copy, json, hashlib
 import numpy as np
 import trimesh
-import paths, rlglb, glbwriter, headref, assemble
-from build_short_reference import BoundedHead, closest
+import rlglb
 
 
 def native_fit_digest(document, blob):
@@ -30,6 +29,9 @@ def native_fit_digest(document, blob):
 
 
 def main():
+    # Only the old cap-fitting pass needs the original authoring inputs.
+    import paths, glbwriter, headref, assemble
+    from build_short_reference import BoundedHead, closest
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',required=True)
     parser.add_argument('--output',required=True)

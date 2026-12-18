@@ -90,7 +90,9 @@ static func apply(native_root: Node3D, skeleton: Skeleton3D,
 		if hair.has_meta("rl_concept_hair"):
 			continue
 		if hair.get_parent() != null and str(hair.get_parent().name).begins_with("AppearanceHair_"):
-			if finish_s >= 0:
+			if style_slot == 9 and hair.mesh != null and hair.find_blend_shape_by_name(&"hl_length_p") >= 0:
+				_groom_crest(hair, hair_length, hair_volume, int(finish.s), hair_color)
+			elif finish_s >= 0:
 				_groom_hair_finish(hair, skeleton, frame, eye_height, finish_s, hair_color, native_root, updo, hair_length, hair_volume)
 			else:
 				_groom_hair(hair, skeleton, frame, eye_height, detail, hair_color, native_root, updo, hair_length, hair_volume)
@@ -158,6 +160,38 @@ static func _eye_height(eyes: MeshInstance3D, skeleton: Skeleton3D,
 			count += 1
 	return total / float(count) if count > 0 else 0.075
 
+## The eight classic locks have their own scalp-relative shapes. Applying
+## the whole-head sizing field a second time would lift the short roots.
+static func _groom_crest(hair: MeshInstance3D, length: int, width: int, finish: int, dye: Color) -> void:
+	var source := hair.mesh
+	hair.set_meta(SOURCE_META, source)
+	hair.material_override = null
+	var size := Vector2(length - 50, width - 50) / 50.0
+	var weights := HAIR_FINISH.weights(finish) / HAIR_FINISH.E_MAX
+	var values := {
+		&"hl_length_p": maxf(0.0, size.x), &"hl_length_n": maxf(0.0, -size.x),
+		&"hl_volume_p": maxf(0.0, size.y), &"hl_volume_n": maxf(0.0, -size.y),
+		&"hl_swept": weights.x, &"hl_tousled": weights.y,
+	}
+	for key: StringName in values:
+		var index := hair.find_blend_shape_by_name(key)
+		if index >= 0:
+			hair.set_blend_shape_value(index, values[key])
+	if finish != 50:
+		_finish_materials(hair, source, finish, dye)
+	else:
+		_classic_materials(hair, source, dye)
+
+
+static func _classic_materials(hair: MeshInstance3D, source: Mesh, color: Color) -> void:
+	for surface: int in source.get_surface_count():
+		var original := source.surface_get_material(surface) as StandardMaterial3D
+		if original != null:
+			var tinted := original.duplicate() as StandardMaterial3D
+			tinted.albedo_color = original.albedo_color * color
+			hair.set_surface_override_material(surface, tinted)
+
+
 static func _groom_hair(hair: MeshInstance3D, skeleton: Skeleton3D,
 		frame: Transform3D, eye_height: float, detail: int, color: Color, native_root: Node3D, updo: bool, hair_length: int = 50, hair_volume: int = 50) -> void:
 	if hair.mesh == null:
@@ -170,12 +204,7 @@ static func _groom_hair(hair: MeshInstance3D, skeleton: Skeleton3D,
 	hair.material_override = null
 	if detail == 0 and hair_length == 50 and hair_volume == 50:
 		hair.mesh = source
-		for surface: int in source.get_surface_count():
-			var original := source.surface_get_material(surface) as StandardMaterial3D
-			if original != null:
-				var tinted := original.duplicate() as StandardMaterial3D
-				tinted.albedo_color = original.albedo_color * color
-				hair.set_surface_override_material(surface, tinted)
+		_classic_materials(hair, source, color)
 		return
 	var to_head := frame.affine_inverse() * _to_root(skeleton, native_root).affine_inverse() * _to_root(hair, native_root)
 	var from_head := to_head.affine_inverse()
@@ -227,12 +256,7 @@ static func _groom_hair(hair: MeshInstance3D, skeleton: Skeleton3D,
 		_cache(_hair_meshes, key, groomed, HAIR_CACHE_LIMIT)
 	hair.mesh = groomed
 	if detail == 0:
-		for surface: int in source.get_surface_count():
-			var original := source.surface_get_material(surface) as StandardMaterial3D
-			if original != null:
-				var tinted := original.duplicate() as StandardMaterial3D
-				tinted.albedo_color=original.albedo_color*color
-				hair.set_surface_override_material(surface,tinted)
+		_classic_materials(hair, source, color)
 		return
 	for surface: int in source.get_surface_count():
 		var original := source.surface_get_material(surface) as StandardMaterial3D
@@ -381,6 +405,10 @@ static func _groom_hair_finish(hair: MeshInstance3D, skeleton: Skeleton3D, frame
 			groomed.surface_set_material(surface, source.surface_get_material(surface))
 		_cache(_hair_meshes, key, groomed, HAIR_CACHE_LIMIT)
 	hair.mesh = groomed
+	_finish_materials(hair, source, s, color)
+
+
+static func _finish_materials(hair: MeshInstance3D, source: Mesh, s: int, color: Color) -> void:
 	var w := HAIR_FINISH.material_weight(s)
 	for surface: int in source.get_surface_count():
 		var original := source.surface_get_material(surface) as StandardMaterial3D
