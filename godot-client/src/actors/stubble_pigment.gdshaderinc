@@ -6,6 +6,6 @@ uniform bool stubble_enabled = false;
 vec3 apply_stubble(vec3 skin, vec2 atlas_uv) {
 	if (!stubble_enabled) { return skin; }
 	float coverage = texture(stubble_mask, atlas_uv).r;
-	vec3 pigment = stubble_color.rgb * 0.72 + skin * 0.12;
+	vec3 pigment = pigment_linear(stubble_color.rgb) * 0.72 + skin * 0.12;
 	return mix(skin, pigment, coverage * 0.40);
 }

@@ -5,6 +5,8 @@ const Rig := preload("res://src/actors/rl_head/rl_head_rig.gd")
 const Library := preload("res://src/actors/rl_head/rl_head_library.gd")
 const Policy := preload("res://src/actors/rl_head/rl_head_scalp_overlay.gd")
 const Modules := preload("res://src/actors/rl_head/rl_head_hair_modules.gd")
+const FITTED := ["short_coils_male", "high_top_fade_male", "buzz_cut_male", "buzz_cut_female",
+	"feathered_mohawk_male", "feathered_mohawk_female", "legacy:mohawk"]
 const Age := preload("res://src/actors/character_age.gd")
 var checks := 0
 var failures := 0
@@ -40,9 +42,9 @@ func check_registered_styles() -> void:
 	for style: String in names:
 		check(is_zero_approx(Policy.amount(style, false, Rig.HAIRLINE_UNDER_HAIR)),
 			"Absent hairstyle never paints skin: " + style)
-		var expected := 0.0 if style == "short_coils_male" else Rig.HAIRLINE_UNDER_HAIR
+		var expected := 0.0 if style in FITTED else Rig.HAIRLINE_UNDER_HAIR
 		check(is_equal_approx(Policy.amount(style, true, Rig.HAIRLINE_UNDER_HAIR), expected),
-			"Only short coils opt out of the existing scalp underlay: " + style)
+			"Close cuts and bare-sided crests skip the painted underlay for " + style)
 
 
 func check_rig(mode: int) -> void:
@@ -57,16 +59,22 @@ func check_rig(mode: int) -> void:
 		check(is_equal_approx(result.head.hairline, Rig.HAIRLINE_UNDER_HAIR),
 			"Approved original style unchanged in mode%d: %s" % [mode, pair[0]])
 		compare_other_values(result, baseline, "approved " + str(pair[0]))
+	for style: String in FITTED:
+		var sex := "female" if style.ends_with("_female") else "male"
+		var cut := draw_values(style, style, sex, true, false, false, mode)
+		check(is_zero_approx(cut.head.hairline), "No double hairline on " + style)
+		compare_other_values(cut, baseline, style)
 	var coils := draw_values("short_coils_male", "short_coils_male", "male", true, false, false, mode)
 	check(is_zero_approx(coils.head.hairline), "Short coils remove the painted nape in mode%d" % mode)
 	compare_other_values(coils, baseline, "short coils")
-	check(coils.hair == baseline.hair, "Short coils retain hair pigment, detail and greying values")
+	check(coils.hair == baseline.hair, "Short coils retain hair pigment, detail and graying values")
 	var alias := draw_values("short_coils", "short_coils", "male", true, false, false, mode)
 	check(alias.head == coils.head and alias.hair == coils.hair,
 		"The registered semantic alias uses the same concrete scalp policy")
 	var native := draw_values("short_coils_male", "short_coils_male", "male", true, false, true, mode)
-	check(native.head == coils.head and native.hair == coils.hair and native.beard == coils.beard,
-		"Native attachment retains the same colour policy")
+	var expected: Dictionary = coils.hair.merged({"skin_color": Color(0.6, 0.45, 0.32)}, true)
+	check(native.head == coils.head and native.hair == expected and native.beard == coils.beard,
+		"Only the edge of Native hair blends into the underlying body skin")
 	check(is_zero_approx(coils.weights.hl_native_fit) and is_equal_approx(native.weights.hl_native_fit, 1.0),
 		"Native corrective still belongs only to Native attachment")
 	native.weights.erase("hl_native_fit")
@@ -75,6 +83,7 @@ func check_rig(mode: int) -> void:
 	for scenario: Array in [["none", "none", false, false, 0.0],
 		["", "short_coils_male", false, false, 0.0],
 		["legacy:parted", "legacy:parted", false, true, Rig.HAIRLINE_UNDER_HAIR],
+		["legacy:mohawk", "feathered_mohawk_male", false, true, 0.0],
 		["rowan_shag", "short_coils_male", true, false, Rig.HAIRLINE_UNDER_HAIR],
 		["short_coils_male", "rowan_shag", true, false, 0.0]]:
 		var result := draw_values(scenario[0], scenario[1], "male", scenario[2], scenario[3], false, mode)
@@ -89,7 +98,7 @@ func compare_other_values(result: Dictionary, baseline: Dictionary, label: Strin
 	head.erase("hairline")
 	original.erase("hairline")
 	check(head == original, "Other skin, brow, eye, body and age values unchanged: " + label)
-	check(result.beard == baseline.beard, "Independent beard pigment and greying unchanged: " + label)
+	check(result.beard == baseline.beard, "Independent beard pigment and graying unchanged: " + label)
 
 
 func draw_values(style: String, saved_style: String, sex: String, present: bool,
@@ -137,7 +146,7 @@ func draw_values(style: String, saved_style: String, sex: String, present: bool,
 	}
 	check(face.to_dict() == before, "Drawing never changes the saved appearance")
 	check(is_equal_approx(values.head.eye_color.a, Age.packed(0.6, 0.7)),
-		"Skin age and greying remain independent packed values")
+		"Skin age and graying remain independent packed values")
 	check(is_equal_approx(values.weights.hl_length_p, 0.4)
 		and is_equal_approx(values.weights.hl_volume_n, 0.3), "Length and volume retain their authored weights")
 	rig.free()

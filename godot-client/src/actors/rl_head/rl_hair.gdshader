@@ -2,11 +2,11 @@
 //
 // The texture (named by the material's glTF extras: hair_clump.png for
 // clumps, hair_strands.png for cards, beard.png for beards) carries neutral
-// luminance in RGB and coverage in A. The actor's hair colour is multiplied
-// in. The vertex colours say where each point is: R a random value per lock
+// luminance in RGB and coverage in A. The actor's hair color is multiplied
+// in. The vertex colors say where each point is: R a random value per lock
 // (a little brightness variation), G the position along the lock (0 root, 1
 // tip; the roots are darkened), B ambient occlusion and A the keep level for
-// hair_detail (below). Godot's own vertex-colour albedo never applies: only
+// hair_detail (below). Godot's own vertex-color albedo never applies: only
 // this shader reads COLOR. Clumps and cards are both alpha-tested in the
 // opaque pass - no sorting, and the same in Forward+ and the compatibility
 // renderer - and drawn double-sided.
@@ -21,45 +21,45 @@
 // drops the flyaways from the lowest keep level up, and 0 is smooth. Above 0.5
 // the messy extras fade in (0.55-0.95) and the strands gain up to
 // `detail_contrast` more contrast about the atlas's local mean (and the
-// per-lock variation grows), so the hair's overall tone and its colour
+// per-lock variation grows), so the hair's overall tone and its color
 // calibration hold. Beards and older assets carry A = 1 everywhere, and beards
 // keep the default.
 //
-// The look is a flat, painterly colour mass, as in the concept art: a wrapped
+// The look is a flat, painterly color mass, as in the concept art: a wrapped
 // Lambert for gentle form, the atlas's strand contrast mostly flattened away
 // (`flatness`), and only a faint, broad sheen in the hair's own hue from a
-// Kajiya-Kay pair of highlights along the strands (a primary shifted towards
-// the tip, primary_whiteness mixing in white, and a hair-coloured secondary
-// shifted towards the root). `flatness` moves each pixel's painted luminance
-// towards its lock's mean - the atlas mip whose texels average a neighbourhood
+// Kajiya-Kay pair of highlights along the strands (a primary shifted toward
+// the tip, primary_whiteness mixing in white, and a hair-colored secondary
+// shifted toward the root). `flatness` moves each pixel's painted luminance
+// toward its lock's mean - the atlas mip whose texels average a neighborhood
 // of strands (MEAN_LOD) - so the lock-scale tone stays and the fine streaks go;
 // it applies after hair_detail's contrast boost.
-// Cards (flyaways, beards) flatten towards `card_flat_level` instead: the
+// Cards (flyaways, beards) flatten toward `card_flat_level` instead: the
 // strand atlas's uncovered texels are white fill, so its mips overstate the
 // strands' own tone (up to 4x), and the fixed level, the clump atlas's covered
-// mean, gives flyaways and beards the mass's tone for the same colour.
-// `exposure` sets how bright the painted luminance makes the hair colour,
-// calibrated so front-lit hair lands near the chosen colour, as the skin is:
+// mean, gives flyaways and beards the mass's tone for the same color.
+// `exposure` sets how bright the painted luminance makes the hair color,
+// calibrated so front-lit hair lands near the chosen color, as the skin is:
 // on the RL head stage (neutral look, Forward+, the groomed hair, before and
 // after its 2026-10-28 coverage rebuild) the 75th-percentile hair pixel of Rowan, Mira and Tavi, front
-// view, is 1.08, 0.82 and 1.15 times the preset colour's luminance at the
+// view, is 1.08, 0.82 and 1.15 times the preset color's luminance at the
 // defaults (geometric mean 1.00; each preset's exposure below is calibrated
-// the same way). The response is linear in the colour, so a palette or wheel
-// table fitted against these values holds for every hue.
+// the same way). Independent of pigment, fibers retain a small highlight
+// that remains visible on the darkest palette and wheel settings.
 // Beards (`beard`, set on the rl_beard material) are drawn `beard_gain` times
 // brighter: their thin cards hang under the jaw, turned from the key light and
 // darkened at the roots, and at the flat-painterly defaults without the gain
-// Tavi's full beard in his hair's own colour lit to 0.59 of what his hair did
+// Tavi's full beard in his hair's own color lit to 0.59 of what his hair did
 // (the 75th-percentile pixel over the front, three-quarter and profile views on
-// the RL head stage; front alone 0.68 against 1.15 times the colour). At 1.7
+// the RL head stage; front alone 0.68 against 1.15 times the color). At 1.7
 // both are 1.10 times it (front 1.16 and 1.15), so a lit beard has the hair's
-// value for the same colour.
+// value for the same color.
 // The strand direction is the surface's V direction, rebuilt per pixel from
 // the UV derivatives, so the asset needs no tangents.
 //
 // Shading presets (the defaults are "flat painterly"; set the uniforms on the
 // RL hair materials for the others). "current" is the look before 2026-10-28,
-// whose diffuse fell with the square of the colour (see light()): dark hair
+// whose diffuse fell with the square of the color (see light()): dark hair
 // took almost no key light, and its highlights carried 70-90 % of its light.
 //
 //   uniform             current  slightly flatter  flat painterly  very flat
@@ -82,8 +82,8 @@
 // Measured on Rowan, front view, against "current": the highlights' share of
 // the hair's light 69 % -> 19 / 6 / 1 %, strand-scale streak contrast (RMS of
 // log luminance about its 3 px blur) -35 / -50 / -55 %, luminance spread
-// p90/p10 12.4 -> 5.1 / 4.0 / 3.6. Tavi's full beard (beard colour = hair
-// colour, beard_gain 1) went from 0.19 to 0.53 / 0.68 / 0.80 of its colour at
+// p90/p10 12.4 -> 5.1 / 4.0 / 3.6. Tavi's full beard (beard color = hair
+// color, beard_gain 1) went from 0.19 to 0.53 / 0.68 / 0.80 of its color at
 // the 75th percentile, against the hair's 1.09 -> 1.30 / 1.14 / 1.07; with the
 // beard_gain default it is 1.16 at flat painterly.
 shader_type spatial;
@@ -95,6 +95,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, alpha_to_coverage;
 render_mode blend_mix, depth_draw_opaque, cull_disabled;
 #endif
 
+#include "res://src/actors/appearance_pigment.gdshaderinc"
 #include "res://src/actors/rl_head/rl_head_instance.gdshaderinc"
 #include "res://src/actors/rl_head/rl_age.gdshaderinc"
 
@@ -103,7 +104,9 @@ uniform bool has_texture = false;
 uniform bool card = false;
 // Tight braids intentionally expose the actor's scalp between their rows.
 uniform bool scalp_channels = false;
-// Opt-in imported close fades: blue carries scalp coverage instead of AO.
+// Settle the buzz cut against the skin, including its short cards.
+uniform bool close_crop = false;
+// High fade assets carry scalp coverage in blue instead of ambient occlusion.
 // The dense top and detail cards keep the ordinary hair response.
 uniform bool shaved_scalp_blend = false;
 uniform bool soft_hairline = false;
@@ -127,15 +130,15 @@ uniform float exposure : hint_range(0.5, 4.0) = 2.5;
 uniform float secondary_strength : hint_range(0.0, 2.0) = 0.08;
 // Extra strand contrast at hair_detail 1 (none at 0.5 and below).
 uniform float detail_contrast : hint_range(0.0, 1.0) = 0.35;
-// How far each pixel's painted luminance moves towards its lock's mean: 0
+// How far each pixel's painted luminance moves toward its lock's mean: 0
 // keeps the atlas's strand contrast, 1 leaves only the lock-scale tone.
 uniform float flatness : hint_range(0.0, 1.0) = 0.65;
-// What cards (flyaways, beards) flatten towards (see above).
+// What cards (flyaways, beards) flatten toward (see above).
 uniform float card_flat_level : hint_range(0.0, 1.0) = 0.35;
 // 1 multiplies ALBEDO into the diffuse light a second time, as the hair was
 // first calibrated; only for comparison renders of that look.
 uniform float double_albedo : hint_range(0.0, 1.0) = 0.0;
-// Beards: how much brighter than the hair the same colour is drawn (see above).
+// Beards: how much brighter than the hair the same color is drawn (see above).
 uniform bool beard = false;
 uniform float beard_gain : hint_range(0.5, 3.0) = 1.7;
 
@@ -143,15 +146,34 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 // Half a step of the 8-bit keep level: a core triangle's interpolated A = 1
 // can land a hair under 1.0, and a 0.5 card must survive the default.
 const float KEEP_TOLERANCE = 0.5 / 255.0;
-// The atlas mip whose texels average a neighbourhood of strands.
+// The atlas mip whose texels average a neighborhood of strands.
 const float MEAN_LOD = 6.0;
 
 varying vec3 strand;
+varying float fiber_sheen;
 varying vec3 rest_position;
+
+// Both fitted caps use the same forehead, temple and nape landmarks.
+// Measure upward from the local edge before the rig turns the head.
+float crop_edge(vec3 p) {
+	float temple = smoothstep(-0.067, -0.020, p.z);
+	float forehead = smoothstep(0.012, 0.077, p.z);
+	return p.y - (1.618 + 0.044 * temple + 0.045 * forehead);
+}
 
 void vertex() {
 	rest_position = VERTEX;
+	if (close_crop) {
+		float taper = 1.0 - smoothstep(0.004, 0.041, crop_edge(VERTEX));
+		float depth = 0.00332 + 0.00095 * smoothstep(0.042, 0.077, VERTEX.z);
+		if (OUTPUT_IS_SRGB) {
+			depth -= 0.00175 * smoothstep(0.042, 0.075, VERTEX.z);
+		}
+		vec3 inward = vec3(0.0, 1.664, -0.011) - VERTEX;
+		VERTEX += normalize(inward * vec3(1.35, 0.84, 1.0)) * depth * taper;
+	}
 }
+
 
 void fragment() {
 	float detail = clamp(hair_detail, 0.0, 1.0);
@@ -160,6 +182,7 @@ void fragment() {
 	vec4 atlas;
 	if (has_texture) {
 		atlas = texture(strand_texture, UV);
+		atlas.rgb = pigment_linear(atlas.rgb);
 	} else {
 		// No atlas yet: streaks along the strands, and thin tips on cards.
 		float streak = 0.5 + 0.5 * sin(UV.x * 180.0 + sin(UV.y * 9.0) * 2.0);
@@ -172,22 +195,49 @@ void fragment() {
 	float shade = mix(1.0, shaved_scalp_blend ? 0.92 : COLOR.b, occlusion);
 	float painted = has_texture ? dot(atlas.rgb, LUMA) : atlas.r / 1.5;
 	if (has_texture && (boost > 0.0 || flatness > 0.0)) {
-		float mean = dot(textureLod(strand_texture, UV, MEAN_LOD).rgb, LUMA);
+		vec3 blurred = textureLod(strand_texture, UV, MEAN_LOD).rgb;
+		float mean = dot(pigment_linear(blurred), LUMA);
 		painted = max(mean + (painted - mean) * (1.0 + detail_contrast * boost), 0.0);
 		painted = mix(painted, card ? card_flat_level : mean, flatness);
 	}
+	// Keep a little reflected light along the outer fibers so dark hair
+	// reads as separate locks. The additive term stays independent of dye
+	// so adjacent swatches track the calibrated response, even near black.
+	// Beard and high fade use their own response.
+	vec3 dye = pigment_linear(hair_color.rgb);
+	vec3 pigment = rl_grey_colour(dye, UV, rl_age_amounts().y);
+	float fiber_weight = (beard || shaved_scalp_blend) ? 0.0 : 1.0;
 	float luminance = painted * exposure;
-	ALBEDO = rl_grey_colour(hair_color.rgb, UV, rl_age_amounts().y) * clamp(luminance, 0.0, 2.0) * root * lock * shade * (beard ? beard_gain : 1.0);
+	float fiber = has_texture ? dot(atlas.rgb, LUMA) : painted;
+	luminance += fiber_weight * clamp((fiber - painted) * 0.7, -0.14, 0.30);
+	ALBEDO = pigment * clamp(luminance, 0.0, 2.0) * root * lock * shade * (beard ? beard_gain : 1.0);
+	float bright_fiber = smoothstep(0.08, 0.52, fiber);
+	ALBEDO += vec3(0.00345, 0.0037, 0.0041) * 0.256 * fiber_weight * bright_fiber * root * lock * shade;
+	vec3 skin_dye = pigment_skin(skin_color.rgb);
+	float edge_alpha = 1.0;
+	if (close_crop && !card) {
+		// Only the shell has stubble. The fine strands stay dense.
+		float h = rest_position.y;
+		float forehead = smoothstep(0.012, 0.077, rest_position.z);
+		float rise = smoothstep(-0.003, mix(0.030, 0.011, forehead), crop_edge(rest_position));
+		edge_alpha = smoothstep(-0.04, 0.24, rise + (bright_fiber - 0.5) * 0.18);
+		float trim = 1.0 - smoothstep(1.632, 1.740, h);
+		float flecks = smoothstep(0.245, 0.473, fiber);
+		float crown = (0.009 + 0.133 * trim) * (0.13 + 1.36 * flecks);
+		float reveal = mix(0.78 + 0.08 * flecks, crown, rise * (0.52 + 0.48 * rise));
+		ALBEDO = mix(ALBEDO, skin_dye, min(reveal, 0.86));
+	}
 	if (shaved_scalp_blend) {
 		// Keep the short painted stubble relief while exposing the actor's own
-		// skin dye. Hair pigment and greying still affect the remaining stubble.
+		// skin dye. Hair pigment and graying still affect the remaining stubble.
 		float coverage = clamp(COLOR.b, 0.0, 1.0);
-		vec3 scalp = skin_color.rgb * mix(0.88, 1.0, clamp(painted * 2.0, 0.0, 1.0));
+		vec3 scalp = skin_dye * mix(0.88, 1.0, clamp(painted * 2.0, 0.0, 1.0));
 		ALBEDO = mix(ALBEDO, scalp, coverage * 0.96);
 	}
+	ALBEDO = pigment_albedo(ALBEDO);
 	// A dropped detail fragment fails the scissor below like uncovered atlas
 	// (alpha_scissor is above 0 on every RL hair material).
-	ALPHA = kept ? atlas.a : 0.0;
+	ALPHA = kept ? atlas.a * edge_alpha : 0.0;
 	if (scalp_channels && rest_position.y > 1.715 && rest_position.z > -0.075) {
 		float row = rest_position.x / 0.027;
 		float gap = abs(fract(row) - 0.5);
@@ -205,9 +255,10 @@ void fragment() {
 	ALPHA_ANTIALIASING_EDGE = alpha_scissor * 0.5;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(strand_texture, 0));
 #endif
+	fiber_sheen = (OUTPUT_IS_SRGB ? 0.896 : 0.32) * fiber_weight * (0.44 + 1.76 * bright_fiber) * (card ? 0.3 : 1.0);
 	ROUGHNESS = 0.6;
 	// light() replaces only the direct lights; the environment's reflection
-	// still uses SPECULAR, and its Fresnel term mirrored the grey sky as silver
+	// still uses SPECULAR, and its Fresnel term mirrored the gray sky as silver
 	// patches on clumps and beard cards seen edge-on. Hair gets its sheen from
 	// the strand highlights below instead.
 	SPECULAR = 0.0;
@@ -226,8 +277,11 @@ void light() {
 	// and the compatibility renderer alike (measured 2026-10-28: with ALBEDO
 	// pure green and no ALBEDO here, every lit pixel came back with red and
 	// blue exactly 0). Multiplying it in here as well made the diffuse fall
-	// with the square of the colour (see double_albedo).
+	// with the square of the color (see double_albedo).
 	DIFFUSE_LIGHT += diffuse * ATTENUATION * LIGHT_COLOR * mix(vec3(1.0), ALBEDO, double_albedo) / PI;
+	float grazing = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+	float rim = 0.0003 + grazing * grazing * 0.021;
+	SPECULAR_LIGHT += vec3(0.83, 0.92, 1.0) * fiber_sheen * rim * smoothstep(-0.02, 0.65, n_dot_l) * ATTENUATION * LIGHT_COLOR / PI;
 	if (anisotropic) {
 		vec3 halfway = normalize(LIGHT + VIEW);
 		vec3 first = normalize(strand + NORMAL * primary_shift);
@@ -240,6 +294,7 @@ void light() {
 		vec3 hue = ALBEDO / max(max(ALBEDO.r, ALBEDO.g), max(ALBEDO.b, 1e-4));
 		vec3 primary = mix(hue, vec3(1.0), primary_whiteness);
 		float primary_gain = primary_strength * (card ? card_primary : 1.0);
+		SPECULAR_LIGHT += vec3(0.75, 0.89, 1.0) * 0.0095 * fiber_sheen * s2 * lit * ATTENUATION * LIGHT_COLOR / PI;
 		SPECULAR_LIGHT += (primary * s1 * primary_gain + ALBEDO * s2 * secondary_strength)
 			* lit * ATTENUATION * LIGHT_COLOR / PI;
 	}

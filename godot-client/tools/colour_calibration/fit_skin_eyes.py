@@ -1,19 +1,47 @@
 """Fit skinTone knots and eyeLut from rl_head_colour_calibration --part=skin / --part=eyes runs.
 
-usage: python fit_skin_eyes.py <skin.json> <eyes.json> <out-dir>
+usage: python fit_skin_eyes.py <skin.json> <eyes.json> <out-dir> [--palette <palette.json>]
 Writes <out-dir>/rl_skin_eye_luts.json and prints a summary.
 """
-import json, sys
+import argparse
+import json
 from pathlib import Path
 import numpy as np
-from calib_lib import enc, rounded, load, sha256, res_path
+from calib_lib import enc, lin, rounded, load, sha256, res_path
 
-skin_run, eye_run, out_dir = load(sys.argv[1]), load(sys.argv[2]), Path(sys.argv[3])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('skin', type=Path)
+parser.add_argument('eyes', type=Path)
+parser.add_argument('output', type=Path)
+parser.add_argument('--palette', type=Path, help='Update the display palette and its custom color anchors together')
+args = parser.parse_args()
+skin_run, eye_run, out_dir = load(args.skin), load(args.eyes), args.output
 out_dir.mkdir(parents=True, exist_ok=True)
 UNDERTONES = [-1.0, -0.5, 0.0, 0.5, 1.0]
 NODES = 7
 result = {'skinTone': {'undertones': UNDERTONES}, 'eyeLut': {'nodes': NODES, 'spacing': 'linear'}, 'report': {}}
 summary = []
+
+# A palette run and the two custom runs can be taken in any order. Compute
+# the gains and residuals against the table we will actually ship. Keeping
+# these in one file avoids a mismatch when a shader changes its highlights.
+new_palette = load(args.palette) if args.palette else None
+if new_palette is not None:
+    if new_palette.get('part') != 'palette' or not all(
+            run.get('renderer') == 'forward_plus' for run in (skin_run, eye_run, new_palette)):
+        parser.error('Provide a palette report and two matching Forward+ measurements')
+    colors = new_palette['colours']
+    for key, count in [('skin', 10), ('hair', 20), ('eyes', 12), ('beard', 20)]:
+        expected = {'male'} if key == 'beard' else {'male', 'female'}
+        if set(colors.get(key, {})) != expected:
+            parser.error(f'Incomplete palette for {key}')
+        for sex, rows in colors[key].items():
+            array = np.asarray(rows, dtype=float)
+            error = new_palette['residuals'][f'{sex}_{key}_max']
+            if (array.shape != (count, 3) or not np.all((array >= 0) & (array <= 1))
+                    or not 0 <= error <= 0.002):
+                parser.error(f'Check the {sex} {key} palette and its measured residual')
+    result['palette'] = colors
 
 # ------------------------------------------------------------------ skin
 positions = None
@@ -30,7 +58,9 @@ for sex in ('female', 'male'):
         for t in UNDERTONES:
             r = by[(p, t)]
             if t == 0.0 and p in stops:
-                gain = np.array(stops[p]['table']) / np.maximum(np.array(stops[p]['stop']), 1e-6)
+                base = (lin(colors['skin'][sex][stops[p]['index']]) if new_palette is not None
+                        else np.array(stops[p]['table']))
+                gain = base / np.maximum(np.array(stops[p]['stop']), 1e-6)
             else:
                 gain = np.array(r['rl']) / np.maximum(np.array(r['final']), 1e-6)
             gains.append(rounded(gain, 5))
@@ -84,13 +114,21 @@ for sex in ('female', 'male'):
     residuals = []
     palette_report = []
     for row in palette:
-        p = np.array(row['pigment']); table_lin = np.array(row['table'])
+        p = np.array(row['pigment'])
+        if new_palette is not None:
+            index = row['index']
+            table_lin = lin(colors['eyes'][sex][index])
+            target, actual = new_palette['targets'][f'{sex}_eyes_{index}']
+            error = np.abs(np.array(actual) - target).max()
+        else:
+            table_lin = np.array(row['table'])
+            error = np.abs(enc(row['rl']) - enc(row['medium'])).max()
         lut = trilinear(p)
         residuals.append(rounded(table_lin - lut, 5))
         # what the affine composition predicts against what the table measured
         palette_report.append({'index': row['index'],
                                'lut_vs_table_srgb': float(np.abs(enc(lut) - enc(table_lin)).max()),
-                               'table_rl_vs_medium_srgb': float(np.abs(enc(np.array(row['rl'])) - enc(np.array(row['medium']))).max())})
+                               'table_rl_vs_medium_srgb': float(error)})
     result['eyeLut'][sex] = {'table': table, 'residuals': residuals}
     result['report'][sex + '_eyes'] = {'medium_affine_residual': res_m, 'rl_affine_residual': res_r,
                                        'medium_matrix': rounded(Mm, 5), 'rl_matrix': rounded(Mr, 5),
@@ -101,7 +139,9 @@ for sex in ('female', 'male'):
 
 result['sources'] = {f: sha256(res_path(f)) for f in [
     'res://src/actors/rl_head/rl_skin.gdshader', 'res://src/actors/rl_head/rl_eye.gdshader',
-    'res://src/actors/face_appearance.gdshader', 'res://assets/actors/native/rl_head_textures/eye.png',
+    'res://src/actors/rl_head/rl_head_instance.gdshaderinc', 'res://src/actors/rl_head/rl_age.gdshaderinc',
+    'res://src/actors/appearance_pigment.gdshaderinc', 'res://src/actors/face_appearance.gdshader',
+    'res://assets/actors/native/rl_head_textures/eye.png',
     'res://assets/actors/native/rl_head_textures/head_female_albedo.png',
     'res://assets/actors/native/rl_head_textures/head_male_albedo.png',
     'res://assets/actors/native/rl_heads/rl_head_female.glb', 'res://assets/actors/native/rl_heads/rl_head_male.glb']}

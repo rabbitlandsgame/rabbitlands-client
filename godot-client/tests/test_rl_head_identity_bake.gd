@@ -81,6 +81,8 @@ func _run() -> void:
 	await _check_expressive()
 	await _check_material_values()
 	await _check_async_and_switch()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	print("rl head identity bake: worst vertex difference %s m" % String.num_scientific(_worst))
 	print("rl head identity bake: %d checks, %d failures" % [_checks, _failures])
 	print("rl head identity bake: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
@@ -137,7 +139,8 @@ func _sources() -> Array:
 		var instance := RLHeadLibrary.instantiate_hair(style)
 		if instance == null:
 			continue
-		var sex := "female" if style.begins_with("mira") else "male"
+		var sex := str(RLHeadLibrary.asset_extras(RLHeadLibrary.hair_path(style), "rlHair").get("sex", ""))
+		_expect(sex in ["female", "male"], "%s identifies the head it fits" % style)
 		for node: Node in instance.find_children("*", "MeshInstance3D", true, false):
 			sources.append({"name": "hair %s %s" % [style, node.name], "sex": sex,
 				"mesh": (node as MeshInstance3D).mesh, "names": RLHeadLibrary.head(sex)["control_names"]})
@@ -365,11 +368,22 @@ func _check_actors() -> void:
 	for node: MeshInstance3D in one.rl_head().all_meshes():
 		live = live and not one.rl_head().is_baked(node)
 	_expect(live, "a face edited control by control stays live")
-	# Down to Medium and the actors gone: the cache empties.
+	# Medium retains a fitted hairstyle on the original head. Exactly
+	# those hair meshes may still hold an identity bake.
 	for actor: ReplicatedActor3D in [one, two, other]:
 		actor.apply_render_quality(MEDIUM, false)
 	await process_frame
-	_expect(int(BAKE.describe()["users"]) == 0, "switching down releases every bake %s" % BAKE.describe())
+	var retained := 0
+	for actor: ReplicatedActor3D in [one, two, other]:
+		_expect(actor.rl_head() == null, "switching down releases the high-detail head")
+		var hair := actor.hair_module_rig()
+		if hair != null:
+			for node: MeshInstance3D in hair.all_meshes():
+				if hair.is_baked(node):
+					_expect(RLHeadRig.HAIR_NODE_NAME in str(node.get_path()), "only hair may keep a medium bake")
+					retained += 1
+	_expect(int(BAKE.describe()["users"]) == retained,
+		"switching down retains only the %d fitted hair bakes %s" % [retained, BAKE.describe()])
 	for actor: ReplicatedActor3D in [one, two, other]:
 		actor.free()
 	await process_frame
@@ -568,8 +582,13 @@ func _check_material_values() -> void:
 				_expect(drawn != shared, "%s draws a per-face copy" % imported.resource_name)
 				if imported.resource_name == "rl_skin":
 					skin_seen = true
-					_expect(drawn.get_shader_parameter("skin_color") == rig.appearance.skin,
-						"the skin copy carries the face's skin colour")
+					# The alpha channel carries the red component of the
+					# linear body color used along the neckline.
+					var skin: Color = rig.appearance.skin
+					var body: Color = rig._body_skin_color if rig._body_skin_color.a > 0.0 else skin
+					skin.a = body.srgb_to_linear().r
+					_expect(drawn.get_shader_parameter("skin_color") == skin,
+						"the material carries the face color and the body color for the neck")
 					_expect(drawn.get_shader_parameter("albedo_texture") == shared.get_shader_parameter("albedo_texture"),
 						"the skin copy keeps the shared maps")
 		_expect(skin_seen, "the head's skin draws a per-face copy")

@@ -1,12 +1,12 @@
 extends SceneTree
-## Hair apparent-colour calibration probe (colour model spec revision 3, 4.4;
+## Hair apparent-color calibration probe (color model spec revision 3, 4.4;
 ## R10, R11 and R13 evidence): the lit mean of the hair alone, per draw path,
 ## on the RL head stage, for the dyes the fit needs (--mode=fit) or for
-## hold-out apparent colours drawn through the game's own resolver
+## hold-out apparent colors drawn through the game's own resolver
 ## (--mode=verify, after data/actors/hair_apparent.json and the RL hair and
 ## beard LUTs are written).
 ##
-## Windowed (GPU); serialise with gpu_lock.sh. The real client actor on the RL
+## Windowed (GPU); serialize with gpu_lock.sh. The real client actor on the RL
 ## head stage (prototypes/rl_heads/rl_head_stage.gd, neutral look), front view,
 ## 512 px, no MSAA:
 ##   * the hair pixels are those that are the same over a black and a white
@@ -22,19 +22,19 @@ extends SceneTree
 ##   * fit: in Low/Medium/classic High the dye is forced through the game's
 ##     own path by a measured-table test seam (AppearanceColours.set_hair_tables
 ##     with an entry that returns exactly that dye); the RL face takes its hair
-##     and beard colour directly.
+##     and beard color directly.
 ## Writes --out=<abs.json> and prints HAIR_APPARENT_CALIBRATION_DONE. The fit
 ## (tools/colour_calibration/fit_hair.py) turns a fit run into hair_apparent.json
 ## and the RL LUTs; a verify run gives the accuracy tables.
 ##
-##   Godot --path godot-client --resolution 512x512 --script res://tests/integration/hair_apparent_calibration.gd -- --out=<abs.json> [--mode=fit|verify] [--sex=female|male] [--groups=low,medium,p2,rl,high]
-##     [--styles=1,3] [--beards=2,5] (quick subsets) [--rl-switch=all] [--exposure=0.5]
+##   Godot --path godot-client --resolution 512x512 --script res://tests/integration/hair_apparent_calibration.gd -- --out=<abs.json> [--mode=fit|verify] [--sex=female|male] [--groups=low,medium,p2,rl,modules,high]
+##     [--modules=23] [--styles=1,3] [--beards=2,5] (quick subsets) [--rl-switch=all] [--exposure=0.5]
 ## Groups: low, medium (P1, P3, B1), p2 (two shapes), shape (P2 on the
 ## length x volume grid; verify: P2, and P3 at s 12/88, on two shapes),
 ## positions / positionshigh (P3 / P4 at the custom positions between the
 ## saved finishes), shapefinish / shapefinishhigh (the coarse length x volume
 ## grid at finish positions 0, 25, 75, 100), rl (P5,
-## B3), rlshape (P5 at the module's authored level with length and volume off
+## B3), modules (all additional P5 styles), rlshape (P5 at the module's authored level with length and volume off
 ## its preset, report only), high (P4, B2), shapehigh (P4 on the grid; verify:
 ## P4 at s 0/50/100 on two shapes).
 
@@ -63,18 +63,18 @@ const HIGH_POSITIONS: Array[int] = [0, 25, 50, 75, 100]
 const SHAPES: Array = [[20, 80], [85, 30]]
 ## The length x volume grid of the shape correction (groups shape, shapehigh).
 const SHAPE_GRID: Array[int] = [0, 25, 50, 75, 100]
-## Fit dyes (linear): black, greys up to D_MAX, primaries, and colours that
+## Fit dyes (linear): black, grays up to D_MAX, primaries, and colors that
 ## exercise the pigment model's warm term and the RL sheen's hue term.
 const FIT_DYES: Array = [[0, 0, 0], [0.25, 0.25, 0.25], [0.5, 0.5, 0.5], [1, 1, 1], [1.6, 1.6, 1.6],
 	[1, 0, 0], [0, 1, 0], [0, 0, 1], [1.0, 0.4, 0.1], [0.6, 0.3, 0.12], [0.25, 0.12, 0.04],
 	[0.05, 0.03, 0.02], [0.15, 0.3, 0.8], [1.6, 1.2, 0.5]]
-## The RL dyes stay in 0..1 (an instance uniform colour).
+## The RL dyes stay in 0..1 (an instance uniform color).
 const RL_DYES: Array = [[0, 0, 0], [0.25, 0.25, 0.25], [0.5, 0.5, 0.5], [0.8, 0.8, 0.8], [1, 1, 1],
 	[1, 0, 0], [0, 1, 0], [0, 0, 1], [1.0, 0.4, 0.1], [0.6, 0.3, 0.12], [0.25, 0.12, 0.04],
 	[0.05, 0.03, 0.02], [0.15, 0.3, 0.8], [1.0, 0.75, 0.3]]
 ## The custom wire the fit's forced dyes ride on (any custom triple works).
 const FIT_WIRE := Vector3i(30, 40, 30)
-## Verify: 27 hold-out apparent colours (OKHSL hue x saturation x lightness)
+## Verify: 27 hold-out apparent colors (OKHSL hue x saturation x lightness)
 ## and the three presets' concept hair (spec 5).
 const VERIFY_HUES: Array[float] = [0.07, 0.38, 0.70]
 const VERIFY_SATS: Array[float] = [0.30, 0.60, 0.90]
@@ -84,7 +84,8 @@ const PRESET_WIRES: Array = [[35, 45, 19], [25, 86, 39], [38, 40, 24]]
 var _out := ""
 var _mode := "fit"
 var _sexes: Array = ["female", "male"]
-var _groups: Array = ["low", "medium", "p2", "rl", "high"]
+var _groups: Array = ["low", "medium", "p2", "rl", "modules", "high"]
+var _module_ids: Array[int] = []
 var STYLES: Array[int] = ALL_STYLES.duplicate()
 var BEARDS: Array[int] = ALL_BEARDS.duplicate()
 var _stage: Node3D
@@ -118,6 +119,9 @@ func _init() -> void:
 			_rl_switch = argument.trim_prefix("--rl-switch=")
 		elif argument.begins_with("--exposure="):
 			_exposure = float(argument.trim_prefix("--exposure="))
+		elif argument.begins_with("--modules="):
+			for id: String in argument.trim_prefix("--modules=").split(",", false):
+				_module_ids.append(int(id))
 		elif argument.begins_with("--styles="):
 			STYLES.assign(Array(argument.trim_prefix("--styles=").split(",")).map(func(v: String) -> int: return int(v)))
 		elif argument.begins_with("--beards="):
@@ -156,6 +160,16 @@ func _run() -> void:
 		var file := FileAccess.open(_out, FileAccess.WRITE)
 		file.store_string(JSON.stringify(_report, "\t"))
 		file.close()
+	_stage.queue_free()
+	await process_frame
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	await process_frame
 	print("HAIR_APPARENT_CALIBRATION_DONE %d instances in %.0f s" % [(_report.instances as Array).size(), _report.seconds])
 	quit(0)
 
@@ -178,8 +192,11 @@ func _set_rl_switch(classic: bool) -> void:
 
 
 func _calibrate(sex: String) -> void:
-	_set_rl_switch(false)
-	var low_medium := _groups.has("low") or _groups.has("medium") or _groups.has("p2") or _groups.has("shape") 		or _groups.has("positions") or _groups.has("shapefinish")
+	# Native heads now use the registered modules too. Bind Classic explicitly
+	# to measure the fallback meshes before switching to the modern rig.
+	_set_rl_switch(true)
+	var low_medium := _groups.has("low") or _groups.has("medium") or _groups.has("p2") or _groups.has("shape") \
+		or _groups.has("positions") or _groups.has("shapefinish")
 	if low_medium:
 		var medium := Stage.spawn(_stage, sex, {}, {}, ActorRenderQuality.Quality.MEDIUM, 9801)
 		var low := Stage.spawn(_stage, sex, {}, {}, ActorRenderQuality.Quality.LOW, 9802) if _groups.has("low") else null
@@ -223,7 +240,8 @@ func _calibrate(sex: String) -> void:
 			low.queue_free()
 		medium.queue_free()
 		await process_frame
-	if _groups.has("rl") or _groups.has("rlshape"):
+	_set_rl_switch(false)
+	if _groups.has("rl") or _groups.has("rlshape") or _groups.has("modules"):
 		var high := Stage.spawn(_stage, sex, {}, {}, ActorRenderQuality.Quality.HIGH, 9803)
 		high.hold_portrait_pose(self)
 		for frame: int in 4:
@@ -236,9 +254,15 @@ func _calibrate(sex: String) -> void:
 			if sex == "male" and _groups.has("rl"):
 				for beard: int in BEARDS:
 					await _rl_beard(high, sex, beard)
-			# P4 under the RL head (a legacy style), to show it is the classic path.
-			for style: int in [2, 5]:
-				await _legacy(high, sex, "P4", "high-rl", style, 50, 50, 50)
+			if _groups.has("modules"):
+				var choices := RLHeadHairModules.choices(sex)
+				for id: int in choices:
+					if not _module_ids.is_empty() and not _module_ids.has(id):
+						continue
+					if str(choices[id].name) == MODULE[sex] and _groups.has("rl"):
+						continue
+					for s: int in HIGH_POSITIONS:
+						await _rl_hair(high, sex, s, -1, -1, id)
 		if high.rl_head() != null and _groups.has("rlshape") and _mode == "fit":
 			for shape: Array in [[0, 0], [20, 80], [85, 30], [100, 100]]:
 				await _rl_hair(high, sex, 75 if sex == "male" else 25, int(shape[0]), int(shape[1]))
@@ -278,7 +302,7 @@ func _calibrate(sex: String) -> void:
 
 # ------------------------------------------------------------ instances
 
-## The coarse grid less its centre (shape factors at the other finishes).
+## The coarse grid less its center (shape factors at the other finishes).
 func _coarse_shapes() -> Array:
 	var result: Array = []
 	for length: int in SHAPE_GRID_COARSE:
@@ -288,7 +312,7 @@ func _coarse_shapes() -> Array:
 	return result
 
 
-## The shapes a shape group measures: the grid less its centre (fit), or the
+## The shapes a shape group measures: the grid less its center (fit), or the
 ## two spot-check shapes (verify).
 func _shapes() -> Array:
 	if _mode != "fit":
@@ -323,7 +347,7 @@ func _beard(actor: ReplicatedActor3D, sex: String, path: String, quality: String
 
 
 ## One Low/Medium/classic High path: its mask, then each fit dye (forced
-## through the game's path) or each hold-out colour (through the resolver).
+## through the game's path) or each hold-out color (through the resolver).
 func _measure_appearance(actor: ReplicatedActor3D, sex: String, key: String, path: String, quality: String,
 		style: int, s: int, look: Dictionary, keep: Callable, extra: Dictionary, beard: bool = false) -> void:
 	var record := {"key": key, "path": path, "quality": quality, "sex": sex, "style": style, "s": s, "samples": []}
@@ -369,7 +393,7 @@ func _measure_appearance(actor: ReplicatedActor3D, sex: String, key: String, pat
 
 ## Draws `look` with the dye forced to `dye` on every Low/Medium/classic High
 ## hair and beard path of this sex: a measured linear entry whose inverse is
-## exactly that dye for the fit wire's apparent colour.
+## exactly that dye for the fit wire's apparent color.
 func _apply_forced(actor: ReplicatedActor3D, sex: String, look: Dictionary, hair_style: int, dye: Vector3) -> void:
 	var apparent := Colours.to_linear(Colours.triple_colour(FIT_WIRE))
 	var skin_gain: Vector3 = Colours.SKIN_GAIN[sex]
@@ -389,16 +413,25 @@ func _apply_forced(actor: ReplicatedActor3D, sex: String, look: Dictionary, hair
 	Stage.pose(actor, "Rest", 0.0)
 
 
-func _rl_hair(actor: ReplicatedActor3D, sex: String, s: int, length: int = -1, volume: int = -1) -> void:
-	var module: String = MODULE[sex]
+func _rl_hair(actor: ReplicatedActor3D, sex: String, s: int, length: int = -1,
+		volume: int = -1, id: int = 0) -> void:
+	if id == 0:
+		id = RLHeadHairModules.find(MODULE[sex], sex)
+	var resolved := RLHeadHairModules.resolve(id, sex)
+	var module := str(resolved.name)
+	var slot := int(MODULE_SLOT[sex]) if module == MODULE[sex] else int(resolved.fallback_style)
 	var level := Map.detail_level(float(s), module)
 	var key := "%s/P5/%s/%d" % [sex, module, level]
-	var look := {"hair": AppearanceVariants.pack_hair(MODULE_SLOT[sex], 2), "facial_hair": 0}
+	var look := {"hair": AppearanceVariants.pack_hair(slot, 2), "facial_hair": 0, "hair_module": id}
+	if Map.hair(look, sex) != module:
+		push_error("Hair module did not resolve to " + module)
+		quit(1)
+		return
 	if length >= 0:
 		look.merge({"hair_length": length, "hair_volume": volume}, true)
 	look.merge(_finish_look(s), true)
 	var keep := func(mesh: MeshInstance3D) -> bool: return _is_rl_hair(mesh, actor)
-	await _measure_rl(actor, sex, key, "P5", s, level, look, keep, false, 0,
+	await _measure_rl(actor, sex, key, "P5", s, level, look, keep, false, slot,
 		{"length": length, "volume": volume} if length >= 0 else {})
 
 
@@ -410,12 +443,12 @@ func _rl_beard(actor: ReplicatedActor3D, sex: String, beard: int) -> void:
 	await _measure_rl(actor, sex, key, "B3", 50, 50, look, keep, true, beard)
 
 
-## One RL path: the RL face from the look; fit sets its hair or beard colour
-## directly, verify draws hold-out colours through the actor and the map.
+## One RL path: the RL face from the look; fit sets its hair or beard color
+## directly, verify draws hold-out colors through the actor and the map.
 func _measure_rl(actor: ReplicatedActor3D, sex: String, key: String, path: String, s: int, level: int,
-		look: Dictionary, keep: Callable, beard: bool, beard_style: int = 0, extra: Dictionary = {}) -> void:
+		look: Dictionary, keep: Callable, beard: bool, style: int, extra: Dictionary = {}) -> void:
 	var record := {"key": key, "path": path, "quality": "high-rl", "sex": sex, "s": s, "level": level,
-		"style": beard_style if beard else MODULE_SLOT[sex], "samples": []}
+		"style": style, "samples": []}
 	record.merge(extra, true)
 	var started := Time.get_ticks_msec()
 	var rig := actor.rl_head()
@@ -424,12 +457,12 @@ func _measure_rl(actor: ReplicatedActor3D, sex: String, key: String, path: Strin
 		Stage.pose(actor, "Rest", 0.0)
 		var face := RLHeadPortraitMap.face(look, sex)
 		var set_dye := func(dye: Vector3) -> void:
-			var colour := Colours.to_srgb(dye)
+			var color := Colours.to_srgb(dye)
 			if beard:
-				face.beard_color = colour
+				face.beard_color = color
 				face.beard_color_set = true
 			else:
-				face.hair_color = colour
+				face.hair_color = color
 			rig.apply_appearance(face)
 		set_dye.call(Vector3(0.5, 0.5, 0.5))
 		var mask := await _mask(actor, keep)
@@ -446,7 +479,7 @@ func _measure_rl(actor: ReplicatedActor3D, sex: String, key: String, path: Strin
 			var apparent := Colours.triple_colour(wire)
 			var index := Colours.nearest_hair_index(apparent, sex)
 			var custom := look.merged({"hair": AppearanceVariants.pack_hair(
-				0 if beard else MODULE_SLOT[sex], index), "hair_hue": wire.x, "hair_sat": wire.y, "hair_light": wire.z}, true)
+				0 if beard else style, index), "hair_hue": wire.x, "hair_sat": wire.y, "hair_light": wire.z}, true)
 			actor.apply_appearance_variants(custom)
 			Stage.pose(actor, "Rest", 0.0)
 			if mask.is_empty():

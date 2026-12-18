@@ -57,12 +57,11 @@ def rl_entry(sex, path, name, level):
     return ma, pa
 
 
-MODULE = {'male': 'rowan_shag', 'female': 'mira_bun'}
 REFERENCE_STYLE = {'male': 1, 'female': 3}
 
 
 def reference_reach(sex, A):
-    """The uniform scale R applies to apparent colour A (beards draw A times it)."""
+    """The uniform scale R applies to apparent color A (beards draw A times it)."""
     model, params = table(sex, 'P1', REFERENCE_STYLE[sex], 50)
     dye = SKIN_GAIN[sex] * A / params['gain']
     peak = float(dye.max())
@@ -75,8 +74,9 @@ for run in runs:
     for inst in run['instances']:
         sex, path = inst['sex'], inst['path']
         g = SKIN_GAIN[sex]
-        if path in ('P5', 'B3'):
-            name = MODULE[sex] if path == 'P5' else inst['key'].split('/')[2]
+        # A fallback style can have several distinct meshes, with different
+        # exposure and finish levels. Resolve the one that was rendered.
+        name = inst['key'].split('/')[2] if path in ('P5', 'B3') else None
         # A reshaped hairstyle (length or volume off 50) has its own black: the
         # intercept of its response, fitted to this instance's own samples.
         shape_floor = None
@@ -100,7 +100,7 @@ for run in runs:
                 floor = params['floor'] if shape_floor is None else shape_floor
                 reach = float(sample['reach'])
             if path in ('B1', 'B2', 'B3'):
-                # Beards show the colour the hair shows: A scaled by R's reach
+                # Beards show the color the hair shows: A scaled by R's reach
                 # (inside every beard path's own, larger reach).
                 reach = reference_reach(sex, A)
             target = A * reach
@@ -111,6 +111,7 @@ for run in runs:
             light = float(oklab(target)[0, 0])
             limit = TARGET[path] if not (path in ('P5', 'B3') and light < 0.15) else DARK_TARGET
             rows.append({'renderer': renderer, 'sex': sex, 'path': path, 'quality': inst['quality'], 'style': inst['style'],
+                         'module': name,
                          's': inst['s'], 'length': inst.get('length', 50), 'volume': inst.get('volume', 50),
                          'wire': sample['wire'], 'reach': float(reach), 'in_reach': bool(reach >= 0.999 and gamut),
                          'in_gamut': gamut, 'error': error,
@@ -154,9 +155,9 @@ for renderer in sorted(set(r['renderer'] for r in rows)):
             spread.append({'renderer': renderer, 'sex': sex, 'wire': list(wire), 'paths': len(sel), 'spread': styles})
 if spread:
     worst = max(spread, key=lambda r: r['spread'])
-    summary.append('R11 cross-style/quality spread (in reach, Medium P1/P3, High P4, RL P5): %d colours, max %.4f (limit 0.02), '
+    summary.append('R11 cross-style/quality spread (in reach, Medium P1/P3, High P4, RL P5): %d colors, max %.4f (limit 0.02), '
                    'worst %s' % (len(spread), worst['spread'], json.dumps(worst)))
-# R16: the RL module's mean tone across its finish positions (one colour, every
+# R16: the RL module's mean tone across its finish positions (one color, every
 # level drawn through the game's own path) stays within 0.01 of each other.
 r16 = []
 for renderer in sorted(set(r['renderer'] for r in rows)):
@@ -164,15 +165,17 @@ for renderer in sorted(set(r['renderer'] for r in rows)):
         by_wire = {}
         for r in rows:
             if r['renderer'] == renderer and r['sex'] == sex and r['path'] == 'P5' and r['in_reach']:
-                by_wire.setdefault(tuple(r['wire']), []).append(r)
-        for wire, sel in by_wire.items():
+                key = (r['module'], r['length'], r['volume'], tuple(r['wire']))
+                by_wire.setdefault(key, []).append(r)
+        for (name, length, volume, wire), sel in by_wire.items():
             if len(sel) > 1:
                 shown = np.array([r['shown'] for r in sel])
                 r16.append({'renderer': renderer, 'sex': sex, 'wire': list(wire), 'levels': len(sel),
+                            'module': name, 'length': length, 'volume': volume,
                             'spread': float((shown.max(axis=0) - shown.min(axis=0)).max())})
 if r16:
     worst = max(r16, key=lambda r: r['spread'])
-    summary.append('R16 RL module tone across finish levels (in reach): %d colours, max %.4f (limit 0.01), worst %s' % (
+    summary.append('R16 RL module tone across finish levels (in reach): %d color and style combinations, max %.4f (limit 0.01), worst %s' % (
         len(r16), worst['spread'], json.dumps(worst)))
 # Low against Medium (same style and s), for the report.
 low = []
@@ -183,7 +186,7 @@ for r in rows:
         if m:
             low.append(float(np.abs(np.array(r['shown']) - np.array(m['shown'])).max()))
 if low:
-    summary.append('Low vs Medium (same apparent colour, P1/B1): max %.4f, median %.4f (Low actors cast no shadows)' % (
+    summary.append('Low vs Medium (same apparent color, P1/B1): max %.4f, median %.4f (Low actors cast no shadows)' % (
         max(low), float(np.median(low))))
 
 # ---------------------------------------------------------------- R11 palette snap
@@ -193,21 +196,21 @@ src = (CLIENT / 'src/actors/appearance_variants.gd').read_text(encoding='utf-8')
 import re
 block = src[src.index('static func hair_color('):]
 block = block[block.index('= ['):block.index('return colors')]
-colours = [tuple(float(x) for x in m) for m in re.findall(r'Color\(([\d.]+),\s*([\d.]+),\s*([\d.]+)\)', block)]
+colors = [tuple(float(x) for x in m) for m in re.findall(r'Color\(([\d.]+),\s*([\d.]+),\s*([\d.]+)\)', block)]
 for sex in ('female', 'male'):
     g = SKIN_GAIN[sex]
     for key, raw in tables['paths'].items():
         if not key.startswith(sex + '/') or raw.get('shares') or key.split('/')[1] not in ('P1', 'P3', 'P4'):
             continue
         model, params = entry_params(raw)
-        for i, c in enumerate(colours):
+        for i, c in enumerate(colors):
             d = lin(np.array(c))
             A_ref = frozen_gain[sex] * d / g
             shown = (predict(model, params, d[None, :])[0] - params['floor']) / g
             snap.append({'key': key, 'index': i, 'difference': float(np.abs(enc(shown) - enc(A_ref)).max())})
 if snap:
     worst = max(snap, key=lambda r: r['difference'])
-    summary.append('R11 palette pick vs custom value on every path (palette colours, %d cases): max %.4f, median %.4f; worst %s' % (
+    summary.append('R11 palette pick vs custom value on every path (palette colors, %d cases): max %.4f, median %.4f; worst %s' % (
         len(snap), worst['difference'], float(np.median([r['difference'] for r in snap])), json.dumps(worst)))
 
 # ---------------------------------------------------------------- R13 glow
@@ -232,7 +235,7 @@ for sex in ('female', 'male'):
             model, params = entry_params(raw)
             top = predict(model, params, np.array([[1.0] * 3]))[0]
             glow.append({'key': f'{sex}/P5/{module}/{level}', 'ratio': float((top / skin240).max())})
-    # Beards draw the colour the hair shows (reach-scaled on R): the brightest
+    # Beards draw the color the hair shows (reach-scaled on R): the brightest
     # beard target is R's grey ceiling, drawn on each beard path.
     rm, rp = table(sex, 'P1', {'male': 1, 'female': 3}[sex], 50)
     ceiling = (predict(rm, rp, np.array([[D_MAX] * 3]))[0] - rp['floor']) / g
@@ -246,7 +249,7 @@ summary.append('R13 glow: brightest hair mean at the dye limit / skin swatch 240
     worst['ratio'], worst['key'], len(over)))
 
 out_dir.mkdir(parents=True, exist_ok=True)
-(out_dir / 'verify_hair.json').write_text(json.dumps({'table': table_rows, 'spread': spread, 'snap': snap, 'glow': glow,
+(out_dir / 'verify_hair.json').write_text(json.dumps({'table': table_rows, 'spread': spread, 'finish': r16, 'snap': snap, 'glow': glow,
                                                        'rows': rows}, indent=1), encoding='utf-8')
 (out_dir / 'verify_hair.txt').write_text('\n'.join(summary) + '\n', encoding='utf-8')
 print('\n'.join(summary))

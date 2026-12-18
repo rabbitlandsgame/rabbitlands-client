@@ -134,6 +134,30 @@ func check_calibration_data() -> void:
 		expect((knots[sex] as Array).size() == (knots.positions as Array).size() * (knots.undertones as Array).size(),
 			"%s: a skin knot per position and undertone" % sex)
 		expect(((Map.calibration("eyeLut")[sex] as Dictionary).table as Array).size() == 343, "%s: a 7^3 eye LUT" % sex)
+	for sex: String in ["female", "male"]:
+		var modules: Dictionary = Map.calibration("hairLut")[sex]
+		var choices := RLHeadHairModules.choices(sex)
+		var reference := "rowan_shag" if sex == "male" else "mira_bun"
+		for id: int in choices:
+			var style := str(choices[id].name)
+			expect(modules.has(style), "%s has its own measured hair response" % style)
+			if not modules.has(style):
+				continue
+			var data: Dictionary = modules[style]
+			var levels: Dictionary = data.levels
+			expect(levels.size() >= 5 and levels.has("0") and levels.has("100"),
+				"%s measurements cover the full finish slider" % style)
+			for path: String in data.sources:
+				expect(sources.has(path), "%s records the measured source %s" % [style, path])
+			for key: String in levels:
+				var expected := Colours.table_entry(levels[key])
+				var actual := Map.hair_lut("hair", sex, style, int(key))
+				expect(actual.get("gain") == expected.gain, "%s uses its own gain at %s" % [style, key])
+			for level: int in [1, 29, 67, 99]:
+				expect(not Map.hair_lut("hair", sex, style, level).is_empty(),
+					"%s resolves between measured finishes at %d" % [style, level])
+		expect(Map.hair_lut("hair", sex, "legacy:long", 50) == Map.hair_lut("hair", sex, reference, 50),
+			"Legacy %s brows keep the palette reference" % sex)
 	for level: int in [0, 17, 33, 50, 100]:
 		expect(not Map.hair_lut("hair", "male", "rowan_shag", level).is_empty(), "rowan_shag hair LUT at level %d" % level)
 	for level: int in [0, 50, 67, 83, 100]:
@@ -198,15 +222,38 @@ func check_details() -> void:
 			and (stop.lip_tint as Color).is_equal_approx(palette.lip_tint), "%s: the undertone leaves freckles, liner and lip tint" % sex)
 
 func check_finish() -> void:
-	for pair: Array in [["male", "rowan_shag", AppearanceVariants.pack_hair(1, 2)], ["female", "mira_bun", AppearanceVariants.pack_hair(3, 4)]]:
-		for wire: int in [0, 1, 11, 26, 37, 51, 64, 76, 90, 101]:
-			for detail: int in 3:
-				var look := {"hair": pair[2], "hair_detail": detail, "hair_finish": wire}
-				var finish := Finish.resolve(look)
-				var level := Map.face(look, pair[0]).hair_detail
-				expect(level == Map.detail_level(float(finish.s), pair[1]),
-					"%s finish %d / %d -> level %d" % [pair[1], wire, detail, level])
-		expect(Map.face({"hair": pair[2], "hair_detail": 1, "hair_finish": 101}, pair[0]).hair_detail == 100,
-			"%s: the messiest slider position is level 100" % pair[1])
-		expect(Map.face({"hair": pair[2], "hair_detail": 2, "hair_finish": 1}, pair[0]).hair_detail == 0,
-			"%s: the sleekest slider position is level 0" % pair[1])
+	# Auto still follows the saved style byte. A named cut has its own
+	# finish range even when it shares a family with another cut.
+	for sex: String in ["male", "female"]:
+		var choices := RLHeadHairModules.choices(sex)
+		for style: int in range(1, 10):
+			var auto := {"hair": AppearanceVariants.pack_hair(style, 2)}
+			var replacement := RLHeadHairModules.replacement_id(style, sex)
+			var module := str(choices[replacement].name)
+			expect(Map.hair(auto, sex) == module, "%s style %d resolves to %s" % [sex, style, module])
+			_check_levels(auto, sex, module)
+		for id: int in choices:
+			var module := str(choices[id].name)
+			var look := {"hair": AppearanceVariants.pack_hair(int(choices[id].fallback_style), 2),
+				"hair_module": id}
+			expect(Map.hair(look, sex) == module, "%s module %d resolves to %s" % [sex, id, module])
+			_check_levels(look, sex, module)
+
+
+func _check_levels(look: Dictionary, sex: String, module: String) -> void:
+	for wire: int in [0, 1, 11, 26, 37, 51, 64, 76, 90, 101]:
+		for detail: int in 3:
+			var edited := look.merged({"hair_detail": detail, "hair_finish": wire}, true)
+			var finish := Finish.resolve(edited)
+			var level := Map.face(edited, sex).hair_detail
+			expect(level == Map.detail_level(float(finish.s), module),
+				"%s finish %d / %d -> level %d" % [module, wire, detail, level])
+			# Older clients can overwrite the finish enum without updating
+			# the slider. A conflicting enum takes precedence.
+			if wire > 0 and Finish.nearest_enum(wire - 1) != detail:
+				expect(level == Map.detail_level(float(Finish.enum_slider(detail)), module),
+					"%s keeps the finish selected by a legacy client" % module)
+			elif wire == 101:
+				expect(level == 100, "%s reaches level 100 at the top of the slider" % module)
+			elif wire == 1:
+				expect(level == 0, "%s reaches level 0 at the bottom of the slider" % module)

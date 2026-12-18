@@ -602,7 +602,7 @@ static func custom_table_color(category: String, resolved: Dictionary, sex: Stri
 
 
 ## The calibrated RL response for `category` "hair" (the sex's module `name`,
-## or its first module for a legacy-style head, at `level`, linear between the
+## or the palette reference for legacy styles, at `level`, linear between the
 ## measured levels) or "beard" (`name`, else the full beard); {} if none.
 static func hair_lut(category: String, sex: String, name: String, level: int) -> Dictionary:
 	if category == "beard":
@@ -614,24 +614,27 @@ static func hair_lut(category: String, sex: String, name: String, level: int) ->
 	var modules: Variant = calibration("hairLut").get(sex)
 	if modules is not Dictionary or (modules as Dictionary).is_empty():
 		return {}
-	var module: Variant = (modules as Dictionary).get(name, (modules as Dictionary).values()[0])
+	# Legacy brow colors use the same reference as the palette measurements,
+	# regardless of how an export orders the keys in the hair table.
+	var reference := "rowan_shag" if sex == "male" else "mira_bun"
+	var module: Variant = (modules as Dictionary).get(name, (modules as Dictionary).get(reference))
 	if module is not Dictionary:
 		return {}
 	var levels: Dictionary = (module as Dictionary).get("levels", {}) as Dictionary
-	var known: Array[int] = []
-	for key: Variant in levels:
-		known.append(int(key))
-	if known.is_empty():
+	if levels.is_empty():
 		return {}
-	known.sort()
-	var low := known[0]
-	var high := known[-1]
-	for value: int in known:
+	var low := -1
+	var high := 101
+	for key: Variant in levels:
+		var value := int(key)
 		if value <= level:
-			low = value
-		if value >= level and high >= value:
-			high = value
-	high = maxi(high, low)
+			low = maxi(low, value)
+		if value >= level:
+			high = mini(high, value)
+	if low < 0:
+		low = high
+	if high > 100:
+		high = low
 	var first := COLOURS.table_entry(levels[str(low)] as Dictionary)
 	var result := first if high == low else COLOURS.lerp_entries(first,
 		COLOURS.table_entry(levels[str(high)] as Dictionary), float(level - low) / float(high - low))

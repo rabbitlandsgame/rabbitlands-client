@@ -499,7 +499,7 @@ func _check_missing_hair() -> void:
 	var saved: Variant = RLHeadLibrary._hair_info.get("rowan_shag")
 	RLHeadLibrary.hair_info("rowan_shag")
 	RLHeadLibrary._hair_info["rowan_shag"] = {}
-	var actor := _spawn("male", PRESETS.appearance("Rowan"), {}, HIGH)
+	var actor := _spawn("male", PRESETS.appearance("Rowan").merged({"hair_module": 2}, true), {}, HIGH)
 	await process_frame
 	var rig := actor.rl_head()
 	var shown := 0
@@ -524,19 +524,23 @@ func _visible_holders(actor: ReplicatedActor3D) -> Array:
 
 
 func _check_hair_edits_and_helms() -> void:
-	var actor := _spawn("male", PRESETS.appearance("Rowan"), {}, HIGH)
+	var shag := PRESETS.appearance("Rowan").merged({"hair_module": 2}, true)
+	var actor := _spawn("male", shag, {}, HIGH)
 	await process_frame
 	var rig := actor.rl_head()
-	_expect(rig.draws_module_hair() and _visible_holders(actor) == [RLHeadRig.HAIR_NODE_NAME],
-		"Rowan's Parted is the rowan_shag module %s" % [_visible_holders(actor)])
+	_expect(rig.draws_module_hair() and rig.appearance.hair == "rowan_shag"
+		and _visible_holders(actor) == [RLHeadRig.HAIR_NODE_NAME],
+		"Rowan's named shag is the only visible module %s" % [_visible_holders(actor)])
 	actor.apply_appearance_variants(PRESETS.appearance("Rowan").merged({"hair": AppearanceVariants.pack_hair(2, 1)}, true))
 	await process_frame
-	_expect(not rig.draws_module_hair() and rig.hair_external() and _visible_holders(actor) == ["AppearanceHair_2"],
-		"editing to Long draws the game hairstyle under the RL head %s" % [_visible_holders(actor)])
-	actor.apply_appearance_variants(PRESETS.appearance("Rowan"))
+	_expect(rig.draws_module_hair() and not rig.hair_external() and rig.appearance.hair == "layered_long_male"
+		and _visible_holders(actor) == [RLHeadRig.HAIR_NODE_NAME],
+		"editing to Long draws the fitted long hair exactly once %s" % [_visible_holders(actor)])
+	actor.apply_appearance_variants(shag)
 	await process_frame
-	_expect(rig.draws_module_hair() and _visible_holders(actor) == [RLHeadRig.HAIR_NODE_NAME],
-		"and back to Parted draws the module again %s" % [_visible_holders(actor)])
+	_expect(rig.draws_module_hair() and rig.appearance.hair == "rowan_shag"
+		and _visible_holders(actor) == [RLHeadRig.HAIR_NODE_NAME],
+		"switching back restores the original shag %s" % [_visible_holders(actor)])
 	actor.apply_equipment_visuals({3: 143})
 	await process_frame
 	_expect(_visible_holders(actor).is_empty(), "a closed helm hides the RL hair %s" % [_visible_holders(actor)])
@@ -555,7 +559,7 @@ func _check_spring_scale() -> void:
 	root.add_child(camera)
 	camera.current = true
 	for scale: Array in [[0, 0], [0, 100], [100, 0], [100, 100]]:
-		var look := PRESETS.appearance("Rowan").merged({"build": scale[0], "height": scale[1]}, true)
+		var look := PRESETS.appearance("Rowan").merged({"hair_module": 2, "build": scale[0], "height": scale[1]}, true)
 		var actor := _spawn("male", look, {}, HIGH)
 		actor.set_process(true)
 		camera.global_position = actor.global_position + Vector3(0.0, 1.6, 2.5)

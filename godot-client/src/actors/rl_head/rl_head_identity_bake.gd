@@ -10,7 +10,7 @@ extends RefCounted
 ## than develop's High head (.local/rl-high/gate, 2026-10-28). A face's
 ## identity only changes with its appearance, so it is baked once instead: for
 ## one source mesh (a part at one level of detail, for one sex or style) and
-## its quantised identity weights, an ArrayMesh whose vertices, normals and
+## its quantized identity weights, an ArrayMesh whose vertices, normals and
 ## tangents have those weights added in, carrying only the shapes still driven
 ## live (the expression's `ex_` shapes, its correctives such as
 ## ex_blink_l__eye_style_p among them, offset to the baked face), the
@@ -46,10 +46,10 @@ extends RefCounted
 ## up to BUDGET_BYTES more, so it draws live. RL_HEAD_BAKE=1 (`on`) bakes in
 ## every renderer and `0` (`off`, `live`) in none, for A/B checks.
 
-## Weight resolution of the cache key (and of the baked weights): faces closer
-## than this share a mesh. Identity shapes move a vertex at most a few
-## centimetres, so the rounding moves it well under 1e-5 m.
-const QUANTUM := 1.0 / 8192.0
+## Quantize the key and the rendered weights identically. A short blended
+## normal on a curved lock can be sensitive to rounding even when the vertex
+## moves by less than a micron. Keep 16 fractional bits for both.
+const QUANTUM := 1.0 / 65536.0
 ## Estimated bytes of baked mesh data kept (in use and idle together).
 const BUDGET_BYTES := 192 * 1024 * 1024
 ## Idle entries (shown by nobody) kept for reuse, most recently released first.
@@ -152,7 +152,7 @@ static func has_baked_shapes(source: Mesh) -> bool:
 
 
 ## The cache key of `source` with `weights` (blend-shape name -> weight; any
-## shape not named is 0): the source's identity, the quantised weights and
+## shape not named is 0): the source's identity, the quantized weights and
 ## whether the bake is still (with the level its surfaces are left out for).
 static func key(source: Mesh, weights: Dictionary, still: bool = false, level: int = 0) -> String:
 	var codes := PackedStringArray()

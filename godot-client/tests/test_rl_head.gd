@@ -55,6 +55,10 @@ func _run() -> void:
 	await _check_grooming("male", "Rowan", "rowan_shag", 2)
 	await _check_grooming("female", "Mira", "mira_bun", 1)
 	await _check_headwear_fit()
+	_stage.queue_free()
+	await process_frame
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	print("rl head: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -247,21 +251,20 @@ func _check_hair_shading() -> void:
 		and code.contains("DIFFUSE_LIGHT += diffuse * ATTENUATION * LIGHT_COLOR * mix(vec3(1.0), ALBEDO, double_albedo) / PI;"),
 		"rl_hair.gdshader adds the diffuse light without ALBEDO (Godot multiplies it in) unless double_albedo")
 	for row: Array in [["rl_hair_clump", "rowan_shag", false], ["rl_hair_card", "mira_bun", false],
-			["rl_beard", "full_beard", true]]:
+			["rl_hair_clump_crest", "feathered_mohawk_female", false], ["rl_beard", "full_beard", true]]:
 		for quality: int in [ActorRenderQuality.Quality.LOW, ActorRenderQuality.Quality.HIGH]:
-			var material := RLHeadLibrary.material(str(row[0]), "male", str(row[1]), quality)
+			var sex := "female" if row[1] in ["mira_bun", "feathered_mohawk_female"] else "male"
+			var material := RLHeadLibrary.material(str(row[0]), sex, str(row[1]), quality)
 			var value: Variant = material.get_shader_parameter("beard") if material != null else null
 			_expect(material != null and value == row[2], "%s draws as %s at quality %d (beard = %s)"
 				% [row[0], "a beard" if row[2] else "hair", quality, value])
 
 
 ## The hair author's contract on one hairstyle as imported: every level
-## carries the head's identity shapes and the four grooming shapes, and every
-## keep level (COLOR_0.A) is in one of KEEP_BANDS and nothing else: core
-## geometry (1), authored fine detail (0.5..0.95, cards only) or messy extras
-## (0.05..0.45, cards or clump locks such as Rowan's fringe-gap locks, shown
-## only above level 55). The first level has both fine and messy detail; the
-## last is all core.
+## carries the head's identity shapes and the four grooming shapes. A
+## native fit adds exactly one scalp correction. Every level keeps a solid
+## core and uses only the documented detail bands. Surface details on fitted
+## styles may survive the last LOD. The crest has its own fine strands.
 func _check_hair_asset(style: String) -> void:
 	var path := RLHeadLibrary.hair_path(style)
 	var extras := RLHeadLibrary.asset_extras(path, "rlHair")
@@ -273,7 +276,11 @@ func _check_hair_asset(style: String) -> void:
 	if scene == null:
 		return
 	var wanted := GROOMING_SHAPES.duplicate()
+	if extras.has("nativeFit"):
+		wanted.append("hl_native_fit")
 	wanted.sort()
+	var count := HAIR_SHAPE_COUNT + int(extras.has("nativeFit"))
+	var crest := style in ["feathered_mohawk_female", "feathered_mohawk_male"]
 	var levels := {}
 	var fine_points := 0
 	var messy_points := 0
@@ -286,6 +293,7 @@ func _check_hair_asset(style: String) -> void:
 		var mesh := (node as MeshInstance3D).mesh
 		var level := RLHeadLibrary.lod_level(str(node.name))
 		levels[level] = true
+		var core_points := 0
 		var ids := 0
 		var grooming: Array[String] = []
 		for index: int in mesh.get_blend_shape_count():
@@ -295,7 +303,7 @@ func _check_hair_asset(style: String) -> void:
 			elif shape.begins_with("hl_"):
 				grooming.append(shape)
 		grooming.sort()
-		if ids != head_shapes or grooming != wanted or mesh.get_blend_shape_count() != HAIR_SHAPE_COUNT:
+		if ids != head_shapes or grooming != wanted or mesh.get_blend_shape_count() != count:
 			bad.append("%s: %d id_, %s, %d shapes" % [node.name, ids, grooming, mesh.get_blend_shape_count()])
 		for surface: int in mesh.get_surface_count():
 			var material := mesh.surface_get_material(surface)
@@ -304,20 +312,26 @@ func _check_hair_asset(style: String) -> void:
 			if colours is not PackedColorArray or (colours as PackedColorArray).is_empty():
 				bad.append("%s/%s: no COLOR_0" % [node.name, kind])
 				continue
+			if crest:
+				_expect(kind == "rl_hair_clump_crest", "%s has no side or scalp mesh at level %s" % [style, level])
 			for colour: Color in colours as PackedColorArray:
 				var band := _keep_band(colour.a)
+				if band == "core":
+					core_points += 1
 				if level == 0 and band == "fine":
 					fine_points += 1
 				elif level == 0 and band == "messy":
 					messy_points += 1
-				if band.is_empty() or (band == "fine" and kind != "rl_hair_card") \
-						or (level == last_level and band != "core"):
+				var far_core := level == last_level and (not extras.has("source") or crest)
+				if band.is_empty() or (band == "fine" and kind != "rl_hair_card" and not crest) \
+						or (far_core and band != "core"):
 					bad.append("%s/%s: keep level %.3f outside the contract" % [node.name, kind, colour.a])
 					break
+		_expect(core_points > 0, "%s retains its shape at minimum detail on level %d" % [style, level])
 	_expect(levels.size() == 3 and bad.is_empty(),
 		"%s: %d levels, each with %d id_ shapes and the grooming shapes, keep levels in contract %s"
 			% [style, levels.size(), head_shapes, bad])
-	_expect(fine_points > 0, "%s: its first level has fine-detail cards (%d points)" % [style, fine_points])
+	_expect(fine_points > 0, "%s: its first level has fine strands (%d points)" % [style, fine_points])
 	_expect(messy_points > 0, "%s: its first level has messy extras for above level 55 (%d points)"
 		% [style, messy_points])
 	scene.free()
@@ -361,7 +375,7 @@ func _check_messy_band_by_finish() -> void:
 		var counts: Array = []
 		for finish: Array in [[2, "Swept"], [0, "Classic"], [1, "Tousled"]]:
 			var detail := RLHeadPortraitMap.face({"hair": AppearanceVariants.pack_hair(int(row[1]), 0),
-				"hair_detail": finish[0]}, str(row[0])).hair_detail
+				"hair_module": RLHeadHairModules.find(module, str(row[0])), "hair_detail": finish[0]}, str(row[0])).hair_detail
 			var shown := _messy_shown(messy, detail)
 			levels.append(detail)
 			shows.append(int(shown[0]) > 0)
@@ -983,12 +997,13 @@ func _grooming_weights(rig: RLHeadRig) -> Dictionary:
 ## rebuilt, beards keep the default detail, and the springs still swing.
 func _check_grooming(sex: String, look: String, module: String, other_finish: int) -> void:
 	var appearance := HumanPortraitPresets.appearance(look)
+	appearance["hair_module"] = RLHeadHairModules.find(module, sex)
 	var preset := HumanPortraitPresets.shape(look)
 	var actor := Stage.spawn(_stage, sex, appearance)
 	await process_frame
 	var rig := actor.rl_head()
 	_expect(rig != null and rig.appearance.hair == module and rig.draws_module_hair(),
-		"%s's saved look draws %s" % [look, module])
+		"%s's named style draws %s" % [look, module])
 	if rig == null or not rig.draws_module_hair():
 		actor.queue_free()
 		await process_frame
@@ -1464,8 +1479,8 @@ func _check_headwear_fit() -> void:
 	var haired := _head_piece(legacy)
 	var haired_key := str((haired["attachment"] as Node).get_meta(ReplicatedActor3D.RL_HEADWEAR_META, "")) \
 		if haired["attachment"] != null else ""
-	_expect(haired_key.begins_with("111|luminous_female|luminous_female_"),
-		"a shipped hairstyle refits the circlet over it (%s)" % haired_key)
+	_expect(not (haired["refits"] as Array).is_empty() and haired_key.begins_with("111|luminous_female|layered_long_female|"),
+		"the native long cut refits the circlet (%s)" % haired_key)
 	legacy.queue_free()
 	OS.set_environment("RL_HEADWEAR_FIT", "")
 	RLHeadwearFit.reload()
@@ -1518,16 +1533,21 @@ func _check_headwear_fit() -> void:
 	var long_hair := _head_piece(actor)
 	var long_key := str((long_hair["attachment"] as Node).get_meta(ReplicatedActor3D.RL_HEADWEAR_META, "")) \
 		if long_hair["attachment"] != null else ""
-	_expect(not (long_hair["refits"] as Array).is_empty() and long_key.begins_with("111|female|legacy:long|"),
+	_expect(not (long_hair["refits"] as Array).is_empty() and long_key.begins_with("111|female|layered_long_female|"),
 		"a game hairstyle under the RL head refits the circlet over it (%s)" % long_key)
-	# below High the shipped head wears the shipped circlet again
+	# Below High, the qualified native hair keeps its own fitted band.
 	actor.apply_render_quality(ActorRenderQuality.Quality.MEDIUM, false)
 	await process_frame
 	var restored := _head_piece(actor)
 	var restored_key := str((restored["attachment"] as Node).get_meta(ReplicatedActor3D.RL_HEADWEAR_META, "")) \
 		if restored["attachment"] != null else ""
-	_expect((restored["refits"] as Array).is_empty() and restored_key.is_empty()
-		and restored["attachment"] != null and (restored["attachment"] as Node).get_child_count() == 1,
-		"without the RL head the circlet is the shipped one (%s)" % restored_key)
+	_expect(not (restored["refits"] as Array).is_empty() and restored_key == haired_key,
+		"the native long cut recovers the same circlet fit after switching down (%s)" % restored_key)
+	actor.apply_appearance_variants({"skin": 1, "hair": 0})
+	await process_frame
+	var unadorned := _head_piece(actor)
+	_expect((unadorned["refits"] as Array).is_empty() and unadorned["attachment"] != null
+		and (unadorned["attachment"] as Node).get_child_count() == 1,
+		"the unmodified medium head recovers its original circlet")
 	actor.queue_free()
 	await process_frame

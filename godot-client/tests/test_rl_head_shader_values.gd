@@ -31,6 +31,14 @@ func _initialize() -> void:
 		check(second.get_shader_parameter("hair_color") == second_colour, "Second actor lost its pigment")
 		check(first != second, "Different actor pigments shared one material")
 		var hair_source := RLHeadLibrary.material("rl_hair_clump", "male", "buzz_cut_male", ActorRenderQuality.Quality.HIGH)
+		for sex: String in ["female", "male"]:
+			for style: String in ["buzz_cut", "feathered_mohawk", "layered_long"]:
+				for surface: String in ["rl_hair_clump", "rl_hair_card", "rl_hair_clump_crest"]:
+					if surface.ends_with("crest") and style != "feathered_mohawk":
+						continue
+					var cap := RLHeadLibrary.material(surface, sex, style, ActorRenderQuality.Quality.HIGH)
+					check(cap != null and cap.get_shader_parameter("close_crop") == (style == "buzz_cut"),
+						"Only the buzz cut has a full scalp shell on " + sex + " " + style + " " + surface)
 		check(RLHeadRig.HAIR_INSTANCE_UNIFORMS.has("skin_color"), "Shaved hair must receive the actor's skin in instance mode")
 		check(RLHeadLibrary.shader_values(hair_source).has("skin_color"), "Shaved hair must retain skin ownership in material mode")
 		var dark_skin := Color(0.25, 0.12, 0.07)

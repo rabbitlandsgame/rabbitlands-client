@@ -1503,6 +1503,7 @@ static func material(material_name: String, sex: String, style: String, quality:
 				slot_texture(keys, "albedo", file, quality))
 			result.set_shader_parameter("card", role != "rl_hair_clump")
 			result.set_shader_parameter("scalp_channels", style == "cornrows_low_knot")
+			result.set_shader_parameter("close_crop", style in ["buzz_cut_male", "buzz_cut_female"])
 			result.set_shader_parameter("shaved_scalp_blend", role == "rl_hair_clump"
 				and bool(extras.get("shavedScalpBlend", false)))
 			result.set_shader_parameter("soft_hairline", bool(extras.get("softHairline", false)))

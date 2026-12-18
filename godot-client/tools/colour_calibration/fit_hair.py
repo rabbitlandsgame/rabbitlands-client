@@ -1,19 +1,25 @@
-"""Fit the hair apparent-colour models from a hair_apparent_calibration fit run.
+"""Fit the hair apparent-color models from a hair_apparent_calibration fit run.
 
-usage: python fit_hair.py <out-dir> <fit.json> [<fit.json> ...]
+usage: python fit_hair.py <out-dir> <fit.json> [<fit.json> ...] [--stage-only]
 
 Writes:
   godot-client/data/actors/hair_apparent.json   (P1-P4, B1, B2 per sex/style/s)
   <out-dir>/rl_hair_luts.json                   (hairLut / beardLut for the RL data)
   <out-dir>/fit_report.json, <out-dir>/fit_summary.txt
 """
-import json, sys
+import argparse, json, struct
 from pathlib import Path
 import numpy as np
 from calib_lib import (CLIENT, SKIN_GAIN, D_MAX, enc, fit, predict, sha256, res_path, rounded, load, TERMS)
 
-out_dir = Path(sys.argv[1])
-fit_paths = [Path(a) for a in sys.argv[2:]]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("output", type=Path)
+parser.add_argument("fits", type=Path, nargs="+")
+parser.add_argument("--stage-only", action="store_true",
+                    help="Write the classic model into the output directory for review")
+args = parser.parse_args()
+out_dir = args.output
+fit_paths = args.fits
 out_dir.mkdir(parents=True, exist_ok=True)
 runs = [load(f) for f in fit_paths]
 for one in runs:
@@ -45,12 +51,21 @@ def beard_sources(sex, path):
 
 
 def rl_sources(kind, name):
-    if kind == 'P5':
-        return [f'res://assets/actors/native/rl_heads/hair/{name}.glb', 'res://src/actors/rl_head/rl_hair.gdshader',
-                'res://assets/actors/native/rl_head_textures/hair_strands.png',
-                'res://assets/actors/native/rl_head_textures/hair_clump.png']
-    return [f'res://assets/actors/native/rl_heads/beards/{name}.glb', 'res://src/actors/rl_head/rl_hair.gdshader',
-            'res://assets/actors/native/rl_head_textures/beard.png']
+    """Track the material textures actually used by this fit, including crests."""
+    folder = 'hair' if kind == 'P5' else 'beards'
+    file = f'res://assets/actors/native/rl_heads/{folder}/{name}.glb'
+    with res_path(file).open('rb') as stream:
+        magic, version, _, size, chunk = struct.unpack('<4sIII4s', stream.read(20))
+        if (magic, version, chunk) != (b'glTF', 2, b'JSON'):
+            raise ValueError(f'Expected a binary glTF file at {file}')
+        materials = json.loads(stream.read(size))['materials']
+    default = f'hair_{name}.png' if kind == 'P5' else 'beard.png'
+    textures = {mat.get('extras', {}).get('texture') or default for mat in materials}
+    return [file, 'res://src/actors/rl_head/rl_hair.gdshader',
+            'res://src/actors/appearance_pigment.gdshaderinc',
+            'res://src/actors/rl_head/rl_head_instance.gdshaderinc',
+            'res://src/actors/rl_head/rl_age.gdshaderinc',
+            *(f'res://assets/actors/native/rl_head_textures/{tex}' for tex in sorted(textures))]
 
 
 # ------------------------------------------------------------------ fits
@@ -58,6 +73,8 @@ fits = {}
 report = {'instances': [], 'runs': [str(f) for f in fit_paths], 'exposure': run.get('exposure'),
           'renderer': run.get('renderer')}
 for inst in run['instances']:
+    if not inst.get('pixels') or not inst.get('samples'):
+        raise ValueError(f"Empty sample for {inst['key']} on {inst['quality']}")
     path = inst['path']
     model = MODEL_OF[path]
     dyes = np.array([s['dye'] for s in inst['samples']])
@@ -97,13 +114,13 @@ def entry(quality, key, length=50, volume=50):
 
 
 def share_error(params_a, params_b, sex):
-    """Largest apparent sRGB error over a colour sweep when b's dye is drawn on a (linear models)."""
+    """Largest apparent sRGB error over a color sweep when b's dye is drawn on a (linear models)."""
     g = SKIN_GAIN[sex]
-    colours = np.array([[r, gg, b] for r in (0.01, 0.05, 0.15, 0.3) for gg in (0.01, 0.05, 0.15, 0.3)
+    colors = np.array([[r, gg, b] for r in (0.01, 0.05, 0.15, 0.3) for gg in (0.01, 0.05, 0.15, 0.3)
                         for b in (0.01, 0.05, 0.15, 0.3)])
-    dye = g * colours / params_b['gain']
+    dye = g * colors / params_b['gain']
     shown = params_a['gain'] * dye / g
-    return float(np.abs(enc(shown) - enc(colours)).max())
+    return float(np.abs(enc(shown) - enc(colors)).max())
 
 
 comparisons = {'low_vs_medium': [], 'p2_vs_p1': [], 'p4_rl_vs_classic': []}
@@ -136,7 +153,7 @@ for (quality, key, length, volume), value in fits.items():
 low_range = '%.2f-%.2f times' % (min(low_ratios), max(low_ratios)) if low_ratios else 'not measured'
 # Shape factors: the hair length x volume grid, per sex, style and finish
 # position, against 50 / 50 at that position (Medium linear gains; classic High
-# pigment signal at grey 0.5): the full grid at Classic (s 50), a coarse one at
+# pigment signal at gray 0.5): the full grid at Classic (s 50), a coarse one at
 # the other measured positions.
 GRID = [0, 25, 50, 75, 100]
 COARSE = [0, 50, 100]
@@ -154,11 +171,11 @@ for sex in ('female', 'male'):
                                         ('high', 'high', lambda s: 'P4')):
             for s in (0, 25, 50, 75, 100):
                 grid = GRID if s == 50 else COARSE
-                centre_key = f'{sex}/P1/{style}/50' if (quality == 'medium' and s == 50) else f'{sex}/{"P3" if quality == "medium" else "P4"}/{style}/{s}'
-                centre = entry(quality, centre_key)
-                if centre is None:
+                center_key = f'{sex}/P1/{style}/50' if (quality == 'medium' and s == 50) else f'{sex}/{"P3" if quality == "medium" else "P4"}/{style}/{s}'
+                center = entry(quality, center_key)
+                if center is None:
                     continue
-                base = signal(centre[0], centre[1])
+                base = signal(center[0], center[1])
                 cells = {}
                 for (q, key, length, volume), value in fits.items():
                     if q == quality and key == f'{sex}/{path_at(s)}/{style}/{s}' and (length, volume) != (50, 50) \
@@ -234,25 +251,18 @@ for sex in ('female', 'male'):
                 paths[f'{sex}/{path}/{beard}/50'] = linear_entry(b[1], beard_sources(sex, path),
                                                                   residual_of[(quality, f'{sex}/{path}/{beard}/50', 50, 50)])
 
-about = ("Measured apparent-colour response of every Low/Medium and classic High hair path (colour model "
-         "spec revision 3, 4.4): the lit mean of the hair alone (linear light) on the RL head stage's neutral "
-         "look, Forward+, front view, 512 px, at tone-mapping exposure %.2f (unclipped), as a function of the "
-         "dye d (linear). Keys <sex>/<path>/<style>/<s>: P1 Low/Medium Classic; P2 Classic with length or "
-         "volume off 50, which is P1's response; P3 Low/Medium at finish position s (0, 25, 75 and 100, and the "
-         "custom positions 12, 37, 49, 51, 63 and 88 between them; s 50 is P1's response), P4 the classic High "
-         "hair finish (pigment model) at the same positions and 50; a position in between is linear between "
-         "its measured neighbours; "
-         "B1/B2 the Low/Medium and High beard shells by facial_hair. Linear entries: mu = gain * d + floor; "
-         "pigment entries: see AppearanceColours.model_mu. The apparent colour of dye d is (mu(d) - floor) / "
-         "skinGain. `shapes` scales a hairstyle's response by its hair length and volume: keys "
-         "<sex>/<medium|high>/<style>/<s>, measured on a 5 x 5 grid at Classic (s 50) and a 3 x 3 grid at 0, 25, "
-         "75 and 100 (Medium for P1-P3, classic High for P4), bilinear (a 3 x 3 grid with the Classic grid's "
-         "curvature between its nodes, AppearanceColours._shape_at), linear in s. Low draws the Medium "
-         "response: its hair is %s brighter than Medium for every colour, palette included, because Low actors "
-         "cast no shadows (no self-shadowing in the hair); custom colours keep the palette's relationship. "
-         "Written by tools/colour_calibration/fit_hair.py from tests/integration/hair_apparent_calibration.gd; "
-         "each entry lists its source files, whose SHA-256 is in `sources` (tests/test_appearance_colours.gd "
-         "fails when one changes: re-run the probe).") % (run.get('exposure', 1.0), low_range)
+about = ("Apparent hair color, revision 3, section 4.4. Each path models the lit mean of hair alone in linear "
+         "light at dye d, using the neutral head stage in Forward+ at 512 px and exposure %.2f. "
+         "Keys use <sex>/<path>/<style>/<finish>. P1 covers Low and Medium Classic. P2 uses the same response "
+         "at different lengths or volumes. P3 applies the Low and Medium finish at 0, 12, 25, 37, 49, 50, 51, "
+         "63, 75, 88 and 100. P4 applies the High Classic finish. B1 and B2 describe Low/Medium and High beard "
+         "shells. Linear models use gain * d + floor. Pigment models use AppearanceColours.model_mu. "
+         "The apparent color is (mu(d) - floor) / skinGain. Each shape grid measures length and volume with "
+         "five samples per axis at finish 50 and three per axis at 0, 25, 75 and 100. Interpolate between "
+         "neighbors with AppearanceColours._shape_at. Low actors cast no shadows, so Low hair brightness "
+         "relative to Medium measures %s. Custom colors preserve that relationship to the palette. "
+         "Refresh with tests/integration/hair_apparent_calibration.gd and tools/colour_calibration/fit_hair.py. "
+         "Each entry lists its inputs with SHA-256 hashes in sources.") % (run.get('exposure', 1.0), low_range)
 lines = ['{', '\t"version": 2,', '\t"about": %s,' % json.dumps(about),
          '\t"dMax": %s,' % D_MAX, '\t"exposure": %s,' % run.get('exposure', 1.0),
          '\t"skinGain": {"female": %s, "male": %s},' % (rounded(SKIN_GAIN['female'], 4), rounded(SKIN_GAIN['male'], 4)),
@@ -271,27 +281,34 @@ keys = sorted(paths)
 for i, k in enumerate(keys):
     lines.append('\t\t%s: %s%s' % (json.dumps(k), json.dumps(paths[k]), ',' if i < len(keys) - 1 else ''))
 lines += ['\t}', '}', '']
-(CLIENT / 'data/actors/hair_apparent.json').write_bytes('\n'.join(lines).encode('utf-8'))
+destination = out_dir if args.stage_only else CLIENT / 'data/actors'
+(destination / 'hair_apparent.json').write_bytes('\n'.join(lines).encode('utf-8'))
 
 # ------------------------------------------------------------ RL hair and beard LUTs
 rl = {'hairLut': {}, 'beardLut': {}, 'sources': {}}
 for sex in ('female', 'male'):
     ref = entry('medium', f'{sex}/P1/{REFERENCE_STYLE[sex]}/50')
-    module = RL_MODULE[sex]
-    levels = {}
+    # The first entry also supplies the fallback for unknown legacy names.
+    # Keep its lookup order stable even across multiple partial probe runs.
+    modules = {}
     for (quality, key, length, volume), (model, params, floor) in fits.items():
-        # Only the module at its own length and volume: the rlshape spot checks
-        # share the authored level's key and must not replace its response.
-        if quality == 'high-rl' and key.startswith(f'{sex}/P5/{module}/') and (length, volume) == (50, 50):
-            level = int(key.split('/')[-1])
-            levels[str(level)] = {'model': 'rl', 'gain': rounded(params['gain']), 'hue': rounded(params['hue']),
-                                  'floor': rounded(params['floor']),
-                                  'residual': round(residual_of[(quality, key, 50, 50)], 6)}
-    if levels and ref:
-        for f in rl_sources('P5', module):
-            rl['sources'][f] = sha256(res_path(f))
-        rl['hairLut'][sex] = {module: {'levels': dict(sorted(levels.items(), key=lambda kv: int(kv[0]))),
-                                       'targetFloor': rounded(ref[1]['floor']), 'sources': rl_sources('P5', module)}}
+        if quality != 'high-rl' or not key.startswith(f'{sex}/P5/') or (length, volume) != (50, 50):
+            continue
+        _, _, module, level = key.split('/')
+        levels = modules.setdefault(module, {})
+        levels[level] = {'model': 'rl', 'gain': rounded(params['gain']), 'hue': rounded(params['hue']),
+                         'floor': rounded(params['floor']),
+                         'residual': round(residual_of[(quality, key, 50, 50)], 6)}
+    if modules and ref:
+        rl['hairLut'][sex] = {}
+        for module in sorted(modules, key=lambda name: (name != RL_MODULE[sex], name)):
+            references = rl_sources('P5', module)
+            for f in references:
+                rl['sources'][f] = sha256(res_path(f))
+            levels = modules[module]
+            rl['hairLut'][sex][module] = {
+                'levels': {k: levels[k] for k in sorted(levels, key=int)},
+                'targetFloor': rounded(ref[1]['floor']), 'sources': references}
     beards = {}
     for beard, name in BEARD_NAMES.items():
         b3 = entry('high-rl', f'{sex}/B3/{name}/50')
@@ -319,7 +336,7 @@ for path in ('P1', 'P2', 'P3', 'P4', 'B1', 'B2', 'P5', 'B3'):
         continue
     for quality in sorted(set(r['quality'] for r in rows)):
         sel = [r for r in rows if r['quality'] == quality]
-        out.append('%s %-8s n=%3d  max residual linear %.5f  apparent sRGB %.4f  crosstalk %s  reach grey %s..%s  clipped %d' % (
+        out.append('%s %-8s n=%3d  max residual linear %.5f  apparent sRGB %.4f  crosstalk %s  reach gray %s..%s  clipped %d' % (
             path, quality, len(sel), max(r['residual_linear'] for r in sel), max(r['residual_apparent_srgb'] for r in sel),
             '%.4f' % max(r['crosstalk'] for r in sel) if sel[0]['crosstalk'] is not None else '-',
             min(r['reach_srgb_grey'][1] for r in sel), max(r['reach_srgb_grey'][1] for r in sel),

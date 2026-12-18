@@ -142,7 +142,9 @@ const CONTROL_UNIFORMS := {"iris_scale": 1.0, "eye_paint": 0.0}
 ## How much hair colour the skin paints on the scalp and hairline while a
 ## hairstyle is drawn (features2 B); none on a bald head, nor while the chosen
 ## hairstyle's file is missing.
-const HAIRLINE_UNDER_HAIR := 0.35
+# The scalp mask extends beyond several fitted styles. Keep the shadow
+# subtle so saturated dyes do not leave a painted stripe on the forehead.
+const HAIRLINE_UNDER_HAIR := 0.05
 const SCALP_OVERLAY := preload("res://src/actors/rl_head/rl_head_scalp_overlay.gd")
 ## The hair-shape blend shapes (see the asset contract above).
 const HAIR_LENGTH_SHAPES := ["hl_length_p", "hl_length_n"]
@@ -1316,18 +1318,21 @@ func _apply_colours() -> void:
 		"liner_wing": appearance.liner_wing, "hair_detail": hair_detail_uniform(),
 		"eye_style_paint": eye_style_paint(),
 	}
-	# The head's surfaces read all but the hair's detail; the beard reads its
-	# colour, the hair its colour and detail.
+	# Hair-only tiers draw on the original body. Blend a fade into that
+	# skin without changing the head, beard or the player's saved dyes.
+	var hair_values := values
+	if _hair_only and _body_skin_color.a > 0.0:
+		hair_values = values.merged({"skin_color": _body_skin_color}, true)
 	var beard_values := {"hair_color": beard_colour, "eye_color": eyes,
 		"hair_detail": RLHeadLibrary.beard_detail(_beard_style, _beard_edge)}
 	if RLHeadLibrary.material_values():
 		values["eye_look"] = _eye_look
 		values["lid_closure"] = _lid_closure
 		_apply_material_values([[_head_lods, "", values], [_beard_lods, _beard_style, beard_values],
-			[_hair_lods, _hair_style, values]])
+			[_hair_lods, _hair_style, hair_values]])
 		return
 	for part: Array in [[_head_lods, INSTANCE_UNIFORMS, values], [_beard_lods, ["hair_color", "eye_color", "hair_detail"], beard_values],
-			[_hair_lods, HAIR_INSTANCE_UNIFORMS, values]]:
+			[_hair_lods, HAIR_INSTANCE_UNIFORMS, hair_values]]:
 		for level: Array in part[0]:
 			for node: Variant in level:
 				if not is_instance_valid(node):

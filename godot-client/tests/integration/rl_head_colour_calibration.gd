@@ -1,34 +1,36 @@
 extends SceneTree
-## Colour calibration probe for RLHeadPortraitMap's palette tables: for every
-## skin (10), hair colour (20) and eye (12) palette index, the RL-side colour
+## Color calibration probe for RLHeadPortraitMap's palette tables: for every
+## skin (10), hair color (20) and eye (12) palette index, the RL-side color
 ## whose lit RL head matches what the Low/Medium head shows for that index.
 ##
-## Windowed (GPU); serialise with gpu_lock.sh. The real client actor on the RL
+## Windowed (GPU); serialize with gpu_lock.sh. The real client actor on the RL
 ## head stage (prototypes/rl_heads/rl_head_stage.gd, neutral look: linear tone
 ## mapping, key/fill/rim), the same camera for both heads:
 ##   * skin: the mean of three skin patches (both cheeks under the eyes, the
-##     forehead centre) located from the head's landmarks, bald, no freckles;
+##     forehead center) located from the head's landmarks, bald, no freckles;
 ##   * hair: every pixel of the hair alone (the other meshes hidden), found as
 ##     the pixels that are the same over a black and a white backdrop; the
 ##     Medium hairstyle in the slot the RL module replaces (male Parted,
 ##     female Buns) against the module;
-##   * beard (male): develop's full beard shell against the RL full beard, alone;
+##   * beard (male): Classic's full beard shell against the RL full beard, alone;
 ##   * eyes: the iris pixels (those that change between a red and a green eye)
 ##     in the close eye framing, averaged over both eyes.
-## Each RL colour starts from RLHeadPortraitMap's palette fallback and is
-## corrected per channel in linear light by target / measured, ITERATIONS times.
+## Each RL color is corrected in linear light by target / measured. Start hair
+## at the dye for its apparent color. The extra passes on dark hair and eyes
+## account for reflected light that is independent of the pigment.
 ## Writes --out=<abs.json> ({"colours": {...}, "residuals": ...}) and prints
-## RL_HEAD_COLOUR_CALIBRATION_DONE; the table goes into
-## data/actors/rl_head_wire_defaults.json `colours` by hand.
+## RL_HEAD_COLOUR_CALIBRATION_DONE. Pass the report as --palette to
+## tools/colour_calibration/fit_skin_eyes.py, then stage the combined tables
+## with merge_rl_data.py --output so the custom anchors match the presets.
 ##
-## PC/3 custom colours (colour model spec revision 3, 4.3; R5, R12), with
+## PC/3 custom colors (color model spec revision 3, 4.3; R5, R12), with
 ## --part (the palette tables above are --part=palette, the default):
 ##   * skin: at knots every 5 slider positions (and the stops) x undertone
 ##     -1, -0.5, 0, 0.5, 1, the Medium cheeks with that custom skin are the
 ##     target and the RL skin is corrected as above; the knot is the RL /
 ##     final-skin gain (skinTone);
 ##   * eyes: the Medium iris for 20 pigments and the RL iris for 20 RL eye
-##     colours, raw (both are affine in the colour by their shaders); the fit
+##     colors, raw (both are affine in the color by their shaders); the fit
 ##     (tools/colour_calibration/fit_skin_eyes.py) composes them into eyeLut;
 ##   * verify-skin / verify-eyes: hold-out skin tones and undertones, and 27
 ##     hold-out iris pigments (plus the limits' corners), drawn through
@@ -40,6 +42,8 @@ extends SceneTree
 
 const Stage := preload("res://prototypes/rl_heads/rl_head_stage.gd")
 const ITERATIONS := 3
+const PALETTE_PASSES := 7
+const MODULE := {"male": "rowan_shag", "female": "mira_bun"}
 const PATCH := 4
 const MODULE_SLOT := {"male": 1, "female": 3}
 const COLOURS := preload("res://src/actors/appearance_colours.gd")
@@ -84,11 +88,51 @@ func _run() -> void:
 		var file := FileAccess.open(_out, FileAccess.WRITE)
 		file.store_string(JSON.stringify(_report, "\t"))
 		file.close()
+	_stage.queue_free()
+	await process_frame
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	await process_frame
 	print("RL_HEAD_COLOUR_CALIBRATION_DONE")
 	quit(0)
 
 
+# Ordinary Medium heads may already have a modern hairstyle. Measure the
+# Classic fallback by itself before spawning the head we want to match.
+func _classic_colors(sex: String) -> Dictionary:
+	var previous := OS.get_environment("RL_HEADS")
+	OS.set_environment("RL_HEADS", "classic")
+	ReplicatedActor3D.reload_rl_heads_switch()
+	var actor := Stage.spawn(_stage, sex, {}, {}, ActorRenderQuality.Quality.MEDIUM, 9703)
+	for frame: int in 4:
+		await process_frame
+	var hair: Array[Color] = []
+	var beard: Array[Color] = []
+	for index: int in 20:
+		actor.apply_appearance_variants({"hair": AppearanceVariants.pack_hair(MODULE_SLOT[sex], index)})
+		Stage.pose(actor, "Rest", 0.0)
+		hair.append(await _hair_sample(actor, false))
+	if sex == "male":
+		for index: int in 20:
+			actor.apply_appearance_variants({"facial_hair": 5, "hair": AppearanceVariants.pack_hair(0, index)})
+			Stage.pose(actor, "Rest", 0.0)
+			beard.append(await _part_sample(actor, func(mesh: MeshInstance3D) -> bool:
+				return str(mesh.name) == "PortraitFacialHair"))
+	actor.queue_free()
+	await process_frame
+	OS.set_environment("RL_HEADS", previous)
+	ReplicatedActor3D.reload_rl_heads_switch()
+	return {"hair": hair, "beard": beard}
+
+
 func _calibrate(sex: String) -> void:
+	var reference := await _classic_colors(sex)
+	var module: String = MODULE[sex]
 	var medium := Stage.spawn(_stage, sex, {}, {}, ActorRenderQuality.Quality.MEDIUM, 9701)
 	var high := Stage.spawn(_stage, sex, {}, {}, ActorRenderQuality.Quality.HIGH, 9702)
 	high.hold_portrait_pose(self)
@@ -96,7 +140,7 @@ func _calibrate(sex: String) -> void:
 		await process_frame
 	var rig := high.rl_head()
 	if rig == null:
-		push_error("colour calibration: no RL head for " + sex)
+		push_error("No RL head for " + sex)
 		return
 	Stage.pose(medium, "Rest", 0.0)
 	Stage.pose(high, "Rest", 0.0)
@@ -106,8 +150,7 @@ func _calibrate(sex: String) -> void:
 	for index: int in 10:
 		medium.apply_appearance_variants({"skin": index})
 		var target := await _skin_sample(medium, sex)
-		var colour := RLHeadPortraitMap.skin_color(index, sex) if not _table_has("skin") \
-			else _fallback_skin(index, sex)
+		var colour := RLHeadPortraitMap.skin_color(index, sex)
 		var face := rig.appearance.duplicate_appearance()
 		face.freckles = 0.0
 		face.hair = RLHeadAppearance.NONE
@@ -123,58 +166,55 @@ func _calibrate(sex: String) -> void:
 		(_report.targets as Dictionary)["%s_skin_%d" % [sex, index]] = [_rgb(target), _rgb(measured)]
 	(_report.colours.skin as Dictionary)[sex] = skins
 	(_report.residuals as Dictionary)[sex + "_skin_max"] = skin_residual
-	print("RL colour %s skin residual %.4f" % [sex, skin_residual])
+	print("RL color %s skin residual %.4f" % [sex, skin_residual])
 	# ---- hair: the hair alone over two backdrops
 	var hairs: Array = []
 	var hair_residual := 0.0
-	Stage.frame(_camera, medium, "front")
 	for index: int in 20:
-		medium.apply_appearance_variants({"hair": AppearanceVariants.pack_hair(MODULE_SLOT[sex], index)})
-		Stage.pose(medium, "Rest", 0.0)
-		var target := await _hair_sample(medium, false)
-		var colour := AppearanceVariants.hair_color(index)
-		var face := RLHeadPortraitMap.face({"hair": AppearanceVariants.pack_hair(MODULE_SLOT[sex], index)}, sex)
+		var target: Color = reference.hair[index]
+		var resolved := {"apparent": COLOURS.palette_apparent(index, sex), "dye": AppearanceVariants.hair_color(index)}
+		var colour := RLHeadPortraitMap.custom_table_color("hair", resolved, sex, module, 50)
+		var face := RLHeadPortraitMap.face({}, sex)
+		face.hair = module
+		face.hair_detail = 50
 		var measured := Color.BLACK
-		for step: int in ITERATIONS + 1:
+		for step: int in PALETTE_PASSES + 1:
 			face.hair_color = colour
 			rig.apply_appearance(face)
 			measured = await _hair_sample(high, true)
-			if step < ITERATIONS:
+			if step < PALETTE_PASSES:
 				colour = _correct(colour, target, measured)
 		hairs.append(_rgb(colour))
 		hair_residual = maxf(hair_residual, _error(target, measured))
 		(_report.targets as Dictionary)["%s_hair_%d" % [sex, index]] = [_rgb(target), _rgb(measured)]
 	(_report.colours.hair as Dictionary)[sex] = hairs
 	(_report.residuals as Dictionary)[sex + "_hair_max"] = hair_residual
-	print("RL colour %s hair residual %.4f" % [sex, hair_residual])
+	print("RL color %s hair residual %.4f" % [sex, hair_residual])
 	# ---- beard (male only at High): the beard alone over two backdrops,
-	# develop's PortraitGroom full beard against the RL full beard, bald
+	# Classic's PortraitGroom full beard against the RL full beard, bald
 	if sex == "male":
 		var beards: Array = []
 		var beard_residual := 0.0
 		for index: int in 20:
 			var look := {"facial_hair": 5, "hair": AppearanceVariants.pack_hair(0, index)}
-			medium.apply_appearance_variants(look)
-			Stage.pose(medium, "Rest", 0.0)
-			var target := await _part_sample(medium, func(mesh: MeshInstance3D) -> bool:
-				return str(mesh.name) == "PortraitFacialHair")
+			var target: Color = reference.beard[index]
 			var colour := RLHeadPortraitMap.hair_color(index, sex)
 			var face := RLHeadPortraitMap.face(look, sex)
 			var measured := Color.BLACK
-			for step: int in ITERATIONS + 1:
+			for step: int in PALETTE_PASSES + 1:
 				face.beard_color = colour
 				face.beard_color_set = true
 				rig.apply_appearance(face)
 				measured = await _part_sample(high, func(mesh: MeshInstance3D) -> bool:
 					return str(mesh.name).begins_with("RLBeard"))
-				if step < ITERATIONS:
+				if step < PALETTE_PASSES:
 					colour = _correct(colour, target, measured)
 			beards.append(_rgb(colour))
 			beard_residual = maxf(beard_residual, _error(target, measured))
 			(_report.targets as Dictionary)["%s_beard_%d" % [sex, index]] = [_rgb(target), _rgb(measured)]
 		_report.colours["beard"] = {"male": beards}
 		(_report.residuals as Dictionary)[sex + "_beard_max"] = beard_residual
-		print("RL colour %s beard residual %.4f" % [sex, beard_residual])
+		print("RL color %s beard residual %.4f" % [sex, beard_residual])
 	# ---- eyes: iris pixels, close framing
 	medium.apply_appearance_variants({})
 	rig.apply_appearance(RLHeadPortraitMap.face({}, sex))
@@ -189,14 +229,14 @@ func _calibrate(sex: String) -> void:
 	for index: int in 12:
 		medium.apply_appearance_variants({"eyes": index})
 		var target := await _masked(medium, medium_mask)
-		var colour := RLHeadPortraitMap.natural_iris(AppearanceVariants.eye_color(index))
+		var colour := RLHeadPortraitMap.eye_color(index, sex)
 		var measured := Color.BLACK
-		for step: int in ITERATIONS + 1:
+		for step: int in PALETTE_PASSES + 1:
 			var face := rig.appearance.duplicate_appearance()
 			face.eyes = colour
 			rig.apply_appearance(face)
 			measured = await _masked(high, high_mask)
-			if step < ITERATIONS:
+			if step < PALETTE_PASSES:
 				colour = _correct(colour, target, measured)
 		eyes.append(_rgb(colour))
 		eye_residual = maxf(eye_residual, _error(target, measured))
@@ -204,17 +244,17 @@ func _calibrate(sex: String) -> void:
 	(_report.colours.eyes as Dictionary)[sex] = eyes
 	(_report.residuals as Dictionary)[sex + "_eyes_max"] = eye_residual
 	(_report.residuals as Dictionary)[sex + "_iris_pixels"] = [medium_mask.size(), high_mask.size()]
-	print("RL colour %s eyes residual %.4f (iris pixels %d / %d)" % [sex, eye_residual, medium_mask.size(), high_mask.size()])
+	print("RL color %s eyes residual %.4f (iris pixels %d / %d)" % [sex, eye_residual, medium_mask.size(), high_mask.size()])
 	high.release_portrait_pose(self)
 	medium.queue_free()
 	high.queue_free()
 	await process_frame
 
 
-# ------------------------------------------------- PC/3 custom colours
+# ------------------------------------------------- PC/3 custom colors
 
 const UNDERTONES: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
-## Linear RL eye colours for the affine fit of the RL iris.
+## Linear RL eye colors for the affine fit of the RL iris.
 const EYE_FIT: Array = [[0.0, 0.0, 0.0], [0.1, 0.1, 0.1], [0.3, 0.3, 0.3], [0.6, 0.6, 0.6], [1.0, 1.0, 1.0],
 	[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.6, 0.3, 0.1], [0.1, 0.4, 0.2], [0.2, 0.3, 0.7],
 	[0.5, 0.1, 0.4], [0.05, 0.2, 0.3], [0.8, 0.6, 0.2], [0.3, 0.05, 0.02], [0.4, 0.5, 0.6], [0.02, 0.06, 0.15],
@@ -262,7 +302,7 @@ func _custom(sex: String) -> void:
 		await process_frame
 	var rig := high.rl_head()
 	if rig == null:
-		push_error("colour calibration: no RL head for " + sex)
+		push_error("No RL head for " + sex)
 		return
 	Stage.pose(medium, "Rest", 0.0)
 	Stage.pose(high, "Rest", 0.0)
@@ -309,7 +349,7 @@ func _custom(sex: String) -> void:
 				"rl": _linear_rgb(colour), "target": _linear_rgb(target), "measured": _linear_rgb(measured),
 				"error": _error(target, measured)})
 		_report[sex + "_skin"] = rows
-		print("RL colour %s %s: %d cases, worst %.4f" % [sex, _part, rows.size(),
+		print("RL color %s %s: %d cases, worst %.4f" % [sex, _part, rows.size(),
 			rows.reduce(func(worst: float, row: Dictionary) -> float: return maxf(worst, float(row.error)), 0.0)])
 	else:
 		var medium_mask := await _iris_mask(medium, func(index: int) -> void:
@@ -350,7 +390,7 @@ func _custom(sex: String) -> void:
 					"table": _linear_rgb(RLHeadPortraitMap.eye_color(index, sex)), "medium": target,
 					"rl": await _masked_linear(high, high_mask)})
 			_report[sex + "_eyes_palette"] = palette
-			print("RL colour %s eyes: %d + %d fit samples" % [sex, medium_rows.size(), rl_rows.size()])
+			print("RL color %s eyes: %d + %d fit samples" % [sex, medium_rows.size(), rl_rows.size()])
 		else:
 			var rows: Array = []
 			for wire: Vector3i in _eye_holdout():
@@ -374,7 +414,7 @@ func _custom(sex: String) -> void:
 					"measured": measured, "error": error})
 			_report[sex + "_eyes_verify"] = rows
 			_report[sex + "_pupil_ratio"] = await _pupil_ratio(medium, high, rig, medium_mask, high_mask, sex)
-			print("RL colour %s verify-eyes: %d cases" % [sex, rows.size()])
+			print("RL color %s verify-eyes: %d cases" % [sex, rows.size()])
 	high.release_portrait_pose(self)
 	medium.queue_free()
 	high.queue_free()
@@ -465,14 +505,6 @@ func _pupil_ratio(medium: ReplicatedActor3D, high: ReplicatedActor3D, rig: RLHea
 	return result
 
 
-func _table_has(_category: String) -> bool:
-	return false
-
-
-func _fallback_skin(index: int, sex: String) -> Color:
-	return RLHeadPortraitMap.skin_color(index, sex)
-
-
 func _rgb(colour: Color) -> Array:
 	return [snappedf(colour.r, 0.0001), snappedf(colour.g, 0.0001), snappedf(colour.b, 0.0001)]
 
@@ -481,7 +513,7 @@ func _error(a: Color, b: Color) -> float:
 	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
 
 
-## One per-channel step in linear light: the colour that would have measured
+## One per-channel step in linear light: the color that would have measured
 ## `target` had the response been proportional.
 func _correct(colour: Color, target: Color, measured: Color) -> Color:
 	var c := colour.srgb_to_linear()
@@ -577,7 +609,7 @@ func _hair_sample(actor: ReplicatedActor3D, rl: bool) -> Color:
 		return false)
 
 
-## The mean colour of the meshes `keep` picks, alone, over two backdrops.
+## The mean color of the meshes `keep` picks, alone, over two backdrops.
 func _part_sample(actor: ReplicatedActor3D, keep: Callable) -> Color:
 	var other := _others(actor)
 	Stage.frame(_camera, actor, "front")
@@ -605,7 +637,7 @@ func _part_sample(actor: ReplicatedActor3D, keep: Callable) -> Color:
 			total += Color(linear.r, linear.g, linear.b)
 			count += 1
 	if count == 0:
-		push_warning("colour calibration: no hair pixels")
+		push_error("The hair color sample has no visible pixels")
 		return Color.BLACK
 	return Color(total.r / count, total.g / count, total.b / count).linear_to_srgb()
 
