@@ -377,6 +377,9 @@ func close_top(include_party := false) -> bool:
 			_close_marketplace()
 		elif panel == detail_panel:
 			AppState.close_item_detail()
+			# The inventory presenter defers layout. Close this card now so
+			# close_all() can reach the journal in the same frame.
+			panel.hide()
 		else:
 			panel.hide()
 		return true
