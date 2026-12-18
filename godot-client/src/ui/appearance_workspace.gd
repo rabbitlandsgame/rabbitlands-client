@@ -79,6 +79,7 @@ func setup(panel: VBoxContainer, scroll: ScrollContainer, portrait: FORM, colour
 	_fields.add_child(_gallery)
 	var grid := colours.get("_grid") as Control
 	_fields.move_child(_gallery, grid.get_index())
+	_gallery.mount_controls(panel)
 	_gallery.picked.connect(_patch)
 	_slots = SLOTS.new()
 	_fields.add_child(_slots)
@@ -87,13 +88,17 @@ func setup(panel: VBoxContainer, scroll: ScrollContainer, portrait: FORM, colour
 	scroll.resized.connect(func() -> void: _slots.fit_height(_scroll.size.y))
 	_fields.move_child(_slots, grid.get_index())
 	_slots.chosen.connect(_change)
+	_slots.scope_changed.connect(_preview.section_changed)
 	_warning = STYLE.label(_fields, "", 13)
 	_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_fields.move_child(_warning, grid.get_index())
 	_make_tools(panel)
 	if _creation():
 		_configure_account()
-	for slider: Node in _fields.find_children("*", "HSlider", true, false):
+	var sliders := _fields.find_children("*", "HSlider", true, false)
+	sliders.append(_gallery.blend.amount)
+	sliders.append(_gallery.crest)
+	for slider: Node in sliders:
 		var control := slider as HSlider
 		control.drag_started.connect(func() -> void: _dragging = true)
 		control.drag_ended.connect(func(_moved: bool) -> void:
@@ -435,15 +440,19 @@ func _arrange(refresh_slots := true) -> void:
 	_buttons()
 
 
-func _wheel(open: bool, choice: Control) -> void:
+func _wheel(open: bool, choice: ColourChoice) -> void:
 	if open:
 		_reveal.call_deferred(choice)
 
 
-func _reveal(choice: Control) -> void:
-	if is_inside_tree() and choice.is_visible_in_tree():
-		_scroll.scroll_vertical = roundi(choice.position.y + _scroll.scroll_vertical \
-			+ choice.get_parent().global_position.y - _scroll.global_position.y)
+func _reveal(choice: ColourChoice) -> void:
+	# Wait for the scroll range to include the expanded controls. A request
+	# made in the same event as the click stops at the old bottom edge.
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if is_inside_tree() and is_instance_valid(choice) and choice.is_visible_in_tree() and choice.is_open():
+		_scroll.scroll_vertical += roundi(choice.global_position.y - _scroll.global_position.y)
 
 
 func step(direction: int) -> void:
@@ -463,9 +472,11 @@ func step(direction: int) -> void:
 func _change(target: Dictionary) -> void:
 	if not _active or target.is_empty():
 		return
-	_record(_snapshot())
+	if not _dragging:
+		_record(_snapshot())
 	_restore_look(target)
-	_record(_snapshot())
+	if not _dragging:
+		_record(_snapshot())
 
 
 func _restore_look(target: Dictionary) -> void:

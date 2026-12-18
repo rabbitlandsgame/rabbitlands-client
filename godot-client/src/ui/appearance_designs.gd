@@ -5,6 +5,14 @@ const COLOURS := preload("res://src/actors/appearance_colours.gd")
 const HAIR := preload("res://src/ui/appearance_hairstyles.gd")
 const FACE_SHAPE := ["jaw", "cheekbones", "nose", "face_length", "eye_size", "eye_tilt",
 	"eye_spacing", "nose_width", "lip_fullness", "brow_depth", "brow_style", "brow_thickness"] + PC.V3_CONTROLS
+const FEATURES := {
+	"All features": FACE_SHAPE,
+	"Face shape": ["jaw", "cheekbones", "face_length", "cheek_fullness", "chin_projection", "chin_width", "ear_size"],
+	"Eyes & brows": ["eye_size", "eye_tilt", "eye_spacing", "eyelid", "eye_style", "eye_depth",
+		"brow_depth", "brow_height", "brow_style", "brow_thickness"],
+	"Nose": ["nose", "nose_width", "nose_length", "nose_bridge", "nose_tip"],
+	"Mouth": ["lip_fullness", "mouth_width", "cupid_bow"],
+}
 const PAINT := ["freckles", "liner", "liner_wing", "lip_tint"]
 const SECTIONS := {
 	"Body": ["height", "build", "skin", "skin_tone", "skin_undertone", "skin_age"],
@@ -62,11 +70,26 @@ static func finish(label: String) -> Dictionary:
 
 ## Select an independently editable face without changing eye colour,
 ## cosmetics, age, skin tone, proportions or grooming.
-static func face(source: Dictionary, version: int) -> Dictionary:
+static func face(source: Dictionary, version: int, area := "All features") -> Dictionary:
 	var result := {}
-	for field: String in FACE_SHAPE:
+	for field: String in FEATURES[area]:
 		if PC.field_version(field) <= version:
 			result[field] = int(source.get(field, PC.DEFAULTS[field]))
+	return result
+
+
+## Both endpoints are filtered by face(). Always interpolate from the
+## original two looks so repeated adjustments never accumulate rounding.
+static func blend_face(previous: Dictionary, chosen: Dictionary, percent: int) -> Dictionary:
+	var result := {}
+	for field: String in chosen:
+		var a := int(previous[field])
+		var b := int(chosen[field])
+		# A brow style is a choice, and thickness zero means Auto.
+		if field == "brow_style" or (field == "brow_thickness" and mini(a, b) == 0):
+			result[field] = a if percent < 50 else b
+		else:
+			result[field] = roundi(lerpf(a, b, percent / 100.0))
 	return result
 
 

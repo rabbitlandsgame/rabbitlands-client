@@ -1,18 +1,18 @@
 class_name AppearanceColourPanel
 extends VBoxContainer
-## The colour model's controls for one host (character creation and the
-## dressing room; colour model spec 6): the skin tone slider with undertone
-## and Eloria tones, and a colour wheel for hair, eyes, shirt, pants and boots
+## The color model's controls for one host (character creation and the
+## dressing room; color model spec 6): the skin tone slider with undertone
+## and Eloria tones, and a color wheel for hair, eyes, shirt, pants and boots
 ## around the host's own palette dropdowns.
 ##
 ## Offered only to Humans on a server that negotiated PC/3
 ## (set_custom_colours_enabled). Otherwise the host's palette grid is exactly
 ## develop's: the dropdowns stay where they were and nothing here draws. The
 ## dropdowns always show the palette byte saved for older recipients - the
-## nearest entry of a custom colour - so they stay a full non-visual path.
+## nearest entry of a custom color - so they stay a full non-visual path.
 ## Disabling keeps custom values (they are still returned and the version gate
 ## refuses to save them), with a notice that offers the nearest palette
-## colours instead.
+## colors instead.
 
 signal changed
 ## The eye wheel opened or closed: hosts frame the face while it is open.
@@ -22,9 +22,9 @@ const COLOURS := preload("res://src/actors/appearance_colours.gd")
 const KIT := preload("res://src/ui/appearance_ui_kit.gd")
 const SKIN_SLIDER := preload("res://src/ui/skin_tone_slider.gd")
 const COLOUR_CHOICE := preload("res://src/ui/colour_choice.gd")
-## The order of the colour layout (colour model spec 6.2).
+## The order of the color layout (color model spec 6.2).
 const GROUPS: Array[String] = ["hair", "eyes", "shirt", "pants", "boots"]
-## The host dropdown each colour wraps.
+## The host dropdown each color wraps.
 const PICKER_KEYS := {"hair": "hair_color", "eyes": "eyes", "shirt": "shirt", "pants": "pants", "boots": "boots"}
 const HELD_TEXT := "Custom colors are set, but this server can't save them."
 
@@ -43,7 +43,7 @@ var _sex := "male"
 var _model_config: Dictionary = {}
 var _look: Dictionary = {}
 var _skin_custom := {"tone": 0, "undertone": 0, "id": -1}
-## [node, parent, index] of each dropdown the colour layout moved.
+## [node, parent, index] of each dropdown the color layout moved.
 var _homes: Array = []
 var _timer: Timer
 var _quiet := false
@@ -92,6 +92,8 @@ func setup(pickers: Dictionary, grid: Control) -> void:
 	_grid = grid
 	for group: String in GROUPS:
 		(choices[group] as COLOUR_CHOICE).bind(pickers[PICKER_KEYS[group]] as OptionButton)
+	for choice: COLOUR_CHOICE in choices.values():
+		choice.bind_matches(choices)
 	(pickers.hair as OptionButton).item_selected.connect(func(_index: int) -> void:
 		_look["hair"] = AppearanceVariants.pack_hair((pickers.hair as OptionButton).get_selected_id(),
 			(pickers.hair_color as OptionButton).get_selected_id())
@@ -156,7 +158,7 @@ func set_body(sex: String, model_config: Dictionary = {}) -> void:
 	skin_slider.set_body(_sex, model_config)
 	for group: String in GROUPS:
 		(choices[group] as COLOUR_CHOICE).set_sex(_sex)
-	# A custom hair colour keeps its apparent colour; the other body's palette
+	# A custom hair color keeps its apparent color; the other body's palette
 	# entries may be nearer, so the legacy byte follows.
 	var hair := choices.hair as COLOUR_CHOICE
 	if hair.is_custom():
@@ -205,8 +207,8 @@ func set_values(appearance: Dictionary) -> void:
 	_update_notice()
 
 
-## Applies a preset's concept colours (HumanPortraitPresets.COLOURS) after the
-## host selected the preset's palette entries: only while custom colours are
+## Applies a preset's concept colors (HumanPortraitPresets.COLOURS) after the
+## host selected the preset's palette entries: only while custom colors are
 ## offered; otherwise the palette entries alone.
 func apply_preset(colours: Dictionary) -> void:
 	for group: String in GROUPS:
@@ -223,11 +225,11 @@ func apply_preset(colours: Dictionary) -> void:
 	_update_notice()
 
 
-## Randomise (owner Q12): the host's palette draws stand; with custom colours
+## Randomize (owner Q12): the host's palette draws stand; with custom colors
 ## offered, one uniform skin tone draw and one undertone draw near neutral
 ## (76..126, Neutral written 0). An Eloria tone from the palette draw is kept.
-## Custom hair, eye and garment colours give way to the palette draws. Draws
-## nothing while custom colours are not offered, so develop's seeded sequence
+## Custom hair, eye and garment colors give way to the palette draws. Draws
+## nothing while custom colors are not offered, so develop's seeded sequence
 ## is unchanged there.
 func randomise(rng: RandomNumberGenerator) -> void:
 	_merged_dyes.clear()
@@ -249,7 +251,7 @@ func randomise(rng: RandomNumberGenerator) -> void:
 
 
 ## The look with this panel's fields: skin tone and undertone and the five
-## colour triples, in saved form (AppearanceColours.canonical: snapped values
+## color triples, in saved form (AppearanceColours.canonical: snapped values
 ## become palette bytes, custom values write the nearest palette bytes).
 func values(base: Dictionary) -> Dictionary:
 	var result := base.duplicate()
@@ -273,7 +275,7 @@ func values(base: Dictionary) -> Dictionary:
 	return COLOURS.canonical(result, _sex)
 
 
-## True while any custom colour (or slider skin) is held.
+## True while any custom color (or slider skin) is held.
 func has_custom() -> bool:
 	var skin := (_pickers.skin as OptionButton).get_selected_id() if _pickers.has("skin") else -1
 	if int(_skin_custom.id) == skin and (int(_skin_custom.undertone) != 0
@@ -285,7 +287,7 @@ func has_custom() -> bool:
 	return false
 
 
-## The notice's button: every custom colour becomes its nearest palette entry
+## The notice's button: every custom color becomes its nearest palette entry
 ## (the bytes the dropdowns already show).
 func use_nearest_palette() -> void:
 	for group: String in GROUPS:
@@ -313,7 +315,7 @@ func close_wheels() -> void:
 
 
 ## A palette-only server keeps the very same controls in their grid.
-## On a newer server each picker lives in its own colour wheel's row.
+## On a newer server each picker lives in its own color wheel's row.
 func show_page(page: String) -> void:
 	skin_slider.visible = page == "Body"
 	hair_row.visible = page == "Grooming"
@@ -357,7 +359,7 @@ func _set_skin(tone: int, undertone: int) -> void:
 	skin_slider.set_from(skin, tone, undertone)
 
 
-## Opening the colour layout: the slider shows the skin the dropdown holds.
+## Opening the color layout: the slider shows the skin the dropdown holds.
 func _skin_to_slider() -> void:
 	var skin := (_pickers.skin as OptionButton).get_selected_id()
 	if int(_skin_custom.id) == skin:

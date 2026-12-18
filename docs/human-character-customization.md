@@ -15,6 +15,29 @@ play, open **Statistics → Appearance** to use the dressing room.
 | **Outfit** | Preview any of twelve coordinated color sets or dye your shirt, pants and boots separately. The three swatches on each set follow that order. |
 | **Saved** | Keep up to six looks per body on this device. The Rowan, Mira and Tavi presets combine face, coloring and hair choices. **Reset shape** restores the default face, grooming and proportions. |
 
+In **Faces**, choose **All features**, **Face shape**, **Eyes & brows**,
+**Nose** or **Mouth**. Select a portrait, then drag **Blend**. At 0% you have
+the features you started with. At 100% you have the ones you picked. You
+can try a chin from one portrait and eyes from another. **Undo** takes
+you back one edit at a time.
+
+Face cards use the same haircut and lighting so you can compare the shapes.
+They follow your skin tone, eye color and hair color. Your own hairstyle,
+makeup, facial hair and age stay visible in the large preview.
+
+Hairstyle pictures show your hair color, graying, skin tone and shirt color.
+Use the large preview to see how the cut fits your face and how length,
+volume, tie height and finish affect it.
+
+Choose **Hair → Mohawk** to leave both sides bare. Drag **Crest height**
+from 30% to 320%. The center mark and reset button return it to 100%.
+In the grooming controls, **Crest width** adjusts the strip from 70% to
+145% without changing its height. The preview leaves room above your head
+so you can compare different lengths at the same zoom. The Palesteel,
+Starglass and Rootwrap circlets tuck the ends inside the band. A closed
+helmet or the Sun Headband covers the crest. Take it off to see your
+original cut. Equipping headgear keeps both slider settings.
+
 **Shuffle** or **Reset** changes just the selected tab. **Revert all** restores
 your starting appearance. Hold **Compare** (the split arrows on small screens)
 to see your starting look. Release to return to your edits. The class, gear,
@@ -53,8 +76,12 @@ ranged weapon, **Attack** shows the draw or raise, aim and release. The
 two extra melee options are unavailable while holding a ranged weapon.
 Changing weapons ends the attack.
 
-Pause to inspect a pose. You can still turn, zoom, change lighting and compare
-gear. Press play to continue. In close-up, the expression menu lets you try
+Pause to inspect a pose. A **Next frame** button appears beside Play. Each
+press moves the animation forward by 1/30 of a second. You can examine the
+bow release or a turning shoulder one frame at a time. You can still turn,
+zoom, change lighting and compare gear. Press Play to continue.
+
+In close-up, the expression menu lets you try
 a smile, see how your character talks or close their eyes to inspect eyeliner.
 **Neutral** holds the face still. **Auto** follows the animation. The menu
 appears on heads with facial animation. Your chosen expression stays local
@@ -63,11 +90,17 @@ to the preview and does not change a saved look.
 ## Keep a look or apply it
 
 Use **Save current** in an empty slot. Select its label to give it a name of up
-to 24 characters. Clearing the name brings back the hairstyle label. **Try**
-loads a copy you can edit and undo. **Replace** keeps the slot name, and the
-× button lets you forget a slot. Both ask for confirmation. Local looks store
-appearance settings and the optional slot label. Equipment, class and account
-details stay separate. Trying a look does not apply it to a character.
+to 24 characters. Clearing the name brings back the hairstyle label. **Replace**
+keeps the slot name. The × button lets you forget a slot. Both ask for
+confirmation. Local looks store appearance settings and the optional name.
+Equipment, class and account details stay separate.
+
+Use the menu beside **Try** to choose **Full look**, **Body only**, **Face only**,
+**Hair only** or **Outfit only**. Then press **Try** next to a saved look.
+You can combine the hairstyle and grooming from one slot with the outfit
+colors from another. **Undo** reverses one choice at a time. **Save current**
+and **Replace** always store the full appearance. Trying a look leaves your
+saved slots and the character you play unchanged.
 
 * When creating a character, choose **Name & finish** to review your class and
   enter your name and password. **Edit appearance** returns to the last tab.
@@ -78,19 +111,25 @@ details stay separate. Trying a look does not apply it to a character.
 
 Available options depend on the server. Older servers offer a smaller selection.
 The editor keeps unsupported saved settings until you choose how to handle them.
-A saved look requires a server that can represent all its settings before you
-can try it.
+You can try any part of a saved look that your server supports. For example,
+if **Full look** is unavailable because of a newer hairstyle, you may still
+be able to try **Outfit only**.
 
 * **Skin tone** has marks at named tones, including Soft tan. Use the arrows
   to jump between tones. Move **Undertone** toward Pink, Rosy, Golden or Olive.
   The center snaps to Neutral. A note appears when the selected undertone
   reaches the natural range for that tone. Four Eloria tones are available
   as separate swatches.
-* **Hair, eyes and dyes** offer palette colors and a **Custom** wheel with
-  saturation and lightness controls. The hair wheel shows how light your
-  current style and all styles can go. **On this hairstyle** shows the result.
-  Eye colors stay readable at the extremes. A shirt or pair of pants too
-  close to skin color is drawn slightly lighter or darker for contrast.
+* **Hair, eyes and dyes** offer palette colors and a **Custom** wheel. Drag
+  the sliders or enter numbers to adjust hue (H), saturation (S) or lightness
+  (L). If the wheel looks black or white, move **L** toward the middle.
+* **Hex** accepts three or six digits, with or without the # sign. Press Enter
+  or leave the field to see the closest available color. **Match** copies a
+  color from another feature or garment. Point to a swatch to see its source.
+* **On this hairstyle** shows how the dye looks on the selected cut. The bar
+  compares its lightness range with the range for all styles. Eye
+  colors stay readable at the extremes. A shirt or pair of pants too
+  close to skin color appears slightly lighter or darker for contrast.
 * **Hair finish** runs from Sleek to Messy, with Swept, Classic and Tousled
   marked on it. High graphics adds fine flyaway strands. Bald has no finish.
 * **Face detail** includes eyelids, brows, nose bridge and tip, mouth width,
@@ -112,7 +151,7 @@ armor, hair, held items and capes follow the same chosen proportions.
 
 The available facial hair includes clean shaven, stubble, mustache, goatee,
 short beard and full beard. Facial hair uses the selected hair color. Classic
-hair uses the authored style; Tousled adds uneven locks and Swept gives a
+hair uses the authored style. Tousled adds uneven locks and Swept gives a
 more arranged silhouette. Swept on the female Buns style gathers the buns into
 an asymmetric crown updo. Length and volume adjustments follow the same scalp
 and face fitting as the hairstyle.

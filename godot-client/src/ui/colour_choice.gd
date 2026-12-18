@@ -1,14 +1,14 @@
 class_name ColourChoice
 extends VBoxContainer
-## One colour (hair, eyes, shirt, pants or boots; colour model spec 6.1): the
+## One color (hair, eyes, shirt, pants or boots; color model spec 6.1): the
 ## existing palette dropdown, a swatch chip and name, and a Custom… toggle that
-## opens an inline OKHSL wheel. A pick is quantised to the wire triple, shown
+## opens an inline OKHSL wheel. A pick is quantized to the wire triple, shown
 ## as decoded, and snapped (Rule B): a triple equal to a palette entry's frozen
 ## value is that palette entry, saved with the custom fields 0. Otherwise the
 ## dropdown shows the nearest palette entry, which is also the legacy byte
-## older recipients get. A later palette pick replaces the custom colour.
+## older recipients get. A later palette pick replaces the custom color.
 ##
-## Hair shows apparent colours (what the hair looks like, on the skin swatches'
+## Hair shows apparent colors (what the hair looks like, on the skin swatches'
 ## scale), with the reach of the current hairstyle; eyes are iris pigments
 ## within the readability limits; garments are dyes kept readable against
 ## the skin.
@@ -17,6 +17,7 @@ signal changed
 ## The wheel opened (true) or closed (false).
 signal toggled_open(open: bool)
 
+const CHANNELS := preload("res://src/ui/appearance_color_channels.gd")
 const STYLE := preload("res://src/ui/appearance_style.gd")
 const COLOURS := preload("res://src/actors/appearance_colours.gd")
 const HAIR_FINISH := preload("res://src/actors/hair_finish.gd")
@@ -34,6 +35,11 @@ var custom_button: Button
 var name_label: Label
 var panel: VBoxContainer
 var color_picker: ColorPicker
+var channels := CHANNELS.new()
+var hex_input := LineEdit.new()
+var _matches := HBoxContainer.new()
+var _sources := {}
+var _editing_code := false
 var shown_chip: ColorRect
 var shown_label: Label
 var light_bar: Control
@@ -75,7 +81,7 @@ func _init(colour_group := "hair") -> void:
 	custom_button.name = "Custom"
 	custom_button.text = "Custom…"
 	custom_button.toggle_mode = true
-	custom_button.custom_minimum_size = Vector2(KIT.TARGET, KIT.TARGET)
+	custom_button.custom_minimum_size = Vector2(76, KIT.TARGET)
 	custom_button.tooltip_text = "Open a color wheel for any %s" % title_label.text.to_lower()
 	custom_button.accessibility_name = "Custom " + title_label.text.to_lower()
 	_row.add_child(custom_button)
@@ -87,7 +93,7 @@ func _init(colour_group := "hair") -> void:
 	add_child(name_label)
 	panel = VBoxContainer.new()
 	panel.name = "Wheel"
-	panel.add_theme_constant_override("separation", 4)
+	panel.add_theme_constant_override("separation", 3)
 	panel.hide()
 	add_child(panel)
 	color_picker = ColorPicker.new()
@@ -99,13 +105,16 @@ func _init(colour_group := "hair") -> void:
 	color_picker.sampler_visible = false
 	color_picker.color_modes_visible = false
 	color_picker.hex_visible = false
-	color_picker.sliders_visible = true
 	color_picker.presets_visible = false
 	color_picker.can_add_swatches = false
 	color_picker.deferred_mode = false
 	color_picker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	color_picker.accessibility_name = title_label.text + " wheel"
 	color_picker.color_changed.connect(_on_pick)
+	_make_code_row()
+	channels.setup(color_picker, title_label.text)
+	channels.selected.connect(_apply_code)
+	panel.add_child(channels)
 	_dyes.name = "DyeSwatches"
 	_dyes.hide()
 	panel.add_child(_dyes)
@@ -129,7 +138,6 @@ func _init(colour_group := "hair") -> void:
 	panel.add_child(reach_notice)
 	limit_notice = KIT.notice("Adjusted to stand out from your skin", "", "LimitNotice")
 	panel.add_child(limit_notice)
-	panel.add_child(color_picker)
 	_commit = Timer.new()
 	_commit.one_shot = true
 	_commit.wait_time = 0.12
@@ -143,15 +151,16 @@ func bind(option: OptionButton) -> void:
 	picker = option
 	picker.accessibility_name = title_label.text
 	picker.item_selected.connect(func(_index: int) -> void:
-		# A palette pick replaces the custom colour (the stale check in wire()
+		# A palette pick replaces the custom color (the stale check in wire()
 		# already ignores it, whichever handler runs first).
 		_wire = Vector3i.ZERO
 		_wire_id = -1
+		_sync_wheel()
 		_sync())
 	_sync()
 
 
-## Moves the dropdown into this row (the colour layout). The panel records
+## Moves the dropdown into this row (the color layout). The panel records
 ## where it came from and puts it back (develop's layout).
 func attach() -> void:
 	if picker == null or picker.get_parent() == _row:
@@ -175,12 +184,11 @@ func set_open(open: bool) -> void:
 	var was := panel.visible
 	panel.visible = open
 	custom_button.set_pressed_no_signal(open)
+	custom_button.text = "Done" if open else "Custom…"
+	custom_button.tooltip_text = ("Close " if open else "Open ") + title_label.text.to_lower() + " controls"
 	if open:
 		_load_dyes()
-		_quiet = true
-		color_picker.color = current_colour()
-		_quiet = false
-		_last_pick = COLOURS.quantise(color_picker.color)
+		_sync_wheel()
 		_sync()
 	if was != open:
 		if not open:
@@ -192,7 +200,7 @@ func is_open() -> bool:
 	return panel.visible
 
 
-## The body's sex: hair apparent colours and their snapping are per sex.
+## The body's sex: hair apparent colors and their snapping are per sex.
 func set_sex(sex: String) -> void:
 	_sex = "male" if sex == "male" else "female"
 	if panel.visible:
@@ -278,7 +286,7 @@ func frozen(index: int) -> Vector3i:
 	return COLOURS.frozen_dye(group, index)
 
 
-## The colour a palette entry shows on the wheel: hair as its apparent colour.
+## The color a palette entry shows on the wheel: hair as its apparent color.
 func palette_colour(index: int) -> Color:
 	match group:
 		"hair":
@@ -297,7 +305,7 @@ func nearest_index(colour: Color) -> int:
 	return COLOURS.nearest_dye_index(colour, group)
 
 
-## The colour chosen: the custom triple's, else the selected palette entry's.
+## The color chosen: the custom triple's, else the selected palette entry's.
 func current_colour() -> Color:
 	var value := wire()
 	if value != Vector3i.ZERO:
@@ -327,7 +335,7 @@ func _on_pick(colour: Color) -> void:
 		return
 	var value := COLOURS.quantise(colour)
 	if value.y <= 1:
-		# Grey has no hue: keep the last hue so the wheel does not jump to red.
+		# Gray has no hue: keep the last hue so the wheel does not jump to red.
 		value.x = _last_pick.x if _last_pick.x >= 1 else value.x
 	if value == _last_pick and is_custom():
 		return
@@ -359,6 +367,124 @@ func _show_decoded() -> void:
 	_quiet = false
 
 
+## Keep the code in the wheel's color space. The color shown on the
+## model also depends on the lighting and on limits for eyes and clothing.
+func _make_code_row() -> void:
+	var row := STYLE.row(panel)
+	row.name = "ColorCode"
+	var label := Label.new()
+	label.text = "Hex"
+	row.add_child(label)
+	hex_input.name = "Hex"
+	hex_input.placeholder_text = "#RRGGBB"
+	hex_input.custom_minimum_size = Vector2(106, 32)
+	hex_input.select_all_on_focus = true
+	hex_input.accessibility_name = title_label.text + " hex code"
+	hex_input.tooltip_text = "Enter 3 or 6 hex digits. Press Enter or leave the field to use the closest available color."
+	hex_input.accessibility_description = hex_input.tooltip_text
+	row.add_child(hex_input)
+	hex_input.text_submitted.connect(func(_code: String) -> void: _accept_code())
+	hex_input.focus_exited.connect(_accept_code)
+	hex_input.text_changed.connect(func(code: String) -> void:
+		_editing_code = true
+		if _valid_code(code):
+			hex_input.remove_theme_color_override("font_color")
+		else:
+			hex_input.add_theme_color_override("font_color", Color("ffad85")))
+	hex_input.gui_input.connect(func(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_cancel"):
+			_show_code()
+			hex_input.accept_event()
+			hex_input.release_focus())
+	_matches.add_theme_constant_override("separation", 4)
+	_matches.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_matches)
+	_matches.hide()
+
+
+## Match any other dye without converting a saved color through rounded
+## RGB text. Each destination still snaps to its own available palette.
+func bind_matches(choices: Dictionary) -> void:
+	if _matches.get_child_count() > 0:
+		return
+	var label := Label.new()
+	label.text = "Match"
+	_matches.add_child(label)
+	for source: ColourChoice in choices.values():
+		if source == self:
+			continue
+		var swatch := STYLE.button(_matches, "")
+		swatch.name = source.group.capitalize()
+		swatch.pressed.connect(_match_color.bind(source))
+		_sources[swatch] = source
+	_matches.visible = not _sources.is_empty()
+
+
+func _show_matches() -> void:
+	for button: Button in _sources:
+		var source: ColourChoice = _sources[button]
+		var color := source.current_colour()
+		var description := "Match %s (#%s)" % [source.title_label.text.to_lower(), color.to_html(false).to_upper()]
+		if button.tooltip_text != description:
+			button.tooltip_text = description
+			button.accessibility_name = description
+			STYLE.tint_button(button, color)
+			button.toggle_mode = false
+
+
+func _match_color(source: ColourChoice) -> void:
+	var value := source.wire()
+	if value == Vector3i.ZERO:
+		value = source.frozen(source.picker.get_selected_id())
+	_apply_code(value)
+
+
+func _valid_code(code: String) -> bool:
+	var digits := code.strip_edges().trim_prefix("#")
+	return digits.length() in [3, 6] and Color.html_is_valid(digits) and not digits.begins_with("#")
+
+
+func _show_code() -> void:
+	_editing_code = false
+	hex_input.remove_theme_color_override("font_color")
+	hex_input.text = "#" + current_colour().to_html(false).to_upper()
+
+
+func _accept_code() -> void:
+	if not _editing_code:
+		return
+	var text := hex_input.text.strip_edges()
+	if not _enabled or not panel.visible or not _valid_code(text):
+		if not hex_input.has_focus():
+			_show_code()
+		return
+	var color := Color.html(text)
+	if color.to_html(false) == current_colour().to_html(false):
+		_show_code()
+		return
+	_apply_code(COLOURS.quantise(color))
+
+
+func _apply_code(value: Vector3i) -> void:
+	if not _enabled or not panel.visible:
+		return
+	set_wire(value, true)
+	_show_code()
+	_sync_wheel()
+	changed.emit()
+
+
+func _sync_wheel() -> void:
+	_commit.stop()
+	if not panel.visible:
+		return
+	_quiet = true
+	color_picker.color = current_colour()
+	_quiet = false
+	# Keep an explicitly selected hue even when the RGB value is gray.
+	_last_pick = wire() if is_custom() else COLOURS.quantise(color_picker.color)
+
+
 func _load_dyes() -> void:
 	# The hair and eye pages already have their own palette rows. Keep
 	# garment swatches local to this item, with the same IDs as its menu.
@@ -383,16 +509,10 @@ func _load_dyes() -> void:
 
 
 func _choose_dye(index: int) -> void:
-	_commit.stop()
 	picker.select(index)
 	_wire = Vector3i.ZERO
 	_wire_id = -1
-	_quiet = true
-	color_picker.color = current_colour()
-	_quiet = false
-	_last_pick = COLOURS.quantise(color_picker.color)
 	picker.item_selected.emit(index)
-	_sync()
 	changed.emit()
 
 
@@ -419,8 +539,13 @@ func _sync(full := true) -> void:
 			button.set_pressed_no_signal(not is_custom() and picker.selected == index)
 	custom_button.accessibility_description = name_label.text
 	picker.accessibility_description = name_label.text
+	if panel.visible:
+		if not _editing_code or not hex_input.has_focus():
+			_show_code()
+		channels.show_value(wire() if is_custom() else COLOURS.quantise(colour))
 	if not panel.visible or not full:
 		return
+	_show_matches()
 	reach_notice.hide()
 	limit_notice.hide()
 	match group:
@@ -454,7 +579,7 @@ func hair_paths() -> Dictionary:
 	return {"paths": [medium, "P4"], "s": float(finish.s), "length": length, "volume": volume}
 
 
-## The uniform reach (1 = in reach) of apparent colour `colour` on `style`:
+## The uniform reach (1 = in reach) of apparent color `color` on `style`:
 ## the smaller of its Low/Medium and classic High paths.
 func hair_reach(colour: Color, style: int) -> float:
 	var paths := hair_paths()

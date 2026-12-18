@@ -2,6 +2,8 @@ extends SceneTree
 ## One test root per process. These checks never access a player's slots.
 const BOOK := preload("res://src/ui/appearance_history.gd")
 const DESIGNS := preload("res://src/ui/appearance_designs.gd")
+const FACES := preload("res://src/ui/appearance_faces.gd")
+const BASES := preload("res://src/ui/creation_base_library.gd")
 const HAIR := preload("res://src/ui/appearance_hairstyles.gd")
 const PC := preload("res://src/actors/portrait_customization.gd")
 const COLOURS := preload("res://src/actors/appearance_colours.gd")
@@ -16,7 +18,78 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
+func check_faces() -> void:
+	var features := {}
+	for area: String in DESIGNS.FEATURES:
+		if area == "All features":
+			continue
+		for field: String in DESIGNS.FEATURES[area]:
+			check(not features.has(field) and field in DESIGNS.FACE_SHAPE, "Unique face field " + field)
+			features[field] = area
+	check(features.size() == DESIGNS.FACE_SHAPE.size(), "Every shape control has a feature group")
+	var start := {"jaw": 20, "nose": 95, "nose_tip": 0, "brow_style": 3, "liner": 7}
+	var goal := {"jaw": 76, "nose": 5, "nose_tip": 100, "brow_style": 13, "brow_thickness": 61, "hair": 34}
+	for version: int in range(2, PC.LATEST + 1):
+		for area: String in DESIGNS.FEATURES:
+			var a := DESIGNS.face(start, version, area)
+			var b := DESIGNS.face(goal, version, area)
+			check(not a.is_empty() and DESIGNS.blend_face(a, b, 0) == a
+				and DESIGNS.blend_face(a, b, 100) == b, "Both blend endpoints " + area)
+			for percent: int in 101:
+				var result := DESIGNS.blend_face(a, b, percent)
+				check(PC.validate(result, version).ok and not result.has("hair")
+					and not result.has("liner"), "Only supported shape values " + area)
+				if result.has("brow_style"):
+					check(result.brow_style == (3 if percent < 50 else 13)
+						and result.brow_thickness == (0 if percent < 50 else 61), "Discrete and Auto brow settings")
+				if result.has("nose_tip"):
+					check(result.nose_tip == percent, "Nose shape interpolates directly")
+				if area == "Nose":
+					check(result.has("nose") and not result.has("jaw") and not result.has("brow_style"), "Nose only")
+
+
+func check_face_cards() -> void:
+	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json"))
+	var atlas := (load(FACES.ATLAS) as Texture2D).get_image()
+	var dyes := (load(FACES.DYES) as Texture2D).get_image()
+	check(atlas.get_size() == dyes.get_size(), "Face cards align with their dye maps")
+	check(FACES.texture("human_37") == null and FACES.texture("unknown") == null,
+		"Unknown faces never borrow another portrait")
+	var seen := {}
+	for row: Dictionary in BASES.rows(registry, PC.LATEST):
+		var body := int(row.look.actor_type)
+		if body not in [0, 1]:
+			continue
+		var rect := FACES.rect(row.id)
+		var icon := FACES.texture(row.id) as AtlasTexture
+		check(not seen.has(rect) and rect.has_area() and icon != null
+			and icon.region == Rect2(rect), "Distinct face cell for " + str(row.id))
+		if icon == null:
+			continue
+		seen[rect] = true
+		var center := atlas.get_pixelv(rect.get_center())
+		var weights := dyes.get_region(rect)
+		weights.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+		var mean := weights.get_pixel(0, 0)
+		check(center.a > 0.99 and center.v > 0.3 and mean.g > 0.1 and mean.r > 0.01,
+			"Head, skin and hair in face card " + str(row.id))
+	check(seen.size() == BASES.HUMAN_NAMES.size(), "Every named Human face has a card")
+	for body: int in [0, 1]:
+		var look := {"skin": 2, "eyes": 2, "hair": AppearanceVariants.pack_hair(2, 2)}
+		var colors := FACES.new(body, look).tint()
+		for uniform_name: String in ["hair_shift", "skin_shift", "accent_shift"]:
+			check((colors.get_shader_parameter(uniform_name) as Vector3).is_zero_approx(), "Neutral " + uniform_name)
+		look.merge({"skin_tone": 64, "eye_hue": 118, "eye_sat": 55, "eye_light": 73, "hair_grey": 87})
+		var canonical := COLOURS.canonical(look, "female" if body == 0 else "male")
+		var updated := FACES.new(body, canonical).tint(colors)
+		check(updated == colors, "Reuse the gallery material")
+		for uniform_name: String in ["hair_shift", "skin_shift", "accent_shift"]:
+			check((colors.get_shader_parameter(uniform_name) as Vector3).length() > 0.01, "Custom " + uniform_name)
+
+
 func _initialize() -> void:
+	check_faces()
+	check_face_cards()
 	var seed_look := {"hair": 105, "eyes": 2, "skin": 2, "shirt": 0, "pants": 11, "boots": 1}
 	var fields := {}
 	for section: Array in DESIGNS.SECTIONS.values():
@@ -28,8 +101,11 @@ func _initialize() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17746
 	var image := (load(HAIR.ATLAS) as Texture2D).get_image()
+	var dyes := (load(HAIR.DYES) as Texture2D).get_image()
+	check(image.get_size() == dyes.get_size(), "Dye responses and portraits share coordinates")
 	for actor_type: int in [0, 1]:
 		var sex := "female" if actor_type == 0 else "male"
+		check_dyes(actor_type, sex, dyes)
 		for version: int in range(PC.LATEST + 1):
 			var seen := {}
 			for card: Dictionary in HAIR.choices(actor_type, version):
@@ -66,6 +142,33 @@ func _initialize() -> void:
 	quit(1 if failures else 0)
 
 
+func check_dyes(actor_type: int, sex: String, dyes: Image) -> void:
+	var neutral := {"hair": AppearanceVariants.pack_hair(2, 2), "skin": 2, "shirt": 6}
+	var material := HAIR.new(actor_type, neutral).tint()
+	for name: String in ["hair_shift", "skin_shift", "accent_shift"]:
+		check((material.get_shader_parameter(name) as Vector3).is_zero_approx(), "Neutral " + name)
+	var gray := neutral.merged({"hair_grey": 100})
+	var older := HAIR.new(actor_type, gray).tint()
+	check(older != material and (older.get_shader_parameter("hair_shift") as Vector3).length() > 0.5,
+		"Graying changes only its own thumbnail")
+	var custom := {"hair": 203, "hair_hue": 231, "hair_sat": 1, "hair_light": 1,
+		"skin": 2, "skin_tone": 68, "skin_undertone": 13, "shirt": 4}
+	var base := HAIR.pigment(actor_type, HAIR.NEUTRAL)
+	var colors := HAIR.new(actor_type, custom)
+	for card: Dictionary in HAIR.choices(actor_type, PC.LATEST):
+		var portrait := dyes.get_region(HAIR.rect(actor_type, card.id))
+		portrait.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+		var response := portrait.get_pixel(0, 0)
+		check(response.b > 0.01 and response.g > 0.002 and (card.id == 0 or response.r > 0.005),
+			"Measured colors for " + str(card.name))
+		var face := HAIR.MAP.face(HAIR.apply(custom, card), sex)
+		var tinted := colors.tint(card, material)
+		check(tinted == material and (material.get_shader_parameter("hair_shift") as Vector3).is_equal_approx(
+			HAIR.rgb(face.hair_color - base[0]) * HAIR.GAIN), "Per-cut pigment for " + str(card.name))
+		check((material.get_shader_parameter("skin_shift") as Vector3).is_equal_approx(
+			HAIR.rgb(face.skin - base[1]) * HAIR.GAIN), "Custom skin tone for " + str(card.name))
+
+
 func check_history(input: Dictionary) -> void:
 	var folder := "user://test_appearance_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var history := BOOK.new(folder)
@@ -74,6 +177,15 @@ func check_history(input: Dictionary) -> void:
 	modified.merge({"skin_age": 81, "password": "outside the allowlist", "actor_id": 143, "class": 2})
 	modified.merge(DESIGNS.dyes("Linen", 4), true)
 	var second := BOOK.snapshot(1, modified)
+	for section: String in DESIGNS.SECTIONS:
+		var mixed := BOOK.preview(original, second, PC.LATEST, section)
+		var changes := DESIGNS.from_section(section, second.appearance, PC.LATEST)
+		check(mixed.appearance == original.appearance.merged(changes, true), "Try just " + section)
+	check(BOOK.preview(original, second, 3, "Body").is_empty() and not BOOK.preview(
+		original, second, 3, "Outfit").is_empty(), "Only the copied settings need server support")
+	check(BOOK.preview(BOOK.snapshot(0, input), second, 4, "Hair").is_empty()
+		and BOOK.preview(original, second, 4, "Other").is_empty(), "Only valid parts on the same body")
+	check(original == BOOK.snapshot(1, input) and second == BOOK.snapshot(1, modified), "Mixing preserves both slots")
 	check(second.appearance.size() == PC.FIELDS.size() + BOOK.PALETTE.size(), "Appearance values only")
 	history.begin(original)
 	history.remember(second)

@@ -14,6 +14,7 @@ const CUSTOMIZATION = preload("res://src/actors/portrait_customization.gd")
 const PRESETS = preload("res://src/actors/human_portrait_presets.gd")
 const HAIR_FINISH = preload("res://src/actors/hair_finish.gd")
 const CHOICES = preload("res://src/actors/appearance_choices.gd")
+const HAIR := preload("res://src/ui/appearance_hairstyles.gd")
 const KIT = preload("res://src/ui/appearance_ui_kit.gd")
 const HAIR_MODULE_LOOKUP := preload("res://src/actors/rl_head/rl_head_hair_modules.gd")
 ## Names at the saved finishes' slider positions (Swept 25, Classic 50, Tousled 75).
@@ -74,6 +75,7 @@ var _finish_s := 50
 var _finish_last := 50
 var _finish_dragging := false
 var _module := 0
+var _crest := false
 var _detail_enabled := false
 var _age_enabled := false
 var _sex := "male"
@@ -343,6 +345,8 @@ func _add_slider(grid: GridContainer, field: String, title: String, low: String,
 	return slider
 
 func _readout(field: String, value: float) -> String:
+	if _crest and field in ["hair_length", "hair_volume"]:
+		return HAIR.crest_scale(value, field == "hair_volume")
 	if field in ["skin_age", "hair_grey"]:
 		return "%d%%" % roundi(value)
 	if field == "height":
@@ -560,17 +564,40 @@ func _sync_module() -> void:
 	option.accessibility_description = option.get_item_text(option.selected)
 	var hair := RLHeadPortraitMap.hair({"hair": AppearanceVariants.pack_hair(maxi(_hair_style, 0), 0),
 		"hair_module": _module}, _sex, _module_entries())
+	var crest := false
 	if _hair_style == 0:
 		module_hint.text = "Bald at every graphics level."
 	elif RLHeadPortraitMap.is_module(hair):
 		var actual_id := HAIR_MODULE_LOOKUP.find(hair, _sex, _module_entries())
+		crest = actual_id == HAIR.MOHAWK
 		var semantic := str(HAIR_MODULE_LOOKUP.resolve(actual_id, _sex, _module_entries()).get("semantic_name", hair))
 		module_hint.text = "Selected: " + str(MODULE_NAMES.get(semantic, semantic.capitalize()))
 		if not HAIR_MODULE_LOOKUP.supports_native_head(actual_id, _sex, _module_entries()):
 			module_hint.text += " (High detail)"
 	else:
 		module_hint.text = "Selected: your hairstyle"
+	_sync_crest(crest)
 	_sync_age_controls()
+
+
+func _sync_crest(selected: bool) -> void:
+	if _crest == selected:
+		return
+	_crest = selected
+	for field: String in ["hair_length", "hair_volume"]:
+		var slider := controls[field] as HSlider
+		var label := _labels[field] as Label
+		var height := field == "hair_length"
+		if _crest:
+			label.text = "Crest height" if height else "Crest width"
+			slider.tooltip_text = HAIR.CREST_HINT if height else "Change the width of the mohawk from 70% to 145%."
+		else:
+			label.text = "Hair length" if height else "Hair volume"
+			slider.tooltip_text = ("Shorter — Longer" if height else "Close — Full") + ". Center keeps the original proportions."
+		slider.accessibility_name = label.text
+		slider.accessibility_description = _readout(field, slider.value)
+		(slider.get_meta("readout") as Label).text = slider.accessibility_description
+
 
 # ---------------------------------------------------------------- state
 

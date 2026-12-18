@@ -20,7 +20,7 @@ func click(button: BaseButton) -> void:
 	await settle()
 
 
-func pointer(point: Vector2, pressed: bool, button: BaseButton) -> void:
+func pointer(point: Vector2, pressed: bool, button: Control) -> void:
 	if pressed:
 		var hover := InputEventMouseMotion.new()
 		hover.position = point
@@ -95,6 +95,12 @@ func size_check(resolution: Vector2i) -> void:
 	await settle()
 	check(stage.get_global_rect().encloses(stage._bottom.get_global_rect()), "Close-up fits " + str(resolution))
 	check(stage.get_global_rect().encloses(stage._top.get_global_rect()), "Long motion label fits " + str(resolution))
+	stage.pause.button_pressed = true
+	await settle()
+	check(stage.step.is_visible_in_tree() and stage.get_global_rect().encloses(stage._bottom.get_global_rect()),
+		"Step, camera, and expression fit together at %s (%s in %s, visible %s)" % [
+			resolution, stage._bottom.get_global_rect(), stage.get_global_rect(), stage.step.is_visible_in_tree()])
+	stage.pause.button_pressed = false
 	stage.motion.select(0)
 	stage.expression.reset()
 	stage.light.select(0)
@@ -139,6 +145,180 @@ func check_wheel_history(lost_focus: bool) -> void:
 	check(appearance() == saved, "One undo restores the prior hair color")
 
 
+func color_codes(shirt: ColourChoice, outfit: Dictionary) -> void:
+	var colors := preload("res://src/actors/appearance_colours.gd")
+	var field := shirt.hex_input
+	check(field.text == "#" + shirt.current_colour().to_html(false).to_upper()
+		and not field.accessibility_name.is_empty(), "Hex field shows the saved color")
+	for code: String in ["", "#ee", "12345", "12345678", "##f69", "#zz4455"]:
+		field.text = code
+		field.text_changed.emit(code)
+		field.text_submitted.emit(code)
+		check(appearance() == outfit, "Invalid or transparent input preserves the shirt " + code)
+	for code: String in ["  #45c  ", "249F73"]:
+		field.grab_focus()
+		field.text = code
+		field.text_changed.emit(code)
+		if code.begins_with(" "):
+			field.text_submitted.emit(code)
+		field.release_focus()
+		await settle()
+		var next := appearance()
+		check(colors.triple(next, "shirt") == colors.quantise(Color.html(code.strip_edges()))
+			and next.hair == outfit.hair and next.pants_hue == outfit.pants_hue,
+			"Typed color goes through the same palette and limits as the wheel")
+		check(field.text == "#" + shirt.current_colour().to_html(false).to_upper()
+			and shirt.color_picker.color.is_equal_approx(shirt.current_colour()),
+			"Read back the reproducible dye after entering a code")
+		await click(workspace._undo)
+		check(appearance() == outfit, "One undo per submitted color")
+		shirt.set_open(true)
+		await settle()
+	var hue: HSlider = shirt.channels._ranges[0]
+	var light: HSlider = shirt.channels._ranges[2]
+	hue.value = 189
+	main.call("_refresh_creation_preview")
+	light.value = 60
+	main.call("_refresh_creation_preview")
+	await settle()
+	check(shirt.wire().x == 127 and shirt.wire().z == 61 and
+		shirt.color_picker.color.is_equal_approx(shirt.current_colour()),
+		"Channel sliders and the wheel use the same saved color")
+	await click(workspace._undo)
+	check(shirt.wire().x == 127 and shirt.wire().z == outfit.shirt_light, "Undo preserves the preceding hue edit")
+	await click(workspace._undo)
+	check(appearance() == outfit, "Channel changes are reversible")
+	shirt.set_open(true)
+	await settle()
+	# Selecting a palette row while Custom is open must also move the
+	# wheel. Otherwise the next drag starts at the previous color.
+	var index := (shirt.picker.selected + 2) % shirt.picker.item_count
+	shirt.picker.select(index)
+	shirt.picker.item_selected.emit(index)
+	await settle()
+	check(not shirt.is_custom() and shirt.color_picker.color.is_equal_approx(shirt.current_colour())
+		and field.text == "#" + shirt.current_colour().to_html(false).to_upper(),
+		"The palette, hex field, and open wheel agree")
+	await click(workspace._undo)
+	check(appearance() == outfit, "Palette pick makes one change")
+	shirt.set_open(true)
+	await settle()
+	var start := light.get_global_rect().get_center()
+	var tip := start + Vector2(light.size.x * 0.35, 0)
+	pointer(start, true, light)
+	for distance: float in [0.30, 0.67, 1.0]:
+		var drag := InputEventMouseMotion.new()
+		drag.position = start.lerp(tip, distance)
+		drag.global_position = drag.position
+		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(drag, true)
+		await process_frame
+	pointer(tip, false, light)
+	await settle()
+	check(shirt.wire().z > 76 and not workspace._dragging,
+		"Dragging the lightness track updates the selected dye")
+	await click(workspace._undo)
+	check(appearance() == outfit, "One undo for a whole channel drag")
+	shirt.set_open(true)
+	await settle()
+	var pants := shirt._matches.get_node("Pants") as Button
+	check(not pants.accessibility_name.is_empty(), "Named match target")
+	await click(pants)
+	check(colors.triple(appearance(), "shirt") == colors.triple(outfit, "pants")
+		and colors.triple(appearance(), "boots") == colors.triple(outfit, "boots"),
+		"Matching a custom dye copies the saved value without round-tripping through RGB")
+	await click(workspace._undo)
+	check(appearance() == outfit, "One undo restores the original shirt")
+	shirt.set_open(true)
+	await settle()
+
+
+func mix_features(shaped: Dictionary) -> void:
+	var controls := workspace._gallery.blend
+	check(controls.is_visible_in_tree() and controls.amount.editable
+		and controls.amount.value == 100, "Pick a different face to begin blending")
+	var options := controls.part
+	var index := options.get_item_index(3)
+	options.select(index)
+	options.item_selected.emit(index)
+	check(controls.area() == "Nose" and not controls.amount.editable
+		and appearance() == shaped, "Switching the group leaves all edits intact")
+	var button := workspace._gallery._buttons[2]
+	var goal := WORKSPACE.DESIGNS.face(button.get_meta("fields"), 4, "Nose")
+	var start := WORKSPACE.DESIGNS.face(shaped, 4, "Nose")
+	await click(button)
+	var changed := shaped.merged(goal, true)
+	check(start != goal and appearance() == changed, "Copy just the nose")
+	var amount := controls.amount
+	var center := amount.get_global_rect().get_center()
+	pointer(center, true, amount)
+	for extent: float in [0.23, -0.15, 0.0]:
+		var drag := InputEventMouseMotion.new()
+		drag.position = center + Vector2(extent * amount.size.x, 0.0)
+		drag.global_position = drag.position
+		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(drag, true)
+		await process_frame
+	pointer(center, false, amount)
+	await settle()
+	var percent := roundi(amount.value)
+	var mixed := shaped.merged(WORKSPACE.DESIGNS.blend_face(start, goal, percent), true)
+	check(absi(50 - percent) < 3 and mixed != changed and mixed != shaped
+		and appearance() == mixed and button.button_pressed, "Live blend stays between the two chosen noses")
+	await click(workspace._undo)
+	check(appearance() == changed and amount.value == 100, "Undo one blended drag")
+	await click(workspace._redo)
+	check(appearance() == mixed, "Redo the mixed features")
+	amount.value = 0
+	await settle()
+	check(appearance() == shaped, "The left endpoint restores the face before the last pick")
+	amount.value = 100
+	await settle()
+	check(appearance() == changed, "The chosen nose survives a return to the old one")
+	await click(workspace._undo)
+	check(appearance() == shaped, "Return to the full face for the next edit")
+
+
+func check_crest() -> void:
+	var gallery := workspace._gallery
+	var card: Button
+	for button: Button in gallery._buttons:
+		if int(button.get_meta("hair")) == 23:
+			card = button
+	check(card != null, "The fitted mohawk is selectable")
+	if card == null:
+		return
+	await click(card)
+	check(stage._crest and stage.inspect.button_pressed, "Give the whole crest room in the close-up")
+	var slider := gallery.crest
+	var first := appearance()
+	check(int(first.hair_module) == 23 and slider.is_visible_in_tree() and slider.value == first.hair_length,
+		"Choosing the mohawk offers a height adjustment immediately")
+	slider.drag_started.emit()
+	slider.value = 0
+	await settle()
+	check(appearance().hair_length == 0 and gallery._crest_size.text == "30%", "Short crest")
+	var shot := stage._camera.transform
+	slider.value = 100
+	slider.drag_ended.emit(true)
+	await settle()
+	check(appearance() == first.merged({"hair_length": 100}, true)
+		and gallery._crest_size.text == "320%", "Long crest keeps width and dye")
+	check(shot.is_equal_approx(stage._camera.transform), "Changing the crest keeps a stable shot")
+	await click(workspace._undo)
+	check(appearance() == first and slider.value == first.hair_length, "One undo for the full drag")
+	await click(workspace._redo)
+	await click(gallery._crest_reset)
+	check(appearance().hair_length == 50 and gallery._crest_size.text == "100%", "Center the crest")
+	await click(workspace._pages.Grooming)
+	var form := workspace._portrait
+	check(not slider.is_visible_in_tree() and form._labels.hair_length.text == "Crest height"
+		and form._labels.hair_volume.text == "Crest width", "Grooming labels describe the crest")
+	check(form.controls.hair_length.value == 50 and form.controls.hair_length.get_meta("readout").text == "100%",
+		"Both views use the same saved length")
+	await click(workspace._pages.Styles)
+
+
 func edits() -> void:
 	var original := appearance()
 	check(workspace._compare.disabled, "The unchanged appearance has nothing to compare")
@@ -152,8 +332,14 @@ func edits() -> void:
 	check(workspace.page == "Faces" and stage.inspect.button_pressed and not stage.gear.button_pressed,
 		"Face automatically frames and uncovers the head")
 	var first := workspace._gallery._buttons[0]
+	var tint := (first.get_meta("portrait") as TextureRect).material
+	check(tint is ShaderMaterial, "Face cards use the current coloring")
+	for entry: Button in workspace._gallery._buttons:
+		check((entry.get_meta("portrait") as TextureRect).material == tint,
+			"All face cards share the same color settings")
 	await click(first)
 	var shaped := appearance()
+	check((first.get_meta("portrait") as TextureRect).material == tint, "Face selection leaves the colors in place")
 	check(first.button_pressed and shaped != original, "Face card applies a distinct shape")
 	await compare_look()
 	for key: String in ["skin", "hair", "eyes", "shirt", "pants", "boots", "build", "skin_age"]:
@@ -162,8 +348,15 @@ func edits() -> void:
 	check(appearance() == original, "Ctrl+Z undoes a face")
 	await shortcut(KEY_Z, true)
 	check(appearance() == shaped, "Ctrl+Shift+Z reapplies it")
+	await mix_features(shaped)
 	await click(workspace._tabs.Hair)
-	await click(workspace._gallery._buttons[3])
+	await check_crest()
+	for button: Button in workspace._gallery._buttons:
+		if button.get_meta("hair") == 21:
+			await click(button)
+			break
+	check(not workspace._gallery.crest.is_visible_in_tree()
+		and workspace._portrait._labels.hair_length.text == "Hair length", "Other hairstyles use the usual sizing")
 	var pinned := appearance()
 	check(int(pinned.hair_module) > 1, "A hairstyle pins a fitted variant")
 	await click(stage.pause)
@@ -196,6 +389,7 @@ func edits() -> void:
 	var shirt: ColourChoice = workspace._colours.choices.shirt
 	shirt.set_open(true)
 	await settle()
+	await color_codes(shirt, outfit)
 	check(shirt._dyes.get_child_count() == shirt.picker.item_count, "Each named shirt dye gets a swatch")
 	var swatch := shirt._dyes.get_child(0) as Button
 	await click(swatch)
@@ -247,6 +441,30 @@ func edits() -> void:
 		"Naming a look leaves the preview, appearance and history alone")
 	await click(workspace._restore)
 	check(appearance() == original and workspace._restore.disabled, "Revert returns to the initial look")
+	var scope := workspace._slots._scope
+	check(scope.item_count == 5 and scope.selected == 0, "Saved looks start with Full look")
+	var expected := original.duplicate()
+	for section: String in ["Hair", "Outfit"]:
+		for index: int in scope.item_count:
+			if scope.get_item_metadata(index) == section:
+				scope.select(index)
+				scope.item_selected.emit(index)
+				break
+		await settle()
+		check(not stage.gear.button_pressed and stage.inspect.button_pressed == (section == "Hair"),
+			"Saved parts use the same view as " + section)
+		await click(rows.get_node("Look1/Try"))
+		expected.merge(HISTORY.DESIGNS.from_section(section, saved, 4), true)
+		check(appearance() == expected, "Trying " + section + " preserves edits on all other tabs")
+	check(workspace.history.recall(0, 0) == record, "Trying parts never edits the slot")
+	await click(workspace._undo)
+	check(appearance() == original.merged(HISTORY.DESIGNS.from_section("Hair", saved, 4), true),
+		"Undo changes just the last part")
+	await click(workspace._undo)
+	check(appearance() == original, "Undo restores the full starting look")
+	scope.select(0)
+	scope.item_selected.emit(0)
+	await settle()
 	var try_look := workspace._slots._rows.get_node("Look1/Try") as Button
 	try_look.grab_focus()
 	await click(try_look)
@@ -370,6 +588,24 @@ func layers_and_pause() -> void:
 	check(stage.pause.button_pressed and actor.process_mode == Node.PROCESS_MODE_DISABLED
 		and stage._yaw != orbit and actor.animation_player.current_animation_position == position
 		and actor.get_skeleton().get_bone_global_pose(4) == held, "The camera turns while the whole rig holds still")
+	var player_clock := actor.animation_player
+	var current_time := fposmod(position + PREVIEW.FRAME_TIME * player_clock.speed_scale,
+		player_clock.current_animation_length)
+	await click(stage.step)
+	check(absf(player_clock.current_animation_position - current_time) < 0.0001
+		and stage.pause.button_pressed and actor.process_mode == Node.PROCESS_MODE_DISABLED,
+		"Stepping advances the running animation by one frame and leaves it paused")
+	var advanced: PackedVector3Array = actor._cape_cloth.get("_preview_pose")
+	check(advanced.size() == 12 and advanced != drape and
+		actor._cape_cloth.call("approved_motion_stats").controls == advanced,
+		"The cape advances with the rig")
+	menu.id_pressed.emit(layers.ONLY_BACK)
+	await settle()
+	check(actor._cape_cloth.get("_preview_pose") == advanced
+		and absf(player_clock.current_animation_position - current_time) < 0.0001,
+		"Removing armor keeps the manually advanced pose")
+	menu.id_pressed.emit(layers.ALL)
+	await settle()
 	await click(stage.pause)
 	await settle()
 	check(actor.process_mode == normal_mode and actor.animation_player.current_animation_position != position,
@@ -382,6 +618,18 @@ func layers_and_pause() -> void:
 	check(stage._phase == &"ranged_draw" and stage._timer.paused and stage._timer.time_left == time,
 		"Pausing the draw also holds the release timer")
 	menu.id_pressed.emit(layers.ALL)
+	await click(stage.step)
+	check(stage._timer.paused and absf(stage._timer.time_left - time + PREVIEW.FRAME_TIME) < 0.0001,
+		"Stepping the bow also advances the timer")
+	for next: StringName in [&"ranged_hold", &"ranged_attack", &"idle"]:
+		stage._timer.start(PREVIEW.FRAME_TIME * .25)
+		await click(stage.step)
+		check(stage._phase == next and actor.current_action == next and stage.pause.button_pressed
+			and stage._timer.paused, "Step across the clip boundary to " + str(next))
+		if next == &"ranged_hold":
+			check(absf(stage._timer.time_left - (0.65 - PREVIEW.FRAME_TIME * .75)) < 0.0001,
+				"Only the remainder of this frame counts toward the hold")
+	check(stage._timer.is_stopped(), "The last frame clears the shot timer")
 	stage._perform(0)
 	check(actor.process_mode == normal_mode and not stage._timer.paused and not stage.pause.button_pressed,
 		"A new animation restores playback")

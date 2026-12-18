@@ -13,7 +13,7 @@ const CHOSEN := Color("2e5056")
 const PANEL := Color("141b22f9")
 const SYMBOLS := ["Body", "Face", "Hair", "Outfit", "Saved", "Undo", "Redo", "Shuffle", "Reset",
 	"Left", "Right", "Center", "Light", "Motion", "Gear", "Gallery", "Close", "Check", "Rename",
-	"Layers", "Pause", "Play", "Compare", "Camera"]
+	"Layers", "Pause", "Play", "Compare", "Camera", "NextFrame"]
 const ATLAS := "res://assets/ui/appearance/controls.svg"
 
 

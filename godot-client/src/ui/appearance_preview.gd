@@ -4,6 +4,7 @@ extends Control
 const STYLE := preload("res://src/ui/appearance_style.gd")
 const LAYERS := preload("res://src/ui/appearance_layers.gd")
 const EXPRESSIONS := preload("res://src/ui/appearance_expressions.gd")
+const FRAME_TIME := 1.0 / 30.0
 const LIGHT := preload("res://src/ui/appearance_lighting.gd")
 enum View { FRONT, LEFT, BACK, RIGHT, FACE, CHEST, CAPE, LEGS }
 const VIEWS := {
@@ -24,6 +25,7 @@ var inspect: CheckButton
 var gear: CheckBox
 var layers: LAYERS
 var pause: Button
+var step: Button
 var views: MenuButton
 var _view: int = View.FRONT
 var _center_button: Button
@@ -44,6 +46,7 @@ var _zoom := 1.0
 var _section := ""
 var _prior_gear := false
 var _picking := false
+var _crest := false
 var _active_motion := 0
 var _phase: StringName
 var _quality := -1
@@ -51,6 +54,7 @@ var _wide_pose := false
 var _compact := false
 var _top: PanelContainer
 var _bottom: PanelContainer
+var _footer: HBoxContainer
 
 
 func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
@@ -86,12 +90,16 @@ func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
 	_timer.one_shot = true
 	add_child(_timer)
 	_timer.timeout.connect(_advance)
-	var footer := _bar(false)
-	pause = STYLE.button(footer, "", "Pause preview", "Pause")
+	_footer = _bar(false)
+	pause = STYLE.button(_footer, "", "Pause preview", "Pause")
 	pause.name = "PausePreview"
 	pause.toggle_mode = true
 	pause.toggled.connect(_pause)
-	var left := STYLE.button(footer, "", "Turn left", "Left")
+	step = STYLE.button(_footer, "", "Next frame (1/30 second)", "NextFrame")
+	step.name = "NextFrame"
+	step.hide()
+	step.pressed.connect(_next_frame)
+	var left := STYLE.button(_footer, "", "Turn left", "Left")
 	left.pressed.connect(_turn.bind(-PI / 4.0))
 	inspect = CheckButton.new()
 	inspect.name = "InspectFace"
@@ -99,11 +107,11 @@ func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
 	inspect.custom_minimum_size.y = 34
 	inspect.accessibility_name = "Inspect face"
 	inspect.tooltip_text = "Switch between face and full body"
-	footer.add_child(inspect)
+	_footer.add_child(inspect)
 	inspect.toggled.connect(_focus)
-	var right := STYLE.button(footer, "", "Turn right", "Right")
+	var right := STYLE.button(_footer, "", "Turn right", "Right")
 	right.pressed.connect(_turn.bind(PI / 4.0))
-	_center_button = STYLE.button(footer, "", "Center the camera and reset zoom", "Center")
+	_center_button = STYLE.button(_footer, "", "Center the camera and reset zoom", "Center")
 	_center_button.pressed.connect(_center)
 	views = MenuButton.new()
 	views.name = "CameraViews"
@@ -113,7 +121,7 @@ func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
 	views.add_theme_constant_override("icon_max_width", 19)
 	views.accessibility_name = "Camera views"
 	views.tooltip_text = "View the front, sides, back or a close-up"
-	footer.add_child(views)
+	_footer.add_child(views)
 	var menu := views.get_popup()
 	for id: int in VIEWS:
 		if id == View.FACE:
@@ -122,7 +130,7 @@ func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
 	menu.id_pressed.connect(_select_view)
 	menu.visibility_changed.connect(_place_views)
 	expression = EXPRESSIONS.new()
-	footer.add_child(expression)
+	_footer.add_child(expression)
 	_original = STYLE.label(self, "Starting look", 14, STYLE.PAPER)
 	_original.add_theme_stylebox_override("normal", STYLE.box(STYLE.PANEL, STYLE.BRASS, 1, 6))
 	_original.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -171,11 +179,15 @@ func _resize() -> void:
 		return
 	# Drop the decorative icons first on narrow previews.
 	var compact := size.x < 420
-	var narrow := size.x < 375
-	var caption := size.x >= (495.0 if expression.visible else 410.0)
+	var footer_width := size.x - (38.0 if step.visible else 0.0)
+	var narrow := footer_width < 375
+	var caption := footer_width >= (495.0 if expression.visible else 410.0)
 	views.text = "View" if caption else ""
 	views.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if caption else HORIZONTAL_ALIGNMENT_CENTER
-	_center_button.visible = size.x >= 328.0 or not expression.visible
+	_center_button.visible = footer_width >= (328.0 if expression.visible else 256.0)
+	var gap := 2 if footer_width < 307 and expression.visible else 4
+	if _footer.get_theme_constant("separation") != gap:
+		_footer.add_theme_constant_override("separation", gap)
 	# Keep the camera and expression controls on one line beside the
 	# class rail. The highlighted face icon is still a toggle.
 	if narrow != inspect.text.is_empty():
@@ -221,6 +233,7 @@ func set_actor(actor: ReplicatedActor3D, picking := false) -> void:
 		pause.button_pressed = false
 	_actor = actor
 	_picking = picking
+	_crest = is_instance_valid(actor) and actor.preview_has_crest()
 	_update_choices()
 	visible = not picking
 	if is_instance_valid(_actor):
@@ -372,10 +385,32 @@ func _pause(enabled: bool) -> void:
 	pause.tooltip_text = "Resume preview" if enabled else "Pause preview"
 	pause.accessibility_name = pause.tooltip_text
 	pause.accessibility_description = pause.tooltip_text
+	step.visible = enabled and pause.visible
+	_resize()
 
 
-func _perform(index: int) -> void:
-	pause.button_pressed = false
+## The animation and the timer between clips share one clock while paused.
+## Crossing a boundary uses only the rest of this frame on the next clip.
+func _next_frame() -> void:
+	if not pause.button_pressed or not is_instance_valid(_actor) or _picking:
+		return
+	var delta := FRAME_TIME
+	if not _timer.is_stopped():
+		var left := _timer.time_left
+		if left <= delta:
+			_actor.step_outfit_preview(left)
+			delta -= left
+			_timer.stop()
+			_advance()
+		if not _timer.is_stopped():
+			_timer.start(_timer.time_left - delta)
+	if delta > 0.0:
+		_actor.step_outfit_preview(delta)
+
+
+func _perform(index: int, resume := true) -> void:
+	if resume:
+		pause.button_pressed = false
 	_timer.stop()
 	motion.select(index)
 	if is_instance_valid(_actor) and not _picking:
@@ -417,7 +452,7 @@ func _advance() -> void:
 	elif _phase == &"attack_flurry":
 		_play(&"attack_flurry_secondary")
 	else:
-		_perform(0)
+		_perform(0, false)
 
 
 func equipment_changed(visuals: Dictionary) -> void:
@@ -476,8 +511,18 @@ func frame() -> void:
 	elif _wide_pose and not closeup:
 		vertical = maxf(vertical, 1.5 / room)
 		reach = 1.68
-	var focus := _actor.position + Vector3.UP * height * anchor
-	var across := (0.285 if closeup else reach) * size.y / size.x
+	# Keep the entire height range in a fixed frame. Pulling the camera
+	# back as the player drags would disguise the change in length.
+	var side_room := 0.285
+	var back := 0.0
+	if _crest and _view != View.LEGS:
+		anchor += .022
+		vertical += .034 / room
+		if closeup:
+			back = .031
+			side_room = .302
+	var focus := _actor.position + Vector3(0.0, anchor, back) * height
+	var across := (side_room if closeup else reach) * size.y / size.x
 	_camera.fov = 30.0
 	var distance := height * maxf(vertical, across) * _zoom / (2.0 * tan(deg_to_rad(_camera.fov * 0.5)))
 	var horizontal := cos(_pitch) * distance

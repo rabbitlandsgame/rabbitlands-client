@@ -4,6 +4,7 @@ extends RefCounted
 ## a history entry or reach the local file.
 const PC := preload("res://src/actors/portrait_customization.gd")
 const MODULES := preload("res://src/actors/rl_head/rl_head_hair_modules.gd")
+const DESIGNS := preload("res://src/ui/appearance_designs.gd")
 const PALETTE := {"hair": 299, "eyes": 11, "skin": 9, "shirt": 11, "pants": 11, "boots": 11}
 const MAX_EDITS := 48
 const SLOTS := 6
@@ -110,11 +111,29 @@ func entry(actor_type: int, slot: int) -> Dictionary:
 	return {"look": look, "title": title}
 
 
-static func available(look: Dictionary, version: int) -> bool:
-	if look.is_empty() or not PC.validate(look.appearance, version).ok:
+## Validate everything the player asked to copy before applying version
+## limits. An older server may support the saved outfit but not the haircut.
+static func available(look: Dictionary, version: int, section := "") -> bool:
+	if look.is_empty() or (not section.is_empty() and section not in DESIGNS.SECTIONS):
 		return false
-	var module := int(look.appearance.hair_module)
+	var values: Dictionary = look.appearance if section.is_empty() else \
+		DESIGNS.from_section(section, look.appearance, PC.LATEST)
+	if not PC.validate(values, version).ok:
+		return false
+	var module := int(values.get("hair_module", 0))
 	return module <= 1 or not MODULES.resolve(module, "female" if look.actor_type == 0 else "male").is_empty()
+
+
+## Read the current edits at the moment Try is pressed. This allows the
+## player to combine several slots without undoing the last selection.
+static func preview(current: Dictionary, saved: Dictionary, version: int, section := "") -> Dictionary:
+	if current.is_empty() or not available(saved, version, section) or current.actor_type != saved.actor_type:
+		return {}
+	if section.is_empty():
+		return saved.duplicate(true)
+	var target := current.duplicate(true)
+	target.appearance.merge(DESIGNS.from_section(section, saved.appearance, PC.LATEST), true)
+	return target
 
 
 func save(slot: int, look: Dictionary) -> Error:

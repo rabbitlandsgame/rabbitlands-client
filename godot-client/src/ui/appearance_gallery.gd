@@ -2,15 +2,18 @@ extends VBoxContainer
 ## Fast picks for one section. Cards hold only textures and numeric edits.
 ## The single host actor remains the only 3D preview.
 signal picked(fields: Dictionary)
+const BLEND := preload("res://src/ui/appearance_face_blend.gd")
 const KIT := preload("res://src/ui/appearance_ui_kit.gd")
 const STYLE := preload("res://src/ui/appearance_style.gd")
 const DESIGNS := preload("res://src/ui/appearance_designs.gd")
+const FACES := preload("res://src/ui/appearance_faces.gd")
 const HAIR := preload("res://src/ui/appearance_hairstyles.gd")
 const BASES := preload("res://src/ui/creation_base_library.gd")
 const PORTRAITS := preload("res://src/ui/creation_base_portraits.gd")
 const COLOURS := preload("res://src/actors/appearance_colours.gd")
 var _portraits := PORTRAITS.new()
 var _registry := {}
+var blend := BLEND.new()
 var _buttons: Array[Button] = []
 var _grid: GridContainer
 var _page := ""
@@ -18,12 +21,58 @@ var _actor_type := -1
 var _version := -1
 var _summary: Label
 var _current := {}
+var _dye_key := {}
+var _face_tint: ShaderMaterial
+var crest: HSlider
+var _crest_row: HBoxContainer
+var _crest_size: Label
+var _crest_reset: Button
 
 
 func _init() -> void:
 	name = "AppearanceGallery"
 	add_theme_constant_override("separation", 7)
+	add_child(blend)
 	resized.connect(_layout)
+
+
+func mount_controls(panel: VBoxContainer) -> void:
+	# Keep the active slider within reach while the portraits scroll.
+	blend.reparent(panel, false)
+	panel.move_child(blend, 3)
+	blend.changed.connect(picked.emit)
+	blend.area_changed.connect(func() -> void: select(_current))
+	_crest_row = STYLE.row(panel, 8)
+	panel.move_child(_crest_row, 4)
+	_crest_row.hide()
+	STYLE.label(_crest_row, "Crest height", 14, STYLE.PAPER)
+	crest = HSlider.new()
+	crest.name = "CrestHeight"
+	crest.accessibility_name = "Mohawk height"
+	crest.tooltip_text = HAIR.CREST_HINT
+	crest.custom_minimum_size = Vector2(76, 32)
+	crest.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	crest.tick_count = 3
+	crest.ticks_on_borders = false
+	crest.value_changed.connect(func(value: float) -> void: picked.emit({"hair_length": roundi(value)}))
+	_crest_row.add_child(crest)
+	_crest_size = STYLE.label(_crest_row, "", 14)
+	_crest_size.custom_minimum_size.x = 44
+	_crest_size.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_crest_reset = STYLE.button(_crest_row, "", "Restore the original crest height", "Reset")
+	_crest_reset.pressed.connect(func() -> void: crest.value = 50)
+
+
+func _crest_height(module: int, look: Dictionary) -> void:
+	if _crest_row == null:
+		return
+	_crest_row.visible = module == HAIR.MOHAWK and _version >= PortraitCustomization.field_version("hair_length")
+	if _crest_row.visible:
+		var value := int(look.get("hair_length", 50))
+		crest.set_value_no_signal(value)
+		_crest_size.text = HAIR.crest_scale(value)
+		crest.accessibility_description = _crest_size.text
+		_crest_reset.disabled = value == 50
 
 
 func configure(page: String, actor_type: int, version: int, look: Dictionary) -> void:
@@ -33,10 +82,18 @@ func configure(page: String, actor_type: int, version: int, look: Dictionary) ->
 	_page = page
 	_actor_type = actor_type
 	_version = version
+	blend.hide()
+	blend.reset()
+	if _crest_row != null:
+		_crest_row.hide()
 	_buttons.clear()
+	_dye_key.clear()
+	_face_tint = null
 	_grid = null
 	_summary = null
 	for child: Node in get_children():
+		if child == blend:
+			continue
 		remove_child(child)
 		child.queue_free()
 	visible = actor_type in [0, 1]
@@ -136,7 +193,9 @@ func _add(parent: Control, label: String, hint: String, fields: Dictionary) -> B
 
 func _choose(button: Button) -> void:
 	var fields := button.get_meta("fields") as Dictionary
-	if button.has_meta("hair"):
+	if _page == "Faces":
+		fields = blend.choose(button.accessibility_name, _current, fields)
+	elif button.has_meta("hair"):
 		var hair := HAIR.apply(_current, fields)
 		fields = {"hair": hair.hair, "hair_module": hair.hair_module}
 	elif button.has_meta("colour"):
@@ -169,6 +228,7 @@ func _portrait(label: String, description: String, texture: Texture2D, fields: D
 	image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	image.texture = texture
 	inner.add_child(image)
+	button.set_meta("portrait", image)
 	var nameplate := STYLE.label(inner, label, 13, STYLE.PAPER)
 	nameplate.clip_text = true
 	nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -193,12 +253,12 @@ func _portrait(label: String, description: String, texture: Texture2D, fields: D
 
 
 func _faces() -> void:
+	blend.start(_version)
 	_heading("Face shapes")
-	_note("Choose the features only. Your coloring, hair and build stay as they are.")
+	_note("Pick a face, then blend it with your previous features. Hair and colors stay the same.")
 	_make_grid(5)
 	if _registry.is_empty():
 		_registry = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json"))
-	_portraits.configure()
 	var used := {}
 	for row: Dictionary in BASES.rows(_registry, _version):
 		if row.look.actor_type != _actor_type:
@@ -208,8 +268,12 @@ func _faces() -> void:
 		if used.has(key):
 			continue
 		used[key] = true
-		_portrait(row.label, "Use %s's facial features" % row.label,
-			_portraits.texture(row.portrait_id, row.look), fields)
+		var icon := FACES.texture(row.id)
+		if icon == null:
+			_portraits.configure()
+			icon = _portraits.texture(row.portrait_id, row.look)
+		var button := _portrait(row.label, "Use %s's facial features" % row.label, icon, fields)
+		button.set_meta("face_card", icon is AtlasTexture)
 
 
 func _hairstyles() -> void:
@@ -265,15 +329,56 @@ func _layout() -> void:
 		_grid.columns = 6 if size.x < 400 else 12
 
 
+func _tint_faces(look: Dictionary) -> void:
+	var key := {}
+	for field: String in ["skin", "skin_tone", "skin_undertone", "hair_hue", "hair_sat",
+			"hair_light", "hair_grey", "hair_detail", "eyes", "eye_hue", "eye_sat", "eye_light"]:
+		key[field] = int(look.get(field, 0))
+	key.hair = AppearanceVariants.hair_color_index(int(look.get("hair", 0)))
+	if _dye_key == key:
+		return
+	_dye_key = key
+	var material := FACES.new(_actor_type, look).tint(_face_tint)
+	if material == _face_tint:
+		return
+	_face_tint = material
+	for button: Button in _buttons:
+		if button.get_meta("face_card"):
+			(button.get_meta("portrait") as TextureRect).material = material
+
+
+func _tint(look: Dictionary) -> void:
+	# Every cut is already on screen. Selecting one changes only the marker.
+	var key := look.duplicate()
+	for field: String in ["hair_module", "hair_length", "hair_volume", "hair_tie_height"]:
+		key.erase(field)
+	key.hair = AppearanceVariants.hair_color_index(int(look.get("hair", 0)))
+	if _dye_key == key:
+		return
+	_dye_key = key
+	var colors := HAIR.new(_actor_type, look)
+	for button: Button in _buttons:
+		var portrait := button.get_meta("portrait") as TextureRect
+		portrait.material = colors.tint(button.get_meta("fields"), portrait.material as ShaderMaterial)
+
+
 func select(look: Dictionary) -> void:
 	_current = look
 	if not visible or _buttons.is_empty():
 		return
 	var found := ""
+	if _page == "Styles":
+		_tint(look)
+	elif _page == "Faces":
+		_tint_faces(look)
 	var module := HAIR.selected(look, _actor_type) if _page == "Styles" else -1
+	_crest_height(module, look)
+	var face := blend.selection(look) if _page == "Faces" else ""
 	for button: Button in _buttons:
 		var active := false
-		if button.has_meta("hair"):
+		if not face.is_empty():
+			active = button.accessibility_name == face
+		elif button.has_meta("hair"):
 			active = module == int(button.get_meta("hair"))
 		elif button.has_meta("colour"):
 			var id := int(button.get_meta("colour"))
@@ -286,7 +391,9 @@ func select(look: Dictionary) -> void:
 			(button.get_meta("marker") as Control).visible = active
 		if active:
 			found = button.accessibility_name
-	if _page in ["Faces", "Styles"]:
+	if not face.is_empty():
+		_summary.text = "%s  ·  %s" % [face, blend.area()]
+	elif _page in ["Faces", "Styles"]:
 		_summary.text = "%s  ·  %d options" % [found if not found.is_empty() else "Custom", _buttons.size()]
 	elif _page in ["Color", "Eyes"]:
 		_summary.text = found if not found.is_empty() else "Custom"

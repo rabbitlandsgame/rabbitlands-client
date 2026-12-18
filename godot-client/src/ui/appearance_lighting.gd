@@ -8,11 +8,21 @@ const LIGHTS := [
 	[Color("d2bbca"), 0.44, Color("ffb975"), 1.35, Color("ffd99d"), 1.38],
 	[Color("acb5db"), 0.38, Color("badbff"), 0.92, Color("acdeff"), 1.45],
 ]
+# Compatibility lights the preview in sRGB. Match the three illustrated
+# setups with a softer key so light skin and pale hair retain their detail.
+const COMPATIBILITY_LIGHTS := [
+	[Color("d8e6ff"), 0.54, Color("fffaf4"), 0.24, Color("cdf2ff"), 0.316, 0.90],
+	[Color("d8c3cc"), 0.545, Color("ffc67d"), 0.392, Color("ffdda9"), 0.386, 0.85],
+	[Color("a8b9e2"), 0.525, Color("b1d5ff"), 0.23, Color("b9deff"), 0.348, 0.82],
+]
 
 
 static func apply(environment: Environment, key: DirectionalLight3D, rim: DirectionalLight3D,
 		index: int = 0) -> void:
 	var lights: Array = LIGHTS[clampi(index, 0, LIGHTS.size() - 1)]
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		lights = COMPATIBILITY_LIGHTS[clampi(index, 0, COMPATIBILITY_LIGHTS.size() - 1)]
+		key.light_specular = lights[6]
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = lights[0]
 	environment.ambient_light_energy = lights[1]
