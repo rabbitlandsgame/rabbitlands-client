@@ -438,6 +438,19 @@ func expressions() -> void:
 	var face := stage._actor.rl_head().expression()
 	await click(stage.pause)
 	var time := stage._actor.animation_player.current_animation_position
+	# Freeze a natural blink at full closure. A user can still try
+	# another expression without restarting the body animation.
+	face.hold_neutral(true)
+	face.hold_neutral(false)
+	face.blink()
+	face.advance(RLFaceExpression.BLINK_CLOSE)
+	check(face.blink_amount() > 0.99, "The pause can fall on a closed eyelid")
+	var smile := menu.OPTIONS.keys().find("smile")
+	menu.select(smile)
+	menu.item_selected.emit(smile)
+	check(face.auto_blink and is_zero_approx(face.blink_amount()) and
+		is_zero_approx(float(face.weights().get("ex_blink_l", 0.0))) and
+		float(face.weights().get("ex_smile", 0.0)) > 0.1, "A paused smile releases a captured blink")
 	for pose: String in menu.OPTIONS:
 		var index := menu.OPTIONS.keys().find(pose)
 		menu.select(index)

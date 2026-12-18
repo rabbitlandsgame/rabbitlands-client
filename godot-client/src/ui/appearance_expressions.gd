@@ -69,6 +69,11 @@ func _show_expression(index: int) -> void:
 	# A frozen body stays exactly where it is. Write the chosen face now,
 	# so changing a shape while paused never depends on another frame.
 	var instant := not _target.can_process()
+	if instant and _target.blink_amount() > 0.0:
+		# A natural blink would otherwise mask every pose until Resume.
+		# Start the new expression with open eyes and the same blink settings.
+		_target.hold_neutral(true)
+		_target.hold_neutral(false)
 	_target.set_talking(pose == "talk")
 	var amount := 0.8 if pose in ["grin", "smile", "angry"] else 1.0
 	_target.set_expression("neutral" if pose == "talk" else pose, amount, 0.0 if instant else 0.15)
