@@ -634,6 +634,25 @@ as a path, and never print, copy or commit it.
    - This runs the full qualification: imports, VRAM, the prepared-world cook, the
      split-pack proof, the static and native checks, both startup smokes, and the
      final package check.
+   - Local full builds stage loose map files while Godot imports the client.
+     Both steps must pass before export. Runners stage maps separately to stay
+     within their disk budgets. Each Windows editor import and export uses
+     a private temporary folder under its log directory. The editor keeps
+     access to the installed export templates.
+   - The first import must settle over at least two passes. After installing
+     the prepared resources, the editor scans again. One final scan is enough
+     only when its complete, error-free log and every imported filename, size and
+     modification time match the settled scan in the same build. Otherwise the
+     packager repeats the import until the product list and sizes stabilize.
+   - For repeated local builds, pass the same private
+     `--world-preparation-cache <folder>` outside the stage and source tree.
+     A successful install records the producer, plan, exported textures and
+     catalog hash. On a match the packager rebuilds the catalog from the
+     cached files and rechecks the source and payload hashes. Only an exact
+     match with the previous catalog can skip the engine cook. Missing or
+     changed entries go through normal preparation. The graphics preflight,
+     installation checks and final export check still run. Point to a fresh
+     folder to force a cold cook.
    - `--no-client-updates` builds no updater and signs nothing, so no key is
      needed.
 2. **Build the Linux stage** the same way, with `--platform linux`, in the native
@@ -654,9 +673,11 @@ as a path, and never print, copy or commit it.
      collision and coverage files stay together in one of 16 groups per map.
      Shared continent images and underground assets have their own groups.
      Map and world records travel separately from other game data, with the
-     prepared-world descriptor on its own. Content-addressed scenes of at least
-     1 MiB use up to 32 groups per world variant, so changing a small chunk leaves those scenes
-     alone. The first build with new groups has to pack and upload the new parts.
+     prepared-world descriptor on its own. Native world scenes under 1 MiB
+     use up to 96 groups per variant. Larger scenes use up to 32 more. Shared
+     meshes and physics use 16 groups each, with physics records separate
+     from scene records. Updating a scene can leave all of those files alone.
+     The first build has to pack and upload the new groups.
      The updater checks each installed file, so moving unchanged files between
      packages alone costs players no download. A first cook with stable collision
      names does change scene bytes and may require a larger update.

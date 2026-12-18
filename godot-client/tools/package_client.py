@@ -164,6 +164,7 @@ from __future__ import annotations
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import datetime
 from functools import lru_cache
 import hashlib
@@ -197,6 +198,7 @@ import strip_rl_head_images
 import build_vram_textures as vram_tool
 from road_ground_dependencies import dependencies as road_dependencies, RoadGroundDependencyError
 from pathlib import Path, PurePosixPath
+from typing import NamedTuple
 from urllib.parse import unquote
 
 CLIENT = Path(__file__).resolve().parents[1]
@@ -1586,7 +1588,15 @@ def write_scene_texture_import_settings(build_dir: Path, textures: dict[str, boo
 
 def run_godot(godot: Path, args: list[str], log_file: Path, timeout: int,
               env: dict | None = None, cwd: Path | None = None) -> str:
-    with open(log_file, "w", encoding="utf-8", errors="replace") as handle:
+    # An inaccessible shared Windows temp folder can leave the editor without
+    # a settings path even on a zero exit. Keep temporary files specific to
+    # this import/export while retaining the caller's export template profile.
+    editor = any(flag in args for flag in ("--editor", "--import", "--export-release", "--export-pack"))
+    scratch = (tempfile.TemporaryDirectory(dir=log_file.parent.resolve(), ignore_cleanup_errors=True)
+               if os.name == "nt" and editor else nullcontext())
+    with scratch as directory, open(log_file, "w", encoding="utf-8", errors="replace") as handle:
+        if directory is not None:
+            env = dict(os.environ if env is None else env, TMP=directory, TEMP=directory, TMPDIR=directory)
         try:
             result = subprocess.run([str(godot), *args], stdout=handle, stderr=subprocess.STDOUT,
                                     timeout=timeout, env=env, cwd=cwd)
@@ -1598,7 +1608,13 @@ def run_godot(godot: Path, args: list[str], log_file: Path, timeout: int,
     return text
 
 
-def import_project(godot: Path, project: Path, logs: Path) -> None:
+class _SettledImport(NamedTuple):
+    products: dict[str, tuple[int, int]]
+    output: str
+
+
+def import_project(godot: Path, project: Path, logs: Path, *,
+                   settled: _SettledImport | None = None) -> _SettledImport:
     # Godot can return 0 before it has finished importing. Two passes with
     # equal counts can still have different products or no files at all.
     imported = project / ".godot" / "imported"
@@ -1611,16 +1627,28 @@ def import_project(godot: Path, project: Path, logs: Path) -> None:
         products = {}
         if imported.is_dir():
             with os.scandir(imported) as scan:
-                products = {f.name: f.stat().st_size for f in scan if f.is_file()}
+                for item in scan:
+                    if item.is_file():
+                        stat = item.stat()
+                        products[item.name] = (stat.st_size, stat.st_mtime_ns)
         log(f"  {len(products)} imported files")
-        if products and products == previous:
-            clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
+        sizes = {name: entry[0] for name, entry in products.items()}
+        # The second export adds native resources and JSON. Always let the
+        # editor scan them. Its first complete scan can confirm the previous
+        # stable pass of this build only if the log and every product match.
+        clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
+        current = _SettledImport(products, output)
+        unchanged = (attempt == 1 and current == settled and "ERROR:" not in clean.upper()
+                     and "[ DONE ] first_scan_filesystem" in clean and "[ DONE ] loading_editor_layout" in clean)
+        if products and (unchanged or sizes == previous):
             error = re.search(r"(?mi)^\s*((?:SCRIPT|SHADER) ERROR:.*|ERROR: .*?(?:failed to (?:load|import)"
                               r"|error (?:loading|importing)|cannot open|can't open file).*)$", clean)
             if error:
                 raise PackageError(f"Godot import error: {error.group(1)}; log: {path}")
-            return
-        previous = products
+            if unchanged:
+                log("  final import matches the settled scan before preparation")
+            return current
+        previous = sizes
     raise PackageError("import never settled after 6 passes; see import-*.log")
 
 
@@ -5758,7 +5786,8 @@ def _main(argv=None, storage=None) -> int:
     parser.add_argument("--prepared-world-catalog", type=Path,
                         help="matching prebuilt complete world catalog instead of a native cook")
     parser.add_argument("--world-preparation-cache", type=Path,
-                        help="persistent per-engine/producer world cache, independent of release revisions")
+                        help="persistent per-engine/producer world cache. Local builds also reconstruct and "
+                             "verify the last complete catalog before starting another cook")
     parser.add_argument("--software-gpu-index", type=int,
                         help="optional Windows WARP index; default identifies system WARP by DXGI identity")
     parser.add_argument("--installer", action="store_true", help="also build an Inno Setup installer")
@@ -5901,7 +5930,24 @@ def _main(argv=None, storage=None) -> int:
         # Package-time actor transforms run on the build tree before the import,
         # in the wave-2 order (schedule 1.1 #6): the RL image strip first.
         strip_rl_head_stage(build_dir, logs, options.platform)
-        import_project(godot, project, logs)
+
+        def stage_maps():
+            messages = stage_eloria_assets(build_dir, stage, previews, served)
+            check_map_backgrounds(build_dir, stage)
+            check_served_packages(stage, served)
+            check_map_data_names_no_editor_sources(stage)
+            return messages
+
+        if optimization and storage is None:
+            # Map selection reads committed sources and the pruned registry.
+            # It writes only stage/eloria-assets, outside the editor's project.
+            # Finish both tasks before export, VRAM generation or cleanup.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                staged = pool.submit(stage_maps)
+                initial_import = import_project(godot, project, logs)
+                warnings = staged.result()
+        else:
+            initial_import = import_project(godot, project, logs)
         if optimization:
             optimization.check_native()
         if storage:
@@ -5911,10 +5957,7 @@ def _main(argv=None, storage=None) -> int:
         if storage and optimization:
             # Stage/prove map shipping before the first export reservation, so
             # warm import+graphics caches do not overlap unused map sources.
-            warnings = stage_eloria_assets(build_dir, stage, previews, served)
-            check_map_backgrounds(build_dir, stage)
-            check_served_packages(stage, served)
-            check_map_data_names_no_editor_sources(stage)
+            warnings = stage_maps()
             check_registry(build_dir, stage)
             check_shared_meshes(build_dir, stage)
             protected = full_optimization_package.release_prepared_content.selected_source_inputs(project)
@@ -5945,11 +5988,8 @@ def _main(argv=None, storage=None) -> int:
             if not optimization and not want_prepared_world:
                 storage.clear_cache(project / ".godot")
             storage.check("export validated")
-        if not (storage and optimization):
-            warnings = stage_eloria_assets(build_dir, stage, previews, served)
-            check_map_backgrounds(build_dir, stage)
-            check_served_packages(stage, served)
-            check_map_data_names_no_editor_sources(stage)
+        if not optimization:
+            warnings = stage_maps()
         check_loose_scenery_images(build_dir, stage)
         if not options.no_vram_textures:
             if storage:
@@ -5976,7 +6016,9 @@ def _main(argv=None, storage=None) -> int:
                 cache_root=options.world_preparation_cache or options.out.resolve() / ".build/world-preparation-cache",
                 work_root=logs / "world-preparation", check_budget=storage.check if storage else None,
                 software_gpu_index=options.software_gpu_index, catalog_path=options.prepared_world_catalog,
-                links=bool(storage))
+                links=bool(storage), reuse_completed=storage is None and options.world_preparation_cache is not None)
+            if world_receipt.get("verified_cache_hit"):
+                log("Rebuilt and verified the complete world catalog from the local release cache")
             # The immutable native payloads live outside the PCK. Only the
             # small generated descriptor must be picked up by the final export.
             copy_file(project / release_world_preparation.DESCRIPTOR,
@@ -5993,7 +6035,7 @@ def _main(argv=None, storage=None) -> int:
                 # Import/export only the newly copied native resources; retain
                 # raw actor/map payloads and all ordinary package checks.
                 (logs / "prepared").mkdir(parents=True, exist_ok=True)
-                import_project(godot, project, logs / "prepared")
+                import_project(godot, project, logs / "prepared", settled=initial_import)
                 if storage and optimization:
                     optimization.retire_intermediate_pck(prepared_receipt)
                 export_project(godot, project, app_dir, logs / "prepared", platform)
@@ -6013,7 +6055,7 @@ def _main(argv=None, storage=None) -> int:
             # Ordinary packages also need their actual exported descriptor;
             # world cooking never writes to an existing PCK in place.
             (logs / "prepared-world").mkdir(parents=True, exist_ok=True)
-            import_project(godot, project, logs / "prepared-world")
+            import_project(godot, project, logs / "prepared-world", settled=initial_import)
             export_project(godot, project, app_dir, logs / "prepared-world", platform)
             check_actor_pack(build_dir, app_dir)
             check_world_import_pack(build_dir, app_dir)

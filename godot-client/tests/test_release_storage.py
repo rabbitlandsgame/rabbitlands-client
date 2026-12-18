@@ -590,6 +590,29 @@ def test_runner_checks_authoring_before_retiring_it(tmp_path, monkeypatch):
     assert config.read_text() == "[editor_plugins]\nenabled=PackedStringArray()\n[native]\nenabled=true\n"
 
 
+@pytest.mark.parametrize("flag", ["--import", "--export-release", "--export-pack", "--script"])
+def test_editor_temp_does_not_change_the_parent_profile(tmp_path, monkeypatch, flag):
+    original = {"TEMP": "original", "APPDATA": "templates"}
+    paths = []
+
+    def launch(args, **options):
+        environment = options["env"]
+        assert environment["APPDATA"] == "templates"
+        if os.name == "nt" and flag != "--script":
+            assert environment["TMP"] == environment["TMPDIR"] == environment["TEMP"]
+            path = Path(environment["TMP"])
+            assert path.is_dir() and path.parent == tmp_path
+            paths.append(path)
+        else:
+            assert environment == original
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(package.subprocess, "run", launch)
+    package.run_godot("editor", ["--headless", flag], tmp_path / "import.log", 60, env=original)
+    assert original == {"TEMP": "original", "APPDATA": "templates"}
+    assert not any(path.exists() for path in paths)
+
+
 def test_import_settles_on_actual_products_and_checks_the_final_log(tmp_path, monkeypatch):
     products = tmp_path / ".godot/imported"
     products.mkdir(parents=True)
@@ -616,6 +639,122 @@ def test_import_settles_on_actual_products_and_checks_the_final_log(tmp_path, mo
     monkeypatch.setattr(package, "run_godot", lambda *a, **k: "")
     with pytest.raises(package.PackageError, match="never settled"):
         package.import_project("engine", tmp_path, tmp_path)
+
+
+@pytest.mark.parametrize("change,expected", [
+    ("none", 1), ("log", 2), ("time", 2), ("added", 2), ("incomplete", 2), ("diagnostic", 2),
+])
+def test_final_import_requires_a_complete_matching_scan_of_the_same_build(tmp_path, monkeypatch, change, expected):
+    products = tmp_path / ".godot/imported"
+    products.mkdir(parents=True)
+    item = products / "one.ctex"
+    item.write_bytes(b"image")
+    output = "[ DONE ] first_scan_filesystem\n[ DONE ] loading_editor_layout\n"
+    if change == "incomplete":
+        output = "[ DONE ] first_scan_filesystem\n"
+    if change == "diagnostic":
+        output += "ERROR: Error saving editor settings\n"
+    calls = []
+
+    def run(_engine, args, path, **kwargs):
+        assert "--import" in args
+        calls.append(path.name)
+        return output
+
+    monkeypatch.setattr(package, "run_godot", run)
+    settled = package.import_project("engine", tmp_path, tmp_path)
+    assert len(calls) == 2
+    calls.clear()
+    if change == "log":
+        output = "changed scan\n" + output
+    elif change == "time":
+        updated = item.stat().st_mtime_ns + 10_000_000_000
+        os.utime(item, ns=(updated, updated))
+    elif change == "added":
+        (products / "added.ctex").write_bytes(b"new")
+    package.import_project("engine", tmp_path, tmp_path, settled=settled)
+    assert len(calls) == expected
+
+    # No shortcut on a new build or when the later import logs an error.
+    calls.clear()
+    package.import_project("engine", tmp_path, tmp_path)
+    assert len(calls) == 2
+    output += "SCRIPT ERROR: failed in final import"
+    with pytest.raises(package.PackageError, match="failed in final import"):
+        package.import_project("engine", tmp_path, tmp_path, settled=settled)
+
+
+@pytest.mark.parametrize("mode", ["local", "runner", "map_error", "import_error"])
+def test_full_build_joins_map_staging_and_import_before_export(tmp_path, monkeypatch, mode):
+    from threading import Event
+    from types import SimpleNamespace
+
+    build = tmp_path / "build"
+    project = build / "godot-client"
+    registry = build / package.REGISTRY_FILE
+    registry.parent.mkdir(parents=True)
+    registry.write_text('{"maps":{}}')
+    importing, staging, imported, checked = (Event() for _ in range(4))
+    runner = mode == "runner"
+    native = SimpleNamespace(prepare_native=lambda: tmp_path / "payload", check_native=lambda: None)
+    budget = SimpleNamespace(check=lambda *args: None, retire_unstaged_maps=lambda *args: None)
+    monkeypatch.setattr(package.full_optimization_package, "FullOptimizationBuild", lambda *a, **kw: native)
+    monkeypatch.setattr(package.client_release, "identity", lambda *a, **kw: {})
+    monkeypatch.setattr(package.release_world_preparation, "capture", lambda *args: {})
+    monkeypatch.setattr(package.full_optimization_package.release_prepared_content,
+                        "selected_source_inputs", lambda *args: set())
+    monkeypatch.setattr(package, "git", lambda *a, **kw: "a" * 40)
+    monkeypatch.setattr(package, "find_godot", lambda *args: tmp_path / "godot")
+    monkeypatch.setattr(package, "prepare_build_tree", lambda *args: project)
+    for name in ("prepare_map_sources", "actor_sidecar_dirs", "split_pack_reason", "strip_rl_head_stage",
+                 "check_map_backgrounds", "check_actor_imports", "check_scene_texture_imports",
+                 "check_served_packages", "check_registry", "check_shared_meshes"):
+        monkeypatch.setattr(package, name, lambda *a, **kw: None)
+
+    def run_import(*args):
+        importing.set()
+        if runner:
+            assert not staging.is_set()
+        else:
+            assert staging.wait(5)
+        imported.set()
+        if mode == "import_error":
+            raise package.PackageError("bad import")
+
+    def stage(*args):
+        assert not staging.is_set()
+        staging.set()
+        if runner:
+            assert imported.is_set()
+        else:
+            assert importing.wait(5)
+        return []
+
+    def verify(*args):
+        checked.set()
+        if mode == "map_error":
+            raise package.PackageError("invalid staged map")
+
+    class ReachedExport(Exception):
+        pass
+
+    def export(*args):
+        assert imported.is_set() and checked.is_set()
+        raise ReachedExport
+
+    monkeypatch.setattr(package, "import_project", run_import)
+    monkeypatch.setattr(package, "stage_eloria_assets", stage)
+    monkeypatch.setattr(package, "check_map_data_names_no_editor_sources", verify)
+    monkeypatch.setattr(package, "export_project", export)
+    args = ["--platform", "windows", "--no-fetch", "--no-client-updates", "--no-zip", "--full-optimizations",
+            "--prepared-world-catalog", str(tmp_path / "catalog.json"), "--build-dir", str(build),
+            "--out", str(tmp_path / "out")]
+    if mode.endswith("_error"):
+        assert package.main(args) == 1
+    else:
+        with pytest.raises(ReachedExport):
+            package.main(args, storage=budget if runner else None)
+    assert imported.is_set() and checked.is_set()
 
 
 def test_editor_sources_are_removed_only_after_reference_proof(tmp_path, monkeypatch):
