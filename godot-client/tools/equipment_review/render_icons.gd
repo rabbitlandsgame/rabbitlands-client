@@ -66,6 +66,7 @@ func _run() -> void:
 		_json("res://data/animations/luminous.json"), registry)
 	if not errors.is_empty():
 		push_error(str(errors))
+		await _release_stage()
 		quit(1)
 		return
 	actor.rotation.y = PI
@@ -106,7 +107,23 @@ func _run() -> void:
 	_write_manifest(old_manifest)
 	print("EQUIPMENT_ICONS_OK " if failures.is_empty() else "EQUIPMENT_ICONS_FAILED ",
 		records.size(), " records; failures=", failures)
+	await _release_stage()
 	quit(0 if failures.is_empty() else 1)
+
+
+func _release_stage() -> void:
+	viewport.queue_free()
+	RLHeadLibrary.cancel_warm()
+	while RLHeadLibrary.warming():
+		await process_frame
+	await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	# The actor holds retiring materials while pending draws finish.
+	for frame in 3:
+		await process_frame
 
 
 func _render(key: String, path: String) -> void:
@@ -167,6 +184,9 @@ func _render(key: String, path: String) -> void:
 			points.append_array(_posed_points(mesh))
 	if points.is_empty():
 		failures.append(key + ": no equipment mesh")
+		records.erase(key)
+		if standalone != null:
+			standalone.queue_free()
 		return
 	var bounds := AABB(points[0], Vector3.ZERO)
 	for point: Vector3 in points:
@@ -192,16 +212,17 @@ func _render(key: String, path: String) -> void:
 	for frame in range(3):
 		await RenderingServer.frame_post_draw
 	var image := viewport.get_texture().get_image()
+	if standalone != null:
+		standalone.queue_free()
 	var used := image.get_used_rect()
 	if used.size.x == 0 or used.size.y == 0:
 		failures.append(key + ": empty render")
 		records.erase(key)
-		if standalone != null:
-			standalone.queue_free()
 		return
 	var error := image.save_png(path)
 	if error != OK:
 		failures.append(key + ": " + error_string(error))
+		records.erase(key)
 		return
 	records[key] = {"file": path.get_file(), "size": [512, 512], "transparent": true,
 		"sha256": FileAccess.get_sha256(path), "scene": source,
@@ -210,7 +231,6 @@ func _render(key: String, path: String) -> void:
 		"camera_size": camera.size}
 	if standalone != null:
 		records[key]["pose"] = "registered rigid bow source; native rest shape"
-		standalone.queue_free()
 	elif part == 6:
 		records[key]["pose"] = "canonical bind pose with whole legs turned to parallel toes; luminous_male client fit"
 

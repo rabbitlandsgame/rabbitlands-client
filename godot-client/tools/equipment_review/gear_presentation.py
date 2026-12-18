@@ -216,12 +216,19 @@ CAPE_NAMES = {
     "Mirror Cape": "Mirror Cape", "Piercer's Cape": "Piercer Cape",
     "Conjurer's Cape": "Conjurer Cape", "Bloodbound Cape": "Bloodbound Cape",
     "Eagle Eye Cape": "Eagle Eye Cape", "Standard Bearer's Cape": "Standard Cape",
+    "Essence Keeper's Cape": "Essence Keeper Cape",
 }
 CAPE_LOOKS = {
     "Guard Cape": "teal ceremonial cloth", "Guardian Cape": "ceremonial cloth and ornate edging",
     "Leaf Cape": "green cloth and a gold-colored border", "Crystal Cape": "purple cloth and pale blue edging",
     "Storm Cape": "storm-colored cloth", "Rider Cape": "riding-cloak proportions and warm-toned cloth",
     "Frond Cape": "green cloth and a dark contrasting border", "Green Cape": "plain green cloth",
+}
+# The client can still replay these legacy visuals even though the original
+# server items have retired. Keep them available as model-only choices.
+LEGACY_CAPES = {
+    6: "Green Cape", 100: "Leaf Cape", 101: "Crystal Cape", 102: "Storm Cape",
+    103: "Rider Cape", 104: "Frond Cape", 105: "Guard Cape",
 }
 COLOR_CAPES = {
     0: "Black", 1: "Blue", 2: "Slate", 3: "Brown", 4: "Taupe", 5: "Gray", 7: "Olive",
@@ -294,6 +301,9 @@ def decorate_items(items: list[dict], registry: dict) -> dict:
                 # Perk/training facts are authored game data, distinct from visual flavor.
                 text += " " + item["description"]
             presentation = {"name": name, "description": text, "set_name": ""}
+        elif old_name in ("Small Pack", "Large Pack"):
+            # The authored pack descriptions include both appearance and carrying capacity.
+            presentation = {"name": old_name, "description": item["description"], "set_name": ""}
         elif old_name in QUIVERS:
             name, text = QUIVERS[old_name]
             presentation = {"name": name, "description": text + " A reusable ranged accessory for any outfit. " + item["description"], "set_name": ""}
@@ -307,7 +317,12 @@ def decorate_items(items: list[dict], registry: dict) -> dict:
         if key in visuals:
             continue
         part, number = map(int, key.split(":"))
-        if part == 2 and number in COLOR_CAPES:
+        if part == 2 and number in LEGACY_CAPES:
+            name = LEGACY_CAPES[number]
+            description = f"A draped cape with {CAPE_LOOKS[name]}. It can finish a matching or mixed outfit."
+            visuals[key] = {"name": name, "description": description, "set_name": "", "image_id": -1,
+                            "icon": ICON_ROOT + key.replace(":", "_") + ".png"}
+        elif part == 2 and number in COLOR_CAPES:
             color = COLOR_CAPES[number]
             name = color + " Cape"
             description = f"A draped cape in {color.lower()} tones, with a shoulder fastening and a contrasting border. A finishing layer for any armor set."
