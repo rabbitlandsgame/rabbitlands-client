@@ -29,14 +29,15 @@ const BRIDGE_REMOVAL_CEILING := 0
 const DETACHED_COLLAR_FACES := {"female": 30, "male": 16}
 ## The neck between the jaw and every generated collar's rear rim.
 const ATTACHED_NECK_BAND := Vector2(1.52, 1.57)
-## Below its bridge a rebased race is the Human body of its sex, so its shared
-## body is cut face for face like the Human's: faces whose rest centroids match,
-## above this height, must be kept or removed alike, and at least
-## HUMAN_MATCHED_FACES of them must match. Measured 2026-10-07: under the high
-## collars 2,027 (male) and 3,455 (female) shared-body faces; on the wardrobe
-## neckline, which counts the bridge too, 2,036 to 2,037 and 3,621.
+## The wardrobe neckline compares the original meshes, including the
+## bridge and hands. Live high collars compare just the common torso above
+## 1.30 m. In the rest pose the hands are at shoulder height. The fitted
+## Human fingers replace 1,803 male and 2,877 female matches out there.
+## Require every shared collar face on all seven other bodies per sex.
 const HUMAN_MATCH_MIN_Y := 1.30
 const HUMAN_MATCHED_FACES := 1800
+const COLLAR_FACES := {"male": 224, "female": 578}
+const HAND_BOUNDARY := 0.63
 const BRIDGE_MATERIAL := "Shared neck bridge"
 const RACE_HEAD_MATERIAL := "Race head"
 
@@ -328,14 +329,14 @@ func verify_attached_neck(actor: ReplicatedActor3D, race: String, visual: int) -
 		human_collar["%s:%d" % [sex, visual]] = cut
 	else:
 		expect_human_cut(cut, human_collar.get("%s:%d" % [sex, visual], {}) as Dictionary,
-			label + " cuts its body below the bridge exactly like the Human's")
+			label + " cuts its body below the bridge exactly like the Human's", COLLAR_FACES[sex])
 	var debris := independent_bridge_debris(actor)
 	expect(debris.x == 0, label + " leaves no neck-bridge spike: %d" % debris.x)
 	expect(debris.y == 0, label + " leaves no loose neck-bridge shard: %d faces" % debris.y)
 
 ## Kept (true) or removed (false) for every face of `original` outside the race
 ## head (and, without `with_bridge`, the neck bridge) whose rest centroid lies
-## above HUMAN_MATCH_MIN_Y, keyed by that centroid to a tenth of a millimetre.
+## above HUMAN_MATCH_MIN_Y, keyed by that centroid to a tenth of a millimeter.
 func neck_cut(original: Mesh, covered: Mesh, transform: Transform3D, fit: float,
 		with_bridge: bool = true) -> Dictionary:
 	var result := {}
@@ -355,13 +356,14 @@ func neck_cut(original: Mesh, covered: Mesh, transform: Transform3D, fit: float,
 		for start: int in range(0, source.size(), 3):
 			var center := (transform * ((vertices[source[start]] + vertices[source[start + 1]]
 				+ vertices[source[start + 2]]) / 3.0)) / fit
-			if center.y <= HUMAN_MATCH_MIN_Y:
+			if center.y <= HUMAN_MATCH_MIN_Y or (not with_bridge and absf(center.x) > HAND_BOUNDARY):
 				continue
 			result[Vector3i((center * 10000.0).round())] = kept.has(
 				Vector3i(source[start], source[start + 1], source[start + 2]))
 	return result
 
-func expect_human_cut(cut: Dictionary, human: Dictionary, label: String) -> void:
+func expect_human_cut(cut: Dictionary, human: Dictionary, label: String,
+		minimum: int = HUMAN_MATCHED_FACES) -> void:
 	var matched := 0
 	var differing := 0
 	for key: Variant in cut:
@@ -371,8 +373,8 @@ func expect_human_cut(cut: Dictionary, human: Dictionary, label: String) -> void
 		matched += 1
 		if bool(cut[key]) != bool(human[human_key]):
 			differing += 1
-	expect(matched >= HUMAN_MATCHED_FACES and differing == 0,
-		label + ": %d of %d matched faces differ" % [differing, matched])
+	expect(matched >= minimum, label + " matches at least %d faces (found %d)" % [minimum, matched])
+	expect(differing == 0, label + ": %d of %d matched faces differ" % [differing, matched])
 
 ## The same moved points with the same targets, to a tenth of a millimetre:
 ## a race keeps its own rest skeleton, whose scale differs from the Human's by
