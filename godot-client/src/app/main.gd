@@ -3542,7 +3542,9 @@ func _configure_compact_classes(fields: VBoxContainer) -> void:
 
 func _fit_creation() -> void:
 	var width := size.x
-	var compact := width < 920
+	# Keep room for the face, lighting and motion menus at short heights
+	# where the class rail also needs a scrollbar.
+	var compact := width < 960
 	var rail := get_node("%ClassRail") as PanelContainer
 	_creation_class_menu.get_parent().visible = compact
 	create_race.get_parent().visible = not compact

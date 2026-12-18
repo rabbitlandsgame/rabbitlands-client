@@ -3,10 +3,18 @@ extends Control
 ## here references the live player, alters equipment data or sends commands.
 const STYLE := preload("res://src/ui/appearance_style.gd")
 const LAYERS := preload("res://src/ui/appearance_layers.gd")
+const EXPRESSIONS := preload("res://src/ui/appearance_expressions.gd")
 const LIGHT := preload("res://src/ui/appearance_lighting.gd")
 const MOTIONS := [&"idle", &"walk", &"run", &"combat_idle", &"emote_greet",
-	&"attack_primary", &"cast", &"emote_dance"]
-const MOTION_NAMES := ["Idle", "Walk", "Run", "Guard", "Wave", "Attack", "Cast", "Dance"]
+	&"attack_primary", &"cast", &"emote_dance", &"attack_secondary", &"attack_flurry",
+	&"defend", &"emote_cheer"]
+const MOTION_NAMES := ["Idle", "Walk", "Run", "Guard", "Wave", "Attack", "Cast", "Dance",
+	"Backhand", "Flurry", "Block", "Cheer"]
+const MELEE := [&"attack_secondary", &"attack_flurry"]
+const ATTACKS := [&"attack_primary", &"attack_secondary", &"attack_flurry"]
+const ONE_SHOTS := [&"emote_greet", &"cast", &"emote_cheer", &"defend",
+	&"ranged_draw", &"ranged_attack", &"attack_flurry_secondary"]
+var expression: EXPRESSIONS
 var inspect: CheckButton
 var gear: CheckBox
 var layers: LAYERS
@@ -88,6 +96,8 @@ func setup(view: SubViewportContainer, viewport: SubViewport, camera: Camera3D,
 	right.pressed.connect(_turn.bind(PI / 4.0))
 	var center := STYLE.button(footer, "", "Center the camera and reset zoom", "Center")
 	center.pressed.connect(_center)
+	expression = EXPRESSIONS.new()
+	footer.add_child(expression)
 	resized.connect(_resize)
 	_light(0)
 	_resize()
@@ -127,10 +137,21 @@ func _choice(parent: Control, symbol: String, description: String, options: Arra
 func _resize() -> void:
 	if not is_instance_valid(light):
 		return
-	# Drop the two decorative icons first on narrow previews.
-	var compact := size.x < 394
-	for menu: OptionButton in [motion, light]:
-		menu.add_theme_font_size_override("font_size", 13 if compact else 14)
+	# Drop the decorative icons first on narrow previews.
+	var compact := size.x < 420
+	var narrow := size.x < 342
+	# Keep the camera and expression controls on one line beside the
+	# class rail. The highlighted face icon is still a toggle.
+	if narrow != inspect.text.is_empty():
+		inspect.text = "" if narrow else "Face"
+		for key: StringName in [&"checked", &"unchecked"]:
+			if narrow:
+				inspect.add_theme_icon_override(key, STYLE.icon("Face"))
+			else:
+				inspect.remove_theme_icon_override(key)
+	gear.add_theme_font_size_override("font_size", 12 if narrow else 14)
+	for menu: OptionButton in [motion, light, expression]:
+		menu.add_theme_font_size_override("font_size", 12 if narrow else (13 if compact else 14))
 		if compact != _compact:
 			var symbol := STYLE.icon(menu.name) if not compact else null
 			for index: int in menu.item_count:
@@ -161,6 +182,7 @@ func set_actor(actor: ReplicatedActor3D, picking := false) -> void:
 		pause.button_pressed = false
 	_actor = actor
 	_picking = picking
+	_update_choices()
 	visible = not picking
 	if is_instance_valid(_actor):
 		_actor.set_outfit_preview_paused(pause.button_pressed)
@@ -169,11 +191,25 @@ func set_actor(actor: ReplicatedActor3D, picking := false) -> void:
 		if is_instance_valid(_actor) and _active_motion != 0:
 			_actor.end_cinematic_presentation()
 	elif changed:
-		_perform(motion.selected)
+		_perform(0 if motion.is_item_disabled(motion.selected) else motion.selected)
 	frame()
 
 
+func _update_choices() -> void:
+	var ready := is_instance_valid(_actor) and not _picking
+	var ranged := ready and _actor.preview_attack_action() == &"ranged_draw"
+	for action: StringName in MELEE:
+		motion.set_item_disabled(MOTIONS.find(action), ranged)
+	var show_face := ready and inspect.button_pressed and motion.visible
+	var was_visible := expression.visible
+	expression.bind_preview(_actor.rl_head() if show_face else null)
+	if was_visible != expression.visible:
+		_resize()
+
+
 func clear() -> void:
+	expression.bind_preview(null)
+	expression.reset()
 	pause.button_pressed = false
 	_timer.stop()
 	if is_instance_valid(_actor) and _active_motion != 0:
@@ -190,6 +226,8 @@ func reset(show_gear: bool) -> void:
 	gear.set_pressed_no_signal(show_gear)
 	layers.reset()
 	inspect.set_pressed_no_signal(false)
+	expression.bind_preview(null)
+	expression.reset()
 	light.select(0)
 	_light(0)
 	_perform(0)
@@ -217,6 +255,7 @@ func section_changed(section: String) -> void:
 func _focus(closeup: bool) -> void:
 	_zoom = 1.0
 	_pitch = 0.025 if closeup else 0.065
+	_update_choices()
 	frame()
 
 
@@ -241,6 +280,7 @@ func set_workshop_pose(armed: bool) -> void:
 	motion.hide()
 	pause.hide()
 	layers.hide()
+	_update_choices()
 	_wide_pose = armed
 	_resize()
 
@@ -289,7 +329,7 @@ func _play(action: StringName) -> void:
 	_actor.set_cinematic_presentation(_actor.global_position, _actor.rotation.y, action, rate)
 	if action == &"ranged_hold":
 		_timer.start(0.65)
-	elif action in [&"emote_greet", &"cast", &"attack_primary", &"ranged_draw", &"ranged_attack"]:
+	elif action in ONE_SHOTS or action in ATTACKS:
 		_timer.start(maxf(_actor.cinematic_action_duration(action), 0.1))
 
 
@@ -300,12 +340,14 @@ func _advance() -> void:
 		_play(&"ranged_hold")
 	elif _phase == &"ranged_hold":
 		_play(&"ranged_attack")
+	elif _phase == &"attack_flurry":
+		_play(&"attack_flurry_secondary")
 	else:
 		_perform(0)
 
 
 func equipment_changed(visuals: Dictionary) -> void:
-	if MOTIONS[_active_motion] != &"attack_primary" or not is_instance_valid(_actor):
+	if MOTIONS[_active_motion] not in ATTACKS or not is_instance_valid(_actor):
 		return
 	for slot: int in [0, 1, 8]:
 		if int(visuals.get(slot, visuals.get(str(slot), 0))) != int(_actor._equipment_visuals.get(slot, 0)):
@@ -348,7 +390,7 @@ func frame() -> void:
 	var room := maxf(0.5, 1.0 - 118.0 / size.y)
 	var vertical := (0.315 if closeup else 1.11) / room
 	var action: StringName = MOTIONS[_active_motion]
-	var reach := 1.22 if action in [&"attack_primary", &"cast", &"emote_dance"] else 0.79
+	var reach := 1.22 if action in ATTACKS or action in [&"cast", &"emote_dance", &"emote_cheer"] else 0.79
 	if _wide_pose and not closeup:
 		vertical = maxf(vertical, 1.5 / room)
 		reach = 1.68

@@ -36,12 +36,18 @@ includes shields and quivers. **Gear** hides or restores the selection, and
 **Show all gear** brings everything back. These controls affect the preview
 only. They never change what you have equipped.
 
-Check your colors in **Daylight**, **Sunset** and **Moonlight**. The motion
-menu offers **Idle**, **Walk**, **Run**, **Guard**, **Wave**, **Attack**,
-**Cast** and **Dance**. Use the pause button below the character to inspect
-a pose. You can still rotate the camera, zoom, change lighting and compare
-gear. Press play to continue. Try an attack with the starting bow to watch
-the draw, hold and release. Changing weapons ends the attack.
+Check your colors in **Daylight**, **Sunset** and **Moonlight**. Try
+**Walk**, **Run**, **Guard**, **Wave**, **Dance** or **Cheer**. For combat,
+try **Attack**, **Backhand**, **Flurry**, **Block** or **Cast**. With a
+bow, **Attack** shows the draw, hold and release. The two extra melee
+options are unavailable while holding a bow. Changing weapons ends the attack.
+
+Pause to inspect a pose. You can still turn, zoom, change lighting and compare
+gear. Press play to continue. In close-up, the expression menu lets you try
+a smile, see how your character talks or close their eyes to inspect eyeliner.
+**Neutral** holds the face still. **Auto** follows the animation. The menu
+appears on heads with facial animation. Your chosen expression stays local
+to the preview and does not change a saved look.
 
 ## Keep a look or apply it
 
@@ -134,11 +140,11 @@ shoulder extension that moves the relaxed hands about 6–7 cm farther back.
 Walking and running follow the distance traveled. The stride clock adjusts for body size.
 
 Normal Human weapon attacks use one deliberate cut with a windup and recovery,
-lasting 1.06 seconds. Opposing forehand and backhand cuts play in shuffled pairs;
-an off-hand-only blade uses the mirrored left-hand family. The previous rapid
-combinations remain available as Flurry previews for future skill use. Unarmed
-attacks keep their jabs. The shield stays upright in guard and drops clear
-of the sword during a cut.
+lasting 1.06 seconds. Opposing forehand and backhand cuts play in shuffled pairs.
+A lone offhand blade uses the mirrored left-hand cuts. Unarmed attacks keep
+their jabs. The shield stays upright in guard and drops clear of the sword.
+In a Flurry preview, a sword and shield use two connected cuts from a planted
+stance. Removing the shield restores the original spinning combinations.
 
 On foot, the bow hand rises as the other hand draws the string to the jaw.
 Both bows flex, and a fletched arrow sits above the grip. On release the
@@ -276,7 +282,7 @@ face and elbow placement. Dragging still lets you inspect other angles.
 The **Equipment** menu offers **No equipment**, **Sword and shield**, and
 **Staff** independently of the chosen clothing and cape. It uses the existing
 game assets, attachment sockets and grip rules. The pose menu includes both
-single-cut directions, the original Flurry, and the weapon-ready pose.
+single-cut directions, Flurry, and the weapon-ready pose.
 Changing equipment replays the selected pose, so the normal armed cuts can be
 compared with the unarmed jabs. Use **Pause** to hold a pose for inspection.
 **High head → RL head / Classic head** chooses what High graphics draws: the

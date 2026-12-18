@@ -54,11 +54,23 @@ func size_check(resolution: Vector2i) -> void:
 		check(bounds.encloses(node.get_global_rect()), "%s contains %s (%s)" % [
 			resolution, node.name, node.get_global_rect()])
 	check(stage.get_global_rect().encloses(stage._top.get_global_rect()), "Gear menus fit " + str(resolution))
+	stage.inspect.button_pressed = true
+	stage.motion.select(PREVIEW.MOTIONS.find(&"attack_secondary"))
+	stage.expression.select(stage.expression.OPTIONS.keys().find("blink"))
+	stage.light.select(2)
+	stage._resize()
+	await settle()
+	check(stage.get_global_rect().encloses(stage._bottom.get_global_rect()), "Close-up fits " + str(resolution))
+	check(stage.get_global_rect().encloses(stage._top.get_global_rect()), "Long motion label fits " + str(resolution))
+	stage.motion.select(0)
+	stage.expression.reset()
+	stage.light.select(0)
+	stage.inspect.button_pressed = false
 	if resolution.x >= 1280 and resolution.y >= 720:
 		var age := workspace._portrait.controls.skin_age as Control
 		check(workspace._scroll.get_global_rect().encloses(age.get_global_rect()),
 			"The last body slider fits without scrolling " + str(resolution))
-	var compact := resolution.x < 920
+	var compact := resolution.x < 960
 	check(main.get("_creation_class_menu").is_visible_in_tree() == compact
 		and main.get_node("%ClassRail").is_visible_in_tree() != compact, "One class selector " + str(resolution))
 	for button: Button in workspace._gallery._buttons:
@@ -331,6 +343,45 @@ func layers_and_pause() -> void:
 		"A new animation restores playback")
 
 
+func expressions() -> void:
+	var before := appearance()
+	await click(stage.inspect)
+	var menu := stage.expression
+	if ReplicatedActor3D.rl_heads_classic() or not ReplicatedActor3D.rl_heads_renderer_supported() \
+			or stage._quality < 2:
+		check(stage._actor.rl_head() == null and not menu.visible, "Classic heads hide expression controls")
+		await click(stage.inspect)
+		check(appearance() == before, "The classic close-up leaves the look intact")
+		return
+	check(menu.is_visible_in_tree(), "The fitted head offers close-up expressions")
+	if not menu.visible:
+		await click(stage.inspect)
+		return
+	var face := stage._actor.rl_head().expression()
+	await click(stage.pause)
+	var time := stage._actor.animation_player.current_animation_position
+	for pose: String in menu.OPTIONS:
+		var index := menu.OPTIONS.keys().find(pose)
+		menu.select(index)
+		menu.item_selected.emit(index)
+		await settle()
+		check(stage.get_global_rect().encloses(stage._bottom.get_global_rect()), "Face menu fits " + pose)
+		check(face.is_held_neutral() == (pose == "still"), "Neutral pose state for " + pose)
+		check(face.is_talking() == (pose == "talk"), "Speech state for " + pose)
+		if pose in ["blink", "smile", "grin", "angry", "surprise", "talk"]:
+			var key: String = {"blink":"ex_blink_l", "smile":"ex_smile", "grin":"ex_grin",
+				"angry":"ex_brow_down", "surprise":"ex_eyes_wide", "talk":"ex_jaw_open"}[pose]
+			check(float(face.weights().get(key, 0.0)) > 0.1, "Paused preview shows " + pose)
+	check(stage.pause.button_pressed and time == stage._actor.animation_player.current_animation_position,
+		"Expressions leave the rest of the rig at the held frame")
+	await click(stage.inspect)
+	check(not menu.visible and not face.is_held_neutral() and not face.is_talking(),
+		"The body view releases the face")
+	await click(stage.pause)
+	check(appearance() == before, "Facial expressions do not edit the saved appearance")
+	menu.reset()
+
+
 func motion() -> void:
 	var actor := stage._actor
 	var origin := actor.position
@@ -342,10 +393,16 @@ func motion() -> void:
 		check(actor.position.distance_to(origin) < 0.001, "Motion stays on stage")
 		if actor.current_action in [&"walk", &"run"]:
 			check(actor.animation_player.speed_scale > 0.85, "Travel previews run at authored pace")
-	stage._perform(0)
+	stage._perform(PREVIEW.MOTIONS.find(&"attack_flurry"))
+	stage._advance()
+	check(actor.current_action == &"attack_flurry_secondary", "Flurry previews both cuts")
+	stage._advance()
+	check(actor.current_action == &"idle", "Flurry returns to idle")
 	main.call("_set_creation_class", 1)
 	stage.gear.button_pressed = true
 	await settle()
+	for action: StringName in PREVIEW.MELEE:
+		check(stage.motion.is_item_disabled(PREVIEW.MOTIONS.find(action)), "Bow disables " + str(action))
 	await layers_and_pause()
 	stage._perform(PREVIEW.MOTIONS.find(&"attack_primary"))
 	for action: StringName in [&"ranged_draw", &"ranged_hold", &"ranged_attack"]:
@@ -434,8 +491,9 @@ func run() -> void:
 	stage = main.get("creation_stage")
 	folder = "user://test_appearance_workspace_%d" % OS.get_process_id()
 	workspace.history._folder = folder
-	for size: Vector2i in [Vector2i(800, 600), Vector2i(960, 640), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+	for size: Vector2i in [Vector2i(800, 600), Vector2i(920, 620), Vector2i(960, 640), Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await size_check(size)
+	await expressions()
 	await edits()
 	await finish()
 	await motion()
