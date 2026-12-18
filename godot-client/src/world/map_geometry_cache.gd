@@ -239,12 +239,14 @@ static func _copy_diagnostic_timings(timings: Dictionary, diagnostics: Dictionar
 static func _validate_inputs(entry: Dictionary, verified: Dictionary = {}, diagnostics: Dictionary = {}) -> bool:
 	if not entry.get("inputs") is Array or entry.inputs.is_empty() or entry.inputs.size() > 65536: return false
 	var capture := not diagnostics.is_empty()
+	var batch := not capture and verified.is_empty() and Sources.batch_hashes()
 	var seen := {}
 	for row: Variant in entry.inputs:
 		var began := Time.get_ticks_usec() if capture else 0
 		if not row is Dictionary or not row.get("path") is String or not _hash_valid(row.get("sha256")): return false
 		if seen.has(row.path) and seen[row.path] != row.sha256: return false
 		seen[row.path] = row.sha256
+		if batch: continue
 		if capture:
 			_diagnostic_add(diagnostics,"timings_us","geometryVerifySourceSchema",Time.get_ticks_usec()-began)
 			began = Time.get_ticks_usec()
@@ -261,7 +263,7 @@ static func _validate_inputs(entry: Dictionary, verified: Dictionary = {}, diagn
 		var digest := FileAccess.get_sha256(path)
 		if capture: _diagnostic_add(diagnostics,"timings_us","geometryVerifySourceSha",Time.get_ticks_usec()-began)
 		if digest != str(row.sha256): return false
-	return true
+	return not batch or Sources.verify_hashes(seen)
 
 static func _valid_entry(kind: String, path: String, source_digest: String, verified: Dictionary = {}, diagnostics: Dictionary = {}, prove := Callable()) -> Dictionary:
 	if not eligible(kind,path): return _miss("outside_geometry_scope")

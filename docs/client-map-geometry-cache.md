@@ -232,7 +232,10 @@ During a release cook, chunks can share one decoded prototype index. Each
 chunk still hashes the current index and records that hash in its own inputs.
 The producer verifies the bytes it decodes against that hash and checks every
 referenced prototype against both the mesh pool and the map declaration.
-The decoded index expires with the preparation job.
+The decoded index expires with the preparation job. At each geometry and
+collision check, the release process can hash independent files together
+through `ContentDigest`. Each check reads the current bytes. Scene creation
+and serialization stay on the main thread.
 
 Release packages supply the complete scoped preparation as read-only loose
 assets. A checksum-bound catalog provides geometry, collision and paving entries

@@ -73,6 +73,7 @@ static func _node_path(path: Variant) -> bool:
 static func _inputs(inputs: Variant, source: String, verified: Dictionary = {}, diagnostics: Dictionary = {}) -> bool:
 	if not inputs is Array or inputs.is_empty() or inputs.size() > MAX_PATHS: return false
 	var measure := not diagnostics.is_empty()
+	var batch := not measure and verified.is_empty() and Sources.batch_hashes()
 	var seen := {}
 	for row: Variant in inputs:
 		if not row is Dictionary or not row.get("path") is String: return false
@@ -85,6 +86,7 @@ static func _inputs(inputs: Variant, source: String, verified: Dictionary = {}, 
 		if _logical(path) != path or Sources.source_path(path).is_empty(): return false
 		if seen.has(path) and seen[path] != row.sha256: return false
 		seen[path] = row.sha256
+		if batch: continue
 		if measure: diagnostics["paths_us"] = int(diagnostics.get("paths_us",0))+Time.get_ticks_usec()-path_began
 		if verified.get(path,"") == row.sha256:
 			if measure: diagnostics["proof_hits"] = int(diagnostics.get("proof_hits",0))+1
@@ -105,7 +107,11 @@ static func _inputs(inputs: Variant, source: String, verified: Dictionary = {}, 
 		# the next cache this load consults (paving after collision) need not
 		# hash the same file again.
 		verified[path] = actual
-	return seen.has(source)
+	if not seen.has(source): return false
+	if batch:
+		if not Sources.verify_hashes(seen): return false
+		verified.merge(seen)
+	return true
 
 static func _faces(value: Variant) -> Dictionary:
 	if not value is Dictionary or value.size() > MAX_PATHS: return _miss("collision_faces_schema")

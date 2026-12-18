@@ -91,6 +91,7 @@ func _run() -> void:
 	Cache.cooking = false
 	_expect(_fixture(),"isolated geometry fixture is writable")
 	if not _entry.is_empty():
+		_run_release_hash_contracts()
 		_run_contracts()
 	Cache._targets = old_targets
 	Cache._roots = old_roots
@@ -100,6 +101,30 @@ func _run() -> void:
 	else: OS.set_environment("ELORIA_NO_GEOMETRY_CACHE",old_environment)
 	print("map geometry cache: ","PASS" if _failures == 0 else "FAIL"," (",_failures,")")
 	quit(_failures)
+
+func _run_release_hash_contracts() -> void:
+	var sources := preload("res://src/world/map_geometry_texture_sources.gd")
+	var faces := preload("res://src/world/map_collision_cache.gd")
+	sources.set_recording(true,true)
+	var proof := {}
+	_expect(sources.batch_hashes() and Cache._validate_inputs(_entry) and faces._inputs(_entry.inputs,SOURCE,proof),
+		"release geometry and collision verify the complete dependency batch")
+	_expect(proof.get(SOURCE) == _source_digest and proof.get(DEPENDENCY) == FileAccess.get_sha256(DEPENDENCY),
+		"collision verification reports the exact hashes it checked")
+	_expect(_bytes(DEPENDENCY,"dependency-state-v2".to_utf8_buffer()),"release dependency can change between checks")
+	var failed := {}
+	_expect(not _publish(_entry) and not faces._inputs(_entry.inputs,SOURCE,failed) and failed.is_empty(),
+		"a changed dependency fails both publication checks without exposing a partial proof")
+	_expect(_bytes(DEPENDENCY,_dependency_bytes),"release dependency is restored")
+	var malformed := _entry.duplicate(true)
+	malformed.inputs.append({"path":SOURCE,"sha256":"0".repeat(64)})
+	_expect(not Cache._validate_inputs(malformed) and not faces._inputs(malformed.inputs,SOURCE),
+		"the release batch rejects conflicting declarations before hashing")
+	malformed.inputs = [{"path":"user://../escaped","sha256":_source_digest}]
+	_expect(not Cache._validate_inputs(malformed) and not faces._inputs(malformed.inputs,SOURCE),
+		"the release batch rejects paths outside its input roots")
+	sources.set_recording(false)
+	_expect(not sources.batch_hashes(),"release batch verification ends with the cook")
 
 func _run_index_contracts() -> void:
 	var folder := "user://map-geometry-cache-tests/meshes/"

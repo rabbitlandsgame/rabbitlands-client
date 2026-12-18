@@ -255,7 +255,7 @@ func run(job: Dictionary = {}) -> Dictionary:
 	Graphics._texture_skip = 0
 	Vram.reconfigure()
 	Cache.cooking = true
-	Sources.set_recording(true)
+	Sources.set_recording(true,bool(job.get("release_preparation",false)))
 	Sources.set_external_resolver(TexturePool.source_description)
 	Quantization.ensure_registered()
 	Vram.ensure_registered()
