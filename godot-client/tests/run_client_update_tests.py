@@ -132,7 +132,7 @@ def main() -> None:
     shutil.copyfile(SOURCE / "src/ui/text_colors.gd", discovery / "src/ui/text_colors.gd")
     (discovery / "data").mkdir()
     (discovery / "data/client_release.json").write_text(json.dumps({
-        "schema": 1, "platform": "windows", "distribution": "github",
+        "schema": 1, "platform": "linux" if sys.platform.startswith("linux") else "windows", "distribution": "github",
         "repository": "rabbitlandsgame/rabbitlands-client", "public_key": public.read_text()}))
     shutil.copyfile(SOURCE / "data/update_public.pem", discovery / "data/update_public.pem")
     (discovery / "project.godot").write_text('config_version=5\n[application]\nconfig/name="Release discovery fixture"\n')
