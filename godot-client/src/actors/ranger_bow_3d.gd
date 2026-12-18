@@ -15,6 +15,7 @@ const SUNMANE_NOTCHES: Array[Vector2] = [Vector2(.58, .0895), Vector2(.551366, .
 # In the native rest frame +X runs along the forearm, +Z across the palm.
 const CARRY_SOCKET_OFFSET := Vector3(0.0757, -0.05, 0.0)
 const CARRY_SOCKET_BASIS := Basis(Vector3.RIGHT, deg_to_rad(80.0))
+const HUMAN_CARRY_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
 # Actor-space reference: upper limb forward/up, lower limb behind/down,
 # wooden belly in front of the string. Each body's native fist is calibrated
 # to this frame without changing its animated wrist or sleeve fit.

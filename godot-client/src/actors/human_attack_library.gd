@@ -26,6 +26,8 @@ const ARM := ["clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 const RIGHT: Array[StringName] = [&"Human_Cut_R_Forehand", &"Human_Cut_R_Backhand"]
 const LEFT: Array[StringName] = [&"Human_Cut_L_Forehand", &"Human_Cut_L_Backhand"]
 const FLURRIES: Array[StringName] = [&"Human_Flurry_A", &"Human_Flurry_B"]
+const SHIELDED: Array[StringName] = [&"Human_Shield_Flurry_A", &"Human_Shield_Flurry_B"]
+const OFFHAND: Array[StringName] = [&"Human_Offhand_Flurry_A", &"Human_Offhand_Flurry_B"]
 static var _cache: Dictionary = {}
 
 static func supports(model: Dictionary) -> bool:
@@ -34,8 +36,10 @@ static func supports(model: Dictionary) -> bool:
 static func normal_clips(hand := "r") -> PackedStringArray:
 	return PackedStringArray(LEFT if hand == "l" else RIGHT)
 
-static func flurry_clips() -> PackedStringArray:
-	return PackedStringArray(FLURRIES)
+static func flurry_clips(right_weapon := false, left_weapon := false) -> PackedStringArray:
+	if right_weapon:
+		return PackedStringArray(SHIELDED)
+	return PackedStringArray(OFFHAND if left_weapon else FLURRIES)
 
 static func guard_clip() -> StringName:
 	return COMBAT_GUARD
@@ -59,6 +63,12 @@ static func append(result: AnimationLibrary, source: AnimationLibrary,
 			for backhand: bool in [false, true]:
 				var name: StringName = normal_clips(side)[1 if backhand else 0]
 				clips[name] = _cut(fitted_guard, source.get_animation(SOURCE_STROKE), skeleton, side, backhand)
+		for i: int in 2:
+			var slash := &"Combat_Slash_A" if i == 0 else &"Combat_Slash_B"
+			if source.has_animation(slash):
+				var duration := source.get_animation(slash).length
+				clips[SHIELDED[i]] = _guarded_flurry(clips[RIGHT[i]], clips[RIGHT[1 - i]], duration)
+				clips[OFFHAND[i]] = _guarded_flurry(clips[LEFT[i]], clips[LEFT[1 - i]], duration)
 		if _cache.size() >= CACHE_LIMIT:
 			_cache.erase(_cache.keys()[0])
 		# Retain source/guard so instance IDs cannot alias a later library.
@@ -288,3 +298,60 @@ static func _cut(guard: Animation, stroke: Animation, skeleton: Skeleton3D,
 	clip.set_meta(&"active_window", Vector2(WINDUP_END, STRIKE_END))
 	clip.set_meta(&"transfer_clearance_degrees", TRANSFER_CLEARANCE_DEGREES)
 	return clip
+
+## The original spinning combinations pass held blades through the torso
+## or the other arm. Carry each cut through into its return stroke over a
+## planted guard, leaving room for a shield or second weapon. Keep the
+## original length and separate presentation markers from damage timing.
+static func _guarded_flurry(first: Animation, second: Animation, duration: float) -> Animation:
+	var clip := Animation.new()
+	clip.length = duration
+	clip.step = 1.0 / SAMPLE_RATE
+	var times := PackedFloat64Array()
+	var count := ceili(duration * SAMPLE_RATE)
+	for i: int in range(count + 1):
+		times.append(duration * float(i) / count)
+	var hit := duration * 0.292
+	var reply := duration * 0.62
+	times.append(hit)
+	times.append(reply)
+	times.sort()
+	for track: int in first.get_track_count():
+		var type := first.track_get_type(track)
+		var out := clip.add_track(type)
+		clip.track_set_path(out, first.track_get_path(track))
+		clip.track_set_interpolation_loop_wrap(out, false)
+		if type != Animation.TYPE_ROTATION_3D or first.track_get_key_count(track) <= 2:
+			# Both cuts share the same planted feet, hips, fingers and guard.
+			var value: Variant = first.track_get_key_value(track, 0)
+			clip.track_insert_key(out, 0.0, value)
+			clip.track_insert_key(out, duration, value)
+			continue
+		for time: float in times:
+			var phase := time / duration
+			var q: Quaternion
+			if phase <= 0.417:
+				var t := _remap_cut(phase, 0.16, 0.292, 0.417)
+				q = first.rotation_track_interpolate(track, t)
+			elif phase < 0.49:
+				# Ease through the far end of the arc without a second windup.
+				q = first.rotation_track_interpolate(track, STRIKE_END).slerp(
+					second.rotation_track_interpolate(track, WINDUP_END), smoothstep(0.417, 0.49, phase))
+			elif phase <= 0.73:
+				q = second.rotation_track_interpolate(track, _remap_cut(phase, 0.49, 0.62, 0.73))
+			else:
+				q = second.rotation_track_interpolate(track, remap(phase, 0.73, 1.0, STRIKE_END, DURATION))
+			clip.rotation_track_insert_key(out, time, q.normalized())
+	clip.add_marker(&"contact", hit)
+	clip.add_marker(&"return_contact", reply)
+	clip.add_marker(&"recovery_end", duration)
+	clip.set_meta(&"human_guarded_flurry", true)
+	clip.set_meta(&"attack_hand", first.get_meta(&"attack_hand"))
+	return clip
+
+static func _remap_cut(phase: float, windup: float, hit: float, end: float) -> float:
+	if phase < windup:
+		return remap(phase, 0.0, windup, 0.0, WINDUP_END)
+	if phase < hit:
+		return remap(phase, windup, hit, WINDUP_END, CONTACT)
+	return remap(phase, hit, end, CONTACT, STRIKE_END)

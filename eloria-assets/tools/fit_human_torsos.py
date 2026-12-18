@@ -20,6 +20,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 import equipment_authoring as ea
+import fit_human_forearms as forearms
 
 SOURCE = "3124a2bec34e432bfb7789f68bd55c0095144d31db6f3b55ac94f98de6eeb0a5"
 ATLAS = "91345000cb24e8571e10c4bf3287477951fb69e0469d889a40cc2c8d00aa4985"
@@ -297,6 +298,77 @@ def lining(a, keys):
     j[:], w[:] = sparse4(profile)
 
 
+def tailor_cuff(a, f, bones, num):
+    """Keep the sleeve opening above the thumb and behind the bent wrist.
+
+    The silhouettes, trim, and flared hems are already in the model. Fit the
+    last section along the bind forearm, measuring the radius on referenced
+    corners only. The inside of the opening stays wide enough for the wrist.
+    """
+    v = a["POSITION"]
+    p = v.astype(float)
+    used = np.unique(f)
+    x = np.abs(p[:, 0])
+    end = x[used].max()
+    if end < 0.64:
+        return 0
+    delta = p[:, 1:] - [1.439, -0.068]
+    radius = np.linalg.norm(delta, axis=1)
+    rim = used[x[used] > min(0.709, end - 0.061)]
+    extent = np.percentile(radius[rim], 84)
+    # Several loose cuff styles have deep inside folds or side flaps.
+    # Give their hem the additional space needed behind the pommel.
+    trim, shaping = 0.185, 0.516
+    if num in (192, 193, 197, 217, 235, 237, 245):
+        trim, shaping = 0.210, 0.591
+    if num in (216, 239, 241):
+        trim, shaping = 0.248, 0.705
+    length = trim + 0.17 * max(0, end - 0.795) / 0.11
+    length += 0.22 * np.maximum(radius - 0.086, 0)
+    v[:, 0] -= np.sign(p[:, 0]) * length * np.maximum(x - 0.497, 0)
+    taper = shaping * max(0, 1 - 0.039 / max(extent, 0.001))
+    v[:, 1:] -= delta * (taper * np.clip((x - 0.49) / 0.255, 0, 1))[:, None]
+    if num == 206:
+        # The trailing corners of the mantled cuirass are much longer
+        # than the cuff. Bring them back separately, preserving the fold.
+        drape = smooth(radius, 0.055, 0.16) * smooth(x, 0.49, 0.65)
+        v[:, 0] -= np.sign(p[:, 0]) * 0.092 * drape
+        v[:, 1:] -= delta * (0.065 * drape)[:, None]
+
+    # Hanging panels that brush the hip in idle still belong to the
+    # sleeve when the arm lifts. Blend across the elbow, preserving all
+    # seam duplicates and a little of the original wrist motion.
+    mask = x > 0.493
+    j, w = a["JOINTS_0"], a["WEIGHTS_0"]
+    lower = np.where(p[mask, 0] > 0, bones.index("lowerarm_l"), bones.index("lowerarm_r"))
+    weight = 0.94 * smooth(x[mask], 0.493, 0.655)
+    dense = make_dense(j[mask], w[mask], len(bones)) * (1 - weight[:, None])
+    dense[np.arange(mask.sum()), lower] += weight
+    j[mask], w[mask] = sparse4(dense)
+    return normals(p, a["NORMAL"], v.astype(float), f)
+
+
+def tailor_lining(a):
+    """Finish the lining inside the cuff, over the hidden end of the hand."""
+    v = a["POSITION"]
+    # The lining uses separate UVs on each triangle. Transform its
+    # split normals with the same deformation as the shared positions.
+    mask = np.abs(v[:, 0]) > 0.51
+    p = v[mask].astype(float)
+    x = np.abs(p[:, 0])
+    delta = p[:, 1:] - [1.439, -0.068]
+    scale = 1 - 0.327 * (x - 0.51) / 0.24
+    n = a["NORMAL"][mask].astype(float)
+    n[:, 1:] /= scale[:, None]
+    slope = (-0.327 / 0.24) * np.sign(p[:, 0])
+    n[:, 0] -= slope * (delta * n[:, 1:]).sum(1)
+    n[:, 0] /= 0.721
+    a["NORMAL"][mask] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    p[:, 0] -= 0.279 * np.sign(p[:, 0]) * (x - 0.51)
+    p[:, 1:] -= delta * (1 - scale[:, None])
+    v[mask] = p
+
+
 def seat_crystals(idle, raw, vertices, faces, components):
     plate = faces[np.all(components[faces] == 12, axis=1)]
     tri = idle[plate]
@@ -567,12 +639,13 @@ def repack(doc, blob, updates):
     return out
 
 
-def split_sleeves(doc, blob, expected):
+def split_sleeves(doc, blob, expected, sex):
     """Keep only the corners used by each half of a split sleeve.
 
     The original lining and exposed forearms each carry a complete copy of
     the torso. Group only byte-identical vertices, preserving UV and normal
-    splits, material assignment and triangle order (including mask indices).
+    splits and material assignment. The exposed layer also needs a wrist
+    seam. The backing keeps the original triangle order and mask indices.
     """
     updates = {}
     for index, mesh in enumerate(doc["meshes"][1:], start=1):
@@ -588,6 +661,14 @@ def split_sleeves(doc, blob, expected):
         smaller = {key: a[kept] for key, a in attrs.items()}
         for key, values in smaller.items():
             assert np.array_equal(values[new], attrs[key][corners])
+        if mesh["name"] == "EquipmentForearmSkin":
+            # The imported triangles have individual corners. Join them
+            # before cutting through both layers of the forearm.
+            fitted, faces = forearms.join(smaller, new.reshape(-1, 3), names(doc), sex)
+            used, remap = np.unique(faces, return_inverse=True)
+            smaller = {key: a[used] for key, a in fitted.items()}
+            new = remap.ravel().astype(corners.dtype)
+        for key, values in smaller.items():
             updates[part["attributes"][key]] = values
         updates[part["indices"]] = new
         expected[index] = smaller["WEIGHTS_0"].copy()
@@ -693,14 +774,19 @@ def build(path, dest, num, s, ref, reference):
     write_weights(d, b, mesh, attrs["WEIGHTS_0"])
     mats = pose_matrices(d, reference)
     expected = []
+    cuff_edits = 0
     for index, layer in enumerate(d["meshes"]):
         arrays = attributes(d, b, layer)
         if index == 0:
             fixbind(arrays, d, s, mats, f)
+            cuff_edits = tailor_cuff(arrays, f, names(d), num)
         else:
             # Short sleeves have a separate skin-colored continuation. Use
             # the same elbow field on its edge to keep the opening closed.
             assert layer["name"] in ("EquipmentForearmSkin", "GeneratedArmorBacking")
+            if cuff_edits:
+                assert layer["name"] == "GeneratedArmorBacking"
+                tailor_lining(arrays)
             lining(arrays, names(d))
         write_weights(d, b, layer, arrays["WEIGHTS_0"])
         expected.append(arrays["WEIGHTS_0"].copy())
@@ -711,12 +797,13 @@ def build(path, dest, num, s, ref, reference):
         b = repack(d, b, {part["indices"]: f.ravel()})
     if len(d["meshes"]) == 3:
         assert d["meshes"][2]["name"] == "EquipmentForearmSkin"
-        b = split_sleeves(d, b, expected)
+        b = split_sleeves(d, b, expected, "female" if female else "male")
     export(dest, d, b)
     check_written(dest, d, expected)
     return {
         "sha256": sha([dest]),
         "collar_edits": int(changed),
+        "cuff_edits": int(cuff_edits),
         "triangle_delta": len(f) - len(old_faces),
     }
 

@@ -605,11 +605,30 @@ func _human_cuts(stage: Node3D) -> void:
 		actor.apply_equipment_visuals({0: 114, 1: 160})
 		expect(not actor.weapon_trail_from_left() and cues._trail.is_empty() and cues._mesh.get_surface_count() == 0,
 			"switching the active blade removes the old trail immediately")
-		for swap in [{1: 106}, {}, {0: 114, 1: 160}]:
+		expect(actor.weapon_trail_tip() == null, "adding a second blade waits for the next attack")
+		for swap in [{1: 106}, {}]:
 			actor.apply_equipment_visuals(swap)
 			actor.play_action(&"attack_secondary", true)
-			expect(not actor.weapon_trail_from_left() and (actor.weapon_trail_tip() is Vector3) == swap.has(0),
-				"empty or shield hand has no trail, paired weapons use the primary blade")
+			expect(not actor.weapon_trail_from_left() and actor.weapon_trail_tip() == null,
+				"empty or shield hand has no trail")
+		actor.apply_equipment_visuals({0: 114, 1: 160})
+		for action: StringName in [&"attack_primary", &"attack_secondary", &"attack_secondary"]:
+			actor.play_action(action, true)
+			_advance_to_trail(cues)
+			var left := action == &"attack_secondary"
+			var part := 1 if left else 0
+			expect(actor.weapon_trail_from_left() == left and actor.weapon_trail_tip() is Vector3
+				and actor._trail_attachment in actor._equipment_nodes[part],
+				"paired cuts and restarts sample the striking blade")
+			expect(cues._trail.size() >= 2, "paired cut draws a ribbon")
+		actor.apply_equipment_visuals({0: 115, 1: 160})
+		expect(cues._trail.size() >= 2 and actor.weapon_trail_from_left(), "a right-hand swap keeps the left cut")
+		actor.apply_equipment_visuals({0: 115, 1: 106})
+		_advance_to_trail(cues)
+		expect(cues._trail.is_empty() and actor.weapon_trail_tip() == null,
+			"removing the active left blade cannot transfer a cut to the right hand")
+		actor.apply_equipment_visuals({0: 114, 1: 160})
+		actor.play_action(&"attack_primary", true)
 		_advance_to_trail(cues)
 		actor.apply_equipment_visuals({0: 114, 1: 106})
 		expect(cues._trail.size() >= 2 and cues._mesh.get_surface_count() > 0,

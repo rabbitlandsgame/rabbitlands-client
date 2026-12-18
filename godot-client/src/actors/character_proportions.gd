@@ -70,17 +70,25 @@ static func clear() -> void:
 ## The two source bodies need the same unposed skin coordinates even
 ## when remote actors skip body refinement at Low. Add the packed stream
 ## once, before any equipment cut, keeping the stock mesh immutable.
-static func prepare_skin(model: Node3D, template: String) -> void:
+static func prepare_skin(model: Node3D, template: String, fitted: Mesh = null) -> void:
 	var body := model.find_child("body", true, false) as MeshInstance3D
 	if body == null or body.mesh == null:
 		return
 	var original := body.mesh
+	var source := fitted if fitted != null else original
 	var entry: Dictionary = _skin_sources.get(template, {})
-	if entry.get("source") != original:
+	if entry.get("source") != source:
 		var material := original.surface_get_material(0)
-		if material == null:
+		var base := source.surface_get_material(0)
+		if material == null or base == null:
 			return
-		entry = {"source": original, "skin": REST_COORDS.for_material(original, material.resource_name)}
+		var skin := REST_COORDS.for_material(source, base.resource_name)
+		# Reuse the canonical skin texture and body cut on the prepared copy.
+		# Neither the rig nor the wardrobe cache owns this new surface.
+		if fitted != null:
+			skin.surface_set_material(0, material)
+			skin.set_meta(&"fitted_hand_source_count", original.surface_get_array_index_len(0))
+		entry = {"source": source, "skin": skin}
 		_skin_sources[template] = entry
 	body.mesh = entry.skin
 
@@ -458,7 +466,7 @@ static func apply_body_refinement(root: Node3D, skeleton: Skeleton3D, config: Di
 			continue
 		# Both Human hands use rest-space pigment correction. The female
 		# shirt also uses these coordinates for the animated neck opening.
-		var rest_coordinates := instance.name == &"body"
+		var rest_coordinates := instance.name == &"body" or instance.has_meta(&"equipment_forearm_skin")
 		var key := "%s|%s|%s|%s" % [source.get_instance_id(), frame.sex, var_to_bytes([to_rig, binding.rests]).hex_encode(), rest_coordinates]
 		if _body_unchanged.has(key):
 			continue

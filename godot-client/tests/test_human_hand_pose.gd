@@ -46,31 +46,49 @@ func asset_snapshot(mesh: MeshInstance3D, rig: Skeleton3D) -> Array:
 		values.append([rig.get_bone_name(bone),rig.get_bone_parent(bone),rig.get_bone_rest(bone)])
 	return values
 
-## The wardrobe now masks stray skin behind the waistband. Body refinement
-## compacts the remaining vertices, leaving the triangle order unchanged.
-## Follow the same physical corners from the cut through that compaction.
-func vertex_map(mesh: MeshInstance3D) -> Dictionary:
-	var source := mesh.get_meta(CharacterProportions.BODY_SOURCE_META, mesh.mesh) as Mesh
-	var original: PackedInt32Array = source.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
-	var current: PackedInt32Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
-	expect(original.size() == current.size(), "refinement keeps every visible triangle")
-	var result := {}
-	for i: int in mini(original.size(), current.size()):
-		result[original[i]] = current[i]
-	return result
+## Use the nail charts and distal joint bindings to identify each tip.
+## These survive wardrobe cuts, vertex compaction and mesh reordering.
+func cap_samples(mesh: MeshInstance3D, rig: Skeleton3D, sex: String) -> Dictionary:
+	var a := mesh.mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var rest: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var joints: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var count := joints.size() / uv.size()
+	var center := 0.7197 if sex == "male" else 0.5469
+	var caps := {}
+	for i: int in uv.size():
+		if absf(rest[i * 3]) < 0.67 or (uv[i].y - center) * 25.0 + 0.5 > 0.045:
+			continue
+		var first := count * i
+		var best := first
+		for j: int in range(first + 1, first + count):
+			if weights[j] > weights[best]:
+				best = j
+		var name := str(mesh.skin.get_bind_name(joints[best]))
+		if name.is_empty():
+			name = str(rig.get_bone_name(mesh.skin.get_bind_bone(joints[best])))
+		if not caps.has(name):
+			caps[name] = []
+		caps[name].append(i)
+	var samples := {}
+	for side: String in ["l", "r"]:
+		samples[side] = []
+		for digit: String in HAND.FRAMES.DIGITS:
+			var bone := digit + "_03_" + side
+			var vertices: Array = caps.get(bone, [])
+			expect(vertices.size() == 13, "%s has one complete rounded tip in %s (%d vertices)" % [sex, bone, vertices.size()])
+			samples[side].append(entries(mesh, rig, vertices))
+	return samples
 
-func entries(mesh: MeshInstance3D, rig: Skeleton3D, vertices: Array, remap: Dictionary) -> Array:
+func entries(mesh: MeshInstance3D, rig: Skeleton3D, vertices: Array) -> Array:
 	var arrays := mesh.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var influences: int = joints.size()/points.size()
 	var result: Array = []
-	for original: int in vertices:
-		var vertex := int(remap.get(original, -1))
-		expect(vertex >= 0 and vertex < points.size(), "fixed physical hand vertex remains available")
-		if vertex < 0 or vertex >= points.size():
-			continue
+	for vertex: int in vertices:
 		var row: Array = []
 		for slot: int in influences:
 			var index := vertex*influences+slot
@@ -111,14 +129,7 @@ func protected_keys(seed: Animation, result: Animation, sex: String) -> void:
 			else:
 				var q: Quaternion = result.track_get_key_value(track,key)
 				expect(is_finite(q.x) and is_finite(q.y) and is_finite(q.z) and is_finite(q.w) and absf(q.length()-1.0)<0.00001, "finite normalized finger quaternion")
-				if sex == "female" or name.begins_with("thumb_"):
-					expect(absf(q.dot((pose[name] as Quaternion).normalized()))>0.999999, "female profile and thumb opposition remain complete")
-				elif key == 0:
-					var original: Quaternion = seed.track_get_key_value(track,key)
-					var target: Quaternion = (pose[name] as Quaternion).normalized()
-					var original_gap := original.angle_to(target)
-					if original_gap > 0.01:
-						expect(q.angle_to(target)>original_gap*0.12 and q.angle_to(target)<original_gap*0.18, "male nonthumb fold retains15percent of the accepted seed")
+				expect(absf(q.dot(pose[name])) > 0.999999, "complete finger curl and thumb opposition")
 		if permitted:
 			var first := result.rotation_track_interpolate(track,0.0)
 			var last := result.rotation_track_interpolate(track,result.length)
@@ -130,17 +141,16 @@ func check_shading(mesh: MeshInstance3D, sex: String) -> void:
 	var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 	var seen := {}
-	var seams := 0
 	var continuous := true
 	for i: int in points.size():
-		if absf(points[i].x) < .758:
+		if absf(points[i].x) < .67:
 			continue
 		var point := points[i]
 		if seen.has(point):
-			seams += 1
 			continuous = continuous and normals[i].dot(seen[point]) > .999
+		continuous = continuous and absf(normals[i].length() - 1.0) < .002
 		seen[point] = normals[i]
-	expect(seams > 300 and continuous, sex + " has smooth shading across the hand UV seams")
+	expect(seen.size() >= 2500 and continuous, sex + " has two complete hands with smooth shading")
 	var material := mesh.get_active_material(0) as ShaderMaterial
 	expect(material != null and material.get_shader_parameter("female_hands") == (sex == "female"),
 		sex + " uses its own nail beds")
@@ -183,6 +193,49 @@ func check_riding_grip(actor: ReplicatedActor3D, models: Dictionary, sex: String
 		expect(rig.get_bone_pose(index).is_equal_approx(standing[index]), "release restores " + name)
 	actor.set_mount_state({}, models)
 
+func check_pocket(samples: Array, rig: Skeleton3D, side: String, sex: String, phase: float) -> void:
+	var hand := rig.find_bone("hand_" + side)
+	var tips: Array[Vector3] = []
+	for group: Array in samples:
+		var cap := centroid(group, rig, hand)
+		if side == "r":
+			cap.x = -cap.x
+		tips.append(cap)
+	var worst := 0.0
+	for i: int in 4:
+		# The running hand leaves a little air in the pocket. Each pad
+		# folds back above its own knuckle, clear of the next fingertip.
+		var pad := Vector3(0.041, 0.069, [0.037, 0.014, -0.008, -0.030][i])
+		worst = maxf(worst, tips[i].distance_to(pad))
+		if i > 0:
+			expect(tips[i - 1].z - tips[i].z > 0.017, sex + side + " running fingers stay ordered")
+	var gap := tips[4].distance_to(tips[0])
+	expect(worst < 0.008, "%s%s fingertips close to within 8 mm of the palm pocket (%f)" % [sex, side, worst])
+	expect(tips[4].distance_to(Vector3(0.082, 0.078, 0.012)) < 0.008 and gap > 0.040,
+		sex + side + " thumb crosses the outside of the fingers without pinching")
+	metrics.append({"sex":sex, "side":side, "phase":phase, "worst_tip_error_m":worst, "thumb_clearance_m":gap})
+
+## Every triangle beyond the cuff must survive a change of clothes. The
+## shorter leather sleeves make even one missing ring visible at the wrist.
+func hand_triangles(mesh: MeshInstance3D) -> int:
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var rest: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM0]
+	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var count := 0
+	for i: int in range(0, faces.size(), 3):
+		for j: int in 3:
+			if absf(rest[faces[i + j] * 3]) > .63:
+				count += 1
+				break
+	return count
+
+func check_sleeves(actor: ReplicatedActor3D, mesh: MeshInstance3D, sex: String) -> void:
+	var count := hand_triangles(mesh)
+	expect(count > 5000, sex + " uses the fitted fingers and wrists")
+	for torso: int in [215, 195, 245, 239, 0]:
+		actor.apply_equipment_visuals({5: torso} if torso else {})
+		expect(hand_triangles(mesh) == count, "%s keeps both wrists intact with %d" % [sex, torso])
+
 func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
@@ -213,45 +266,25 @@ func run() -> void:
 		HAND.apply_to_clip(unknown,"orun")
 		expect(snapshot(unknown) == unknown_before, "unknown profile preserves every channel")
 		var mesh := actor.get_node("NativeModel").find_child("body",true,false) as MeshInstance3D
+		check_sleeves(actor, mesh, sex)
 		check_shading(mesh, sex)
 		var before_asset := asset_snapshot(mesh,rig)
 		HAND.apply_to_clip(candidate,sex)
 		protected_keys(seed,candidate,sex)
-		var samples := {}; var targets := {}
-		var remap := vertex_map(mesh)
-		for side: String in ["l","r"]:
-			var hand := rig.find_bone("hand_"+side); var sign := 1.0 if side=="l" else -1.0
-			var landmarks: Dictionary = LANDMARKS[sex][side]
-			samples[side]=[]; targets[side]=[]
-			for group: Array in landmarks.caps: samples[side].append(entries(mesh,rig,group,remap))
-			for finger: int in range(4):
-				var pad := centroid(entries(mesh,rig,landmarks.palms[finger],remap),rig,hand,true)
-				var tip := centroid(samples[side][finger],rig,hand,true)
-				targets[side].append(Vector3(pad.x+sign*0.012,0.087,tip.z))
-			var target: Array = landmarks.thumb_target
-			targets[side].append(Vector3(target[0],target[1],target[2]))
+		var samples := cap_samples(mesh, rig, sex)
 		check_riding_grip(actor, models, sex, samples)
 		player.remove_animation_library(&"")
 		var library := AnimationLibrary.new(); library.add_animation(&"Seed",seed); library.add_animation(&"Hands",candidate); player.add_animation_library(&"",library)
 		for phase: float in [0.0,0.25,0.5,0.75,1.0]:
-			var distances := {}; var protected := {}
+			var protected := {}
 			for variant: StringName in [&"Seed",&"Hands"]:
 				player.play(variant); player.pause(); player.seek(seed.length*phase,true); rig.force_update_all_bone_transforms()
-				distances[variant]={}; protected[variant]=[]
+				protected[variant]=[]
 				for name: String in ["upperarm_l","upperarm_r","lowerarm_l","lowerarm_r","hand_l","hand_r","pelvis","foot_l","foot_r"]:
 					protected[variant].append(rig.get_bone_global_pose(rig.find_bone(name)))
-				for side: String in ["l","r"]:
-					var hand := rig.find_bone("hand_"+side); var values: Array = []
-					for finger: int in range(5): values.append(centroid(samples[side][finger],rig,hand).distance_to(targets[side][finger]))
-					distances[variant][side]=values
-			expect(protected[&"Seed"] == protected[&"Hands"], "sampled accepted upperarms, elbows, wrists and lowerbody stay exactly unchanged")
-			for side: String in ["l","r"]:
-				var before: Array = distances[&"Seed"][side]; var after: Array = distances[&"Hands"][side]
-				var old_mean := (float(before[0])+float(before[1])+float(before[2])+float(before[3]))/4.0
-				var new_mean := (float(after[0])+float(after[1])+float(after[2])+float(after[3]))/4.0
-				expect(new_mean < old_mean*0.93, "fixed physical fingertip caps fold closer to the loose palm pocket "+sex+side)
-				expect(float(after[4]) < float(before[4])+0.001, "actual thumb opposition improves without a new tip-to-tip pinch target")
-				metrics.append({"sex":sex,"side":side,"phase":phase,"baseline_tip_gap_m":old_mean,"new_tip_gap_m":new_mean,"thumb_before_m":before[4],"thumb_after_m":after[4]})
+			expect(protected[&"Seed"] == protected[&"Hands"], "upper arms, elbows, wrists, pelvis and feet stay unchanged")
+			for side: String in ["l", "r"]:
+				check_pocket(samples[side], rig, side, sex, phase)
 		expect(asset_snapshot(mesh,rig) == before_asset, "all mesh arrays, skin weights/binds and skeleton rest hierarchy remain exact")
 		for name: StringName in untouched: expect(snapshot(source.get_animation(name)) == untouched[name], "shared source run, walk, attack and cast clips remain immutable")
 		actor.free(); await process_frame
@@ -261,74 +294,3 @@ func run() -> void:
 	if not destination.is_empty(): FileAccess.open(destination,FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"metrics":metrics},"  "))
 	print("Human hand pose: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
-# Fixed reviewed cap/palm vertex IDs on the current native Human body surfaces.
-const LANDMARKS := {
-	"female": {
-		"l": {
-			"caps": [
-				[3272, 3285, 3303, 3305, 3310, 3317, 3304, 3306, 3316, 3323, 3328, 3337, 3335, 3315, 3322, 3338, 3339, 3344, 3334, 3309, 3345, 3336],
-				[3259, 3300, 3347, 3340, 3346, 3349, 3350, 3353, 3351, 3341, 3355, 3356, 3357, 3348, 3359, 3352, 3358, 3354],
-				[3289, 3297, 3298, 3308, 3307, 3318, 3311, 3290, 3314, 3326, 3327, 3312, 3333, 3342, 3343],
-				[3107, 3125, 3146, 3162, 3166, 3187, 3186, 3197, 3124, 3207, 3218, 3212, 3161, 3211, 3216, 3165, 3210, 3145, 3235, 3217],
-				[2834, 2848, 2867, 2872, 2868, 2875, 2874, 2890, 2905, 2835, 2912, 2913, 2961, 2930, 2931, 2934, 2927, 2958, 2951, 2949, 2968, 2925, 2950, 2926, 2932, 2981, 2933, 2980, 2969],
-			],
-			"palms": [
-				[2637, 2643, 2648, 2647, 2661, 2670, 2674, 2675, 2677, 2644, 2691, 2693, 2704, 2752, 2710, 2731, 2748, 2711, 2732, 2638, 2751, 2769, 2770, 2747, 2660, 2730, 2775, 2768, 2776, 2801, 2802, 2800, 2806, 2852, 2866],
-				[2626, 2627, 2641, 2640, 2785, 2784, 2812, 2813, 2855, 2856],
-				[2636, 2614, 2633, 2697, 2703, 2831, 2698, 2791, 2790, 2807, 2832, 2825, 2833, 2808, 2826],
-				[2614, 2633, 2622, 2689, 2697, 2760, 2623, 2690, 2779, 2698, 2791, 2778, 2790, 2827],
-			],
-			"thumb_target": [0.033401328273748906, 0.096, 0.046]
-		},
-		"r": {
-			"caps": [
-				[34, 36, 37, 35, 33, 38, 49, 53, 47, 54, 62, 61, 39, 64, 66, 68, 76, 63, 48, 65, 67],
-				[0, 1, 2, 3, 5, 6, 7, 9, 11, 10, 13, 16, 14, 18, 4, 8, 12, 15, 17],
-				[42, 46, 45, 52, 56, 57, 60, 55, 58, 71, 59],
-				[198, 197, 201, 205, 209, 214, 208, 200, 196, 211, 203, 212, 199, 217, 204, 222, 221, 213, 207, 223, 202],
-				[533, 3396, 3397, 532, 531, 3398, 534, 540, 557, 3399, 541, 3400, 542, 3401, 551, 3402, 546, 558],
-			],
-			"palms": [
-				[577, 600, 601, 667, 639, 642, 624, 644, 656, 675, 680, 622, 684, 714, 623, 743, 749, 767, 766, 785, 791, 713, 790, 712],
-				[606, 592, 584, 605, 583, 607, 663, 714, 725, 726, 713, 712],
-				[576, 606, 591, 594, 603, 605, 607, 650, 649, 575, 663, 692, 703, 702, 747, 737],
-				[564, 585, 651, 594, 597, 657, 703, 707, 717, 742, 702, 716, 750, 706, 741, 715],
-			],
-			"thumb_target": [-0.03259065353872251, 0.096, 0.049]
-		},
-	},
-	"male": {
-		"l": {
-			"caps": [
-				[539, 604, 607, 609, 611, 606, 612, 615, 616, 618, 602, 617, 629, 603, 631, 610, 635, 538, 639, 619, 608, 628, 636, 638, 637, 630, 634],
-				[595, 596, 651, 666, 671, 670, 675, 674, 676, 594, 678, 680, 684, 686, 685, 682, 597, 652, 679, 677, 681, 687, 665, 683, 688, 691, 690, 689],
-				[588, 613, 622, 623, 624, 633, 632, 641, 614, 642, 654, 640, 656, 657, 660, 653, 662, 587, 621, 667, 668, 669, 659, 663, 672, 673, 658, 655, 661, 664],
-				[473, 489, 497, 498, 507, 510, 491, 525, 526, 524, 527, 528, 530, 522, 490, 544, 545, 551, 554, 543, 547, 523, 529, 546, 566, 565, 552, 563, 540, 542, 564, 553, 541],
-				[295, 303, 309, 301, 308, 312, 296, 314, 316, 313, 302, 315, 297],
-			],
-			"palms": [
-				[142, 150, 149, 176, 181, 185, 184, 215, 230, 231, 288, 289, 182, 287],
-				[148, 147, 172, 200, 209, 199, 236, 239, 253, 254, 240, 271, 242, 255, 399, 243, 237, 324, 272, 326, 238, 241, 325],
-				[139, 141, 166, 165, 216, 374, 167, 217, 382, 385, 376, 273, 390, 398, 375, 397, 274],
-				[144, 146, 367, 369, 143, 366, 374, 376, 398, 370, 375, 397, 145],
-			],
-			"thumb_target": [0.022769274211070552, 0.096, 0.027999999999999997]
-		},
-		"r": {
-			"caps": [
-				[3277, 3280, 3278, 3286, 3287, 3276, 3289, 3291, 3294, 3295, 3298, 3301, 3305, 3307, 3306, 3279, 3292, 3310, 3288, 3290, 3293, 3321, 3296, 3309, 3297, 3300, 3299, 3302, 3308, 3303, 3304],
-				[3181, 3186, 3184, 3187, 3188, 3190, 3185, 3192, 3183, 3193, 3195, 3191, 3182, 3196, 3194, 3189, 3200, 3204, 3205, 3207, 3206, 3202, 3201, 3208, 3203],
-				[3227, 3228, 3226, 3241, 3246, 3247, 3250, 3252, 3255, 3258, 3254, 3256, 3249, 3225, 3240, 3248, 3245, 3253, 3257, 3251],
-				[3363, 3366, 3364, 3367, 3371, 3365, 3373, 3377, 3378, 3399, 3401, 3402, 3372, 3400, 3397, 3370, 3398],
-				[2985, 2990, 2986, 2992, 2987, 2996, 2997, 2998, 2988, 2989, 2991],
-			],
-			"palms": [
-				[2915, 2914, 2963, 2912, 3058, 2964, 3103, 2913, 3116, 3102, 2962, 3117],
-				[3427, 3428, 2970, 2966, 3031, 2973, 2965, 2971, 2969, 2972, 2967, 3033, 3032, 2974, 2968, 3035, 3034, 3072, 2975, 3073, 3082, 3071, 3096, 3097],
-				[3463, 3467, 3466, 3487, 3486, 3465, 3464, 3503, 3094, 3488, 3095, 3138, 3489, 3504, 3139],
-				[3481, 3487, 3486, 3482, 3150, 3149, 3488, 3489, 3140, 3141, 3151],
-			],
-			"thumb_target": [-0.023422397299610938, 0.096, 0.066]
-		},
-	},
-}

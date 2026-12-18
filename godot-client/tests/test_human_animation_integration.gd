@@ -93,7 +93,7 @@ func equipment_cases(actor: ReplicatedActor3D, label: String) -> void:
 		var hands: Array = carry.get("_hands")
 		expect(hands.size() == 1 and str(hands[0].get("side","")) == "l" and bool(hands[0].get("finger_only",false)), label+" starter bow owns only the live left hand, not the hidden right prop")
 	run_swap(actor,{0:114,1:160},&"Human_Run_Hold_Both",label+" dual blades")
-	expected_melee(actor,right,POLISH.ATTACKS.guard_clip(),&"Human_Run_Hold_Both",label+" dual blades")
+	expected_melee(actor,PackedStringArray([right[0],left[1]]),POLISH.ATTACKS.guard_clip(),&"Human_Run_Hold_Both",label+" dual blades")
 	run_swap(actor,{},&"Run_Female",label+" remove both hands")
 
 func shuffle_properties(actor: ReplicatedActor3D, label: String) -> void:
@@ -207,6 +207,8 @@ func run() -> void:
 	server_strikes(control,"orun_male",false)
 	native_wrapper(control,"orun_male",false)
 	control.free()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	var destination := OS.get_environment("RL_HUMAN_ANIMATION_METRICS")
 	if not destination.is_empty(): FileAccess.open(destination,FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"native_binary_executed":false,"native_choose_action_wrapper_executed":true,"models":metrics},"  "))
 	print("Human animation integration: %d checks, %d failures; optional native binary absent, real wrapper with controlled outputs tested" % [checks,failures])

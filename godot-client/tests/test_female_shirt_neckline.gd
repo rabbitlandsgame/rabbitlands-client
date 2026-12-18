@@ -17,8 +17,17 @@ func run() -> void:
 	var body := model.find_child("body", true, false) as MeshInstance3D
 	var source_body := body.mesh
 	var source_skin := shirt.skin
-	Shirts.apply(model, Shirts.FEMALE)
+	var fitted := Shirts.apply(model, Shirts.FEMALE)
 	check(body.mesh == source_body and shirt.skin == source_skin, "canonical body and shirt binds retained")
+	var original_binding := body.skin
+	var original_surface := fitted.surface_get_material(0)
+	preload("res://src/actors/character_proportions.gd").prepare_skin(model, "female", fitted)
+	check(body.skin == original_binding and body.mesh != fitted and body.mesh != source_body
+		and body.mesh.surface_get_material(0) == source_body.surface_get_material(0),
+		"articulated hands keep the character texture and bind pose")
+	check(fitted.surface_get_material(0) == original_surface and not fitted.has_meta(&"fitted_hand_source_count")
+		and body.mesh.get_meta(&"fitted_hand_source_count", -1) == source_body.surface_get_array_index_len(0),
+		"the cut follows the prepared mesh and leaves both imports alone")
 	check(shirt.mesh.get_surface_count() == 2, "repaired collar and original fabric both present")
 	var arrays := shirt.mesh.surface_get_arrays(1)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

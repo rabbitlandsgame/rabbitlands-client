@@ -123,6 +123,62 @@ def test_headwear_clearance_and_sight_lines(sex):
 
 
 @pytest.mark.parametrize("sex", ["male", "female"])
+def test_hands_have_separate_fingertips_and_one_open_wrist(sex):
+    stock, old = ea.read_glb(NATIVE / "races" / f"luminous_{sex}.glb")
+    doc, blob = ea.read_glb(NATIVE / "races" / f"luminous_{sex}_shirt.glb")
+
+    def skinned_mesh(d, data, name):
+        node = next(n for n in d["nodes"] if n.get("name") == name)
+        assert node["skin"] == 0
+        (part,) = d["meshes"][node["mesh"]]["primitives"]
+        return surface(d, data, part)
+
+    original, reference = skinned_mesh(stock, old, "body")
+    a, f = skinned_mesh(doc, blob, "fitted_skin")
+    # The production portrait removes named faces by their original slot.
+    # Verify *every* non-hand corner, including the entire neck seam.
+    untouched = (np.abs(original["POSITION"][reference, 0]) <= 0.63).all(axis=1)
+    p = a["POSITION"]
+    assert (np.abs(p[f, 0]) <= 0.63).all(axis=1).sum() == untouched.sum()
+    assert original.keys() == a.keys()
+    for name in a:
+        np.testing.assert_array_equal(
+            a[name][f[: len(reference)][untouched]], original[name][reference[untouched]]
+        )
+    bones = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]]
+    for sign, side in [(1, "l"), (-1, "r")]:
+        wrist = p[:, 0] * sign > 0.63
+        assert wrist.sum() > 1300
+        assert np.all(wrist[f].all(axis=1) == wrist[f].any(axis=1))
+        faces = f[wrist[f[:, 0]]]
+        edges = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+        assert len(np.unique(edges, axis=0)) == len(edges)
+        shared, counts = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+        assert counts.max() == 2
+        rim = shared[counts == 1]
+        assert len(rim) == 36 and len(np.unique(rim)) == 36
+        assert np.allclose(p[rim, 0] * sign, 0.642, atol=0.002)
+        assert len(faces) - len(shared) + wrist.sum() == 1
+        v0, v1, v2 = p[faces].transpose(1, 0, 2)
+        area = np.cross(v1 - v0, v2 - v0)
+        assert np.min(np.linalg.norm(area, axis=1)) > 1e-8
+        assert np.einsum("ij,ij->", area, v0 - p[rim].mean(axis=(0, 1))) > 0
+        weights = a["WEIGHTS_0"][wrist]
+        assert weights.min() >= 0
+        np.testing.assert_allclose(weights.sum(axis=1), 1, atol=1e-6)
+        joints = a["JOINTS_0"][wrist]
+        uv = a["TEXCOORD_0"][wrist]
+        tip = (uv[:, 1] - (0.7197 if sex == "male" else 0.5469)) * 25 + 0.5 < 0.045
+        assert tip.sum() == 65
+        for digit in ("index", "middle", "ring", "pinky", "thumb"):
+            for joint in (1, 2, 3):
+                j = bones.index(f"{digit}_0{joint}_{side}")
+                assert np.count_nonzero(weights[joints == j] > 0.45) >= 12
+            # The fleshy side of the pad blends back toward the middle joint.
+            assert np.sum(weights[tip][joints[tip] == j] > 0.85) == 13
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
 def test_shirt_binding_and_motion_seams(sex):
     doc, b = ea.read_glb(NATIVE / "races" / f"luminous_{sex}_shirt.glb")
     body, src = ea.read_glb(NATIVE / "races" / f"luminous_{sex}.glb")
@@ -136,6 +192,7 @@ def test_shirt_binding_and_motion_seams(sex):
         ea.accessor_array(body, src, body["skins"][0]["inverseBindMatrices"]),
     )
     meshes = {m["name"]: m for m in doc["meshes"]}
+    meshes.pop("fitted_skin")
     assert set(meshes) == {
         f"wardrobe_{name}" for name in ("shirt", "pants", "boots", "belt", "tuck", "long_tuck", "shoes")
     }
@@ -311,6 +368,65 @@ def test_torso_skins_and_seams(sex):
             assert np.max(length / np.maximum(rest, 0.006)) < 1.8, (sex, item, mesh["name"])
 
 
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_rolled_sleeves_follow_the_wrist(sex):
+    doc, data = ea.read_glb(NATIVE / "races" / f"luminous_{sex}_shirt.glb")
+    skin = next(m for m in doc["meshes"] if m["name"] == "fitted_skin")
+    hand, _ = surface(doc, data, skin["primitives"][0])
+    lookup = {tuple(p): i for i, p in enumerate(hand["POSITION"])}
+    for item in (210, 211, 232, 234, 238, 242):
+        variant = ITEMS[f"5:{item}"]["variants"][f"canonical_human_{sex}"]
+        d, blob = ea.read_glb(CLIENT / variant["scene"].removeprefix("res://"))
+        mesh = next(m for m in d["meshes"] if m["name"] == "EquipmentForearmSkin")
+        arm, f = surface(d, blob, mesh["primitives"][0])
+        edges = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+        wrist = edges[np.abs(arm["POSITION"][edges, 0]).min(axis=1) > 0.59]
+        boundary, count = np.unique(np.sort(wrist, axis=1), axis=0, return_counts=True)
+        assert count.max() == 2 and len(np.unique(wrist, axis=0)) == len(wrist)
+        seam = boundary[(count == 1) & (np.abs(arm["POSITION"][boundary, 0]).min(axis=1) > 0.65)]
+        ids, degree = np.unique(seam, return_counts=True)
+        assert len(ids) == 72 and np.all(degree == 2)
+        assert (arm["POSITION"][ids, 0] > 0.70).sum() == 36
+        # Identical positions, normals, UVs, and joint weights on both
+        # sides of the seam keep it closed through any bend or skin dye.
+        match = [lookup[tuple(p)] for p in arm["POSITION"][ids]]
+        for key in arm:
+            np.testing.assert_array_equal(arm[key][ids], hand[key][match], err_msg=f"{item} {key}")
+
+
+def test_every_rigid_weapon_has_a_handle_through_the_palm():
+    from fit_weapon_grips import FITS
+
+    assert set(FITS) == set(range(114, 194)) - {164, 165}
+    paired = 0
+    for visual in FITS:
+        model = ITEMS[f"0:{visual}"]
+        other = ITEMS.get(f"1:{visual + 46}")
+        if other:
+            assert other["scene"] == model["scene"]
+            paired += 1
+        doc, binary = ea.read_glb(CLIENT / model["scene"].removeprefix("res://"))
+        assert len(doc["meshes"]) == len(doc["images"]) == 1
+        attrs, faces = surface(doc, binary, doc["meshes"][0]["primitives"][0])
+        points = attrs["POSITION"].astype(float)
+        a, b, c = points[faces].transpose(1, 0, 2)
+        assert np.linalg.norm(np.cross(b - a, c - a), axis=1).min() > 0
+        # The staff socket slides 10 cm along the haft. Sample the whole
+        # span of the four fingers, including shafts with long triangles.
+        points[:, 1] += model["socket"]["offset"][2]
+        edges = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+        first, second = points[edges].transpose(1, 0, 2)
+        for y in np.arange(-35, 47, 8) / 1000:
+            crosses = (first[:, 1] < y) != (second[:, 1] < y)
+            a, b = first[crosses], second[crosses]
+            t = (y - a[:, 1]) / (b[:, 1] - a[:, 1])
+            section = (a + (b - a) * t[:, None])[:, [0, 2]]
+            grip = section[np.linalg.norm(section, axis=1) < 0.021]
+            assert len(grip) and np.ptp(grip, axis=0).max() > 0.016, (visual, y)
+            assert (grip.min(0) < 0).all() and (grip.max(0) > 0).all(), (visual, y)
+    assert paired == 32
+
+
 def test_quiver_arrow_keeps_the_imported_islands_and_flight_origin(tmp_path):
     import fit_quiver_arrow
 
@@ -333,6 +449,12 @@ def test_quiver_arrow_keeps_the_imported_islands_and_flight_origin(tmp_path):
     assert np.all(faces[:94] < 127) and np.all((faces[94:181] >= 127) & (faces[94:181] < 253))
     assert len(faces) == 441 and np.all(faces[181:] >= 253)
     assert shaft[:, 2].max() == pytest.approx(0.0, abs=1e-6)
+    # Room for the fingertips at the nock, transitioning to the wider
+    # collar at 43 mm and the shaft where it meets the point.
+    width = np.linalg.norm(shaft[:, :2], axis=1)
+    assert 0.005 < width[shaft[:, 2] > -0.023].max() < 0.0067
+    assert 0.008 < width[shaft[:, 2] < -0.040].max() < 0.009
+    assert 0.005 < width[shaft[:, 2] < -0.740].max() < 0.006
     assert feather[:, 2].max() < -0.065 and np.ptp(feather[:, 1]) > 0.038
     assert 0.010 < point[:, 2].max() - shaft[:, 2].min() < 0.014
     assert point[:, 2].min() == pytest.approx(-0.84034, abs=1e-5)
@@ -378,12 +500,16 @@ def test_draw_keeps_a_rigid_grip_and_both_notches_inside_the_wood(name, grip, ti
     p = limbs["primitives"][0]
     a, faces = surface(doc, binary, p)
     v = a["POSITION"]
-    centre = np.abs(v[:, 1]) < 0.08
-    assert centre.sum() > 100
+    center = np.abs(v[:, 1]) < 0.08
+    assert center.sum() > 100
+    handle = v[np.abs(v[:, 1]) < 0.045]
+    radius = np.hypot(handle[:, 0] - grip, handle[:, 2])
+    assert len(handle) > 60 and radius.min() > 0.009
+    assert radius.max() < (0.014 if grip > -0.03 else 0.016)
     poses = [v]
     for target in p["targets"]:
         pos = v + ea.accessor_array(doc, binary, target["POSITION"])
-        np.testing.assert_array_equal(pos[centre], v[centre])
+        np.testing.assert_array_equal(pos[center], v[center])
         normals = a["NORMAL"] + ea.accessor_array(doc, binary, target["NORMAL"])
         np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=2e-5)
         assert np.ptp(pos[:, 1]) < np.ptp(poses[-1][:, 1])

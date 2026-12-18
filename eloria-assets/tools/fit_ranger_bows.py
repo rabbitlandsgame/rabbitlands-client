@@ -2,7 +2,7 @@
 
 Input is the original equipment GLB from 25fc16ae. Supply a fresh destination.
 The grip and notches are measured on cross-sections of the actual limbs in
-metres. The two halves bend symmetrically about the handle. No new triangles.
+meters. The two halves bend symmetrically about the handle. No new triangles.
 """
 
 import argparse
@@ -89,6 +89,70 @@ def deform(points, normals, ys, rest, moved, angle):
     )
 
 
+def form_handle(vertices, grip):
+    """Map the center section to the opening across the four finger pads.
+
+    The string is a separate island. Keep the original relief and widen
+    smoothly into the guard, fully outside the hand by 123 mm.
+    """
+    x, y, z = vertices.T
+    arm = np.abs(y)
+    offset = x - grip
+    longbow = grip == -0.0203
+    if longbow:
+        # The longbow narrows at the middle.
+        factor = PchipInterpolator(
+            [0, 0.010, 0.025, 0.034, 0.043, 0.056, 0.068, 0.114],
+            [1.505, 1.44, 1.297, 1.14, 0.918, 0.745, 0.76, 1.0],
+        )(np.minimum(arm, 0.114))
+        across = factor
+        front = factor
+    else:
+        # Sunmane has a deep inlay and a wide metal collar.
+        scale = PchipInterpolator(
+            [0, 0.016, 0.030, 0.041, 0.052, 0.062, 0.075, 0.123],
+            [0.568, 0.572, 0.525, 0.43, 0.336, 0.312, 0.411, 1.0],
+        )(np.minimum(arm, 0.123))
+        across = scale
+        front = scale * (1.0 + 0.17 * np.clip(1.0 - arm / 0.062, 0, 1))
+        offset = np.where(offset < 0.024, offset, 0.024 + (offset - 0.024) * 0.14)
+        weight = np.clip((arm - 0.055) / 0.064, 0.0, 1.0)
+        offset += ((x - grip) - offset) * weight * weight * (3.0 - 2.0 * weight)
+    horizontal = offset * front
+    vertical = z * across
+    if not longbow:
+        # Round off the projecting edges without flattening the carving.
+        weight = np.clip((arm - 0.055) / 0.042, 0, 1)
+        r = np.maximum(np.hypot(horizontal, vertical), 1.0e-7)
+        diff = np.maximum(r - 0.0125, 0.0)
+        width = (
+            1
+            - (0.95 * (diff - 0.0032 * np.tanh(diff / 0.0032)))
+            * (1 - weight * weight * (3.0 - 2.0 * weight))
+            / r
+        )
+        horizontal *= width
+        vertical *= width
+    return np.stack([horizontal + grip, y, vertical], axis=1)
+
+
+def grip_surface(vertices, normals, center):
+    """Carry hard edges and smooth normals through the grip deformation."""
+    v = vertices.astype(float)
+    step = 1e-6
+    gradient = np.stack(
+        [
+            (form_handle(v + axis, center) - form_handle(v - axis, center)) / (2 * step)
+            for axis in np.eye(3) * step
+        ],
+        axis=1,
+    )
+    if np.linalg.det(gradient).min() <= 0.0:
+        raise ValueError("Folded bow handle")
+    mapped = np.linalg.solve(gradient, normals[..., None])[:, :, 0]
+    return form_handle(v, center), mapped / np.linalg.norm(mapped, axis=1, keepdims=True)
+
+
 def fit(source: Path, output: Path):
     if output.exists():
         raise FileExistsError(output)
@@ -98,7 +162,8 @@ def fit(source: Path, output: Path):
     doc, binary = ea.read_glb(source)
     prim = doc["meshes"][0]["primitives"][0]
     attributes = {name: ea.accessor_array(doc, binary, idx) for name, idx in prim["attributes"].items()}
-    vertices = attributes["POSITION"]
+    vertices = attributes["POSITION"] = attributes["POSITION"].copy()
+    attributes["NORMAL"] = attributes["NORMAL"].copy()
     faces = ea.accessor_array(doc, binary, prim["indices"]).reshape(-1, 3)
     # On both imports the string and nocking serving have their own UV
     # seams right up to the limb. Isolate them so only the live string
@@ -108,6 +173,10 @@ def fit(source: Path, output: Path):
     if np.intersect1d(faces[string], faces[~string]).size or not string.any():
         raise ValueError("String is not independent of the limbs")
 
+    limb = np.unique(faces[~string])
+    vertices[limb], attributes["NORMAL"][limb] = grip_surface(
+        vertices[limb], attributes["NORMAL"][limb], profile[0]
+    )
     out = ea.EquipmentGLB()
     for field in ("asset", "images", "samplers", "textures", "materials"):
         out.doc[field] = doc[field]

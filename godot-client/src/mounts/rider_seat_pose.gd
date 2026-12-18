@@ -101,9 +101,9 @@ func _rein_grip() -> Dictionary:
 		return {}
 	match actor.call("rig_name"):
 		"luminous_male":
-			return ReinGrip.MALE
+			return ReinGrip.pose_for(true)
 		"luminous_female":
-			return ReinGrip.FEMALE
+			return ReinGrip.pose_for(false)
 	return {}
 
 func finger_curl_degrees() -> Array:

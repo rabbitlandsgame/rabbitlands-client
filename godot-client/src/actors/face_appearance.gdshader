@@ -66,7 +66,7 @@ void fragment() {
 	ALBEDO = apply_stubble(ALBEDO, UV * mask_uv_scale + mask_uv_offset);
 	ALBEDO = mix(ALBEDO, vec3(peak) * hair_tint.rgb, mask.b);
 	ROUGHNESS = roughness;
-	finish_hands(neck_rest_position, ALBEDO, ROUGHNESS);
+	finish_hands(neck_rest_position, UV, ALBEDO, ROUGHNESS);
 	if (use_normal) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;

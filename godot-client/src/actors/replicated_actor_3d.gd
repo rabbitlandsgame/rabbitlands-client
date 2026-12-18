@@ -188,6 +188,7 @@ var _trail_weapon_mesh: MeshInstance3D
 var _trail_attachment: BoneAttachment3D
 var _trail_weapon_tip := Vector3.ZERO
 var _trail_part := 0
+var _trail_interrupted := false
 var current_action: StringName = &"idle"
 var _death_elapsed := 0.0
 var _death_finished := false
@@ -4192,10 +4193,6 @@ func _configure_human_animation_mapping() -> void:
 	if not animation_player.has_animation(cuts[0]):
 		return
 	_default_melee_clips = {"attack_primary": cuts[0], "attack_secondary": cuts[1]}
-	var flurries := HUMAN_LOCOMOTION.ATTACKS.flurry_clips()
-	for index: int in flurries.size():
-		if animation_player.has_animation(flurries[index]):
-			resolver.action_to_clip["attack_flurry" if index == 0 else "attack_flurry_secondary"] = flurries[index]
 	_refresh_melee_animation_mapping()
 
 ## Shuffle pairs of opposing cuts, retaining both alternatives in each pair.
@@ -4221,6 +4218,11 @@ func _refresh_melee_animation_mapping() -> void:
 		var offhand := int(_equipment_visuals.get(1, 0))
 		var armed := primary or offhand >= FIRST_OFFHAND_WEAPON
 		var cuts := HUMAN_LOCOMOTION.ATTACKS.normal_clips("r" if primary else "l")
+		var paired := primary and offhand >= FIRST_OFFHAND_WEAPON
+		if paired:
+			# Let the second blade take its own stroke. The right forehand
+			# and left backhand both recover without crossing the guard.
+			cuts[1] = HUMAN_LOCOMOTION.ATTACKS.LEFT[1]
 		var human_style: Dictionary = resolver.melee_styles["unarmed"]
 		if armed:
 			human_style = {"attack_primary": cuts[0], "attack_secondary": cuts[1]}
@@ -4231,6 +4233,12 @@ func _refresh_melee_animation_mapping() -> void:
 		if primary:
 			var weapon := _equipment_model_config(0, int(_equipment_visuals.get(0, 0)))
 			held = held | (1 if not _ranged_bow_path(weapon).is_empty() else 2)
+		var flurries := HUMAN_LOCOMOTION.ATTACKS.flurry_clips((held & 2) != 0, offhand >= FIRST_OFFHAND_WEAPON)
+		if paired:
+			flurries[0] = HUMAN_LOCOMOTION.ATTACKS.OFFHAND[0]
+		for index: int in flurries.size():
+			if animation_player.has_animation(flurries[index]):
+				resolver.action_to_clip["attack_flurry" if index == 0 else "attack_flurry_secondary"] = flurries[index]
 		_remap_human_loop(&"run", HUMAN_LOCOMOTION.run_clip_for_hands(held))
 		return
 	var style: Dictionary = (resolver.melee_styles["unarmed"]
@@ -4291,12 +4299,17 @@ func equipment_diagnostics() -> Dictionary:
 		"socket": socket_count, "rigFitScale": rig_fit_scale()}
 
 func _clear_equipment_part(part: int) -> void:
-	# Equipping a primary weapon also replaces a sole left-hand attack.
-	if part == 0 or part == _trail_part:
+	if part == _trail_part:
 		_trail_weapon_mesh = null
 		_trail_attachment = null
-		if combat_presentation != null:
-			combat_presentation.cancel_weapon_trail()
+	if part in [0, 1]:
+		# Follow the hand in this clip, even if the tip has not been sampled
+		# yet. A blade equipped partway through a cut waits for the next cut.
+		var striking := 1 if weapon_trail_from_left() else 0
+		if part == striking or (part == 0 and not _equipment_visuals.has(0)):
+			_trail_interrupted = current_action in [&"attack_primary", &"attack_secondary"]
+			if combat_presentation != null:
+				combat_presentation.cancel_weapon_trail()
 	if part == 0:
 		_invalidate_hand_prop_ranged_cache()
 	var nodes_value: Variant = _equipment_nodes.get(part, [])
@@ -4867,6 +4880,11 @@ func _refresh_wardrobe_cover() -> void:
 				# waistband. The male mesh also has a small cap at the
 				# former boot opening, inside the trouser now.
 				regions = regions.duplicate()
+				# The new wrist runs under the sleeve. Older armor masks
+				# end partway between its rings and would leave saw teeth.
+				# The fitted hand is a separate island beyond |x| = .63.
+				for i: int in regions.size():
+					regions[i].z = minf(regions[i].z, .63)
 				regions.append(Vector3(1.0, 1.19, .20))
 				# The split skin left isolated end caps inside both sleeves.
 				# Keep the neck and hands, even at full bow draw.
@@ -5177,6 +5195,10 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 	# it readable while still riding the bone once the clip plays.
 	native_model.transform = rest.affine_inverse() * _socket_placement(
 		socket, rest, fit, scale, part != 1 or visual_id >= 160)
+	if HUMAN_LOCOMOTION.supports(_model_config):
+		var roll := preload("res://src/actors/human_grip.gd").roll_degrees(part, visual_id)
+		if not is_zero_approx(roll):
+			native_model.basis = native_model.basis * Basis(Vector3.UP, deg_to_rad(roll))
 	# The fighting socket seats the hilt inside the closed fist. Retain the
 	# reviewed idle socket and its authoring metadata for geometry checks.
 	# WeaponCarryPose reads the stable fighting grip and turns the wrist
@@ -5202,6 +5224,8 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 func _socket_placement(socket: Dictionary, bone_rest: Transform3D, fit: float,
 		scale: float, fit_grip := true) -> Transform3D:
 	var offset := _vector3(socket.get("offset", []), Vector3.ZERO) * fit
+	var orientation := Basis.from_euler(
+		_vector3(socket.get("rotationDegrees", []), Vector3.ZERO) * (PI / 180.0))
 	var bone: String = socket.get("bone", "")
 	if fit_grip and bone in ["hand_l", "hand_r"] and HUMAN_LOCOMOTION.supports(_model_config):
 		# Move the common hilt centre into this mesh's finger curl. A staff's
@@ -5209,11 +5233,14 @@ func _socket_placement(socket: Dictionary, bone_rest: Transform3D, fit: float,
 		var side := 1.0 if bone == "hand_l" else -1.0
 		var palm: Vector3 = preload("res://src/actors/human_grip.gd").LEFT_PALM
 		palm.x *= side
-		offset += bone_rest.basis * palm - Vector3(side * 0.0757, -0.05, 0.0) * fit
-	return Transform3D(
-		Basis.from_euler(_vector3(socket.get("rotationDegrees", []),
-			Vector3.ZERO) * (PI / 180.0)).scaled(Vector3.ONE * scale),
-		bone_rest.origin + offset)
+		var center := Vector3(side * 0.0757, -0.05, 0.0) * fit
+		# Offhand blades share this grip point. Retain the edge's roll
+		# while aligning the grip with the opening between the fingers.
+		# Shields have their own offset and a pivoting strap.
+		if bone == "hand_l" and offset.is_equal_approx(center):
+			orientation = Basis(Quaternion(orientation.y.normalized(), bone_rest.basis.z.normalized())) * orientation
+		offset += bone_rest.basis * palm - center
+	return Transform3D(orientation.scaled(Vector3.ONE * scale), bone_rest.origin + offset)
 
 func _approved_cape_profile(scene_path: String, part: int) -> String:
 	if part == CAPE_PART and scene_path == CapeApprovedData.TEMPLATE and CapeApprovedData.compatible(_native_skeleton):
@@ -5871,6 +5898,7 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		clip = resolver.clip_for_action(&"pain_idle")
 	if clip.is_empty() or not animation_player.has_animation(clip):
 		return
+	var outgoing_speed := animation_player.get_playing_speed()
 	animation_player.speed_scale = _playback_speed_for(action)
 	if current_action == action and animation_player.is_playing() and not restart:
 		return
@@ -5890,7 +5918,9 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		var idle := clip
 		clip = SpellAnimationLibrary.recovery(animation_player, idle, action == &"combat_idle")
 		recovering = clip != idle
+	var outgoing_action := current_action
 	current_action = action
+	_trail_interrupted = false
 	if action == &"death":
 		set_combat_target(false)
 		_death_finished = false
@@ -5905,6 +5935,14 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		else:
 			# Preserve real-time easing when changing gaits on a faster clock.
 			blend *= maxf(1.0, absf(animation_player.speed_scale))
+			# The mixer applies speed_scale to both sides of the fade. On a
+			# fast first step, an interrupted sword cut would accelerate up
+			# to 3.5x. Replaying the same name preserves its current position
+			# and gives just the outgoing clip a compensating playback rate.
+			if not restart and outgoing_speed > 0.0 and animation_player.speed_scale > outgoing_speed \
+					and outgoing_action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary"]:
+				animation_player.play(animation_player.assigned_animation, 0.0,
+					outgoing_speed / animation_player.speed_scale)
 	elif action in [&"ranged_attack", &"pain", &"death"]:
 		blend = 0.045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
@@ -6121,7 +6159,7 @@ func _posed_trail_tip() -> Vector3:
 # A restart alias shares the fitted cut's hand metadata. An empty right
 # hand by itself does not turn a shield or a bow into a melee weapon.
 func weapon_trail_from_left() -> bool:
-	if int(_equipment_visuals.get(0, 0)) > 0 or int(_equipment_visuals.get(1, 0)) < FIRST_OFFHAND_WEAPON: return false
+	if _trail_interrupted or int(_equipment_visuals.get(1, 0)) < FIRST_OFFHAND_WEAPON: return false
 	if animation_player == null: return false
 	var assigned := animation_player.assigned_animation
 	if assigned.is_empty() or not animation_player.has_animation(assigned): return false
@@ -6129,6 +6167,8 @@ func weapon_trail_from_left() -> bool:
 	return clip != null and clip.get_meta(&"attack_hand", "") == "l"
 
 func weapon_trail_tip() -> Variant:
+	if _trail_interrupted:
+		return null
 	var part := 1 if weapon_trail_from_left() else 0
 	if is_instance_valid(_trail_weapon_mesh) and _trail_part == part:
 		return _posed_trail_tip()
@@ -7184,9 +7224,9 @@ func _load_native_scene(path: String) -> Array[String]:
 	if model == null:
 		return ["model glTF import failed", path]
 	model.name = "NativeModel"
-	HUMAN_WARDROBE.apply(model, path)
+	var fitted_skin := HUMAN_WARDROBE.apply(model, path)
 	if _uses_portrait_customization():
-		CHARACTER_PROPORTIONS.prepare_skin(model, str(_model_config.bodyTemplate))
+		CHARACTER_PROPORTIONS.prepare_skin(model, str(_model_config.bodyTemplate), fitted_skin)
 	add_child(model)
 	return []
 

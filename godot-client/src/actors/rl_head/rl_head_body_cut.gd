@@ -120,7 +120,8 @@ static func _plan(original: Mesh, head_info: Dictionary, body_scene: String,
 	var spec: Dictionary = head_info.get("body_cut", {}) as Dictionary
 	var hidden_ids := PackedInt32Array()
 	var method := "list"
-	var reason := _list_problem(spec, body_scene, vertices, indices)
+	var reason := _list_problem(spec, body_scene, vertices, indices,
+		int(original.get_meta(&"fitted_hand_source_count", -1)))
 	if reason.is_empty():
 		hidden_ids = _listed_triangles(spec)
 	else:
@@ -157,7 +158,7 @@ static func _plan(original: Mesh, head_info: Dictionary, body_scene: String,
 
 ## Why the authored list cannot be used on this mesh, or "" when it can.
 static func _list_problem(spec: Dictionary, body_scene: String,
-		vertices: PackedVector3Array, indices: PackedInt32Array) -> String:
+		vertices: PackedVector3Array, indices: PackedInt32Array, hand_source_count := -1) -> String:
 	if spec.get("hiddenBodyTriangles") is not Array:
 		return "no triangle list"
 	var expected := str(spec.get("bodySHA256", ""))
@@ -169,7 +170,8 @@ static func _list_problem(spec: Dictionary, body_scene: String,
 		return "body file unreadable"
 	var file_indices: PackedInt32Array = file["indices"]
 	var file_positions: PackedVector3Array = file["positions"]
-	if file_indices.size() != indices.size():
+	if file_indices.size() != indices.size() and (file_indices.size() != hand_source_count \
+			or not _extra_hand_faces(vertices, indices, hand_source_count)):
 		return "triangle count differs (%d in the file, %d built)" % [
 			file_indices.size() / 3, indices.size() / 3]
 	for triangle: int in _listed_triangles(spec):
@@ -185,6 +187,18 @@ static func _list_problem(spec: Dictionary, body_scene: String,
 			if not found:
 				return "triangle %d is not where the file puts it" % triangle
 	return ""
+
+
+## The fitted hands replace only old hand slots and append their remaining
+## faces. Never accept a changed list on the basis of count alone. Validate
+## each listed corner above, as on the original unmodified body.
+static func _extra_hand_faces(vertices: PackedVector3Array, indices: PackedInt32Array, start: int) -> bool:
+	if start < 0 or start >= indices.size():
+		return false
+	for i: int in range(start, indices.size()):
+		if absf(vertices[indices[i]].x) < 0.63:
+			return false
+	return true
 
 
 static func _listed_triangles(spec: Dictionary) -> PackedInt32Array:

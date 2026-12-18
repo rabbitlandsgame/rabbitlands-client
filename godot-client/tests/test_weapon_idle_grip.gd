@@ -1,7 +1,7 @@
 extends SceneTree
 ## Held weapons stay in their fighting socket. At ease, the fingers take
 ## the combat fist and the wrist lowers the piece with floor clearance.
-## Travel still aims ahead without changing the shoulder/elbow arm swing.
+## Traveling Humans lift the point with their stride and roll the forearm.
 
 var failures := 0
 var checks := 0
@@ -163,10 +163,7 @@ func run() -> void:
 		check(drawn.transform.is_equal_approx(drawn.get_meta(&"fighting_grip")),
 			name + ": a weapon drawn while standing is drawn at ease")
 
-		# Walking and running still aim the weapon ahead through the fighting
-		# grip, exactly as before the idle grip existed -- by turning each
-		# wrist only as far as that takes, so the hand hangs as the stride has
-		# it: never palm down with the fingers laid out flat over the hilt.
+		# Through travel the prop stays fixed in the fist as the arm swings.
 		actor.apply_equipment_visuals({0: 114, 1: 160})
 		props = _props(actor)
 		for action: StringName in [&"walk", &"run"]:
@@ -242,8 +239,14 @@ func _check_wrist_pivot(actor: ReplicatedActor3D, carry: SkeletonModifier3D,
 	var bone := skeleton.find_bone("hand_l")
 	var before := skeleton.get_bone_global_pose(bone).origin
 	carry.call("_process_modification_with_delta", 0.0)
-	check(skeleton.get_bone_global_pose(bone).origin.distance_to(before) < 0.001,
-		name + ": closing the grip leaves the arm in its animated position")
+	var after := skeleton.get_bone_global_pose(bone).origin
+	if HumanLocomotionPolish.supports(actor._model_config):
+		check(after.x >= before.x - 0.001 and after.distance_to(before) < 0.16,
+			name + ": the hand clears the hip with a small outward movement")
+		check(skeleton.get_bone_pose_position(bone).is_equal_approx(skeleton.get_bone_rest(bone).origin),
+			name + ": the wrist pivots in the cuff without sliding")
+	else:
+		check(after.distance_to(before) < 0.001, name + ": closing the grip leaves the arm in its animated position")
 
 ## Fresh strikes and hits keep the pose they blend from. The wrist lowers
 ## out of idle over that short fade and the hilt stays in the fist throughout.
@@ -419,7 +422,12 @@ func _check_carried_hand(actor: ReplicatedActor3D, prop: Node3D, part: int, fist
 		label: String) -> void:
 	check(prop.transform.is_equal_approx(prop.get_meta(&"fighting_grip")), label + " is in its fighting grip")
 	var forward := -actor.global_basis.z.normalized()
-	check(prop.global_basis.y.normalized().dot(forward) > 0.98, label + " points forward")
+	var fitted := HumanLocomotionPolish.supports(actor._model_config)
+	if fitted:
+		var axis := _actor_direction(actor, prop.global_basis.y)
+		check(axis.z < -0.32 and absf(axis.x) < 0.002 and axis.y > 0.28, label + " carries the tip up and forward")
+	else:
+		check(prop.global_basis.y.normalized().dot(forward) > 0.98, label + " points forward")
 	var palm := _palm(actor, part)
 	check(palm.y > -0.5, "%s does not turn its palm to the floor (%s)" % [label, palm])
 	var hand := (prop.get_parent() as Node3D).global_basis
@@ -434,8 +442,19 @@ func _check_carried_hand(actor: ReplicatedActor3D, prop: Node3D, part: int, fist
 	var animated := (skeleton.global_basis * skeleton.get_bone_global_pose(bone).basis).orthonormalized()
 	var turn := animated.get_rotation_quaternion().angle_to(hand.orthonormalized().get_rotation_quaternion())
 	var swing := (animated * prop.transform.basis.orthonormalized() * Vector3.UP).angle_to(prop.global_basis.y)
-	check(absf(turn - swing) < deg_to_rad(1.0),
-		"%s turns the wrist no further than the blade needs (%.1f for %.1f degrees)" % [label, rad_to_deg(turn), rad_to_deg(swing)])
+	if fitted:
+		# The forearm helps turn the weapon. Verify that the movement
+		# still follows the shortest arc from that adjusted forearm.
+		actor.animation_player.advance(0.0)
+		actor._weapon_carry.call("_process_modification_with_delta", 0.0)
+		var corrected := skeleton.global_basis * skeleton.get_bone_global_pose(bone).basis
+		check(corrected.orthonormalized().is_equal_approx(hand.orthonormalized()),
+			label + " shares wrist roll without disturbing the final orientation")
+		check(turn < swing + deg_to_rad(18.0), label + " keeps forearm assistance bounded")
+		actor.animation_player.advance(0.0)
+	else:
+		check(absf(turn - swing) < deg_to_rad(1.0),
+			"%s turns the wrist no further than the blade needs (%.1f for %.1f degrees)" % [label, rad_to_deg(turn), rad_to_deg(swing)])
 	var held := prop.transform.affine_inverse() * fist
 	check(Vector2(held.x, held.z).length() * prop.transform.basis.get_scale().x < 0.02,
 		label + " keeps the fist on the hilt")

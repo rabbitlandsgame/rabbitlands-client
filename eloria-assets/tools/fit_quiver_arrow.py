@@ -62,7 +62,7 @@ def fit(target):
     if target.exists():
         raise FileExistsError(target)
     quiver = imported(QUIVER, "4339558d97cb525ece8ba9858a3fccda5673411bd26fd2293dcf62d912c15371")
-    spear = imported(SPEAR, "1725e14e68a31338b5434250260464118d0034629f201b1b8bc6f7fa5bb7e31f")
+    spear = imported(SPEAR, "851598532f7c4980dd380230de2bea74f638c4698793f46841d1883dd9f0587c")
     shaft, feather, tip = quiver(145, 127), quiver(307, 126), spear(44, 263)
     # This seated shaft has two rings, with its nock on the upper one.
     # Its feather's broad axis becomes the fin plane in flight (-Z).
@@ -92,7 +92,18 @@ def fit(target):
     lengths = (wood - end) @ axis
     factor = 0.754 / np.ptp(lengths)
     place(shaft, end, frame, [0.69, 0.69, factor], [0, 0, -factor * lengths.max()])
-    # Leave room for the three drawing fingers before the vane starts.
+    # Narrow the nocking end between the drawing fingers. Blend back
+    # to the original shaft before the vane, carrying the normals with it.
+    wood = parts[0]["POSITION"]
+    normals = parts[0]["NORMAL"]
+    t = np.clip((wood[:, 2] + 0.044) / 0.021, 0.0, 1.0)
+    reduction = 0.20 / 0.69
+    scale = 1.0 - reduction * t * t * (3.0 - 2.0 * t)
+    slope = -reduction * 6.0 * t * (1.0 - t) / 0.021
+    normals[:, :2] /= scale[:, None]
+    normals[:, 2] -= slope * np.sum(wood[:, :2] * normals[:, :2], axis=1)
+    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+    wood[:, :2] *= scale[:, None]
     place(feather, end, frame, [0.50, 0.42, 0.64], [0, 0, -0.068])
     # The ferrule sits over the last 12 mm of wood.
     blade = tip[0]["POSITION"]

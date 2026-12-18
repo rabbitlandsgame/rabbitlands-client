@@ -57,7 +57,8 @@ func run() -> void:
 								and grip.basis.z.normalized().dot(actor.global_basis.z.normalized())>.50,
 								slug+" idle string is behind and above the wooden belly")
 						if action in [&"walk",&"run",&"combat_idle"]:
-							check(actor._weapon_carry.bow_carry_socket_basis().is_equal_approx(RangerBow3D.CARRY_SOCKET_BASIS),
+							var travel := RangerBow3D.HUMAN_CARRY_SOCKET if HumanLocomotionPolish.supports(actor._model_config) else RangerBow3D.CARRY_SOCKET_BASIS
+							check(actor._weapon_carry.bow_carry_socket_basis().is_equal_approx(travel),
 								slug+" movement keeps its existing carry socket")
 						var wrist := skeleton.global_transform * skeleton.get_bone_global_pose(hand)
 						var distance := grip.origin.distance_to(wrist.origin)

@@ -20,6 +20,41 @@ func digest(animation: Animation) -> int:
 		for key: int in animation.track_get_key_count(track):
 			values.append([animation.track_get_key_time(track, key), animation.track_get_key_value(track, key)])
 	return values.hash()
+func _check_guarded_combinations(result: AnimationLibrary, guard: Animation, left: bool) -> void:
+	var clips := CUTS.OFFHAND if left else CUTS.SHIELDED
+	var cuts := CUTS.LEFT if left else CUTS.RIGHT
+	for i: int in 2:
+		var combo := result.get_animation(clips[i])
+		var first := result.get_animation(cuts[i])
+		var second := result.get_animation(cuts[1 - i])
+		expect(combo != null, "guarded combination installed")
+		if combo == null:
+			continue
+		expect(combo.get_meta(&"attack_hand") == ("l" if left else "r"), "combination leads with the equipped hand")
+		expect(combo.length == result.get_animation(CUTS.FLURRIES[i]).length, "combination keeps original timing")
+		expect(combo.loop_mode == Animation.LOOP_NONE and combo.has_marker(&"contact")
+			and combo.has_marker(&"return_contact"), "two visual contacts in one action")
+		var hit := combo.get_marker_time(&"contact")
+		var reply := combo.get_marker_time(&"return_contact")
+		expect(hit > 0.0 and reply > hit and reply < combo.length, "visual contacts in order")
+		for track: int in combo.get_track_count():
+			if combo.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+				continue
+			var path := combo.track_get_path(track)
+			var source := guard.find_track(path, Animation.TYPE_ROTATION_3D)
+			expect(source >= 0, "guard contains combination rotation " + str(path))
+			if source < 0:
+				continue
+			var start := guard.rotation_track_interpolate(source, 0.0)
+			for time: float in [0.0, combo.length]:
+				expect(combo.rotation_track_interpolate(track, time).angle_to(start) < .001,
+					"combination starts and ends in guard " + str(path))
+			for pair: Array in [[hit, first], [reply, second]]:
+				var cut: Animation = pair[1]
+				var contact := cut.rotation_track_interpolate(cut.find_track(path, Animation.TYPE_ROTATION_3D), CUTS.CONTACT)
+				expect(combo.rotation_track_interpolate(track, pair[0]).angle_to(contact) < .001,
+					"combination passes through the authored contact " + str(path))
+
 func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
@@ -42,7 +77,8 @@ func run() -> void:
 		var existing: Dictionary = {}
 		for name: StringName in result.get_animation_list():
 			var animation := result.get_animation(name)
-			if not animation.has_meta(&"human_single_cut") and not animation.has_meta(&"human_combat_guard"):
+			if not animation.has_meta(&"human_single_cut") and not animation.has_meta(&"human_combat_guard") \
+					and not animation.has_meta(&"human_guarded_flurry"):
 				existing[name] = animation
 		# Actor configuration already appends these clips. Measure actual cold
 		# construction separately from the shared-cache path.
@@ -61,6 +97,8 @@ func run() -> void:
 		expect(result.get_animation(&"Human_Flurry_B") == source.get_animation(&"Combat_Slash_B"), "original B remains exact flurry")
 		var rig := actor.get_skeleton()
 		var guard := result.get_animation(CUTS.guard_clip())
+		_check_guarded_combinations(result, guard, false)
+		_check_guarded_combinations(result, guard, true)
 		var raw_guard := source.get_animation(CUTS.GUARD)
 		expect(guard != raw_guard and guard.length == raw_guard.length and guard.loop_mode == raw_guard.loop_mode, "named fitted guard preserves native timing")
 		for track: int in raw_guard.get_track_count():

@@ -40,13 +40,20 @@ changes are applied before choosing the strike from the same actor packet.
 
 The standard sword clips use one interval of each native combination. Each
 crosses the target at 0.35 seconds and returns to guard in 0.82 or 0.86 seconds.
-The importer caches these separately from the Human library, which uses fitted
-right- and left-hand cuts and retains the original combinations for Flurry.
-Both Human cuts take 1.06 seconds and meet the same 0.35-second contact.
-A lone off-hand blade uses the left cut and its trail, including on a repeated
-attack. Paired weapons use the primary blade. Changing that blade mid-swing
-clears the old trail so the ribbon never spans a swap. The contact marker
-controls presentation only. The server still decides hits.
+The Human library keeps these clips separate. A Human cut takes 1.06
+seconds and reaches contact at 0.35 seconds. A lone left-hand weapon uses
+left-hand cuts. With two weapons the right forehand alternates with a left
+backhand. The trail follows the striking hand even on a repeated attack.
+Replacing its blade stops the trail until the next stroke. A weapon swap
+on the other side of a paired attack leaves the active trail alone.
+
+An armed Human's Flurry joins two opposing cuts over a planted guard,
+using the original combination duration. The left weapon leads the
+first combination when both hands carry a blade. Unarmed Flurry keeps
+the original spinning clips. The shield follows the left forearm and
+gives at the elbow as the weapon rises. Quick changes of pace blend out
+of the swing at its previous rate while the legs match the new travel
+speed. The contact markers control presentation. The server decides hits.
 
 The confirmed melee opponent or ranged aim target wears a coral ground ring and
 an overhead pointer, independently of clicked selection and banner visibility.

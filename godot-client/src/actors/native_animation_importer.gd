@@ -477,6 +477,11 @@ static func _build(owner: Node, source_path: String, skeleton_path: String,
 	library.add_animation(&"RESET", reset)
 	if complete_defaults:
 		_complete_default_channels(library, reset)
+		# The GLB may omit a thumb or finger that holds its rest angle.
+		# Fit complete hands after composing the gestures and filling gaps.
+		if sword_set == CombatAnimationLibrary.SwordSet.HUMAN:
+			for name: StringName in library.get_animation_list():
+				preload("res://src/actors/human_hand_motion.gd").fit(library.get_animation(name), name, target_skeleton)
 	built["complete_defaults"] = complete_defaults
 	# Dense corrective libraries can repeat an unchanged default in hundreds
 	# of blend-shape tracks. Deterministic playback already supplies that exact

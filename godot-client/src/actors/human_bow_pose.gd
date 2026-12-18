@@ -81,12 +81,14 @@ func apply(actor: ReplicatedActor3D, rig: Skeleton3D, delta: float) -> void:
 	nock -= (forward * 0.105 + left * 0.036 + Vector3.UP * 0.035) * _follow
 	grip = grip.lerp(ready + left * 0.18 - Vector3.UP * 0.07, _lower)
 	nock = nock.lerp(head - left * 0.27 + forward * 0.18 - Vector3.UP * 0.36, _lower)
-	_place_arm(rig, _left, GRIP.LEFT_PALM, grip, left - Vector3.UP * 0.65)
+	var bow_up := Vector3.UP.slide(line).normalized()
+	_place_arm(rig, _left, GRIP.LEFT_PALM, grip, left - Vector3.UP * 0.65, bow_up)
 	var lift := lerpf(-1.0, 0.18, _pull * (1.0 - _lower))
 	_place_arm(rig, _right, GRIP.NOCK, nock, -left - forward * 0.62 + Vector3.UP * lift)
 
 
-func _place_arm(rig: Skeleton3D, arm: Vector3i, palm: Vector3, target: Vector3, pole: Vector3) -> void:
+func _place_arm(rig: Skeleton3D, arm: Vector3i, palm: Vector3, target: Vector3, pole: Vector3,
+		up := Vector3.UP) -> void:
 	var shoulder := rig.get_bone_global_pose(arm.x)
 	var elbow := rig.get_bone_global_pose(arm.y)
 	var hand := rig.get_bone_global_pose(arm.z)
@@ -106,7 +108,7 @@ func _place_arm(rig: Skeleton3D, arm: Vector3i, palm: Vector3, target: Vector3, 
 	var upper_basis := Basis(Quaternion(upper.normalized(), bent.normalized())) * shoulder.basis
 	# Roll about the forearm to bring the thumb up, keeping the wrist in
 	# line with the cuff. Both desired orientations are in skeleton space.
-	var lower_basis := _frame(axis * span - bent, Vector3.UP) * _frame(lower, hand.basis.z).inverse() * elbow.basis
+	var lower_basis := _frame(axis * span - bent, up) * _frame(lower, hand.basis.z).inverse() * elbow.basis
 	var parent := rig.get_bone_global_pose(rig.get_bone_parent(arm.x)).basis
 	_blend(rig, arm.x, parent.inverse() * upper_basis)
 	_blend(rig, arm.y, upper_basis.inverse() * lower_basis)

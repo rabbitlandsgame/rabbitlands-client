@@ -32,6 +32,8 @@ func run() -> void:
 		actor.animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		actor.rotation.y = 1.35
 		_check_guard(actor)
+		_check_interrupted_cut(actor)
+		_check_paired_blades(actor)
 		for visual: int in [164, 165]:
 			_check_archery(actor, visual)
 		actor.apply_equipment_visuals({})
@@ -49,7 +51,36 @@ func _apply(actor: ReplicatedActor3D, delta: float) -> void:
 	actor._weapon_carry.call("_process_modification_with_delta", delta)
 	actor.combat_presentation.update_pose()
 
+## A shoulder adjustment and shared forearm roll are part of the weapon
+## carry. A shield on the opposite arm must leave that correction intact.
+func _solo_arm(actor: ReplicatedActor3D) -> Dictionary:
+	var tracks := {}
+	var sk := actor.get_skeleton()
+	var player := actor.animation_player
+	actor.apply_equipment_visuals({0: 114})
+	for action: StringName in [&"idle", &"walk", &"run"]:
+		actor.play_action(action, true)
+		player.advance(0.0)
+		tracks[action] = []
+		for i: int in 64:
+			player.seek(player.current_animation_length * i / 64.0, true)
+			_apply(actor, 1.0)
+			tracks[action].append(sk.get_bone_pose(sk.find_bone("lowerarm_r")))
+	return tracks
+
+func _check_loop(shield: Node3D, strap: MeshInstance3D, depth: float) -> void:
+	var loop := shield.transform * strap.transform
+	var along := loop.basis.x
+	var palm := preload("res://src/actors/human_grip.gd").LEFT_PALM
+	expect(strap.visible and loop.origin.distance_to(palm) < 0.0001, "strap runs through the fitted palm")
+	expect(along.distance_to(Vector3.BACK) < 0.001, "strap lies across the fingers")
+	expect(loop.basis.is_conformal(), "shield grip stays round as the wrist turns")
+	var seat := strap.transform * Vector3(strap.get_blend_shape_value(0) * 0.15,
+		0.1 + strap.get_blend_shape_value(1) * 0.15, 0.0)
+	expect(seat.distance_to(Vector3(0, 0, depth + 0.0015)) < 0.0001, "strap stays seated in the shield boss")
+
 func _check_guard(actor: ReplicatedActor3D) -> void:
+	var solo := _solo_arm(actor)
 	actor.apply_equipment_visuals({0: 114, 1: 106})
 	var sk := actor.get_skeleton()
 	var player := actor.animation_player
@@ -57,19 +88,26 @@ func _check_guard(actor: ReplicatedActor3D) -> void:
 	var other := sk.find_bone("hand_r")
 	var shield := actor._equipment_nodes[1][0].get_child(0) as Node3D
 	var sword := actor._equipment_nodes[0][0].get_child(0) as Node3D
-	var original: Transform3D = actor._weapon_carry.get("_shield").socket
-	for action: StringName in [&"idle", &"walk", &"run", &"combat_idle", &"attack_primary", &"attack_secondary"]:
+	var state: Dictionary = actor._weapon_carry.get("_shield")
+	var original: Transform3D = state.socket
+	var strap := shield.get_node("Shield_GeneratedGrip") as MeshInstance3D
+	for action: StringName in [&"idle", &"walk", &"run", &"combat_idle", &"attack_primary", &"attack_secondary",
+			&"attack_flurry", &"attack_flurry_secondary"]:
 		actor.play_action(action, true)
 		player.advance(0.0)
+		if action in [&"attack_flurry", &"attack_flurry_secondary"]:
+			expect(player.get_animation(player.assigned_animation).has_meta(&"human_guarded_flurry"),
+				"shield follows its compatible combination")
 		var duration := player.current_animation_length
 		for i: int in 64:
 			player.seek(duration * i / 64.0, true)
 			var wrist := sk.get_bone_pose(hand)
-			var elbow := sk.get_bone_pose(sk.find_bone("lowerarm_r"))
+			var elbow: Transform3D = solo[action][i] if solo.has(action) else sk.get_bone_pose(sk.find_bone("lowerarm_r"))
 			_apply(actor, 1.0)
 			expect(sk.get_bone_pose(hand).is_equal_approx(wrist), "shield keeps the wrist in its cuff")
 			expect(sk.get_bone_pose(sk.find_bone("lowerarm_r")).is_equal_approx(elbow),
-				"shield does not modify the sword swing")
+				"shield does not modify the sword swing in %s at %d" % [action, i])
+			_check_loop(shield, strap, state.back)
 			var guard := sk.get_bone_global_pose(hand) * shield.transform
 			var blade := sk.get_bone_global_pose(other) * sword.transform
 			expect(guard.basis.y.normalized().dot(Vector3.UP) > 0.90, "crest stays above the boss")
@@ -88,6 +126,59 @@ func _check_guard(actor: ReplicatedActor3D) -> void:
 	expect(shield.transform.is_equal_approx(original), "non-guard actions restore the authored socket")
 	expect(animated.is_equal_approx(sk.get_bone_pose(sk.find_bone("index_02_l"))),
 		"the emote owns the fingers again")
+	for loadout: Dictionary in [{0: 114}, {1: 160}, {}]:
+		actor.apply_equipment_visuals(loadout)
+		var combos := HumanAttackLibrary.flurry_clips(loadout.has(0), loadout.has(1))
+		expect(actor.resolver.clip_for_action(&"attack_flurry") == combos[0] and
+			actor.resolver.clip_for_action(&"attack_flurry_secondary") == combos[1],
+			"single weapons use the equipped hand and empty hands recover the original combinations")
+
+## Playing a faster stride must not speed up the outgoing swing. Measure
+## the shield over the first six frames, including the mixer's zero frame.
+func _check_interrupted_cut(actor: ReplicatedActor3D) -> void:
+	actor.apply_equipment_visuals({0: 114, 1: 106})
+	var sk := actor.get_skeleton()
+	var player := actor.animation_player
+	var wrist := sk.find_bone("hand_l")
+	var prop := actor._equipment_nodes[1][0].get_child(0) as Node3D
+	for action: StringName in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary"]:
+		for phase: float in [0.05, 0.10, 0.35, 0.6]:
+			actor.play_action(action, true)
+			var clip := player.assigned_animation
+			player.stop(true)
+			player.play(clip, 0.0)
+			player.advance(0.0)
+			player.seek(player.current_animation_length * phase, true)
+			_apply(actor, 1.0)
+			var previous := (sk.get_bone_global_pose(wrist) * prop.transform).origin
+			var rate := player.get_playing_speed()
+			actor.play_action(&"walk")
+			expect(player.speed_scale > rate, "first step is faster than the interrupted swing")
+			for tick: int in 6:
+				player.advance(1.0 / 120.0)
+				_apply(actor, 1.0 / 120.0)
+				var center := (sk.get_bone_global_pose(wrist) * prop.transform).origin
+				expect(previous.distance_to(center) < 0.11, "shield jumps in %s at %.2f step %d" % [action, phase, tick])
+				previous = center
+
+func _check_paired_blades(actor: ReplicatedActor3D) -> void:
+	actor.apply_equipment_visuals({0: 114, 1: 160})
+	var hands := {&"attack_primary": "r", &"attack_secondary": "l", &"attack_flurry": "l", &"attack_flurry_secondary": "r"}
+	for action: StringName in [&"idle", &"walk", &"run", &"combat_idle", &"attack_primary", &"attack_secondary",
+			&"attack_flurry", &"attack_flurry_secondary"]:
+		actor.play_action(action, true)
+		if hands.has(action):
+			var selected := actor.animation_player.assigned_animation
+			expect(actor.animation_player.get_animation(selected).get_meta(&"attack_hand") == hands[action],
+				"dual blades alternate the leading hand")
+		actor.animation_player.advance(.4)
+		_apply(actor, 1.0)
+		for slot: int in [0, 1]:
+			var prop := actor._equipment_nodes[slot][0].get_child(0) as Node3D
+			var center := Vector3(-.032 if slot == 0 else .032, .081, 0)
+			expect(prop.position.distance_to(center) < .001, "both hilts stay in the palms")
+			expect(prop.basis.y.normalized().dot(Vector3.BACK) > .9999,
+				"both hilts run straight across the four fingers")
 
 func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 	actor.apply_equipment_visuals({0: visual})
@@ -122,10 +213,13 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 				expect(wrist.is_equal_approx(sk.get_bone_pose(left)) and off_wrist.is_equal_approx(sk.get_bone_pose(right)),
 					"arming, aiming and recovering keep both wrist rotations")
 				var grip := sk.global_transform * (sk.get_bone_global_pose(left) * Vector3(.032, .081, 0))
-				var nock := sk.global_transform * (sk.get_bone_global_pose(right) * Vector3(-.024, .078, .024))
+				var nock := sk.global_transform * (sk.get_bone_global_pose(right) * Vector3(-.046, .098, .030))
 				expect(grip.distance_to(bow.bow.global_transform * Vector3(grip_x, 0, 0)) < .001,
 					"wood stays in the bow hand")
 				var basis := bow.global_basis.orthonormalized()
+				var across := (sk.global_basis * sk.get_bone_global_pose(left).basis.z).normalized()
+				if i > 14:
+					expect(basis.y.dot(across) > .999, "handle follows the bow hand through " + segment[0])
 				if segment[0] == &"ranged_draw" or (segment[0] == start and i > 0):
 					var change := previous.get_rotation_quaternion().angle_to(basis.get_rotation_quaternion())
 					expect(change < deg_to_rad(30.0), "no one-frame carry flip in %s at %d (%.1f deg)" %
@@ -139,6 +233,10 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 					var shelf := bow.global_transform * bow.arrow_rest()
 					var shaft := -bow.arrow.global_basis.z.normalized()
 					expect((shelf - nock).cross(shaft).length() < .001, "shaft runs along the shelf")
+					var drawing := (sk.global_basis * sk.get_bone_global_pose(right).basis).orthonormalized()
+					var local := drawing.inverse() * shaft
+					expect(local.y > .90 and local.x > .06 and absf(local.z) < .26,
+						"arrow exits between the pads of the drawing fingers (%s)" % local)
 					expect(-basis.z.dot(-actor.global_basis.z) > .99, "the string stays within the aiming plane")
 					var tips: Array = bow.get("_notches")
 					var notch: Vector2 = tips[0]

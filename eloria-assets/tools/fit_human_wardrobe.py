@@ -3,7 +3,7 @@
 Stage luminous_male.glb, luminous_female.glb and the fitted
 luminous_female_shirt.glb from 25fc16ae in one input directory.
 Write both fitted resources and a receipt to a new directory.
-All geometry and chart measurements are in metres in the original bind pose.
+All geometry and chart measurements are in meters in the original bind pose.
 """
 
 import argparse
@@ -16,6 +16,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import equipment_authoring as ea
+import fit_human_hands as hands
 import human_wardrobe_fabric as shirt
 import human_wardrobe_leather as leather
 
@@ -278,9 +279,7 @@ def calf_panel(attrs, pants, boots, sex):
         pos = np.stack(contours)
         normal = np.cross(np.gradient(pos, axis=0), np.roll(pos, -1, axis=1) - np.roll(pos, 1, axis=1))
         normal /= np.linalg.norm(normal, axis=2, keepdims=True)
-        extra = transfer(
-            attrs, np.vstack([pants, boots]), pos[1:].reshape(-1, 3), normal[1:].reshape(-1, 3)
-        )
+        extra = transfer(attrs, np.vstack([pants, boots]), pos[1:].reshape(-1, 3), normal[1:].reshape(-1, 3))
         first = len(a["POSITION"])
         a = {k: np.vstack([arr, extra[k]]) for k, arr in a.items()}
         rings = np.vstack([ring, np.arange(first, len(a["POSITION"])).reshape(-1, len(ring))])
@@ -498,6 +497,7 @@ def fit(body, collar, output):
                 f = ea.accessor_array(ref, blob, t["indices"]).reshape(-1, 3)
                 panels.append((t, a, shirt.split_junctions(a["POSITION"], f)))
         garment(out, name, partnode, panels, ref, upper if cloth else lower, sex)
+    hands.append_skin(out, doc, b, sex)
     out.write(output)
 
 
@@ -519,7 +519,8 @@ def main() -> None:
         "inputs": {f.name: sha(f) for f in [*sources.values(), collar]},
         "outputs": {},
         "tools": {
-            p.name: sha(p) for p in map(Path, [__file__, shirt.__file__, leather.__file__, ea.__file__])
+            p.name: sha(p)
+            for p in map(Path, [__file__, hands.__file__, shirt.__file__, leather.__file__, ea.__file__])
         },
     }
     for sex, body in sources.items():

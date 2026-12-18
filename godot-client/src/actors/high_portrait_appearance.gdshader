@@ -102,7 +102,7 @@ void fragment() {
 	float brow_pigment = mask.b * (1.0 - smoothstep(0.08, 0.32, peak));
 	ALBEDO = mix(ALBEDO, vec3(brow_value) * hair_tint.rgb, brow_pigment);
 	ROUGHNESS = mix(roughness, detail.a, coverage);
-	finish_hands(neck_rest_position, ALBEDO, ROUGHNESS);
+	finish_hands(neck_rest_position, UV, ALBEDO, ROUGHNESS);
 	float cornea = portrait_eye_surface ? coverage * mask.r : 0.0;
 	SPECULAR = mix(0.50, mix(mix(0.24, 0.32, lip_pigment), 0.48, cornea), coverage);
 	CLEARCOAT = cornea * 0.12;

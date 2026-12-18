@@ -1,73 +1,123 @@
 extends RefCounted
-## Human equipment grip in local bone rotations, fitted against the skinned
-## fingertip and palm patches on the two current meshes. The empty hand,
-## rest transforms, bind poses and joint lengths are unchanged.
-
+## Human equipment grip in local bone rotations. Keep each shaft centered
+## in the palm as the fingers wrap around a narrow handle or a thick haft.
 const LEFT_PALM := Vector3(.032, .081, 0.0)
-const NOCK := Vector3(-.024, .078, .024)
+const NOCK := Vector3(-.046, .098, .030)
+const FRAMES := preload("res://src/actors/human_hand_frames.gd")
 
-const MALE := {
-	"index_01_l": Quaternion(0.7180119, 0.2765031, -0.5126455, 0.3810506),
-	"index_02_l": Quaternion(0.9678789, 0.1464931, -0.0714443, 0.1914312),
-	"index_03_l": Quaternion(0.5216468, -0.0101587, -0.0067594, 0.8530743),
-	"middle_01_l": Quaternion(0.8569907, 0.251721, -0.4131485, 0.1775158),
-	"middle_02_l": Quaternion(0.7446565, 0.1903359, -0.0216872, 0.6393658),
-	"middle_03_l": Quaternion(0.5221039, 0.001255, 0.0040006, 0.8528716),
-	"ring_01_l": Quaternion(-0.293968, -0.359674, 0.6920339, -0.5525455),
-	"ring_02_l": Quaternion(0.5115596, -0.094268, 0.125634, 0.8447701),
-	"ring_03_l": Quaternion(0.5219417, -0.0101136, -0.0136823, 0.8528114),
-	"pinky_01_l": Quaternion(0.3828395, 0.2331905, -0.6018484, 0.6609347),
-	"pinky_02_l": Quaternion(0.5074529, -0.0802903, 0.1370074, 0.8469203),
-	"pinky_03_l": Quaternion(0.522213, -0.0025874, -0.0065361, 0.8527861),
-	"thumb_01_l": Quaternion(0.5575583, 0.7487701, 0.0098889, 0.3582935),
-	"thumb_02_l": Quaternion(0.7168076, -0.1996382, 0.1129515, 0.6584629),
-	"thumb_03_l": Quaternion(0.3366698, 0.1197927, 0.1119934, 0.9272328),
-	"index_01_r": Quaternion(0.8016984, -0.4431446, 0.3600297, 0.1768645),
-	"index_02_r": Quaternion(0.6486749, -0.1644669, 0.0535616, 0.7411496),
-	"index_03_r": Quaternion(0.5216467, 0.0101592, 0.0067582, 0.8530743),
-	"middle_01_r": Quaternion(0.7664226, -0.4552853, 0.401212, 0.2105722),
-	"middle_02_r": Quaternion(0.5099881, -0.1330389, 0.099926, 0.8439358),
-	"middle_03_r": Quaternion(0.5221039, -0.0012556, -0.0040017, 0.8528716),
-	"ring_01_r": Quaternion(0.693795, -0.5239738, 0.3943229, 0.2976734),
-	"ring_02_r": Quaternion(0.507561, -0.1310059, 0.1006231, 0.8456325),
-	"ring_03_r": Quaternion(0.5219418, 0.0101137, 0.0136813, 0.8528114),
-	"pinky_01_r": Quaternion(0.5598641, -0.3041017, 0.7228085, 0.2676232),
-	"pinky_02_r": Quaternion(0.7808289, 0.099705, -0.1312783, 0.6026037),
-	"pinky_03_r": Quaternion(0.5222131, 0.0025873, 0.006535, 0.8527861),
-	"thumb_01_r": Quaternion(-0.3614783, 0.6632946, 0.2683146, -0.5978135),
-	"thumb_02_r": Quaternion(0.890802, 0.0916322, 0.0040344, 0.4450382),
-	"thumb_03_r": Quaternion(0.3289358, -0.0636163, 0.1044655, 0.936398),
+## Roll about the handle axis, in degrees. Discs and hanging chains
+## must open away from the left forearm. On the right, the wide quillons
+## of the greatsword and the curved bow limbs need extra sleeve clearance.
+const MAIN_ROLL := {
+	146: -28.0, # Flamberge Zweihander
+	183: -54.0, # Folding Crescent Bow
+	188: 6.0, # Living Vine Bow
+}
+const OFFHAND_ROLL := {
+	177: 175.0, # Chain Morningstar
+	187: 180.0, # Engraved War Chakram
+	221: 149.0, # Chain Sickle
+	224: -15.0, # Serpent Coil Whip
+	226: 180.0, # Circular Ringblade
+	237: 180.0, # Radiant Sun Disc Chakram
 }
 
-const FEMALE := {
-	"index_01_l": Quaternion(0.4990321, 0.460676, -0.4636713, 0.5689934),
-	"index_02_l": Quaternion(0.6310383, -0.0772731, 0.0738367, 0.7683539),
-	"index_03_l": Quaternion(0.5270068, -0.0079478, 0.0051238, 0.8498085),
-	"middle_01_l": Quaternion(0.5450589, 0.4670337, -0.5039551, 0.4804369),
-	"middle_02_l": Quaternion(0.4669378, -0.0395738, 0.0427131, 0.882371),
-	"middle_03_l": Quaternion(0.5221039, 0.001255, 0.0040007, 0.8528716),
-	"ring_01_l": Quaternion(0.3257818, 0.428079, -0.5945394, 0.5976098),
-	"ring_02_l": Quaternion(0.4255838, 0.0596712, -0.0086101, 0.9029084),
-	"ring_03_l": Quaternion(0.5219418, -0.0101136, -0.0136823, 0.8528114),
-	"pinky_01_l": Quaternion(-0.2309067, -0.3912618, 0.6302059, -0.6296323),
-	"pinky_02_l": Quaternion(0.3913252, -0.0037065, -0.0681152, 0.9177206),
-	"pinky_03_l": Quaternion(0.522213, -0.0025874, -0.0065362, 0.8527861),
-	"thumb_01_l": Quaternion(0.5846088, 0.7375971, 0.1187878, 0.3163423),
-	"thumb_02_l": Quaternion(0.7003973, 0.026127, -0.0835755, 0.7083616),
-	"thumb_03_l": Quaternion(0.0986839, -0.0336738, -0.1006741, 0.9894404),
-	"index_01_r": Quaternion(0.4943125, -0.4232773, 0.4925334, 0.5778429),
-	"index_02_r": Quaternion(0.6339248, -0.0120932, -0.0662627, 0.7704559),
-	"index_03_r": Quaternion(0.5229427, 0.0099562, 0.003697, 0.8523016),
-	"middle_01_r": Quaternion(0.524502, -0.4256038, 0.548549, 0.4928012),
-	"middle_02_r": Quaternion(0.5038599, 0.0057651, -0.0624031, 0.8615091),
-	"middle_03_r": Quaternion(0.5221039, -0.0012557, -0.0040017, 0.8528716),
-	"ring_01_r": Quaternion(0.2904271, -0.3919042, 0.648922, 0.5839208),
-	"ring_02_r": Quaternion(0.4799977, -0.0441607, 0.0668093, 0.8736066),
-	"ring_03_r": Quaternion(0.5219418, 0.0101137, 0.0136813, 0.8528114),
-	"pinky_01_r": Quaternion(0.3201521, -0.4070454, 0.6209368, 0.5884336),
-	"pinky_02_r": Quaternion(0.5192893, -0.0114729, 0.0459297, 0.8532863),
-	"pinky_03_r": Quaternion(0.522213, 0.0025873, 0.006535, 0.8527861),
-	"thumb_01_r": Quaternion(-0.3147294, 0.6796608, 0.29714, -0.5922114),
-	"thumb_02_r": Quaternion(0.6972061, 0.0782486, 0.0001417, 0.7125874),
-	"thumb_03_r": Quaternion(0.0949844, 0.0496894, 0.065647, 0.9920682),
-}
+static func roll_degrees(part: int, visual: int) -> float:
+	if part == 1:
+		return OFFHAND_ROLL.get(visual, 0.0)
+	return MAIN_ROLL.get(visual, 0.0) if part == 0 else 0.0
+
+## Effective opening in millimeters per finger, index through pinky.
+## Guard flares and tapers need a different curl at each pad. Shared
+## offhand variants use the same handles as their main-hand counterparts.
+## The fallback leaves 1 mm of room around the padded shield grip.
+const RADII := [
+	Vector4(17.2, 17.2, 16.2, 16.2), # 114
+	Vector4(13.6, 13.6, 13.6, 13.6), # 115
+	Vector4(17.1, 15.3, 15.5, 15.3), # 116
+	Vector4(13.7, 14.3, 14.3, 14.1), # 117
+	Vector4(16.6, 17.0, 17.2, 17.2), # 118
+	Vector4(15.8, 15.4, 14.6, 14.4), # 119
+	Vector4(15.8, 14.6, 14.4, 14.6), # 120
+	Vector4(16.3, 16.9, 17.1, 17.1), # 121
+	Vector4(14.8, 15.8, 15.8, 15.0), # 122
+	Vector4(16.2, 16.2, 16.0, 14.4), # 123
+	Vector4(15.9, 15.9, 16.1, 16.9), # 124
+	Vector4(17.2, 15.6, 17.2, 17.2), # 125
+	Vector4(16.4, 16.8, 17.0, 17.2), # 126
+	Vector4(17.2, 14.6, 15.2, 15.2), # 127
+	Vector4(14.2, 14.2, 16.6, 17.2), # 128
+	Vector4(17.2, 17.2, 17.0, 17.0), # 129
+	Vector4(13.8, 13.4, 16.2, 16.2), # 130
+	Vector4(17.0, 17.2, 17.2, 17.2), # 131
+	Vector4(17.2, 16.6, 16.6, 16.4), # 132
+	Vector4(16.4, 16.8, 15.8, 17.2), # 133
+	Vector4(16.8, 17.2, 17.2, 17.2), # 134
+	Vector4(16.1, 16.1, 16.1, 16.1), # 135
+	Vector4(17.0, 17.2, 17.2, 17.2), # 136
+	Vector4(17.2, 17.0, 17.2, 17.2), # 137
+	Vector4(15.8, 15.0, 17.2, 17.2), # 138
+	Vector4(15.0, 15.2, 17.2, 17.2), # 139
+	Vector4(15.8, 15.8, 15.8, 15.6), # 140
+	Vector4(14.3, 14.9, 14.1, 16.1), # 141
+	Vector4(15.8, 15.8, 15.8, 15.8), # 142
+	Vector4(17.1, 14.9, 14.9, 15.9), # 143
+	Vector4(13.9, 13.3, 12.9, 13.3), # 144
+	Vector4(15.8, 15.8, 15.6, 15.0), # 145
+	Vector4(13.2, 13.2, 13.6, 13.6), # 146
+	Vector4(16.1, 15.9, 15.1, 15.3), # 147
+	Vector4(13.6, 13.6, 13.6, 13.6), # 148
+	Vector4(13.6, 13.6, 13.6, 13.6), # 149
+	Vector4(12.2, 13.4, 13.6, 13.4), # 150
+	Vector4(14.5, 14.7, 14.9, 14.9), # 151
+	Vector4(16.1, 15.9, 16.1, 15.1), # 152
+	Vector4(13.7, 14.1, 12.1, 12.1), # 153
+	Vector4(13.4, 13.4, 13.6, 13.6), # 154
+	Vector4(17.0, 17.2, 17.2, 17.2), # 155
+	Vector4(13.6, 13.6, 13.6, 13.6), # 156
+	Vector4(14.6, 14.8, 14.8, 14.8), # 157
+	Vector4(17.2, 17.2, 16.8, 16.8), # 158
+	Vector4(17.2, 17.2, 17.2, 17.2), # 159
+	Vector4(17.2, 17.2, 17.2, 17.2), # 160
+	Vector4(17.2, 17.2, 17.2, 17.2), # 161
+	Vector4(17.1, 17.1, 17.1, 17.1), # 162
+	Vector4(17.2, 17.2, 17.2, 17.2), # 163
+	Vector4(13.5, 13.5, 13.5, 13.5), # 164
+	Vector4(17.0, 17.0, 17.0, 17.0), # 165
+	Vector4(14.8, 15.0, 13.8, 15.4), # 166
+	Vector4(13.0, 13.8, 13.0, 15.2), # 167
+	Vector4(15.4, 14.4, 14.6, 15.8), # 168
+	Vector4(14.2, 14.2, 14.2, 14.2), # 169
+	Vector4(13.4, 13.6, 13.6, 13.4), # 170
+	Vector4(12.2, 12.8, 13.2, 13.6), # 171
+	Vector4(13.6, 13.6, 13.6, 13.6), # 172
+	Vector4(13.6, 13.2, 13.6, 13.6), # 173
+	Vector4(15.8, 15.8, 15.6, 15.8), # 174
+	Vector4(17.2, 17.2, 17.2, 17.0), # 175
+	Vector4(14.4, 15.4, 15.8, 15.2), # 176
+	Vector4(13.6, 13.6, 13.6, 13.6), # 177
+	Vector4(15.0, 15.4, 16.2, 16.6), # 178
+	Vector4(15.8, 16.2, 16.4, 16.4), # 179
+	Vector4(14.8, 14.8, 15.8, 15.8), # 180
+	Vector4(16.8, 17.2, 17.2, 17.2), # 181
+	Vector4(16.4, 16.8, 16.6, 17.2), # 182
+	Vector4(15.2, 15.6, 15.8, 15.8), # 183
+	Vector4(15.2, 15.0, 16.4, 17.2), # 184
+	Vector4(15.4, 15.0, 16.6, 17.2), # 185
+	Vector4(16.3, 16.7, 16.9, 16.9), # 186
+	Vector4(16.0, 16.6, 17.2, 17.2), # 187
+	Vector4(15.8, 15.6, 15.2, 15.8), # 188
+	Vector4(12.3, 12.7, 13.7, 13.7), # 189
+	Vector4(12.6, 12.6, 13.6, 13.6), # 190
+	Vector4(12.8, 15.8, 15.4, 13.8), # 191
+	Vector4(16.6, 17.2, 17.2, 17.2), # 192
+	Vector4(16.6, 16.6, 16.6, 16.4), # 193
+]
+
+static func pose_for(male: bool, side: String, visual: int) -> Dictionary:
+	var slim := FRAMES.MALE_SLIM if male else FRAMES.FEMALE_SLIM
+	var braced := FRAMES.MALE_BRACED if male else FRAMES.FEMALE_BRACED
+	var radii := Vector4.ONE * 15.0
+	if visual >= 114 and visual < 114 + RADII.size():
+		radii = RADII[visual - 114]
+	return FRAMES.finger_pose(slim, braced, (radii - Vector4.ONE * 11.5) / 6.5, side)
