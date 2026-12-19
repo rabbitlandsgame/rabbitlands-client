@@ -493,7 +493,7 @@ func frame() -> void:
 		return
 	var closeup := inspect.button_pressed
 	var height := maxf(_actor.head_height(), 0.8)
-	var anchor := 0.915 if closeup else 0.515
+	var anchor := ReplicatedActor3D.PORTRAIT_HEIGHT_RATIO if closeup else 0.515
 	# Fit both dimensions. Leave room for the top and bottom controls
 	# at short heights, and for the shield at narrow aspect ratios.
 	var room := maxf(0.5, 1.0 - 118.0 / size.y)

@@ -39,7 +39,10 @@ const ViewReach := preload("res://src/world/view_reach.gd")
 
 @onready var camera: Camera3D = %Camera
 
+const LOOK_HEIGHT := 1.2
 var focus := Vector3.ZERO
+var _portrait_height := 0.0
+var _look_target := Vector3.ZERO
 ## World-space framing retained when a cinematic hands its view to normal play.
 var follow_offset := Vector3.ZERO
 var _last_follow_position := Vector3.ZERO
@@ -82,7 +85,8 @@ func _fit_view_reach() -> void:
 func view_reach() -> ViewReach:
 	return _view_reach
 
-func set_focus(value: Vector3) -> void:
+func set_focus(value: Vector3, portrait_height := 0.0) -> void:
+	_portrait_height = portrait_height
 	_last_follow_position = value
 	if _follow_arrival.is_finite():
 		if value.distance_to(_follow_arrival) <= 0.25:
@@ -110,7 +114,7 @@ func adopt_world_view(view: Dictionary, followed_position: Vector3,
 	var target: Vector3 = view.get("target", Vector3.INF)
 	if not is_instance_valid(camera) or not pose.is_finite() or not target.is_finite() \
 			or not followed_position.is_finite(): return false
-	var orbit_focus := target - Vector3.UP * 1.2
+	var orbit_focus := target - Vector3.UP * LOOK_HEIGHT
 	var offset := global_basis.inverse() * (pose.origin - orbit_focus)
 	var next_distance := offset.length()
 	if next_distance < min_distance or next_distance > max_distance: return false
@@ -118,6 +122,7 @@ func adopt_world_view(view: Dictionary, followed_position: Vector3,
 	if next_pitch < -80.0 or next_pitch > -15.0: return false
 	var reference: Vector3 = arrival if arrival.is_finite() else followed_position
 	_clear_angle = 0.0
+	_portrait_height = 0.0
 	focus = orbit_focus
 	follow_offset = orbit_focus - reference
 	_last_follow_position = followed_position
@@ -134,11 +139,12 @@ func adopt_world_view(view: Dictionary, followed_position: Vector3,
 	return true
 
 func capture_follow_state() -> Dictionary:
-	return {"offset":follow_offset, "last_position":_last_follow_position,
+	return {"offset":follow_offset, "last_position":_last_follow_position, "portrait_height":_portrait_height,
 		"arrival":_follow_arrival, "remaining":maxf(0.0,
 			_follow_arrival_until - Time.get_ticks_msec() / 1000.0)}
 
 func restore_follow_state(state: Dictionary) -> void:
+	_portrait_height = state.get("portrait_height", 0.0)
 	follow_offset = state.get("offset", Vector3.ZERO)
 	_last_follow_position = state.get("last_position", focus - follow_offset)
 	_follow_arrival = state.get("arrival", Vector3.INF)
@@ -229,11 +235,17 @@ func _update_camera() -> void:
 		return
 	var yaw := deg_to_rad(yaw_degrees)
 	var offset := _orbit_offset(Vector3(sin(yaw), 0, cos(yaw)), -pitch_degrees)
-	global_position = focus
+	# Raise the orbit pivot along with the aim over the last zoom step.
+	# At full zoom the camera stays one orbit radius from the face at any pitch.
+	var closeup := 0.0
+	if _portrait_height > 0.0 and follow_offset.is_zero_approx() and not _follow_arrival.is_finite():
+		closeup = 1.0 - smoothstep(min_distance, min_distance + zoom_step, distance)
+	global_position = focus + Vector3.UP * (_portrait_height * closeup)
+	_look_target = global_position + Vector3.UP * (LOOK_HEIGHT * (1.0 - closeup))
 	camera.position = offset
 	camera.near = clampf(distance * NEAR_PLANE_RATIO,
 		NEAR_PLANE_MIN, NEAR_PLANE_MAX)
-	camera.look_at(global_position + Vector3.UP * 1.2, Vector3.UP)
+	camera.look_at(_look_target, Vector3.UP)
 
 
 ## Keep the requested pitch and zoom. Only adjust this frame's rendered
@@ -266,7 +278,7 @@ func clear_terrain(space: PhysicsDirectSpaceState3D, mask: int, delta: float) ->
 	_clear_angle = angle if angle > requested else 0.0
 	if _clear_angle > 0.0:
 		camera.position = _orbit_offset(direction, angle)
-		camera.look_at(focus + Vector3.UP * 1.2, Vector3.UP)
+		camera.look_at(_look_target, Vector3.UP)
 
 
 func _orbit_offset(direction: Vector3, angle: float) -> Vector3:
@@ -277,7 +289,7 @@ func _orbit_offset(direction: Vector3, angle: float) -> Vector3:
 func _hits_terrain(space: PhysicsDirectSpaceState3D, direction: Vector3, angle: float) -> bool:
 	var offset := global_basis * _orbit_offset(direction, angle)
 	var clearance := minf(2.10 * camera.near, offset.y * 0.6)
-	_sightline.to = focus + offset - Vector3.UP * clearance
+	_sightline.to = global_position + offset - Vector3.UP * clearance
 	var hit := space.intersect_ray(_sightline)
 	if hit.is_empty():
 		return false

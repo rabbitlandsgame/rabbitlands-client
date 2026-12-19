@@ -47,6 +47,9 @@ func run() -> void:
 		main.camera_rig.reset_follow_offset()
 		main._update_local_actor_follow()
 		var standing_camera: Vector3 = main.gameplay_camera.global_position
+		check_closeup(main, actor, body + " standing")
+		expect(main.gameplay_camera.global_position.is_equal_approx(standing_camera),
+			body + " zooming back out restores the standing view")
 		var standing_anchor: Vector3 = main._above_head(actor)
 		main._update_actor_resource_overlay()
 		var standing_banner_y: float = main.actor_resource_overlay.position.y
@@ -99,6 +102,7 @@ func run() -> void:
 		expect(is_equal_approx(actor.posture_height_offset(), offset), body + " seated cast keeps the lower anchor")
 		actor.set_server_scale(1.25)
 		expect(is_equal_approx(actor.posture_height_offset(), offset * 1.25), body + " head drop follows actor scale")
+		check_closeup(main, actor, body + " seated and scaled")
 		actor.set_server_scale(1.0)
 		actor.play_action(&"stand", true)
 		main._update_local_actor_follow()
@@ -132,3 +136,27 @@ func run() -> void:
 	ReplicatedActor3D.clear_static_caches()
 	print("SEATED_OVERHEAD_CAMERA checks=", checks, " failures=", failures)
 	quit(1 if failures else 0)
+
+func check_closeup(main, actor: ReplicatedActor3D, label: String) -> void:
+	var rig: IsometricCameraController = main.camera_rig
+	var original_distance := rig.distance
+	var original_pitch := rig.pitch_degrees
+	main._update_local_actor_follow()
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	for step: int in 4:
+		rig.handle_mouse_button(wheel)
+	expect(is_equal_approx(rig.distance, rig.min_distance), label + " reaches full zoom")
+	var face := actor.global_position + Vector3.UP * (actor.head_height() * 0.915 + actor.posture_height_offset())
+	for pitch: float in [-15.0, -60.0, -80.0]:
+		rig.pitch_degrees = pitch
+		rig.handle_mouse_button(wheel)
+		var to_face := face - rig.camera.global_position
+		expect(to_face.normalized().is_equal_approx(-rig.camera.global_basis.z),
+			label + " full zoom centers the head at pitch " + str(pitch))
+		expect(is_equal_approx(to_face.length(), rig.min_distance),
+			label + " full zoom keeps the camera clear of the head")
+	rig.distance = original_distance
+	rig.pitch_degrees = original_pitch
+	main._update_local_actor_follow()

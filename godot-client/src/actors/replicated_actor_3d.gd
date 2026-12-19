@@ -565,6 +565,9 @@ const INVASION_NAME_COLOUR := 14
 const SUMMON_NAME_COLOUR := 4
 const SETTLED_YAW_EPSILON := 0.0005
 
+## Center of the face as a fraction of standing height.
+const PORTRAIT_HEIGHT_RATIO := 0.915
+
 ## Fallback height when no native body could be loaded. Native actors anchor
 ## the block above their imported body bounds, including both model scales.
 const NAMEPLATE_HEIGHT := 2.15
@@ -3182,6 +3185,13 @@ func head_height() -> float:
 	if is_instance_valid(_native_model) and _native_body_bounds.size.y > 0.0:
 		return (_native_model.transform * _native_body_bounds).end.y
 	return (NAMEPLATE_HEIGHT - NAMEPLATE_CLEARANCE) * server_scale * _portrait_scale.y
+
+## Relative to the camera's follow point, which already includes the seated drop.
+func portrait_height() -> float:
+	var height := head_height()
+	if is_instance_valid(_mount_visual):
+		return banner_head_height() - height * (1.0 - PORTRAIT_HEIGHT_RATIO)
+	return height * PORTRAIT_HEIGHT_RATIO
 
 ## Mounted banners follow the actor at a fixed seat-relative height, while
 ## the visible rider continues to follow the mount's animated saddle.
