@@ -193,7 +193,7 @@ func _register_shield(skeleton: Skeleton3D, guard: float) -> void:
 				"sword_hand": skeleton.find_bone("hand_r"),
 				"opening": deg_to_rad(4.0 + 11.0 * smoothstep(0.23, 0.34, room)),
 				"guard": guard, "stand_off": seat.x * 0.001, "back": seat.y * 0.001,
-				"rim": -_bounds(prop).position.y * prop.basis.get_scale().y,
+				"rim": -_bounds(prop).position.y * prop.basis.get_scale().y, "visual": visual,
 				"strap": SHIELD_GRIP.attach(prop, visual),
 				"prop": prop, "socket": prop.transform, "fit": actor.rig_fit_scale("legacy")}
 			return
@@ -807,13 +807,22 @@ func _seated_grip(skeleton: Skeleton3D, carry: Dictionary, weight: float, shield
 	var side := -1.0 if carry.side == "r" else 1.0
 	var palm := TWO_HAND.RIGHT_PALM if side < 0.0 else HUMAN_GRIP.LEFT_PALM
 	var shoulder := skeleton.get_bone_global_pose(arm.x).origin
-	var offset := Vector3(side * .29, -.375, .362)
-	var shaft := Vector3(side * .32, .875, .28)
+	# Set the fist just forward of the knee. Roll the palm over the hilt
+	# so the blade points down and across the space in front of the boots.
+	var offset := Vector3(side * .20, -.30, .484)
+	var shaft := Vector3(-side * .87, -.207, .446)
 	if shield:
-		# The tall kite and round buckler need different elbow heights.
-		var raise := maxf(-.22, float(carry.rim) + .062 - shoulder.y)
-		offset = Vector3(.239, raise, .406)
-		shaft = Vector3(.206, .972, -.145 - (raise + .195) * 1.45)
+		# Rest the lower rim beside the knee. Tall shields need a little
+		# extra height at the fist to keep the far corner off the floor.
+		if float(carry.rim) > .42:
+			# The lower point of the kite and full corners of the tower
+			# reach farther down than the clipped edges of the other rims.
+			var drop := .276 if carry.visual in [108, 110] else .333
+			offset = Vector3(.311, -drop, .437)
+			shaft = Vector3(-.87, .405, .26)
+		else:
+			offset = Vector3(.233, -.366, .424)
+			shaft = Vector3(-.85, .40, .29)
 	elif carry.get("bow", false):
 		# Across the knees with the string facing back toward the body.
 		offset = Vector3(-.035, -.23, .54)
@@ -822,8 +831,15 @@ func _seated_grip(skeleton: Skeleton3D, carry: Dictionary, weight: float, shield
 		# Long counterweights need room behind the fist.
 		offset = Vector3(side * .26, -.19, .47)
 		shaft = Vector3(side * .80, .50, -.25)
-	elif carry.has("tail"):
-		offset.y = maxf(offset.y, float(carry.tail) + .038 - shoulder.y)
+	elif side > 0.0 and carry.handle in [174, 178]:
+		# The two whip blades hang below the left hand after rolling
+		# over the grip. Lift the tip to keep the coil off the ground.
+		offset = Vector3(.208, -.221, .466)
+		shaft = Vector3(-.884, .158, .44)
+	elif side > 0.0 and _hands.size() == 2:
+		# Cross the second blade higher, leaving both edges visible.
+		offset = Vector3(.20, -.22, .477)
+		shaft = Vector3(-.855, -.024, .52)
 	TWO_HAND.place(skeleton, arm, shoulder, palm, shoulder + offset, shaft.normalized(), deg_to_rad(30), weight)
 
 ## A runner normally swings the left hand in front of the chest, through
@@ -878,6 +894,13 @@ func _carry_shield(skeleton: Skeleton3D, weight: float, seated: float) -> void:
 	var pitch := gap * smoothstep(0.0, 0.105, gap) * _armor
 	normal = (normal + forearm.slide(normal) * pitch).normalized()
 	var up := (Vector3.UP + forearm * 0.24).normalized()
+	if seated > 0.0:
+		# Turn the face up and forward as the shield comes to rest.
+		var tall := float(_shield.rim) > .42
+		var face := Vector3(.49, .797, .354) if tall else Vector3(.50, .733, .458)
+		var crest := Vector3(-.72, .55, -.42) if tall else Vector3(-.73, .65, -.24)
+		normal = normal.slerp(face.normalized(), seated)
+		up = up.slerp(crest.normalized(), seated)
 	var across := up.cross(normal).normalized()
 	var basis := Basis(across, normal.cross(across), normal).scaled(socket.basis.get_scale())
 	var center := hand * HUMAN_GRIP.LEFT_PALM + normal * (float(_shield.stand_off) * fit)

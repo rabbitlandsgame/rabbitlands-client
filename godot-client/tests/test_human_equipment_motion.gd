@@ -320,6 +320,18 @@ func _check_free_hand(rig: Skeleton3D, side: String, padded: bool) -> void:
 		"free palm faces down with relaxed fingers over the knee")
 	expect(fore.angle_to(wrist.basis.y) < deg_to_rad(38), "resting wrist flexes naturally")
 
+# A tilted shield corner and a curved whip tip can both be much lower than
+# the grip. Use mesh vertices so empty corners of a rotated box do not count.
+func _held_vertices(prop: Node3D) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for item: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		if item.mesh == null or item.name == &"Shield_GeneratedGrip":
+			continue
+		var local := prop.global_transform.affine_inverse() * item.global_transform
+		for surface in item.mesh.get_surface_count():
+			points.append_array(local * (item.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	return points
+
 ## Sample the actual character library and sockets. The original sitting
 ## pose held equipment in open, upturned palms and put bows through the legs.
 func _check_ground_gear(actor: ReplicatedActor3D) -> void:
@@ -328,7 +340,9 @@ func _check_ground_gear(actor: ReplicatedActor3D) -> void:
 	var left := rig.find_bone("hand_l")
 	var right := rig.find_bone("hand_r")
 	var elbow := rig.find_bone("lowerarm_l")
-	for kit: Dictionary in [{}, {4:191}, {0:115, 1:116}, {1:110}, {0:194}, {0:194, 4:185}, {0:124, 1:240}, {0:164}, {0:134}]:
+	for kit: Dictionary in [{}, {4:191}, {0:115, 1:116}, {0:114, 1:106}, {1:110}, {0:118, 1:108},
+			{0:194}, {0:194, 4:185}, {0:124, 1:240}, {1:220}, {0:114, 1:224}, {0:164}, {0:134}]:
+		var vertices := {}
 		actor.apply_equipment_visuals(kit)
 		actor.play_action(&"idle", true)
 		player.advance(0.0)
@@ -369,16 +383,28 @@ func _check_ground_gear(actor: ReplicatedActor3D) -> void:
 						var prop := attachment.get_child(0) as Node3D
 						var hand := r if part == 0 else l
 						var held := hand * prop.transform
+						if not vertices.has(part):
+							vertices[part] = _held_vertices(prop)
+						var low := INF
+						for point: Vector3 in held * (vertices[part] as PackedVector3Array):
+							low = minf(low, point.y)
+						expect(low > 0.0 and low < INF, "held equipment stays above the floor %s %s" % [kit, action])
 						if part == 1 and kit[part] < 160:
 							expect(held.origin.distance_to(palm) < .19, "shield stays on strap")
 							if seated:
-								expect(held.origin.y > .35 and held.origin.x > .45, "shield outside folded legs")
+								var face := held.basis.z.normalized()
+								expect(held.origin.y < .45 and held.origin.x > .44 and face.y > .65 and face.z > .30,
+									"shield rests low and faces up and forward beside the knee")
+								expect(absf(face.dot(l.basis.z.normalized())) < .03, "grip lies across the shield back")
 						else:
 							var grip := hand * Vector3(-.032 if part == 0 else .032, .081, 0.0)
 							var along := held.basis.y.normalized()
 							expect((grip - held.origin).cross(along).length() < .001, "tool in palm")
 							if seated:
-								expect(absf(grip.x) > .39 and along.y > .75, "tool rests beside the knee")
+								expect(absf(grip.x) > .33 and grip.y < .40 and grip.x * along.x < -.25 and along.z > .35,
+									"weapon points across the folded legs from the outside knee")
+								if part == 0:
+									expect(grip.y < .33 and along.y < -.10, "main blade slopes down in front of the boots")
 	actor.play_action(&"idle", true)
 
 
