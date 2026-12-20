@@ -75,6 +75,7 @@
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-causeway-arch-ramp-g053.glb" id="s0_24_gptof"]
 
 
+[ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-south-gate-landing.glb" id="wg_south_landing"]
 [ext_resource type="PackedScene" path="res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-causeway-arch-ramp-g037.glb" id="s0_25_tya20"]
 
 
@@ -16602,7 +16603,7 @@ metadata = {
 "polishStep": "d1-masonry"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.948749, 0, 0.396359, 0, 1, 0, -0.409593, 0, 0.918095, -37.0154, 116.979, 94.3734)
+transform = Transform3D(0.419692, 0, 0.396359, 0, 1, 0, -0.181189, 0, 0.918095, -40.425035, 116.978996, 95.845402)
 
 [node name="Content" parent="AuthoredAssets/s0_Sw Curtain Revetment27" instance=ExtResource("s0_122_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-sw-curtain-revetment"
@@ -16621,7 +16622,7 @@ metadata = {
 "polishStep": "d1-masonry"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.948749, 0, 0.396359, 0, 1, 0, -0.409593, 0, 0.918095, -36.7181, 113.04, 95.062)
+transform = Transform3D(0.431975, 0, 0.396359, 0, 1, 0, -0.186492, 0, 0.918095, -40.048577, 113.040001, 96.499826)
 
 [node name="Content" parent="AuthoredAssets/s0_Sw Curtain Revetment28" instance=ExtResource("s0_122_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-sw-curtain-revetment"
@@ -16641,7 +16642,7 @@ metadata = {
 "reviewFix": "2026-10-19 playtest map review: only the part east of the south gate ramp, beside it"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.281798, 0, 0.255756, 0, 1, 0, -0.074551, 0, 0.966741, -22.34, 116.65, 90.4775)
+transform = Transform3D(0.324371, 0, 0.255756, 0, 1, 0, -0.085814, 0, 0.966741, -22.614375, 116.650002, 90.550088)
 
 [node name="Content" parent="AuthoredAssets/s0_Sw Curtain Revetment29" instance=ExtResource("s0_122_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-sw-curtain-revetment"
@@ -16661,7 +16662,7 @@ metadata = {
 "reviewFix": "2026-10-19 playtest map review: only the part east of the south gate ramp, beside it"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.2558803, 0, 0.255756, 0, 1, 0, -0.06769429, 0, 0.966741, -21.93924, 113.04, 91.40582)
+transform = Transform3D(0.292405, 0, 0.255756, 0, 1, 0, -0.077357, 0, 0.966741, -22.17463, 113.040001, 91.468096)
 
 [node name="Content" parent="AuthoredAssets/s0_Sw Curtain Revetment30" instance=ExtResource("s0_122_lnicj")]
 metadata/map_asset_id = "sw_isle:kit-sw-curtain-revetment"
@@ -18213,7 +18214,7 @@ metadata = {
 "polishStep": "d1-masonry"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(1.327063, 0, 0.396359, 0, 1, 0, -0.572918, 0, 0.918095, -37.3048, 121.04, 93.7032)
+transform = Transform3D(0.590633, 0, 0.546975, 0, 1, 0, -0.233519, 0, 1.266971, -39.614281, 121.040001, 95.92693)
 
 [node name="Content" parent="AuthoredAssets/s0_Sea Wall Segment 41" instance=ExtResource("s0_86_tdlc1")]
 metadata/map_asset_id = "sw_isle:kit-sea-wall-segment-1"
@@ -18232,7 +18233,7 @@ metadata = {
 "polishStep": "d1-masonry"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.38449806, 0, 0.255756, 0, 1, 0, -0.10172079, 0, 0.966741, -22.48798, 121.04, 89.76155)
+transform = Transform3D(0.582001, 0, 0.378519, 0, 1, 0, -0.150655, 0, 1.430777, -22.537643, 121.040001, 90.965151)
 
 [node name="Content" parent="AuthoredAssets/s0_Sea Wall Segment 42" instance=ExtResource("s0_86_tdlc1")]
 metadata/map_asset_id = "sw_isle:kit-sea-wall-segment-1"
@@ -44235,6 +44236,24 @@ transform = Transform3D(0.901833, 0, 0.432086, 0, 1, 0, -0.432086, 0, 0.901833, 
 metadata/map_asset_id = "sw_isle:kit-sw-gatehouse"
 metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-gatehouse.glb"
 
+[node name="lv_south_gate_landing" type="Node3D" parent="AuthoredAssets"]
+script = ExtResource("s0_19_jaile")
+asset_id = "sw_isle-kit-sw-south-gate-landing"
+node_name = "Authored_sw_isle_kit_sw_south_gate_landing"
+catalog_asset_id = "sw_isle:kit-sw-south-gate-landing"
+scene_path = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-south-gate-landing.glb"
+collision_role = "none"
+metadata = {
+"gate": "south",
+"townGroup": "south-gate landing"
+}
+metadata/map_authoring_asset_wrapper = true
+transform = Transform3D(0.901833, 0, 0.432086, 0, 1, 0, -0.432086, 0, 0.901833, -35.25, 121.488998, 86.150002)
+
+[node name="Content" parent="AuthoredAssets/lv_south_gate_landing" instance=ExtResource("wg_south_landing")]
+metadata/map_asset_id = "sw_isle:kit-sw-south-gate-landing"
+metadata/map_asset_scene = "res://world_authoring/regions/sw_isle/assets/prototypes/kit-sw-south-gate-landing.glb"
+
 [node name="lv_south_gate_ramp_3" type="Node3D" parent="AuthoredAssets"]
 script = ExtResource("s0_19_jaile")
 asset_id = "sw_isle-kit-sw-causeway-arch-ramp-g037-001-lvsouth3"
@@ -44251,7 +44270,7 @@ metadata = {
 "townStep": "2-ramp"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.522201, 0, 0.852823, 0, 1, 0, -0.852823, 0, -0.522201, -28.4989, 119.523, 94.5087)
+transform = Transform3D(-0.578397, 0, 0.805929, 0, 1.023353, 0, -0.787392, 0, -0.592013, -29.388885, 119.699273, 95.545044)
 
 [node name="Content" parent="AuthoredAssets/lv_south_gate_ramp_3" instance=ExtResource("s0_25_tya20")]
 metadata/map_asset_id = "sw_isle:kit-sw-causeway-arch-ramp-g037"
@@ -44273,7 +44292,7 @@ metadata = {
 "townStep": "2-ramp"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.522201, 0, 0.852823, 0, 1, 0, -0.852823, 0, -0.522201, -22.9844, 114.777, 103.513)
+transform = Transform3D(-0.578397, 0, 0.805929, 0, 1.023353, 0, -0.787392, 0, -0.592013, -23.281081, 114.842436, 103.858435)
 
 [node name="Content" parent="AuthoredAssets/lv_south_gate_ramp_4" instance=ExtResource("s0_24_gptof")]
 metadata/map_asset_id = "sw_isle:kit-sw-causeway-arch-ramp-g053"
@@ -57897,7 +57916,7 @@ metadata = {
 "qualityRule": "wall-skirt"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.993381, 0, 0.533851, 0, 1.127743, 0, -0.533851, 0, -0.993381, -33.598848, 121.411053, 90.279213)
+transform = Transform3D(-0.993381, 0, 0.533851, 0, 1.127743, 0, -0.533851, 0, -0.993381, -39.151572, 121.412845, 93.397263)
 
 [node name="Content" parent="AuthoredAssets/qp_wall-skirt_kit-autumn-fern-1 21" instance=ExtResource("mq_4")]
 metadata/map_asset_id = "lf_biomes:kit-autumn-fern-1"
@@ -77488,7 +77507,7 @@ metadata = {
 "townGroup": "west-gate-cliff"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(0.370601, 0, -0.919, -0, 0.921, 0, 0.86386, 0, 0.394257, -198.503, 106.73, 67.6426)
+transform = Transform3D(0.050135, 0, -0.999294, 0, 0.786475, 0, 1.333788, 0, 0.037562, -200.822667, 108.87, 72.068017)
 
 [node name="Content" parent="AuthoredAssets/wg_cliff_e08" instance=ExtResource("wg_kit_lf_cliff_sheer_1")]
 metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-1"
@@ -77506,7 +77525,7 @@ metadata = {
 "townGroup": "west-gate-cliff"
 }
 metadata/map_authoring_asset_wrapper = true
-transform = Transform3D(-0.514615, 0, 0.491721, 0, 0.55, 0, -0.290607, 0, -0.870753, -197.699, 112.666, 81.9505)
+transform = Transform3D(1.104269, 0, -0.515659, 0, 0.623043, 0, 0.664601, 0, 0.856794, -192.888627, 111.48, 86.375542)
 
 [node name="Content" parent="AuthoredAssets/wg_cliff_e09" instance=ExtResource("wg_kit_lf_cliff_sheer_4")]
 metadata/map_asset_id = "sw_isle:kit-lf-cliff-sheer-4"
