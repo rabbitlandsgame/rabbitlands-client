@@ -766,10 +766,11 @@ func _init() -> void:
 		_expect(equipment_config_value is Dictionary, "equipment part registry parses")
 		if equipment_config_value is Dictionary:
 			var equipment_parts: Dictionary = (equipment_config_value as Dictionary).get("parts", {})
-			_expect(equipment_parts.size() == 8
+			_expect(equipment_parts.size() == 9
+				and str((equipment_parts.get("8", {}) as Dictionary).get("attachment", "")) == "back"
 				and str((equipment_parts.get("0", {}) as Dictionary).get("attachment", "")) == "right_hand"
 				and str((equipment_parts.get("1", {}) as Dictionary).get("attachment", "")) == "left_hand",
-				"weapon and shield use explicit native skeleton anchors")
+				"weapon, shield and quiver use their native skeleton anchors")
 
 	_expect(MapRegistry.normalize_server_map_id(" /MAPS\\StartMap.ELM ") ==
 		"startmap", "map id normalization")
@@ -944,7 +945,11 @@ func _init() -> void:
 	_expect(bool(reduced_actor.get("sitting", false)), "actor sit reducer")
 	reduced_actor = ActorReducer.apply_command(reduced_actor, 14)
 	_expect(not bool(reduced_actor.get("sitting", true)), "actor stand reducer")
-	var animation_actor: ReplicatedActor3D = ReplicatedActor3D.new()
+	# Exercise real stance changes. Assigning current_action directly bypasses
+	# the seated spell state and leaves an actor seated after Stand finishes.
+	await process_frame
+	var animation_actor := ReplicatedActor3D.new()
+	root.add_child(animation_actor)
 	animation_actor.resolver = AnimationResolver.new({"actions": {
 		"idle": "Idle", "walk": "Walk", "sit": "Sit",
 		"seated_idle": "Seated", "stand": "Stand"}})
@@ -955,18 +960,21 @@ func _init() -> void:
 		clip_fixture.length = 1.0
 		animation_library_fixture.add_animation(clip_name, clip_fixture)
 	animation_player_fixture.add_animation_library("", animation_library_fixture)
+	animation_actor.add_child(animation_player_fixture)
 	animation_actor.animation_player = animation_player_fixture
-	animation_actor.current_action = &"sit"
+	animation_actor.play_action(&"sit")
+	_expect(animation_actor.current_action == &"sit", "sit transition starts")
 	animation_actor.call("_on_animation_finished", &"Sit")
 	_expect(animation_actor.current_action == &"seated_idle",
 		"completed sit transition advances to seated idle")
-	animation_actor.current_action = &"stand"
+	animation_actor.play_action(&"stand")
+	_expect(animation_actor.current_action == &"stand", "stand transition starts")
 	animation_actor.call("_on_animation_finished", &"Stand")
 	_expect(animation_actor.current_action == &"idle",
 		"completed stand transition returns to idle")
 	# A finished step coasts before it idles, so a late packet cannot flick the
 	# pose to idle and straight back to walk on every tile.
-	animation_actor.current_action = &"walk"
+	animation_actor.play_action(&"walk")
 	animation_actor.call("_finish_movement_presentation")
 	_expect(animation_actor.current_action == &"walk"
 		and float(animation_actor.get("_movement_coast_remaining")) > 0.0,
@@ -996,6 +1004,7 @@ func _init() -> void:
 	_expect(is_equal_approx(
 		float(animation_actor.call("_playback_speed_for", &"walk")), 1.5),
 		"a locomotion clip plays at the speed the actor is really travelling")
+	animation_actor.free()
 	var facing_adapter := CoordinateAdapter.new()
 	var seated_yaw: float = ReplicatedActor3D.target_yaw_for_state(
 		1.25, 13, 0, facing_adapter)
@@ -1039,6 +1048,7 @@ func _init() -> void:
 		and int(combat_round.get("facing_command", -1)) == 44,
 		"a coalesced round keeps the swing and the turn made behind it")
 	var turning_actor := ReplicatedActor3D.new()
+	root.add_child(turning_actor)
 	turning_actor.apply_server_state(combat_round, facing_adapter)
 	_expect(is_equal_approx(turning_actor.desired_facing_yaw(),
 		facing_adapter.direction_to_godot(Vector2i(-1, 0))),
