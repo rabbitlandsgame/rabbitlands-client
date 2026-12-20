@@ -17542,7 +17542,8 @@ func _refresh_graphics_restart_notice() -> void:
 func _apply_performance_preset() -> void:
 	_applying_graphics_preset = true
 	var values := {"quality": LookProfile.Quality.LOW,
-		"appearance": LookProfile.Mode.PAINTED_GROUND, "fps_limit": 30, "vsync_mode": "off",
+		"appearance": LookProfile.Mode.PAINTED_GROUND,
+		"fps_limit": 60 if OS.has_feature("web") else 30, "vsync_mode": "off",
 		"render_scale": 0.75, "map_texture_quality": "half", "crowd_bodies_auto": true,
 		"swaying_capes": 0, "shadows": false, "particles": true,
 		"decorative_grass": false, "name_distance": 20.0}

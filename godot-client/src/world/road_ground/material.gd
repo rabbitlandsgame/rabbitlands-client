@@ -3,6 +3,7 @@ extends RefCounted
 ## Road paint has its own uniforms/functions, UVs, tint, and normal-map frame.
 ## The final blend is before lighting; it approximates separately lit ribbons.
 
+const WebSurface := preload("res://src/world/road_ground/web_surface.gd")
 const SHARED_UNIFORMS := ["look_ground_shade", "look_shade_bounds", "look_tide_map", "look_tide_bounds"]
 const SURFACE := "res://src/world/look/painted_ground_surface.gdshaderinc"
 const PAINT := "res://src/world/look/painted_ground_paint.gdshaderinc"
@@ -16,6 +17,7 @@ const FIELD_NAMES: Array[String] = [
 	"trial_coverage", "rg_triangle_ids", "rg_affine_coefficients", "rg_records_per_row", "trial_mask_origin", "trial_mask_extent",
 	"trial_mesh_to_mask", "trial_vertex_rgb", "trial_debug_coverage",
 ]
+const RAW_COVERAGE := "float road_eval_band = 0.0;\nfloat road_eval_covered = road_eval_texel.a * rg_current_tint.a * trial_alpha;"
 const RAW_ROAD := """
 		vec4 road_eval_texel = textureGrad(road_albedo_texture, road_eval_uv, blend_dudx, blend_dudy);
 		road_eval_albedo = road_eval_texel.rgb * rg_current_tint.rgb;
@@ -39,7 +41,7 @@ uniform vec4 rg_style_tint0 : source_color = vec4(1.0);
 uniform vec4 rg_style_tint1 : source_color = vec4(1.0);
 uniform vec4 rg_style_params[2];
 uniform vec4 rg_style_uv[2];
-uniform sampler2D rg_road_orm : filter_linear_mipmap_anisotropic, repeat_enable;
+%s
 uniform vec2 trial_mask_origin = vec2(0.0);
 uniform vec2 trial_mask_extent = vec2(1.0);
 uniform mat4 trial_mesh_to_mask = mat4(1.0);
@@ -78,7 +80,8 @@ static func build(base: ShaderMaterial, road: ShaderMaterial, styles: Array[Base
 	var paint: String = str(sources.get("paint", ""))
 	# A structured hash cannot alias input boundaries. All code/layout inputs
 	# participate; uniforms are deliberately copied from this call's materials.
-	var input_key := _sha(var_to_bytes([header, road.shader.code, surface, paint, painted]))
+	var web := OS.has_feature("web")
+	var input_key := _sha(var_to_bytes([header, road.shader.code, surface, paint, painted, web]))
 	var shared := OS.get_thread_caller_id() == OS.get_main_thread_id() \
 		and OS.get_environment("ELORIA_ROAD_SHADER_CACHE") != "0"
 	var program := _program(input_key) if shared else {}
@@ -88,7 +91,7 @@ static func build(base: ShaderMaterial, road: ShaderMaterial, styles: Array[Base
 	var layout_usec := 0
 	if program.is_empty():
 		var step := Time.get_ticks_usec()
-		var composed := _compose_code(header, surface, paint, painted)
+		var composed := _compose_code(header, surface, paint, painted, web)
 		compose_usec = Time.get_ticks_usec() - step
 		if not bool(composed.get("ok", false)):
 			return composed
@@ -120,7 +123,7 @@ static func build(base: ShaderMaterial, road: ShaderMaterial, styles: Array[Base
 		material.set_shader_parameter(StringName(name), base.get_shader_parameter(StringName(name)))
 		names.append(name)
 	for name: String in program.road_uniforms:
-		if name in SHARED_UNIFORMS:
+		if name in SHARED_UNIFORMS or (web and name not in WebSurface.PARAMETERS):
 			continue
 		var mapped: String = _road_name(name)
 		material.set_shader_parameter(StringName(mapped), road.get_shader_parameter(StringName(name)))
@@ -135,7 +138,8 @@ static func build(base: ShaderMaterial, road: ShaderMaterial, styles: Array[Base
 		transforms.append(Vector4(source.uv1_scale.x, source.uv1_scale.y, source.uv1_offset.x, source.uv1_offset.y))
 	material.set_shader_parameter(&"rg_style_params", params)
 	material.set_shader_parameter(&"rg_style_uv", transforms)
-	material.set_shader_parameter(&"rg_road_orm", styles[0].roughness_texture)
+	if not web or not painted:
+		material.set_shader_parameter(&"rg_road_orm", styles[0].roughness_texture)
 	names.append_array(FIELD_NAMES)
 	material.set_meta(&"terrain_blend_parameter_names", names)
 	material.set_meta(&"terrain_blend_existing_pass", true)
@@ -181,7 +185,15 @@ static func _remember(key: String, program: Dictionary) -> void:
 
 ## Keep the compositor byte-for-byte independent of reuse. The opt-out runs
 ## this same construction on each call, retaining the previous local cache.
-static func _compose_code(header: String, surface: String, paint: String, painted: bool) -> Dictionary:
+static func _compose_code(header: String, surface: String, paint: String, painted: bool,
+		web := false) -> Dictionary:
+	if web:
+		var base := surface if header.contains(INCLUDE) else header
+		if painted:
+			return _assemble(header, base, WebSurface.ROAD + WebSurface.PAINT,
+				WebSurface.PAINT_FRAGMENT, WebSurface.PAINT_COVERAGE, false)
+		return _assemble(header, base, WebSurface.ROAD, RAW_ROAD, RAW_COVERAGE)
+
 	var anchors: Array[String] = ["void vertex() {", "void fragment() {", "look_ground_xz = VERTEX.xz;",
 		"NORMAL_MAP = texture(normal_texture, UV).rgb;", "NORMAL_MAP_DEPTH = normal_scale;",
 		"float coverage = 1.0;", "#ifdef LOOK_GROUND_CUTOUT"]
@@ -210,7 +222,7 @@ static func _compose_code(header: String, surface: String, paint: String, painte
 		road_coverage = road_coverage.replace("road_" + uniform, local)
 	if not painted:
 		road_fragment = RAW_ROAD
-		road_coverage = "float road_eval_band = 0.0;\nfloat road_eval_covered = road_eval_texel.a * rg_current_tint.a * trial_alpha;"
+		road_coverage = RAW_COVERAGE
 	# Derivatives must be evaluated before the coverage-dependent branch.
 	road_coverage = road_coverage.replace("dFdx(look_ground_xz)", "blend_xzdx")
 	road_coverage = road_coverage.replace("dFdy(look_ground_xz)", "blend_xzdy")
@@ -223,8 +235,13 @@ static func _compose_code(header: String, surface: String, paint: String, painte
 	var base_surface: String = surface if header.count(INCLUDE) == 1 else header
 	if header.contains("#define RG_ORIGINAL_BASE"):
 		base_surface = _raw_surface(base_surface)
+	return _assemble(header, base_surface, road_globals, road_fragment, road_coverage)
+
+static func _assemble(header: String, base_surface: String, road_globals: String,
+		road_fragment: String, road_coverage: String, orm := true) -> Dictionary:
 	var has_ground_xz: bool = base_surface.contains("varying vec2 look_ground_xz;")
-	var globals: String = GLOBALS + "\n" + road_globals
+	var orm_sampler := "uniform sampler2D rg_road_orm : filter_linear_mipmap_anisotropic, repeat_enable;"
+	var globals: String = (GLOBALS % (orm_sampler if orm else "")) + "\n" + road_globals
 	if not has_ground_xz:
 		globals += "\nvarying vec2 look_ground_xz;\n"
 	var vertex_line := "\n\tterrain_blend_mask_xz = (trial_mesh_to_mask * vec4(VERTEX, 1.0)).xz;\n"

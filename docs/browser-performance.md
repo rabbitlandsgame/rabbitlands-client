@@ -1,5 +1,31 @@
 # Browser performance integration
 
+## WebGL terrain and Windows Chrome
+
+The browser exporter selects `web_ground_surface.gdshaderinc` for both ground
+materials and streamed road fields. It retains the terrain textures, vertex
+colors, contact shading, path masks and authored road UVs. It simplifies
+procedural rock, grass and regional border treatments. The road overlay shares
+the terrain pass and does not need a second grass texture array. The export
+also uses the engine's shader variant without area lights. Recheck the
+lighting variant if the game starts using area lights.
+
+On Windows with an NVIDIA RTX 5080 Laptop GPU, Chrome's Vulkan backend can
+improve frame times over Direct3D 11. To compare on a local build, serve the
+export and launch a separate Chrome profile from the repository root.
+
+```powershell
+python godot-client/tools/open_web_prototype.py --graphics-backend vulkan --profile .local/browser-prototype/vulkan
+```
+
+Set the frame limit to 60 under **Settings → Graphics**. An existing profile
+keeps its saved limit. The web performance preset now selects 60 FPS.
+Time gameplay after the scene and nearby characters finish loading, and
+measure cold startup separately. The browser chooses its own graphics
+backend for ordinary tabs.
+
+## Browser performance baseline
+
 The November 7, 2026 browser work starts from desktop source `eee50d2b`.
 Exporting that source includes the shared size-class scenery batches, distance
 and shadow budgets, generated prototype LODs, shared actor image textures,

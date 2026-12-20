@@ -72,6 +72,25 @@ def raw_archives(files: list[Path], assets: Path) -> list[dict]:
     return result
 
 
+def specialize_web_lighting(script: str) -> str:
+    """Use the GLES3 scene shader's built-in variant without area lights.
+
+    Rabbit Lands uses directional, spot and omni lights. ANGLE spends most of
+    its cold link time compiling the unused polygon integrator and reserves
+    two lookup textures for it. Apply the same define to both shader stages,
+    leaving the template's blit, canvas and particle shaders alone.
+    """
+    hook = "GLctx.shaderSource(GL.shaders[shader],source)"
+    if script.count(hook) != 1:
+        raise ValueError("Web template shader hook changed; qualify the new engine before exporting")
+    variant = (
+        'if(source.includes("#define MAX_FORWARD_LIGHTS ")&&source.includes("DISABLE_LIGHT_AREA")'
+        '&&!source.includes("#define DISABLE_LIGHT_AREA")){'
+        'source=source.replace("#define MAX_FORWARD_LIGHTS ","#define DISABLE_LIGHT_AREA\\n#define MAX_FORWARD_LIGHTS ")}'
+    )
+    return script.replace(hook, variant + hook)
+
+
 def finish_site(stage: Path, assets_base_url: str):
     site, assets = stage / "site", stage / "assets"
     pack = site / "index.pck"
@@ -138,6 +157,7 @@ def finish_site(stage: Path, assets_base_url: str):
     if text.count(hook) != 1:
         raise ValueError("Web template frame-presentation hook changed; qualify the new engine before exporting")
     text = text.replace(hook, 'var prevScissorTest=gl.isEnabled(3089);')
+    text = specialize_web_lighting(text)
     # This is a browser hint, not a guarantee: OS/browser GPU selection may
     # override it. The local launcher can request Chrome's faster adapter too.
     hook = 'powerPreference:webglPowerPreferences[powerPreference]'
@@ -245,7 +265,12 @@ def raw_world_models(project: Path) -> set[Path]:
             continue
         source = path.read_text(encoding="utf-8-sig", errors="replace")
         if path != reader:
-            for _, literal in SOURCE_LITERAL.findall(source):
+            for match in SOURCE_LITERAL.finditer(source):
+                literal = match.group(2)
+                # Prefix comparisons classify already loaded scenery (e.g.
+                # entrance lights). Only a constructed path needs imports.
+                if source.endswith(".begins_with(", 0, match.start()):
+                    continue
                 if literal.startswith("res://assets/world/") and (literal.endswith("/") or "%" in literal or "{" in literal):
                     prefix = re.split(r"[%{]", literal[6:], maxsplit=1)[0]
                     imported.update(name for name in models if name.startswith(prefix))
@@ -385,6 +410,11 @@ def stage_project(stage: Path, endpoint: str, asset_catalog: Path | None = None,
             # actors and the authored PNGs remain unchanged, as does desktop art.
             import re
             target.write_text(re.sub(r'process/size_limit=\d+', 'process/size_limit=1024', target.read_text()), encoding="utf-8")
+    # Both the preloaded ground materials and the runtime road compositor
+    # read this include. Select the browser surface before the editor import
+    # so those two paths always see the same uniforms and code.
+    look = project / "src/world/look"
+    shutil.copy2(look / "web_ground_surface.gdshaderinc", look / "painted_ground_surface.gdshaderinc")
     # Nothing raw is editor-imported: the unchanged game reads these loose files.
     config_path = project / "project.godot"
     config = config_path.read_text()
@@ -515,12 +545,22 @@ progressive_web_app/enabled=false
             import re
             configuration.write_bytes(re.sub(rb'^locale/translations=.+\r?\n', b'', original, flags=re.MULTILINE))
         try:
-            with log.open("w", encoding="utf-8") as output:
-                result = subprocess.run([str(args.godot.resolve()), "--headless", "--path", str(project), *options],
-                                        env=env, stdout=output, stderr=subprocess.STDOUT, timeout=600)
+            for attempt in range(2):
+                with log.open("w", encoding="utf-8") as output:
+                    result = subprocess.run([str(args.godot.resolve()), "--headless", "--path", str(project), *options],
+                                            env=env, stdout=output, stderr=subprocess.STDOUT, timeout=600)
+                text = log.read_text(encoding="utf-8", errors="replace")
+                # On a fresh stage the diagnostics autoload can reach status
+                # icons before the editor has imported their SVGs. Verify the
+                # completed import once, keeping both logs and failing on any
+                # remaining error. Never retry an export or a failed process.
+                if (label != "import" or attempt or result.returncode
+                        or 'Preload file "res://assets/ui/status/' not in text
+                        or "has no resource loaders" not in text):
+                    break
+                log.replace(stage / "import-initial.log")
         finally:
             configuration.write_bytes(original)
-        text = log.read_text(encoding="utf-8", errors="replace")
         if result.returncode or any(s in text for s in ("SCRIPT ERROR", "Parse Error", "ERROR:")):
             raise SystemExit(f"Browser {label} failed; inspect {log}")
     finish_site(stage, args.assets_base_url)

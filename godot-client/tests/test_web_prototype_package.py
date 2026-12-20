@@ -10,6 +10,19 @@ import build_web_prototype as web
 from road_ground_dependencies import dependencies as road_dependencies
 
 
+class WebLightingTests(unittest.TestCase):
+    def test_specialization_is_local_to_the_template_shader_upload(self):
+        hook = "GLctx.shaderSource(GL.shaders[shader],source)"
+        patched = web.specialize_web_lighting("gl.shaderSource(vs,vsCode);" + hook)
+        self.assertTrue(patched.startswith("gl.shaderSource(vs,vsCode);"))
+        self.assertTrue(patched.endswith(hook))
+        self.assertIn(r"#define DISABLE_LIGHT_AREA\n#define MAX_FORWARD_LIGHTS", patched)
+        self.assertNotIn("#define DISABLE_LIGHT_SPOT", patched)
+        for changed in ("", hook + hook):
+            with self.assertRaises(ValueError):
+                web.specialize_web_lighting(changed)
+
+
 class LandfallPackageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -75,6 +88,8 @@ class LandfallPackageTests(unittest.TestCase):
             (root / "src/users.gd").write_text('''var a = load("res://assets/world/direct.glb")
 const PATH = "res://assets/world/dynamic.glb"
 var b = load(PATH)
+if path.begins_with("res://assets/world/"):
+    pass
 ''')
             (root / "scene.tscn").write_text('[ext_resource path="res://assets/world/scene.glb"]')
             self.assertEqual(web.raw_world_models(root), {models / "raw.glb"})
