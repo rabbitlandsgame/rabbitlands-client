@@ -5,8 +5,12 @@ const Style := preload("res://src/ui/combat_tactics_style.gd")
 const RuleRow := preload("res://src/ui/combat_tactics_rule_row.gd")
 const ActionPicker := preload("res://src/ui/combat_tactics_action_picker.gd")
 const Protocol := preload("res://src/network/combat_tactics_protocol.gd")
-const TARGETS := ["self", "ally", "leader_target", "current_target", "party_attacker", "lowest_enemy", "nearest_enemy", "ally_target"]
-const TARGET_LABELS := ["Self", "Ally: lowest health", "Leader's opponent", "Current opponent", "Opponent attacking party", "Engaged foe: lowest health", "Nearest engaged foe", "Ally's opponent"]
+const TARGETS := ["self", "ally", "leader_target", "current_target", "party_attacker", "lowest_enemy", "nearest_enemy", "ally_target",
+	"party_member", "most_engaged_ally", "focused_ally"]
+const ALLY_TARGETS := ["ally", "party_member", "most_engaged_ally", "focused_ally"]
+const FRIENDLY_TARGETS := ["self"] + ALLY_TARGETS
+const TARGET_LABELS := ["Self", "Ally: lowest health", "Leader's opponent", "Current opponent", "Opponent attacking party", "Engaged foe: lowest health", "Nearest engaged foe", "Ally's opponent",
+	"Party: nearest teammate", "Party: most creatures engaged", "Party: my opponent's target"]
 const COMBAT_STATES := ["any", "in_combat", "out_of_combat"]
 const COMBAT_LABELS := ["Any state", "In combat", "Out of combat"]
 const CONDITIONS := ["always", "health_below", "ether_below", "has_status", "missing_status", "missing_buff", "missing_debuff", "action_points_below", "action_points_at_least", "opponents_below", "opponents_at_least", "focused_on_ally"]
@@ -496,6 +500,7 @@ func _render_editor() -> void:
 	heading.add_child(_combat_picker)
 	_target_picker = _picker(TARGETS, TARGET_LABELS, str(entry.target), func(key: String) -> void:
 		entry.target = key; _changed(); _render_rows())
+	_target_picker.tooltip_text = "Party options exclude you. Add Missing buff to skip teammates already protected. Most creatures engaged requires at least one creature."
 	_field("Target", _target_picker)
 	_action_picker = ActionPicker.new()
 	_action_picker.configure(_state.actions, str(entry.action))
@@ -503,11 +508,12 @@ func _render_editor() -> void:
 		entry.action = key
 		for action: Dictionary in _state.actions:
 			if action.id != key: continue
-			if key == "technique:intercept": entry.target = "ally"
+			if key == "technique:intercept":
+				if entry.target not in ALLY_TARGETS: entry.target = "ally"
 			elif action.get("scope", "") == "self": entry.target = "self"
 			elif action.get("hostile", false) or key in ["attack", "guard"]:
-				if entry.target in ["self", "ally"]: entry.target = "current_target"
-			elif entry.target not in ["self", "ally"]: entry.target = "ally"
+				if entry.target in FRIENDLY_TARGETS: entry.target = "current_target"
+			elif entry.target not in FRIENDLY_TARGETS: entry.target = "ally"
 		_changed(); _render_rows(); _render_editor())
 	_field("Action", _action_picker)
 	if str(entry.action).begins_with("spell:"):
@@ -594,7 +600,7 @@ func _render_conditions(entry: Dictionary) -> void:
 			if key in OPPONENT_CONDITIONS and check.condition not in OPPONENT_CONDITIONS: check.value = 2
 			check.condition = key
 			check.value = clampi(int(check.value), 1, Protocol.value_maximum(key))
-			if key == "focused_on_ally" and entry.target in ["self", "ally"]: entry.target = "current_target"
+			if key == "focused_on_ally" and entry.target in FRIENDLY_TARGETS: entry.target = "current_target"
 			if key in ["missing_buff", "missing_debuff"]:
 				var ids: Array = _status_choices(key).map(func(status: Dictionary): return str(status.id))
 				if check.status not in ids and not ids.is_empty(): check.status = ids[0]

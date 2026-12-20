@@ -1,12 +1,15 @@
 class_name GroundBag3D
 extends StaticBody3D
 
-const PICK_LAYER := 16
+## Preview terrain occupies layer 16. A bag must never catch a seam
+## grounding ray, and neighbouring terrain must never win a bag pick.
+const PICK_LAYER := 64
 ## Layer 2 is visible to the world camera and excluded by both map cameras.
 const WORLD_VISUAL_LAYER := 2
 
 var bag_id: int = -1
 var server_tile: Vector2i = Vector2i.ZERO
+var grounded := false
 
 func configure(dto: Dictionary, adapter: CoordinateAdapter) -> void:
 	bag_id = int(dto.get("bag_id", -1))
@@ -24,6 +27,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter) -> void:
 func set_surface_height(height: float) -> void:
 	# Half the sack's own height, so it rests on the ground.
 	global_position.y = height + 0.123
+	grounded = true
 
 ## Sized for the person who dropped it: the sack reads at 0.40 m across
 ## beside a 1.87 m body, knee high, rather than the 0.72 m boulder it was.

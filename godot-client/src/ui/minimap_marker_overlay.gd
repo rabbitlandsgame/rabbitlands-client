@@ -237,6 +237,9 @@ func _draw() -> void:
 			_flush_dots()
 			var glyph_size := maxi(18,roundi(QuestMarker.MINIMAP_GLYPH_SIZE*_marker_scale))
 			_destinations.place(self, mark, point, colour, glyph_size, occupied)
+		elif type == &"entrance" and mark.get("contracts", false):
+			_flush_dots()
+			QuestMarker.draw_icon(self, point, colour, 19)
 		elif type == &"entrance" and EntranceOverlayScript.is_building(mark):
 			# main.gd gives a building's door DOOR_RADIUS and its shop's colour.
 			_queue_dot(point, radius, colour)

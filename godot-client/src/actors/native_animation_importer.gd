@@ -57,7 +57,8 @@ static func import_library(owner: Node, source_path: String,
 		target_skeleton: Skeleton3D, bone_aliases := {},
 		wanted_clips: PackedStringArray = PackedStringArray(),
 		looping_clips: PackedStringArray = PackedStringArray(),
-		sword_set := CombatAnimationLibrary.SwordSet.NONE) -> Dictionary:
+		sword_set := CombatAnimationLibrary.SwordSet.NONE,
+		pose_profile: StringName = &"") -> Dictionary:
 	var result := {"player": null, "clips": PackedStringArray(),
 		"errors": PackedStringArray()}
 	if ArchivedModelPolicy.is_retired_path(source_path):
@@ -72,12 +73,12 @@ static func import_library(owner: Node, source_path: String,
 	# reusable by a skeleton with the same bones in the same order.
 	var shape_defaults := _blend_shape_defaults(owner)
 	var cache_key := _library_key(source_path, skeleton_path, target_skeleton,
-		bone_aliases, wanted_clips, looping_clips, shape_defaults)
+		bone_aliases, wanted_clips, looping_clips, shape_defaults, pose_profile)
 	if sword_set != CombatAnimationLibrary.SwordSet.NONE: cache_key += "|sword_%d" % sword_set
 	var cached: Dictionary = _libraries.get(cache_key, {}) as Dictionary
 	if cached.is_empty():
 		cached = _build(owner, source_path, skeleton_path, target_skeleton, bone_aliases,
-			wanted_clips, looping_clips, shape_defaults, null, true, sword_set)
+			wanted_clips, looping_clips, shape_defaults, null, true, sword_set, pose_profile)
 		_libraries[cache_key] = cached
 	result.errors.append_array(cached.get("errors", PackedStringArray()))
 	var library: AnimationLibrary = cached.get("library") as AnimationLibrary
@@ -99,20 +100,24 @@ static func import_library(owner: Node, source_path: String,
 
 static func _library_key(path: String, skeleton_path: String, skeleton: Skeleton3D,
 		aliases: Dictionary, wanted: PackedStringArray, loops: PackedStringArray,
-		defaults: Dictionary) -> String:
-	return "%s|%s|%s|%s|%s|%s|%s" % [path, skeleton_path,
+		defaults: Dictionary, pose_profile: StringName = &"") -> String:
+	# An authored pose adjustment belongs to the runtime actor. Raw clip
+	# consumers using the same rig must still receive the original motion.
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [path, skeleton_path,
 		_skeleton_signature(skeleton), JSON.stringify(aliases),
 		",".join(wanted), ",".join(loops), JSON.stringify(defaults)]
+	return key if pose_profile == &"" else key + "|pose_" + String(pose_profile)
 
 ## Worker-owned detached nodes only. Publication into the session cache is
 ## separate and always performed on main; no live actor crosses the boundary.
 static func prepare_detached(owner: Node, source: Node, path: String,
 		skeleton: Skeleton3D, aliases: Dictionary, wanted: PackedStringArray,
-		loops: PackedStringArray) -> Dictionary:
+		loops: PackedStringArray, pose_profile: StringName = &"") -> Dictionary:
 	var skeleton_path := String(owner.get_path_to(skeleton))
 	var defaults := _blend_shape_defaults(owner)
-	return {"key": _library_key(path, skeleton_path, skeleton, aliases, wanted, loops, defaults),
-		"built": _build(owner, path, skeleton_path, skeleton, aliases, wanted, loops, defaults, source)}
+	return {"key": _library_key(path, skeleton_path, skeleton, aliases, wanted, loops, defaults, pose_profile),
+		"built": _build(owner, path, skeleton_path, skeleton, aliases, wanted, loops, defaults,
+			source, true, CombatAnimationLibrary.SwordSet.NONE, pose_profile)}
 
 static func install_prepared(record: Dictionary) -> void:
 	if OS.has_feature("web") and not record.is_empty() \
@@ -393,7 +398,8 @@ static func _build(owner: Node, source_path: String, skeleton_path: String,
 		target_skeleton: Skeleton3D, bone_aliases: Dictionary,
 		wanted_clips: PackedStringArray,
 		looping_clips: PackedStringArray, shape_defaults: Dictionary,
-		prepared_source: Node = null, compact_rest_tracks := true, sword_set := CombatAnimationLibrary.SwordSet.NONE) -> Dictionary:
+		prepared_source: Node = null, compact_rest_tracks := true, sword_set := CombatAnimationLibrary.SwordSet.NONE,
+		pose_profile: StringName = &"") -> Dictionary:
 	var built := {"library": null, "clips": PackedStringArray(),
 		"errors": PackedStringArray()}
 	var source_scene := prepared_source if prepared_source != null else _source_scene(source_path)
@@ -442,6 +448,8 @@ static func _build(owner: Node, source_path: String, skeleton_path: String,
 		if target.get_track_count() > 0:
 			library.add_animation(clip_name, target)
 			built.clips.append(String(clip_name))
+	if pose_profile == &"highland_orc":
+		preload("res://src/actors/highland_orc_pose.gd").fit(library, target_skeleton, skeleton_path)
 	CombatAnimationLibrary.install(library, wanted_clips, sword_set)
 	# A runtime glTF library has no RESET animation. Without a stable blend
 	# reference, the first played idle's turned root becomes the rotation base

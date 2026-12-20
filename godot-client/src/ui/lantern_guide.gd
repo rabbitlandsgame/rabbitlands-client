@@ -398,6 +398,8 @@ func _refresh() -> void:
 	if field:
 		chapter.text = "MAIN WORLD DISPATCH  ·  %d / %d" % [int(state.get("stage",1)),int(state.get("total",1))]
 	instruction.text = str(state.get("hint", ""))
+	if field and state.has("challenge") and compact:
+		instruction.text += "\n" + str(state.challenge)
 	if road:
 		instruction.text += "\nSeparate practice character · checkpoint saved"
 	if sky:

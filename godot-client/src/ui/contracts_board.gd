@@ -287,7 +287,7 @@ func apply_state(value: Dictionary, allow_open := true) -> void:
 	var current: Dictionary = state.get("current",{})
 	var completed := bool(state.get("encounter_complete",false))
 	var report := completed and str(current.get("status","")) == "ready" and not str(current.get("reason","")).begins_with("Helping the party.")
-	encounter_leave_button.text = "Leave and report" if report else "Leave encounter" if completed else "Pause and leave"
+	encounter_leave_button.text = "Leave to report" if report else "Leave encounter" if completed else "Pause and leave"
 	encounter_leave_button.tooltip_text = TrackerSummary.report_tip(current, true) if report \
 		else "Return to the public map. Earned progress is kept; unfinished objectives can be resumed later." if completed \
 		else "Leave this private encounter. Completed progress is kept; your party can continue."

@@ -153,6 +153,7 @@ func restore_follow_state(state: Dictionary) -> void:
 ## Explicit reset/session boundaries return the pivot to the followed actor.
 func reset_follow_offset() -> void:
 	_clear_angle = 0.0
+	_clear_focus = Vector3.INF
 	focus -= follow_offset
 	if _follow_arrival.is_finite(): focus = _last_follow_position
 	follow_offset = Vector3.ZERO
@@ -254,26 +255,38 @@ func _update_camera() -> void:
 func clear_terrain(space: PhysicsDirectSpaceState3D, mask: int, delta: float) -> void:
 	if space == null or not follow_offset.is_zero_approx() or _follow_arrival.is_finite():
 		_clear_angle = 0.0
+		_clear_focus = Vector3.INF
 		return
 	var yaw := deg_to_rad(yaw_degrees)
 	var direction := Vector3(sin(yaw), 0, cos(yaw))
 	var requested := -pitch_degrees
-	var angle := requested
 	_sightline.collision_mask = mask
 	_sightline.from = focus + Vector3.UP * 0.24
-	if _hits_terrain(space, direction, angle):
-		# Search up the same arc, leaving clear ground and buildings alone.
-		var low := angle
-		var high := 80.0
-		for step: int in 8:
-			var mid := (low + high) * 0.5
-			if _hits_terrain(space, direction, mid):
-				low = mid
+	var viewport := camera.get_viewport().get_visible_rect().size
+	var aspect := viewport.x / maxf(1.0, viewport.y) if camera.keep_aspect == Camera3D.KEEP_HEIGHT else 1.0
+	var half_width := camera.near * tan(deg_to_rad(camera.fov * 0.5)) * aspect
+	var edge := global_basis * Vector3(direction.z, 0.0, -direction.x) * half_width
+	var angle := _safe_angle(space, direction, requested, edge)
+	var travel := focus - _clear_focus
+	if travel.length_squared() < 16.0:
+		var previous := maxf(requested, _clear_angle)
+		# Lead the moving near plane by a fraction of a second. Keep the
+		# real clearance as a hard floor even on a sudden turn or a hitch.
+		if delta > 0.0 and travel.length_squared() > 0.000001:
+			var lead := (travel * (0.30 / delta)).limit_length(3.0)
+			# Split the lead between the rider and the near plane. Using the
+			# full extrapolated height at the rider can put the ray underground
+			# as the pitch of a slope changes.
+			_sightline.from += lead * 0.5
+			var ahead := _safe_angle(space, direction, angle, edge, lead)
+			if ahead > previous:
+				var lift := minf(30.0, 5.0 * (ahead - previous) + 1.0)
+				angle = maxf(angle, minf(ahead, previous + lift * delta))
 			else:
-				high = mid
-		angle = minf(high + 0.65, 80.0)
-	if _clear_angle > 0.0 and focus.distance_squared_to(_clear_focus) < 16.0:
-		angle = maxf(angle, _clear_angle - 55.0 * delta)
+				angle = ahead
+		if previous > angle:
+			var release := minf(55.0, 6.0 * (previous - angle) + 2.0)
+			angle = move_toward(previous, angle, release * delta)
 	_clear_focus = focus
 	_clear_angle = angle if angle > requested else 0.0
 	if _clear_angle > 0.0:
@@ -286,10 +299,31 @@ func _orbit_offset(direction: Vector3, angle: float) -> Vector3:
 	return (direction * cos(elevation) + Vector3.UP * sin(elevation)) * distance
 
 
-func _hits_terrain(space: PhysicsDirectSpaceState3D, direction: Vector3, angle: float) -> bool:
+func _safe_angle(space: PhysicsDirectSpaceState3D, direction: Vector3,
+		requested: float, edge: Vector3, lead := Vector3.ZERO) -> float:
+	if not _hits_terrain(space, direction, requested, edge, lead):
+		return requested
+	var low := requested
+	var high := 80.0
+	for step: int in 8:
+		var mid := (low + high) * 0.5
+		if _hits_terrain(space, direction, mid, edge, lead):
+			low = mid
+		else:
+			high = mid
+	return minf(high + 0.32, 80.0)
+
+
+func _hits_terrain(space: PhysicsDirectSpaceState3D, direction: Vector3, angle: float,
+		edge: Vector3, lead: Vector3) -> bool:
 	var offset := global_basis * _orbit_offset(direction, angle)
 	var clearance := minf(2.10 * camera.near, offset.y * 0.6)
-	_sightline.to = global_position + offset - Vector3.UP * clearance
+	var bottom := global_position + offset + lead - Vector3.UP * clearance
+	return _blocked(space, bottom) or _blocked(space, bottom + edge) or _blocked(space, bottom - edge)
+
+
+func _blocked(space: PhysicsDirectSpaceState3D, end: Vector3) -> bool:
+	_sightline.to = end
 	var hit := space.intersect_ray(_sightline)
 	if hit.is_empty():
 		return false
@@ -319,4 +353,4 @@ func _is_terrain(hit: Dictionary) -> bool:
 	var label := String(body.name)
 	if label.begins_with("StreamView_"):
 		label = label.get_slice("__", 1)
-	return label.begins_with("Terrain_")
+	return label.begins_with("Terrain_") or label.begins_with("Walk_Terrain")

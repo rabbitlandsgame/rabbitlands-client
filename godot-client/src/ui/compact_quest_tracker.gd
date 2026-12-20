@@ -277,7 +277,13 @@ func apply_presentation(title: String, summary: Dictionary, compact: bool, detai
 	progress.visible = not _compact and not complete and float(summary.get("progress",-1)) >= 0
 	_show_progress(title,float(summary.get("progress",-1)),amount)
 	progress.tooltip_text = shipment
-	alert_label.text = str(summary.get("alert","")); alert_label.visible = not complete and not alert_label.text.is_empty()
+	var challenge := str(summary.get("challenge", ""))
+	alert_label.text = str(summary.get("alert", ""))
+	var optional := alert_label.text.is_empty() and not challenge.is_empty()
+	if optional:
+		alert_label.text = challenge
+	alert_label.add_theme_color_override("font_color", Color("b8dbb5") if optional else Color("ffb39c"))
+	alert_label.visible = not complete and not alert_label.text.is_empty() and not (optional and _compact)
 	details.visible = _details_open
 	_detail_region.visible = _details_open
 	_detail_header.visible = not complete; _detail_rule.visible = not complete

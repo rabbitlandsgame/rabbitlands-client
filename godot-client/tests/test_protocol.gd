@@ -62,6 +62,7 @@ func _init() -> void:
 		"almanac_v1": EloriaProtocol.ServerMessage.ELORIA_ALMANAC_STATE,
 		"seasons_v1": EloriaProtocol.ServerMessage.ELORIA_ALMANAC_STATE,
 		"combat_hud_v1": EloriaProtocol.ServerMessage.ELORIA_COMBAT_STATE,
+		"melee_contact_v1": EloriaProtocol.ServerMessage.SEND_SPECIAL_EFFECT,
 		"inventory_names_v1": EloriaProtocol.ServerMessage.ELORIA_INVENTORY_NAMES,
 		"inventory_window_v1": EloriaProtocol.ServerMessage.ELORIA_INVENTORY_STATE,
 		"item_detail_v1": EloriaProtocol.ServerMessage.ELORIA_ITEM_DETAIL,
@@ -250,6 +251,7 @@ func _init() -> void:
 	# chapter's shape. Signed Ashore's is its first card, live, carrying the
 	# four countersigns in place of the Lantern's flags.
 	var capability_specific_probes: Dictionary = {
+		"melee_contact_v1": "fa01000200",
 		"story_awards_v1": ('{"version":1,"event":"isle_rumours","view":"cards","offset":0,"more":false,"later":"",'
 			+ '"rows":[{"id":146,"who":"Pim","place":"Landfall Town","title":"The Fourth Knock","far":1,'
 			+ '"summary":"Three nails.","tags":["watch","music"],"xp":{"engineering":[150,450],"summoning":[150,450]}}]}'

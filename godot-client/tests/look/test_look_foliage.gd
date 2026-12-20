@@ -308,6 +308,26 @@ func _run() -> void:
 		and one_sided_paint.get_meta(LookFade.FADED_SHADER_META) == LookFoliage.SHADER_OPAQUE_BACK_FADED,
 		"a single-sided crown is painted back-face culled, and fades so")
 
+	var oak := _mesh(world, "StreamView_1__kit-russet-oak-tree-1", atlas,
+		Vector3(11, 11, 11), Vector3.ZERO)
+	var oak_batch := MultiMeshInstance3D.new()
+	oak_batch.multimesh = MultiMesh.new()
+	oak_batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	oak_batch.multimesh.mesh = oak.mesh
+	oak_batch.multimesh.instance_count = 1
+	oak_batch.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
+	world.add_child(oak_batch)
+	oak.set_meta(LookFoliage.BATCH_META, oak_batch)
+	oak.set_meta(LookFoliage.BATCH_INDEX_META, 0)
+	LookFoliage.paint(world, "twinbrook", [oak])
+	var oak_paint := oak.get_surface_override_material(0) as ShaderMaterial
+	var oak_group := oak_batch.material_override as ShaderMaterial
+	_expect(oak_paint != null and oak_group != null and oak_paint.shader == LookFoliage.SHADER_OPAQUE_BACK
+		and oak_paint.get_meta(LookFade.FADED_SHADER_META) == LookFoliage.SHADER_OPAQUE_BACK_FADED
+		and oak_group.shader == oak_paint.shader and maple_paint.shader == LookFoliage.SHADER_OPAQUE
+		and atlas.cull_mode == BaseMaterial3D.CULL_DISABLED,
+		"russet oak's paired leaf faces draw once per side in batches and fades, leaving other crowns alone")
+
 	# Occluders blend as on develop on an interior, and when a hole could not
 	# open most of them; a crown and a cottage keep the hole.
 	var roof := _mesh(world, "Roof_giant_dome", bark, Vector3(40, 8, 40), Vector3(0, 20, 0))

@@ -376,12 +376,12 @@ func _put(records: Array) -> void:
 
 func _test_lazy_bodies() -> void:
 	_put([_record(LOCAL, 500, 500), _record(101, 510, 500), _record(102, 700, 500, false)])
-	await _sync()
+	await _wait_for_nodes([LOCAL, 101, 102])
 	await _wait_for_bodies([101])
 	var nodes := _nodes()
 	var near := nodes.get(101) as ReplicatedActor3D
 	var far := nodes.get(102) as ReplicatedActor3D
-	if not _expect(near != null and far != null, "both arrivals get a node on the pass they arrive"):
+	if not _expect(near != null and far != null, "both arrivals get a node within the bounded spawn passes"):
 		return
 	_expect(not (nodes[LOCAL] as ReplicatedActor3D).is_model_deferred(), "the player's own body is built at once")
 	_expect(not near.is_model_deferred() and near.get_node_or_null("NativeModel") != null,
@@ -416,15 +416,25 @@ func _test_lazy_bodies() -> void:
 	_main.call("_sync_world", _app_state.call("take_changed_actors"))
 	var built_ids: Array[int] = []
 	for index: int in range(8):
-		if not (_nodes()[110 + index] as ReplicatedActor3D).is_model_deferred():
+		var arrived := _nodes().get(110 + index) as ReplicatedActor3D
+		if arrived != null and not arrived.is_model_deferred():
 			built_ids.append(110 + index)
 	_expect(built_ids.size() <= ACTOR_SPAWN_BUDGET(),
 		"one process frame stays within the count allowance (%d of 8)" % built_ids.size())
 	var expected: Array = [117, 116, 115, 114, 113, 112, 111, 110].slice(0, built_ids.size())
 	expected.sort()
 	_expect(built_ids == expected, "and any bodies admitted are the nearest ones: %s" % [built_ids])
-	var waiting := _nodes()[110] as ReplicatedActor3D
-	_expect(waiting.is_model_deferred() and waiting.is_drawn() and waiting.stand_in_visible(),
+	# An expensive first body can exhaust the time allowance before any
+	# stand-in is admitted. Give those arrivals a pass with the full-body
+	# count already spent, so we exercise their deferred representation.
+	if not _nodes().has(110):
+		_expect(_main.get("_spawn_backlog"), "unadmitted arrivals stay queued")
+		await process_frame
+		_main.call("_actor_work_available", false)
+		_main.set("_actor_work_bodies", ACTOR_SPAWN_BUDGET())
+		_main.call("_sync_world", _app_state.call("take_changed_actors"))
+	var waiting := _nodes().get(110) as ReplicatedActor3D
+	_expect(waiting != null and waiting.is_model_deferred() and waiting.is_drawn() and waiting.stand_in_visible(),
 		"one still waiting inside the draw distance shows its stand-in")
 	await _wait_for_bodies([110, 111, 112, 113, 114, 115, 116, 117])
 	var remaining := 0
@@ -485,7 +495,7 @@ func _test_parked_body_paused() -> void:
 		and not body.animation_player.active,
 		"a parked body is paused and no longer stepped by the gate")
 	_put([record])
-	await _sync()
+	await _wait_for_nodes([body_id])
 	_expect(_nodes().get(body_id) == body and body.animation_tier() != AnimationGate.Tier.PAUSED
 		and body.animation_player.active, "the revived body animates again")
 

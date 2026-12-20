@@ -933,6 +933,13 @@ static func painted_source_for(source: Material, kind: Kind, has_colour: bool,
 	painted.resource_name = standard.resource_name
 	painted.set_meta(LookProfile.SOURCE_META, source)
 	painted.shader = shader
+	# The exporter's fallback terrain sits 6 mm under the authored ground.
+	# On Ringholm's steep faces that projects to less than a millimetre,
+	# and the dark fallback breaks through as the view rotates. Give just
+	# this layer 3 mm more depth at 30 m. The orthographic shadow pass,
+	# authored lawns, road fields and the walk surface stay in place.
+	if kind == Kind.TERRAIN and not blended and standard.resource_name == "continental_ground":
+		painted.set_shader_parameter(&"look_depth_push", 0.0011)
 	# A blended copy draws before the soft-edged sea (`glaze_priority`); an
 	# opaque one keeps its source's priority.
 	painted.render_priority = glaze_priority(standard.render_priority) if blended \

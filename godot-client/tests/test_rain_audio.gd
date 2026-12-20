@@ -31,11 +31,15 @@ func _run() -> void:
 		"rain fades in instead of starting at full gain")
 	director._process(2.0)
 	var shower_gain: float = db_to_linear(rain.volume_db)
+	_expect(is_equal_approx(shower_gain, 0.14), "light rain keeps its proportion of the lower ceiling")
 	director.set_weather({"fall": 1, "precipitation": 0.95})
 	director._process(2.0)
 	_expect(db_to_linear(rain.volume_db) > shower_gain
 		and director.get_node("RainAmbience") == rain,
 		"heavier rain raises the continuous voice rather than stacking loops")
+	director.set_weather({"fall": 1, "precipitation": 1.0})
+	director._process(2.0)
+	_expect(is_equal_approx(db_to_linear(rain.volume_db), 0.4), "a storm is capped before the ambience bus")
 	director.set_weather({"fall": 2, "precipitation": 1.0})
 	director._process(0.1)
 	_expect(rain.playing, "a change away from rain fades the old bed")

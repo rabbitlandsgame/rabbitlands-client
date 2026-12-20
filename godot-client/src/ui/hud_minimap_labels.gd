@@ -36,7 +36,7 @@ func markers() -> Array[Dictionary]:
 	if source == null or config.is_empty() or config.map_directions == "none": return result
 	var radius := maxf(12, minf(size.x, size.y) * 0.5 - 1.5 + float(config.direction_offset))
 	for index: int in (1 if config.map_directions == "north" else 4):
-		var angle: float = -PI * 0.5 + index * PI * 0.5 - source.map_camera.rotation.y
+		var angle: float = -PI * 0.5 + index * PI * 0.5 + source.map_camera.rotation.y
 		var direction := Vector2(cos(angle), sin(angle))
 		result.append({"position":size * 0.5 + direction * radius, "direction":direction,
 			"label":["N", "E", "S", "W"][index], "arrow":index == 0 and config.north_marker == "arrow"})

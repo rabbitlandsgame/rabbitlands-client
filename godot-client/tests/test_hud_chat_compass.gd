@@ -1,13 +1,6 @@
 extends SceneTree
 ## Real keyboard/mouse routing; capture protocol frames without opening a socket.
 const SETTINGS_PATH := "res://test-artifacts/hud-chat-compass/settings.cfg"
-class CaptureNetwork extends EloriaNetworkClient:
-	var outgoing: Array[PackedByteArray] = []
-	var result: Error = OK
-	func send_frame(frame: PackedByteArray, _sensitive := false) -> Error:
-		outgoing.append(frame.duplicate())
-		return result
-
 var main: Control
 var network: Node
 var state: Node
@@ -63,7 +56,7 @@ func click(control: Control, shift := false, ctrl := false) -> void:
 func run() -> void:
 	create_timer(90).timeout.connect(func() -> void: quit(99))
 	network = root.get_node("Network")
-	network.set_script(CaptureNetwork)
+	network.set_script(load("res://tests/fixtures/minimap_drag_network_probe.gd"))
 	network.block_for_hud_preview()
 	state = root.get_node("AppState")
 	root.size = Vector2i(1440, 900)

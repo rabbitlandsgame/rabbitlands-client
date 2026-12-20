@@ -67,6 +67,16 @@ func _check_outfit(actor: ReplicatedActor3D, sex: String) -> void:
 	_expect(_piece(actor, false).mesh == held, sex + " same fit when the boots go on first")
 	_expect(state == original.get("_surfaces"), sex + " original vertex data and materials survived")
 	_check_quality(actor, sex)
+	for kit: Dictionary in [{4: 200}, {4: 200, 6: 112, 5: 197}, {4: 200, 6: 242}]:
+		actor.apply_equipment_visuals(kit)
+		for bone: StringName in [&"thigh_l", &"thigh_r"]:
+			var thigh := _bind(_piece(actor, true).skin, bone)
+			var reference := _bind(original_skin, bone)
+			var inset := reference.affine_inverse() * thigh
+			_expect(inset.basis.determinant() < .25 and inset.basis.y.is_equal_approx(Vector3.UP),
+				sex + " Amethyst lining tucks under the inseams without shortening either thigh")
+	actor.apply_equipment_visuals({4: 237})
+	_expect(_piece(actor, true).skin == original_skin, sex + " Amethyst leaves other linings alone")
 	actor.apply_equipment_visuals({})
 	Boots.clear()
 	_expect(Boots._cuts.is_empty(), sex + " session cleanup")

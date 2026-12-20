@@ -147,7 +147,7 @@ func contract_exit_action() -> Dictionary:
 	var complete := bool(board.get("encounter_complete",str(encounter.get("phase","")) == "complete"))
 	var contract := EloriaProtocol.ContractsProtocol.current(_state)
 	var report := complete and str(contract.get("status","")) == "ready" and not str(contract.get("reason","")).begins_with("Helping the party.")
-	return {"label":"Leave and report" if report else "Leave encounter" if complete else "Pause and leave","complete":complete,
+	return {"label":"Leave to report" if report else "Leave encounter" if complete else "Pause and leave","complete":complete,
 		"tooltip":TrackerSummary.report_tip(contract, true) if report \
 			else "Return to the public map. Earned progress is kept; unfinished objectives can be resumed later." if complete \
 			else "Leave this private encounter. Completed checkpoints and earned progress are kept; your party can continue."}
@@ -695,6 +695,9 @@ func apply_state(snapshot: Dictionary, local_tile: Vector2i, current_map: String
 			button.add_theme_color_override("font_disabled_color", Color("bcc2bc"))
 		button.disabled = not enabled
 		button.tooltip_text = str(target.get("detail", "Use the marked place in the world."))
+		if navigation and target.get("id") == "checkpoint" and snapshot.get("kind") == "contracts":
+			button.text = "Walk to checkpoint"
+			button.tooltip_text = "Move your character to the marker. The crew advances automatically when the way is clear."
 		button.pressed.connect(_request_target.bind(str(target.get("id", "")), int(target.get("object_id", -1))))
 		_targets.add_child(button)
 	_queue_inline_fit()

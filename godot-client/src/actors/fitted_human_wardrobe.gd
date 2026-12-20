@@ -28,12 +28,20 @@ static func fit_trousers(node: MeshInstance3D, footwear: int) -> void:
 ## Only on a fresh rebound of the leg lining. Keep its waist inside the
 ## belt, including in a bent pose. The garment and actor keep their
 ## authored binds and all instances can share the finished Skin.
-static func fit_lining(lining: Skin) -> void:
+static func fit_lining(lining: Skin, legwear: int) -> void:
 	var waist := Transform3D(Basis.from_scale(Vector3(.88, 1.0, .80)), Vector3.ZERO)
 	for index: int in lining.get_bind_count():
 		var bone := lining.get_bind_name(index)
 		if bone in [&"pelvis", &"spine_01", &"spine_02", &"spine_03"]:
 			lining.set_bind_pose(index, lining.get_bind_pose(index) * waist)
+		elif legwear == 200 and bone in [&"thigh_l", &"thigh_r"]:
+			# Amethyst's sculpted inseams sit inside the generic backing.
+			# Inset the backing around each thigh in garment space, keeping
+			# the waist, knee and both fitted boot cuts independent.
+			var axis := Vector3(.099 if bone == &"thigh_l" else -.099, 0, .003)
+			var inset := Basis.from_scale(Vector3(.40, 1.0, .45))
+			var tuck := Transform3D(inset, axis - inset * axis)
+			lining.set_bind_pose(index, lining.get_bind_pose(index) * tuck)
 
 static func clear() -> void:
 	_meshes.clear()

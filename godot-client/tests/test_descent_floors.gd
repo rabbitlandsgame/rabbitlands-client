@@ -100,6 +100,7 @@ func _check_floor(layout: Dictionary) -> void:
 		"%s has a Walk_ floor with a layer 8 walk collider" % section)
 	# The cutaway knows every rock face and stair mouth, by the bake's names.
 	var faces := 0
+	var bevels := 0
 	var mouths := 0
 	for wall: Dictionary in built.walls:
 		var node := floor_root.find_child(str(wall.node), true, false) as MeshInstance3D
@@ -112,9 +113,13 @@ func _check_floor(layout: Dictionary) -> void:
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 			var has_cap := false
 			for normal: Vector3 in normals:
-				if normal.dot(Vector3.UP) > 0.99: has_cap = true; break
+				if normal.dot(Vector3.UP) > 0.99:
+					has_cap = true
+				elif absf(normal.x) > 0.1 and absf(normal.z) > 0.1:
+					bevels += 1
 			_expect(has_cap, "%s: %s has a rock cap that follows its cutaway" % [section, wall.node])
 		_expect(node != null and wall.section == section, "%s: %s stands under the floor" % [section, wall.node])
+	_expect(bevels > 0, "%s softens square room corners inside the wall margin" % section)
 	_expect(faces == 4, "%s registers a rock face for each of the four facings" % section)
 	_expect(mouths == (layout.stairs as Array).size(), "%s registers a mouth for each stair" % section)
 	# Lamps are light markers at their flames.

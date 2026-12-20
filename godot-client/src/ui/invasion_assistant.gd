@@ -66,6 +66,9 @@ var group_save: Button
 var group_composition: ItemList
 var group_remove_quantity: SpinBox
 var group_remove_monster: Button
+var invade_here: Button
+var _monster_columns: BoxContainer
+var _spawn_hint: Label
 var monster_filter: LineEdit
 var monster_updated_only: CheckBox
 var monster_list: ItemList
@@ -153,6 +156,7 @@ var _tab_maps: Dictionary = {}
 var _setting_coordinates := false
 var _pending_pages: Dictionary = {}
 var _catalog_requested := false
+var _group_list_pending := false
 var _groups_by_name: Dictionary = {}
 var _live_group_names: Dictionary = {}
 var _group_rows: Dictionary = {}
@@ -752,11 +756,20 @@ func _review_delete_group() -> void:
 		"#invasion_assistant group delete " + _clean_field(str(selected_group.name)))
 
 
+func _quick_spawn_command() -> String:
+	var command := "#invasion_assistant monster spawn %s|%d|%s" % [
+		selected_monster.get("type", ""), int(monster_quantity.value), _monster_rank()]
+	var revision := str(groups_state.get("revision", ""))
+	if bool(groups_state.get("quick_updates", false)) and revision.length() == 32 and revision.is_valid_hex_number():
+		command += "|" + revision
+	return command
+
+
 func _review_quick_spawn() -> void:
 	if selected_monster.is_empty():
 		return
 	_review_action("Quick spawn at your character", "Spawn creatures", "Spawn %d %s (%s) at your current server location?" % [int(monster_quantity.value), selected_monster.get("name", "creatures"), _monster_rank()],
-		"#invasion_assistant monster spawn %s|%d|%s" % [selected_monster.get("type", ""), int(monster_quantity.value), _monster_rank()])
+		_quick_spawn_command())
 
 
 func _is_last_page(update: Dictionary) -> bool:
@@ -810,6 +823,14 @@ func _refresh_groups() -> void:
 		else "#invasion_assistant groups")
 
 
+func _group_before(a: Dictionary, b: Dictionary) -> bool:
+	if bool(a.get("active", false)) != bool(b.get("active", false)):
+		return bool(a.get("active", false))
+	if str(a.get("map_name", "")) != str(b.get("map_name", "")):
+		return str(a.get("map_name", "")) < str(b.get("map_name", ""))
+	return str(a.name) < str(b.name)
+
+
 func _apply_group_status(update: Dictionary) -> void:
 	if str(update.get("revision", "")) != str(groups_state.get("revision", "")) or groups_state.is_empty():
 		if not _catalog_requested:
@@ -848,12 +869,7 @@ func _apply_group_status(update: Dictionary) -> void:
 	_live_group_names = live
 	_last_groups_update = Time.get_ticks_msec()
 	if membership_changed:
-		groups_state.groups.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			if bool(a.active) != bool(b.active):
-				return bool(a.active)
-			if str(a.get("map_name", "")) != str(b.get("map_name", "")):
-				return str(a.get("map_name", "")) < str(b.get("map_name", ""))
-			return str(a.name) < str(b.name))
+		groups_state.groups.sort_custom(_group_before)
 		_rebuild_groups()
 		var selected_name := str(selected_group.get("name", ""))
 		if changed.has(selected_name) and not _group_rows.has(selected_name):
@@ -900,6 +916,19 @@ func apply_update(update: Dictionary) -> void:
 				_last_map_update = Time.get_ticks_msec()
 				_show_map_state()
 		"groups":
+			if update.has("previous_revision"):
+				# Only merge a verified append into the exact catalog the
+				# server saw when the moderator confirmed the spawn.
+				var rows: Array = update.get("groups", [])
+				if update.previous_revision != groups_state.get("revision", "") or rows.size() != 1 \
+						or _groups_by_name.has(str(rows[0].get("name", ""))):
+					if not _catalog_requested:
+						_catalog_requested = true
+						command_requested.emit("#invasion_assistant groups")
+					return
+				var catalog: Array = groups_state.groups.duplicate()
+				catalog.insert(catalog.bsearch_custom(rows[0], _group_before), rows[0])
+				update.groups = catalog
 			groups_state = update
 			_catalog_requested = false
 			_groups_by_name.clear()
@@ -1268,6 +1297,9 @@ func _build_maps_tab() -> void:
 	map_selector.custom_minimum_size.y = 36
 	map_selector.item_selected.connect(func(index: int) -> void: _select_map(str(map_selector.get_item_metadata(index))))
 	_button(selector_row, "Browse groups", func() -> void: tabs.current_tab = 1)
+	invade_here = _button(selector_row, "Invade here", _open_quick_spawn)
+	invade_here.tooltip_text = "Pick one creature and a quantity at your character's location. No group needed."
+	_primary_button(invade_here)
 	map_title = _label(column, "Select a map")
 	map_title.add_theme_font_size_override("font_size", 12)
 	map_title.modulate = Color("a0b3b7")
@@ -1367,13 +1399,45 @@ func _build_groups_tab() -> void:
 	_label(page, "Configured groups are read-only. Duplicate one to prepare your own.").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
+func _open_quick_spawn() -> void:
+	tabs.current_tab = 2
+	_set_quick_spawn(true)
+	monster_filter.grab_focus()
+	monster_filter.select_all()
+
+
+func _set_quick_spawn(quick: bool) -> void:
+	inspector.visible = not quick
+	_monster_columns.vertical = not quick
+	_spawn_hint.visible = quick
+	monster_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL if quick else Control.SIZE_FILL
+	for button: Control in [monster_group, monster_create_group, monster_add_to_group]:
+		button.visible = not quick
+	_update_monster_actions()
+
+
 func _build_monsters_tab() -> void:
+	var tab := VBoxContainer.new()
+	tab.name = "Creatures"
+	tabs.add_child(tab)
+	var top := HBoxContainer.new()
+	tab.add_child(top)
+	_button(top, "‹  Back to map", func() -> void: tabs.current_tab = 0)
+	_spawn_hint = _label(top, "Invade at my location  ·  Uses your character's position, even when viewing another map.")
+	_spawn_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_spawn_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_spawn_hint.hide()
+	_monster_columns = BoxContainer.new()
+	_monster_columns.vertical = true
+	_monster_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tab.add_child(_monster_columns)
 	var page := VBoxContainer.new()
-	page.name = "Creatures"
-	tabs.add_child(page)
-	_button(page, "‹  Back to map", func() -> void: tabs.current_tab = 0)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_monster_columns.add_child(page)
 	monster_filter = LineEdit.new()
 	monster_filter.placeholder_text = "Search creature, tier or rating…"
+	monster_filter.clear_button_enabled = true
 	monster_filter.text_changed.connect(func(_value: String) -> void: _rebuild_monsters())
 	page.add_child(monster_filter)
 	monster_updated_only = CheckBox.new()
@@ -1385,12 +1449,16 @@ func _build_monsters_tab() -> void:
 	monster_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	monster_list.item_selected.connect(_on_monster_selected)
 	page.add_child(monster_list)
+	var actions := VBoxContainer.new()
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_monster_columns.add_child(actions)
 	monster_detail = RichTextLabel.new()
+	monster_detail.text = "Select a creature to see its stats and choose a quantity."
 	monster_detail.bbcode_enabled = true
 	monster_detail.custom_minimum_size.y = 100
-	page.add_child(monster_detail)
+	actions.add_child(monster_detail)
 	var builder_row := HBoxContainer.new()
-	page.add_child(builder_row)
+	actions.add_child(builder_row)
 	monster_quantity = _spin(builder_row, "Qty", 1)
 	monster_quantity.min_value = 1
 	monster_quantity.max_value = 500
@@ -1399,16 +1467,17 @@ func _build_monsters_tab() -> void:
 	monster_miniboss.text = "Miniboss (+10–30% stats)"
 	monster_miniboss.tooltip_text = "Roll a stronger unnamed version of this creature. Boss species are excluded."
 	monster_miniboss.toggled.connect(func(_pressed: bool) -> void: _update_monster_actions())
-	page.add_child(monster_miniboss)
+	actions.add_child(monster_miniboss)
 	monster_group = _picker(builder_row)
 	monster_group.item_selected.connect(func(index: int) -> void:
 		_select_group_name(str(monster_group.get_item_metadata(index).get("name", "")))
 		_update_monster_actions())
-	monster_create_group = _button(page, "New group…", _show_create_group_for_monster)
-	monster_add_to_group = _button(page, "Add to selected group", _add_monster_to_group)
+	monster_create_group = _button(actions, "New group…", _show_create_group_for_monster)
+	monster_add_to_group = _button(actions, "Add to selected group", _add_monster_to_group)
 	monster_add_to_group.disabled = true
-	monster_spawn_here = _button(page, "Quick spawn at my character…", _review_quick_spawn)
+	monster_spawn_here = _button(actions, "Quick spawn at my character…", _review_quick_spawn)
 	monster_spawn_here.disabled = true
+	_primary_button(monster_spawn_here)
 
 
 func _build_inspector() -> void:
@@ -1714,7 +1783,7 @@ func _add_form_label(parent: Container, text: String) -> void:
 
 func _update_summary() -> void:
 	var totals: Dictionary = index_state.get("totals", {}) as Dictionary
-	summary.text = "%d players  •  %d invaders  •  %d active groups" % [
+	summary.text = "Players %d  •  Invaders %d  •  Active groups %d" % [
 		int(totals.get("players", 0)), int(totals.get("invasions", 0)),
 		int(totals.get("active_groups", 0))]
 	header_summary.text = summary.text
@@ -1943,6 +2012,11 @@ func _teleport() -> void:
 
 func _rebuild_groups() -> void:
 	if group_list == null:
+		return
+	# The direct creature picker hides both lists. Refill them once
+	# on returning to the builder, even after several quick spawns.
+	_group_list_pending = _spawn_hint != null and _spawn_hint.visible
+	if _group_list_pending:
 		return
 	_stash_draft()
 	group_list.clear()
@@ -2197,6 +2271,7 @@ func _rebuild_monsters() -> void:
 	if monster_list == null:
 		return
 	monster_list.clear()
+	var retained := -1
 	var query := monster_filter.text.strip_edges().to_lower()
 	var updated_only := (monster_updated_only != null
 		and monster_updated_only.button_pressed)
@@ -2205,7 +2280,7 @@ func _rebuild_monsters() -> void:
 		if updated_only and has_placeholder_model(monster):
 			continue
 		var searchable := "%s %s %s %s %s" % [monster.get("type", ""),
-			monster.get("name", ""), monster.get("tier", ""),
+			str(monster.get("name", "")) + " " + str(monster.get("rating", 0)), monster.get("tier", ""),
 			"configured" if bool(monster.get("configured", false)) else "available",
 			"placeholder model" if has_placeholder_model(monster) else "updated model"]
 		if not query.is_empty() and not query in searchable.to_lower():
@@ -2215,6 +2290,15 @@ func _rebuild_monsters() -> void:
 			configured, monster.get("name", "Monster"), monster.get("tier", "Unknown"),
 			monster.get("rating", 0)])
 		monster_list.set_item_metadata(item, monster)
+		if not selected_monster.is_empty() and monster.get("type") == selected_monster.get("type"):
+			retained = item
+	if retained >= 0:
+		monster_list.select(retained)
+		_on_monster_selected(retained)
+	else:
+		selected_monster = {}
+		monster_detail.text = "Select a creature to see its stats and choose a quantity." if monster_list.item_count else "No matching creatures."
+		_update_monster_actions()
 
 
 ## Whether a creature is still wearing a stand-in model rather than one that
@@ -2284,7 +2368,12 @@ func _update_monster_actions() -> void:
 			monster_add_to_group.text = "Add %d at [%d, %d]" % [int(monster_quantity.value),location.x,location.y]
 			monster_add_to_group.tooltip_text = "%s → %s on %s" % [selected_monster.get("name",""), group.get("name",""),group.get("map_name","")]
 	var spawn_label := "minibosses" if _monster_rank() == "miniboss" else "creatures"
-	monster_spawn_here.text = "Quick spawn %d %s at my character…" % [int(monster_quantity.value), spawn_label]
+	if _spawn_hint.visible:
+		var creature := str(selected_monster.get("name", "creature"))
+		monster_spawn_here.text = "Invade here with %d × %s…" % [int(monster_quantity.value), creature] if has_monster else "Choose a creature"
+		monster_spawn_here.clip_text = true
+	else:
+		monster_spawn_here.text = "Quick spawn %d %s at my character…" % [int(monster_quantity.value), spawn_label]
 
 
 func _monster_rank() -> String:
@@ -2310,8 +2399,7 @@ func _add_monster_to_group() -> void:
 func _spawn_monster_here() -> void:
 	if selected_monster.is_empty():
 		return
-	command_requested.emit("#invasion_assistant monster spawn %s|%d|%s" % [
-		selected_monster.get("type", ""), int(monster_quantity.value), _monster_rank()])
+	command_requested.emit(_quick_spawn_command())
 	status.text = "Spawning %d %s at your live server location…" % [
 		int(monster_quantity.value), selected_monster.get("name", "monster")]
 
@@ -2357,6 +2445,10 @@ func _valid_logical_tile(map_id: String, tile: Vector2i) -> bool:
 
 
 func _on_tab_changed(tab: int) -> void:
+	if tab != 2 and inspector != null and _spawn_hint.visible:
+		_set_quick_spawn(false)
+		if _group_list_pending:
+			_rebuild_groups()
 	if tab == 1 and groups_state.is_empty():
 		status.text = "Loading invasion spawn groups…"
 		command_requested.emit("#invasion_assistant groups")

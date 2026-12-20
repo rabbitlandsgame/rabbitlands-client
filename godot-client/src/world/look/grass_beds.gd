@@ -90,6 +90,7 @@ static var _tuft_meshes: Array[ArrayMesh] = []
 
 var _active: Node3D
 var _continent := false
+var _crossing := false
 # The tile being placed: its area in the grass frame, the borders near it
 # per region (LookBorders.near), and the world-to-grass-frame transform, for
 # the trims that fade across a region border (`_trim`).
@@ -296,16 +297,41 @@ func _init() -> void:
 		drawn.layers = LookProfile.GRASS_RENDER_LAYER
 		add_child(drawn)
 
-## One frame of tending: follows the frame, notices changed ground, extends
-## the bed around the focus within the frame's budget and refills the
-## MultiMeshes when the bed changed.
+## Only Main's continuous handoff certifies that both roots show the
+## same ground. Rebase the live buffers immediately, just like the actors.
+static func rebase_world(parent: Node3D, rebase: Transform3D) -> void:
+	if parent == null:
+		return
+	var beds := parent.get_node_or_null(NODE_NAME) as LookGrassBeds
+	if beds != null and beds._continent and beds._focus.is_finite():
+		beds.global_transform = rebase * beds.global_transform
+		beds._crossing = true
+		beds._frame_retry_msec = 0
+
+
+## Follow the terrain frame, survey changed ground and refresh the bed
+## around the focus within the frame's budget.
 func update(active: Node3D, manifest: WorldManifest, residents: Dictionary,
 		focus: Vector3) -> void:
 	if not is_instance_valid(active) or manifest == null or not _outdoor(manifest):
 		_forget()
 		return
 	if active != _active:
-		_forget()
+		if _crossing and manifest.data.has("continentGeography"):
+			# Terrain mesh coordinates and tile hashes are continent-local.
+			# Keep the last upload while the normal budgeted survey renews
+			# stale tiles. Drop all references to the previous terrain.
+			_frame_node = null
+			_meshes.clear()
+			_surfaces.clear()
+			_roots.clear()
+			_patches.clear()
+			_waters.clear()
+			_biomes.clear()
+			_signature_msec = 0
+			_signature = ""
+		else:
+			_forget()
 		_active = active
 		_continent = manifest.data.has("continentGeography")
 		_region = LookGround.region_of(manifest)
@@ -316,7 +342,14 @@ func update(active: Node3D, manifest: WorldManifest, residents: Dictionary,
 		_frame_retry_msec = now + SIGNATURE_MSEC
 		_frame_node = _find_frame(active)
 		if _frame_node == null:
-			visible = false
+			visible = _crossing
+			return
+	if _crossing:
+		_crossing = false
+		var incoming := _frame_node.global_transform
+		if not incoming.basis.is_equal_approx(global_basis) or incoming.origin.distance_to(global_position) > 0.1:
+			# An unrelated terrain frame must never inherit another map's tufts.
+			_forget()
 			return
 	visible = true
 	var frame := _frame_node.global_transform
@@ -374,6 +407,7 @@ func census() -> Dictionary:
 	return _census.duplicate()
 
 func _forget() -> void:
+	_crossing = false
 	_active = null
 	_frame_node = null
 	_frame_retry_msec = 0
@@ -719,7 +753,10 @@ func _place_tile(key: Vector2i) -> void:
 			_count(GROUND_NAMES[kind])
 			if kind == Ground.NONE or kind == Ground.PATH:
 				continue
-			var local_hit := inverse * (hit.position as Vector3)
+			# The ray is vertical in this frame. Keep the seeded XZ exactly:
+			# a round trip through a distant world origin can perturb noise
+			# and placement decisions after an otherwise seamless rebase.
+			var local_hit := Vector3(spot.x, (inverse * (hit.position as Vector3)).y, spot.z)
 			var local_normal := (inverse.basis * (hit.normal as Vector3)).normalized()
 			count += _grow(data, local_hit, local_normal, kind, ground.y, int(ground.z),
 				cell, cell_hash, step, _border_blend(_classified_region, area, borders, local_hit),

@@ -66,6 +66,17 @@ func run() -> void:
 		var creature := make_actor(stage, model, 5, true)
 		placement_checks(creature)
 		creature.free()
+	var scorpion := make_actor(stage, "amethyst_scorpion", 6, true)
+	var body := scorpion.get_node("NativeModel") as Node3D
+	scorpion.set_server_scale(8.121009365)
+	var ordinary := body.scale
+	var height := scorpion.head_height()
+	expect(scorpion._small_creature_scale == 1.0 and height > 1.9 and height < 2.2,
+		"the ordinary Amethyst body uses the two-tile size without a small-creature boost")
+	scorpion.set_server_scale(16.24201873)
+	expect(body.scale.is_equal_approx(ordinary * 2.0) and is_equal_approx(scorpion.head_height(), height * 2.0),
+		"the boss retains its giant body and lifts the overheads with it")
+	scorpion.free()
 	await target_checks(main, player, wolf, other)
 	animation_checks(player, wolf)
 	main.set("actor_nodes", {})
@@ -90,8 +101,12 @@ func placement_checks(actor: ReplicatedActor3D) -> void:
 		expect(Vector2(offset.x, offset.z).is_equal_approx(Vector2(sin(yaw), cos(yaw)) * expected),
 			"visual setback follows creature facing")
 		expect(actor.position == origin, "turning the offset visual preserves the server position")
+	var reference_scale := visual.scale.z
 	actor.set_server_scale(2.0)
-	expect(is_equal_approx(visual.position.z, expected * 2.0), "invasion scale also scales the setback")
+	# A promoted animal which outgrows its legibility boost loses that
+	# multiplier. The setback must scale exactly with the visible mesh.
+	var enlargement := visual.scale.z / reference_scale
+	expect(is_equal_approx(visual.position.z, expected * enlargement), "invasion scale also scales the setback")
 	expect(is_equal_approx(collider.shape.radius, capsule_radius), "visual setback does not change picking or collision")
 	actor.set_server_scale(1.0)
 	actor.rotation.y = 0.0

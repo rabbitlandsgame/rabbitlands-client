@@ -232,6 +232,22 @@ func _run() -> void:
 		"damage_max": 6, "armor_min": 1, "armor_max": 2,
 		"configured": false}]})
 	_expect(assistant.monster_list.item_count == 3, "monster catalog populates")
+	assistant.invade_here.pressed.emit()
+	_expect(assistant.tabs.current_tab == 2 and not assistant.inspector.visible
+		and not assistant.monster_group.visible, "Invade here skips all group selectors")
+	assistant.monster_filter.text = "wyrm"
+	assistant._rebuild_monsters()
+	assistant._on_monster_selected(0)
+	assistant.monster_quantity.value = 12
+	_expect(assistant.monster_spawn_here.text.contains("12 × Ash Wyrm") and not assistant.monster_spawn_here.disabled,
+		"ad-hoc action names the selected creature and quantity")
+	assistant.monster_filter.text = "crawler"
+	assistant._rebuild_monsters()
+	_expect(assistant.monster_spawn_here.disabled, "filter cannot leave an invisible species armed")
+	assistant.monster_filter.clear()
+	assistant._rebuild_monsters()
+	assistant.tabs.current_tab = 0
+	_expect(assistant.inspector.visible and assistant.monster_group.visible, "returning restores the group editor")
 
 	# Only the creatures whose model has been through review - the ones the
 	# server does not mark with a leading asterisk.
@@ -388,6 +404,27 @@ func _check_refresh_protocol(assistant, commands: Array[String]) -> void:
 	assistant.apply_update(last)
 	_expect(assistant.groups_state.revision == "r2" and assistant.group_list.item_count == 1, "complete catalog publishes atomically")
 	_expect(not full.groups[0].has("queued") or full.groups[0].queued != 3, "incoming catalog is not mutated by live updates")
+	var revision := "abcde23456789abcde23456789abcde2"
+	assistant.apply_update({"kind": "groups", "revision": revision, "status_supported": true,
+		"quick_updates": true, "groups": [group]})
+	assistant._open_quick_spawn()
+	_expect(assistant._quick_spawn_command().ends_with("|" + revision),
+		"quick confirmation includes the catalog revision only on compatible servers")
+	var extra := group.duplicate(true)
+	extra.name = "Quick test 1"
+	extra.active = true
+	var addition := {"kind": "groups", "revision": "new", "previous_revision": revision,
+		"quick_updates": true, "status_supported": true, "groups": [extra]}
+	assistant.apply_update(addition)
+	_expect(assistant.groups_state.groups.size() == 2 and assistant.groups_state.revision == "new"
+		and assistant._groups_by_name.has(extra.name), "a quick addition preserves all existing definitions")
+	_expect(assistant.group_list.item_count == 1 and assistant._group_list_pending, "hidden catalog waits for the builder")
+	assistant.tabs.current_tab = 0
+	_expect(assistant.group_list.item_count == 2 and not assistant._group_list_pending, "builder sees the new group on return")
+	commands.clear()
+	assistant.apply_update(addition)
+	_expect(commands == ["#invasion_assistant groups"] and assistant.groups_state.groups.size() == 2,
+		"a mismatched base requests a new catalog without duplicating the wave")
 	assistant.apply_update({"kind": "groups", "groups": [group]})
 	commands.clear()
 	assistant._refresh_groups()

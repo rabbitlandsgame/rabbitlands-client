@@ -25,9 +25,14 @@ func _has_point(point: Vector2) -> bool:
 		return point.distance_to(size * 0.5) <= minf(size.x, size.y) * 0.46
 	return Rect2(Vector2.ZERO, size).has_point(point)
 
+# The orbit is measured from the target out to the camera. Positive Godot
+# yaw looks toward -X (west), while bearings increase clockwise from north.
+static func bearing_for_yaw(yaw: float) -> float:
+	return fposmod(-yaw, 360.0)
+
 func _process(_delta: float) -> void:
 	if source == null: return
-	var heading: float = fposmod(source.camera_rig.yaw_degrees, 360)
+	var heading: float = bearing_for_yaw(source.camera_rig.yaw_degrees)
 	var area: String = source._current_map_display_name
 	if not is_equal_approx(_last_heading, heading) or area != _last_area:
 		_last_heading = heading

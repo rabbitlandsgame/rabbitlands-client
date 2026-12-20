@@ -44,6 +44,23 @@ func run() -> void:
 	book.slot_picker.select(3)
 	book._assign_button.pressed.emit()
 	check(main.spell_loadout.slots[3].id == 1, "live book assigns to the chosen slot")
+	# A real two-line blocker with the power 7 quote that used to crop Quartz Lens.
+	book._on_spell_pressed(64)
+	book.requested_power = 7
+	book._refresh_details()
+	book._quote_state({"kind": "preview", "id": 64, "requested": 7, "power": 7, "limit": 7,
+		"mana": 126, "ready": false, "casts_remaining": 0, "reagent_casts": 0,
+		"unlock_level": 28, "recommended_level": 56, "potency": {"mean": 188.0},
+		"reason": "Missing reagents: 10 Fire Essence, 2 Quartz Lens",
+		"reagents": [{"name": "Fire Essence", "quantity": 10, "have": 0},
+			{"name": "Quartz Lens", "quantity": 2, "have": 0}]})
+	await settle()
+	check(book.reagents_rows.get_child_count() == 2 and book.cast_button.disabled, "power 7 has two costs")
+	for ingredient: Control in book.reagents_rows.get_children():
+		check(book._reagent_scroll.get_global_rect().encloses(ingredient.get_global_rect())
+			and ingredient.get_global_rect().end.y <= book.status_label.global_position.y,
+			"every Elemental Weapon reagent fits above the warning")
+	book._on_spell_pressed(1)
 	var tab = book.techniques_panel
 	state.techniques = {"kind": "techniques", "action_points": 28, "max_action_points": 30, "round": 2.0,
 		"received_msec": Time.get_ticks_msec(), "techniques": [
@@ -82,7 +99,7 @@ func run() -> void:
 				check(tab.requirements_rows.get_child(2).get_meta("requirement").met == false, "server equipment check is shown independently")
 			if dimensions == Vector2i(1280, 720):
 				var rows: Control = book.reagents_rows if page == "magic" else tab.requirements_rows
-				var info_scroll: Control = book._info_scroll if page == "magic" else tab._info_scroll
+				var info_scroll: Control = book._reagent_scroll if page == "magic" else tab._info_scroll
 				check(info_scroll.get_global_rect().encloses(rows.get_child(rows.get_child_count() - 1).get_global_rect()), "all selected %s requirements visible at default size" % page)
 			await capture("%dx%d-%s.png" % [dimensions.x, dimensions.y, page])
 	root.size = Vector2i(1280, 720)
@@ -94,7 +111,7 @@ func run() -> void:
 		var rect: Rect2 = book.panel.get_global_rect()
 		check(rect.end.x <= book.get_viewport_rect().size.x - 96 and rect.end.y <= main.get_node("GameView/Quickbar").global_position.y, "150%% UI %s leaves rail and HUD clear" % page)
 		var rows: Control = book.reagents_rows if page == "magic" else tab.requirements_rows
-		var info_scroll: Control = book._info_scroll if page == "magic" else tab._info_scroll
+		var info_scroll: Control = book._reagent_scroll if page == "magic" else tab._info_scroll
 		check(info_scroll.get_global_rect().encloses(rows.get_child(rows.get_child_count() - 1).get_global_rect()), "selected %s requirements visible at 150%% UI" % page)
 		await capture("1280x720-ui-150-%s.png" % page)
 		var pane = book.preview_pane if page == "magic" else tab.preview_pane

@@ -9,14 +9,15 @@ const RIGHT_PALM := Vector3(-.032, .081, 0.0)
 
 # Keys give the right grip relative to the shoulder midpoint in meters,
 # then shaft yaw, pitch and right and left elbow swivels in degrees.
-# The sword cuts across the body. A heavier pommel needs a wider arc.
+# Load above the shoulder and follow across the far hip. Keep the
+# contact poses and reach unchanged so the visual hit stays on the mark.
 const SWORD_READY := [Vector3(.030, -.255, .430), Vector4(-12, 55, 40, 43)]
-const SWORD_RAISE := [Vector3(-.092, -.046, .407), Vector4(-66, 59, 37, 74)]
-const SWORD_HIGH := [Vector3(-.169, .113, .385), Vector4(-100, 55, 25, 90)]
-const SWORD_FALL := [Vector3(-.088, -.109, .398), Vector4(-55, 42, 29, 108)]
+const SWORD_RAISE := [Vector3(-.111, -.025, .397), Vector4(-76, 60, 37, 74)]
+const SWORD_HIGH := [Vector3(-.186, .164, .364), Vector4(-122, 53, 25, 90)]
+const SWORD_FALL := [Vector3(-.107, -.087, .401), Vector4(-65, 43, 29, 108)]
 const SWORD_CONTACT := [Vector3(.010, -.303, .394), Vector4(-3, 18, 65, 87)]
-const SWORD_PASS := [Vector3(.110, -.332, .375), Vector4(24, 18, 108, 69)]
-const SWORD_LOW := [Vector3(.147, -.309, .368), Vector4(34, 21, 123, 66)]
+const SWORD_PASS := [Vector3(.125, -.333, .377), Vector4(34, 15, 108, 69)]
+const SWORD_LOW := [Vector3(.190, -.321, .353), Vector4(56, 13, 123, 66)]
 const SWORD := {
 	"gap": .113,
 	"ready": SWORD_READY,
@@ -28,12 +29,12 @@ const SWORD := {
 }
 
 const MAUL_READY := [Vector3(.05, -.21, .50), Vector4(-22, 56, 50, 49)]
-const MAUL_RAISE := [Vector3(-.046, -.051, .452), Vector4(-61, 56, 39, 70)]
-const MAUL_HIGH := [Vector3(-.092, .126, .403), Vector4(-101, 53, 26, 80)]
-const MAUL_FALL := [Vector3(-.03, -.123, .448), Vector4(-47, 39, 30, 103)]
+const MAUL_RAISE := [Vector3(-.064, -.014, .435), Vector4(-69, 57, 39, 70)]
+const MAUL_HIGH := [Vector3(-.130, .182, .379), Vector4(-118, 53, 26, 80)]
+const MAUL_FALL := [Vector3(-.048, -.102, .445), Vector4(-57, 40, 30, 103)]
 const MAUL_CONTACT := [Vector3(.079, -.192, .495), Vector4(-6, 24, 57, 105)]
-const MAUL_PASS := [Vector3(.139, -.227, .469), Vector4(18, 25, 89, 79)]
-const MAUL_LOW := [Vector3(.155, -.235, .449), Vector4(30, 28, 104, 71)]
+const MAUL_PASS := [Vector3(.155, -.237, .456), Vector4(26, 21, 89, 79)]
+const MAUL_LOW := [Vector3(.194, -.264, .421), Vector4(49, 17, 104, 71)]
 const MAUL := {
 	"gap": .131,
 	"ready": MAUL_READY,
@@ -46,10 +47,10 @@ const MAUL := {
 
 # Keep the butt of the shaft outside the hip through both thrusts.
 const LONG_READY := [Vector3(.144, -.219, .492), Vector4(-28, 35, 64, 61)]
-const LONG_HIGH := [Vector3(.070, -.064, .38), Vector4(-61, 29, 48, 103)]
+const LONG_HIGH := [Vector3(.052, -.018, .344), Vector4(-73, 34, 48, 103)]
 const LONG_CONTACT := [Vector3(.185, -.251, .529), Vector4(-12, 13, 67, 111)]
-const LONG_DRIVE := [Vector3(.202, -.285, .500), Vector4(-7, 6, 72, 128)]
-const LONG_LOW := [Vector3(.228, -.281, .393), Vector4(-12, -3, 76, 145)]
+const LONG_DRIVE := [Vector3(.214, -.284, .5), Vector4(-4, 5, 72, 128)]
+const LONG_LOW := [Vector3(.249, -.311, .372), Vector4(-9, -8, 76, 145)]
 const LONG := {
 	"gap": .283,
 	"ready": LONG_READY,
@@ -61,10 +62,10 @@ const LONG := {
 }
 
 const SHORT_READY := [Vector3(.132, -.205, .452), Vector4(-30, 45, 67, 63)]
-const SHORT_HIGH := [Vector3(.087, -.15, .357), Vector4(-50, 26, 40, 116)]
+const SHORT_HIGH := [Vector3(.066, -.095, .319), Vector4(-67, 34, 40, 116)]
 const SHORT_CONTACT := [Vector3(.184, -.246, .456), Vector4(-12, 19, 71, 112)]
-const SHORT_DRIVE := [Vector3(.218, -.261, .432), Vector4(-6, 14, 86, 128)]
-const SHORT_LOW := [Vector3(.232, -.292, .397), Vector4(-10, 8, 90, 141)]
+const SHORT_DRIVE := [Vector3(.220, -.27, .445), Vector4(-3, 11, 86, 128)]
+const SHORT_LOW := [Vector3(.244, -.307, .376), Vector4(-6, 2, 90, 141)]
 const SHORT := {
 	"gap": .131,
 	"ready": SHORT_READY,
@@ -244,12 +245,14 @@ func _sample(action: StringName, phase: float) -> void:
 		# Keep the blade moving through both contacts and turn it around
 		# only once. Match the markers from HumanAttackLibrary.
 		if phase < .45:
-			_arc(phase, reversed, .16, .292, .45)
+			_arc(phase, reversed, .183, .292, .45)
 		else:
-			_arc(phase, not reversed, .45, .62, .755)
+			_arc(phase, not reversed, .45, .62, .735)
 		return
-	_arc(phase * HumanAttackLibrary.DURATION, reversed, .215 if reversed else .205,
-		HumanAttackLibrary.CONTACT, .495, HumanAttackLibrary.DURATION)
+	# Spend longer winding up, then drive through in a shorter interval.
+	# The animation and simulation still share the original contact time.
+	_arc(phase * HumanAttackLibrary.DURATION, reversed, .236,
+		HumanAttackLibrary.CONTACT, .468, HumanAttackLibrary.DURATION)
 
 
 func _arc(time: float, reversed: bool, start: float, hit: float, finish: float, duration := 1.0) -> void:
@@ -310,11 +313,16 @@ static func _place(rig: Skeleton3D, arm: Vector3i, shoulder: Vector3, palm: Vect
 	var radius_sq := lower * lower + palm.length_squared()
 	var span_sq := radius_sq + 2.0 * palm.y * lower
 	var elbow := shoulder
-	for i: int in 6:
+	# Steep follow-through angles can need more iterations. Stop early
+	# when the projected wrist has settled, including at the ready pose.
+	for i: int in 10:
+		var previous := span_sq
 		var along := clampf((distance * distance + upper * upper - span_sq) / (2.0 * distance), -upper, upper)
 		elbow = shoulder + axis * along + pole * sqrt(maxf(0.0, upper * upper - along * along))
 		var projected := (grip - elbow).dot(shaft)
 		span_sq = radius_sq + 2.0 * palm.y * sqrt(maxf(0.0, lower * lower - projected * projected))
+		if absf(span_sq - previous) < .0000001:
+			break
 	var across := (grip - elbow).slide(shaft)
 	var offset := asin(clampf(palm.x / maxf(.001, across.length()), -1.0, 1.0))
 	var fingers := across.normalized().rotated(shaft, offset)

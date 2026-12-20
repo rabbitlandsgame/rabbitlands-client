@@ -240,6 +240,9 @@ static func sailing(region: String, oid: int, tile: Vector2i) -> Dictionary:
 	return record
 
 
+const WATCH_HOUSE_DOOR := 59208
+const CONTRACTS_LABEL := "Daily contracts"
+
 static func shop(region: String, oid: int, door: Vector3) -> Dictionary:
 	if region == "landfall" and LANDFALL_SHOPS.has(oid):
 		var facade: Array = LANDFALL_SHOPS[oid]

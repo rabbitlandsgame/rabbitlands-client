@@ -54,7 +54,7 @@ func run() -> void:
 			guide.compact = compact; guide._details_open = false
 			hud.apply_state(state,Vector2i(500,500),"landfall"); guide.apply_campaign(state); guide._process(0); await settle()
 			var leave: Button = guide.card.encounter_leave_button
-			expect(leave.is_visible_in_tree() and leave.text == "Leave and report" and root.get_visible_rect().encloses(leave.get_global_rect()),"completed slim card and ribbon keep an accessible exit at "+str(dimensions))
+			expect(leave.is_visible_in_tree() and leave.text == "Leave to report" and root.get_visible_rect().encloses(leave.get_global_rect()),"completed slim card and ribbon keep an accessible exit at "+str(dimensions))
 			var count := requests.size(); await click(leave)
 			expect(requests.size() == count+1 and requests[-1] == "leave","the completion button requests native Leave while far from the entry object")
 			expect(transport.contract_request(requests[-1]) == OK and transport.sent[-1] == "#contract leave","the exact HUD exit action uses the existing distance-independent wire command")
@@ -132,7 +132,7 @@ func run() -> void:
 			if bool(native_board.get("can_leave_encounter",false)):
 				var native_current: Dictionary = native_board.get("current",{})
 				var report := str(native_current.get("status","")) == "ready" and not str(native_current.get("reason","")).begins_with("Helping the party.")
-				var label := "Pause and leave" if not bool(native_board.encounter_complete) else "Leave and report" if report else "Leave encounter"
+				var label := "Pause and leave" if not bool(native_board.encounter_complete) else "Leave to report" if report else "Leave encounter"
 				expect(board.encounter_leave_button.text == label,"actual native helper and incomplete rows receive an accurate exit label")
 		guide.queue_free(); owner.queue_free(); await settle()
 	board.queue_free(); transport.free(); await settle()

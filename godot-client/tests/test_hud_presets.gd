@@ -542,8 +542,14 @@ func _revised_defaults_and_minimap(workspace: Control) -> void:
 		"north-only arrowhead can sit outside the map radius")
 	main.map_camera.rotation.y = PI / 2
 	markers = labels.markers()
-	_expect(markers[0].position.x < 0 and absf(markers[0].position.y - labels.size.y / 2) < 1,
-		"the north arrow follows the live map's rotation")
+	_expect(markers[0].position.x > labels.size.x and absf(markers[0].position.y - labels.size.y / 2) < 1,
+		"facing west puts north on the right")
+	var compass_script := preload("res://src/ui/hud_compass.gd")
+	for angle: int in [0, 45, 90, 180, 270, -90, 450]:
+		var forward := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(float(angle)))
+		var dial: float = deg_to_rad(compass_script.bearing_for_yaw(float(angle)))
+		_expect(Vector2(sin(dial), -cos(dial)).is_equal_approx(Vector2(forward.x, forward.z)),
+			"round compass and ribbon track the camera's actual forward vector at %d" % angle)
 	workspace.change_part("minimap", "map_directions", "all")
 	workspace.change_part("minimap", "north_marker", "letter")
 	workspace.change_part("minimap", "direction_offset", 30)

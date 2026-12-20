@@ -333,7 +333,38 @@ func _run() -> void:
 			== preload("res://src/world/look/grass_beds.gdshader"),
 		"three MultiMeshes, shadowless, on the gameplay layer, with colours and custom data")
 
-	beds.update(world, interior, {}, Vector3.ZERO)
+	# A neighbour becoming active replaces the root, unlike moving the
+	# same world above. There must be no bare frame or fade restart.
+	var old_radius := beds._fade_radius
+	var before := beds.tuft_counts()
+	var other := _world()
+	var shift := Transform3D(Basis.IDENTITY, Vector3(-150.0, 0.0, 40.0))
+	other.transform = shift * world.transform
+	parent.remove_child(world)
+	parent.add_child(other)
+	await physics_frame
+	await physics_frame
+	LookGrassBeds.rebase_world(parent, shift)
+	beds.update(other, manifest, {}, shift * (focus + Vector3(30.0, 2.0, -12.0)))
+	_expect(beds.visible and beds._fade_radius >= old_radius - 0.01
+		and beds.tuft_counts() == before and before != PackedInt32Array([0, 0, 0]),
+		"the first frame after a seamless root switch retains visible grass and the old fade")
+	beds.settle()
+	# A new physics world offset changes the last bits of the ray hits.
+	var heights := {}
+	for point: Vector3 in first:
+		heights[Vector2(point.x, point.z)] = point.y
+	var missed := 0
+	var after := beds.tuft_positions()
+	for point: Vector3 in after:
+		var key := Vector2(point.x, point.z)
+		if not heights.has(key) or absf(float(heights[key]) - point.y) > 0.001:
+			missed += 1
+	_expect(after.size() == first.size() and missed == 0,
+		"survey after crossing retains the same positions within 1 mm (%d/%d, %d moved)" % [
+			after.size(), first.size(), missed])
+	world.free()
+	beds.update(other, interior, {}, Vector3.ZERO)
 	_expect(not beds.visible and beds.tuft_positions().is_empty(), "an interior grows no grass")
 	_finish(previous)
 

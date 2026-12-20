@@ -288,6 +288,10 @@ func run() -> void:
 	summary = Summary.guide(guide)
 	expect(summary.objective == guide.hint and summary.counter == "Olive · 2 / 5" and is_equal_approx(float(summary.progress),0.4),
 		"standard tutorials use actual item counts rather than chapter position")
+	guide.challenge = "Optional: Make all 3 torches before lighting the beacon."
+	summary = Summary.guide(guide)
+	expect(summary.challenge == guide.challenge and guide.challenge in summary.full_objective \
+		and summary.objective == guide.hint, "an optional lesson leaves the required objective intact")
 	guide.required = 1
 	expect(Summary.guide(guide).counter.is_empty() and Summary.guide(guide).progress == -1.0,
 		"a single interaction does not acquire a misleading overall quest percentage")

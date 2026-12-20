@@ -27,8 +27,10 @@ const VOICE_COUNT := 8
 const STEP_INTERVAL_MSEC := 280
 const FOOTSTEP_GAIN := 0.32
 const FOOTSTEP_VARIANTS := 3
-const RAIN_GAIN := 0.85
-const RAIN_FADE_RATE := 0.6
+## Continuous rain sits below a gathering cue at the default bus levels.
+## Scale the ramp with the ceiling so a storm still takes ~1.4 s to fade.
+const RAIN_GAIN := 0.4
+const RAIN_FADE_RATE := RAIN_GAIN * 0.7
 
 var enabled := true:
 	set(value):

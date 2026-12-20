@@ -206,7 +206,7 @@ func _draw_waypoints(font: Font) -> void:
 		if waypoint.get("type") == &"entrance":
 			# A building's door is its shop's dot, named on hover only; a cave
 			# keeps its permanent name.
-			if EntranceOverlayScript.is_building(waypoint):
+			if EntranceOverlayScript.is_building(waypoint) and not waypoint.get("contracts", false):
 				EntranceOverlayScript.draw_dot(self, point,
 					waypoint.get("colour", EntranceOverlayScript.DOT_COLOUR) as Color,
 					LiveOverlayScript.BASE_RADIUS)

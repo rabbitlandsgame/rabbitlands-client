@@ -8,6 +8,13 @@ extends "res://src/ui/picture_marker_overlay.gd"
 ## doors stand a few metres apart, so they are named on hover (label_at) only.
 ## A cave keeps its permanent name.
 
+const Heraldry := preload("res://src/world/look/region_heraldry.gd")
+
+static func mark_contracts(mark: Dictionary) -> void:
+	if is_building(mark) and int(mark.get("objectId", -1)) == Heraldry.WATCH_HOUSE_DOOR:
+		mark["contracts"] = true
+		mark["label"] = Heraldry.CONTRACTS_LABEL + " · " + str(mark.get("label", "Watch house"))
+
 const DOT_COLOUR := Color("e8d09b")
 const TEXT_COLOUR := Color("f2e4b7")
 const TEXT_OUTLINE := Color(0.04, 0.04, 0.05, 0.95)
@@ -45,7 +52,7 @@ func _draw() -> void:
 			var point: Variant = mark_point(mark)
 			if not point is Vector2:
 				continue
-			if buildings or not labels_visible:
+			if (buildings and not mark.get("contracts", false)) or not labels_visible:
 				draw_dot(self, point as Vector2, mark.get("colour", DOT_COLOUR) as Color)
 			else:
 				draw_marker(self, point as Vector2, str(mark.get("label", "Entrance")), LABEL_SIZE, 4.0)

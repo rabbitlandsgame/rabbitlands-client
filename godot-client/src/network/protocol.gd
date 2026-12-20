@@ -362,6 +362,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"almanac_v1",
 	"seasons_v1",
 	"combat_hud_v1",
+	"melee_contact_v1",
 	"inventory_names_v1",
 	"inventory_window_v1",
 	"item_detail_v1",
@@ -2797,6 +2798,8 @@ static func decode_inventory_state(payload: PackedByteArray) -> Dictionary:
 
 ## Command 227. The combat HUD: both health bars and the most recent outcome.
 ## Event 0 is a state refresh; the rest name what just happened.
+## Cosmetic, targeted SEND_SPECIAL_EFFECT for observers of an unarmed swing.
+const MELEE_CONTACT_EFFECT := 250
 const COMBAT_EVENT_STATE := 0
 const COMBAT_EVENT_HIT := 1
 const COMBAT_EVENT_MISS := 2

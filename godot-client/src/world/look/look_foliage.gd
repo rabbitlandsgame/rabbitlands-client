@@ -309,6 +309,10 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 			continue
 		var seed := _crown_seed(mesh_instance, root, batch)
 		var untamed := _untamed(node_name, words)
+		# The russet oak is closed. Its few flat leaves already have a
+		# reverse triangle with different UVs. Rendering both sides of
+		# both triangles makes their colours fight as the camera turns.
+		var paired := node_name.begins_with("kit-russet-oak-tree-1")
 		# A batch's members take its tint, as they take its seeds: lifted out
 		# of the batch to fade, a member must draw the same crown.
 		var tint := Color.WHITE if tinting.is_empty() else crown_tint_from(tinting,
@@ -321,6 +325,8 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 			var tinted := tint if kind in [Kind.CROWN, Kind.KIT_TREE] else Color.WHITE
 			var key := "%d:%d:%.4f" % [source.get_instance_id(),
 				mesh_instance.mesh.get_instance_id(), seed]
+			if paired:
+				key += ":paired"
 			if frost:
 				key += ":frost"
 			if leaves:
@@ -341,7 +347,7 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 							LookProfile.CROWN_NEAR_FADE_METRES.x)
 					made[key] = wood
 			elif not made.has(key):
-				made[key] = painted_for(source, kind, mesh_instance.mesh, untamed, seed, tinted, frost, leaves)
+				made[key] = painted_for(source, kind, mesh_instance.mesh, untamed, seed, tinted, frost, leaves, paired)
 			var painted: Material = made[key]
 			if painted == null:
 				continue
@@ -351,7 +357,7 @@ static func paint(root: Node, region := "", targets: Array = []) -> int:
 				var batch_key := "batch:%d" % batch.get_instance_id()
 				# A batched trunk shares its members' copy: it has no seed.
 				made[batch_key] = painted if kind == Kind.NONE else painted_for(source, kind,
-					mesh_instance.mesh, untamed, _batch_seed(batch, root), tinted, frost, leaves)
+					mesh_instance.mesh, untamed, _batch_seed(batch, root), tinted, frost, leaves, paired)
 				batch.material_override = made[batch_key]
 				batches += 1
 	var materials := 0
@@ -419,7 +425,7 @@ static func kind_of(node_name: String, material: Material, words := {}) -> Kind:
 ## linear colour from the crown up; white leaves the paint as it was.
 static func painted_for(source: Material, kind: Kind, mesh: Mesh,
 		untamed := false, seed := 0.0, tint := Color.WHITE, frost := false,
-		leaves := false) -> ShaderMaterial:
+		leaves := false, paired := false) -> ShaderMaterial:
 	var standard := source as BaseMaterial3D
 	if standard == null or kind == Kind.NONE or mesh == null:
 		return null
@@ -429,7 +435,7 @@ static func painted_for(source: Material, kind: Kind, mesh: Mesh,
 	if standard.cull_mode == BaseMaterial3D.CULL_FRONT \
 			or standard.vertex_color_use_as_albedo or not LookFade.reproduces(standard):
 		return null
-	var one_sided := standard.cull_mode == BaseMaterial3D.CULL_BACK
+	var one_sided := standard.cull_mode == BaseMaterial3D.CULL_BACK or (paired and not cutout)
 	var box := mesh.get_aabb()
 	var width := maxf(box.size.x, box.size.z)
 	if width > LookProfile.CROWN_MERGED_METRES \

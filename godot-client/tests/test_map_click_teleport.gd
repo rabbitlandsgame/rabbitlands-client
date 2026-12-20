@@ -79,10 +79,41 @@ func _run() -> void:
 	_check_unmapped_interior()
 	_check_rotated_minimap()
 	_check_zoomed_tab_map()
+	_check_region_preview()
 	main.queue_free()
 	await process_frame
 	print("Map click teleport: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _check_region_preview() -> void:
+	var preview: TextureRect = main.region_preview
+	main.map_registry = main.exterior_stream.registry
+	main.cartography_regions[1].tabMap = {"worldMin":[0, 0], "worldMax":[80, 80]}
+	main._preview_region_index = 1
+	main._preview_adapter = CoordinateAdapter.new(main.map_registry.grey_moors.coordinateTransform)
+	preview.texture = ImageTexture.create_from_image(Image.create(80, 80, false, Image.FORMAT_RGB8))
+	preview.show()
+	preview.size = Vector2(400, 200)
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = preview.size * 0.5
+	network.outgoing.clear()
+	main._on_region_preview_gui_input(click)
+	_expect(network.outgoing.is_empty(), "browsing a different map never issues a movement command")
+	click.shift_pressed = true
+	click.ctrl_pressed = true
+	main._on_region_preview_gui_input(click)
+	_expect_frame(EloriaProtocol.chat("#tp 120 -60 grey_moors"), "preview uses its own signed tile transform and map")
+	click.pressed = false
+	main._on_region_preview_gui_input(click)
+	click.pressed = true
+	click.position = Vector2(-1, 1)
+	main._on_region_preview_gui_input(click)
+	click.position = Vector2(285, 100)
+	main._on_region_preview_gui_input(click)
+	_expect(network.outgoing.is_empty(), "release, letterbox and land outside the preview region are ignored")
 
 func _check_map(control: TextureRect, viewport: SubViewport, camera: Camera3D) -> void:
 	var label := "Tab map" if control == main.map_image else "minimap"

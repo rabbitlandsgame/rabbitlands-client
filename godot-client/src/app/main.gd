@@ -1172,6 +1172,7 @@ var effect_budget = LiveEffectBudgetScript.new()
 ## so a pass only touches the actors whose answer changed.
 var _selection_ring_actor := -1
 var _overhead_target_actor := -1
+var _pending_melee_contacts: Dictionary = {}
 var _shelves_health_actor := -1
 var _grower_health_actors: Array = []
 var _rescue_health_actor := -1
@@ -2479,7 +2480,8 @@ func _process(delta: float) -> void:
 		var trail_actor: Variant = actor_nodes.get(AppState.local_actor_id)
 		if is_instance_valid(trail_actor) and gameplay_world != null and world_loader.manifest != null \
 				and not character_intro.blocks_input() and not campaign_scene.blocks_input() \
-				and LookProfile.grade_group(world_loader.manifest.asset_id()) == "landfall_isles":
+				and (world_loader.manifest.data.has("continentGeography") \
+				or LookProfile.grade_group(world_loader.manifest.asset_id()) == "landfall_isles"):
 			camera_rig.clear_terrain(gameplay_world.direct_space_state,
 				WorldLoader.NAVIGATION_SURFACE_LAYER | ExteriorRegionStream.PREVIEW_SURFACE_LAYER, delta)
 		_update_attached_map_markers()
@@ -2528,6 +2530,8 @@ func _process(delta: float) -> void:
 		_update_animation_gate(delta)
 		_charge_actor_work(Time.get_ticks_usec() - actor_gate_started)
 		_update_model_builds()
+		if not _pending_melee_contacts.is_empty():
+			_resolve_melee_contacts()
 		# Rain is everywhere, so only the box the player is standing in is
 		# drawn. Left at the world origin it fell a hundred metres away from
 		# whoever was watching it.
@@ -5478,6 +5482,7 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 		if is_instance_valid(raw_node):
 			(raw_node as Node).queue_free()
 	actor_nodes.clear()
+	_pending_melee_contacts.clear()
 	# A session's end lets go of the player's body kept for a map change too.
 	_local_avatar_hold.release("session")
 	_local_avatar_prep.clear()
@@ -6336,10 +6341,24 @@ func _overhead_health_for(actor_id: int, dto: Dictionary,
 		return true
 	return _minimap_actor_type(dto) != &"npc"
 
+func _sync_melee_opponent() -> void:
+	var local := actor_nodes.get(AppState.local_actor_id) as ReplicatedActor3D
+	if not is_instance_valid(local):
+		return
+	var target := -1
+	if bool(AppState.combat_state.get("active", false)):
+		target = int(AppState.combat_state.get("target_id", -1))
+	local.set_melee_opponent(actor_nodes.get(target) as ReplicatedActor3D)
+	if target >= 0 and AppState.combat_state.get("event") == EloriaProtocol.COMBAT_EVENT_HIT \
+			and AppState.combat_state.get("target_health") == 0:
+		local.remember_low_contact(AppState.actors.get(AppState.local_actor_id, {}))
+
+
 ## Hands every actor its answer to those questions. A pass over the actors one
 ## frame changed uses `_sync_overhead_health_for` instead.
 func _sync_overhead_health() -> void:
 	var target_id: int = _combat_target_actor_id()
+	_sync_melee_opponent()
 	_overhead_target_actor = target_id
 	for id: Variant in actor_nodes:
 		var node_value: Variant = actor_nodes[id]
@@ -6859,8 +6878,9 @@ func _map_click_point(camera: Camera3D, viewport_position: Vector2) -> Variant:
 ## The map whose own ground a point of the current map's frame stands on, by
 ## the territory outlines both maps draw as dashed lines; empty where no
 ## territory holds the point.
-func _map_owning_point(point: Vector3) -> String:
-	var region_index: int = _region_index_for_map(AppState.current_map)
+func _map_owning_point(point: Vector3, region_index := -1) -> String:
+	if region_index < 0:
+		region_index = _region_index_for_map(AppState.current_map)
 	if region_index < 0 or not cartography is Dictionary:
 		return ""
 	var continent: Dictionary = (cartography as Dictionary).get("continent", {}) as Dictionary
@@ -7746,6 +7766,8 @@ func _map_change_adopts_prewarm(prewarm_map: String) -> bool:
 ## player's own body is kept for the ADD that follows when it can be
 ## (`_hold_local_avatar`) and freed with the rest otherwise.
 func _clear_actor_nodes_for_map_change() -> void:
+	if not _continuous_map_handoff:
+		_pending_melee_contacts.clear()
 	for actor_id: Variant in actor_nodes.keys():
 		if _continuous_map_handoff or int(actor_id) == _retained_traveller:
 			continue
@@ -7837,6 +7859,7 @@ func _expire_held_local_avatar(now: int) -> void:
 func _rebase_streamed_world(rebase: Transform3D) -> void:
 	if is_instance_valid(remote_presentation): remote_presentation.next_map_frame()
 	camera_rig.rebase_world(rebase)
+	LookGrassBeds.rebase_world(world_root, rebase)
 	# The destination may use rotated coordinates. Transform the sun with the
 	# terrain and camera so crossing the seam keeps the same physical direction.
 	world_sun.global_basis = rebase.basis * world_sun.global_basis
@@ -8978,6 +9001,7 @@ func _crowd_priority_actor(id: int) -> bool:
 ## which takes the bar off the old target and puts it on the new one.
 func _sync_overhead_health_for(ids: Array) -> void:
 	var target_id: int = _combat_target_actor_id()
+	_sync_melee_opponent()
 	if target_id != _overhead_target_actor:
 		var previous: int = _overhead_target_actor
 		_overhead_target_actor = target_id
@@ -9116,7 +9140,9 @@ func _spawn_actor(id: Variant, build := true,
 		_arrival_unreported = true
 		_sync_harvest_sparkle()
 		_note_local_body_built(int(id))
-	elif crowd.lazy:
+	else:
+		_prime_nameplate(int(id), node)
+	if int(id) != AppState.local_actor_id and crowd.lazy:
 		# Drawn or not from the start, rather than from the next gate pass: a
 		# deferred actor far off would otherwise show its stand-in and its name
 		# for up to a tenth of a second.
@@ -9157,6 +9183,7 @@ func _revive_actor(id: Variant, node: ReplicatedActor3D, dto: Dictionary,
 	_apply_actor_mount(id, true)
 	_place_actor_on_surface(node, true, actor_adapter.fallback_height())
 	node.set_selected(int(id) == AppState.selected_actor_id)
+	_prime_nameplate(int(id), node)
 	node.set_drawn(_crowd_reference_point().distance_to(node.global_position)
 		<= ACTOR_DRAW_DISTANCE_METRES)
 	campaign_scene.prepare_actor_visibility(AppState.campaign, node, int(id), AppState.current_map)
@@ -10332,6 +10359,7 @@ func _place_actor_on_surface(actor: ReplicatedActor3D, force := false, fallback_
 	if hit_position_value is Vector3:
 		var hit_position: Vector3 = hit_position_value as Vector3
 		actor.set_surface_height(hit_position.y + 0.02, hit.get("normal", Vector3.UP))
+		actor.set_terrain_pending(false)
 		_actor_surface_samples[actor.actor_id] = sample
 		_grounded_actors[actor.actor_id] = true
 		# render_diagnostics() walks the actor's whole subtree and builds a
@@ -10364,12 +10392,15 @@ func _place_actor_on_surface(actor: ReplicatedActor3D, force := false, fallback_
 			if beside_position is Vector3:
 				actor.set_surface_height((beside_position as Vector3).y + 0.02,
 					beside.get("normal", Vector3.UP))
+				actor.set_terrain_pending(false)
 				_grounded_actors[actor.actor_id] = true
 				return
 		if _grounded_actors.has(actor.actor_id):
 			return
 		var fallback: float = adapter.walking_height if is_nan(fallback_height) else fallback_height
 		actor.set_surface_height(fallback + 0.02)
+		actor.set_terrain_pending(actor.actor_id != AppState.local_actor_id
+			and is_instance_valid(world_loader) and world_loader.world_root is ContinentChunkStream)
 		if actor.actor_id == AppState.local_actor_id:
 			push_warning("local_actor_placement navigation_miss map=%s actor_id=%d target=%s fallback_y=%.3f" % [
 				AppState.current_map, actor.actor_id, actor_position, fallback + 0.02])
@@ -10665,8 +10696,11 @@ func _sync_ground_bags() -> void:
 		if ground_bag_nodes.has(bag_id):
 			var existing: GroundBag3D = ground_bag_nodes.get(bag_id) as GroundBag3D
 			if is_instance_valid(existing):
-				existing.global_position = adapter.tile_center(
-					int(dto.get("x", 0)), int(dto.get("y", 0)))
+				var tile := Vector2i(int(dto.get("x", 0)), int(dto.get("y", 0)))
+				if existing.server_tile != tile:
+					existing.grounded = false
+				existing.server_tile = tile
+				existing.global_position = adapter.tile_center(tile.x, tile.y)
 				_place_ground_bag_on_surface(existing)
 			continue
 		var bag: GroundBag3D = GroundBag3D.new()
@@ -10689,6 +10723,7 @@ func _place_ground_bag_on_surface(bag: GroundBag3D) -> void:
 		bag.set_surface_height((position_value as Vector3).y)
 	else:
 		bag.set_surface_height(adapter.walking_height)
+		bag.grounded = false
 
 func _sync_ground_bag() -> void:
 	if _ground_bag_get_all_requested_msec >= 0 \
@@ -11535,8 +11570,11 @@ func _gate_classify(raw_id: Variant) -> void:
 		tier = AnimationGate.Tier.PAUSED
 	# Whoever the player is fighting keeps their name and bar at any range: a
 	# shot lined up from across a field still needs both.
-	actor.set_overhead_fade(1.0 if int(raw_id) == _gate_fighting
-		else nameplate_fade(distance, _name_distance_metres))
+	if int(raw_id) == _gate_fighting:
+		actor.set_overhead_fade(1.0)
+	else:
+		actor.ease_overhead_fade(nameplate_fade(distance, _name_distance_metres),
+			ANIMATION_GATE_REFRESH_MSEC * 0.001)
 	# Who is exempt from the crowd's limits: asked when the crowd presentation
 	# ranks bodies or the Low actor tier's per-body rules are on.
 	var priority: bool = _crowd_priority_actor(int(raw_id)) if crowd.lazy or _gate_low_rules else false
@@ -11931,11 +11969,19 @@ static func _overhead_text_width(text: String, font_size: int) -> float:
 			text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	return float(_overhead_text_widths[key])
 
+## Deferred builds and parked actors can enter between distance sweeps.
+## Start them at the correct opacity so far names never flash at full alpha.
+func _prime_nameplate(id: int, actor: ReplicatedActor3D) -> void:
+	var local := actor_nodes.get(AppState.local_actor_id) as Node3D
+	var focus := is_instance_valid(local) and local.is_inside_tree()
+	actor.set_overhead_fade(1.0 if not focus or id == AppState.local_actor_id or id == _gate_fighting
+		else nameplate_fade(local.global_position.distance_to(actor.global_position), _name_distance_metres))
+
 ## How much of an actor's overhead block shows at this distance from the
 ## player: all of it up to `NAME_FADE_METRES` short of the name distance,
-## nothing from the name distance on, and a straight fade between.
+## nothing from the name distance on. Ease the ends to soften small steps.
 static func nameplate_fade(distance: float, name_distance: float) -> float:
-	return clampf((name_distance - distance) / NAME_FADE_METRES, 0.0, 1.0)
+	return smoothstep(0.0, NAME_FADE_METRES, name_distance - distance)
 
 ## Interiors are closed boxes, so the isometric rig would render their ceiling
 ## and near wall. The manifest names the nodes to cut away; maps without a
@@ -12653,6 +12699,7 @@ static func _picture_door_marks(rows: Array) -> Array:
 	var marks: Array = []
 	for value: Variant in rows:
 		var mark: Dictionary = (value as Dictionary).duplicate()
+		EntranceOverlayScript.mark_contracts(mark)
 		mark["colour"] = ServiceOverlayScript.door_colour(mark)
 		marks.append(mark)
 	return marks
@@ -12684,6 +12731,28 @@ func _preview_tile_at(local_position: Vector2) -> Variant:
 	return _preview_adapter.godot_to_server(world)
 
 func _on_region_preview_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var click := event as InputEventMouseButton
+		if not (click.pressed and click.button_index == MOUSE_BUTTON_LEFT and click.ctrl_pressed and click.shift_pressed):
+			return
+		region_preview.accept_event()
+		var target: Variant = _preview_tile_at(click.position)
+		if not target is Vector2i or not region_preview.is_visible_in_tree():
+			return
+		# A preview has its own origin and tile scale, often on a different
+		# island. Neither the live camera nor the player's map owns this click.
+		var tile := target as Vector2i
+		var region: Dictionary = cartography_regions[_preview_region_index]
+		var map_id := MapRegistry.normalize_server_map_id(str(region.get("serverMap", "")))
+		var entry := MapRegistry.resolve(map_registry, map_id)
+		var centre := _preview_adapter.tile_center(tile.x, tile.y)
+		if entry.is_empty() or not ExteriorRegionStream.tile_inside(entry.get("coordinateTransform", {}), tile) \
+				or (not _region_polygon_components(_preview_region_index).is_empty() \
+				and _map_owning_point(centre, _preview_region_index) != map_id):
+			AppState.append_local_message("Choose ground inside the selected region.", 3)
+			return
+		_request_map_teleport(map_id, tile)
+		return
 	if not event is InputEventMouseMotion:
 		return
 	map_cursor_coordinates.hide()
@@ -13669,6 +13738,11 @@ func _current_entrance_marks() -> Array[Dictionary]:
 		if EntranceOverlayScript.is_building(record):
 			mark["kind"] = "building"
 			mark["radius"] = MinimapMarkerOverlayScript.DOOR_RADIUS
+			mark["objectId"] = int(record.get("objectId", -1))
+			EntranceOverlayScript.mark_contracts(mark)
+			if mark.get("contracts", false):
+				mark["colour"] = Color("ffda76")
+				mark["radius"] = 7.0
 		marks.append(mark)
 	return marks
 
@@ -13791,7 +13865,7 @@ func _layout_minimap_cardinals() -> void:
 		minimap_frame.size.y) * 0.5 - 9.0)
 	var heading: float = map_camera.rotation.y
 	for index: int in range(labels.size()):
-		var angle: float = -PI * 0.5 + float(index) * PI * 0.5 - heading
+		var angle: float = -PI * 0.5 + float(index) * PI * 0.5 + heading
 		labels[index].position = center + Vector2(cos(angle), sin(angle)) * radius \
 			- labels[index].size * 0.5
 
@@ -16141,19 +16215,52 @@ func _on_ground_missile_fired(shot: Dictionary) -> void:
 	missile.configure(from_value as Vector3, landing, release_origin, true, bolt_length)
 	_track_effect(missile, &"missile")
 
+## A newly spawned enemy can attack before its model is admitted. Keep
+## just the target for the remaining windup. Never repeat a swing, or
+## carry the cue to another actor command.
+func _try_melee_contact(id: int, target: int, dto: Dictionary) -> bool:
+	var source: Variant = actor_nodes.get(id)
+	var victim: Variant = actor_nodes.get(target)
+	if not is_instance_valid(source) or not is_instance_valid(victim) \
+			or source.is_model_deferred() or victim.is_model_deferred() or victim._terrain_pending:
+		return false
+	source.remember_low_contact(dto, victim)
+	return true
+
+
+func _resolve_melee_contacts() -> void:
+	var now := Time.get_ticks_msec()
+	for id: int in _pending_melee_contacts.keys():
+		var cue: Dictionary = _pending_melee_contacts[id]
+		var dto: Dictionary = AppState.actors.get(id, {})
+		if now >= cue.expires or dto.get("command_sequence") != cue.sequence \
+				or not AppState.actors.has(cue.target) or _try_melee_contact(id, cue.target, dto):
+			_pending_melee_contacts.erase(id)
+
+
 ## Draws what the server said just happened, where it happened.
 ##
 ## Nothing is inferred about the effect: an actor the client has never been
 ## told about has no position, so nothing is drawn for it rather than a guess
 ## at the middle of the map.
 func _on_special_effect_requested(effect: Dictionary) -> void:
-	var source := actor_nodes.get(int(effect.get("actor_id", -1))) as ReplicatedActor3D
+	var attacker := int(effect.get("actor_id", -1))
+	if effect.get("effect") == EloriaProtocol.MELEE_CONTACT_EFFECT:
+		# The command plays the swing. This supplies its target only.
+		var target := int(effect.get("target_id", -1))
+		var dto: Dictionary = AppState.actors.get(attacker, {})
+		if attacker != AppState.local_actor_id and dto.get("command") == 46 and dto.has("command_sequence") \
+				and AppState.actors.has(target) and not _try_melee_contact(attacker, target, dto):
+			_pending_melee_contacts[attacker] = {"target": target,
+				"sequence": dto.command_sequence, "expires": Time.get_ticks_msec() + 350}
+		return
+	var source := actor_nodes.get(attacker) as ReplicatedActor3D
 	var action := SpellPresentation.action_for_effect(int(effect.get("effect", -1)))
 	if is_instance_valid(source) and not action.is_empty():
 		source.set_combat_effects_enabled(_effects_enabled)
 		source.set_spell_variant(int(effect.get("effect", -1)))
 		source.play_action(action, effect.has("release_delay"))
-	var origin_value: Variant = _actor_effect_position(int(effect.get("actor_id", -1)))
+	var origin_value: Variant = _actor_effect_position(attacker)
 	if not origin_value is Vector3:
 		return
 	var target_value: Variant = _actor_effect_position(int(effect.get("target_id", -1)))
@@ -20991,6 +21098,14 @@ func _flush_surface_refresh(epoch: int) -> void:
 		var changed: Dictionary = SurfaceRefreshQueue.current_chunks(batch, world_loader.world_root)
 		var wanted: Dictionary = {}
 		step_started = Time.get_ticks_usec()
+		# A map's bag list can precede the collision under a death drop.
+		# Recover even when nobody moves or sends a second bag packet.
+		for bag_value: Variant in ground_bag_nodes.values():
+			if is_instance_valid(bag_value):
+				var bag := bag_value as GroundBag3D
+				if bag != null and SurfaceRefreshQueue.should_refresh(batch,
+						bag.global_position, false, not bag.grounded):
+					_place_ground_bag_on_surface(bag)
 		# Each object is visited once: collect current-map bindings during the
 		# same pass that filters navigation rays for the changed surfaces.
 		for object_value: Variant in map_object_nodes.values():

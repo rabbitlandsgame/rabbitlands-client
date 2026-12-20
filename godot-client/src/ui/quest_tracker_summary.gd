@@ -243,6 +243,10 @@ static func guide(payload: Dictionary) -> Dictionary:
 	var full := str(payload.get("hint",""))
 	var result := _empty(full)
 	result.objective = full if not full.is_empty() else str(payload.get("title","Follow your current objective"))
+	var challenge := str(payload.get("challenge", ""))
+	if not challenge.is_empty():
+		result.challenge = challenge
+		result.full_objective = full + "\n" + challenge
 	var item := str(payload.get("item",""))
 	_counter(result,item if not item.is_empty() else "Progress",int(payload.get("count",0)),int(payload.get("required",0)))
 	return result

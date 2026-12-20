@@ -91,6 +91,11 @@ func _run() -> void:
 		"the continent picture is not decoded before the map window opens")
 
 	app_state.set("current_map", "four_gates")
+	# A live map installs its own baked picture without rendering a second
+	# world viewport. Supply that picture in this scene-only fixture too.
+	var four_gates_index: int = _index_of(regions, "four_gates")
+	var current_picture := main.call("_tab_map_detail_texture", regions[four_gates_index]) as Texture2D
+	main.set("_map_picture", {"texture": current_picture})
 	main.call("_toggle_full_map")
 	await process_frame
 	_expect(full_map.visible and map_image.visible and not continent_view.visible,
@@ -106,7 +111,7 @@ func _run() -> void:
 	main.call("_on_continent_button_pressed")
 	_expect(continent_view.visible and not map_image.visible and not region_preview.visible,
 		"the small map opens the continent")
-	_expect(continent_button.texture_normal is ViewportTexture,
+	_expect(current_picture != null and continent_button.texture_normal == current_picture,
 		"on the continent the small map shows the live current map")
 	_expect(full_map_viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 		"the continent view idles the world render")
@@ -190,7 +195,6 @@ func _run() -> void:
 	var sunmane_crop: Vector2 = _tab_map_size(regions[sunmane_index] as Dictionary)
 	_expect(sunmane_texture != null and sunmane_texture.get_size() == sunmane_crop,
 		"Sunmane's preview is the live map's framing, its whole " + str(sunmane_crop) + " minimap")
-	var four_gates_index: int = _index_of(regions, "four_gates")
 	main.call("_preview_region", four_gates_index)
 	_expect(map_image.visible and not region_preview.visible,
 		"asking for the map you are standing on returns to the live map")

@@ -2,7 +2,8 @@ extends SceneTree
 ## Entrances remain discoverable before server objects arrive, in every map view.
 ## A cave keeps its tan dot and permanent name; a building's door is a round dot
 ## in its shop's colour (tan without one), named on hover only, a size down on
-## the minimap and left off the continent overview.
+## the minimap and left off the continent overview. Daily contracts adds
+## a gold marker and a permanent service label at the watch house.
 
 ## Every door into an interior, from the interiors' sources (publish_cartography.py INTERIOR_SOURCES): the caves
 ## (a section has several doors, `entrances`, or the old single `entrance`: underground_source.py) and Landfall's
@@ -26,6 +27,9 @@ func expect(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(message)
+
+func displayed_name(door: Array) -> String:
+	return ("Daily contracts · " if int(door[3]) == 59208 else "") + str(door[0])
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)
@@ -96,12 +100,16 @@ func run() -> void:
 		var entrances := marks.filter(func(mark: Dictionary) -> bool: return mark.get("type") == &"entrance")
 		expect(entrances.size() == count, "Every entrance is on the minimap before server objects arrive")
 		for mark: Dictionary in entrances:
-			var door_index := wanted_doors.find_custom(func(door: Array) -> bool: return str(door[0]) == str(mark.label))
+			var door_index := wanted_doors.find_custom(func(door: Array) -> bool: return displayed_name(door) == str(mark.label))
 			if door_index < 0:
 				expect(false, "%s minimap entrance %s is a known door" % [mid, str(mark.label)])
 				continue
 			var found: Array = wanted_doors[door_index]
-			if found[4] == "building":
+			if int(found[3]) == 59208:
+				expect(EntranceOverlay.is_building(mark) and mark.get("contracts", false)
+					and float(mark.get("radius", 0.0)) > MinimapOverlay.DOOR_RADIUS
+					and mark.colour == Color("ffda76"), "the contract desk stands out on the minimap")
+			elif found[4] == "building":
 				expect(EntranceOverlay.is_building(mark) and float(mark.get("radius", 0.0)) == MinimapOverlay.DOOR_RADIUS
 					and MinimapOverlay.DOOR_RADIUS < MinimapOverlay.BASE_RADIUS,
 					"%s: the minimap draws the building door %s a size down, unlabelled" % [mid, str(found[0])])
@@ -118,7 +126,7 @@ func run() -> void:
 		expect(marks.filter(func(mark: Dictionary) -> bool: return str(mark.get("glyph", "")) == "P").is_empty(), "Entrances use their dot instead of P")
 		var waypoints: Array[Dictionary] = main._collect_map_waypoints()
 		var entrance_waypoints := waypoints.filter(func(mark: Dictionary) -> bool: return mark.get("type") == &"entrance")
-		var names := wanted_doors.map(func(door: Array) -> String: return str(door[0]))
+		var names := wanted_doors.map(displayed_name)
 		expect(entrance_waypoints.size() == count and entrance_waypoints.all(
 			func(mark: Dictionary) -> bool: return names.has(str(mark.label))),
 			"Live Tab map names every entrance (a cave permanently, a building door on hover)")
@@ -133,7 +141,7 @@ func run() -> void:
 		expect(overlay._marks.size() == count, "Region preview has every entrance of " + mid)
 		for mark: Dictionary in overlay._marks:
 			var door_index := wanted_doors.find_custom(func(door: Array) -> bool: return int(door[3]) == int(mark.objectId))
-			expect(door_index >= 0 and mark.label == wanted_doors[door_index][0], "Region preview has the entrance name")
+			expect(door_index >= 0 and mark.label == displayed_name(wanted_doors[door_index]), "Region preview has the entrance name")
 			var point: Variant = overlay.mark_point(mark)
 			expect(point is Vector2, "Preview entrance lies on the image")
 			if not point is Vector2 or door_index < 0:
@@ -148,7 +156,7 @@ func run() -> void:
 				expect(near, "Preview door dot of %s stands at its doorway" % str(found[0]))
 				expect(mark.colour == ServiceOverlay.door_colour({"category": found[5]}),
 					"Preview door dot of %s is its shop's colour" % str(found[0]))
-				expect(overlay.label_at(point) == str(found[0]), "Preview names the door %s on hover" % str(found[0]))
+				expect(overlay.label_at(point) == displayed_name(found), "Preview names the door %s on hover" % str(found[0]))
 			else:
 				expect(tile == Vector2i(int(found[1]), int(found[2])), "Preview dot projects to the real doorway tile")
 		await capture(mid+"-entrance-map.png")

@@ -5,6 +5,9 @@ var failures := 0
 
 class ObservedActor extends ReplicatedActor3D:
 	var marker_updates := 0
+	var opponent: ReplicatedActor3D
+	func set_melee_opponent(target: ReplicatedActor3D) -> void:
+		opponent = target
 	func _sync_combat_target_marker() -> void:
 		marker_updates += 1
 		super._sync_combat_target_marker()
@@ -22,6 +25,10 @@ func run() -> void:
 	var previous_actors: Dictionary = app_state.actors.duplicate(true)
 	# Load Main only after the networking autoload has entered the tree.
 	var arrivals: Control = load("res://tests/fixtures/slow_arrival_main.gd").new()
+	# This fixture deliberately never enters the tree. Supply the campaign
+	# view used by priority classification, normally created by @onready.
+	arrivals.campaign_scene = preload("res://src/world/campaign_scene.gd").new()
+	arrivals.add_child(arrivals.campaign_scene)
 	var ids: Array = [30001, 30002, 30003]
 	for id: int in ids:
 		app_state.actors[id] = {"x": 0, "y": 0}
@@ -67,6 +74,27 @@ func run() -> void:
 		"actors excluded by the body cap never enter resource readiness or warmup")
 	capped.free()
 	arrivals.actor_nodes.clear()
+	# The active fight, not a hover or an old combat packet, owns low kicks.
+	var saved_id: int = app_state.local_actor_id
+	var saved_combat: Dictionary = app_state.combat_state
+	app_state.local_actor_id = 30001
+	var fighter := ObservedActor.new()
+	var small := ObservedActor.new()
+	arrivals.actor_nodes[30001] = fighter
+	app_state.combat_state = {"active": true, "target_id": 30002}
+	arrivals._sync_melee_opponent()
+	expect(fighter.opponent == null, "fight can precede a deferred target's body")
+	arrivals.actor_nodes[30002] = small
+	arrivals._sync_melee_opponent()
+	expect(fighter.opponent == small and small.opponent == null, "only the local attacker follows opponent height")
+	app_state.combat_state = {"active": false, "target_id": 30002}
+	arrivals._sync_melee_opponent()
+	expect(fighter.opponent == null, "ending combat releases low aim even with the old ID")
+	app_state.local_actor_id = saved_id
+	app_state.combat_state = saved_combat
+	arrivals.actor_nodes.clear()
+	fighter.free()
+	small.free()
 	arrivals.free()
 	app_state.actors = previous_actors
 	var actor := ObservedActor.new()

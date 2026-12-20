@@ -85,6 +85,24 @@ func _run() -> void:
 		rig.clear_terrain(space, 24, step)
 		_expect(camera.transform.is_equal_approx(chosen), "Keep a cinematic handoff")
 		rig.reset_follow_offset()
+	# A bank just outside the centre ray can still cut one side of the
+	# view. Approach laterally at mounted speed, then stop beside it.
+	slope.name = "Walk_Terrain_ridge_WalkSurfaceCollision"
+	slope.position = Vector3(6.35, 3, 10)
+	rig.set_focus(Vector3(-1.1, 0, 0))
+	await physics_frame
+	await physics_frame
+	rig.clear_terrain(space, 24, step)
+	var resting := camera.position.y
+	rig.set_focus(Vector3(-1.0, 0, 0))
+	rig.clear_terrain(space, 24, step)
+	var raised_degrees := rad_to_deg(asin(camera.position.y / rig.distance))
+	var base_degrees := rad_to_deg(asin(resting / rig.distance))
+	_expect(raised_degrees > base_degrees and raised_degrees <= base_degrees + 0.501,
+		"mounted approach starts early and limits the predicted lift to half a degree at 60 fps")
+	rig.set_focus(Vector3.ZERO)
+	rig.clear_terrain(space, 24, step)
+	_expect(camera.position.y > 9.0, "the near-plane edge clears a bank missed by the centre ray")
 	slope.free()
 	rig.free()
 	print("Terrain orbit failures ", failures)

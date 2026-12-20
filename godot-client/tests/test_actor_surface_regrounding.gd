@@ -145,6 +145,8 @@ func run() -> void:
 	main.actor_nodes[9002] = login_actor
 	main._place_actor_on_surface(login_actor)
 	expect(absf(login_actor.server_target.y - 121.62) < 0.01, "login at the boundary waits on the documented fallback")
+	login_actor.set_drawn(true)
+	expect(not login_actor.is_drawn(), "a range sweep cannot reveal an arrival at the fallback height")
 	# Chunk IDs and extents follow the current authored partition. Locate the
 	# actual neighbour cell beneath this exact world-space grounding ray.
 	var local_ray := neighbour.to_local(actor.server_target)
@@ -192,6 +194,8 @@ func run() -> void:
 	await settle()
 	expect(actor.server_target.y > 168.8 and actor.server_target.y < 169.0, "a stationary traveller grounds on the real Warrenmead boundary cell")
 	expect(is_equal_approx(login_actor.server_target.y, actor.server_target.y), "login on the same tile also recovers when that terrain arrives")
+	expect(login_actor.is_drawn() and is_equal_approx(login_actor.global_position.y, login_actor.server_target.y),
+		"the first measured ground reveals the body with no floating frame")
 	# Its own navigation surface can arrive after a preview has grounded it.
 	var active := floor_at(Vector3(actor.server_target.x, 169.0, actor.server_target.z), WorldLoader.NAVIGATION_SURFACE_LAYER)
 	chunks.add_child(active)

@@ -483,6 +483,27 @@ class _Floor:
 			previous_gap = gap
 		return found
 
+	## Two faces meeting at an outside floor corner share one inset vertex.
+	## Use only the spare half-metre margin in the rock. Leave mouths, drops,
+	## concave corners, the walk collider and exploration cells unchanged.
+	func corner_inset(point: Vector2) -> Vector2:
+		var corner := Vector2i((point / SUB_METRES).round())
+		var toward := Vector2.ZERO
+		for dy: int in [-1, 0]:
+			for dx: int in [-1, 0]:
+				var x := corner.x + dx
+				var y := corner.y + dy
+				if x < 0 or x >= sw or y < 0 or y >= sh:
+					return Vector2.ZERO
+				var index := y * sw + x
+				if well[index] or chasm[index]:
+					return Vector2.ZERO
+				if space[index]:
+					if toward != Vector2.ZERO or kind[index] != ROCK:
+						return Vector2.ZERO
+					toward = Vector2(2 * dx + 1, 2 * dy + 1)
+		return toward * (0.7 * MARGIN)
+
 	func faces(found: Array[Dictionary], material: Material) -> void:
 		var tools: Dictionary = {}
 		for run: Dictionary in found:
@@ -498,10 +519,16 @@ class _Floor:
 			var normal_tiles := -into                 # the face looks back into the floor
 			var normal := (at(normal_tiles.x, normal_tiles.y, 0.0) - at(0.0, 0.0, 0.0)).normalized()
 			var length := a.distance_to(b)
+			var start := Vector2.ZERO if run.chasm else corner_inset(a)
+			var finish := Vector2.ZERO if run.chasm else corner_inset(b)
 			var steps := maxi(1, int(ceil(length / 1.0)))
 			for s: int in range(steps):
 				var p := a.lerp(b, float(s) / steps)
 				var q := a.lerp(b, float(s + 1) / steps)
+				var inset_p := start if s == 0 else Vector2.ZERO
+				var inset_q := finish if s == steps - 1 else Vector2.ZERO
+				p += inset_p
+				q += inset_q
 				var foot_p := at(p.x, p.y, 0.0)
 				var foot_q := at(q.x, q.y, 0.0)
 				var top_p: float
@@ -523,10 +550,13 @@ class _Floor:
 				var corners := [at(p.x, p.y, low), at(q.x, q.y, low), at(q.x, q.y, top_q), at(p.x, p.y, top_p)]
 				var uvs := [Vector2(along_p, low * WALL_UV), Vector2(along_q, low * WALL_UV),
 					Vector2(along_q, top_q * WALL_UV), Vector2(along_p, top_p * WALL_UV)]
-				quad(tools[name] as SurfaceTool, corners, normal, uvs)
+				var face_normal := (foot_q - foot_p).cross(Vector3.UP).normalized()
+				if face_normal.dot(normal) < 0.0:
+					face_normal = -face_normal
+				quad(tools[name] as SurfaceTool, corners, face_normal, uvs)
 				if not run.chasm:
-					var back_p := p + into * ROCK_CAP_DEPTH
-					var back_q := q + into * ROCK_CAP_DEPTH
+					var back_p := p + (into if inset_p.is_zero_approx() else -inset_p.normalized()) * ROCK_CAP_DEPTH
+					var back_q := q + (into if inset_q.is_zero_approx() else -inset_q.normalized()) * ROCK_CAP_DEPTH
 					var cap := [at(p.x, p.y, top_p), at(q.x, q.y, top_q),
 						at(back_q.x, back_q.y, top_at(at(back_q.x, back_q.y, 0.0))),
 						at(back_p.x, back_p.y, top_at(at(back_p.x, back_p.y, 0.0)))]

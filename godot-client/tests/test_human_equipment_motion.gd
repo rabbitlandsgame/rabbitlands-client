@@ -33,6 +33,7 @@ func run() -> void:
 		actor.set_process(false)
 		actor.animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		actor.rotation.y = 1.35
+		_check_low_strikes(actor, models.stoat)
 		_check_guard(actor)
 		_check_interrupted_cut(actor)
 		_check_paired_blades(actor)
@@ -215,6 +216,95 @@ func _check_travel(actor: ReplicatedActor3D) -> void:
 					if action == &"idle":
 						expect(wrist.origin.z > -0.11, label + "hilt rests beside the hip")
 
+func _check_low_strikes(actor: ReplicatedActor3D, model: Dictionary) -> void:
+	var target := ReplicatedActor3D.new()
+	root.add_child(target)
+	var mapping: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(model.animationMap))
+	var errors := target.configure({"actor_id": 902, "kind": 5, "name": "Stoat",
+		"x": 0, "y": 1, "rotation": 0, "health": 15, "max_health": 15},
+		CoordinateAdapter.new({"walkingHeight": 0.0}), model, mapping)
+	expect(errors.is_empty(), "live stoat loads")
+	target.set_physics_process(false)
+	actor.set_melee_opponent(target)
+	var player := actor.animation_player
+	var rig := actor.get_skeleton()
+	var boot := rig.find_bone("foot_l")
+	var plant := rig.find_bone("foot_r")
+	var ball := rig.find_bone("ball_l")
+	var hip := rig.find_bone("thigh_l")
+	var knee := rig.find_bone("calf_l")
+	var upper := rig.get_bone_rest(knee).origin.length()
+	var lower := rig.get_bone_rest(boot).origin.length()
+	for kick: bool in [true, false]:
+		var action := &"attack_primary" if kick else &"attack_secondary"
+		var hand := rig.find_bone("hand_l" if kick else "hand_r")
+		var arm := rig.find_bone("upperarm_l" if kick else "upperarm_r")
+		actor.play_action(action, true)
+		player.advance(.22)
+		player.advance(.10)
+		actor._advance_facing_offset(1.0)
+		target.global_position = rig.to_global(Vector3(0, 0, 1.0))
+		var time := player.current_animation_length * (.52 if kick else .42)
+		player.seek(time, true)
+		var raised := rig.get_bone_global_pose(hand)
+		var standing := rig.get_bone_global_pose(plant).origin
+		var top := Vector3.ZERO
+		var contact := Vector3.ZERO
+		for n in 101:
+			player.seek(player.current_animation_length * n / 100.0, true)
+			actor._low_strike.call("_process_modification_with_delta", 1.0 / 60.0)
+			var ankle := rig.get_bone_global_pose(boot).origin
+			var shin := rig.get_bone_global_pose(knee).origin
+			var thigh := rig.get_bone_global_pose(hip).origin
+			var toe := rig.get_bone_global_pose(ball).origin
+			var fixed := rig.get_bone_global_pose(plant).origin
+			expect(fixed.distance_to(standing) < .04 and absf(fixed.y - .099) < .012,
+				"supporting boot stays planted through " + str(action))
+			expect(absf(thigh.distance_to(shin) - upper) < .0001 and absf(shin.distance_to(ankle) - lower) < .0001,
+				"height targeting preserves leg lengths")
+			expect(toe.y > .006 and ankle.y > .096, "striking foot clears its floor")
+			if n == (37 if kick else 30):
+				top = ankle
+			if n == (52 if kick else 42):
+				contact = ankle
+				expect(toe.y > .15 and toe.y < target.head_height() and toe.z > .9 and absf(toe.x) < .08,
+					"%s reaches the stoat's visible height: %s" % [action, toe])
+				var fist := rig.get_bone_global_pose(hand).origin
+				expect(fist.y > .92 and fist.distance_to(rig.get_bone_global_pose(arm).origin) < .42,
+					"the arm stays bent in guard as the body moves forward")
+				if kick:
+					expect(ankle.z - top.z > .55 and toe.y < ankle.y - .10,
+						"lead attack snaps out with the instep")
+				else:
+					expect(top.y - ankle.y > .32 and absf(ankle.z - top.z) < .22 and toe.y > ankle.y - .08,
+						"second attack lands heel first from a high knee")
+		target.global_position = rig.to_global(Vector3(0, 0, sqrt(2.0)))
+		for n in 101:
+			player.seek(player.current_animation_length * n / 100.0, true)
+			actor._low_strike.call("_process_modification_with_delta", 1.0 / 60.0)
+			var fixed := rig.get_bone_global_pose(plant).origin
+			var toe := rig.get_bone_global_pose(ball).origin
+			expect(fixed.distance_to(standing) < .04 and absf(fixed.y - .099) < .012,
+				"support boot stays planted on a diagonal lunge")
+			expect(toe.y > .006, "foot stays clear through the wider swing")
+			if n == (52 if kick else 42):
+				expect(toe.y > .15 and toe.y < target.head_height() and toe.z > (1.17 if kick else 1.26),
+					"%s reaches the near side of a diagonal stoat: %s" % [action, toe])
+		target.global_position = rig.to_global(Vector3(0, .17, 1.0))
+		player.seek(time, true)
+		actor._low_strike.call("_process_modification_with_delta", 1.0)
+		expect(rig.get_bone_global_pose(boot).origin.y > contact.y + .12, "strike tracks the terrain step")
+		target.set_server_scale(15.0)
+		player.seek(time, true)
+		actor._low_strike.call("_process_modification_with_delta", 1.0)
+		expect(rig.get_bone_global_pose(hand).is_equal_approx(raised), "tall opponent keeps the full jab")
+		target.set_server_scale(1.0)
+	actor.set_melee_opponent(null)
+	actor._low_strike.call("_process_modification_with_delta", 1.0)
+	expect(not actor._low_strike.active, "no lingering leg modifier after combat")
+	target.free()
+
+
 ## Use the actual palm positions and the prop axis, including the
 ## quarterstaff's offset socket. Neither hand should slide during a blend.
 func _check_two_hands(actor: ReplicatedActor3D) -> void:
@@ -224,6 +314,20 @@ func _check_two_hands(actor: ReplicatedActor3D) -> void:
 	var l := sk.find_bone("hand_l")
 	var poses := preload("res://src/actors/human_two_hand_pose.gd")
 	expect(poses.SUPPORT.size() == 38, "every two-handed melee weapon has a path")
+	for id: int in [132, 134, 145, 158]:
+		var pose := poses.new(sk, id, actor._model_config.get("bodyTemplate", "") == "luminous_male")
+		var path: Dictionary = poses.SUPPORT[id][0]
+		var contact: Array = path.stroke[2 if id in [132, 145] else 1][1]
+		for reverse: bool in [false, true]:
+			var action := &"attack_secondary" if reverse else &"attack_primary"
+			pose._sample(action, .236 / HumanAttackLibrary.DURATION)
+			var start: float = pose._angles.x
+			pose._sample(action, HumanAttackLibrary.CONTACT / HumanAttackLibrary.DURATION)
+			expect(pose._position.is_equal_approx(contact[0]) and pose._angles.is_equal_approx(contact[1]),
+				"two-hand contact stays at the hit marker")
+			pose._sample(action, .468 / HumanAttackLibrary.DURATION)
+			expect(absf(pose._angles.x - start) > (160.0 if id in [132, 145] else 59.0),
+				"two-handed stroke drives through in under a quarter second")
 	for item: int in poses.SUPPORT:
 		actor.apply_equipment_visuals({0: item, 5: 245})
 		var prop := actor._equipment_nodes[0][0].get_child(0) as Node3D

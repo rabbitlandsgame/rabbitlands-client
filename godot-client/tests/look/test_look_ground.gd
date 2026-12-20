@@ -189,6 +189,14 @@ func _run() -> void:
 		LookGround.kind_of("AuthoredGround_landfallBase_landfall_07_11"), true, "landfall") as ShaderMaterial
 	var plain_ground_paint := LookGround.painted_source_for(terrain_material,
 		LookGround.Kind.TERRAIN, true, "landfall") as ShaderMaterial
+	var fallback := terrain_material.duplicate() as StandardMaterial3D
+	fallback.resource_name = "continental_ground"
+	var fallback_paint := LookGround.painted_source_for(fallback,
+		LookGround.Kind.TERRAIN, true, "ringholm") as ShaderMaterial
+	_expect(fallback_paint != null and fallback_paint.get_shader_parameter(&"look_depth_push") > 0.001
+		and base_ground_paint.get_shader_parameter(&"look_depth_push") == base_lawn_paint.get_shader_parameter(&"look_depth_push")
+		and base_ground_paint.get_shader_parameter(&"look_depth_push") == plain_ground_paint.get_shader_parameter(&"look_depth_push"),
+		"the continent underlayer stays behind steep authored ground without sinking lawns or the ordinary terrain")
 	var base_lawn_matches := base_lawn_paint != null and base_ground_paint != null and base_lawn_paint.shader == base_ground_paint.shader
 	if base_lawn_matches:
 		# What an opaque surface's paint reads (the cut's rim and opacity are a

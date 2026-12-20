@@ -155,6 +155,14 @@ func _run() -> void:
 	var far_marker := _marker(7302, Vector3(40, 71, 40))
 	# Attach and signal in one turn: no manual settle may make terrain ready on
 	# behalf of Main. The only barrier before placement is its production await.
+	var bag := GroundBag3D.new()
+	bag.configure({"bag_id": 9, "x": 5, "y": 5}, main.adapter)
+	main.world_root.add_child(bag)
+	main.ground_bag_nodes[9] = bag
+	bag.global_position = Vector3(5, 100, 5)
+	main._place_ground_bag_on_surface(bag)
+	_expect(not bag.grounded and bag.collision_layer & ExteriorRegionStream.PREVIEW_SURFACE_LAYER == 0,
+		"an early death bag waits for the chunk and cannot pose as preview terrain")
 	var cell := _cell(current, "same-id", 7.0)
 	_placement(cell, 7.0)
 	_bind_hint(near_object, "same-id")
@@ -177,6 +185,8 @@ func _run() -> void:
 		and int(after.notifications) - int(before.notifications) == 3
 		and int(after.full_batches) == int(before.full_batches),
 		"chunk signals coalesce into one spatial batch without a connected fallback upgrading it to full")
+	_expect(bag.grounded and absf(bag.global_position.y - 7.123) < 0.001,
+		"a streamed death bag returns to the terrain after the initial ray missed")
 	_expect(absf(near_actor.server_target.y - 7.02) < 0.01
 		and absf(near_object.global_position.y - 7.05) < 0.01
 		and absf(near_marker.global_position.y - 7.0) < 0.01,

@@ -80,6 +80,9 @@ func _check_actual_map_handlers() -> void:
 		"origin": [0.0, 31.15, 0.0], "walkingHeight": 31.15,
 		"invertServerY": false})
 	main.set("adapter", adapter)
+	# The synthetic continent has coordinates but no texture on disk.
+	main.set("_continent_textures", {"": ImageTexture.create_from_image(
+		Image.create(100, 100, false, Image.FORMAT_RGB8))})
 	main.set("cartography", {"continent": {
 		"originMetres": [0.0, 0.0], "metresPerPixel": 1.0}})
 	main.set("cartography_regions", [
@@ -139,6 +142,8 @@ func _exercise_map_control(main: Control, source: String, map_control: TextureRe
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	click.position = local_value as Vector2
+	# The frame tests global coordinates to distinguish a rim drag from a walk.
+	click.global_position = map_control.get_global_transform() * click.position
 	map_control.gui_input.emit(click)
 	var dispatches: Array = main.get("map_click_dispatches") as Array
 	_expect(dispatches.size() == 1,

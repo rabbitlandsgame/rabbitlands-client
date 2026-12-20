@@ -56,6 +56,8 @@ const ACTIVE_COLOUR := Color(1.0, 0.86, 0.36)
 const PORTAL_COLOUR := Color("58e1ff")
 const EXIT_COLOUR := Color("ff4747")
 const PORTAL_GLYPH := "P"
+const ASCEND_GLYPH := "↑"
+const DESCEND_GLYPH := "↓"
 const EXIT_GLYPH := "X"
 const STORAGE_COLOUR := Color("d6bb7a")
 ## The camera can orbit 90 m from the player; nearby storage still draws there.
@@ -301,6 +303,21 @@ func _dress_frontage(region: String) -> void:
 	if region.is_empty() or is_harvestable() or not is_portal():
 		return
 	if building_door:
+		if region == "landfall" and object_id == Heraldry.WATCH_HOUSE_DOOR and _hover_title != null:
+			door_label += " · " + Heraldry.CONTRACTS_LABEL
+			_hover_title.text = door_label + "\nSpeak to Batu Ensh inside"
+			var sign := Label3D.new()
+			sign.name = "ContractsSign"
+			sign.text = "!  " + Heraldry.CONTRACTS_LABEL
+			sign.position = _hover_title.position
+			sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sign.fixed_size = true
+			WORLD_LABEL_STYLE.apply(sign, 15, .0012953, 5)
+			sign.modulate = Color("ffda76")
+			sign.layers = WORLD_LABEL_STYLE.RENDER_LAYER
+			sign.visibility_range_end = 30.0
+			add_child(sign)
+			_hover_title.visibility_changed.connect(func() -> void: sign.visible = not _hover_title.visible)
 		var shop := Heraldry.shop(region, object_id, _door_point)
 		if not shop.is_empty():
 			trade = shop.trade
@@ -489,6 +506,8 @@ func destination() -> String:
 	if is_exit():
 		return label
 	if is_portal():
+		if not _descent_glyph().is_empty():
+			return detail
 		for phrase: String in [PORTAL_DESTINATION_PHRASE, BOAT_DESTINATION_PHRASE, PASSAGE_DESTINATION_PHRASE]:
 			if detail.contains(phrase):
 				return detail.get_slice(phrase, 1).get_slice(". ", 0).trim_suffix(".").strip_edges()
@@ -745,12 +764,23 @@ static func label_lift(anchor_y: float, half_height: float, floor_y: float, scre
 		return 0.0
 	return maxf(0.0, anchor_y + half_height + LABEL_HUD_MARGIN - floor_y)
 
+## These are the three stair labels from descent_runs._register_objects.
+## Check the explicit directions so a town stair or an ordinary gate keeps
+## its own wayfinding. The server still controls discovery of each object.
+func _descent_glyph() -> String:
+	if detail == "Up to the temple" or (detail.begins_with("Up to floor ") and detail.trim_prefix("Up to floor ").is_valid_int()):
+		return ASCEND_GLYPH
+	if detail.begins_with("Down to floor ") and detail.trim_prefix("Down to floor ").is_valid_int():
+		return DESCEND_GLYPH
+	return ""
+
 ## The glyph the maps draw for this object, or "" for one drawn as a disc.
 func map_glyph() -> String:
 	if is_exit():
 		return EXIT_GLYPH
 	if is_portal():
-		return PORTAL_GLYPH
+		var stair := _descent_glyph()
+		return PORTAL_GLYPH if stair.is_empty() else stair
 	return ""
 
 func set_surface_height(height: float) -> void:
@@ -1017,6 +1047,10 @@ func _marker_colour() -> Color:
 ## marks in 2D and ask for the colour here (the MapMarker disc below carries it
 ## too), so both mark an ore seam in one green rather than two.
 func map_dot_colour() -> Color:
+	if is_portal():
+		match _descent_glyph():
+			ASCEND_GLYPH: return Color("87e8fa")
+			DESCEND_GLYPH: return Color("ffca66")
 	return _marker_colour()
 
 ## The registry entry for this object, or an empty dictionary.

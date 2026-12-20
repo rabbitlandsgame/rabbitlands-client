@@ -37,6 +37,14 @@ func _run() -> void:
 		"59001": {"entrance": true, "exteriorTile": [30, 30], "label": "Lantern Mine", "height": 3.6,
 			"radius": 1.6}}}
 	var made: Array[MapObject3D] = []
+	var here := Vector2i(15, 17)
+	var stairs := {"Up to the temple":"↑", "Up to floor 2":"↑", "Down to floor 4":"↓"}
+	for caption: String in stairs:
+		var stair := _object(45000 + made.size(), here, caption, catalog)
+		made.append(stair)
+		_expect(stair.map_glyph() == stairs[caption] and stair.destination() == caption,
+			"discovered dungeon stairs show their direction and destination")
+	_expect(made[0].map_dot_colour() != made[2].map_dot_colour(), "up and down have distinct colours")
 	var up := _object(59221, Vector2i(35, 28), "Upstairs: the guest rooms.", catalog)
 	var down := _object(59222, Vector2i(85, 29), "Downstairs: the taproom.", catalog)
 	made.append_array([up, down])

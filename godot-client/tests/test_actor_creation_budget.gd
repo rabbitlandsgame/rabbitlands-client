@@ -28,6 +28,9 @@ func _run() -> void:
 	app.actors = {1: {"aiming_at": 3}}
 	app.combat_state = {}
 	var main: Variant = script.new()
+	# This fixture does not run Main._ready(). Supply its campaign roster.
+	main.campaign_scene = main.CampaignSceneScript.new()
+	main.add_child(main.campaign_scene)
 	# The two sites use the same counters even across repeated deferred flushes.
 	for id: int in [100, 101]:
 		_expect(main.call("_actor_creation_may_start", id, 10), "initial body admitted")

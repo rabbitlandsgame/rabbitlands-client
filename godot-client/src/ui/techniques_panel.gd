@@ -474,6 +474,8 @@ func _build() -> void:
 	add_child(resources)
 	points_label = UI.label("Action points —", 13)
 	points_label.name = "ActionPoints"
+	points_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	points_label.tooltip_text = "Start gathering or crafting and finish the first item, or help defeat a creature, for 50% more active AP recovery that minute. This bonus applies once per minute."
 	TextColors.bind(points_label, "book_points")
 	resources.add_child(points_label)
 	points_meter = ProgressBar.new()

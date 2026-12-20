@@ -557,7 +557,7 @@ static func _prepare(config: Dictionary, animation: Dictionary) -> Dictionary:
 		var resolver := AnimationResolver.new(animation)
 		library = NativeAnimationImporter.prepare_detached(owner, source, source_path,
 			skeletons[0] as Skeleton3D, config.get("boneAliases", {}),
-			resolver.required_clips(), resolver.looping_clips)
+			resolver.required_clips(), resolver.looping_clips, config.get("import", {}).get("poseProfile", &""))
 	if source != null and not shared:
 		source.free()
 	owner.free()

@@ -24,6 +24,9 @@ func run() -> void:
 	root.size = Vector2i(1024, 720)
 	var state := fixture()
 	var warnings_panel = load("res://src/ui/combat_tactics_panel.gd").new()
+	check(warnings_panel.TARGETS.size() == warnings_panel.TARGET_LABELS.size(), "all target choices have labels")
+	for key in ["party_member", "most_engaged_ally", "focused_ally"]:
+		check(key in warnings_panel.TARGETS and key in warnings_panel.FRIENDLY_TARGETS, "support target available: " + key)
 	var attack := {"enabled":true,"target":"current_target","condition":"always","value":50,"status":"poison","action":"attack","power":1,"combat":"any"}
 	warnings_panel._rules = [attack.duplicate(true), attack.duplicate(true)]
 	warnings_panel._rules[1].value = 70

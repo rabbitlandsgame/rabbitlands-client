@@ -116,6 +116,19 @@ func _test_actor() -> void:
 		"and the body is drawn again")
 	actor.set_overhead_fade(1.0)
 	_expect(plate.visible, "and the name follows the fade from there")
+	actor.ease_overhead_fade(0.0, 0.1)
+	actor._overhead_transition.custom_step(0.05)
+	_expect(is_equal_approx(plate.modulate.a, 0.5) and plate.visible and backing.visible,
+		"between sweeps the whole banner fades instead of blinking off")
+	actor.ease_overhead_fade(1.0, 0.1)
+	actor._overhead_transition.custom_step(0.05)
+	_expect(is_equal_approx(actor.overhead_fade(), 0.75), "a turn reverses from the current opacity")
+	actor.set_overhead_fade(1.0)
+	_expect(actor.overhead_fade() == 1.0 and actor._overhead_transition == null,
+		"fighting priority cancels an unfinished fade immediately")
+	actor.ease_overhead_fade(0.0, 0.1)
+	actor._overhead_transition.custom_step(0.12)
+	_expect(not plate.visible and actor.overhead_fade() == 0.0, "the fade settles fully out of range")
 
 	actor.queue_free()
 	await process_frame

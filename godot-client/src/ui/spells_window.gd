@@ -43,6 +43,7 @@ var casts_label: Label
 var knowledge_label: Label
 var reagents_label: Label
 var reagents_rows: VBoxContainer
+var _reagent_scroll: ScrollContainer
 var requirements_rows: VBoxContainer
 var cast_button: Button
 var status_label: Label
@@ -419,6 +420,7 @@ func _on_spell_pressed(id: int) -> void:
 	power_picker.set_value_no_signal(requested_power)
 	for key in _buttons: (_buttons[key] as Button).set_pressed_no_signal(key == id)
 	_info_scroll.scroll_vertical = 0
+	_reagent_scroll.scroll_vertical = 0
 	_refresh_details()
 	if replay: effect_preview.replay()
 	_refresh_preparation()
@@ -429,6 +431,7 @@ func _set_status(text: String, ready: bool) -> void:
 	cast_button.disabled = not ready
 
 func _refresh_details() -> void:
+	potency_label.tooltip_text = ""
 	# The inspector reads availability, which packets for a closed book only mark.
 	if _sync_pending and catalog != null: _refresh_availability()
 	UI.clear(reagents_rows)
@@ -534,6 +537,7 @@ func _quote_state(data: Dictionary) -> void:
 	numbers_label.text = "%s · Power %d / %d · Ether %d" % [str(catalog.spell(selected_spell_id).get("scope", "self")).capitalize(), int(data.get("power", 1)), int(data.get("limit", 1)), int(data.get("mana", 0))]
 	if catalog.max_power(selected_spell_id) == 1:
 		numbers_label.text = "Choose destination · Ether %d" % int(data.get("mana", 0))
+	potency_label.tooltip_text = ""
 	var quality: Dictionary = data.get("potency", {})
 	casts_label.visible = data.has("casts_remaining")
 	if data.has("casts_remaining"):
@@ -543,6 +547,11 @@ func _quote_state(data: Dictionary) -> void:
 		var label := "Duration" if str(data.get("potency_applies_to", "amount")) == "duration" else "Potency"
 		potency_label.text = "Unlock %d · Recommended %d\n%s %.0f%% average (%.0f–%.0f%%)" % [int(data.get("unlock_level", 0)), int(data.get("recommended_level", 0)), label, float(quality.get("mean", 100)), float(quality.get("minimum", 100)), float(quality.get("maximum", 100))]
 		potency_label.tooltip_text = "Eligible spells do not fizzle. Average potency reaches 100% at the recommended level and 200% at twice that level. Utility outcomes stay fixed. Selected power controls ether and material costs."
+		var estimate: Dictionary = data.get("damage_estimate", {})
+		if estimate.has("one"):
+			potency_label.tooltip_text += "\nAt average potency before defenses, one foe takes about %d damage." % int(estimate.one)
+			if estimate.has("five"):
+				potency_label.tooltip_text += " Against five foes, each takes about %d." % int(estimate.five)
 	if catalog.max_power(selected_spell_id) == 1:
 		potency_label.text = "Unlock %d · One casting level" % int(data.get("unlock_level", 0))
 		potency_label.tooltip_text = "Recall always uses the same casting level and lets you choose a destination."
@@ -807,6 +816,7 @@ func _build_details() -> void:
 	info.add_child(numbers_label)
 	potency_label = UI.label("", 13, true)
 	potency_label.name = "SpellPotency"
+	potency_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	TextColors.bind(potency_label, "spell_text")
 	info.add_child(potency_label)
 	casts_label = UI.label("", 13, true)
@@ -821,10 +831,17 @@ func _build_details() -> void:
 	info.add_child(knowledge_label)
 	reagents_label = UI.label("Reagents required", 13)
 	reagents_label.name = "SpellReagents"
-	info.add_child(reagents_label)
+	# Costs stay next to the power selector. Long descriptions and
+	# multi-line failure messages should never hide the last ingredient.
+	column.add_child(reagents_label)
+	_reagent_scroll = UI.scroll("ReagentScroll")
+	_reagent_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_reagent_scroll)
 	reagents_rows = VBoxContainer.new()
 	reagents_rows.name = "ReagentRows"
-	info.add_child(reagents_rows)
+	reagents_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reagent_scroll.add_child(reagents_rows)
+	reagents_rows.minimum_size_changed.connect(_fit_reagents)
 	status_label = UI.label("", 13, true)
 	status_label.name = "SpellStatus"
 	column.add_child(status_label)
@@ -870,6 +887,11 @@ func _build_details() -> void:
 	_preparation_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(_preparation_label)
 
+func _fit_reagents() -> void:
+	# Let unusually long lists scroll without displacing Cast and Assign.
+	_reagent_scroll.custom_minimum_size.y = minf(reagents_rows.get_combined_minimum_size().y,
+		76.0 if _short else 112.0)
+
 func _fit_panel() -> void:
 	if panel == null or _dragger == null: return
 	var bounds := get_viewport_rect().size
@@ -890,6 +912,7 @@ func _fit_panel() -> void:
 		cast_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.visible = not short
 	reagents_label.visible = not short
+	_fit_reagents()
 	_hero.visible = not short
 	description_label.visible = not short
 	_preparation_label.visible = not short

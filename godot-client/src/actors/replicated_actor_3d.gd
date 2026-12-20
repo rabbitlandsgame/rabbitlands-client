@@ -150,6 +150,7 @@ var _import_scale := 1.0
 ## before server effects are applied so bosses retain the species' boost.
 var _small_creature_scale := 1.0
 var _is_creature := false
+var _align_creature_to_surface := false
 const SMALL_CREATURE_MAX_SIZE := 1.0
 const SMALL_CREATURE_SCALE := 2.0
 const SMALL_CREATURE_MIN_SIZE := 0.7
@@ -351,6 +352,7 @@ var _facing_offset_to := 0.0
 var _facing_offset_elapsed := 0.0
 var _cape_cloth: SkeletonModifier3D = null
 var _foot_contact: SkeletonModifier3D = null
+var _low_strike: SkeletonModifier3D = null
 var _weapon_carry: SkeletonModifier3D = null
 var _attachment_bones: Dictionary = {}
 var _model_config: Dictionary = {}
@@ -455,6 +457,8 @@ var _banner_background := true
 ## less legible than a near one; main.gd fades it out past the player's name
 ## distance instead. See `set_overhead_fade`.
 var _overhead_fade := 1.0
+var _overhead_goal := 1.0
+var _overhead_transition: Tween
 ## Whether this actor's health is drawn over its head. main.gd's
 ## `_overhead_health_for` is what decides it.
 var _health_shown := false
@@ -462,6 +466,8 @@ var _health_shown := false
 ## when it stopped being so - restored exactly, so coming back into range does
 ## not light up a selection ring nobody selected or a bar that was switched off.
 var _drawn := true
+var _draw_requested := true
+var _terrain_pending := false
 var _hidden_by_range: Array[Node3D] = []
 var _settled := false
 ## Low actor tier (LAT-L7, owner decision 2026-11-02: "a physics or
@@ -777,6 +783,8 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 		if resolver.action_to_clip.has(action):
 			_default_melee_clips[action] = resolver.action_to_clip[action]
 	_model_config = model_config.duplicate(true)
+	_align_creature_to_surface = _is_creature and bool(
+		(_model_config.get("import", {}) as Dictionary).get("alignToSurface", false))
 	_face_material = null
 	_face_group_materials.clear()
 	_skin_materials.clear()
@@ -860,7 +868,8 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 				sword_set = CombatAnimationLibrary.SwordSet.STANDARD
 			var imported := NativeAnimationImporter.import_library(self,
 					animation_path, skeleton, model_config.get("boneAliases", {}),
-					wanted_clips, resolver.looping_clips, sword_set)
+					wanted_clips, resolver.looping_clips, sword_set,
+					model_config.get("import", {}).get("poseProfile", &""))
 			animation_player = imported.player
 			HUMAN_LOCOMOTION.install(animation_player, model_config)
 			_configure_human_animation_mapping()
@@ -2838,7 +2847,29 @@ func set_banner_parts(options: Dictionary) -> void:
 ## player. The speech bubble is not part of it - what somebody said is worth
 ## seeing as long as they can be seen.
 func set_overhead_fade(fade: float) -> void:
-	var next: float = clampf(fade, 0.0, 1.0)
+	if _overhead_transition != null:
+		_overhead_transition.kill()
+		_overhead_transition = null
+	_overhead_goal = clampf(fade, 0.0, 1.0)
+	_apply_overhead_fade(_overhead_goal)
+
+## Distance is sampled by the staggered animation gate. Only moving banners
+## in the fade band need frame work. Reverse from the current alpha if the
+## player turns back before the old sample has been reached.
+func ease_overhead_fade(fade: float, seconds: float) -> void:
+	var next := clampf(fade, 0.0, 1.0)
+	if next == _overhead_goal:
+		return
+	if not is_inside_tree() or not _drawn or _crowd_hidden or seconds <= 0.0 or next == _overhead_fade:
+		set_overhead_fade(next)
+		return
+	if _overhead_transition != null:
+		_overhead_transition.kill()
+	_overhead_goal = next
+	_overhead_transition = create_tween()
+	_overhead_transition.tween_method(_apply_overhead_fade, _overhead_fade, next, seconds)
+
+func _apply_overhead_fade(next: float) -> void:
 	if next == _overhead_fade:
 		return
 	_overhead_fade = next
@@ -3166,7 +3197,12 @@ func _apply_model_scale() -> void:
 		var model := get_node_or_null(node_name) as Node3D
 		if model != null:
 			model.scale = _portrait_scale * total
-			if node_name == "NativeModel" and _uses_portrait_customization() and _native_body_bounds.size.y > 0.0 and not is_instance_valid(_mount_visual):
+			var settings := _model_config.get("import", {}) as Dictionary
+			if node_name == "NativeModel" and _is_creature and settings.has("animatedGroundY"):
+				# The culling envelope can include every corrective shape.
+				# Anchor the measured clip plane, leaving authored leaps intact.
+				model.position.y = -float(settings.animatedGroundY) * total
+			elif node_name == "NativeModel" and _uses_portrait_customization() and _native_body_bounds.size.y > 0.0 and not is_instance_valid(_mount_visual):
 				# Scale around the authored sole, including source models whose
 				# floor is offset from their rig origin.
 				model.position.y = -_native_body_bounds.position.y * total * _portrait_scale.y
@@ -3413,6 +3449,8 @@ static func footprint_outline(width_m: float, depth_m: float,
 
 func rebase_world(frame: Transform3D) -> void:
 	if _charge_leap != null: _charge_leap.rebase(frame)
+	if _low_strike != null:
+		_low_strike.call("rebase_world", frame)
 	global_position = frame * global_position
 	server_target = frame * server_target
 	_segment_start = frame * _segment_start
@@ -3490,7 +3528,8 @@ func apply_server_state(dto: Dictionary, adapter: CoordinateAdapter, teleport :=
 	var combat_changed: bool = bool(dto.get("in_combat", _in_combat)) != _in_combat
 	_in_combat = bool(dto.get("in_combat", _in_combat))
 	var command_sequence := int(dto.get("command_sequence", -1))
-	var fresh_command := command_sequence != _last_command_sequence
+	var previous_command := _last_command_sequence
+	var fresh_command := command_sequence != previous_command
 	_last_command_sequence = command_sequence
 	# Combat interrupts the movement stream. Its duration is not a step
 	# interval, and the network buffer from the approach must not slow the
@@ -3668,7 +3707,7 @@ func apply_server_state(dto: Dictionary, adapter: CoordinateAdapter, teleport :=
 	apply_equipment_visuals(dto.get("equipment_visuals", {}) as Dictionary,
 		dto.get("equipment_fallback_parts", []) as Array)
 	_equipment_glow.sync(_equipment_nodes, _equipment_glow_descriptors, _native_skeleton)
-	if dto.has("command") and resolver != null:
+	if dto.has("command") and resolver != null and not _keep_low_finish(dto, previous_command, teleport or target_changed):
 		var action := _movement_aware_action(
 			_paced_travel_action(resolver.action_for_command(actor_command, _in_combat)), target_changed)
 		# Health/equipment/aim updates restate the last command. Replaying it
@@ -3724,6 +3763,7 @@ func _apply_server_state_native(dto: Dictionary, adapter: CoordinateAdapter, tel
 		set_footprint(dto.get("footprint") as Vector2i)
 	if dto.has("scale"):
 		set_server_scale(float(dto.get("scale")))
+	var previous_command := _last_command_sequence
 	var motion := _apply_server_motion(dto, adapter, teleport)
 	var target_changed: bool = motion.target_changed
 	var actor_command: int = motion.actor_command
@@ -3735,7 +3775,7 @@ func _apply_server_state_native(dto: Dictionary, adapter: CoordinateAdapter, tel
 	apply_equipment_visuals(dto.get("equipment_visuals", {}) as Dictionary,
 		dto.get("equipment_fallback_parts", []) as Array)
 	_equipment_glow.sync(_equipment_nodes, _equipment_glow_descriptors, _native_skeleton)
-	if dto.has("command") and resolver != null:
+	if dto.has("command") and resolver != null and not _keep_low_finish(dto, previous_command, teleport or target_changed):
 		var service = RemotePresentationService.current()
 		var native_handled := false
 		if service != null and service.owns(self):
@@ -5380,7 +5420,7 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 			if rebound != null:
 				var part_name := str(piece.get("name", ""))
 				if part == 4 and part_name.begins_with("GeneratedLegBacking") and _uses_portrait_customization():
-					HUMAN_WARDROBE.fit_lining(rebound)
+					HUMAN_WARDROBE.fit_lining(rebound, visual_id)
 				if part == BOOTS_PART and part_name == "GeneratedBootBackingWithLegs" and _uses_portrait_customization():
 					HUMAN_BOOT_FIT.fit_lining(rebound, visual_id)
 				# Skeleton3D registers Skin resources by identity. Garment and
@@ -6254,6 +6294,50 @@ func spell_release_origin() -> Vector3:
 			return (left_hand + right_hand) * 0.5
 	return global_position + Vector3.UP * 1.1
 
+## The local fighter tracks a live target. Observers get a single contact
+## for the command they just received. Install before weapon and cloth.
+func set_melee_opponent(opponent: ReplicatedActor3D) -> void:
+	if _foot_contact == null or not is_instance_valid(_native_skeleton):
+		return
+	if _low_strike == null:
+		if opponent == null:
+			return
+		_low_strike = (load("res://src/actors/human_low_strike.gd") as Script).new()
+		_low_strike.name = "HumanLowStrike"
+		_low_strike.set("actor", self)
+		_native_skeleton.add_child(_low_strike)
+		_native_skeleton.move_child(_low_strike, _foot_contact.get_index() + 1)
+	_low_strike.set("opponent", opponent)
+	if opponent != null:
+		_low_strike.active = true
+
+
+func remember_low_contact(dto: Dictionary, observed: ReplicatedActor3D = null) -> void:
+	if dto.get("command") != 46 or not dto.has("command_sequence") or resolver == null \
+			or resolver.clip_for_action(&"attack_primary") != &"Fighting_Left_Jab":
+		return
+	if observed != null:
+		set_melee_opponent(observed)
+	if _low_strike != null:
+		_low_strike.call("remember_contact", int(dto.command_sequence))
+	if observed != null:
+		set_melee_opponent(null)
+
+
+## A lethal hit can share a frame with LEAVE_COMBAT. If the swing already
+## began, keep its clock. Otherwise start exactly one, even on a remote rig.
+func _keep_low_finish(dto: Dictionary, previous: int, moved: bool) -> bool:
+	if moved or _low_strike == null or dto.command != 19 or not dto.has("command_sequence"):
+		return false
+	var sequence := int(dto.command_sequence)
+	if previous == sequence or _low_strike.get("contact_sequence") != sequence - 1:
+		return false
+	if previous == sequence - 1:
+		return current_action in [&"attack_primary", &"attack_secondary"]
+	play_action(_next_melee_action(), true)
+	return true
+
+
 func spell_target_position() -> Vector3:
 	var skeleton := get_skeleton()
 	if skeleton != null:
@@ -6496,7 +6580,7 @@ func set_surface_height(value: float, normal := Vector3.UP) -> void:
 ## Normals arrive once per destination tile, including preview terrain at a
 ## seam. Reject invalid contacts and bound steep facets before interpolating.
 func _set_surface_normal(normal: Vector3) -> void:
-	if _is_creature:
+	if _is_creature and not _align_creature_to_surface:
 		return
 	var next := Vector3.UP
 	if normal.is_finite() and normal.length_squared() > 0.000001 and normal.y > 0.0:
@@ -6515,7 +6599,7 @@ func _set_surface_normal(normal: Vector3) -> void:
 	_wake()
 
 func _advance_surface_orientation(delta: float, finish := false) -> void:
-	if _is_creature:
+	if _is_creature and not _align_creature_to_surface:
 		return
 	# Flat ground needs no orientation work even while heading changes.
 	if _surface_up == Vector3.UP and _surface_target_up == Vector3.UP and _surface_applied_up == Vector3.UP:
@@ -6539,7 +6623,7 @@ func _clear_native_surface_tilt() -> void:
 	_surface_applied_up = Vector3(NAN, NAN, NAN)
 
 func _apply_surface_orientation() -> void:
-	if _is_creature or _native_model == null:
+	if (_is_creature and not _align_creature_to_surface) or _native_model == null:
 		return
 	if _surface_applied_up.is_equal_approx(_surface_up) and is_equal_approx(_surface_applied_yaw, rotation.y):
 		return
@@ -6557,7 +6641,7 @@ func _apply_surface_orientation() -> void:
 	elif not _surface_up.is_equal_approx(Vector3.UP):
 		_surface_native_rest = _native_model.transform
 		_native_model.transform = Transform3D(Basis(Quaternion.IDENTITY.slerp(tilt,
-			SURFACE_FOOT_WEIGHT)), Vector3.ZERO) * _surface_native_rest
+			1.0 if _align_creature_to_surface else SURFACE_FOOT_WEIGHT)), Vector3.ZERO) * _surface_native_rest
 		_surface_native_tilted = true
 	_surface_applied_up = _surface_up
 	_surface_applied_yaw = rotation.y
@@ -6973,6 +7057,8 @@ const MAP_DOT_NODE := &"MapDot"
 ## nameplate and its bars are hidden and only its map dot is left, so it still
 ## marks the maps while a viewport it is a speck in is left clear.
 func set_drawn(enabled: bool) -> void:
+	_draw_requested = enabled
+	enabled = enabled and not _terrain_pending
 	if enabled:
 		if _drawn:
 			return
@@ -6998,6 +7084,19 @@ func set_drawn(enabled: bool) -> void:
 		node.visible = false
 		_hidden_by_range.append(node)
 	_refresh_stand_in()
+
+
+## Newly streamed actors can arrive before their first surface. Keep
+## their map dot and range policy, but never render a body at the generic
+## manifest height. A measured step across a seam keeps its old contact.
+func set_terrain_pending(pending: bool) -> void:
+	if pending == _terrain_pending:
+		return
+	_terrain_pending = pending
+	if not pending and _charge_leap == null:
+		global_position.y = server_target.y
+		_segment_start.y = server_target.y
+	set_drawn(_draw_requested)
 
 
 func is_drawn() -> bool:
@@ -7121,6 +7220,8 @@ func prepare_for_relocation() -> void:
 	end_charge_leap()
 	# The remembered command, as a new node has it: the ADD's command plays.
 	_last_command_sequence = -1
+	if _low_strike != null:
+		_low_strike.call("clear_contact")
 	_in_combat = false
 	_ranged_aiming = false
 	_swing_index = 0
