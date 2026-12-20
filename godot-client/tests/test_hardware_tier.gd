@@ -413,7 +413,8 @@ func _check_client() -> void:
 	expect(LookProfile.player_quality() == LookProfile.Quality.LOW
 		and LookProfile.player_mode() == LookProfile.Mode.PAINTED_GROUND, "a seeded profile loads Low quality")
 	expect(Engine.max_fps == 30 and main.get("_vsync_preference") == "off"
-		and is_equal_approx(viewport.scaling_3d_scale, 0.75), "a seeded profile loads the frame cap and 75% scale")
+		and viewport.scaling_3d_scale == (1.0 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 0.75)
+		and main.get("_render_scale") == 0.75, "a seeded profile loads the frame cap and 75% scale")
 	expect(main.get("_map_texture_quality") == "half" and crowd.get("body_cap") == 60
 		and main.get("_swaying_capes") == 0 and not main.get("_shadows_enabled")
 		and main.get("_effects_enabled") and not Options.decorative_grass
@@ -438,7 +439,10 @@ func _check_client() -> void:
 	var stored := ConfigFile.new()
 	stored.load(Options.SETTINGS_PATH)
 	var drift := PackedStringArray()
-	var expected: Dictionary = HardwareTier.TIER_SETTINGS[HardwareTier.Tier.LOW]
+	var expected: Dictionary = HardwareTier.TIER_SETTINGS[HardwareTier.Tier.LOW].duplicate()
+	# Explicit Performance targets 60 on GL. First-run low-end seeding stays at 30.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		expected["fps_limit"] = 60
 	for key: String in expected:
 		if stored.get_value("graphics", key) != expected[key]:
 			drift.append("%s=%s" % [key, stored.get_value("graphics", key)])

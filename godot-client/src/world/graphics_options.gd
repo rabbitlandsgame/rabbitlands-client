@@ -25,6 +25,14 @@ static func scaling_mode(scale: float, rendering_method: String) -> Viewport.Sca
 		return Viewport.SCALING_3D_MODE_FSR
 	return Viewport.SCALING_3D_MODE_BILINEAR
 
+## GLES3 scales depth and stencil back to native resolution when using
+## scaling_3d_scale. The world already sits inside a full-size TextureRect,
+## so let it scale just the colour texture and avoid that extra copy.
+static func world_view_size(drawable: Vector2i, scale: float, method: String) -> Vector2i:
+	if method != "gl_compatibility" or scale >= 1.0:
+		return drawable
+	return Vector2i(maxi(2, roundi(drawable.x * scale)), maxi(2, roundi(drawable.y * scale)))
+
 static func texture_quality(value: Variant) -> String:
 	return str(value) if value is String and value in TEXTURE_QUALITIES else "full"
 

@@ -1245,7 +1245,8 @@ var mixing_workspace: Control
 var _hud_layout_visible: CheckButton
 var _hud_skill_selector: OptionButton
 var _floating_feedback_layer: Control
-var _world_text_overlay: TextureRect
+const WorldTextOverlay := preload("res://src/ui/world_text_overlay.gd")
+var _world_text_overlay: WorldTextOverlay
 var _pending_floating_feedback: Array[Dictionary] = []
 var _floating_feedback_flush_queued := false
 var _active_floating_labels: Array[Label] = []
@@ -2101,7 +2102,7 @@ func _ready() -> void:
 	region_preview.mouse_exited.connect(_on_region_preview_mouse_exited)
 	_bind_shared_world()
 	viewport_container.texture = main_viewport.get_texture()
-	_world_text_overlay = preload("res://src/ui/world_text_overlay.gd").new()
+	_world_text_overlay = WorldTextOverlay.new()
 	game_view.add_child(_world_text_overlay)
 	game_view.move_child(_world_text_overlay, viewport_container.get_index() + 1)
 	_world_text_overlay.configure(main_viewport)
@@ -11702,9 +11703,15 @@ func _apply_crowd_full_rate(full_rate: Array) -> void:
 		elif crowd.quarter and rank >= crowd.full_rate_bodies + crowd.half_rate_bodies:
 			tier = AnimationGate.Tier.QUARTER
 		var body := entry[1] as ReplicatedActor3D
-		body.set_animation_tier(tier, animation_gate)
+		var priority := entry.size() > 3 and bool(entry[3])
+		# In WebGL each new pose re-skins every equipped mesh. Stagger idle
+		# bystanders on Low, keeping the usual rank for combat cues. The
+		# local actor is handled separately and never enters this list.
+		var idle_half := OS.has_feature("web") and _gate_low_rules and not priority \
+			and tier == AnimationGate.Tier.FULL and body.current_action == &"idle"
+		body.set_animation_tier(AnimationGate.Tier.HALF if idle_half else tier, animation_gate)
 		if _gate_cues_full_only and body.combat_presentation != null:
-			_gate_set_cues(body, tier == AnimationGate.Tier.FULL, entry.size() > 3 and bool(entry[3]))
+			_gate_set_cues(body, tier == AnimationGate.Tier.FULL, priority)
 		rank += 1
 
 ## Makes the hand-detail swaps the last gate sweep found (Low only), at most
@@ -11854,7 +11861,7 @@ func _declutter_actor_overheads(target_id: int) -> void:
 		var candidate := {"actor": actor, "id": int(raw_id), "priority": priority,
 			"type": actor_type,
 			"distance": actor.global_position.distance_squared_to(camera_rig.focus),
-			"rect": overhead_block_rect(screen, str(dto.get("name", "")),
+			"rect": _world_overhead_rect(screen, str(dto.get("name", "")),
 				actor.occupation(), actor.status_effect_count())}
 		if capped:
 			candidate["exempt"] = exempt_ids.has(int(raw_id)) or (not party_names.is_empty()
@@ -11953,6 +11960,15 @@ static func overhead_block_rect(screen: Vector2, actor_name: String,
 		top = rise + ReplicatedActor3D.NEGATIVE_STATUS_SIZE * 0.5 + 2.0 + StatusEffectIcons.extra_height(negative_status_count)
 		height += top - 12.0
 	return Rect2(screen - Vector2(width * 0.5, top), Vector2(width, height))
+
+## The camera projects into the world target. Label sizes are in native
+## pixels, so convert the footprint before comparing it with other actors.
+func _world_overhead_rect(screen: Vector2, actor_name: String, occupation: String, statuses: int) -> Rect2:
+	var rect := overhead_block_rect(Vector2.ZERO, actor_name, occupation, statuses)
+	var ratio := Vector2.ONE
+	if is_instance_valid(_world_text_overlay) and _world_text_overlay.native_size != Vector2i.ZERO:
+		ratio = Vector2(main_viewport.size) / Vector2(_world_text_overlay.native_size)
+	return Rect2(screen + rect.position * ratio, rect.size * ratio)
 
 ## Text widths for the overhead blocks, by size and text. The declutter pass
 ## measured every name in view with the font ten times a second; a crowd's
@@ -12996,7 +13012,7 @@ func _on_ui_scale_changed(value: float) -> void:
 ## The window already scales the HUD with its size; this factor rides on top of
 ## that so players can trade HUD size for screen space. It only moves the canvas
 ## the HUD is laid out in - the world render target is resized to match in
-## _on_window_size_changed(), so the world always renders at window resolution.
+## _on_window_size_changed(), so the world resolution is independent of the HUD scale.
 func _on_show_through_obstacles_toggled(pressed: bool) -> void:
 	_show_through_obstacles = pressed
 	_apply_show_through_obstacles()
@@ -15989,7 +16005,7 @@ func _update_actor_resource_overlay() -> void:
 		var target_point := target_actor.global_position + Vector3.UP * (target_actor.head_height() + 0.35)
 		if not gameplay_camera.is_position_behind(target_point):
 			var target_dto: Dictionary = AppState.actors.get(target_id, {})
-			var target_rect := overhead_block_rect(gameplay_camera.unproject_position(target_point),
+			var target_rect := _world_overhead_rect(gameplay_camera.unproject_position(target_point),
 				str(target_dto.get("name", "")), target_actor.occupation(), target_actor.status_effect_count())
 			target_rect = Rect2(viewport_container.position + target_rect.position * viewport_scale, target_rect.size * viewport_scale)
 			if Rect2(overlay_position, actor_resource_overlay.size).grow(8.0).intersects(target_rect):
@@ -16514,19 +16530,27 @@ func _on_window_size_changed() -> void:
 	_fit_stats_window_to_viewport.call_deferred()
 	_fit_popup_to_viewport.call_deferred()
 	_layout_full_window_views()
+	_resize_world_viewport()
+	OldcraftDialogueStyleScript.layout(self)
+
+func _resize_world_viewport() -> void:
 	# Match the render viewport to the actual drawable area so resizing changes
 	# camera aspect instead of stretching a fixed 16:9 render target. The
 	# container reports canvas units, which the content-scale system multiplies
 	# onto the screen; rendering at that size would pin the world to the 1280x720
 	# design resolution and upscale it, so the scale factor is applied here to
 	# render at the window's true pixel size.
-	var render_scale: Vector2 = get_viewport().get_final_transform().get_scale()
+	var canvas_scale: Vector2 = get_viewport().get_final_transform().get_scale()
 	var target_size := Vector2i(
-		maxi(1, roundi(viewport_container.size.x * maxf(render_scale.x, 0.01))),
-		maxi(1, roundi(viewport_container.size.y * maxf(render_scale.y, 0.01))))
-	if main_viewport.size != target_size:
-		main_viewport.size = target_size
-	OldcraftDialogueStyleScript.layout(self)
+		maxi(1, roundi(viewport_container.size.x * maxf(canvas_scale.x, 0.01))),
+		maxi(1, roundi(viewport_container.size.y * maxf(canvas_scale.y, 0.01))))
+	# The HUD and the transparent label pass stay at drawable resolution.
+	if is_instance_valid(_world_text_overlay):
+		_world_text_overlay.native_size = target_size
+	var world_size := GraphicsOptions.world_view_size(target_size, _render_scale,
+		RenderingServer.get_current_rendering_method())
+	if main_viewport.size != world_size:
+		main_viewport.size = world_size
 
 ## Keep all action icons reachable as the bar gains windows or the UI scales.
 func _fit_hud_action_buttons() -> void:
@@ -17527,9 +17551,11 @@ func _apply_graphics_quality() -> void:
 func _apply_render_scale() -> void:
 	# Below 100 %, FSR 1 where the renderer has it (GraphicsOptions.scaling_mode).
 	# ELORIA_FSR=0 keeps bilinear upscaling, for A/B measurements.
+	var method := RenderingServer.get_current_rendering_method()
 	main_viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if OS.get_environment("ELORIA_FSR") == "0" \
-		else GraphicsOptions.scaling_mode(_render_scale, RenderingServer.get_current_rendering_method())
-	main_viewport.scaling_3d_scale = _render_scale
+		else GraphicsOptions.scaling_mode(_render_scale, method)
+	main_viewport.scaling_3d_scale = 1.0 if method == "gl_compatibility" else _render_scale
+	_resize_world_viewport()
 
 func _refresh_graphics_restart_notice() -> void:
 	settings_window.graphics_restart_notice.visible = (
@@ -17543,7 +17569,8 @@ func _apply_performance_preset() -> void:
 	_applying_graphics_preset = true
 	var values := {"quality": LookProfile.Quality.LOW,
 		"appearance": LookProfile.Mode.PAINTED_GROUND,
-		"fps_limit": 60 if OS.has_feature("web") else 30, "vsync_mode": "off",
+		"fps_limit": 60 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 30,
+		"vsync_mode": "off",
 		"render_scale": 0.75, "map_texture_quality": "half", "crowd_bodies_auto": true,
 		"swaying_capes": 0, "shadows": false, "particles": true,
 		"decorative_grass": false, "name_distance": 20.0}

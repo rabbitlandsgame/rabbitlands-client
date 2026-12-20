@@ -85,18 +85,35 @@ func _run() -> void:
 	main.call("_on_client_setting_changed", "Graphics", "renderer", "auto")
 	main.call("_apply_performance_preset")
 	var viewport: SubViewport = main.get("main_viewport")
-	expect(is_equal_approx(viewport.scaling_3d_scale, 0.75) and viewport.size == root.size,
-		"performance scales only the 3D buffer, keeping native viewport coordinates")
+	var method := RenderingServer.get_current_rendering_method()
+	var compatibility := method == "gl_compatibility"
+	expect(viewport.scaling_3d_scale == (1.0 if compatibility else 0.75)
+		and viewport.size == (Vector2i(960, 540) if compatibility else root.size),
+		"performance applies resolution scaling exactly once")
+	expect(Options.world_view_size(Vector2i(1552, 1431), 0.75, "gl_compatibility") == Vector2i(1164, 1073)
+		and Options.world_view_size(root.size, 0.5, "forward_plus") == root.size
+		and Options.world_view_size(root.size, 0.5, "mobile") == root.size,
+		"only Compatibility reduces the world target")
+	var container: TextureRect = main.get("viewport_container")
+	var probe := Vector2(0.2, 0.7)
+	var hit: Vector2 = main.call("_local_viewport_position", container.size * probe)
+	expect(hit.is_equal_approx(Vector2(viewport.size) * probe), "clicks track the scaled camera")
 	var text_overlay: TextureRect = main.get("_world_text_overlay")
 	text_overlay.show()
 	text_overlay.call("_sync_camera")
-	expect(text_overlay.get("text_viewport").size == viewport.size
+	expect(text_overlay.get("text_viewport").size == root.size
 		and text_overlay.get("text_viewport").scaling_3d_scale == 1.0, "text pass stays at native resolution")
+	var label: Rect2 = main.call("_world_overhead_rect", hit, "Ressa", "Storage Keeper", 0)
+	var native_label: Rect2 = main.call("overhead_block_rect", Vector2(root.size) * probe, "Ressa", "Storage Keeper", 0)
+	var display_scale := Vector2(root.size) / Vector2(viewport.size)
+	expect((label.position * display_scale).is_equal_approx(native_label.position)
+		and (label.size * display_scale).is_equal_approx(native_label.size),
+		"projected label bounds match the native text pass")
 	var crowd: RefCounted = main.get("crowd")
 	expect(crowd.get("body_cap") == 60 and crowd.get("full_rate_bodies") == 8
 		and crowd.get("half_rate_bodies") == 8 and crowd.get("cloth_bodies") == 0,
 		"performance lowers crowd, animation and cloth work")
-	expect(Engine.max_fps == 30 and main.get("_effects_enabled")
+	expect(Engine.max_fps == (60 if compatibility else 30) and main.get("_effects_enabled")
 		and not main.get("_shadows_enabled") and not Options.decorative_grass,
 		"performance caps frames and decoration while keeping combat cues")
 	var stored := ConfigFile.new()
@@ -122,11 +139,16 @@ func _run() -> void:
 	main.call("_apply_performance_preset")
 	expect(main.get("_renderer_preference") == "forward_plus", "preset retains explicit Forward+ in the UI")
 	expect(Options.active_texture_skip() == 0, "texture preference waits for a restart")
+	main.call("_on_client_setting_changed", "Graphics", "render_scale", 1.0)
+	expect(viewport.size == root.size and viewport.scaling_3d_scale == 1.0,
+		"full resolution restores the complete world target")
 	main.call("_on_client_setting_changed", "Graphics", "render_scale", 0.5)
 	main.call("_on_window_size_changed")
-	expect(viewport.scaling_3d_scale == 0.5, "resizing preserves a custom render scale")
+	expect(viewport.scaling_3d_scale == (1.0 if compatibility else 0.5)
+		and viewport.size == (Vector2i(640, 360) if compatibility else root.size),
+		"resizing preserves a custom render scale")
 	main.call("_load_hud_settings")
-	expect(viewport.scaling_3d_scale == 0.5 and crowd.get("body_cap") == 60,
+	expect(viewport.size == Options.world_view_size(root.size, 0.5, method) and crowd.get("body_cap") == 60,
 		"reload restores render scale and crowd limits")
 	window.call("open_tab", "Graphics")
 	main.get_node("GameView").show()

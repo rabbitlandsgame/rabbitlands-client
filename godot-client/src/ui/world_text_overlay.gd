@@ -12,6 +12,7 @@ const LabelStyle := preload("res://src/ui/world_label_style.gd")
 const Presence := preload("res://src/world/world_text_presence.gd")
 const IDLE_VARIABLE := "ELORIA_WORLD_TEXT_IDLE"
 var source: Viewport
+var native_size := Vector2i.ZERO
 var text_viewport: SubViewport
 var text_camera: Camera3D
 var presence := Presence.new()
@@ -67,7 +68,7 @@ func _sync_camera() -> void:
 	RenderingServer.canvas_item_set_visible(get_canvas_item(), drawing)
 	if not shown:
 		return
-	text_viewport.size = source.size
+	text_viewport.size = native_size if native_size != Vector2i.ZERO else source.size
 	if not drawing:
 		return
 	text_camera.global_transform = camera.global_transform

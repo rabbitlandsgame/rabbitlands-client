@@ -10,19 +10,35 @@ the terrain pass and does not need a second grass texture array. The export
 also uses the engine's shader variant without area lights. Recheck the
 lighting variant if the game starts using area lights.
 
-On Windows with an NVIDIA RTX 5080 Laptop GPU, Chrome's Vulkan backend can
-improve frame times over Direct3D 11. To compare on a local build, serve the
+For the standard Chrome backend, choose **Settings → Graphics → Performance**.
+The preset targets 60 FPS in WebGL and desktop OpenGL Compatibility. Existing
+profiles keep their saved frame limit until the player changes it or applies
+the preset. Automatic first-run settings for low-end PCs keep their 30 FPS
+limit.
+
+At 75% or 50% 3D resolution, Compatibility renders into a smaller world
+viewport and lets the existing full-size control enlarge its colour texture.
+This avoids asking WebGL to enlarge the depth and stencil buffers each frame.
+The HUD and world labels stay at native resolution. Picking uses the world
+viewport size, and label collision boxes convert from native pixels into that
+same coordinate system. Forward+ and Mobile keep their existing upscalers.
+
+The web build also skips the extra depth pass. On Low, ordinary idle
+bystanders that would animate every frame update their poses on staggered
+frames. The local player, selected actor, combat target and campaign actors
+keep their normal schedules. Combat cue priority stays unchanged.
+
+When benchmarking, use the same
+camera, window size and graphics preset. Check actual walking in a visible
+window and time initial loading separately. GPU contention and the browser's
+choice of graphics backend can affect frame times.
+
+To compare the standard Windows backend with Vulkan locally, serve the
 export and launch a separate Chrome profile from the repository root.
 
 ```powershell
 python godot-client/tools/open_web_prototype.py --graphics-backend vulkan --profile .local/browser-prototype/vulkan
 ```
-
-Set the frame limit to 60 under **Settings → Graphics**. An existing profile
-keeps its saved limit. The web performance preset now selects 60 FPS.
-Time gameplay after the scene and nearby characters finish loading, and
-measure cold startup separately. The browser chooses its own graphics
-backend for ordinary tabs.
 
 ## Browser performance baseline
 
@@ -131,7 +147,7 @@ The browser uses Godot's default Sample playback; stream-processing counters
 alone do not establish whether that path is producing sound.
 
 Two cached local observations of the startup changes (`1b6bfb98`) reached Main
-in 16.13 and 16.45 seconds, compared with 24.68–29.44 seconds in three
+in 16.13 and 16.45 seconds, compared with 24.68â€“29.44 seconds in three
 observations of the published `04e30628` build. All five reused saved assets
 with zero asset requests. Both cohorts used headed Chrome with its default GPU
 selection on the same machine; the earlier launcher was public and the new one
