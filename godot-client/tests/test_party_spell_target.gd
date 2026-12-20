@@ -118,6 +118,7 @@ func _run() -> void:
 	await _settle()
 	_check(windows._party_spell_hover == windows.party_rows.get_child(1)
 		and aim._hint.text.contains("Mira"), "Arming over a member highlights and names the recipient")
+	_check(MouseCursors.choose(main._cursor_context()) == MouseCursors.WAND, "The roster uses the spell cursor")
 	_check(windows.party_rows.get_child(1).tooltip_text.is_empty(), "Hover replaces the ordinary details tooltip")
 	var panel: Rect2 = windows.party_panel.get_global_rect()
 	aim._position_hint(panel.get_center())

@@ -1993,7 +1993,7 @@ func _ready() -> void:
 	spell_loadout.configure(spell_catalog)
 	magic_selection.target_validator = _spell_target_candidate
 	magic_selection.party_panel = extension_windows.party_panel
-	extension_windows.party_spell_input.connect(_on_party_spell_input)
+	extension_windows.party_spell_input.connect(_on_hud_spell_input)
 	spells_window.set_loadout(spell_loadout)
 	casting_bar = preload("res://src/ui/casting_bar.gd").new()
 	casting_bar.loadout = spell_loadout
@@ -6082,6 +6082,11 @@ func _connect_banner_context_inputs(control: Control, section: String) -> void:
 	if not control is BaseButton:
 		control.mouse_filter = Control.MOUSE_FILTER_PASS
 	control.gui_input.connect(func(event: InputEvent) -> void:
+		if section == "Character" and event is InputEventMouseButton and event.pressed \
+				and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] and _aimed_heal_id() >= 0:
+			control.accept_event()
+			_on_hud_spell_input({"is_self":true}, event.button_index)
+			return
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
 				and AppState.authenticated and (section == "Mount" or not _banner_option("menu_disabled")):
 			_sync_banner_context_menu()
@@ -18488,7 +18493,7 @@ func _begin_prepared_cast(spell_id: int, power: int) -> void:
 	magic_selection.begin(spell_id, power, AppState.selected_actor_id)
 	spells_window.close()
 
-func _on_party_spell_input(member: Dictionary, button: MouseButton) -> void:
+func _on_hud_spell_input(member: Dictionary, button: MouseButton) -> void:
 	if _world_input_blocked() or not AppState.authenticated or not game_view.visible \
 			or full_map.visible or trade_panel.visible or bool(AppState.death.get("dead", false)) \
 			or AppState.pending_spell_target != "actor" or Network.magic_scope != "target" \
@@ -20374,7 +20379,61 @@ func _local_viewport_position(local_position: Vector2) -> Vector2:
 ## How many fog-hidden actors or objects one pick looks past.
 const PICK_PAST_HIDDEN_LIMIT := 8
 
+func _aimed_heal_id() -> int:
+	if AppState.pending_spell_target != "actor" or Network.magic_scope != "target" \
+			or magic_selection == null or magic_selection.pending.is_empty():
+		return -1
+	var id := int(magic_selection.pending.id)
+	var spell: Dictionary = spell_catalog.spell(id)
+	return id if spell.get("effect") == "heal" and spell.get("scope") == "target" else -1
+
 func _pick_actor(viewport_position: Vector2) -> int:
+	var direct := _pick_actor_ray(viewport_position)
+	var heal_id := _aimed_heal_id()
+	if heal_id < 0 or gameplay_world == null:
+		return direct
+	return _pick_heal_recipient(viewport_position, direct, heal_id)
+
+## Match the cursor and click to the visible name box or fallen body without
+## enlarging physics shapes used by movement, loot, attacks or other spells.
+func _pick_heal_recipient(point: Vector2, direct: int, heal_id: int) -> int:
+	var banner_id := -1
+	var banner_distance := INF
+	var fallen_id := -1
+	var fallen_distance := INF
+	var unit := MapObject3D.screen_pixels_per_unit(gameplay_camera)
+	var padding := maxf(5.0, 7.0 * float(main_viewport.size.y) / 720.0)
+	var direct_dto: Dictionary = AppState.actors.get(direct, {})
+	var standing := bool(direct_dto.get("alive", int(direct_dto.get("health", 0)) > 0)) \
+		and _spell_target_candidate(heal_id, direct)
+	for id: int in actor_nodes:
+		if id == AppState.local_actor_id:
+			continue
+		var dto: Dictionary = AppState.actors.get(id, {})
+		if int(dto.get("kind", 0)) not in [1, 2, 4] or int(dto.get("map_handle", 0)) != 0:
+			continue
+		var actor := actor_nodes[id] as ReplicatedActor3D
+		if not is_instance_valid(actor) or not actor.is_visible_in_tree() or not actor.is_drawn() \
+				or actor.is_queued_for_deletion() or actor.collision_layer == 0 or _descent_fog_hides(actor):
+			continue
+		var banner := actor.overhead_target_rect(gameplay_camera, unit)
+		if banner.has_point(point) and _spell_target_candidate(heal_id, id):
+			var distance := point.distance_squared_to(banner.get_center())
+			if distance < banner_distance:
+				banner_id = id
+				banner_distance = distance
+		if standing or banner_id >= 0 or bool(dto.get("alive", int(dto.get("health", 0)) > 0)) \
+				or not _spell_target_candidate(heal_id, id):
+			continue
+		var miss := actor.fallen_target_distance(gameplay_camera, point, padding)
+		if miss < fallen_distance:
+			fallen_id = id
+			fallen_distance = miss
+	if banner_id >= 0:
+		return banner_id
+	return fallen_id if fallen_id >= 0 else direct
+
+func _pick_actor_ray(viewport_position: Vector2) -> int:
 	if gameplay_world == null:
 		push_warning("world_input actor_pick skipped: World3D unavailable")
 		return -1
@@ -21432,10 +21491,19 @@ func _update_action_cursor() -> void:
 ## means "not over the world" - the login screen, a window, the HUD - which
 ## the table answers with the plain arrow.
 func _cursor_context() -> Dictionary:
+	if magic_selection != null:
+		magic_selection.world_recipient = ""
 	if not game_view.visible or gameplay_world == null:
 		return {}
 	var hovered: Control = get_viewport().gui_get_hovered_control()
 	if hovered != viewport_container:
+		if hovered != null and AppState.pending_spell_target == "actor":
+			if hovered.has_meta("party_spell_name"):
+				return {"target": "spell_recipient"}
+			if _aimed_heal_id() >= 0 and (hovered == actor_resource_overlay or actor_resource_overlay.is_ancestor_of(hovered)) \
+					and hovered != mount_status and not mount_status.is_ancestor_of(hovered):
+				magic_selection.world_recipient = "yourself"
+				return {"target": "spell_recipient"}
 		# The interface hovers with cursors of their own: an item slot shows
 		# what the tool in hand would do to the stack under the pointer.
 		if hovered is Button:
@@ -21517,6 +21585,10 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 	# Actors normally win over bags. Explicit Pick reaches the bag's own layer,
 	# using the same predicate as cycling and click dispatch.
 	var actor_id: int = _pick_actor(viewport_position)
+	var heal_id := _aimed_heal_id()
+	if heal_id >= 0 and actor_id >= 0 and _spell_target_candidate(heal_id, actor_id):
+		magic_selection.world_recipient = "yourself" if actor_id == AppState.local_actor_id \
+			else str(AppState.actors[actor_id].get("name", ""))
 	if actor_id >= 0:
 		if _deliberate_ground_bag_at(viewport_position, actor_id, _alt_attack_preview) >= 0:
 			context["target"] = "bag"

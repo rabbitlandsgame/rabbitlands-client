@@ -174,6 +174,8 @@ func _set_custom_cursor(texture: Texture2D, shape: int,
 ##   alt: bool - Alt is held, the click-to-attack preview.
 ##   spell_target: "" | "actor" | "location" - a cast is waiting for a target.
 static func choose(context: Dictionary) -> int:
+	if context.get("target") == "spell_recipient":
+		return WAND
 	var slot_cursor: Variant = SLOT_CURSORS.get(str(context.get("target", "")))
 	if slot_cursor is int:
 		return int(slot_cursor)

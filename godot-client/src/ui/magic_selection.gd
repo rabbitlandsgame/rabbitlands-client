@@ -18,6 +18,7 @@ var kind := ""
 var target_mode := "prepared"
 var target_validator: Callable
 var party_panel: Control
+var world_recipient := ""
 ## The practice scene supplies a local simulation; live play uses Network.
 var request_sender: Callable
 var _hint: Label
@@ -129,6 +130,8 @@ func _recipient_prompt() -> String:
 		return _feedback
 	if not recipient.is_empty():
 		return "Party target · %s" % recipient
+	if not world_recipient.is_empty():
+		return "Target · %s" % world_recipient
 	return "Click a character or party member" if AppState.party.get("in_party", false) else "Click a recipient"
 
 func begin(spell_id: int, power: int, selected_target_id := -1) -> void:
@@ -192,6 +195,7 @@ func cancel(notify_server := true) -> void:
 		AppState.actor_animation_requested.emit({"actor_id": AppState.local_actor_id, "action": &"cast_exit"})
 	pending.clear()
 	active_target_cast.clear()
+	world_recipient = ""
 	Network.magic_pending.clear()
 	Network.magic_scope = ""
 	AppState.pending_spell_target = ""

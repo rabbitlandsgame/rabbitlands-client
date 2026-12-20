@@ -2676,6 +2676,61 @@ func _layout_overhead() -> void:
 			+ 8.0, 10.0 + bottom) * OVERHEAD_PIXEL
 		quad.center_offset = Vector3(0.0, (10.0 - bottom) * 0.5 * OVERHEAD_PIXEL, 0.0)
 
+## Project the same fixed-size quad the player sees. It keeps its layout
+## even when only the text and bars are enabled, with no dark backing.
+func overhead_target_rect(camera: Camera3D, pixels_per_unit: float) -> Rect2:
+	if not _overhead_shown() or not is_instance_valid(_overhead_background) \
+			or not (_overhead_background.visible or _nameplate.visible or _health_label.visible or _health_bar_background.visible):
+		return Rect2()
+	var anchor := _overhead_background.global_position
+	if camera.is_position_behind(anchor):
+		return Rect2()
+	var quad := _overhead_background.mesh as QuadMesh
+	var center := camera.unproject_position(anchor) \
+		+ Vector2(quad.center_offset.x, -quad.center_offset.y) * pixels_per_unit
+	var size := quad.size * pixels_per_unit
+	return Rect2(center - size * 0.5, size)
+
+## The standing physics capsule stays at the actor's tile. While targeting
+## a heal, measure the visible pose from head to boots, including bent limbs.
+const FALLEN_CHAINS := [
+	["Head", "neck_01", "spine_03", "pelvis"],
+	["pelvis", "calf_l", "foot_l"], ["pelvis", "calf_r", "foot_r"],
+	["spine_03", "upperarm_l", "lowerarm_l", "hand_l"],
+	["spine_03", "upperarm_r", "lowerarm_r", "hand_r"],
+]
+
+func fallen_target_distance(camera: Camera3D, point: Vector2, padding: float) -> float:
+	if _corpse_transparency >= 1.0 or camera.is_position_behind(global_position):
+		return INF
+	var base := camera.unproject_position(global_position)
+	var metre := base.distance_to(camera.unproject_position(global_position + camera.global_basis.x)) * server_scale
+	if base.distance_to(point) > metre * 3.0 + padding:
+		return INF
+	if not is_instance_valid(_native_skeleton):
+		var distance := point.distance_to(base)
+		return distance if distance <= metre * 0.55 + padding else INF
+	var closest := INF
+	var rig := _native_skeleton
+	var transform_to_world := rig.global_transform
+	for chain_index: int in FALLEN_CHAINS.size():
+		var radius := metre * (0.25 if chain_index == 0 else 0.16) + padding
+		var previous := Vector2.INF
+		for bone: String in FALLEN_CHAINS[chain_index]:
+			var idx := rig.find_bone(bone)
+			if idx < 0:
+				continue
+			var joint := transform_to_world * rig.get_bone_global_pose(idx).origin
+			if camera.is_position_behind(joint):
+				continue
+			var screen := camera.unproject_position(joint)
+			var nearest := screen if previous == Vector2.INF else Geometry2D.get_closest_point_to_segment(point, previous, screen)
+			var distance := point.distance_to(nearest)
+			if distance <= radius:
+				closest = minf(closest, distance)
+			previous = screen
+	return closest
+
 static func _health_bar_texture() -> GradientTexture2D:
 	if _health_gradient == null:
 		_health_gradient = GradientTexture2D.new()
