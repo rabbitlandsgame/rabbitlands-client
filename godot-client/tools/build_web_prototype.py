@@ -329,6 +329,10 @@ def raw_files() -> list[Path]:
     # Preserve the current Human identities, hair, animation and starter gear.
     for root in ("rl_heads", "rl_head_textures", "face_masks", "mounts"):
         for path in (native / root).rglob("*"):
+            # The local editor guard has no suffix. It protects loose actors
+            # during import and never belongs in a runtime archive.
+            if path.name == ".gdignore":
+                continue
             if path.is_file() and path.suffix not in {".uid", ".import", ".md"}:
                 add(path)
     equipment = native / "equipment"
@@ -368,7 +372,17 @@ def raw_files() -> list[Path]:
     for path in (REPO / "eloria-assets/world/_shared/images").rglob("*"):
         if path.is_file() and path.suffix not in {".md", ".import"}:
             add(path)
+    # Godot extracts copies of embedded textures during a local import.
+    # Skip only the untracked images covered by the repository's ignore
+    # rules in this directory sweep. Explicit GLB dependencies still go
+    # through add() and must always be tracked.
+    extracted = set(subprocess.check_output([
+        "git", "ls-files", "-z", "--others", "--ignored", "--exclude-per-directory=.gitignore",
+        "--", "godot-client/assets/world",
+    ], cwd=REPO).decode().split("\0"))
     for path in (CLIENT / "assets/world").rglob("*"):
+        if path.suffix.lower() in {".png", ".jpg"} and path.relative_to(REPO).as_posix() in extracted:
+            continue
         if path.is_file() and path.suffix.lower() in {".glb", ".json", ".png", ".jpg", ".webp"}:
             add(path)
     return sorted(found)

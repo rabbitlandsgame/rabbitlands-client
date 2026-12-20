@@ -50,8 +50,16 @@ class LandfallPackageTests(unittest.TestCase):
         for path in self.files:
             self.assertTrue(path.is_relative_to(web.REPO))
             self.assertNotIn(".local", path.relative_to(web.REPO).parts)
+            self.assertNotEqual(path.name, ".gdignore")
             self.assertNotIn(path.suffix, {".sqlite3", ".key", ".pem", ".py"})
         self.assertNotIn(web.REPO / "eloria-assets/maps/lantern-reach/world.json", self.files)
+
+    def test_both_harvesting_tools_ship_in_each_hand(self):
+        models = json.loads((web.CLIENT / "data/actors/equipment.json").read_text())["models"]
+        for key in ("0:124", "1:170", "0:194", "1:240"):
+            with self.subTest(visual=key):
+                scene = models[key]["scene"].removeprefix("res://")
+                self.assertIn((web.CLIENT / scene).resolve(), self.files)
 
     def test_cape_export_registers_only_the_small_platform_payload(self):
         with tempfile.TemporaryDirectory() as temporary:
