@@ -1,16 +1,21 @@
 extends RefCounted
-## Lantern Mine's ordinary atmosphere, independent of campaign progress.
+## Lantern Mine and the Old Warren, independent of campaign progress.
 ## Landfall Underground contains many disjoint interiors; only these named
 ## levels receive the lantern-lit environment. Published map lights are reused.
 const RendererFamily := preload("res://src/runtime/renderer_family.gd")
 const SECTION := "lantern_mine"
-const SECTIONS := ["lantern_upper_galleries", SECTION, "old_seam"]
+const WARREN := "old_warren"
+const SECTIONS := ["lantern_upper_galleries", SECTION, "old_seam", WARREN]
 const MAP := "landfall_insides"
 # Keep unlit actors and connecting paths readable between the warm lantern
 # pools. This cool fill also reaches surfaces facing away from a lamp.
 const AMBIENT_ENERGY := 0.30
 const LANTERN_ENERGY := 2.4
 const LANTERN_RANGE := 16.0
+# The Warren's openings are nine metres overhead. A shorter reach than
+# the default cave fill makes a pool of daylight under each opening.
+const WARREN_DAYLIGHT_ENERGY := 10.0
+const WARREN_DAYLIGHT_RANGE := 10.8
 # The renderers that light a mesh with at most this many omni lights (Mobile
 # and Compatibility; RendererFamily.per_mesh_light_limit) keep this many lamps
 # lit when no LightMarkerBudget manages the markers (limit_lamps).
@@ -134,7 +139,8 @@ func _apply_markers(root: Node3D, section: String) -> void:
 		if not node is OmniLight3D: continue
 		var light := node as OmniLight3D
 		var lamp := str(light.name).begins_with(section + "-lamp-")
-		var daylight := str(light.name) == section + "-daylight"
+		var daylight := str(light.name) == section + "-daylight" \
+			or (section == WARREN and str(light.name).begins_with(WARREN + "-daylight-"))
 		if not lamp and not daylight: continue
 		var key := light.get_instance_id()
 		if not _markers.has(key):
@@ -145,12 +151,20 @@ func _apply_markers(root: Node3D, section: String) -> void:
 		# Do not write visibility: SecretSections owns whether a room is shown.
 		# The lease keeps a LightMarkerBudget from fading the energy set here.
 		light.set_meta(LightMarkerBinder.LEASE_META, LEASE)
-		light.light_energy = LANTERN_ENERGY if lamp else 0.0
-		light.light_cull_mask = int(_markers[key].mask) if lamp else 0
+		if daylight and section != WARREN:
+			# Lantern Mine's entry stays dark.
+			light.light_energy = 0.0
+			light.light_cull_mask = 0
+			continue
 		if lamp:
+			light.light_energy = LANTERN_ENERGY
 			light.omni_range = LANTERN_RANGE
 			light.light_color = Color(1.0, 0.7, 0.4)
-			lamps.append(light)
+		else:
+			light.light_energy = WARREN_DAYLIGHT_ENERGY
+			light.omni_range = WARREN_DAYLIGHT_RANGE
+			light.light_color = Color(0.83, 0.92, 1.0)
+		lamps.append(light)
 
 func limit_lamps(focus: Vector3) -> void:
 	# Mobile and Compatibility allow eight lights per mesh. A level's floor is

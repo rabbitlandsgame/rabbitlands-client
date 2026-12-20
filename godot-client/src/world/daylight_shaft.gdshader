@@ -21,7 +21,7 @@ void vertex() {
 
 void fragment() {
 	if (!painted) {
-		float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
+		float facing = abs(dot(normalize(radial), normalize(VIEW)));
 		float edge = pow(facing, 2.5);
 		float rise = 1.0 - smoothstep(2.0, 15.0, height);
 		float foot = smoothstep(-0.4, 1.2, height);
@@ -38,9 +38,13 @@ void fragment() {
 		float scatter = (.11 + .19 * band) * softness * (1.0 - smoothstep(1.0, 15.0, height));
 		vec3 colour = mix(vec3(.57, .72, .74), vec3(.98, .88, .63), band);
 		ALBEDO = colour * scatter * smoothstep(.02, 1.85, height);
-		// In Compatibility the two additive faces are blended in sRGB.
-		if (OUTPUT_IS_SRGB) {
-			ALBEDO = .64 * sqrt(ALBEDO);
-		}
+	}
+	// The near and far walls of the shaft both add light. Keep the air
+	// around fighters clear and reserve the stronger veil for the opening.
+	float haze = mix(.055, .18, smoothstep(2.5, 10.0, height));
+	ALBEDO *= haze;
+	// Compatibility blends both contributions in sRGB.
+	if (OUTPUT_IS_SRGB) {
+		ALBEDO = .60 * sqrt(ALBEDO);
 	}
 }

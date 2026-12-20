@@ -723,8 +723,10 @@ func _walk_map(map: String) -> void:
 						if light.is_visible_in_tree():
 							lit_here += 1
 					if light.has_meta(LightMarkerBinder.LEASE_META):
-						mine_ok = mine_ok and (is_equal_approx(light.light_energy, Lighting.LANTERN_ENERGY)
-							or str(light.name).ends_with("-daylight"))
+						var expected := Lighting.LANTERN_ENERGY
+						if str(light.name).begins_with("old_warren-daylight"):
+							expected = Lighting.WARREN_DAYLIGHT_ENERGY
+						mine_ok = mine_ok and is_equal_approx(light.light_energy, expected)
 				covered += lit_here
 				covering += reaching
 				if reaching > 0:
@@ -746,7 +748,7 @@ func _walk_map(map: String) -> void:
 				% [label, wanted, maxi(wanted - Budget.EDGE_SLOTS, 0)])
 			expect(energy_ok, "%s: every light not leased ends at its bound energy" % label)
 			if map == "landfall_insides":
-				expect(mine_ok, "%s: mine lamps keep LanternMine's energy" % label)
+				expect(mine_ok, "%s: lit lanterns and Warren openings keep their own energy" % label)
 			print("  %s: lights reaching the focus lit %d/%d (worst point %.0f%%), slowest choice %d us"
 				% [label, covered, covering, worst_cover * 100.0, worst_usec])
 			lighting.before_regrade(WorldManifest.new(), "")

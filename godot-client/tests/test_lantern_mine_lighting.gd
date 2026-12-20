@@ -82,6 +82,7 @@ func run() -> void:
 		"unrelated underground rooms retain their existing atmosphere and lamps")
 	lighting.apply(exterior, "lantern_mine", owner, sun, moon, markers)
 	expect(not lighting.is_active(), "an identically named section on another map cannot acquire mine lighting")
+	_check_warren(manifest, markers, owner, sun, moon)
 	for section: String in ["lantern_upper_galleries", "old_seam"]:
 		lighting.apply(manifest, section, owner, sun, moon, markers)
 		var supported := lighting.is_active() and lighting.lamps.size() >= 6
@@ -129,3 +130,51 @@ func run() -> void:
 	await process_frame
 	print("Lantern Mine lighting: ", checks, " checks; ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnvironment,
+		sun: DirectionalLight3D, moon: DirectionalLight3D) -> void:
+	var lighting := Lighting.new()
+	var original := owner.environment
+	var native_settings := {}
+	for node in markers.find_children("old_warren-*", "OmniLight3D", true, false):
+		var light := node as OmniLight3D
+		native_settings[light] = [light.light_energy, light.light_color, light.omni_range, light.light_cull_mask]
+	var focus := Vector3(117, 0, 260)
+	var section := Lighting.section_at(manifest, focus)
+	lighting.apply(manifest, section, owner, sun, moon, markers, focus)
+	expect(section == "old_warren" and lighting.is_active()
+		and is_equal_approx(owner.environment.ambient_light_energy, Lighting.AMBIENT_ENERGY)
+		and owner.environment.ambient_light_color == Color("59616f")
+		and sun.light_energy == 0.0 and moon.light_energy == 0.0,
+		"The Old Warren uses Lantern Mine's dark ambient fill")
+	var warm := 0
+	var openings := 0
+	for light: OmniLight3D in lighting.lamps:
+		if not native_settings.has(light) or light.light_cull_mask == 0 or light.light_energy <= 0:
+			continue
+		if str(light.name).begins_with("old_warren-lamp-") and light.light_color.r > light.light_color.b \
+				and is_equal_approx(light.light_energy, Lighting.LANTERN_ENERGY):
+			warm += 1
+		elif str(light.name).begins_with("old_warren-daylight") and light.light_color.b > light.light_color.r \
+				and light.omni_range > light.position.y and light.omni_range < float(native_settings[light][2]):
+			openings += 1
+	expect(warm == 16 and openings == 4 and lighting.lamps.size() == native_settings.size(),
+		"All Warren lanterns and all four daylight openings light the floor without duplicate lights")
+	lighting.limit_lamps(focus)
+	var shaft := markers.find_child("old_warren-daylight-1", true, false) as OmniLight3D
+	var lamp := markers.find_child("old_warren-lamp-11", true, false) as OmniLight3D
+	expect(shaft.is_visible_in_tree() and lamp.is_visible_in_tree(),
+		"The nearest opening and its lantern both stay lit with an eight-light budget")
+	lamp.hide()
+	lighting.apply(manifest, "lantern_upper_galleries", owner, sun, moon, markers)
+	var restored := true
+	for light: OmniLight3D in native_settings:
+		restored = restored and not light.has_meta(MarkerBinder.LEASE_META) \
+			and [light.light_energy, light.light_color, light.omni_range, light.light_cull_mask] == native_settings[light]
+	expect(restored and not lamp.visible and lighting.is_active(),
+		"Switching directly to the mine restores Warren lights without changing section visibility")
+	lighting.before_regrade(manifest, "pinebrow_workings")
+	expect(owner.environment == original, "An unrelated room recovers its ordinary environment")
+	lamp.show()
+	lighting.clear()
