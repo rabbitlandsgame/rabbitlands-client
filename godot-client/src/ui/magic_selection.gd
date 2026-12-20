@@ -1,5 +1,6 @@
 extends Control
 ## Server-authored inventory quotes and portal entrances for utility spells.
+const HUD_STYLE = preload("res://src/ui/compact_hud_style.gd")
 signal status_changed(message: String)
 signal selection_changed
 signal cast_submitted(spell_id: int, power: int)
@@ -16,11 +17,13 @@ var entries: Array = []
 var kind := ""
 var target_mode := "prepared"
 var target_validator: Callable
+var party_panel: Control
 ## The practice scene supplies a local simulation; live play uses Network.
 var request_sender: Callable
 var _hint: Label
 var _feedback := ""
 var _feedback_until := 0
+var _feedback_recipient := ""
 
 func _send(data: Dictionary) -> Error:
 	if not request_sender.is_valid() and Network.coordinates.selected and not Network.coordinates.matches(_coordinate_token):
@@ -34,11 +37,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint = Label.new()
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.add_theme_constant_override("outline_size", 5)
+	_hint.add_theme_stylebox_override("normal", HUD_STYLE.box(Color("17130ee3"), HUD_STYLE.BRASS, 6))
+	_hint.add_theme_color_override("font_color", HUD_STYLE.TEXT)
+	_hint.add_theme_constant_override("outline_size", 2)
 	_hint.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02))
 	add_child(_hint)
 	status_changed.connect(func(message: String):
 		_feedback = message
+		_feedback_recipient = _party_recipient()
 		_feedback_until = Time.get_ticks_msec() + 2500)
 	popup = AcceptDialog.new()
 	popup.title = "Spell selection"
@@ -82,15 +88,48 @@ func _process(_delta: float) -> void:
 	var aiming := not pending.is_empty() and not AppState.pending_spell_target.is_empty()
 	_hint.visible = aiming or not active_target_cast.is_empty() or Time.get_ticks_msec() < _feedback_until
 	if not _hint.visible: return
+	var previous_text := _hint.text
 	_hint.text = ("%s · P%d\n%s · Esc / right click cancels" % [
 		catalog.spell(int(pending.id)).get("name", "Spell"), int(pending.power),
-		"Click a recipient" if AppState.pending_spell_target == "actor" else "Click a location"]) if aiming else _feedback
+		_recipient_prompt() if AppState.pending_spell_target == "actor" else "Click a location"]) if aiming else _feedback
 	if not aiming and not active_target_cast.is_empty():
 		_hint.text = "%s · P%d\n%s · Esc / right click cancels" % [
 			catalog.spell(int(active_target_cast.id)).get("name", "Spell"), int(active_target_cast.power),
 			"Channeling" if _target_cast_phase == "channel" else "Moving into spell range"]
-	var pointer := get_global_mouse_position() + Vector2(18, 22)
-	_hint.global_position = pointer.min(get_viewport_rect().size - _hint.size - Vector2(8, 8)).max(Vector2(8, 8))
+	if previous_text != _hint.text:
+		_hint.reset_size()
+	_position_hint(get_global_mouse_position())
+
+func _position_hint(mouse: Vector2) -> void:
+	var margin := Vector2(8, 8)
+	var limit := get_viewport_rect().size - _hint.size - margin
+	var point := mouse + Vector2(18, 22)
+	var panel := party_panel.get_global_rect() if is_instance_valid(party_panel) and party_panel.is_visible_in_tree() else Rect2()
+	# The party window can be docked on either edge or scaled to fill most
+	# of the screen. Keep the name legible above the HUD and off the row.
+	var on_party := panel.has_point(mouse)
+	_hint.z_as_relative = not on_party
+	_hint.z_index = WindowStack.MODAL_Z - 1 if on_party else 0
+	if on_party:
+		var right := panel.end.x + 12
+		var left := panel.position.x - _hint.size.x - 12
+		if right <= limit.x or left >= margin.x:
+			point = Vector2(right if right <= limit.x else left, mouse.y - _hint.size.y * 0.5)
+		elif point.y > limit.y:
+			point.y = mouse.y - _hint.size.y - 22
+	_hint.global_position = point.min(limit).max(margin)
+
+func _party_recipient() -> String:
+	var hovered := get_viewport().gui_get_hovered_control()
+	return str(hovered.get_meta("party_spell_name", "")) if hovered != null else ""
+
+func _recipient_prompt() -> String:
+	var recipient := _party_recipient()
+	if Time.get_ticks_msec() < _feedback_until and recipient == _feedback_recipient:
+		return _feedback
+	if not recipient.is_empty():
+		return "Party target · %s" % recipient
+	return "Click a character or party member" if AppState.party.get("in_party", false) else "Click a recipient"
 
 func begin(spell_id: int, power: int, selected_target_id := -1) -> void:
 	cancel()
@@ -109,6 +148,7 @@ func begin(spell_id: int, power: int, selected_target_id := -1) -> void:
 		# kept for callers, not used).
 		status_changed.emit("Select %s for %s. Escape cancels." % [
 			"an actor" if scope == "target" else "a location", spell.name])
+		_feedback_until = 0 # The cursor already shows the aiming prompt.
 		if scope != "target":
 			AppState.actor_animation_requested.emit({"actor_id": AppState.local_actor_id,
 				"action": &"cast_channel_enter", "power": power})

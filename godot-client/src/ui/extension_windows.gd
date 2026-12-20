@@ -39,6 +39,7 @@ const PARTY_MINIMUM := Vector2(144, 108)
 const PARTY_NAMES_WIDTH := 216.0
 
 signal party_layout_saved
+signal party_spell_input(member: Dictionary, button: MouseButton)
 const PARTY_HEALTH := Color("479947")
 const PARTY_LOW_HEALTH := Color("b74935")
 const PARTY_ETHER := Color("4287ac")
@@ -251,6 +252,8 @@ var _party_was_joined := false
 var _party_last_inviter := ""
 var _party_rescue_present := false
 var _party_rescue_signature := ""
+var _party_spell_hover: Control
+var _party_spell_tooltip := ""
 var party_collapse: Button
 var party_scroll: ScrollContainer
 var _party_collapsed := false
@@ -572,6 +575,8 @@ func story_contact() -> Dictionary:
 ## The box holds for five seconds after the last thing combat said and then
 ## fades. A pinned one is left alone, and a dismissed one is already hidden.
 func _process(_delta: float) -> void:
+	if AppState.pending_spell_target == "actor" or is_instance_valid(_party_spell_hover):
+		_sync_party_spell_hover()
 	if tracked_quest.is_visible_in_tree() and Time.get_ticks_msec() >= _contact_check:
 		_contact_check = Time.get_ticks_msec() + 150
 		var button := tracked_quest.get("shortcut") as Button
@@ -2694,7 +2699,7 @@ func _rescue_party_member() -> Dictionary:
 		return {}
 	var mother: Dictionary = (snapshot.rescue as Dictionary).get("mother", {})
 	var name := str(actor.get("name", "Injured woman"))
-	return {"name":name, "narrative_companion":true, "online":true, "health":mother.health,
+	return {"name":name, "actor_id":actor_id, "narrative_companion":true, "online":true, "health":mother.health,
 		"max_health":mother.max_health, "ether":mother.mana, "max_ether":mother.max_mana,
 		"map_id":EloriaProtocol.map_id_from_reference(AppState.current_map).replace("_", " ").capitalize(),
 		"x":int(actor.get("x", 0)), "y":int(actor.get("y", 0)), "level":10,
@@ -2712,10 +2717,46 @@ func _quest_party_members() -> Array[Dictionary]:
 	for worker: Dictionary in growers.get("workers",[]):
 		var actor: Dictionary=AppState.actors.get(int(worker.actor_id),{})
 		if int(actor.get("kind",0))!=2:continue
-		result.append({"name":worker.name,"narrative_companion":true,"gathering_worker":true,"online":true,
+		result.append({"name":worker.name,"actor_id":int(worker.actor_id),"narrative_companion":true,"gathering_worker":true,"online":true,
 			"health":0 if bool(worker.downed) else int(worker.health),"max_health":int(worker.max_health),
 			"ether":0,"max_ether":0,"map_id":AppState.current_map,"x":int(actor.get("x",0)),"y":int(actor.get("y",0)),"level":int(growers.get("harvesting_level",10))})
 	return result
+
+## Only redraw the two affected rows. This also follows an aim started with
+## the cursor already over a name, or a roster refresh under a still cursor.
+func _sync_party_spell_hover() -> void:
+	var hovered := get_viewport().gui_get_hovered_control() if AppState.pending_spell_target == "actor" else null
+	if hovered != null and not hovered.has_meta("party_spell_name"):
+		hovered = null
+	if _party_spell_hover == hovered:
+		return
+	if is_instance_valid(_party_spell_hover):
+		_party_spell_hover.tooltip_text = _party_spell_tooltip
+		_party_spell_hover.queue_redraw()
+	_party_spell_hover = hovered
+	if hovered != null:
+		# The targeting hint replaces the ordinary details tooltip while aiming.
+		_party_spell_tooltip = hovered.tooltip_text
+		hovered.tooltip_text = ""
+		hovered.queue_redraw()
+
+## A portrait, name and both meters share one target. Leave the scroll area,
+## window drag handle and bot management buttons to their own controls.
+func bind_party_spell_target(surface: Control, member: Dictionary) -> void:
+	surface.mouse_filter = Control.MOUSE_FILTER_PASS
+	surface.set_meta("party_spell_name", "yourself" if member.get("is_self", false) else str(member.get("name", "")))
+	surface.draw.connect(func() -> void:
+		if surface == _party_spell_hover:
+			var bounds := Rect2(Vector2.ZERO, surface.size)
+			surface.draw_rect(bounds, Color("37260745"))
+			surface.draw_rect(bounds.grow(-1), Color("ffdc88"), false, 1.5))
+	surface.gui_input.connect(func(event: InputEvent) -> void:
+		if AppState.pending_spell_target != "actor" or not event is InputEventMouseButton:
+			return
+		if not event.pressed or event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			return
+		surface.accept_event()
+		party_spell_input.emit(member, event.button_index))
 
 func _party_row(member: Dictionary) -> Control:
 	var row := HBoxContainer.new()
@@ -2723,6 +2764,7 @@ func _party_row(member: Dictionary) -> Control:
 	row.custom_minimum_size.y = 36
 	row.add_theme_constant_override("separation", 7)
 	row.set_meta("leader", bool(member.get("leader", false)))
+	bind_party_spell_target(row, member)
 	var online: bool = bool(member.get("online", false))
 	# A row that has stopped updating should look like it has stopped, rather
 	# than showing the last health the player had before they vanished.
@@ -2745,12 +2787,14 @@ func _party_row(member: Dictionary) -> Control:
 	row.add_child(portrait)
 	var vitals := VBoxContainer.new()
 	vitals.name = "Vitals"
+	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vitals.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	vitals.add_theme_constant_override("separation", 2)
 	row.add_child(vitals)
 	var header := HBoxContainer.new()
 	header.name = "Identity"
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals.add_child(header)
 	var title := Label.new()
 	title.name = "Name"
@@ -2778,6 +2822,7 @@ func _party_row(member: Dictionary) -> Control:
 	var low_health := float(member.get("health", 0)) / maxf(1, float(member.get("max_health", 1))) < 0.25
 	var health_colour := PARTY_LOW_HEALTH if low_health else PARTY_HEALTH
 	var health := _bar("Health", health_colour)
+	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	health.custom_minimum_size = Vector2(0.0, 6.0)
 	health.max_value = maxf(1.0, float(member.get("max_health", 1)))
 	health.value = float(member.get("health", 0)) if online else 0.0
@@ -2786,6 +2831,7 @@ func _party_row(member: Dictionary) -> Control:
 	vitals.add_child(_party_number("HealthNumber", int(member.get("health", 0)), int(member.get("max_health", 0)), health_colour, online))
 
 	var ether := _bar("Ether", PARTY_ETHER)
+	ether.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ether.custom_minimum_size = Vector2(0.0, 3.0)
 	ether.max_value = maxf(1.0, float(member.get("max_ether", 1)))
 	ether.value = float(member.get("ether", 0)) if online else 0.0

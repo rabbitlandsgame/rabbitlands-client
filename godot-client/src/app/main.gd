@@ -1992,6 +1992,8 @@ func _ready() -> void:
 	game_view.add_child(death_panel)
 	spell_loadout.configure(spell_catalog)
 	magic_selection.target_validator = _spell_target_candidate
+	magic_selection.party_panel = extension_windows.party_panel
+	extension_windows.party_spell_input.connect(_on_party_spell_input)
 	spells_window.set_loadout(spell_loadout)
 	casting_bar = preload("res://src/ui/casting_bar.gd").new()
 	casting_bar.loadout = spell_loadout
@@ -18485,6 +18487,66 @@ func _begin_prepared_cast(spell_id: int, power: int) -> void:
 	power = mini(power, ceiling)
 	magic_selection.begin(spell_id, power, AppState.selected_actor_id)
 	spells_window.close()
+
+func _on_party_spell_input(member: Dictionary, button: MouseButton) -> void:
+	if _world_input_blocked() or not AppState.authenticated or not game_view.visible \
+			or full_map.visible or trade_panel.visible or bool(AppState.death.get("dead", false)) \
+			or AppState.pending_spell_target != "actor" or Network.magic_scope != "target" \
+			or magic_selection.pending.is_empty():
+		return
+	if button == MOUSE_BUTTON_RIGHT:
+		magic_selection.cancel()
+		return
+	if button != MOUSE_BUTTON_LEFT:
+		return
+	var spell_id := int(magic_selection.pending.id)
+	var recipient := str(member.get("name", "That party member"))
+	if not member.get("online", true):
+		magic_selection.status_changed.emit("%s is offline." % recipient)
+		return
+	var actor_id := _party_spell_actor(member)
+	if actor_id < 0:
+		magic_selection.status_changed.emit("%s is unavailable on this map." % recipient)
+		return
+	var spell: Dictionary = spell_catalog.spell(spell_id)
+	if spell.get("hostile", false) or not _spell_target_candidate(spell_id, actor_id):
+		magic_selection.status_changed.emit("Choose another target for %s." % spell.get("name", "this spell"))
+		return
+	_clear_map_walk_target()
+	exterior_stream.pending_walk.clear()
+	magic_selection.confirm_actor(actor_id)
+
+## Party v1 names players, not actor IDs. Resolve the current roster at click
+## time, even off camera. A quest companion already has an exact campaign ID.
+func _party_spell_actor(member: Dictionary) -> int:
+	if member.get("is_self", false):
+		return AppState.local_actor_id
+	if member.get("narrative_companion", false):
+		var id := int(member.get("actor_id", -1))
+		return id if _is_rescue_companion(id) or _is_shelves_grower(id, AppState.actors.get(id, {})) else -1
+	var here := MapRegistry.normalize_server_map_id(AppState.current_map)
+	var recipient := str(member.get("name", ""))
+	if here.is_empty() or recipient.is_empty() or not AppState.party.get("in_party", false) \
+			or not AppState.party.get("members", []).has(member) \
+			or MapRegistry.normalize_server_map_id(str(member.get("map_id", ""))) != here:
+		return -1
+	var found := -1
+	for actor_id: int in AppState.actors:
+		var actor: Dictionary = AppState.actors[actor_id]
+		if actor_id == AppState.local_actor_id or int(actor.get("kind", 0)) not in [1, 4] \
+				or int(actor.get("map_handle", 0)) != 0:
+			continue
+		var actor_name := str(actor.get("name", ""))
+		# The legacy name decoder can split a bot's last word as a guild tag.
+		if member.get("is_bot", false) and actor.get("guild_tag", "") == "(Bot)":
+			actor_name += " (Bot)"
+		if actor_name.nocasecmp_to(recipient) != 0 \
+				or MapRegistry.normalize_server_map_id(str(actor.get("map", here))) != here:
+			continue
+		if found >= 0:
+			return -1
+		found = actor_id
+	return found
 
 func _spell_target_candidate(spell_id: int, actor_id: int) -> bool:
 	var actor: Dictionary = AppState.actors.get(actor_id, {})

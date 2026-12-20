@@ -199,6 +199,7 @@ func configure(owner_main: Control) -> void:
 	party_summary.name = "PartyPlayerSummary"
 	var party_body: VBoxContainer = parts.party.get_node("Body")
 	party_body.add_child(party_summary)
+	main.extension_windows.bind_party_spell_target(party_summary, {"is_self": true})
 	party_body.move_child(party_summary, main.extension_windows.party_scroll.get_index())
 	party_summary.hide()
 	modern_compass = Compass.new()
