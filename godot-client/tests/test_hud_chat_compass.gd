@@ -31,6 +31,8 @@ func press(code: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code
+	if code == KEY_SPACE:
+		event.unicode = 32
 	event.pressed = true
 	root.push_input(event, true)
 	event.pressed = false
@@ -120,11 +122,36 @@ func run() -> void:
 		await frames()
 		expect(not chat.visible, id + ": finishing empty temporary chat restores hidden state")
 		expect(not has_chat_frame(workspace, chat), id + ": finishing temporary chat removes its border")
-	# Rebound chat shortcuts follow the same route.
-	InputMap.action_erase_events("chat_focus")
-	var rebound := InputEventKey.new()
-	rebound.physical_keycode = KEY_F6
-	InputMap.action_add_event("chat_focus", rebound)
+	# Existing players have a keys.ini listing the old default on disk.
+	var keys := preload("res://src/ui/key_bindings.gd")
+	var path := SETTINGS_PATH.get_base_dir().path_join("keys.ini")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("#KEYS_VERSION = 3\n#K_CHAT_FOCUS = T\n")
+	file.close()
+	keys.load_file(["chat_focus"], path)
+	expect("#K_CHAT_FOCUS = T, ENTER, SPACE" in FileAccess.get_file_as_string(path), "old chat default gains both shortcuts")
+	chat.set_destination("local")
+	network.outgoing.clear()
+	await press(KEY_SPACE)
+	expect(chat.visible and chat.input.has_focus() and chat.input.text.is_empty(), "Space opens hidden chat without inserting a space")
+	chat.input.text = "hello"
+	chat.input.caret_column = 5
+	await press(KEY_SPACE)
+	expect(chat.input.text == "hello ", "Space types normally while composing")
+	chat.input.insert_text_at_caret("world")
+	await press(KEY_ENTER)
+	expect(network.outgoing == [EloriaProtocol.chat("hello world")] and not chat.visible, "Enter sends once and restores hidden chat")
+	await press(KEY_ENTER)
+	expect(chat.visible and chat.input.has_focus() and chat.input.text.is_empty(), "Enter reopens hidden chat")
+	await press(KEY_ESCAPE)
+	# A custom binding from the same version must replace all defaults.
+	file = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("#KEYS_VERSION = 3\n#K_CHAT_FOCUS = F6\n")
+	file.close()
+	keys.load_file(["chat_focus"], path)
+	await press(KEY_ENTER)
+	await press(KEY_SPACE)
+	expect(not chat.visible, "custom binding keeps Enter and Space unbound from chat")
 	await press(KEY_F6)
 	expect(chat.visible and chat.input.has_focus(), "custom chat hotkey also reopens disabled chat")
 	chat.dismiss()

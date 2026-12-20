@@ -4320,6 +4320,9 @@ func _configure_service_buttons() -> void:
 	_refresh_service_tooltips()
 
 func _refresh_service_tooltips() -> void:
+	var chat_keys: String = settings_window.call("binding_text", "chat_focus")
+	%ChatButton.tooltip_text = "Chat [%s]" % chat_keys
+	$GameView/ChatWindow/Frame/Layout/Header/Close.tooltip_text = "Hide chat. Reopen with the Chat button or %s." % chat_keys
 	%ExchangeButton.tooltip_text = "Exchange · Browse prices and manage listings [%s]" % settings_window.call("binding_text", "toggle_exchange")
 	%StoragePreviewButton.tooltip_text = "Storage preview · View only [%s]" % settings_window.call("binding_text", "toggle_storage_preview")
 
@@ -5885,10 +5888,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# The legacy window keys, each opening the window Eternal Lands binds it
 	# to. They are resolved here rather than in _handle_bound_action() so a
 	# focused text field keeps its own Ctrl shortcuts (Ctrl+A selects text
-	# before it opens the statistics). They must also run before chat_focus:
-	# that action is a bare T, Godot's inexact matching lets a bare binding
-	# claim a modified press, and Ctrl+T would focus the chat instead of
-	# opening the ranging window - the turn_right/Ctrl+E collision over again.
+	# before it opens the statistics).
 	var window_actions: Array[Array] = [
 		["toggle_spells", _on_spells_button_pressed],
 		["toggle_summoning", _on_summoning_button_pressed],
@@ -5924,7 +5924,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_request_combat_target()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("chat_focus"):
+	if event.is_action_pressed("chat_focus", false, true) and not _text_entry_active():
 		_show_chat_input()
 		get_viewport().set_input_as_handled()
 		return
