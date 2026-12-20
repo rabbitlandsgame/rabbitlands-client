@@ -44,9 +44,10 @@ extends Node3D
 ## them changes (a chunk or neighbour streams in or out). The tufts are held
 ## in the frame, so a seam crossing's rebase only moves this node.
 ##
-## Three tuft meshes (verge, bed and tall scatter) are each one MultiMesh, so
-## the whole bed costs three draw calls, casts no shadow, and draws on the
-## main camera's gameplay layer only (the map cameras never see it).
+## Each batch draws the three tuft meshes (verge, bed and tall scatter)
+## on the gameplay layer only, with no shadows. WebGL splits the bed into
+## spatial batches so the frustum can reject whole groups of unseen tufts.
+## Native renderers keep the three draws for the entire bed.
 
 const SHADER := preload("res://src/world/look/grass_beds.gdshader")
 const RoadGround := preload("res://src/world/road_ground/road_ground.gd")
@@ -65,6 +66,8 @@ const RAY_METRES := 90.0
 ## (its tint) and its custom data (palette, -, -, wind phase).
 const FLOATS_PER_TUFT := 20
 const VARIANTS := 3
+## Three 8 m tiles per side keeps the number of visible draws small.
+const BATCH_TILES := 3
 ## How often the ground's make-up (resident chunks and neighbours) is checked.
 const SIGNATURE_MSEC := 250
 ## While tiles are still being placed, the MultiMeshes are refilled no more
@@ -85,6 +88,10 @@ const GROUND_NAMES := ["none", "path", "verge", "grass"]
 enum Surface { NONE = 0, TERRAIN = 1, DECK = 2, BRIDGE = 3, THRESHOLD = 4, VERTEX = 5 }
 ## How many invisible thresholds a candidate's ray looks through for the ground beneath.
 const THRESHOLD_DEPTH := 2
+
+class Batch:
+	var tiles: Dictionary = {}
+	var nodes: Array[MultiMeshInstance3D] = []
 
 static var _tuft_meshes: Array[ArrayMesh] = []
 
@@ -135,7 +142,8 @@ var _query := PhysicsRayQueryParameters3D.new()
 var _below := PhysicsRayQueryParameters3D.new()
 var _space: PhysicsDirectSpaceState3D
 var _material: ShaderMaterial
-var _multimeshes: Array[MultiMesh] = []
+var _spatial := OS.has_feature("web")
+var _batches: Dictionary[Vector2i, Batch] = {}
 var _census: Dictionary = {}
 var _built_once := false
 ## The region of the ground the last `_classify` looked at, for the border
@@ -279,6 +287,9 @@ func _init() -> void:
 	_material.set_shader_parameter(&"look_soften_metres", LookProfile.GRASS_SOFTEN_METRES)
 	_material.set_shader_parameter(&"look_soften", LookProfile.GRASS_SOFTEN)
 	_material.set_shader_parameter(&"look_soften_shrink", LookProfile.GRASS_SOFTEN_SHRINK)
+
+func _make_batch(cell: Vector2i) -> Batch:
+	var batch := Batch.new()
 	for variant: int in VARIANTS:
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -288,14 +299,16 @@ func _init() -> void:
 		multimesh.use_colors = true
 		multimesh.use_custom_data = true
 		multimesh.mesh = tuft_mesh(variant)
-		_multimeshes.append(multimesh)
 		var drawn := MultiMeshInstance3D.new()
-		drawn.name = "Tufts_%d" % variant
+		drawn.name = "Tufts_%d_%d_%d" % [cell.x, cell.y, variant] if _spatial else "Tufts_%d" % variant
 		drawn.multimesh = multimesh
 		drawn.material_override = _material
 		drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		drawn.layers = LookProfile.GRASS_RENDER_LAYER
+		drawn.extra_cull_margin = LookProfile.GRASS_WIND_METRES
 		add_child(drawn)
+		batch.nodes.append(drawn)
+	return batch
 
 ## Only Main's continuous handoff certifies that both roots show the
 ## same ground. Rebase the live buffers immediately, just like the actors.
@@ -386,12 +399,14 @@ func settle() -> void:
 ## How many tufts are drawn, per variant.
 func tuft_counts() -> PackedInt32Array:
 	var counts := PackedInt32Array()
-	for multimesh: MultiMesh in _multimeshes:
-		counts.append(multimesh.instance_count)
+	counts.resize(VARIANTS)
+	for batch: Batch in _batches.values():
+		for variant: int in VARIANTS:
+			counts[variant] += batch.nodes[variant].multimesh.instance_count
 	return counts
 
 ## Every placed tuft's position in the ground's frame (for tests), nearest
-## tiles first, as the MultiMeshes hold them.
+## tiles first, independent of the draw batches.
 func tuft_positions() -> PackedVector3Array:
 	var positions := PackedVector3Array()
 	for key: Vector2i in _drawn_tiles():
@@ -428,8 +443,9 @@ func _forget() -> void:
 	_coverage_radius = 0.0
 	_fade_radius = 0.0
 	_fade_msec = 0
-	for multimesh: MultiMesh in _multimeshes:
-		multimesh.instance_count = 0
+	for batch: Batch in _batches.values():
+		_discard_batch(batch)
+	_batches.clear()
 	visible = false
 
 ## The ground mesh whose own space the bed is kept in: on the continent every
@@ -1494,23 +1510,55 @@ static func _mul32(a: int, b: int) -> int:
 func _assemble(now: int) -> void:
 	_dirty = false
 	_assembled_msec = now
-	var buffers: Array[PackedFloat32Array] = []
-	for variant: int in VARIANTS:
-		buffers.append(PackedFloat32Array())
 	var drawn := _drawn_tiles()
+	var groups := {}
 	for key: Vector2i in drawn:
 		var tile: Dictionary = _tiles[key]
+		if int(tile.count) == 0:
+			continue
+		var cell := Vector2i((Vector2(key) / BATCH_TILES).floor()) if _spatial else Vector2i.ZERO
+		if not groups.has(cell):
+			groups[cell] = {}
+		groups[cell][key] = tile
+	for cell: Vector2i in _batches.keys():
+		if not groups.has(cell):
+			_discard_batch(_batches[cell])
+			_batches.erase(cell)
+	for cell: Vector2i in groups:
+		var tiles: Dictionary = groups[cell]
+		if not _batches.has(cell):
+			_batches[cell] = _make_batch(cell)
+		var batch := _batches[cell]
+		if _same_tiles(batch.tiles, tiles):
+			continue
+		batch.tiles = tiles
 		for variant: int in VARIANTS:
-			buffers[variant].append_array(tile.data[variant])
-	for variant: int in VARIANTS:
-		var multimesh := _multimeshes[variant]
-		var count := buffers[variant].size() / FLOATS_PER_TUFT
-		if multimesh.instance_count != count:
-			multimesh.instance_count = count
-		if count > 0:
-			multimesh.buffer = buffers[variant]
+			var buffer := PackedFloat32Array()
+			for tile: Dictionary in tiles.values():
+				buffer.append_array(tile.data[variant])
+			var multimesh: MultiMesh = batch.nodes[variant].multimesh
+			var count := buffer.size() / FLOATS_PER_TUFT
+			if multimesh.instance_count != count:
+				multimesh.instance_count = count
+			if count > 0:
+				multimesh.buffer = buffer
 	_coverage_focus = _focus
 	_coverage_radius = _drawn_radius(drawn)
+
+## Placement replaces the tile dictionary even when the tuft count stays
+## the same. A change in the distance sort alone requires no GPU upload.
+static func _same_tiles(before: Dictionary, after: Dictionary) -> bool:
+	if before.size() != after.size():
+		return false
+	for key: Vector2i in after:
+		if not is_same(before.get(key), after[key]):
+			return false
+	return true
+
+func _discard_batch(batch: Batch) -> void:
+	for node: MultiMeshInstance3D in batch.nodes:
+		remove_child(node)
+		node.queue_free()
 
 ## A distance fade must finish before the first omitted square tile, whether
 ## omitted by the instance cap or still being built. Tuft placement jitters

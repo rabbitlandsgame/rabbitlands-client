@@ -1126,6 +1126,7 @@ var _gate_quality: int = ActorRenderQuality.QUALITY_DEFAULT
 var _gate_hand_metres := INF
 var _gate_hand_release_metres := INF
 var _gate_cues_full_only := false
+var _stagger_browser_idle := OS.has_feature("web")
 ## The same rules as the sweep reads them for every body (FIX-CPU, wave 2
 ## stage B): whether any Low rule is on, whether hands are managed, and the two
 ## hand distances squared, so a classify asks no utility or static function
@@ -11576,9 +11577,10 @@ func _gate_classify(raw_id: Variant) -> void:
 	else:
 		actor.ease_overhead_fade(nameplate_fade(distance, _name_distance_metres),
 			ANIMATION_GATE_REFRESH_MSEC * 0.001)
-	# Who is exempt from the crowd's limits: asked when the crowd presentation
-	# ranks bodies or the Low actor tier's per-body rules are on.
-	var priority: bool = _crowd_priority_actor(int(raw_id)) if crowd.lazy or _gate_low_rules else false
+	# The browser also needs the exemptions when lazy building and the
+	# Low-only hand and cue rules are both disabled.
+	var check_priority: bool = crowd.lazy or _gate_low_rules or _stagger_browser_idle
+	var priority: bool = check_priority and _crowd_priority_actor(int(raw_id))
 	var camera_d2: float = _gate_camera_at.distance_squared_to(actor.global_position)
 	if crowd.lazy:
 		var ground: float = Vector2(actor.global_position.x - _gate_reference.x,
@@ -11704,11 +11706,11 @@ func _apply_crowd_full_rate(full_rate: Array) -> void:
 			tier = AnimationGate.Tier.QUARTER
 		var body := entry[1] as ReplicatedActor3D
 		var priority := entry.size() > 3 and bool(entry[3])
-		# In WebGL each new pose re-skins every equipped mesh. Stagger idle
-		# bystanders on Low, keeping the usual rank for combat cues. The
-		# local actor is handled separately and never enters this list.
-		var idle_half := OS.has_feature("web") and _gate_low_rules and not priority \
-			and tier == AnimationGate.Tier.FULL and body.current_action == &"idle"
+		# Re-skin idle bystanders on alternate frames in WebGL. The gate
+		# advances by the full elapsed time and keeps the usual cue rank.
+		# Main handles the local player separately, before ranking.
+		var idle_half := _stagger_browser_idle and not priority and tier == AnimationGate.Tier.FULL \
+			and body.current_action == &"idle" and not body.hand_detail_pinned()
 		body.set_animation_tier(AnimationGate.Tier.HALF if idle_half else tier, animation_gate)
 		if _gate_cues_full_only and body.combat_presentation != null:
 			_gate_set_cues(body, tier == AnimationGate.Tier.FULL, priority)

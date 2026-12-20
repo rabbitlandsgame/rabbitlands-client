@@ -253,7 +253,36 @@ func _check_rule_parity() -> void:
 						cue_mismatches.append([before, full_rate, priority])
 		_expect(cue_mismatches.is_empty(),
 			"the gate's hand cues are CombatPresentation3D.cues_wanted's at Low (%s)" % [cue_mismatches])
+		_check_browser_idle(body)
 	await _despawn([PARITY])
+
+func _check_browser_idle(body: ReplicatedActor3D) -> void:
+	var previous: bool = _main.get("_stagger_browser_idle")
+	var action := body.current_action
+	_set_quality(Quality.HIGH)
+	_main.set("_stagger_browser_idle", true)
+	body.current_action = &"idle"
+	var entry := [1.0, body, AnimationGate.Tier.FULL, false]
+	_main.call("_apply_crowd_full_rate", [entry])
+	_expect(body.animation_tier() == AnimationGate.Tier.HALF,
+		"WebGL High staggers an idle bystander")
+	entry[3] = true
+	_main.call("_apply_crowd_full_rate", [entry])
+	_expect(body.animation_tier() == AnimationGate.Tier.FULL,
+		"a priority actor keeps full rate when idle")
+	entry[3] = false
+	body.current_action = &"walk"
+	_main.call("_apply_crowd_full_rate", [entry])
+	_expect(body.animation_tier() == AnimationGate.Tier.FULL,
+		"walking keeps the usual animation tier on WebGL High")
+	body.current_action = &"idle"
+	_main.set("_stagger_browser_idle", false)
+	_main.call("_apply_crowd_full_rate", [entry])
+	_expect(body.animation_tier() == AnimationGate.Tier.FULL,
+		"native High keeps idle bystanders at full rate")
+	_main.set("_stagger_browser_idle", previous)
+	body.current_action = action
+	_set_quality(Quality.LOW)
 
 func _check_hands_switch() -> void:
 	# Default at Low first: a remote Human is built on the crowd variant.

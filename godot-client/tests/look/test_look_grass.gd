@@ -37,6 +37,7 @@ func _run() -> void:
 	for i in 3:
 		await physics_frame
 	_check_streaming_fade()
+	_check_batches()
 	_check_retired_water()
 
 	# --- Tuft meshes -------------------------------------------------------
@@ -367,6 +368,46 @@ func _run() -> void:
 	beds.update(other, interior, {}, Vector3.ZERO)
 	_expect(not beds.visible and beds.tuft_positions().is_empty(), "an interior grows no grass")
 	_finish(previous)
+
+## Splitting the bed for frustum culling must preserve the global selection,
+## including across the negative axes, and re-upload rebuilt tiles.
+func _check_batches() -> void:
+	var beds := LookGrassBeds.new()
+	beds._spatial = false
+	beds._focus = Vector3.ZERO
+	for x: int in [-1, 0, 1, LookGrassBeds.BATCH_TILES]:
+		var data: Array[PackedFloat32Array] = []
+		for variant: int in LookGrassBeds.VARIANTS:
+			var buffer := PackedFloat32Array()
+			buffer.resize(LookGrassBeds.FLOATS_PER_TUFT)
+			buffer[3] = float(x * 8)
+			data.append(buffer)
+		beds._tiles[Vector2i(x, 0)] = {"data": data, "count": 3, "stale": false}
+	beds._assemble(0)
+	var counts := beds.tuft_counts()
+	var coverage := beds._coverage_radius
+	beds._spatial = true
+	beds._assemble(1)
+	_expect(beds._batches.size() == 3 and beds._batches.has(Vector2i.LEFT)
+		and beds.tuft_counts() == counts and beds._coverage_radius == coverage,
+		"spatial batches split at zero and preserve per-variant totals and fade coverage")
+	var centre := beds._batches[Vector2i.ZERO]
+	var original := centre.tiles
+	beds._focus.x += 10.0
+	beds._assemble(2)
+	_expect(is_same(centre.tiles, original) and centre.nodes[0].multimesh.instance_count == 2,
+		"reordering the same tiles keeps the uploaded batch")
+	beds._tiles[Vector2i.ZERO] = beds._tiles[Vector2i.ZERO].duplicate(true)
+	beds._tiles.erase(Vector2i.LEFT)
+	beds._assemble(3)
+	_expect(not is_same(centre.tiles, original)
+		and is_same(centre.tiles[Vector2i.ZERO], beds._tiles[Vector2i.ZERO])
+		and not beds._batches.has(Vector2i.LEFT) and beds.get_child_count() == 6,
+		"equal-count replacement refreshes the batch and retired batches leave the tree")
+	beds._forget()
+	_expect(beds.get_child_count() == 0 and beds.tuft_counts() == PackedInt32Array([0, 0, 0]),
+		"forgetting a bed clears every spatial batch")
+	beds.free()
 
 ## A dense field reaches the cap well before the normal fade band. A partial
 ## build and a walking focus must also stay inside the tiles actually drawn.
