@@ -257,7 +257,7 @@ func run() -> void:
 						* Basis(Vector3.UP, deg_to_rad(37.5))
 				else:
 					expected = (wrist.basis * rest.basis.inverse()).orthonormalized() \
-						* Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, deg_to_rad(43))
+						* RangerBow3D.HUMAN_CARRY_SOCKET
 				check(idle_bow.global_basis.y.normalized().dot(wrist.basis.z.normalized()) > .999,
 					"bow handle runs through the curled fingers in " + str(carry_action))
 			check(idle_bow.global_basis.orthonormalized().get_rotation_quaternion().angle_to(

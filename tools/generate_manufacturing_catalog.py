@@ -87,7 +87,7 @@ def main() -> int:
         }
 
     entries = []
-    for index, recipe in enumerate(recipes):
+    for recipe in recipes:
         knowledge = recipe.knowledge or infer_recipe_knowledge(
             recipe.output, recipe.skill, books
         )
@@ -95,7 +95,7 @@ def main() -> int:
             raise ValueError(f"missing knowledge index for {knowledge!r}")
         entries.append(
             {
-                "id": index,
+                "id": recipe.wire_id,
                 "skill": recipe.skill,
                 "output": recipe.output,
                 "outputImageId": (

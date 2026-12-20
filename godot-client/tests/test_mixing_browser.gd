@@ -144,7 +144,7 @@ func run() -> void:
 		expect(not listed(demanding), "I excludes recipes after their ingredients are spent")
 	app.mix_state.near_storage = true
 	app.mix_state.storage_known = true
-	app.mix_state.storage_recipes = [selected]
+	app.mix_state.storage_recipes = [main.manufacturing_catalog.wire_id(selected)]
 	main.manufacturing_source.button_pressed = true
 	main._sync_manufacturing()
 	await frames()

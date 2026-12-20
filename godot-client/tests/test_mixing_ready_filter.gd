@@ -46,6 +46,8 @@ func check_readiness(index: int, can_mix: bool, label: String) -> void:
 func run() -> void:
 	app_state = root.get_node("AppState")
 	main = load("res://src/app/main.tscn").instantiate()
+	# Exercise first-run defaults and persistence without reading or changing the player's filter.
+	main.get_node("GameView/ChatWindow").preferences_path = "user://mix-ready-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	root.add_child(main)
 	await process_frame
 	main.get_node("GameView").show()
@@ -149,7 +151,7 @@ func run() -> void:
 	expect(not ready.disabled and ready.button_pressed and list.item_count == 0,
 		"the storage filter waits for the server before showing available recipes")
 	app_state.mix_state.storage_known = true
-	app_state.mix_state.storage_recipes = [medicine]
+	app_state.mix_state.storage_recipes = [main.manufacturing_catalog.wire_id(medicine)]
 	app_state.state_changed.emit(&"mix_state")
 	await process_frame
 	expect(list.item_count == 1 and listed(medicine) and not listed(summon),

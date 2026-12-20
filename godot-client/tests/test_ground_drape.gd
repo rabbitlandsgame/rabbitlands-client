@@ -47,6 +47,7 @@ func _run() -> void:
 	await _an_actor_re_drapes_as_it_walks()
 	_a_harvest_node_ring_clears()
 	await _stationary_targets_follow_late_paving()
+	await _target_rings_clear_ground_overlays()
 
 	print("ground drape: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(_failures)
@@ -289,6 +290,53 @@ func _stationary_targets_follow_late_paving() -> void:
 	deck.queue_free()
 	await process_frame
 	_expect(not is_instance_valid(refresh), "freeing the actor also frees its selection clock")
+
+## Outside the Landfall mosaic a drawn ground patch can sit 7 cm
+## above the terrain collider. Inside it the raised inlay has its own
+## walk collision. A single ring can straddle both at the plaza edge.
+func _target_rings_clear_ground_overlays() -> void:
+	var centre := Vector3(14.0, 0.0, 0.0)
+	var paving := Node3D.new()
+	paving.position = centre
+	for top: float in [0.0, 0.10]:
+		var floor_body := StaticBody3D.new()
+		floor_body.name = ("Terrain_Test_WalkSurfaceCollision" if top == 0.0
+			else "StreamView_Test__Walk_Inlay_WalkSurfaceCollision")
+		floor_body.collision_layer = WorldLoader.NAVIGATION_SURFACE_LAYER
+		paving.add_child(floor_body)
+		var collision := CollisionShape3D.new()
+		var slab := BoxShape3D.new()
+		slab.size = Vector3(4.0, 0.1, 4.0)
+		collision.position = Vector3(0.0 if top == 0.0 else 2.0, top - 0.05, 0.0)
+		collision.shape = slab
+		floor_body.add_child(collision)
+	root.add_child(paving)
+	for tick: int in 3:
+		await physics_frame
+	var actor := ReplicatedActor3D.new()
+	root.add_child(actor)
+	actor.configure({"actor_id": 9, "x": 0, "y": 0, "rotation": 0, "kind": 1,
+		"health": 10, "max_health": 10}, CoordinateAdapter.new({"walkingHeight": 0.0}), {}, {})
+	actor.global_position = centre
+	actor.set_selected(true)
+	var combat := preload("res://src/actors/combat_target_marker_3d.gd").new()
+	root.add_child(combat)
+	combat.global_position = centre
+	combat.configure(true, Vector2.ONE, 1.0)
+	for ring: MeshInstance3D in [actor.get_node("SelectionRing"), combat.ring]:
+		var lowest := INF
+		var highest := -INF
+		for vertex: Vector3 in ring.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var point := ring.global_transform * vertex
+			var drawn := 0.10 if point.x >= centre.x else 0.07
+			lowest = minf(lowest, point.y - drawn)
+			highest = maxf(highest, point.y - drawn)
+		_expect(lowest > 0.0 and highest < 0.05,
+			"%s lies over the plaza on both sides (%.3f to %.3f m)" % [ring.name, lowest, highest])
+		_expect(not ring.material_override.no_depth_test, "feet and walls still occlude the ring")
+	actor.free()
+	combat.free()
+	paving.free()
 
 func _wait_for_marker_refresh() -> void:
 	# Timer time advances on physics ticks; the drape throttle uses wall time.

@@ -15,6 +15,8 @@ const CLOTH_MIN := Vector3(0., 3.332, .03)
 const POLE_HEIGHT := 6.8
 # Trade, façade yaw, jamb side and the building that supports the sign.
 # Use the painted door as the origin. The apothecary's tile is off to one side.
+const WATCH_HOUSE_DOOR := 59208
+const CONTRACTS_LABEL := "Daily contracts"
 const LANDFALL_SHOPS := {
 	59201: ["inn", -48.66, 1., "blue_005"],
 	59202: ["wares", 16.10, 1., "blue_006"],
@@ -22,8 +24,14 @@ const LANDFALL_SHOPS := {
 	59204: ["magic", 16.10, 1., "dome_arcade_006"],
 	59205: ["forge", -48.66, -1., "dome_arcade_003"],
 	59207: ["capes", -163.90, -1., "dome_arcade_008"],
+	WATCH_HOUSE_DOOR: ["contracts", -91.08, 1., "blue_001"],
 	59211: ["books", -163.90, 1., "blue_010"],
 	59213: ["potion", 16.10, 1., "dome_arcade_005"],
+}
+# Sill and crown of the timber doors in the two rear-facing townhouse meshes.
+const REAR_OPENINGS := {
+	59207: Vector2(.41, 2.66),
+	59211: Vector2(.46, 3.00),
 }
 static var _parts := {}
 static var _iron: StandardMaterial3D
@@ -240,14 +248,14 @@ static func sailing(region: String, oid: int, tile: Vector2i) -> Dictionary:
 	return record
 
 
-const WATCH_HOUSE_DOOR := 59208
-const CONTRACTS_LABEL := "Daily contracts"
-
 static func shop(region: String, oid: int, door: Vector3) -> Dictionary:
 	if region == "landfall" and LANDFALL_SHOPS.has(oid):
 		var facade: Array = LANDFALL_SHOPS[oid]
 		var side := float(facade[2])
-		var socket := Vector3(1.39 * side, 4.19, -.254).rotated(Vector3.UP, deg_to_rad(facade[1]))
-		return {"trade": facade[0], "at": door + socket, "yaw": float(facade[1]) - 10. * side,
+		# Rear doors are recessed. Keep the bracket in stone and the cloth outside.
+		var depth := .12 if REAR_OPENINGS.has(oid) else -.254
+		var socket := Vector3(1.39 * side, 4.19, depth).rotated(Vector3.UP, deg_to_rad(facade[1]))
+		return {"trade": facade[0], "at": door + socket, "facade_yaw": facade[1],
+			"yaw": float(facade[1]) - 10. * side,
 			"host": StringName("Authored_sw_isle_kit_sw_townhouse_" + str(facade[3]))}
 	return {}

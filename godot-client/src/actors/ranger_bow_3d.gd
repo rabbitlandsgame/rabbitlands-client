@@ -30,7 +30,9 @@ const HANDLE_X := [-.0203, -.0315, 0.0, 0.0, 0.0]
 # In the native rest frame +X runs along the forearm, +Z across the palm.
 const CARRY_SOCKET_OFFSET := Vector3(0.0757, -0.05, 0.0)
 const CARRY_SOCKET_BASIS := Basis(Vector3.RIGHT, deg_to_rad(80.0))
-const HUMAN_CARRY_SOCKET := Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, deg_to_rad(43.0))
+# The string is on local +Z. Turn the wood around the bore of the fist
+# so the string trails the grip and faces the body throughout the stride.
+const HUMAN_CARRY_SOCKET := Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, deg_to_rad(-57.0))
 # Actor-space reference: upper limb forward/up, lower limb behind/down,
 # wooden belly in front of the string. Each body's native fist is calibrated
 # to this frame without changing its animated wrist or sleeve fit.

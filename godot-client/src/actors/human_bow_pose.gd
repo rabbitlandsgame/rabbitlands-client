@@ -57,15 +57,16 @@ func nocking(action: StringName) -> bool:
 ## Turn about the actual bore of the fist. Keep the lower limb out
 ## through the recovery, even when the action changes in midair.
 func carry_turn(action: StringName) -> float:
-	var degrees := lerpf(-94.0, -69.0, _lower)
+	# Relative to HUMAN_CARRY_SOCKET. The carry is already close to full draw.
+	var degrees := lerpf(6.0, 31.0, _lower)
 	# Preserve the angle of a drawn bow on the first step back into a stride.
 	degrees -= 14.0 * _pull * (1.0 - _follow) * smoothstep(.58, 1.0, weight)
 	if nocking(action):
-		degrees = lerpf(-100.0, -77.0, smoothstep(0.01, 0.16, _brace_for)) if _action == action else -77.0
+		degrees = lerpf(0.0, 23.0, smoothstep(0.01, 0.16, _brace_for)) if _action == action else 23.0
 	elif action == &"ranged_hold":
-		degrees = -114.0
+		degrees = -14.0
 	elif action == &"ranged_attack":
-		degrees = -80.0
+		degrees = 20.0
 	return deg_to_rad(degrees) * weight
 
 

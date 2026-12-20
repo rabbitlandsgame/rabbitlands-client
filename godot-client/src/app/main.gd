@@ -502,6 +502,7 @@ var _entrance_occluders: Dictionary = {}
 var _map_presentation: Dictionary = {}
 ## Server-placed map markers on the current map, keyed by the server's marker id.
 var map_marker_nodes: Dictionary = {}
+var _quest_creatures: Dictionary = {}
 var player_mark_nodes: Dictionary = {}
 var map_marker_overlay: Control
 ## The minimap's marks. Both maps draw marks in pixels at every map extent.
@@ -1983,6 +1984,7 @@ func _ready() -> void:
 	magic_selection = preload("res://src/ui/magic_selection.gd").new()
 	magic_selection.catalog = spell_catalog
 	add_child(magic_selection)
+	magic_selection.selection_changed.connect(_sync_selection_ring)
 	magic_selection.status_changed.connect(func(message: String) -> void: spell_status.text = message)
 	AppState.magic_state_received.connect(_on_magic_state)
 	var death_panel := preload("res://src/ui/death_panel.gd").new()
@@ -3907,7 +3909,7 @@ func _build_chat_surfaces() -> void:
 	chat_log_tabs.tab_selected.connect(func(_key: String) -> void: _sync_console())
 	chat_log_tabs.sync(AppState.active_channels, AppState.chat_history)
 	for line: Dictionary in AppState.chat_lines:
-		chat_hud.remember_peer(ChatMessages.peer(line))
+		_remember_chat_peer(line)
 	_on_chat_configuration_changed("", null)
 
 func _on_chat_configuration_changed(key: String, _value: Variant) -> void:
@@ -4482,7 +4484,7 @@ func _start_mix(recipe_index: int, wanted: int, position: int, instance_ids: Arr
 		return
 	# The catalog entry rides along so a server reading a different recipe
 	# list refuses the batch instead of making whatever its index names.
-	var error: Error = Network.mix_request(recipe_index, wanted, from_storage,
+	var error: Error = Network.mix_request(manufacturing_catalog.wire_id(recipe_index), wanted, from_storage,
 		definition, instance_ids)
 	if error != OK:
 		manufacturing_server_status = "Mix request failed: " + error_string(error)
@@ -5496,6 +5498,7 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 	actor_resource_warmup.clear_browser()
 	if _browser_actor_assets != null: _browser_actor_assets.call("clear")
 	_map_actor_marker_cache.clear()
+	_quest_creatures.clear()
 	crowd.clear()
 	_built_bodies = 0
 	for raw_bag_node: Variant in ground_bag_nodes.values():
@@ -8995,7 +8998,7 @@ func _body_cap_allows(id: int, distance: float) -> bool:
 
 func _crowd_priority_actor(id: int) -> bool:
 	return id == AppState.local_actor_id or id == AppState.selected_actor_id \
-		or id == _combat_target_actor_id() \
+		or id == _combat_target_actor_id() or _quest_creatures.has(id) \
 		or id in campaign_scene.live_actor_ids(AppState.campaign, AppState.current_map)
 
 ## `_sync_overhead_health` for the actors one pass touched. Their own answers
@@ -9135,7 +9138,7 @@ func _spawn_actor(id: Variant, build := true,
 	_apply_actor_mount(id, true)
 	_place_actor_on_surface(node, true, actor_adapter.fallback_height())
 	node.adopt_presentation_from(previous)
-	node.set_selected(int(id) == AppState.selected_actor_id)
+	node.set_selected(_shows_selection_ring(int(id)))
 	if int(id) == AppState.local_actor_id:
 		# Built behind the curtain, shown once its ground is resident.
 		node.visible = not _arrival_pending()
@@ -9184,7 +9187,7 @@ func _revive_actor(id: Variant, node: ReplicatedActor3D, dto: Dictionary,
 	node.apply_render_quality(LookProfile.quality(), int(id) == AppState.local_actor_id)
 	_apply_actor_mount(id, true)
 	_place_actor_on_surface(node, true, actor_adapter.fallback_height())
-	node.set_selected(int(id) == AppState.selected_actor_id)
+	node.set_selected(_shows_selection_ring(int(id)))
 	_prime_nameplate(int(id), node)
 	node.set_drawn(_crowd_reference_point().distance_to(node.global_position)
 		<= ACTOR_DRAW_DISTANCE_METRES)
@@ -9213,6 +9216,7 @@ func _update_model_builds() -> void:
 		return
 	# Critical bodies must not wait behind a stale distance-ranked candidate queue.
 	var priority_ids := [AppState.local_actor_id, AppState.selected_actor_id, _combat_target_actor_id()]
+	priority_ids.append_array(_quest_creatures.keys())
 	priority_ids.append_array(campaign_scene.live_actor_ids(AppState.campaign, AppState.current_map))
 	var seen: Dictionary = {}
 	for raw_id: int in priority_ids:
@@ -11181,7 +11185,8 @@ func _manufacturing_availability(recipe_index: int) -> Dictionary:
 		AppState.inventory, AppState.known_knowledge, AppState.stats,
 		AppState.inventory_names)
 	if _manufacturing_from_storage():
-		var stocked: bool = (AppState.mix_state.get("storage_recipes", []) as Array).has(recipe_index)
+		var stocked: bool = (AppState.mix_state.get("storage_recipes", []) as Array).has(
+			manufacturing_catalog.wire_id(recipe_index))
 		availability.ingredients_available = stocked
 		# Ingredients come from storage; tools and other requirements stay personal.
 		availability.reasons = (availability.reasons as Array).filter(func(reason: String) -> bool:
@@ -13574,7 +13579,7 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			"radius": MinimapMarkerOverlayScript.SELF_RADIUS})
 	for raw_id: Variant in actor_nodes:
 		var actor_id: int = int(raw_id)
-		# The local player already has the white mark above; a second dot
+		# The local player already has a separate mark above; a second dot
 		# under it says nothing and is never the one being looked for.
 		if actor_id == AppState.local_actor_id:
 			continue
@@ -13595,7 +13600,13 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			continue
 		if int(dto.get("kind", 0)) == 2 and service_names.has(str(dto.get("name", "")).to_lower()):
 			continue
-		marks.append(_map_actor_marker_cache.mark(actor_id, actor_position, dto))
+		var mark := _map_actor_marker_cache.mark(actor_id, actor_position, dto)
+		if _quest_creatures.has(actor_id):
+			# Only a tracked creature needs a transient override. Never
+			# mutate the cached style when a quest changes its target.
+			mark = mark.duplicate()
+			mark["quarry"] = true
+		marks.append(mark)
 	for raw_object: Variant in map_object_nodes.values():
 		if not is_instance_valid(raw_object):
 			continue
@@ -13630,8 +13641,11 @@ func _collect_minimap_marks() -> Array[Dictionary]:
 			continue
 		if not _within_minimap_reach(marker.global_position):
 			continue
-		if marker.marker_id in MapMarker3D.QUEST_PINS:
-			marks.append(_quest_destination_mark(marker.global_position, marker.label, marker.marker_id))
+		if marker.marker_id in MapMarker3D.QUEST_PINS or _quest_creatures.has(marker.target_actor_id):
+			var quest := _quest_destination_mark(marker.global_position, marker.label, marker.marker_id)
+			if _quest_creatures.has(marker.target_actor_id):
+				quest["quarry"] = true
+			marks.append(quest)
 			continue
 		marks.append({"position": marker.global_position, "type": &"marker",
 			"colour": MapMarker3D.MARKER_COLOUR,
@@ -14002,6 +14016,11 @@ func _chat_channel_number(line: Dictionary) -> int:
 
 ## Append only the new matching line, preserving a reader's scroll position.
 ## Filter and history changes rebuild deliberately; normal traffic does not.
+func _remember_chat_peer(line: Dictionary) -> void:
+	var peer := ChatMessages.peer(line)
+	if not peer.is_empty() and _chat_line_allowed(line):
+		chat_hud.remember_peer(peer, str(line.get("text", "")).begins_with("[PM from "))
+
 func _append_chat_line() -> void:
 	var lines: Array = AppState.chat_lines
 	var count := lines.size()
@@ -14010,7 +14029,7 @@ func _append_chat_line() -> void:
 	if chat_log_tabs != null:
 		chat_log_tabs.observe(line)
 	chat_hud.observe(line)
-	chat_hud.remember_peer(ChatMessages.peer(line))
+	_remember_chat_peer(line)
 	if count >= 2 and is_same(previous, _chat_tail):
 		_chat_tail = line
 		if _chat_line_shown(line):
@@ -16503,23 +16522,32 @@ func _spawn_floating_feedback(feedback: Dictionary) -> void:
 
 
 func _float_above(label: Label, center_x: float, bottom: float) -> void:
-	# Level, XP and combat labels have different sizes. Pack by their live
-	# rectangles, then give them the same speed so newer ones cannot catch up.
-	var box := Rect2(Vector2(center_x - label.size.x * 0.5, bottom - label.size.y - 5.0), label.size)
-	var occupied: Array[Rect2] = []
-	for other: Label in _active_floating_labels:
-		if is_instance_valid(other) and other.visible and not other.is_queued_for_deletion():
-			occupied.append(other.get_rect().grow(4.0))
-	occupied.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y > b.position.y)
-	for row: Rect2 in occupied:
-		if box.intersects(row):
-			box.position.y = row.position.y - box.size.y
-	label.position = box.position
+	# Start every gain at the banner. When the previous gain is still
+	# crossing that line, make room above it instead of alternating the
+	# starting height of successive harvests. Keep each label's own fade.
+	label.position = Vector2(center_x - label.size.x * 0.5, bottom - label.size.y - 5.0)
+	var occupied: Array[Rect2] = [label.get_rect().grow(4.0)]
+	for i: int in range(_active_floating_labels.size() - 1, -1, -1):
+		var other := _active_floating_labels[i]
+		if not is_instance_valid(other) or not other.visible or other.is_queued_for_deletion():
+			continue
+		var box := other.get_rect()
+		for row: Rect2 in occupied:
+			if box.intersects(row):
+				box.position.y = row.position.y - box.size.y
+		var lift := other.position.y - box.position.y
+		if lift > 0.0:
+			other.position = box.position
+			other.set_meta(&"float_origin", float(other.get_meta(&"float_origin")) - lift)
+		occupied.append(box.grow(4.0))
 	_active_floating_labels.append(label)
+	label.set_meta(&"float_origin", label.position.y)
 	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(label, "position",
-		label.position - Vector2(0.0, FLOATING_FEEDBACK_RISE),
-		FLOATING_FEEDBACK_LIFETIME)
+	# Read the adjusted origin so the next tween tick cannot undo a lift.
+	tween.tween_method(func(rise: float) -> void:
+		if is_instance_valid(label):
+			label.position.y = float(label.get_meta(&"float_origin")) - rise,
+		0.0, FLOATING_FEEDBACK_RISE, FLOATING_FEEDBACK_LIFETIME)
 	tween.tween_property(label, "modulate:a", 0.0,
 		FLOATING_FEEDBACK_LIFETIME - FLOATING_FEEDBACK_FADE_DELAY).set_delay(
 		FLOATING_FEEDBACK_FADE_DELAY)
@@ -19351,6 +19379,7 @@ func _recall_console_history(step: int) -> void:
 	chat_input.text = ("" if _console_history_index >= _console_history.size()
 		else _console_history[_console_history_index])
 	chat_input.caret_column = chat_input.text.length()
+	chat_hud.refresh_recipient()
 
 func _complete_console_command() -> void:
 	var typed: String = chat_input.text.strip_edges()
@@ -19376,6 +19405,14 @@ func _on_chat_submitted(text: String) -> void:
 	var message: String = text.strip_edges()
 	if message.is_empty():
 		_hide_chat_input()
+		return
+	# Never defer an unresolved reply to the server. Its last sender may have
+	# changed while the player was composing, or be hidden by a chat filter.
+	if message.begins_with("//"):
+		AppState.append_local_message("No private recipient selected. Type /name followed by your message.")
+		return
+	if message.begins_with("/") and not message.contains(" "):
+		AppState.append_local_message("Type a message after the player's name.")
 		return
 	_console_history.append(message)
 	if _console_history.size() > CONSOLE_HISTORY_LIMIT:
@@ -19838,9 +19875,20 @@ func _sync_selection() -> void:
 	# Never disabled: with nobody selected it arms trade mode instead.
 	trade_button.tooltip_text = ("Request or accept trade with the selected player; both players must be within four tiles"
 		if can_trade else "Arm trade, then click a player to request or accept a trade; both players must be within four tiles")
-	# Only the actor losing the ring and the one gaining it change; a node built
-	# later is given its answer when it is built. This ran over every actor after
-	# every changed frame.
+	_sync_selection_ring()
+
+## A click on our own body can open a bag or inspect equipment. Only an
+## explicit recipient choice needs a ring, and only while that cast is live.
+func _shows_selection_ring(id: int) -> bool:
+	if id < 0 or id != AppState.selected_actor_id:
+		return false
+	if id != AppState.local_actor_id:
+		return true
+	return magic_selection != null and int(magic_selection.active_target_cast.get("target_id", -1)) == id
+
+func _sync_selection_ring() -> void:
+	# A cast can end without changing the selection. Refresh just the two
+	# affected actors, including ones built or revived during targeting.
 	if _selection_ring_actor != AppState.selected_actor_id:
 		var previous: Variant = actor_nodes.get(_selection_ring_actor)
 		if is_instance_valid(previous):
@@ -19848,7 +19896,7 @@ func _sync_selection() -> void:
 		_selection_ring_actor = AppState.selected_actor_id
 	var selected: Variant = actor_nodes.get(AppState.selected_actor_id)
 	if is_instance_valid(selected):
-		(selected as ReplicatedActor3D).set_selected(true)
+		(selected as ReplicatedActor3D).set_selected(_shows_selection_ring(AppState.selected_actor_id))
 
 ## What a left click on this actor does, in the terms the cursor table decides
 ## in. Its own function because the pointer and the click have to agree, and
@@ -20878,26 +20926,61 @@ func _sync_map_markers() -> void:
 	_sync_map_marker_list()
 	_request_map_redraw()
 
+## Older positional pins can arrive before the dispatch card. Bind only
+## the matching objective on this map, never the nearest animal of its kind.
+func _dispatch_actor(marker: MapMarker3D) -> int:
+	var task: Dictionary = AppState.lantern_tutorial
+	if marker.marker_id != MapMarker3D.DISPATCH_ID or not bool(task.get("active", false)) \
+			or task.get("tutorial") != "field_dispatch" or int(task.get("target_actor", 0)) <= 0:
+		return -1
+	var tile: Array = task.get("target", [])
+	if tile.size() != 2 or marker.server_tile != Vector2i(int(tile[0]), int(tile[1])):
+		return -1
+	return int(task.target_actor) if EloriaProtocol.map_id_from_reference(str(task.get("map", ""))) \
+		== EloriaProtocol.map_id_from_reference(AppState.current_map) else -1
+
 func _update_attached_map_markers() -> void:
 	var viewer: Variant = actor_nodes.get(AppState.local_actor_id)
+	_quest_creatures.clear()
 	for raw_marker: Variant in map_marker_nodes.values():
 		if not is_instance_valid(raw_marker):
 			continue
 		var marker := raw_marker as MapMarker3D
+		if marker.positional_dispatch:
+			var linked := _dispatch_actor(marker)
+			if marker.target_actor_id != linked:
+				marker.target_actor_id = linked
+				marker.set_quarry_height(0.0)
+				marker.position = adapter.tile_center(marker.server_tile.x, marker.server_tile.y)
+				_place_map_marker_on_surface(marker)
+		var id := marker.target_actor_id
+		marker.quarry_unavailable = false
+		marker.visible = not character_intro.owns_guide_beacon(id)
+		if id >= 0:
+			var dto: Dictionary = AppState.actors.get(id, {})
+			var here := not dto.is_empty() and EloriaProtocol.map_id_from_reference(
+				str(dto.get("map", AppState.current_map))) == EloriaProtocol.map_id_from_reference(AppState.current_map)
+			# Island lessons and other quest lines also send actor-bound pins
+			# outside the fixed list of IDs that use an exclamation mark.
+			var quarry := here and int(dto.get("kind", 0)) == ReplicatedActor3D.CREATURE_ACTOR_KIND
+			var target: Variant = actor_nodes.get(id)
+			var present: bool = here and is_instance_valid(target) and target is Node3D and not target.is_queued_for_deletion()
+			# A late initial spawn may use its server tile. Once the animal
+			# disappears, never leave a beacon at its last interpolated feet.
+			if (quarry and (not bool(dto.get("alive", true)) or int(dto.get("health", 1)) <= 0)) \
+					or (marker.follows_quarry() and (not quarry or not present)):
+				marker.quarry_unavailable = true
+				marker.hide()
+				continue
+			if quarry:
+				_quest_creatures[id] = true
+			if present:
+				var actor := target as ReplicatedActor3D
+				if quarry and actor != null:
+					marker.set_quarry_height(actor.head_height())
+				marker.follow_actor((target as Node3D).global_position)
 		if is_instance_valid(viewer):
 			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile)
-		marker.visible = not character_intro.owns_guide_beacon(marker.target_actor_id)
-		if marker.target_actor_id < 0:
-			continue
-		var dto: Dictionary = AppState.actors.get(marker.target_actor_id, {})
-		if dto.is_empty() or str(dto.get("map", AppState.current_map)) != AppState.current_map:
-			continue
-		var actor_value: Variant = actor_nodes.get(marker.target_actor_id)
-		if not is_instance_valid(actor_value):
-			continue
-		var actor := actor_value as Node3D
-		if actor != null and not actor.is_queued_for_deletion():
-			marker.follow_actor(actor.global_position)
 
 func _sync_player_mark_nodes() -> void:
 	var wanted: Dictionary = {}
@@ -20988,6 +21071,8 @@ func _current_map_markers() -> Array[Dictionary]:
 			var projected: Dictionary = marker.duplicate()
 			var node: Variant = map_marker_nodes.get(int(marker.marker_id))
 			if is_instance_valid(node):
+				if (node as MapMarker3D).quarry_unavailable:
+					continue
 				projected["position"] = (node as MapMarker3D).global_position
 			if int(marker.marker_id) in MapMarker3D.QUEST_PINS:
 				var point: Vector3 = projected.get("position", adapter.tile_center(int(marker.x), int(marker.y)))
@@ -21560,8 +21645,6 @@ func _apply_eloria_theme() -> void:
 	full_map.add_theme_stylebox_override("panel", map_style)
 	# The chat frame owns its border; the message area needs no second box.
 	chat_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	chat_output.add_theme_constant_override("outline_size", 1)
-	chat_output.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
 	chat_output.add_theme_color_override("default_color", Color("eee3c8"))
 	_style_right_rail(panel)
 	var minimap_panel_style: StyleBoxFlat = panel.duplicate() as StyleBoxFlat

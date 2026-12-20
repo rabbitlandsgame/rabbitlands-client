@@ -38,6 +38,7 @@ const TRADES := {
 	"books": [30, "245ba7", "222f6c", "Books"],
 	"potion": [31, "0a7869", "0e404f", "Potions"],
 	"tools": [17, "995322", "592824", "Tools"],
+	"contracts": [18, "274999", "12204f", "Daily contracts"],
 }
 
 # Centre and half-extents in mesh space, pane colour and the channel

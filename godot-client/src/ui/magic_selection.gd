@@ -76,7 +76,7 @@ func _ready() -> void:
 	Network.connection_state_changed.connect(func(state: String) -> void:
 		if state == "disconnected": cancel(false))
 	Network.coordinate_intents_invalidated.connect(func() -> void: cancel(false))
-	Network.movement_requested.connect(func(_tile: Vector2i) -> void: active_target_cast.clear())
+	Network.movement_requested.connect(func(_tile: Vector2i) -> void: _end_target_cast())
 
 func _process(_delta: float) -> void:
 	var aiming := not pending.is_empty() and not AppState.pending_spell_target.is_empty()
@@ -134,12 +134,17 @@ func _finish(selection: Dictionary) -> void:
 	Network.magic_scope = ""
 	AppState.pending_spell_target = ""
 	_feedback_until = 0
-	selection_changed.emit()
 	if request.has("target_id") and not request_sender.is_valid():
 		active_target_cast = request.duplicate()
 		_target_cast_phase = "approach"
 	if _send(request) != OK:
 		active_target_cast.clear()
+	selection_changed.emit()
+
+func _end_target_cast() -> void:
+	if not active_target_cast.is_empty():
+		active_target_cast.clear()
+		selection_changed.emit()
 
 func cancel(notify_server := true) -> void:
 	if notify_server and (not pending.is_empty() or not Network.magic_pending.is_empty() or not active_target_cast.is_empty()):
@@ -168,11 +173,11 @@ func _receive(data: Dictionary) -> void:
 			"approach": status_changed.emit("Moving into spell range. Escape cancels.")
 			"channel": status_changed.emit("Channeling %s. Escape cancels." % catalog.spell(int(data.id)).name)
 			"finished", "cancelled":
-				active_target_cast.clear()
+				_end_target_cast()
 				_feedback_until = 0
 		return
 	if data.get("kind") == "error":
-		active_target_cast.clear()
+		_end_target_cast()
 		status_changed.emit(str(data.get("message", "Spell rejected")))
 		return
 	if pending.is_empty() or int(data.get("id", -1)) != int(pending.id): return

@@ -38,6 +38,7 @@ func run() -> void:
 		_check_interrupted_cut(actor)
 		_check_paired_blades(actor)
 		_check_travel(actor)
+		_check_ground_gear(actor)
 		_check_two_hands(actor)
 		for visual: int in [164, 165, 170, 183, 188]:
 			_check_archery(actor, visual)
@@ -305,6 +306,82 @@ func _check_low_strikes(actor: ReplicatedActor3D, model: Dictionary) -> void:
 	target.free()
 
 
+func _check_free_hand(rig: Skeleton3D, side: String, padded: bool) -> void:
+	var sign := 1. if side == "l" else -1.
+	var wrist := rig.get_bone_global_pose(rig.find_bone("hand_" + side))
+	var knee := rig.get_bone_global_pose(rig.find_bone("calf_" + side)).origin
+	var tip := rig.get_bone_global_pose(rig.find_bone("middle_03_" + side)).origin
+	var fore := wrist.origin - rig.get_bone_global_pose(rig.find_bone("lowerarm_" + side)).origin
+	var rest := wrist.origin - knee
+	expect(absf(rest.x) < .04 and absf(rest.z) < .04 and rest.y > .07 and rest.y < .11,
+		"wrist stays over the matching knee throughout seated breathing")
+	expect((rest.y > .09) == padded, "the hand clears the higher surface of leg armour")
+	expect(wrist.basis.x.y * sign < -.75 and tip.y < knee.y + .02 and tip.z > knee.z + .08,
+		"free palm faces down with relaxed fingers over the knee")
+	expect(fore.angle_to(wrist.basis.y) < deg_to_rad(38), "resting wrist flexes naturally")
+
+## Sample the actual character library and sockets. The original sitting
+## pose held equipment in open, upturned palms and put bows through the legs.
+func _check_ground_gear(actor: ReplicatedActor3D) -> void:
+	var rig := actor.get_skeleton()
+	var player := actor.animation_player
+	var left := rig.find_bone("hand_l")
+	var right := rig.find_bone("hand_r")
+	var elbow := rig.find_bone("lowerarm_l")
+	for kit: Dictionary in [{}, {4:191}, {0:115, 1:116}, {1:110}, {0:194}, {0:194, 4:185}, {0:124, 1:240}, {0:164}, {0:134}]:
+		actor.apply_equipment_visuals(kit)
+		actor.play_action(&"idle", true)
+		player.advance(0.0)
+		_apply(actor, 1.0)
+		for action: StringName in [&"sit", &"seated_idle", &"stand"]:
+			actor.play_action(action, true)
+			player.advance(0.0)
+			for tick in 11:
+				player.seek(player.current_animation_length * tick / 10.01, true)
+				_apply(actor, 1.0)
+				var l := rig.get_bone_global_pose(left)
+				var r := rig.get_bone_global_pose(right)
+				var palm := l * Vector3(.032, .081, 0.0)
+				var seated := actor.ground_sit_phase() >= .83
+				if action == &"seated_idle" and kit.get(0) != 134:
+					if not kit.has(0) or kit.get(0) == 164:
+						_check_free_hand(rig, "r", kit.has(4))
+					if not kit.has(1) and kit.get(0) != 164:
+						_check_free_hand(rig, "l", kit.has(4))
+				if kit.get(0) == 164:
+					var bow := actor.combat_presentation.bow
+					var t := rig.global_transform.affine_inverse() * bow.global_transform
+					var fore := l.origin - rig.get_bone_global_pose(elbow).origin
+					expect(fore.angle_to(l.basis.y) < deg_to_rad(34), "natural wrist during bow sit")
+					expect(t.origin.distance_to(palm) < .001, "bow stays in the left palm")
+					if seated:
+						expect(t.basis.y.normalized().x > .85 and t.basis.z.z < 0,
+							"bow lies across the knees with string toward the body")
+				elif kit.get(0) == 134:
+					var shaft := r.basis.z.normalized()
+					var grip := r * Vector3(-.032, .081, 0.0)
+					expect(palm.distance_to(grip - shaft * .283) < .001, "both hands keep the polearm")
+				else:
+					for part: int in kit:
+						if part == 4:
+							continue
+						var attachment := actor._equipment_nodes[part][0] as BoneAttachment3D
+						var prop := attachment.get_child(0) as Node3D
+						var hand := r if part == 0 else l
+						var held := hand * prop.transform
+						if part == 1 and kit[part] < 160:
+							expect(held.origin.distance_to(palm) < .19, "shield stays on strap")
+							if seated:
+								expect(held.origin.y > .35 and held.origin.x > .45, "shield outside folded legs")
+						else:
+							var grip := hand * Vector3(-.032 if part == 0 else .032, .081, 0.0)
+							var along := held.basis.y.normalized()
+							expect((grip - held.origin).cross(along).length() < .001, "tool in palm")
+							if seated:
+								expect(absf(grip.x) > .39 and along.y > .75, "tool rests beside the knee")
+	actor.play_action(&"idle", true)
+
+
 ## Use the actual palm positions and the prop axis, including the
 ## quarterstaff's offset socket. Neither hand should slide during a blend.
 func _check_two_hands(actor: ReplicatedActor3D) -> void:
@@ -496,6 +573,24 @@ func _check_archery(actor: ReplicatedActor3D, visual: int) -> void:
 		"only the live string is visible")
 	expect(limbs != null and limbs.get_blend_shape_count() == 3, "three rigged limb shapes")
 	var grip_x := -.0203 if visual == 164 else (-.0315 if visual == 165 else 0.0)
+	# Compare actual live-string positions at the widest parts of each swing.
+	for stride: StringName in [&"walk", &"run"]:
+		actor.play_action(stride, true)
+		player.advance(0.0)
+		for frame in 32:
+			player.seek(player.current_animation_length * frame / 32.0, true)
+			var wrist := sk.get_bone_pose(left)
+			_apply(actor, .35)
+			var back := (sk.global_basis.inverse() * bow.global_basis.z).normalized()
+			expect(back.x < -.35 and back.z < -.025, "%s string stays inboard and behind the grip at %d" % [stride, frame])
+			var axis := bow.global_basis.y.normalized()
+			var line := bow.nock_position()
+			var forearm := sk.global_transform * sk.get_bone_global_pose(elbow).origin
+			var cuff := sk.global_transform * sk.get_bone_global_pose(left).origin
+			var points := Geometry3D.get_closest_points_between_segments(line - axis * .58,
+				line + axis * .58, forearm, cuff)
+			expect(points[0].distance_to(points[1]) > .05, "live string clears the forearm")
+			expect(sk.get_bone_pose(left).is_equal_approx(wrist), "carrying the bow does not twist the wrist")
 	var step := 1.0 / 60.0
 	for start: StringName in [&"idle", &"run", &"walk", &"combat_idle"]:
 		var previous := Basis.IDENTITY

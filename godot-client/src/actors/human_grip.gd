@@ -110,6 +110,7 @@ const RADII := [
 	Vector4(12.8, 15.8, 15.4, 13.8), # 191
 	Vector4(16.6, 17.2, 17.2, 17.2), # 192
 	Vector4(16.6, 16.6, 16.6, 16.4), # 193
+	Vector4(17.2, 17.2, 17.2, 17.2), # 194 Pickaxe
 ]
 
 # Rest the thumb across the curled index finger. These rotations are

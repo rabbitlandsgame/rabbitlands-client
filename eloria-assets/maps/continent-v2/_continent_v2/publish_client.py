@@ -1040,6 +1040,10 @@ def main():
 
     # 5. The authored overlays, exactly as the twelve-territory exporter builds them, cut into the cells.
     t = time.time()
+    # The castle plaza stone is 64.5 mm above the terrain proxy. Include
+    # its actual faces in the client's floor rays so boots and equipment
+    # meet the paving at the edge of the higher mosaic.
+    floor_patches = {}
     for item in overlays:
         mesh = item["mesh"]
         faces = np.asarray(mesh.indices).reshape(-1, 3)
@@ -1066,7 +1070,10 @@ def main():
             if not road:
                 piece.normals[:] = ground_shade.surface_normals(
                     piece.positions, piece.normals, normals, (gx[0, 0], gz[0, 0]), CELL)
-            add_node(f"{item['name']}_{REGION}_{name}", name, piece, True)
+            node_name = f"{item['name']}_{REGION}_{name}"
+            add_node(node_name, name, piece, True)
+            if item["name"] == "AuthoredGround_landfall_castle-plaza":
+                floor_patches.setdefault(name, []).append(node_name)
     del overlays
     timings["overlays_s"] = round(time.time() - t, 1)
 
@@ -1260,7 +1267,9 @@ def main():
         stats = exporter.write()
         lo, hi = bounds[name]
         cb = {"min": [float(v) for v in lo], "max": [float(v) for v in hi]}
-        json_write(chunk_root / "world.json", chunk_manifest(manifest, REGION, name, stats, cb))
+        package = chunk_manifest(manifest, REGION, name, stats, cb)
+        package["navigation"]["surfaceNodePrefixes"].extend(floor_patches.get(name, ()))
+        json_write(chunk_root / "world.json", package)
         geometry = geometry_resident_bytes(stats["glbBytes"])
         manifest["streamingChunks"]["chunks"].append({
             "id": name, "manifest": f"chunks/{name}/world.json", "bounds": cb,

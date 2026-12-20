@@ -54,7 +54,24 @@ func run() -> void:
 		main._update_actor_resource_overlay()
 		var standing_banner_y: float = main.actor_resource_overlay.position.y
 		actor.play_action(&"sit", true)
-		actor.animation_player.advance(0.0)
+		var player := actor.animation_player
+		player.advance(0.0)
+		expect(is_zero_approx(actor.posture_height_offset()), body + " sitting starts at standing height")
+		player.advance(player.current_animation_length * .48)
+		var halfway := actor.posture_height_offset()
+		expect(halfway < -.2 and halfway > -.7, body + " the camera descends with the hips")
+		var pelvis := actor.get_skeleton().find_bone("pelvis")
+		var crouch := actor.get_skeleton().get_bone_global_pose(pelvis)
+		actor.play_action(&"stand")
+		expect(is_equal_approx(halfway, actor.posture_height_offset())
+			and actor.get_skeleton().get_bone_global_pose(pelvis).origin.distance_to(crouch.origin) < .002,
+			body + " reversing a sit preserves the camera and hip position")
+		actor.play_action(&"sit")
+		expect(is_equal_approx(halfway, actor.posture_height_offset()), body + " reversing a rise preserves height")
+		player.advance(player.current_animation_length)
+		player.advance(0.0)
+		expect(actor.current_action == &"seated_idle" and player.is_playing(),
+			body + " sit finishes in a breathing loop")
 		var offset := actor.posture_height_offset()
 		expect(offset < -0.5, body + " seated head drops substantially")
 		expect(is_equal_approx(actor.banner_head_height(), actor.head_height() + offset),
@@ -78,8 +95,15 @@ func run() -> void:
 			var label: Label = main._active_floating_labels.back()
 			expect(label.position.y + label.size.y < main.actor_resource_overlay.position.y,
 				body + " " + kind + " appears above the lowered banner")
+		var baseline := INF
 		for i in 4:
-			main._spawn_floating_feedback({"kind":"experience", "skill":"engineering", "amount":32})
+			main._spawn_floating_feedback({"kind":"experience", "skill":"harvesting",
+				"amount":32 if i % 2 == 0 else 128, "bonus":i % 2 == 1})
+			var newest: Label = main._active_floating_labels.back()
+			if i == 0:
+				baseline = newest.position.y
+			expect(is_equal_approx(newest.position.y, baseline),
+				"overlapping harvest and bonus gains start at the same banner height")
 		for lv in [2, 3]:
 			for skill: String in ["engineering", "overall"]:
 				main._spawn_floating_feedback({"kind":"level", "skill":skill, "level":lv})
@@ -105,23 +129,40 @@ func run() -> void:
 		check_closeup(main, actor, body + " seated and scaled")
 		actor.set_server_scale(1.0)
 		actor.play_action(&"stand", true)
+		player.advance(0.0)
+		expect(is_equal_approx(actor.posture_height_offset(), offset), body + " stand starts from the seated pose")
+		player.advance(player.current_animation_length * .5)
+		expect(actor.posture_height_offset() > offset and actor.posture_height_offset() < -.1,
+			body + " stand rises through intermediate heights")
+		player.advance(player.current_animation_length)
+		expect(actor.current_action == &"idle", body + " stand returns to idle")
 		main._update_local_actor_follow()
 		expect(is_zero_approx(actor.posture_height_offset()) and main._above_head(actor).is_equal_approx(standing_anchor),
 			body + " standing restores the banner and feedback height")
 		expect(main.gameplay_camera.global_position.is_equal_approx(standing_camera), body + " standing restores camera height")
 		dto.sitting = true
 		dto.command = 13
+		dto.command_sequence = 11
 		actor.apply_server_state(dto, adapter)
+		expect(actor.current_action == &"sit", body + " server starts the descent")
+		player.advance(player.current_animation_length + .01)
 		expect(actor.posture_height_offset() < -0.5, body + " server seating update lowers anchors")
+		actor.apply_server_state(dto, adapter)
+		expect(actor.current_action == &"seated_idle", body + " a repeated server snapshot keeps the resting loop")
 		dto.sitting = false
 		dto.command = 14
+		dto.command_sequence = 12
 		actor.apply_server_state(dto, adapter)
+		expect(actor.current_action == &"stand", body + " server starts the rise")
+		player.advance(player.current_animation_length + .01)
 		expect(is_zero_approx(actor.posture_height_offset()), body + " server standing update restores anchors")
 		main.actor_nodes.erase(42)
 		actor.free()
 		var seated_login := ReplicatedActor3D.new()
 		main.world_root.add_child(seated_login)
 		dto.sitting = true
+		dto.erase("command")
+		dto.erase("command_sequence")
 		seated_login.configure(dto, adapter, config,
 			JSON.parse_string(FileAccess.get_file_as_string(config.animationMap)))
 		expect(seated_login.posture_height_offset() < -0.5 and is_equal_approx(

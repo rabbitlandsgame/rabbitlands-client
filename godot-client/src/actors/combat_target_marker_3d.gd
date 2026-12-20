@@ -20,7 +20,7 @@ func _init() -> void:
 	ring.name = "Ring"
 	ring.layers = LAYER
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.position.y = GroundDrape.CLEARANCE
+	ring.position.y = GroundDrape.TARGET_CLEARANCE
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
@@ -79,7 +79,7 @@ func _physics_process(_delta: float) -> void:
 	if _draped_at.is_finite() and here.distance_to(_draped_at) < 0.05 \
 			and now - _draped_msec < GroundDrape.REFRESH_MSEC:
 		return
-	var draped := GroundDrape.drape(ring, _flat)
+	var draped := GroundDrape.drape_target(ring, _flat)
 	ring.mesh = _flat if draped == null else draped
 	if draped != null:
 		_draped_at = here

@@ -64,6 +64,11 @@ func _main_collection_integration() -> void:
 	(main.get("game_view") as Control).show()
 	(main.get("login_panel") as Control).hide()
 	(main.get("creation_panel") as Control).hide()
+	var overlay := main.get("minimap_marker_overlay") as Control
+	for pair: Array in [[&"self", "44ed63"], [&"npc", "499cff"], [&"player", "ffffff"],
+			[&"creature", "fcec38"], [&"invasion", "fa5a5a"]]:
+		expect(overlay.call("mark_colour", {"type": pair[0], "colour": Color.MAGENTA}) == Color(pair[1]),
+			"minimap uses player-specified color for " + str(pair[0]))
 	var self_mark := main.get("player_map_marker") as Node3D
 	if self_mark != null:
 		self_mark.hide()
@@ -86,6 +91,10 @@ func _main_collection_integration() -> void:
 	actor.global_position = position
 	(main.get("actor_nodes") as Dictionary)[12001] = actor
 	var row := _row_at(main, position)
+	expect(overlay.call("mark_colour", row) == Color("fcec38"), "an ordinary creature is yellow")
+	var hunted := row.duplicate()
+	hunted.quarry = true
+	expect(overlay.call("mark_colour", hunted) == Color("fa5a5a"), "a quest creature is red without overwriting the base style")
 	expect(not row.is_empty() and row.type == &"creature", "Main retains the living deferred/crowd-hidden actor dot")
 	position = Vector3(23.75, 4.25, -11.5)
 	actor.global_position = position
@@ -94,6 +103,7 @@ func _main_collection_integration() -> void:
 		"Main reuses the mark and reads interpolated node position rather than the DTO tile")
 	dto["name_colour"] = 14
 	var restyled := _row_at(main, position)
+	expect(overlay.call("mark_colour", restyled) == Color("fa5a5a"), "invaders and instance enemies share the danger color")
 	expect(restyled.type == &"invasion" and restyled.colour == ReplicatedActor3D.INVASION_MAP_DOT_COLOUR,
 		"Main refreshes cached style when the authoritative name colour changes")
 	dto["kind"] = 1

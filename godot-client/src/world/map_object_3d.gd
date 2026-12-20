@@ -326,6 +326,12 @@ func _dress_frontage(region: String) -> void:
 			# float in the road. Show it only to identify a targeted shop.
 			_shop_arch = get_node_or_null("DoorArch") as MeshInstance3D
 			if _shop_arch != null:
+				# Fit the shader's 1.24 x 2.17 m arch to the opening. The
+				# bracket angles out from the wall and has its own yaw.
+				var opening: Vector2 = Heraldry.REAR_OPENINGS.get(object_id, Vector2(0., 2.17))
+				_shop_arch.rotation_degrees.y = shop.facade_yaw
+				_shop_arch.scale = Vector3(1.10, (opening.y - opening.x) / 2.17, 1.)
+				_shop_arch.position = _door_point + Vector3.UP * (opening.x + DOOR_ARCH_SIZE.y * _shop_arch.scale.y * .5)
 				_shop_arch.hide()
 			var bracket := Heraldry.signboard(region, trade)
 			bracket.position = shop.at
@@ -1362,10 +1368,8 @@ func _add_door_arch() -> void:
 	arch.layers = GAMEPLAY_LAYER
 	arch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arch.visibility_range_end = BUILDING_LABEL_RANGE
-	# The quad's front (+Z) looks north, as the facade does, and the shader
-	# draws its back only. Square to the default camera rather than to the
-	# door's offset: a door a little to one side of its tile (Calloway's
-	# Books) drew a slanted sliver when the quad followed the offset.
+	# Draw only the back. The portal tile can be off-centre, so use north
+	# as the fallback until _dress_frontage supplies the actual wall angle.
 	arch.position = _door_point + Vector3.UP * (DOOR_ARCH_SIZE.y * 0.5)
 	arch.rotation.y = PI
 	add_child(arch)

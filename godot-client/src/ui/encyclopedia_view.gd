@@ -473,6 +473,9 @@ func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 		var variants: Array[Dictionary] = []
 		var sections: Array[Dictionary] = [{"title": "Overview", "kind": "prose", "text": body}]
 		var aliases: Array[String] = []
+		# Keep saved links to both old Bandage pages on the sole Potion recipe.
+		if output == "Bandage":
+			aliases.append_array(["tailoring/bandage", "tailoring/bandage-level-4", "potions/bandage-level-0"])
 		var books: Array[String] = []
 		var minimum_level := int(recipe.get("level", 0))
 		for alternative: int in catalogue.alternatives(index):
@@ -536,7 +539,7 @@ func _harvesting_entries(category_id: String) -> Array[Dictionary]:
 		var facts: Array[Array] = [
 			["Recommended Harvesting level", str(int(resource.get("level", 0)))],
 			["Knowledge needed", "None" if book.is_empty() else _link("entry:%s:%s" % [_books_category, _slug(book)], book)],
-			["Tools required to have", "None" if tool.is_empty() else _escape(tool)],
+			["Tool to equip", "None" if tool.is_empty() else _escape(tool)],
 			["Harvesting experience given", str(int(resource.get("experience", 0)))]]
 		var body := ("Click a resource node to gather this item. The recommended Harvesting level affects gathering speed;"
 			+ " it is not a minimum level needed to start. Carry or equip any required tool and leave room in your backpack."

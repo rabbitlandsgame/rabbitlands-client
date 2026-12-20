@@ -22,7 +22,7 @@ const TRADES := {
 		["Mortar and Pestle", "Mortar", "Make your own tool for Alchemy, Crafting and Potion."],
 		["Basic Quiver", "Quiver", "Pair a quiver with a bow. Ordinary arrows never run out."],
 		["Empty Vial", "Vial", "Keep your vials for healing potions. Drink one when hurt and you get the vial back."],
-		["Pickaxe", "Pickaxe", "Pack your pickaxe for the next mining trip."],
+		["Pickaxe", "Pickaxe", "Equip your pickaxe before mining."],
 	],
 	"crafting": [
 		["Quartz Lens", "Lens", "Save a lens for a Fighting Quarterstaff. Use the easier method with Quartz and Clay."],

@@ -22,6 +22,24 @@ extends Control
 ## scale. Small enough that a crowded town is still a map rather than a mass of
 ## overlapping circles, big enough to pick a colour out of at a glance.
 const BASE_RADIUS := 4.0
+const SELF_COLOUR := Color("44ed63")
+const NPC_COLOUR := Color("499cff")
+## The full-map overlay also draws live dots, with its own service and
+## presence legend. Only the minimap uses the five actor colours.
+var minimap_colours := true
+
+func mark_colour(mark: Dictionary) -> Color:
+	if minimap_colours:
+		match mark.get("type"):
+			&"self": return SELF_COLOUR
+			&"player": return Color.WHITE
+			&"npc": return NPC_COLOUR
+			&"invasion": return ReplicatedActor3D.INVASION_MAP_DOT_COLOUR
+			&"creature":
+				return (ReplicatedActor3D.INVASION_MAP_DOT_COLOUR if mark.get("quarry", false)
+					else ReplicatedActor3D.CREATURE_MAP_DOT_COLOUR)
+	return mark.get("colour", Color.WHITE)
+
 ## The player's own mark, and the server's placed markers, are drawn a size up:
 ## the first is the one mark a player looks for deliberately, and the second is
 ## a waypoint the server went out of its way to place.
@@ -230,12 +248,17 @@ func _draw() -> void:
 		if not point_value is Vector2:
 			continue
 		var point: Vector2 = point_value as Vector2
-		var colour: Color = mark.get("colour", Color.WHITE) as Color
+		var colour := mark_colour(mark)
 		var radius: float = mark_radius(mark)
 		var glyph: String = str(mark.get("glyph", ""))
 		if bool(mark.get("quest",false)):
 			_flush_dots()
 			var glyph_size := maxi(18,roundi(QuestMarker.MINIMAP_GLYPH_SIZE*_marker_scale))
+			# The quest glyph and the red dot refer to the same feet.
+			# Keep the dot visible and use the displaced glyph for picking.
+			if mark.get("quarry", false) and type_enabled(&"creature"):
+				var lift := radius + glyph_size * 0.5
+				point.y += -lift if point.y >= lift + glyph_size * 0.5 else lift
 			_destinations.place(self, mark, point, colour, glyph_size, occupied)
 		elif type == &"entrance" and mark.get("contracts", false):
 			_flush_dots()
@@ -254,7 +277,10 @@ func _draw() -> void:
 			_draw_pin(point, radius, colour)
 		else:
 			_queue_dot(point, radius, colour)
-		if type == &"self":occupied.append(Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2))
+		# Prefer the free side of the quest symbol over covering an actor
+		# with its caption, particularly when two rabbits are close.
+		if type == &"self" or (minimap_colours and type in [&"player", &"npc", &"creature", &"invasion"]):
+			occupied.append(Rect2(point - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
 	_flush_dots()
 	_destinations.draw_names(self, occupied, true, _round)
 	var target: Variant = walk_target_point()

@@ -551,7 +551,8 @@ def test_every_rigid_weapon_has_a_handle_through_the_palm():
 
     assert set(FITS) == set(range(114, 194)) - {164, 165, 170, 183, 188}
     paired = 0
-    for visual in FITS:
+    # The imported pickaxe comes pre-fitted, outside the older fit table.
+    for visual in [*FITS, 194]:
         model = ITEMS[f"0:{visual}"]
         other = ITEMS.get(f"1:{visual + 46}")
         if other:
@@ -567,7 +568,7 @@ def test_every_rigid_weapon_has_a_handle_through_the_palm():
         # span of the four fingers, including shafts with long triangles.
         points[:, 1] += model["socket"]["offset"][2]
         check_handle(points, faces, visual)
-    assert paired == 32
+    assert paired == 33
 
 
 @pytest.mark.parametrize("visual", [139, 166, 167])

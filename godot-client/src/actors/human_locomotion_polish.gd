@@ -12,6 +12,7 @@ const JABS: Array[StringName] = [&"Fighting_Left_Jab", &"Fighting_Right_Jab"]
 const CLIPS: Array[StringName] = [&"Walk", &"Run_Female"]
 const IDLE_CLIPS: Array[StringName] = [&"Idle_Subtle", &"Idle_A"]
 const HELD_RUN_CLIPS: Array[StringName] = [&"Human_Run_Hold_L", &"Human_Run_Hold_R", &"Human_Run_Hold_Both"]
+const GROUND_SIT := preload("res://src/actors/human_ground_sit.gd")
 const HANDS := preload("res://src/actors/human_hand_pose.gd")
 const ATTACKS := preload("res://src/actors/human_attack_library.gd")
 const ARM_BONES := ["clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r",
@@ -129,6 +130,16 @@ static func derive(source: AnimationLibrary, profile := "female", skeleton: Skel
 			if mask != 3:
 				_restore_held_fingers(variant, held_run, "l" if mask == 1 else "r")
 			result.add_animation(run_clip_for_hands(mask), variant)
+	if skeleton != null and result.has_animation(&"Idle_Subtle") and result.has_animation(&"Meditate"):
+		var idle := result.get_animation(&"Idle_Subtle")
+		var seated := result.get_animation(&"Meditate")
+		var standing := _pose_at(idle, skeleton, _pose_channels(idle), 0.)
+		var channels := _pose_channels(seated)
+		var resting: Array[Dictionary] = []
+		for i in 12:
+			resting.append(_pose_at(seated, skeleton, channels, seated.length * i / 12.))
+		for padded: bool in [false, true]:
+			GROUND_SIT.append(result, skeleton, standing, resting, _copy_animation(seated), profile == "male", padded)
 	ATTACKS.append(result, source, {"culture":"luminous", "bodyTemplate":"luminous_"+profile}, skeleton)
 	if _libraries.size() >= CACHE_LIMIT:
 		_libraries.erase(_libraries.keys()[0])

@@ -9,7 +9,7 @@ const VERSION := 2
 const DEFAULTS := {
 	"local": Color("ffffff"), "party": Color("a9effa"),
 	"private": Color("f7c49f"), "guild": Color("7697f8"),
-	"channel": Color("fbfabe"), "channel_active": Color("ffffff"),
+	"channel": Color("fbfabe"), "channel_active": Color("999999"),
 	"channel_inactive": Color("999999"), "system": Color("ffffff"),
 	"harvest": Color("fc7a3a"), "harvest_event": Color("fc7a3a"),
 	"special": Color("7697f8"), "gm_prefix": Color("7697f8"),
@@ -155,6 +155,11 @@ static func role(line: Dictionary) -> String:
 		return "connecting"
 	if text.begins_with("disconnected from ") or text.begins_with("connection lost") or text.begins_with("error:"):
 		return "error"
+	if text.begins_with("your ") and (text.contains(" has been destroyed") or text.contains(" have been destroyed")):
+		return "error"
+	if text.begins_with("you ate ") or text.begins_with("you sold ") or text.begins_with("you bought ") \
+			or text.begins_with("you have been saved") or text == "your appearance has been saved.":
+		return "success"
 	var harvesting := text.contains("harvest")
 	if (harvesting and text.contains("found ")) or (text.contains(" found ") and _wire_colour(line) == 11):
 		return "special"
@@ -162,7 +167,7 @@ static func role(line: Dictionary) -> String:
 			or text.contains("mother nature") or text.begins_with("while ")
 			or text.contains("experience") or text.contains("xp is paused"))) or text.contains("queen of nature") or text.contains(" found a bag of gold"):
 		return "harvest_event"
-	if harvesting or (text == "you cannot carry any more." and _wire_colour(line) in [1, 8]):
+	if harvesting or text == "you cannot carry any more.":
 		return "harvest"
 	if text.begins_with("warning:"):
 		return "warning"
@@ -224,12 +229,17 @@ static func _render(line: Dictionary, formatted_text: String, active_channel: in
 			var color := _run_color(line, key, index, int(run.get("colour", -1)), palette, active_channel)
 			var absolute_left := offset + left
 			var split := raw.find(": ") + 2
-			var heading_key := "gm_prefix" if key == "gm" else ("channel_inactive" if Messages.channel_number(line) > 0 and Messages.channel_number(line) != active_channel else "channel_active")
-			# Explicit custom heading/body colors split a single wire run.
-			if (key == "gm" or key == "channel") and split > 1 and (is_overridden(palette, key) or is_overridden(palette, heading_key)):
+			# Older servers send the heading and message in a single white run.
+			# Split that run too, without losing deliberate body colors or links.
+			if key == "channel" and active_channel >= 0 and split > 1:
 				var boundary := clampi(split - absolute_left, 0, right - left)
-				_add(visible_runs, text.substr(left, boundary), palette[heading_key] if is_overridden(palette, heading_key) else color)
-				_add(visible_runs, text.substr(left + boundary, right - left - boundary), palette[key] if is_overridden(palette, key) else color)
+				var body: Color = palette.channel if index == 0 or is_overridden(palette, key) else color
+				_add(visible_runs, text.substr(left, boundary), _channel_heading(line, palette, active_channel))
+				_add(visible_runs, text.substr(left + boundary, right - left - boundary), body)
+			elif key == "gm" and split > 1 and (is_overridden(palette, key) or is_overridden(palette, "gm_prefix")):
+				var boundary := clampi(split - absolute_left, 0, right - left)
+				_add(visible_runs, text.substr(left, boundary), palette.gm_prefix if is_overridden(palette, "gm_prefix") else color)
+				_add(visible_runs, text.substr(left + boundary, right - left - boundary), palette.gm if is_overridden(palette, key) else color)
 			else:
 				_add(visible_runs, text.substr(left, right - left), color)
 		offset += text.length()
@@ -241,17 +251,33 @@ static func _render(line: Dictionary, formatted_text: String, active_channel: in
 		return _link_segments(result, palette.url)
 	return result
 
+static func _channel_heading(line: Dictionary, palette: Dictionary, active_channel: int) -> Color:
+	var number := Messages.channel_number(line)
+	var heading := "channel_inactive" if number > 0 and number != active_channel else "channel_active"
+	return palette.get(channel_override_key(number), palette[heading])
+
 static func _run_color(line: Dictionary, key: String, index: int, wire: int, palette: Dictionary, active_channel: int) -> Color:
 	var color: Color = Protocol.EL_TEXT_COLOURS[wire] if wire >= 0 and wire < Protocol.EL_TEXT_COLOURS.size() else Color.WHITE
 	if wire < 0 and (not str(line.get("chat_role", "")).is_empty() or key in ["error", "connecting"]):
 		color = palette[key]
-	if key == "channel" and active_channel >= 0:
-		var per_channel := channel_override_key(Messages.channel_number(line))
-		if index == 0:
-			var heading := "channel_inactive" if Messages.channel_number(line) > 0 and Messages.channel_number(line) != active_channel else "channel_active"
-			color = palette.get(per_channel, palette[heading])
-	elif key != "gm" and is_overridden(palette, key):
-		color = palette[key]
+	if key == "channel" and active_channel >= 0 and index == 0:
+		return _channel_heading(line, palette, active_channel)
+	if key != "gm" and is_overridden(palette, key):
+		return palette[key]
+	if index == 0 and Messages.kind(line) == "system":
+		var text := str(line.get("text", ""))
+		# Support servers that used one orange run for every harvesting event.
+		if key == "harvest" and wire in [-1, 8]:
+			if text.begins_with("You started to harvest "):
+				return Protocol.EL_TEXT_COLOURS[3]
+			if text == "You stopped harvesting.":
+				return Protocol.EL_TEXT_COLOURS[0]
+			if text == "You cannot carry any more.":
+				return palette.error
+		if key == "success" and (wire < 0 or text == "Your appearance has been saved.") and not line.has("chat_role"):
+			return Protocol.EL_TEXT_COLOURS[3]
+		if key == "error" and text.begins_with("Your "):
+			return palette.error
 	return color
 
 static func _wire_colour(line: Dictionary) -> int:

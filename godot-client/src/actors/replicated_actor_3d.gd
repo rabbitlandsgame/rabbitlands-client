@@ -766,7 +766,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	ring_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	selection_ring.material_override = ring_material
 	selection_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	selection_ring.position.y = GroundDrape.CLEARANCE
+	selection_ring.position.y = GroundDrape.TARGET_CLEARANCE
 	selection_ring.visible = false
 	# Gameplay-only visual layer. The minimap and full-map cameras cull it, so
 	# neither top-down viewport pays for selection rings or nameplates it never
@@ -3238,8 +3238,18 @@ func banner_head_height() -> float:
 
 ## Share the seated head drop with the camera. Sample the support pose once,
 ## rather than following breathing or spell gestures with the UI and camera.
+func ground_sit_phase() -> float:
+	if current_action in [&"sit", &"stand"] and animation_player != null \
+			and animation_player.assigned_animation in HUMAN_LOCOMOTION.GROUND_SIT.TRANSITIONS:
+		var phase := animation_player.current_animation_position / maxf(.001, animation_player.current_animation_length)
+		return phase if current_action == &"sit" else 1.0 - phase
+	return 1.0 if _spell_seated else 0.0
+
 func posture_height_offset() -> float:
-	if not _spell_seated or _is_creature or is_instance_valid(_mount_visual):
+	if _is_creature or is_instance_valid(_mount_visual):
+		return 0.0
+	var drop := HUMAN_LOCOMOTION.GROUND_SIT.descent(ground_sit_phase())
+	if drop <= 0.0:
 		return 0.0
 	if not is_instance_valid(_native_skeleton) or animation_player == null or resolver == null:
 		return -head_height() * 0.45
@@ -3274,7 +3284,7 @@ func posture_height_offset() -> float:
 			bone = _native_skeleton.get_bone_parent(bone)
 		_seated_head_delta = seated.origin - _native_skeleton.get_bone_global_rest(head).origin
 	var basis_to_actor := global_basis.inverse() * _native_skeleton.global_basis
-	return minf(0.0, (basis_to_actor * _seated_head_delta).y)
+	return minf(0.0, (basis_to_actor * _seated_head_delta).y) * drop
 
 func _set_seated(seated: bool) -> void:
 	if _spell_seated == seated:
@@ -3391,7 +3401,7 @@ func _drape_selection_ring() -> void:
 			_selection_ring_draped_at) < RING_REDRAPE_METRES \
 			and now - _selection_ring_draped_msec < GroundDrape.REFRESH_MSEC:
 		return
-	var draped: ArrayMesh = GroundDrape.drape(_selection_ring,
+	var draped: ArrayMesh = GroundDrape.drape_target(_selection_ring,
 		_selection_ring_flat)
 	if draped == null:
 		# No walk surface under the actor - a map still loading, or an actor
@@ -4106,6 +4116,9 @@ func _set_corpse_transparency(amount: float) -> void:
 			geometry.transparency = amount
 
 func _process(delta: float) -> void:
+	if current_action in [&"sit", &"stand"]:
+		_lift_overhead(server_scale)
+		return
 	if current_action != &"death":
 		set_process(false)
 		return
@@ -4218,6 +4231,8 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 	_refresh_wardrobe_cover()
 	profile_started = _configuration_profile_step("wardrobe_cover", profile_started)
 	_refresh_melee_animation_mapping()
+	if shins_before.x != int(_equipment_visuals.get(LEGS_PART, 0)):
+		_refresh_seated_grip()
 	_update_cape_geometry_guard()
 	_refresh_quiver_cape_fit()
 	if _weapon_carry != null:
@@ -4274,9 +4289,23 @@ func _refresh_quiver_cape_fit() -> void:
 		if pack_worn:
 			PACK_FIT.fit_quiver(quiver, _equipment_nodes.get(CAPE_PART, []), outfit_key)
 
+func _refresh_seated_grip() -> void:
+	const GROUND := HUMAN_LOCOMOTION.GROUND_SIT
+	if resolver == null or animation_player == null or not animation_player.has_animation(GROUND.SIT):
+		return
+	# Leg armour raises the knee surface above the starter trousers.
+	var padded := int(_equipment_visuals.get(LEGS_PART, 0)) > 0
+	resolver.action_to_clip.sit = GROUND.PADDED_SIT if padded else GROUND.SIT
+	resolver.action_to_clip.stand = GROUND.PADDED_STAND if padded else GROUND.STAND
+	_remap_human_loop(&"seated_idle", GROUND.PADDED_IDLE if padded else GROUND.IDLE)
+
 func _configure_human_animation_mapping() -> void:
 	if not HUMAN_LOCOMOTION.supports(_model_config) or animation_player == null:
 		return
+	if animation_player.has_animation(HUMAN_LOCOMOTION.GROUND_SIT.SIT):
+		_refresh_seated_grip()
+		resolver.playback_speeds.sit = 1.
+		resolver.playback_speeds.stand = 1.
 	var cuts := HUMAN_LOCOMOTION.ATTACKS.normal_clips()
 	if not animation_player.has_animation(cuts[0]):
 		return
@@ -6050,6 +6079,12 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		clip = SpellAnimationLibrary.recovery(animation_player, idle, action == &"combat_idle")
 		recovering = clip != idle
 	var outgoing_action := current_action
+	var floor_transition := clip in HUMAN_LOCOMOTION.GROUND_SIT.TRANSITIONS
+	var reverse_at := -1.0
+	if floor_transition and not restart and outgoing_action in [&"sit", &"stand"] and outgoing_action != action:
+		# A second toggle reverses the pose already on screen.
+		var phase := ground_sit_phase()
+		reverse_at = phase if action == &"sit" else 1.0 - phase
 	current_action = action
 	_trail_interrupted = false
 	if action == &"death":
@@ -6126,8 +6161,16 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	# action and playback speed change. Explicit restarts still restart.
 	var same_loop := not restart and animation_player.is_playing() \
 		and animation_player.assigned_animation == clip
+	if reverse_at >= 0.0:
+		blend = 0.0
 	if not same_loop:
 		animation_player.play(clip, blend)
+		if reverse_at >= 0.0:
+			animation_player.seek(reverse_at * animation_player.current_animation_length, true)
+	if floor_transition:
+		set_process(true)
+	if floor_transition or outgoing_action in [&"sit", &"stand"]:
+		_lift_overhead(server_scale)
 	action_crossfade_seconds = blend / maxf(
 		absf(animation_player.speed_scale), 0.01) if had_pose and not same_loop else 0.0
 	if _foot_contact != null and not same_loop:

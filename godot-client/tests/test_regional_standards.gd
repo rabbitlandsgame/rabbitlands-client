@@ -322,6 +322,8 @@ func _shops() -> void:
 	var holes := LookProfile.hole_words("landfall")
 	expect(holes.has("kit-sw-palace-keep") and not holes.has("kit-sw-townhouse-dome"),
 		"street shops clear the camera while the keep remains visible")
+	expect(Heraldry.LANDFALL_SHOPS.has(Heraldry.WATCH_HOUSE_DOOR),
+		"daily contracts have a hanging sign in the west ward")
 	var rear_doors := 0
 	for id: int in Heraldry.LANDFALL_SHOPS:
 		var record: Dictionary = catalog.authoredObjects[str(id)]
@@ -332,10 +334,30 @@ func _shops() -> void:
 		var silk := canvas.material_override as ShaderMaterial
 		expect(obj.trade == trade and int(silk.get_shader_parameter("trade")) == Art.TRADES[trade][0],
 			"correct " + trade + " device")
+		if id == Heraldry.WATCH_HOUSE_DOOR:
+			expect(trade == "contracts" and obj.shop_host == &"Authored_sw_isle_kit_sw_townhouse_blue_001",
+				"the watch order hangs from the Watch House")
+			expect(obj.has_node("ContractsSign") and obj._hover_title.text.contains("Batu Ensh"),
+				"the flag keeps the daily quest and entrance hints")
 		expect(obj.sailing.is_empty(), "a shop is never a ship")
 		var arch := obj.get_node_or_null("DoorArch") as MeshInstance3D
 		if arch != null:
 			rear_doors += 1
+			# Model-space origins relative to the two portal tiles in Landfall
+			# chunk 08_10. Check the painted door, independently of the sign.
+			var wall := Basis(Vector3.UP, deg_to_rad(-163.90))
+			var origin := Vector3(.964, 0., 4.948) if id == 59207 else Vector3(1.526, 0., 4.671)
+			var sill := Vector3(.014, .41, 2.879) if id == 59207 else Vector3(.014, .46, 3.01)
+			var foot := arch.transform * (Vector3.DOWN * MapObject3D.DOOR_ARCH_SIZE.y * .5)
+			var top := foot + arch.basis.y * 2.17
+			expect(foot.distance_to(origin + wall * sill) < .015
+				and absf(top.y - (2.66 if id == 59207 else 3.0)) < .015
+				and arch.basis.z.dot(wall.z) > .9999, "outline hugs the " + trade + " door")
+			var door_pick := obj.get_node("PickShape") as CollisionShape3D
+			var radius := (door_pick.shape as CylinderShape3D).radius
+			var centre := Vector2(door_pick.position.x, door_pick.position.z)
+			expect(centre.length() < radius and centre.distance_to(Vector2(foot.x, foot.z)) < radius,
+				"the step and the highlighted door both accept clicks")
 			expect(not arch.visible, "no floating outline behind a signed shop")
 			obj.update_label_focus(true)
 			expect(arch.visible, "the outline points to the targeted rear entrance")

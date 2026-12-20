@@ -7,6 +7,12 @@ const MAX_MESSAGES := 6
 var source: Control
 var _entries: Array[Dictionary] = []
 
+## Use the same solid keyline on bright terrain in both feeds, their
+## dismissed previews and the composer, independent of panel opacity.
+static func style_text(control: Control, font_size: int) -> void:
+	control.add_theme_color_override("font_outline_color", Color.BLACK)
+	control.add_theme_constant_override("outline_size", clampi(roundi(font_size / 5.5), 2, 4))
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
@@ -40,8 +46,6 @@ func add_message(text: String, colour: Color, segments: Array[Dictionary] = []) 
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_color_override("default_color", colour)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("outline_size", 2)
 	add_child(label)
 	label.position.y = size.y
 	if not _entries.is_empty():
@@ -59,6 +63,7 @@ func add_message(text: String, colour: Color, segments: Array[Dictionary] = []) 
 func refresh_style() -> void:
 	for entry: Dictionary in _entries:
 		var label: Control = entry.label
+		style_text(label, int(source.options.font_size))
 		label.add_theme_font_override("font", source.output.get_theme_font("normal_font"))
 		label.add_theme_font_override("normal_font", source.output.get_theme_font("normal_font"))
 		label.add_theme_font_size_override("font_size", int(source.options.font_size))

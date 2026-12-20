@@ -162,9 +162,50 @@ func _check_wire_colors(palette: Dictionary) -> void:
 	var numbered_runs := Colors.segments(numbered, "[#3] Tavi: hello", 6, per_channel)
 	_expect(numbered_runs[0].color == Color.MAGENTA and numbered_runs[1].color == Color("fbfabe"),
 		"per-channel color changes only the first wire run, as in EL")
+	_check_channel_and_server_defaults(palette)
+
+func _check_channel_and_server_defaults(palette: Dictionary) -> void:
+	var per_channel := Colors.set_channel_override(palette, 3, Color.MAGENTA)
 	var single_run := {"channel": 5, "channel_number": 3, "text": "[3] Tavi: hello", "colour": 6}
-	_expect(Colors.segments(single_run, "[#3] Tavi: hello", 6, palette)[0].color == palette.channel_inactive,
-		"single-run inactive channel packets remain gray throughout, as in EL")
+	for selected: int in [3, 6]:
+		var parts := Colors.segments(single_run, "[12:05:01] [#3] Tavi: hello", selected, palette)
+		_expect(parts.size() == 2 and parts[0].text == "[12:05:01] [#3] Tavi: "
+			and parts[0].color == Color("999999") and parts[1].text == "hello"
+			and parts[1].color == Color("fbfabe"), "legacy channel line separates heading from message")
+	var custom := Colors.set_override(per_channel, "channel", Color.CYAN)
+	var customized := Colors.segments(single_run, "[#3] Tavi: hello", 3, custom)
+	_expect(customized[0].color == Color.MAGENTA and customized[1].color == Color.CYAN,
+		"numbered heading and custom body colors are independent")
+	var channel_wire := PackedByteArray([5, 127 + 13])
+	channel_wire.append_array("[3] Tavi: ".to_utf8_buffer())
+	channel_wire.append(127 + 2)
+	channel_wire.append_array("Héllo: [b]gem[/b]".to_utf8_buffer())
+	channel_wire.append(0)
+	var decoded := Protocol.decode_server(Protocol.ServerMessage.RAW_TEXT, channel_wire)
+	var view := Colors.segments(decoded, "[#3] Tavi: Héllo: [b]gem[/b]", 3, palette)
+	_expect(view.size() == 2 and view[0].color == Color("999999") and view[1].color == Color("fbfabe")
+		and view[1].text == "Héllo: [b]gem[/b]", "two-tone channel messages keep accented letters and punctuation")
+	for row: Array in [
+		["You started to harvest Olive.", 3, "c9fecb"],
+		["You stopped harvesting.", 0, "ffb3c1"],
+		["A swarm of bees interrupts your harvesting!", 8, "fc7a3a"],
+		["Mother Nature blesses you with 400 harvesting experience!", 8, "fc7a3a"],
+		["You cannot carry any more.", 7, "fa5a5a"]]:
+		for shade: int in [row[1], 8]:
+			var bytes := PackedByteArray([3, 127 + shade])
+			bytes.append_array(str(row[0]).to_utf8_buffer())
+			bytes.append(0)
+			var message := Protocol.decode_server(Protocol.ServerMessage.RAW_TEXT, bytes)
+			var formatted := "[12:05:01] [System] " + str(row[0])
+			var result := Colors.segments(message, formatted, 0, palette)
+			_expect(result.size() == 1 and result[0].text == formatted and result[0].color == Color(row[2]),
+				"server time and message share the event color for " + str(row[0]))
+	var start := {"channel": 3, "text": "You started to harvest Sage.", "colour": 3}
+	_expect(Colors.line_color(start, Colors.set_override(palette, "harvest", Color.MAGENTA)) == Color.MAGENTA,
+		"player harvesting colors take priority over the event defaults")
+	_expect(Colors.line_color({"channel": 3, "text": "You have been saved!"}) == Color("c9fecb")
+		and Colors.line_color({"channel": 3, "text": "Your Leather Gloves has been destroyed"}) == Color("fa5a5a"),
+		"save confirmations and destroyed equipment are distinct from ordinary notices")
 
 func _check_persistence(palette: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))

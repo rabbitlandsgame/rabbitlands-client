@@ -4,7 +4,8 @@ extends RefCounted
 ## shoulder turn and contact markers. Only the arms and left fingers change.
 
 const GRIP := preload("res://src/actors/human_grip.gd")
-const CARRY := [&"idle", &"alternate_idle", &"turn", &"walk", &"run"]
+const GROUND := [&"sit", &"seated_idle", &"stand"]
+const CARRY := [&"idle", &"alternate_idle", &"turn", &"walk", &"run"] + GROUND
 const RIGHT_PALM := Vector3(-.032, .081, 0.0)
 
 # Keys give the right grip relative to the shoulder midpoint in meters,
@@ -183,6 +184,11 @@ func apply(actor: ReplicatedActor3D, rig: Skeleton3D, delta: float, engage: bool
 			_last_clip = player.assigned_animation
 		var phase := player.current_animation_position / maxf(.001, player.current_animation_length)
 		_sample(actor.current_action, phase)
+		if actor.current_action in GROUND:
+			# Lift both hands over the knees, then rest the haft across the lap.
+			var seated := smoothstep(.06, .46, actor.ground_sit_phase())
+			_position = _position.lerp(Vector3(-.45 * float(_path.gap), -.203, .481), seated)
+			_angles = _angles.lerp(Vector4(-94, 5, 14, 12), seated)
 		# Sweep the second blade outside the arm.
 		if visual == 171:
 			_angles.x -= 10.0
@@ -206,8 +212,8 @@ func apply(actor: ReplicatedActor3D, rig: Skeleton3D, delta: float, engage: bool
 	var pitch := deg_to_rad(_angles.y)
 	var shaft := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	var grip := (right + left) * .5 + _position
-	_place(rig, _right, right, RIGHT_PALM, grip, shaft, deg_to_rad(_angles.z), amount)
-	_place(rig, _left, left, GRIP.LEFT_PALM, grip - shaft * float(_path.gap), shaft, deg_to_rad(_angles.w), amount)
+	place(rig, _right, right, RIGHT_PALM, grip, shaft, deg_to_rad(_angles.z), amount)
+	place(rig, _left, left, GRIP.LEFT_PALM, grip - shaft * float(_path.gap), shaft, deg_to_rad(_angles.w), amount)
 	if actor.hand_detail_full():
 		for pair: Array in _fingers:
 			var bone: int = pair[0]
@@ -300,7 +306,7 @@ static func _slope(before: float, here: float, after: float) -> float:
 ## Intersect the upper arm and grip reach spheres. The hand is offset
 ## from the wrist, so its reach depends on the angle to the shaft. Resolve
 ## that short offset without stretching either bone or sliding the grip.
-static func _place(rig: Skeleton3D, arm: Vector3i, shoulder: Vector3, palm: Vector3,
+static func place(rig: Skeleton3D, arm: Vector3i, shoulder: Vector3, palm: Vector3,
 		grip: Vector3, shaft: Vector3, swivel: float, amount: float) -> void:
 	var upper := rig.get_bone_rest(arm.y).origin.length()
 	var lower := rig.get_bone_rest(arm.z).origin.length()

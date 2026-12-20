@@ -167,3 +167,12 @@ across the body variants. The engine probe is
 Item icon IDs 599-606 extend the approved paintings through the public
 `item-icons/quivers-2026-10-20` supplement. The atlas builder checks the original
 painting hashes and preserves IDs 0-598. No retired model builder is involved.
+
+### Harvesting equipment
+
+The Pickaxe uses [Picke Dirty 01 by Dennis Halbeck, Poly Haven](https://polyhaven.com/a/picke_dirty_01)
+([CC0](https://polyhaven.com/license)). The fitted GLB keeps the source mesh and
+diffuse texture, with a Y-axis handle centred on the palm. Its asset metadata
+records the original buffer and diffuse texture digests. Both hand entries
+(`0:194` and `1:240`) share `godot-client/assets/actors/native/equipment/pickaxe.glb`.
+The Hatchet uses the existing Woodsman's Hatchet mesh (`0:124` and `1:170`).

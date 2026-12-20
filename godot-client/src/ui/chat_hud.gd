@@ -23,6 +23,8 @@ var user_closed := false
 var destination_key := "local"
 var _channels: Array = []
 var _peers: Dictionary = {}
+var _last_private_sender := ""
+var _draft_recipient := ""
 var _resizing := false
 var _resize_mouse := Vector2.ZERO
 var _resize_size := Vector2.ZERO
@@ -100,6 +102,7 @@ func _ready() -> void:
 		_style_control(destination)
 		composer.add_child(destination)
 		input.reparent(composer)
+		input.text_changed.connect(_draft_changed)
 		input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		destination.item_selected.connect(func(index: int) -> void:
 			set_destination(str(destination.get_item_metadata(index))))
@@ -138,8 +141,7 @@ func _ready() -> void:
 	output.tooltip_text = "Drag to select text. Ctrl+C or right-click → Copy."
 	output.add_theme_color_override("default_color", Color.WHITE)
 	TextColors.bind($Frame/Layout/Header/Title, "chat_selector")
-	output.add_theme_constant_override("outline_size", 2)
-	output.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	PreviewScript.style_text($Frame/Layout/Header/Title, 14)
 	bottom_hud = get_parent().get_node_or_null("Quickbar") as Control
 	dragger = WindowDrag.attach(self, _header)
 	dragger.bottom_hud = bottom_hud
@@ -210,11 +212,13 @@ func _build_surface() -> void:
 func _style_control(control: Button) -> void:
 	control.focus_mode = Control.FOCUS_NONE
 	control.add_theme_font_size_override("font_size", 13)
+	PreviewScript.style_text(control, 13)
 	TextColors.bind(control, "chat_selector")
+	TextColors.bind(control, "chat_selected", "font_disabled_color")
 	TextColors.bind(control, "chat_selector", "font_hover_color")
 	TextColors.bind(control, "chat_selected", "font_pressed_color")
 	TextColors.bind(control, "chat_selected", "font_hover_pressed_color")
-	for state: String in ["normal", "hover", "pressed", "focus"]:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color.TRANSPARENT
 		style.set_content_margin_all(4)
@@ -237,9 +241,7 @@ func _style_input() -> void:
 		input.add_theme_stylebox_override(state, underline)
 	TextColors.bind(input, "ui_input")
 	TextColors.bind(input, "ui_placeholder", "font_placeholder_color")
-	input.add_theme_color_override("font_outline_color", Color.BLACK)
-	input.add_theme_constant_override("outline_size", 1)
-	input.tooltip_text = "Enter sends to the displayed destination; /name sends privately; // replies."
+	input.tooltip_text = "Enter sends your message. Type /name to whisper or // to fill in your last sender."
 
 func _make_tab(key: String, title: String) -> Button:
 	var button := Button.new()
@@ -283,7 +285,27 @@ func sync_channels(channels: Array, selected: String) -> String:
 	select_tab(selected)
 	return selected
 
-func remember_peer(person: String) -> void:
+func _draft_changed(text: String) -> void:
+	# Expand once in the editable draft. Later arrivals never retarget it.
+	if text.begins_with("//") and not _last_private_sender.is_empty():
+		var body := text.substr(2).lstrip(" ")
+		var prefix := "/" + _last_private_sender + " "
+		var column := maxi(0, input.caret_column - (text.length() - body.length()))
+		input.text = prefix + body
+		input.caret_column = prefix.length() + column
+	refresh_recipient()
+
+func refresh_recipient() -> void:
+	var text := input.text
+	var end := text.find(" ")
+	var person := text.substr(1, end - 1) if text.begins_with("/") and not text.begins_with("//") and end > 1 else ""
+	if _draft_recipient != person:
+		_draft_recipient = person
+		_sync_destinations()
+
+func remember_peer(person: String, incoming := false) -> void:
+	if incoming:
+		_last_private_sender = person
 	if person.is_empty() or _peers.has(person.to_lower()):
 		return
 	_peers[person.to_lower()] = person
@@ -291,6 +313,10 @@ func remember_peer(person: String) -> void:
 
 func reset_destinations() -> void:
 	_peers.clear()
+	_last_private_sender = ""
+	_draft_recipient = ""
+	if input.text.begins_with("/"):
+		input.clear()
 	destination_key = "local"
 	sync_channels([], "all")
 
@@ -308,11 +334,18 @@ func _sync_destinations() -> void:
 	# Never silently fall back to Local after the selected channel disappears.
 	if not choices.has(destination_key):
 		choices[destination_key] = "To: unavailable"
+	# A slash address overrides the pinned destination for just this draft.
+	# Keep it visible even when a long message scrolls the prefix off-screen.
+	var selected := destination_key
+	destination.disabled = not _draft_recipient.is_empty()
+	if destination.disabled:
+		selected = "pm:" + _draft_recipient.to_lower()
+		choices[selected] = "To: %s · Private" % _draft_recipient
 	for key: String in choices:
 		var index := destination.item_count
 		destination.add_item(str(choices[key]))
 		destination.set_item_metadata(index, key)
-		if key == destination_key:
+		if key == selected:
 			destination.select(index)
 
 func set_destination(key: String) -> void:
@@ -358,6 +391,8 @@ func apply_options() -> void:
 	options.background_opacity = clampf(float(options.get("background_opacity", 0.30)), 0.0, 1.0)
 	options.line_spacing = clampi(int(options.get("line_spacing", 2)), 0, 12)
 	options.idle_fade = clampi(int(options.get("idle_fade", 0)), 0, 120)
+	PreviewScript.style_text(output, int(options.font_size))
+	PreviewScript.style_text(input, int(options.font_size))
 	output.add_theme_font_size_override("normal_font_size", int(options.font_size))
 	output.add_theme_constant_override("line_separation", int(options.line_spacing))
 	input.add_theme_font_size_override("font_size", int(options.font_size))
@@ -419,6 +454,7 @@ func open_chat(temporary := false) -> void:
 	save_layout()
 
 func finish_typing() -> void:
+	refresh_recipient()
 	if _temporarily_open and not input.has_focus() and input.text.is_empty():
 		_temporarily_open = false
 		apply_options()

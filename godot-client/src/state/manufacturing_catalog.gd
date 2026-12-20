@@ -41,8 +41,11 @@ static func chances(definition: Dictionary, level: int, compact := false) -> Str
 	return text
 
 
-## Catalogue positions remain the server's recipe identities. Grouping only
-## changes how recipes are presented.
+## Lists and queues use dense local positions. The server retains gaps for
+## retired recipes, so only the published ID crosses the network.
+func wire_id(index: int) -> int:
+	return int(recipe(index).get("id", index))
+
 func output_count() -> int:
 	return _outputs.size()
 

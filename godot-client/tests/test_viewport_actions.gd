@@ -42,11 +42,75 @@ func _run() -> void:
 	_check_bag_keyboard_handoff()
 	_check_get_all_cancellation()
 	_check_creature_inspection()
+	_check_selection_rings()
 	_check_camera()
+	await _check_private_reply()
 	main.queue_free()
 	await process_frame
 	print("viewport actions tests: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)
+
+func _check_private_reply() -> void:
+	var frames: Array = network.get("frames")
+	frames.clear()
+	state.set("authenticated", true)
+	var chat: PanelContainer = main.chat_hud
+	var edit: LineEdit = chat.input
+	chat.reset_destinations()
+	chat.set_destination("party")
+	_expect(chat.output.get_theme_constant("outline_size") >= 2
+		and chat.output.get_theme_color("font_outline_color") == Color.BLACK
+		and edit.get_theme_constant("outline_size") >= 2,
+		"HUD theme keeps the outline on messages and typed text")
+	edit.text = "//draft"
+	edit.text_changed.emit(edit.text)
+	main.call("_on_chat_submitted", edit.text)
+	_expect(frames.is_empty() and edit.text == "//draft", "unaddressed replies preserve the draft and never go to a channel")
+	edit.clear()
+	_pm("[PM from Mira: Hello]")
+	_pm("[PM to Luca: Outgoing]")
+	# Use real input events so the LineEdit is responsible for text and caret.
+	main.call("_show_chat_input")
+	await process_frame
+	for i in 2:
+		var slash := InputEventKey.new()
+		slash.keycode = KEY_SLASH
+		slash.unicode = 47
+		slash.pressed = true
+		root.push_input(slash, true)
+		slash.pressed = false
+		root.push_input(slash, true)
+		await process_frame
+	_expect(edit.text == "/Mira " and edit.caret_column == 6
+		and chat.destination.text.contains("Mira") and frames.is_empty(),
+		"the second slash shows the last incoming sender before sending")
+	main.call("_on_chat_submitted", edit.text)
+	_expect(frames.is_empty() and edit.text == "/Mira ", "an address alone does not send")
+	_pm("[PM from Cal: Later]")
+	_expect(edit.text == "/Mira " and chat.destination.text.contains("Mira"), "a new sender cannot redirect a draft")
+	main.call("_on_chat_submitted", edit.text + "meet at the gate")
+	_expect_frame(EloriaProtocol.private_message("Mira meet at the gate"), "explicit address reaches the wire")
+	_expect(chat.destination_key == "party" and chat.destination.text.contains("Party")
+		and not chat.destination.disabled, "sending restores the pinned destination")
+	edit.text = "// thanks!"
+	edit.caret_column = edit.text.length()
+	edit.text_changed.emit(edit.text)
+	_expect(edit.text == "/Cal thanks!" and edit.caret_column == edit.text.length(), "pasted replies retain the message and use the latest sender")
+	edit.text = "https://example.com/"
+	edit.text_changed.emit(edit.text)
+	_expect(edit.text == "https://example.com/" and not chat.destination.disabled, "embedded slashes are left alone")
+	chat.reset_destinations()
+	edit.text = "//"
+	edit.text_changed.emit(edit.text)
+	_expect(edit.text == "//", "reply recipient does not leak to the next session")
+	edit.clear()
+	edit.release_focus()
+
+func _pm(message: String) -> void:
+	var payload := PackedByteArray([1])
+	payload.append_array(message.to_utf8_buffer())
+	payload.append(0)
+	state.call("_on_packet", 0, payload)
 
 func _mouse(button: MouseButton, pressed := true,
 		position := Vector2(640, 360)) -> InputEventMouseButton:
@@ -371,6 +435,68 @@ func _check_get_all_cancellation() -> void:
 		_expect((network.get("frames") as Array).is_empty(), "a same-ID reopen cannot inherit a cancelled Get All")
 	state.call("close_ground_bag")
 	state.set("ground_bags", {})
+
+func _check_selection_rings() -> void:
+	# The offline fixture skips the normal login. Enable the in-game
+	# selection listener while the recording transport handles our clicks.
+	var authenticated: bool = state.get("authenticated")
+	state.set("authenticated", true)
+	var actors := {}
+	var adapter := CoordinateAdapter.new({"walkingHeight": 0.0})
+	for id: int in [1, 2]:
+		var actor := ReplicatedActor3D.new()
+		(main.get("world_root") as Node3D).add_child(actor)
+		actor.configure({"actor_id": id, "x": 0, "y": 0, "rotation": 0, "kind": 1,
+			"health": 10, "max_health": 10}, adapter, {}, {})
+		actors[id] = actor
+	main.set("actor_nodes", actors)
+	var own := actors[1].get_node("SelectionRing") as MeshInstance3D
+	var other := actors[2].get_node("SelectionRing") as MeshInstance3D
+	var spells: Control = main.get("magic_selection")
+	var frames: Array = network.get("frames")
+	main.set("_interaction_mode", "walk")
+	main.set("picked_actor", 2)
+	_mouse(MOUSE_BUTTON_LEFT)
+	_expect(other.visible and not own.visible, "a clicked player gets the selection ring")
+	main.set("picked_actor", 1)
+	_mouse(MOUSE_BUTTON_LEFT)
+	_expect(state.get("selected_actor_id") == 1 and not own.visible and not other.visible,
+		"an ordinary self click leaves no ring on either player")
+	_expect(not main.call("_shows_selection_ring", 1),
+		"rebuilding a selected local body cannot restore a permanent ring")
+	spells.begin(0, 1)
+	_expect(not own.visible, "a self-only spell does not select a recipient")
+	for ending: String in ["finished", "cancelled", "error", "movement", "escape"]:
+		spells.begin(1, 1)
+		_expect(not own.visible, "arming a spell does not automatically target the caster")
+		_mouse(MOUSE_BUTTON_LEFT)
+		_expect(own.visible and not other.visible and spells.active_target_cast.get("target_id") == 1,
+			"choosing yourself for a target spell marks only the caster")
+		spells._receive({"kind": "target_cast", "actor_id": 1, "id": 1, "phase": "channel"})
+		_expect(own.visible, "self targeting lasts through the channel")
+		match ending:
+			"movement":
+				network.emit_signal("movement_requested", Vector2i(1, 1))
+			"escape":
+				spells.cancel()
+			"error":
+				spells._receive({"kind": "error", "message": "Spell rejected"})
+			_:
+				spells._receive({"kind": "target_cast", "actor_id": 1, "id": 1, "phase": ending})
+		_expect(not own.visible and spells.active_target_cast.is_empty(),
+			"the self marker disappears immediately on " + ending)
+	spells.begin(1, 1)
+	main.set("picked_actor", 2)
+	_mouse(MOUSE_BUTTON_LEFT)
+	spells.cancel()
+	_expect(other.visible and not own.visible, "a remote recipient keeps ordinary selection after casting")
+	state.call("select_actor", -1)
+	_expect(not other.visible, "deselecting removes the other player's ring")
+	frames.clear()
+	state.set("authenticated", authenticated)
+	main.set("actor_nodes", {})
+	for actor: ReplicatedActor3D in actors.values():
+		actor.free()
 
 func _check_camera() -> void:
 	var rig: IsometricCameraController = main.get("camera_rig") as IsometricCameraController

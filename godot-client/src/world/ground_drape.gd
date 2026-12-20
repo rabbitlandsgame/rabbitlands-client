@@ -20,6 +20,13 @@ extends RefCounted
 ## depth buffer can separate the two at the distance the isometric rig looks
 ## from, small enough that the marker still reads as lying on the ground.
 const CLEARANCE := 0.05
+## The navigation terrain can carry drawn stone up to 7 cm above its
+## collision, with walkable inlays at 10 cm. A deck already includes its
+## rise in the hit position. Keep the two sides of a ring close together
+## where they meet, without lifting it a second time on the higher mesh.
+const TARGET_CLEARANCE := 0.105
+const DECK_CLEARANCE := 0.015
+const Classes := preload("res://src/world/world_distance_classes.gd")
 ## Streamed paving and walk collision can arrive after the first successful
 ## terrain sample. Refresh visible stationary markers too, so that first sample
 ## cannot leave their outlines buried until their owners move.
@@ -44,15 +51,19 @@ const SEAM_NUDGE := 0.0001
 ## gates, bridge sides, an interior's walls - is not ground a marker lies on.
 static func surface_height(space: PhysicsDirectSpaceState3D, x: float,
 		z: float) -> Variant:
+	return _sample(space, x, z, false)
+
+static func _sample(space: PhysicsDirectSpaceState3D, x: float,
+		z: float, target: bool) -> Variant:
 	if space == null:
 		return null
-	var found: Variant = _cast(space, x, z)
+	var found: Variant = _cast(space, x, z, target)
 	if found == null:
-		found = _cast(space, x + SEAM_NUDGE, z + SEAM_NUDGE)
+		found = _cast(space, x + SEAM_NUDGE, z + SEAM_NUDGE, target)
 	return found
 
 static func _cast(space: PhysicsDirectSpaceState3D, x: float,
-		z: float) -> Variant:
+		z: float, target: bool) -> Variant:
 	var query := PhysicsRayQueryParameters3D.create(
 		Vector3(x, 400.0, z), Vector3(x, -100.0, z),
 		WorldLoader.NAVIGATION_SURFACE_LAYER)
@@ -60,7 +71,21 @@ static func _cast(space: PhysicsDirectSpaceState3D, x: float,
 	var position_value: Variant = hit.get("position")
 	if position_value is not Vector3:
 		return null
-	return (position_value as Vector3).y
+	var height := (position_value as Vector3).y
+	if target:
+		var body := hit.get("collider") as Node
+		var surface := str(body.name) if body != null else ""
+		if surface.begins_with("StreamView_"):
+			surface = surface.get_slice("__", 1)
+		match Classes.ground_kind(surface):
+			Classes.Ground.TERRAIN: return height + TARGET_CLEARANCE
+			Classes.Ground.DECK: return height + DECK_CLEARANCE
+		return height + CLEARANCE
+	return height
+
+## Selection and combat share the same contact with layered ground.
+static func drape_target(node: Node3D, flat: Mesh) -> ArrayMesh:
+	return _drape(node, flat, 0.0, true)
 
 ## `flat`'s geometry with every vertex lifted onto the ground under it, ready to
 ## hand back to `node`.
@@ -72,6 +97,9 @@ static func _cast(space: PhysicsDirectSpaceState3D, x: float,
 ## at all - off the edge of a map, or before the walk surface exists - so a
 ## caller can leave the flat mesh in place rather than drape over nothing.
 static func drape(node: Node3D, flat: Mesh, clearance := CLEARANCE) -> ArrayMesh:
+	return _drape(node, flat, clearance, false)
+
+static func _drape(node: Node3D, flat: Mesh, clearance: float, target: bool) -> ArrayMesh:
 	if node == null or flat == null or not node.is_inside_tree():
 		return null
 	var world: World3D = node.get_world_3d()
@@ -79,7 +107,7 @@ static func drape(node: Node3D, flat: Mesh, clearance := CLEARANCE) -> ArrayMesh
 		return null
 	var space: PhysicsDirectSpaceState3D = world.direct_space_state
 	var origin: Vector3 = node.global_position
-	var reference: Variant = surface_height(space, origin.x, origin.z)
+	var reference: Variant = _sample(space, origin.x, origin.z, target)
 	if reference == null:
 		return null
 	var origin_height: float = origin.y
@@ -98,7 +126,7 @@ static func drape(node: Node3D, flat: Mesh, clearance := CLEARANCE) -> ArrayMesh
 				roundi(point.z / SAMPLE_QUANTUM))
 			var height: Variant = samples.get(key)
 			if height == null:
-				height = surface_height(space, point.x, point.z)
+				height = _sample(space, point.x, point.z, target)
 				if height == null:
 					height = reference
 				samples[key] = height

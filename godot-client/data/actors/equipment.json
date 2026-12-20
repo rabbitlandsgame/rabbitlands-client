@@ -28490,6 +28490,44 @@
       },
       "fitProfile": "legacy"
     },
+    "0:194": {
+      "scene": "res://assets/actors/native/equipment/pickaxe.glb",
+      "name": "Pickaxe",
+      "attach": "socket",
+      "socket": {
+        "bone": "hand_r",
+        "offset": [
+          -0.0757,
+          -0.05,
+          0.0
+        ],
+        "rotationDegrees": [
+          90.0,
+          0.0,
+          0.0
+        ]
+      },
+      "idleSocket": {
+        "bone": "hand_r",
+        "offset": [
+          -0.0757,
+          -0.05,
+          0.0
+        ],
+        "rotationDegrees": [
+          80.92273,
+          127.04148,
+          -127.04268
+        ],
+        "style": "hang",
+        "floorPoint": [
+          -0.19348,
+          0.65968,
+          0.02798
+        ]
+      },
+      "fitProfile": "legacy"
+    },
     "6:240": {
       "scene": "res://assets/actors/native/equipment/variants/human_male/knightly_greaves_01.glb",
       "name": "Fluted Sabatons",
@@ -30069,6 +30107,45 @@
           0.0087,
           0.18,
           -0.0001
+        ]
+      },
+      "fitProfile": "legacy"
+    },
+    "1:240": {
+      "scene": "res://assets/actors/native/equipment/pickaxe.glb",
+      "name": "Pickaxe (off hand)",
+      "attach": "socket",
+      "socket": {
+        "bone": "hand_l",
+        "offset": [
+          0.0757,
+          -0.05,
+          0.0
+        ],
+        "rotationDegrees": [
+          -80.0,
+          180.0,
+          0.0
+        ]
+      },
+      "idleSocket": {
+        "bone": "hand_l",
+        "offset": [
+          0.0757,
+          -0.05,
+          0.0
+        ],
+        "rotationDegrees": [
+          -81.90263,
+          164.16886,
+          105.58113
+        ],
+        "style": "hang",
+        "armSpread": 10.0,
+        "floorPoint": [
+          -0.19348,
+          0.65968,
+          0.02798
         ]
       },
       "fitProfile": "legacy"

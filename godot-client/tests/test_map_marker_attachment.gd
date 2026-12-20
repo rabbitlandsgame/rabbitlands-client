@@ -161,11 +161,72 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	await process_frame
 	_expect(markers.is_empty(), "server removal clears the attached effect")
+	_check_rabbit(main, state, actor, world, actors, nodes, markers)
 	state.set("authenticated", false)
 	main.queue_free()
 	await process_frame
 	print("map marker attachment: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)
+
+func _check_rabbit(main: Control, state: Node, actor: ReplicatedActor3D, world: Node3D,
+		actors: Dictionary, nodes: Dictionary, markers: Dictionary) -> void:
+	var overlay: Control = main.minimap_marker_overlay
+	actors[60000].merge({"kind": 5, "name": "Rabbit", "health": 8, "alive": true,
+		"map": "./maps/four_gates.elm"}, true)
+	actor.scale = Vector3.ONE
+	actor.server_scale = .22
+	actor.global_position = Vector3(2.25, 2.4, -2.1)
+	var other := ReplicatedActor3D.new()
+	world.add_child(other)
+	other.actor_id = 60001
+	other.set_physics_process(false)
+	other.global_position = Vector3(2.3, 2.4, -2.3)
+	actors[60001] = actors[60000].duplicate()
+	actors[60001].actor_id = 60001
+	nodes[60001] = other
+	state.set("lantern_tutorial", {"active": true, "tutorial": "field_dispatch",
+		"key": "t03_1", "target": [2, 3], "map": "four_gates", "target_actor": 60000})
+	# A location packet on a different tile must not adopt the tutorial target.
+	state.call("_on_packet", 90, _marker(537, 7, 8))
+	_expect(markers[537].target_actor_id == -1, "unrelated location does not lock to the rabbit")
+	state.call("_on_packet", 90, _marker(537, 2, 3))
+	var marker: MapMarker3D = markers[537]
+	for frame in 6:
+		actor.global_position.x += .18
+		main.call("_update_attached_map_markers")
+		_expect(marker.target_actor_id == 60000 and marker.global_position.is_equal_approx(actor.global_position),
+			"A Clear Shot follows the indicated rabbit between tiles")
+		var projected: Array = main.call("_current_map_markers")
+		_expect(projected.size() == 1 and projected[0].position == actor.global_position, "world and map share the live rabbit position")
+	var label := marker.get_node("WorldLabel") as Label3D
+	_expect(is_equal_approx(label.position.y, actor.head_height() + .88), "marker height follows a rabbit rather than a tall beacon")
+	var sparks := marker.get_node("RisingSparks") as GPUParticles3D
+	_expect((sparks.draw_pass_1 as QuadMesh).size.x < .2, "rising sparks leave the rabbit visible")
+	var marks: Array = main.call("_collect_minimap_marks")
+	var prey := marks.filter(func(mark: Dictionary) -> bool: return mark.type == &"creature" and mark.position == actor.global_position)
+	var normal := marks.filter(func(mark: Dictionary) -> bool: return mark.type == &"creature" and mark.position == other.global_position)
+	_expect(prey.size() == 1 and overlay.call("mark_colour", prey[0]) == Color("fa5a5a"), "only the quest rabbit is red")
+	_expect(normal.size() == 1 and overlay.call("mark_colour", normal[0]) == Color("fcec38"), "an identical nearby rabbit stays yellow")
+	_expect(marks.any(func(mark: Dictionary) -> bool: return mark.get("quest", false) and mark.get("quarry", false) and mark.position == actor.global_position), "the minimap exclamation point tracks the same rabbit")
+	state.lantern_tutorial.target_actor = 60001
+	main.call("_update_attached_map_markers")
+	_expect(marker.global_position == other.global_position, "same-tile dispatch changes retarget a positional marker")
+	state.call("_on_packet", 90, _marker(537, 2, 3, 60000))
+	_expect(marker.target_actor_id == 60000 and marker.global_position == actor.global_position, "explicit packet identity takes precedence")
+	actors[60000].health = 0
+	main.call("_update_attached_map_markers")
+	_expect(not marker.visible and main._current_map_markers().is_empty(), "a dead rabbit has no beacon while waiting for the next pin")
+	nodes.erase(60000)
+	actors.erase(60000)
+	main.call("_update_attached_map_markers")
+	_expect(not marker.visible, "the last known position cannot masquerade as live prey")
+	state.call("_on_packet", 90, _marker(537, 2, 3, 60001))
+	_expect(marker.visible and marker.global_position == other.global_position, "replacement quarry immediately receives the marker")
+	state.set("lantern_tutorial", {})
+	state.call("_on_packet", 90, _marker(537, 5, 3))
+	var released: Array = main._collect_minimap_marks().filter(func(mark: Dictionary) -> bool: return mark.type == &"creature")
+	_expect(released.size() == 1 and overlay.call("mark_colour", released[0]) == Color("fcec38"),
+		"completing the step restores an ordinary yellow dot without moving the animal")
 
 func _marker(id: int, x: int, y: int, actor_id := -1) -> PackedByteArray:
 	var payload := PackedByteArray()

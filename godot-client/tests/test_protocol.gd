@@ -1521,13 +1521,10 @@ func _init() -> void:
 			# catalog_sources to its tables, and tests/test_catalog_sources.py
 			# holds this catalog's sources to that manifest whenever a server
 			# checkout is found.
-			# 539: the forty-two hand-authored recipes, the 493 remaining
-			# crafting ladder recipes after procedural equipment retirement,
-			# and four appended alternatives: the watchpost's Bandage, Landfall's
-			# Feasting from Grapes and Cabbage, Gloam Wax from Rosemary, and
-			# Bread from Wheat and Salt.
+			# IDs are stable across retirements. The server manifest independently
+			# verifies the size and source of the generated catalog.
 			_expect(str(sources.get("profile", "")) == "eloria"
-				and manufacturing_recipes.size() == 539
+				and manufacturing_recipes.size() == 372
 				and str((manufacturing_recipes[0] as Dictionary).get("output", "")) == "Torch",
 				"manufacturing catalog matches the served profile's own recipes")
 			# Both catalogs come out of one generator run, so an index into the

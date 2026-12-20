@@ -47,6 +47,7 @@ const BOUNDARY_LABEL_COLOUR := Color(1.0, 0.95, 0.8, 0.95)
 func _ready() -> void:
 	TextColors.events().changed.connect(_on_text_colors_changed)
 	_live_overlay = LiveOverlayScript.new()
+	_live_overlay.minimap_colours = false
 	_live_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_live_overlay.show_behind_parent = true
 	add_child(_live_overlay)

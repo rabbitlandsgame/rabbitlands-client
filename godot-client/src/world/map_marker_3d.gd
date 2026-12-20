@@ -13,12 +13,13 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const MAP_MARKER_LAYER := 4
 ## Server questline_marker.MARKER. Only the server knows if a stage can
 ## be shown. Riddles and quarry grounds have no marker.
+const DISPATCH_ID := 537
 const STORY_ID := 560
 const RUMOUR_ID := 561
 const TRAINING_ID := 536
 const VISIT_ID := 539
 ## Signed Ashore, Watchpost, Nash, field dispatch, local job, story and rumour.
-const QUEST_PINS := [534, 535, TRAINING_ID, 537, VISIT_ID, STORY_ID, RUMOUR_ID]
+const QUEST_PINS := [534, 535, TRAINING_ID, DISPATCH_ID, VISIT_ID, STORY_ID, RUMOUR_ID]
 const RUMOUR_SYMBOL := "✦"
 const RUMOUR_COLOUR := Color("83efe0")
 const MARKER_COLOUR := Color(0.98, 0.78, 0.22)
@@ -27,13 +28,17 @@ const WORLD_COLOUR := Color(0.4, 1.0, 0.08)
 const RING_COLOUR := Color("169b45")
 const WORLD_RANGE := 90.0
 const REDRAPE_METRES := 0.15
+const LABEL_HEIGHT := 3.7
 
 var marker_id: int = -1
 var server_tile: Vector2i = Vector2i.ZERO
 var label: String = ""
 var target_actor_id: int = -1
+var positional_dispatch := false
+var quarry_unavailable := false
 var _ground_glow: MeshInstance3D
 var _flat_glow: ArrayMesh
+var _quarry := false
 var _world_label: Label3D
 var _draped_at := Vector3(NAN, NAN, NAN)
 
@@ -57,7 +62,10 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	marker_id = int(dto.get("marker_id", -1))
 	server_tile = Vector2i(int(dto.get("x", 0)), int(dto.get("y", 0)))
 	label = str(dto.get("label", ""))
+	var previous_actor := target_actor_id
 	target_actor_id = int(dto.get("actor_id", -1))
+	positional_dispatch = marker_id == DISPATCH_ID and target_actor_id < 0
+	quarry_unavailable = false
 	name = "MapMarker_%d" % marker_id
 	position = adapter.tile_center(server_tile.x, server_tile.y)
 	if _world_label == null:
@@ -65,6 +73,8 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	# Tracked stories use the fixed-size quest glyph at every map zoom.
 	if draw_map_pin and marker_id not in QUEST_PINS and not has_node("Pin"):
 		_build_map_pin()
+	if target_actor_id < 0 or target_actor_id != previous_actor:
+		set_quarry_height(0.0)
 	var symbol := RUMOUR_SYMBOL + "  " if marker_id == RUMOUR_ID else "!  " if marker_id in QUEST_PINS else ""
 	_world_label.text = symbol + (label if not label.is_empty() else "Marker")
 
@@ -79,10 +89,31 @@ func clear_nearby_label(viewer: Vector3, unit: float) -> void:
 	_world_label.visible = distance.length_squared() > limit * limit
 
 
+func follows_quarry() -> bool:
+	return _quarry
+
+## A small animal needs a marker at its own height. A sign at the height
+## of a street beacon projects several tiles beyond a rabbit at low pitch.
+func set_quarry_height(height: float) -> void:
+	var attached := height > 0.0
+	if attached != _quarry:
+		_quarry = attached
+		_draped_at = Vector3(NAN, NAN, NAN)
+		var sparks := get_node("RisingSparks") as GPUParticles3D
+		sparks.position.y = 0.12 if attached else 0.4
+		sparks.lifetime = 0.95 if attached else 2.4
+		# Short-lived sparks cluster near a small animal's face. Keep
+		# the ground glow readable without covering the target.
+		var spark := sparks.draw_pass_1 as QuadMesh
+		spark.size = Vector2(.137, .174) if attached else Vector2(.32, .40)
+		_ground_glow.scale = Vector3(0.74, 1.0, 0.74) if attached else Vector3.ONE
+	_world_label.position.y = height + 0.88 if attached else LABEL_HEIGHT
+
 func set_surface_height(height: float) -> void:
 	global_position.y = height
 	_ground_glow.position.y = 0.0
-	var draped: ArrayMesh = GroundDrape.drape(_ground_glow, _flat_glow)
+	var draped: ArrayMesh = (GroundDrape.drape_target(_ground_glow, _flat_glow)
+		if _quarry else GroundDrape.drape(_ground_glow, _flat_glow))
 	_ground_glow.mesh = draped if draped != null else _flat_glow
 	_ground_glow.position.y = 0.0 if draped != null else GroundDrape.CLEARANCE
 	_draped_at = global_position if draped != null else Vector3(NAN, NAN, NAN)
@@ -200,7 +231,7 @@ func _build_world_visual() -> void:
 
 	_world_label = Label3D.new()
 	_world_label.name = "WorldLabel"
-	_world_label.position.y = 3.7
+	_world_label.position.y = LABEL_HEIGHT
 	_world_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_world_label.fixed_size = true
 	# Match the actor labels' pixel calibration for the 50-degree game camera.

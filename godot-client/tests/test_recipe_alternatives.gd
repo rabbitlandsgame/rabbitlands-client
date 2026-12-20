@@ -46,10 +46,24 @@ func run() -> void:
 	main.manufacturing_filter.text = "Bandage"
 	main._sync_manufacturing()
 	await frames()
-	expect(main.manufacturing_list.item_count == 1, "cross-skill alternatives share one mixing row")
+	expect(main.manufacturing_list.item_count == 1, "Bandage has one mixing row")
 	var catalog: ManufacturingCatalog = main.manufacturing_catalog
+	var medicine: int = main.selected_manufacturing_recipe
+	var dressing := catalog.recipe(medicine)
+	expect(catalog.alternatives(medicine) == [medicine] and main.mixing_workspace.variant_selector == null,
+		"Bandage no longer offers a second method")
+	expect(dressing.skill == "potion" and int(dressing.level) == 0 and catalog.wire_id(medicine) == 364,
+		"the level-zero Potion dressing keeps its published ID")
+	expect(catalog.variant_label(medicine).contains("Sage ×2, Cloth Roll ×1") and dressing.tools[0].name == "Mortar and Pestle",
+		"the dressing uses Sage, a Cloth Roll and the mortar")
+	await capture("mixing-bandage")
+	# Keep exercising the variant picker with an item that still has two recipes.
+	main.manufacturing_filter.text = "Frost Essence"
+	main._sync_manufacturing()
+	main._on_manufacturing_selected(0)
+	await frames()
 	var alternatives := catalog.alternatives(main.selected_manufacturing_recipe)
-	expect(alternatives.size() == 2, "both real Bandage methods remain available")
+	expect(alternatives.size() == 2, "both Frost Essence methods remain available")
 	for index: int in alternatives:
 		var picker: OptionButton = main.mixing_workspace.variant_selector
 		expect(picker != null and picker.item_count == 2, "Mix offers both ingredient variants")
@@ -65,7 +79,7 @@ func run() -> void:
 		expect(page_text(main.mixing_workspace.details).contains(str(catalog.recipe(index).ingredients[0].name)), "selected variant renders its own ingredients")
 		main._on_manufacturing_mix_all_pressed()
 		expect(int(main.manufacturing_queue.back().recipe) == index, "queue stores the selected variant rather than the group representative")
-		await capture("mixing-" + str(catalog.recipe(index).skill))
+		await capture("mixing-frost-" + str(index))
 	# The group's position follows its lowest visible level while a higher
 	# alternative remains the actual selected crafting recipe.
 	main.manufacturing_filter.text = ""
@@ -77,29 +91,25 @@ func run() -> void:
 		expect(level >= previous, "grouped level sorting remains ascending after choosing an alternative")
 		previous = level
 	main.manufacturing_filter.text = "Bandage"
+	main.manufacturing_skill = "tailoring"
+	main._sync_manufacturing()
+	expect(main.manufacturing_list.item_count == 0, "Tailoring no longer offers Bandage")
 	main.manufacturing_skill = "potion"
 	main._sync_manufacturing()
-	await frames()
-	expect(main.manufacturing_list.item_count == 1, "skill filtering retains the matching alternative")
-	main._on_manufacturing_selected(0)
-	await frames()
-	for row: int in main.mixing_workspace.variant_selector.item_count:
-		var picker: OptionButton = main.mixing_workspace.variant_selector
-		var index := int(picker.get_item_metadata(row))
-		expect(picker.is_item_disabled(row) == (catalog.recipe(index).skill != "potion"), "alternative choices respect the active skill filter")
+	expect(main.manufacturing_list.item_count == 1, "Potion still offers Bandage")
 	main.manufacturing_skill = ""
 	main.manufacturing_filter.text = "Sage"
 	main.manufacturing_ready_only.button_pressed = true
 	main._sync_manufacturing()
-	expect(main.manufacturing_list.item_count == 1, "ingredient search and Available find the stocked Bandage alternative")
+	expect(main.manufacturing_list.item_count == 1, "ingredient search and Available find the stocked Bandage")
 	var app := root.get_node("AppState")
 	app.mix_state.near_storage = true
 	app.mix_state.storage_known = true
-	app.mix_state.storage_recipes = [alternatives[0]]
+	app.mix_state.storage_recipes = [364]
 	main.manufacturing_filter.text = "Bandage"
 	main.manufacturing_source.button_pressed = true
 	main._sync_manufacturing()
-	expect(main.manufacturing_list.item_count == 1 and int(main.manufacturing_list.get_item_metadata(0)) == alternatives[0], "storage availability selects the matching alternative")
+	expect(main.manufacturing_list.item_count == 1 and int(main.manufacturing_list.get_item_metadata(0)) == medicine, "storage availability uses the published ID")
 	main.manufacturing_panel.hide()
 	var window: Control = main.reference_window
 	window.toggle_encyclopedia()
@@ -107,13 +117,13 @@ func run() -> void:
 	view.show_index()
 	view.call("_filter_changed", "type", "recipe")
 	expect(view.filtered_entries().size() == catalog.output_count(), "encyclopedia has one entry per output")
-	view.search("Bandage")
+	view.search("Frost Essence")
 	view.call("_filter_changed", "type", "recipe")
 	var entries := view.filtered_entries()
-	expect(entries.size() == 1 and entries[0].title == "Bandage", "encyclopedia groups alternatives from different skills")
+	expect(entries.size() == 1 and entries[0].title == "Frost Essence", "encyclopedia groups alternatives")
 	var links: HFlowContainer = view.entry_page.get_node("AlternativeRecipes")
 	expect(links.get_child_count() == 2, "encyclopedia preview offers direct jumps to both alternative recipes")
-	await capture("encyclopedia-bandage-preview")
+	await capture("encyclopedia-frost-preview")
 	links.get_child(1).pressed.emit()
 	await frames()
 	expect(view.content_scroll.scroll_vertical > 0, "alternative links scroll directly to the chosen recipe")
@@ -122,10 +132,11 @@ func run() -> void:
 		view.call("_filter_changed", "type", "recipe")
 		view.call("_filter_changed", "query", "Bandage")
 		view.call("_filter_changed", "topic", topic)
-		expect(view.filtered_entries().size() == 1, "grouped Bandage is discoverable under " + topic)
+		expect(view.filtered_entries().size() == (1 if topic == "potions" else 0), "Bandage appears only under Potions, checking " + topic)
 	view.open_entry("tailoring", "bandage")
 	var text := page_text(view.entry_page)
-	expect(text.contains("Sage") and text.contains("Silverleaf") and text.contains("Tailoring") and text.contains("Potion"), "one article retains both sets of materials and skill requirements")
+	expect(text.contains("Sage") and text.contains("Cloth Roll") and not text.contains("Silverleaf") and text.contains("Potion"),
+		"old Tailoring link opens the current Sage recipe")
 	await capture("encyclopedia-bandage-article")
 	view.open_page_key("entry:potions:bandage-level-0")
 	expect(page_text(view.entry_page).contains("Sage"), "saved links to former variant pages still open the item")
