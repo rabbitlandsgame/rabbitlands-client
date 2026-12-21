@@ -40,6 +40,7 @@ const MOUNT_COUNTDOWN_MSEC := 100
 const MOUNT_TABLE_CLOSE_MSEC := 500
 
 signal state_changed(path: StringName)
+signal scenery_updated(object: Dictionary)
 signal login_succeeded
 signal login_failed(message: String)
 signal character_created
@@ -2314,12 +2315,21 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				_queue_map_marker_removal(int(event.marker_id))
 		"map_objects":
 			# The list arrives in chunks; only the first clears what was there.
+			var rebuild := bool(event.first)
 			if bool(event.first):
 				map_objects.clear()
 			for raw_object: Variant in event.objects:
 				var map_object: Dictionary = (raw_object as Dictionary).duplicate(true)
-				map_objects[int(map_object.get("object_id", -1))] = map_object
-			state_changed.emit(&"map_objects")
+				var object_id := int(map_object.get("object_id", -1))
+				var refresh := map_object.has("scenery") and map_objects.has(object_id)
+				map_objects[object_id] = map_object
+				if refresh:
+					# No geometry, waypoints or minimap marks changed on this swing.
+					scenery_updated.emit(map_object)
+				else:
+					rebuild = true
+			if rebuild:
+				state_changed.emit(&"map_objects")
 		"harvest_state":
 			harvest = {"active": bool(event.active),
 				"object_id": int(event.object_id), "resource": str(event.resource)}

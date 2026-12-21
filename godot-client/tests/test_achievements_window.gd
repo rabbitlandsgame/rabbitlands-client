@@ -53,10 +53,15 @@ func _run() -> void:
 	await process_frame
 	var panel: PanelContainer = windows.get("achievements_panel") as PanelContainer
 	_expect(panel != null and panel.visible, "the achievements window opens")
+	windows.call("toggle_achievements")
+	_expect(not panel.visible, "the shortcut still closes the window")
+	windows.call("open_achievements")
+	windows.call("open_achievements")
+	_expect(panel.visible, "repeating the chat command keeps the window open")
 
 	# The header counts what is finished against the whole catalogue, which is
 	# the number a player wants before they read a single row.
-	var header: Label = windows.get("achievements_header") as Label
+	var header: Label = panel.get("header") as Label
 	_expect(header != null and header.text == "2 of 4 earned",
 		"the header states how much of the catalogue is done: " + str(
 			header.text if header != null else "<missing>"))
@@ -64,7 +69,7 @@ func _run() -> void:
 	# One page per category the server sent, in the order it sent them. The
 	# client holds no list of categories, so a catalogue that grows one shows
 	# it without this file changing.
-	var tabs: HBoxContainer = windows.get("achievements_tabs") as HBoxContainer
+	var tabs: VBoxContainer = panel.get("tabs") as VBoxContainer
 	var pages: Array[String] = []
 	for child: Node in tabs.get_children():
 		pages.append((child as Button).text)
@@ -73,28 +78,28 @@ func _run() -> void:
 		"a page per category the server sent, in its order: " + str(pages))
 
 	# The first page's rows, with a bar apiece.
-	var rows: VBoxContainer = windows.get("achievements_rows") as VBoxContainer
+	var rows: VBoxContainer = panel.get("rows") as VBoxContainer
 	_expect(rows.get_child_count() == 3,
 		"the Combat page draws its three rows, not the whole catalogue")
 	var culler: Control = rows.get_node_or_null("Achievementculler") as Control
 	_expect(culler != null, "each row is named for the key it draws")
 	if culler != null:
-		var bar: ProgressBar = culler.get_node("Progress") as ProgressBar
+		var bar: ProgressBar = culler.get_node("Line/Tally/Progress") as ProgressBar
 		_expect(is_equal_approx(bar.value, 4.0)
 			and is_equal_approx(bar.max_value, 100.0),
 			"an unfinished row's bar is its progress against its threshold")
-		_expect((culler.get_node("Header/Count") as Label).text == "4 / 100",
+		_expect((culler.get_node("Line/Tally/Count") as Label).text == "4 / 100",
 			"and the same numbers are written out beside it")
-		_expect((culler.get_node("Header/Done") as Label).text == "",
-			"an unfinished row carries no tick")
-		_expect((culler.get_node("Description") as Label).text.begins_with(
+		_expect(not (culler.get_node("Line/Tally/Count") as Label).text.contains("Earned"),
+			"an unfinished row has no earned mark")
+		_expect((culler.get_node("Line/Words/Description") as Label).text.begins_with(
 				"A hundred"),
 			"the blurb is the server's, so the catalogue can be browsed")
-		_expect((culler.get_node("Grants") as Label).text.contains("the Culler"),
+		_expect((culler.get_node("Line/Words/Grants") as Label).text.contains("the Culler"),
 			"a row that grants a title says which")
 	var blooded: Control = rows.get_node_or_null("Achievementfirst_blood") as Control
 	_expect(blooded != null
-		and (blooded.get_node("Header/Done") as Label).text != "",
+		and (blooded.get_node("Line/Tally/Count") as Label).text.contains("Earned"),
 		"a finished row is ticked")
 	_expect(rows.get_node_or_null("Achievementfirst_handful") == null,
 		"the other page's rows are not on this one")
@@ -105,16 +110,35 @@ func _run() -> void:
 		if (child as Button).text == "Gathering":
 			(child as Button).pressed.emit()
 	await process_frame
-	rows = windows.get("achievements_rows") as VBoxContainer
+	rows = panel.get("rows") as VBoxContainer
 	_expect(rows.get_child_count() == 1
 		and rows.get_node_or_null("Achievementfirst_handful") != null,
 		"choosing a page draws that page")
+
+	var search: LineEdit = panel.get("search") as LineEdit
+	var filter: OptionButton = panel.get("filter") as OptionButton
+	(panel.get("tabs") as VBoxContainer).get_child(0).pressed.emit()
+	search.text = "CULLER"
+	search.text_changed.emit(search.text)
+	_expect(rows.get_child_count() == 1 and rows.has_node("Achievementculler"),
+		"search matches names without regard to case")
+	search.clear()
+	filter.select(2)
+	filter.item_selected.emit(2)
+	_expect(rows.get_child_count() == 2 and not rows.has_node("Achievementculler"),
+		"earned filter keeps the completed achievements")
+	filter.select(3)
+	filter.item_selected.emit(3)
+	_expect(rows.get_child_count() == 2 and not rows.has_node("Achievementfirst_blood"),
+		"title rewards include the ones still to earn")
+	filter.select(0)
+	filter.item_selected.emit(0)
 
 	# The picker offers exactly the earned titles and nothing else: the server
 	# refuses any other, and a menu of things it would refuse is worse than a
 	# short menu. "Culler of the Wilds" is not finished, so its title is not on
 	# offer even though the packet named it.
-	var picker: OptionButton = windows.get("achievements_title_picker") as OptionButton
+	var picker: OptionButton = panel.get("title_picker") as OptionButton
 	var offered: Array[String] = []
 	for index: int in range(picker.item_count):
 		offered.append(picker.get_item_text(index))
@@ -138,7 +162,7 @@ func _run() -> void:
 	# empty box that looks broken.
 	app_state.call("_on_packet", 219, _hex("000000"))
 	await process_frame
-	_expect((windows.get("achievements_header") as Label).text
+	_expect((panel.get("header") as Label).text
 			== "No achievements yet",
 		"a world with no achievements is stated, not left blank")
 
@@ -158,6 +182,15 @@ func _run() -> void:
 	if not _expect(bob != null, "the actor the title belongs to exists"):
 		quit(failures)
 		return
+	# No local observer or terrain is present in this packet fixture. Freeze
+	# the camera's periodic off-screen culling while checking a visible title.
+	main.set_process(false)
+	bob.call("set_terrain_pending", false)
+	bob.call("set_drawn", true)
+	bob.call("set_overhead_crowded", false)
+	bob.call("set_overhead_fade", 1.0)
+	bob.call("set_nameplate_visible", true)
+	_expect((bob.get_node("Nameplate") as Label3D).visible, "the actor is within nameplate range")
 	_expect(bob.get_node_or_null("TitleLine") == null,
 		"an actor wearing no title carries no label for one")
 

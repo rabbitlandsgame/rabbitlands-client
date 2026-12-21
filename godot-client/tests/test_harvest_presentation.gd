@@ -350,7 +350,9 @@ func _check_promoted_scenery(adapter: CoordinateAdapter, catalog: Dictionary) ->
 	root.add_child(cell)
 	var tree := _kit_tree(cell, "Authored_landfall_kit_olive_tree_1_017", Vector3(30, 0, 40))
 	(tree.get_child(0) as MeshInstance3D).visible = false
-	(tree.get_child(0) as MeshInstance3D).set_meta(WorldLoader.BATCH_META, MultiMeshInstance3D.new())
+	var batch := MultiMeshInstance3D.new()
+	cell.add_child(batch)
+	(tree.get_child(0) as MeshInstance3D).set_meta(WorldLoader.BATCH_META, batch)
 	_expect(node.bind_placement(tree) and node.placement_bound(),
 		"the pick binds to the placed mesh, batched or not")
 	var body := tree.get_node_or_null("MapObjectPickProxy") as StaticBody3D
@@ -591,6 +593,7 @@ func _check_main(catalog: Dictionary) -> void:
 	await physics_frame
 	await process_frame
 	_expect(olive.placement_bound(), "and it binds again when the chunk is back")
+	_check_tapping(state, cell, olive)
 	chunks.cells.erase("08_10")
 
 	# A package from before: its nodes are unmarked too.
@@ -642,6 +645,62 @@ func _check_main(catalog: Dictionary) -> void:
 	await process_frame
 
 # --- helpers --------------------------------------------------------------------------------
+
+func _tree_update(left: int, chunk := "08_10") -> PackedByteArray:
+	var body := PackedByteArray([0, 1, 0, 0xc8, 0xaf, EloriaProtocol.MAP_OBJECT_SCENERY, 42, 0, 40, 0])
+	body.append_array("Resin".to_utf8_buffer())
+	body.append(0)
+	var detail := "%s|Authored_tree|cut|%d|Tap tree · Resin\n" % [chunk, left]
+	detail += "Hatchet · %d left" % left if left > 0 else "Recovering"
+	body.append_array(detail.to_utf8_buffer())
+	body.append(0)
+	return body
+
+func _check_tapping(state: Node, cell: Node3D, olive: MapObject3D) -> void:
+	var tree := _kit_tree(cell, "Authored_tree", Vector3(42, 0, -40))
+	var command := EloriaProtocol.ServerMessage.ELORIA_MAP_OBJECTS
+	_expect(EloriaProtocol.decode_server(command, _tree_update(5)).type == "invalid",
+		"impossible field stock is rejected")
+	for chunk in ["12345", "0__10", "-1_01", "10_+2"]:
+		_expect(EloriaProtocol.decode_server(command, _tree_update(3, chunk)).type == "invalid",
+			"field bindings require a valid chunk id")
+	var was_authenticated: bool = state.authenticated
+	state.authenticated = true
+	state._on_packet(command, _tree_update(3))
+	state.authenticated = was_authenticated
+	var site: MapObject3D = main.map_object_nodes[45000]
+	_expect(site.is_harvestable() and site.placement_bound() and site.get_node_or_null("Model") == null
+		and site.get_node_or_null("MapMarker") == null, "the existing tree becomes a harvest target")
+	var proxy := tree.get_node("MapObjectPickProxy") as StaticBody3D
+	_expect(site.get_node_or_null("PickShape") == null, "no pick remains on the unloaded tile")
+	_expect(proxy.get_child(0).shape is CylinderShape3D and MapObject3D.from_pick_collider(proxy) == site,
+		"only the trunk catches the click")
+	var title := site.get_node("ObjectLabel") as Label3D
+	_expect(not title.visible, "no permanent labels in the landscape")
+	site.update_label_focus(true)
+	_expect(title.visible and title.text.contains("Hatchet · 3 left"), "hover shows the supply and tool")
+	var camera: Camera3D = main.gameplay_camera
+	var original := camera.global_transform
+	camera.global_position = site.global_position + Vector3(0, 6, 12)
+	camera.look_at(site.global_position)
+	site.update_label_focus(true, camera)
+	var scale_factor := MapObject3D.screen_pixels_per_unit(camera) * title.pixel_size
+	var above := camera.unproject_position(title.global_position) + title.offset * Vector2(1, -1) * scale_factor
+	var centre := camera.unproject_position(site.global_position + Vector3.UP * .6)
+	_expect(absf(above.x - centre.x) < 1 and above.y < centre.y,
+		"label stays with its own placement in a row of scenery")
+	var banner := Rect2(above - Vector2(60, 38), Vector2(120, 76))
+	site.update_label_focus(true, camera, [banner])
+	var shifted := camera.unproject_position(title.global_position) + title.offset * Vector2(1, -1) * scale_factor
+	_expect(not banner.has_point(shifted), "the label moves clear of the player banner")
+	camera.global_transform = original
+	state._on_packet(command, _tree_update(0))
+	_expect(title.text.contains("Recovering") and main.map_object_nodes[45000] == site
+		and main.map_object_nodes[104] == olive, "a spent site updates without replacing any map object")
+	state._on_packet(command, _tree_update(3))
+	_expect(title.text.contains("3 left"), "recovery is visible even under a stationary pointer")
+	state.map_objects.erase(45000)
+	main._sync_map_objects()
 
 func _object(adapter: CoordinateAdapter, catalog: Dictionary, label: String, object_id: int,
 		presentation: Dictionary = {}) -> MapObject3D:

@@ -1947,6 +1947,7 @@ func _ready() -> void:
 	game_view.add_child(quest_notices)
 	quest_notices.avoid_window(dialogue_panel)
 	quest_notices.avoid_window(extension_windows.quest_panel)
+	quest_notices.avoid_window(extension_windows.achievements_panel)
 	quest_notices.avoid_window(stats_panel)
 	quest_notices.avoid_window(extension_windows.tracked_quest)
 	AppState.actor_overtext.connect(_on_actor_overtext)
@@ -2073,6 +2074,7 @@ func _ready() -> void:
 	AppState.character_created.connect(_on_character_created)
 	AppState.character_creation_failed.connect(_on_character_creation_failed)
 	AppState.state_changed.connect(_on_state_changed)
+	AppState.scenery_updated.connect(_on_scenery_updated)
 	AppState.floating_feedback_requested.connect(_on_floating_feedback_requested)
 	AppState.special_effect_requested.connect(_on_special_effect_requested)
 	AppState.actor_animation_requested.connect(_on_actor_animation_requested)
@@ -19486,6 +19488,10 @@ func _on_chat_submitted(text: String) -> void:
 		_console_history.remove_at(0)
 	_console_history_index = _console_history.size()
 	message = console_commands.expand(message)
+	if message.to_lower() == "#achievements":
+		# Show the current catalogue immediately. Still send the command for
+		# fresh progress, without opening a window on unsolicited updates.
+		extension_windows.call("open_achievements")
 	if message.to_lower() == "#disco":
 		chat_input.clear()
 		_hide_chat_input()
@@ -20594,6 +20600,11 @@ func _on_door_movement_requested(tile: Vector2i) -> void:
 	if not _door_approach.is_empty() and tile != _door_approach.get("tile"):
 		_door_approach = {}
 
+func _on_scenery_updated(dto: Dictionary) -> void:
+	var site := map_object_nodes.get(int(dto.object_id)) as MapObject3D
+	if is_instance_valid(site):
+		site.refresh_scenery(dto)
+
 func _sync_map_objects() -> void:
 	_section_objects_dirty = true
 	for raw_id: Variant in map_object_nodes.keys():
@@ -20646,9 +20657,8 @@ func _focus_interactive(target: MapObject3D) -> void:
 	_hovered_interactive = target
 	if not is_instance_valid(target):
 		return
-	if target.is_boarding_point() or not target.trade.is_empty():
-		# A flag or sign can choose another side of its emblem to clear
-		# the player's banner as well as other movable HUD panels.
+	if target.is_boarding_point() or not target.trade.is_empty() or not target.scenery.is_empty():
+		# Keep the title clear of the player's banner and movable HUD panels.
 		target.update_label_focus(true, gameplay_camera, _label_hud_rects(false))
 		return
 	target.update_label_focus(true, gameplay_camera)

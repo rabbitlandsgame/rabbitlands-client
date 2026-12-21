@@ -268,6 +268,9 @@ func _build_controls() -> void:
 	quantity_row.add_theme_constant_override("separation", 2)
 	column.add_child(quantity_row)
 	inventory_source = _button("Inventory", func() -> void: main.manufacturing_source.button_pressed = false)
+	inventory_source.tooltip_text = ("Mix here in 25% less time with an ingredient you just harvested.\n"
+		+ "Stay within two tiles of the patch and mix within three minutes.\n"
+		+ "Gather enough of that ingredient for each attempt. Bring the rest in your pack.")
 	inventory_source.toggle_mode = true
 	inventory_source.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	source_row.add_child(inventory_source)
