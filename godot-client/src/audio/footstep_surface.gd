@@ -15,6 +15,11 @@ const SURFACES := {
 
 static func from_name(label: String) -> String:
 	var lower := label.to_lower()
+	for part: String in lower.replace("-", "_").replace(" ", "_").split("_"):
+		if part in ["mud", "ice", "metal"]:
+			return part
+		if part.begins_with("muddy"):
+			return "mud"
 	# Solid surfaces precede loose cover: sandstone and mossy stone are stone.
 	for surface: String in SURFACES:
 		for keyword: String in SURFACES[surface]:
@@ -58,7 +63,7 @@ static func from_hit(hit: Dictionary) -> String:
 				if bool(road.get("present", false)) and float(road.get("coverage", 0.0)) >= 0.5:
 					var style: Dictionary = road.style
 					var surface: String = str(style.get("footstep_class", ""))
-					if SURFACES.has(surface):
+					if SURFACES.has(surface) or surface in ["mud", "ice", "metal"]:
 						return surface
 					var names: Array = style.get("original_material_names", [])
 					if not names.is_empty():

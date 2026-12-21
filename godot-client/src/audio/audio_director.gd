@@ -33,6 +33,11 @@ const FOOTSTEP_VARIANTS := 3
 const RAIN_GAIN := 0.4
 const RAIN_FADE_RATE := RAIN_GAIN * 0.7
 
+var soundscape: Node
+var _review_panel: Window
+var _review_rows: Array = []
+var _groups: Dictionary = {}
+var _outside := false
 var _review_effects: Array[String] = []
 var _review_programs: Array[String] = []
 
@@ -132,11 +137,15 @@ func set_category_volume(category: String, value: float) -> void:
 ## The caller supplies an empty look indoors or outside an authenticated game.
 ## Particle visibility is a graphics choice and does not mute the weather.
 func set_weather(look: Dictionary) -> void:
+	_outside = not look.is_empty()
 	_rain_amount = clampf(float(look.get("precipitation", 0.0)), 0.0, 1.0) \
 		if int(look.get("fall", 0)) == 1 else 0.0
 
 func _process(delta: float) -> void:
-	_rain_gain = move_toward(_rain_gain, _rain_amount * RAIN_GAIN if enabled else 0.0,
+	var rain := _rain_amount * RAIN_GAIN
+	if soundscape != null:
+		rain *= 1.0 - float(soundscape.storm_mix())
+	_rain_gain = move_toward(_rain_gain, rain if enabled else 0.0,
 		delta * RAIN_FADE_RATE)
 	if _rain_gain <= 0.0:
 		if _rain_player != null:
@@ -168,7 +177,19 @@ func play(name: String, pitch := 1.0, gain := 1.0) -> bool:
 	if not enabled or not _streams.has(name):
 		return false
 	var mixed_gain: float = gain * (FOOTSTEP_GAIN if name.begins_with("footstep") else 1.0)
-	return _play_voice(_streams[name], AudioMix.bus_for_sound(name), pitch, mixed_gain)
+	return _play_voice(_streams[name], cue_bus(name), pitch, mixed_gain)
+
+func cue_bus(key: String) -> StringName:
+	match _groups.get(key, ""):
+		"Ambience", "Weather", "Wildlife":
+			return AudioMix.CATEGORIES.ambience.bus
+		"Movement":
+			return AudioMix.CATEGORIES.footsteps.bus
+		"Interface":
+			return AudioMix.CATEGORIES.interface.bus
+		"Combat", "Magic":
+			return AudioMix.CATEGORIES.combat.bus
+	return AudioMix.bus_for_sound(key)
 
 ## Synthesized instruments use the same voice pool, category and mute
 ## controls as the other things the player can interact with in the world.
@@ -252,6 +273,10 @@ func _play_game_music(track: String) -> bool:
 	return true
 
 func stop_all(clear_music_request := true) -> void:
+	if _review_panel != null and _review_panel.visible:
+		_review_panel.dismiss()
+	if soundscape != null:
+		soundscape.stop()
 	_rain_amount = 0.0
 	_rain_gain = 0.0
 	if _rain_player != null:
@@ -297,16 +322,23 @@ func _load_gameplay_audio() -> void:
 		var path := "gameplay/rlgame_" + kind + "_" + target + ext
 		if row.get("file") != path or not target.is_valid_identifier():
 			continue
-		if kind == "effect" and (_streams.has(target) or target == "harbor_bell"):
+		if kind == "effect" and (_streams.has(target) or target == "harbor_bell" or not str(row.get("group", "")).is_empty()):
 			var stream := load(AUDIO_DIRECTORY + path) as AudioStreamWAV
 			if stream != null:
 				_streams[target] = stream
+				if not str(row.get("group", "")).is_empty():
+					_groups[target] = row.group
 				if data.get("review") == true:
 					_review_effects.append(target)
 		elif kind == "music":
 			_program_player.add_gameplay_music(target, path, str(row.get("title", target)))
 			if data.get("review") == true:
 				_review_programs.append(target)
+		if data.get("review") == true:
+			_review_rows.append(row)
+	if not _groups.is_empty():
+		soundscape = preload("res://src/audio/gameplay_soundscape.gd").new()
+		add_child(soundscape)
 
 
 # Local review manifests only. Restart the selected program at its first piece
@@ -315,6 +347,17 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or not enabled:
 		return
 	if not event.ctrl_pressed or not event.shift_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	if event.keycode == KEY_A and not _review_rows.is_empty():
+		if _review_panel == null:
+			_review_panel = preload("res://src/audio/audio_review.gd").new()
+			_review_panel.visible = false
+			add_child(_review_panel)
+			_review_panel.setup(self, _review_rows)
+		_review_panel.show_panel()
+		get_viewport().set_input_as_handled()
+		return
+	if _review_panel != null and _review_panel.visible:
 		return
 	var effect := int(event.keycode) - KEY_1
 	var music := int(event.keycode) - KEY_F1
@@ -410,7 +453,10 @@ func _on_inventory_changed() -> void:
 		if quantity > int(_inventory_totals.get(image_id, 0)):
 			gained = true
 	if gained and not _inventory_totals.is_empty():
-		play("harvest_gather" if _harvesting else "item_pickup")
+		if soundscape != null:
+			soundscape.pickup(_harvesting)
+		else:
+			play("harvest_gather" if _harvesting else "item_pickup")
 	_inventory_totals = totals
 
 ## A step is heard when the server says the player is standing somewhere else.
@@ -444,6 +490,12 @@ func _on_local_actor_moved() -> void:
 	if _last_step_variant >= 0:
 		variant = (_last_step_variant + _step_random.randi_range(1, FOOTSTEP_VARIANTS - 1)) % FOOTSTEP_VARIANTS
 	_last_step_variant = variant
+	if surface in ["mud", "ice", "metal"]:
+		var detailed := "step_" + surface
+		if _streams.has(detailed):
+			play(detailed, 0.96 + 0.04 * variant, FOOTSTEP_GAIN)
+			return
+		surface = "dirt" if surface == "mud" else "stone"
 	var sound := "footstep_%s_%d" % [surface, variant + 1]
 	if not _streams.has(sound):
 		sound = "footstep"
@@ -463,9 +515,12 @@ func _on_combat_changed() -> void:
 	_combat_event = event
 	match event:
 		EloriaProtocol.COMBAT_EVENT_HIT, EloriaProtocol.COMBAT_EVENT_INCOMING:
-			play("combat_hit")
+			if soundscape == null or event != EloriaProtocol.COMBAT_EVENT_HIT or not soundscape.is_arrow():
+				play("combat_hit")
 		EloriaProtocol.COMBAT_EVENT_MISS, EloriaProtocol.COMBAT_EVENT_DODGE:
 			play("combat_miss")
 
-func _on_special_effect(_effect: Dictionary) -> void:
+func _on_special_effect(effect: Dictionary) -> void:
+	if soundscape != null and soundscape.spell(effect):
+		return
 	play("world_effect")

@@ -6691,9 +6691,12 @@ func _save_map_mark(remove: bool) -> void:
 	var result := console_commands.remove_mark(_mark_editor.original) if remove else \
 		console_commands.save_mark(_mark_editor.tile, _mark_editor.field.text, _mark_editor.original)
 	if not result.changed:
+		audio_director.play("ui_denied")
 		_mark_editor.show_error(result.lines[0])
 		return
 	_mark_editor.hide()
+	if not remove:
+		audio_director.play("map_pin")
 	_save_hud_settings()
 	_sync_map_markers()
 	AppState.append_local_line(result.lines[0])
@@ -7096,6 +7099,7 @@ func _update_map_walk_target() -> void:
 			_map_walk_target.last_progress_msec = Time.get_ticks_msec()
 		if here == target_map and Vector2(position.x, position.z).distance_to(Vector2(point.x, point.z)) < adapter.metres_per_tile * 0.25:
 			_clear_map_walk_target()
+			audio_director.play("waypoint_arrive")
 			return
 	# A blocked or interrupted walk must not leave a permanent destination.
 	if Time.get_ticks_msec() - int(_map_walk_target.last_progress_msec) > 3000:
@@ -16302,7 +16306,8 @@ func _sync_fires() -> void:
 func _on_thunder_struck(severity: int) -> void:
 	if weather_layer != null and _effects_enabled:
 		weather_layer.strike(severity)
-	audio_director.play("world_effect")
+	if not audio_director.play("thunder_far"):
+		audio_director.play("world_effect")
 
 ## An arrow on its way to a tile rather than into an actor: a practice shot,
 ## or a miss.

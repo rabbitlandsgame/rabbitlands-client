@@ -147,6 +147,7 @@ signal teleport_seen(teleport: Dictionary)
 signal thunder_struck(severity: int)
 signal sound_requested(sound: Dictionary)
 signal music_requested(track: String)
+signal gameplay_message(channel: int, text: String)
 
 var connection_state := "disconnected"
 var authenticated := false
@@ -1347,6 +1348,8 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			if actors.has(wear_actor_id):
 				var wear_actor: Dictionary = actors[wear_actor_id]
 				var wear_visuals: Dictionary = (wear_actor.get("equipment_visuals", {}) as Dictionary).duplicate()
+				if wear_actor_id == local_actor_id and int(wear_visuals.get(int(event.part), -1)) != int(event.visual_id):
+					sound_requested.emit({"name":"equip_gear", "gain":0.6})
 				wear_visuals[int(event.part)] = int(event.visual_id)
 				wear_actor["equipment_visuals"] = wear_visuals
 				var wear_fallback_parts: Array = (wear_actor.get("equipment_fallback_parts", []) as Array).duplicate()
@@ -1852,6 +1855,8 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			active_channel_index = clampi(int(event.active_index), 0, 2)
 			state_changed.emit(&"channels")
 		"chat":
+			if int(event.channel) in [0, 1, 3]:
+				gameplay_message.emit(int(event.channel), str(event.text))
 			# The arrival time rides with the line, the way Eternal Lands
 			# stamps every chat line as it lands; rendering may show or hide it.
 			var slot := int(event.channel) - 5

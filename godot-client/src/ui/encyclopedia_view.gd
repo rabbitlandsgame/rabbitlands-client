@@ -1416,6 +1416,8 @@ func _on_next_pressed() -> void:
 	_change_page(1)
 
 func _change_page(delta: int) -> void:
+	if delta != 0 and is_inside_tree():
+		get_node("/root/AppState").sound_requested.emit({"name":"page_turn", "gain":0.7})
 	_page["page"] = maxi(0, int(_page.get("page", 0)) + delta)
 	_render()
 

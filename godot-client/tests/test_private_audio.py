@@ -183,7 +183,7 @@ def exercise(tmp, godot, manifest):
             key: dict(tracks=["open_track"]) for key in programs})).encode(),
     }
     for name in ["boot/content_packs", "audio/audio_director", "audio/music_program_player",
-                 "audio/audio_mix", "audio/jukebox"]:
+                 "audio/audio_mix", "audio/jukebox", "audio/audio_review", "audio/gameplay_soundscape"]:
         path = "src/" + name + ".gd"
         files[path] = (CLIENT / path).read_bytes()
     for path in list(folder.glob("*.import")) + list((source / ".godot/imported").glob("*")):

@@ -15,6 +15,24 @@ DIRECTORY = "assets/audio/gameplay/"
 ID = re.compile(r"[a-z][a-z0-9_]{0,47}")
 
 
+# Private-only slots do not require a placeholder WAV or a public license entry.
+EXTRA_GROUPS = {
+    "Movement": "step_mud step_ice step_metal".split(),
+    "Interface": "quest_take page_turn map_pin mail_notice ui_denied".split(),
+    "Magic": "heal_land ward_on blink_arrive venom_hit magic_impact heat_hit frost_hit radiant_hit drain_pull ward_break veil_fall summon_enter".split(),
+    "Combat": "bow_release arrow_land armor_block hurt_low downed return_play".split(),
+    "Weather": "thunder_far".split(),
+    "Wildlife": "harbor_gull wolf_alert boar_rush bear_challenge stag_alarm shell_attack wing_lift golem_move".split(),
+    "Events": "gauntlet_ready timer_low wave_start crown_roar caravan_start bloom_wake vault_timer sky_warning fair_start".split(),
+    "Craft": "craft_finish smelt_quench hammer_shape tailor_pull potion_cork alchemy_react gear_lock craft_fail craft_summon craft_jewel".split(),
+    "Travel": "cache_open waystone_travel gate_pass secret_found mine_drop waypoint_arrive drop_lever".split(),
+    "Trade": "storage_open trade_seal equip_gear potion_drink".split(),
+    "Gathering": "mine_strike ore_crystal gather_wet rare_find water_fill".split(),
+    "Ambience": "harbor_water taproom_air forge_air woods_day wild_dark mine_air market_air reed_marsh rock_surf steppe_breeze snow_ridge thunder_rain sand_gusts ash_drift vault_resonance barrow_air temple_air fire_depths".split(),
+}
+EXTRA = {name: group for group, names in EXTRA_GROUPS.items() for name in names}
+
+
 def outside_git(path: Path) -> Path:
     path = path.resolve()
     for parent in (path, *path.parents):
@@ -69,7 +87,7 @@ def _prepare(project: Path, scratch: Path, cues: list[dict]) -> list[dict]:
     audio = project / "assets/audio"
     catalog = json.loads((audio / "catalog.json").read_text(encoding="utf-8"))
     programs = json.loads((audio / "music-program.json").read_text(encoding="utf-8"))["programs"]
-    effects = {row["name"] for row in catalog["sounds"]} | {"harbor_bell"}
+    effects = {row["name"] for row in catalog["sounds"]} | {"harbor_bell"} | set(EXTRA)
     (scratch / DIRECTORY).mkdir(parents=True)
     (scratch / "project.godot").write_text('config_version=5\n[application]\nconfig/name="Audio import"\n')
     rows = []
@@ -84,7 +102,7 @@ def _prepare(project: Path, scratch: Path, cues: list[dict]) -> list[dict]:
             raise ValueError(f"Private input changed during build: {target}")
         (scratch / DIRECTORY / name).write_bytes(payload)
         rows.append({"kind": kind, "target": target, "file": "gameplay/" + name,
-                     "title": cue.get("title", target)})
+                     "title": cue.get("title", target), "group": EXTRA.get(target, "")})
     return rows
 
 
