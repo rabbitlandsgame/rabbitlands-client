@@ -103,9 +103,22 @@ func _run() -> void:
 		"4861727665737420666573746976616c0050686173652032206f66203300"))
 	await process_frame
 	_expect(windows.events_panel.visible
+		and windows.events_panel.size.y < 80.0
 		and windows.events_text.text.contains("Harvest festival")
 		and windows.events_text.text.contains("Phase 2 of 3"),
 		"the special-event panel shows every line the server sent")
+	(windows.events_panel.find_child("Dismiss", true, false) as Button).pressed.emit()
+	windows.call("_sync_events")
+	_expect(not windows.events_panel.visible, "resync respects a dismissed notice")
+	var hunt_notice := "World boss · The Russet King".to_utf8_buffer()
+	hunt_notice.append(0)
+	hunt_notice.append_array("Landfall (396, 377) · #event_status".to_utf8_buffer())
+	hunt_notice.append(0)
+	app_state.call("_on_packet", 232, hunt_notice)
+	await process_frame
+	await process_frame
+	_expect(windows.events_panel.visible and windows.events_panel.size.y < 80.0,
+		"a new hunt phase reopens a compact notice clear of the chat input")
 	app_state.call("_on_packet", 232, PackedByteArray([0]))
 	await process_frame
 	_expect(not windows.events_panel.visible,

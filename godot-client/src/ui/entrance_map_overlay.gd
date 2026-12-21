@@ -72,12 +72,12 @@ static func label_lines(font: Font, text: String, font_size: int, max_width := 1
 	return lines
 
 static func draw_marker(canvas: Control, point: Vector2, label: String, font_size: int = LABEL_SIZE,
-		radius: float = 4.0, avoid: Array[Rect2] = []) -> void:
+		radius: float = 4.0, avoid: Array[Rect2] = []) -> Rect2:
 	canvas.draw_circle(point, radius + 1.5, TEXT_OUTLINE)
 	canvas.draw_circle(point, radius, DOT_COLOUR)
 	var font := canvas.get_theme_default_font()
 	if font == null or label.is_empty():
-		return
+		return Rect2()
 	var lines := label_lines(font, label, font_size)
 	var width := 0.0
 	for line: String in lines:
@@ -113,3 +113,4 @@ static func draw_marker(canvas: Control, point: Vector2, label: String, font_siz
 		canvas.draw_string_outline(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, TEXT_OUTLINE)
 		canvas.draw_string(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TextColors.color("map_service", TEXT_COLOUR))
 		at.y += line_height
+	return label_rect

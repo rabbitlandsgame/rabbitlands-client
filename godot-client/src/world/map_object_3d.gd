@@ -149,6 +149,7 @@ var grouped := false
 ## stood on the tile; `bind_pick_model` makes the placed mesh clickable once
 ## its chunk is resident.
 var bound_node_name: String = ""
+var scenery: Dictionary = {}
 ## The yaw the model stands at (the package's, or the seeded random one), so
 ## a footprint's pick box turns with it.
 var _model_yaw := 0.0
@@ -277,10 +278,20 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	position = adapter.tile_center(server_tile.x, server_tile.y)
 	_map_authored = authored_presentation
 	presentation = map_presentation.duplicate(true)
+	if dto.has("scenery"):
+		refresh_scenery(dto)
+		presentation["bind"] = {"chunk": scenery.chunk, "node": scenery.node,
+			"height": 1.9 if scenery.action == "cut" else 1.2}
 	grouping = str(presentation.get("grouping", ""))
 	grouped = bool(presentation.get("grouped", false)) and not grouping.is_empty()
 	_build_visual(catalog)
 	_dress_frontage(region)
+
+func refresh_scenery(dto: Dictionary) -> void:
+	scenery = dto.scenery
+	detail = str(dto.detail)
+	if is_instance_valid(_hover_title):
+		_hover_title.text = detail
 
 func is_boarding_point() -> bool:
 	return not sailing.is_empty() or departure_available
@@ -421,6 +432,19 @@ func bind_pick_model(model: Node3D) -> StaticBody3D:
 	body.collision_mask = 0
 	body.set_meta("map_object_target", weakref(self))
 	model.add_child(body)
+	if scenery.get("action", "") in ["cut", "pick"]:
+		# Only the trunk should take clicks on tall trees. Give thin leaves a
+		# small continuous target so a click between fronds works as well.
+		var tree: bool = scenery.action == "cut"
+		var target := CylinderShape3D.new()
+		target.radius = .65 if tree else .55
+		target.height = 2.6 if tree else .85
+		var pick := CollisionShape3D.new()
+		pick.shape = target
+		body.add_child(pick)
+		pick.position.y = target.height * .5
+		tree_exiting.connect(body.queue_free)
+		return body
 	var meshes: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
 	if model is MeshInstance3D:
 		meshes.append(model)
@@ -577,6 +601,10 @@ func update_label_focus(hovered: bool, camera: Camera3D = null, hud: Array[Rect2
 			_hover_title.offset = Vector2.ZERO
 	if cloth != null and camera != null and camera.is_inside_tree() and cloth.is_inside_tree():
 		_clear_emblem(camera, cloth, hud)
+	elif not scenery.is_empty() and camera != null and camera.is_inside_tree() and is_inside_tree():
+		# Leave the harvest point itself visible when standing next to the plant.
+		var point := camera.unproject_position(global_position + Vector3.UP * .6)
+		_clear_hover_area(camera, Rect2(point, Vector2.ZERO).grow(10), hud)
 
 ## At street height the projecting sign can sit right in front of the door
 ## label. Keep its picture legible from either side of the street, and keep
@@ -592,6 +620,10 @@ func _clear_emblem(camera: Camera3D, cloth: MeshInstance3D, hud: Array[Rect2]) -
 			return
 		var point := camera.unproject_position(corner)
 		field = Rect2(point, Vector2.ZERO) if i == 0 else field.expand(point)
+	_clear_hover_area(camera, field, hud)
+
+func _clear_hover_area(camera: Camera3D, field: Rect2, hud: Array[Rect2]) -> void:
+	var title := _hover_title
 	var factor := screen_pixels_per_unit(camera)
 	if factor <= 0. or camera.is_position_behind(title.global_position):
 		return
@@ -606,7 +638,9 @@ func _clear_emblem(camera: Camera3D, cloth: MeshInstance3D, hud: Array[Rect2]) -
 	if avoid.has_point(centre):
 		var left := avoid.position.x
 		var right := avoid.end.x
-		if is_boarding_point() and avoid.position.y >= low.y:
+		# Centre a gathering label above its own placement. Beside it can
+		# be the next rock in a row, which may not be harvestable.
+		if (is_boarding_point() or not scenery.is_empty()) and avoid.position.y >= low.y:
 			centre.y = avoid.position.y
 		elif left >= low.x and (right > high.x or centre.x < field.get_center().x):
 			centre.x = left
@@ -1240,13 +1274,16 @@ func _build_visual(catalog: Dictionary) -> void:
 	elif _passage_end and _stair_point != Vector3.ZERO:
 		# Likewise from a stair end's tile to the stair drawn beside it.
 		_model_offset = _stair_point * 0.5
-	_add_pick_shape(height)
-	if not authored.is_empty() and $PickShape.shape is CylinderShape3D:
-		($PickShape.shape as CylinderShape3D).radius = float(authored.get("radius", .9))
-		var reach := _door_point if building_door or building_exit else _stair_point if _passage_end else Vector3.ZERO
-		if reach != Vector3.ZERO:
-			($PickShape.shape as CylinderShape3D).radius = maxf(float(authored.get("radius", .9)),
-				reach.length() * 0.5 + 0.6)
+	# Field sites only have the streamed placement's pick. A fallback
+	# cylinder would intercept clicks on empty ground after chunk unload.
+	if scenery.is_empty():
+		_add_pick_shape(height)
+		if not authored.is_empty() and $PickShape.shape is CylinderShape3D:
+			($PickShape.shape as CylinderShape3D).radius = float(authored.get("radius", .9))
+			var reach := _door_point if building_door or building_exit else _stair_point if _passage_end else Vector3.ZERO
+			if reach != Vector3.ZERO:
+				($PickShape.shape as CylinderShape3D).radius = maxf(float(authored.get("radius", .9)),
+					reach.length() * 0.5 + 0.6)
 	if is_storage():
 		_add_storage_visual(height)
 	elif entrance or building_exit:
@@ -1274,12 +1311,12 @@ func _build_visual(catalog: Dictionary) -> void:
 		_add_hover_title(title)
 		if building_door and faces_away_from_play_camera(_door_point):
 			_add_door_arch()
-	elif pick_only and not object_label.is_empty():
+	elif not scenery.is_empty() or (pick_only and not object_label.is_empty()):
 		# Named under the pointer only: a room of lore objects is not a wall of
 		# labels (main keeps it in step: update_label_focus).
 		var title := Label3D.new()
 		title.name = "ObjectLabel"
-		title.text = object_label
+		title.text = detail if not scenery.is_empty() else object_label
 		_label_point = _model_offset
 		title.position = _label_point + Vector3.UP * (maxf(height, 0.8) + .35)
 		title.billboard = BaseMaterial3D.BILLBOARD_ENABLED

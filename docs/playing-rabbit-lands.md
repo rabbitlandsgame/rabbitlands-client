@@ -105,8 +105,37 @@ land a hit before you finish the fight.
 
 For **A Little Fire**, talk to Ilka Tarn in Landfall Town. Open **Spellbook**
 from the guide to see the spell and its cost. Cast Fire Bolt at a creature,
-then step out of melee and use Restore Ether. If you're hurt, Heal also
-counts. You can do the two casts in either order. Return to Ilka for your pay.
+then use Restore Ether. You can cast it in combat. Your attacks pause
+while you channel, even when you restore an ally's ether. Enemies can
+still hit you. If you're hurt, Heal also counts. You can do the two casts
+in either order. Return to Ilka for your pay.
+
+## Personal map marks
+
+Type `#mark Sunleaf` to mark the tile where you're standing. A green
+beacon and a name appear in the world. Press **Tab** to see the marked
+spots on your current map. Click a cross or its name to walk there.
+Hold **Shift** as you click to run.
+
+Right-click a spot on the Tab map to name it. Right-click a mark to
+rename or remove it. You can give several spots the same name.
+
+- `#marks` lists this map's names and coordinates.
+- `#unmark` removes the nearest mark within two tiles.
+- `#unmark Sunleaf` removes the nearest Sunleaf mark on this map.
+- `#markpos 147 248 Sunleaf` places a mark at those coordinates. If you
+  already have one with that name, it moves the closest match to that spot.
+
+Marks are private and saved in your local game settings. They stay on the
+map where you placed them, including after you sign out.
+
+## Achievements and titles
+
+Press **Ctrl+Y** or type `#achievements` to open your progress by category.
+Search the ledger or filter it to find entries you can finish next.
+The title picker shows the titles you've earned. In chat, `#title`,
+`#title list` and `#titles` show your choices and which one you're wearing.
+Use `#title <name>` to wear a title or `#title none` to take it off.
 
 ## Button's Run
 
@@ -275,6 +304,23 @@ Choose a mixing design in **Settings → HUD → Mixing design**, or open **Mixi
 
 The **Recipes**, **Mix** and **Queue** tabs share the fieldbook's footprint. The quick-mix card can be pinned; an unpinned card closes on a world click. Expand **Queue** to manage batches, or use **•••** for ingredient filtering, full requirements and clearing the queue. **Inventory / Storage** selects the ingredient source; the server checks the exact quantities for your batch. A missing tool offers **Take from storage** when a keeper is within reach.
 
+### Gathering and mixing on site
+
+Move the pointer over wild shrubs, tree trunks and rocks. A harvestable
+one shows what it yields, the tool you need and how much is left. Pick
+Sunleaf by hand, equip a Hatchet to tap Resin, or equip a Pickaxe to
+chip Flint or Quartz. Each patch gives three harvests shared by everyone.
+It refills two minutes after the last harvest. Alt-click to check the wait.
+
+Mix from your backpack within two tiles of the spot where you gathered
+an ingredient. If you picked enough of it for a whole attempt, that mix
+takes **25% less time**. For example, two freshly gathered Sage and a
+Cloth Roll let you make a faster Bandage. Each attempt uses its share of
+the bonus, even if the mix fails. Storage mixes take the usual time.
+
+Only your most recent gathering spot counts. Leaving it or waiting three
+minutes after your last harvest ends the bonus.
+
 ## Equipment and carrying
 
 Choose an inventory design in **Settings → HUD** or **Settings → Inventory**, or open the inventory's **••• → Inventory design** menu. The five defaults are **Unified compact**, **Tabbed satchel**, **Edge dock**, **Adaptive inspect**, and **Shallow bottom tray**. **Unified compact** is the starting design for new players. Inventory designs are saved separately from your main HUD layout.
@@ -299,6 +345,11 @@ The **Storage preview** chest icon or **Ctrl+Shift+S** opens a view-only copy of
 
 ## Fighting and gauntlets
 
+Aggressive creatures can notice you while roaming, usually within eight
+tiles, and pursue you before you're in striking distance. While channeling
+Restore Ether, you can still heal. Your attacks resume if you still have
+a valid target when the channel ends.
+
 Select a living creature and use **Look** to read its native species level, current Attack and Defense, health and estimated live strength in chat. You can also right-click over the creature until the pointer selects **Look**, then click to inspect it. Scaled bosses show their current name and rolled strength.
 
 Landed hits and dodges share a refund limit of two action points per combat round. Technique costs and ordinary timed recovery still apply.
@@ -318,6 +369,27 @@ Shared rares can have an optional gold value per item. Each buyer approves their
 **Sell… → List on party exchange** stages a listing at your selected gold price per item. You can plan it remotely; visit an Exchange NPC within four tiles to confirm distribution and post it. Each sale pays an equal share directly into the original players' storage, including offline players. Partial purchases keep coin rounding fair across the whole listing. Party membership changes do not change who owns the items or receives the proceeds. Reopen **Gauntlet loot → Party exchange** to review listings, proceeds and votes; the run selector includes earlier ledgers.
 
 Any original member can **Propose price…** or **Request withdrawal**. Price proposals show the current and proposed Gold Coins per item. Vote **Yes**, **No** or **Abstain**, at different times if needed. A No blocks the proposal, while abstentions do not count against it. If everyone responds with no No and at least one Yes, the proposal completes immediately. Otherwise, after 14 days, unanswered votes are ignored and the remaining votes decide. Votes may be changed until the request resolves. Each listing allows one open proposal at a time. Approved price changes apply only to unsold items; earlier sales keep their original proceeds. Approved withdrawals wait for an original member to use **Collect approved withdrawal** near an Exchange NPC. Collection puts the unsold items back in shared escrow for the original team. Listings stay available to buyers at the current price during voting and never expire automatically.
+
+### Field hunts
+
+Type `#hunts` for the current sightings and `#hunts Landfall` for a local
+pack's trail. Visit an island during its 15-minute sighting window, or
+defeat the listed animals before any of them return. Times use the game clock.
+
+| Island | Sighting starts | Rare creature | World boss |
+| --- | --- | --- | --- |
+| Landfall | 0:35 | Goldenwing | The Russet King |
+| Twinbrook | 2:05 | Lastleaf | Rootbreaker |
+| Hornmere | 3:35 | Boulderhand | Granite Maw |
+| Whitepeak | 5:05 | Rimepaw | The White Gale |
+
+Defeat the rare creature within 12 minutes to draw out the boss. You then
+have 15 minutes to win. Use `#event_status` for the current target, rally
+tile, time left and reward. The last hit doesn't decide the payout.
+Deal enough damage or heal someone fighting the target to earn your share.
+On victory, check your storage for gold and your mail for a receipt.
+Only one event runs at a time. Each island rests for 90 minutes after a
+sighting starts.
 
 ## Riding and the interface
 

@@ -375,6 +375,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"map_digest_v1",
 	"mix_window_v1",
 	"mix_result_v1",
+	"scenery_v1",
 	"market_window_v1",
 	"market_window_v2",
 	"market_window_v3",
@@ -2897,6 +2898,7 @@ const MAP_OBJECT_INTERACTIVE := 2
 ## door into an interior, the way out of one. The server states it from its
 ## portal tiles; it is not clickable, and the maps draw it.
 const MAP_OBJECT_EXIT := 3
+const MAP_OBJECT_SCENERY := 4
 
 static func decode_map_objects(payload: PackedByteArray) -> Dictionary:
 	# A busy map has thousands of harvest nodes, which does not fit in one
@@ -2926,6 +2928,20 @@ static func decode_map_objects(payload: PackedByteArray) -> Dictionary:
 			return {"type": "invalid", "error": "map_object_detail"}
 		var detail: String = payload.slice(offset, detail_end).get_string_from_utf8()
 		offset = detail_end + 1
+		if kind == MAP_OBJECT_SCENERY:
+			# A binding can only select an existing placement within a loaded
+			# chunk. It is never a scene path or an asset to download.
+			var parts := detail.split("|", true, 4)
+			if parts.size() != 5 or parts[0].length() != 5 or parts[0][2] != "_" \
+					or not parts[0].left(2).is_valid_int() or not parts[0].right(2).is_valid_int() \
+					or parts[0].contains("+") or parts[0].contains("-") \
+					or not parts[1].begins_with("Authored_") or not parts[1].is_valid_ascii_identifier() \
+					or parts[2] not in ["pick", "cut", "chip"] or parts[3] not in ["0", "1", "2", "3"]:
+				return {"type": "invalid", "error": "map_object_scenery"}
+			objects.append({"object_id": object_id, "kind": MAP_OBJECT_HARVEST, "x": x, "y": y,
+				"label": label, "detail": parts[4], "scenery": {"chunk": parts[0], "node": parts[1],
+					"action": parts[2], "left": int(parts[3])}})
+			continue
 		if kind not in [MAP_OBJECT_HARVEST, MAP_OBJECT_INTERACTIVE, MAP_OBJECT_EXIT]:
 			return {"type": "invalid", "error": "map_object_kind"}
 		objects.append({"object_id": object_id, "kind": kind, "x": x, "y": y,

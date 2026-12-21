@@ -111,6 +111,42 @@ func _run() -> void:
 	main.call("_sync_map_markers")
 	_expect(mine.is_empty(), "unmark removes the world effect")
 
+	# The local actor arrives after CHANGE_MAP, then changes tile as they walk.
+	# Use the read-only chat command to exercise submission without saving
+	# any of the fixture's marks in the player's actual settings.
+	var actor_id: int = state.local_actor_id
+	state.local_actor_id = 1234
+	state.actors[1234] = {"name": "Arriving"}
+	console.current_tile = Vector2i(10, 20)
+	main.call("_on_chat_submitted", "#marks")
+	_expect(console.current_tile == null and not console.run("#mark Early").changed,
+		"partial actor state cannot create a mark at the origin or a previous tile")
+	state.actors[1234] = {"x": 3, "y": 5}
+	main.call("_on_chat_submitted", "#marks")
+	console.run("#mark Sunleaf")
+	state.actors[1234] = {"x": 6, "y": 7}
+	main.call("_on_chat_submitted", "#marks")
+	console.run("#mark Sunleaf")
+	main.call("_sync_map_markers")
+	_expect(mine.size() == 2 and console.current_tile == Vector2i(6, 7),
+		"submission sees the live actor, including after walking")
+	var positions: Array[Vector2i] = []
+	for beacon: MapMarker3D in mine.values():
+		positions.append(beacon.server_tile)
+		_expect(beacon.has_node("PersonalBeacon") and not beacon.has_node("RisingSparks")
+			and (beacon.get_node("WorldLabel") as Label3D).text == "Sunleaf",
+			"each personal note has a beacon and name instead of quest particles")
+	_expect(positions.has(Vector2i(3, 5)) and positions.has(Vector2i(6, 7))
+		and main.map_marker_overlay._player_marks.size() == 2, "both views retain repeated names")
+	console.run("#unmark")
+	main.call("_sync_map_markers")
+	_expect(mine.size() == 1 and mine["Sunleaf"].server_tile == Vector2i(3, 5)
+		and main.map_marker_overlay._player_marks.size() == 1, "removal updates both views")
+	console.run("#unmark Sunleaf")
+	main.call("_sync_map_markers")
+	state.actors.erase(1234)
+	state.local_actor_id = actor_id
+
 	# The actual tutorial handoff: the next lesson is RAW_TEXT channel 255,
 	# followed by removing the completed plaza marker. No DISPLAY_POPUP.
 	state.call("_on_packet", 90, _marker(520, 2, 3, "four_gates", "The central plaza"))

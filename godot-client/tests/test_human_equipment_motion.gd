@@ -38,6 +38,7 @@ func run() -> void:
 		_check_interrupted_cut(actor)
 		_check_paired_blades(actor)
 		_check_travel(actor)
+		_check_idle_tools(actor)
 		_check_ground_gear(actor)
 		_check_two_hands(actor)
 		for visual: int in [164, 165, 170, 183, 188]:
@@ -216,6 +217,32 @@ func _check_travel(actor: ReplicatedActor3D) -> void:
 					expect(palm.y > -0.5, label + "palm stays turned toward the body")
 					if action == &"idle":
 						expect(wrist.origin.z > -0.11, label + "hilt rests beside the hip")
+
+func _check_idle_tools(actor: ReplicatedActor3D) -> void:
+	var sk := actor.get_skeleton()
+	var player := actor.animation_player
+	for gear: Dictionary in [{0: 194}, {0: 194, 1: 170, 5: 202}, {0: 124, 1: 240}, {0: 125, 1: 172}]:
+		actor.apply_equipment_visuals(gear)
+		actor.play_action(&"idle", true)
+		player.advance(0.0)
+		for i: int in 24:
+			player.seek(player.current_animation_length * i / 24.0, true)
+			_apply(actor, 1.0)
+			for entry: Dictionary in actor._weapon_carry.get("_hands"):
+				var wrist := sk.get_bone_global_pose(entry.hand)
+				var shoulder := sk.get_bone_global_pose(entry.upperarm).origin
+				var elbow := sk.get_bone_global_pose(entry.elbow).origin
+				var forearm := wrist.origin - elbow
+				var gap := absf(wrist.origin.x) - absf(shoulder.x)
+				var shaft := actor.global_basis.inverse() * sk.global_basis * wrist.basis * (entry.grip as Basis) * Vector3.UP
+				var label := "idle %s %s %d " % [entry.handle, entry.side, i]
+				expect(gap > .045 and gap < .17, label + "hand beside hip, gap %.3f" % gap)
+				expect(shaft.normalized().dot(Vector3.FORWARD) > .98 and shaft.y < 0.0,
+					label + "tool points forward and slightly down")
+				expect(wrist.basis.y.angle_to(forearm) < deg_to_rad(30.0),
+					label + "wrist stays aligned with the cuff")
+				var bend := rad_to_deg((elbow - shoulder).angle_to(forearm))
+				expect(bend > 8.0 and bend < 25.0, label + "soft elbow bend %.1f" % bend)
 
 func _check_low_strikes(actor: ReplicatedActor3D, model: Dictionary) -> void:
 	var target := ReplicatedActor3D.new()

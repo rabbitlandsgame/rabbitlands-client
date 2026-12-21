@@ -129,8 +129,11 @@ func refresh_equipment() -> void:
 			if attachment is BoneAttachment3D and attachment.get_child_count() > 0:
 				var prop := attachment.get_child(0) as Node3D
 				if prop != null:
-					var entry := _hand_entry(skeleton, hand, side, prop)
-					entry["handle"] = visual if part == 0 else visual - 160 + 114
+					var handle := visual if part == 0 else visual - 160 + 114
+					# The off-hand registry is the set of one-handed weapons.
+					var single := part == 1 or not actor._equipment_model_config(1, handle - 114 + 160).is_empty()
+					var entry := _hand_entry(skeleton, hand, side, prop, single)
+					entry["handle"] = handle
 					var before: Dictionary = kept.get(prop, {})
 					for key: String in ["anchor", "end", "toward", "floor", "reach"]:
 						if before.has(key):
@@ -200,7 +203,7 @@ func _register_shield(skeleton: Skeleton3D, guard: float) -> void:
 
 ## One held prop: the hand, its fighting grip and the mesh corners used
 ## to predict floor clearance when lowering the wrist.
-func _hand_entry(skeleton: Skeleton3D, hand: int, side: String, prop: Node3D) -> Dictionary:
+func _hand_entry(skeleton: Skeleton3D, hand: int, side: String, prop: Node3D, single: bool) -> Dictionary:
 	var fighting: Transform3D = prop.get_meta(&"fighting_grip", prop.transform)
 	var entry := {"hand": hand, "side": side, "prop": prop,
 		"grip": fighting.basis.orthonormalized()}
@@ -233,6 +236,13 @@ func _hand_entry(skeleton: Skeleton3D, hand: int, side: String, prop: Node3D) ->
 			# At rest a short hilt can sit beside the thigh. Keep the
 			# backswing allowance for broad heads and long counterweights.
 			entry["compact"] = 1.0 - smoothstep(0.13, 0.22, reach)
+			if single:
+				# A wide axe or pick head is well in front of the thigh at
+				# rest. Give the fist room for its cuff and the part beside
+				# the leg. Rings and trailing chains still need more room.
+				var trailing := smoothstep(.17, .31, bounds.size.z)
+				entry["idle_width"] = Vector2(.295, .34) * fit + Vector2.ONE * .068 * trailing
+				entry["forward"] = smoothstep(.13, .19, reach)
 			# Leave room for the bell of a sleeve behind the pommel.
 			# A wide guard needs extra clearance even on a short sword.
 			var bulk := smoothstep(0.098, 0.205, reach)
@@ -741,7 +751,11 @@ func _make_room(skeleton: Skeleton3D, carry: Dictionary, weight: float) -> void:
 		carry["travel"] = frame.basis.orthonormalized()
 	var hand := frame.origin
 	var width := lerpf(carry.width, carry.sleeve_width, _armor)
-	width *= 1.0 - 0.18 * _idle_weight * float(carry.compact)
+	if carry.has("idle_width"):
+		var idle: Vector2 = carry.idle_width
+		width = lerpf(width, lerpf(idle.x, idle.y, _armor), _idle_weight)
+	else:
+		width *= 1.0 - 0.18 * _idle_weight * float(carry.compact)
 	var gap := width - hand.x * side
 	if gap <= 0.0:
 		return
@@ -940,6 +954,7 @@ func _drop_forearm(skeleton: Skeleton3D, carry: Dictionary, down: Vector3, ahead
 	var rest := lerpf(ready, lerpf(-.156, -.069, _armor), _relaxed)
 	var compact := float(carry.compact)
 	rest = lerpf(rest, lerpf(.136, .064, _relaxed), compact)
+	rest = lerpf(rest, .095, float(carry.get("forward", 0.0)))
 	var amount := clampf(angle - rest, 0.0, .897) * .94 * _idle_weight
 	if amount <= 0.0:
 		return
@@ -996,6 +1011,7 @@ func _hold_lowered(skeleton: Skeleton3D) -> void:
 			# the elbow. A long haft rests closer to level.
 			var short := lerpf(19.5 - 2.5 * float(carry.compact), 39.5, _relaxed)
 			var tilt := lerpf(short, 17.0, smoothstep(.16, .28, carry.tail))
+			tilt = lerpf(tilt, 8.0, float(carry.get("forward", 0.0)))
 			high_angle = deg_to_rad(lerpf(tilt, minf(tilt, carry.sleeve_angle), _armor))
 		var angle := high_angle
 		# Predict the lowest point after the turn about the wrist. A length

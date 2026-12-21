@@ -203,6 +203,7 @@ const QuestNoticesScript := preload("res://src/ui/quest_notices.gd")
 const CompactQuestTrackerScript := preload("res://src/ui/compact_quest_tracker.gd")
 const MapViewScript := preload("res://src/world/map_view.gd")
 const MapMarkerOverlayScript := preload("res://src/ui/map_marker_overlay.gd")
+const MapMarkEditorScript := preload("res://src/ui/map_mark_editor.gd")
 const ContinentMapScript := preload("res://src/ui/continent_map.gd")
 const MinimapMarkerOverlayScript := preload("res://src/ui/minimap_marker_overlay.gd")
 const MapActorMarkerCacheScript := preload("res://src/ui/map_actor_marker_cache.gd")
@@ -504,6 +505,7 @@ var _map_presentation: Dictionary = {}
 var map_marker_nodes: Dictionary = {}
 var _quest_creatures: Dictionary = {}
 var player_mark_nodes: Dictionary = {}
+var _mark_editor: MapMarkEditorScript
 var map_marker_overlay: Control
 ## The minimap's marks. Both maps draw marks in pixels at every map extent.
 var minimap_marker_overlay: Control
@@ -1947,6 +1949,7 @@ func _ready() -> void:
 	game_view.add_child(quest_notices)
 	quest_notices.avoid_window(dialogue_panel)
 	quest_notices.avoid_window(extension_windows.quest_panel)
+	quest_notices.avoid_window(extension_windows.achievements_panel)
 	quest_notices.avoid_window(stats_panel)
 	quest_notices.avoid_window(extension_windows.tracked_quest)
 	AppState.actor_overtext.connect(_on_actor_overtext)
@@ -2073,6 +2076,7 @@ func _ready() -> void:
 	AppState.character_created.connect(_on_character_created)
 	AppState.character_creation_failed.connect(_on_character_creation_failed)
 	AppState.state_changed.connect(_on_state_changed)
+	AppState.scenery_updated.connect(_on_scenery_updated)
 	AppState.floating_feedback_requested.connect(_on_floating_feedback_requested)
 	AppState.special_effect_requested.connect(_on_special_effect_requested)
 	AppState.actor_animation_requested.connect(_on_actor_animation_requested)
@@ -2096,6 +2100,9 @@ func _ready() -> void:
 	viewport_container.gui_input.connect(_on_world_gui_input)
 	minimap.gui_input.connect(_on_minimap_gui_input)
 	minimap_frame.gui_input.connect(_on_minimap_frame_gui_input)
+	_mark_editor = MapMarkEditorScript.new()
+	map_image.add_child(_mark_editor)
+	_mark_editor.submitted.connect(_save_map_mark)
 	map_image.gui_input.connect(_on_full_map_gui_input)
 	map_image.mouse_exited.connect(_on_full_map_mouse_exited)
 	map_image.visibility_changed.connect(_on_full_map_visibility_changed)
@@ -2553,6 +2560,7 @@ func _process(delta: float) -> void:
 		_update_session_distance()
 		_update_legacy_clock_and_compass()
 		_update_actor_resource_overlay()
+		_layout_personal_mark_names()
 		_quest_harvest.sync()
 		_update_cooldown_overlays()
 		_update_magic_preview()
@@ -5585,6 +5593,11 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 	selected_target.text = "Target: none"
 
 func _input(event: InputEvent) -> void:
+	if _mark_editor != null and _mark_editor.is_visible_in_tree() and event is InputEventKey:
+		if event.is_action_pressed("cancel"):
+			_mark_editor.hide()
+			get_viewport().set_input_as_handled()
+		return
 	if _disconnect_console_active:
 		if event is InputEventKey and event.is_pressed() and not (event as InputEventKey).echo:
 			if settings_panel.visible and not str(settings_window.get("capturing")).is_empty():
@@ -5844,6 +5857,8 @@ func _recenter_viewport_on_player() -> void:
 	_update_local_actor_follow()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _mark_editor != null and _mark_editor.is_visible_in_tree():
+		return
 	if is_instance_valid(appearance_editor) and appearance_editor.is_visible_in_tree() and event.is_action_pressed("cancel"):
 		appearance_editor.hide()
 		get_viewport().set_input_as_handled()
@@ -6621,6 +6636,11 @@ func _pan_full_map(at: Vector2) -> void:
 func _on_full_map_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var wheel: InputEventMouseButton = event as InputEventMouseButton
+		if wheel.pressed and wheel.button_index == MOUSE_BUTTON_RIGHT:
+			map_image.accept_event()
+			if not _map_input_blocked() and not _map_spell_pending():
+				_edit_map_mark(wheel.position)
+			return
 		if wheel.pressed and (wheel.button_index == MOUSE_BUTTON_WHEEL_UP
 				or wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 			_zoom_full_map(wheel.button_index == MOUSE_BUTTON_WHEEL_UP, wheel.position)
@@ -6638,6 +6658,46 @@ func _on_full_map_gui_input(event: InputEvent) -> void:
 		return
 	_handle_map_gui_input(event, map_image, full_map_viewport, full_map_camera, "full_map")
 
+func _edit_map_mark(at: Vector2) -> void:
+	var pixel: Variant = _texture_to_viewport_position(at, map_image, full_map_viewport.size)
+	if not pixel is Vector2:
+		return
+	_update_console_location()
+	if console_commands.current_map.is_empty():
+		return
+	var mark: Dictionary = map_marker_overlay.player_mark_at(at)
+	var tile: Vector2i
+	if mark.is_empty():
+		var point: Variant = _map_click_point(full_map_camera, pixel)
+		if not point is Vector3:
+			return
+		tile = adapter.godot_to_server(point)
+		var owner := _map_owning_point(point)
+		if not _tile_inside_current_map(tile) or (not owner.is_empty() and owner != MapRegistry.normalize_server_map_id(AppState.current_map)):
+			map_coordinates.text = "Mark the current map only."
+			return
+	else:
+		tile = ConsoleCommands.mark_tile(mark)
+	_cancel_full_map_drag()
+	map_cursor_coordinates.hide()
+	map_image.tooltip_text = ""
+	_mark_editor.open_at(at, console_commands.current_map, tile, mark)
+
+func _save_map_mark(remove: bool) -> void:
+	_update_console_location()
+	if not _mark_editor.is_visible_in_tree() or _mark_editor.map_id != console_commands.current_map:
+		_mark_editor.hide()
+		return
+	var result := console_commands.remove_mark(_mark_editor.original) if remove else \
+		console_commands.save_mark(_mark_editor.tile, _mark_editor.field.text, _mark_editor.original)
+	if not result.changed:
+		_mark_editor.show_error(result.lines[0])
+		return
+	_mark_editor.hide()
+	_save_hud_settings()
+	_sync_map_markers()
+	AppState.append_local_line(result.lines[0])
+
 func _update_full_map_cursor(at: Vector2) -> void:
 	_full_map_cursor_inside = true
 	_full_map_cursor_position = at
@@ -6651,14 +6711,16 @@ func _update_full_map_cursor(at: Vector2) -> void:
 	var tile: Variant = _map_target_tile(full_map_camera, pixel)
 	var teleport := Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
 	if not teleport and not _map_spell_pending():
-		var goal := _quest_walk_goal(map_image, at)
+		var goal := _named_map_goal(map_image, at)
 		if not goal.is_empty():
 			tile = goal.tile
-			var door := _quest_door(tile)
+			var door := "" if goal.has("personal") else _quest_door(tile)
 			var caption := str(goal.label)
 			if not door.is_empty() and door != caption:
 				caption = "%s  ·  %s" % [door, caption]
 			map_image.tooltip_text = "Walk to " + caption
+			if goal.has("personal"):
+				map_image.tooltip_text += "  ·  Right-click to edit"
 			map_image.set("tooltip_text_color", goal.colour)
 			map_coordinates.text = "Coordinates: %d, %d" % [tile.x, tile.y]
 			return
@@ -6677,6 +6739,9 @@ func _show_map_cursor_coordinates(control: Control, at: Vector2, tile: Vector2i)
 	map_cursor_coordinates.show()
 
 func _on_full_map_visibility_changed() -> void:
+	if _mark_editor != null:
+		_mark_editor.hide()
+	%MapMarkHint.visible = map_image.visible
 	_cancel_full_map_drag()
 	_full_map_cursor_inside = false
 	map_cursor_coordinates.hide()
@@ -6782,6 +6847,16 @@ func _quest_walk_goal(control: Control, at: Vector2) -> Dictionary:
 	return {}
 
 
+func _named_map_goal(control: Control, at: Vector2) -> Dictionary:
+	var goal := _quest_walk_goal(control, at)
+	if not goal.is_empty() or control != map_image:
+		return goal
+	var mark: Dictionary = map_marker_overlay.player_mark_at(at)
+	if mark.is_empty() or mark.get("map") != EloriaProtocol.map_id_from_reference(AppState.current_map):
+		return {}
+	return {"tile": ConsoleCommands.mark_tile(mark), "label": mark.label, "personal": true,
+		"colour": MapMarkerOverlayScript.personal_text_color(mark)}
+
 func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_render_viewport: SubViewport, camera: Camera3D, source: String) -> void:
 	if _map_input_blocked():
@@ -6802,7 +6877,7 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_control.accept_event()
 		return
 	var viewport_position: Vector2 = viewport_position_value as Vector2
-	var goal := {} if teleport or selecting_spell else _quest_walk_goal(map_control, mouse_button.position)
+	var goal := {} if teleport or selecting_spell else _named_map_goal(map_control, mouse_button.position)
 	var target_value: Variant = goal.tile if not goal.is_empty() else _map_target_tile(camera, viewport_position)
 	print_debug("map_input source=", source, " local_click=", mouse_button.position,
 		" viewport=", viewport_position, " server_tile=", target_value,
@@ -7263,6 +7338,7 @@ func _on_state_changed(path: StringName) -> void:
 			_campaign_world_key = []
 			_pickpoint_draft.clear()
 			_pickpoint_submitting = false
+			_mark_editor.hide()
 			_load_server_map()
 			# Carried actors still name their source map until the arrival packets.
 			# Re-sampling them here can miss destination ground and drop the
@@ -8017,6 +8093,14 @@ func _bind_light_markers(manifest: WorldManifest) -> void:
 	light_marker_budget.bind(root_node)
 	print_debug("light_markers map=", AppState.current_map, " bound=", bound)
 
+## Read the latest server tile at submission. During a map change the
+## actor can still be absent or have only part of its first update.
+func _update_console_location() -> void:
+	console_commands.current_map = EloriaProtocol.map_id_from_reference(AppState.current_map)
+	var actor: Variant = AppState.actors.get(AppState.local_actor_id)
+	console_commands.current_tile = (Vector2i(int(actor.x), int(actor.y))
+		if actor is Dictionary and actor.has("x") and actor.has("y") else null)
+
 ## Moves the environment to the hour the server is keeping. The manifest is
 ## the noon reference and the daylight curve is the server's own, so the sky
 ## the player sees and the visibility the server acts on cannot drift apart.
@@ -8024,16 +8108,6 @@ func _bind_light_markers(manifest: WorldManifest) -> void:
 ## Runs on every clock packet and on a slow timer between them, because the
 ## server states a whole minute at a time and one minute of real time is a
 ## visible jump if nothing carries it forward.
-## Tells the console where the player is, so `#mark` has a tile to record.
-func _update_console_location() -> void:
-	console_commands.current_map = EloriaProtocol.map_id_from_reference(
-		AppState.current_map)
-	var actor: Variant = AppState.actors.get(AppState.local_actor_id)
-	console_commands.current_tile = (Vector2i(
-		int((actor as Dictionary).get("x", 0)),
-		int((actor as Dictionary).get("y", 0)))
-		if actor is Dictionary else null)
-
 func _apply_day_night() -> void:
 	if world_loader.manifest == null:
 		return
@@ -19486,6 +19560,10 @@ func _on_chat_submitted(text: String) -> void:
 		_console_history.remove_at(0)
 	_console_history_index = _console_history.size()
 	message = console_commands.expand(message)
+	if message.to_lower() == "#achievements":
+		# Show the current catalogue immediately. Still send the command for
+		# fresh progress, without opening a window on unsolicited updates.
+		extension_windows.call("open_achievements")
 	if message.to_lower() == "#disco":
 		chat_input.clear()
 		_hide_chat_input()
@@ -19495,6 +19573,10 @@ func _on_chat_submitted(text: String) -> void:
 	# server has no opinion about who the player is ignoring. `#help` is the
 	# exception - the client lists its half and the server answers with the
 	# commands it takes from this player.
+	# Map arrival can precede the local actor. Read the current server tile
+	# when the player submits a command, including an expanded alias.
+	if message.begins_with("#"):
+		_update_console_location()
 	var local: ConsoleCommands.Result = console_commands.run(
 		message, AppState.chat_history)
 	if local.handled:
@@ -20594,6 +20676,11 @@ func _on_door_movement_requested(tile: Vector2i) -> void:
 	if not _door_approach.is_empty() and tile != _door_approach.get("tile"):
 		_door_approach = {}
 
+func _on_scenery_updated(dto: Dictionary) -> void:
+	var site := map_object_nodes.get(int(dto.object_id)) as MapObject3D
+	if is_instance_valid(site):
+		site.refresh_scenery(dto)
+
 func _sync_map_objects() -> void:
 	_section_objects_dirty = true
 	for raw_id: Variant in map_object_nodes.keys():
@@ -20646,9 +20733,8 @@ func _focus_interactive(target: MapObject3D) -> void:
 	_hovered_interactive = target
 	if not is_instance_valid(target):
 		return
-	if target.is_boarding_point() or not target.trade.is_empty():
-		# A flag or sign can choose another side of its emblem to clear
-		# the player's banner as well as other movable HUD panels.
+	if target.is_boarding_point() or not target.trade.is_empty() or not target.scenery.is_empty():
+		# Keep the title clear of the player's banner and movable HUD panels.
 		target.update_label_focus(true, gameplay_camera, _label_hud_rects(false))
 		return
 	target.update_label_focus(true, gameplay_camera)
@@ -21103,10 +21189,31 @@ func _update_attached_map_markers() -> void:
 		if is_instance_valid(viewer):
 			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile)
 
+func _layout_personal_mark_names() -> void:
+	if player_mark_nodes.is_empty() or full_map.visible or console_panel.visible \
+			or viewport_container.size.x <= 0.0 or viewport_container.size.y <= 0.0:
+		return
+	# Keep footprint math in the gameplay camera's pixels, even with a
+	# reduced world resolution and full-resolution text.
+	var ratio := Vector2(main_viewport.size) / viewport_container.size
+	var actor := actor_nodes.get(AppState.local_actor_id) as Node3D
+	var viewer := actor.global_position if is_instance_valid(actor) else gameplay_camera.global_position
+	var occupied: Array[Rect2] = []
+	if actor_resource_overlay.visible:
+		var banner := actor_resource_overlay.get_rect().grow(6)
+		occupied.append(Rect2((banner.position - viewport_container.position) * ratio, banner.size * ratio))
+	for marker: MapMarker3D in player_mark_nodes.values():
+		if gameplay_camera.global_position.distance_squared_to(marker.global_position) > MapMarker3D.PERSONAL_RANGE ** 2:
+			continue
+		var extent := Vector2(_overhead_text_width(marker.label, 16) + 12, 26) * ratio
+		marker.place_personal_name(gameplay_camera, extent, occupied, viewer)
+
 func _sync_player_mark_nodes() -> void:
 	var wanted: Dictionary = {}
 	for mark: Dictionary in _current_player_marks():
-		var key: String = str(mark.get("label", "Mark"))
+		var key: Variant = str(mark.get("label", "Mark"))
+		if wanted.has(key):
+			key = [key, ConsoleCommands.mark_tile(mark)]
 		wanted[key] = true
 		var marker: MapMarker3D = player_mark_nodes.get(key) as MapMarker3D
 		if not is_instance_valid(marker):
@@ -21122,10 +21229,8 @@ func _sync_player_mark_nodes() -> void:
 				stale.queue_free()
 			player_mark_nodes.erase(key)
 
-## The pins are readable as shapes on both map cameras, but a full map covers a
-## whole map: no label drawn at that scale can be read. The sidebar lists what
-## each pin is, in the server's own words, beside the legend that explains the
-## rest of the map.
+## The sidebar retains every name and coordinate even when the Tab map is
+## too crowded to draw all labels at once.
 func _sync_map_marker_list() -> void:
 	map_marker_list.clear()
 	var count := 0
@@ -21154,10 +21259,8 @@ func _sync_map_marker_list() -> void:
 				AppState.current_map):
 			continue
 		if count > 0: map_marker_list.add_text("\n")
-		map_marker_list.push_color(Color("7fd4ff"))
-		map_marker_list.add_text("* ")
-		map_marker_list.pop()
 		map_marker_list.push_color(MapMarkerOverlayScript.personal_text_color(mark))
+		map_marker_list.add_text("×  ")
 		map_marker_list.add_text("%s  (%d, %d)" % [
 			str(mark.get("label", "Mark")), int(mark.get("x", 0)),
 			int(mark.get("y", 0))])
