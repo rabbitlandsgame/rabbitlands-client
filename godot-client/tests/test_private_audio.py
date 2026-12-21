@@ -128,6 +128,30 @@ func _ready():
         event.keycode = KEY_0
         get_viewport().push_input(event)
         assert(player.current_track().is_empty())
+        if director.soundscape:
+            assert(director.soundscape.harvest_key("Copper") == "mine_strike")
+            for outcome in [[1,0,"armor_block"],[1,5,"combat_hit"],[3,0,"combat_miss"]]:
+                AppState.combat_state = {"event":outcome[0],"recent_damage":outcome[1]}
+                director._on_combat_changed()
+                var voice = director._voices[(director._next_voice + 7) % 8]
+                assert(voice.stream == director._streams[outcome[2]])
+                var before = director._next_voice
+                director._on_combat_changed()
+                assert(before == director._next_voice)
+            await get_tree().process_frame
+            event.keycode = KEY_A
+            get_viewport().push_input(event)
+            var panel = director._review_panel
+            await get_tree().process_frame
+            assert(panel.visible, "review window hidden")
+            assert(panel.results.item_count == index.cues.size(), "unfiltered cue count")
+            panel.filter.select(2)
+            panel.refresh()
+            assert(panel.results.item_count == 1)
+            panel.listen(0)
+            assert(panel._solo.playing)
+            panel.dismiss()
+            assert(not panel._solo.playing)
     else:
         assert(not director.is_processing_input())
         assert(not director.play("harbor_bell"))
@@ -159,7 +183,7 @@ def exercise(tmp, godot, manifest):
     env = dict(os.environ, HOME=str(profiles), APPDATA=str(profiles), LOCALAPPDATA=str(profiles),
                XDG_CONFIG_HOME=str(profiles), XDG_DATA_HOME=str(profiles))
     sounds = sorted({"item_pickup"} | {c["target"] for c in cues if c["kind"] == "effect"})
-    sounds = [s for s in sounds if s != "harbor_bell"]
+    sounds = [s for s in sounds if s != "harbor_bell" and s not in audio.EXTRA]
     catalog = dict(sounds=[dict(name=s, file=s + ".wav") for s in sounds],
                    music=[dict(name="open_track", file="music_the_inner_world.ogg")])
     for row in catalog["sounds"] + catalog["music"]:
@@ -174,6 +198,8 @@ def exercise(tmp, godot, manifest):
                      b'[node name="Main" type="Node"]\nscript = ExtResource("1")\n',
         "probe.gd": PROBE,
         "state.gd": b"extends Node\nsignal state_changed\nsignal sound_requested\nsignal music_requested\n"
+                    b"signal gameplay_message\nsignal magic_state_received\nsignal quest_started\n"
+                    b"signal missile_fired\nsignal ground_missile_fired\nvar authenticated=false\n"
                     b"signal special_effect_requested\nvar combat_state={}\nvar actors={}\nvar local_actor_id=0\n"
                     b'var inventory={}\nvar harvest={}\nvar connection_state=""\n',
         "protocol.gd": b"extends Node\nenum {COMBAT_EVENT_HIT,COMBAT_EVENT_INCOMING,COMBAT_EVENT_MISS,COMBAT_EVENT_DODGE}\n",
@@ -215,7 +241,8 @@ def test_gameplay_only(tmp_path):
         pytest.skip("Set ELORIA_GODOT to a Godot 4.7.2 editor")
     manifest = make_manifest(tmp_path)
     data = json.loads(manifest.read_text())
-    data["cues"].append(dict(data["cues"][0], target="harbor_bell"))
+    for slot in ("harbor_bell", "armor_block", "combat_hit", "combat_miss", "mine_air", "mine_strike"):
+        data["cues"].append(dict(data["cues"][0], target=slot))
     manifest.write_text(json.dumps(data))
     exercise(tmp_path, godot, manifest)
     app = tmp_path / "stages/mixed/app"

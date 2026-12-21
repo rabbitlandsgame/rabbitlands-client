@@ -74,6 +74,7 @@ var _next_voice := 0
 ## What the last authoritative snapshot said, so a restatement is not an event.
 var _harvesting := false
 var _combat_event := -1
+var _last_block := false
 var _inventory_totals: Dictionary = {}
 ## Where the server last said the player was standing, so a step is heard when
 ## the tile changes rather than on every actor packet.
@@ -510,9 +511,17 @@ func _reset_steps() -> void:
 
 func _on_combat_changed() -> void:
 	var event: int = int(AppState.combat_state.get("event", 0))
-	if event == _combat_event:
+	# A landed, fully absorbed Brace carries an incoming event and zero
+	# recent damage. A miss/dodge or a packet without damage is not a block.
+	var blocked := event == EloriaProtocol.COMBAT_EVENT_INCOMING and int(
+		AppState.combat_state.get("recent_damage", -1)) == 0 and _streams.has("armor_block")
+	if event == _combat_event and blocked == _last_block:
 		return
 	_combat_event = event
+	_last_block = blocked
+	if blocked:
+		play("armor_block")
+		return
 	match event:
 		EloriaProtocol.COMBAT_EVENT_HIT, EloriaProtocol.COMBAT_EVENT_INCOMING:
 			if soundscape == null or event != EloriaProtocol.COMBAT_EVENT_HIT or not soundscape.is_arrow():

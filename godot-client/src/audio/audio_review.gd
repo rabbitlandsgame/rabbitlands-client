@@ -83,7 +83,7 @@ func refresh() -> void:
 		if filter.selected > 0 and filter.get_item_text(filter.selected) != kind:
 			continue
 		var label := "%s   /   %s    ·    %s" % [kind, row.title, row.target]
-		if search.text.strip_edges().to_lower() in label.to_lower():
+		if search.text.strip_edges().is_empty() or search.text.strip_edges().to_lower() in label.to_lower():
 			var index := results.add_item(label)
 			results.set_item_metadata(index, row)
 	if results.item_count == 0:

@@ -52,6 +52,7 @@ var _suppress_pickup := -1
 var _pickup_due := -1
 var _pickup := ""
 var _release_at := -1
+var _shot_target := -1
 
 func _ready() -> void:
 	host = get_parent()
@@ -88,11 +89,12 @@ func _shot(row: Dictionary) -> void:
 		return
 	cue("bow_release", 120)
 	if int(row.get("target_actor_id", -1)) >= 0:
+		_shot_target = int(row.target_actor_id)
 		_shot_at = Time.get_ticks_msec()
 		_later("arrow_land", 0.32)
 
 func is_arrow() -> bool:
-	return Time.get_ticks_msec() - _shot_at < 600
+	return Time.get_ticks_msec() - _shot_at < 600 and state.combat_state.get("target_id") == _shot_target
 
 func _magic(row: Dictionary) -> void:
 	if row.get("kind") in ["spell_impact", "burst"]:
