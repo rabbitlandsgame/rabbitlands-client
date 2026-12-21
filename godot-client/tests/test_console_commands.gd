@@ -31,7 +31,7 @@ func _run() -> void:
 		and str(console.marks[0].get("map", "")) == "four_gates",
 		"#mark records the tile the client was told it is standing on")
 	_expect(console.run("#mark Reed bank").handled and console.marks.size() == 1,
-		"marking the same label again moves it rather than duplicating it")
+		"the same name on the same tile does not create a duplicate")
 	_expect(console.run("#markpos 100 200 Ferry").handled
 		and console.marks.size() == 2
 		and int(console.marks[1].get("y", 0)) == 200,
@@ -60,6 +60,38 @@ func _run() -> void:
 	_expect(not console.run("#unmark Reed bank").changed
 		and console.marks.size() == 1,
 		"#unmark never removes a mark that only exists on another map")
+	console.current_map = "four_gates"
+
+	# Repeat labels identify different plants on one map. A bare removal
+	# must never clear the last distant copy.
+	console.current_tile = Vector2i(10, 12)
+	_expect(console.run("#mark Reed bank").changed and console.marks.size() == 2,
+		"the same resource can be marked in several places")
+	console.current_tile = Vector2i(9, 12)
+	console.run("#markpos 10 12 Reed bank")
+	_expect(console.marks.size() == 2 and console.marks.front().x == 770,
+		"the same note at the same location is unique")
+	_expect(console.run("#unmark").changed and console.marks.size() == 1
+		and console.marks.front().x == 770, "bare unmark removes the nearest local copy")
+	_expect(not console.run("#unmark").changed, "bare unmark leaves distant marks intact")
+	console.current_tile = Vector2i(-1, -3)
+	console.run("#mark Reed bank")
+	console.current_tile = null
+	_expect(not console.run("#unmark Reed bank").changed and console.marks.size() == 2,
+		"before the actor arrives there is no safe way to choose the nearest match")
+	console.current_tile = Vector2i(-1, -3)
+	_expect(console.run("#unmark reed BANK").changed and console.marks.size() == 1
+		and console.marks.front().x == 770, "named unmark uses the closest match and ignores case")
+	var stored: Dictionary = console.marks.front()
+	stored["color"] = Color.PINK
+	_expect(console.save_mark(Vector2i(770, 481), "North shore", stored).changed
+		and stored.label == "North shore" and stored.color == Color.PINK,
+		"editing preserves an older mark's individual color")
+	_expect(not console.save_mark(Vector2i(0, 1), "  ").changed
+		and not console.run("#mark " + "a".repeat(49)).changed, "invalid names are rejected")
+	console.current_map = "mirrorhold"
+	_expect(not console.remove_mark(stored).changed and not console.save_mark(
+		Vector2i(40, 51), "Mine", stored).changed, "an editor cannot change a different map")
 	console.current_map = "four_gates"
 
 	# Ignore and filter decide what the player is shown, and nothing else.

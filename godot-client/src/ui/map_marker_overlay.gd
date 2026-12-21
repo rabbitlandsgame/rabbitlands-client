@@ -3,8 +3,8 @@ extends Control
 ##
 ## Terrain is rendered by a top-down camera. Glyphs, pins and live dots are
 ## drawn in screen pixels, so framing a small room cannot turn them into
-## oversized discs. Tracked quest destinations keep their names visible;
-## other pins remain named on hover.
+## oversized discs. Personal marks and tracked quests keep their names
+## visible. Other pins are named on hover.
 ##
 ## It holds no marker state. `main.gd` hands it the markers the server placed on
 ## the map the player is standing on, and it projects them through the same
@@ -35,6 +35,7 @@ var _waypoints: Array[Dictionary] = []
 ## The player's own marks. Drawn in a different colour from the server's, so
 ## nobody mistakes their own annotation for something the world told them.
 var _player_marks: Array[Dictionary] = []
+var _personal := preload("res://src/ui/personal_map_labels.gd").new()
 ## The region boundaries in metres of the current map: `name`, `points`
 ## (PackedVector3Array), `label` (Vector3, INF for none) and `current`.
 var _boundaries: Array[Dictionary] = []
@@ -85,6 +86,7 @@ func set_markers(markers: Array[Dictionary]) -> void:
 	queue_redraw()
 
 func set_player_marks(marks: Array[Dictionary]) -> void:
+	_personal.clear()
 	_player_marks = marks
 	queue_redraw()
 
@@ -109,7 +111,8 @@ func walk_target_point() -> Variant:
 func waypoint_count() -> int:
 	return _waypoints.size()
 
-const PLAYER_MARK_COLOUR := Color(0.50, 0.83, 1.0)
+func player_mark_at(point: Vector2) -> Dictionary:
+	return _personal.at(point)
 
 ## Called by the map image, which owns mouse input and click-to-walk.
 func label_at(position: Vector2) -> String:
@@ -143,6 +146,9 @@ static func personal_text_color(mark: Dictionary) -> Color:
 func _label_record_at(position: Vector2) -> Dictionary:
 	if not is_instance_valid(_camera) or _adapter == null:
 		return {}
+	var personal := player_mark_at(position)
+	if not personal.is_empty():
+		return personal.merged({"text_role": "map_personal"})
 	var nearest := 18.0
 	var selected: Dictionary = {}
 	var marks: Array[Dictionary] = _waypoints.duplicate()
@@ -175,16 +181,17 @@ func quest_at(point: Vector2) -> Dictionary:
 
 func _draw() -> void:
 	_destinations.clear()
+	_personal.clear()
 	if not is_instance_valid(_camera) or _adapter == null:
 		return
 	if _markers.is_empty() and _player_marks.is_empty() and _waypoints.is_empty() and _boundaries.is_empty() and _walk_target == null:
 		return
 	var font: Font = get_theme_default_font()
+	var landmarks: Array[Rect2] = []
 	_draw_boundaries(font)
-	_draw_waypoints(font)
+	_draw_waypoints(font, landmarks)
 	_draw_set(_markers, MARKER_COLOUR)
-	_draw_set(_player_marks, PLAYER_MARK_COLOUR)
-	_draw_quest_destinations()
+	_draw_destinations(landmarks)
 	var target: Variant = walk_target_point()
 	if target is Vector2:
 		LiveOverlayScript.draw_walk_target(self, target as Vector2)
@@ -192,7 +199,7 @@ func _draw() -> void:
 ## The P of a waygate and the X of a way off the map. Destination names stay
 ## available on hover. Drawn under the server's own markers, so a pin
 ## placed on a doorway is still the pin.
-func _draw_waypoints(font: Font) -> void:
+func _draw_waypoints(font: Font, landmarks: Array[Rect2]) -> void:
 	if font == null:
 		return
 	for waypoint: Dictionary in _waypoints:
@@ -212,7 +219,9 @@ func _draw_waypoints(font: Font) -> void:
 					waypoint.get("colour", EntranceOverlayScript.DOT_COLOUR) as Color,
 					LiveOverlayScript.BASE_RADIUS)
 			else:
-				EntranceOverlayScript.draw_marker(self, point, str(waypoint.get("label", "Entrance")))
+				var area := EntranceOverlayScript.draw_marker(self, point, str(waypoint.get("label", "Entrance")))
+				if area.has_area():
+					landmarks.append(area.grow(2))
 			continue
 		var glyph: String = str(waypoint.get("glyph", "X"))
 		if glyph.is_empty():
@@ -220,18 +229,26 @@ func _draw_waypoints(font: Font) -> void:
 		var colour: Color = waypoint.get("colour", Color.WHITE) as Color
 		var extent: Vector2 = font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			GLYPH_SIZE)
+		landmarks.append(Rect2(point - extent * .5, extent).grow(2))
 		var baseline := Vector2(point.x - extent.x * 0.5,
 			point.y + (font.get_ascent(GLYPH_SIZE) - font.get_descent(GLYPH_SIZE)) * 0.5)
 		draw_string_outline(font, baseline, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			GLYPH_SIZE, GLYPH_OUTLINE, Color(0.04, 0.04, 0.05, 0.95))
 		draw_string(font, baseline, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, GLYPH_SIZE, colour)
 
-func _draw_quest_destinations() -> void:
+func _draw_destinations(landmarks: Array[Rect2]) -> void:
 	var occupied: Array[Rect2] = []
 	for world: Vector3 in _label_avoid_positions:
 		if _camera.is_position_behind(world):continue
 		var player_point: Variant = _texture_position(_camera.unproject_position(world))
 		if player_point is Vector2:occupied.append(Rect2(player_point-Vector2(8,8),Vector2(16,16)))
+	for mark: Dictionary in _player_marks:
+		var ground := _marker_position(mark)
+		if _camera.is_position_behind(ground):
+			continue
+		var projected: Variant = _texture_position(_camera.unproject_position(ground))
+		if projected is Vector2:
+			_personal.place(self, mark, projected, personal_text_color(mark), occupied)
 	for waypoint: Dictionary in _waypoints + _markers:
 		if not bool(waypoint.get("quest",false)):continue
 		var world: Vector3 = waypoint.get("position",Vector3.ZERO)
@@ -241,6 +258,8 @@ func _draw_quest_destinations() -> void:
 		var colour: Color = waypoint.get("colour",MARKER_COLOUR)
 		_destinations.place(self, waypoint, point, colour, QuestMarker.GLYPH_SIZE, occupied)
 	_destinations.draw_names(self, occupied)
+	occupied.append_array(landmarks)
+	_personal.draw_names(self, _picture_rect().grow(-2.0), occupied)
 
 func _draw_set(marks: Array[Dictionary], colour: Color) -> void:
 	for marker: Dictionary in marks:
@@ -292,14 +311,19 @@ func _draw_boundaries(font: Font) -> void:
 		draw_string(font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0, 0, 0, 0.8))
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, TextColors.color("map_region", BOUNDARY_LABEL_COLOUR))
 
-func _texture_position(viewport_position: Vector2) -> Variant:
+func _picture_rect() -> Rect2:
 	var target := Vector2(_viewport_size)
 	if size.x <= 0.0 or size.y <= 0.0 or target.x <= 0.0 or target.y <= 0.0:
-		return null
+		return Rect2()
 	var scale: float = minf(size.x / target.x, size.y / target.y)
 	var displayed_size: Vector2 = target * scale
-	var displayed_origin: Vector2 = (size - displayed_size) * 0.5
-	var point: Vector2 = displayed_origin + viewport_position * scale
-	if not Rect2(displayed_origin, displayed_size).has_point(point):
+	return Rect2((size - displayed_size) * 0.5, displayed_size)
+
+func _texture_position(viewport_position: Vector2) -> Variant:
+	var picture := _picture_rect()
+	if not picture.has_area():
+		return null
+	var point := picture.position + viewport_position * (picture.size.x / _viewport_size.x)
+	if not picture.has_point(point):
 		return null
 	return point

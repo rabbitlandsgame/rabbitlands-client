@@ -110,6 +110,25 @@ while you channel, even when you restore an ally's ether. Enemies can
 still hit you. If you're hurt, Heal also counts. You can do the two casts
 in either order. Return to Ilka for your pay.
 
+## Personal map marks
+
+Type `#mark Sunleaf` to mark the tile where you're standing. A green
+beacon and a name appear in the world. Press **Tab** to see the marked
+spots on your current map. Click a cross or its name to walk there.
+Hold **Shift** as you click to run.
+
+Right-click a spot on the Tab map to name it. Right-click a mark to
+rename or remove it. You can give several spots the same name.
+
+- `#marks` lists this map's names and coordinates.
+- `#unmark` removes the nearest mark within two tiles.
+- `#unmark Sunleaf` removes the nearest Sunleaf mark on this map.
+- `#markpos 147 248 Sunleaf` places a mark at those coordinates. If you
+  already have one with that name, it moves the closest match to that spot.
+
+Marks are private and saved in your local game settings. They stay on the
+map where you placed them, including after you sign out.
+
 ## Achievements and titles
 
 Press **Ctrl+Y** or type `#achievements` to open your progress by category.

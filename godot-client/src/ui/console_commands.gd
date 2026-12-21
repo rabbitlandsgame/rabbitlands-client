@@ -41,9 +41,9 @@ const COMMANDS := {
 	"#help": "List this client's commands, then the server's.",
 	"#disco": "Disconnect to the console; press a key to reconnect.",
 	"#calc": "Evaluate arithmetic: #calc 12 * (3 + 4)",
-	"#mark": "Mark your current tile: #mark <label>",
-	"#markpos": "Mark a tile: #markpos <x> <y> <label>",
-	"#unmark": "Remove a mark on this map: #unmark <label>",
+	"#mark": "Mark your feet with #mark <name>. Right-click the Tab map to edit marks.",
+	"#markpos": "Place or move a mark with #markpos <x> <y> <name>.",
+	"#unmark": "Remove a nearby mark with #unmark or the closest match on this map with #unmark <name>.",
 	"#marks": "List your marks on this map.",
 	"#ignore": "Hide someone's local, channel and private messages: #ignore <name>",
 	"#unignore": "Show someone's messages again: #unignore <name>",
@@ -161,7 +161,7 @@ func run(text: String, history: Array = []) -> Result:
 		"#mark":
 			return _mark(current_tile, argument)
 		"#markpos":
-			return _markpos(parts, argument)
+			return _markpos(parts)
 		"#unmark":
 			return _unmark(argument)
 		"#marks":
@@ -217,34 +217,90 @@ func _calculate(argument: String) -> String:
 		return "#calc could not work that out."
 	return "%s = %s" % [argument, str(value)]
 
+const MARK_NAME_LIMIT := 48
+
+static func mark_tile(mark: Dictionary) -> Vector2i:
+	return Vector2i(int(mark.get("x", 0)), int(mark.get("y", 0)))
+
 func _mark(tile: Variant, label: String) -> Result:
 	if not tile is Vector2i or current_map.is_empty():
 		return Result.new(true, ["There is nowhere to mark yet."])
-	return _store_mark(tile, label if not label.is_empty() else "Mark")
+	return save_mark(tile, label if not label.is_empty() else "Mark")
 
-func _markpos(parts: PackedStringArray, argument: String) -> Result:
+func _markpos(parts: PackedStringArray) -> Result:
 	if parts.size() < 3 or not parts[1].is_valid_int() or not parts[2].is_valid_int():
-		return Result.new(true, ["Usage: #markpos <x> <y> <label>"])
-	var label: String = argument.substr(
-		parts[1].length() + parts[2].length() + 1).strip_edges()
-	return _store_mark(Vector2i(int(parts[1]), int(parts[2])),
-		label if not label.is_empty() else "Mark")
+		return Result.new(true, ["Usage: #markpos <x> <y> <name>"])
+	if parts[1].length() > 11 or parts[2].length() > 11:
+		return Result.new(true, ["Those coordinates are too large."])
+	var x := int(parts[1])
+	var y := int(parts[2])
+	if x < -2147483648 or x > 2147483647 or y < -2147483648 or y > 2147483647:
+		return Result.new(true, ["Those coordinates are too large."])
+	var tile := Vector2i(x, y)
+	var label := " ".join(parts.slice(3)) if parts.size() > 3 else "Mark"
+	# Keep the explicit command's move behavior. Plain #mark and the Tab
+	# map can record several locations for the same plant or creature.
+	return save_mark(tile, label, _nearest_mark(tile, label))
 
-func _store_mark(tile: Vector2i, label: String) -> Result:
+func _nearest_mark(origin: Variant, label: String) -> Dictionary:
+	var closest := {}
+	var best := INF
 	for mark: Dictionary in marks:
-		if str(mark.get("label", "")) == label and str(mark.get("map", "")) == current_map:
-			mark["x"] = tile.x
-			mark["y"] = tile.y
-			return Result.new(true, ["Moved mark %s to %d, %d." % [label, tile.x, tile.y]], true)
-	marks.append({"map": current_map, "x": tile.x, "y": tile.y, "label": label})
+		if str(mark.get("map", "")) != current_map:
+			continue
+		if not label.is_empty() and str(mark.get("label", "")).nocasecmp_to(label) != 0:
+			continue
+		if not origin is Vector2i:
+			# Before actor arrival a named mark is unambiguous only if
+			# there is a single copy on this map.
+			if label.is_empty() or not closest.is_empty():
+				return {}
+			closest = mark
+			continue
+		var delta := Vector2(mark_tile(mark)) - Vector2(origin)
+		# An unnamed removal is local. Never erase a distant mark merely
+		# because the player has no other marks on the map.
+		if label.is_empty() and maxf(absf(delta.x), absf(delta.y)) > 2.0:
+			continue
+		if delta.length_squared() < best:
+			best = delta.length_squared()
+			closest = mark
+	return closest
+
+func save_mark(tile: Vector2i, text: String, previous := {}) -> Result:
+	var label := text.strip_edges().replace("\n", " ").replace("\r", " ").replace("\t", " ")
+	if current_map.is_empty():
+		return Result.new(true, ["There is nowhere to mark yet."])
+	if label.is_empty() or label.length() > MARK_NAME_LIMIT:
+		return Result.new(true, ["Use a mark name of 1 to %d characters." % MARK_NAME_LIMIT])
+	var duplicate := _nearest_mark(tile, label)
+	if not duplicate.is_empty() and mark_tile(duplicate) == tile and not is_same(duplicate, previous):
+		return Result.new(true, ["%s is already marked at %d, %d." % [label, tile.x, tile.y]])
+	var mark: Dictionary = previous
+	if mark.is_empty():
+		mark = {"map": current_map}
+		marks.append(mark)
+	elif mark.get("map") != current_map or not marks.has(mark):
+		return Result.new(true, ["That mark is no longer on this map."])
+	mark["label"] = label
+	mark["x"] = tile.x
+	mark["y"] = tile.y
 	return Result.new(true, ["Marked %s at %d, %d." % [label, tile.x, tile.y]], true)
 
+func remove_mark(mark: Dictionary) -> Result:
+	if mark.get("map") != current_map or not marks.has(mark):
+		return Result.new(true, ["That mark is no longer on this map."])
+	marks.erase(mark)
+	return Result.new(true, ["Removed mark %s at %d, %d." % [mark.label, mark.x, mark.y]], true)
+
 func _unmark(label: String) -> Result:
-	for index: int in range(marks.size()):
-		if str(marks[index].get("label", "")) == label \
-				and str(marks[index].get("map", "")) == current_map:
-			marks.remove_at(index)
-			return Result.new(true, ["Removed mark %s." % label], true)
+	var mark := _nearest_mark(current_tile, label)
+	if not mark.is_empty():
+		return remove_mark(mark)
+	if not current_tile is Vector2i:
+		return Result.new(true, ["Wait for your position before removing a mark."])
+	if label.is_empty():
+		return Result.new(true, ["No mark within two tiles. Use #marks to see this map's marks."])
 	return Result.new(true, ["You have no mark called %s on this map." % label])
 
 func _list_marks() -> Array[String]:

@@ -5,8 +5,8 @@ const SPELL_MATERIALS = preload("res://src/world/spell_visual_material.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 ## A navigation marker on the map and in the gameplay viewport. The world
 ## effect is a green ground glow, rising sparks and a floating label; the
-## full map keeps its larger gold pin. Personal annotations use the same
-## world effect, with their map symbol supplied by the existing 2D overlay.
+## full map keeps its larger gold pin. Personal annotations use a slim,
+## segmented green beacon and a named cross on the Tab map.
 ## This presentation never decides that a server marker has been reached.
 
 ## The visual layer the full-map camera renders, shared with world objects.
@@ -29,6 +29,8 @@ const RING_COLOUR := Color("169b45")
 const WORLD_RANGE := 90.0
 const REDRAPE_METRES := 0.15
 const LABEL_HEIGHT := 3.7
+const PERSONAL_RANGE := 48.0
+static var _beacon_mesh: ArrayMesh
 
 var marker_id: int = -1
 var server_tile: Vector2i = Vector2i.ZERO
@@ -40,6 +42,7 @@ var _ground_glow: MeshInstance3D
 var _flat_glow: ArrayMesh
 var _quarry := false
 var _world_label: Label3D
+var _personal_light: StandardMaterial3D
 var _draped_at := Vector3(NAN, NAN, NAN)
 
 ## This pin is a one-visit offer. Only show a route while the player
@@ -69,7 +72,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 	name = "MapMarker_%d" % marker_id
 	position = adapter.tile_center(server_tile.x, server_tile.y)
 	if _world_label == null:
-		_build_world_visual()
+		_build_world_visual(not draw_map_pin and marker_id < 0)
 	# Tracked stories use the fixed-size quest glyph at every map zoom.
 	if draw_map_pin and marker_id not in QUEST_PINS and not has_node("Pin"):
 		_build_map_pin()
@@ -91,6 +94,42 @@ func clear_nearby_label(viewer: Vector3, unit: float) -> void:
 
 func follows_quarry() -> bool:
 	return _quarry
+
+## Never move the actual beacon. Displace the label in screen pixels only
+## when another name or the player's resource banner covers its anchor.
+func place_personal_name(camera: Camera3D, extent: Vector2, occupied: Array[Rect2], viewer: Vector3) -> void:
+	# Keep the foot ring bright but let the player stand on their own mark
+	# without painting green bands across their clothes.
+	var alpha := lerpf(.14, 1.0, smoothstep(.30, 1.0, viewer.distance_to(global_position)))
+	if not is_equal_approx(_personal_light.albedo_color.a, alpha):
+		_personal_light.albedo_color = Color(1, 1, 1, alpha)
+	var anchor := global_position + Vector3.UP * LABEL_HEIGHT
+	if camera.is_position_behind(anchor):
+		return
+	var point := camera.unproject_position(anchor)
+	var bounds := camera.get_viewport().get_visible_rect()
+	if not bounds.has_point(point):
+		_world_label.position = Vector3.UP * LABEL_HEIGHT
+		return
+	var area := Rect2(point - extent * .5, extent)
+	for other: Rect2 in occupied:
+		if not area.intersects(other):
+			continue
+		var left := other.position.x - extent.x
+		var right := other.end.x
+		var side := left if point.x < other.get_center().x else right
+		var above := other.position.y - extent.y
+		if (absf(area.position.y - above) < absf(area.position.x - side) and above >= 0.0) \
+				or side < 0.0 or side + extent.x > bounds.end.x:
+			area.position.y = above
+		else:
+			area.position.x = side
+	occupied.append(area)
+	if area.get_center().is_equal_approx(point):
+		_world_label.position = Vector3.UP * LABEL_HEIGHT
+	else:
+		var depth := -camera.to_local(anchor).z
+		_world_label.global_position = camera.project_position(area.get_center(), depth)
 
 ## A small animal needs a marker at its own height. A sign at the height
 ## of a street beacon projects several tiles beyond a rabbit at low pitch.
@@ -148,7 +187,8 @@ func _build_map_pin() -> void:
 	pin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(pin)
 
-func _build_world_visual() -> void:
+func _build_world_visual(personal: bool) -> void:
+	var reach := PERSONAL_RANGE if personal else WORLD_RANGE
 	var glow_material := StandardMaterial3D.new()
 	glow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -161,10 +201,60 @@ func _build_world_visual() -> void:
 	_ground_glow.mesh = _flat_glow
 	_ground_glow.material_override = glow_material
 	_ground_glow.layers = GAMEPLAY_LAYER
-	_ground_glow.visibility_range_end = WORLD_RANGE
+	_ground_glow.visibility_range_end = reach
 	_ground_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ground_glow)
+	if personal:
+		_ground_glow.scale = Vector3(.56, 1, .56)
+		var beacon := MeshInstance3D.new()
+		beacon.name = "PersonalBeacon"
+		beacon.mesh = _personal_beacon()
+		_personal_light = glow_material.duplicate() as StandardMaterial3D
+		beacon.material_override = _personal_light
+		beacon.layers = GAMEPLAY_LAYER
+		beacon.visibility_range_end = reach
+		beacon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(beacon)
+	else:
+		_build_sparks()
 
+	_world_label = Label3D.new()
+	_world_label.name = "WorldLabel"
+	_world_label.position.y = LABEL_HEIGHT
+	_world_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_world_label.fixed_size = true
+	# Match the actor labels' pixel calibration for the 50-degree game camera.
+	WORLD_LABEL_STYLE.apply(_world_label, 16, 0.0012953, 5)
+	TextColors.bind_property(_world_label, "map_marker", "modulate")
+	_world_label.no_depth_test = true
+	_world_label.layers = WORLD_LABEL_STYLE.RENDER_LAYER
+	_world_label.visibility_range_end = reach
+	add_child(_world_label)
+
+## One static mesh shared by all notes. The bright foot identifies the exact
+## tile. Higher bands fade so nearby actors and terrain remain legible.
+static func _personal_beacon() -> ArrayMesh:
+	if _beacon_mesh != null:
+		return _beacon_mesh
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for band: int in range(14):
+		var t := band / 14.0
+		var radius := lerpf(.145, .07, t)
+		var height := lerpf(.14, .04, t)
+		surface.set_color(Color(.30, 1.0, .08, .55 * (1.0 - t)))
+		for side: int in range(10):
+			var a := Vector2.from_angle(TAU * side / 10.0) * radius
+			var b := Vector2.from_angle(TAU * (side + 1) / 10.0) * radius
+			var bottom := Vector3(a.x, .03 + band * .20, a.y)
+			var next := Vector3(b.x, bottom.y, b.y)
+			var rise := Vector3.UP * height
+			for corner: Vector3 in [bottom, next, next + rise, bottom, next + rise, bottom + rise]:
+				surface.add_vertex(corner)
+	_beacon_mesh = surface.commit()
+	return _beacon_mesh
+
+func _build_sparks() -> void:
 	var spark_material := StandardMaterial3D.new()
 	spark_material.albedo_texture = SPELL_MATERIALS.particle_texture(Color("17a649"))
 	spark_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
@@ -228,19 +318,6 @@ func _build_world_visual() -> void:
 	sparks.visibility_aabb = AABB(Vector3(-1.5, -0.5, -1.5), Vector3(3, 4.5, 3))
 	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sparks)
-
-	_world_label = Label3D.new()
-	_world_label.name = "WorldLabel"
-	_world_label.position.y = LABEL_HEIGHT
-	_world_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_world_label.fixed_size = true
-	# Match the actor labels' pixel calibration for the 50-degree game camera.
-	WORLD_LABEL_STYLE.apply(_world_label, 16, 0.0012953, 5)
-	TextColors.bind_property(_world_label, "map_marker", "modulate")
-	_world_label.no_depth_test = true
-	_world_label.layers = WORLD_LABEL_STYLE.RENDER_LAYER
-	_world_label.visibility_range_end = WORLD_RANGE
-	add_child(_world_label)
 
 ## Match the soft radial falloff of spell_energy.gdshader. Share the texture
 ## across markers; billboarding and the lifetime ramp still run on the GPU.
