@@ -46,7 +46,8 @@ def test_manifest_boundary(tmp_path):
     with pytest.raises(ValueError, match="clearance"):
         audio.read_manifest(manifest, review=False)
     manifest.write_text(json.dumps(dict(base, purpose="distribution", clearance="reviewed-test")))
-    assert len(audio.read_manifest(manifest, review=False)) == 2
+    cleared = audio.read_manifest(manifest, review=False)
+    assert len(cleared) == 2 and not any(c["review"] for c in cleared)
     (tmp_path / ".git").write_text("gitdir: worktree")
     with pytest.raises(ValueError, match="outside Git"):
         audio.read_manifest(manifest, review=True)
@@ -91,14 +92,29 @@ func _ready():
     var player = director._program_player
     var jukebox = director.jukebox
     var private_count = 0
+    var effect = 0
+    var song = 0
+    var event = InputEventKey.new()
+    event.pressed = true
+    event.ctrl_pressed = true
+    event.shift_pressed = true
     if FileAccess.file_exists(director.GAMEPLAY_AUDIO):
-        for cue in JSON.parse_string(FileAccess.get_file_as_string(director.GAMEPLAY_AUDIO)).cues:
+        var index = JSON.parse_string(FileAccess.get_file_as_string(director.GAMEPLAY_AUDIO))
+        assert(director.is_processing_input() == index.review)
+        for cue in index.cues:
             if cue.kind == "effect":
+                var voice = director._voices[director._next_voice]
+                event.keycode = KEY_1 + effect
+                get_viewport().push_input(event)
+                assert(voice.stream == director._streams[cue.target])
+                effect += 1
                 assert(director.play(cue.target))
                 assert(director._streams[cue.target].resource_path.ends_with(cue.file))
             else:
                 player.stop(false)
-                assert(player.request("@" + cue.target))
+                event.keycode = KEY_F1 + song
+                get_viewport().push_input(event)
+                song += 1
                 var key = "rlgame_music_" + cue.target
                 await get_tree().create_timer(0.1).timeout
                 assert(player.current_track() == key)
@@ -109,7 +125,12 @@ func _ready():
                 assert(jukebox.mode == "game")
                 assert(player._choose_track() != key)
             private_count += 1
+        event.keycode = KEY_0
+        get_viewport().push_input(event)
+        assert(player.current_track().is_empty())
     else:
+        assert(not director.is_processing_input())
+        assert(not director.play("harbor_bell"))
         assert(director.play("item_pickup"))
         assert(player.request("@inn"))
         assert(player.current_track() == "open_track")
@@ -138,6 +159,7 @@ def exercise(tmp, godot, manifest):
     env = dict(os.environ, HOME=str(profiles), APPDATA=str(profiles), LOCALAPPDATA=str(profiles),
                XDG_CONFIG_HOME=str(profiles), XDG_DATA_HOME=str(profiles))
     sounds = sorted({"item_pickup"} | {c["target"] for c in cues if c["kind"] == "effect"})
+    sounds = [s for s in sounds if s != "harbor_bell"]
     catalog = dict(sounds=[dict(name=s, file=s + ".wav") for s in sounds],
                    music=[dict(name="open_track", file="music_the_inner_world.ogg")])
     for row in catalog["sounds"] + catalog["music"]:
@@ -192,6 +214,9 @@ def test_gameplay_only(tmp_path):
     if not godot.is_file():
         pytest.skip("Set ELORIA_GODOT to a Godot 4.7.2 editor")
     manifest = make_manifest(tmp_path)
+    data = json.loads(manifest.read_text())
+    data["cues"].append(dict(data["cues"][0], target="harbor_bell"))
+    manifest.write_text(json.dumps(data))
     exercise(tmp_path, godot, manifest)
     app = tmp_path / "stages/mixed/app"
     shutil.copyfile(tmp_path / "world_effect.wav", app / "renamed.bin")

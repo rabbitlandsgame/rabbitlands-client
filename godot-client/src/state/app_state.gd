@@ -1653,6 +1653,8 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			state_changed.emit(&"inventory_cooldowns")
 		"spell_result":
 			last_spell_result = {"status": int(event.status), "spell_id": int(event.spell_id)}
+			if int(event.status) == 1:
+				sound_requested.emit({"name": "spell_cast"})
 			# Local aiming has not submitted its cast yet, so this reply belongs
 			# to an earlier request (including cancel when replacing a spell).
 			# Keep its target and channel pose; otherwise the next click attacks.
