@@ -44,7 +44,7 @@ func _run() -> void:
 		BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC,
 		"and is sampled anisotropically, like the map around it: " + known)
 
-	var role: String = roles.keys()[0]
+	var role := "Descent Chest"
 	var built := _object(adapter, catalog, EloriaProtocol.MAP_OBJECT_INTERACTIVE, role, 2)
 	_expect(built.get_node_or_null("Model") != null,
 		"an interactive stands its model too: " + role)
@@ -72,7 +72,7 @@ func _run() -> void:
 	_expect(not seam.get_node("Ring").visible, "Authored ore keeps its idle ring hidden")
 	seam.set_active(true)
 	_expect(seam.get_node("Ring").visible, "Real harvesting still highlights the authored seam")
-	_expect(seam.get_node_or_null("MapMarker") != null, "Authored resources keep their map markers")
+	_expect(seam.get_node_or_null("MapMarker") == null, "Authored resources follow the hidden harvest marker rule")
 	var pick: CylinderShape3D = seam.get_node("PickShape").shape
 	_expect(is_equal_approx(pick.height,1.9) and is_equal_approx(pick.radius,1.25), "Pick volume matches the authored resource")
 	_check_imported_models(adapter, catalog, resources)
@@ -127,6 +127,10 @@ func _check_imported_models(adapter: CoordinateAdapter, catalog: Dictionary,
 		var placed := _object(adapter, catalog, EloriaProtocol.MAP_OBJECT_HARVEST,
 			resource_label, object_id)
 		var model: Node3D = placed.get_node_or_null("Model") as Node3D
+		if described.get("varyInField", false):
+			var variants: Array = catalog.harvestables.variants[resource_label]
+			model_key = variants[MapObject3D.variant_index(object_id, variants.size())]
+			described = models[model_key]
 		_expect(model != null and placed.model_id == model_key,
 			"an imported node stands its own model: %s -> %s" % [resource_label, model_key])
 		if model == null:

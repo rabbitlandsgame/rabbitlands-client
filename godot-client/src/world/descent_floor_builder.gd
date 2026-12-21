@@ -704,12 +704,22 @@ class _Floor:
 	## The kit pieces the server's generator stood on the floor (lamps, wall
 	## pieces, clutter) and a pillar in every pillar cell.
 	func dressing(models: bool) -> void:
+		# Keep the server's block, position, heading and light emitter. Vary only
+		# the mesh in an occupied slot, in the stable order of the floor plan.
+		var variants: Dictionary = theme.get("dressingVariants", {})
+		var counts := {}
 		for value: Variant in layout.get("props", []) as Array:
 			var prop: Dictionary = value as Dictionary
 			var spot := at(float(prop.get("x", 0.0)), float(prop.get("y", 0.0)), 0.0)
-			lamp(str(prop.get("asset", "")), spot, 1.0)
+			var asset := str(prop.get("asset", ""))
+			lamp(asset, spot, 1.0)
 			if models:
-				place(str(prop.get("asset", "")), spot, float(prop.get("yaw", 0.0)), 1.0)
+				var choices: Array = variants.get(asset, [])
+				if not choices.is_empty():
+					var ordinal := int(counts.get(asset, 0))
+					counts[asset] = ordinal + 1
+					asset = str(choices[ordinal % choices.size()])
+				place(asset, spot, float(prop.get("yaw", 0.0)), 1.0)
 		if not models:
 			return
 		var pillar := str(theme.get("pillar", ""))
@@ -749,7 +759,18 @@ class _Floor:
 				counter += 1
 				var proud := float(rock.get("proud", 1.0))
 				var d := 0.6 + spare * 0.5 + n * spacing + rng.randf_range(-0.3, 0.3)
-				var point := a.lerp(b, clampf(d / length, 0.0, 1.0)) + into * (proud * scale * 0.45)
+				# The old wall rocks have deep foundations. Flat carvings instead
+				# have a centred pivot. Fit their width to this run, leaving their
+				# backs in the rock and their fronts inside the 0.5 m margin.
+				var relief: Array = rock.get("relief", [])
+				var depth := proud * scale * 0.45
+				if not relief.is_empty():
+					var width := float(relief[0])
+					scale = minf(scale, (length - 0.2) / width)
+					var half := width * scale * 0.5 + 0.08
+					d = clampf(d, half, length - half)
+					depth = -MARGIN * 0.36
+				var point := a.lerp(b, clampf(d / length, 0.0, 1.0)) + into * depth
 				var blocked := false
 				for stair: Dictionary in stairs:
 					if stair.has("face") and point.distance_to(stair.face) < MOUTH_WIDTH * 0.5 + 0.6 + proud * scale:
@@ -762,8 +783,11 @@ class _Floor:
 					yaw = rad_to_deg(atan2(-g.z, g.x))
 				else:
 					yaw = float(counter * 137 % 360)
-				var model := place(str(rock.get("asset", "")), at(point.x, point.y, -0.3), yaw, scale)
+				var foot := -0.3 if relief.is_empty() else -0.02
+				var model := place(str(rock.get("asset", "")), at(point.x, point.y, foot), yaw, scale)
 				if model != null:
+					if not relief.is_empty():
+						model.scale.z = MARGIN * 1.12 / float(relief[1])
 					var out := (at(into.x, into.y, 0.0) - at(0.0, 0.0, 0.0)).normalized()
 					model.set_meta("cutaway_outward", Vector3(out.x, 0.0, out.z))
 

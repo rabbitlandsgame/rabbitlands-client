@@ -1,7 +1,8 @@
 """Register the stand-alone harvest models in godot-client/data/world/objects.json; never generates models.
 
 The seven Meshy models (owner request 2026-11-15) are rows of imported_world_objects.IMPORTED_HARVESTABLES that answer
-their labels. The procedural registry generator that used to write imported rows is retired, so this writes the same
+their original labels. Salt, Quartz and Clay now have portable mineral models.
+This pass maintains their older files and leaves the current bindings in place. The procedural registry generator that used to write imported rows is retired, so this writes the same
 entries it would (imported_world_objects.imported_entries: scene, label, kind, tier, the client's measure of the file,
 imported, source), plus `replaces` (the label's retired procedural model, which stays registered) and the label's
 `resources` entry. `harvestables.variants` is left alone: laid-out nodes keep their patch variants.
@@ -15,6 +16,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+import register_isle_art as isle
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "godot-client"
@@ -51,12 +54,14 @@ def registry(current: dict) -> dict:
         replaced = models.get(retired, {})
         if not replaced.get("retired") or replaced.get("imported") or replaced.get("label") != row.label:
             raise SystemExit(f"{model_id}: {retired} is not {row.label}'s retired procedural model")
-        if resources.get(row.label) not in (retired, model_id):
+        current_isle = isle.selected(harvest, row.label)
+        if not current_isle and resources.get(row.label) not in (retired, model_id):
             raise SystemExit(f"{row.label} already resolves to {resources.get(row.label)}")
         entry = dict(measured[model_id])
         entry["replaces"] = retired
         models[model_id] = entry
-        resources[row.label] = model_id
+        if not current_isle:
+            resources[row.label] = model_id
     return catalog
 
 

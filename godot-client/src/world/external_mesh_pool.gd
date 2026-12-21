@@ -1,5 +1,6 @@
 extends RefCounted
 
+const WorldObjectImages := preload("res://src/world/world_object_images.gd")
 const VramTextures := preload("res://src/world/vram_textures.gd")
 const ExternalTexturePool := preload("res://src/world/external_texture_pool.gd")
 const GltfQuantization := preload("res://src/world/gltf_quantization.gd")
@@ -119,7 +120,11 @@ static func index_for(prototype_path: String) -> Dictionary:
 ##
 ## Safe on a worker thread: nothing here touches the scene tree, and the images
 ## take the prepared path rather than ResourceLoader's.
-static func acquire(key: String, path: String, verified_source_sha256 := "") -> Mesh:
+## A loose visual is a runtime addition after the geometry snapshot. Its image
+## is embedded in the GLB. It has no map index, prepared entry or cook source,
+## and uses the same worker-safe image decoder as other world objects.
+static func acquire(key: String, path: String, verified_source_sha256 := "",
+		loose_visual := false) -> Mesh:
 	if ArchivedModelPolicy.is_retired_prototype(key):
 		return null
 	var shared := _published(key)
@@ -129,13 +134,13 @@ static func acquire(key: String, path: String, verified_source_sha256 := "") -> 
 	if not FileAccess.file_exists(path):
 		push_error("shared_mesh missing prototype=%s path=%s" % [key, path])
 		return null
-	var entry: Dictionary = index_for(path).get(key, {})
+	var entry: Dictionary = {} if loose_visual else index_for(path).get(key, {})
 	var image_manifest := _image_manifest(entry)
 	var policy_errors := VramTextures.image_policy_errors(image_manifest, path.get_base_dir())
 	if not policy_errors.is_empty():
 		push_error("shared_mesh image policy invalid prototype=%s: %s" % [key, "; ".join(policy_errors)])
 		return null
-	if not GeometrySources.is_recording() and PreparedContent.selected_mode() != "raw":
+	if not loose_visual and not GeometrySources.is_recording() and PreparedContent.selected_mode() != "raw":
 		var token := VramTextures.cache_token(image_manifest, path.get_base_dir())
 		var record := PreparedContent.acquire("mesh", path, FileAccess.get_sha256(path), token)
 		if str(record.status) == "hit":
@@ -150,6 +155,8 @@ static func acquire(key: String, path: String, verified_source_sha256 := "") -> 
 		push_error("shared_mesh parse requires main-thread extension initialization")
 		return null
 	VramTextures.ensure_registered()
+	if loose_visual:
+		state.set_additional_data(WorldObjectImages.ENABLED, true)
 	var images: Variant = entry.get("images")
 	if images is Dictionary and not (images as Dictionary).is_empty():
 		var plan: Dictionary = VramTextures.plan_for(image_manifest)
@@ -158,7 +165,7 @@ static func acquire(key: String, path: String, verified_source_sha256 := "") -> 
 	var operation_began := Time.get_ticks_usec()
 	var parse_error := document.append_from_file(path, state)
 	_record_operation(&"prototype_gltf_parse", operation_began)
-	if parse_error != OK:
+	if parse_error != OK or (loose_visual and WorldObjectImages.has_source_errors(state)):
 		push_error("shared_mesh parse failed prototype=%s path=%s" % [key, path])
 		return null
 	if images is Dictionary:
@@ -166,7 +173,8 @@ static func acquire(key: String, path: String, verified_source_sha256 := "") -> 
 	operation_began = Time.get_ticks_usec()
 	MapMaterialPreparation.prepare(state)
 	_record_operation(&"prototype_early_material_filter", operation_began)
-	GeometrySources.note(state,path)
+	if not loose_visual:
+		GeometrySources.note(state,path)
 	var meshes: Array[Mesh] = []
 	for imported: Variant in state.get_meshes():
 		var importer := imported as GLTFMesh
@@ -186,6 +194,10 @@ static func acquire(key: String, path: String, verified_source_sha256 := "") -> 
 	if meshes.is_empty():
 		push_error("shared_mesh holds no mesh prototype=%s path=%s" % [key, path])
 		return null
+	if loose_visual:
+		# The GLTF importer may prefix a mesh name with its source filename.
+		# Tag the candidate once, before it becomes shared across workers.
+		meshes[0].set_meta(&"rl_isle_visual", key.trim_prefix("isle/"))
 	last_parsed += 1
 	return _publish_or_adopt(key, meshes[0])
 

@@ -76,7 +76,13 @@
     "council_map_table": "res://assets/world/underground/council_map_table.glb",
     "loom": "res://assets/world/underground/loom.glb",
     "bunk_bed": "res://assets/world/underground/bunk_bed.glb",
-    "book_stack": "res://assets/world/underground/book_stack.glb"
+    "book_stack": "res://assets/world/underground/book_stack.glb",
+    "E03": "res://assets/world/isles/e03-merchant-scales.glb",
+    "E07": "res://assets/world/isles/e07-herbalist-gathering-basket.glb",
+    "T19": "res://assets/world/isles/t19-landfall-smithy-display.glb",
+    "T20": "res://assets/world/isles/t20-landfall-apothecary-display.glb",
+    "T21": "res://assets/world/isles/t21-landfall-tailor-display.glb",
+    "T24": "res://assets/world/isles/t24-tailor-sewing-basket.glb"
   },
   "harvestPresentation": {},
   "surfaces": {
@@ -1071,13 +1077,14 @@
       "yaw": 90
     },
     {
-      "asset": "harvest_baskets",
+      "asset": "E07",
       "position": [
         132.75,
         0.61,
         301.15
       ],
-      "yaw": 90
+      "yaw": 90,
+      "scale": 1.08
     },
     {
       "asset": "barrel_stack",
@@ -1124,14 +1131,14 @@
       "cutawayWall": "Part_market_0_lime_plaster"
     },
     {
-      "asset": "book_stack",
+      "asset": "E03",
       "position": [
         132.75,
         0.61,
         300.53
       ],
-      "yaw": 80,
-      "scale": 0.7
+      "yaw": 90,
+      "scale": 0.93
     },
     {
       "asset": "feed_sacks",
@@ -1809,13 +1816,14 @@
       "cutawayWall": "Part_smithy_2_lime_plaster"
     },
     {
-      "asset": "weapon_rack_with_weapons",
+      "asset": "T19",
       "position": [
         220.9,
         0,
         302.85
       ],
-      "yaw": 0
+      "yaw": 0,
+      "scale": 0.839
     },
     {
       "asset": "armour_stand",
@@ -2460,13 +2468,14 @@
       "cutawayWall": "Part_weaver_house_0_lime_plaster"
     },
     {
-      "asset": "tailor_fabric_cabinet",
+      "asset": "T21",
       "position": [
         68.8,
         0,
         233.05
       ],
-      "yaw": 0
+      "yaw": 0,
+      "scale": 0.85
     },
     {
       "asset": "tailor_cape_rail",
@@ -2523,14 +2532,14 @@
       "yaw": 340
     },
     {
-      "asset": "tailor_sewing_tray",
+      "asset": "T24",
       "position": [
         56.35,
         0.75,
         243.4
       ],
       "yaw": 10,
-      "scale": 0.8
+      "scale": 0.92
     },
     {
       "asset": "tailor_sewing_tray",
@@ -5582,14 +5591,15 @@
       "yaw": 0
     },
     {
-      "asset": "potion_shelf",
+      "asset": "T20",
       "position": [
         113.75,
         0,
         171.82999999999998
       ],
       "yaw": 0,
-      "cutawayWall": "Part_potion_shop_0_lime_plaster"
+      "cutawayWall": "Part_potion_shop_0_lime_plaster",
+      "scale": 0.8
     },
     {
       "asset": "potion_shelf",

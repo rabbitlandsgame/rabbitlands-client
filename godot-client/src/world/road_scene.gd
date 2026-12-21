@@ -3,6 +3,8 @@ extends Node3D
 
 const Practice := preload("res://src/world/look/look_practice.gd")
 
+const IsleArt := preload("res://src/world/isle_art.gd")
+
 var layout: Dictionary = {}
 var gates: Dictionary = {}
 var restored: Dictionary = {}
@@ -17,29 +19,7 @@ func configure(imported: Node3D, manifest: WorldManifest) -> void:
 			var frame := Node3D.new()
 			frame.position = Vector3(gate.at[0], .4, -gate.at[1])
 			frame.rotation.y = deg_to_rad(float(gate.rotation))
-			var iron := StandardMaterial3D.new()
-			iron.albedo_color = Color("41453e")
-			iron.metallic = .65
-			var caravan := manifest.asset_id() == "reedway"
-			if caravan:
-				iron.albedo_color = Color("614d32")
-				iron.metallic = 0.0
-			for i in range(5 if caravan else 15):
-				var bar := MeshInstance3D.new()
-				var shape := BoxMesh.new()
-				shape.size = Vector3(.16, 1.35, .16) if caravan else Vector3(.095, 2.7, .13)
-				bar.mesh = shape
-				bar.position = Vector3((i-2)*2.1, .675, 0) if caravan else Vector3((i-7)*.6, 1.35, 0)
-				bar.material_override = iron
-				frame.add_child(bar)
-			for height in ([.45, 1.1] if caravan else [.45, 2.35]):
-				var rail := MeshInstance3D.new()
-				var shape := BoxMesh.new()
-				shape.size = Vector3(9, .15, .18)
-				rail.mesh = shape
-				rail.position.y = height
-				rail.material_override = iron
-				frame.add_child(rail)
+			frame.add_child(IsleArt.prop("T08" if manifest.asset_id() == "reedway" else "T07"))
 			add_child(frame)
 			gates[str(gate.id)] = frame
 			continue

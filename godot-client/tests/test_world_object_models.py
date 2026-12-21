@@ -38,6 +38,10 @@ GENERATOR = TOOLS / "build_native_world_object_glbs.py"
 # so every check below reads the same table the generator writes from.
 sys.path.insert(0, str(TOOLS))
 import imported_world_objects as imported  # noqa: E402
+
+sys.path.insert(0, str(CLIENT.parent / "tools"))
+import register_isle_art as isle  # noqa: E402
+
 # The server repository beside this one. The main checkouts are
 # `rabbitlands-client` and `rabbitlands-server` (`eloria-client` and
 # `eloria-server` before the move to Rabbit Lands, kept as a fallback), but a
@@ -105,11 +109,23 @@ class WorldObjectModelTest(unittest.TestCase):
         cls.registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
         cls.harvestables = cls.registry["harvestables"]
         cls.interactives = cls.registry["interactives"]
+        cls.fitted = json.loads((CLIENT.parent / isle.SOURCE).read_bytes())["assets"]
+        cls.fitted_paths = {"res://assets/world/isles/" + item["file"]: item
+                            for item in cls.fitted.values()}
+
+    def test_field_and_chest_registrations_are_current(self) -> None:
+        self.assertEqual(isle.registry(self.registry), self.registry)
+        for label in isle.HARVEST:
+            self.assertTrue(isle.selected(self.harvestables, label), label)
 
     def test_every_declared_model_is_a_real_glb(self) -> None:
         for section in (self.harvestables, self.interactives):
             for model_id, entry in section["models"].items():
                 with self.subTest(model=model_id):
+                    if entry.get("retired"):
+                        self.assertNotIn("scene", entry)
+                        self.assertNotIn("triangles", entry)
+                        continue
                     scene = entry["scene"]
                     self.assertTrue(scene.startswith("res://"), scene)
                     path = CLIENT / scene.removeprefix("res://")
@@ -132,8 +148,11 @@ class WorldObjectModelTest(unittest.TestCase):
         for section in (self.harvestables, self.interactives):
             for model_id, entry in section["models"].items():
                 with self.subTest(model=model_id):
+                    if entry.get("retired"):
+                        self.assertNotIn("scene", entry)
+                        continue
                     wide = (model_id in listed[0 if section is self.harvestables else 1]
-                            or entry.get("reusedScenery"))
+                            or entry.get("reusedScenery") or entry.get("scene") in self.fitted_paths)
                     low, high = (imported.IMPORTED_TRIANGLE_BAND if wide
                                  else imported.PROCEDURAL_TRIANGLE_BAND)
                     self.assertGreaterEqual(entry["triangles"], low)
@@ -154,7 +173,9 @@ class WorldObjectModelTest(unittest.TestCase):
         claimed = {model_id for model_id, entry in self.harvestables["models"].items()
                    if entry.get("imported")}
         rows = {row.model_id: row for row in imported.IMPORTED_HARVESTABLES}
-        self.assertEqual(claimed, set(rows))
+        fitted = {"isle_" + Path(row["file"]).stem.replace("-", "_")
+                  for key, row in self.fitted.items() if key.startswith("H")}
+        self.assertEqual(claimed, set(rows) | fitted)
         for model_id, row in rows.items():
             with self.subTest(model=model_id):
                 entry = self.harvestables["models"][model_id]
@@ -165,7 +186,10 @@ class WorldObjectModelTest(unittest.TestCase):
                 self.assertEqual((entry["label"], entry["kind"], entry["tier"]),
                                  (row.label, row.kind, row.tier))
                 answered = self.harvestables["resources"].get(row.label)
-                if row.answers_label:
+                if row.label in isle.HARVEST:
+                    self.assertTrue(isle.selected(self.harvestables, row.label))
+                    self.assertIn(answered, fitted)
+                elif row.answers_label:
                     self.assertEqual(answered, model_id,
                                      f"{row.label} should resolve to {model_id}")
                 else:
@@ -173,14 +197,7 @@ class WorldObjectModelTest(unittest.TestCase):
                                         f"{row.label} is not swapped to {model_id} yet")
 
     def test_reused_scenery_models_match_their_record(self) -> None:
-        """Underground minerals draw packaged scenery, not a row of the table.
-
-        tools/prepare_underground_scenery.py writes these entries: several
-        labels share one reused GLB under assets/world/underground and draw it
-        in their own resource palette (mineral_appearance.gd), so they are not
-        `imported` and are held instead to the file its reuse record names,
-        measured as an imported model is, inside the imported band.
-        """
+        """Track each retained kit asset even where a portable sample now owns its label."""
         record = json.loads((CLIENT.parent / "eloria-assets/source/world_objects/underground/"
                              "reused-scenery.json").read_text(encoding="utf-8"))
         packaged = {asset["output"]: asset["sha256"] for asset in record["assets"]}
@@ -201,19 +218,21 @@ class WorldObjectModelTest(unittest.TestCase):
                     self.assertEqual(entry[key], value, key)
                 self.assertTrue(low <= entry["triangles"] <= high)
                 self.assertIn(entry["tier"], {"common", "uncommon", "rare"})
-                self.assertEqual(set(entry["resourcePalette"]), {"stone", "mineral"})
-                self.assertEqual(self.harvestables["resources"].get(entry["label"]), model_id)
-                self.assertTrue(models[entry["replaces"]].get("retired"))
-                self.assertEqual(models[entry["replaces"]]["tier"], entry["tier"])
+                label = entry["label"]
+                if "resourcePalette" in entry:
+                    self.assertEqual(set(entry["resourcePalette"]), {"stone", "mineral"})
+                if "replaces" in entry:
+                    self.assertTrue(models[entry["replaces"]].get("retired"))
+                    self.assertEqual(models[entry["replaces"]]["tier"], entry["tier"])
+                if label in isle.HARVEST:
+                    self.assertTrue(isle.selected(self.harvestables, label))
+                    self.assertNotIn(model_id, self.harvestables["variants"].get(label, []))
+                    self.assertNotIn(model_id, self.harvestables["wallVariants"].get(label, []))
+                else:
+                    self.assertIn(model_id, self.harvestables["variants"][label])
 
     def test_reused_scenery_interactives_match_their_record(self) -> None:
-        """The descent's chests and reward dais draw packaged underground scenery.
-
-        Like the reused minerals, they are not rows of the imported table: the
-        chest tiers share one GLB (told apart by the entry's `scale` and
-        `tint`), and each entry is held to the file the reuse record names,
-        measured as an imported model is, inside the imported band.
-        """
+        """The dais still uses reused scenery. Each chest has its own imported mesh."""
         record = json.loads((CLIENT.parent / "eloria-assets/source/world_objects/underground/"
                              "reused-scenery.json").read_text(encoding="utf-8"))
         packaged = {asset["output"]: asset["sha256"] for asset in record["assets"]}
@@ -221,8 +240,7 @@ class WorldObjectModelTest(unittest.TestCase):
         reused = {model_id: entry for model_id, entry in models.items()
                   if entry.get("reusedScenery")}
         self.assertEqual({entry["label"] for entry in reused.values()},
-                         {"Descent Chest", "Descent Fine Chest", "Descent Ornate Chest",
-                          "Descent Dais"})
+                         {"Descent Dais"})
         low, high = imported.IMPORTED_TRIANGLE_BAND
         for model_id, entry in reused.items():
             with self.subTest(model=model_id):
@@ -245,7 +263,7 @@ class WorldObjectModelTest(unittest.TestCase):
         models = self.interactives["models"]
         rows = {row.model_id: row for row in imported.IMPORTED_INTERACTIVES}
         self.assertEqual({key for key, value in models.items() if value.get("imported")},
-                         set(rows))
+                         set(rows) | set(isle.CACHES) | {self.interactives["roles"][key] for key in isle.CHESTS})
         for model_id, row in rows.items():
             with self.subTest(model=model_id):
                 entry = models[model_id]
@@ -313,7 +331,7 @@ class WorldObjectModelTest(unittest.TestCase):
                 self.assertRegex(asset["concept"]["sha256"], r"^[0-9a-f]{64}$")
 
     def test_harvest_standalones_match_their_provenance(self) -> None:
-        """The stand-alone harvest nodes (owner request 2026-11-15) answer their labels.
+        """Keep all seven stand-alone models and verify the current resource bindings.
 
         Bramble, Hearthroot, Kelp, Shell, Salt, Quartz and Clay had only a retired model and patch variants that need
         a package footprint, so the coverage pass's undescribed nodes drew a bare ring. Each label now resolves to one
@@ -336,7 +354,11 @@ class WorldObjectModelTest(unittest.TestCase):
                 for key, value in asset["model"].items():
                     self.assertEqual(entry[key], value, key)
                 self.assertTrue(entry.get("imported") and rows[model_id].answers_label)
-                self.assertEqual(resources[label], model_id)
+                if label in ("Salt", "Quartz", "Clay"):
+                    self.assertTrue(isle.selected(self.harvestables, label))
+                    self.assertTrue(models[resources[label]]["mineralSample"])
+                else:
+                    self.assertEqual(resources[label], model_id)
                 self.assertEqual(entry["replaces"], asset["replacesRetired"])
                 self.assertTrue(models[asset["replacesRetired"]].get("retired"))
                 self.assertNotIn(model_id, imported.variant_ids())
@@ -453,15 +475,15 @@ class WorldObjectModelTest(unittest.TestCase):
                     self.assertIn(model_id, section["models"])
 
     def test_model_variants_are_the_table_and_name_models_of_their_label(self) -> None:
-        """`harvestables.variants` (the harvest presentation, 2026-10-14) is the
-        imported table's HARVEST_VARIANTS as the generator checked it, absent
-        while that is empty: the client stands `variants[label][i]` on a node,
-        so every id must be a model of that very label."""
-        variants = self.harvestables.get("variants")
-        if not imported.HARVEST_VARIANTS:
-            self.assertIsNone(variants)
-            return
-        self.assertEqual(variants, imported.harvest_variants(self.harvestables))
+        """Check each source of variants and the label of every ground or wall model."""
+        variants = self.harvestables["variants"]
+        legacy = imported.harvest_variants(self.harvestables)
+        for label, ids in legacy.items():
+            if label not in isle.HARVEST or label in isle.BANKS:
+                self.assertEqual(variants[label], ids)
+        for group in ("variants", "wallVariants"):
+            table = self.harvestables[group]
+            self.assertEqual(table, imported.harvest_variants(self.harvestables, table))
         for label, ids in variants.items():
             for model_id in ids:
                 with self.subTest(label=label, model=model_id):
@@ -482,18 +504,16 @@ class WorldObjectModelTest(unittest.TestCase):
                     imported.harvest_variants(self.harvestables, table)
 
     def test_variants_say_whether_they_stand_alone(self) -> None:
-        """Every listed variant carries its row's `stands_alone` as `standsAlone`.
-
-        The client stands only those on a node no package lays out whose
-        label's own model is retired; a row, hedge or seam at a random yaw
-        reads wrong (playtest map review 2026-10-19, finding 6). No other
-        model carries the key.
-        """
+        """Whole plants and ores can stand alone. Older kit placements keep their authored flag."""
         listed = imported.variant_ids()
         rows = {row.model_id: row for row in imported.IMPORTED_HARVESTABLES}
         for model_id, entry in self.harvestables["models"].items():
             with self.subTest(model=model_id):
-                if model_id in listed and model_id in rows:
+                if entry.get("scene") in self.fitted_paths:
+                    self.assertIs(entry["standsAlone"], True)
+                elif entry.get("reusedScenery") and "replaces" not in entry:
+                    self.assertIs(entry["standsAlone"], model_id.startswith("rl_isle_"))
+                elif model_id in listed and model_id in rows:
                     self.assertIs(entry.get("standsAlone"), rows[model_id].stands_alone)
                 else:
                     self.assertNotIn("standsAlone", entry)

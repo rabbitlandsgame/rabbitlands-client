@@ -2324,61 +2324,655 @@
         "imported": true,
         "source": "Meshy harvest-standalones (task 01a1df91-d0c1-720e-99a3-41f59005c89e): a 1.3 m banded clay mound with a blue-grey dug scoop and clay lumps; 2495 tris; zones graded to clay_bank_a; 512 px; 2026-11-15",
         "replaces": "deep_lake_clay"
+      },
+      "isle_h01_sunleaf_dawn_rosette": {
+        "label": "Sunleaf",
+        "imported": true,
+        "scene": "res://assets/world/isles/h01-sunleaf-dawn-rosette.glb",
+        "vertices": 1646,
+        "triangles": 1546,
+        "height": 0.61,
+        "sha256": "a14bcbe491c8f9dc006d3c5253659b6254a4c15d0c0b2f4d40d6eed4d1d2669c",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "flora",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h02_sunleaf_hill_fan": {
+        "label": "Sunleaf",
+        "imported": true,
+        "scene": "res://assets/world/isles/h02-sunleaf-hill-fan.glb",
+        "vertices": 2061,
+        "triangles": 1546,
+        "height": 0.67,
+        "sha256": "c7ed577ab5ac7c476a1a1c8b6b1b89bcc6065fef2a476833a40d1ad2142e7aaa",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "flora",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h03_sunleaf_low_spiral": {
+        "label": "Sunleaf",
+        "imported": true,
+        "scene": "res://assets/world/isles/h03-sunleaf-low-spiral.glb",
+        "vertices": 1928,
+        "triangles": 1546,
+        "height": 0.52,
+        "sha256": "3ae71c14ddbbe2c91a6fdd7268ea0e0e7ec80ca9e4ae2d3363e8f9de180623ac",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "flora",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h04_mushroom_chestnut_caps": {
+        "label": "Mushroom",
+        "imported": true,
+        "scene": "res://assets/world/isles/h04-mushroom-chestnut-caps.glb",
+        "vertices": 1344,
+        "triangles": 1544,
+        "height": 0.39,
+        "sha256": "ad89a0a6c1d34143c77b260b75de76b5cae0494f71f515006dc91544d4eb707e",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "fungus",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h05_mushroom_honey_fans": {
+        "label": "Mushroom",
+        "imported": true,
+        "scene": "res://assets/world/isles/h05-mushroom-honey-fans.glb",
+        "vertices": 1421,
+        "triangles": 1546,
+        "height": 0.38,
+        "sha256": "073ca85ad5c67d29211c062b85b9ae6b3eb882e3745c4e3d9f866f9e5a33fe42",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "fungus",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h06_mushroom_birch_buttons": {
+        "label": "Mushroom",
+        "imported": true,
+        "scene": "res://assets/world/isles/h06-mushroom-birch-buttons.glb",
+        "vertices": 1330,
+        "triangles": 1545,
+        "height": 0.41,
+        "sha256": "a61c433d1bb3408ac8d0750778a1a53f3dbc797e5ce01bcadc5da1e18c5d5faa",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "fungus",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h07_berries_full_bush": {
+        "label": "Berries",
+        "imported": true,
+        "scene": "res://assets/world/isles/h07-berries-full-bush.glb",
+        "vertices": 3095,
+        "triangles": 2195,
+        "height": 1.02,
+        "sha256": "589cce1f082b890e7aa3c9980e989f8e6ea82d95814ce99faed7c22d68e35d57",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h08_berries_bowed_cane": {
+        "label": "Berries",
+        "imported": true,
+        "scene": "res://assets/world/isles/h08-berries-bowed-cane.glb",
+        "vertices": 2106,
+        "triangles": 1546,
+        "height": 0.98,
+        "sha256": "76bd8e67c7a998609adfddaa3b7c130505625277241fec4bd4a3d020f2e88d47",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h09_berries_trail_cushion": {
+        "label": "Berries",
+        "imported": true,
+        "scene": "res://assets/world/isles/h09-berries-trail-cushion.glb",
+        "vertices": 2295,
+        "triangles": 1546,
+        "height": 0.84,
+        "sha256": "0ff9bcf6fa51a5d9eb216e46827cf9fe686f207b294419a9a765c8b846f3c242",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h10_seed_ripe_grain": {
+        "label": "Seed",
+        "imported": true,
+        "scene": "res://assets/world/isles/h10-seed-ripe-grain.glb",
+        "vertices": 2472,
+        "triangles": 1546,
+        "height": 0.89,
+        "sha256": "4981391af779b81e9f68f52a06d91d631aa7f13f7b8a01e4b53c53eeae5edd53",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h11_seed_split_pods": {
+        "label": "Seed",
+        "imported": true,
+        "scene": "res://assets/world/isles/h11-seed-split-pods.glb",
+        "vertices": 1814,
+        "triangles": 1546,
+        "height": 0.86,
+        "sha256": "764890a37e423cb3aabb3e2cec9f1084617d0fbe6826409e74c393b000e2f3da",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h12_seed_foxtails": {
+        "label": "Seed",
+        "imported": true,
+        "scene": "res://assets/world/isles/h12-seed-foxtails.glb",
+        "vertices": 2621,
+        "triangles": 1546,
+        "height": 0.91,
+        "sha256": "4248566c81e61095f48abb709f530a6a02074ead6ef6ce230558af99f6e60fbf",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h13_thistle_purple_crowns": {
+        "label": "Thistle",
+        "imported": true,
+        "scene": "res://assets/world/isles/h13-thistle-purple-crowns.glb",
+        "vertices": 2296,
+        "triangles": 1546,
+        "height": 0.74,
+        "sha256": "039b419825d78bc0f195237259d0eaa4c711e0f53c0fe075177c19fbecead40a",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "herb",
+        "tier": "common",
+        "standsAlone": true
+      },
+      "isle_h14_riverflax_blue_bells": {
+        "label": "Riverflax",
+        "imported": true,
+        "scene": "res://assets/world/isles/h14-riverflax-blue-bells.glb",
+        "vertices": 1917,
+        "triangles": 1546,
+        "height": 0.62,
+        "sha256": "f3c7514cc45b58cb2593d53a948fa832d557b474e20c5531db1e85027abd57f2",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "fibre",
+        "tier": "common",
+        "standsAlone": true
+      },
+      "isle_h15_orchid_butterfly_spike": {
+        "label": "Orchid",
+        "imported": true,
+        "scene": "res://assets/world/isles/h15-orchid-butterfly-spike.glb",
+        "vertices": 1720,
+        "triangles": 1546,
+        "height": 0.7,
+        "sha256": "b47344c510680736b77018259d5ec8cd9c07eb8d418897b53bdcbaaf81e2c40b",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "flora",
+        "tier": "common",
+        "standsAlone": true
+      },
+      "isle_h16_silverleaf_moon_fan": {
+        "label": "Silverleaf",
+        "imported": true,
+        "scene": "res://assets/world/isles/h16-silverleaf-moon-fan.glb",
+        "vertices": 1493,
+        "triangles": 1545,
+        "height": 0.67,
+        "sha256": "9b5eefaaadad56485910a97b0eb29b541d74c5353731fa0137e3668ddf5af734",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "herb",
+        "tier": "common",
+        "standsAlone": true
+      },
+      "isle_h17_sage_flowering_mound": {
+        "label": "Sage",
+        "imported": true,
+        "scene": "res://assets/world/isles/h17-sage-flowering-mound.glb",
+        "vertices": 2929,
+        "triangles": 2196,
+        "height": 0.66,
+        "sha256": "deb2fb141588e2a04e9af28443d3be25e631644490f47a02185bee426cb621c9",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "herb",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h18_sage_windward": {
+        "label": "Sage",
+        "imported": true,
+        "scene": "res://assets/world/isles/h18-sage-windward.glb",
+        "vertices": 2834,
+        "triangles": 2195,
+        "height": 0.6,
+        "sha256": "19da73379babf7505a32427a408a5b51202a002abe0bfae44d88aab52ca08469",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "herb",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h19_lavender_meadow": {
+        "label": "Lavender",
+        "imported": true,
+        "scene": "res://assets/world/isles/h19-lavender-meadow.glb",
+        "vertices": 3044,
+        "triangles": 2196,
+        "height": 0.73,
+        "sha256": "8e5168bdcbf6e4cc3ecd330e54b36b5a7b34a8732fc1ffbfa9e498ec5d34bb59",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "herb",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h20_lavender_bankside": {
+        "label": "Lavender",
+        "imported": true,
+        "scene": "res://assets/world/isles/h20-lavender-bankside.glb",
+        "vertices": 2323,
+        "triangles": 1546,
+        "height": 0.56,
+        "sha256": "6881aae4592d4a486d49f47e475fcc43a29a9ec43c95b064af13546ec8dd70b6",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "herb",
+        "tier": "common",
+        "standsAlone": true,
+        "varyInField": true
+      },
+      "isle_h21_blue_berries_juniper_fruit": {
+        "label": "Blue Berries",
+        "imported": true,
+        "scene": "res://assets/world/isles/h21-blue-berries-juniper-fruit.glb",
+        "vertices": 3863,
+        "triangles": 2195,
+        "height": 0.89,
+        "sha256": "2f5cfc8e98b34c8f46c556e21169d72a4c3c60e387fe05545a5aa60f275404c7",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crop",
+        "tier": "common",
+        "standsAlone": true
+      },
+      "isle_h22_peat_cut_sod": {
+        "label": "Peat",
+        "imported": true,
+        "scene": "res://assets/world/isles/h22-peat-cut-sod.glb",
+        "vertices": 1236,
+        "triangles": 1275,
+        "height": 0.64,
+        "sha256": "481ef2c2a6cbc48b3adc282ced41677b8ae443eabad9f24ba6283b927fa43669",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "fuel",
+        "tier": "common",
+        "standsAlone": true
+      },
+      "isle_h23_coal": {
+        "label": "Coal",
+        "imported": true,
+        "scene": "res://assets/world/isles/h23-coal.glb",
+        "vertices": 1162,
+        "triangles": 1275,
+        "height": 0.8,
+        "sha256": "591b093f2ffd876b2cbdef9ebdd6e4323da6b082b031ddcba5995dc50389c450",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h24_copper": {
+        "label": "Copper",
+        "imported": true,
+        "scene": "res://assets/world/isles/h24-copper.glb",
+        "vertices": 1164,
+        "triangles": 1276,
+        "height": 0.81,
+        "sha256": "72805dd12d7da4b0f1883eb37c0aa637bfa4593278dea229fe19318208c85a6c",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h25_iron_ore": {
+        "label": "Iron Ore",
+        "imported": true,
+        "scene": "res://assets/world/isles/h25-iron-ore.glb",
+        "vertices": 896,
+        "triangles": 1276,
+        "height": 0.82,
+        "sha256": "cf8e25c5a67f632b7b81b2f160b1f703bc0c0a7dd7726bbf3b94839608ff7ef6",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h26_slate": {
+        "label": "Slate",
+        "imported": true,
+        "scene": "res://assets/world/isles/h26-slate.glb",
+        "vertices": 976,
+        "triangles": 1276,
+        "height": 0.51,
+        "sha256": "b6b69e043aa55fdaf542f646653b1f07de6839dd14cccf57ed21a4852b45d157",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h27_sulfur": {
+        "label": "Sulfur",
+        "imported": true,
+        "scene": "res://assets/world/isles/h27-sulfur.glb",
+        "vertices": 1681,
+        "triangles": 1275,
+        "height": 0.78,
+        "sha256": "52bb227f950355bb635cdca87f8e6e0825a66d4fd78451d75f220bcfdc736f93",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h28_salt": {
+        "label": "Salt",
+        "imported": true,
+        "scene": "res://assets/world/isles/h28-salt.glb",
+        "vertices": 1410,
+        "triangles": 1276,
+        "height": 0.64,
+        "sha256": "3ae65c9c0158b9cddef4c9e526745406ab4d0e9a2960635111730f9afb8b86fe",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h29_clay": {
+        "label": "Clay",
+        "imported": true,
+        "scene": "res://assets/world/isles/h29-clay.glb",
+        "vertices": 1109,
+        "triangles": 1276,
+        "height": 0.68,
+        "sha256": "6fd20c655cdcdc4f7daa2c0e6f098daa705b124e6aa474c8dc5afe6fd34afddc",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h30_flint": {
+        "label": "Flint",
+        "imported": true,
+        "scene": "res://assets/world/isles/h30-flint.glb",
+        "vertices": 905,
+        "triangles": 1276,
+        "height": 0.77,
+        "sha256": "638932ff9221e579c79d8fc17190faa04af689bffa8e6ef277e893bc5cc5de29",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h31_verdigris": {
+        "label": "Verdigris",
+        "imported": true,
+        "scene": "res://assets/world/isles/h31-verdigris.glb",
+        "vertices": 1114,
+        "triangles": 1276,
+        "height": 0.74,
+        "sha256": "d1ec132e6def85bd25882aed042c20be2dd3c1e65a64203545a74a421e74aeb3",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "uncommon",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h32_silver_ore": {
+        "label": "Silver Ore",
+        "imported": true,
+        "scene": "res://assets/world/isles/h32-silver-ore.glb",
+        "vertices": 1018,
+        "triangles": 1276,
+        "height": 0.82,
+        "sha256": "2e1d3d02168ff08b12d826cdc5617b94e86210a0ae65629db9ba5b11dda7644a",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "uncommon",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h33_gold_ore": {
+        "label": "Gold Ore",
+        "imported": true,
+        "scene": "res://assets/world/isles/h33-gold-ore.glb",
+        "vertices": 2062,
+        "triangles": 2195,
+        "height": 0.77,
+        "sha256": "1fa2f8b7294bd52eecae2c4ff53f267ba9a0f03a4842014e5e654429971a8810",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "uncommon",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h34_titanium_ore": {
+        "label": "Titanium Ore",
+        "imported": true,
+        "scene": "res://assets/world/isles/h34-titanium-ore.glb",
+        "vertices": 1164,
+        "triangles": 1276,
+        "height": 0.85,
+        "sha256": "70395cf412102be85a72f071439927ac2fd30da4d061fa8a056dd68b2e7d3788",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "uncommon",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h35_quartz": {
+        "label": "Quartz",
+        "imported": true,
+        "scene": "res://assets/world/isles/h35-quartz.glb",
+        "vertices": 965,
+        "triangles": 1276,
+        "height": 0.93,
+        "sha256": "5a9be4956fbb9f5150e7418b22b6ec8eeb046a0348d14562c8114d14e88ffa08",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crystal",
+        "tier": "common",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h36_crystal": {
+        "label": "Crystal",
+        "imported": true,
+        "scene": "res://assets/world/isles/h36-crystal.glb",
+        "vertices": 1143,
+        "triangles": 1275,
+        "height": 1.26,
+        "sha256": "46a4ce2b7fe6cb573838f0c345c240120186b913f61a11df43a6365d01c30def",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "rare",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h37_stormglass": {
+        "label": "Stormglass",
+        "imported": true,
+        "scene": "res://assets/world/isles/h37-stormglass.glb",
+        "vertices": 1060,
+        "triangles": 1276,
+        "height": 1.27,
+        "sha256": "0bd31471fabc2a6aa1136bc61a348466f7d9da7b46d38eadd5a578ffcb276ce0",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crystal",
+        "tier": "uncommon",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h38_ember_crystal": {
+        "label": "Ember Crystal",
+        "imported": true,
+        "scene": "res://assets/world/isles/h38-ember-crystal.glb",
+        "vertices": 1146,
+        "triangles": 1275,
+        "height": 1.05,
+        "sha256": "f16a453264b156f4ed960cec5b3b5eda2f8c58775c2acf30588ea77f4cc109e9",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "crystal",
+        "tier": "rare",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h39_geode": {
+        "label": "Geode",
+        "imported": true,
+        "scene": "res://assets/world/isles/h39-geode.glb",
+        "vertices": 1342,
+        "triangles": 1276,
+        "height": 0.85,
+        "sha256": "e653fa79ee321bfc81f831dece8caf21eef14b197501640d51fd780f0720b673",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "rare",
+        "standsAlone": true,
+        "mineralSample": true
+      },
+      "isle_h40_bog_iron": {
+        "label": "Bog Iron",
+        "imported": true,
+        "scene": "res://assets/world/isles/h40-bog-iron.glb",
+        "vertices": 1540,
+        "triangles": 1275,
+        "height": 0.76,
+        "sha256": "b81b408fdd82c979a89164b02e3b8681811e5a60461a43330ce167f852fe768f",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json",
+        "kind": "mineral",
+        "tier": "uncommon",
+        "standsAlone": true,
+        "mineralSample": true
       }
     },
     "resources": {
       "Reed": "mirror_reed",
       "Pearl": "crownwater_pearl",
-      "Clay": "clay_mound_a",
+      "Clay": "isle_h29_clay",
       "Lotus": "rl_isle_lotus",
-      "Orchid": "rl_isle_orchid",
-      "Salt": "salt_mound_a",
+      "Orchid": "isle_h15_orchid_butterfly_spike",
+      "Salt": "isle_h28_salt",
       "Sap": "mangrove_sap",
-      "Peat": "rl_isle_peat",
-      "Crystal": "rl_crystal_v1",
+      "Peat": "isle_h22_peat_cut_sod",
+      "Crystal": "isle_h36_crystal",
       "Lichen": "ssarathi_scale_moss",
-      "Stormglass": "stormglass_shard",
-      "Seed": "rl_isle_seed",
+      "Stormglass": "isle_h37_stormglass",
+      "Seed": "isle_h10_seed_ripe_grain",
       "Venom Bulb": "verdant_venom_bulb",
-      "Geode": "rl_geode_v1",
-      "Silverleaf": "rl_isle_silverleaf",
+      "Geode": "isle_h39_geode",
+      "Silverleaf": "isle_h16_silverleaf_moon_fan",
       "Resin": "isle_resin",
-      "Sage": "isle_sage",
+      "Sage": "isle_h17_sage_flowering_mound",
       "Wheat": "steppe_wheat",
-      "Riverflax": "rl_isle_riverflax",
+      "Riverflax": "isle_h14_riverflax_blue_bells",
       "Cotton": "moorcotton",
       "Hearthroot": "hearthroot_clump_a",
       "Bramble": "bramble_bush_a",
       "Toadstool": "lantern_cap",
       "Kelp": "kelp_heap_a",
       "Shell": "shell_heap_a",
-      "Verdigris": "verdigris_bloom",
-      "Bog Iron": "rl_isle_bog_iron",
-      "Coal": "rl_coal_v1",
-      "Quartz": "quartz_boulder_a",
-      "Flint": "isle_flint",
-      "Thistle": "rl_isle_thistle",
+      "Verdigris": "isle_h31_verdigris",
+      "Bog Iron": "isle_h40_bog_iron",
+      "Coal": "isle_h23_coal",
+      "Quartz": "isle_h35_quartz",
+      "Flint": "isle_h30_flint",
+      "Thistle": "isle_h13_thistle_purple_crowns",
       "Watercress": "cenote_watercress",
-      "Sunleaf": "rl_isle_sunleaf",
-      "Copper": "rl_copper_v1",
-      "Ember Crystal": "ember_crystal",
-      "Slate": "rl_slate_v1",
-      "Lavender": "lavender",
+      "Sunleaf": "isle_h01_sunleaf_dawn_rosette",
+      "Copper": "isle_h24_copper",
+      "Ember Crystal": "isle_h38_ember_crystal",
+      "Slate": "isle_h26_slate",
+      "Lavender": "isle_h19_lavender_meadow",
       "Rosemary": "rosemary",
-      "Mushroom": "rl_isle_mushroom",
+      "Mushroom": "isle_h04_mushroom_chestnut_caps",
       "Moss": "grave_moss",
       "Blueberries": "blueberries",
-      "Iron Ore": "rl_iron_ore_v1",
-      "Sulfur": "rl_sulfur_v1",
+      "Iron Ore": "isle_h25_iron_ore",
+      "Sulfur": "isle_h27_sulfur",
       "Grapes": "grapevine",
       "Cabbage": "cabbage",
       "Olive": "isle_olive",
       "Lemon": "isle_lemon",
-      "Berries": "rl_isle_berries",
-      "Blue Berries": "rl_isle_blue_berries",
-      "Silver Ore": "rl_isle_silver_ore",
-      "Gold Ore": "rl_isle_gold_ore",
-      "Titanium Ore": "rl_isle_titanium_ore"
+      "Berries": "isle_h07_berries_full_bush",
+      "Blue Berries": "isle_h21_blue_berries_juniper_fruit",
+      "Silver Ore": "isle_h32_silver_ore",
+      "Gold Ore": "isle_h33_gold_ore",
+      "Titanium Ore": "isle_h34_titanium_ore"
     },
     "variants": {
       "Bramble": [
@@ -2394,12 +2988,10 @@
         "cotton_row"
       ],
       "Ember Crystal": [
-        "rl_ember_crystal_v1"
+        "isle_h38_ember_crystal"
       ],
       "Flint": [
-        "flint_seam_a",
-        "flint_seam_b",
-        "flint_boulder_a"
+        "isle_h30_flint"
       ],
       "Hearthroot": [
         "hearthroot_row"
@@ -2409,8 +3001,8 @@
         "kelp_strand_b"
       ],
       "Lavender": [
-        "lavender_clump_a",
-        "lavender_clump_b"
+        "isle_h19_lavender_meadow",
+        "isle_h20_lavender_bankside"
       ],
       "Lichen": [
         "rl_lichen_v1"
@@ -2422,8 +3014,7 @@
         "rl_pearl_v1"
       ],
       "Quartz": [
-        "quartz_seam_a",
-        "quartz_seam_b"
+        "isle_h35_quartz"
       ],
       "Reed": [
         "reed_clump_a",
@@ -2435,9 +3026,8 @@
         "rosemary_clump_b"
       ],
       "Sage": [
-        "sage_clump_a",
-        "sage_clump_b",
-        "sage_clump_c"
+        "isle_h17_sage_flowering_mound",
+        "isle_h18_sage_windward"
       ],
       "Salt": [
         "salt_pan_a",
@@ -2451,7 +3041,7 @@
         "shell_drift_b"
       ],
       "Stormglass": [
-        "rl_stormglass_v1"
+        "isle_h37_stormglass"
       ],
       "Toadstool": [
         "rl_toadstool_v1"
@@ -2460,138 +3050,117 @@
         "rl_venom_bulb_v1"
       ],
       "Verdigris": [
-        "rl_verdigris_v1"
+        "isle_h31_verdigris"
       ],
       "Watercress": [
         "watercress_mat_a",
         "watercress_mat_b"
       ],
       "Sunleaf": [
-        "rl_isle_sunleaf"
+        "isle_h01_sunleaf_dawn_rosette",
+        "isle_h02_sunleaf_hill_fan",
+        "isle_h03_sunleaf_low_spiral"
       ],
       "Seed": [
-        "rl_isle_seed"
+        "isle_h10_seed_ripe_grain",
+        "isle_h11_seed_split_pods",
+        "isle_h12_seed_foxtails"
       ],
       "Riverflax": [
-        "rl_isle_riverflax"
+        "isle_h14_riverflax_blue_bells"
       ],
       "Lotus": [
         "rl_isle_lotus"
       ],
       "Orchid": [
-        "rl_isle_orchid"
+        "isle_h15_orchid_butterfly_spike"
       ],
       "Silverleaf": [
-        "rl_isle_silverleaf"
+        "isle_h16_silverleaf_moon_fan"
       ],
       "Thistle": [
-        "rl_isle_thistle"
+        "isle_h13_thistle_purple_crowns"
       ],
       "Peat": [
-        "rl_isle_peat"
+        "isle_h22_peat_cut_sod"
       ],
       "Berries": [
-        "rl_isle_berries"
+        "isle_h07_berries_full_bush",
+        "isle_h08_berries_bowed_cane",
+        "isle_h09_berries_trail_cushion"
       ],
       "Blue Berries": [
-        "rl_isle_blue_berries"
+        "isle_h21_blue_berries_juniper_fruit"
       ],
       "Mushroom": [
-        "rl_isle_mushroom"
+        "isle_h04_mushroom_chestnut_caps",
+        "isle_h05_mushroom_honey_fans",
+        "isle_h06_mushroom_birch_buttons"
       ],
       "Bog Iron": [
-        "rl_isle_bog_iron"
+        "isle_h40_bog_iron"
       ],
       "Silver Ore": [
-        "rl_isle_silver_ore"
+        "isle_h32_silver_ore"
       ],
       "Gold Ore": [
-        "rl_isle_gold_ore"
+        "isle_h33_gold_ore"
       ],
       "Titanium Ore": [
-        "rl_isle_titanium_ore"
+        "isle_h34_titanium_ore"
       ]
     },
     "wallVariants": {
       "Clay": [
-        "rl_clay_wall_1",
-        "rl_clay_wall_2",
-        "rl_clay_wall_3"
+        "isle_h29_clay"
       ],
       "Coal": [
-        "rl_coal_wall_1",
-        "rl_coal_wall_2",
-        "rl_coal_wall_3"
+        "isle_h23_coal"
       ],
       "Copper": [
-        "rl_copper_wall_1",
-        "rl_copper_wall_2",
-        "rl_copper_wall_3"
+        "isle_h24_copper"
       ],
       "Crystal": [
-        "rl_crystal_wall_1",
-        "rl_crystal_wall_2"
+        "isle_h36_crystal"
       ],
       "Ember Crystal": [
-        "rl_ember_crystal_wall_1",
-        "rl_ember_crystal_wall_2"
+        "isle_h38_ember_crystal"
       ],
       "Flint": [
-        "rl_flint_wall_1",
-        "rl_flint_wall_2",
-        "rl_flint_wall_3"
+        "isle_h30_flint"
       ],
       "Geode": [
-        "rl_geode_wall_1",
-        "rl_geode_wall_2"
+        "isle_h39_geode"
       ],
       "Iron Ore": [
-        "rl_iron_ore_wall_1",
-        "rl_iron_ore_wall_2",
-        "rl_iron_ore_wall_3"
+        "isle_h25_iron_ore"
       ],
       "Quartz": [
-        "rl_quartz_wall_1",
-        "rl_quartz_wall_2"
+        "isle_h35_quartz"
       ],
       "Salt": [
-        "rl_salt_wall_1",
-        "rl_salt_wall_2",
-        "rl_salt_wall_3"
+        "isle_h28_salt"
       ],
       "Slate": [
-        "rl_slate_wall_1",
-        "rl_slate_wall_2",
-        "rl_slate_wall_3"
+        "isle_h26_slate"
       ],
       "Stormglass": [
-        "rl_stormglass_wall_1",
-        "rl_stormglass_wall_2"
+        "isle_h37_stormglass"
       ],
       "Sulfur": [
-        "rl_sulfur_wall_1",
-        "rl_sulfur_wall_2",
-        "rl_sulfur_wall_3"
+        "isle_h27_sulfur"
       ],
       "Verdigris": [
-        "rl_verdigris_wall_1",
-        "rl_verdigris_wall_2",
-        "rl_verdigris_wall_3"
+        "isle_h31_verdigris"
       ],
       "Silver Ore": [
-        "rl_silver_ore_wall_1",
-        "rl_silver_ore_wall_2",
-        "rl_silver_ore_wall_3"
+        "isle_h32_silver_ore"
       ],
       "Gold Ore": [
-        "rl_gold_ore_wall_1",
-        "rl_gold_ore_wall_2",
-        "rl_gold_ore_wall_3"
+        "isle_h33_gold_ore"
       ],
       "Titanium Ore": [
-        "rl_titanium_ore_wall_1",
-        "rl_titanium_ore_wall_2",
-        "rl_titanium_ore_wall_3"
+        "isle_h34_titanium_ore"
       ]
     }
   },
@@ -2664,40 +3233,36 @@
       },
       "descent_chest": {
         "label": "Descent Chest",
-        "reusedScenery": true,
-        "scene": "res://assets/world/underground/supply_chest.glb",
-        "vertices": 3590,
-        "triangles": 2401,
-        "alphaTested": false,
+        "imported": true,
+        "scene": "res://assets/world/isles/d01-descent-common-chest.glb",
+        "vertices": 1999,
+        "triangles": 2055,
         "height": 0.636,
-        "sha256": "2313e4659912b6a8ada654621db521005a41c10cb5e08dd01c87b590ac0f0fb7",
-        "source": "eloria-assets/source/world_objects/underground/reused-scenery.json"
+        "sha256": "b2389354ede9645a01385900e6169ba58450353a07c1f873b5fa881583e43a28",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json"
       },
       "descent_fine_chest": {
         "label": "Descent Fine Chest",
-        "reusedScenery": true,
-        "scene": "res://assets/world/underground/supply_chest.glb",
-        "vertices": 3590,
-        "triangles": 2401,
+        "imported": true,
+        "scene": "res://assets/world/isles/d02-descent-fine-chest.glb",
+        "vertices": 2552,
+        "triangles": 2055,
+        "height": 0.75,
+        "sha256": "3ddd5d38a47c24f1249e95e97c55a31a409ecd09ad451df4b5a29fdcc6080d27",
         "alphaTested": false,
-        "height": 0.636,
-        "sha256": "2313e4659912b6a8ada654621db521005a41c10cb5e08dd01c87b590ac0f0fb7",
-        "scale": 1.12,
-        "tint": "#c8d4e6",
-        "source": "eloria-assets/source/world_objects/underground/reused-scenery.json"
+        "source": "eloria-assets/source/world_objects/isle-art.json"
       },
       "descent_ornate_chest": {
         "label": "Descent Ornate Chest",
-        "reusedScenery": true,
-        "scene": "res://assets/world/underground/supply_chest.glb",
-        "vertices": 3590,
-        "triangles": 2401,
+        "imported": true,
+        "scene": "res://assets/world/isles/d03-descent-ornate-chest.glb",
+        "vertices": 2329,
+        "triangles": 2055,
+        "height": 0.846,
+        "sha256": "2e16626e1902ef8d6a4ae317a97718767d6cd47a1a2dcbbc46258954e4682007",
         "alphaTested": false,
-        "height": 0.636,
-        "sha256": "2313e4659912b6a8ada654621db521005a41c10cb5e08dd01c87b590ac0f0fb7",
-        "scale": 1.25,
-        "tint": "#ffd68a",
-        "source": "eloria-assets/source/world_objects/underground/reused-scenery.json"
+        "source": "eloria-assets/source/world_objects/isle-art.json"
       },
       "descent_dais": {
         "label": "Descent Dais",
@@ -2710,6 +3275,39 @@
         "sha256": "78b68da38997cc1889e149a562ee5caac59e0f157713014adf89e6e6003ad1a6",
         "scale": 0.7,
         "source": "eloria-assets/source/world_objects/underground/reused-scenery.json"
+      },
+      "serpent_reliquary": {
+        "label": "Cache",
+        "imported": true,
+        "scene": "res://assets/world/isles/d04-serpent-reliquary.glb",
+        "vertices": 2081,
+        "triangles": 2056,
+        "height": 0.87,
+        "sha256": "5b183eba4b4c69b36d8574f29378adec75fbce88523a9b1a36aaf826c3af6c38",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json"
+      },
+      "frozen_coffer": {
+        "label": "Cache",
+        "imported": true,
+        "scene": "res://assets/world/isles/d05-frozen-coffer.glb",
+        "vertices": 2259,
+        "triangles": 2055,
+        "height": 0.9,
+        "sha256": "e879d5becf216fb11d575ca3f538fc7f0db3fb93956a7f30af0c76fde4f98c43",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json"
+      },
+      "gauntlet_strongbox": {
+        "label": "Cache",
+        "imported": true,
+        "scene": "res://assets/world/isles/d06-gauntlet-strongbox.glb",
+        "vertices": 2524,
+        "triangles": 2055,
+        "height": 0.83,
+        "sha256": "ff220ec2561b65d93bcd139a17db07d7e55a1df856ea2dcf12a9ab22ac61c7a8",
+        "alphaTested": false,
+        "source": "eloria-assets/source/world_objects/isle-art.json"
       }
     },
     "roles": {
@@ -2721,7 +3319,7 @@
       "Training": "training",
       "Scenery Effect": "scenery_effect",
       "Waystone": "waystone",
-      "Cache": "cache",
+      "Cache": "gauntlet_strongbox",
       "Gate": "gate",
       "Descent Chest": "descent_chest",
       "Descent Fine Chest": "descent_fine_chest",
@@ -2730,6 +3328,12 @@
     },
     "mapAuthored": {
       "Secret": "secret"
+    },
+    "cacheThemes": {
+      "ssarathi_gauntlet": "serpent_reliquary",
+      "coil_causeway_gauntlet": "serpent_reliquary",
+      "whitehorn_gauntlet": "frozen_coffer",
+      "ice_stair_gauntlet": "frozen_coffer"
     }
   },
   "authoredObjects": {
@@ -3306,9 +3910,9 @@
         250
       ],
       "modelOffset": [
-        0.7,
+        1.618,
         0.0,
-        -1.3
+        -2.096
       ],
       "label": "The Unlit Boat",
       "exitLabel": "The west-gate road",
@@ -3329,9 +3933,9 @@
         254
       ],
       "modelOffset": [
-        0.4,
+        0.067,
         0.0,
-        -1.5
+        -2.636
       ],
       "label": "Hanne's Provisions",
       "exitLabel": "The avenue",
@@ -3352,9 +3956,9 @@
         251
       ],
       "modelOffset": [
-        0.3,
+        -0.012,
         0.0,
-        -1.6
+        -2.687
       ],
       "label": "Bryony's Flowers",
       "exitLabel": "The avenue",
@@ -3375,9 +3979,9 @@
         265
       ],
       "modelOffset": [
-        0.4,
+        0.044,
         0.0,
-        -0.9
+        -1.971
       ],
       "label": "The True Note",
       "exitLabel": "The avenue",
@@ -3398,9 +4002,9 @@
         261
       ],
       "modelOffset": [
-        1.0,
+        1.801,
         0.0,
-        -1.3
+        -1.999
       ],
       "label": "Hild's Forge",
       "exitLabel": "The west-gate road",
@@ -3421,9 +4025,9 @@
         259
       ],
       "modelOffset": [
+        -0.373,
         0.0,
-        0.0,
-        -1.0
+        -2.151
       ],
       "label": "Hemmen's house",
       "exitLabel": "The avenue",
@@ -3466,9 +4070,9 @@
         275
       ],
       "modelOffset": [
-        1.1,
+        2.301,
         0.0,
-        -0.4
+        -0.336
       ],
       "label": "The watch house",
       "exitLabel": "The west ward",
@@ -3488,9 +4092,9 @@
         208
       ],
       "modelOffset": [
-        1.3,
+        2.458,
         0.0,
-        -0.3
+        -0.673
       ],
       "label": "The net-mender's house",
       "exitLabel": "The south court",
@@ -3914,9 +4518,9 @@
         257
       ],
       "modelOffset": [
-        -2.12,
+        -2.481,
         0.0,
-        -0.23
+        -1.298
       ],
       "label": "The Measured Drop",
       "exitLabel": "The avenue",

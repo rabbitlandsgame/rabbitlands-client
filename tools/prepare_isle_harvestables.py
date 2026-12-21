@@ -14,6 +14,7 @@ from pathlib import Path
 import tempfile
 
 import prepare_underground_scenery as U
+import register_isle_art as isle
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'eloria-assets/source/world_objects/isle-harvest-reuse.json'
@@ -105,11 +106,16 @@ def generate(output):
         harvest['models'][identity] = dict(label=label, kind=kind, tier='common', imported=True,
             standsAlone=True, scene='res://' + relative.removeprefix('godot-client/'),
             **U.measure_glb(output / f'{identity}.glb'), source=SOURCE)
-        harvest['resources'][label] = identity
-        harvest['variants'][label] = [identity]
+        if not isle.selected(harvest, label):
+            harvest['resources'][label] = identity
+            harvest['variants'][label] = [identity]
     if retained:
         raise ValueError(f'Unmatched retained plants: {sorted(retained)}')
     for label, (stone, mineral) in MINERALS.items():
+        # A portable ore owns both the ground and wall selection. Copying
+        # today's iron model here would paint the same iron ore four times.
+        if isle.selected(harvest, label):
+            continue
         identity = model_id(label)
         base = copy.deepcopy(harvest['models']['rl_iron_ore_v1'])
         base.pop('replaces', None)

@@ -62,6 +62,11 @@ class Handle extends RefCounted:
 		return root.get_node_or_null(NodePath(str(row.batch_path))) as MultiMeshInstance3D if root != null else null
 
 	func mesh() -> Mesh:
+		# A live batch may have received its local display variant after the
+		# prepared template was instantiated. Use it for bounds and fading.
+		var target := batch()
+		if target != null and target.multimesh != null:
+			return target.multimesh.mesh
 		return row.get("mesh") as Mesh
 
 	func global_placement() -> Transform3D:
@@ -160,6 +165,10 @@ class Handle extends RefCounted:
 			return null
 		var restored := candidate as MeshInstance3D
 		restored.name = str(row.name)
+		var displayed := target_batch.multimesh.mesh
+		if displayed != null and displayed.has_meta(&"rl_isle_visual"):
+			restored.mesh = displayed
+			restored.set_surface_override_material(0, null)
 		var root_weak: WeakRef = weakref(root)
 		var parent_weak: WeakRef = weakref(parent)
 		var batch_weak: WeakRef = weakref(target_batch)

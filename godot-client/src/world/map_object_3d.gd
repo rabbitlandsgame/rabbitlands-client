@@ -133,7 +133,7 @@ var _map_authored: bool = false
 ## scale, one model per label, the 0.9 m pick and one map mark per node.
 ##
 ## A wall node (the underground's veins, pass 2: `placement` "wall") stands its
-## label's wall seam art (objects.json `harvestables.wallVariants[label]`,
+## label's loose mineral (objects.json `harvestables.wallVariants[label]`,
 ## picked by `variant`) set into the rock face: `yaw` turns its +Z out of the
 ## rock and `inset` (metres) moves it from the tile's centre back along that
 ## facing to the face (tools/prepare_underground_scenery.py writes both from
@@ -284,7 +284,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 			"height": 1.9 if scenery.action == "cut" else 1.2}
 	grouping = str(presentation.get("grouping", ""))
 	grouped = bool(presentation.get("grouped", false)) and not grouping.is_empty()
-	_build_visual(catalog)
+	_build_visual(catalog, region)
 	_dress_frontage(region)
 
 func refresh_scenery(dto: Dictionary) -> void:
@@ -1107,30 +1107,31 @@ func map_dot_colour() -> Color:
 ## segment reads as a stamped lattice. The package's `variant` picks one
 ## (modulo the list), else the object id does (`variant_index`), so every
 ## client stands the same model on the same node without it being sent.
-func _catalog_entry(catalog: Dictionary) -> Dictionary:
+func _catalog_entry(catalog: Dictionary, region := "") -> Dictionary:
 	var section: Dictionary = catalog.get(
 		"harvestables" if is_harvestable() else "interactives", {}) as Dictionary
 	var keys: Dictionary = section.get(
 		"resources" if is_harvestable() else "roles", {}) as Dictionary
 	var id: String = str(keys.get(label, ""))
 	var models: Dictionary = section.get("models", {}) as Dictionary
+	if label == "Cache" and not is_harvestable():
+		# Numbered instances of a gauntlet use the same reward theme.
+		var theme := region.trim_suffix("_2").trim_suffix("_3")
+		id = str(section.get("cacheThemes", {}).get(theme, id))
 	if is_harvestable():
 		var listed: Variant = (section.get("variants", {}) as Dictionary).get(label)
-		# A wall node chooses among its label's wall seam models instead; a label
+		# A wall node chooses among its label's wall models instead. A label
 		# with none keeps its own art (and its usual variants) on the wall tile.
 		if is_wall_placed():
 			var walls: Variant = (section.get("wallVariants", {}) as Dictionary).get(label)
 			if walls is Array and not (walls as Array).is_empty():
 				listed = walls
-		# Only a node laid out for them stands the variants: a label's variants
-		# are patch models shaped for a stated footprint (a crop-row segment
-		# needs its row's yaw, a seam its face), so a node that states neither a
-		# footprint nor a variant - an older lattice node, or any node of an
-		# older package - keeps the label's own model. Where that model is
-		# retired, only a variant marked `standsAlone` may stand in for it
-		# (below); the rest are never stood at a random yaw.
+		# A free-standing plant can vary anywhere. Rows, banks and pans still
+		# require the layout's footprint or variant to supply their orientation.
+		var field := bool(models.get(id, {}).get("varyInField", false)) \
+			and listed is Array and (listed as Array).has(id)
 		if listed is Array and not (listed as Array).is_empty() \
-				and (presentation.has("footprint") or presentation.has("variant")):
+				and (field or presentation.has("footprint") or presentation.has("variant")):
 			var choices: Array = listed as Array
 			var chosen := str(choices[variant_index(object_id, choices.size(),
 				presentation.get("variant"))])
@@ -1184,7 +1185,7 @@ static func variant_index(identity: int, count: int, stated: Variant = null) -> 
 	rng.randf()
 	return rng.randi_range(0, count - 1)
 
-func _build_visual(catalog: Dictionary) -> void:
+func _build_visual(catalog: Dictionary, region := "") -> void:
 	if get_child_count() > 0:
 		return
 	if is_exit():
@@ -1194,7 +1195,7 @@ func _build_visual(catalog: Dictionary) -> void:
 		return
 	_map_authored = _map_authored or (catalog.get("interactives", {}) as Dictionary).get(
 		"mapAuthored", {}).has(label)
-	var entry: Dictionary = _catalog_entry(catalog)
+	var entry: Dictionary = _catalog_entry(catalog, region)
 	# The map's own authored pick (a lantern map's layout) wins over the
 	# registry's, which is keyed by object id alone and so applies on every map.
 	var authored: Dictionary = presentation.get("pick", {}) as Dictionary
@@ -1340,7 +1341,8 @@ func _build_visual(catalog: Dictionary) -> void:
 		title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		title.visibility_range_end = 80
 		_add_hover_title(title)
-	elif is_harvestable() and (model_id.is_empty() or entry.has("resourcePalette")):
+	elif is_harvestable() and (model_id.is_empty() or entry.has("resourcePalette") \
+			or entry.get("mineralSample", false)):
 		# Name both unmodelled resources and reused mineral forms explicitly;
 		# the resource material and the server label must agree.
 		var title := Label3D.new()
@@ -1361,7 +1363,7 @@ func _add_entrance_visual(authored: Dictionary) -> void:
 	var scene := str(authored.get("scene", ""))
 	if scene.is_empty():
 		return
-	var model := GlbSceneCache.instantiate(_external_path(scene))
+	var model := GlbSceneCache.instantiate(scene)
 	if model == null:
 		return
 	model.name = "EntranceModel"
@@ -1502,7 +1504,7 @@ func _add_model(entry: Dictionary) -> float:
 		# prop was retired. A nonempty model id would hide that ring as well.
 		return 0.0
 	var model: Node3D = GlbSceneCache.instantiate(
-		_external_path(str(entry.get("scene", ""))))
+		str(entry.get("scene", "")))
 	if model == null:
 		push_warning("map object %d: model %s failed to load" % [
 			object_id, entry.get("scene", "")])
@@ -1532,6 +1534,10 @@ func _add_model(entry: Dictionary) -> float:
 	# tiers, its reward dais); the seeded variation still applies around it.
 	var stated: Variant = entry.get("scale", 1.0)
 	var role_scale: float = float(stated) if (stated is float or stated is int) and float(stated) > 0.0 else 1.0
+	# Reuse each loose mineral on floors and at rock faces. Let wall samples
+	# stand slightly prouder at the authored inset, without enlarging tall crystals.
+	if is_wall_placed() and entry.get("mineralSample", false):
+		role_scale *= clampf(1.08 / float(entry.height), 1.0, 1.33)
 	model.scale = Vector3.ONE * (1.0 if not _footprint().is_empty() else random_scale) * role_scale
 	# A wall node's model stands in the rock face, `inset` metres back from the
 	# tile's centre against its facing (the yaw's +Z points out of the rock).
@@ -1637,6 +1643,3 @@ func _add_pick_shape(height: float) -> void:
 			else _model_yaw
 	collision.position = Vector3(_model_offset.x, standing * 0.5, _model_offset.z)
 	add_child(collision)
-
-static func _external_path(path: String) -> String:
-	return ProjectSettings.globalize_path(path) if path.begins_with("res://") else path

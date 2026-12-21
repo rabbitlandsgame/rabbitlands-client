@@ -127,7 +127,7 @@ func _check_node_presentation(adapter: CoordinateAdapter, catalog: Dictionary) -
 	_expect(fallback.model_id == str(resources[label]),
 		"a listed variant the registry does not describe falls back to the label's model")
 
-# --- a retired label's node that no package lays out ------------------------------
+# --- stand-alone and retired models on nodes with no authored layout ------------------------------
 # The 2026-10-19 playtest map review, finding 6: such a node stands only a variant
 # that stands alone (a clump or a mat reads right at its seeded yaw). A row, hedge,
 # seam, bank, strand, drift or pan needs the footprint and yaw a package states, so
@@ -146,9 +146,9 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 			if bool(entry.get("standsAlone", false)):
 				alone[str(model_id)] = true
 	for model_id: String in ["reed_clump_a", "reed_clump_b", "reed_clump_c", "watercress_mat_a",
-			"watercress_mat_b", "lavender_clump_a", "rosemary_clump_a", "rosemary_clump_b"]:
+			"watercress_mat_b", "isle_h19_lavender_meadow", "isle_h20_lavender_bankside", "rosemary_clump_a", "rosemary_clump_b"]:
 		_expect(alone.has(model_id), "a clump or mat stands alone: " + model_id)
-	for shaped: String in ["Bramble", "Hearthroot", "Cotton", "Clay", "Quartz", "Salt", "Kelp", "Shell"]:
+	for shaped: String in ["Bramble", "Hearthroot", "Cotton", "Clay", "Salt", "Kelp", "Shell"]:
 		for model_id: Variant in variants.get(shaped, []):
 			_expect(not alone.has(str(model_id)),
 				"a row, hedge, face, strand, drift or pan does not: " + str(model_id))
@@ -172,12 +172,17 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 		and is_equal_approx(reed_model.scale.x, scale) and not reed.get_node("Ring").visible,
 		"at its seeded yaw and scale, with no idle ring")
 	reed.free()
-	# Lavender has a clump and a planted row: only the clump stands in.
+	# Both meadow and bankside lavender stand alone. A node keeps the same
+	# flower on every visit, including when the map supplies no layout.
+	var flowers: Array = variants.Lavender
+	var visited := {}
 	for identity: int in range(4110, 4116):
 		var lavender := _object(adapter, catalog, "Lavender", identity)
-		_expect(lavender.model_id == "lavender_clump_a",
-			"an undescribed Lavender node always stands the clump (%d): %s" % [identity, lavender.model_id])
+		_expect(lavender.model_id == flowers[MapObject3D.variant_index(identity, flowers.size())],
+			"field lavender %d uses its seeded plant: %s" % [identity, lavender.model_id])
+		visited[lavender.model_id] = true
 		lavender.free()
+	_expect(visited.size() == 2, "the field includes both lavender varieties")
 
 	# Cotton's own model is retired and its only variant is a crop row: no row at
 	# a random yaw.
@@ -190,12 +195,9 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 		and (cotton.get_node("ResourceLabel") as Label3D).text == "Cotton",
 		"it keeps the bare ring and its resource name")
 	cotton.free()
-	# The stand-alone nodes (2026-11-15): seven labels whose variants all need a
-	# stated footprint answer with one whole round model of their own, so the
-	# coverage pass's undescribed nodes stand it at their seeded yaw and scale,
-	# with no idle ring, instead of a bare ring.
-	var standalones := {"Bramble": "bramble_bush_a", "Hearthroot": "hearthroot_clump_a", "Kelp": "kelp_heap_a",
-		"Shell": "shell_heap_a", "Salt": "salt_mound_a", "Quartz": "quartz_boulder_a", "Clay": "clay_mound_a"}
+	# The older stand-alone plants retain the retired model's provenance.
+	var standalones := {"Bramble": "bramble_bush_a", "Hearthroot": "hearthroot_clump_a",
+		"Kelp": "kelp_heap_a", "Shell": "shell_heap_a"}
 	for standalone_label: String in standalones:
 		var own: Dictionary = models.get(str(harvest.resources.get(standalone_label, "")), {})
 		_expect(str(harvest.resources.get(standalone_label, "")) == standalones[standalone_label]
@@ -205,6 +207,13 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 			"%s answers with its stand-alone model, which is no patch variant" % standalone_label)
 		_expect(not (variants.get(standalone_label, []) as Array).has(standalones[standalone_label]),
 			"and its patch variants are unchanged: " + standalone_label)
+	for mineral: String in ["Salt", "Quartz", "Clay", "Bog Iron"]:
+		var sample := _object(adapter, catalog, mineral, 4102)
+		var entry: Dictionary = models[harvest.resources[mineral]]
+		_expect(sample.model_id == harvest.resources[mineral] and entry.get("mineralSample", false)
+			and sample.has_node("Model") and sample.get_node("ResourceLabel").text == mineral,
+			mineral + " stands alone with the corresponding ore and label")
+		sample.free()
 	var bramble := _object(adapter, catalog, "Bramble", 4102)
 	var bramble_model := bramble.get_node_or_null("Model") as Node3D
 	rng.seed = 4102
@@ -287,10 +296,8 @@ func _check_underground_presentation(catalog: Dictionary) -> void:
 		% [laid, needed, stated, table.size()])
 
 # --- wall nodes (pass 2) ----------------------------------------------------------
-# A vein node (the underground's `veins`) is presented {placement: "wall", variant, yaw, inset}: it stands its
-# label's wall seam (harvestables.wallVariants), set `inset` metres back from its tile's centre against its facing,
-# and its pick and name go with it. A wall node of a label without wall seams keeps the label's own model there; a
-# node without the placement never stands a wall seam.
+# One portable mineral serves both a wall and a free-standing deposit. The
+# placement determines its position. Older map-specific overrides still work.
 
 func _check_wall_placement(adapter: CoordinateAdapter, catalog: Dictionary) -> void:
 	var harvest: Dictionary = catalog.harvestables
@@ -298,9 +305,16 @@ func _check_wall_placement(adapter: CoordinateAdapter, catalog: Dictionary) -> v
 	for label: Variant in walls:
 		for model_id: Variant in walls[label]:
 			var entry: Dictionary = (harvest.models as Dictionary).get(str(model_id), {})
-			_expect(str(entry.get("label", "")) == str(label) and str(entry.get("placement", "")) == "wall"
-				and not bool(entry.get("standsAlone", true)) and entry.has("resourcePalette"),
-				"%s's wall seam %s is registered, wall-only and in its palette" % [label, model_id])
+			_expect(str(entry.get("label", "")) == str(label) and model_id == harvest.resources[label]
+				and entry.get("standsAlone", false) and entry.get("mineralSample", false)
+				and not entry.has("placement") and not entry.has("resourcePalette"),
+				"%s uses its own painted ore in either placement" % label)
+			var deposit := _object(adapter, catalog, label, 66,
+				{"placement": "wall", "variant": 2, "yaw": 90.0, "inset": 0.75})
+			_expect(deposit.model_id == model_id and deposit.has_node("Model")
+				and is_equal_approx(deposit.get_node("PickShape").position.x, -0.75),
+				"%s accepts older wall ordinals and moves its pick with the ore" % label)
+			deposit.free()
 	# the mechanism, on a registry of its own: Coal with one wall seam
 	var test_catalog: Dictionary = catalog.duplicate(true)
 	var models: Dictionary = test_catalog.harvestables.models

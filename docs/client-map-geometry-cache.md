@@ -372,6 +372,15 @@ The painted desktop views add two levels of detail outside the resident cells.
   group when the player moves. The stream caps the whole view at 540,000 triangles and
   148 batches for this layer. It aims for 950 microseconds of uploads per frame.
 
+The resident island art pass runs after the pristine snapshot and before the distance
+and material passes. It preserves batch membership, collision, placement transforms
+and source hashes. A restored fade or pick source uses its live batch mesh. On High,
+`bake_island_scenery.py` reads the same prototype, region and building selections
+from `isle-scenery.json`. The fitted trees and houses carry 128 px albedo mip chains
+in the distant archive to stay within the cold worker limit. Rebuild the archive
+after changing a fitted skyline mesh or its selection. These display choices do
+not change the resident geometry cache key.
+
 Both fields ship as shared data outside the resident geometry snapshots. The skyline,
 distant trees and silhouettes provide no picking, ground height or route information.
 The full chunk takes over when it becomes resident. Banner cloth, shop brackets and their

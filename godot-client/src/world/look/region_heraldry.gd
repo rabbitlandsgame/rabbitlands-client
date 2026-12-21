@@ -252,9 +252,9 @@ static func shop(region: String, oid: int, door: Vector3) -> Dictionary:
 	if region == "landfall" and LANDFALL_SHOPS.has(oid):
 		var facade: Array = LANDFALL_SHOPS[oid]
 		var side := float(facade[2])
-		# Rear doors are recessed. Keep the bracket in stone and the cloth outside.
-		var depth := .12 if REAR_OPENINGS.has(oid) else -.254
-		var socket := Vector3(1.39 * side, 4.19, depth).rotated(Vector3.UP, deg_to_rad(facade[1]))
+		# The four street facades share the same front step. Anchor the
+		# spar in the masonry below the balcony. Its canvas clears the sill.
+		var socket := Vector3(1.39 * side, 3.81, -.54).rotated(Vector3.UP, deg_to_rad(facade[1]))
 		return {"trade": facade[0], "at": door + socket, "facade_yaw": facade[1],
 			"yaw": float(facade[1]) - 10. * side,
 			"host": StringName("Authored_sw_isle_kit_sw_townhouse_" + str(facade[3]))}

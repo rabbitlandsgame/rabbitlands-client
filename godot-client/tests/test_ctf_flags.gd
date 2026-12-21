@@ -14,7 +14,17 @@ func run() -> void:
 		placed.configure({"object_id": 61000, "model": "ctf_%s_flag" % team}, Vector3(4, 0, 8))
 		var mesh := placed.get_node("Shape") as MeshInstance3D
 		var material := mesh.mesh.surface_get_material(0) as StandardMaterial3D
-		colors.append(material.albedo_color)
+		# The cloth carries the team colour. The material multiplier also
+		# tints the pole and fittings and is neutral on both painted flags.
+		var image := material.albedo_texture.get_image() if material.albedo_texture != null else null
+		expect(image != null and not image.is_empty(), "Flag has painted cloth")
+		var color := Color.WHITE
+		if image != null and not image.is_empty():
+			if image.is_compressed():
+				expect(image.decompress() == OK, "Flag texture decodes")
+			image.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+			color = image.get_pixel(0, 0) * material.albedo_color
+		colors.append(color)
 		expect(PlacedObject3D.shape_name_for(placed.model) == "banner", "CTF reuses the existing banner")
 		expect(placed.global_position == Vector3(4, 0, 8), "Flag uses the server's tile position")
 		expect(is_zero_approx(mesh.position.y + mesh.mesh.get_aabb().position.y), "Centred banner geometry rests above its ground anchor")
@@ -25,7 +35,8 @@ func run() -> void:
 			expect(labels[0].layers == 1 << 19 and labels[0].fixed_size, "Flag label uses the existing world-text overlay layer and fixed size")
 			expect(is_equal_approx(labels[0].pixel_size * 4.0, ReplicatedActor3D.OVERHEAD_PIXEL), "Fixed-size objective text uses the existing readable actor-label calibration")
 		placed.free()
-	expect(colors[0].r > colors[0].b and colors[1].b > colors[1].r, "Red and blue flags have distinct team colors")
+	expect(colors[0].r > colors[0].b + 0.05 and colors[1].b > colors[1].r + 0.05,
+		"Red and blue flags have distinct team colors")
 	var late := PlacedObject3D.new()
 	late.configure({"object_id": 61002, "model": "ctf_red_flag"}, Vector3(40, 2, 40))
 	root.add_child(late)

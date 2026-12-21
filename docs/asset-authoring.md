@@ -177,6 +177,55 @@ records the original buffer and diffuse texture digests. Both hand entries
 (`0:194` and `1:240`) share `godot-client/assets/actors/native/equipment/pickaxe.glb`.
 The Hatchet uses the existing Woodsman's Hatchet mesh (`0:124` and `1:170`).
 
+## Island models and placement
+
+The [island art catalog](../eloria-assets/source/world_objects/isle-art.json) records the
+original and fitted mesh hashes for 158 models. The game reads the fitted GLBs directly
+from `godot-client/assets/world/isles/` through
+[`isle-art.json`](../godot-client/data/world/isle-art.json). Keep the directory's
+`.gdignore` and the embedded textures. Original inputs stay in the local authoring archive.
+
+* **Harvest and rewards.** [register_isle_art.py](../tools/register_isle_art.py)
+  binds H01–H40 and D01–D06 to existing labels. A mineral has one portable model for
+  both ground and wall placements. The map supplies yaw and inset. Authored salt pans,
+  clay banks and nodes bound to placed scenery retain their layout. Earlier registration
+  passes keep the previous imports without changing the current choices.
+* **Interiors.** [interior-art.json](../eloria-assets/source/world_objects/interior-art.json)
+  names each occupied slot by section, previous piece and horizontal position. The
+  placement builder checks for unmatched and duplicate slots. Update
+  `descent-themes.json` separately for generated floors. Wall reliefs record their
+  unscaled width and depth in metres. The builder fits their faces inside the rock margin.
+* **Settlements and vegetation.** [isle-scenery.json](../godot-client/data/world/isle-scenery.json)
+  maps prototype hashes to regional choices. An empty choice retains the kit mesh.
+  Landfall facades use building names so the entrance, sign, batch and distant view agree.
+  See [the map cache guide](client-map-geometry-cache.md) before changing the shared scenery bake.
+* **Trade props.** `npc_trade_props.gd` selects accessories by NPC name and actor type.
+  Rigid props use bone attachments. Hild's apron uses the Stoneborn female skin.
+  The client gives equipped gear priority. E03 and E07 furnish shop interiors.
+  Loot bags, flags, events and road gates use the existing client event and map controllers.
+
+Run the following from the client repository with Godot 4.7.2 available as `godot`.
+Use `--apply` in place of `--check` for the object registry, interior lighting and distant
+scenery when their inputs change. Regenerate the two interior configurations with
+`--configs-only` before baking their lighting.
+
+```powershell
+python tools/register_isle_art.py --check
+python tools/register_harvest_standalones.py --check
+python tools/prepare_isle_harvestables.py --check
+python tools/prepare_underground_scenery.py --configs-only --check
+python godot-client/tools/bake_interior_light.py --check
+python eloria-assets/maps/continent-v2/_continent_v2/bake_island_scenery.py --godot godot --check
+python -m pytest godot-client/tests/test_isle_art.py
+godot --headless --path godot-client --script res://tests/test_isle_art.gd
+godot --headless --path godot-client --script res://tests/integration/isle_pickups.gd
+godot --path godot-client --script res://tests/integration/isle_scenery.gd
+godot --path godot-client --script res://tests/integration/npc_trade_props.gd
+```
+
+Use a rendering device for the last two checks to exercise live MultiMesh restores
+and inspect the dressed characters. The headless path also checks placement and fit.
+
 ## Private gameplay audio
 
 The normal desktop build uses only the public audio catalog. For approved local review, pass `--private-audio <absolute-manifest-path>` to `godot-client/tools/package_client.py` with `--distribution standalone`, a dedicated private `--out` outside Git and a `--ref` containing the gameplay audio loader. Keep the manifest and inputs in a different private folder outside Git. Do not use the public distribution folder for review outputs. The option applies to local Windows and Linux split builds. No credentials or ElevenLabs SDK are needed at packaging time.

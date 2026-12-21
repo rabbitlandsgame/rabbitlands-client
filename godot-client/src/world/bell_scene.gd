@@ -4,6 +4,8 @@ extends Node3D
 const Timber := preload("res://src/world/look/practice_timber.gdshader")
 const Practice := preload("res://src/world/look/look_practice.gd")
 const ROOT := "res://../eloria-assets/maps/bellwatch/"
+const IsleArt := preload("res://src/world/isle_art.gd")
+
 var gates: Dictionary = {}
 var lamps: Dictionary = {}
 var cart: Node3D
@@ -40,21 +42,9 @@ func configure(imported: Node3D, _manifest: WorldManifest) -> void:
 	cart = Node3D.new()
 	cart.position = Vector3(59, .4, -72)
 	add_child(cart)
-	_box(cart, Vector3(0, 1.1, 0), Vector3(4, .3, 2), Color("765733"))
-	_box(cart, Vector3(0, 1.9, -.95), Vector3(4, 1.5, .15), Color("947650"))
-	_box(cart, Vector3(0, 1.9, .95), Vector3(4, 1.5, .15), Color("947650"))
-	for x in [-1.3, 1.3]:
-		for z in [-1.15, 1.15]:
-			var wheel := MeshInstance3D.new()
-			var cylinder := CylinderMesh.new()
-			cylinder.top_radius = .65
-			cylinder.bottom_radius = .65
-			cylinder.height = .15
-			wheel.mesh = cylinder
-			wheel.rotation.x = PI / 2
-			wheel.position = Vector3(x, .65, z)
-			wheel.material_override = _oak(Color("845b36"), true)
-			cart.add_child(wheel)
+	var wagon := IsleArt.prop("T06")
+	wagon.rotation.y = PI * .5
+	cart.add_child(wagon)
 
 func _oak(tint: Color, wheel := false, slat := false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
@@ -70,7 +60,7 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, color: Color, slat := fals
 	box.size = size
 	mesh.mesh = box
 	mesh.position = at
-	if parent == cart or slat:
+	if slat:
 		mesh.material_override = _oak(color, false, slat)
 	else:
 		var rail := StandardMaterial3D.new()

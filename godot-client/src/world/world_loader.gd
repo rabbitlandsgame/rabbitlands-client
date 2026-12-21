@@ -51,6 +51,7 @@ const WorldDistanceClasses := preload("res://src/world/world_distance_classes.gd
 # The runtime distance pass (WD-C3): ranges, shadow rules and LOD bias by size
 # class, applied after the cache snapshot and before the look pass on every
 # load path (`_apply_world_distance`), so caches stay tier-neutral.
+const IsleScenery := preload("res://src/world/isle_scenery.gd")
 const WorldDistance := preload("res://src/world/world_distance.gd")
 # Stamped on every source node a batch swallowed, naming the MultiMeshInstance3D
 # that now draws it and its slot in that multimesh. A batched prop is otherwise
@@ -183,6 +184,7 @@ static var _retired_scene_cache: Dictionary = {}
 var detached_build := false
 var detached_cache_enabled := true
 var _prepared_visuals: Dictionary = {}
+var _isle_preload: Array[Mesh] = []
 var _prepared_native: Dictionary = {}
 var _geometry_native: Dictionary = {}
 var _skip_geometry_lookup := false
@@ -210,6 +212,12 @@ static func prepare_detached(path: String, cache_enabled: bool, visual_paths := 
 			and OS.get_environment("ELORIA_GEOMETRY_BACKGROUND_CHUNKS") == "1" and GeometryCache.scoped_map(path))
 	builder.detached_cache_enabled = cache_enabled
 	builder.load_world(path, arrival)
+	if not dummy_worker and (not builder._prepared_native.is_empty() or not builder._geometry_native.is_empty()):
+		var start := Time.get_ticks_usec()
+		builder._isle_preload = IsleScenery.preload_chunk(builder.manifest)
+		var usec := Time.get_ticks_usec() - start
+		builder.load_phases[&"islePreloadUsec"] = usec
+		builder.load_phases[&"total"] += usec
 	if builder.world_root != null or not builder._prepared_native.is_empty() or not builder._geometry_native.is_empty():
 		if dummy_worker and builder.world_root is ContinentChunkStream:
 			builder._headless_visual_paths = visual_paths
@@ -243,9 +251,9 @@ func release_world(detach := true, publish_prepared := true, admission_token: Di
 	# Split preparation can already own pooled/imported textures before its
 	# unbound PackedScene references them. A fresh Resource-only carrier also
 	# covers stale jobs, without constructing Nodes or publishing textures.
-	if not _geometry_native.is_empty() or not _prepared_visuals.is_empty():
+	if not _geometry_native.is_empty() or not _prepared_visuals.is_empty() or not _isle_preload.is_empty():
 		var carriers := Resource.new()
-		carriers.set_meta(&"rl_geometry_carriers", [_geometry_native, _prepared_visuals])
+		carriers.set_meta(&"rl_geometry_carriers", [_geometry_native, _prepared_visuals, _isle_preload])
 		ResourceAdmission.retain_prepared(admission_token, carriers)
 	if publish_prepared and not _geometry_native.is_empty():
 		_materialize_geometry_world()
@@ -261,6 +269,7 @@ func release_world(detach := true, publish_prepared := true, admission_token: Di
 		_materialize_prepared_world()
 	else:
 		_prepared_native.clear() # Stale completion: release Resources without Nodes.
+	_isle_preload = []
 	var pending_road_ground: Dictionary = {}
 	if publish_prepared and is_instance_valid(world_root):
 		if OS.get_thread_caller_id() == OS.get_main_thread_id():
@@ -800,6 +809,7 @@ var _cache_material_overrides: Dictionary = {}
 ## What the distance pass changed after the snapshot ([[node, {property:
 ## value before}]], WorldDistance.apply_root), put back for the pack.
 var _cache_distance: Array = []
+var _cache_isle_meshes: Array = []
 
 ## Reads the region back from the cache, if there is an entry for exactly this
 ## package and this format version. Returns true when the world is in the tree
@@ -853,6 +863,9 @@ func _apply_underground_scenery() -> void:
 ## `_restore_pristine` packs the loader's own values.
 func _apply_world_distance() -> void:
 	var record := not _cache_nodes.is_empty()
+	var began := Time.get_ticks_usec()
+	load_phases[&"isleVisuals"] = IsleScenery.apply(world_root, manifest, _cache_isle_meshes, record)
+	load_phases[&"isleVisualUsec"] = Time.get_ticks_usec() - began
 	var result := WorldDistance.apply_loaded(world_root, manifest, record)
 	if result.is_empty():
 		return
@@ -1237,6 +1250,7 @@ func _snapshot_for_cache() -> void:
 func _release_snapshot() -> void:
 	_cache_nodes.clear()
 	_cache_distance.clear()
+	_cache_isle_meshes.clear()
 	_cache_material_overrides.clear()
 	_cache_visible.resize(0)
 	_cache_overrides.clear()
@@ -1363,9 +1377,11 @@ func _restore_pristine() -> Array:
 				continue
 			undo.append([mesh_instance, surface, current])
 			mesh_instance.set_surface_override_material(surface, pristine)
+	IsleScenery.swap(_cache_isle_meshes)
 	return undo
 
 func _undo_pristine(undo: Array) -> void:
+	IsleScenery.swap(_cache_isle_meshes)
 	for entry_value: Variant in undo:
 		var entry: Array = entry_value as Array
 		var node: Node = entry[0] as Node
@@ -1727,6 +1743,7 @@ static func _is_authored_base_terrain(node_name: StringName,
 	return false
 
 func unload_world() -> void:
+	_isle_preload = []
 	_headless_cell_path = ""
 	_headless_visual_paths = PackedStringArray()
 	_road_ground_prepared.clear()

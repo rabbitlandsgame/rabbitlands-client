@@ -26,6 +26,7 @@ func _configuration_profile_step(key: String, started: int) -> int:
 	_configuration_phases_us[field] = int(_configuration_phases_us.get(field, 0)) + now - started
 	return now
 
+const NpcTradeProps := preload("res://src/actors/npc_trade_props.gd")
 const REBOUND_SKIN_POOL := preload("res://src/actors/rebound_skin_pool.gd")
 const WARDROBE_DYE_CACHE := preload("res://src/actors/wardrobe_dye_cache.gd")
 const ACTOR_RENDER_QUALITY := preload("res://src/actors/actor_render_quality.gd")
@@ -389,6 +390,7 @@ var _hand_prop_weapon_has_ranged_animation := false
 var _equipment_applied: bool = false
 var _equipment_hides: Dictionary = {}
 var _hidden_body_surfaces: Dictionary = {}
+var _npc_accessories: Dictionary = {}
 var _crest_visible := false
 ## The RL head (src/actors/rl_head/), drawn in place of a Human's own head,
 ## upper neck and hair at High quality; null for every other actor and tier,
@@ -906,6 +908,8 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 			_configuration_phases_us["rl_head"] = Time.get_ticks_usec() - phase_started
 	phase_started = Time.get_ticks_usec()
 	_configuration_profile_scope = "equipment" if profile_build else ""
+	if _native_skeleton != null and int(dto.get("kind", -1)) == 2:
+		_attach_npc_accessories(dto, errors)
 	_equipment_glow_descriptors = dto.get("equipment_glows", {}) as Dictionary
 	apply_equipment_visuals(dto.get("equipment_visuals", {}) as Dictionary,
 		dto.get("equipment_fallback_parts", []) as Array)
@@ -4211,6 +4215,37 @@ func _paced_travel_action(action: StringName) -> StringName:
 			return &"run"
 	return action
 
+func _attach_npc_accessories(dto: Dictionary, errors: Array[String]) -> void:
+	for id: String in NpcTradeProps.items(dto):
+		var node: Node3D
+		if id == NpcTradeProps.APRON:
+			# Use the shared garment bind cache. Keep the actor's skeleton
+			# and animation player, and discard the source scene's armature.
+			for piece: Dictionary in _equipment_pieces(NpcTradeProps.Art.path(id)):
+				var skin := _rebound_skin(piece.bones, piece.binds, Transform3D.IDENTITY)
+				if skin == null:
+					continue
+				var apron := MeshInstance3D.new()
+				apron.name = "NpcAccessory_" + id
+				apron.mesh = piece.mesh
+				apron.skin = skin
+				apron.transform = piece.transform
+				_restore_piece_render_state(apron, piece)
+				_native_skeleton.add_child(apron)
+				apron.skeleton = NodePath("..")
+				node = apron
+				break
+		else:
+			node = NpcTradeProps.attach(id, _native_skeleton)
+		if node == null:
+			errors.append("Could not fit %s on %s" % [id, dto.name])
+			continue
+		_npc_accessories[id] = node
+		if id in NpcTradeProps.HELMETS:
+			for surface: String in ["hair", RACE_FEATURE_HEAD, "wardrobe_head_cap", "wardrobe_head_band"]:
+				_hidden_body_surfaces[surface] = int(_hidden_body_surfaces.get(surface, 0)) + 1
+			_refresh_body_surface_visibility()
+
 func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) -> void:
 	# Every actor packet restates the whole wardrobe, and almost none of them
 	# change it: a crowd walking past asked for the clothes it was already
@@ -4299,6 +4334,8 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 		var bow_path := _ranged_bow_path(weapon)
 		combat_presentation.set_equipped_bow(bow_path)
 	profile_started = _configuration_profile_step("mapping_quiver", profile_started)
+	if not _npc_accessories.is_empty():
+		NpcTradeProps.refresh(_npc_accessories, _equipment_visuals)
 	# Equipment adds and removes mesh instances, so the silhouette's clone set
 	# has to be built again against what the actor is now made of.
 	_apply_render_quality_to_visuals()

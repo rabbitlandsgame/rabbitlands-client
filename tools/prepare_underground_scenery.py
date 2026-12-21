@@ -41,10 +41,12 @@ alone, so a town edit need not touch the caves' files. --map with
 Wall veins (pass 2, 2026-10-21): every node a section's `veins` names is
 presented set into its rock face, {placement: 'wall', yaw, inset, variant}
 from build_underground.vein_faces (a hand HARVEST_PRESENTATION entry for a vein
-node is refused), and WALL_SEAMS gives each ore label its wall seam art:
-objects.json `harvestables.wallVariants[label]`, models `rl_<label>_wall_<k>`
-in the label's mineral palette, never standing alone (MapObject3D stands them
-only on a wall node). A vein's nodes alternate through their label's seams.
+node is refused). The catalog reuses its free-standing mineral meshes on
+the walls. The plan's placement, yaw and inset stay authoritative.
+
+The metre-scale pieces from data/world/isle-art.json are already packaged.
+interior-art.json replaces only a named visual at an existing section position.
+The plan remains authoritative for collision, cutaway and passage placement.
 """
 from __future__ import annotations
 
@@ -572,6 +574,17 @@ def harvest_presentation(plan):
         raise ValueError(f'vein nodes are presented set into the wall; drop their HARVEST_PRESENTATION rows: {both}')
     listed = {oid: {'resource': nodes[oid], **hint} for oid, hint in HARVEST_PRESENTATION.items()}
     listed.update(walls)
+    # Resolve the plan's historical shape numbers against the shipped models.
+    # A free-standing ore replaces several old faces. Keep the authored bank
+    # and pan indices where the floor has several choices (clay and salt).
+    registry = ROOT / 'godot-client/data/world/objects.json'
+    harvest = json.loads(registry.read_text(encoding='utf-8'))['harvestables']
+    for hint in listed.values():
+        label = hint['resource']
+        group = 'wallVariants' if hint.get('placement') == 'wall' else 'variants'
+        choices = harvest.get(group, {}).get(label, [])
+        if len(choices) == 1 and harvest['models'][choices[0]].get('mineralSample'):
+            hint['variant'] = 0
     return {str(oid): listed[oid] for oid in sorted(listed)}
 
 
@@ -723,8 +736,27 @@ def package(name, spec, output):
             'geometrySelection': FACE_SELECTIONS[name][0] if name in FACE_SELECTIONS else 'Complete source model'}
 
 
+ISLE_ART = json.loads((ROOT / 'godot-client/data/world/isle-art.json').read_text(encoding='utf-8'))
+INTERIOR_ART = json.loads((ROOT / 'eloria-assets/source/world_objects/interior-art.json').read_text(encoding='utf-8'))
+
+
+def _fit_display(placement, choices):
+    """Match a specific kit placement, independent of the builder's iteration order."""
+    x, _, z = placement['position']
+    fit = choices.pop((placement['asset'], round(x, 3), round(z, 3)), None)
+    if fit is None:
+        return
+    placement['asset'] = fit['model']
+    placement.pop('palette', None)  # the new material is already painted
+    for key in ('scale', 'yaw'):
+        if key in fit:
+            placement[key] = fit[key]
+
+
 def asset_path(name):
     """The res:// path every packaged piece is written to (package())."""
+    if name in ISLE_ART:
+        return ISLE_ART[name]
     return f'res://assets/world/underground/{name}.glb'
 
 
@@ -744,6 +776,10 @@ def scenery_config(map_id):
     cells = plan['map']['cells']
     placements = []
     for section in plan['sections']:
+        display = INTERIOR_ART.get(section['id'], [])
+        choices = {(row['asset'], *row['at']): row for row in display}
+        if len(choices) != len(display):
+            raise ValueError(f"duplicate display slot in {section['id']}")
         for item in builder.dressing(section):
             placement = {'asset': item['asset'], 'position': [item['x'], item['height'], cells-item['y']],
                          'yaw': item['yaw']}
@@ -752,9 +788,12 @@ def scenery_config(map_id):
             for key in PLACEMENT_KEYS:
                 if key in item:
                     placement[key] = item[key]
+            _fit_display(placement, choices)
             placements.append(placement)
+        if choices:
+            raise ValueError(f"unmatched display slots in {section['id']}: {list(choices)}")
     placed = {p['asset'] for p in placements}
-    unknown = sorted(placed - set(SELECTION) - set(TOWN_SELECTION))
+    unknown = sorted(placed - set(SELECTION) - set(TOWN_SELECTION) - set(ISLE_ART))
     if unknown:
         raise ValueError(f"{spec['plan']} or its builder's theme table places unpackaged assets: {unknown}")
     if spec['assets'] == 'all':
@@ -765,6 +804,7 @@ def scenery_config(map_id):
         names = list(SELECTION)
     else:
         names = [name for name in (*SELECTION, *TOWN_SELECTION) if name in placed]
+    names.extend(sorted(placed.intersection(ISLE_ART)))
     return {'schemaVersion': 1, 'map': plan['map']['id'], 'sourcePlanSha256': sha(plan_path.read_bytes()),
             'assets': {name: asset_path(name) for name in names},
             'harvestPresentation': harvest_presentation(plan) if spec['harvest'] else {},
@@ -883,6 +923,8 @@ def main(argv=None):
     catalog_path = ROOT/'godot-client/data/world/objects.json'
     catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
     harvest = catalog['harvestables']
+    samples = {label: model for label, model in harvest['resources'].items()
+               if harvest['models'][model].get('mineralSample')}
     minerals = {
         'Coal':('1','25282b','171a1d'), 'Iron Ore':('2','777979','8d5d3c'),
         'Copper':('3','777471','b87333'), 'Sulfur':('1','777468','d8b94c'),
@@ -890,6 +932,8 @@ def main(argv=None):
         'Crystal':('cluster','77748a','9b74d5'),
     }
     for label,(shape,stone,vein) in minerals.items():
+        if label in samples:
+            continue
         identity = 'rl_'+label.lower().replace(' ','_')+'_v1'
         asset = 'crystal_cluster' if shape == 'cluster' else 'resource_rock_'+shape
         # Reused scenery, not a row of imported_world_objects: several labels
@@ -916,6 +960,8 @@ def main(argv=None):
         'Venom Bulb': ('resource_venom_bulb', None), 'Lichen': ('resource_lichen', None),
     }
     for label, (asset, palette) in laid_out.items():
+        if label in samples:
+            continue
         identity = 'rl_'+label.lower().replace(' ','_')+'_v1'
         own = harvest['models'][harvest['resources'][label]]
         harvest['models'][identity] = {'label':label,'kind':own['kind'],'tier':own['tier'],'reusedScenery':True,
@@ -927,9 +973,13 @@ def main(argv=None):
             'standsAlone':False}
         harvest['variants'][label] = [identity]
     harvest['variants'] = dict(sorted(harvest['variants'].items()))
-    # pass 2: the ores' wall seams, stood only on a wall node (MapObject3D.is_wall_placed)
-    walls = {}
+    # Preserve portable samples including the three ores added by the
+    # later island pass. Older wall-only rows never replace these choices.
+    walls = {label: [key] for label, key in samples.items() if label in harvest.get('wallVariants', {})}
     for label, seams in WALL_SEAMS.items():
+        if label in samples:
+            walls[label] = [samples[label]]
+            continue
         own = harvest['models'][harvest['resources'][label]]
         walls[label] = []
         for index, (asset, palette) in enumerate(seams):
@@ -942,7 +992,7 @@ def main(argv=None):
                 'placement':'wall','standsAlone':False}
             walls[label].append(identity)
     for stale in [m for m, entry in harvest['models'].items() if entry.get('placement') == 'wall'
-                  and m not in {i for ids in walls.values() for i in ids}]:
+                  and entry['label'] not in samples and m not in {i for ids in walls.values() for i in ids}]:
         del harvest['models'][stale]
     if walls:
         harvest['wallVariants'] = dict(sorted(walls.items()))

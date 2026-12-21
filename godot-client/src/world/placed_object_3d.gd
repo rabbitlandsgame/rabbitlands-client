@@ -6,17 +6,26 @@ extends Node3D
 ## nothing could raise a totem in the square while somebody was standing in it.
 ## `GET_3D_OBJ(75)` says what to place and where; this draws it.
 ##
-## The server names a model rather than a file, and the names it uses come from
-## a legacy `3dobjects/...e3d` namespace this client has no art for and must not
-## import. So the model name chooses between a small set of generated shapes by
-## what the name says it is, and a name that matches nothing is drawn as a
-## plain marker rather than not at all: an object that is there should be
-## visible even when its appearance is not.
+## Resolve legacy model names locally. An unknown object still gets a marker.
 
 ## The visual layer the gameplay camera renders.
 const GAMEPLAY_LAYER := 1
 const WORLD_LABEL_STYLE := preload("res://src/ui/world_label_style.gd")
 const GROUND_RETRY_SECONDS := 0.25
+
+const IsleArt := preload("res://src/world/isle_art.gd")
+
+## The event service still sends its legacy asset names in GET_3D_OBJ.
+## Resolve only recognised strings. A packet can never supply a file path.
+const EVENT_MODELS := {
+	"ctf_red_flag": "T02",
+	"ctf_blue_flag": "T03",
+	"3dobjects/events/ward_pylon.e3d": "T04",
+	"3dobjects/events/relic_plinth.e3d": "T05",
+	"3dobjects/events/caravan_wagon.e3d": "T06",
+	"3dobjects/events/fair_stall.e3d": "T18",
+	"3dobjects/events/control_standard.e3d": "T02",
+}
 
 var object_id := -1
 var model := ""
@@ -44,13 +53,11 @@ func configure(placed: Dictionary, position: Vector3) -> void:
 	shape.name = "Shape"
 	shape.mesh = _mesh_for(model)
 	shape.layers = GAMEPLAY_LAYER
-	# Mesh primitives are centred. Keep the node itself as the ground anchor,
-	# and raise the geometry so its lower half is not inside the terrain.
+	# The placement, including a flag pole, keeps its ground anchor.
 	var bounds := shape.mesh.get_aabb()
 	shape.position.y = -bounds.position.y
 	add_child(shape)
 	if model in ["ctf_red_flag", "ctf_blue_flag"]:
-		shape.rotation.y = PI * 0.5
 		var label := Label3D.new()
 		label.text = "Red flag" if model == "ctf_red_flag" else "Blue flag"
 		label.position.y = bounds.size.y + 0.6
@@ -88,7 +95,7 @@ func _try_ground() -> void:
 		global_position.y = (point as Vector3).y
 		set_physics_process(false)
 
-## Which of the generated shapes a named object gets. The match is on what the
+## Which class of prop a named object gets. The match is on what the
 ## name says the thing is, so a new prop whose name says "totem" is a totem
 ## without anybody editing this.
 static func shape_name_for(model: String) -> String:
@@ -102,6 +109,18 @@ static func shape_name_for(model: String) -> String:
 	return "marker"
 
 func _mesh_for(model_name: String) -> Mesh:
+	var key := model_name.to_lower()
+	var id := str(EVENT_MODELS.get(key, ""))
+	if id.is_empty():
+		if key.contains("totem"):
+			id = "T04"
+		elif key.contains("altar"):
+			id = "T05"
+	if not id.is_empty():
+		var visual := IsleArt.mesh(id)
+		if visual != null:
+			return visual
+	# An objective still needs a visible, grounded marker if its file is unavailable.
 	var shape: String = shape_name_for(model_name)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL

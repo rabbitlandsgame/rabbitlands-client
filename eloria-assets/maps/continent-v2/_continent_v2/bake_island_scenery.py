@@ -1,7 +1,7 @@
 """Bake distant tree stands, outcrops and landmarks from published island cells.
 
-Run after the final shared-mesh and texture passes. The unmodified outdoor
-meshes, their authored placements, and Godot's own levels are the sources.
+Run after the final shared-mesh and texture passes. The outdoor meshes,
+resident visual choices, authored poses and Godot's own levels are the sources.
 Each compressed model is independent. A client reads only the models used
 by a visible, nonresident cell. Changes to the source GLB invalidate that
 cell without affecting resident geometry, gameplay or the distant ground.
@@ -57,7 +57,25 @@ def metadata(key, name):
     return extent, name, len(primitives)
 
 
+def visual_id(slot, region, cell, building):
+    """Match IsleScenery.choice for this placement, including blank originals."""
+    if "buildings" in slot:
+        return slot["buildings"].get(region + "__chunk_" + cell, {}).get(building)
+    choices = slot.get(region, slot.get("default"))
+    if not choices:
+        return None
+    # Godot String.hash() uses unsigned 32-bit DJB2 on the prototype name.
+    seed = 5381
+    for char in slot["name"]:
+        seed = (seed * 33 + ord(char)) & 0xffffffff
+    x, y = map(int, cell.split("_"))
+    return choices[(x + 2 * y + seed) % len(choices)]
+
+
 def collect():
+    slots = json.loads((PROJECT / "data/world/isle-scenery.json").read_bytes())
+    catalog = json.loads((PROJECT / "data/world/isle-art.json").read_bytes())
+    visuals, digests = {}, {}
     models = {}
     cells = {}
     retired = PROJECT / "data/assets/retired_procedural_models.json"
@@ -68,6 +86,7 @@ def collect():
             doc, _ = glb.load(path, prototypes=False)
             poses, _ = glb.hierarchy(doc)
             groups = defaultdict(list)
+            parents = {i: n.get("name", "") for n in doc["nodes"] for i in n.get("children", [])}
             for i, node in enumerate(doc.get("nodes", [])):
                 key = node.get("extras", {}).get("eloria", {}).get("prototype")
                 name = node.get("name", "")
@@ -86,31 +105,65 @@ def collect():
                     continue
                 if surfaces != 1 or not np.isfinite(pose).all() or np.linalg.det(pose[:, :3]) <= 0:
                     raise ValueError(f"Unsupported island placement {name} in {path}")
+                # Preserve the original eligibility, cell and pose. Only the drawn
+                # model changes when a resident tree or house has a fitted variant.
+                if key in slots:
+                    slot = slots[key]
+                    art = visual_id(slot, manifest["asset"]["id"], entry["id"], parents.get(i))
+                    if art:
+                        if art not in digests:
+                            source = PROJECT / catalog[art].removeprefix("res://")
+                            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+                            visuals[digest] = source
+                            digests[art] = digest
+                        key = digests[art]
+                        models[key] = extent, slot["name"], surfaces
                 groups[key].append(np.asarray(pose.T, dtype="<f4").tobytes())
             if groups:
                 suffix = manifest["asset"]["id"] + "_" + entry["id"]
                 cells[suffix] = hashlib.sha256(path.read_bytes()).hexdigest(), groups
     names = {k: models[k][1] for k in sorted({key for _, group in cells.values() for key in group})}
-    return names, cells
+    return names, cells, visuals
 
 
-def source(key, name):
-    path = MESHES / (key + ".glb")
-    model, _ = glb.load(path, prototypes=False)
+def source(key, name, visuals, folder):
+    path = visuals[key] if key in visuals else MESHES / (key + ".glb")
+    model, body = glb.load(path, prototypes=False)
     primitive = model["meshes"][0]["primitives"][0]
-    material = model["materials"][primitive["material"]]
-    slot = material["pbrMetallicRoughness"]["baseColorTexture"]["index"]
-    uri = model["images"][model["textures"][slot]["source"]]["uri"]
-    size = 256 if any(label in name for label in FACADES) else 128
-    return dict(id=key, mesh=path.as_posix(), albedo=(path.parent / uri).resolve().as_posix(), size=size)
+    paint = model["materials"][primitive["material"]]["pbrMetallicRoughness"]
+    slot = paint["baseColorTexture"]["index"]
+    image = model["images"][model["textures"][slot]["source"]]
+    # Several distinct houses can share a street. One 128 px mip chain per
+    # variant keeps the densest Landfall street inside the 5 MiB handoff.
+    size = 128
+    if key not in visuals:
+        if any(label in name for label in FACADES):
+            size = 256
+        albedo = (path.parent / image["uri"]).resolve()
+        factor = 1.0
+    else:
+        # The fitted models are self-contained. Hand Godot their original
+        # compressed image for the same mip generation as an external albedo.
+        if image["mimeType"] != "image/jpeg":
+            raise ValueError(f"Unexpected paint format in {path}")
+        view = model["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        albedo = folder / (key + ".jpg")
+        albedo.write_bytes(body[start:start + view["byteLength"]])
+        r, g, b, _ = paint["baseColorFactor"]
+        if not 0 < r == g == b <= 1:
+            raise ValueError(f"Expected a neutral model tint in {path}")
+        factor = r
+    return dict(id=key, mesh=path.as_posix(), albedo=albedo.as_posix(), size=size, factor=factor)
 
 
-def reduce_models(engine, folder, names):
+def reduce_models(engine, folder, names, visuals):
     job = folder / "job.json"
-    items = [source(key, name) for key, name in names.items()]
+    items = [source(key, name, visuals, folder) for key, name in names.items()]
     job.write_text(json.dumps({"output": folder.as_posix(), "items": items}), encoding="utf-8")
     command = [engine, "--headless", "--path", PROJECT, "--script", PACK, "--", job]
     subprocess.run(command, check=True)
+    return {item["id"]: item["factor"] for item in items}
 
 
 def area(points, faces):
@@ -142,7 +195,7 @@ def choose(name, points, levels):
     return levels[0]
 
 
-def model_bytes(path, name):
+def model_bytes(path, name, factor):
     raw = path.read_bytes()
     n = struct.unpack_from("<I", raw)[0]
     xyz = np.frombuffer(raw, "<f4", 3 * n, 4).reshape(-1, 3)
@@ -175,19 +228,27 @@ def model_bytes(path, name):
         width, height = max(1, width >> 1), max(1, height >> 1)
     if start + 8 + size != len(raw):
         raise ValueError(f"Invalid overview mip chain {name}")
+    # The archive stores RGB only. Apply the resident material's linear
+    # albedo multiplier to its sRGB mip chain once at bake time.
+    pixels = raw[start + 8:]
+    if factor != 1.0:
+        x = np.arange(256) / 255.0
+        linear = np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4) * factor
+        rgb = np.where(linear <= 0.0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - 0.055)
+        pixels = pixels.translate(np.rint(rgb * 255).astype("u1").tobytes())
     # RLS1. Godot winding, float32 vertices, unit normals, UVs, int32
-    # indices and the original RGB8 mip tail. No collision or named nodes.
+    # indices and the RGB8 mip tail. No collision or named nodes.
     return (
         struct.pack("<IIII", len(used), indices.size, w, h)
         + xyz[used].tobytes()
         + normals[used].tobytes()
         + uv[used].tobytes()
         + indices.astype("<i4").tobytes()
-        + raw[start + 8 :]
+        + pixels
     )
 
 
-def pack(folder, names, cells):
+def pack(folder, names, cells, factors):
     # Keep producer limits aligned with island_scenery_archive.gd. A
     # successful bake must be readable with a completely cold cache.
     if len(names) > 512 or len(cells) > 4096:
@@ -196,7 +257,7 @@ def pack(folder, names, cells):
     index = {"models": [], "cells": {}}
     identifiers = {k: i for i, k in enumerate(names)}
     for key, name in names.items():
-        raw = model_bytes(folder / (key + ".levels"), name)
+        raw = model_bytes(folder / (key + ".levels"), name, factors[key])
         data = zlib.compress(raw, 9)
         if max(len(raw), len(data)) > 1024 * 1024:
             raise ValueError(f"Oversize scenery model {name}")
@@ -231,11 +292,11 @@ def main():
     modes.add_argument("--apply", action="store_true")
     modes.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    names, cells = collect()
+    names, cells, visuals = collect()
     with tempfile.TemporaryDirectory(prefix="rl-island-scenery-") as directory:
         folder = Path(directory)
-        reduce_models(args.godot, folder, names)
-        result = pack(folder, names, cells)
+        factors = reduce_models(args.godot, folder, names, visuals)
+        result = pack(folder, names, cells, factors)
     if args.apply:
         staging = OUT.with_suffix(".bin.tmp")
         staging.write_bytes(result)
