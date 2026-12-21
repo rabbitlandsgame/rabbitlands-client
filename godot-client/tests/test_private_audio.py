@@ -106,7 +106,10 @@ func _ready():
                 var voice = director._voices[director._next_voice]
                 event.keycode = KEY_1 + effect
                 get_viewport().push_input(event)
-                assert(voice.stream == director._streams[cue.target])
+                if index.review:
+                    assert(voice.stream == director._streams[cue.target])
+                else:
+                    assert(voice.stream == null)
                 effect += 1
                 assert(director.play(cue.target))
                 assert(director._streams[cue.target].resource_path.ends_with(cue.file))
@@ -114,6 +117,9 @@ func _ready():
                 player.stop(false)
                 event.keycode = KEY_F1 + song
                 get_viewport().push_input(event)
+                if not index.review:
+                    assert(player.current_track().is_empty())
+                    assert(player.request("@" + cue.target))
                 song += 1
                 var key = "rlgame_music_" + cue.target
                 await get_tree().create_timer(0.1).timeout
@@ -127,7 +133,13 @@ func _ready():
             private_count += 1
         event.keycode = KEY_0
         get_viewport().push_input(event)
-        assert(player.current_track().is_empty())
+        if index.review:
+            assert(player.current_track().is_empty())
+        else:
+            assert(not player.current_track().is_empty())
+            assert(director.soundscape != null)
+            assert(director._review_rows.is_empty())
+            player.stop(false)
         if director.soundscape:
             assert(director.soundscape.harvest_key("Copper") == "mine_strike")
             for outcome in [[1,0,"armor_block"],[1,5,"combat_hit"],[3,0,"combat_miss"]]:
@@ -141,6 +153,9 @@ func _ready():
             await get_tree().process_frame
             event.keycode = KEY_A
             get_viewport().push_input(event)
+            if not index.review:
+                assert(director._review_panel == null)
+        if director.soundscape and index.review:
             var panel = director._review_panel
             await get_tree().process_frame
             assert(panel.visible, "review window hidden")
@@ -215,16 +230,23 @@ def exercise(tmp, godot, manifest):
     for path in list(folder.glob("*.import")) + list((source / ".godot/imported").glob("*")):
         if path.suffix in (".sample", ".oggvorbisstr", ".import"):
             files[path.relative_to(source).as_posix()] = path.read_bytes()
-    for mode in ("public", "mixed"):
+    distribution = tmp / "distribution.json"
+    distribution.write_text(json.dumps(dict(json.loads(manifest.read_text()), purpose="distribution",
+                                            clearance="public test fixtures")))
+    released = audio.read_manifest(distribution, review=False)
+    for mode, selected in (("public", []), ("mixed", cues), ("distribution", released)):
         app = tmp / "stages" / mode / "app"
         mono = app / "RabbitLands.pck"
         pck.write_pack(mono, {k: pck.Source(data=v) for k, v in files.items()}, fmt=4, version=(4, 7, 2))
         expected = set()
-        if mode == "mixed":
-            expected = audio.inject(godot, CLIENT, mono, logs, cues, package.run_godot)
+        if selected:
+            expected = audio.inject(godot, CLIENT, mono, logs, selected, package.run_godot)
             assert len(expected) == 2 * len(cues) + 1
         package.split_client_pack(godot, CLIENT, app, logs)
-        audio.verify(app, expected, cues)
+        audio.verify(app, expected, selected)
+        if mode == "distribution":
+            with pytest.raises(ValueError, match="review mode"):
+                audio.verify(app, expected, cues)
         core = pck.read_pack(mono)
         assert not any(name.endswith((".ogg", ".wav", ".mp3")) for name in core.entries)
         assert not any(audio.reserved(n) for n in pck.read_pack(app / "packs/audio.pck").entries)
@@ -232,7 +254,7 @@ def exercise(tmp, godot, manifest):
         text = package.run_godot(godot, ["--headless", "--main-pack", str(mono), "--quit-after", "600"],
                                  logs / (mode + "-run.log"), timeout=90, env=env, cwd=profiles)
         assert "ERROR:" not in text and f"AUDIO_OK {len(cues) if expected else 0}" in text, text[-2500:]
-    assert pck.sha256(tmp / "stages/public/app/packs/audio.pck") == pck.sha256(tmp / "stages/mixed/app/packs/audio.pck")
+        assert pck.sha256(tmp / "stages/public/app/packs/audio.pck") == pck.sha256(app / "packs/audio.pck")
 
 
 def test_gameplay_only(tmp_path):

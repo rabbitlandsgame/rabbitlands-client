@@ -83,6 +83,13 @@ def read_manifest(path: Path, *, review: bool) -> list[dict]:
     return cues
 
 
+def _index_row(cue: dict) -> dict:
+    kind, target = cue["kind"], cue["target"]
+    name = f"rlgame_{kind}_{target}{cue['source'].suffix}"
+    return {"kind": kind, "target": target, "file": "gameplay/" + name,
+            "title": cue.get("title", target), "group": EXTRA.get(target, "")}
+
+
 def _prepare(project: Path, scratch: Path, cues: list[dict]) -> list[dict]:
     audio = project / "assets/audio"
     catalog = json.loads((audio / "catalog.json").read_text(encoding="utf-8"))
@@ -96,13 +103,12 @@ def _prepare(project: Path, scratch: Path, cues: list[dict]) -> list[dict]:
         if target not in (programs if kind == "music" else effects):
             raise ValueError(f"Unknown {kind} target {target}")
         source = cue["source"]
-        name = f"rlgame_{kind}_{target}{source.suffix}"
+        row = _index_row(cue)
         payload = source.read_bytes()
         if hashlib.sha256(payload).hexdigest() != cue["sha256"]:
             raise ValueError(f"Private input changed during build: {target}")
-        (scratch / DIRECTORY / name).write_bytes(payload)
-        rows.append({"kind": kind, "target": target, "file": "gameplay/" + name,
-                     "title": cue.get("title", target), "group": EXTRA.get(target, "")})
+        (scratch / "assets/audio" / row["file"]).write_bytes(payload)
+        rows.append(row)
     return rows
 
 
@@ -176,6 +182,11 @@ def verify(app: Path, expected: set[str], cues: list[dict]) -> None:
     core = pck.read_pack(app / "RabbitLands.pck")
     if set(filter(reserved, core.entries)) != expected:
         raise ValueError("Private core contents differ from the selected resources")
+    if cues:
+        index = json.loads(core.read(INDEX))
+        if (index.get("schema") != 1 or any(index.get("review") is not c["review"] for c in cues)
+                or index.get("cues") != [_index_row(c) for c in cues]):
+            raise ValueError("Private audio index or review mode does not match the manifest")
     # The split proof has already established unique ownership of every entry.
     # Check for source copies and renamed products in the staged tree as well.
     fingerprints = {(c["source"].stat().st_size, c["sha256"]) for c in cues}
