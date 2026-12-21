@@ -12,6 +12,8 @@ const CACHE_LIMIT := 4
 const AMBIENT_COOLDOWN := 6.0
 
 var entries: Dictionary = {}
+# Never exposed to the jukebox, saved playlists, shuffle or play_track().
+var _gameplay: Dictionary = {}
 var programs: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _gains: Array[float] = [0.0, 0.0]
@@ -48,6 +50,16 @@ func configure(catalog: Array) -> void:
 	for raw: Variant in catalog:
 		var entry: Dictionary = raw
 		entries[str(entry.name)] = entry
+
+func add_gameplay_music(program: String, path: String, title: String) -> void:
+	var key := "rlgame_music_" + program
+	if not programs.has(program) or entries.has(key) or _gameplay.has(key):
+		return
+	if not ResourceLoader.exists(DIRECTORY + path):
+		return
+	_gameplay[key] = {"file": path, "title": title}
+	programs[program].tracks.push_front(key)
+
 
 func _exit_tree() -> void:
 	stop(false)
@@ -136,7 +148,7 @@ func _choose_track(first := false) -> String:
 	var fresh: Array[String] = []
 	for raw: Variant in choices:
 		var name := str(raw)
-		if entries.has(name) and (name != _track or choices.size() == 1):
+		if (entries.has(name) or _gameplay.has(name)) and (name != _track or choices.size() == 1):
 			fresh.append(name)
 	if fresh.is_empty():
 		return ""
@@ -152,7 +164,7 @@ func _stream(name: String) -> AudioStream:
 		_cache_order.erase(name)
 		_cache_order.append(name)
 		return _cache[name] as AudioStream
-	var entry: Dictionary = entries.get(name, {})
+	var entry: Dictionary = entries.get(name, _gameplay.get(name, {}))
 	var path := str(entry.get("file", ""))
 	if path.is_empty() or path.contains("..") or path.contains(":"):
 		return null
@@ -170,6 +182,10 @@ func _start(name: String, fade: float) -> bool:
 		return false
 	var source := _stream(name)
 	if source == null:
+		if _gameplay.has(name) and programs.has(_program):
+			programs[_program].tracks.erase(name)
+			_gameplay.erase(name)
+			return _start(_choose_track(true), fade)
 		return false
 	var index := 0 if _active < 0 else 1 - _active
 	var player := _players[index]
@@ -191,7 +207,7 @@ func _start(name: String, fade: float) -> bool:
 	_track = name
 	_fade = maxf(0.05, fade)
 	_changed_at = Time.get_ticks_msec() / 1000.0
-	var entry: Dictionary = entries[name]
+	var entry: Dictionary = entries.get(name, _gameplay.get(name, {}))
 	track_changed.emit(str(entry.get("title", name)), str(entry.get("creator", "")))
 	return true
 

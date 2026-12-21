@@ -176,3 +176,20 @@ diffuse texture, with a Y-axis handle centred on the palm. Its asset metadata
 records the original buffer and diffuse texture digests. Both hand entries
 (`0:194` and `1:240`) share `godot-client/assets/actors/native/equipment/pickaxe.glb`.
 The Hatchet uses the existing Woodsman's Hatchet mesh (`0:124` and `1:170`).
+
+## Private gameplay audio
+
+The normal desktop build uses only the public audio catalog. For approved local review, pass `--private-audio <absolute-manifest-path>` to `godot-client/tools/package_client.py` with `--distribution standalone`, a dedicated private `--out` outside Git and a `--ref` containing the gameplay audio loader. Keep the manifest and inputs in a different private folder outside Git. Do not use the public distribution folder for review outputs. The option applies to local Windows and Linux split builds. No credentials or ElevenLabs SDK are needed at packaging time.
+
+Prepare a JSON object with `schema` set to `1`, `purpose` set to `review`, and a nonempty `cues` array. Each row selects one local file by its plain lowercase basename, with no directory or symlink. Include its full lowercase `sha256` and an optional display-only `title`. Keep prompts and licensing evidence private.
+
+| kind | target | file |
+| --- | --- | --- |
+| `effect` | Existing sound name in `assets/audio/catalog.json`, such as `item_pickup` | 44.1 kHz mono 16-bit PCM WAV |
+| `music` | Existing program in `assets/audio/music-program.json`, such as `woodland_day` | 44.1 kHz stereo Ogg Vorbis |
+
+Each effect overrides its event in the staged game. A music cue becomes the first choice in its program, alongside the existing rotation. All maps sharing that program use the selection. A program with only one public track becomes a rotating pair. The private tracks are absent from the personal library, playlists and shuffle. The public tracks remain available. Match levels and check transitions before approving a cue.
+
+The packager imports in a temporary Godot project, adds only the gameplay index, remaps and native products to the final export, and keeps them with game content in `app/RabbitLands.pck`. The split proof and engine load check still run. The packager checks for loose copies before creating archives. The existing public audio pack and attribution files retain their own licensing. Core contents are extractable. Packaging is not a grant of distribution rights.
+
+Review manifests are rejected for release, updater and store builds. A separately reviewed `distribution` manifest must include a nonempty `clearance` string referencing private written evidence covering the exact assets, delivery method and rights. The packager checks presence only. Verify that evidence independently, follow the [sound-generation skill](../.agents/skills/rabbitlands-sound-generation/SKILL.md) and obtain the required release and upload approvals. A private manifest is never auto-discovered. Any external content cache must distinguish approved inputs from a public build of the same revision.

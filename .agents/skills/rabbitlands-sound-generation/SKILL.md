@@ -37,6 +37,10 @@ Run from `$private` using `Push-Location $private` and restore the previous dire
 
 Review the MP3 and `receipt.json` under `takes/` locally. Keep the original and SHA-256 intact. Record edited versions and their parent hash privately. Check transients, clipping, unwanted voices, similarity to existing works, volume beside existing cues and the seam across several loop cycles. For music, test transitions between exploration, interior and battle cues. A requested musical return does not guarantee a seamless loop. Keep rejected takes private.
 
+## Private build review
+
+When the owner requests package testing, follow [private gameplay audio](../../../docs/asset-authoring.md#private-gameplay-audio). Keep reviewed WAV and Ogg copies, their hashes and the review manifest outside Git. The local desktop packager takes an explicit `--private-audio` manifest and imports in isolation. Test the public fallback and mixed core separately, compare public audio pack hashes, and verify that gameplay can play each cue while personal playback cannot select private music. No review output is approved for distribution.
+
 ## Delivery decision
 
 Private review ends here. A separate downloadable sound pack risks exposing a collection even with signed URLs or an opaque extension. Rabbit Lands already splits imported audio into `app/packs/audio.pck` in `godot-client/tools/pck_split.py`. Do not assume that route clears either license. Before shipping, review actual player access and redistribution terms. Seek written ElevenLabs confirmation for an ambiguous pack or explicit written permission for standalone distribution. Prefer cleared audio integrated with other game content through a private build step and keep public builds functional with existing licensed fallbacks.

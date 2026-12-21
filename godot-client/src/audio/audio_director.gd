@@ -18,6 +18,7 @@ const AudioMix := preload("res://src/audio/audio_mix.gd")
 const MusicProgramPlayer := preload("res://src/audio/music_program_player.gd")
 const Jukebox := preload("res://src/audio/jukebox.gd")
 signal music_changed(title: String, creator: String)
+const GAMEPLAY_AUDIO := "res://data/gameplay_audio.json"
 const CATALOG_PATH := "res://assets/audio/catalog.json"
 const AUDIO_DIRECTORY := "res://assets/audio/"
 ## Enough voices for a busy moment without letting one event drown the rest.
@@ -89,6 +90,7 @@ func _ready() -> void:
 	_program_player = MusicProgramPlayer.new()
 	add_child(_program_player)
 	_program_player.configure(_music_entries)
+	_load_gameplay_audio()
 	_program_player.track_changed.connect(func(title: String, creator: String) -> void:
 		music_changed.emit(title, creator))
 	jukebox = Jukebox.new()
@@ -274,6 +276,30 @@ func is_playing() -> bool:
 		if player.playing:
 			return true
 	return false
+
+# Optional core-only cues. Preserve the public catalog for personal playback and fallback.
+func _load_gameplay_audio() -> void:
+	if not FileAccess.file_exists(GAMEPLAY_AUDIO):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(GAMEPLAY_AUDIO))
+	if not data is Dictionary or data.get("schema") != 1 or not data.get("cues") is Array:
+		return
+	for row: Variant in data.cues:
+		if not row is Dictionary:
+			continue
+		var target := str(row.get("target", ""))
+		var kind := str(row.get("kind", ""))
+		var ext := ".wav" if kind == "effect" else ".ogg"
+		var path := "gameplay/rlgame_" + kind + "_" + target + ext
+		if row.get("file") != path or not target.is_valid_identifier():
+			continue
+		if kind == "effect" and _streams.has(target):
+			var stream := load(AUDIO_DIRECTORY + path) as AudioStreamWAV
+			if stream != null:
+				_streams[target] = stream
+		elif kind == "music":
+			_program_player.add_gameplay_music(target, path, str(row.get("title", target)))
+
 
 func _load_catalog() -> void:
 	var file := FileAccess.open(CATALOG_PATH, FileAccess.READ)

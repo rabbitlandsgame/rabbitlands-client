@@ -85,6 +85,7 @@ MANIFEST_SCHEMA = 1
 PACKS_DIRECTORY = "packs"
 PACK_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 IMPORTED = ".godot/imported/"
+GAMEPLAY_IMPORT = IMPORTED + "rlgame_"
 PROJECT_BINARY = "project.binary"
 PROJECT_TEXT = "project.godot"
 UID_CACHE = ".godot/uid_cache.bin"
@@ -293,7 +294,8 @@ def bucket(name: str, buckets: int) -> int:
 
 def classify(name: str) -> tuple[str, str] | None:
     """(pack name, feature) for an entry the rules move, else None (the core)."""
-    if name == MANIFEST:
+    # Private import products travel with gameplay, never in the audio download.
+    if name == MANIFEST or name.startswith(GAMEPLAY_IMPORT):
         return None
     for rule in RULES:
         if rule.match(name):
@@ -574,6 +576,8 @@ def prove(monolith: Path, core_path: Path, packs_dir: Path) -> dict:
             for name, entry in pack.entries.items():
                 if label == "core" and name == MANIFEST:
                     continue
+                if label != "core" and name.startswith(GAMEPLAY_IMPORT):
+                    problems.append(f"{name}: gameplay audio outside the core")
                 if name in owner:
                     problems.append(f"{name}: in {owner[name]} and in {label}")
                     continue

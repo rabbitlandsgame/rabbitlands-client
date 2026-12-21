@@ -194,6 +194,7 @@ import release_software_graphics
 import map_release
 import map_background_package
 import pck_split
+import private_audio
 import strip_rl_head_images
 import build_vram_textures as vram_tool
 from road_ground_dependencies import dependencies as road_dependencies, RoadGroundDependencyError
@@ -3354,6 +3355,10 @@ def compare_split_reports(monolith: pck_split.Pack, record: dict, verify: dict,
                 if a.get(key) != b.get(key):
                     problems.append(f"{path}: {key} {a.get(key)!r} from the monolith, {b.get(key)!r} split")
             if kind == "resources":
+                if path.startswith(private_audio.DIRECTORY):
+                    expected = "AudioStreamWAV" if path.endswith(".wav") else "AudioStreamOggVorbis"
+                    if a.get("error") or a.get("class") != expected or not a.get("products"):
+                        problems.append(f"{path}: unplayable private cue")
                 sizes_a = {p: row.get("bytes") for p, row in a.get("products", {}).items()}
                 sizes_b = {p: row.get("bytes") for p, row in b.get("products", {}).items()}
                 if sizes_a != sizes_b:
@@ -5887,6 +5892,8 @@ def _main(argv=None, storage=None) -> int:
                             help="ship no actor VRAM sidecars")
     parser.add_argument("--vram-cache", type=Path, default=DIST / ".build" / "vram-cache",
                         help="encode cache for the sidecars (default dist/.build/vram-cache)")
+    parser.add_argument("--private-audio", type=Path, metavar="MANIFEST",
+                        help="inject reviewed gameplay audio from outside Git into a local desktop build")
     parser.add_argument("--no-split-pck", action="store_true",
                         help="ship the export's single RabbitLands.pck instead of a core pack and app/packs/*.pck "
                              "(W2-UD-06; the split is the Windows/Linux default)")
@@ -5932,6 +5939,13 @@ def _main(argv=None, storage=None) -> int:
     platform = PLATFORMS[options.platform]
     scan_guards: list[Path] = []
     try:
+        audio_cues = []
+        if options.private_audio:
+            if storage or options.platform not in SPLIT_PCK_PLATFORMS or options.no_split_pck or options.benchmark_profile:
+                raise PackageError("Private audio requires a local Windows/Linux split build")
+            private_audio.outside_git(options.out)
+            audio_cues = private_audio.read_manifest(options.private_audio,
+                review=options.distribution == "standalone" and not options.release_build)
         want_prepared_world = (options.prepared_world if options.prepared_world is not None
                                else options.platform in {"windows", "linux"} or bool(options.prepared_world_catalog))
         if storage and options.platform in {"windows", "linux"} and not want_prepared_world:
@@ -6018,6 +6032,8 @@ def _main(argv=None, storage=None) -> int:
         actor_receipt = None
         split_reason = split_pack_reason(build_dir, options.platform, disabled=options.no_split_pck,
                                          benchmark=options.benchmark_profile)
+        if audio_cues and split_reason:
+            raise PackageError("Private audio needs split pack support: " + split_reason)
         log("PCK: split into a core pack and content packs" if not split_reason
             else f"PCK: single pack ({split_reason})")
         content_packs = None
@@ -6060,6 +6076,7 @@ def _main(argv=None, storage=None) -> int:
         asset_cache = getattr(storage, "asset_cache", None)
         if asset_cache:
             asset_cache.restore_imports(project)
+        private_audio.guard_project(project)
         # Package-time actor transforms run on the build tree before the import,
         # in the wave-2 order (schedule 1.1 #6): the RL image strip first.
         strip_rl_head_stage(build_dir, logs, options.platform)
@@ -6239,6 +6256,9 @@ def _main(argv=None, storage=None) -> int:
             # After every static PCK check and before anything runs the game:
             # the launcher export, the smoke launches and the full-optimization
             # checks all see the shipped layout.
+            if audio_cues:
+                private_entries = private_audio.inject(godot, project, app_dir / "RabbitLands.pck",
+                                                       logs, audio_cues, run_godot)
             content_packs = split_client_pack(godot, project, app_dir, logs, storage)["manifest"]
         if updating:
             client_release.export_launcher(stage, metadata, godot, project, EXPORT_PRESETS,
@@ -6285,6 +6305,8 @@ def _main(argv=None, storage=None) -> int:
         if options.benchmark_profile:
             benchmark_package.write_manifest(stage, sha)
 
+        if audio_cues:
+            private_audio.verify(app_dir, private_entries, audio_cues)
         outputs = [stage]
         if options.platform == "macos":
             macos_package.finish(stage, project, metadata)
