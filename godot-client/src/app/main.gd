@@ -7743,6 +7743,8 @@ func _load_server_map() -> void:
 		_rebase_streamed_world(rebase)
 	var previous_map: String = MapRegistry.normalize_server_map_id(loaded_server_map)
 	loaded_server_map = AppState.current_map
+	if normalized_map == "landfall_town" and previous_map != normalized_map:
+		audio_director.play("harbor_bell")
 	if OS.has_feature("web"): _arrival_unreported = true
 	_actor_surface_samples.clear()
 	if not _continuous_map_handoff:

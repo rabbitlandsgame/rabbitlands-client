@@ -33,6 +33,9 @@ const FOOTSTEP_VARIANTS := 3
 const RAIN_GAIN := 0.4
 const RAIN_FADE_RATE := RAIN_GAIN * 0.7
 
+var _review_effects: Array[String] = []
+var _review_programs: Array[String] = []
+
 var enabled := true:
 	set(value):
 		enabled = value
@@ -91,6 +94,7 @@ func _ready() -> void:
 	add_child(_program_player)
 	_program_player.configure(_music_entries)
 	_load_gameplay_audio()
+	set_process_input(not (_review_effects.is_empty() and _review_programs.is_empty()))
 	_program_player.track_changed.connect(func(title: String, creator: String) -> void:
 		music_changed.emit(title, creator))
 	jukebox = Jukebox.new()
@@ -293,12 +297,40 @@ func _load_gameplay_audio() -> void:
 		var path := "gameplay/rlgame_" + kind + "_" + target + ext
 		if row.get("file") != path or not target.is_valid_identifier():
 			continue
-		if kind == "effect" and _streams.has(target):
+		if kind == "effect" and (_streams.has(target) or target == "harbor_bell"):
 			var stream := load(AUDIO_DIRECTORY + path) as AudioStreamWAV
 			if stream != null:
 				_streams[target] = stream
+				if data.get("review") == true:
+					_review_effects.append(target)
 		elif kind == "music":
 			_program_player.add_gameplay_music(target, path, str(row.get("title", target)))
+			if data.get("review") == true:
+				_review_programs.append(target)
+
+
+# Local review manifests only. Restart the selected program at its first piece
+# without changing the server cue, saved music choices or jukebox library.
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo or not enabled:
+		return
+	if not event.ctrl_pressed or not event.shift_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	var effect := int(event.keycode) - KEY_1
+	var music := int(event.keycode) - KEY_F1
+	if effect >= 0 and effect < mini(9, _review_effects.size()):
+		play(_review_effects[effect])
+	elif not _review_programs.is_empty() and jukebox.effective_selection().mode == "game":
+		var cue := _requested_music
+		if music >= 0 and music < mini(12, _review_programs.size()):
+			cue = "@" + _review_programs[music]
+		elif event.keycode != KEY_0:
+			return
+		_program_player.stop(false)
+		_play_game_music(cue)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _load_catalog() -> void:

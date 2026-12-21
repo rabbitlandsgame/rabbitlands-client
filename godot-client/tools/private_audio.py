@@ -61,6 +61,7 @@ def read_manifest(path: Path, *, review: bool) -> list[dict]:
         if not re.fullmatch("[0-9a-f]{64}", cue.get("sha256", "")) or pck.sha256(source) != cue["sha256"]:
             raise ValueError(f"Wrong private audio hash for {target}")
         cue["source"] = source
+        cue["review"] = data["purpose"] == "review"
     return cues
 
 
@@ -68,7 +69,7 @@ def _prepare(project: Path, scratch: Path, cues: list[dict]) -> list[dict]:
     audio = project / "assets/audio"
     catalog = json.loads((audio / "catalog.json").read_text(encoding="utf-8"))
     programs = json.loads((audio / "music-program.json").read_text(encoding="utf-8"))["programs"]
-    effects = {row["name"] for row in catalog["sounds"]}
+    effects = {row["name"] for row in catalog["sounds"]} | {"harbor_bell"}
     (scratch / DIRECTORY).mkdir(parents=True)
     (scratch / "project.godot").write_text('config_version=5\n[application]\nconfig/name="Audio import"\n')
     rows = []
@@ -87,8 +88,8 @@ def _prepare(project: Path, scratch: Path, cues: list[dict]) -> list[dict]:
     return rows
 
 
-def _resources(scratch: Path, rows: list[dict]) -> dict[str, pck.Source]:
-    result = {INDEX: pck.Source(data=json.dumps({"schema": 1, "cues": rows},
+def _resources(scratch: Path, rows: list[dict], *, review: bool = False) -> dict[str, pck.Source]:
+    result = {INDEX: pck.Source(data=json.dumps({"schema": 1, "cues": rows, "review": review},
                                                sort_keys=True).encode())}
     for row in rows:
         path = "assets/audio/" + row["file"]
@@ -132,7 +133,7 @@ def inject(godot: Path, project: Path, monolith: Path, logs: Path, cues: list[di
                          logs / "private-import.log", timeout=300, env=env, cwd=editor)
         if "ERROR:" in text:
             raise ValueError("Private audio import failed. Check private-import.log")
-        additions = _resources(editor, rows)
+        additions = _resources(editor, rows, review=all(c.get("review") for c in cues))
         entries = {name: pck.Source(monolith, entry.offset, entry.size, entry.md5)
                    for name, entry in source.entries.items()}
         output = scratch / "mixed.pck"
