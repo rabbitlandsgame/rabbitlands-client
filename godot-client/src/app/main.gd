@@ -4302,7 +4302,6 @@ func _on_stats_button_pressed() -> void:
 	stats_panel.visible = not stats_panel.visible
 	if stats_panel.visible:
 		_road_ui(12)
-		inventory_panel.hide()
 		stats_tabs.current_tab = 0
 		_sync_stats()
 	_sync_hud_button_states(true)
@@ -4354,7 +4353,6 @@ func _on_inventory_button_pressed() -> void:
 	if inventory_panel.visible:
 		_on_storage_close_pressed()
 		_road_ui(16)
-		stats_panel.hide()
 		# Ask for the enriched view of what the ordinary inventory packet
 		# already told us. Command 226 never replaces that inventory: it only
 		# names the items the icon ids stand for.
@@ -4370,7 +4368,6 @@ func _on_knowledge_button_pressed() -> void:
 	stats_panel.visible = not was_knowledge_open
 	if stats_panel.visible:
 		stats_tabs.current_tab = 1
-		inventory_panel.hide()
 		full_map.hide()
 		_sync_knowledge()
 	_sync_hud_button_states(true)
