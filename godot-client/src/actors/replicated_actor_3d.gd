@@ -5111,6 +5111,12 @@ func _refresh_wardrobe_cover() -> void:
 	var named_pair := _named_wardrobe and torso_visual == int(_npc_attire.get("5", 0)) \
 		and leg_visual == int(_npc_attire.get("4", 0))
 	var fitted_pair := named_pair and not covered and leg_visual == 0
+	var boot_visual := int(_equipment_visuals.get(BOOTS_PART, 0))
+	# The native trousers end at the old tall boots. Only lengthen them
+	# for a named outfit with a recorded pair of separate shoes.
+	var native_cuffs := (named_pair and leg_visual == 0 and not _uses_portrait_customization()
+		and torso_visual in [232, 234, 236, 239] and boot_visual == int(_npc_attire.get("6", 0))
+		and boot_visual in [217, 224, 225, 227, 228, 229, 230, 231, 232, 233, 235, 236])
 	HUMAN_WARDROBE.cover_skin(native_model,
 		str(_model_config.get("bodyTemplate", "")) == "luminous_female" and not covered)
 	var torso_model := {}
@@ -5159,6 +5165,7 @@ func _refresh_wardrobe_cover() -> void:
 					fitted_legs = true
 				if part == 6:
 					fitted_boots = true
+	native_cuffs = native_cuffs and fitted_boots
 	for piece: Node in _equipment_nodes.get(6, []):
 		if is_instance_valid(piece) and piece.has_meta("boot_backing_with_legs"):
 			# The Ranger trousers already provide the continuous leg-to-boot
@@ -5167,7 +5174,7 @@ func _refresh_wardrobe_cover() -> void:
 			# 230+224 pairing so the same ankle boots still back other outfits.
 			(piece as MeshInstance3D).visible = not ranger_paired_lower \
 				and not piece.has_meta("suppress_generated_backing") and \
-				bool(piece.get_meta("boot_backing_with_legs")) == (fitted_legs or _uses_portrait_customization())
+				bool(piece.get_meta("boot_backing_with_legs")) == (fitted_legs or native_cuffs or _uses_portrait_customization())
 	for piece: Node in _equipment_nodes.get(4, []):
 		if is_instance_valid(piece) and piece.has_meta("leg_backing_with_boots"):
 			# The Human's own leather boots fill the ankle just as equipped
@@ -5224,6 +5231,10 @@ func _refresh_wardrobe_cover() -> void:
 				var waist: Vector3 = regions[workshirt_region]
 				waist.x = maxf(waist.x, .985)
 				regions[workshirt_region] = waist
+			if surface_name == "body" and native_cuffs:
+				# The old boot opening leaves a skin cap at the calf.
+				regions = regions.duplicate()
+				regions.append(Vector3(.34, .405, .20))
 			if trousers and not fitted_legs and not _hidden_body_surfaces.has("wardrobe_boots"):
 				# Our tall boots already enclose the shin. Leave the .316 m
 				# ring tucked into the cuff and cut the excess fabric behind
@@ -5257,6 +5268,8 @@ func _refresh_wardrobe_cover() -> void:
 				HUMAN_WARDROBE.fit_trousers(mesh_node, int(_equipment_visuals.get(6, 0)))
 			elif fitted_pair and surface_name == "wardrobe_pants":
 				NPC_WARDROBE.line_belt(mesh_node)
+			elif native_cuffs and surface_name == "wardrobe_pants":
+				NPC_WARDROBE.lengthen(mesh_node, _model_config.get("gender") == "male", boot_visual == 224)
 		if wardrobe_only and surface_name == "wardrobe_shirt" \
 				and _native_skeleton != null:
 			WARDROBE_SHIRT_FIT.apply(mesh_node, _native_skeleton)
@@ -5299,6 +5312,10 @@ func _refresh_wardrobe_cover() -> void:
 		_human_shape_needs_finish = true
 	elif not _npc_shape.is_empty():
 		CHARACTER_PROPORTIONS.apply(native_model, _native_skeleton, _npc_shape, rig_name())
+		# Named outfits on the other rigs use the same worn trousers and boots.
+		if named_pair and leg_visual > 0 and boot_visual > 0 and boot_visual == int(_npc_attire.get("6", 0)):
+			HUMAN_BOOT_FIT.fit(_equipment_nodes.get(LEGS_PART, []), boot_visual,
+				_model_config.get("gender") == "male", _equipment_nodes.get(BOOTS_PART, []))
 
 const PORTRAIT_JEWELRY := preload("res://src/actors/portrait_jewelry.gd")
 
@@ -5673,7 +5690,9 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 		var surface_key: String = "%s|%s" % [cache_key, str(piece.get("name", ""))]
 		var lined := tailored and part == BODY_PART and visual_id in [232, 234, 236] \
 			and str(piece.get("name", "")) == "GeneratedArmorBacking"
-		if lined:
+		var inset_boot := (part == BOOTS_PART and str(piece.get("name", "")) == "GeneratedBootBackingWithLegs"
+			and (_uses_portrait_customization() or tailored))
+		if lined or inset_boot:
 			surface_key += "|inset"
 		var approved_mesh: Mesh = null
 		var rebound: Skin = null
@@ -5700,7 +5719,7 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 					WORN_GARMENT.fit_lining(rebound)
 				if part == 4 and part_name.begins_with("GeneratedLegBacking") and _uses_portrait_customization():
 					HUMAN_WARDROBE.fit_lining(rebound, visual_id)
-				if part == BOOTS_PART and part_name == "GeneratedBootBackingWithLegs" and _uses_portrait_customization():
+				if inset_boot:
 					HUMAN_BOOT_FIT.fit_lining(rebound, visual_id)
 				# Skeleton3D registers Skin resources by identity. Garment and
 				# backing meshes with identical finalized binds can share that

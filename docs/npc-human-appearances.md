@@ -92,7 +92,7 @@ recurring figures a stable identifier. The fallback varies individual
 features and supplies missing cloth colours from the ancestry's palette.
 Explicit colours and equipment stay in place.
 
-## Check the waist
+## Check the waist and cuffs
 
 Keep the fitted shirt, belt and trousers together. A leg override hides
 that belt. Check the front and back in idle, walk and run, including a
@@ -104,6 +104,11 @@ matches the recorded torso and leg IDs after equipment selection. A
 story override of either piece restores the regular fit. The trouser
 panels use UV landmarks on both body cuts so the joins follow the original
 skin weights. Recheck these landmarks when a trouser atlas changes.
+
+The native trousers on the other ancestries end at the rim of their tall
+boots. With a separate boot and no leg override, check that both trouser
+hems extend inside the cuffs. Look from the front, the side and under a
+raised foot to catch lining that protrudes through the sole.
 
 ## Verify a change
 

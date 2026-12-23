@@ -6,7 +6,7 @@ const FORMAT := preload("res://src/actors/mesh_rest_coordinates.gd")
 const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const SOURCE := &"npc_waist_source"
 const LIMIT := 128
-enum Cut { BELT, SHORT, REGULAR, LONG, PLATE, LION, RIDER }
+enum Cut { BELT, SHORT, REGULAR, LONG, PLATE, LION, RIDER, CUFF }
 ## Start and end height in metres, then width and depth taken in under the top.
 const CUTS := {
 	Cut.SHORT: Vector4(.735, .941, .078, .24),
@@ -272,12 +272,21 @@ static func line_belt(node: MeshInstance3D) -> void:
 	_fit(node, Cut.BELT, false, 0)
 
 
-static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int) -> void:
+## The native trousers stop around 38 cm above the ground. Their own tall
+## boots reach that edge. With a separate shoe, continue the existing hem
+## inside its opening, keeping the trouser's bindings, dye and texture.
+static func lengthen(node: MeshInstance3D, male: bool, ankle_shoe: bool) -> void:
+	var cuff := Vector2(-.069 if male else -.052, .095 if ankle_shoe else .155)
+	_fit(node, Cut.CUFF, false, 0, cuff)
+
+
+static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int,
+		cuff := Vector2.ZERO) -> void:
 	var source := node.mesh as ArrayMesh
 	if source == null or source.get_surface_count() != 1 or source.get_blend_shape_count() \
 			or source.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
 		return
-	var key := [source.get_instance_id(), cut, lining, legs]
+	var key := [source.get_instance_id(), cut, lining, legs, cuff]
 	if not _meshes.has(key):
 		var arrays := source.surface_get_arrays(0)
 		if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_NORMAL] == null \
@@ -289,7 +298,7 @@ static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int) -> voi
 		else:
 			if PLACKETS.has(legs):
 				_join(arrays, lods, PLACKETS[legs])
-			_taper(arrays, cut, lining)
+			_taper(arrays, cut, lining, cuff)
 		var result := ArrayMesh.new()
 		result.resource_name = source.resource_name
 		LODS.add_surface(result, Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods,
@@ -333,8 +342,20 @@ static func _lion(p: Vector3, cut: Vector4) -> Vector3:
 		lerpf(p.z, -.018, taper * lerpf(cut.w, .11, front)))
 
 
-static func _taper(arrays: Array, profile: Cut, lining: bool) -> void:
-	var cut: Vector4 = CUTS[Cut.REGULAR if profile == Cut.RIDER else profile]
+## cuff.x is the calf depth and cuff.y is the new height of the hem.
+static func _calf(p: Vector3, cuff: Vector2) -> Vector3:
+	var axis := .093 * signf(p.x)
+	var hem := .380 if cuff.y < .115 else .385
+	var t := clampf((.515 - p.y) / (.515 - hem), 0., 1.)
+	var y := p.y - (hem - cuff.y) * t * t * (2. - t)
+	var radius := lerpf(.51, 1., smoothstep(cuff.y, .385, y))
+	var ankle := 1. - smoothstep(.167, .445, y)
+	return Vector3(axis + (p.x - axis) * radius - .008 * ankle * signf(p.x),
+		y, lerpf(cuff.x, -.057, ankle) + (p.z - cuff.x) * radius)
+
+
+static func _taper(arrays: Array, profile: Cut, lining: bool, cuff: Vector2) -> void:
+	var cut: Vector4 = CUTS.get(Cut.REGULAR if profile == Cut.RIDER else profile, Vector4.ZERO)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var tangents := PackedFloat32Array()
@@ -343,11 +364,16 @@ static func _taper(arrays: Array, profile: Cut, lining: bool) -> void:
 	var start := minf(.68, cut.x) if lining else cut.x
 	for i in points.size():
 		var p := points[i]
-		if p.y <= start:
+		if (p.y >= .515 if profile == Cut.CUFF else p.y <= start):
 			continue
 		# Carry normals and tangents through the same rest-space deformation.
 		var basis: Basis
-		if profile == Cut.LION:
+		if profile == Cut.CUFF:
+			points[i] = _calf(p, cuff)
+			for j in 3:
+				var step := Basis.IDENTITY[j] * .0005
+				basis[j] = (_calf(p + step, cuff) - _calf(p - step, cuff)) * 1000.
+		elif profile == Cut.LION:
 			points[i] = _lion(p, cut)
 			for j in 3:
 				var step := Basis.IDENTITY[j] * .001

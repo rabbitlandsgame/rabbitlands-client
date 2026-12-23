@@ -1,5 +1,5 @@
 extends SceneTree
-## Verify the waist seams against the loose shipping meshes for both bodies.
+## Check waist seams and cuffs against the loose shipping meshes for both bodies.
 const Wardrobe := preload("res://src/actors/npc_wardrobe_fit.gd")
 const Worn := preload("res://src/actors/worn_garment.gd")
 const Lods := preload("res://src/actors/mesh_lods.gd")
@@ -33,9 +33,11 @@ func _run() -> void:
 				_check_seam(node, legs, sex)
 				node.free()
 			_check(checked == before + 1, "%s %d has one trouser shell" % [sex, legs])
+	_check_cuffs("glasswarden_female", false)
+	_check_cuffs("ssarathi_male", true)
 	ReplicatedActor3D.clear_static_caches()
 	GlbSceneCache.clear()
-	print("NPC waist seams checked ", checked, " shells, ", failures, " failures")
+	print("NPC wardrobe checked ", checked, " shells and 4 cuff fits, ", failures, " failures")
 	quit(1 if failures else 0)
 
 
@@ -90,3 +92,40 @@ func _check_seam(node: MeshInstance3D, legs: int, sex: String) -> void:
 	Wardrobe._join(changed, {}, Wardrobe.PLACKETS[legs])
 	_check(changed[Mesh.ARRAY_INDEX] == start[Mesh.ARRAY_INDEX]
 		and changed[Mesh.ARRAY_VERTEX].size() == count, label + "skips an unknown atlas")
+
+
+func _check_cuffs(race: String, male: bool) -> void:
+	var model := GlbSceneCache.instantiate("res://assets/actors/native/races/%s.glb" % race)
+	_check(model != null, race + " loads")
+	if model == null:
+		return
+	var pants := model.find_child("wardrobe_pants", true, false) as MeshInstance3D
+	_check(pants != null and pants.skin != null, race + " has skinned trousers")
+	if pants == null or pants.skin == null:
+		model.free()
+		return
+	var original := pants.mesh
+	var before := original.surface_get_arrays(0)
+	var points: PackedVector3Array = before[Mesh.ARRAY_VERTEX]
+	_check(original.get_aabb().position.y > .35, race + " starts at the tall boot")
+	for shoes: bool in [true, false]:
+		Wardrobe.lengthen(pants, male, shoes)
+		var fitted := pants.mesh
+		var after := fitted.surface_get_arrays(0)
+		var end: PackedVector3Array = after[Mesh.ARRAY_VERTEX]
+		var low := Vector2(1., 1.)
+		var upper := true
+		for i in points.size():
+			var side := int(points[i].x > 0.)
+			low[side] = minf(low[side], end[i].y)
+			if points[i].y >= .515 and not points[i].is_equal_approx(end[i]):
+				upper = false
+		_check(upper, race + " waist and knee vertices stay in place")
+		_check(maxf(low.x, low.y) < (.12 if shoes else .18), race + " both hems reach the shoes")
+		_check(minf(low.x, low.y) > .05, race + " both hems stay above the sole")
+		for channel: int in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+			_check(after[channel] == before[channel], race + " preserves cuff channel " + str(channel))
+		_check(Lods.read(fitted, 0) == Lods.read(original, 0), race + " identical cuff LODs")
+		Wardrobe.restore(pants)
+		_check(pants.mesh == original, race + " restores the native hem")
+	model.free()
