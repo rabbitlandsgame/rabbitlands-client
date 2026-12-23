@@ -158,17 +158,10 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 		if source.is_empty():
 			for index: int in range(vertices.size()):
 				source.append(index)
-		var bones := PackedInt32Array()
-		if arrays[Mesh.ARRAY_BONES] is PackedInt32Array:
-			bones = arrays[Mesh.ARRAY_BONES] as PackedInt32Array
-		var weights := PackedFloat32Array()
-		if arrays[Mesh.ARRAY_WEIGHTS] is PackedFloat32Array:
-			weights = arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array
-		var stride: int = bones.size() / maxi(vertices.size(), 1)
 		var material := original.surface_get_material(surface)
 		var material_name := material.resource_name if material != null else ""
-		passes.append({"arrays": arrays, "vertices": vertices, "bones": bones,
-			"weights": weights, "stride": stride, "source": source,
+		passes.append({"arrays": arrays, "vertices": vertices, "source": source,
+			"head_weights": _head_weights(arrays, vertices.size(), protected_binds),
 			"bridge": material_name == BRIDGE_MATERIAL,
 			"head": material_name == RACE_HEAD_MATERIAL, "detached": {}})
 	var welded: Array[PackedInt32Array] = []
@@ -183,8 +176,8 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 	# coverage to walk down successive torso rows.
 	for entry: Dictionary in passes:
 		entry["kept"] = _filtered_indices(entry["source"], entry["vertices"],
-			entry["bones"], entry["weights"], entry["stride"], to_rig, fit,
-			regions, preserve_tail, protected_binds, shaped_neck_active,
+			entry["head_weights"], to_rig, fit,
+			regions, preserve_tail, shaped_neck_active,
 			mask_to_wardrobe_neckline, entry["detached"], entry["bridge"], open_throat)
 	if mask_to_wardrobe_neckline:
 		_inset_wardrobe_neckline_rim(passes, welded, to_rig, fit)
@@ -197,8 +190,8 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 		for distance: Variant in source_lods:
 			lod_candidates[distance] = _filtered_indices(
 				source_lods[distance] as PackedInt32Array, entry["vertices"],
-				entry["bones"], entry["weights"], entry["stride"], to_rig, fit,
-				regions, preserve_tail, protected_binds, shaped_neck_active,
+				entry["head_weights"], to_rig, fit,
+				regions, preserve_tail, shaped_neck_active,
 				mask_to_wardrobe_neckline, entry["detached"], entry["bridge"], open_throat)
 		var blend_arrays: Array = original.surface_get_blend_shape_arrays(surface)
 		# Preserve surface numbering and its material overrides even when a
@@ -220,11 +213,33 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 		result.surface_set_material(surface, original.surface_get_material(surface))
 	return result
 
+## A vertex often belongs to several triangles across several detail levels.
+## Sum its Head and neck weights once, in the original bind order. Keep
+## double precision for the strict one-quarter and one-half cutoffs.
+static func _head_weights(arrays: Array, count: int, protected_binds: PackedInt32Array) -> PackedFloat64Array:
+	var result := PackedFloat64Array()
+	if protected_binds.is_empty() or count == 0:
+		return result
+	result.resize(count)
+	if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null:
+		return result
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var stride := bones.size() / count
+	for vertex: int in count:
+		var start := vertex * stride
+		var weight := 0.0
+		for slot: int in stride:
+			if bones[start + slot] in protected_binds:
+				weight += weights[start + slot]
+		result[vertex] = weight
+	return result
+
+
 static func _filtered_indices(source: PackedInt32Array,
-		vertices: PackedVector3Array, bones: PackedInt32Array,
-		weights: PackedFloat32Array, stride: int, to_rig: Transform3D,
-		fit: float, regions: Array, preserve_tail: bool,
-		protected_binds: PackedInt32Array, shaped_neck_active: bool,
+		vertices: PackedVector3Array, head_weights: PackedFloat64Array,
+		to_rig: Transform3D, fit: float, regions: Array, preserve_tail: bool,
+		shaped_neck_active: bool,
 		mask_to_wardrobe_neckline: bool = false,
 		detached_neck_vertices: Dictionary = {},
 		bridge_surface: bool = false, open_throat: float = 0.0) -> PackedInt32Array:
@@ -235,35 +250,22 @@ static func _filtered_indices(source: PackedInt32Array,
 					or detached_neck_vertices.has(source[index + 1])
 					or detached_neck_vertices.has(source[index + 2]))):
 			continue
-		if _keeps_face(source, index, vertices, bones, weights, stride, to_rig,
-				fit, regions, preserve_tail, protected_binds,
+		if _keeps_face(source, index, vertices, head_weights, to_rig,
+				fit, regions, preserve_tail,
 				shaped_neck_active, mask_to_wardrobe_neckline, bridge_surface, open_throat):
-			kept.append_array(source.slice(index, index + 3))
+			kept.append(source[index])
+			kept.append(source[index + 1])
+			kept.append(source[index + 2])
 	return kept
 
 static func _keeps_face(source: PackedInt32Array, index: int,
-		vertices: PackedVector3Array, bones: PackedInt32Array,
-		weights: PackedFloat32Array, stride: int, to_rig: Transform3D,
-		fit: float, regions: Array, preserve_tail: bool,
-		protected_binds: PackedInt32Array, shaped_neck_active: bool,
+		vertices: PackedVector3Array, head_weights: PackedFloat64Array,
+		to_rig: Transform3D, fit: float, regions: Array, preserve_tail: bool,
+		shaped_neck_active: bool,
 		mask_to_wardrobe_neckline: bool, bridge_surface: bool = false,
 		open_throat: float = 0.0) -> bool:
 	var center := (vertices[source[index]] + vertices[source[index + 1]]
 		+ vertices[source[index + 2]]) / 3.0
-	var head_weight := 0.0
-	var lowest_corner_weight := 1.0
-	var all_corners_protected := not protected_binds.is_empty()
-	if not protected_binds.is_empty():
-		for corner: int in range(3):
-			var corner_head_weight := 0.0
-			for slot: int in range(stride):
-				var offset: int = source[index+corner]*stride+slot
-				if bones[offset] in protected_binds:
-					corner_head_weight += weights[offset]
-			head_weight += corner_head_weight / 3.0
-			lowest_corner_weight = minf(lowest_corner_weight, corner_head_weight)
-			all_corners_protected = (all_corners_protected
-				and corner_head_weight > .5)
 	var rest_center: Vector3 = (to_rig * center) / fit
 	# Empty regions traditionally mean the whole default torso band. A
 	# wardrobe-only collar must not opt into that broad deletion: it owns only
@@ -284,15 +286,22 @@ static func _keeps_face(source: PackedInt32Array, index: int,
 			and absf(rest_center.x) < FRONT_APRON_HALF_WIDTH
 			and rest_center.z > FRONT_APRON_MIN_Z):
 		covered = false
+	if not covered:
+		return true
 	# Require the whole low-poly face to be part of the visible neck. A single
 	# protected corner otherwise leaves a long skin triangle crossing the collar.
 	var neck_envelope := (shaped_neck_active
-		and covered
 		and rest_center.y > NECK_ENVELOPE_MIN_Y
 		and absf(rest_center.x) < NECK_ENVELOPE_HALF_WIDTH)
-	var outer_head := head_weight > .5 and not neck_envelope
 	if neck_envelope and not mask_to_wardrobe_neckline and keeps_open_throat(rest_center, open_throat):
 		return true
+	var lowest_corner_weight := 1.0
+	var head_weight := 0.0
+	if not head_weights.is_empty():
+		for corner: int in 3:
+			var weight := head_weights[source[index + corner]]
+			lowest_corner_weight = minf(lowest_corner_weight, weight)
+			head_weight += weight / 3.0
 	# The bridge's throat inside an armour collar keeps its blended faces down to
 	# FRONT_BRIDGE_MIN_WEIGHT. The wardrobe-only neckline owns its own front dip.
 	if (neck_envelope and bridge_surface and not mask_to_wardrobe_neckline
@@ -302,9 +311,9 @@ static func _keeps_face(source: PackedInt32Array, index: int,
 	# predominantly to Head/neck_01. Averaging the three corners let a strongly
 	# weighted neck vertex keep two torso vertices, producing a long skin wedge
 	# through the collar.
-	return ((all_corners_protected if neck_envelope else
-		(all_corners_protected if shaped_neck_active else outer_head)) or (not neck_envelope
-		and not covered))
+	if shaped_neck_active:
+		return not head_weights.is_empty() and lowest_corner_weight > .5
+	return head_weight > .5
 
 ## True for rest-space skin the open throat keeps (see OPEN_THROAT_SLOPE):
 ## in front of the neck axis, above the lining's neckline less the overlap.
@@ -498,7 +507,10 @@ static func _detached_neck_vertices(passes: Array[Dictionary],
 
 static func _component_root(parents: PackedInt32Array, point_id: int) -> int:
 	var root := point_id
+	# Shorten paths as we go. The face, bound and LOD passes query many
+	# of the same points after uniting welded surfaces.
 	while parents[root] != root:
+		parents[root] = parents[parents[root]]
 		root = parents[root]
 	return root
 

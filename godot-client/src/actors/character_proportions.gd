@@ -544,31 +544,44 @@ static func _finish_face_normals(arrays: Array, to_head: Transform3D, frame: Dic
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	if normals.size() != points.size() or indices.is_empty():
 		return
+	# A fitted face may share a surface with an entire body. Only triangles
+	# touching the visible face can contribute to the normals below. Keep the
+	# original index order so weighted seams still add up identically.
+	var normal_to_head := to_head.basis.inverse().transposed()
+	var groups := {}
+	# 0 = unseen, 1 = outside the face, 2 = include in normal blending.
+	var front := PackedByteArray()
+	front.resize(points.size())
+	for index: int in indices:
+		if front[index] != 0:
+			continue
+		front[index] = 1
+		var point := to_head * points[index]
+		if point.y < frame.eye_y - 0.13 or point.y > frame.eye_y or absf(point.x) > 0.09 or point.z < frame.eye_z - 0.05:
+			continue
+		if (normal_to_head * normals[index]).normalized().z < 0.15:
+			continue
+		front[index] = 2
+		var key := Vector3i(roundi(point.x * 100000.0), roundi(point.y * 100000.0), roundi(point.z * 100000.0))
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(index)
+	if groups.is_empty():
+		return
 	var geometric := PackedVector3Array()
 	geometric.resize(points.size())
 	for triangle: int in range(0, indices.size() - 2, 3):
 		var a := indices[triangle]
 		var b := indices[triangle + 1]
 		var c := indices[triangle + 2]
+		if front[a] != 2 and front[b] != 2 and front[c] != 2:
+			continue
 		var face_normal := (points[b] - points[a]).cross(points[c] - points[a])
 		if face_normal.dot(normals[a] + normals[b] + normals[c]) < 0.0:
 			face_normal = -face_normal
-		for index: int in [a, b, c]:
-			geometric[index] += face_normal
-	var normal_to_head := to_head.basis.inverse().transposed()
-	var groups := {}
-	var used := {}
-	for index: int in indices:
-		used[index] = true
-	for index: int in used:
-		var point := to_head * points[index]
-		var normal := (normal_to_head * normals[index]).normalized()
-		if point.y < frame.eye_y - 0.13 or point.y > frame.eye_y or absf(point.x) > 0.09 or point.z < frame.eye_z - 0.05 or normal.z < 0.15:
-			continue
-		var key := Vector3i(roundi(point.x * 100000.0), roundi(point.y * 100000.0), roundi(point.z * 100000.0))
-		if not groups.has(key):
-			groups[key] = []
-		groups[key].append(index)
+		geometric[a] += face_normal
+		geometric[b] += face_normal
+		geometric[c] += face_normal
 	var original := normals.duplicate()
 	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
 	for group: Array in groups.values():

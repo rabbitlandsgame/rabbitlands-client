@@ -22,6 +22,7 @@ func _init() -> void:
 func _run() -> void:
 	_check_synthetic_lods()
 	_check_protected_neck_outside_cover()
+	_check_shared_collar_weights()
 	_check_bridge_throat_rule()
 	_check_u32_lod_indices()
 	_check_cache_reset_and_rebuild()
@@ -129,6 +130,30 @@ func _check_protected_neck_outside_cover() -> void:
 		"protected-bind coverage retains a neck-width face above the active band")
 	_expect(_lod_indices(covered, 0).get(1.0, PackedInt32Array()) == expected_lod,
 		"protected-bind LOD coverage retains a neck-width face above the active band")
+
+
+## Two protected bind weights together clear the cutoff. The collar triangle
+## with one weak corner must still drop even though its average clears it.
+## The same vertices are referenced in a different order by the lower LOD.
+func _check_shared_collar_weights() -> void:
+	var vertices := PackedVector3Array([
+		Vector3(-.04, 1.44, .02), Vector3(.0, 1.44, .02), Vector3(.04, 1.44, .02),
+		Vector3(-.04, 1.48, .02), Vector3(.0, 1.48, .02), Vector3(.04, 1.48, .02),
+	])
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for vertex: int in vertices.size():
+		bones.append_array(PackedInt32Array([2, 7, 3, 8]))
+		var corner := .12 if vertex == 2 else .36
+		weights.append_array(PackedFloat32Array([.20, .31, .49 - corner, corner]))
+	var source := _mesh(vertices, PackedInt32Array([0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5]),
+		{1.0: PackedInt32Array([0, 3, 4, 0, 4, 2, 2, 4, 5])}, bones, weights)
+	var covered := TorsoBodyCover.cut(source, Transform3D.IDENTITY, 1.0, [],
+		false, PackedInt32Array([7, 8]))
+	_expect(covered.surface_get_arrays(0)[Mesh.ARRAY_INDEX] == PackedInt32Array([0, 3, 1, 1, 3, 4]),
+		"neck and head weights combine at each shared vertex")
+	_expect(_lod_indices(covered, 0).get(1.0) == PackedInt32Array([0, 3, 4]),
+		"lower LOD keeps the same collar protection on different triangles")
 
 
 ## Under armour a "Shared neck bridge" face in front of the canonical neck_01
