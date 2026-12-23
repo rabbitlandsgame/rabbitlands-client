@@ -112,6 +112,11 @@ func _run() -> void:
 	_check(count == 352 and faces.size() == 346 and suits.size() == 346, "complete named roster")
 	var town := _npc("Hanne Ashby", 349)
 	_check(Props.items(town) == ["E01"], "Hanne carries her trade tools across maps")
+	# Replacing only the lower half with Work Trousers hides the matching
+	# belt and leaves an open rim around the storage keeper's shirt.
+	var keeper: Dictionary = main._presentation_dto(_npc("Ressa", 301))
+	_check(not keeper.equipment_visuals.has(4) and not keeper.equipment_visuals.has(5),
+		"Ressa wears the fitted shirt, belt and trousers together")
 	var changed := _npc("Nash", 304)
 	changed.equipment_visuals = {3: 113, 5: 209, 6: 1}
 	var battle: Dictionary = main._presentation_dto(changed)
