@@ -12,8 +12,8 @@ const PADDED_STAND := &"Human_Ground_Stand_Padded"
 const PADDED_IDLE := &"Human_Ground_Idle_Padded"
 const TRANSITIONS := [SIT, STAND, PADDED_SIT, PADDED_STAND]
 const SAMPLES := 36
-const DOWN_SECONDS := 1.32
-const UP_SECONDS := 1.14
+const DOWN_SECONDS := 0.88
+const UP_SECONDS := 0.76
 
 
 static func descent(phase: float) -> float:
