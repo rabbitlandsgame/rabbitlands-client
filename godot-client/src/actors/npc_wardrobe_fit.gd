@@ -6,7 +6,7 @@ const FORMAT := preload("res://src/actors/mesh_rest_coordinates.gd")
 const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const SOURCE := &"npc_waist_source"
 const LIMIT := 128
-enum Cut { BELT, SHORT, REGULAR, LONG, PLATE, LION }
+enum Cut { BELT, SHORT, REGULAR, LONG, PLATE, LION, RIDER }
 ## Start and end height in metres, then width and depth taken in under the top.
 const CUTS := {
 	Cut.SHORT: Vector4(.735, .941, .078, .24),
@@ -17,30 +17,41 @@ const CUTS := {
 }
 static var _meshes := {}
 
-## Each pair was checked on the named wardrobe. Other equipment keeps its authored fit.
+## Reviewed torso IDs mapped to their trouser IDs. Other pairs keep the authored fit.
 const PAIRS := {
-	186: [171, 174],
+	184: [171],
+	186: [171, 172, 173, 174],
+	191: [175, 178],
 	192: [195],
+	201: [192],
 	202: [191],
 	208: [219],
-	209: [220],
-	210: [220, 224],
-	216: [181, 183],
-	217: [181, 185],
+	209: [219, 220, 221, 223],
+	210: [220, 221, 224],
+	212: [221],
+	213: [224],
+	216: [181, 182, 183],
+	217: [180, 181, 183, 185],
 	218: [181],
-	222: [181],
-	224: [227],
+	220: [183],
+	221: [182],
+	222: [179, 180, 181, 182, 183, 185, 244, 246, 249],
+	223: [186],
+	224: [227, 243],
 	225: [227, 229, 230, 244, 247],
 	226: [236],
+	227: [229, 235, 243, 244, 246, 247],
 	229: [229, 230, 232, 244, 247, 248],
 	231: [227, 234],
-	232: [244, 248, 249],
-	234: [240, 244, 246, 248, 249],
-	236: [230, 240, 241, 244, 247, 249],
-	239: [244, 249],
-	240: [235, 236, 237],
+	232: [241, 243, 244, 247, 248, 249],
+	234: [240, 243, 244, 246, 248, 249],
+	236: [173, 230, 235, 240, 241, 244, 247, 248, 249],
+	239: [227, 234, 244, 246, 248, 249, 250],
+	240: [235, 236, 237, 241, 247],
 	241: [236, 240, 249],
-	242: [241, 244, 246],
+	242: [235, 237, 238, 239, 241, 244, 246],
+	243: [238],
+	244: [239],
 	245: [235, 240],
 }
 
@@ -48,12 +59,42 @@ const PAIRS := {
 ## These survive index reordering and are common to both cuts. The origin is
 ## a clean swatch on the same fabric atlas. A new layout skips the whole join.
 const PLACKETS := {
+	219: [Vector2(0.7402, 0.4277), [
+		Vector4i(2565, 1337, 9602, 7012),
+		Vector4i(2874, 1313, 2845, 868),
+		Vector4i(3107, 1323, 3370, 5788),
+		Vector4i(5660, 9311, 3561, 6054),
+		Vector4i(5398, 9562, 3768, 6379),
+	]],
 	220: [Vector2(0.3467, 0.4746), [
 		Vector4i(6195, 6145, 6195, 6145),
 		Vector4i(6278, 2606, 6500, 6414),
 		Vector4i(5931, 2630, 4103, 5467),
 		Vector4i(8327, 6969, 3850, 5567),
 		Vector4i(8264, 6600, 3499, 5509),
+	]],
+	221: [Vector2(0.7734, 0.293), [
+		Vector4i(974, 6623, 7705, 9021),
+		Vector4i(988, 6315, 8030, 8714),
+		Vector4i(680, 6143, 8035, 8512),
+		Vector4i(303, 6339, 4053, 7604),
+		Vector4i(282, 6680, 4224, 7772),
+		Vector4i(282, 6680, 4323, 7665),
+		Vector4i(246, 7131, 4551, 8038),
+	]],
+	223: [Vector2(0.7393, 0.5986), [
+		Vector4i(5790, 4738, 6104, 4735),
+		Vector4i(5793, 5025, 6100, 5034),
+		Vector4i(5456, 5041, 6100, 5034),
+		Vector4i(5479, 5241, 5966, 5236),
+		Vector4i(7997, 6845, 8105, 6672),
+		Vector4i(7885, 6867, 5732, 5345),
+	]],
+	224: [Vector2(0.667, 0.5605), [
+		Vector4i(6978, 9585, 6470, 9689),
+		Vector4i(6978, 9585, 1848, 4248),
+		Vector4i(6963, 8879, 9611, 8244),
+		Vector4i(671, 8293, 9795, 8037),
 	]],
 	227: [Vector2(0.3496, 0.4658), [
 		Vector4i(8341, 5013, 8753, 4862),
@@ -90,6 +131,25 @@ const PLACKETS := {
 		Vector4i(73, 1313, 5890, 8392),
 		Vector4i(5300, 6660, 5694, 8025),
 	]],
+	237: [Vector2(0.333, 0.4619), [
+		Vector4i(5379, 8593, 276, 5273),
+		Vector4i(3724, 9588, 276, 5273),
+		Vector4i(3868, 9288, 716, 5273),
+		Vector4i(4391, 6151, 3613, 9099),
+	]],
+	238: [Vector2(0.7295, 0.5557), [
+		Vector4i(3860, 7008, 4213, 7084),
+		Vector4i(3856, 7469, 1925, 838),
+		Vector4i(4051, 7670, 2054, 638),
+		Vector4i(4058, 7803, 2232, 268),
+	]],
+	239: [Vector2(0.4434, 0.6475), [
+		Vector4i(1453, 9611, 1230, 9604),
+		Vector4i(1567, 9314, 1174, 9327),
+		Vector4i(1364, 8756, 1189, 9109),
+		Vector4i(1258, 8567, 1128, 8929),
+		Vector4i(1105, 8501, 1128, 8929),
+	]],
 	240: [Vector2(0.8994, 0.627), [
 		Vector4i(1751, 1377, 1876, 1263),
 		Vector4i(1989, 1581, 2110, 1440),
@@ -102,6 +162,13 @@ const PLACKETS := {
 		Vector4i(3017, 9598, 1149, 8969),
 		Vector4i(2980, 8810, 1388, 8812),
 		Vector4i(5339, 4840, 2222, 4705),
+	]],
+	243: [Vector2(0.2109, 0.3447), [
+		Vector4i(2450, 138, 4206, 6987),
+		Vector4i(6356, 8850, 4147, 7230),
+		Vector4i(6320, 9169, 4004, 7457),
+		Vector4i(5503, 9439, 4004, 7457),
+		Vector4i(5529, 9731, 3756, 7657),
 	]],
 	244: [Vector2(0.083, 0.9033), [
 		Vector4i(4966, 5580, 5245, 5549),
@@ -138,6 +205,14 @@ const PLACKETS := {
 		Vector4i(3808, 8251, 3009, 6741),
 		Vector4i(3627, 8103, 3177, 6725),
 	]],
+	250: [Vector2(0.3779, 0.3086), [
+		Vector4i(686, 1054, 4898, 1450),
+		Vector4i(735, 1463, 5259, 1521),
+		Vector4i(3530, 7157, 3512, 6734),
+		Vector4i(3779, 7321, 3980, 6853),
+		Vector4i(3779, 7321, 4042, 7250),
+		Vector4i(3903, 7561, 4035, 7536),
+	]],
 }
 
 static func clear() -> void:
@@ -157,9 +232,10 @@ static func restore(node: MeshInstance3D) -> void:
 static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> void:
 	var matched: bool = PAIRS.has(top) and legs in PAIRS[top]
 	var cut := Cut.REGULAR
-	if top in [209, 232, 234, 236, 239] or (top == 242 and legs != 246):
+	var riding_clasp := top in [242, 243] and legs in [237, 238, 239]
+	if top in [209, 232, 234, 236, 239] or (top == 242 and not riding_clasp and legs != 246):
 		cut = Cut.SHORT
-	elif top in [186, 218, 240, 241] or legs in [185, 227]:
+	elif top in [186, 218, 221, 240, 241] or legs in [185, 227]:
 		cut = Cut.LONG
 	for piece: Node in pieces:
 		var node := piece as MeshInstance3D
@@ -171,13 +247,19 @@ static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> vo
 		var lining := node.has_meta("leg_backing_with_boots")
 		var seam := String(node.name).ends_with("ReconstructedInseams")
 		var outer := not lining and not seam
-		var profile := Cut.LION if top == 202 and outer else cut
-		if top == 218 and lining:
+		var profile := cut
+		if outer and riding_clasp:
+			profile = Cut.RIDER
+		elif outer and top == 202:
+			profile = Cut.LION
+		elif top == 218 and lining:
 			# Keep the lining high and wide enough inside the Palesteel hip plates.
 			profile = Cut.PLATE
 		_fit(node, profile, lining, legs if outer else 0)
-		if (lining or seam) and node.has_meta(SOURCE) and dyes.has("pants"):
-			# The unpainted inner cloth used to show up as a brown tab.
+		# Chausses and riveted plates retain their original leather backing.
+		# Elsewhere a flat brown tab needs the colour of the surrounding cloth.
+		if (lining or seam) and node.has_meta(SOURCE) and dyes.has("pants") \
+				and legs not in [219, 221, 223, 224]:
 			var original := node.get_active_material(0) as StandardMaterial3D
 			if original != null and original.albedo_texture == null:
 				var cloth := original.duplicate() as StandardMaterial3D
@@ -229,6 +311,10 @@ static func _section(y: float, cut: Vector4, lining: bool, profile: Cut) -> Vect
 	var fade := smoothstep(cut.x, cut.y, y)
 	if profile == Cut.PLATE:
 		return Vector3(1. - cut.z * fade, y + .036 * smoothstep(.78, .98, y), 1. - cut.w * fade)
+	if profile == Cut.RIDER:
+		# Tuck the low clasp under the vest without raising the thigh plates.
+		var rise := .114 * smoothstep(.680, .86, y) * (1. - smoothstep(.88, 1.095, y))
+		return Vector3(1. - cut.z * fade, y + rise, 1. - cut.w * fade)
 	var inset := .0
 	if lining:
 		inset = .120 * smoothstep(.709, .880, y) if profile == Cut.LONG else .215 * smoothstep(.680, .788, y)
@@ -248,7 +334,7 @@ static func _lion(p: Vector3, cut: Vector4) -> Vector3:
 
 
 static func _taper(arrays: Array, profile: Cut, lining: bool) -> void:
-	var cut: Vector4 = CUTS[profile]
+	var cut: Vector4 = CUTS[Cut.REGULAR if profile == Cut.RIDER else profile]
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var tangents := PackedFloat32Array()
