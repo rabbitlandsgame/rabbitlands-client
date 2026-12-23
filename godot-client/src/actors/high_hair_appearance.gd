@@ -1,7 +1,8 @@
 class_name HighHairAppearance
 extends RefCounted
 ## Optional source-derived Human hair finish. All processing is once on change;
-## Low/Medium restore the exact incoming mesh/material references.
+## Medium restores the incoming mesh and material references. Low keeps
+## the mesh and compensates for missing self-shadow on older Human cuts.
 ##
 ## The hair finish slider (colour model spec revision 3, 4.7): a saved finish
 ## runs develop's code exactly; any other position s blends male Parted's own
@@ -11,6 +12,7 @@ extends RefCounted
 ## the Swept or Tousled hero-lock layer in by min(w, 1). Custom colours
 ## (AppearanceColours) give the hair (P4) and beard (B2) their dyes.
 const HIGH := 2
+const LOW_LIGHT := preload("res://src/actors/low_hair_light.gd")
 const SHADER := preload("res://src/actors/high_hair_appearance.gdshader")
 const LOCKS := preload("res://src/actors/portrait_hair_locks.gd")
 const GROOM := preload("res://src/actors/portrait_groom.gd")
@@ -58,7 +60,10 @@ static func apply(native_root: Node3D, skeleton: Skeleton3D, appearance: Diction
 	if not is_instance_valid(native_root): return
 	if level != HIGH or not _supported(config) or not is_instance_valid(skeleton):
 		release(native_root)
+		if level == ActorRenderQuality.Quality.LOW and _supported(config) and is_instance_valid(skeleton):
+			LOW_LIGHT.apply(native_root, skeleton, COLOURS.body_sex(config), appearance)
 		return
+	LOW_LIGHT.restore(native_root)
 	var head := skeleton.find_bone("Head")
 	if head < 0: return
 	var visible_hair := false
@@ -156,6 +161,7 @@ static func apply(native_root: Node3D, skeleton: Skeleton3D, appearance: Diction
 
 static func restore(native_root: Node3D) -> void:
 	if not is_instance_valid(native_root): return
+	LOW_LIGHT.restore(native_root)
 	for hair: MeshInstance3D in _finish_nodes(native_root):
 		if not hair.has_meta(META): continue
 		var previous: Dictionary = hair.get_meta(META)

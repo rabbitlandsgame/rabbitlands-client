@@ -128,6 +128,13 @@ void fragment() {
 	float in_shade = iris * smoothstep(iris_lid_band.x, iris_lid_band.y, above);
 	float shade = mix(iris_lid_shade_base, iris_lid_shade, eye_paint) * in_shade;
 	albedo *= 1.0 - shade;
+	// The dark limbus and warm lower iris are carried by the painted
+	// disc too. Filter the rim once the whole ring is a few pixels wide.
+	float rim_width = max(fwidth(carry_r), 0.035);
+	float rim = smoothstep(0.76 - rim_width, 0.98 + rim_width, carry_r);
+	float lower = smoothstep(0.02, 0.8, dot(magnify_centre - uv, up) / disc_radius);
+	albedo *= 1.0 - 0.48 * rim * iris;
+	albedo += (eye_color.rgb * 0.20 + vec3(0.038, 0.027, 0.011)) * iris * lower * (1.0 - rim);
 	ALBEDO = albedo;
 	// The shade takes the iris's gloss with it, in proportion to how dark it is
 	// against the stylised eye's full shade; never below none or above full gloss.
@@ -141,5 +148,7 @@ void fragment() {
 	float d = distance(uv, glint) / disc_radius;
 	float pixel = max(0.035, 0.5 * fwidth(d));
 	float coverage = 1.0 - smoothstep(0.135 - pixel, 0.135 + pixel, d);
-	EMISSION = vec3(catchlight) * iris * coverage * min(1.0, 0.024 / (pixel * pixel));
+	vec2 bounce = magnify_centre + (across * 0.37 - up * 0.52) * disc_radius;
+	float reflected = 1.0 - smoothstep(0.085 - pixel, 0.085 + pixel, distance(uv, bounce) / disc_radius);
+	EMISSION = vec3(catchlight) * iris * (1.45 * coverage + 0.40 * reflected) * min(1.0, 0.024 / (pixel * pixel));
 }

@@ -1,6 +1,8 @@
 extends SceneTree
 ## Imported quiver fits use a separate part and the live character skeleton.
 
+const STRAP := preload("res://src/actors/quiver_strap_fit.gd")
+
 var checks := 0
 var failures := 0
 var review_dir := ""
@@ -173,6 +175,21 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 				# Inspect its retained input for the strap-only preservation contract;
 				# the live mesh below still checks final geometry and repeated swaps.
 				var fitted: Mesh = quiver.get_meta("human_body_refinement_source", quiver.mesh) as Mesh
+				var over_cape := actor._uses_portrait_customization() and cape != 0 and armor != 0
+				if over_cape and armor == 200:
+					check_yoke(actor, quiver, fitted, label, wrap, case_fit, weight)
+				else:
+					var adjusted := false
+					for surface: int in fitted.get_surface_count():
+						var bare: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+						var base: PackedVector3Array = fitted.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+						var original: PackedVector3Array = source.surface_get_blend_shape_arrays(surface)[wrap][Mesh.ARRAY_VERTEX]
+						var target: PackedVector3Array = fitted.surface_get_blend_shape_arrays(surface)[wrap][Mesh.ARRAY_VERTEX]
+						for i: int in base.size():
+							if (original[i] - bare[i]).distance_to(target[i] - base[i]) > .000002:
+								adjusted = true
+								break
+					expect(not adjusted or over_cape, label + " only bends the band over a tailored armored cape")
 				if armor == 0 and cape == 0:
 					expect(fitted == source, label + " restores its authored bare fit")
 				var key := "%d:%d:%d" % [armor, cape, node.get_instance_id()]
@@ -181,6 +198,8 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 					var arrays := quiver.mesh.surface_get_arrays(surface)
 					for key_index: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 						signature.append(hash(arrays[key_index]))
+					for shape: Array in quiver.mesh.surface_get_blend_shape_arrays(surface):
+						signature.append(hash(shape[Mesh.ARRAY_VERTEX]))
 				if cached.has(key):
 					expect(signature == cached[key], label + " restores its fit without accumulating offsets")
 				cached[key] = signature
@@ -219,6 +238,62 @@ func check_chest_layers(actor: ReplicatedActor3D, visual: int, label: String) ->
 		expect(hash(source.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]) == originals[node],
 			label + " leaves its shared authored mesh unchanged")
 	actor.apply_equipment_visuals({1: 106, 2: 105, 8: visual})
+
+
+## Compare the two complete fits with the exact same chest and body pass.
+## Build a separate control mesh without the optional shoulder fit.
+func check_yoke(actor: ReplicatedActor3D, quiver: MeshInstance3D, fitted: Mesh, label: String,
+		wrap: int, case_fit: int, weight: float) -> void:
+	var rig := actor.get_skeleton()
+	# Read the same pressure profile. The live armor has since undergone
+	# body refinement, so measuring it again would give a different input.
+	var outfit_key := "%s|%s|%s" % [str(actor._model_config.get("scene", "")),
+		actor._worn_torso_scene(), actor._worn_skinned_scene(2)]
+	expect(STRAP._envelopes.has(outfit_key), label + " retains this outfit's measured pressure")
+	if not STRAP._envelopes.has(outfit_key):
+		return
+	var field: Dictionary = STRAP._envelopes[outfit_key]
+	var copy := STRAP.fit(quiver.get_meta(STRAP.SOURCE_META), field, case_fit, weight, true, quiver.skin)
+	var root_pose := CharacterProportions._to_root(rig, actor._native_model)
+	var model_pose := CharacterProportions._to_root(quiver, actor._native_model)
+	var binding := CharacterProportions.body_binding(quiver.skin, rig, root_pose.affine_inverse() * model_pose)
+	var frame := CharacterProportions.body_frame(rig, actor._model_config.gender)
+	var control := CharacterProportions.fit_body_mesh(copy, binding, frame)
+	var output := quiver.mesh
+	var base: PackedVector3Array = output.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var before := control.surface_get_blend_shape_arrays(0)
+	var after := output.surface_get_blend_shape_arrays(0)
+	var armor: PackedVector3Array = after[case_fit][Mesh.ARRAY_VERTEX]
+	var off: PackedVector3Array = before[wrap][Mesh.ARRAY_VERTEX]
+	var on: PackedVector3Array = after[wrap][Mesh.ARRAY_VERTEX]
+	var normal: PackedVector3Array = after[wrap][Mesh.ARRAY_NORMAL]
+	expect(base == control.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] and armor == before[case_fit][Mesh.ARRAY_VERTEX],
+		label + " preserves both the bare and plate-only fits")
+	var source: PackedVector3Array = fitted.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var plate: PackedVector3Array = fitted.surface_get_blend_shape_arrays(0)[case_fit][Mesh.ARRAY_VERTEX]
+	var intact := true
+	var lifted := 0.0
+	for i: int in base.size():
+		if source[i].y <= 1.28 or plate[i].y - source[i].y <= .00002:
+			intact = intact and on[i] == off[i]
+		lifted = maxf(lifted, on[i].y - off[i].y)
+		var offset := (armor[i] - base[i]) * weight
+		off[i] += offset
+		on[i] += offset
+		intact = intact and on[i].is_finite() and normal[i].is_finite()
+	expect(intact and lifted > .001, label + " raises the flexible shoulder without moving the case or arrows")
+	var triangles: PackedInt32Array = output.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	var front := true
+	for i: int in range(0, triangles.size(), 3):
+		var a := triangles[i]
+		var b := triangles[i + 1]
+		var c := triangles[i + 2]
+		var old := (off[b] - off[a]).cross(off[c] - off[a])
+		var current := (on[b] - on[a]).cross(on[c] - on[a])
+		if old.length_squared() > 1e-14 and current.dot(old) < .24 * old.length_squared():
+			front = false
+			break
+	expect(front, label + " keeps the worn triangles facing out across the bend")
 
 
 func capture(actor: ReplicatedActor3D, race: String, visual: int, action: StringName) -> void:

@@ -46,6 +46,85 @@ const DYES := {
 	"Orchard": ["87914e", "363c32", "5d3a26"],
 }
 const GARMENTS := ["shirt", "pants", "boots"]
+
+## Saved > Complete looks. Only these local labels are new. Apply the whole
+## look atomically, then any slider can change it, even on another device.
+## The three numbers in "cut" are the fallback style, dye and fitted module.
+const PORTRAITS := {
+	"Sorrel": {"body": 0, "cut": [6, 14, 19], "outfit": "Briar", "skin": 2, "eyes": 3,
+		"story": "A bright-eyed courier with a narrow chin, full cheeks and copper hair.",
+		"finish": "Sunlit", "shape": {"jaw": 16, "chin_width": 32, "chin_projection": 47,
+		"face_length": 24, "cheekbones": 76, "cheek_fullness": 74, "eye_size": 76,
+		"eye_style": 73, "eye_tilt": 61, "eye_depth": 42, "eyelid": 48, "brow_style": 3,
+		"brow_thickness": 70, "nose": 19, "nose_width": 34, "nose_bridge": 42, "nose_tip": 59,
+		"lip_fullness": 59, "cupid_bow": 66, "hair_length": 68, "hair_volume": 67,
+		"skin_tone": 25, "skin_undertone": 56, "hair_hue": 29, "hair_sat": 77, "hair_light": 35,
+		"liner": 79, "liner_wing": 65, "freckles": 87}},
+	"Linn": {"body": 0, "cut": [7, 0, 16], "outfit": "Marigold", "skin": 4, "eyes": 2,
+		"story": "A hill tracker with a wide smile, dark brows and a long braid.",
+		"finish": "Kohl", "shape": {"height": 37, "build": 69, "jaw": 72, "chin_width": 74,
+		"face_length": 22, "cheekbones": 53, "cheek_fullness": 75, "eye_tilt": 39, "eye_size": 53,
+		"eye_spacing": 65, "brow_thickness": 83, "brow_style": 6, "nose_width": 75,
+		"nose": 37, "nose_bridge": 36, "mouth_width": 66, "lip_fullness": 79,
+		"skin_age": 24, "freckles": 45, "hair_light": 16,
+		"hair_hue": 30, "hair_sat": 41, "skin_tone": 149, "skin_undertone": 84}},
+	"Osa": {"body": 0, "cut": [5, 13, 11], "silver": 5, "outfit": "Pine", "skin": 1, "eyes": 7,
+		"story": "A silver-haired forester with high cheekbones and deep-set eyes.",
+		"finish": "Dusk", "shape": {"height": 74, "jaw": 43, "face_length": 55,
+		"chin_projection": 49, "cheekbones": 85, "cheek_fullness": 24, "eye_size": 52,
+		"eye_spacing": 40, "eye_depth": 73, "eyelid": 62, "brow_style": 12, "nose_length": 76,
+		"nose": 46, "nose_tip": 33, "mouth_width": 47, "lip_fullness": 43, "lip_tint": 4,
+		"skin_tone": 11, "skin_undertone": 74, "skin_age": 83, "hair_grey": 73}},
+	"Taran": {"body": 1, "cut": [4, 1, 27], "outfit": "Harbor", "skin": 4, "eyes": 1,
+		"story": "A town guard with a broad jaw, freckles and a high fade.",
+		"finish": "Natural", "shape": {"jaw": 81, "chin_width": 70, "cheek_fullness": 65,
+		"face_length": 37, "cheekbones": 66, "nose_width": 79, "nose": 38, "nose_length": 36,
+		"eye_spacing": 52, "eye_size": 49, "brow_style": 7, "brow_thickness": 80,
+		"lip_fullness": 74, "mouth_width": 70, "freckles": 57, "facial_hair": 1,
+		"build": 78}},
+	"Silas": {"body": 1, "cut": [7, 15, 16], "outfit": "Ember", "skin": 2, "eyes": 8,
+		"story": "A pennant maker with a long braid and a narrow face.",
+		"finish": "Natural", "shape": {"height": 73, "build": 34, "jaw": 40, "chin_width": 33,
+		"chin_projection": 61, "cheekbones": 82, "cheek_fullness": 30, "face_length": 84,
+		"eye_tilt": 71, "eye_size": 44, "brow_depth": 90, "eyelid": 59, "nose_width": 30,
+		"nose_length": 57, "nose_bridge": 59, "nose": 54, "lip_fullness": 39,
+		"facial_hair": 1, "stubble": 97, "skin_age": 37,
+		"skin_tone": 57, "skin_undertone": 72, "hair_hue": 34, "hair_sat": 60, "hair_light": 26}},
+	"Halden": {"body": 1, "cut": [1, 0, 8], "silver": 5, "outfit": "Nightfall", "skin": 3, "eyes": 3,
+		"story": "A weathered harbor pilot with a strong nose and heavy lids.",
+		"finish": "Natural", "shape": {"height": 38, "build": 63, "face_length": 56,
+		"jaw": 65, "chin_width": 84, "eye_size": 40, "eye_depth": 68, "eyelid": 28,
+		"brow_style": 13, "brow_thickness": 88, "nose": 66, "nose_tip": 29, "nose_width": 66,
+		"eye_spacing": 37, "mouth_width": 63, "facial_hair": 5, "skin_age": 88,
+		"hair_grey": 86}},
+}
+
+static func portrait(label: String, version := PC.LATEST) -> Dictionary:
+	var recipe: Dictionary = PORTRAITS.get(label, {})
+	if recipe.is_empty() or version < 3:
+		return {}
+	var cut: Array = recipe.cut
+	var result := PC.DEFAULTS.duplicate()
+	result.merge({"hair": AppearanceVariants.pack_hair(cut[0], cut[1]), "hair_module": cut[2],
+		"eyes": recipe.eyes, "skin": recipe.skin}, true)
+	result.merge(finish(recipe.finish), true)
+	result.merge(dyes(recipe.outfit, version), true)
+	result.merge(recipe.shape, true)
+	if version < 4:
+		for field: String in PC.V4_FIELDS:
+			result.erase(field)
+		# PC/3 has a silver dye but no gray strand control. Keep the
+		# silhouette and color family available on the current server.
+		if recipe.has("silver"):
+			result.hair = AppearanceVariants.pack_hair(cut[0], recipe.silver)
+	if result.skin_tone > 0:
+		result.skin = COLOURS.nearest_skin_index(result.skin_tone)
+	if result.hair_hue > 0:
+		var sex := "female" if recipe.body == 0 else "male"
+		var tint := COLOURS.triple_colour(COLOURS.triple(result, "hair"))
+		result.hair = AppearanceVariants.pack_hair(cut[0], COLOURS.nearest_hair_index(tint, sex))
+	return result
+
 # With a smaller rack several desaturated colours have the same nearest
 # swatch. Choose a distinct combination for each older palette-only look.
 const PALETTE_DYES := {

@@ -108,6 +108,7 @@ func _run() -> void:
 			if value is Node and is_instance_valid(value) and value != main and value.get_parent() == null:value.free()
 	main.free()
 	stage.free()
+	NativeAnimationImporter.clear()
 	print("NPC FACE REVIEW: %d profiles, %d checks, %d captures, %d failures" % [count,checks,captures.size(),failures])
 	quit(1 if failures else 0)
 func capture(actor: ReplicatedActor3D,slug: String,angle: float,whole: bool,clip: String,row: Dictionary) -> void:

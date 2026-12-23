@@ -42,7 +42,9 @@ extends SceneTree
 
 const Stage := preload("res://prototypes/rl_heads/rl_head_stage.gd")
 const ITERATIONS := 3
-const PALETTE_PASSES := 7
+# Dark pigments next to reflective hair and small eye glints need more
+# correction passes to converge to the same tolerance as lighter dyes.
+const PALETTE_PASSES := 13
 const MODULE := {"male": "rowan_shag", "female": "mira_bun"}
 const PATCH := 4
 const MODULE_SLOT := {"male": 1, "female": 3}

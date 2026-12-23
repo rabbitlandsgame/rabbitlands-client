@@ -37,6 +37,12 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 #include "res://src/actors/rl_head/rl_head_instance.gdshaderinc"
 #include "res://src/actors/rl_head/rl_age.gdshaderinc"
+#include "res://src/actors/portrait_marks.gdshaderinc"
+
+uniform sampler2D relief_texture : filter_linear_mipmap, repeat_disable;
+uniform bool has_relief = false;
+uniform float portrait_eye_y = 1.6364;
+varying vec3 portrait_rest;
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool has_albedo = false;
@@ -117,6 +123,7 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 varying float face_weight;
 
 void vertex() {
+	portrait_rest = CUSTOM0.xyz;
 	face_weight = 0.0;
 	for (int i = 0; i < 4; i++) {
 		if (int(BONE_INDICES[i]) == head_bind_index) {
@@ -145,6 +152,22 @@ void fragment() {
 	// the whole neck takes the body's detail share and lighting.
 	vec4 features2_texel = has_features2 ? texture(features2_texture, UV) : vec4(0.0, 0.0, 0.0, 1.0);
 	float face = smoothstep(0.82, 0.99, face_weight) * features2_texel.a;
+	// 160 mm front projection, aligned at the eye line, lip seam and
+	// menton. The rest attribute shares the original UV interpolation.
+	vec2 p = vec2(portrait_rest.x, portrait_eye_y - portrait_rest.y) * 1000.0;
+	float projected = face * smoothstep(0.018, 0.052, portrait_rest.z) * step(0.40, UV.y);
+	vec4 response = vec4(0.0);
+	if (has_relief) {
+		response = texture(relief_texture, (p + vec2(80.0, 44.0)) / 160.0);
+		response = (response - vec4(159.0, 128.0, 0.0, 128.0) / 255.0) * projected;
+	}
+	vec3 marks = vec3(0.0);
+	vec3 pigment = vec3(0.0);
+	float style_id = max(0.0, round(lip_tint.a) - 1.0);
+	if (style_id > 0.0) {
+		float aa = max(0.26, 0.42 * length(fwidth(p)));
+		marks = rl_marks(p, mod(style_id, 4.0), floor(style_id * 0.25), aa, pigment) * projected;
+	}
 	vec3 painted = has_albedo ? texture(albedo_texture, UV).rgb : skin_reference.rgb;
 	{
 		float reference_luma = max(dot(skin_reference.rgb, LUMA), 0.005);
@@ -179,6 +202,13 @@ void fragment() {
 		// skin sits from the reference tone the lips were painted against.
 		float skin_luma = clamp(dot(skin_color.rgb, LUMA) / reference_luma, 0.25, 1.25);
 		albedo = mix(albedo, lip_tint.rgb * shading * skin_luma, features.g * lip_strength);
+		// Preserve the independent lip and dye pigments. The strongest lid
+		// creases relax with a blink. Neither side drives the other.
+		float eyelid = UV.x > face_mid_u ? lid_closure.x : lid_closure.y;
+		float relax = 1.0 - 0.82 * eyelid * (1.0 - smoothstep(5.0, 15.0, abs(p.y)));
+		albedo *= max(0.18, 1.0 + 1.6 * response.r * relax);
+		albedo *= vec3(1.0) + vec3(0.18, -0.47, -0.57) * response.g;
+		albedo += vec3(0.032, 0.019, 0.014) * response.b * skin_luma;
 		float line = features.a * mix(lash_line, 1.0, liner);
 		float closure = UV.x > face_mid_u ? lid_closure.x : lid_closure.y;
 		float eye_paint = clamp(eye_style_paint.y, 0.0, 1.0);
@@ -213,11 +243,15 @@ void fragment() {
 			: mix(vec3(brow_floor, brow_span, brow_gamma), brow_thin, -thickness);
 		float brow = pow(clamp((mask - curve.x) / max(curve.y, 0.01), 0.0, 1.0), curve.z) * brow_density;
 		albedo = mix(albedo, rl_grey_colour(brow_color.rgb, UV, age.y), clamp(brow, 0.0, 1.0));
+		if (style_id > 0.0) {
+			albedo = rl_apply_marks(albedo, marks * (1.0 - features.g), pigment, value);
+		}
 		// The inner cheek, palate and throat share the skin surface, including
 		// on lower levels where the tongue and then the teeth drop out.
 		bool cavity = UV.y < 0.21 && UV.x > inner_mouth_u.x && UV.x < inner_mouth_u.y;
 		ALBEDO = cavity ? vec3(0.025, 0.004, 0.006) : albedo;
 		ROUGHNESS = mix(rim_roughness, mix(roughness_value, 0.5, features.g), face);
+		ROUGHNESS = clamp(ROUGHNESS - 0.42 * response.b + 0.12 * marks.x - 0.11 * marks.z, 0.30, 1.0);
 		if (age.x > 0.0) { ROUGHNESS = min(1.0, ROUGHNESS + 0.10 * age.x * face * (1.0 - features.g)); }
 		SPECULAR = cavity ? 0.0 : mix(rim_specular, specular_value, face);
 #ifdef RL_SUBSURFACE
@@ -228,8 +262,9 @@ void fragment() {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_strength;
 	}
-	if (age.x > 0.0) {
+	if (age.x > 0.0 || has_relief || style_id > 0.0) {
 		float height = -(age_contours.x + age_contours.z * 0.8) * pow(age.x, 1.8) * face * 0.00065;
+		height += 0.00040 * response.a + (marks.z - marks.y) * 0.00012;
 		vec2 dx = dFdx(UV);
 		vec2 dy = dFdy(UV);
 		float determinant = dx.x * dy.y - dx.y * dy.x;

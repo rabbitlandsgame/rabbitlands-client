@@ -325,6 +325,7 @@ func configure(view: SubViewport = null) -> void:
 	var column := VBoxContainer.new()
 	margin.add_child(column)
 	_dialogue = Dialogue.new()
+	_dialogue.reduced_motion = reduced_motion
 	column.add_child(_dialogue)
 	_caption = _dialogue.body_label
 	var actions := HFlowContainer.new()
@@ -813,6 +814,8 @@ func set_reduced_motion(value: bool, persist := true) -> void:
 			_resume_at = elapsed
 			_resume_seconds = minf(1.0, maxf(0.05, _duration() - elapsed))
 	reduced_motion = value
+	if is_instance_valid(_dialogue):
+		_dialogue.reduced_motion = value
 	if _returning and value:
 		cancel(_return_reason)
 	if is_instance_valid(_reduced):

@@ -1,11 +1,11 @@
 # Human colour calibration (PC/3 custom colours)
 
-The PC/3 colour fields (skin tone slider and undertone; hair, eye and garment
-colour wheels; colour model spec revision 3) draw a custom value through
-measured data, so the same value looks the same on every hairstyle, finish and
-quality. The palette path (every colour field 0, a typed value equal to the
-palette entry's frozen value, or a guarded value) never reads this data: old
-saves, NPCs and palette picks draw exactly as before.
+The PC/3 skin, undertone and colour wheels use measured responses to reduce
+differences between hairstyles, finishes and quality levels. Palette picks
+still use the original indices and defaults. A zero colour field, an exact
+match to the corresponding frozen palette value or a guarded value takes
+the palette path. The detailed head has its own display table for those
+colours. Updating the display table leaves the saved values intact.
 
 ## What is measured
 
@@ -19,7 +19,8 @@ swatch A under the same light.
 | Data | File | Probe | Fit |
 |---|---|---|---|
 | Low/Medium and classic High hair and beard shells (P1-P4, B1, B2), per sex, style and finish position (0, 12, 25, 37, 49, 50, 51, 63, 75, 88, 100), and the length x volume shape factors | `data/actors/hair_apparent.json` | `tests/integration/hair_apparent_calibration.gd --mode=fit` | `tools/colour_calibration/fit_hair.py` |
-| RL module hair per fine-detail level and RL beards (`hairLut`, `beardLut`) | `data/actors/rl_head_wire_defaults.json` `colours` | the same hair probe (groups `rl`) | `fit_hair.py`, then `merge_rl_data.py` |
+| Low direct light on the original Human cuts | `data/actors/low_hair_light.json` | `tests/integration/low_hair_light_calibration.gd` | `tools/colour_calibration/fit_low_hair_light.py` |
+| RL module hair per fine-detail level and RL beards (`hairLut`, `beardLut`) | `data/actors/rl_head_wire_defaults.json` `colours` | the same hair probe (groups `rl,modules`) | `fit_hair.py`, then `merge_rl_data.py` |
 | RL skin tone and undertone knots (`skinTone`), RL iris (`eyeLut`) | `rl_head_wire_defaults.json` `colours` | `tests/integration/rl_head_colour_calibration.gd --part=skin` and `--part=eyes` | `fit_skin_eyes.py`, then `merge_rl_data.py` |
 
 Every response is fitted in the functional form of its shader (see
@@ -37,9 +38,13 @@ the fit for that data.
 
 ## Re-running
 
-Windowed renders, one at a time on the development laptop: wrap each Godot
-command in `gpu_lock.sh` and give it its own `APPDATA`/`LOCALAPPDATA` under an
-ignored folder. From `godot-client/`:
+Run windowed probes one at a time in an imported task worktree. Isolate
+`APPDATA` and `LOCALAPPDATA` in an ignored folder. For shared machines,
+use the project's [BenchmarkLock](../tests/integration/crowd_benchmark_support.py)
+for each render. The [card baker](../tools/bake_portrait_styles.py) shows how
+to acquire the locks for the worktree and the engine in a consistent order.
+Run these examples from `godot-client/`. Replace `<abs>` and `<out-dir>`
+with existing, writable directories outside the tracked assets.
 
 ```
 # hair: fit renders (about 2 + 11 + 12 minutes), then the fit
@@ -55,26 +60,106 @@ python tools/colour_calibration/fit_skin_eyes.py <abs>/skin.json <abs>/eyes.json
 python tools/colour_calibration/merge_rl_data.py <out-dir>/rl_hair_luts.json <out-dir>/rl_skin_eye_luts.json
 
 # accuracy (hold-out colours drawn through the game's own resolver)
-Godot ... hair_apparent_calibration.gd -- --mode=verify --groups=low,medium,shape,rl,high,shapehigh --out=<abs>/verify-hair.json
-Godot ... rl_head_colour_calibration.gd -- --part=verify-skin --out=<abs>/verify-skin.json   (and --part=verify-eyes)
-python tools/colour_calibration/verify_hair.py <out-dir> <abs>/verify-hair.json
+Godot --path . --resolution 512x512 --script res://tests/integration/hair_apparent_calibration.gd -- --mode=verify --groups=rl,modules --out=<abs>/modules.json
+Godot --path . --resolution 512x512 --script res://tests/integration/hair_apparent_calibration.gd -- --mode=verify --groups=low,medium,shape --out=<abs>/native.json
+Godot --path . --resolution 512x512 --script res://tests/integration/hair_apparent_calibration.gd -- --mode=verify --groups=high,shapehigh --out=<abs>/classic.json
+Godot --path . --resolution 512x512 --script res://tests/integration/rl_head_colour_calibration.gd -- --part=verify-skin --out=<abs>/verify-skin.json
+Godot --path . --resolution 512x512 --script res://tests/integration/rl_head_colour_calibration.gd -- --part=verify-eyes --out=<abs>/verify-eyes.json
+python tools/colour_calibration/verify_hair.py <out-dir> <abs>/modules.json <abs>/native.json <abs>/classic.json
 python tools/colour_calibration/verify_skin_eyes.py <out-dir> fp <abs>/verify-skin.json <abs>/verify-eyes.json
 ```
 
-`merge_rl_data.py` replaces only its own keys in `colours`; the palette tables
-(`skin`, `hair`, `beard`, `eyes`) come from `rl_head_colour_calibration.gd`'s
-default `--part=palette` and are edited by hand.
+By default the two Python tools keep the current display palette. When the
+skin or eye shading changes, also sample the palette on that build. Pass it
+to the fit so the custom colours meet the new display values exactly at the
+palette stops. Stage the merge for review first.
+
+```
+Godot --path . --resolution 512x512 --script res://tests/integration/rl_head_colour_calibration.gd -- --part=palette --out=<abs>/palette.json
+python tools/colour_calibration/fit_skin_eyes.py <abs>/skin.json <abs>/eyes.json <out-dir> --palette <abs>/palette.json
+python tools/colour_calibration/merge_rl_data.py <out-dir>/rl_hair_luts.json <out-dir>/rl_skin_eye_luts.json --output <out-dir>/rl_head_wire_defaults.json
+```
+
+Check the stored source hashes, both bodies and every hair module. Verify
+that the changes are confined to the rendering tables inside `colours`.
+The player palette IDs, byte values, defaults and nearest-colour rules stay
+fixed. After installing the reviewed file, rerun the hold-out checks above
+and `test_rl_head_colour_map.gd`. Refresh the [starting portraits](../../docs/creation-base-portraits.md)
+and [preset cards](../../docs/character-fidelity.md) after the final colour change.
+
+## Human portrait pass (Forward+, 2026-12-23)
+
+These are the largest absolute sRGB channel differences between Medium
+and the RL head on the neutral stage. Each body used 45 skin samples
+between fit points and 27 in-range iris colours. Four more eye colours per
+body exercised the limits of the picker.
+
+| Check | Female | Male | Limit |
+|---|---:|---:|---:|
+| Skin without undertone | 0.0005 | 0.0004 | 0.002 |
+| Skin with undertone | 0.0024 | 0.0047 | 0.005 |
+| Iris | 0.0011 | 0.0008 | 0.02 |
+
+The darkest allowed iris stayed at least 2.19 times as bright as the pupil
+on both heads. The hair and renderer limits below still matter when
+comparing a close-up with a distant player.
+
+## Low hair lighting
+
+Low disables actor shadows. Direct light used to make the original Human
+cuts look much brighter at that setting. The Low pass now estimates how
+much direct light reaches the locks. It uses the same maps, dye and finish
+as Medium and keeps the original material for restoration. Ambient and
+local lights keep their normal contribution. The two crests and registered
+hair modules use their own materials.
+
+To rebuild the table after a change to the fitted cuts or shading, use the
+same capture locks and working directory as above. The probe removes the
+installed correction before sampling. It measures black and white dyes on
+both bodies, separates highlights from diffuse light and fits 496 pairs of
+finish and length settings. Eleven finish stops describe each cut at length
+50. A 5 by 5 grid adds the change with length.
+
+```
+Godot --path . --resolution 512x512 --rendering-method forward_plus --script res://tests/integration/low_hair_light_calibration.gd -- --mode=fit --out=<abs>/light.json
+python tools/colour_calibration/fit_low_hair_light.py <abs>/light.json <out-dir>/low_hair_light.json
+```
+
+Compare the staged file with `data/actors/low_hair_light.json`. Review the
+source hashes and both response components before replacing it. Run
+`test_low_hair_light.gd`, `test_legacy_hair_material_lifecycle.gd` with
+rendering, `test_appearance_colour_render.gd` and the hair verification
+commands above. The package test checks the 16 fitted files and three
+shading sources. Rebuild the creator portraits after changing an actor
+dependency.
+
+In the December 2026 Forward+ check, all 20,308 in-range samples of 25,200
+met their respective limits. This includes all 40 fitted hairstyles and
+four fitted beards. The largest Low to Medium difference in 780 paired
+hair and beard samples fell from 0.1638 to 0.0005 sRGB on the neutral
+stage. The largest difference between finishes on one fitted cut was
+0.0010. The palette still uses the original fixed dyes. A matching
+custom value can differ from that fixed dye by up to 0.1143 on another cut.
+
+The lighting estimate cannot reproduce individual cast shadows. For a
+separate test, frame the front at rest and compare the average hair colour
+over six light angles and strengths. Use both bodies, all nine classic
+styles and three combinations of finish, length, volume and palette. The
+table shows the largest absolute channel gap between Low and Medium,
+averaged across 324 views per renderer and at the worst view. All three
+renderers ran on the same laptop.
+
+| Renderer | Mean before | Mean after | Worst before | Worst after |
+|---|---:|---:|---:|---:|
+| Forward+ | 0.0257 | 0.0026 | 0.1168 | 0.0183 |
+| Mobile | 0.0255 | 0.0028 | 0.1157 | 0.0183 |
+| Compatibility | 0.0455 | 0.0072 | 0.2052 | 0.0350 |
 
 ## Measured limits worth knowing
 
-* **Low quality** draws hair 1.25-1.65 times brighter (linear) than Medium for
-  every colour, palette included: Low actors cast no shadows, so the hair does
-  not shadow itself. Custom colours use the Medium response at Low, keeping the
-  palette's relationship there, so one custom value differs between Low and
-  Medium by up to 0.16 sRGB (median 0.06), beyond the spec's 0.02 across
-  qualities. Matching Medium at Low would need Low tables and a recolour when
-  quality crosses Low; custom hair would then look darker than palette hair
-  at Low.
+* **Low quality** keeps actor shadows disabled. Backlighting and bright
+  locks on Compatibility still show the
+  most visible deviations from the Medium response.
 * **Length and volume** change a hairstyle's response by 0.87-1.29 times; the
   shape factors in `hair_apparent.json` compensate (a 5 x 5 grid at Classic and
   3 x 3 grids at the other measured finish positions, bilinear, linear in the
@@ -97,7 +182,10 @@ default `--part=palette` and are edited by hand.
   classic High paths. The RL head draws there only with `RL_HEADS=all` and is
   not calibrated for custom colours or palette ones.
 
-## Accuracy (Forward+, 2026-10-29)
+## Historical accuracy (Forward+, 2026-10-29)
+
+These figures predate the December skin, beard and Low lighting changes.
+Use the current checks above for those comparisons.
 
 Hold-out colours drawn through the game's own resolver (27 OKHSL colours and
 the three presets' concept hair per path; skin at 9 positions x 5 undertones;

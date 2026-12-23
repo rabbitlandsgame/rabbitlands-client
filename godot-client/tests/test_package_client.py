@@ -318,9 +318,15 @@ RL_MAPS = [f"{NATIVE}/rl_head_textures/head_male_albedo.png", f"{NATIVE}/rl_head
 RL_MANIFEST = f"{NATIVE}/rl_head_textures/manifest.json"
 RL_LAB = ["prototypes/rl_heads/rl_head_lab.gd", "prototypes/rl_heads/rl_head_lab.tscn",
           "prototypes/rl_heads/rl_head_stage.gd"]
-RL_TOOLING = ["tests/test_rl_head.gd", "tests/integration/rl_head_renders.gd", "tests/rl_head_gain_probe.gd"]
+RL_TOOLING = ["tests/test_rl_head.gd", "tests/integration/rl_head_renders.gd", "tests/rl_head_gain_probe.gd",
+              "tests/integration/portrait_fitting_room.gd", "tests/integration/low_hair_light_calibration.gd",
+              "tools/colour_calibration/fit_low_hair_light.py", "tools/bake_quiver_rest.gd",
+              "tests/test_quiver_rest.gd"]
 RL_RUNTIME = ["src/actors/rl_head/rl_head_library.gd", "src/actors/rl_head/rl_skin.gdshader",
               "data/actors/rl_head_wire_defaults.json", "data/actors/rl_head_presets.json",
+              "src/actors/low_hair_light.gd", "src/actors/low_hair_light.gdshader", "data/actors/low_hair_light.json",
+              "data/actors/portrait_jewelry.json", "data/actors/worn_wardrobe.json", "data/actors/worn_shafts.json",
+              "data/actors/quiver_rest.json", "src/actors/quiver_yoke.gd",
               "prototypes/creature_dissolve_preview.gd"]
 RACE = f"{NATIVE}/races/luminous_male.glb"
 MASK = f"{NATIVE}/face_masks/luminous_male.png"
@@ -496,11 +502,12 @@ class CommittedRLHead(unittest.TestCase):
     FOLDER = TESTS.parent / "assets/actors/native/rl_head_textures"
     # Independent masks packed into RGBA: BPTC (BC7, the size of DXT5 without its cross-channel bleed) and no
     # alpha-border fix, which rewrites the RGB masks wherever A < 20 within 4 px of an alpha edge.
-    PACKED = re.compile(r"^(head_(male|female)_(features|features2|brows)|eye)\.png$")
+    PACKED = re.compile(r"^(head_(male|female)_(features|features2|brows|relief)|eye)\.png$")
 
     def test_every_map_is_imported_vram_compressed_with_mipmaps(self):
         maps = sorted(self.FOLDER.glob("*.png"))
         self.assertGreaterEqual(len(maps), 13)
+        self.assertTrue({"head_male_relief.png", "head_female_relief.png"} <= {png.name for png in maps})
         for png in maps:
             with self.subTest(map=png.name):
                 importer, params = packager._import_settings(png.with_name(png.name + ".import"))
@@ -522,6 +529,37 @@ class CommittedRLHead(unittest.TestCase):
                 text = png.with_name(png.name + ".import").read_text(encoding="utf-8")
                 self.assertRegex(text, r'(?m)^uid="uid://[0-9a-z]+"$')
                 self.assertRegex(text, r"(?m)^dest_files=\[\"res://\.godot/imported/[^\"]+\.(bptc|s3tc)\.ctex\"\]$")
+
+    def test_low_hair_table_matches_the_shipped_cuts_and_shaders(self):
+        actors = TESTS.parent / "data/actors"
+        table = json.loads((actors / "low_hair_light.json").read_bytes())
+        models = json.loads((actors / "models.json").read_bytes())["models"]
+        cuts = {(sex, style) for sex in ("female", "male") for style in range(1, 9)}
+        self.assertEqual(set(table["fits"]), {f"{sex}/{style}" for sex, style in cuts})
+        files = {models["luminous_" + sex]["hairStyles"][style] for sex, style in cuts}
+        files.update({"res://src/actors/low_hair_light.gdshader", "res://src/actors/portrait_hair.gdshader",
+                      "res://src/actors/oldcraft_actor_style.gd"})
+        self.assertEqual(set(table["sources"]), files)
+        for path in sorted(files):
+            with self.subTest(source=path):
+                source = TESTS.parent / path.removeprefix("res://")
+                data = source.read_bytes() if source.suffix == ".glb" else source.read_text(encoding="utf-8").encode()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), table["sources"][path])
+
+    def test_fitted_garments_keep_their_normal_and_trim_imports(self):
+        folder = TESTS.parent / "assets/actors/wardrobe_finish"
+        for sex in ("female", "male"):
+            for atlas in ("shirt_n", "leather_n", "thread"):
+                name = f"{sex}_{atlas}.png"
+                with self.subTest(map=name):
+                    self.assertTrue((folder / name).is_file())
+                    importer, params = packager._import_settings(folder / (name + ".import"))
+                    self.assertEqual(importer, "texture")
+                    self.assertEqual(params["compress/mode"], "2")
+                    self.assertEqual(params["compress/high_quality"], "true")
+                    self.assertEqual(params["compress/normal_map"], "1" if atlas.endswith("_n") else "0")
+                    self.assertEqual(params["mipmaps/generate"], "true")
+                    self.assertEqual(params["detect_3d/compress_to"], "0")
 
     def test_the_glbs_sit_in_a_loose_folder_beside_no_map(self):
         glbs = sorted((TESTS.parent / "assets/actors/native/rl_heads").rglob("*.glb"))

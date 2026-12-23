@@ -3,6 +3,7 @@ extends RefCounted
 ## Cosmetic starting points for creation. No calling, account or inventory data.
 
 const PC := preload("res://src/actors/portrait_customization.gd")
+const PORTRAIT_FITS := preload("res://src/ui/portrait_family_fits.gd")
 const VARIANTS := preload("res://src/actors/appearance_variants.gd")
 const CHOICES := preload("res://src/actors/appearance_choices.gd")
 const STUDIES := preload("res://src/actors/human_portrait_presets.gd")
@@ -118,7 +119,7 @@ static func _archetype_appearance(entry: Dictionary, version: int) -> Dictionary
 	for candidate: int in range(mini(version, PC.LATEST), 1, -1):
 		var source: Variant = entry.get("appearance_pc%d" % candidate)
 		if source is Dictionary and not (source as Dictionary).is_empty():
-			return (source as Dictionary).duplicate(true)
+			return PORTRAIT_FITS.starting_look(source, str(entry.get("id", "")), version)
 	var legacy: Variant = entry.get("appearance_pc2", {})
 	return (legacy as Dictionary).duplicate(true) if legacy is Dictionary else {}
 

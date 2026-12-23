@@ -104,6 +104,9 @@ uniform bool has_texture = false;
 uniform bool card = false;
 // Tight braids intentionally expose the actor's scalp between their rows.
 uniform bool scalp_channels = false;
+uniform bool swept_quiff = false;
+// Measured from the bind surface above the brow. Metres in head space.
+uniform float forehead_z = 0.0876;
 // Settle the buzz cut against the skin, including its short cards.
 uniform bool close_crop = false;
 // High fade assets carry scalp coverage in blue instead of ambient occlusion.
@@ -163,6 +166,48 @@ float crop_edge(vec3 p) {
 
 void vertex() {
 	rest_position = VERTEX;
+	// Single-root ties use a bounded displacement from RLHairMotion. The
+	// root stays rigid, the outermost tip does the travelling. Front braids
+	// swing away from the chest and rear ones away from the shoulder blades.
+	if (dot(eye_look, eye_look) > 0.0) {
+		float free = 1.0 - smoothstep(1.302, 1.606, VERTEX.y);
+		float tip = free * smoothstep(0.060, 0.130, abs(VERTEX.z));
+		vec2 drift = eye_look * tip;
+		VERTEX.x += drift.x;
+		VERTEX.z -= sign(VERTEX.z) * drift.y;
+		VERTEX.y += dot(drift, drift) / 0.56;
+	}
+	// The high fade's single low curl used to enter the left eyelid when
+	// the eye was widened. Sweep it back above the brow on all three LODs.
+	if (shaved_scalp_blend && !card) {
+		float curl = smoothstep(0.049, 0.072, VERTEX.z) * (1.0 - smoothstep(1.639, 1.707, VERTEX.y));
+		VERTEX.y += 0.033 * curl;
+		VERTEX.z += 0.004 * curl;
+		VERTEX.x -= 0.007 * curl;
+	}
+	// Only on a hair instance, lid_closure carries the open band seat.
+	// Compress the outer locks against the skull, with a soft transition
+	// through the edge. Never move the root of a ponytail or the braids.
+	if (lid_closure.x > 0.0 && !beard && !close_crop) {
+		// The large swept forelock is folded back as a whole first.
+		// Pressing only its base would leave the crest overhanging.
+		if (swept_quiff) {
+			float sweep = smoothstep(1.630, 1.685, VERTEX.y) * smoothstep(0.012, 0.081, VERTEX.z);
+			VERTEX.y -= sweep * max(0.0, VERTEX.y - 1.679) * 0.19;
+			VERTEX.z -= sweep * max(0.0, VERTEX.z - 0.065) * 0.66;
+		}
+		vec2 axis = VERTEX.xz + vec2(0.0, 0.028);
+		float radius = max(length(axis), 0.00001);
+		float front = max(axis.y / radius, 0.0);
+		float dy = VERTEX.y - lid_closure.z;
+		float span = lid_closure.w + front * 0.011;
+		float pressure = 1.0 - smoothstep(span, span + 0.027, abs(dy));
+		pressure *= smoothstep(-0.052, -0.011, VERTEX.z);
+		float seat = mix(lid_closure.x, lid_closure.y, front * front * front);
+		seat -= clamp(dy, -0.020, 0.050) * (0.07 + 0.20 * front);
+		float outside = max(0.0, radius - seat);
+		VERTEX.xz -= axis * (pressure * outside * 0.965 / radius);
+	}
 	if (close_crop) {
 		float taper = 1.0 - smoothstep(0.004, 0.041, crop_edge(VERTEX));
 		float depth = 0.00332 + 0.00095 * smoothstep(0.042, 0.077, VERTEX.z);
@@ -212,9 +257,37 @@ void fragment() {
 	luminance += fiber_weight * clamp((fiber - painted) * 0.7, -0.14, 0.30);
 	ALBEDO = pigment * clamp(luminance, 0.0, 2.0) * root * lock * shade * (beard ? beard_gain : 1.0);
 	float bright_fiber = smoothstep(0.08, 0.52, fiber);
+	// Narrow strokes run along the authored UVs. Filter them to their
+	// average as the camera pulls away to avoid travelling highlights.
+	float phase = UV.x * 516.0 + 1.6 * sin(17.0 * UV.y + 5.0 * lock_random);
+	float fine = 1.0 - smoothstep(0.8, 3.1, fwidth(phase));
+	float filament = 0.62 * sin(phase) + 0.38 * cos(phase * 1.7 + UV.y * 7.0);
+	float ribbon = (fiber - painted) * 0.35 + (bright_fiber - 0.5) * 0.12;
+	ALBEDO *= 1.0 + (fine * filament * 0.105 + clamp(ribbon, -0.14, 0.14)) * (beard ? 0.72 : 1.0);
+	if (!beard && !shaved_scalp_blend) {
+		float lift = smoothstep(0.08, 0.55, COLOR.g) * (1.0 - smoothstep(0.76, 1.02, COLOR.g));
+		ALBEDO *= 1.0 + vec3(0.125, 0.107, 0.094) * lift * bright_fiber * (0.68 + 0.32 * fine * filament);
+	}
 	ALBEDO += vec3(0.00345, 0.0037, 0.0041) * 0.256 * fiber_weight * bright_fiber * root * lock * shade;
 	vec3 skin_dye = pigment_skin(skin_color.rgb);
 	float edge_alpha = 1.0;
+	if (!beard && !close_crop && !shaved_scalp_blend) {
+		// Use the cut's scalp boundary to break up the helmet-like edge
+		// of close-fitting hair. Free locks away from the cap keep their dye.
+		float h = rest_position.y - 1.664;
+		float x2 = rest_position.x * rest_position.x;
+		float surface = forehead_z - 6.0 * h * h - x2 * (6.0 + x2 * 1000.0);
+		float contact = rest_position.z - surface;
+		float cap = smoothstep(0.030, 0.057, rest_position.z);
+		float edge = cap * smoothstep(-0.017, 0.011, h) * (1.0 - smoothstep(0.041, 0.064, h));
+		edge *= 1.0 - smoothstep(0.001, 0.012, contact);
+		// Follow the actual strand direction. A screen of regular strokes
+		// across the forehead would run sideways on swept locks.
+		vec3 root_hue = skin_dye / max(max(skin_dye.r, skin_dye.g), max(0.02, skin_dye.b));
+		ALBEDO *= 1.0 + (root_hue * 0.26 - 0.21 + 0.067 * fine * filament) * edge;
+		float blur = edge * (1.0 - smoothstep(0.0005, 0.0055, contact));
+		ALBEDO = mix(ALBEDO, skin_dye * 0.66, blur * (0.11 + 0.05 * fine * filament));
+	}
 	if (close_crop && !card) {
 		// Only the shell has stubble. The fine strands stay dense.
 		float h = rest_position.y;
@@ -231,8 +304,11 @@ void fragment() {
 		// Keep the short painted stubble relief while exposing the actor's own
 		// skin dye. Hair pigment and graying still affect the remaining stubble.
 		float coverage = clamp(COLOR.b, 0.0, 1.0);
-		vec3 scalp = skin_dye * mix(0.88, 1.0, clamp(painted * 2.0, 0.0, 1.0));
-		ALBEDO = mix(ALBEDO, scalp, coverage * 0.96);
+		vec3 scalp = skin_dye * mix(0.86, 0.99, clamp(painted * 2.0, 0.0, 1.0));
+		// Break up the skin-coloured band between the close sides and curls.
+		float level = smoothstep(-0.020, 0.055, crop_edge(rest_position));
+		float short_hairs = 0.10 + 0.28 * level + 0.115 * fine * filament;
+		ALBEDO = mix(ALBEDO, mix(scalp, pigment, short_hairs), coverage * 0.97);
 	}
 	ALBEDO = pigment_albedo(ALBEDO);
 	// A dropped detail fragment fails the scissor below like uncovered atlas
@@ -255,7 +331,7 @@ void fragment() {
 	ALPHA_ANTIALIASING_EDGE = alpha_scissor * 0.5;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(strand_texture, 0));
 #endif
-	fiber_sheen = (OUTPUT_IS_SRGB ? 0.896 : 0.32) * fiber_weight * (0.44 + 1.76 * bright_fiber) * (card ? 0.3 : 1.0);
+	fiber_sheen = (OUTPUT_IS_SRGB ? 0.96 : 0.49) * (beard ? 0.34 : fiber_weight) * (0.44 + 1.76 * bright_fiber) * (card ? 0.47 : 1.0);
 	ROUGHNESS = 0.6;
 	// light() replaces only the direct lights; the environment's reflection
 	// still uses SPECULAR, and its Fresnel term mirrored the gray sky as silver

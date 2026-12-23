@@ -59,6 +59,12 @@ func _run() -> void:
 				expect(shown[field] == raw[field], key + " cosmetic " + field)
 			expect(raw == before, key + " preserves replicated state")
 			var sex := str(row.model).trim_prefix("luminous_")
+			if row.has("hair_module"):
+				var cut := RLHeadHairModules.resolve(int(row.hair_module), sex)
+				expect(not cut.is_empty() and cut.fallback_style == row.hairStyle, key + " compatible hair")
+			for detail: String in ["hair_module", "liner", "liner_wing", "freckles", "face_scar", "face_paint", "earrings"]:
+				if row.has(detail):
+					expect(shown.appearance.get(detail) == row[detail], key + " authored " + detail)
 			var face := RLHeadPortraitMap.face(shown.appearance, sex)
 			var preset := RLHeadAppearance.from_preset(row.archetype)
 			expect(face.sex == sex and face.preset == row.archetype, key + " updated identity")
@@ -83,7 +89,7 @@ func _run() -> void:
 		var human := str(person.model) in ["luminous_male","luminous_female"]
 		expect(not NpcCharacterLooks.face(raw,faces).is_empty() == human,
 			str(person.name) + " covers Humans and retains other peoples")
-	expect(count == 94 and shapes.size() == 36, "complete individual face coverage")
+	expect(count == 95 and shapes.size() == 36, "complete individual face coverage including Nella Fenwick")
 	expect(NpcCharacterLooks.face({"kind":2,"name":"Unknown","actor_type":1},faces).is_empty(),
 		"unknown legacy NPC is never claimed")
 	# Free Main's unattached Node-valued initializers without starting the game.

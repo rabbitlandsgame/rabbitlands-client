@@ -48,6 +48,8 @@ godot-client/.godot/
 # features2 at 1024 px). Keep their import settings so a checkout draws what a
 # package ships (tools/package_client.py LOADED_IMAGE_FOLDERS).
 !godot-client/assets/actors/native/rl_head_textures/*.png.import
+# These six fitted cloth maps need mipmaps and fixed normal-map settings.
+!godot-client/assets/actors/wardrobe_finish/*.png.import
 # The RL head's GLBs are a loose-only actor folder: its local import guard
 # (AGENTS.md; actor_shipping loose_folders) is generated, never committed.
 godot-client/assets/actors/native/rl_heads/.gdignore

@@ -1,7 +1,11 @@
 extends SkeletonModifier3D
 const ApprovedPlayer := preload("res://src/actors/cape_approved_player.gd")
 const HumanFit := preload("res://src/actors/human_cape_fit.gd")
+const Yoke := preload("res://src/actors/quiver_yoke.gd")
 var _human_cape: MeshInstance3D
+var _quiver: MeshInstance3D
+var _resting_strap := -1
+var _strap_limit := 0.0
 var _hem: HumanFit.Hem
 var _shoulders: HumanFit.Shoulders
 var _weapon_clearance := false
@@ -651,8 +655,33 @@ func set_cape_draw(value: float, stock := 0.0) -> void:
 	_shoulders.pose(_human_cape, rig, value, stock)
 	_apply_reach()
 
+## The band sits lower with the shoulders at ease. Use the existing cape
+## transition so a paused or sleeping actor needs no second animation clock.
+func set_quiver_band(node: MeshInstance3D, visual: int) -> void:
+	_quiver = node
+	_resting_strap = -1
+	_strap_limit = 0.0
+	if node == null or node.mesh == null:
+		return
+	_resting_strap = node.find_blend_shape_by_name(Yoke.RELAX)
+	if _resting_strap < 0:
+		return
+	if is_instance_valid(_human_cape) and _human_cape.mesh != null:
+		var outfit := str(_human_cape.mesh.get_meta(HumanFit.OUTFIT, ""))
+		_strap_limit = Yoke.rest_weight(outfit, visual)
+	_apply_reach()
+
+func _settle_strap(rest: float) -> void:
+	if _resting_strap < 0 or not is_instance_valid(_quiver) \
+			or _resting_strap >= _quiver.get_blend_shape_count():
+		return
+	var value := rest * _strap_limit if _mount_surface == null else 0.0
+	if not is_equal_approx(value, _quiver.get_blend_shape_value(_resting_strap)):
+		_quiver.set_blend_shape_value(_resting_strap, value)
+
 func _apply_reach() -> void:
 	if not is_instance_valid(_human_cape) or _human_cape.get_blend_shape_count() != HumanFit.CORRECTIONS.size():
+		_settle_strap(0.0)
 		return
 	var room := maxf(0.0, 1.0 - HumanFit.bow_amount(_human_cape) - HumanFit.stock_amount(_human_cape))
 	var weight := minf(smoothstep(0.0, 1.0, _reach), room)
@@ -661,6 +690,7 @@ func _apply_reach() -> void:
 	var rest := minf(smoothstep(0.0, 1.0, _rest), room - weight)
 	if not is_equal_approx(rest, _human_cape.get_blend_shape_value(2)):
 		_human_cape.set_blend_shape_value(2, rest)
+	_settle_strap(rest)
 
 ## The dressing room uses a cinematic clock to run in place. It still
 ## needs the gameplay cape clips. Keep a copy of the last 12 offsets
@@ -796,6 +826,8 @@ func set_mount_surface(surface: RefCounted) -> void:
 	_native_mounted_constraint_kernel = null
 	_native_mounted_constraint_disabled = false
 	_mount_surface = surface
+	if surface != null:
+		_settle_strap(0.0)
 	if surface == null:
 		_restore_mounted_attachment()
 	_mounted_fit = null

@@ -6,7 +6,7 @@ const OPTIONS := {
 	"auto": "Auto", "still": "Neutral", "smile": "Smile", "grin": "Grin",
 	"talk": "Talk", "surprise": "Surprise", "angry": "Angry", "frown": "Frown",
 	"sad": "Sad", "sneer": "Sneer", "pucker": "Pucker", "squint": "Squint",
-	"blink": "Eyes shut",
+	"blink": "Eyes shut", "wry": "Wry smile",
 }
 var _target: RLFaceExpression
 var _held := false

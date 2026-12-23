@@ -22070,8 +22070,9 @@ func _presentation_dto(dto: Dictionary) -> Dictionary:
 	# Keep the actor record shallow. Named NPCs get a separate appearance
 	# dictionary; other actors share their unchanged appearance with the state.
 	var character := NpcCharacterLooks.find(dto, npc_characters)
-	var result: Dictionary = NpcCharacterLooks.present(dto, character,
-		NpcCharacterLooks.face(dto, npc_human_faces))
+	var profile := NpcCharacterLooks.face(dto, npc_human_faces)
+	var model := _model_for_actor(dto) if int(dto.get("kind", -1)) == 2 and profile.is_empty() else ""
+	var result: Dictionary = NpcCharacterLooks.present(dto, character, profile, model)
 	var station: Dictionary = npc_workstations.get(str(dto.get("name", "")).to_lower(), {})
 	var station_tile: Array = station.get("tile", [-1, -1])
 	if int(dto.get("kind", 0)) == 2 and int(dto.get("actor_type", -1)) == int(station.get("actorType", -2)) \

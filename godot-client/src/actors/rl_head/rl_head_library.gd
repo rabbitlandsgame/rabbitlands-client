@@ -196,7 +196,7 @@ const SHADER_VALUES := {
 	"rl_eye": ["eye_color", "eye_look", "eye_style_paint"],
 	"rl_lash": ["hair_color"],
 	"rl_brow": ["brow_color"],
-	"rl_hair": ["hair_color", "hair_detail", "eye_color", "skin_color"],
+	"rl_hair": ["hair_color", "hair_detail", "eye_color", "skin_color", "eye_look", "lid_closure"],
 	"rl_cornea": [],
 	"rl_mouth": ["lid_closure"],
 }
@@ -1087,6 +1087,10 @@ static func head(sex: String) -> Dictionary:
 		for name: Variant in extras.get("expressions", []) as Array:
 			var shape := str(name)
 			expressions.append(shape if shape.begins_with("ex_") else "ex_" + shape)
+		var primary := (lods[0] as Array)[0].mesh as Mesh
+		if "ex_wry" not in expressions and primary.get_blend_shape_count() > 0 \
+				and primary.get_blend_shape_name(primary.get_blend_shape_count() - 1) == &"ex_wry":
+			expressions.append("ex_wry")
 		# Corrective shapes (`ex_<expression>__<control>_<p|n>`): `shape` drawn at
 		# the weight of `expression` times the amount of `control` on the side
 		# `sign` names (RLFaceExpression). Being `ex_` shapes, an identity bake
@@ -1186,6 +1190,82 @@ static func _beard_edge_mesh(source: ArrayMesh) -> ArrayMesh:
 	return result
 
 
+## Derive an asymmetric smile from the imported smile once per shared
+## head. The same falloff across the philtrum follows every mouth surface.
+## Let Godot pack the extra target. Append it without re-encoding the
+## source vertices, normals, joint weights, LODs or authored morphs.
+static func _with_wry_smile(source: ArrayMesh) -> ArrayMesh:
+	var smile := -1
+	for i: int in source.get_blend_shape_count():
+		match str(source.get_blend_shape_name(i)):
+			"ex_smile":
+				smile = i
+			"ex_wry":
+				return source
+	if smile < 0 or source.blend_shape_mode != Mesh.BLEND_SHAPE_MODE_NORMALIZED:
+		return source
+	var surfaces: Array = source.get("_surfaces")
+	for i: int in surfaces.size():
+		var surface: Dictionary = surfaces[i].duplicate()
+		# Decode just the one target we are going to edit. Decoding the
+		# complete array here expands every identity and corrective, too.
+		var shapes: PackedByteArray = surface.blend_shapes
+		if shapes.size() % source.get_blend_shape_count() != 0:
+			return source
+		var stride := shapes.size() / source.get_blend_shape_count()
+		var smile_bytes := shapes.slice(smile * stride, (smile + 1) * stride)
+		if smile_bytes == surface.vertex_data:
+			# The eyes, lashes, teeth and neck don't move for the smile.
+			# Keep the prepared neck normals exactly as they are, too.
+			shapes.append_array(smile_bytes)
+			surface.blend_shapes = shapes
+			surfaces[i] = surface
+			continue
+		var one: Dictionary = surface.duplicate()
+		one.blend_shapes = smile_bytes
+		var sample := ArrayMesh.new()
+		sample.blend_shape_mode = source.blend_shape_mode
+		sample.add_blend_shape(&"ex_smile")
+		sample.set("_surfaces", [one])
+		var base := source.surface_get_arrays(i)
+		var target: Array = sample.surface_get_blend_shape_arrays(0)[0]
+		var rest: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
+		var positions: PackedVector3Array = target[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = target[Mesh.ARRAY_NORMAL]
+		var tangents: PackedFloat32Array = target[Mesh.ARRAY_TANGENT]
+		var rest_normals: PackedVector3Array = base[Mesh.ARRAY_NORMAL]
+		var rest_tangents: PackedFloat32Array = base[Mesh.ARRAY_TANGENT]
+		if normals.size() != rest.size() or rest_normals.size() != rest.size() \
+				or rest_tangents.size() != rest.size() * 4 or tangents.size() != rest_tangents.size():
+			return source
+		for j in rest.size():
+			if rest[j].x >= .022:
+				continue
+			var w := .045 + .955 * smoothstep(-.022, .022, rest[j].x)
+			positions[j] = rest[j].lerp(positions[j], w)
+			normals[j] = rest_normals[j].lerp(normals[j], w).normalized()
+			for axis in 3:
+				var k := j * 4 + axis
+				tangents[k] = lerpf(rest_tangents[k], tangents[k], w)
+		target[Mesh.ARRAY_VERTEX] = positions
+		target[Mesh.ARRAY_NORMAL] = normals
+		target[Mesh.ARRAY_TANGENT] = tangents
+		var part := ArrayMesh.new()
+		part.add_blend_shape(&"ex_wry")
+		part.add_surface_from_arrays(source.surface_get_primitive_type(i), base, [target], {},
+			REST_COORDS.surface_flags(surface.format))
+		var addition: PackedByteArray = part.get("_surfaces")[0].blend_shapes
+		if addition.size() != stride:
+			return source
+		shapes.append_array(addition)
+		surface.blend_shapes = shapes
+		surfaces[i] = surface
+	var result := REST_COORDS.copy_layout(source)
+	result.add_blend_shape(&"ex_wry")
+	result.set("_surfaces", surfaces)
+	return result
+
+
 ## The skinned mesh pieces of a head or beard GLB, grouped by LOD level. Each
 ## piece keeps its mesh, the names of its skin joints and their inverse binds.
 ## The binds are glTF's own, in model space (the mesh node sits at the scene
@@ -1218,6 +1298,10 @@ static func _skinned_lods(path: String, base_name: String) -> Array:
 		# identity bake; the existing head cache owns this one derived mesh.
 		var mesh := source.mesh
 		var neck_normals: Array = []
+		# The rest point travels with the UVs, even after identity baking,
+		# facial animation and skinning. Derive it once per shared LOD.
+		if base_name == "rl_head":
+			mesh = REST_COORDS.for_material(mesh, "rl_skin")
 		if base_name == "rl_head" and path.get_file() == "rl_head_female.glb":
 			mesh = REST_COORDS.for_material(mesh, BODY_PATCH_MATERIAL)
 		# The edge of a hood stays at the same place on the beard as the
@@ -1237,6 +1321,11 @@ static func _skinned_lods(path: String, base_name: String) -> Array:
 		lods.append(by_level[level])
 	if base_name == "rl_head" and path.get_file() == "rl_head_male.glb":
 		NECK_NORMALS.prepare_lods(lods,"res://assets/actors/native/races/luminous_male.glb")
+	# Neck preparation checks the exact 75-target source layout first.
+	# The beard and lips must follow the same corner on a half-smile.
+	for group: Array in lods:
+		for piece: Dictionary in group:
+			piece.mesh = _with_wry_smile(piece.mesh as ArrayMesh)
 	if lods.is_empty():
 		warn_once("pieces:" + path, "%s has no %s meshes" % [path, base_name])
 	return lods
@@ -1502,7 +1591,9 @@ static func material(material_name: String, sex: String, style: String, quality:
 			_set_texture(result, "strand_texture", "has_texture",
 				slot_texture(keys, "albedo", file, quality))
 			result.set_shader_parameter("card", role != "rl_hair_clump")
+			result.set_shader_parameter("forehead_z", 0.0876 if sex == "female" else 0.0795)
 			result.set_shader_parameter("scalp_channels", style == "cornrows_low_knot")
+			result.set_shader_parameter("swept_quiff", style in ["rear_braid_female", "rear_braid_male"])
 			result.set_shader_parameter("close_crop", style in ["buzz_cut_male", "buzz_cut_female"])
 			result.set_shader_parameter("shaved_scalp_blend", role == "rl_hair_clump"
 				and bool(extras.get("shavedScalpBlend", false)))
@@ -1712,6 +1803,9 @@ static func _configure_skin(target: ShaderMaterial, material_name: String, sex: 
 		slot_texture(keys, "features", prefix + "features.png", quality))
 	_set_texture(target, "features2_texture", "has_features2",
 		slot_texture(keys, "features2", prefix + "features2.png", quality))
+	_set_texture(target, "relief_texture", "has_relief",
+		slot_texture(keys, "relief", prefix + "relief.png", quality))
+	target.set_shader_parameter("portrait_eye_y", 1.63640 if sex == "female" else 1.64446)
 	# One hair-stroke mask per brow style. Until it exists the shader reads the
 	# one painted brow in features B, as before brow styles.
 	_set_texture(target, "brows_texture", "has_brows",

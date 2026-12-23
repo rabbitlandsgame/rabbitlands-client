@@ -348,6 +348,8 @@ static func _layers(cut: Array, fit: Array, pose: int, name: String, quiver: boo
 			normals[j + start] += turn[j]
 	if quiver:
 		SLING.fit(name, points, normals)
+	if not name.ends_with("-0") and not name.begins_with("rider-"):
+		_clear_worn_armor(points, normals)
 	var surfaces := []
 	for i: int in 3:
 		var layer: Array = cut[2 + i]
@@ -369,6 +371,39 @@ static func _layers(cut: Array, fit: Array, pose: int, name: String, quiver: boo
 		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
 	return surfaces
+
+
+## The fitted jackets can stand up to 9 mm farther out than the armor
+## used for the original cape fitting. Carry that space around the top
+## of the shoulders with half a millimeter to spare. Keep the front
+## clasps and moving hem on their original paths. Refit the shared
+## stations before building each cached pose's lining and trim.
+static func _clear_worn_armor(points: PackedVector3Array, normals: PackedVector3Array) -> void:
+	const BACK := .0095
+	const RISE := .0095
+	for i: int in points.size():
+		var p := points[i]
+		if p.y <= 1.083 or p.z >= -.011:
+			continue
+		var rear := _ramp(-p.z, .011, .082)
+		var panel := _ramp(p.y, 1.083, 1.268)
+		var shoulder := _ramp(p.y, 1.387, 1.503)
+		points[i] = p + Vector3(0, RISE * shoulder.x, -BACK * panel.x) * rear.x
+		# Apply the inverse transpose of the YZ deformation to the
+		# normal so the inner layer keeps its full thickness on the bend.
+		var yy := 1.0 + RISE * shoulder.y * rear.x
+		var yz := -RISE * shoulder.x * rear.y
+		var zy := -BACK * panel.y * rear.x
+		var zz := 1.0 + BACK * panel.x * rear.y
+		var n := normals[i]
+		normals[i] = Vector3((yy * zz - yz * zy) * n.x,
+			zz * n.y - zy * n.z, yy * n.z - yz * n.y).normalized()
+
+
+## Value and first derivative of a smooth step in meters.
+static func _ramp(value: float, low: float, high: float) -> Vector2:
+	var t := clampf((value - low) / (high - low), 0.0, 1.0)
+	return Vector2(t * t * (3.0 - 2.0 * t), 6.0 * t * (1.0 - t) / (high - low))
 
 
 ## Every outfit with the same cut uses the same triangles and joint order.

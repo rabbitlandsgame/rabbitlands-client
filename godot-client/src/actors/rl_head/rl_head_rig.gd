@@ -153,7 +153,7 @@ const HAIR_VOLUME_SHAPES := ["hl_volume_p", "hl_volume_n"]
 const NATIVE_HAIR_FIT_SHAPE := "hl_native_fit"
 ## The instance uniforms on an RL hairstyle's meshes. A beard uses the
 ## default detail of 0.5 unless the sideburns are under a hood.
-const HAIR_INSTANCE_UNIFORMS := ["hair_color", "hair_detail", "eye_color", "skin_color"]
+const HAIR_INSTANCE_UNIFORMS := ["hair_color", "hair_detail", "eye_color", "skin_color", "lid_closure"]
 const AGE := preload("res://src/actors/character_age.gd")
 const HAIR_MODULE_LOOKUP := preload("res://src/actors/rl_head/rl_head_hair_modules.gd")
 
@@ -206,6 +206,8 @@ var _live_identity := false
 var _eye_look := Vector2.ZERO
 ## The lids' closure (RLFaceExpression), where the values are material uniforms.
 var _lid_closure := Vector4.ZERO
+## Only on the hair meshes, this slot describes the worn band in rest space.
+var _band_seat := Vector4.ZERO
 ## Among the faces drawing live expressions (see MAX_EXPRESSIVE).
 var _expressive := true
 ## draws_expressions() when the shown levels were last chosen (_bake_shown).
@@ -625,6 +627,24 @@ const BEARD_EDGES := {
 	153: 0.071, 157: 0.045, 159: 0.075, 166: 0.074,
 }
 
+func seat_band(visual_id: int) -> void:
+	# Four measured values from the fitted piece, in the same frame as
+	# RLHeadwearFit. Keep the crown, crest and rear of the cut free.
+	var female := appearance.sex == "female"
+	var fit := Vector4.ZERO
+	if not _hair_style.begins_with("feathered_mohawk_"):
+		match visual_id:
+			111:
+				fit = Vector4(.079, .117, 1.701, .023) if female else Vector4(.072, .107, 1.705, .023)
+			112:
+				fit = Vector4(.080, .117, 1.677, .021) if female else Vector4(.073, .108, 1.681, .021)
+			119:
+				fit = Vector4(.071, .104, 1.728, .018) if female else Vector4(.066, .096, 1.727, .018)
+	if fit != _band_seat:
+		_band_seat = fit
+		_apply_colours()
+
+
 func set_beard_headwear(visual_id: int) -> void:
 	var covered := visual_id in FACE_COVERS
 	var edge := float(BEARD_EDGES.get(visual_id, 0.0))
@@ -735,6 +755,7 @@ func _build_hair() -> void:
 		_hair_motion.name = "RLHairMotion"
 		instance.add_child(_hair_motion)
 		_hair_motion.configure(skeleton, info.get("extras", {}) as Dictionary)
+		_hair_motion.configure_tail(frame, _hair_lods, _hair_style)
 		_refresh_hair_motion()
 
 
@@ -1307,8 +1328,12 @@ func _apply_colours() -> void:
 	brow.a = body_colour.g
 	hair.a = body_colour.b
 	eyes.a = AGE.packed(appearance.skin_age, appearance.hair_grey)
+	# All 16 instance slots are in use. Lip alpha has no opacity role.
+	# Keep the unadorned value at 1 for older faces and shared materials.
+	var lips := appearance.lip_tint
+	lips.a = 1.0 + appearance.face_scar + 4 * appearance.face_paint
 	var values := {
-		"skin_color": skin, "lip_tint": appearance.lip_tint,
+		"skin_color": skin, "lip_tint": lips,
 		"brow_color": brow, "hair_color": hair,
 		"freckles": appearance.freckles, "liner": appearance.liner,
 		"stubble": appearance.stubble_amount(), "eye_color": eyes,
@@ -1320,12 +1345,16 @@ func _apply_colours() -> void:
 	}
 	# Hair-only tiers draw on the original body. Blend a fade into that
 	# skin without changing the head, beard or the player's saved dyes.
-	var hair_values := values
+	var hair_values := values.merged({"lid_closure": _band_seat}, true)
 	if _hair_only and _body_skin_color.a > 0.0:
-		hair_values = values.merged({"skin_color": _body_skin_color}, true)
+		hair_values["skin_color"] = _body_skin_color
 	var beard_values := {"hair_color": beard_colour, "eye_color": eyes,
 		"hair_detail": RLHeadLibrary.beard_detail(_beard_style, _beard_edge)}
 	if RLHeadLibrary.material_values():
+		# Only the instance path drives a moving tail. Material copies must
+		# never pick up the head's gaze or bend the beard as the eyes turn.
+		hair_values = hair_values.merged({"eye_look": Vector2.ZERO}, true)
+		beard_values["eye_look"] = Vector2.ZERO
 		values["eye_look"] = _eye_look
 		values["lid_closure"] = _lid_closure
 		_apply_material_values([[_head_lods, "", values], [_beard_lods, _beard_style, beard_values],

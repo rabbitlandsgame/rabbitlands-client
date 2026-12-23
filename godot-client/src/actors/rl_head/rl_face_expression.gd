@@ -50,6 +50,7 @@ const BLINK_SHAPES := ["ex_blink_l", "ex_blink_r"]
 const PRESETS := {
 	"neutral": {},
 	"smile": {"ex_smile": 1.0, "ex_squint": 0.25, "ex_brow_up": 0.1},
+	"wry": {"ex_wry": 0.81, "ex_squint": 0.20, "ex_brow_up": 0.19},
 	"grin": {"ex_grin": 1.0, "ex_smile": 0.3, "ex_squint": 0.35},
 	"frown": {"ex_frown": 1.0, "ex_brow_down": 0.55},
 	"angry": {"ex_brow_down": 1.0, "ex_frown": 0.45, "ex_sneer": 0.45, "ex_squint": 0.35},
@@ -89,6 +90,7 @@ var _pending_delta := 0.0
 var _random := RandomNumberGenerator.new()
 var _look := Vector2.ZERO
 var _held := false
+var _reading := false
 var _held_auto_blink := true
 ## The stride chosen for the current update cycle, and the frames a far
 ## actor waits before it looks again.
@@ -227,6 +229,7 @@ func set_auto_blink(enabled: bool) -> void:
 ## looking ahead, no blinking - until released, when blinking resumes as it
 ## was. Expressions asked for while held are ignored.
 func hold_neutral(held: bool) -> void:
+	clear_reading()
 	if held == _held:
 		return
 	_held = held
@@ -250,7 +253,30 @@ func hold_neutral(held: bool) -> void:
 
 
 func is_held_neutral() -> bool:
-	return _held
+	return _held and not _reading
+
+## Include the existing eyelid/identity correctives and mouth shader.
+## advance() remains suspended during a portrait so there is only one clock.
+func present_reading(sample: Dictionary) -> void:
+	if not _held or _drawn_still or sample.is_empty():
+		clear_reading()
+		return
+	_reading = true
+	_current = sample.weights
+	_look = sample.look
+	if RLHeadLibrary.material_values():
+		_look = _look.snappedf(0.04)
+	_write()
+	_write_look()
+
+func clear_reading() -> void:
+	if not _reading:
+		return
+	_reading = false
+	_current = {}
+	_look = Vector2.ZERO
+	_write()
+	_write_look()
 
 
 func set_talking(enabled: bool) -> void:

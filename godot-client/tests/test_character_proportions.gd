@@ -21,6 +21,34 @@ func equipment_resources(actor: ReplicatedActor3D) -> Dictionary:
 			result[str(mesh.name)] = [mesh.mesh, mesh.skin, mesh.transform]
 	return result
 
+func check_returning_faces(native: Node3D, rig: Skeleton3D) -> void:
+	FIT.clear()
+	var parts: Array[MeshInstance3D] = []
+	for part in ["body", "eyes", "eyebrows", "scalp"]:
+		var mesh := native.find_child(part, true, false) as MeshInstance3D
+		expect(mesh != null, "Medium Human has " + part)
+		if mesh != null:
+			parts.append(mesh)
+	var first := []
+	for pass_index in 2:
+		for i in 15:
+			FIT.apply(native, rig, {"nose": i * 4 + 1, "jaw": 82 - i * 3}, "luminous_male")
+			var row := []
+			for mesh in parts:
+				row.append(mesh.mesh)
+			if pass_index == 0:
+				first.append(row)
+			else:
+				expect(row == first[i], "returning face %d reuses body, eyes, eyebrows and scalp" % i)
+	# A long trip through the sliders still has a finite cost.
+	for i in FIT.FACE_BODY_LIMIT + 1:
+		FIT.apply(native, rig, {"jaw": i, "eye_size": 67}, "luminous_male")
+	expect(FIT._meshes.size() == FIT.FACE_BODY_LIMIT, "body fits stay bounded")
+	expect(FIT._patches.size() == FIT.FACE_PATCH_LIMIT, "small patches stay bounded")
+	FIT.restore(native)
+	FIT.clear()
+	expect(FIT._meshes.is_empty() and FIT._patches.is_empty(), "clear releases both face caches")
+
 func run() -> void:
 	expect(FIT.visual_scale({}).is_equal_approx(Vector3.ONE), "legacy appearance retains authored size")
 	expect(FIT.visual_scale({"height": -500, "build": 900}).is_equal_approx(Vector3(1.15, 0.90, 1.15)), "out-of-range size is bounded")
@@ -177,7 +205,10 @@ func run() -> void:
 			var reset := body.mesh.surface_get_arrays(surface)
 			for channel: int in range(Mesh.ARRAY_MAX):
 				expect(neutral[channel] == reset[channel], slug + " reset restores exact neutral mesh channel " + str(channel))
+		if slug == "luminous_male":
+			check_returning_faces(native, rig)
 		actor.free()
 	FIT.clear()
+	NativeAnimationImporter.clear()
 	print("Character proportions: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

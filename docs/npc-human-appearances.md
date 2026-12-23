@@ -1,9 +1,10 @@
 # Human NPC faces
 
 Named Human NPCs use individual identities from the updated 36-face library.
-The current selection covers 92 names and 94 name/type combinations, including
+The current selection covers 93 names and 95 name/type combinations, including
 the Landfall town cast, regional services, quest workers and the rescue family.
-NPCs of the other Eloria peoples retain their existing models and appearances.
+Other Eloria peoples keep their own heads, hair, equipment and proportions.
+Their ambient variations use controls fitted to each ancestry.
 
 At High graphics, the head uses the selected identity's complete controls,
 including shapes that the player sliders cannot express exactly. Low and
@@ -23,6 +24,20 @@ daughter retains her existing child scale, with both aging amounts at zero.
 NPC name and actor type. Each name holds a list because a recurring character
 can have different wire IDs in older tutorial scenes. `wireNames` records the
 server's shortened 29-byte display spelling for longer names.
+
+For example, Mara Vell keeps her face, fitted hair and jade drops in both a
+traveling outfit and armor. Nella Fenwick has her own profile. A profile can
+specify `hair_module` alongside the compatible `hairStyle`, and override
+`freckles`, `liner`, `liner_wing`, `face_scar`, `face_paint` or `earrings`.
+These are local art direction for NPCs. The corresponding player try-ons
+are temporary. See [Character presets and fitting](character-fidelity.md).
+
+For an ambient NPC without a face profile the seed includes model, actor type
+and a stable identity. Preference goes to the canonical person name, then
+`npc_id`, then the roster name. Only an unnamed spawn without a stable key
+falls back to its actor handle. Give recurring characters a name or key to
+keep them consistent when spawn order changes. Explicit incoming values
+and authored wardrobe choices take precedence over ambient suggestions.
 
 The profile's `archetype` refers to
 `godot-client/data/actors/rl_head_archetypes.json` and its matching entry in

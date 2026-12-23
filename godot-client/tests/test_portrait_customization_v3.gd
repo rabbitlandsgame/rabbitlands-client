@@ -185,7 +185,7 @@ func check_validation() -> void:
 		expect(Custom.validate(Custom.DEFAULTS, version).ok, "neutral PC/3 passes at version %d" % version)
 	expect(Custom.validate(look, 3).ok and Custom.validate(look).ok, "LOOK3 passes at version 3 (the default)")
 	expect(Custom.validate({"eye_tilt": 70}, 1).message == Custom.V2_MESSAGE, "the V2 message is unchanged")
-	expect(Custom.COLOUR_MESSAGE == "This server cannot save custom colours yet. Pick a palette colour (or press Use nearest palette colours), or use an updated server.",
+	expect(Custom.COLOUR_MESSAGE == "This server cannot save custom colors yet. Pick a palette color (or press Use nearest palette colors), or use an updated server.",
 		"colour gate message (colour model spec 3.3)")
 	expect(Custom.validate({"hair_finish": 60}, 2).message == Custom.V3_DETAIL_MESSAGE,
 		"a custom hair finish is refused with the V3 detail message")

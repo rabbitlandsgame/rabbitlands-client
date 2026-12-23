@@ -5,6 +5,7 @@ extends RefCounted
 const CACHE_LIMIT := 48
 const SOURCE_META := &"quiver_authored_mesh"
 const LOD_READER := preload("res://src/actors/wardrobe_shirt_fit.gd")
+const YOKE := preload("res://src/actors/quiver_yoke.gd")
 static var _meshes: Dictionary = {}
 static var _envelopes: Dictionary = {}
 
@@ -36,7 +37,10 @@ static func apply(instance: MeshInstance3D, layers: Array,
 			var depth := float(field.back) / float(field.stature)
 			var cap := layers.size() > armor_layers
 			weight = clampf((depth - .171) / .105 + (.072 if cap else 0.0), .40 if cap else .345, .885)
-		_meshes[key] = [fit(source, field, armor, weight, layers.size() > armor_layers, instance.skin), weight]
+		var binding := {}
+		if not field.yoke.is_empty() and instance.get_parent() == skeleton:
+			binding = CharacterProportions.body_binding(instance.skin, skeleton, instance.transform)
+		_meshes[key] = [fit(source, field, armor, weight, layers.size() > armor_layers, instance.skin, binding), weight]
 	instance.mesh = _meshes[key][0] as Mesh
 	if armor >= 0:
 		instance.set_blend_shape_value(armor, float(_meshes[key][1]))
@@ -60,10 +64,16 @@ static func envelope(layers: Array, skeleton: Skeleton3D, armor_layers: int) -> 
 	grid.resize(width * height)
 	grid.fill(-INF)
 	var back := 0.0
+	var yoke := PackedVector3Array()
+	var frame := {}
 	for layer: int in layers.size():
 		var node := layers[layer] as MeshInstance3D
 		if node == null or node.mesh == null or node.skin == null or not node.visible:
 			continue
+		var tailored := armor_layers > 0 and layer >= armor_layers and node.mesh.has_meta(&"cape_outfit")
+		if tailored:
+			var sex := str(node.mesh.get_meta(&"cape_outfit")).get_slice("-", 0)
+			frame = CharacterProportions.body_frame(skeleton, sex)
 		var skin := node.skin
 		var matrices: Array[Transform3D] = []
 		for bind: int in range(skin.get_bind_count()):
@@ -74,6 +84,8 @@ static func envelope(layers: Array, skeleton: Skeleton3D, armor_layers: int) -> 
 		for surface: int in range(node.mesh.get_surface_count()):
 			var arrays := node.mesh.surface_get_arrays(surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			if tailored:
+				YOKE.sample(vertices, yoke)
 			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 			var stride := bones.size() / maxi(vertices.size(), 1)
@@ -116,7 +128,8 @@ static func envelope(layers: Array, skeleton: Skeleton3D, armor_layers: int) -> 
 							grid[at] = maxf(grid[at], u * a.z + v * b.z + (1.0 - u - v) * c.z)
 	return {"grid": grid, "step": step, "low": low, "half": half,
 		"width": width, "height": height, "stature": stature,
-		"pivot": pivot, "shoulder": shoulder, "back": back, "armor": armor_layers > 0}
+		"pivot": pivot, "shoulder": shoulder, "back": back, "armor": armor_layers > 0,
+		"yoke": yoke, "frame": frame}
 
 
 ## Unroll the front of the garment into a common strip. Rays go forward at
@@ -234,7 +247,8 @@ static func _follow_armor(arrays: Array, skin: Skin, stature: float) -> void:
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 
 
-static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape: bool, skin: Skin) -> Mesh:
+static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape: bool,
+		skin: Skin, binding := {}) -> Mesh:
 	var step := float(field.step)
 	var low := float(field.low)
 	var stature := float(field.stature)
@@ -284,6 +298,14 @@ static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape
 		result.add_blend_shape(source.get_blend_shape_name(shape))
 	if source is ArrayMesh:
 		result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode
+	var wrap := -1
+	if weight > 0.0 and cape and not binding.is_empty() and not field.frame.is_empty() \
+			and armor >= 0 and result.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED:
+		for index: int in result.get_blend_shape_count():
+			if result.get_blend_shape_name(index) == &"Cape_Clearance":
+				wrap = index
+	if wrap >= 0:
+		result.add_blend_shape(YOKE.RELAX)
 	for surface: int in range(source.get_surface_count()):
 		var arrays := source.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -321,6 +343,14 @@ static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape
 				for vertex: int in range(points.size()):
 					points[vertex] += offsets[vertex]
 				shape_arrays[Mesh.ARRAY_VERTEX] = points
+		if wrap >= 0:
+			var rest := []
+			rest.resize(Mesh.ARRAY_MAX)
+			for attribute: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
+				if arrays[attribute] != null:
+					rest[attribute] = arrays[attribute].duplicate()
+			YOKE.fit(field, binding, arrays, shapes[wrap], shapes[armor], weight, rest)
+			shapes.append(rest)
 		result.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays,
 			shapes, LOD_READER._surface_lods(source, surface),
 			source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)

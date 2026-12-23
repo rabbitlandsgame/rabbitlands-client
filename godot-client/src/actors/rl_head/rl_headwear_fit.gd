@@ -1,7 +1,7 @@
 class_name RLHeadwearFit
 extends RefCounted
-## Seats OPEN headwear - circlets, bands, crowns, a veil on a band - on the RL
-## head, and lets its cloth trails hang onto the shoulders.
+## Seats open headwear on the RL head, lets cloth trails hang onto the
+## shoulders and corrects the placement of selected rigid Human crowns.
 ##
 ## The shipped head-slot pieces are fitted offline to the shipped Human head
 ## with a helmet's rule: one uniform scale and a translation, sized so the
@@ -57,6 +57,46 @@ extends RefCounted
 
 const DATA_PATH := "res://data/actors/rl_head_headwear_fit.json"
 const NODE_PREFIX := "RLHeadwear_"
+## Closed crowns stay rigid on the Head socket. These are small corrections
+## to the existing placements, measured against the combined native and RL
+## head envelopes. First vector in millimetres, second in percent about the
+## upper skull pivot. Share one seat across hairstyles, identities and LODs.
+## Keep an exact match on body, visual ID and asset. Loose or otherwise
+## unsupported pieces retain their original socket transform.
+const CROWN_PIVOT := Vector3(0, .082, -.038)
+const CROWN_FITS := {
+	"human_female": {
+		115: ["arcane_ethereal_circlet_07.glb", Vector3(0.222, 1.177, -1.613), Vector3(0.619, 0.278, 0.619)],
+		117: ["amberwood_forest_helm_01.glb", Vector3(0.982, 1.526, 1.238), Vector3(0.306, 0.616, 0.487)],
+		120: ["amberwood_forest_helm_04.glb", Vector3(-0.936, 0.992, 1.441), Vector3(0.3, 0.281, 0.712)],
+		124: ["amberwood_forest_helm_08.glb", Vector3(0.159, 1.265, -6.177), Vector3(0.987, 0.104, 2.97)],
+		131: ["legendary_eloria_helm_07.glb", Vector3(-0.043, 1.514, -0.929), Vector3(0.189, 0.596, 0.463)],
+		136: ["militia_helmet_04.glb", Vector3(0.664, 0.358, -1.367), Vector3(0.34, 0.038, 0.658)],
+		150: ["frontier_hat_02.glb", Vector3(8.774, 2.875, 15.103), Vector3(2.443, 0.228, 8.465)],
+		151: ["frontier_hat_03.glb", Vector3(0.56, 1.805, 2.636), Vector3(0.071, 0.61, 1.562)],
+		154: ["frontier_hat_06.glb", Vector3(16.5, 5, 20), Vector3(3, 7, 11)],
+		157: ["adventurer_headwear_01.glb", Vector3(1.206, 0.504, -0.56), Vector3(0.713, 0.078, 0.115)],
+		159: ["adventurer_headwear_03.glb", Vector3(0.658, 0.734, 1.322), Vector3(0.357, 0.267, 0.619)],
+	},
+	"human_male": {
+		110: ["arcane_ethereal_circlet_02.glb", Vector3(0.831, 3.379, -3.059), Vector3(1.789, 0.832, 0.921)],
+		113: ["arcane_ethereal_circlet_05.glb", Vector3(-0.619, 0.568, -1.634), Vector3(0.122, 0.085, 0.848)],
+		117: ["amberwood_forest_helm_01.glb", Vector3(1.445, 2.375, 1.865), Vector3(0.406, 0.915, 0.677)],
+		124: ["amberwood_forest_helm_08.glb", Vector3(0.872, 1.826, -7.488), Vector3(0.964, 0.17, 3.415)],
+		131: ["legendary_eloria_helm_07.glb", Vector3(0.117, 1.383, -1.619), Vector3(0.157, 0.438, 0.72)],
+		136: ["militia_helmet_04.glb", Vector3(0.201, 0.588, -1.691), Vector3(0.448, 0.077, 0.741)],
+		146: ["knightly_headgear_06.glb", Vector3(-0.08, 0.331, -1.354), Vector3(0.077, 0.036, 0.726)],
+		149: ["frontier_hat_01.glb", Vector3(0.341, 1.47, -0.5), Vector3(0.974, 0.39, 0.055)],
+		150: ["frontier_hat_02.glb", Vector3(11.975, 4.961, 12.957), Vector3(3.266, 0.599, 8.711)],
+		151: ["frontier_hat_03.glb", Vector3(0.521, 1.821, 2.452), Vector3(0.06, 0.614, 1.334)],
+		154: ["frontier_hat_06.glb", Vector3(17, 7, 18), Vector3(5, 2, 9)],
+		155: ["frontier_hat_07.glb", Vector3(0.803, 1.574, 0.681), Vector3(0.297, 0.657, 0.353)],
+		159: ["adventurer_headwear_03.glb", Vector3(1.583, 0.859, 1.955), Vector3(0.575, 0.142, 0.877)],
+		161: ["adventurer_headwear_05.glb", Vector3(-0.998, 1.97, 0.704), Vector3(0.785, 0.585, 0.578)],
+		166: ["sunmane_steppe_headgear_02.glb", Vector3(0.239, 2.248, -1.97), Vector3(3.287, 0.377, 0.491)],
+	},
+}
+
 ## The bones a refitted piece is skinned to, in bind order.
 const BONES: PackedStringArray = ["Head", "neck_01", "spine_03", "clavicle_l", "clavicle_r"]
 ## The drape envelope: a radius per bearing about a vertical axis through the
@@ -103,8 +143,20 @@ static func data() -> Dictionary:
 	return _data
 
 
-## The piece's record, or {} for a piece that keeps its shipped placement
-## (every closed helm, hood, cap and hat).
+## Apply once, after placing the item in the local frame of the Head bone.
+## Only the attached visual changes. The socket stays on its original bone.
+static func seat_closed(root: Node3D, visual_id: int, path: String) -> void:
+	var table: Dictionary = CROWN_FITS.get(path.get_base_dir().get_file(), {})
+	var row: Array = table.get(visual_id, [])
+	if row.is_empty() or row[0] != path.get_file() or data().is_empty():
+		return
+	var shift: Vector3 = row[1] * .001
+	var scale: Vector3 = Vector3.ONE + row[2] * .01
+	var origin := CROWN_PIVOT + shift - CROWN_PIVOT * scale
+	root.transform = Transform3D(Basis.from_scale(scale), origin) * root.transform
+
+
+## The open piece's record, or {} when no skinned fit is available.
 static func piece(visual_id: int) -> Dictionary:
 	return (data().get("pieces", {}) as Dictionary).get(str(visual_id), {}) as Dictionary
 
@@ -773,6 +825,7 @@ static func _envelope(sources: Array, key: String) -> PackedFloat32Array:
 		if mesh == null:
 			continue
 		var ymax := float(source.get("ymax", INF))
+		var fold_quiff := bool(source.get("fold_quiff", false))
 		for surface: int in mesh.get_surface_count():
 			# Loose hair cards are strays the cloth presses flat; the clumps are the hair.
 			var material := mesh.surface_get_material(surface)
@@ -790,6 +843,11 @@ static func _envelope(sources: Array, key: String) -> PackedFloat32Array:
 			for index: int in used:
 				var p := vertices[index]
 				if absf(p.x) > TRUNK_HALF or p.y < ROW_FLOOR or p.y >= ceiling or p.y > ymax:
+					continue
+				# A nose pendant follows the forehead, not the swept lock
+				# folded under the band by rl_hair. Leave the rear braid,
+				# temples and the actual head in the drape surface.
+				if fold_quiff and p.y > 1.630 and p.z > .047 and absf(p.x) < p.z:
 					continue
 				var dz := p.z - AXIS_Z
 				var column := int(fposmod(rad_to_deg(atan2(p.x, dz)), 360.0) / (360.0 / COLUMNS)) % COLUMNS

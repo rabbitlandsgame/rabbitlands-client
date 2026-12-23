@@ -19,6 +19,7 @@ func _run() -> void:
 		var actor := _spawn(rig, 0)
 		actor.animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		await _outfits(actor, rig)
+		_check_jacket(actor, rig)
 		_quiver_sling(actor, rig)
 		await _variants(actor, rig)
 		_held_strides(actor, rig)
@@ -48,6 +49,58 @@ func _cape(actor: ReplicatedActor3D) -> MeshInstance3D:
 	var worn: Array = actor._equipment_nodes.get(2, [])
 	_check(worn.size() == 1 and worn[0] is MeshInstance3D, "one skinned cape")
 	return worn[0] as MeshInstance3D if not worn.is_empty() else null
+
+## The Studded Jack used to cross the cape at the top of the run.
+## Sample both panels after skinning in the spine frame. The running
+## pose is the cape's base mesh, without any of the bow or idle shapes.
+func _check_jacket(actor: ReplicatedActor3D, label: String) -> void:
+	actor.apply_equipment_visuals({0: 114, 1: 106, 2: 142, 3: 134, 4: 220, 5: 209, 6: 249})
+	var cape := _cape(actor)
+	var jacket := actor._equipment_nodes[5][0] as MeshInstance3D
+	var rig := actor.get_skeleton()
+	var spine := rig.find_bone("spine_03")
+	_check(spine >= 0 and "Studded" in jacket.name, label + " identifies the jacket and torso")
+	for phase: float in [.21, .464, .573, .644]:
+		_sample(actor, &"run", phase, 1.0, true)
+		for shape: int in cape.get_blend_shape_count():
+			_check(is_zero_approx(cape.get_blend_shape_value(shape)), label + " run uses the travel pose")
+		var frame := (rig.get_bone_global_pose(spine) * cape.skin.get_bind_pose(12)).affine_inverse()
+		var fabric := _shell_depth(rig, cape, frame)
+		var armor := _shell_depth(rig, jacket, frame)
+		for i: int in fabric.size():
+			_check(is_finite(fabric[i]) and is_finite(armor[i]) and armor[i] - fabric[i] > HUMAN_FIT.THICKNESS,
+				"%s run %.3f sample %d leaves room for the lining" % [label, phase, i])
+
+
+func _shell_depth(rig: Skeleton3D, mesh: MeshInstance3D, frame: Transform3D) -> PackedFloat32Array:
+	const SITES := [Vector3(-.076, 1.382, -.5), Vector3(.043, 1.440, -.5), Vector3(.074, 1.375, -.5)]
+	var depth := PackedFloat32Array([INF, INF, INF])
+	var bind_bones := PackedInt32Array()
+	var bind_poses: Array[Transform3D] = []
+	for i: int in mesh.skin.get_bind_count():
+		var bone := rig.find_bone(mesh.skin.get_bind_name(i))
+		bind_bones.append(bone if bone >= 0 else mesh.skin.get_bind_bone(i))
+		bind_poses.append(mesh.skin.get_bind_pose(i))
+	for surface: int in mesh.mesh.get_surface_count():
+		var a := mesh.mesh.surface_get_arrays(surface)
+		var count: int = a[Mesh.ARRAY_VERTEX].size()
+		var group := {"vertices": a[Mesh.ARRAY_VERTEX], "bones": a[Mesh.ARRAY_BONES],
+			"weights": a[Mesh.ARRAY_WEIGHTS], "slots": int(a[Mesh.ARRAY_WEIGHTS].size() / count),
+			"bind_bones": bind_bones, "bind_poses": bind_poses, "all": range(count)}
+		var points := frame * _posed(rig, {"groups": [group]}, "all")
+		var indices: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for t: int in range(0, indices.size(), 3):
+			var p := points[indices[t]]
+			var q := points[indices[t + 1]]
+			var r := points[indices[t + 2]]
+			if maxf(p.y, maxf(q.y, r.y)) < 1.375 or minf(p.y, minf(q.y, r.y)) > 1.440:
+				continue
+			for i: int in SITES.size():
+				var hit: Variant = Geometry3D.ray_intersects_triangle(SITES[i], Vector3.BACK, p, q, r)
+				if hit is Vector3:
+					depth[i] = minf(depth[i], hit.z)
+	return depth
+
 
 func _quiver_sling(actor: ReplicatedActor3D, rig: String) -> void:
 	for id: int in [0, 184, 195]:

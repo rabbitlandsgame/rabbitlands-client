@@ -25,6 +25,7 @@
 // RGB remains sRGB dye. On head meshes the otherwise unused alpha of skin,
 // brow and hair colour packs the body's linear R/G/B for neck blending.
 RL_VALUE vec4 skin_color : source_color = vec4(0.85, 0.66, 0.55, 1.0);
+// Alpha holds 1 + scar + 4 * face paint. All values are exact integers.
 RL_VALUE vec4 lip_tint : source_color = vec4(0.75, 0.45, 0.42, 1.0);
 RL_VALUE vec4 brow_color : source_color = vec4(0.2, 0.12, 0.07, 1.0);
 RL_VALUE vec4 hair_color : source_color = vec4(0.25, 0.14, 0.08, 1.0);

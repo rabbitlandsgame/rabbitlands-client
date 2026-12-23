@@ -180,6 +180,9 @@ static func face(appearance: Dictionary, sex: String, native_hair_only := false)
 	result.skin_age = float(field(appearance, "skin_age", 0)) / 100.0
 	result.hair_grey = float(field(appearance, "hair_grey", 0)) / 100.0
 	result.hair_tie_height = (float(field(appearance, "hair_tie_height", 50)) - 50.0) / 50.0
+	result.face_scar = field(appearance, "face_scar", 0, 3)
+	result.face_paint = field(appearance, "face_paint", 0, 5)
+	result.earrings = field(appearance, "earrings", 0, 4)
 	return result
 
 

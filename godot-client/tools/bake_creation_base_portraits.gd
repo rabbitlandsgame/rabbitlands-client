@@ -31,6 +31,7 @@ func render_dependencies() -> String:
 		"res://tools/bake_creation_base_portraits.gd",
 		"res://data/actors/models.json", "res://data/actors/equipment.json"]
 	for folder: String in ["res://src/actors", "res://data/actors", "res://assets/actors/native/rl_heads",
+			"res://assets/actors/wardrobe_finish",
 			"res://assets/actors/native/rl_head_textures", "res://assets/actors/native/race_textures/luminous_female",
 			"res://assets/actors/native/race_textures/luminous_male", "res://assets/actors/native/neck_textures"]:
 		files.append_array(dependency_files(folder))
@@ -107,14 +108,20 @@ func run() -> void:
 			old_candidates.append_array(old.get("variants", []))
 			for candidate: Dictionary in old_candidates:
 				var image_path := str(candidate.get("texture", ""))
+				var dimensions: Variant = candidate.get("dimensions")
 				if candidate.get("look_sha256", "") == fingerprint \
 						and str(candidate.get("render_dependencies_sha256", "")) == dependencies \
 						and str(candidate.get("model_sha256", "")) == model_hash \
+						and dimensions is Array and dimensions.size() == 2 \
+						and dimensions[0] == SIZE and dimensions[1] == SIZE \
 						and image_path.begins_with(OUTPUT) and image_path.ends_with(".png") \
 						and FileAccess.file_exists(image_path) \
 						and FileAccess.get_sha256(image_path) == str(candidate.get("texture_sha256", "")):
 					same = candidate.duplicate(true)
 					same.erase("variants")
+					# JSON numbers load as floats. Match a fresh bake's integer
+					# dimensions so a second run leaves the manifest unchanged.
+					same["dimensions"] = [SIZE, SIZE]
 					same["protocol_versions"] = [protocol]
 					break
 			if not same.is_empty():

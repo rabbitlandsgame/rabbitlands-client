@@ -108,14 +108,14 @@ static func apply(native_root: Node3D, skeleton: Skeleton3D,
 	var transform := _to_root(skeleton, native_root).affine_inverse() * _to_root(body, native_root)
 	var key := "%d:%d:%s" % [body.mesh.get_instance_id(), style, transform]
 	var beard_mesh := _beard_meshes.get(key) as ArrayMesh
+	var canonical_frame := PROPORTIONS.face_frame(native_root, skeleton)
 	if beard_mesh == null:
-		beard_mesh = _build_beard(body.mesh, transform, frame, eye_height, style, PROPORTIONS.face_frame(native_root,skeleton), PROPORTIONS.face_shape(appearance))
+		beard_mesh = _build_beard(body.mesh, transform, frame, eye_height, style, canonical_frame, PROPORTIONS.face_shape(appearance))
 		if beard_mesh.get_surface_count() == 0:
 			return
 		_cache(_beard_meshes, key, beard_mesh, BEARD_CACHE_LIMIT)
 	var beard := MeshInstance3D.new()
 	beard.name = "PortraitFacialHair"
-	var canonical_frame:=PROPORTIONS.face_frame(native_root,skeleton)
 	var mouth_y:float=canonical_frame.get("mouth_y",eye_height-0.063)
 	if custom_colour:
 		# B1: a custom beard shows the hair's apparent colour (owner Q-N4).
@@ -449,9 +449,8 @@ static func _build_beard(source: Mesh, mesh_to_skeleton: Transform3D,
 		var indices: PackedInt32Array = input[Mesh.ARRAY_INDEX]
 		var selected := PackedInt32Array()
 		var coverage := PackedFloat32Array()
-		coverage.resize(points.size())
-		for index: int in points.size():
-			coverage[index] = _canonical_beard_coverage(to_head*points[index],eye_height,style,face_frame,face_shape)
+		var canonical_points := PackedVector3Array()
+		_sample_beard(points, to_head, eye_height, style, face_frame, face_shape, canonical_points, coverage)
 		for triangle: int in range(0, indices.size() - 2, 3):
 			if maxf(coverage[indices[triangle]], maxf(coverage[indices[triangle + 1]], coverage[indices[triangle + 2]])) > BEARD_TRIANGLE_COVERAGE:
 				selected.append_array(indices.slice(triangle, triangle + 3))
@@ -466,9 +465,7 @@ static func _build_beard(source: Mesh, mesh_to_skeleton: Transform3D,
 		selected = refined.indices
 		input[Mesh.ARRAY_BONES] = refined.bones
 		input[Mesh.ARRAY_WEIGHTS] = refined.weights
-		coverage.resize(points.size())
-		for index: int in points.size():
-			coverage[index] = _canonical_beard_coverage(to_head*points[index],eye_height,style,face_frame,face_shape)
+		_sample_beard(points, to_head, eye_height, style, face_frame, face_shape, canonical_points, coverage)
 		var remap: Dictionary = {}
 		var vertex := PackedVector3Array()
 		var normal := PackedVector3Array()
@@ -486,7 +483,7 @@ static func _build_beard(source: Mesh, mesh_to_skeleton: Transform3D,
 				remap[source_index] = vertex.size()
 				var local := to_head * points[source_index]
 				var original_local := local
-				var canonical := PROPORTIONS.inverse_face_point(local,face_frame,face_shape) if not face_frame.is_empty() else local
+				var canonical := canonical_points[source_index]
 				var direction := (to_head.basis * normals[source_index]).normalized()
 				var lower := 1.0 - smoothstep(eye_height - 0.095, eye_height - 0.045, local.y)
 				var length: float = [0.0, 0.0011, 0.0035, 0.005, 0.007, 0.014][style]
@@ -561,9 +558,22 @@ static func _beard_lods(source: Mesh, surface: int, coverage: PackedFloat32Array
 		selected[edge] = kept
 	return MESH_LODS.remap(selected, map)
 
-static func _canonical_beard_coverage(point: Vector3, eye_height: float, style: int, face_frame: Dictionary, face_shape: Variant) -> float:
-	var canonical:=PROPORTIONS.inverse_face_point(point,face_frame,face_shape) if not face_frame.is_empty() else point
-	return _beard_coverage(canonical,eye_height,style,float(face_frame.get("mouth_y",eye_height-0.063)))
+# Subdivision appends edge midpoints without moving the original vertices.
+# Invert the sculpt once per point, sharing that sample between the triangle
+# mask, the refined shell and its canonical texture coordinates.
+static func _sample_beard(points: PackedVector3Array, to_head: Transform3D, eye_height: float,
+		style: int, face_frame: Dictionary, face_shape: Variant, canonical: PackedVector3Array,
+		coverage: PackedFloat32Array) -> void:
+	var start := coverage.size()
+	var mouth_y := float(face_frame.get("mouth_y", eye_height - 0.063))
+	coverage.resize(points.size())
+	canonical.resize(points.size())
+	for i in range(start, points.size()):
+		var point := to_head * points[i]
+		if not face_frame.is_empty():
+			point = PROPORTIONS.inverse_face_point(point, face_frame, face_shape)
+		canonical[i] = point
+		coverage[i] = _beard_coverage(point, eye_height, style, mouth_y)
 
 static func _beard_coverage(point: Vector3, eye_height: float, style: int, mouth_y: float = NAN) -> float:
 	if is_finite(mouth_y):point.y+=eye_height-0.063-mouth_y

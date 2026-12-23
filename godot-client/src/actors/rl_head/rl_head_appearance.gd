@@ -110,6 +110,9 @@ var skin_age := 0.0
 var hair_grey := 0.0
 ## Optional qualified tied-hair shape, -1 low to 1 high (0 as authored).
 var hair_tie_height := 0.0
+var face_scar := 0
+var face_paint := 0
+var earrings := 0
 ## The facial hair's own colour when `beard_color_set` (a beard card texture
 ## lights differently from a hairstyle's), else the hair colour. Not part of
 ## the byte form.
@@ -218,6 +221,7 @@ func to_dict() -> Dictionary:
 		"skin_age": snappedf(skin_age, 0.0001),
 		"hair_grey": snappedf(hair_grey, 0.0001),
 		"hair_tie_height": snappedf(hair_tie_height, 0.0001),
+		"face_scar": face_scar, "face_paint": face_paint, "earrings": earrings,
 		"beard_color": _color_array(beard_color) if beard_color_set else null,
 	}
 
@@ -297,6 +301,9 @@ func _merge(data: Dictionary) -> void:
 	skin_age = clampf(float(data.get("skin_age", skin_age)), 0.0, 1.0)
 	hair_grey = clampf(float(data.get("hair_grey", hair_grey)), 0.0, 1.0)
 	hair_tie_height = clampf(float(data.get("hair_tie_height", hair_tie_height)), -1.0, 1.0)
+	face_scar = clampi(int(data.get("face_scar", face_scar)), 0, 3)
+	face_paint = clampi(int(data.get("face_paint", face_paint)), 0, 5)
+	earrings = clampi(int(data.get("earrings", earrings)), 0, 4)
 	if data.get("beard_color") != null and data.has("beard_color"):
 		beard_color = _color(data["beard_color"], beard_color)
 		beard_color_set = true

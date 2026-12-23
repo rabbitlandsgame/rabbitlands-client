@@ -8,6 +8,13 @@ The manifest uses `schema_version: 1` and a `portraits` dictionary keyed by cata
 
 The offline authoring tool is `godot-client/tools/bake_creation_base_portraits.gd`. Run it with the supported real renderer in a task worktree under the shared GPU lock. It renders one look at a time using the existing portrait framing and lighting, and writes 512px PNGs plus a hash-bound manifest for protocols 0–4. Matching look fingerprints and image hashes reuse existing portraits; temporarily disabled body portraits remain in the manifest. Review all current catalog entries and protocol variants before integrating a rebake. Appearance, model, material or portrait-rendering changes require invalidating affected descriptors even if their look fingerprints stay the same.
 
+## Editable presets
+
+The **Saved → Complete looks** cards use a separate 320px portrait of each
+editable preset. The offline [preset baker](character-fidelity.md) captures
+the exact PC/3 and PC/4 results. PC/3 uses an alternate image where the
+negotiated appearance changes. The live preview remains a single actor.
+
 ## Face and hairstyle galleries
 
 Use the same renderer and GPU lock for the two smaller portrait galleries.

@@ -16,6 +16,30 @@ const KNEE_LENGTH := .30
 const PARTS := ["wardrobe_shirt", "wardrobe_pants", "wardrobe_boots", "wardrobe_belt", "wardrobe_tuck"]
 const ALTERNATES := ["wardrobe_shoes", "wardrobe_long_tuck", "fitted_skin"]
 static var _meshes: Dictionary = {}
+static var _lighting: Dictionary = {}
+const FINISH := "res://assets/actors/wardrobe_finish/"
+
+## Two shared UV layouts per body. Keep the player's albedo tint and the
+## original buckle mask. Mip-mapped threads disappear into the cloth at range.
+static func finish(material: StandardMaterial3D, part: StringName, sex: String) -> void:
+	if sex not in ["male", "female"] or part not in PARTS:
+		return
+	var top := part in [&"wardrobe_shirt", &"wardrobe_tuck"]
+	var atlas := sex + ("_shirt_n" if top else "_leather_n")
+	if not _lighting.has(atlas):
+		_lighting[atlas] = load(FINISH + atlas + ".png")
+	material.normal_texture = _lighting[atlas]
+	material.normal_enabled = true
+	material.normal_scale = .56 if top or part == &"wardrobe_pants" else .44
+	if top:
+		var thread := sex + "_thread"
+		if not _lighting.has(thread):
+			_lighting[thread] = load(FINISH + thread + ".png")
+		material.detail_albedo = _lighting[thread]
+		material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		material.detail_enabled = true
+		material.metallic_specular = .19
+		material.roughness = .82
 
 static func fit_trousers(node: MeshInstance3D, footwear: int) -> void:
 	# Tall plate curves toward the shin well above the toe. Narrow
@@ -45,6 +69,7 @@ static func fit_lining(lining: Skin, legwear: int) -> void:
 
 static func clear() -> void:
 	_meshes.clear()
+	_lighting.clear()
 
 static func cover_skin(model: Node3D, active: bool) -> void:
 	var body := model.find_child("body", true, false) as MeshInstance3D

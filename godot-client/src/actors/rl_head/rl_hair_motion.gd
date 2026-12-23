@@ -46,6 +46,61 @@ var _allowed := false
 ## The actor (the CharacterBody3D above), found once.
 var _actor_node: Node = null
 var _actor_found := false
+## Imported single-root braids carry no secondary skeleton. Track the end
+## of the resting hair in its own moving frame. Only the two displacement
+## components leave the actor. The shared meshes and materials stay immutable.
+var _tail_frame: Node3D
+var _tail_meshes: Array[MeshInstance3D] = []
+var _last_tip := Vector3.ZERO
+var _velocity := Vector2.ZERO
+var _tail := Vector2.ZERO
+var _settled := false
+
+func configure_tail(frame: Node3D, levels: Array, style: String) -> void:
+	if _simulator != null or RLHeadLibrary.material_values() or not (
+			"rear_braid" in style or "ponytail" in style or "twin_braids" in style or "layered_long" in style):
+		return
+	_tail_frame = frame
+	for level: Array in levels:
+		for mesh: MeshInstance3D in level:
+			_tail_meshes.append(mesh)
+
+func tail_offset() -> Vector2:
+	return _tail
+
+func _write_tail(value: Vector2) -> void:
+	if _tail.is_equal_approx(value):
+		return
+	_tail = value
+	for mesh: MeshInstance3D in _tail_meshes:
+		if is_instance_valid(mesh):
+			# A hair instance never draws an eye. Reuse its two free floats.
+			mesh.set_instance_shader_parameter(&"eye_look", value)
+
+func _step_tail(delta: float) -> void:
+	var frame := _tail_frame.global_transform
+	var tip := frame * Vector3(0, 1.32, -0.18)
+	var move := tip - _last_tip
+	_last_tip = tip
+	if not _settled or move.length_squared() > 0.25 or delta > 0.12 or delta <= 0.00001:
+		_settled = true
+		_velocity = Vector2.ZERO
+		_write_tail(Vector2.ZERO)
+		return
+	var speed := frame.basis.inverse() * (move / delta)
+	var goal := Vector2(clampf(-speed.x * 0.060, -0.055, 0.055),
+		clampf(-speed.z * 0.016 - absf(speed.y) * 0.019, -0.055, 0.006))
+	var steps := maxi(1, ceili(delta * 120.0))
+	var dt := delta / steps
+	var bend := _tail
+	for i in steps:
+		_velocity += ((goal - bend) * 245.0 - _velocity * 16.5) * dt
+		bend += _velocity * dt
+	# Keep the rear tips out of the back and quiver. No drift at rest.
+	bend.y = minf(0.006, bend.y)
+	if bend.length_squared() + _velocity.length_squared() < 0.00000001:
+		bend = Vector2.ZERO
+	_write_tail(bend.limit_length(0.072))
 
 
 ## Builds the simulator on the hair skeleton. False when the style declares no
@@ -137,14 +192,16 @@ func _exit_tree() -> void:
 	_actor_node = null
 
 
-func _process(_delta: float) -> void:
-	if _simulator == null:
+func _process(delta: float) -> void:
+	if _simulator == null and _tail_frame == null:
 		return
 	var frame := Engine.get_process_frames()
 	if frame != _ranked_frame:
 		_ranked_frame = frame
 		_rank(get_viewport().get_camera_3d())
 	_set_running(_allowed and not _mounted())
+	if _running and _tail_frame != null:
+		_step_tail(delta)
 
 
 ## Allows the MAX_ACTIVE eligible members nearest the camera.
@@ -152,8 +209,10 @@ static func _rank(camera: Camera3D) -> void:
 	var candidates: Array = []
 	for member: RLHairMotion in _members:
 		member._allowed = false
-		if not is_instance_valid(member) or member._simulator == null or not member.enabled \
+		if not is_instance_valid(member) or (member._simulator == null and member._tail_frame == null) or not member.enabled \
 				or not globally_enabled or not member.can_process():
+			continue
+		if member._tail_frame != null and not member._tail_frame.is_visible_in_tree():
 			continue
 		var anchor := member._skeleton.global_position
 		var distance := 0.0
@@ -168,7 +227,15 @@ static func _rank(camera: Camera3D) -> void:
 
 
 func _set_running(running: bool) -> void:
-	if _simulator == null or running == _running:
+	if running == _running:
+		return
+	if _tail_frame != null:
+		_running = running
+		_settled = false
+		if not running:
+			_write_tail(Vector2.ZERO)
+		return
+	if _simulator == null:
 		return
 	_running = running
 	if running and _simulator.get_parent() == null and is_instance_valid(_skeleton):

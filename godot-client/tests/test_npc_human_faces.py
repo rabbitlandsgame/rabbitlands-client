@@ -22,6 +22,9 @@ def test_identity_is_valid_for_the_existing_human_body(key, profile):
     assert 0 <= profile['skin_age'] <= 100
     assert 0 <= profile['hair_grey'] <= 100
     assert 0 <= profile.get('hairStyle', 0) < 10
+    for detail, maximum in (('face_scar', 3), ('face_paint', 5), ('earrings', 4),
+                            ('liner', 100), ('liner_wing', 100), ('freckles', 100)):
+        assert 0 <= profile.get(detail, 0) <= maximum
     assert not {'scale', 'height', 'build', 'equipmentVisuals', 'scene', 'rl_head'} & profile.keys()
     # Existing full outfits stay the authority for model and sex, rather than
     # the generic appearance associated with a shared actor type.
@@ -48,7 +51,7 @@ def test_existing_human_cast_is_covered_without_replacing_other_peoples():
             assert len(selected) == 1
         else:
             assert not selected
-    assert len(PROFILES) == 94
+    assert len(PROFILES) == 95
     assert {p['archetype'] for _, p in PROFILES} == set(ARCHETYPES)
 
 
@@ -56,5 +59,6 @@ def test_family_and_new_landfall_characters_are_explicitly_named():
     assert FACES['npcs']['liora reed'][0]['skin_age'] == 0
     assert FACES['npcs']['liora reed'][0]['hair_grey'] == 0
     for key in ('hanne ashby', 'wynn vell', 'pim', 'aldith', 'jessamy reel',
-                'oswin', 'liesl penrose', 'maud fennick', 'fenna ash', 'sela moss', 'nell reed', 'ada vale'):
+                'oswin', 'liesl penrose', 'maud fennick', 'fenna ash', 'sela moss', 'nell reed',
+                'nella fenwick', 'ada vale'):
         assert FACES['npcs'][key]

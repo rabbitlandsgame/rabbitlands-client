@@ -41,6 +41,10 @@ func run() -> void:
 		print("SKIP legacy hair material lifecycle: a rendered Vulkan run is required")
 		quit()
 		return
+	# Keep this on the legacy rig. A registered hair module also works on
+	# native heads, so changing quality alone no longer selects these meshes.
+	OS.set_environment("RL_HEADS", "classic")
+	ReplicatedActor3D.reload_rl_heads_switch()
 	var log := ErrorLog.new()
 	OS.add_logger(log)
 	var viewport := SubViewport.new()
@@ -92,7 +96,9 @@ func run() -> void:
 	await settle(8)
 	viewport.queue_free()
 	await settle(4)
+	ReplicatedActor3D.clear_static_caches()
 	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
 	RLHeadLibrary.clear()
 	GlbSceneCache.clear()
 	var errors := log.snapshot()

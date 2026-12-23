@@ -2,6 +2,7 @@ extends VBoxContainer
 ## Fast picks for one section. Cards hold only textures and numeric edits.
 ## The single host actor remains the only 3D preview.
 signal picked(fields: Dictionary)
+signal trial_changed(values: Dictionary)
 const BLEND := preload("res://src/ui/appearance_face_blend.gd")
 const KIT := preload("res://src/ui/appearance_ui_kit.gd")
 const STYLE := preload("res://src/ui/appearance_style.gd")
@@ -79,6 +80,8 @@ func configure(page: String, actor_type: int, version: int, look: Dictionary) ->
 	if _actor_type == actor_type and _page == page and _version == version:
 		select(look)
 		return
+	if _page == "Details":
+		trial_changed.emit({})
 	_page = page
 	_actor_type = actor_type
 	_version = version
@@ -100,6 +103,23 @@ func configure(page: String, actor_type: int, version: int, look: Dictionary) ->
 	if not visible:
 		return
 	match page:
+		"Saved":
+			if version < 3:
+				hide()
+				return
+			_heading("Complete looks")
+			_make_grid(3)
+			for label: String in DESIGNS.PORTRAITS:
+				if DESIGNS.PORTRAITS[label].body != actor_type:
+					continue
+				var stem := "res://assets/ui/portrait_styles/" + label.to_lower()
+				var path := stem + ".png"
+				if version == 3 and ResourceLoader.exists(stem + "_pc3.png"):
+					path = stem + "_pc3.png"
+				var portrait := load(path) as Texture2D if ResourceLoader.exists(path) else null
+				_portrait(label, DESIGNS.PORTRAITS[label].story,
+					portrait, DESIGNS.portrait(label, version))
+			_note("Choose a look to try it on. Undo returns to your previous choices.")
 		"Body":
 			if version >= 1:
 				_heading("Build")
@@ -146,6 +166,7 @@ func configure(page: String, actor_type: int, version: int, look: Dictionary) ->
 				var button := _add(_grid, label, "Set freckles, eyeliner, wing and lip color", recipe)
 				if recipe.lip_tint > 0:
 					button.icon = KIT.swatch_icon(RLHeadPortraitMap.lip_tint_color(recipe.lip_tint))
+			_add_trials()
 			_heading("Fine detail")
 		"Shape", "Nose & lips":
 			_heading("Contours" if page == "Shape" else "Profile and mouth")
@@ -207,6 +228,31 @@ func _choose(button: Button) -> void:
 			fields = {"eyes": id, "eye_hue": 0, "eye_sat": 0, "eye_light": 0}
 	button.set_pressed_no_signal(true)
 	picked.emit(fields)
+
+
+## Trials never call picked(). The workspace can only route them to the
+## preview, without touching the character, undo history, slots or packets.
+func _add_trials() -> void:
+	_heading("Try on · Preview only")
+	_note("These details clear when you leave this page. They won't be saved or seen by other players.")
+	var samples := {}
+	for item: Array in [
+			["face_scar", "Scar", ["None", "Brow", "Cheek", "Nose bridge"]],
+			["face_paint", "Face paint", ["None", "Ochre strokes", "Indigo sweep", "Vermilion", "Ivory dots", "Pine leaves"]],
+			["earrings", "Earrings", ["None", "Gold hoops", "Silver hoops", "Amber drops", "Jade drops"]]]:
+		var row := STYLE.row(self, 8)
+		var caption := STYLE.label(row, item[1], 14, STYLE.PAPER)
+		caption.custom_minimum_size.x = 88
+		var choice := OptionButton.new()
+		choice.name = "Try" + str(item[0]).to_pascal_case()
+		choice.accessibility_name = "%s preview" % item[1]
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for label: String in item[2]:
+			choice.add_item(label)
+		row.add_child(choice)
+		choice.item_selected.connect(func(index: int) -> void:
+			samples[item[0]] = index
+			trial_changed.emit(samples.duplicate()))
 
 
 func _portrait(label: String, description: String, texture: Texture2D, fields: Dictionary) -> Button:
@@ -316,8 +362,8 @@ func _layout() -> void:
 			button.add_theme_font_size_override("font_size", 12 if size.x < 402 else 14)
 	if _grid == null:
 		return
-	if _page in ["Faces", "Styles"]:
-		var columns := 4 if size.x < 420 else (6 if size.x >= 575 else 5)
+	if _page in ["Faces", "Styles", "Saved"]:
+		var columns := 3 if _page == "Saved" else (4 if size.x < 420 else (6 if size.x >= 575 else 5))
 		_grid.columns = columns
 		var side := clampf(floorf((size.x + 6) / columns) - 6, 76, 121)
 		for button: Button in _buttons:

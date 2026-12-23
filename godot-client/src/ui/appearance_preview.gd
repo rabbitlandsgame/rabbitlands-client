@@ -38,6 +38,7 @@ var _environment: Environment
 var _key: DirectionalLight3D
 var _rim: DirectionalLight3D
 var _actor: ReplicatedActor3D
+var _trials := {}
 var _timer: Timer
 var _playback_mode := Node.PROCESS_MODE_INHERIT
 var _yaw := PI + 0.18
@@ -233,6 +234,8 @@ func set_actor(actor: ReplicatedActor3D, picking := false) -> void:
 		pause.button_pressed = false
 	_actor = actor
 	_picking = picking
+	if changed and is_instance_valid(_actor):
+		_actor.try_portrait_details({} if _picking or _original.visible else _trials)
 	_crest = is_instance_valid(actor) and actor.preview_has_crest()
 	_update_choices()
 	visible = not picking
@@ -260,6 +263,7 @@ func _update_choices() -> void:
 
 
 func clear() -> void:
+	try_details({})
 	expression.bind_preview(null)
 	expression.reset()
 	pause.button_pressed = false
@@ -273,6 +277,7 @@ func clear() -> void:
 
 
 func reset(show_gear: bool) -> void:
+	try_details({})
 	_section = ""
 	_prior_gear = show_gear
 	gear.set_pressed_no_signal(show_gear)
@@ -336,6 +341,14 @@ func _select_view(id: int) -> void:
 
 func original_visible(enabled: bool) -> void:
 	_original.visible = enabled
+	if is_instance_valid(_actor) and not _picking:
+		_actor.try_portrait_details({} if enabled else _trials)
+
+
+func try_details(values: Dictionary) -> void:
+	_trials = values
+	if is_instance_valid(_actor) and not _picking and not _original.visible:
+		_actor.try_portrait_details(values)
 
 
 func _focus(closeup: bool) -> void:

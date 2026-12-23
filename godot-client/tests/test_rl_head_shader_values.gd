@@ -32,11 +32,20 @@ func _initialize() -> void:
 		check(first != second, "Different actor pigments shared one material")
 		var hair_source := RLHeadLibrary.material("rl_hair_clump", "male", "buzz_cut_male", ActorRenderQuality.Quality.HIGH)
 		for sex: String in ["female", "male"]:
-			for style: String in ["buzz_cut", "feathered_mohawk", "layered_long"]:
-				for surface: String in ["rl_hair_clump", "rl_hair_card", "rl_hair_clump_crest"]:
-					if surface.ends_with("crest") and style != "feathered_mohawk":
-						continue
+			for style: String in ["buzz_cut", "feathered_mohawk", "layered_long", "rear_braid"]:
+				# Ask for the authored surfaces. The mohawk has a crest only,
+				# with its own strand map, and no regular clump or card atlas.
+				var path := RLHeadLibrary.hair_path(style, sex)
+				var surfaces: Array = RLHeadLibrary.glb_document(path).get("materials", [])
+				check(not surfaces.is_empty(), "No hair materials in " + path)
+				for entry: Dictionary in surfaces:
+					var surface := str(entry.name)
 					var cap := RLHeadLibrary.material(surface, sex, style, ActorRenderQuality.Quality.HIGH)
+					check(cap != null and cap.get_shader_parameter("has_texture") == true
+						and cap.get_shader_parameter("strand_texture") is Texture2D,
+						"Missing authored strands on " + path + " " + surface)
+					check(cap != null and cap.get_shader_parameter("swept_quiff") == (style == "rear_braid"),
+						"Unexpected swept hairline on " + path + " " + surface)
 					check(cap != null and cap.get_shader_parameter("close_crop") == (style == "buzz_cut"),
 						"Only the buzz cut has a full scalp shell on " + sex + " " + style + " " + surface)
 		check(RLHeadRig.HAIR_INSTANCE_UNIFORMS.has("skin_color"), "Shaved hair must receive the actor's skin in instance mode")

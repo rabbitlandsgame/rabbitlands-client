@@ -15,6 +15,17 @@ play, open **Statistics → Appearance** to use the dressing room.
 | **Outfit** | Preview any of twelve coordinated color sets or dye your shirt, pants and boots separately. The three swatches on each set follow that order. |
 | **Saved** | Keep up to six looks per body on this device. The Rowan, Mira and Tavi presets combine face, coloring and hair choices. **Reset shape** restores the default face, grooming and proportions. |
 
+On a server with full face controls, open **Saved → Complete looks**. One body
+offers Sorrel the courier, Linn the tracker and Osa the forester. The other
+offers Taran the guard, Silas the pennant maker and Halden the harbor pilot.
+Try a portrait and change any of its settings. Your class, equipment and six
+local slots stay intact. **Undo** reverses the whole choice in one step.
+
+**Face → Details → Try on** lets you preview a scar, face paint and earrings
+together. Leaving Details clears the three samples. They stay out of saved
+looks and other players' views. Freckles, liner and lip color use the usual
+editable settings.
+
 In **Faces**, choose **All features**, **Face shape**, **Eyes & brows**,
 **Nose** or **Mouth**. Select a portrait, then drag **Blend**. At 0% you have
 the features you started with. At 100% you have the ones you picked. You
@@ -82,7 +93,8 @@ bow release or a turning shoulder one frame at a time. You can still turn,
 zoom, change lighting and compare gear. Press Play to continue.
 
 In close-up, the expression menu lets you try
-a smile, see how your character talks or close their eyes to inspect eyeliner.
+**Smile** or **Wry smile**, see how your character talks or close their eyes
+to inspect eyeliner.
 **Neutral** holds the face still. **Auto** follows the animation. The menu
 appears on heads with facial animation. Your chosen expression stays local
 to the preview and does not change a saved look.
@@ -263,8 +275,12 @@ the saved appearance. Changing quality switches the head in place.
   the High head matches what Low and Medium show for the same choice, the RL
   hair and beards included. Freckles, liner, brow shape and lip color follow
   per-sex defaults by skin tone.
-* **Portraits.** Dialogue and leaderboard portraits show the full-detail head
-  with a neutral expression and open eyes.
+* **Portraits.** The leaderboard uses a neutral expression. During campaign
+  dialogue the same live face blinks, looks up, listens and forms words.
+  Reduced motion holds the portrait still.
+
+See [Character presets and fitting](character-fidelity.md) for the authoring
+steps, what each server can save and how to check the result in motion.
 
 Developers can set `RL_HEADS=classic` to use classic High or
 `RL_HEADS=all` to try the RL head in Compatibility. `RL_HEAD_BAKE=1`

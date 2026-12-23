@@ -97,8 +97,9 @@ func _check_assets() -> void:
 			if not shapes.has(str(corrective.get("shape", ""))):
 				missing.append(str(corrective.get("shape", "")))
 		_expect(missing.is_empty(), "%s blend shapes match rlHead extras %s" % [sex, missing])
-		_expect(names.size() == 23 and shapes.size() == BEARD_SHAPE_COUNT,
-			"%s head: 23 controls and %d blend shapes (%d, %d)" % [sex, BEARD_SHAPE_COUNT, names.size(), shapes.size()])
+		_expect(names.size() == 23 and shapes.size() == AUTHORED_SHAPES + 1
+			and shapes.find("ex_wry") == AUTHORED_SHAPES,
+			"%s head: 23 controls, 75 original shapes and one half-smile (%d, %d)" % [sex, names.size(), shapes.size()])
 		var stray := PackedStringArray()
 		for shape: String in shapes:
 			if not shape.begins_with("id_") and not shape.begins_with("ex_"):
@@ -183,7 +184,7 @@ const SHIPPED_HEADS := {
 ## the 46 `id_` shapes and the 4 grooming shapes; a beard the 46 `id_` shapes,
 ## the 13 expressions and the head's 16 correctives, like the head itself.
 const HAIR_SHAPE_COUNT := 50
-const BEARD_SHAPE_COUNT := 75
+const AUTHORED_SHAPES := 75
 ## Every RL hairstyle carries these grooming shapes beside its `id_` shapes.
 const GROOMING_SHAPES: Array[String] = ["hl_length_p", "hl_length_n", "hl_volume_p", "hl_volume_n"]
 ## The hair author's keep-level bands (COLOR_0.A), [low, high]: core geometry,
@@ -437,6 +438,9 @@ func _check_beard_asset(style: String) -> void:
 	for level: Array in RLHeadLibrary.beard(style):
 		for piece: Dictionary in level:
 			var mesh := piece["mesh"] as Mesh
+			_expect(mesh.get_blend_shape_count() == AUTHORED_SHAPES + 1
+				and mesh.get_blend_shape_name(AUTHORED_SHAPES) == &"ex_wry",
+				"beard %s follows the same corner of the lips" % style)
 			if not counts.has(mesh.get_blend_shape_count()):
 				counts.append(mesh.get_blend_shape_count())
 			for surface: int in mesh.get_surface_count():
@@ -453,8 +457,8 @@ func _check_beard_asset(style: String) -> void:
 	_expect(surfaces > 0 and lowest >= cutoff and (lowest < hood if edged else lowest >= 0.999),
 		"beard %s keeps all uncovered geometry (lowest keep level %.3f)"
 		% [style, lowest])
-	_expect(counts == [BEARD_SHAPE_COUNT], "beard %s carries the head's %d shapes on every level %s"
-		% [style, BEARD_SHAPE_COUNT, counts])
+	_expect(counts == [AUTHORED_SHAPES + 1], "beard %s carries the head's %d shapes on every level %s"
+		% [style, AUTHORED_SHAPES + 1, counts])
 
 
 # ---------------------------------------------------------------- encoding

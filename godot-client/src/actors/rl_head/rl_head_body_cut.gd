@@ -116,6 +116,13 @@ static func _plan(original: Mesh, head_info: Dictionary, body_scene: String,
 		return {}
 	var arrays := original.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	# The native Human eye and jaw can be aligned before this cut. The
+	# authored triangle list still addresses the identical original topology.
+	# Verify it against every imported corner, retained exactly in CUSTOM0.
+	if original.has_meta(&"native_face_template") and arrays[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array:
+		var rest: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM0]
+		if rest.size() == vertices.size() * 3:
+			vertices = rest.to_byte_array().to_vector3_array()
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var spec: Dictionary = head_info.get("body_cut", {}) as Dictionary
 	var hidden_ids := PackedInt32Array()

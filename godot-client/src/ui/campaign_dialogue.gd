@@ -1,6 +1,6 @@
 extends PanelContainer
-## A portrait observes the supplied, authoritative actor; it never poses,
-## clones, recolours or moves that actor or its animation clock.
+## A portrait observes the supplied actor. A leased face may read the line
+## without moving the actor or advancing the body's animation clock.
 const Art := preload("res://src/ui/leaderboard_art.gd")
 const GOLD := Color("f1cd78")
 const TEXT := Color("fffaf0")
@@ -31,6 +31,8 @@ var _viewport: SubViewport
 var _camera: Camera3D
 var _actor: WeakRef
 var _elapsed := 0.0
+var _reading := preload("res://src/actors/rl_head/portrait_reading.gd").new()
+var reduced_motion := false
 var _layout_width := -1.0
 var _portrait_layer := PORTRAIT_LAYER.new()
 
@@ -150,6 +152,7 @@ func set_line(speaker: String, text: String, actor: Node3D = null) -> void:
 	if visible and not content_slot.visible and speaker_label.text == speaker and body_label.text == text and same_actor:
 		return
 	_hide_content()
+	_reading.begin(text)
 	speaker_label.text = speaker
 	speaker_label.visible = not speaker.is_empty()
 	body_label.text = text
@@ -171,6 +174,7 @@ func set_content(speaker: String, content: Control, actor: Node3D = null) -> voi
 	if visible and content_slot.visible and content.visible and current == content and speaker_label.text == speaker and same_actor:
 		return
 	_hide_content()
+	_reading.begin("")
 	if content.get_parent() != _content_body:
 		if content.get_parent() != null:
 			content.reparent(_content_body, false)
@@ -284,6 +288,7 @@ func _process(delta: float) -> void:
 		_camera.cull_mask = 0
 		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
+	_reading.seconds += delta
 	_elapsed += delta
 	if _elapsed >= PORTRAIT_INTERVAL:
 		_elapsed = 0.0
@@ -314,6 +319,9 @@ func _update_portrait() -> void:
 		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return # Exhausted portrait leases fail closed instead of showing a crowd.
 	_viewport.world_3d = actor.get_world_3d()
+	if actor is ReplicatedActor3D:
+		(actor as ReplicatedActor3D).present_portrait_reading(_portrait_layer,
+			{} if reduced_motion else _reading.sample())
 	if not creature_profile.is_empty():
 		_frame_creature_head(actor, skeleton, head_bone, creature_profile.bounds)
 		_camera.current = true

@@ -270,6 +270,7 @@ const QUIVER_PART := 8
 ## Part 5: the torso. The cape is draped over whatever is worn there, so the
 ## two parts are not independent the way every other pair is.
 const BODY_PART := 5
+const WORN_GARMENT := preload("res://src/actors/worn_garment.gd")
 ## Parts 4 and 6, the legs and the boots: the cape's hem is kept off the shins
 ## they cover.
 const LEGS_PART := 4
@@ -360,6 +361,8 @@ var _model_config: Dictionary = {}
 var _appearance: Dictionary = {}
 var _portrait_scale := Vector3.ONE
 var _human_shape_needs_finish := false
+var _npc_shape := {}
+var _portrait_trials := {}
 ## Which Human shape finish the body carries (`_apply_render_quality_to_visuals`):
 ## none yet, the full one (body refinement and face sculpt, groomed to that
 ## face), or the Low actor tier's unfinished one for a remote Human (source body
@@ -666,6 +669,7 @@ static func clear_wardrobe_texture_cache() -> void:
 ## what they already hold. (Memory classes M5.)
 static func clear_static_caches() -> void:
 	_equipment_pieces_cache.clear()
+	WORN_GARMENT.clear()
 	_rebound_skins.clear()
 	_drape_envelopes.clear()
 	_draped_capes.clear()
@@ -735,6 +739,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	if remote != null: remote.detach(self, "reconfigured")
 	_remote_enrollment_ready = false
 	actor_id = int(dto.actor_id)
+	_npc_shape = dto.get("npc_shape", {}) if int(dto.get("kind", 0)) == 2 else {}
 	_is_creature = int(dto.get("kind", 0)) == CREATURE_ACTOR_KIND
 	_small_creature_scale = 1.0
 	_metres_per_tile = maxf(0.01, adapter.metres_per_tile)
@@ -924,6 +929,20 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 		errors.append_array(Array(work_pose.call("setup", self, dto.workstation)))
 	_configuration_phases_us["total"] = Time.get_ticks_usec() - configure_started
 	return errors
+
+## A private preview overlay for the two appearance editors. Nothing is
+## written to _appearance, the equipped character or the network state.
+func try_portrait_details(values: Dictionary) -> void:
+	if _portrait_trials == values:
+		return
+	_portrait_trials = values.duplicate()
+	if _native_skeleton != null and _uses_portrait_customization():
+		apply_appearance_variants(_appearance)
+
+
+func _portrait_extra(key: String, upper: int) -> int:
+	return RLHeadPortraitMap.field(_appearance if _portrait_trials.is_empty() else _portrait_trials, key, 0, upper)
+
 
 func apply_appearance_variants(appearance: Dictionary) -> void:
 	var profile_started := _configuration_profile_tick()
@@ -1154,6 +1173,24 @@ func _apply_grouped_face_appearance(native_model: Node3D, spec: Dictionary,
 func _configure_skin_color(material: ShaderMaterial, part: String, surface: int) -> void:
 	material.set_shader_parameter("natural_iris", _uses_portrait_customization())
 	material.set_shader_parameter("female_hands", _model_config.get("bodyTemplate", "") == "luminous_female")
+	if _uses_portrait_customization():
+		material.set_shader_parameter("portrait_eyes", part in ["body", "eyes"])
+		material.set_shader_parameter("portrait_grey", RLHeadPortraitMap.field(_appearance, "hair_grey", 0) * 0.01)
+	if part in ["body", "eyes", "eyebrows", "scalp"] and _uses_portrait_customization():
+		var sex := str(_model_config.get("gender", "female"))
+		var maps := RLHeadPortraitMap.details(_appearance, sex)
+		var response := RLHeadLibrary.texture("head_%s_relief.png" % sex)
+		var brows := RLHeadLibrary.texture("head_%s_brows.png" % sex)
+		material.set_shader_parameter("portrait_brows", brows)
+		material.set_shader_parameter("portrait_brow", Vector3(maps.brow_style, maps.brow_thickness,
+			1.0 if brows != null else 0.0))
+		material.set_shader_parameter("portrait_body", response != null)
+		material.set_shader_parameter("portrait_relief", response)
+		material.set_shader_parameter("portrait_lips", maps.lip_tint)
+		material.set_shader_parameter("portrait_detail", Vector4(maps.freckles, maps.liner,
+			maps.liner_wing, RLHeadPortraitMap.field(_appearance, "skin_age", 0) * 0.01))
+		material.set_shader_parameter("portrait_marks", Vector2(_portrait_extra("face_scar", 3),
+			_portrait_extra("face_paint", 5)))
 	var palette: Dictionary = _model_config.get("skinPalette", {})
 	var refs: Array = palette.get("references", {}).get(part, [])
 	var calibrated := surface < refs.size()
@@ -1231,6 +1268,8 @@ func _set_mesh_color(mesh_node: MeshInstance3D, color: Color) -> void:
 			coloured.albedo_color = color
 			if not mesh_node.has_meta(HUMAN_WARDROBE.DYE_READY):
 				coloured.albedo_texture = _wardrobe_dye_texture(original.albedo_texture)
+			else:
+				HUMAN_WARDROBE.finish(coloured, mesh_node.name, str(_model_config.get("gender", "")))
 			coloured.vertex_color_use_as_albedo = false
 			mesh_node.set_surface_override_material(surface, coloured)
 		return
@@ -1249,6 +1288,8 @@ func _set_mesh_color(mesh_node: MeshInstance3D, color: Color) -> void:
 		material.detail_enabled = true
 		# Keep grazing light from drawing a white seam down the ankles.
 		material.metallic_specular = .08
+	if mesh_node.has_meta(HUMAN_WARDROBE.DYE_READY):
+		HUMAN_WARDROBE.finish(material, mesh_node.name, str(_model_config.get("gender", "")))
 	material.vertex_color_use_as_albedo = false
 	mesh_node.material_override = material
 
@@ -1740,7 +1781,12 @@ func _rl_head_face(appearance: Dictionary, native_hair_only := false) -> RLHeadA
 	var gender := str(_model_config.get("gender", "female"))
 	var override: Variant = _rl_head_override(appearance)
 	if override == null:
-		return RLHeadPortraitMap.face(appearance, gender, native_hair_only)
+		var resolved := RLHeadPortraitMap.face(appearance, gender, native_hair_only)
+		if not _portrait_trials.is_empty():
+			resolved.face_scar = _portrait_extra("face_scar", 3)
+			resolved.face_paint = _portrait_extra("face_paint", 5)
+			resolved.earrings = _portrait_extra("earrings", 4)
+		return resolved
 	var face := RLHeadAppearance.from_value(override)
 	if face != null and RLHeadAppearance.SEXES.has(gender) and face.sex != gender:
 		RLHeadLibrary.warn_once("sex:" + face.preset, "%s is a %s head; using the %s head for this body"
@@ -1927,7 +1973,7 @@ func _rl_groom_appearance() -> Dictionary:
 ## CharacterProportions reads a missing face field as its neutral middle.
 func _neutral_face_appearance() -> Dictionary:
 	var groomed := _appearance.duplicate()
-	for key: String in CHARACTER_PROPORTIONS.FACE_FIELDS:
+	for key: String in CHARACTER_PROPORTIONS.FACE_FIELDS + PortraitCustomization.V3_CONTROLS:
 		groomed.erase(key)
 	return groomed
 
@@ -1972,16 +2018,24 @@ func _apply_rl_head_body_cut(native_model: Node3D) -> void:
 ## A portrait of this actor is being taken: CampaignPortraitLayer while a
 ## dialogue line shows the speaker, LeaderboardPortraits while it renders a
 ## card. Until every holder lets go, the RL head keeps its first level of
-## detail whatever the gameplay camera's distance, a neutral face, open eyes
-## and no blink.
+## detail whatever the gameplay camera's distance. A single dialogue may
+## animate the held face. Stills and overlapping leases always get neutral.
 func hold_portrait_pose(holder: Object) -> void:
 	if holder == null:
 		return
 	_portrait_holds[holder.get_instance_id()] = weakref(holder)
 	if _rl_head != null:
 		_rl_head.set_portrait_pose(true)
+		if _portrait_holds.size() > 1 and _rl_head.expression() != null:
+			_rl_head.expression().clear_reading()
 	if _rl_hair != null:
 		_rl_hair.set_portrait_pose(true)
+
+func present_portrait_reading(holder: Object, sample: Dictionary) -> void:
+	if holder == null or _rl_head == null or _rl_head.expression() == null:
+		return
+	if portrait_pose_held() and _portrait_holds.size() == 1 and _portrait_holds.has(holder.get_instance_id()):
+		_rl_head.expression().present_reading(sample)
 
 func release_portrait_pose(holder: Object) -> void:
 	if holder != null:
@@ -2123,7 +2177,8 @@ func _rl_headwear_sources(hair: String) -> Array:
 		for mesh_node: MeshInstance3D in levels[0]:
 			# The unbaked source: the fits are keyed by part, not by face.
 			sources.append({"key": "%s:%s:%s:%s" % [group, part_rig.appearance.sex,
-				hair if group == "hair" else "", mesh_node.name], "mesh": RLHeadRig.source_mesh(mesh_node)})
+				hair if group == "hair" else "", mesh_node.name], "mesh": RLHeadRig.source_mesh(mesh_node),
+				"fold_quiff": group == "hair" and hair in ["rear_braid_female", "rear_braid_male"]})
 	return sources
 
 func render_diagnostics() -> Dictionary:
@@ -2238,7 +2293,7 @@ func _fit_boot_cuffs() -> void:
 	var boots: Array = _equipment_nodes.get(BOOTS_PART, [])
 	if not legs.is_empty() and not boots.is_empty():
 		HUMAN_BOOT_FIT.fit(legs, int(_equipment_visuals.get(BOOTS_PART, 0)),
-			_model_config.get("bodyTemplate", "") == "luminous_male")
+			_model_config.get("bodyTemplate", "") == "luminous_male", boots)
 	# Measure the finished pair, including a paused preview or a change
 	# of actor tier. Removing either item also releases its clearance.
 	if _cape_cloth_worn and _cape_cloth != null and _cape_cloth.has_method("set_legwear"):
@@ -2321,6 +2376,8 @@ func _apply_render_quality_to_visuals() -> void:
 			profile_started = _configuration_profile_step("finish.boot_cuffs", profile_started)
 			_human_shape_finish = finish
 			_human_shape_needs_finish = false
+			if not rl and _portrait_extra("earrings", 4) != 0:
+				_refresh_earrings(_native_model)
 		if rl:
 			if _native_model.has_meta(HIGH_PORTRAIT.USER_META):
 				HIGH_PORTRAIT.release(_native_model)
@@ -4369,6 +4426,7 @@ func _refresh_quiver_cape_fit() -> void:
 		if node is MeshInstance3D:
 			cape_worn = true
 			break
+	var band: MeshInstance3D
 	for node: Node in _equipment_nodes.get(QUIVER_PART, []):
 		if not node is MeshInstance3D:
 			continue
@@ -4380,6 +4438,10 @@ func _refresh_quiver_cape_fit() -> void:
 			quiver.set_blend_shape_value(shape, 1.0 if cape_worn else 0.0)
 		if pack_worn:
 			PACK_FIT.fit_quiver(quiver, _equipment_nodes.get(CAPE_PART, []), outfit_key)
+		elif cape_worn:
+			band = quiver
+	if _cape_cloth != null:
+		_cape_cloth.call("set_quiver_band", band, int(_equipment_visuals.get(QUIVER_PART, 0)))
 
 func _refresh_seated_grip() -> void:
 	const GROUND := HUMAN_LOCOMOTION.GROUND_SIT
@@ -5172,6 +5234,10 @@ func _refresh_wardrobe_cover() -> void:
 	# this final face and therefore follows every shape and outfit transition.
 	if _uses_portrait_customization():
 		_human_shape_needs_finish = true
+	elif not _npc_shape.is_empty():
+		CHARACTER_PROPORTIONS.apply(native_model, _native_skeleton, _npc_shape, rig_name())
+
+const PORTRAIT_JEWELRY := preload("res://src/actors/portrait_jewelry.gd")
 
 func _refresh_body_surface_visibility() -> void:
 	var native_model: Node3D = get_node_or_null("NativeModel") as Node3D
@@ -5201,6 +5267,8 @@ func _refresh_body_surface_visibility() -> void:
 		var hide_hair: bool = _hidden_body_surfaces.has("hair")
 		var module := _module_hair_rig()
 		var headwear := int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0
+		if module != null:
+			module.seat_band(headwear if not hide_hair else 0)
 		for node_value: Node in _native_skeleton.get_children():
 			if not node_value.name.begins_with("AppearanceHair_") or node_value.is_queued_for_deletion():
 				continue
@@ -5223,8 +5291,23 @@ func _refresh_body_surface_visibility() -> void:
 	if _rl_head != null:
 		_rl_head.set_beard_headwear(int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0)
 		_hide_rl_head_body_meshes(native_model)
+	if _uses_portrait_customization():
+		_refresh_earrings(native_model)
 	if _silhouette != null:
 		_silhouette.sync()
+
+func _refresh_earrings(native_model: Node3D) -> void:
+	if _native_skeleton == null:
+		return
+	var face := _rl_head.appearance if _rl_head != null else null
+	var style := face.earrings if face != null else _portrait_extra("earrings", 4)
+	if style == 0 and not _native_skeleton.has_node(^"PortraitJewelry"):
+		return
+	var body := native_model.find_child("body", true, false) as MeshInstance3D
+	PORTRAIT_JEWELRY.present(_native_skeleton, str(_model_config.get("gender", "")), style,
+		int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0, face,
+		body.layers if body != null else 1, native_model,
+		_appearance if _human_shape_finish == HumanShapeFinish.FULL else {})
 
 ## Draws the actor's shape over anything hiding it from the camera. Only ever
 ## switched on for the local player - see OccludedSilhouette.
@@ -5463,6 +5546,11 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 		if idle_socket.has("floorPoint"):
 			native_model.set_meta(&"idle_floor_point", _vector3(idle_socket.get("floorPoint", []), Vector3.ZERO))
 	_tint_equipment(native_model, model_config.get("tint", []) as Array)
+	if part == 3:
+		if bone == "Head" and _uses_portrait_customization():
+			RLHeadwearFit.seat_closed(native_model, visual_id, scene_path)
+		for member: Node in native_model.find_children("*", "MeshInstance3D", true, false):
+			WORN_GARMENT.dress(member as MeshInstance3D, part, visual_id, "", scene_path, str(member.name))
 	attachment.add_child(native_model)
 	attachment.set_meta("native_equipment", true)
 	return attachment
@@ -5562,6 +5650,8 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 			clone.set_meta("cape_approved_profile", approved_profile)
 		_restore_piece_render_state(clone, piece)
 		_tint_surfaces(clone, tint)
+		WORN_GARMENT.dress(clone, part, visual_id, str(_model_config.get("gender", "")),
+			scene_path, str(piece.get("name", "")))
 		if str(piece.get("name", "")) == "EquipmentForearmSkin":
 			# The fitted arm samples a clean patch of the native skin atlas.
 			# Sharing the hands' material preserves their texture, roughness and

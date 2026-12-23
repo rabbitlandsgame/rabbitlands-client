@@ -3,8 +3,8 @@ extends RefCounted
 ## Bits 12-19 are reserved here; layer 20 belongs to world labels. Each live
 ## dialogue leases its own bit, so simultaneous portraits remain isolated.
 ## While bound, the speaker also holds its portrait pose (ReplicatedActor3D
-## hold_portrait_pose): an RL head keeps its first level of detail, a neutral
-## face and open eyes however far the gameplay camera is.
+## hold_portrait_pose). A dialogue may animate its held face at the finest
+## available detail however far the gameplay camera is.
 const MASKS := [1 << 18, 1 << 17, 1 << 16, 1 << 15, 1 << 14, 1 << 13, 1 << 12, 1 << 11]
 static var _leases: Dictionary = {}
 var mask := 0

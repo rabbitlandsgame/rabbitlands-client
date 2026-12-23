@@ -4,13 +4,20 @@ extends RefCounted
 ## garments, sockets, hair and cloth receive the same affine transform. No
 ## gameplay dimensions or authored meshes on disk are changed.
 const REST_COORDS := preload("res://src/actors/mesh_rest_coordinates.gd")
-const CACHE_LIMIT := 48
+const FACE_LIMITS := preload("res://src/actors/native_face_limits.gd")
+# One portrait typically needs one large skinned body and three small patches.
+# Filtering the body for a jacket can require a second body, but reuses the
+# eyes, eyebrows and scalp. Keep these budgets independent so the patches
+# cannot evict the much more expensive body and its fitted beard.
+const FACE_BODY_LIMIT := 24
+const FACE_PATCH_LIMIT := FACE_BODY_LIMIT * 3
 const FACE_FIELDS := ["jaw", "cheekbones", "nose", "face_length", "eye_size", "eye_tilt",
 	"eye_spacing", "nose_width", "lip_fullness", "brow_depth"]
 const SOURCE_META := &"portrait_face_source"
 const RESULT_META := &"portrait_face_result"
 const LODS := preload("res://src/actors/wardrobe_shirt_fit.gd")
 static var _meshes: Dictionary = {}
+static var _patches: Dictionary = {}
 const BODY_CACHE_LIMIT := 64
 const BODY_SOURCE_META := &"human_body_refinement_source"
 const BODY_RESULT_META := &"human_body_refinement_result"
@@ -36,6 +43,12 @@ static func face_shape(appearance: Dictionary) -> PackedFloat32Array:
 	var result := PackedFloat32Array()
 	for key: String in FACE_FIELDS:
 		result.append((value(appearance, key) - 50.0) / 50.0)
+	# Keep the ten-value cache key for older and neutral faces.
+	for key: String in PortraitCustomization.V3_CONTROLS:
+		if value(appearance, key) != 50.0:
+			for extra: String in PortraitCustomization.V3_CONTROLS:
+				result.append((value(appearance, extra) - 50.0) / 50.0)
+			break
 	return result
 
 static func face_is_neutral(shape: Variant) -> bool:
@@ -63,6 +76,7 @@ static func _face_parameters(shape: Variant) -> PackedFloat32Array:
 
 static func clear() -> void:
 	_meshes.clear()
+	_patches.clear()
 	_body_meshes.clear()
 	_body_unchanged.clear()
 	_skin_sources.clear()
@@ -76,21 +90,137 @@ static func prepare_skin(model: Node3D, template: String, fitted: Mesh = null) -
 		return
 	var original := body.mesh
 	var source := fitted if fitted != null else original
+	var patches: Array[MeshInstance3D] = []
+	for part: String in ["eyes", "eyebrows", "scalp"]:
+		var patch := model.find_child(part, true, false) as MeshInstance3D
+		if patch != null and patch.mesh != null and patch.mesh.get_surface_count() > 0:
+			patches.append(patch)
 	var entry: Dictionary = _skin_sources.get(template, {})
-	if entry.get("source") != source:
+	if entry.get("source") != source and entry.get("skin") != source:
 		var material := original.surface_get_material(0)
 		var base := source.surface_get_material(0)
 		if material == null or base == null:
 			return
-		var skin := REST_COORDS.for_material(source, base.resource_name)
+		var limits: FACE_LIMITS
+		if template in ["luminous_female", "luminous_male"]:
+			var meshes: Array[Mesh] = [source]
+			for patch in patches:
+				meshes.append(patch.mesh)
+			limits = FACE_LIMITS.new(meshes)
+			for point in limits.rest:
+				limits.aligned.append(_base_landmarks(point, template == "luminous_female"))
+			limits.corrections = limits.constrain(limits.rest, limits.aligned)
+		var skin := _native_skin(source, base.resource_name, template, limits)
 		# Reuse the canonical skin texture and body cut on the prepared copy.
 		# Neither the rig nor the wardrobe cache owns this new surface.
 		if fitted != null:
 			skin.surface_set_material(0, material)
 			skin.set_meta(&"fitted_hand_source_count", original.surface_get_array_index_len(0))
-		entry = {"source": source, "skin": skin}
+		entry = {"source": source, "skin": skin, "limits": limits}
 		_skin_sources[template] = entry
 	body.mesh = entry.skin
+	# The native eye, brow and skin patches share triangles along the
+	# eyelids. Align their landmarks together before the first wardrobe cut.
+	for patch in patches:
+		var material := patch.mesh.surface_get_material(0)
+		var key := template + "/" + str(patch.name)
+		var prepared: Dictionary = _skin_sources.get(key, {})
+		if material != null and prepared.get("source") != patch.mesh and prepared.get("skin") != patch.mesh:
+			prepared = {"source": patch.mesh,
+				"skin": _native_skin(patch.mesh, material.resource_name, template, entry.limits)}
+			_skin_sources[key] = prepared
+		if prepared.has("skin"):
+			patch.mesh = prepared.skin
+
+## The two native atlases and the RL heads use different neutral proportions.
+## Warp the shared, unposed Human mesh once. Leave its UVs, bone weights,
+## headwear boundary and all CUSTOM0 paint coordinates in the original frame.
+static func _native_skin(source: Mesh, material: String, template: String, limits: FACE_LIMITS) -> Mesh:
+	var rest := REST_COORDS.for_material(source, material)
+	if template not in ["luminous_female", "luminous_male"] or rest.get_blend_shape_count() > 0:
+		return rest
+	var edit := fit(rest, Transform3D.IDENTITY,
+		{"align": template, "corrections": limits.corrections}, Vector3.ZERO, false)
+	# ArrayMesh quantizes normals and weights when publishing. Only copy the
+	# changed vertices from that encoding. An otherwise harmless extra pass
+	# can cause the neck, hands and split seams to drift by another unit.
+	var surfaces: Array = rest.get("_surfaces")
+	var encoded: Array = edit.get("_surfaces")
+	for index in surfaces.size():
+		var packed: Dictionary = surfaces[index].duplicate()
+		var changed: Dictionary = encoded[index]
+		var count := int(packed.vertex_count)
+		var format := int(packed.format)
+		if format != int(changed.format) or count != int(changed.vertex_count) \
+				or format & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES:
+			return rest
+		var points: PackedVector3Array = rest.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+		var moved: PackedVector3Array = edit.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+		var dst: PackedByteArray = packed.vertex_data
+		var src: PackedByteArray = changed.vertex_data
+		var start := RenderingServer.mesh_surface_get_format_offset(format, count, Mesh.ARRAY_NORMAL)
+		var stride := RenderingServer.mesh_surface_get_format_normal_tangent_stride(format, count)
+		for i in count:
+			if points[i] == moved[i]:
+				continue
+			for byte in 12:
+				dst[12 * i + byte] = src[12 * i + byte]
+			for byte in stride:
+				dst[start + stride * i + byte] = src[start + stride * i + byte]
+		packed.vertex_data = dst
+		packed.aabb = changed.aabb
+		if changed.has("bone_aabbs"):
+			packed.bone_aabbs = changed.bone_aabbs
+		surfaces[index] = packed
+	var fitted := REST_COORDS.copy_layout(rest as ArrayMesh)
+	fitted.set("_surfaces", surfaces)
+	fitted.set_meta(&"native_face_template", template)
+	return fitted
+
+static func _base_landmarks(point: Vector3, female: bool) -> Vector3:
+	if point.z < .022 or point.y < 1.510 or point.y > 1.690 or absf(point.x) > .077:
+		return point
+	var x := absf(point.x)
+	var side := signf(point.x)
+	var y := point.y - (1.6359 if female else 1.6396)
+	var mask := smoothstep(.022, .055, point.z) * (1.0 - smoothstep(.052, .077, x)) \
+		* smoothstep(1.510, 1.529, point.y) * (1.0 - smoothstep(1.668, 1.690, point.y))
+	var orbit := smoothstep(.004, .022, x) * (1.0 - smoothstep(.011, .044, absf(y)))
+	var move := Vector3.ZERO
+	# Recenter the slightly asymmetric native pupils. Lid rims share the pivot, so
+	# fitting the vertical opening leaves the eye and the lashes seated.
+	var eye_inset := .0051 + .0042 * smoothstep(.027, .055, x) if female else (.0030 if side < 0 else .0011)
+	move.x = -side * orbit * eye_inset
+	move.y = (-y * (.115 if female else .092) * (1.0 - smoothstep(.008, .024, absf(y))) \
+		+ (.0003 if female else .0033)) * orbit
+	move.z += (-.0014 if female else .0021) * orbit
+	var lip_y := y + (.069 if female else .063)
+	var lip := (1.0 - smoothstep(.017, .038, x)) * exp(-pow(lip_y / .022, 4))
+	# Recenter the native lip seam. Lifting just its middle used to give
+	# even a neutral expression a downturned mouth beside the RL head.
+	var corner := smoothstep(.006, .024, x) * (1.0 - smoothstep(.025, .045, x))
+	move.y += (.0033 if female else .0026) * lip + .0036 * corner * exp(-pow(lip_y / .017, 4))
+	move.x -= side * (.0043 if female else .0036) * corner * exp(-pow(lip_y / .019, 4))
+	# Match the projection of the lips and bridge independently. A narrow
+	# correction under the nose preserves both the cheek and the lid rim.
+	var lower := exp(-pow((y + .073) / .034, 4) - pow(x / .035, 4))
+	move.z += .0027 * lip + (-.0068 if female else .0009) * lower
+	var chin := exp(-pow((y + .093) / .027, 2.0)) * smoothstep(.003, .023, x)
+	move.y -= (.0082 - .0042 * smoothstep(.019, .046, x) if female else .0014) \
+		* exp(-pow((y + .105) / .019, 2.0))
+	var nose := exp(-pow((y + .027) / .021, 2.0) - pow(x / .016, 4))
+	move.z += nose * (.0095 if female else -.0016)
+	move.y += (.0006 if female else -.0018) * nose
+	var fitted := point + move * mask
+	if female:
+		# Carry the cheek into the low, narrow jaw. This contour lies
+		# behind the lip plane. Fade before the throat and ear roots.
+		var contour := smoothstep(.022, .046, point.z) * (1.0 - smoothstep(.042, .077, x)) \
+			* smoothstep(1.510, 1.533, point.y) * (1.0 - smoothstep(1.648, 1.685, point.y))
+		fitted.x += side * (.009 + .009 * smoothstep(.013, .041, x)) * chin * contour
+	else:
+		fitted.x += side * .0022 * chin * mask
+	return fitted
 
 ## Restore before body-cover filtering, so neither that cache nor this one
 ## ever treats a previous face shape as its authored source.
@@ -104,16 +234,18 @@ static func restore(root: Node3D) -> void:
 		instance.remove_meta(SOURCE_META)
 		instance.remove_meta(RESULT_META)
 
-static func apply(root: Node3D, skeleton: Skeleton3D, appearance: Dictionary) -> void:
+static func apply(root: Node3D, skeleton: Skeleton3D, appearance: Dictionary, model := "") -> void:
 	if root == null or skeleton == null:
 		return
 	var shape := face_shape(appearance)
 	if face_is_neutral(shape):
 		restore(root)
 		return
-	var frame := face_frame(root, skeleton)
+	var frame := face_frame(root, skeleton, model)
 	if frame.is_empty():
 		return
+	if model.begins_with("ssarathi_"):
+		frame.muzzle = true
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var instance := node as MeshInstance3D
 		# Eyes, lids and brows use the same rest-position field. An eye control
@@ -126,13 +258,33 @@ static func apply(root: Node3D, skeleton: Skeleton3D, appearance: Dictionary) ->
 		if instance.has_meta(RESULT_META) and source == instance.get_meta(RESULT_META):
 			source = instance.get_meta(SOURCE_META) as Mesh
 		var to_head: Transform3D = frame.to_head * _to_root(skeleton, root).affine_inverse() * _to_root(instance, root)
-		var key := "%s|%s|%s|%s|%s" % [source.get_instance_id(), shape, to_head, frame.eye_y, frame.scale]
-		if not _meshes.has(key):
-			if _meshes.size() >= CACHE_LIMIT:
-				_meshes.erase(_meshes.keys()[0])
-			_meshes[key] = fit(source, to_head, frame, shape, part in ["body", "char1", "mesh_node"])
+		var key := "%s|%s|%s|%s|%s|%s" % [source.get_instance_id(), shape, to_head, frame.eye_y, frame.scale, model]
+		var body := part in ["body", "char1", "mesh_node"]
+		var cache := _meshes if body else _patches
+		if not cache.has(key):
+			if not frame.has("corrections") and frame.has("template"):
+				var prepared: Dictionary = _skin_sources.get(frame.template, {})
+				var limits := prepared.get("limits") as FACE_LIMITS
+				if limits != null:
+					var from_head := to_head.affine_inverse()
+					var moved := PackedVector3Array()
+					# The shell, eyelids and brows sample many points twice.
+					# Reuse the uncorrected head-space result for the normal
+					# derivative as well as the vertex position in fit().
+					var samples := {}
+					for point in limits.aligned:
+						var target := face_point(to_head * point, frame, shape)
+						samples[point] = target
+						moved.append(from_head * target)
+					frame.sample_transform = to_head
+					frame.samples = samples
+					frame.corrections = limits.constrain(limits.aligned, moved)
+			var limit := FACE_BODY_LIMIT if body else FACE_PATCH_LIMIT
+			if cache.size() >= limit:
+				cache.erase(cache.keys()[0])
+			cache[key] = fit(source, to_head, frame, shape, body)
 		instance.set_meta(SOURCE_META, source)
-		instance.mesh = _meshes[key] as Mesh
+		instance.mesh = cache[key] as Mesh
 		instance.set_meta(RESULT_META, instance.mesh)
 
 ## Work in the shared visual root rather than cancelling world transforms.
@@ -149,7 +301,7 @@ static func _to_root(node: Node3D, root: Node3D) -> Transform3D:
 
 ## Head-local reference from the actual eyes, using indexed vertices only.
 ## Raw glTF groups share an attribute array covering the entire body.
-static func face_frame(root: Node3D, skeleton: Skeleton3D) -> Dictionary:
+static func face_frame(root: Node3D, skeleton: Skeleton3D, model := "") -> Dictionary:
 	var head := skeleton.find_bone("Head")
 	if head < 0:
 		return {}
@@ -157,6 +309,7 @@ static func face_frame(root: Node3D, skeleton: Skeleton3D) -> Dictionary:
 	var low := Vector3(INF, INF, INF)
 	var high := Vector3(-INF, -INF, -INF)
 	var found := false
+	var aligned := ""
 	var side_low := [Vector3(INF, INF, INF), Vector3(INF, INF, INF)]
 	var side_high := [Vector3(-INF, -INF, -INF), Vector3(-INF, -INF, -INF)]
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
@@ -165,6 +318,7 @@ static func face_frame(root: Node3D, skeleton: Skeleton3D) -> Dictionary:
 			continue
 		var transform := to_head * _to_root(skeleton, root).affine_inverse() * _to_root(eyes, root)
 		var source := eyes.get_meta(SOURCE_META, eyes.mesh) as Mesh
+		aligned = str(source.get_meta(&"native_face_template", ""))
 		for surface: int in range(source.get_surface_count()):
 			var arrays := source.surface_get_arrays(surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -172,6 +326,10 @@ static func face_frame(root: Node3D, skeleton: Skeleton3D) -> Dictionary:
 			var used := indices if not indices.is_empty() else PackedInt32Array(range(vertices.size()))
 			for index: int in used:
 				var point: Vector3 = transform * vertices[index]
+				# The Votary eye material includes a patch behind the right
+				# temple. Keep it on the rig, outside the orbital landmarks.
+				if model == "votary_male" and point.z < .030:
+					continue
 				low = low.min(point)
 				high = high.max(point)
 				var side := 0 if point.x < 0.0 else 1
@@ -180,22 +338,39 @@ static func face_frame(root: Node3D, skeleton: Skeleton3D) -> Dictionary:
 				found = true
 	if not found:
 		return {}
+	# A one-sided eye patch still needs two finite pivots. Reflect only
+	# its measurement, never the imported skin or eye geometry.
+	for side in 2:
+		if not (side_low[side] as Vector3).is_finite():
+			var opposite_min: Vector3 = side_low[1 - side]
+			var opposite_max: Vector3 = side_high[1 - side]
+			side_low[side] = Vector3(-opposite_max.x, opposite_min.y, opposite_min.z)
+			side_high[side] = Vector3(-opposite_min.x, opposite_max.y, opposite_max.z)
+			low = low.min(side_low[side])
+			high = high.max(side_high[side])
 	var eye_y := (low.y + high.y) * .5
 	var size := clampf((high.x-low.x)/.10,.8,1.4)
 	# The two retained Human sources have distinct mouth/eye spacing. These
 	# measured rest landmarks keep fullness on the lips, not the philtrum.
 	var mouth_y := lerpf(.01560,.00328,clampf((size-.8824)/(.2679),0,1))
+	if not aligned.is_empty():
+		size = 1.1503 if aligned == "luminous_female" else .8824
+		mouth_y = .00738 if aligned == "luminous_female" else .01870
 	var result := {"to_head": to_head, "eye_y": eye_y, "mouth_y": mouth_y,
 		"eye_z": (low.z + high.z) * 0.5,
 		"eye_left": (side_low[0] + side_high[0]) * 0.5,
 		"eye_right": (side_low[1] + side_high[1]) * 0.5,
 		"scale": size}
+	if not aligned.is_empty():
+		result.template = aligned
 	return result
 
 ## Bounded shared rest field for the front face and coherent eye/lid opening.
-## Combined normalized extremes stay below 25 mm in the sampled unit frame;
-## the neck, rear skull and cap perimeter remain fixed.
+## The neck, rear skull and cap perimeter remain fixed. All the parts use
+## the same coordinates before skinning, including the rims of the eyes.
 static func face_point(point: Vector3, frame: Dictionary, shape: Variant) -> Vector3:
+	if frame.has("align"):
+		return _base_landmarks(point, frame.align == "luminous_female")
 	var size: float = frame.scale
 	var y := (point.y - float(frame.eye_y)) / size
 	var x := point.x / size
@@ -203,7 +378,18 @@ static func face_point(point: Vector3, frame: Dictionary, shape: Variant) -> Vec
 	var front := smoothstep(-0.055, -0.005, z)
 	var sides := 1.0 - smoothstep(0.055, 0.080, absf(x))
 	var bottom := smoothstep(-0.16, -0.12, y)
+	# Eye spacing scales the offsets, but must never extend a wide jaw
+	# down onto the collar. Keep the whole neck outside that support.
+	if frame.has("eye_left"):
+		bottom *= smoothstep(-.152, -.126, point.y - float(frame.eye_y))
 	var upper := 1.0 - smoothstep(0.045, 0.072, y)
+	var fine := shape is PackedFloat32Array and (shape as PackedFloat32Array).size() == 23
+	if fine and shape[22] != 0.0 and z < -.030 and absf(point.x) > .055:
+		# Scale the pinna about the concha, with a smooth root on the skull.
+		var dy := point.y - float(frame.eye_y) + .017
+		var extent := smoothstep(.055, .075, absf(point.x)) * smoothstep(-.125, -.095, z) \
+			* (1.0 - smoothstep(-.06, -.030, z)) * (1.0 - smoothstep(.029, .057, absf(dy)))
+		return point + Vector3(signf(x) * .002, .20 * dy, .0005) * float(shape[22]) * extent
 	if front * sides * bottom * upper <= 0.0:
 		return point
 	var parameters := _face_parameters(shape)
@@ -213,6 +399,11 @@ static func face_point(point: Vector3, frame: Dictionary, shape: Variant) -> Vec
 	var cheeks := exp(-pow((y + 0.035) / 0.023, 2.0))
 	var centre := 1.0 - smoothstep(0.012, 0.028, absf(x))
 	var nose := exp(-pow((y + 0.035) / 0.025, 2.0)) * centre
+	var muzzle := frame.has("muzzle")
+	if muzzle:
+		# Push the tip of the whole snout from the paired eye anchors.
+		# Its nostrils travel together, with no central Human nose peak.
+		nose = smoothstep(.010, .079, z) * (1.0 - smoothstep(.024, .059, absf(x)))
 	var width := smoothstep(0.0, 0.035, absf(x))
 	var delta := Vector3.ZERO
 	delta.x = signf(x) * width * (0.012 * jaw * parameters[0] + 0.008 * cheeks * parameters[1]) * mask
@@ -239,12 +430,35 @@ static func face_point(point: Vector3, frame: Dictionary, shape: Variant) -> Vec
 	delta.y -= .0012 * parameters[9] * brow
 	delta.z -= .0009 * parameters[9] * exp(-pow(x/.007,2.0)-pow((y-.020)/.018,2.0)) * front * upper
 	var nasal_width := exp(-pow((y + .032) / .025, 2.0) - pow(x / .024, 4.0)) * front * sides
+	if muzzle:
+		nasal_width = nose * .72 * mask
 	delta.x += x * .28 * parameters[7] * nasal_width
 	var lip_offset := (point.y-float(frame.get("mouth_y",float(frame.eye_y)-.064*size)))/size
 	var lip := exp(-pow(x / .032, 4.0) - pow(lip_offset / .014, 4.0)) * front * sides
 	delta.y += lip_offset * .30 * parameters[8] * lip
 	delta.z += .0028 * parameters[8] * lip
 	delta.x += x * .06 * parameters[8] * lip
+	if fine:
+		# PC/3 offsets use the same signs as the imported identity shapes.
+		# Compress the strongest changes on the lower density native meshes.
+		var lids := orbit * exp(-pow(ey / .015, 4.0))
+		var opening := .20 * parameters[10] + .24 * parameters[11]
+		delta.y += ey * opening * lids
+		delta.x += ex * .08 * parameters[11] * orbit
+		delta.z -= .0032 * parameters[12] * orbit
+		delta.y += .0042 * parameters[13] * brow * smoothstep(.003, .017, ey)
+		var bridge := centre * front * exp(-pow((y + .010) / .023, 2.0))
+		var tip := centre * front * exp(-pow((y + .031) / .017, 2.0))
+		delta.y += .0034 * parameters[16] * tip - .0045 * parameters[14] * nasal_width
+		delta.z += .0046 * parameters[15] * bridge + .0014 * parameters[16] * tip
+		delta.x += x * .19 * parameters[17] * lip
+		var peaks := exp(-pow((absf(x) - .007) / .0055, 2.0) - pow((lip_offset - .006) / .006, 2.0))
+		delta.y += .0019 * parameters[18] * peaks * lip
+		var cheek := exp(-pow((absf(x) - .045) / .020, 2.0) - pow((y + .055) / .026, 2.0)) * mask
+		delta += Vector3(side * .0058, -.0015, .0054) * parameters[19] * cheek
+		var chin := jaw * mask * (1.0 - smoothstep(.021, .049, absf(x)))
+		delta.z += .0093 * parameters[20] * chin
+		delta.x += side * .0068 * parameters[21] * chin * smoothstep(0.0, .024, absf(x))
 	point += delta * size
 	return point
 
@@ -276,11 +490,14 @@ static func fit(source: Mesh, to_head: Transform3D, frame: Dictionary, shape: Va
 	if source is ArrayMesh:
 		result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode
 	var from_head := to_head.affine_inverse()
+	var corrections: Dictionary = frame.get("corrections", {})
+	var samples: Dictionary = frame.samples if frame.get("sample_transform") == to_head else {}
 	for surface: int in range(source.get_surface_count()):
 		var arrays := source.surface_get_arrays(surface)
 		var blends := source.surface_get_blend_shape_arrays(surface)
 		var lods := LODS._surface_lods(source, surface)
-		compact(arrays, blends, lods)
+		if not frame.has("align"):
+			compact(arrays, blends, lods)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
@@ -288,10 +505,10 @@ static func fit(source: Mesh, to_head: Transform3D, frame: Dictionary, shape: Va
 		var normal_from_head := from_head.basis.inverse().transposed()
 		for index: int in range(vertices.size()):
 			var point := to_head * vertices[index]
-			var moved := face_point(point, frame, shape)
-			if moved.is_equal_approx(point):
+			var moved: Vector3 = samples[vertices[index]] if samples.has(vertices[index]) else face_point(point, frame, shape)
+			if moved.is_equal_approx(point) and not corrections.has(vertices[index]):
 				continue
-			vertices[index] = from_head * moved
+			vertices[index] = corrections.get(vertices[index], from_head * moved)
 			# Transform the authored normal through the sculpt's Jacobian. This
 			# retains the source's smooth/painted shading and UV seams.
 			var epsilon := 0.0001

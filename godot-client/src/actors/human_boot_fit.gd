@@ -4,6 +4,7 @@ extends RefCounted
 ## vertex often belongs to a knee guard, spur or flared decorative edge.
 const LODS := preload("res://src/actors/wardrobe_shirt_fit.gd")
 const REST_COORDS := preload("res://src/actors/mesh_rest_coordinates.gd")
+const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const ORIGINAL := &"untucked_legwear_source"
 const LIMIT := 96
 const FIRST := 192
@@ -47,6 +48,8 @@ static func fit_lining(lining: Skin, boot: int) -> void:
 
 
 class Cuff:
+	var boot_axis := PackedVector2Array()
+	var leg_axis := PackedVector2Array()
 	var height := .33
 	var radius := Vector2(.056, .067)
 	var depth := -.052
@@ -96,11 +99,15 @@ class Cuff:
 		# the order of rows instead of crushing them onto one plane.
 		var y := p.y + below - below / (1.0 + below / .090)
 		var center := lateral * side
-		var d := Vector2((p.x - center) / .056, (p.z - ankle - .14 * (p.y - .237)) / .066)
+		# Recover the original fold, then center it in the worn boot.
+		# Otherwise both pieces' corrections would accumulate inside it.
+		var source := SHAFT.shift(leg_axis, p.x, p.y)
+		var d := Vector2((p.x - center - source.x) / .056, (p.z - ankle - source.y - .14 * (p.y - .237)) / .066)
 		var r2 := d.length_squared()
 		var r4 := r2 * r2
 		d /= sqrt(sqrt(sqrt(1.0 + r4 * r4)))
 		var fitted := Vector2(center, depth + .10 * (y - height)) + d * end
+		fitted += SHAFT.shift(boot_axis, center, y)
 		return Vector3(lerpf(p.x, fitted.x, amount), y, lerpf(p.z, fitted.y, amount))
 
 
@@ -206,7 +213,7 @@ static func restore(parts: Array) -> void:
 
 ## Reuse the same cut across actors. Swapping either slot always starts
 ## from that piece's unmodified source. A short shoe needs no adjustment.
-static func fit(parts: Array, boot: int, male: bool) -> void:
+static func fit(parts: Array, boot: int, male: bool, boots: Array = []) -> void:
 	var rolled := boot >= 107 and boot <= 114
 	var fitted := boot >= FIRST and boot < FIRST + HEIGHTS.size() and int(HEIGHTS[boot - FIRST]) > 0
 	if not (fitted or rolled):
@@ -232,6 +239,11 @@ static func fit(parts: Array, boot: int, male: bool) -> void:
 				_cuts.erase(_cuts.keys()[0])
 			if cuff == null:
 				cuff = Cuff.new(boot, male)
+				for shoe: Node in boots:
+					if shoe.has_meta(SHAFT.AXIS):
+						cuff.boot_axis = shoe.get_meta(SHAFT.AXIS)
+						break
+			cuff.leg_axis = piece.get_meta(SHAFT.AXIS, PackedVector2Array())
 			_cuts[key] = cuff.underlayer(source as Skin) if lining else _make(mesh, piece.skin, cuff)
 		if lining:
 			piece.skin = _cuts[key] as Skin

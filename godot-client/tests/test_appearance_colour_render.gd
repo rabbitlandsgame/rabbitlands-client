@@ -106,8 +106,18 @@ func run() -> void:
 	ReplicatedActor3D.reload_rl_heads_switch()
 	await check_custom_parameters()
 	await check_soft_tan_stop()
-	await check_finish_continuity()
 	await check_rl_head()
+	# The normal renderer now fits registered modules even at Low and
+	# Medium. Exercise Classic explicitly so a missing legacy mesh cannot
+	# look like a perfect zero-displacement finish sweep.
+	var previous := OS.get_environment("RL_HEADS")
+	if not ReplicatedActor3D.rl_heads_classic():
+		OS.set_environment("RL_HEADS", "classic")
+		ReplicatedActor3D.reload_rl_heads_switch()
+		await check_custom_parameters()
+	await check_finish_continuity()
+	OS.set_environment("RL_HEADS", previous)
+	ReplicatedActor3D.reload_rl_heads_switch()
 	print("Appearance colour render: %d checks, %d failures" % [checks, failures])
 	NativeAnimationImporter.clear()
 	GlbSceneCache.clear()
@@ -139,6 +149,8 @@ func check_custom_parameters() -> void:
 					and (body.get_shader_parameter("hair_tint") as Color).is_equal_approx(resolved.hair.brow),
 					"%s q%d: iris pigment and brows" % [model, quality])
 			if quality < 2:
+				if ReplicatedActor3D.rl_heads_classic():
+					expect(not _hair_nodes(actor).is_empty(), "%s q%d: custom dye has hair surfaces" % [model, quality])
 				for hair: MeshInstance3D in _hair_nodes(actor):
 					for surface: int in hair.mesh.get_surface_count():
 						var material := hair.get_surface_override_material(surface)
@@ -165,13 +177,12 @@ func check_finish_continuity() -> void:
 	var worst := {}
 	var refits := {}
 	for case: Array in cases:
-		for quality: int in [1, 2]:
-			if quality == 2 and not (ReplicatedActor3D.rl_heads_classic() or not ReplicatedActor3D.rl_heads_renderer_supported()) \
-					and ((case[0] == "luminous_male" and case[1] == 1) or (case[0] == "luminous_female" and case[1] == 3)):
-				continue  # An RL module draws these slots at High; see check_rl_head.
+		for quality: int in [0, 1, 2]:
 			var base := {"hair": AppearanceVariants.pack_hair(case[1], 3), "skin": 1, "eyes": 2}
 			var actor := await _actor(case[0], quality, base)
 			var key := "%s/%d/q%d" % [case[0], case[1], quality]
+			expect(actor._legacy_hair_style_drawn() == case[1] and not _vertices(actor).is_empty(),
+				key + ": requested haircut has geometry")
 			# Develop's own cold refit of a saved finish, the reference cost.
 			var enum_costs: Array[int] = []
 			for detail: int in [1, 2, 0, 1, 2]:
@@ -213,7 +224,7 @@ func check_finish_continuity() -> void:
 					% [key, custom_cost / 1000.0, enum_cost / 1000.0])
 			# No material step beside Classic at Low/Medium (the GLB material's
 			# own shading at w -> 0).
-			if quality == 1:
+			if quality < 2:
 				for s: int in [49, 51]:
 					actor.apply_appearance_variants(base.merged(Finish.canonical(s), true))
 					await _settle(2)

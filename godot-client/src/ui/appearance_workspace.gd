@@ -81,6 +81,7 @@ func setup(panel: VBoxContainer, scroll: ScrollContainer, portrait: FORM, colour
 	_fields.move_child(_gallery, grid.get_index())
 	_gallery.mount_controls(panel)
 	_gallery.picked.connect(_patch)
+	_gallery.trial_changed.connect(_preview.try_details)
 	_slots = SLOTS.new()
 	_fields.add_child(_slots)
 	_slots.setup(history, _snapshot)
@@ -307,6 +308,7 @@ func start(actor_type: int, version: int) -> void:
 func stop() -> void:
 	_active = false
 	_end_compare()
+	_preview.try_details({})
 	_picking_color = false
 	set_process_input(false)
 	_colours.close_wheels()

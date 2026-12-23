@@ -101,10 +101,19 @@ func entry(actor_type: int, slot: int) -> Dictionary:
 	if data is not Dictionary or data.get("schema") != 1 or data.get("actor_type") != actor_type \
 			or data.get("appearance") is not Dictionary:
 		return {}
+	# A schema-1 file has no protocol number. Accept only a complete
+	# historical prefix plus the six palette bytes. snapshot() supplies
+	# the neutral suffix in memory without rewriting the player's slot.
+	var keys: Array = []
+	for version: int in range(1, PC.LATEST + 1):
+		var fields := PC.fields_for(version)
+		if data.appearance.size() == PALETTE.size() + fields.size():
+			keys = PALETTE.keys() + fields
+			break
 	var look := snapshot(actor_type, data.appearance)
-	if look.is_empty() or data.appearance.size() != look.appearance.size():
+	if keys.is_empty() or look.is_empty():
 		return {}
-	for key: String in look.appearance:
+	for key: String in keys:
 		if not data.appearance.has(key) or look.appearance[key] != data.appearance[key]:
 			return {}
 	var title := _title(data.title) if data.get("title") is String else ""
