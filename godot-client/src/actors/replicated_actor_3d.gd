@@ -5692,7 +5692,10 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 			and str(piece.get("name", "")) == "GeneratedArmorBacking"
 		var inset_boot := (part == BOOTS_PART and str(piece.get("name", "")) == "GeneratedBootBackingWithLegs"
 			and (_uses_portrait_customization() or tailored))
-		if lined or inset_boot:
+		var named_boot := inset_boot and tailored and visual_id in NPC_WARDROBE.INSET_BOOTS
+		if named_boot:
+			surface_key += "|npc_boot"
+		elif lined or inset_boot:
 			surface_key += "|inset"
 		var approved_mesh: Mesh = null
 		var rebound: Skin = null
@@ -5721,6 +5724,8 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 					HUMAN_WARDROBE.fit_lining(rebound, visual_id)
 				if inset_boot:
 					HUMAN_BOOT_FIT.fit_lining(rebound, visual_id)
+					if named_boot:
+						NPC_WARDROBE.inset_sole(rebound, visual_id)
 				# Skeleton3D registers Skin resources by identity. Garment and
 				# backing meshes with identical finalized binds can share that
 				# binding while keeping their meshes and materials independent.

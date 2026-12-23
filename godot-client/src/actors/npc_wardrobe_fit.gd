@@ -15,6 +15,12 @@ const CUTS := {
 	Cut.PLATE: Vector4(.65, .86, .24, .36),
 	Cut.LION: Vector4(.535, .837, .23, .47),
 }
+## Boot models with exposed lining or a split above the toe. Keep the
+## full backing where it also closes the gaps behind the laces.
+const INSET_BOOTS := [
+	193, 195, 198, 199, 202, 203, 205, 207, 208, 216, 217, 218, 223,
+	224, 226, 227, 232, 233, 234, 235, 238, 239, 248, 250, 251, 253,
+]
 static var _meshes := {}
 
 ## Reviewed torso IDs mapped to their trouser IDs. Other pairs keep the authored fit.
@@ -278,6 +284,23 @@ static func line_belt(node: MeshInstance3D) -> void:
 static func lengthen(node: MeshInstance3D, male: bool, ankle_shoe: bool) -> void:
 	var cuff := Vector2(-.069 if male else -.052, .095 if ankle_shoe else .155)
 	_fit(node, Cut.CUFF, false, 0, cuff)
+
+
+## Keep the backing inside the tread as the foot rolls off the ground.
+## Only adjust this new skin, before the actor interns the final binding.
+static func inset_sole(lining: Skin, boot: int) -> void:
+	# These three boots need a wider, flatter insert behind the toe seam.
+	var toe := boot in [232, 235, 238]
+	var basis := Basis.from_scale(Vector3(.96, .45, .48) if toe else Vector3(.62, .56, .63))
+	for i in lining.get_bind_count():
+		var bone := String(lining.get_bind_name(i))
+		if not (bone.ends_with("_l") or bone.ends_with("_r")):
+			continue
+		var x := .089 if bone.ends_with("_l") else -.089
+		var start := Vector3(x, 0., .080) if toe else Vector3(x, .134, -.053)
+		var end := Vector3(x, -.002, .105) if toe else start
+		var inset := Transform3D(basis, end - basis * start)
+		lining.set_bind_pose(i, lining.get_bind_pose(i) * inset)
 
 
 static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int,

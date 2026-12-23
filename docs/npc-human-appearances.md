@@ -121,6 +121,7 @@ includes player comparisons and matching-light captures.
 python -m pytest -q godot-client/tests/test_npc_portraits.py godot-client/tests/test_npc_human_faces.py
 & $godot --headless --path godot-client --script res://tests/test_npc_portraits.gd
 & $godot --headless --path godot-client --script res://tests/test_npc_wardrobe_fit.gd
+& $godot --headless --path godot-client --script res://tests/test_human_boot_fit.gd
 & $godot --headless --path godot-client --script res://tests/test_npc_human_faces.gd
 & $godot --headless --path godot-client --script res://tests/test_native_face_limits.gd -- --named
 & $godot --headless --path godot-client --script res://tests/test_ancestry_faces.gd -- --named

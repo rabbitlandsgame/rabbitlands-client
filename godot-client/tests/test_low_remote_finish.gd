@@ -482,7 +482,42 @@ func _check_town_faces() -> void:
 		diff = _differences(start, _geometry(actor))
 		_expect(diff.is_empty(), "%s: same remote face and clothing after a round trip %s" % [key, diff.slice(0, 4)])
 		await _check_waist_fit(actor, shown, person.model, start)
+		await _check_boot_lining(shown, person.model)
 		await _free([actor, reference])
+
+
+func _boot_lining(actor: ReplicatedActor3D) -> Skin:
+	for piece in _finish_meshes(actor):
+		if piece.has_meta("boot_backing_with_legs") and piece.get_meta("boot_backing_with_legs"):
+			return piece.skin
+	return null
+
+
+## A cached NPC lining must not change the boots on a player sharing the rig.
+func _check_boot_lining(shown: Dictionary, model: String) -> void:
+	var outfit := shown.duplicate(true)
+	outfit.npc_attire["6"] = 234
+	outfit.equipment_visuals[6] = 234
+	var first := _spawn(model, {}, outfit.equipment_visuals, LOW)
+	var named := _town_actor(outfit, model, LOW)
+	var last := _spawn(model, {}, outfit.equipment_visuals, LOW)
+	await process_frame
+	var base := _boot_lining(first)
+	var fitted := _boot_lining(named)
+	_expect(base != null and fitted != null, model + " has both boot linings")
+	if base != null and fitted != null:
+		_expect(base != fitted, model + " separates the named boot lining from the player cache")
+		_expect(base == _boot_lining(last), model + " retains the original player boot lining")
+		var tucked := 0
+		for i in base.get_bind_count():
+			var bone := String(base.get_bind_name(i))
+			if bone == "foot_l" or bone == "foot_r":
+				var before := base.get_bind_pose(i).basis.determinant()
+				var after := fitted.get_bind_pose(i).basis.determinant()
+				if absf(after) < absf(before):
+					tucked += 1
+		_expect(tucked == 2, model + " fits the lining inside both soles")
+	await _free([first, named, last])
 
 
 func _check_waist_fit(actor: ReplicatedActor3D, shown: Dictionary, model: String, start: Dictionary) -> void:
