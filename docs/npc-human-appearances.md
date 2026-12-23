@@ -92,6 +92,19 @@ recurring figures a stable identifier. The fallback varies individual
 features and supplies missing cloth colours from the ancestry's palette.
 Explicit colours and equipment stay in place.
 
+## Check the waist
+
+Keep the fitted shirt, belt and trousers together. A leg override hides
+that belt. Check the front and back in idle, walk and run, including a
+side view with one knee raised. Look for a break in the silhouette, a
+second buckle or a strip of lining through the outer garment.
+
+[Named wardrobe fitting](../godot-client/src/actors/npc_wardrobe_fit.gd)
+matches the recorded torso and leg IDs after equipment selection. A
+story override of either piece restores the regular fit. The trouser
+panels use UV landmarks on both body cuts so the joins follow the original
+skin weights. Recheck these landmarks when a trouser atlas changes.
+
 ## Verify a change
 
 From the imported client worktree, set `$godot` to the supported Godot
@@ -102,6 +115,7 @@ includes player comparisons and matching-light captures.
 ```powershell
 python -m pytest -q godot-client/tests/test_npc_portraits.py godot-client/tests/test_npc_human_faces.py
 & $godot --headless --path godot-client --script res://tests/test_npc_portraits.gd
+& $godot --headless --path godot-client --script res://tests/test_npc_wardrobe_fit.gd
 & $godot --headless --path godot-client --script res://tests/test_npc_human_faces.gd
 & $godot --headless --path godot-client --script res://tests/test_native_face_limits.gd -- --named
 & $godot --headless --path godot-client --script res://tests/test_ancestry_faces.gd -- --named

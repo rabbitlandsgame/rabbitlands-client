@@ -272,6 +272,7 @@ const QUIVER_PART := 8
 ## two parts are not independent the way every other pair is.
 const BODY_PART := 5
 const WORN_GARMENT := preload("res://src/actors/worn_garment.gd")
+const NPC_WARDROBE := preload("res://src/actors/npc_wardrobe_fit.gd")
 ## Parts 4 and 6, the legs and the boots: the cape's hem is kept off the shins
 ## they cover.
 const LEGS_PART := 4
@@ -366,6 +367,7 @@ var _npc_shape := {}
 var _npc_portrait := false
 var _npc_dyes := {}
 var _npc_attire := {}
+var _named_wardrobe := false
 var _portrait_trials := {}
 ## Which Human shape finish the body carries (`_apply_render_quality_to_visuals`):
 ## At Low a remote Human keeps the source body. A named NPC still gets its
@@ -673,6 +675,7 @@ static func clear_wardrobe_texture_cache() -> void:
 static func clear_static_caches() -> void:
 	_equipment_pieces_cache.clear()
 	WORN_GARMENT.clear()
+	NPC_WARDROBE.clear()
 	NpcStoryCostumes.clear()
 	_rebound_skins.clear()
 	_drape_envelopes.clear()
@@ -747,6 +750,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	_npc_portrait = int(dto.get("kind", 0)) == 2 and (dto.get("appearance", {}) as Dictionary).has("jaw")
 	_npc_dyes = dto.get("npc_dyes", {}) if int(dto.get("kind", 0)) == 2 else {}
 	_npc_attire = dto.get("npc_attire", {}) if int(dto.get("kind", 0)) == 2 else {}
+	_named_wardrobe = int(dto.get("kind", 0)) == 2 and dto.has("npc_attire")
 	_is_creature = int(dto.get("kind", 0)) == CREATURE_ACTOR_KIND
 	_small_creature_scale = 1.0
 	_metres_per_tile = maxf(0.01, adapter.metres_per_tile)
@@ -5101,6 +5105,12 @@ func _refresh_wardrobe_cover() -> void:
 	_restore_body_fit(native_model)
 	var torso_visual: int = int(_equipment_visuals.get(BODY_PART, 0))
 	var covered: bool = torso_visual != 0
+	var leg_visual := int(_equipment_visuals.get(LEGS_PART, 0))
+	# Only tailor this NPC's recorded outfit. A server or story override can
+	# replace either piece without replacing the other.
+	var named_pair := _named_wardrobe and torso_visual == int(_npc_attire.get("5", 0)) \
+		and leg_visual == int(_npc_attire.get("4", 0))
+	var fitted_pair := named_pair and not covered and leg_visual == 0
 	HUMAN_WARDROBE.cover_skin(native_model,
 		str(_model_config.get("bodyTemplate", "")) == "luminous_female" and not covered)
 	var torso_model := {}
@@ -5113,6 +5123,7 @@ func _refresh_wardrobe_cover() -> void:
 			break
 	var cover_regions: Array = []
 	var trouser_regions: Array = []
+	var workshirt_region := -1
 	var open_throat := 0.0
 	var fitted_legs := false
 	var fitted_boots := false
@@ -5130,6 +5141,9 @@ func _refresh_wardrobe_cover() -> void:
 			elif piece.has_meta("generated_body_cover"):
 				var region: Vector3 = piece.get_meta("generated_body_cover")
 				cover_regions.append(region)
+				if part == BODY_PART and named_pair and torso_visual == 234 and leg_visual == 0:
+					# Torso regions come first in both lists.
+					workshirt_region = cover_regions.size() - 1
 				if part != 6:
 					# Knee-length legguards leave the lower shin exposed.
 					# Keep the trouser down to the boot, tucked slightly
@@ -5160,11 +5174,16 @@ func _refresh_wardrobe_cover() -> void:
 			# boots do. Keep the matching lining above their vamp.
 			(piece as MeshInstance3D).visible = not piece.has_meta("suppress_generated_backing") and \
 				bool(piece.get_meta("leg_backing_with_boots")) == (fitted_boots or _uses_portrait_customization())
+	if _named_wardrobe:
+		NPC_WARDROBE.fit_legs(_equipment_nodes.get(LEGS_PART, []),
+			torso_visual if named_pair else 0, leg_visual, _npc_dyes)
 	for node_value: Node in native_model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node: MeshInstance3D = node_value as MeshInstance3D
 		if mesh_node.has_meta("native_equipment"):
 			continue
 		var surface_name: String = mesh_node.name.to_lower()
+		if mesh_node.has_meta(NPC_WARDROBE.SOURCE):
+			NPC_WARDROBE.restore(mesh_node)
 		if mesh_node.has_meta(HUMAN_WARDROBE.BOOT_CUTS):
 			# Both cuts share a skin, texture and dye. A geometric taper
 			# keeps the footwear inside fitted trousers as the ankle flexes.
@@ -5180,6 +5199,8 @@ func _refresh_wardrobe_cover() -> void:
 			# over the longer hem unless a torso already owns this layer.
 			mesh_node.visible = not _hidden_body_surfaces.has("wardrobe_shirt") and \
 				(high_cuff or not _hidden_body_surfaces.has("wardrobe_pants"))
+			if fitted_pair:
+				NPC_WARDROBE.line_belt(mesh_node)
 			continue
 		var is_body_surface: bool = (surface_name in ["body", "char1", "mesh_node"]
 			or surface_name.begins_with("wardrobe_"))
@@ -5196,6 +5217,13 @@ func _refresh_wardrobe_cover() -> void:
 			# calf must stay intact when only the footwear is replaced.
 			var trousers := surface_name == "wardrobe_pants" and mesh_node.has_meta(HUMAN_WARDROBE.DYE_READY)
 			var regions := trouser_regions if trousers else cover_regions
+			if surface_name == "wardrobe_pants" and workshirt_region >= 0:
+				# Leave fabric behind the side vents of the Patched Workshirt on
+				# both native and fitted trousers. Keep skin and boot masks intact.
+				regions = regions.duplicate()
+				var waist: Vector3 = regions[workshirt_region]
+				waist.x = maxf(waist.x, .985)
+				regions[workshirt_region] = waist
 			if trousers and not fitted_legs and not _hidden_body_surfaces.has("wardrobe_boots"):
 				# Our tall boots already enclose the shin. Leave the .316 m
 				# ring tucked into the cuff and cut the excess fabric behind
@@ -5227,6 +5255,8 @@ func _refresh_wardrobe_cover() -> void:
 				if fitted_legs:
 					mesh_node.visible = high_cuff and fitted_boots
 				HUMAN_WARDROBE.fit_trousers(mesh_node, int(_equipment_visuals.get(6, 0)))
+			elif fitted_pair and surface_name == "wardrobe_pants":
+				NPC_WARDROBE.line_belt(mesh_node)
 		if wardrobe_only and surface_name == "wardrobe_shirt" \
 				and _native_skeleton != null:
 			WARDROBE_SHIRT_FIT.apply(mesh_node, _native_skeleton)

@@ -86,6 +86,9 @@ func _run() -> void:
 			for slot: String in source.get("equipmentVisuals", {}):
 				expected[int(slot)] = int(source.equipmentVisuals[slot])
 		_check(reference.equipment_visuals == expected, key + " equipment and hand props")
+		_check(not expected.has(4) or expected.has(5), key + " keeps the belt with the fitted shirt")
+		if key == "bilge diver sath-uma":
+			_check(expected.get(5) == 234 and not expected.has(4), "the workshirt overlaps the native waistband")
 		var roles: Array = [spec]
 		roles.append_array(spec.get("aliases", []))
 		for role: Dictionary in roles:

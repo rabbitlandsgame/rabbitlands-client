@@ -481,7 +481,54 @@ func _check_town_faces() -> void:
 		await process_frame
 		diff = _differences(start, _geometry(actor))
 		_expect(diff.is_empty(), "%s: same remote face and clothing after a round trip %s" % [key, diff.slice(0, 4)])
+		await _check_waist_fit(actor, shown, person.model, start)
 		await _free([actor, reference])
+
+
+func _check_waist_fit(actor: ReplicatedActor3D, shown: Dictionary, model: String, start: Dictionary) -> void:
+	const Wardrobe := preload("res://src/actors/npc_wardrobe_fit.gd")
+	var pieces: Array[MeshInstance3D] = []
+	for part in _finish_meshes(actor):
+		if part.has_meta(Wardrobe.SOURCE):
+			pieces.append(part)
+	var equipped: Dictionary = shown.equipment_visuals
+	var label := str(shown.name)
+	if equipped.has(4):
+		_expect(pieces.size() >= 2, label + " fits the trousers and their lining together")
+	else:
+		_expect(pieces.size() == 1 and pieces[0].name == &"wardrobe_belt",
+			label + " has the fitted waist seam inside the belt")
+		if pieces.size() == 1:
+			var source: Mesh = pieces[0].get_meta(Wardrobe.SOURCE)[0]
+			_expect(pieces[0].mesh.surface_get_array_len(0) > source.surface_get_array_len(0),
+				label + " adds the inner hem to the existing belt")
+	var player := _spawn(model, {}, equipped, LOW)
+	await process_frame
+	var player_fitted := false
+	for part in _finish_meshes(player):
+		player_fitted = player_fitted or part.has_meta(Wardrobe.SOURCE)
+	_expect(not player_fitted, label + " fit stays off a player wearing the same outfit")
+	await _free([player])
+	var swap := equipped.duplicate()
+	swap[5] = 209
+	actor.apply_equipment_visuals(swap)
+	await process_frame
+	for part in pieces:
+		_expect(not part.has_meta(Wardrobe.SOURCE), label + " removes the waist fit on a torso swap")
+	# This alternate trouser also has a reviewed fit under Brannic's shirt.
+	# Only his original pair should receive it.
+	swap = equipped.duplicate()
+	swap[4] = 249
+	actor.apply_equipment_visuals(swap)
+	await process_frame
+	var override_fitted := false
+	for part in _finish_meshes(actor):
+		override_fitted = override_fitted or part.has_meta(Wardrobe.SOURCE)
+	_expect(not override_fitted, label + " keeps a leg override as supplied")
+	actor.apply_equipment_visuals(equipped)
+	await process_frame
+	var diff := _differences(start, _geometry(actor))
+	_expect(diff.is_empty(), "%s restores the same fitted outfit %s" % [label, diff.slice(0, 4)])
 
 
 func _check_other_races() -> void:
