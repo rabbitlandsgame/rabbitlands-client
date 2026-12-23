@@ -27,6 +27,7 @@ func _configuration_profile_step(key: String, started: int) -> int:
 	return now
 
 const NpcTradeProps := preload("res://src/actors/npc_trade_props.gd")
+const NpcStoryCostumes := preload("res://src/actors/npc_story_costumes.gd")
 const REBOUND_SKIN_POOL := preload("res://src/actors/rebound_skin_pool.gd")
 const WARDROBE_DYE_CACHE := preload("res://src/actors/wardrobe_dye_cache.gd")
 const ACTOR_RENDER_QUALITY := preload("res://src/actors/actor_render_quality.gd")
@@ -362,13 +363,15 @@ var _appearance: Dictionary = {}
 var _portrait_scale := Vector3.ONE
 var _human_shape_needs_finish := false
 var _npc_shape := {}
+var _npc_portrait := false
+var _npc_dyes := {}
+var _npc_attire := {}
 var _portrait_trials := {}
 ## Which Human shape finish the body carries (`_apply_render_quality_to_visuals`):
-## none yet, the full one (body refinement and face sculpt, groomed to that
-## face), or the Low actor tier's unfinished one for a remote Human (source body
-## and face, groomed to the neutral face). A change of quality or of local role
-## that wants the other finish redoes it without a wardrobe change.
-enum HumanShapeFinish { NONE, FULL, UNFINISHED }
+## At Low a remote Human keeps the source body. A named NPC still gets its
+## native face, including the matching beard and jewelry. A change of quality
+## or local role can change this finish without a wardrobe change.
+enum HumanShapeFinish { NONE, FULL, UNFINISHED, FACE_ONLY }
 var _human_shape_finish: HumanShapeFinish = HumanShapeFinish.NONE
 var _face_material: ShaderMaterial
 var _face_group_materials: Dictionary = {}
@@ -670,6 +673,7 @@ static func clear_wardrobe_texture_cache() -> void:
 static func clear_static_caches() -> void:
 	_equipment_pieces_cache.clear()
 	WORN_GARMENT.clear()
+	NpcStoryCostumes.clear()
 	_rebound_skins.clear()
 	_drape_envelopes.clear()
 	_draped_capes.clear()
@@ -740,6 +744,9 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	_remote_enrollment_ready = false
 	actor_id = int(dto.actor_id)
 	_npc_shape = dto.get("npc_shape", {}) if int(dto.get("kind", 0)) == 2 else {}
+	_npc_portrait = int(dto.get("kind", 0)) == 2 and (dto.get("appearance", {}) as Dictionary).has("jaw")
+	_npc_dyes = dto.get("npc_dyes", {}) if int(dto.get("kind", 0)) == 2 else {}
+	_npc_attire = dto.get("npc_attire", {}) if int(dto.get("kind", 0)) == 2 else {}
 	_is_creature = int(dto.get("kind", 0)) == CREATURE_ACTOR_KIND
 	_small_creature_scale = 1.0
 	_metres_per_tile = maxf(0.01, adapter.metres_per_tile)
@@ -914,6 +921,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	phase_started = Time.get_ticks_usec()
 	_configuration_profile_scope = "equipment" if profile_build else ""
 	if _native_skeleton != null and int(dto.get("kind", -1)) == 2:
+		NpcStoryCostumes.apply(dto, str(model_config.get("scene", "")), get_node_or_null("NativeModel"))
 		_attach_npc_accessories(dto, errors)
 	_equipment_glow_descriptors = dto.get("equipment_glows", {}) as Dictionary
 	apply_equipment_visuals(dto.get("equipment_visuals", {}) as Dictionary,
@@ -964,6 +972,8 @@ func apply_appearance_variants(appearance: Dictionary) -> void:
 		skin_byte = APPEARANCE_COLOURS.SOFT_TAN
 	_skin_choice = skin_byte
 	var skin_tint: Color = AppearanceVariants.skin_tint(skin_byte)
+	if skin_byte == 0 and _npc_dyes.has("skin"):
+		skin_tint *= _npc_dyes.skin
 	var hair_tint: Color = AppearanceVariants.hair_color(int(appearance.get("hair", 0)))
 	var eye_tint: Color = AppearanceVariants.eye_color(int(appearance.get("eyes", 0)))
 	_skin_custom = bool(colours.skin.custom)
@@ -985,7 +995,9 @@ func apply_appearance_variants(appearance: Dictionary) -> void:
 	_hair_tint = hair_tint
 	var garments := {}
 	for part: String in ["shirt", "pants", "boots"]:
-		if bool(colours[part].custom):
+		if _npc_dyes.has(part):
+			garments[part] = _npc_dyes[part]
+		elif bool(colours[part].custom):
 			garments[part] = colours[part].colour
 	var head_style: int = AppearanceVariants.head_style(int(appearance.get("head", 0)))
 	var native_model: Node3D = get_node_or_null("NativeModel") as Node3D
@@ -1022,12 +1034,14 @@ func apply_appearance_variants(appearance: Dictionary) -> void:
 				culture, AppearanceVariants.PART_SHIRT,
 				int(appearance.get("shirt", 0))))
 			if mesh_name == "wardrobe_shirt_trim":
-				shirt_color = shirt_color.lightened(0.18)
+				shirt_color = _npc_dyes.get("trim", shirt_color.lightened(0.18))
 			mesh_node.set_meta("wardrobe_color", shirt_color)
 			_set_mesh_color(mesh_node, shirt_color)
 		elif mesh_name == "wardrobe_pants":
 			_set_mesh_color(mesh_node, garments.get("pants", AppearanceVariants.wardrobe_color(
 				culture, AppearanceVariants.PART_PANTS, int(appearance.get("pants", 0)))))
+		elif mesh_name == "wardrobe_belt" and _npc_dyes.has("trim"):
+			_set_mesh_color(mesh_node, _npc_dyes.trim)
 		elif mesh_name in ["wardrobe_boots", "wardrobe_belt"]:
 			_set_mesh_color(mesh_node, garments.get("boots", AppearanceVariants.wardrobe_color(
 				culture, AppearanceVariants.PART_BOOTS, int(appearance.get("boots", 0)))))
@@ -1051,6 +1065,8 @@ func apply_appearance_variants(appearance: Dictionary) -> void:
 	_expand_animated_face_bounds(native_model)
 	_refresh_body_surface_visibility()
 	profile_started = _configuration_profile_step("bounds_visibility", profile_started)
+	if _awaiting_npc_outfit():
+		return
 	_refresh_wardrobe_cover()
 	profile_started = _configuration_profile_step("wardrobe_cover", profile_started)
 	# Open headwear follows the head and hair just set (RLHeadwearFit); a piece
@@ -1928,6 +1944,14 @@ func _remove_rl_head() -> void:
 			(node_value as MeshInstance3D).visible = bool(node_value.get_meta(RL_HEAD_SHOWN_META))
 			node_value.remove_meta(RL_HEAD_SHOWN_META)
 
+## During configure(), the first equipment pass always runs, even with
+## empty slots. It cuts the visible body, fits the face and grooms it.
+## Wait for that pass instead of sculpting a temporary, uncovered NPC
+## before animation import and again when the head module arrives.
+func _awaiting_npc_outfit() -> bool:
+	return not _equipment_applied and (_npc_portrait or not _npc_shape.is_empty())
+
+
 ## Switch head quality independently of hairstyle. Native-head tiers retain
 ## the modern hair through its own rig; High uses the combined head/hair rig.
 ## Deferred initial modules also enter here after animation import.
@@ -1942,6 +1966,9 @@ func _switch_rl_head_in_place() -> void:
 		HIGH_PORTRAIT.restore(_native_model)
 	var previous_style := _legacy_hair_style_drawn()
 	_apply_rl_head_and_hair(_appearance, _hair_tint, false)
+	if _awaiting_npc_outfit():
+		_refresh_body_surface_visibility()
+		return
 	var current_style := _legacy_hair_style_drawn()
 	# A newly built compatibility fallback still needs the saved grooming.
 	_rl_switching = current_style == 0 or current_style == previous_style
@@ -1953,12 +1980,13 @@ func _switch_rl_head_in_place() -> void:
 	if _silhouette != null and _silhouette.is_enabled():
 		_silhouette.rebuild()
 
-## Whether the appearance asks for a PortraitGroom beard shell (facial_hair
-## 2-5 on a Human) and the body has none.
-func _beard_shell_missing() -> bool:
+## A hidden beard may have been fitted on a different native body before
+## the High head took over. Rebind named NPCs to the current face when
+## switching down. PortraitGroom reuses its cache for a matching body.
+func _beard_needs_fit() -> bool:
 	return is_instance_valid(_native_model) and _uses_portrait_customization() \
 		and int(_appearance.get("facial_hair", 0)) in [2, 3, 4, 5] \
-		and _native_model.get_node_or_null("PortraitFacialHair") == null
+		and (_npc_portrait or _native_model.get_node_or_null("PortraitFacialHair") == null)
 
 ## The appearance develop's face finishing sees under an RL head: no beard
 ## shell and no painted stubble on the hidden body head (the RL head draws its
@@ -2313,15 +2341,17 @@ func _apply_render_quality_to_visuals() -> void:
 		# no stubble on it, and no classic High portrait. Its legacy hairstyle,
 		# when one is drawn, keeps the High hair finish.
 		var rl := _rl_head != null or _rl_head_pending != null
-		# Low actor tier (LAT-L4): a remote Human skips the per-vertex body
-		# refinement and face sculpt, the two per-actor GDScript fits, and keeps
-		# its source body and face. The actors marked local are always finished:
+		# Low actor tier (LAT-L4): a remote player skips both per-vertex
+		# fits. A named town actor needs its face even on this tier as the
+		# dialogue camera borrows it directly. Local actors are always finished:
 		# the player's own, the creation preview, the appearance editor,
 		# leaderboard cards and the campaign replay figure. A dialogue close-up
 		# leases the world actor and shows it as it is drawn.
 		var finish := HumanShapeFinish.FULL if _render_quality_local_actor \
 			or ACTOR_RENDER_QUALITY.remote_body_finish(_render_quality) \
 			else HumanShapeFinish.UNFINISHED
+		if finish == HumanShapeFinish.UNFINISHED and _npc_portrait:
+			finish = HumanShapeFinish.FACE_ONLY
 		if _human_shape_needs_finish or (_human_shape_finish != HumanShapeFinish.NONE
 				and _human_shape_finish != finish):
 			if not _human_shape_needs_finish:
@@ -2332,6 +2362,10 @@ func _apply_render_quality_to_visuals() -> void:
 				# the quality pass below puts the current ones back on both.
 				ACTOR_RENDER_QUALITY.restore_mesh(_native_model.find_child("body", true, false) as MeshInstance3D)
 			if finish == HumanShapeFinish.FULL:
+				# Remove the Low NPC face before caching a body shared by
+				# everyone in the same outfit. The face goes back on last.
+				if _human_shape_finish == HumanShapeFinish.FACE_ONLY:
+					CHARACTER_PROPORTIONS.restore(_native_model)
 				# Body refinement is identical on the head. Doing it before the
 				# individual face lets all face choices reuse the same outfit fit.
 				# This field ends below its authored head/upper-neck replacement.
@@ -2346,10 +2380,7 @@ func _apply_render_quality_to_visuals() -> void:
 				else:
 					CHARACTER_PROPORTIONS.apply(_native_model, _native_skeleton, _appearance)
 					profile_started = _configuration_profile_step("finish.face_proportions", profile_started)
-					# A switch down from the RL head grooms again only to build a
-					# beard shell the RL head went without; otherwise the hair keeps
-					# the grooming and finish it had, as in develop's own switch.
-					if not _rl_switching or _beard_shell_missing():
+					if not _rl_switching or _beard_needs_fit():
 						PORTRAIT_GROOM.apply(_native_model, _native_skeleton, _appearance, _model_config)
 						profile_started = _configuration_profile_step("finish.groom", profile_started)
 			else:
@@ -2359,16 +2390,18 @@ func _apply_render_quality_to_visuals() -> void:
 				CHARACTER_PROPORTIONS.restore(_native_model)
 				_restore_body_fit(_native_model)
 				profile_started = _configuration_profile_step("finish.unfinished_restore", profile_started)
-				# The groom fits hair and beard to the face drawn, which is the
-				# neutral one here. Grooming with the player's face choices would
-				# shape the beard for a face that is not drawn, and cache that
-				# shape under the shared source body for every other face.
+				# Groom against the face actually drawn. A personalized beard
+				# must never be cached under the shared, unsculpted player body.
+				if finish == HumanShapeFinish.FACE_ONLY and not rl:
+					CHARACTER_PROPORTIONS.apply(_native_model, _native_skeleton, _appearance)
+					profile_started = _configuration_profile_step("finish.face_proportions", profile_started)
 				if rl:
 					if not _rl_switching:
 						PORTRAIT_GROOM.apply(_native_model, _native_skeleton, _rl_groom_appearance(), _model_config)
 						profile_started = _configuration_profile_step("finish.groom", profile_started)
-				elif not _rl_switching or _beard_shell_missing():
-					PORTRAIT_GROOM.apply(_native_model, _native_skeleton, _neutral_face_appearance(), _model_config)
+				elif not _rl_switching or _beard_needs_fit():
+					var groom := _appearance if finish == HumanShapeFinish.FACE_ONLY else _neutral_face_appearance()
+					PORTRAIT_GROOM.apply(_native_model, _native_skeleton, groom, _model_config)
 					profile_started = _configuration_profile_step("finish.groom", profile_started)
 			# The waist fit ends above the knee. Apply each cuff to the
 			# shared finished garment so a boot swap never refits its waist.
@@ -5307,7 +5340,7 @@ func _refresh_earrings(native_model: Node3D) -> void:
 	PORTRAIT_JEWELRY.present(_native_skeleton, str(_model_config.get("gender", "")), style,
 		int(_equipment_visuals.get(3, 0)) if _equipment_nodes.has(3) else 0, face,
 		body.layers if body != null else 1, native_model,
-		_appearance if _human_shape_finish == HumanShapeFinish.FULL else {})
+		_appearance if _human_shape_finish in [HumanShapeFinish.FULL, HumanShapeFinish.FACE_ONLY] else {})
 
 ## Draws the actor's shape over anything hiding it from the camera. Only ever
 ## switched on for the local player - see OccludedSilhouette.
@@ -5600,6 +5633,7 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 	# shares a rest pose, so the rebound skin is cached per model and garment
 	# instead of rebuilt from 77 named binds for each actor that wears one.
 	var cache_key: String = "%s|%s|%s|%s" % [str(_model_config.get("scene", "")), scene_path, fit_profile, fit]
+	var tailored := not _npc_attire.is_empty() and int(_npc_attire.get(str(part), -1)) == visual_id
 	var ground: Dictionary = _ground_drops(author_rig, skin_region, fit_profile)
 	# A cape follows the outermost garment across the shoulders.
 	var worn: String = _worn_torso_scene() if part == CAPE_PART else ""
@@ -5607,6 +5641,10 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 	for piece_value: Variant in _equipment_pieces(scene_path):
 		var piece: Dictionary = piece_value as Dictionary
 		var surface_key: String = "%s|%s" % [cache_key, str(piece.get("name", ""))]
+		var lined := tailored and part == BODY_PART and visual_id in [232, 234, 236] \
+			and str(piece.get("name", "")) == "GeneratedArmorBacking"
+		if lined:
+			surface_key += "|inset"
 		var approved_mesh: Mesh = null
 		var rebound: Skin = null
 		if not approved_profile.is_empty():
@@ -5628,6 +5666,8 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 				fit_basis, _girth_ratios(author_rig, fit_profile), ground)
 			if rebound != null:
 				var part_name := str(piece.get("name", ""))
+				if lined:
+					WORN_GARMENT.fit_lining(rebound)
 				if part == 4 and part_name.begins_with("GeneratedLegBacking") and _uses_portrait_customization():
 					HUMAN_WARDROBE.fit_lining(rebound, visual_id)
 				if part == BOOTS_PART and part_name == "GeneratedBootBackingWithLegs" and _uses_portrait_customization():
@@ -5650,8 +5690,10 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 			clone.set_meta("cape_approved_profile", approved_profile)
 		_restore_piece_render_state(clone, piece)
 		_tint_surfaces(clone, tint)
+		# A later costume or quest item has its own finish. The dyes belong
+		# only to this person's recorded garments, never the shared mesh.
 		WORN_GARMENT.dress(clone, part, visual_id, str(_model_config.get("gender", "")),
-			scene_path, str(piece.get("name", "")))
+			scene_path, str(piece.get("name", "")), _npc_dyes if tailored else {})
 		if str(piece.get("name", "")) == "EquipmentForearmSkin":
 			# The fitted arm samples a clean patch of the native skin atlas.
 			# Sharing the hands' material preserves their texture, roughness and

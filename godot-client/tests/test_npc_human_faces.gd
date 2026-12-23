@@ -1,6 +1,7 @@
 extends SceneTree
-## Production name/type dispatch, exact High identities, cosmetic isolation,
+## Production name/type dispatch, exact High families and individual sculpts,
 ## and short wire names. No native mesh load is needed for these checks.
+const Portraits := preload("res://src/actors/npc_portraits.gd")
 var failures := 0
 var checks := 0
 func expect(ok: bool, message: String) -> void:
@@ -29,6 +30,7 @@ func _run() -> void:
 	main.npc_looks = registry.npcLooks
 	main.npc_characters = cast
 	main.npc_human_faces = faces
+	main.equipment_config = read("res://data/actors/equipment.json")
 	for name: String in ["Elen Reed","Liora Reed","Fenna Ash","Ada Vale"]:
 		var packet := enhanced(name,2)
 		expect(packet.name == name and packet.guild_tag.is_empty(),name + " enhanced full name")
@@ -36,6 +38,7 @@ func _run() -> void:
 	var player := enhanced("Wayfarer RLG",1)
 	expect(player.name == "Wayfarer" and player.guild_tag == "RLG","player guild fallback retained")
 	var shapes := {}
+	var individuals := {}
 	var count := 0
 	for key: String in faces.npcs:
 		for row: Dictionary in faces.npcs[key]:
@@ -49,8 +52,10 @@ func _run() -> void:
 			expect(found == row, key + " exact identity")
 			expect(main._model_for_actor(raw) == row.model, key + " production model")
 			var shown: Dictionary = main._presentation_dto(raw)
-			var person := NpcCharacterLooks.find(raw, cast)
+			var named := Portraits.find(raw)
+			var person := NpcCharacterLooks.find(named.reference, cast)
 			var wardrobe: Dictionary = raw.appearance.merged(person.get("appearance", {}), true)
+			wardrobe.merge(named.get("style", {}), true)
 			for part: String in ["skin","eyes","shirt","pants","boots","head"]:
 				expect(shown.appearance[part] == wardrobe[part], key + " keeps " + part)
 			expect(AppearanceVariants.hair_color_index(int(shown.appearance.hair)) ==
@@ -58,17 +63,31 @@ func _run() -> void:
 			for field: String in ["scale","x","y","actor_type","kind","actor_id"]:
 				expect(shown[field] == raw[field], key + " cosmetic " + field)
 			expect(raw == before, key + " preserves replicated state")
+			expect(shown.equipment_visuals[5] == 209, key + " keeps a real server cuirass")
 			var sex := str(row.model).trim_prefix("luminous_")
 			if row.has("hair_module"):
 				var cut := RLHeadHairModules.resolve(int(row.hair_module), sex)
 				expect(not cut.is_empty() and cut.fallback_style == row.hairStyle, key + " compatible hair")
 			for detail: String in ["hair_module", "liner", "liner_wing", "freckles", "face_scar", "face_paint", "earrings"]:
 				if row.has(detail):
-					expect(shown.appearance.get(detail) == row[detail], key + " authored " + detail)
+					var style: Dictionary = named.get("style", {})
+					expect(shown.appearance.get(detail) == style.get(detail, row[detail]), key + " authored " + detail)
 			var face := RLHeadPortraitMap.face(shown.appearance, sex)
 			var preset := RLHeadAppearance.from_preset(row.archetype)
 			expect(face.sex == sex and face.preset == row.archetype, key + " updated identity")
-			expect(face.controls == preset.controls, key + " exact updated face controls")
+			var family := NpcCharacterLooks.face_appearance(row, wardrobe)
+			expect(RLHeadPortraitMap.face(family, sex).controls == preset.controls, key + " exact family")
+			var origin := RLHeadPortraitMap.controls(family, sex)
+			var edited := RLHeadPortraitMap.controls(shown.appearance, sex)
+			expect(shown.appearance.npc_face_origin == origin, key + " original slider anchor")
+			var controls: Dictionary = preset.controls.merged(origin).merged(edited).merged(face.controls)
+			for control: String in controls:
+				var expected := clampf(preset.control(control) + float(edited.get(control, 0.0))
+					- float(origin.get(control, 0.0)), -1.0, 1.0)
+				expect(is_equal_approx(face.control(control), expected), key + " retains " + control)
+			var signature := JSON.stringify(face.controls)
+			expect(individuals.get(signature, key) == key, key + " unique High sculpt")
+			individuals[signature] = key
 			expect(not shown.appearance.has("rl_head"), key + " retains graphics quality policy")
 			expect(RLHeadPortraitMap.face(shown.appearance, sex, true).preset.is_empty(),
 				key + " native hair keeps the native skull")
@@ -89,7 +108,8 @@ func _run() -> void:
 		var human := str(person.model) in ["luminous_male","luminous_female"]
 		expect(not NpcCharacterLooks.face(raw,faces).is_empty() == human,
 			str(person.name) + " covers Humans and retains other peoples")
-	expect(count == 95 and shapes.size() == 36, "complete individual face coverage including Nella Fenwick")
+	expect(count == 120 and shapes.size() == 36 and individuals.size() == 118,
+		"118 individual faces across all 36 families, including the two repeat roles")
 	expect(NpcCharacterLooks.face({"kind":2,"name":"Unknown","actor_type":1},faces).is_empty(),
 		"unknown legacy NPC is never claimed")
 	# Free Main's unattached Node-valued initializers without starting the game.

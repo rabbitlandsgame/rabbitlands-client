@@ -134,12 +134,19 @@ static func face(appearance: Dictionary, sex: String, native_hair_only := false)
 	var values: Dictionary = {} if native_hair_only else controls(appearance, sex)
 	for control: String in values:
 		result.set_control(control, float(values[control]))
-	# Named NPCs retain the exact updated identity, including controls that the
-	# player sliders cannot represent. This does not force High on lower tiers.
+	# Start at the exact library sculpt, including controls that the player
+	# sliders cannot represent. Apply only the change in slider space to it.
 	var npc_id := str(appearance.get("npc_face", ""))
 	var npc: Dictionary = RLHeadAppearance.presets().get(npc_id, {}) if not npc_id.is_empty() else {}
 	if not native_hair_only and str(npc.get("sex", "")) == sex:
 		result.controls = (npc.get("controls", {}) as Dictionary).duplicate()
+		if appearance.has("npc_face_origin"):
+			var origin: Dictionary = appearance.npc_face_origin
+			# Zero controls are sparse. A return to neutral counts as an
+			# edit even if the key disappeared from the new mapping.
+			for key: String in origin.merged(values):
+				var offset := float(values.get(key, 0.0)) - float(origin.get(key, 0.0))
+				result.set_control(key, result.control(key) + offset)
 		result.preset = npc_id
 		result.label = str(npc.get("label", ""))
 	var skin_index := palette_index(appearance, "skin", 10)

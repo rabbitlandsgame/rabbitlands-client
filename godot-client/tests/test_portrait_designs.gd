@@ -170,11 +170,24 @@ func _ambient() -> void:
 		for sex: String in ["female", "male"]:
 			var model := race + "_" + sex
 			var seen := {}
+			var faces := {}
+			var garments := {}
 			for i in 64:
 				var first := packet.merged({"npc_id": "port/" + str(i)})
 				var next := first.merged({"actor_id": 395, "x": 0, "name": "Longshoreman"}, true)
 				var look := LookMap.ambient(first, model)
 				_check(not look.is_empty() and look == LookMap.ambient(next, model), model + " stable ID")
+				var features := []
+				for key: String in CharacterProportions.FACE_FIELDS:
+					features.append(look[key])
+				faces[features] = true
+				var clothed := LookMap.present(first, {}, {}, model)
+				_check(not clothed.npc_dyes.has("shirt") and clothed.npc_dyes == LookMap.present(next, {}, {}, model).npc_dyes,
+					model + " stable dyes preserve the server shirt")
+				var plain := first.duplicate()
+				plain.erase("appearance")
+				var dyes: Dictionary = LookMap.present(plain, {}, {}, model).npc_dyes
+				garments[[dyes.shirt, dyes.pants, dyes.boots]] = true
 				if race == "luminous":
 					var cut := RLHeadHairModules.resolve(look.hair_module, sex)
 					_check(not cut.is_empty() and cut.fallback_style == AppearanceVariants.hair_style(look.hair),
@@ -184,6 +197,7 @@ func _ambient() -> void:
 						model + " keep ears and crests")
 				seen[look.jaw] = true
 			_check(seen.size() >= 6, model + " ambient variety")
+			_check(faces.size() == 64 and garments.size() == 64, model + " individually fitted ambient sample")
 			var reloaded := packet.merged({"actor_id": 91, "name": "market porter", "rotation": 90}, true)
 			_check(LookMap.ambient(packet, model) == LookMap.ambient(reloaded, model),
 				model + " same roster identity on later allocations")

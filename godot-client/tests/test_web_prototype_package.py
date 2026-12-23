@@ -61,6 +61,22 @@ class LandfallPackageTests(unittest.TestCase):
                 scene = models[key]["scene"].removeprefix("res://")
                 self.assertIn((web.CLIENT / scene).resolve(), self.files)
 
+    def test_town_portraits_include_their_equipped_clothing_and_body_variants(self):
+        directory = web.CLIENT / "data/actors"
+        people = json.loads((directory / "npc_characters.json").read_text())["npcs"]
+        portraits = json.loads((directory / "npc_portraits.json").read_text())["npcs"]
+        gear = json.loads((directory / "equipment.json").read_text())["models"]
+        for name, portrait in portraits.items():
+            home = people.get(name, {}).get("homeRegion", portrait.get("homeRegion"))
+            if home not in {"four_gates", "landfall", "landfall_town"}:
+                continue
+            with self.subTest(npc=name):
+                for slot, visual in portrait.get("equipmentVisuals", {}).items():
+                    piece = gear[f"{slot}:{visual}"]
+                    for fit in [piece, *piece.get("variants", {}).values()]:
+                        scene = fit["scene"].removeprefix("res://")
+                        self.assertIn((web.CLIENT / scene).resolve(), self.files)
+
     def test_cape_export_registers_only_the_small_platform_payload(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

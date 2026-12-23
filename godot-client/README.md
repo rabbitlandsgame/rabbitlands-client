@@ -81,11 +81,11 @@ The protocol test includes byte fixtures for framing, movement, fragmented heade
 
 ## Named NPCs
 
-`data/actors/npc_characters.json` records the 256 named NPCs' models, dyes, equipment and the histories behind their clothes. Edit profiles by full lowercase name; update `wireNames` when a display name exceeds the native server's 29-byte Latin-1 limit. A profile only applies when both the NPC kind and actor type match.
+The [NPC appearance guide](../docs/npc-human-appearances.md) explains how to dress a character and edit their face. The 346 individual portraits in `data/actors/npc_portraits.json` include alternate names and roles. Character histories and signature equipment live in `data/actors/npc_characters.json`. Human face families live in `data/actors/npc_human_faces.json`. Edit profiles by full lowercase name and keep `wireNames` current for names longer than the server's 29-byte Latin-1 limit. A profile only applies when both the NPC kind and actor type match.
 
 Backstory excerpts and `dialogueTopics` refer to the server's personal conversations in `config/eloria/npc_dialogue.txt`. Keep those excerpts and outfit notes aligned with changes to the playable dialogue. Gauntlet keeper stories also live in the server's `tools/author_gauntlets.py` so rebuilding that content preserves them.
 
-The optional developer suite validates the cast with `tests/test_npc_characters.py`, checks identity and state isolation with `tests/test_npc_character_looks.gd`, and loads every outfit through production presentation with `tests/integration/npc_character_appearances.gd`. The integration script accepts captured server spawn frames via `ELORIA_NPC_PACKETS` and writes representative front, side and walking previews when `ELORIA_NPC_PREVIEWS` names an output directory.
+The developer checks in `tests/test_npc_portraits.py` and `tests/test_npc_portraits.gd` cover the catalogue, aliases, equipment and state isolation. Run `tests/integration/npc_character_appearances.gd` to equip every person through production presentation. It accepts captured server spawns keyed by full lowercase name via `ELORIA_NPC_PACKETS`. It also accepts the original story roster on its own and constructs the remaining roles locally. Set `ELORIA_NPC_PREVIEWS` to an output directory for representative front, side and walking views.
 
 ## Security
 

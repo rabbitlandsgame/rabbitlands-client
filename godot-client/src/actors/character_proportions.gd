@@ -749,6 +749,26 @@ static func _swap_body_mesh(instance: MeshInstance3D, mesh: Mesh) -> void:
 		if values.has(name):
 			instance.set_blend_shape_value(shape, values[name])
 
+## A garment can have thousands of vertices, each sampled again for its
+## normal and tangent. Only visit joints whose influence reaches this
+## 10 cm cell in the rig's rest plane. The final tests remain in 3D.
+static func _body_cell(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x * 10.0), floori(p.y * 10.0))
+
+
+static func _index_influence(cells: Dictionary, start: Vector3, end: Vector3,
+		radius: float, value: Variant) -> void:
+	var margin := Vector3.ONE * (radius + 0.0001)
+	var lo := _body_cell(start.min(end) - margin)
+	var hi := _body_cell(start.max(end) + margin)
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var cell := Vector2i(x, y)
+			if not cells.has(cell):
+				cells[cell] = []
+			cells[cell].append(value)
+
+
 static func body_frame(skeleton: Skeleton3D, sex: String) -> Dictionary:
 	var points := {}
 	for name: String in ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "upperarm_l", "lowerarm_l", "hand_l", "middle_01_l", "upperarm_r", "lowerarm_r", "hand_r", "middle_01_r"]:
@@ -759,18 +779,16 @@ static func body_frame(skeleton: Skeleton3D, sex: String) -> Dictionary:
 	var anchors := {}
 	for bone: int in range(skeleton.get_bone_count()):
 		var point := skeleton.get_bone_global_rest(bone).origin
-		var bucket := floori(point.x / 0.15)
-		if not anchors.has(bucket):
-			anchors[bucket] = []
-		anchors[bucket].append(point)
-	var limbs: Array[Dictionary] = []
+		_index_influence(anchors, point, point, .02, point)
+	var limbs := {}
 	for side: String in ["l", "r"]:
 		for part: int in range(3):
 			var names: Array[String] = ["upperarm_", "lowerarm_", "hand_", "middle_01_"]
 			var start: Vector3 = points[names[part] + side]
 			var end: Vector3 = points[names[part + 1] + side]
 			var span := end - start
-			limbs.append({"start": start, "axis": span.normalized(), "inverse_length": 1.0 / span.length(), "length": span.length(), "part": part})
+			_index_influence(limbs, start, end, .10 if part == 2 else .18, {"start": start,
+				"axis": span.normalized(), "inverse_length": 1.0 / span.length(), "length": span.length(), "part": part})
 	return {"sex": sex, "points": points, "anchors": anchors, "neck_y": (points.neck_01 as Vector3).y, "chest_y": (points.spine_03 as Vector3).y, "waist_y": (points.spine_01 as Vector3).y + 0.07, "spine": [points.pelvis, points.spine_01, points.spine_02, points.spine_03, points.neck_01], "limbs": limbs}
 
 ## Exact identity near every named joint protects fingertips, the palm grip,
@@ -799,14 +817,15 @@ static func body_point(point: Vector3, frame: Dictionary) -> Vector3:
 		var wide := (0.025 if male else 0.016) * chest - (0.030 if male else 0.016) * waist
 		var deep := (0.035 if male else 0.022) * chest - (0.022 if male else 0.012) * waist
 		delta += Vector3(point.x * wide, 0, (point.z - centre_z) * deep) * torso
-	for limb: Dictionary in frame.limbs:
-		delta += _limb_delta(point, limb)
+	var cell := _body_cell(point)
+	if frame.limbs.has(cell):
+		for limb: Dictionary in frame.limbs[cell]:
+			delta += _limb_delta(point, limb)
 	if delta.length_squared() < 0.000000000001:
 		return point
 	var keep := 1.0
-	var bucket := floori(point.x / 0.15)
-	for offset: int in range(-1, 2):
-		for anchor: Vector3 in frame.anchors.get(bucket + offset, []):
+	if frame.anchors.has(cell):
+		for anchor: Vector3 in frame.anchors[cell]:
 			var distance_squared := point.distance_squared_to(anchor)
 			if distance_squared < 0.0004:
 				keep = minf(keep, smoothstep(0.000016, 0.0004, distance_squared))
@@ -821,6 +840,8 @@ static func _limb_delta(point: Vector3, limb: Dictionary) -> Vector3:
 	var radial := point - (start + axis * (float(limb.length) * along))
 	var radius := radial.length()
 	var part: int = limb.part
+	if radius >= (.10 if part == 2 else .18):
+		return Vector3.ZERO
 	var support := 1.0 - smoothstep(0.09 if part != 2 else 0.055, 0.18 if part != 2 else 0.10, radius)
 	support *= smoothstep(0.0, 0.12, along) * (1.0 - smoothstep(0.88, 1.0, along))
 	var amount := 0.0
@@ -983,6 +1004,12 @@ static func fit_body_mesh(source: Mesh, binding: Dictionary, frame: Dictionary, 
 		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
 		for index: int in range(points.size()):
 			var map := _body_vertex_map(original, index, binding)
+			# Lower legs and boots are outside the field. A morph may move
+			# its rest vertex into range, so keep the full path for morphs.
+			if shapes.is_empty():
+				var height := (map * points[index]).y
+				if height < 0.80 or height > float(frame.neck_y) + 0.24:
+					continue
 			if absf(map.basis.determinant()) < 0.000001:
 				continue
 			var tangent := Vector3(tangents[index * 4], tangents[index * 4 + 1], tangents[index * 4 + 2]) if tangents.size() == points.size() * 4 else Vector3.ZERO

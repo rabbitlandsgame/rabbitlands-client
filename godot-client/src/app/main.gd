@@ -627,6 +627,7 @@ var _ungrounded_map_objects: Dictionary = {}
 var models: Dictionary = {}
 var actor_type_models: Dictionary = {}
 var npc_looks: Dictionary = {}
+const NPC_PORTRAITS := preload("res://src/actors/npc_portraits.gd")
 var npc_characters: Dictionary = {}
 var npc_human_faces: Dictionary = {}
 var npc_workstations: Dictionary = {}
@@ -22042,6 +22043,9 @@ static func _external_texture(path: String) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 func _model_for_actor(dto: Dictionary) -> String:
+	var portrait := NPC_PORTRAITS.find(dto)
+	if not portrait.is_empty():
+		return str(portrait.model)
 	var character := NpcCharacterLooks.find(dto, npc_characters)
 	if not character.is_empty():
 		return str(character["model"])
@@ -22069,10 +22073,16 @@ func _model_for_actor(dto: Dictionary) -> String:
 func _presentation_dto(dto: Dictionary) -> Dictionary:
 	# Keep the actor record shallow. Named NPCs get a separate appearance
 	# dictionary; other actors share their unchanged appearance with the state.
-	var character := NpcCharacterLooks.find(dto, npc_characters)
-	var profile := NpcCharacterLooks.face(dto, npc_human_faces)
-	var model := _model_for_actor(dto) if int(dto.get("kind", -1)) == 2 and profile.is_empty() else ""
-	var result: Dictionary = NpcCharacterLooks.present(dto, character, profile, model)
+	var portrait := NPC_PORTRAITS.find(dto)
+	var reference: Dictionary = portrait.get("reference", dto)
+	var character := NpcCharacterLooks.find(reference, npc_characters)
+	var profile := NpcCharacterLooks.face(reference, npc_human_faces)
+	var result: Dictionary
+	if portrait.is_empty():
+		var model := _model_for_actor(dto) if int(dto.get("kind", -1)) == 2 and profile.is_empty() else ""
+		result = NpcCharacterLooks.present(dto, character, profile, model)
+	else:
+		result = NPC_PORTRAITS.present(dto, portrait, character, profile)
 	var station: Dictionary = npc_workstations.get(str(dto.get("name", "")).to_lower(), {})
 	var station_tile: Array = station.get("tile", [-1, -1])
 	if int(dto.get("kind", 0)) == 2 and int(dto.get("actor_type", -1)) == int(station.get("actorType", -2)) \
@@ -22085,11 +22095,9 @@ func _presentation_dto(dto: Dictionary) -> Dictionary:
 	# returned {} unconditionally and was still called on every actor build; the
 	# refusal is stated here instead of hidden behind a call.
 	#
-	# The legacy visual ids below 100 are real equipment, not creation
-	# leftovers, so they are not dropped. An authored NPC look is applied last
-	# and outranks the server's appearance bytes, which is how a Four Gates
-	# guard keeps its guard gear without an alias hijacking the shared legacy id
-	# for every other actor.
+	# The shared type supplies the fallback look. A named figure can override
+	# it slot by slot. Explicit registered equipment from the server still wins,
+	# including legacy items and story props equipped during a quest.
 	var visuals: Dictionary = {}
 	var server_visuals: Dictionary = dto.get("equipment_visuals", {}) as Dictionary
 	for raw_part: Variant in server_visuals:
@@ -22100,6 +22108,8 @@ func _presentation_dto(dto: Dictionary) -> Dictionary:
 	var look_visuals: Dictionary = look.get("equipmentVisuals", {}) as Dictionary
 	for raw_part: Variant in look_visuals:
 		visuals[int(raw_part)] = int(look_visuals[raw_part])
+	if not portrait.is_empty():
+		NPC_PORTRAITS.dress(visuals, portrait, server_visuals, equipment_config)
 	result["equipment_visuals"] = visuals
 	# How much ground this actor stands on. Keyed by actor type because a
 	# footprint belongs to the species, and defaulted to a single tile, so an

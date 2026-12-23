@@ -19,8 +19,19 @@ static func clear() -> void:
 	_materials.clear()
 
 
+## Keep the frontier shirts' inner cloth inside the shoulder seam. Apply
+## in author space once on a new binding, before sharing the finished skin.
+static func fit_lining(skin: Skin) -> void:
+	var centre := Vector3(0.0, 1.416, -.033)
+	var scale := Basis.from_scale(Vector3(.97, .84, .76))
+	var inset := Transform3D(scale, centre - scale * centre)
+	for i in skin.get_bind_count():
+		if skin.get_bind_name(i) in [&"spine_03", &"clavicle_l", &"clavicle_r", &"upperarm_l", &"upperarm_r"]:
+			skin.set_bind_pose(i, skin.get_bind_pose(i) * inset)
+
+
 static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
-		path: String, name: String) -> void:
+		path: String, name: String, dyes: Dictionary = {}) -> void:
 	if node.mesh == null or part not in [3, 4, 5, 6] or name == "EquipmentForearmSkin":
 		return
 	var backing := name.begins_with("Generated")
@@ -45,6 +56,11 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 	if node.material_override != null:
 		return
 	var feel := _response(path.get_file(), part, visual) if not backing else Vector2.ZERO
+	var colour := Color.TRANSPARENT
+	var trim := Color.TRANSPARENT
+	if not dyes.is_empty() and part in [4, 5, 6] and (not backing or part == 5):
+		colour = dyes.get(["pants", "shirt", "boots"][part - 4], Color.TRANSPARENT)
+		trim = dyes.get("trim", Color.TRANSPARENT)
 	for surface in node.mesh.get_surface_count():
 		var origin := node.get_active_material(surface) as StandardMaterial3D
 		# Preserve specialty shaders, alpha-cut feathers, enchanted equipment,
@@ -55,7 +71,7 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 			continue
 		var bound := node.mesh.has_meta(&"worn_fit")
 		var key := [origin.albedo_texture.get_instance_id(), origin.albedo_color,
-			origin.roughness, origin.metallic, feel, bound]
+			origin.roughness, origin.metallic, feel, bound, colour, trim]
 		if not _materials.has(key):
 			var material := ShaderMaterial.new()
 			material.resource_name = origin.resource_name
@@ -66,6 +82,8 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 			material.set_shader_parameter("plate", maxf(feel.y, origin.metallic))
 			material.set_shader_parameter("source_roughness", origin.roughness)
 			material.set_shader_parameter("bound_edges", bound)
+			material.set_shader_parameter("cloth_colour", colour)
+			material.set_shader_parameter("trim_colour", trim)
 			if _materials.size() >= MAX_CACHED * 3:
 				_materials.erase(_materials.keys()[0])
 			_materials[key] = material

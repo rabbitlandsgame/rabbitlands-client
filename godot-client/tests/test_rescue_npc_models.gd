@@ -36,8 +36,17 @@ func native_actor(main, raw: Dictionary) -> ReplicatedActor3D:
 	expect(str(model.get("gender", "")) == "female", str(raw.name) + " keeps the female body")
 	expect(not Retired.is_retired_path(str(model.get("scene", ""))), str(raw.name) + " uses an approved native model")
 	var presented: Dictionary = main._presentation_dto(raw)
-	expect(presented.appearance == raw.appearance and presented.scale == raw.scale,
-		str(raw.name) + " preserves native appearance and child scale")
+	for part: String in ["skin", "shirt", "pants", "boots", "head", "eyes"]:
+		expect(presented.appearance[part] == raw.appearance[part], str(raw.name) + " keeps " + part)
+	expect(presented.scale == raw.scale and presented.equipment_visuals.is_empty(),
+		str(raw.name) + " preserves scale and ordinary clothing")
+	if raw.name == "Liora Reed":
+		expect(presented.appearance.hair == 205 and presented.appearance.skin_age == 0
+			and presented.appearance.hair_grey == 0, "Liora keeps her existing hair and youthful face")
+	else:
+		expect(presented.appearance.hair_module == 19 and
+			AppearanceVariants.hair_color_index(presented.appearance.hair) ==
+			AppearanceVariants.hair_color_index(raw.appearance.hair), "Elen keeps her cut and colour")
 	var actor := ReplicatedActor3D.new()
 	actor.apply_render_quality(1, true)
 	root.add_child(actor)
@@ -91,6 +100,7 @@ func run() -> void:
 	main.actor_type_models = registry.actorTypes
 	main.npc_looks = registry.get("npcLooks", {})
 	main.npc_characters = json("res://data/actors/npc_characters.json")
+	main.npc_human_faces = json("res://data/actors/npc_human_faces.json")
 	main.equipment_config = json("res://data/actors/equipment.json")
 	var app := root.get_node("AppState")
 	var actors_before: Dictionary = app.get("actors").duplicate(true)
@@ -98,14 +108,19 @@ func run() -> void:
 	var daughter := native_actor(main, family("Liora Reed", 98002, true))
 	expect(is_equal_approx(daughter.head_height() / mother.head_height(), 0.65),
 		"Liora's native body is visibly child-sized rather than adult scale")
-	var injured := family("Injured woman", 98003)
-	expect(main._model_for_actor(injured) == registry.actorTypes["0"],
-		"injured-woman alias still gets the same female model")
+	var revealed: Dictionary = main._presentation_dto(family("Elen Reed", 98001))
+	for label: String in ["Woman", "Injured woman"]:
+		var injured := family(label, 98003)
+		var hidden: Dictionary = main._presentation_dto(injured)
+		expect(main._model_for_actor(injured) == registry.actorTypes["0"] and
+			hidden.name == label and hidden.appearance == revealed.appearance and
+			hidden.npc_dyes == revealed.npc_dyes, label + " keeps her portrait without disclosing her name")
 	var customized := family("Unlisted female NPC", 98004)
 	customized.appearance.merge({"height":62,"build":46,"jaw":73,"eyelid":65,"ear_size":38})
 	var presented: Dictionary = main._presentation_dto(customized)
-	expect(presented.appearance == customized.appearance,
-		"current PC3/RL head appearance fields pass unchanged through live NPC presentation")
+	for field: String in customized.appearance:
+		expect(presented.appearance[field] == customized.appearance[field],
+			"ambient appearance preserves the incoming " + field)
 	expect(main._model_for_actor({"kind":2,"actor_type":1,"name":"Unknown legacy NPC"}) == "",
 		"ambiguous legacy male NPC byte remains rejected")
 	expect(main._model_for_actor({"kind":1,"actor_type":0}) == registry.actorTypes["0"]

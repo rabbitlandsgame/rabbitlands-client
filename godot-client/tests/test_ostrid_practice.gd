@@ -21,6 +21,7 @@ func run() -> void:
 	main.actor_type_models = registry.actorTypes
 	main.npc_looks = registry.get("npcLooks", {})
 	main.npc_characters = json("res://data/actors/npc_characters.json")
+	main.npc_human_faces = json("res://data/actors/npc_human_faces.json")
 	main.equipment_config = json("res://data/actors/equipment.json")
 	var raw := {"public":{"actor_id":90,"kind":2,"actor_type":315,"name":"Ostrid Hollin","appearance":{},"health":20,"max_health":20},
 		"practice":{"actor_id":91,"kind":2,"actor_type":0,"name":"Ostrid Hollin","health":200,"max_health":200,

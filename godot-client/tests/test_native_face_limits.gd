@@ -7,6 +7,7 @@ const Designs := preload("res://src/ui/appearance_designs.gd")
 const Fits := preload("res://src/ui/portrait_family_fits.gd")
 const Fit := preload("res://src/actors/character_proportions.gd")
 const Limits := preload("res://src/actors/native_face_limits.gd")
+const Portraits := preload("res://src/actors/npc_portraits.gd")
 const REFERENCES := ["study_mira", "study_rowan"]
 var tested := 0
 var triangles := 0
@@ -87,6 +88,10 @@ func _run() -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var mixed := "--mixed" in OS.get_cmdline_user_args()
+	var named: Dictionary = {}
+	var humans := 0
+	if "--named" in OS.get_cmdline_user_args():
+		named = JSON.parse_string(FileAccess.get_file_as_string(Portraits.PATH)).npcs
 	var rows := CreationBaseLibrary.rows(Stage.data("models"), 3)
 	for body in 2:
 		var sex := "female" if body == 0 else "male"
@@ -95,6 +100,10 @@ func _run() -> void:
 		var model := actor.get_node("NativeModel") as Node3D
 		var rig := actor.get_skeleton()
 		_face(model, rig, sex + " neutral", {})
+		for key: String in named:
+			if named[key].model == "luminous_" + sex:
+				_face(model, rig, key, named[key].shape)
+				humans += 1
 		for label: String in Designs.PORTRAITS:
 			if Designs.PORTRAITS[label].body == body:
 				_face(model, rig, label, Designs.portrait(label, 3))
@@ -109,7 +118,7 @@ func _run() -> void:
 		actor.free()
 	var saved := Designs.PORTRAITS.size() + Fits.FITS.size() + REFERENCES.size()
 	var sliders := Fit.FACE_FIELDS.size() + PortraitCustomization.V3_CONTROLS.size()
-	_check(tested == 2 + saved + 4 * sliders + (1024 if mixed else 0),
+	_check(tested == 2 + saved + humans + 4 * sliders + (1024 if mixed else 0),
 		"both bodies, every starting face, and every slider endpoint")
 	stage.free()
 	await process_frame

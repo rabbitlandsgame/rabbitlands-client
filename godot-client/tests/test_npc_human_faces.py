@@ -51,7 +51,8 @@ def test_existing_human_cast_is_covered_without_replacing_other_peoples():
             assert len(selected) == 1
         else:
             assert not selected
-    assert len(PROFILES) == 95
+    assert len(FACES['npcs']) == 118
+    assert len(PROFILES) == 120  # Nash and Caldus have a second actor type.
     assert {p['archetype'] for _, p in PROFILES} == set(ARCHETYPES)
 
 

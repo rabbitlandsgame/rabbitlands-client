@@ -2,6 +2,7 @@ extends RefCounted
 ## Accessories on named NPCs use the character's existing animated skeleton.
 ## The wire equipment dictionary and the inventory never contain these IDs.
 const Art := preload("res://src/world/isle_art.gd")
+const Portraits := preload("res://src/actors/npc_portraits.gd")
 const PEOPLE := {"npcs": {
 	"hanne ashby": {"actorType": 301, "items": ["E01"]},
 	"maud fennick": {"actorType": 304, "items": ["E02"]},
@@ -44,7 +45,8 @@ const FITS := {
 }
 
 static func items(dto: Dictionary) -> Array:
-	return NpcCharacterLooks.find(dto, PEOPLE).get("items", [])
+	# Campaign copies of a tradesperson carry the same tools.
+	return NpcCharacterLooks.find(Portraits.find(dto).get("reference", dto), PEOPLE).get("items", [])
 
 static func attach(id: String, skeleton: Skeleton3D) -> BoneAttachment3D:
 	var fit: Array = FITS[id]

@@ -4,7 +4,8 @@ extends SceneTree
 ##
 ## On the real ReplicatedActor3D, built the way Main builds it (configure under
 ## the player's quality, then apply_render_quality(level, is_local)):
-##   * a remote Human at LOW keeps its source body and face: no mesh carries
+##   * a named NPC retains its individual face on the unrefined Low body.
+##   * a remote Human player at LOW keeps its source body and face: no mesh carries
 ##     CharacterProportions' BODY_RESULT_META or RESULT_META, and its meshes are
 ##     exactly a neutral-faced Human's, beard included (the groom runs on the
 ##     neutral face the actor draws, even from a fresh groom cache);
@@ -70,6 +71,7 @@ func _run() -> void:
 	await _check_wardrobe_and_appearance()
 	await _check_medium_high_unchanged()
 	await _check_local_paths()
+	await _check_town_faces()
 	await _check_other_races()
 	await _check_build_profile()
 	LookProfile.set_player_quality(old_quality)
@@ -433,6 +435,53 @@ func _check_local_paths() -> void:
 	_expect(_finished(replay).face > 0 and diff.is_empty(),
 		"marked local afterwards it is finished once, as the local build %s" % [diff.slice(0, 6)])
 	await _free([local, replay])
+
+
+func _town_actor(dto: Dictionary, model: String, quality: int) -> ReplicatedActor3D:
+	LookProfile.set_player_quality(quality)
+	var actor := ReplicatedActor3D.new()
+	_next_id += 1
+	root.add_child(actor)
+	var errors := actor.configure(dto.merged({"actor_id": _next_id}, true),
+		CoordinateAdapter.new({"walkingHeight": 0.0}), _models[model], _animation, _equipment)
+	_expect(errors.is_empty(), "%s configures: %s" % [dto.name, errors])
+	actor.apply_render_quality(quality, false)
+	actor.set_process(false)
+	actor.set_physics_process(false)
+	return actor
+
+
+func _check_town_faces() -> void:
+	const Portraits := preload("res://src/actors/npc_portraits.gd")
+	var people: Dictionary = _json("res://data/actors/npc_characters.json")
+	var families: Dictionary = _json("res://data/actors/npc_human_faces.json")
+	for key: String in ["mara vell", "brannic"]:
+		var person: Dictionary = people.npcs[key]
+		var raw := {"name": key, "actor_type": int(person.actorType), "kind": 2, "x": 0, "y": 0, "rotation": 0}
+		var row := Portraits.find(raw)
+		var shown := Portraits.present(raw, row, person, NpcCharacterLooks.face(raw, families))
+		shown.equipment_visuals = {}
+		for part: String in person.get("equipmentVisuals", {}):
+			shown.equipment_visuals[int(part)] = int(person.equipmentVisuals[part])
+		Portraits.dress(shown.equipment_visuals, row, {}, _equipment)
+		var actor := _town_actor(shown, person.model, LOW)
+		await process_frame
+		var finished := _finished(actor)
+		var start := _geometry(actor)
+		_expect(finished.face > 0 and finished.body == 0 and actor.rl_head() == null,
+			key + " has a sculpted native face without body refinement at Low")
+		actor.apply_render_quality(MEDIUM, false)
+		var reference := _town_actor(shown, person.model, MEDIUM)
+		await process_frame
+		var diff := _differences(_geometry(reference), _geometry(actor))
+		_expect(diff.is_empty(), "%s: upgrading fits the body first and face once %s" % [key, diff.slice(0, 4)])
+		actor.apply_render_quality(HIGH, false)
+		await process_frame
+		actor.apply_render_quality(LOW, false)
+		await process_frame
+		diff = _differences(start, _geometry(actor))
+		_expect(diff.is_empty(), "%s: same remote face and clothing after a round trip %s" % [key, diff.slice(0, 4)])
+		await _free([actor, reference])
 
 
 func _check_other_races() -> void:

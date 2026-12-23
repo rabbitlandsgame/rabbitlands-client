@@ -172,4 +172,8 @@ func run() -> void:
 	if not output.is_empty():
 		FileAccess.open(output, FileAccess.WRITE).store_string(JSON.stringify({"checks": checks, "failures": failures, "maximum_fit_error_m": maximum_error, "maximum_displacement_m": maximum_displacement, "cache": FIT.body_cache_metrics(), "meshes": summaries}, "  "))
 	print("BODY_CACHE ", FIT.body_cache_metrics())
+	ReplicatedActor3D.clear_static_caches()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	await process_frame
 	quit(1 if failures else 0)

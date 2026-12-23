@@ -7,6 +7,7 @@ const Calling := preload("res://src/ui/creation_archetypes.gd")
 const Designs := preload("res://src/ui/appearance_designs.gd")
 const PC := preload("res://src/actors/portrait_customization.gd")
 const Looks := preload("res://src/actors/npc_character_looks.gd")
+const Portraits := preload("res://src/actors/npc_portraits.gd")
 const QUALITY := ["low", "medium", "high"]
 const PILOTS := ["study_mira", "study_rowan", "human_01", "human_08", "human_14", "human_20", "human_27", "human_34"]
 var stage: Node3D
@@ -266,27 +267,32 @@ func _capture(id: String, record: Dictionary) -> void:
 
 func _registry() -> Dictionary:
 	return {"npc_characters": JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/npc_characters.json")),
+		"portraits": JSON.parse_string(FileAccess.get_file_as_string(Portraits.PATH)).npcs,
 		"npc_human_faces": JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/npc_human_faces.json"))}
 
 func _present(main: Dictionary, packet: Dictionary) -> Dictionary:
-	var person := Looks.find(packet, main.npc_characters)
-	var shown := Looks.present(packet, person, Looks.face(packet, main.npc_human_faces), str(person.get("model", "")))
+	var portrait := Portraits.find(packet)
+	var person := Looks.find(portrait.reference, main.npc_characters)
+	var family := Looks.face(portrait.reference, main.npc_human_faces)
+	var shown := Portraits.present(packet, portrait, person, family)
 	shown.equipment_visuals = {}
 	for part: String in person.get("equipmentVisuals", {}):
 		shown.equipment_visuals[int(part)] = int(person.equipmentVisuals[part])
+	Portraits.dress(shown.equipment_visuals, portrait, {}, Stage.data("equipment"))
 	return shown
 
 func _spawn_npc(shown: Dictionary, slug: String, tier: int) -> ReplicatedActor3D:
 	var config: Dictionary = Stage.data("models").models[slug]
 	var actor := ReplicatedActor3D.new()
-	actor.apply_render_quality(tier, false)
+	var local: bool = options.get("role", "preview") != "world"
+	actor.apply_render_quality(tier, local)
 	stage.add_child(actor)
 	var faults := actor.configure(shown, CoordinateAdapter.new({"walkingHeight": 0.0}),
 		config, Stage.data("animation"), Stage.data("equipment"))
 	if not faults.is_empty():
 		push_error(slug + " " + str(faults))
 		errors += 1
-	actor.apply_render_quality(tier, true)
+	actor.apply_render_quality(tier, local)
 	actor.global_position = Vector3.ZERO
 	actor.server_target = Vector3.ZERO
 	actor.rotation.y = PI
@@ -298,19 +304,24 @@ func _spawn_npc(shown: Dictionary, slug: String, tier: int) -> ReplicatedActor3D
 
 func _cast(mode: String) -> void:
 	var main := _registry()
-	var selected := str(options.get("ids", "mara vell,nella fenwick,liora,brannic,aven")).split(",", false)
+	var selected := str(options.get("ids", "mara vell,nella fenwick,liora,brannic,aven")).to_lower().split(",", false)
+	for index in selected.size():
+		selected[index] = selected[index].strip_edges()
+		if mode == "npc" and selected[index] != "all" and not main.portraits.has(selected[index]):
+			push_error("Unknown NPC " + selected[index])
+			errors += 1
 	var views := str(options.get("views", "front,three_quarter,bust")).split(",", false)
 	var seen := {}
 	var i := 0
-	for key: String in main.npc_characters.npcs:
-		var person: Dictionary = main.npc_characters.npcs[key]
+	for key: String in main.portraits:
+		var person: Dictionary = main.portraits[key]
 		var model: String = person.model
-		if (mode == "npc" and key not in selected) or (mode == "race" and seen.has(model)):
+		if (mode == "npc" and "all" not in selected and key not in selected) or (mode == "race" and seen.has(model)):
 			continue
 		i += 1
 		seen[model] = true
 		var id := model if mode == "race" else key.replace(" ", "_")
-		var packet := {"actor_id": 2014 + i, "name": person.name, "actor_type": int(person.actorType),
+		var packet := {"actor_id": 2014 + i, "name": key, "actor_type": int(person.actorType),
 			"kind": 2, "x": 0, "y": 0, "rotation": 0}
 		var shown := _present(main, packet)
 		if options.has("calling") and model.begins_with("luminous_"):
@@ -327,7 +338,7 @@ func _cast(mode: String) -> void:
 					{"id": id, "packet": packet, "quality": tier, "view": view, "model": model,
 					"pose": options.get("pose", "Rest"), "time": float(options.get("time", 0)),
 					"appearance": shown.appearance, "npc_shape": shown.get("npc_shape", {}),
-					"equipment": shown.equipment_visuals})
+					"dyes": shown.npc_dyes, "equipment": shown.equipment_visuals})
 			actor.release_portrait_pose(self)
 			actor.queue_free()
 			await process_frame
@@ -349,6 +360,7 @@ func _kin() -> void:
 			var dto := {"kind": 2, "actor_id": 643 + i, "actor_type": int(person.actorType),
 				"npc_id": 1810 + i, "x": 0, "y": 0, "rotation": 0, "name": ""}
 			var shown := Looks.present(dto, {}, {}, model)
+			shown.erase("npc_dyes")  # Isolate the two faces under the same wardrobe.
 			var shape: Dictionary = shown.get("npc_shape", shown.get("appearance", {}))
 			if shape.is_empty() or shape == last:
 				errors += 1

@@ -343,11 +343,14 @@ def raw_files() -> list[Path]:
     # Both the home-town NPCs moved onto Landfall and its local NPCs wear their
     # authored clothes. Keep their Human variants and all four starter kits.
     npcs = json.loads((CLIENT / "data/actors/npc_characters.json").read_text())["npcs"]
+    portraits = json.loads((CLIENT / "data/actors/npc_portraits.json").read_text())["npcs"]
     equipment_models = json.loads((CLIENT / "data/actors/equipment.json").read_text())["models"]
     visual_keys = set()
-    for npc in npcs.values():
-        if npc.get("homeRegion") in {"landfall", "four_gates"}:
-            visual_keys.update(f"{part}:{visual}" for part, visual in npc.get("equipmentVisuals", {}).items())
+    for key in npcs.keys() | portraits.keys():
+        npc, portrait = npcs.get(key, {}), portraits.get(key, {})
+        if npc.get("homeRegion", portrait.get("homeRegion")) in {"landfall", "landfall_town", "four_gates"}:
+            worn = npc.get("equipmentVisuals", {}) | portrait.get("equipmentVisuals", {})
+            visual_keys.update(f"{part}:{visual}" for part, visual in worn.items())
     import re
     kits = re.findall(r'"equipment_visuals":\s*\{([^}]+)\}', (CLIENT / "src/ui/creation_archetypes.gd").read_text())
     if len(kits) != 4:

@@ -9,6 +9,8 @@ uniform float leather = 0.0;
 uniform float plate = 0.0;
 uniform float source_roughness = 0.8;
 uniform bool bound_edges = false;
+uniform vec4 cloth_colour : source_color = vec4(0.0);
+uniform vec4 trim_colour : source_color = vec4(0.0);
 
 // Project a height field into the moving tangent plane. Texture derivatives
 // follow folds and existing UV seams, including a sleeve rotating at the elbow.
@@ -35,6 +37,20 @@ void fragment() {
 		* smoothstep(1.74, 3.1, texel.g / max(0.006, texel.b)) * smoothstep(.19, .40, intensity);
 	float steel = chrome * smoothstep(0.24, 0.56, intensity) * max(leather, plate);
 	float metal = clamp(max(max(brass, steel), plate * mix(.38, 1.0, chrome)), 0.0, 1.0);
+	// Work in linear light and retain the value changes of the painted
+	// cloth. Dark seams, brass, steel, gems and enamel keep their paint.
+	if (cloth_colour.a > 0.0) {
+		vec3 field = pigment_linear(cloth_colour.rgb);
+		vec3 braid = pigment_linear(trim_colour.rgb);
+		float edge_dye = smoothstep(.32, .74, intensity) * (1.0 - chrome * plate);
+		float panel = smoothstep(.003, .037, intensity) * (1.0 - smoothstep(.69, .97, intensity));
+		float jewel = smoothstep(.028, .15, texel.b - texel.r) * smoothstep(.085, .24, high);
+		float resist = max(jewel, max(brass, max(steel, plate * .94)));
+		vec3 thread = mix(field, braid, edge_dye * .64);
+		float strength = mix(.94, .86, leather) * panel * (1.0 - resist);
+		vec3 stain = thread * (intensity / (mix(.20, .077, leather) + .59 * intensity));
+		fabric = mix(fabric, stain * pigment_linear(dye.rgb), strength);
+	}
 	// Use the authored ornament as relief. A mip one octave wider is the
 	// same local pigment without the fine seams, rivets and tooling.
 	vec3 under = pigment_linear(texture(paint, UV, 1.55).rgb);

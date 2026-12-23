@@ -5,6 +5,7 @@ const Fit := preload("res://src/actors/character_proportions.gd")
 var check_count := 0
 var report := {}
 var flips := []
+var named := {}
 
 
 func _verify(ok: bool, message: String) -> void:
@@ -85,6 +86,9 @@ func _assess(model: String, kind: int) -> void:
 	_verify(variants.size() == count, model + " complete shape coverage")
 	if variants.size() != count:
 		return
+	for key: String in named:
+		if named[key].model == model:
+			variants[key] = {"npc_shape": named[key].shape}
 	var actor := _spawn_npc(variants[0], model, 2)
 	var native_model := actor.get_node("NativeModel") as Node3D
 	var rig := actor.get_skeleton()
@@ -92,9 +96,9 @@ func _assess(model: String, kind: int) -> void:
 	_verify(frame.eye_left.is_finite() and frame.eye_right.is_finite(), model + " finite eye pivots")
 	_verify(absf(frame.eye_left.z - frame.eye_right.z) < .012, model + " eye depths")
 	var rows := []
-	for k in count:
+	for k: Variant in variants:
 		var shape: Dictionary = variants[k].npc_shape
-		if k > 0:
+		if k is String or int(k) > 0:
 			Fit.apply(native_model, rig, shape, model)
 		var row := {"id": k, "triangles": 0, "shared": 0, "peak_mm": 0.0,
 			"moved": 0, "flips": 0, "parts": []}
@@ -112,7 +116,12 @@ func _assess(model: String, kind: int) -> void:
 func _run() -> void:
 	stage = Node3D.new()
 	root.add_child(stage)
-	var people: Dictionary = _registry().npc_characters.npcs
+	var data := _registry()
+	var people: Dictionary = data.npc_characters.npcs
+	var args := OS.get_cmdline_user_args()
+	if "--named" in args:
+		args.remove_at(args.find("--named"))
+		named = data.portraits
 	for person: Dictionary in people.values():
 		var model: String = person.model
 		if report.has(model) or model.begins_with("luminous_"):
@@ -120,7 +129,9 @@ func _run() -> void:
 		_assess(model, int(person.actorType))
 		await process_frame
 	_verify(report.size() == 2 * (Looks.ANCESTRIES.size() - 1), "All native ancestry models exercised")
-	var args := OS.get_cmdline_user_args()
+	for key: String in named:
+		var body := str(named[key].model)
+		_verify(body.begins_with("luminous_") or report.has(body), key + " tested ancestry")
 	if not args.is_empty():
 		var fp := FileAccess.open(args[0], FileAccess.WRITE)
 		_verify(fp != null, "Writable results file")

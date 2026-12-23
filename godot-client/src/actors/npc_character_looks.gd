@@ -127,7 +127,10 @@ static func ambient(dto: Dictionary, model: String, person: Dictionary = {}) -> 
 	var travel: Array = TRAVEL.get(parts[0], [])
 	for i in CharacterProportions.FACE_FIELDS.size():
 		var amplitude := float(travel[i]) if not travel.is_empty() else 1.0
-		result[CharacterProportions.FACE_FIELDS[i]] = 50 + roundi((int(offsets[i]) - 50) * amplitude)
+		# The low three bits select a family. Vary each feature within
+		# its fitted range so two relatives need not share a whole head.
+		var strength := 1.0 - .09 * ((seed >> (3 + 2 * i)) & 3)
+		result[CharacterProportions.FACE_FIELDS[i]] = 50 + roundi((int(offsets[i]) - 50) * amplitude * strength)
 	if parts[0] != "luminous":
 		return result
 	var female := parts[1] == "female"
@@ -155,6 +158,29 @@ static func ambient(dto: Dictionary, model: String, person: Dictionary = {}) -> 
 		result.facial_hair = (seed >> 23) % 6
 	return result
 
+## Give a newly encountered townsperson a stable set of cloth dyes. Leave
+## any supplied palette index (including zero) or custom dye in charge.
+static func _ambient_dyes(dto: Dictionary, model: String) -> Dictionary:
+	var seed := _seed(dto, _identity(dto, {}), model)
+	var culture := model.get_slice("_", 0)
+	var supplied: Dictionary = dto.get("appearance", {})
+	var dyes := {}
+	for i in 3:
+		var field: String = ["shirt", "pants", "boots"][i]
+		if supplied.has(field) or supplied.has(field + "_hue"):
+			continue
+		var pick := seed >> (i * 8)
+		var variant := pick % 12
+		if i > 0:
+			var neutrals := [0, 1, 2, 5, 6, 9, 11] if i == 1 else [0, 1, 2, 9, 11]
+			variant = neutrals[pick % neutrals.size()]
+		var part: int = [AppearanceVariants.PART_SHIRT, AppearanceVariants.PART_PANTS,
+			AppearanceVariants.PART_BOOTS][i]
+		var colour := AppearanceVariants.wardrobe_color(culture, part, variant)
+		dyes[field] = colour.darkened(float((pick >> 4) & 7) * .025)
+	return dyes
+
+
 static func present(dto: Dictionary, person: Dictionary, profile: Dictionary = {}, model := "") -> Dictionary:
 	var result := dto.duplicate(false)
 	if int(dto.get("kind", -1)) != 2:
@@ -162,6 +188,10 @@ static func present(dto: Dictionary, person: Dictionary, profile: Dictionary = {
 	if profile.is_empty() and not model.is_empty():
 		var family := ambient(dto, model, person)
 		if not family.is_empty():
+			if person.is_empty():
+				var dyes := _ambient_dyes(dto, model)
+				if not dyes.is_empty():
+					result.npc_dyes = dyes
 			if model.begins_with("luminous_"):
 				result.appearance = family.merged(dto.get("appearance", {}), true)
 			else:

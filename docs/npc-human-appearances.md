@@ -1,80 +1,124 @@
-# Human NPC faces
+# NPC faces and outfits
 
-Named Human NPCs use individual identities from the updated 36-face library.
-The current selection covers 93 names and 95 name/type combinations, including
-the Landfall town cast, regional services, quest workers and the rescue family.
-Other Eloria peoples keep their own heads, hair, equipment and proportions.
-Their ambient variations use controls fitted to each ancestry.
+The [portrait catalogue](../godot-client/data/actors/npc_portraits.json)
+covers 346 people across eight ancestries. The 352 ways they can appear
+include repeat roles, alternate actor types and names used before a reveal.
+The dock worker and consignment carrier share a body and a profession.
+Look for differences in the brow, nose and jaw, the outline of the hair
+and the pack across the carrier's shoulders. For the reverse check, put
+Mara Vell in two different outfits and compare her profile and jade drops.
 
-At High graphics, the head uses the selected identity's complete controls,
-including shapes that the player sliders cannot express exactly. Low and
-Medium keep the existing native heads, with the corresponding supported face
-controls. This selection follows the normal renderer, distance and quality
-policy; it does not force detailed heads onto lower settings.
+## How a person is chosen
 
-Wardrobe dyes, skin and eye colours, equipment, body proportions and gameplay
-state remain the existing character's choices. A few previously unstyled NPCs
-receive a named hairstyle while retaining the incoming hair colour. Cosmetic
-skin-age and greying amounts distinguish seasoned characters. The rescue
-daughter retains her existing child scale, with both aging amounts at zero.
+`Main._presentation_dto` resolves kind 2 actors by case-insensitive name
+**and** actor type. The lookup accepts the first 29 bytes of a Latin-1 name.
+An alias looks up the same face, body and outfit. The name above the
+character stays exactly as it came from the server. An unrevealed character
+can change names without changing their face. A player's matching name
+has no effect.
 
-## Authoring
+| File in `godot-client/data/actors` | What it supplies |
+| --- | --- |
+| `npc_characters.json` | Existing character descriptions, colours, signature equipment and body |
+| `npc_human_faces.json` | The Human face family, age detail, greying, hair and ornaments |
+| `npc_portraits.json` | Each person's facial proportions, fitted details, garment colours, outfit pieces and alternate roles |
+| `equipment.json` | Shipped clothing, armour and attachment definitions |
 
-`godot-client/data/actors/npc_human_faces.json` selects a face for each exact
-NPC name and actor type. Each name holds a list because a recurring character
-can have different wire IDs in older tutorial scenes. `wireNames` records the
-server's shortened 29-byte display spelling for longer names.
+The 118 Humans start from 36 face families. `NpcCharacterLooks` resolves
+the family and its native slider values. Where the detailed head is drawn,
+`RLHeadPortraitMap` starts with the exact library sculpt and adds the
+difference between the edited and original slider mappings. This keeps
+details outside the sliders' range and lets an edit return a control to zero.
+Expression weights stay independent. Native heads use the same edited
+values. At Low a Human NPC keeps the native face, beard fit and earring
+placement on the cheaper, unrefined body. Remote players keep their existing
+Low settings.
 
-For example, Mara Vell keeps her face, fitted hair and jade drops in both a
-traveling outfit and armor. Nella Fenwick has her own profile. A profile can
-specify `hair_module` alongside the compatible `hairStyle`, and override
-`freckles`, `liner`, `liner_wing`, `face_scar`, `face_paint` or `earrings`.
-These are local art direction for NPCs. The corresponding player try-ons
-are temporary. See [Character presets and fitting](character-fidelity.md).
+The other 228 people use their own models. Their ten controls move the
+native face, including the muzzle on a Ssarathi. Hair and skin colours leave
+horns, crests, stone, glass and growths in their original materials.
 
-For an ambient NPC without a face profile the seed includes model, actor type
-and a stable identity. Preference goes to the canonical person name, then
-`npc_id`, then the roster name. Only an unnamed spawn without a stable key
-falls back to its actor handle. Give recurring characters a name or key to
-keep them consistent when spawn order changes. Explicit incoming values
-and authored wardrobe choices take precedence over ambient suggestions.
+The three goblin story roles use separate changes at the cheeks, nose and
+ears, with colours for the skin, belt and cloth. Button has a dark-tipped
+coat and a patch around one eye. [Story costumes](../godot-client/src/actors/npc_story_costumes.gd)
+checks the role, scene and imported surface before applying these changes.
+Ordinary wildlife and enemies keep their original meshes.
 
-The profile's `archetype` refers to
-`godot-client/data/actors/rl_head_archetypes.json` and its matching entry in
-`rl_head_presets.json`. Keep its `model` consistent with that head's sex and the
-character's existing full outfit. `skin_age` and `hair_grey` are cosmetic amounts
-from 0 to 100, not ages in years. Optional `hairStyle` selects an existing native
-style; it does not copy the archetype's colour or garment choices.
+## Add a person
 
-`NpcCharacterLooks.face` requires NPC kind, name and actor type to agree. The
-presentation pass adds head fields to a separate appearance dictionary. It
-never edits replicated actor state or player records. Existing named outfit
-selections continue to take precedence over shared generic model IDs.
+1. Work in a client task worktree. Use the current name in lowercase as
+   the key in `npc_portraits.json`. Set `actorType` and the approved
+   `model`. Match the existing `npc_characters.json` entry if there is
+   one. Otherwise add `homeRegion`. For a recurring role put each extra
+   `actorType` in `aliases` with a lowercase `name` if it also changes.
+   Check that the shortened spellings remain unambiguous.
+2. For a Human, add a matching entry in `npc_human_faces.json`. Its
+   `archetype` must match the body in `rl_head_archetypes.json` and
+   `rl_head_presets.json`. Keep the family's original `wireNames`
+   lookup current for long names. Use `hair_module` with the body's
+   compatible `hairStyle`. Both `skin_age` and `hair_grey` are amounts
+   from 0 to 100. The rescue daughter keeps zero for both and her original
+   scale from the spawn.
+3. Edit `shape` using a portrait on the same body as a starting point.
+   Choose all ten common controls in `CharacterProportions.FACE_FIELDS`.
+   A Human row also includes the finer eyelid, nose, lip, cheek and chin
+   controls. The centre is 50. Check the brow and nose in profile, then
+   the width of the jaw and eye spacing from the front. Examine a neutral
+   face without relying on different hair or skin colours.
+4. Use `defaults` for missing appearance bytes and `style` for deliberate
+   overrides such as eyebrows, facial hair or freckles. Choose a shirt,
+   trim, trousers and boots in `dyes` using six-digit sRGB hex colours.
+   The optional non-Human `skin` tint applies only to the original skin
+   palette entry.
+5. In `equipmentVisuals` select existing compatible visual IDs. Slots
+   2 through 6 are back, head, legs, torso and feet. Keep both hands free
+   for the original tools and weapons. Leave a slot out to retain the
+   existing selection. Check the neckline, shoulder seams, cuffs, waist
+   and boots in motion, then look for a recognizable outline from behind.
+   Review the coverage counts in the tests when expanding the cast.
 
-The presentation-only `npc_face` key preserves the exact High identity while
-the ordinary appearance fields provide the native fallback. It is not a new
-network field, player customization option or laboratory `rl_head` override.
-Head, body, hair and animation files remain the currently shipped assets.
+A registered item on the spawn wins over a costume piece, including a
+quest cap. Old enhanced spawns can copy palette bytes into slots 4 through
+6. The client ignores those small unregistered values when dressing a
+named NPC. Only the selected costume pieces get the person's fabric dyes.
+Changing one actor's outfit cannot recolour a shared material worn by
+another. These choices stay in the presentation copy. They grant no items,
+change no stats and add no fields to PC/1 through PC/4.
 
-Enhanced NPC packets preserve full names containing spaces. Only player names
-use an uncoloured trailing word as a guild-tag fallback; coloured player tags
-continue to use their existing marker. This keeps the family and gathering
-crew identities intact through normal packet decoding.
+An unlisted humanoid starts from a family fitted to that model. The stable
+key uses a canonical character name, then `npc_id`, then the roster name.
+Only a nameless spawn without a key falls back to the actor handle. Give
+recurring figures a stable identifier. The fallback varies individual
+features and supplies missing cloth colours from the ancestry's palette.
+Explicit colours and equipment stay in place.
 
-## Checks
+## Verify a change
 
-`tests/test_npc_human_faces.py` checks profile coverage, head/body compatibility
-and unambiguous wire identities. `tests/test_npc_human_faces.gd` exercises Main's
-production selection, exact face controls, wardrobe/state isolation and the
-enhanced NPC name decoder. Existing NPC, rescue and protocol checks remain
-applicable.
+From the imported client worktree, set `$godot` to the supported Godot
+4.7.2 executable. Keep captures and spawn records in ignored storage.
+The [character review guide](character-fidelity.md#reproduce-the-review)
+includes player comparisons and matching-light captures.
 
-`tests/integration/npc_human_face_review.gd` builds the real actors at High,
-checks their outfits, captures front views and representative side/walking
-views, then checks switching down to both native tiers. Set
-`ELORIA_NPC_FACE_INPUTS` to an ignored JSON file keyed by lowercase name plus
-`:<actor type>`. Each value is a DTO or an actual server spawn's
-`{opcode, payload}` hex record. `ELORIA_NPC_FACE_REVIEW` selects the private
-capture directory, and `ELORIA_NPC_FACE_NAMES` optionally limits the cast.
-Keep screenshots, source audits and native packet inputs in ignored task
-storage.
+```powershell
+python -m pytest -q godot-client/tests/test_npc_portraits.py godot-client/tests/test_npc_human_faces.py
+& $godot --headless --path godot-client --script res://tests/test_npc_portraits.gd
+& $godot --headless --path godot-client --script res://tests/test_npc_human_faces.gd
+& $godot --headless --path godot-client --script res://tests/test_native_face_limits.gd -- --named
+& $godot --headless --path godot-client --script res://tests/test_ancestry_faces.gd -- --named
+& $godot --headless --path godot-client --script res://tests/test_low_remote_finish.gd
+& $godot --headless --path godot-client --script res://tests/test_npc_story_costumes.gd
+```
+
+Use `--mode npc --ids "dock worker,consignment carrier"` in the review
+harness to compare people or `--ids all` for the full humanoid catalogue.
+Use `--role world` to take the remote actor path. That stage supplies a
+basic spawn. To check the original equipment, size and dialogue state, also
+review the actual role in game.
+
+For a scripted Human spawn check, set `ELORIA_NPC_FACE_INPUTS` to an ignored
+JSON file keyed by lowercase name plus `:<actor type>`. Each value is a
+decoded actor dictionary or an `{opcode, payload}` record with hexadecimal
+payload. `ELORIA_NPC_FACE_REVIEW` selects the capture directory and
+`ELORIA_NPC_FACE_NAMES` optionally limits the cast. Run
+`res://tests/integration/npc_human_face_review.gd` with those inputs to
+check the detailed heads and transitions to both native tiers.

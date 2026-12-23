@@ -148,7 +148,8 @@ a look for a less capable viewer. No such extension is enabled here.
   response map at the eyes, mouth and chin. The coefficients control warmth,
   local contrast, gloss and relief and fade toward the perimeter. Native
   heads use their own measured pupil and lip positions. Low and Medium use
-  the lighter geometry. Remote Low actors keep the shared base sculpt.
+  the lighter geometry. At Low remote players keep the shared base sculpt.
+  Human NPCs keep their own native faces for dialogue on the same Low body.
   High uses the RL head on Forward+ and Mobile. Compatibility keeps classic
   High by default. These paths have different polygon and strand budgets.
 * Hair uses the approved fitted modules, their authored movement and a
@@ -204,6 +205,7 @@ $gpu = @('--path','godot-client','--windowed','--rendering-method','forward_plus
 & $godot @gpu --fixed-fps 30 --script $review -- --mode uniform --ids Sorrel,Linn,Taran,Silas --views front,three_quarter,profile,bust --out "$out/matched"
 & $godot @gpu --fixed-fps 30 --script $review -- --mode expressions --ids Sorrel,Taran,Halden --protocol 3 --out "$out/faces"
 & $godot @gpu --fixed-fps 30 --script $review -- --mode npc --out "$out/cast"
+& $godot @gpu --fixed-fps 30 --script $review -- --mode npc --ids "dock worker,consignment carrier" --role world --tiers low,medium,high --views front,three_quarter,profile,bust,rear --out "$out/quay"
 & $godot @gpu --fixed-fps 30 --script $review -- --mode kin --views front,three_quarter --out "$out/ancestries"
 & $godot @gpu --fixed-fps 30 --script res://tests/integration/portrait_motion.gd -- "$out/motion"
 & $godot @gpu --script res://tests/integration/portrait_creator.gd -- --no-map-cache --version=3 --body=0 "--capture-dir=$out/creator"
