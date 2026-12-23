@@ -135,6 +135,8 @@ var _achievements_known := false
 ## states all of it at login, so this is a view of what arrived rather than a
 ## copy the client maintains.
 var buddies: Dictionary = {}
+## Pending names have a direction, never an online status.
+var friend_requests: Dictionary = {}
 ## Objects the server placed into this map after it loaded, by object id, and
 ## the tiles it said are ways off the map.
 var world_objects: Dictionary = {}
@@ -1125,6 +1127,7 @@ func _on_connection_state_changed(value: String) -> void:
 		_quest_detail = {}
 		_journal_left = {}
 		buddies = {}
+		friend_requests = {}
 		world_objects = {}
 		teleporters = []
 		inventory_names.clear()
@@ -1724,18 +1727,19 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 		"buddy":
 			var buddy_name: String = str(event.name)
 			match str(event.event):
+				"incoming", "outgoing":
+					buddies.erase(buddy_name)
+					friend_requests[buddy_name] = str(event.event)
 				"added":
+					friend_requests.erase(buddy_name)
 					if not buddies.has(buddy_name):
 						buddies[buddy_name] = false
 				"removed":
+					friend_requests.erase(buddy_name)
 					buddies.erase(buddy_name)
-				"online":
-					buddies[buddy_name] = true
-				"offline":
-					# Somebody can go offline before this client was told they
-					# were on the list at all, if the list arrived in pieces.
+				"online", "offline":
 					if buddies.has(buddy_name):
-						buddies[buddy_name] = false
+						buddies[buddy_name] = event.event == "online"
 			state_changed.emit(&"buddies")
 		"quest_dialogue_next":
 			quest_dialogue = true

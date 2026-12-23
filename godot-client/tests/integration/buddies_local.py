@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Prove the buddy list against the real server.
-
-A recorded gap, and one recorded as a design question rather than a missing
-packet: this server had no buddy or friend concept at all. Guilds were the only
-social structure, and a guild is not a substitute - a guild is who you belong
-with, and a buddy list is who you want to know is around.
-
-Two clients log in and one leaves, because the point of the list is being told
-when somebody arrives or goes.
+"""Exercise friend requests with two clients and a disposable server.
 
 Credentials are generated per run, held only in memory, and never printed; the
 report records them as REDACTED.
@@ -30,7 +22,7 @@ from local_server import (  # noqa: E402
 RAW_TEXT_C = 0
 RAW_TEXT = 0
 BUDDY_EVENT = 59
-EVENTS = ("offline", "online", "added", "removed")
+EVENTS = ("offline", "online", "added", "removed", "incoming", "outgoing")
 
 results: list[tuple[str, bool, str]] = []
 
@@ -81,44 +73,56 @@ async def probe(port: int) -> None:
     friend_reader, friend_writer, _ = await login(
         port, friend_name, friend_password)
     try:
-        entry = await drain(reader, 2.0)
-        await drain(friend_reader, 2.0)
+        entry = await ask(writer, reader, "#clientcaps friend_requests_v1", 2.0)
+        await ask(friend_writer, friend_reader, "#clientcaps friend_requests_v1", 2.0)
         check("a player with an empty list is sent no buddy events at login",
               not buddy_events(entry), str(buddy_events(entry)))
 
-        frames = await ask(writer, reader, f"#add_buddy {friend_name}", 2.0)
-        seen = buddy_events(frames)
-        check("adding somebody who is here says both that they are listed and"
-              " that they are here",
-              [event for event, _name in seen] == ["added", "online"],
-              str(seen))
+        async def request():
+            sent = buddy_events(await ask(writer, reader, f"#add_buddy {friend_name}", 0.6))
+            received = buddy_events(await drain(friend_reader, 0.5))
+            check("pending on both sides without presence",
+                  sent == [("outgoing", friend_name)] and received == [("incoming", watcher_name)],
+                  str((sent, received)))
 
-        theirs = await drain(friend_reader, 1.0)
-        check("and the person added is not told, because a list is a bookmark"
-              " rather than a friendship",
-              not buddy_events(theirs) and not texts(theirs),
-              str(buddy_events(theirs)) + texts(theirs)[:60])
+        await request()
+        duplicate = await ask(writer, reader, f"#add_buddy {friend_name}", 0.5)
+        check("duplicate request refused", not buddy_events(duplicate) and "already" in texts(duplicate))
+        refused = await ask(writer, reader, f"#accept_buddy {friend_name}", 0.5)
+        check("sender cannot accept", not buddy_events(refused) and "No incoming" in texts(refused))
 
-        frames = await ask(writer, reader, f"#add_buddy {friend_name}", 2.0)
-        check("adding the same name twice is refused rather than listing it"
-              " twice",
-              not buddy_events(frames) and "already" in texts(frames),
-              texts(frames)[:70])
+        declined = await ask(friend_writer, friend_reader, f"#decline_buddy {watcher_name}", 0.5)
+        check("decline clears both sides", buddy_events(declined) == [("removed", watcher_name)]
+              and buddy_events(await drain(reader, 0.5)) == [("removed", friend_name)])
+        await request()
+        cancelled = await ask(writer, reader, f"#cancel_buddy {friend_name}", 0.5)
+        check("cancel clears both sides", buddy_events(cancelled) == [("removed", friend_name)]
+              and buddy_events(await drain(friend_reader, 0.5)) == [("removed", watcher_name)])
 
-        frames = await ask(writer, reader, "#buddies", 2.0)
-        check("the list can be read back, with who is here",
-              friend_name in texts(frames) and "here now" in texts(frames),
-              texts(frames)[:90])
+        await request()
+        await close_client(friend_writer)
+        check("pending requests reveal no logout", not buddy_events(await drain(reader, 1.0)))
+        friend_reader, friend_writer, _ = await login(port, friend_name, friend_password)
+        replay = await ask(friend_writer, friend_reader, "#clientcaps friend_requests_v1", 1.0)
+        check("pending requests are restored after reconnect",
+              buddy_events(replay) == [("incoming", watcher_name)], str(buddy_events(replay)))
+        check("pending requests reveal no login", not buddy_events(await drain(reader, 0.5)))
+        accepted = await ask(friend_writer, friend_reader, f"#accept_buddy {watcher_name}", 0.5)
+        check("acceptance lists both friends with presence",
+              buddy_events(accepted) == [("added", watcher_name), ("online", watcher_name)]
+              and buddy_events(await drain(reader, 0.5)) == [("added", friend_name), ("online", friend_name)])
+        frames = await ask(writer, reader, "#buddies", 0.5)
+        check("the list shows who is here", friend_name in texts(frames) and "here now" in texts(frames))
 
-        # The whole point: being told when somebody goes.
+        # Accepted friends can now see the same player disconnect.
         await close_client(friend_writer)
         left = await drain(reader, 3.0)
-        check("somebody leaving reaches the person watching for them",
+        check("accepted friends see logout",
               ("offline", friend_name) in buddy_events(left),
               str(buddy_events(left)))
 
         frames = await ask(writer, reader, f"#remove_buddy {friend_name}", 2.0)
-        check("and a name can be taken off again",
+        check("a friendship can end while the other player is offline",
               [event for event, _name in buddy_events(frames)] == ["removed"],
               str(buddy_events(frames)))
 
@@ -126,6 +130,7 @@ async def probe(port: int) -> None:
         check("leaving the list empty", "empty" in texts(frames),
               texts(frames)[:60])
     finally:
+        await close_client(friend_writer)
         await close_client(writer)
 
 

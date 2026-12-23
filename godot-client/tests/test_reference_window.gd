@@ -20,7 +20,7 @@ func _run() -> void:
 	(main.get_node("LoginPanel") as Control).hide()
 	var app_state: Node = root.get_node("/root/AppState")
 	var window: Control = main.get("reference_window") as Control
-	var panel: PanelContainer = window.get_node("ReferenceWindow") as PanelContainer
+	var panel: PanelContainer = window.get("panel") as PanelContainer
 	var resource_rail: Control = main.get_node("GameView/ResourceHud") as Control
 	await process_frame
 
@@ -29,7 +29,7 @@ func _run() -> void:
 	await process_frame
 	_expect(panel.visible, "the button opens it")
 	_expect((window.call("tab_titles") as Array)
-			== ["Help", "Notes", "URLs", "Encyclopedia", "Almanac", "Buddies"],
+			== ["Help", "Notes", "URLs", "Encyclopedia", "Almanac", "Friends"],
 		"it carries the six pages: %s" % str(window.call("tab_titles")))
 	var rect: Rect2 = panel.get_global_rect()
 	_expect(rect.position.x >= 0.0 and rect.position.y >= 0.0
@@ -38,8 +38,8 @@ func _run() -> void:
 		"it fits 1280x720 clear of the resource rail: %s" % rect)
 
 	# Help is generated, so it says what the keys and commands really are.
-	var help: RichTextLabel = window.get_node(
-		"ReferenceWindow/ReferenceBody/ReferenceTabs/Help/HelpScroll/HelpText"
+	var help: RichTextLabel = panel.get_node(
+		"ReferenceBody/ReferenceTabs/Help/HelpScroll/HelpText"
 		) as RichTextLabel
 	_expect(help != null and help.text.contains("toggle inventory")
 		and help.text.contains("#calc"),
@@ -77,8 +77,8 @@ func _run() -> void:
 		"and a line with none finds none")
 
 	# Notes belong to the player and are kept.
-	var notes: TextEdit = window.get_node(
-		"ReferenceWindow/ReferenceBody/ReferenceTabs/Notes/NotesEdit") as TextEdit
+	var notes: TextEdit = panel.get_node(
+		"ReferenceBody/ReferenceTabs/Notes/NotesEdit") as TextEdit
 	notes.text = "Reed bank is north of the falls."
 	window.call("_on_notes_changed")
 	await process_frame
@@ -90,20 +90,19 @@ func _run() -> void:
 	# The encyclopedia is real content, not an empty shell.
 	_expect(int(window.call("entry_count")) >= 5,
 		"the encyclopedia has entries: %d" % int(window.call("entry_count")))
-	# The document renderer sits inside the encyclopedia's middle pane now, so
-	# it is reached through the view rather than by a path off the window.
-	var body: RichTextLabel = (window.get("encyclopedia") as EncyclopediaView).get(
-		"entry_body") as RichTextLabel
-	_expect(not body.text.strip_edges().is_empty(),
-		"and shows one when the window opens")
+	# The current encyclopedia renders articles into a page of controls.
+	var view := window.get("encyclopedia") as EncyclopediaView
+	_expect(view.entry_page.get_child_count() > 0 and not view.preview_title.text.is_empty(),
+		"and shows a preview when the window opens")
 	window.call("_show_entry", 1)
-	_expect(body.text != "" and body.text.length() > 80,
-		"selecting another entry shows its text")
+	var title := view.entry_page.get_node_or_null("Title") as Label
+	_expect(title != null and not title.text.is_empty() and view.entry_page.get_child_count() > 3,
+		"selecting another entry shows its title and sections")
 
 	# The almanac. Everything on the page is what command 238 said; before it
 	# arrives the page says so rather than guessing at today's date.
-	var almanac_text: RichTextLabel = window.get_node(
-		"ReferenceWindow/ReferenceBody/ReferenceTabs/Almanac/AlmanacScroll/AlmanacText"
+	var almanac_text: RichTextLabel = panel.get_node(
+		"ReferenceBody/ReferenceTabs/Almanac/AlmanacScroll/AlmanacText"
 		) as RichTextLabel
 	_expect(int(window.call("almanac_day_count")) == 0
 		and almanac_text.text.contains("not sent the almanac"),
@@ -125,33 +124,37 @@ func _run() -> void:
 	_expect(not almanac_text.text.contains("x1.00"),
 		"a bonus of exactly one is not printed as a multiplier")
 
+	main.call("_on_buddy_button_pressed")
+	await process_frame
+	_expect(panel.visible and (window.get("tabs") as TabContainer).current_tab == 5,
+		"the Friends button opens the friends tab")
 	# The buddy list. It belongs to the server, which states all of it, so this
 	# page shows what arrived rather than a list the client keeps.
-	var buddy_list: ItemList = window.get_node(
-		"ReferenceWindow/ReferenceBody/ReferenceTabs/Buddies/BuddyList") as ItemList
+	var buddy_list: ItemList = panel.get_node(
+		"ReferenceBody/ReferenceTabs/Friends/BuddyList") as ItemList
 	_expect((window.call("buddy_names") as Array).is_empty()
 		and buddy_list.item_count == 1
-		and buddy_list.get_item_text(0).contains("Add one below"),
+		and buddy_list.get_item_text(0).contains("send a friend request"),
 		"an empty list says how to start one rather than showing nothing")
 
 	# The add row. The window sends nothing itself: it emits the asked-for name
 	# and whoever listens sends #add_buddy; the list changes only when the
 	# server answers.
-	var buddy_name_edit: LineEdit = window.get_node(
-		"ReferenceWindow/ReferenceBody/ReferenceTabs/Buddies/BuddyAddRow/BuddyNameEdit"
+	var buddy_name_edit: LineEdit = panel.get_node(
+		"ReferenceBody/ReferenceTabs/Friends/BuddyAddRow/BuddyNameEdit"
 		) as LineEdit
-	var add_buddy_button: Button = window.get_node(
-		"ReferenceWindow/ReferenceBody/ReferenceTabs/Buddies/BuddyAddRow/AddBuddyButton"
+	var add_buddy_button: Button = panel.get_node(
+		"ReferenceBody/ReferenceTabs/Friends/BuddyAddRow/AddBuddyButton"
 		) as Button
 	_expect(buddy_name_edit != null and add_buddy_button != null
-		and add_buddy_button.text == "Add buddy",
-		"the add row carries a name field and an Add buddy button")
+		and add_buddy_button.text == "Send request",
+		"the add row carries a name field and a Send request button")
 	var asked: Array = []
-	window.connect("buddy_add_requested",
-		func(buddy_name: String) -> void: asked.append(buddy_name))
+	window.connect("friend_action_requested",
+		func(action: String, player: String) -> void: asked.append(action + " " + player))
 	buddy_name_edit.text = "  Toran  "
 	add_buddy_button.pressed.emit()
-	_expect(asked == ["Toran"] and buddy_name_edit.text.is_empty(),
+	_expect(asked == ["add Toran"] and buddy_name_edit.text.is_empty(),
 		"the button asks for the stripped name and clears the field: %s"
 			% str(asked))
 	add_buddy_button.pressed.emit()
@@ -160,12 +163,38 @@ func _run() -> void:
 	_expect(asked.size() == 1, "an empty or blank name asks for nothing")
 	buddy_name_edit.text = "Vesna"
 	buddy_name_edit.text_submitted.emit("Vesna")
-	_expect(asked == ["Toran", "Vesna"] and buddy_name_edit.text.is_empty(),
+	_expect(asked == ["add Toran", "add Vesna"] and buddy_name_edit.text.is_empty(),
 		"submitting the field works like the button: %s" % str(asked))
 	_expect((window.call("buddy_names") as Array).is_empty(),
 		"and asking alone changes nothing until the server answers")
 
+	app_state.call("_on_packet", 59, _buddy_bytes(4, "Bo"))
+	app_state.call("_on_packet", 59, _buddy_bytes(5, "Vesna"))
+	app_state.call("_on_packet", 59, _buddy_bytes(1, "Bo"))
+	var actions: Dictionary = window.get("friend_actions")
+	_expect(window.call("buddy_names").is_empty() and buddy_list.item_count == 2,
+		"requests do not grant presence")
+	buddy_list.select(0)
+	buddy_list.item_selected.emit(0)
+	_expect(actions.accept.visible and actions.decline.visible and not actions.cancel.visible,
+		"incoming requests have Accept and Decline controls")
+	actions.decline.pressed.emit()
+	_expect(asked.back() == "decline Bo", "decline targets the sender")
+	buddy_list.select(1)
+	buddy_list.item_selected.emit(1)
+	_expect(actions.cancel.visible and not actions.accept.visible, "sent requests can only be cancelled")
+	actions.cancel.pressed.emit()
+	_expect(asked.back() == "cancel Vesna", "cancel targets the recipient")
+	app_state.call("_on_packet", 59, _buddy_bytes(3, "Vesna"))
+	buddy_list.select(0)
+	buddy_list.item_selected.emit(0)
+	actions.accept.pressed.emit()
+	_expect(asked.back() == "accept Bo", "accept targets the sender")
 	app_state.call("_on_packet", 59, _buddy_bytes(2, "Bo"))
+	_expect(actions.remove.visible and not actions.accept.visible and buddy_list.item_count == 1,
+		"server approval replaces the request with one friend")
+	actions.remove.pressed.emit()
+	_expect(asked.back() == "remove Bo", "remove targets the accepted friend")
 	app_state.call("_on_packet", 59, _buddy_bytes(2, "Cass"))
 	app_state.call("_on_packet", 59, _buddy_bytes(1, "Cass"))
 	await process_frame
