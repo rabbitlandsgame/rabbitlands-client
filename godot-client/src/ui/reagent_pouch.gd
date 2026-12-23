@@ -251,7 +251,7 @@ func _sync_actions() -> void:
 	grab_button.disabled = main == null or editing
 	grab_button.set_pressed_no_signal(main != null and main._inventory_tool == "grab" and main._carry_enabled())
 	store_button.disabled = held <= 0 or editing or not AppState.storage.get("open", false) or AppState.storage.get("read_only", false)
-	mix_button.disabled = main == null or editing or AppState.trade.get("open", false) or AppState.storage.get("open", false)
+	mix_button.disabled = main == null or editing or AppState.trade.get("open", false)
 
 func _action_shortcut_input(event: InputEvent, action: String, button: Button) -> void:
 	if main == null or main.inventory_workspace == null: return

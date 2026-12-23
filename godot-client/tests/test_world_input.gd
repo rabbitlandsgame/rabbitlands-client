@@ -1261,8 +1261,7 @@ func _run() -> void:
 	app_state_inventory.set("selected_actor_id", -1)
 	inventory_panel.hide()
 	main.call("_on_inventory_button_pressed")
-	_expect(inventory_panel.visible and not stats_panel.visible,
-		"inventory action opens the window and centrally closes statistics")
+	_expect(inventory_panel.visible, "inventory action opens the window")
 	app_state_inventory.set("inventory", {0: {
 		"image_id": 3, "quantity": 9, "slot": 0, "flags": 12,
 		"inventory_usable": true, "stackable": true}, 36: {

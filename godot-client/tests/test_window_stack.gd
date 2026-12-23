@@ -18,6 +18,7 @@ func _run() -> void:
 	root.get_node("AppState").authenticated = true
 	for window: Control in main.window_stack._windows:
 		window.hide()
+	_check_stats_and_inventory(main)
 	await _check_quest_and_shop(main)
 	await _check_docked_windows(main)
 	await _check_overlap(main)
@@ -26,6 +27,25 @@ func _run() -> void:
 	await process_frame
 	print("window stack tests: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)
+
+func _check_stats_and_inventory(main: Control) -> void:
+	var stats: Control = main.stats_panel
+	var inventory: Control = main.inventory_panel
+	main._on_stats_button_pressed()
+	main._on_inventory_button_pressed()
+	_expect(stats.visible and inventory.visible and inventory.z_index > stats.z_index,
+		"inventory opens above statistics without closing it")
+	main._on_stats_button_pressed()
+	_expect(inventory.visible and not stats.visible, "statistics toggles off independently")
+	main._on_stats_button_pressed()
+	_expect(inventory.visible and stats.visible and stats.z_index > inventory.z_index,
+		"statistics opens above inventory without closing it")
+	main._on_knowledge_button_pressed()
+	_expect(inventory.visible and stats.visible and main.stats_tabs.current_tab == 1,
+		"the Knowledge shortcut keeps inventory open")
+	main._on_inventory_button_pressed()
+	_expect(stats.visible and not inventory.visible, "inventory toggles off independently")
+	main._on_knowledge_button_pressed()
 
 func _check_quest_and_shop(main: Control) -> void:
 	var guide: Control = main.lantern_guide

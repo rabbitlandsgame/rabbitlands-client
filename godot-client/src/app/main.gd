@@ -2233,8 +2233,7 @@ func _ready() -> void:
 	_build_hud_indicators()
 	hud_timer_label.gui_input.connect(_on_hud_timer_gui_input)
 	knowledge_bar.gui_input.connect(_on_knowledge_bar_gui_input)
-	if reference_window.has_signal("buddy_add_requested"):
-		reference_window.connect("buddy_add_requested", _on_buddy_add_requested)
+	reference_window.connect("friend_action_requested", _on_friend_action_requested)
 	_apply_hud_element_options()
 	get_viewport().size_changed.connect(_on_window_size_changed)
 	call_deferred("_on_window_size_changed")
@@ -4302,7 +4301,6 @@ func _on_stats_button_pressed() -> void:
 	stats_panel.visible = not stats_panel.visible
 	if stats_panel.visible:
 		_road_ui(12)
-		inventory_panel.hide()
 		stats_tabs.current_tab = 0
 		_sync_stats()
 	_sync_hud_button_states(true)
@@ -4354,7 +4352,6 @@ func _on_inventory_button_pressed() -> void:
 	if inventory_panel.visible:
 		_on_storage_close_pressed()
 		_road_ui(16)
-		stats_panel.hide()
 		# Ask for the enriched view of what the ordinary inventory packet
 		# already told us. Command 226 never replaces that inventory: it only
 		# names the items the icon ids stand for.
@@ -4370,7 +4367,6 @@ func _on_knowledge_button_pressed() -> void:
 	stats_panel.visible = not was_knowledge_open
 	if stats_panel.visible:
 		stats_tabs.current_tab = 1
-		inventory_panel.hide()
 		full_map.hide()
 		_sync_knowledge()
 	_sync_hud_button_states(true)
@@ -18507,12 +18503,11 @@ func _perform_emote(emote_name: String) -> void:
 	if error != OK:
 		push_warning("DO_EMOTE failed: " + error_string(error))
 
-## The reference window's Add buddy button. Asking is a chat command the
-## server answers; the list itself only ever changes when the server restates it.
-func _on_buddy_add_requested(buddy_name: String) -> void:
-	var error: Error = Network.send_chat("#add_buddy " + buddy_name)
+## Only server events update the friends list and pending requests.
+func _on_friend_action_requested(action: String, player: String) -> void:
+	var error: Error = Network.send_chat("#%s_buddy %s" % [action, player])
 	if error != OK:
-		push_warning("add_buddy failed: " + error_string(error))
+		push_warning("Friend request failed: " + error_string(error))
 
 func _on_spell_power_down_pressed() -> void:
 	requested_spell_power = maxi(1, requested_spell_power - 1)

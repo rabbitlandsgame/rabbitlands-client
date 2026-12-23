@@ -314,8 +314,7 @@ different tag colours for different clients. `decode_actor_name` splits all
 four parts; a client that does not is showing the colour byte as mojibake and
 the tag as part of the player's name.
 
-There is **no buddy list** on this server: no table, no command, no
-notification and nothing on the wire. Guilds are the social structure it has.
+Friend requests and presence use command 59 below.
 
 ## Looking at things
 
@@ -547,7 +546,7 @@ UTF-8.
 | 10 | Teleporters | `count:u16`, then `x:u16 \| y:u16` per portal |
 | 12 | Teleport in | `x:u16 \| y:u16` |
 | 13 | Teleport out | `x:u16 \| y:u16` |
-| 59 | Buddy event | `event:u8 \| name` - event indexes `offline, online, added, removed` |
+| 59 | Buddy event | `event:u8 \| name` - event indexes `offline, online, added, removed, incoming, outgoing` |
 | 92 | Next NPC message is a quest | empty; describes the frame after it |
 | 93 | Here is the quest id | `quest_id:u16` |
 | 94 | Quest finished | `quest_id:u16` |
@@ -589,14 +588,18 @@ than the legacy pair carried. Mines - `REMOVE_MINE(80)`, `GET_NEW_MINE(81)`,
 `GET_MINES_LIST(82)` - stay unallocated because nothing on this server places a
 trap, triggers one, or makes one.
 
-Command 59 carries the buddy list. The server owns the list and states all of
-it at login, so no client keeps a copy, and the name travels with every event
-because a client that had to consult its own list to read one would be keeping
-a second copy of a list it does not own.
+Command 59 reports mutual friends and pending requests. Login sends each
+friend as `added` followed by `online` when present. Clients declaring
+`friend_requests_v1` also receive pending `incoming` and `outgoing` events
+after capability negotiation. Older clients can respond through chat.
 
-Adding somebody is a bookmark, not a friendship: it does not tell them, does
-not need their agreement, and gives no way to reach a person who has not asked
-to hear from you. `#add_buddy`, `#remove_buddy` and `#buddies` drive it.
+`#add_buddy Name` sends a request. Only its recipient can use
+`#accept_buddy Name` or `#decline_buddy Name`. Acceptance replaces each
+request with `added` and enables presence. Declining, withdrawing with
+`#cancel_buddy Name`, or ending a friendship with `#remove_buddy Name`
+clears the entry with `removed`. The server keeps both sides in sync.
+`#buddies` lists friends and requests. `#old_buddies` shows private legacy
+bookmarks without sharing presence or sending requests.
 
 Commands 92, 93 and 94 say which quest a piece of NPC dialogue belongs to. The
 fork's own journal already carried what a player was doing, but nothing marked

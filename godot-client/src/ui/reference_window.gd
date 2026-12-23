@@ -23,12 +23,7 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 ##   Nothing on it is shipped in the client, because which days exist and what
 ##   each does is the server's to decide.
 ##
-## * **Buddies** is who the player has asked to be told about, and who of them
-##   is here now. The list belongs to the server - it states all of it at
-##   login - so this page is a view of what arrived rather than a copy the
-##   client keeps. Adding somebody does not tell them and does not need their
-##   agreement: it is a bookmark, not a friendship. The add button asks the
-##   server via whoever listens; the window itself sends nothing.
+## * **Friends** shows accepted friends and pending requests from the server.
 ##
 ## Skills are still not a page here: the statistics panel already shows every
 ## skill and its experience, so a second one would be a duplicate.
@@ -47,7 +42,7 @@ const RESERVED_RIGHT_RAIL := 96.0
 
 signal notes_changed(text: String)
 signal bookmarks_changed(bookmarks: Array)
-signal buddy_add_requested(name: String)
+signal friend_action_requested(action: String, player: String)
 
 var panel: PanelContainer
 var tabs: TabContainer
@@ -65,6 +60,8 @@ var encyclopedia: EncyclopediaView
 var almanac_text: RichTextLabel
 var buddy_list: ItemList
 var buddy_name_edit: LineEdit
+var friend_actions: Dictionary = {}
+var friend_hint: Label
 
 var console_commands: ConsoleCommands
 var bindable: Dictionary = {}
@@ -183,6 +180,7 @@ func _on_state_changed(path: StringName) -> void:
 				_refresh_links()
 	elif path == &"connection" and AppState.connection_state == "disconnected":
 		session_urls.clear()
+		_refresh_buddies()
 		_refresh_links()
 	elif path == &"almanac":
 		_refresh_almanac()
@@ -229,33 +227,62 @@ func _refresh_help() -> void:
 func _refresh_buddies() -> void:
 	if buddy_list == null:
 		return
+	var selected := _selected_friend()
 	buddy_list.clear()
-	var names: Array = AppState.buddies.keys()
-	names.sort()
-	for name: Variant in names:
-		var here: bool = bool(AppState.buddies[name])
-		buddy_list.add_item("%s  -  %s" % [str(name),
-			"here now" if here else "away"])
-		buddy_list.set_item_custom_fg_color(buddy_list.item_count - 1,
+	var pending: Array = AppState.friend_requests.keys()
+	pending.sort()
+	for direction: String in ["incoming", "outgoing"]:
+		for player: String in pending:
+			if AppState.friend_requests[player] == direction:
+				var status := "Wants to be friends" if direction == "incoming" else "Request sent"
+				var index := buddy_list.add_item("%s  -  %s" % [player, status])
+				buddy_list.set_item_metadata(index, player)
+	for player: String in buddy_names():
+		var here: bool = bool(AppState.buddies[player])
+		var index := buddy_list.add_item("%s  -  %s" % [player, "here now" if here else "away"])
+		buddy_list.set_item_metadata(index, player)
+		buddy_list.set_item_custom_fg_color(index,
 			TextColors.color("reference_online" if here else "reference_offline"))
-	if names.is_empty():
-		buddy_list.add_item("Nobody is on your list. Add one below.")
+	if buddy_list.item_count == 0:
+		buddy_list.add_item("Enter a character name below to send a friend request.")
 		buddy_list.set_item_disabled(0, true)
+	elif not selected.is_empty():
+		for index in buddy_list.item_count:
+			if buddy_list.get_item_metadata(index) == selected:
+				buddy_list.select(index)
+				break
+	_sync_friend_actions()
 
-## Asks for a name to be put on the list. The window sends nothing itself: it
-## emits, and whoever listens asks the server with #add_buddy. The list only
-## changes when the server answers.
+func _selected_friend() -> String:
+	var selected := buddy_list.get_selected_items()
+	return "" if selected.is_empty() else str(buddy_list.get_item_metadata(selected[0]))
+
+func _sync_friend_actions() -> void:
+	var player := _selected_friend()
+	var direction: String = AppState.friend_requests.get(player, "")
+	friend_actions.accept.visible = direction == "incoming"
+	friend_actions.decline.visible = direction == "incoming"
+	friend_actions.cancel.visible = direction == "outgoing"
+	friend_actions.remove.visible = AppState.buddies.has(player)
+	friend_hint.text = player if not player.is_empty() else "Select a friend or request."
+	friend_hint.visible = not AppState.buddies.is_empty() or not AppState.friend_requests.is_empty()
+
+func _on_friend_action(action: String) -> void:
+	var player := _selected_friend()
+	if not player.is_empty() and friend_actions[action].visible:
+		friend_action_requested.emit(action, player)
+
 func _on_add_buddy_pressed() -> void:
 	var buddy_name: String = buddy_name_edit.text.strip_edges()
 	if buddy_name.is_empty():
 		return
 	buddy_name_edit.clear()
-	buddy_add_requested.emit(buddy_name)
+	friend_action_requested.emit("add", buddy_name)
 
 func _on_buddy_name_submitted(_text: String) -> void:
 	_on_add_buddy_pressed()
 
-## The names the player is watching, in the order shown.
+## Accepted friends in display order.
 func buddy_names() -> Array[String]:
 	var found: Array[String] = []
 	for name: Variant in AppState.buddies:
@@ -486,24 +513,41 @@ func _build() -> void:
 	_refresh_almanac()
 
 	var buddy_page := VBoxContainer.new()
-	buddy_page.name = "Buddies"
+	buddy_page.name = "Friends"
 	tabs.add_child(buddy_page)
 	buddy_list = ItemList.new()
 	buddy_list.name = "BuddyList"
 	buddy_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	buddy_page.add_child(buddy_list)
+	buddy_list.item_selected.connect(func(_index: int) -> void: _sync_friend_actions())
+	var actions := HBoxContainer.new()
+	actions.name = "FriendActions"
+	buddy_page.add_child(actions)
+	friend_hint = Label.new()
+	friend_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	friend_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	actions.add_child(friend_hint)
+	var labels := {"accept": "Accept", "decline": "Decline",
+		"cancel": "Cancel request", "remove": "Remove friend"}
+	for action: String in labels:
+		var button := Button.new()
+		button.name = action.capitalize()
+		button.text = labels[action]
+		button.pressed.connect(_on_friend_action.bind(action))
+		actions.add_child(button)
+		friend_actions[action] = button
 	var buddy_add_row := HBoxContainer.new()
 	buddy_add_row.name = "BuddyAddRow"
 	buddy_page.add_child(buddy_add_row)
 	buddy_name_edit = LineEdit.new()
 	buddy_name_edit.name = "BuddyNameEdit"
-	buddy_name_edit.placeholder_text = "Name"
+	buddy_name_edit.placeholder_text = "Character name"
 	buddy_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buddy_name_edit.text_submitted.connect(_on_buddy_name_submitted)
 	buddy_add_row.add_child(buddy_name_edit)
 	var add_buddy_button := Button.new()
 	add_buddy_button.name = "AddBuddyButton"
-	add_buddy_button.text = "Add buddy"
+	add_buddy_button.text = "Send request"
 	add_buddy_button.pressed.connect(_on_add_buddy_pressed)
 	buddy_add_row.add_child(add_buddy_button)
 	_refresh_buddies()

@@ -28,6 +28,7 @@ func _init() -> void:
 			"capability %s survives the server's comma split" % capability)
 	# Nothing may be advertised whose packet this client does not decode.
 	var decoded_extensions: Dictionary = {
+		"friend_requests_v1": EloriaProtocol.ServerMessage.BUDDY_EVENT,
 		"actor_customization_v1": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
 		"actor_customization_v2": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
 		"actor_customization_v3": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
@@ -131,6 +132,7 @@ func _init() -> void:
 		"arrival_ready_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
 		"keyboard_intent_v1": EloriaProtocol.ServerMessage.ELORIA_MOVE_INTENT}
 	var capability_probes: Dictionary = {
+		EloriaProtocol.ServerMessage.BUDDY_EVENT: "04426f00", # Incoming from Bo
 		EloriaProtocol.ServerMessage.ELORIA_GAUNTLET_READY_STATE:
 			'{"version":1,"open":false,"reason":"Cancelled"}'.to_utf8_buffer().hex_encode(),
 		# A descent floor of 4 x 2 cells with cells (0, 0) and (3, 1) revealed:

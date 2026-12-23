@@ -309,6 +309,7 @@ static func turn(left: bool) -> PackedByteArray:
 ## Grow this list in the same commit that lands the window which decodes the
 ## packet, never before.
 const CLIENT_CAPABILITIES: Array[String] = [
+	"friend_requests_v1",
 	"combat_tactics_v1",
 	"death_state_v1",
 	"music_program_v1",
@@ -3032,7 +3033,7 @@ static func _world_object_at(payload: PackedByteArray, offset: int) -> Dictionar
 		"offset": int(field.offset)}
 
 ## What a buddy event says happened, in the order the server numbers them.
-const BUDDY_EVENTS: Array[String] = ["offline", "online", "added", "removed"]
+const BUDDY_EVENTS: Array[String] = ["offline", "online", "added", "removed", "incoming", "outgoing"]
 
 ## The four kinds a day can be, in the order the server numbers them.
 const ALMANAC_KINDS: Array[String] = ["ordinary", "good", "neutral", "bad"]
