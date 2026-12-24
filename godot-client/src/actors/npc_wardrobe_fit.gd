@@ -6,10 +6,11 @@ const FORMAT := preload("res://src/actors/mesh_rest_coordinates.gd")
 const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const SOURCE := &"npc_waist_source"
 const LIMIT := 128
+const BELT_EDGE := Vector3(1.08, 1.13, .16)
+const TRIMMED := &"npc_belt_edge"
 enum Cut { BELT, SHORT, REGULAR, LONG, BARK, PLATE, LION, RIDER, COAT, CUFF, HIGH_LINING, MYCELARI_BELT }
 ## Start and end height in metres, then width and depth taken in under the top.
 const CUTS := {
-	Cut.MYCELARI_BELT: Vector4(1.080, 1.105, 0., 0.),
 	Cut.SHORT: Vector4(.735, .941, .078, .24),
 	Cut.REGULAR: Vector4(.635, .890, .195, .38),
 	Cut.LONG: Vector4(.465, .778, .335, .48),
@@ -301,9 +302,16 @@ static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> vo
 				node.material_override = cloth
 
 
-static func line_belt(node: MeshInstance3D) -> void:
+static func line_belt(node: MeshInstance3D, body: MeshInstance3D = null) -> void:
 	var cut := Cut.MYCELARI_BELT if node.name == &"wardrobe_boots" else Cut.BELT
-	_fit(node, cut, false, 0)
+	var trim: ArrayMesh
+	if cut == Cut.MYCELARI_BELT and body != null and node.skin != null and body.skin == node.skin \
+			and body.transform.is_equal_approx(node.transform):
+		trim = body.mesh as ArrayMesh
+	_fit(node, cut, false, 0, Vector2.ZERO, trim)
+	if trim != null and node.mesh != null and node.mesh.has_meta(TRIMMED):
+		body.set_meta(SOURCE, [trim, body.material_override])
+		body.mesh = node.mesh.get_meta(TRIMMED) as ArrayMesh
 
 
 ## The native trousers stop around 38 cm above the ground. Their own tall
@@ -332,27 +340,31 @@ static func inset_sole(lining: Skin, boot: int) -> void:
 
 
 static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int,
-		cuff := Vector2.ZERO) -> void:
+		cuff := Vector2.ZERO, trim: ArrayMesh = null) -> void:
 	var source := node.mesh as ArrayMesh
 	if source == null or source.get_surface_count() != 1 or source.get_blend_shape_count() \
 			or source.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
 		return
 	var key := [source.get_instance_id(), cut, lining, legs, cuff]
+	if trim != null:
+		key.append(trim.get_instance_id())
 	if not _meshes.has(key):
 		var arrays := source.surface_get_arrays(0)
 		if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_NORMAL] == null \
 				or arrays[Mesh.ARRAY_TEX_UV] == null or arrays[Mesh.ARRAY_INDEX] == null:
 			return
 		var lods := LODS.read(source, 0)
+		var result := ArrayMesh.new()
 		if cut in [Cut.BELT, Cut.MYCELARI_BELT]:
-			if cut == Cut.MYCELARI_BELT:
-				_taper(arrays, cut, false, cuff)
 			_inner_hem(arrays, lods, cut == Cut.MYCELARI_BELT)
+			if trim != null:
+				var skin := _belt_edge(arrays, lods, trim)
+				if skin != null:
+					result.set_meta(TRIMMED, skin)
 		else:
 			if PLACKETS.has(legs):
 				_join(arrays, lods, PLACKETS[legs])
 			_taper(arrays, cut, lining, cuff)
-		var result := ArrayMesh.new()
 		result.resource_name = source.resource_name
 		LODS.add_surface(result, Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods,
 			FORMAT.surface_flags(source.surface_get_format(0)))
@@ -371,8 +383,6 @@ static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int,
 ## of the waistband than the long coats. The lining sits inside both.
 static func _section(y: float, cut: Vector4, lining: bool, profile: Cut) -> Vector3:
 	var fade := smoothstep(cut.x, cut.y, y)
-	if profile == Cut.MYCELARI_BELT:
-		return Vector3(1., y + .003 * fade, 1.)
 	if profile == Cut.PLATE:
 		return Vector3(1. - cut.z * fade, y + .036 * smoothstep(.78, .98, y), 1. - cut.w * fade)
 	if profile == Cut.RIDER or profile == Cut.COAT:
@@ -510,10 +520,75 @@ static func _join(arrays: Array, lods: Dictionary, spec: Array) -> void:
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 
 
-## The fitted shirt, belt and trousers end on separate animated edges.
+## The native female Mycelari outfit has 22 triangles of the belt edge on
+## the skin surface. Give them the leather swatch without moving either
+## seam. Only mask the originals when the entire edge has been copied.
+static func _belt_edge(arrays: Array, lods: Dictionary, body: ArrayMesh) -> ArrayMesh:
+	if body.get_surface_count() == 0 or body.get_blend_shape_count() > 0 \
+			or body.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES \
+			or not LODS.read(body, 0).is_empty():
+		return null
+	var skin := body.surface_get_arrays(0)
+	if skin[Mesh.ARRAY_INDEX] == null:
+		return null
+	var points: PackedVector3Array = skin[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = skin[Mesh.ARRAY_INDEX]
+	# Keep all packed vertex data, including the head and neck, byte for
+	# byte. Re-encoding those surfaces quantizes their normals a second time.
+	var surfaces: Array = body.get("_surfaces")
+	var first: Dictionary = surfaces[0].duplicate()
+	var data: PackedByteArray = first.index_data
+	var width := 2 if points.size() <= LODS.SHORT_INDEX_VERTICES else 4
+	if data.size() != indices.size() * width:
+		return null
+	var kept := PackedByteArray()
+	var start := 0
+	var begin: int = arrays[Mesh.ARRAY_VERTEX].size()
+	var band := [BELT_EDGE]
+	var edge := PackedInt32Array()
+	var faces := PackedInt32Array()
+	for i in range(0, indices.size(), 3):
+		var center := (points[indices[i]] + points[indices[i+1]] + points[indices[i+2]]) / 3.
+		if not TorsoBodyCover.covers(center, band):
+			continue
+		kept.append_array(data.slice(start, i * width))
+		start = (i + 3) * width
+		for j in 3:
+			var vertex := indices[i+j]
+			if not edge.has(vertex):
+				edge.append(vertex)
+			faces.append(begin + edge.find(vertex))
+	if edge.size() != 37 or faces.size() != 22 * 3:
+		return null
+	const CHANNELS := [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]
+	for slot: int in CHANNELS:
+		if skin[slot] == null or arrays[slot] == null \
+				or skin[slot].size() * begin != arrays[slot].size() * points.size():
+			return null
+	var copies := PackedInt32Array()
+	copies.resize(edge.size())
+	copies.fill(begin - 1) # The lining already uses the belt swatch.
+	_append(arrays, lods, copies, faces)
+	for slot: int in CHANNELS:
+		var source: Variant = skin[slot]
+		var values: Variant = arrays[slot]
+		@warning_ignore("integer_division")
+		var stride: int = source.size() / points.size()
+		for i in edge.size():
+			for j in stride:
+				values[(begin + i) * stride + j] = source[edge[i] * stride + j]
+		arrays[slot] = values
+	kept.append_array(data.slice(start))
+	first.index_count = indices.size() - faces.size()
+	first.index_data = kept
+	surfaces[0] = first
+	var covered := FORMAT.copy_layout(body)
+	covered.set("_surfaces", surfaces)
+	return covered
+
+
 ## Fold a narrow strip inside the belt, using its own front waist binding.
-## The Mycelari belt shares its mesh with the boots. Its upper edge and
-## the lining behind it must overlap the shirt even in a forward stride.
+## Keep the shared shirt and trouser vertices in place as the lining flexes.
 static func _inner_hem(arrays: Array, lods: Dictionary, mycelari: bool) -> void:
 	const SIDES := 16
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -534,16 +609,22 @@ static func _inner_hem(arrays: Array, lods: Dictionary, mycelari: bool) -> void:
 	_append(arrays, lods, copies, faces)
 	points = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	# The native belt curves forward and sits higher at the back.
+	# Keep its lining below the shirt and inside the raised leg.
+	var width := .106 if mycelari else .100
+	var top := .080 if mycelari else .065
+	var bottom := .091 if mycelari else .065
+	var upper := Vector3(0, 1.120, .012) if mycelari else Vector3(0, 1.135, .018)
+	var lower := Vector3(0, 1., 0) if mycelari else Vector3(0, .958, -.020)
 	for i in SIDES:
 		var angle := TAU * i / SIDES
 		var x := sin(angle)
 		var z := cos(angle)
-		var rim := Vector3(.100 * x, 0, .065 * z)
 		var j := begin + 2 * i
-		points[j] = Vector3(rim.x, 1.125, .074 * z + .004) if mycelari else rim + Vector3(0, 1.135, .018)
-		points[j+1] = rim + Vector3(0, .958, -.020)
-		normals[j] = Vector3((.074 if mycelari else .065) * x, 0, .100 * z).normalized()
-		normals[j+1] = Vector3(.065 * x, 0, .100 * z).normalized()
+		points[j] = Vector3(width * x, 0, top * z) + upper
+		points[j+1] = Vector3(width * x, 0, bottom * z) + lower
+		normals[j] = Vector3(top * x, 0, width * z).normalized()
+		normals[j+1] = Vector3(bottom * x, 0, width * z).normalized()
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 

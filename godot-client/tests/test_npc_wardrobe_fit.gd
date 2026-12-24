@@ -146,22 +146,62 @@ func _check_native_belt() -> void:
 	var end := belt.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = start[Mesh.ARRAY_VERTEX]
 	var fitted: PackedVector3Array = end[Mesh.ARRAY_VERTEX]
-	var lift := 0.
-	var stable := true
-	for i in points.size():
-		if points[i].y <= 1.08 and not points[i].is_equal_approx(fitted[i]):
-			stable = false
-		lift = maxf(lift, fitted[i].y - points[i].y)
-	_check(stable and absf(lift - .003) < .000001, "Only the upper edge of the belt rises")
+	_check(fitted.slice(0, points.size()) == points, "The belt keeps its shared shirt and trouser edges")
 	var rear := .0
+	var front := .0
 	for i in range(points.size(), fitted.size()):
-		if fitted[i].y > 1.12:
+		front = maxf(front, fitted[i].z)
+		_check(fitted[i].y >= 1. and fitted[i].y <= 1.126, "Lining stays within the covered height")
+		if fitted[i].y > 1.115:
 			rear = minf(rear, fitted[i].z)
-	_check(rear < -.06 and fitted.size() == points.size() + 32, "Lining reaches inside the rear hem")
+	_check(rear < -.06 and front > .089 and fitted.size() == points.size() + 32, "Lining reaches inside the rear hem")
 	for channel: int in [Mesh.ARRAY_INDEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 		_check(end[channel].slice(0, start[channel].size()) == start[channel], "Preserve native belt channel " + str(channel))
 	Wardrobe.restore(belt)
 	_check(belt.mesh == original, "Restores original boots and belt")
+	var body := model.find_child("body", true, false) as MeshInstance3D
+	_check(body != null and body.skin == belt.skin, "The native belt and body have a common skin")
+	if body != null:
+		var bare := body.mesh as ArrayMesh
+		var before: Array = bare.get("_surfaces")
+		Wardrobe.line_belt(belt, body)
+		_check(belt.mesh.get_surface_count() == 1, "Use the same leather surface")
+		_check(body.mesh.surface_get_array_index_len(0) == bare.surface_get_array_index_len(0) - 66,
+			"Retire only the 22 skin triangles that belong to the belt")
+		var after: Array = body.mesh.get("_surfaces")
+		_check(before.slice(1) == after.slice(1), "Keep the head and both neck surfaces byte-identical")
+		for key: String in before[0]:
+			if key not in ["index_count", "index_data"]:
+				_check(after[0][key] == before[0][key], "Preserve the original body " + key)
+		var trimmed := belt.mesh.surface_get_arrays(0)
+		var complete: PackedVector3Array = trimmed[Mesh.ARRAY_VERTEX]
+		_check(complete.size() == fitted.size() + 37 and complete.slice(0, fitted.size()) == fitted,
+			"Reassign the seam without stretching the garment or its lining")
+		var skin := bare.surface_get_arrays(0)
+		var indices: PackedInt32Array = skin[Mesh.ARRAY_INDEX]
+		var used: PackedInt32Array = trimmed[Mesh.ARRAY_INDEX].slice(end[Mesh.ARRAY_INDEX].size())
+		var kept := PackedInt32Array()
+		var expected := PackedInt32Array()
+		var positions: PackedVector3Array = skin[Mesh.ARRAY_VERTEX]
+		for i in range(0, indices.size(), 3):
+			var p := (positions[indices[i]] + positions[indices[i+1]] + positions[indices[i+2]]) / 3.
+			if TorsoBodyCover.covers(p, [Wardrobe.BELT_EDGE]):
+				expected.append_array(indices.slice(i, i+3))
+			else:
+				kept.append_array(indices.slice(i, i+3))
+		_check(kept == body.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX], "All other skin faces stay in order")
+		_check(used.size() == 66 and expected.size() == used.size() and Lods.in_range(used, complete.size()),
+			"Reuse every triangle in the belt edge")
+		for i in mini(used.size(), expected.size()):
+			_check(positions[expected[i]] == complete[used[i]], "Keep the edge sewn to the shirt")
+			for slot: int in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+				var offset := expected[i] * 4
+				var copied := used[i] * 4
+				_check(skin[slot].slice(offset, offset+4) == trimmed[slot].slice(copied, copied+4),
+					"The sewn edge keeps its original bone weights")
+		Wardrobe.restore(belt)
+		Wardrobe.restore(body)
+		_check(belt.mesh == original and body.mesh == bare, "Restore both halves on a costume change")
 	model.free()
 
 

@@ -106,8 +106,10 @@ panels use UV landmarks on both body cuts so the joins follow the original
 skin weights. Recheck these landmarks when a trouser atlas changes.
 On the Splinted Vest and Brassbuckle Coat, inspect the upper lining as
 the wearer turns. On the native female Mycelari outfit the belt shares
-the boot mesh. Check its rear edge in a long stride and confirm that
-changing the footwear still leaves the waist covered.
+the boot mesh. The lining sits inside the sewn edge, and the small
+triangles between shirt and belt use the leather color. Check the rear
+edge in a long stride. Changing the footwear should still leave the
+waist covered.
 
 The native trousers on the other ancestries end at the rim of their tall
 boots. With a separate boot and no leg override, check that both trouser

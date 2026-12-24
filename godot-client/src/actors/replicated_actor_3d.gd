@@ -5192,6 +5192,8 @@ func _refresh_wardrobe_cover() -> void:
 			# boots do. Keep the matching lining above their vamp.
 			(piece as MeshInstance3D).visible = not piece.has_meta("suppress_generated_backing") and \
 				bool(piece.get_meta("leg_backing_with_boots")) == (fitted_boots or _uses_portrait_customization())
+	var native_belt: MeshInstance3D
+	var native_body: MeshInstance3D
 	if _named_wardrobe:
 		NPC_WARDROBE.fit_legs(_equipment_nodes.get(LEGS_PART, []),
 			torso_visual if named_pair else 0, leg_visual, _npc_dyes)
@@ -5284,7 +5286,9 @@ func _refresh_wardrobe_cover() -> void:
 					mesh_node.visible = high_cuff and fitted_boots
 				HUMAN_WARDROBE.fit_trousers(mesh_node, int(_equipment_visuals.get(6, 0)))
 			elif fitted_pair and surface_name == belt_surface:
-				NPC_WARDROBE.line_belt(mesh_node)
+				native_belt = mesh_node
+			elif fitted_pair and surface_name == "body" and regions.is_empty():
+				native_body = mesh_node
 			elif native_cuffs and surface_name == "wardrobe_pants":
 				NPC_WARDROBE.lengthen(mesh_node, _model_config.get("gender") == "male", boot_visual == 224)
 		if wardrobe_only and surface_name == "wardrobe_shirt" \
@@ -5318,6 +5322,9 @@ func _refresh_wardrobe_cover() -> void:
 			continue
 		material.albedo_color = want
 
+	# The belt and skin may appear in either order in the native scene.
+	if native_belt != null:
+		NPC_WARDROBE.line_belt(native_belt, native_body)
 	# The torso cover above always starts from the uncut body, so the RL head
 	# cut is taken again from whatever it left: bare, or cut for a torso. Body
 	# refinement then fits the cut mesh, never the other way round.
