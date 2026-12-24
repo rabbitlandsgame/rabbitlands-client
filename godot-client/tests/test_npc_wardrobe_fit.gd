@@ -1,5 +1,6 @@
 extends SceneTree
 ## Check waist seams and cuffs against the loose shipping meshes for both bodies.
+const Fitted := preload("res://src/actors/fitted_human_wardrobe.gd")
 const Wardrobe := preload("res://src/actors/npc_wardrobe_fit.gd")
 const Worn := preload("res://src/actors/worn_garment.gd")
 const Lods := preload("res://src/actors/mesh_lods.gd")
@@ -20,6 +21,7 @@ func _check(ok: bool, label: String) -> void:
 func _run() -> void:
 	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
 	for sex: String in ["male", "female"]:
+		_check_packed_wardrobe(sex)
 		_check_upper_lining(registry, sex, 210, 221)
 		_check_upper_lining(registry, sex, 227, 246)
 		for legs: int in Wardrobe.PLACKETS:
@@ -44,6 +46,21 @@ func _run() -> void:
 	GlbSceneCache.clear()
 	print("NPC wardrobe checked ", checked, " shells, 4 linings, 1 belt, 4 cuff fits and 4 wrists, ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+## A PCK can resolve res:// to an empty root. In that case the native
+## loader hands the wardrobe a relative file name, even on Windows.
+func _check_packed_wardrobe(sex: String) -> void:
+	var scene: String = Fitted.FEMALE if sex == "female" else Fitted.MALE
+	var model := GlbSceneCache.instantiate(scene)
+	var fitted := Fitted.apply(model, scene.trim_prefix("res://"))
+	var belt := model.find_child("wardrobe_belt", true, false) as MeshInstance3D
+	var pants := model.find_child("wardrobe_pants", true, false) as MeshInstance3D
+	_check(fitted != null and belt != null and belt.has_meta(Fitted.DYE_READY),
+		sex + " packed actor receives the fitted skin and belt")
+	_check(pants != null and pants.mesh.get_blend_shape_count() == 2,
+		sex + " packed trousers keep both boot cuts")
+	model.free()
 
 
 func _check_seam(node: MeshInstance3D, legs: int, sex: String) -> void:

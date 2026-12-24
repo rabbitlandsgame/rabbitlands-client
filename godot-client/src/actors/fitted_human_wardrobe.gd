@@ -80,7 +80,10 @@ static func cover_skin(model: Node3D, active: bool) -> void:
 
 static func apply(model: Node3D, path: String) -> Mesh:
 	if not path.begins_with("res://"):
-		path = ProjectSettings.localize_path(path.replace("\\", "/"))
+		# With a packed project, globalize_path can return a bare assets/
+		# path and localize_path leaves it unchanged. FITTED uses res:// keys.
+		path = path.replace("\\", "/")
+		path = "res://" + path if path.begins_with("assets/") else ProjectSettings.localize_path(path)
 	if not FITTED.has(path):
 		return null
 	if not _meshes.has(path):
