@@ -6,12 +6,14 @@ const FORMAT := preload("res://src/actors/mesh_rest_coordinates.gd")
 const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const SOURCE := &"npc_waist_source"
 const LIMIT := 128
-enum Cut { BELT, SHORT, REGULAR, LONG, PLATE, LION, RIDER, CUFF }
+enum Cut { BELT, SHORT, REGULAR, LONG, BARK, PLATE, LION, RIDER, COAT, CUFF }
 ## Start and end height in metres, then width and depth taken in under the top.
 const CUTS := {
 	Cut.SHORT: Vector4(.735, .941, .078, .24),
 	Cut.REGULAR: Vector4(.635, .890, .195, .38),
 	Cut.LONG: Vector4(.465, .778, .335, .48),
+	Cut.BARK: Vector4(.420, .744, .35, .50),
+	Cut.COAT: Vector4(.595, .83, .29, .445),
 	Cut.PLATE: Vector4(.65, .86, .24, .36),
 	Cut.LION: Vector4(.535, .837, .23, .47),
 }
@@ -40,7 +42,7 @@ const PAIRS := {
 	217: [180, 181, 183, 185],
 	218: [181],
 	220: [183],
-	221: [182],
+	221: [182, 184],
 	222: [179, 180, 181, 182, 183, 185, 244, 246, 249],
 	223: [186],
 	224: [227, 243],
@@ -239,9 +241,14 @@ static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> vo
 	var matched: bool = PAIRS.has(top) and legs in PAIRS[top]
 	var cut := Cut.REGULAR
 	var riding_clasp := top in [242, 243] and legs in [237, 238, 239]
-	if top in [209, 232, 234, 236, 239] or (top == 242 and not riding_clasp and legs != 246):
+	# Room for the Bark knee guards and for pouches below the shorter tunics.
+	if legs == 171:
+		cut = Cut.BARK
+	elif top in [209, 232, 234, 236] or (top == 239 and legs in [244, 248, 249, 250]) \
+			or (top == 242 and not riding_clasp and legs != 246):
 		cut = Cut.SHORT
-	elif top in [186, 218, 221, 240, 241] or legs in [185, 227]:
+	elif top in [186, 218, 240, 241] or legs in [178, 185, 227] \
+			or (top == 221 and legs == 182) or (top == 229 and legs == 230):
 		cut = Cut.LONG
 	for piece: Node in pieces:
 		var node := piece as MeshInstance3D
@@ -255,7 +262,7 @@ static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> vo
 		var outer := not lining and not seam
 		var profile := cut
 		if outer and riding_clasp:
-			profile = Cut.RIDER
+			profile = Cut.COAT if top == 243 else Cut.RIDER
 		elif outer and top == 202:
 			profile = Cut.LION
 		elif top == 218 and lining:
@@ -343,13 +350,14 @@ static func _section(y: float, cut: Vector4, lining: bool, profile: Cut) -> Vect
 	var fade := smoothstep(cut.x, cut.y, y)
 	if profile == Cut.PLATE:
 		return Vector3(1. - cut.z * fade, y + .036 * smoothstep(.78, .98, y), 1. - cut.w * fade)
-	if profile == Cut.RIDER:
+	if profile == Cut.RIDER or profile == Cut.COAT:
 		# Tuck the low clasp under the vest without raising the thigh plates.
+		# The Bone Clasp Coat also needs clearance for the two rear straps.
 		var rise := .114 * smoothstep(.680, .86, y) * (1. - smoothstep(.88, 1.095, y))
 		return Vector3(1. - cut.z * fade, y + rise, 1. - cut.w * fade)
 	var inset := .0
 	if lining:
-		inset = .120 * smoothstep(.709, .880, y) if profile == Cut.LONG else .215 * smoothstep(.680, .788, y)
+		inset = .120 * smoothstep(.709, .880, y) if profile == Cut.LONG or profile == Cut.BARK else .215 * smoothstep(.680, .788, y)
 	return Vector3(1. - cut.z * fade - inset * .5,
 		y + (.024 * smoothstep(.78, .98, y) if lining else 0.),
 		1. - cut.w * fade - inset)
@@ -473,7 +481,6 @@ static func _join(arrays: Array, lods: Dictionary, spec: Array) -> void:
 	for i in range(begin, uv.size()):
 		uv[i] = spec[0] + Vector2(points[i].x, .842 - points[i].y) * .39
 	arrays[Mesh.ARRAY_TEX_UV] = uv
-
 
 
 ## The fitted shirt, belt and trousers end on separate animated edges.

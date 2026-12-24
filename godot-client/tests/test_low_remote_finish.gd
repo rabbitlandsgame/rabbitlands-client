@@ -455,7 +455,7 @@ func _check_town_faces() -> void:
 	const Portraits := preload("res://src/actors/npc_portraits.gd")
 	var people: Dictionary = _json("res://data/actors/npc_characters.json")
 	var families: Dictionary = _json("res://data/actors/npc_human_faces.json")
-	for key: String in ["mara vell", "brannic"]:
+	for key: String in ["mara vell", "brannic", "tallykeeper ysolde"]:
 		var person: Dictionary = people.npcs[key]
 		var raw := {"name": key, "actor_type": int(person.actorType), "kind": 2, "x": 0, "y": 0, "rotation": 0}
 		var row := Portraits.find(raw)
@@ -528,7 +528,10 @@ func _check_waist_fit(actor: ReplicatedActor3D, shown: Dictionary, model: String
 			pieces.append(part)
 	var equipped: Dictionary = shown.equipment_visuals
 	var label := str(shown.name)
-	if equipped.has(4):
+	var tunic := int(equipped.get(5, 0)) == 240 and not equipped.has(4)
+	if tunic:
+		_expect(pieces.is_empty(), label + " keeps the fitted trouser blend shapes")
+	elif equipped.has(4):
 		_expect(pieces.size() >= 2, label + " fits the trousers and their lining together")
 	else:
 		_expect(pieces.size() == 1 and pieces[0].name == &"wardrobe_belt",
@@ -539,6 +542,14 @@ func _check_waist_fit(actor: ReplicatedActor3D, shown: Dictionary, model: String
 				label + " adds the inner hem to the existing belt")
 	var player := _spawn(model, {}, equipped, LOW)
 	await process_frame
+	if tunic:
+		var regular := player.find_child("wardrobe_pants", true, false) as MeshInstance3D
+		var fitted := actor.find_child("wardrobe_pants", true, false) as MeshInstance3D
+		_expect(regular != null and fitted != null, label + " both outfits have trousers")
+		if regular != null and fitted != null:
+			_expect(fitted.mesh.get_blend_shape_count() == 2, label + " keeps both boot cuts")
+			_expect(fitted.mesh.surface_get_array_index_len(0) < regular.mesh.surface_get_array_index_len(0),
+				label + " hides the trouser tips under the tasseled tunic")
 	var player_fitted := false
 	for part in _finish_meshes(player):
 		player_fitted = player_fitted or part.has_meta(Wardrobe.SOURCE)

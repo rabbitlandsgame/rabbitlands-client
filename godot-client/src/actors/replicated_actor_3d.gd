@@ -5231,6 +5231,11 @@ func _refresh_wardrobe_cover() -> void:
 				var waist: Vector3 = regions[workshirt_region]
 				waist.x = maxf(waist.x, .985)
 				regions[workshirt_region] = waist
+			if trousers and named_pair and torso_visual == 240 and leg_visual == 0:
+				# The Tasseled Tunic covers the trouser tips below its belt.
+				# Mask only those faces and keep both boot blend shapes.
+				regions = regions.duplicate()
+				regions.append(Vector3(.885, 1.15, .24))
 			if surface_name == "body" and native_cuffs:
 				# The old boot opening leaves a skin cap at the calf.
 				regions = regions.duplicate()
