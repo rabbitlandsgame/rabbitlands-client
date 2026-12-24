@@ -16,6 +16,8 @@ extends RefCounted
 ## FRONT_BRIDGE_MIN_WEIGHT.
 
 const BACKING_NAME := "GeneratedArmorBacking"
+const WRIST_JOINTS := [&"lowerarm_l", &"hand_l", &"lowerarm_r", &"hand_r"]
+const NO_WRISTS := Vector4i(-1, -1, -1, -1)
 const LOW := 0.95
 const HIGH := 1.535
 const WRIST := 0.665
@@ -95,7 +97,8 @@ static func covers(point: Vector3, regions: Array = [], preserve_tail: bool = fa
 static func apply(instance: MeshInstance3D, enabled: bool,
 		to_rig: Transform3D, fit: float, regions: Array = [],
 		preserve_tail: bool = false,
-		mask_to_wardrobe_neckline: bool = false, open_throat: float = 0.0) -> void:
+		mask_to_wardrobe_neckline: bool = false, open_throat: float = 0.0,
+		wrist_fit: String = "") -> void:
 	if not instance.has_meta("uncovered_body_mesh"):
 		if not enabled or instance.mesh == null:
 			return
@@ -112,6 +115,7 @@ static func apply(instance: MeshInstance3D, enabled: bool,
 			regions.append(Vector3(LOW, HIGH, WRIST))
 		regions.append(Vector3(1.40, 1.65, .20))
 	var protected_binds := PackedInt32Array()
+	var wrist_binds := NO_WRISTS
 	if instance.skin != null and instance.name.to_lower() in ["body", "char1", "mesh_node"]:
 		var skeleton := instance.get_node_or_null(instance.skeleton) as Skeleton3D
 		for bind: int in range(instance.skin.get_bind_count()):
@@ -123,17 +127,24 @@ static func apply(instance: MeshInstance3D, enabled: bool,
 				bone_name = skeleton.get_bone_name(bone_index)
 			if bone_name in [&"Head", &"neck_01"]:
 				protected_binds.append(bind)
+			elif not wrist_fit.is_empty():
+				var slot := WRIST_JOINTS.find(bone_name)
+				if slot >= 0:
+					wrist_binds[slot] = bind
 	var key := "%s|%s|%s|%s|%s|%s|%s|%s" % [original.get_instance_id(), to_rig,
 		fit, regions, preserve_tail, protected_binds, mask_to_wardrobe_neckline, open_throat]
+	if not wrist_fit.is_empty():
+		key += "|%s|%s" % [wrist_fit, wrist_binds]
 	if not _cache.has(key):
 		_cache[key] = cut(original, to_rig, fit, regions, preserve_tail,
-			protected_binds, mask_to_wardrobe_neckline, open_throat)
+			protected_binds, mask_to_wardrobe_neckline, open_throat, wrist_binds, wrist_fit == "male")
 	instance.mesh = _cache[key] as Mesh
 
 static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 		regions: Array = [], preserve_tail: bool = false,
 		protected_binds: PackedInt32Array = PackedInt32Array(),
-		mask_to_wardrobe_neckline: bool = false, open_throat: float = 0.0) -> ArrayMesh:
+		mask_to_wardrobe_neckline: bool = false, open_throat: float = 0.0,
+		wrist_binds: Vector4i = NO_WRISTS, male_wrists: bool = false) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	# Pants and boots also request body coverage, but must never activate the
 	# shaped collar mask.  Only a region that reaches the lower neck opts into
@@ -207,6 +218,10 @@ static func cut(original: Mesh, to_rig: Transform3D, fit: float,
 			if not lod_kept.is_empty() and lod_kept.size() < kept.size():
 				lods[distance] = lod_kept
 		arrays[Mesh.ARRAY_INDEX] = kept
+		# The body skin is the first surface on rebased rigs. Finish it
+		# after clipping, while its indices and LODs are already in memory.
+		if surface == 0 and wrist_binds[wrist_binds.min_axis_index()] >= 0 and blend_arrays.is_empty():
+			preload("res://src/actors/npc_wardrobe_fit.gd").fit_wrists(arrays, lods, wrist_binds, male_wrists)
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays,
 			blend_arrays, lods,
 			MeshRestCoordinates.surface_flags(original.surface_get_format(surface)))

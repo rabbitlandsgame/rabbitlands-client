@@ -110,6 +110,13 @@ boots. With a separate boot and no leg override, check that both trouser
 hems extend inside the cuffs. Look from the front, the side and under a
 raised foot to catch lining that protrudes through the sole.
 
+On a rebased body the original hands start beyond most fitted sleeves.
+The torso cut uses the hand material and the forearm skin swatch to
+bridge the gap on both sides. The extra skin follows both joints and
+shares the body's detail levels. Check the wrist from the side and
+underneath during a run, including a pose with a weapon. Keep the native
+outfit, the fitted Human hands and player equipment as controls.
+
 ## Verify a change
 
 From the imported client worktree, set `$godot` to the supported Godot

@@ -5130,6 +5130,7 @@ func _refresh_wardrobe_cover() -> void:
 	var cover_regions: Array = []
 	var trouser_regions: Array = []
 	var workshirt_region := -1
+	var wrist_fit := ""
 	var open_throat := 0.0
 	var fitted_legs := false
 	var fitted_boots := false
@@ -5147,6 +5148,11 @@ func _refresh_wardrobe_cover() -> void:
 			elif piece.has_meta("generated_body_cover"):
 				var region: Vector3 = piece.get_meta("generated_body_cover")
 				cover_regions.append(region)
+				# The fitted Human hands already reach beneath a sleeve.
+				# On a rebased body only extend the wrist for its recorded top.
+				if part == BODY_PART and _named_wardrobe and not _uses_portrait_customization() \
+						and torso_visual == int(_npc_attire.get("5", 0)) and NPC_WARDROBE.PAIRS.has(torso_visual):
+					wrist_fit = str(_model_config.get("gender", ""))
 				if part == BODY_PART and named_pair and torso_visual == 234 and leg_visual == 0:
 					# Torso regions come first in both lists.
 					workshirt_region = cover_regions.size() - 1
@@ -5266,7 +5272,8 @@ func _refresh_wardrobe_cover() -> void:
 				not regions.is_empty() or mask_to_wardrobe_neckline,
 				_native_skeleton.global_transform.affine_inverse() * mesh_node.global_transform,
 				rig_fit_scale(), regions,
-				rig_name().begins_with("ssarathi_"), mask_to_wardrobe_neckline, open_throat)
+				rig_name().begins_with("ssarathi_"), mask_to_wardrobe_neckline, open_throat,
+				wrist_fit if surface_name == "body" else "")
 			if trousers:
 				if fitted_legs:
 					mesh_node.visible = high_cuff and fitted_boots

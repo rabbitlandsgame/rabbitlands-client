@@ -23,6 +23,22 @@ const INSET_BOOTS := [
 	193, 195, 198, 199, 202, 203, 205, 207, 208, 216, 217, 218, 223,
 	224, 226, 227, 232, 233, 234, 235, 238, 239, 248, 250, 251, 253,
 ]
+## The rebased race hands stop at the old native cuffs. Continue the skin
+## from inside a fitted sleeve into the palm, following the forearm, then
+## the hand. The swatch and section at .717 match EquipmentForearmSkin.
+## Each row is distance from centre, two radii and hand weight.
+const WRIST := [
+	Vector4(.648, .019, .021, 0.),
+	Vector4(.680, .024, .027, .002),
+	Vector4(.703, .024, .028, .031),
+	Vector4(.717, .023, .027, .085),
+	Vector4(.734, .024, .030, .280),
+	Vector4(.747, .0255, .032, .462),
+	Vector4(.757, .025, .034, .540),
+	Vector4(.770, .022, .032, .646),
+	Vector4(.785, .018, .025, .706),
+	Vector4(.797, .008, .012, .766),
+]
 static var _meshes := {}
 
 ## Reviewed torso IDs mapped to their trouser IDs. Other pairs keep the authored fit.
@@ -516,3 +532,89 @@ static func _inner_hem(arrays: Array, lods: Dictionary) -> void:
 		normals[j+1] = normals[j]
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
+
+
+static func fit_wrists(arrays: Array, lods: Dictionary, joints: Vector4i, male: bool) -> void:
+	const SIDES := 16
+	for slot in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV,
+			Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]:
+		if arrays[slot] == null:
+			return
+	var count: int = arrays[Mesh.ARRAY_VERTEX].size()
+	var copies := PackedInt32Array()
+	copies.resize(2 * SIDES * WRIST.size())
+	var faces := PackedInt32Array()
+	for side in 2:
+		for row in WRIST.size() - 1:
+			var first := count + (side * WRIST.size() + row) * SIDES
+			for j in SIDES:
+				var a := first + j
+				var b := first + (j + 1) % SIDES
+				faces.append_array(PackedInt32Array([a, a+SIDES, b, b, a+SIDES, b+SIDES]))
+	_append(arrays, lods, copies, faces)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	var tex: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	@warning_ignore("integer_division")
+	var stride := bones.size() / points.size()
+	var swatch := Vector2(.5459, .7385) if male else Vector2(.0693, .5657)
+	# Fold the original ragged edge into the overlap. The two palms on
+	# the male hand mesh have different offsets towards the thumb.
+	for h in count:
+		var p := points[h]
+		var x := absf(p.x)
+		if x < .700 or x > .781 or p.y < 1.35 or p.y > 1.52:
+			continue
+		var mix := smoothstep(.732 if male else .747, .758, x)
+		var middle := Vector3(p.x, 1.435, (-.078 if p.x > 0. else -.055) if male else -.059)
+		if mix < 1.:
+			points[h] = middle.lerp(p, lerpf(.52, 1., mix))
+		var u := (p - middle) * Vector3(0., 1., .57)
+		if u.is_zero_approx():
+			continue
+		var normal := u.normalized().lerp(normals[h], smoothstep(.753, .781, x)).normalized()
+		normals[h] = normal
+		var tangent := Vector3(tangents[h*4], tangents[h*4+1], tangents[h*4+2])
+		tangent = (tangent - normal * normal.dot(tangent)).normalized()
+		for axis in 3:
+			tangents[h*4+axis] = tangent[axis]
+	var i := count
+	for side in 2:
+		var sign_x := 1. if side == 0 else -1.
+		var wrist_z := -.0715 if male and side == 0 else -.0645
+		var palm_z := (-.078 if side == 0 else -.054) if male else -.059
+		for section: Vector4 in WRIST:
+			var palm := smoothstep(.716, .775, section.x)
+			var y := lerpf(1.4375, 1.434, palm)
+			var z := lerpf(lerpf(-.068, wrist_z, smoothstep(.667, .717, section.x)), palm_z, palm)
+			var ry := section.y * (1.06 if male else 1.)
+			var rz := section.z * (lerpf(1.1, 1.24, palm) if male else 1.)
+			for j in SIDES:
+				var angle := sign_x * TAU * j / SIDES
+				var c := cos(angle)
+				var s := sin(angle)
+				points[i] = Vector3(sign_x * section.x, y + c * ry, z + s * rz)
+				normals[i] = Vector3(0, c * rz, s * ry).normalized()
+				tex[i] = swatch - Vector2(.020 * c, 0)
+				tangents[4*i] = sign_x
+				tangents[4*i+1] = 0.
+				tangents[4*i+2] = 0.
+				tangents[4*i+3] = sign_x
+				var first := i * stride
+				bones[first] = joints[2*side]
+				bones[first+1] = joints[2*side+1]
+				weights[first] = 1. - section.w
+				weights[first+1] = section.w
+				for k in range(2, stride):
+					bones[first+k] = 0
+					weights[first+k] = 0.
+				i += 1
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_TEX_UV] = tex
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights

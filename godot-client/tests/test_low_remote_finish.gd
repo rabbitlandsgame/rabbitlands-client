@@ -73,6 +73,7 @@ func _run() -> void:
 	await _check_local_paths()
 	await _check_town_faces()
 	await _check_other_races()
+	await _check_named_wrists()
 	await _check_build_profile()
 	LookProfile.set_player_quality(old_quality)
 	if had_override:
@@ -575,6 +576,37 @@ func _check_waist_fit(actor: ReplicatedActor3D, shown: Dictionary, model: String
 	await process_frame
 	var diff := _differences(start, _geometry(actor))
 	_expect(diff.is_empty(), "%s restores the same fitted outfit %s" % [label, diff.slice(0, 4)])
+
+
+func _skin_indices(actor: ReplicatedActor3D) -> int:
+	var body := actor.get_node("NativeModel").find_child("body", true, false) as MeshInstance3D
+	return body.mesh.surface_get_array_index_len(0)
+
+
+func _check_named_wrists() -> void:
+	const Portraits := preload("res://src/actors/npc_portraits.gd")
+	var person: Dictionary = _json("res://data/actors/npc_characters.json").npcs["mora fen"]
+	var raw := {"name": "mora fen", "actor_type": int(person.actorType), "kind": 2, "x": 0, "y": 0, "rotation": 0}
+	var row := Portraits.find(raw)
+	var shown := Portraits.present(raw, row, person, {})
+	var clothes := {}
+	Portraits.dress(clothes, row, {}, _equipment)
+	shown.equipment_visuals = clothes
+	var named := _town_actor(shown, person.model, LOW)
+	var player := _spawn(person.model, {}, clothes, LOW)
+	await process_frame
+	var original := _skin_indices(named)
+	_expect(original > _skin_indices(player), "Mora extends both wrists without changing a player in the same top")
+	var swap := clothes.duplicate()
+	swap[5] = 234
+	named.apply_equipment_visuals(swap)
+	player.apply_equipment_visuals(swap)
+	await process_frame
+	_expect(_skin_indices(named) == _skin_indices(player), "a story top restores its own wrist coverage")
+	named.apply_equipment_visuals(clothes)
+	await process_frame
+	_expect(_skin_indices(named) == original, "re-equipping the recorded top restores both wrists")
+	await _free([named, player])
 
 
 func _check_other_races() -> void:
