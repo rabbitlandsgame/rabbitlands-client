@@ -5111,6 +5111,11 @@ func _refresh_wardrobe_cover() -> void:
 	var named_pair := _named_wardrobe and torso_visual == int(_npc_attire.get("5", 0)) \
 		and leg_visual == int(_npc_attire.get("4", 0))
 	var fitted_pair := named_pair and not covered and leg_visual == 0
+	# Mycelari leather trim lives on the boot surface. If a story hides
+	# that layer, keep the inner hem attached to the trousers.
+	var belt_surface := "wardrobe_pants"
+	if fitted_pair and rig_name() == "mycelari_female" and not _hidden_body_surfaces.has("wardrobe_boots"):
+		belt_surface = "wardrobe_boots"
 	var boot_visual := int(_equipment_visuals.get(BOOTS_PART, 0))
 	# The native trousers end at the old tall boots. Only lengthen them
 	# for a named outfit with a recorded pair of separate shoes.
@@ -5278,7 +5283,7 @@ func _refresh_wardrobe_cover() -> void:
 				if fitted_legs:
 					mesh_node.visible = high_cuff and fitted_boots
 				HUMAN_WARDROBE.fit_trousers(mesh_node, int(_equipment_visuals.get(6, 0)))
-			elif fitted_pair and surface_name == "wardrobe_pants":
+			elif fitted_pair and surface_name == belt_surface:
 				NPC_WARDROBE.line_belt(mesh_node)
 			elif native_cuffs and surface_name == "wardrobe_pants":
 				NPC_WARDROBE.lengthen(mesh_node, _model_config.get("gender") == "male", boot_visual == 224)

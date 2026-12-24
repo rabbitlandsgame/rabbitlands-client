@@ -6,9 +6,10 @@ const FORMAT := preload("res://src/actors/mesh_rest_coordinates.gd")
 const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const SOURCE := &"npc_waist_source"
 const LIMIT := 128
-enum Cut { BELT, SHORT, REGULAR, LONG, BARK, PLATE, LION, RIDER, COAT, CUFF }
+enum Cut { BELT, SHORT, REGULAR, LONG, BARK, PLATE, LION, RIDER, COAT, CUFF, HIGH_LINING, MYCELARI_BELT }
 ## Start and end height in metres, then width and depth taken in under the top.
 const CUTS := {
+	Cut.MYCELARI_BELT: Vector4(1.080, 1.105, 0., 0.),
 	Cut.SHORT: Vector4(.735, .941, .078, .24),
 	Cut.REGULAR: Vector4(.635, .890, .195, .38),
 	Cut.LONG: Vector4(.465, .778, .335, .48),
@@ -284,6 +285,9 @@ static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> vo
 		elif top == 218 and lining:
 			# Keep the lining high and wide enough inside the Palesteel hip plates.
 			profile = Cut.PLATE
+		elif lining and top in [210, 227]:
+			# Continue inside the Splinted Vest and Brassbuckle Coat as the waist bends.
+			profile = Cut.HIGH_LINING
 		_fit(node, profile, lining, legs if outer else 0)
 		# Chausses and riveted plates retain their original leather backing.
 		# Elsewhere a flat brown tab needs the colour of the surrounding cloth.
@@ -298,7 +302,8 @@ static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> vo
 
 
 static func line_belt(node: MeshInstance3D) -> void:
-	_fit(node, Cut.BELT, false, 0)
+	var cut := Cut.MYCELARI_BELT if node.name == &"wardrobe_boots" else Cut.BELT
+	_fit(node, cut, false, 0)
 
 
 ## The native trousers stop around 38 cm above the ground. Their own tall
@@ -339,8 +344,10 @@ static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int,
 				or arrays[Mesh.ARRAY_TEX_UV] == null or arrays[Mesh.ARRAY_INDEX] == null:
 			return
 		var lods := LODS.read(source, 0)
-		if cut == Cut.BELT:
-			_inner_hem(arrays, lods)
+		if cut in [Cut.BELT, Cut.MYCELARI_BELT]:
+			if cut == Cut.MYCELARI_BELT:
+				_taper(arrays, cut, false, cuff)
+			_inner_hem(arrays, lods, cut == Cut.MYCELARI_BELT)
 		else:
 			if PLACKETS.has(legs):
 				_join(arrays, lods, PLACKETS[legs])
@@ -364,6 +371,8 @@ static func _fit(node: MeshInstance3D, cut: Cut, lining: bool, legs: int,
 ## of the waistband than the long coats. The lining sits inside both.
 static func _section(y: float, cut: Vector4, lining: bool, profile: Cut) -> Vector3:
 	var fade := smoothstep(cut.x, cut.y, y)
+	if profile == Cut.MYCELARI_BELT:
+		return Vector3(1., y + .003 * fade, 1.)
 	if profile == Cut.PLATE:
 		return Vector3(1. - cut.z * fade, y + .036 * smoothstep(.78, .98, y), 1. - cut.w * fade)
 	if profile == Cut.RIDER or profile == Cut.COAT:
@@ -374,9 +383,10 @@ static func _section(y: float, cut: Vector4, lining: bool, profile: Cut) -> Vect
 	var inset := .0
 	if lining:
 		inset = .120 * smoothstep(.709, .880, y) if profile == Cut.LONG or profile == Cut.BARK else .215 * smoothstep(.680, .788, y)
-	return Vector3(1. - cut.z * fade - inset * .5,
-		y + (.024 * smoothstep(.78, .98, y) if lining else 0.),
-		1. - cut.w * fade - inset)
+	var lift := .024 * smoothstep(.78, .98, y) if lining else 0.
+	if profile == Cut.HIGH_LINING:
+		lift += .072 * smoothstep(.89, 1.04, y)
+	return Vector3(1. - cut.z * fade - inset * .5, y + lift, 1. - cut.w * fade - inset)
 
 
 ## The Lion Cuisses have a raised clasp. Seat it below the Gilded Vine
@@ -402,7 +412,8 @@ static func _calf(p: Vector3, cuff: Vector2) -> Vector3:
 
 
 static func _taper(arrays: Array, profile: Cut, lining: bool, cuff: Vector2) -> void:
-	var cut: Vector4 = CUTS.get(Cut.REGULAR if profile == Cut.RIDER else profile, Vector4.ZERO)
+	var shape := Cut.REGULAR if profile in [Cut.RIDER, Cut.HIGH_LINING] else profile
+	var cut: Vector4 = CUTS.get(shape, Vector4.ZERO)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var tangents := PackedFloat32Array()
@@ -501,8 +512,9 @@ static func _join(arrays: Array, lods: Dictionary, spec: Array) -> void:
 
 ## The fitted shirt, belt and trousers end on separate animated edges.
 ## Fold a narrow strip inside the belt, using its own front waist binding.
-## The native Mycelari belt is part of wardrobe_pants.
-static func _inner_hem(arrays: Array, lods: Dictionary) -> void:
+## The Mycelari belt shares its mesh with the boots. Its upper edge and
+## the lining behind it must overlap the shirt even in a forward stride.
+static func _inner_hem(arrays: Array, lods: Dictionary, mycelari: bool) -> void:
 	const SIDES := 16
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var anchor := 0
@@ -524,12 +536,14 @@ static func _inner_hem(arrays: Array, lods: Dictionary) -> void:
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	for i in SIDES:
 		var angle := TAU * i / SIDES
-		var rim := Vector3(.100 * sin(angle), 0, .065 * cos(angle))
+		var x := sin(angle)
+		var z := cos(angle)
+		var rim := Vector3(.100 * x, 0, .065 * z)
 		var j := begin + 2 * i
-		points[j] = rim + Vector3(0, 1.135, .018)
+		points[j] = Vector3(rim.x, 1.125, .074 * z + .004) if mycelari else rim + Vector3(0, 1.135, .018)
 		points[j+1] = rim + Vector3(0, .958, -.020)
-		normals[j] = Vector3(.065 * sin(angle), 0, .100 * cos(angle)).normalized()
-		normals[j+1] = normals[j]
+		normals[j] = Vector3((.074 if mycelari else .065) * x, 0, .100 * z).normalized()
+		normals[j+1] = Vector3(.065 * x, 0, .100 * z).normalized()
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 

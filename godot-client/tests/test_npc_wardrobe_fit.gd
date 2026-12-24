@@ -20,6 +20,8 @@ func _check(ok: bool, label: String) -> void:
 func _run() -> void:
 	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
 	for sex: String in ["male", "female"]:
+		_check_upper_lining(registry, sex, 210, 221)
+		_check_upper_lining(registry, sex, 227, 246)
 		for legs: int in Wardrobe.PLACKETS:
 			var entry: Dictionary = registry.models["4:%d" % legs].variants["canonical_human_" + sex]
 			var before := checked
@@ -33,13 +35,14 @@ func _run() -> void:
 				_check_seam(node, legs, sex)
 				node.free()
 			_check(checked == before + 1, "%s %d has one trouser shell" % [sex, legs])
+	_check_native_belt()
 	_check_cuffs("glasswarden_female", false)
 	_check_cuffs("ssarathi_male", true)
 	_check_wrists("greyhaven_female", "female")
 	_check_wrists("ssarathi_male", "male")
 	ReplicatedActor3D.clear_static_caches()
 	GlbSceneCache.clear()
-	print("NPC wardrobe checked ", checked, " shells, 4 cuff fits and 4 wrists, ", failures, " failures")
+	print("NPC wardrobe checked ", checked, " shells, 4 linings, 1 belt, 4 cuff fits and 4 wrists, ", failures, " failures")
 	quit(1 if failures else 0)
 
 
@@ -94,6 +97,72 @@ func _check_seam(node: MeshInstance3D, legs: int, sex: String) -> void:
 	Wardrobe._join(changed, {}, Wardrobe.PLACKETS[legs])
 	_check(changed[Mesh.ARRAY_INDEX] == start[Mesh.ARRAY_INDEX]
 		and changed[Mesh.ARRAY_VERTEX].size() == count, label + "skips an unknown atlas")
+
+
+func _check_upper_lining(registry: Dictionary, sex: String, top: int, legs: int) -> void:
+	var entry: Dictionary = registry.models["4:%d" % legs].variants["canonical_human_" + sex]
+	var label := "%s %d lining " % [sex, top]
+	for piece: Dictionary in ReplicatedActor3D._equipment_pieces(entry.scene):
+		if piece.name != "GeneratedLegBackingWithBoots":
+			continue
+		var node := MeshInstance3D.new()
+		node.mesh = piece.mesh
+		node.skin = Skin.new()
+		node.set_meta("leg_backing_with_boots", true)
+		Worn.dress(node, 4, legs, sex, entry.scene, piece.name)
+		var original := node.mesh
+		var start := original.surface_get_arrays(0)
+		Wardrobe.fit_legs([node], top, legs, {})
+		var end := node.mesh.surface_get_arrays(0)
+		_check(node.mesh.get_aabb().end.y > 1.16, label + "overlaps the coat on the move")
+		for channel: int in [Mesh.ARRAY_INDEX, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+			_check(start[channel] == end[channel], label + "keeps its topology and bindings")
+		var low := true
+		var points: PackedVector3Array = start[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			if points[i].y < .63 and not points[i].is_equal_approx(end[Mesh.ARRAY_VERTEX][i]):
+				low = false
+		_check(low, label + "does not move the lower leg")
+		Wardrobe.fit_legs([node], 0, legs, {})
+		_check(node.mesh == original, label + "restores on a torso swap")
+		node.free()
+		return
+	_check(false, label + "missing backing")
+
+
+func _check_native_belt() -> void:
+	var model := GlbSceneCache.instantiate("res://assets/actors/native/races/mycelari_female.glb")
+	_check(model != null, "Mycelari belt model loads")
+	if model == null:
+		return
+	var belt := model.find_child("wardrobe_boots", true, false) as MeshInstance3D
+	_check(belt != null and belt.skin != null, "Mycelari boots share their surface with the belt")
+	if belt == null or belt.skin == null:
+		model.free()
+		return
+	var original := belt.mesh
+	var start := original.surface_get_arrays(0)
+	Wardrobe.line_belt(belt)
+	var end := belt.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = start[Mesh.ARRAY_VERTEX]
+	var fitted: PackedVector3Array = end[Mesh.ARRAY_VERTEX]
+	var lift := 0.
+	var stable := true
+	for i in points.size():
+		if points[i].y <= 1.08 and not points[i].is_equal_approx(fitted[i]):
+			stable = false
+		lift = maxf(lift, fitted[i].y - points[i].y)
+	_check(stable and absf(lift - .003) < .000001, "Only the upper edge of the belt rises")
+	var rear := .0
+	for i in range(points.size(), fitted.size()):
+		if fitted[i].y > 1.12:
+			rear = minf(rear, fitted[i].z)
+	_check(rear < -.06 and fitted.size() == points.size() + 32, "Lining reaches inside the rear hem")
+	for channel: int in [Mesh.ARRAY_INDEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		_check(end[channel].slice(0, start[channel].size()) == start[channel], "Preserve native belt channel " + str(channel))
+	Wardrobe.restore(belt)
+	_check(belt.mesh == original, "Restores original boots and belt")
+	model.free()
 
 
 func _check_cuffs(race: String, male: bool) -> void:
