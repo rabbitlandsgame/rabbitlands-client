@@ -17,6 +17,8 @@ var _triangles := PackedInt32Array()
 var _normals := PackedVector3Array()
 var _areas := PackedFloat32Array()
 var _narrow := PackedByteArray()
+var _junctions: Array[Vector3i] = []
+var _fractions := PackedFloat32Array()
 
 func _init(meshes: Array[Mesh]) -> void:
 	var ids := {}
@@ -50,12 +52,58 @@ func _init(meshes: Array[Mesh]) -> void:
 					_triangles.append(ids[point])
 				_normals.append(normal / area)
 				_areas.append(area)
+	_find_junctions()
+
+## An atlas cut can split the edge of only one of two adjacent faces.
+## Matching only the endpoints then opens a slit under a curved sculpt.
+## Find the three open edges of each T-junction on the shared rest mesh
+## once, before either landmark alignment or the player's face edits.
+func _find_junctions() -> void:
+	var count := {}
+	for base in range(0, _triangles.size(), 3):
+		for j in 3:
+			var a := _triangles[base + j]
+			var b := _triangles[base + (j + 1) % 3]
+			var edge := Vector2i(mini(a, b), maxi(a, b))
+			count[edge] = int(count.get(edge, 0)) + 1
+	var neighbors := {}
+	for edge: Vector2i in count:
+		if count[edge] != 1:
+			continue
+		for id in [edge.x, edge.y]:
+			if not neighbors.has(id):
+				neighbors[id] = []
+		neighbors[edge.x].append(edge.y)
+		neighbors[edge.y].append(edge.x)
+	for cut: int in neighbors:
+		var ends: Array = neighbors[cut]
+		if ends.size() != 2:
+			continue
+		var a: int = ends[0]
+		var b: int = ends[1]
+		if b not in neighbors[a]:
+			continue
+		var delta := rest[b] - rest[a]
+		var t := (rest[cut] - rest[a]).dot(delta) / delta.length_squared()
+		if t > .0 and t < 1.0 and rest[cut].distance_squared_to(rest[a].lerp(rest[b], t)) < 2.5e-13:
+			_junctions.append(Vector3i(a, cut, b))
+			_fractions.append(t)
+
+func _join(source: PackedVector3Array, points: PackedVector3Array, replacements: Dictionary) -> void:
+	for i in _junctions.size():
+		var j := _junctions[i]
+		points[j.y] = points[j.x].lerp(points[j.z], _fractions[i])
+		# Publish the endpoints too. fit() skips near-zero vertex
+		# displacements, which would put the cut on a different line.
+		for index in [j.x, j.y, j.z]:
+			replacements[source[index]] = points[index]
 
 ## Use the gradient of projected area at all three vertices. Sharing the
 ## adjustment avoids pushing a corner through a smaller adjacent triangle.
 ## Exact position keys keep duplicate UV vertices and lid patches joined.
 func constrain(source: PackedVector3Array, points: PackedVector3Array) -> Dictionary:
 	var replacements := {}
+	_join(source, points, replacements)
 	# At a tightly closed lid, fixing the skin side of the seam can flatten
 	# a much smaller adjacent eye triangle. Give these coupled constraints
 	# more passes only while a corner is still in danger of folding.
@@ -79,7 +127,10 @@ func constrain(source: PackedVector3Array, points: PackedVector3Array) -> Dictio
 			for j in [a, b, c]:
 				replacements[source[j]] = points[j]
 			changed = true
-		if not changed or ((pass_index + 1) % 8 == 0 and _clear(points)):
+		if not changed:
+			break
+		_join(source, points, replacements)
+		if (pass_index + 1) % 8 == 0 and _clear(points):
 			break
 	return replacements
 

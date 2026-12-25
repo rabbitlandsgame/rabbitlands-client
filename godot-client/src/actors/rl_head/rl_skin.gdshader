@@ -38,6 +38,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 #include "res://src/actors/rl_head/rl_head_instance.gdshaderinc"
 #include "res://src/actors/rl_head/rl_age.gdshaderinc"
 #include "res://src/actors/portrait_marks.gdshaderinc"
+#include "res://src/actors/portrait_light.gdshaderinc"
 
 uniform sampler2D relief_texture : filter_linear_mipmap, repeat_disable;
 uniform bool has_relief = false;
@@ -124,6 +125,17 @@ varying float face_weight;
 
 void vertex() {
 	portrait_rest = CUSTOM0.xyz;
+	// A missing CUSTOM1 is (0,0) on the female head. Work in the posed
+	// tangent frame so the adjustment follows both head turns and blinks.
+	vec2 socket = CUSTOM1.xy;
+	float tilt = dot(socket, socket);
+	if (tilt > 0.00001) {
+		vec3 old = NORMAL;
+		NORMAL = normalize(old * sqrt(max(0.0, 1.0 - tilt)) + TANGENT * socket.x + BINORMAL * socket.y);
+		vec3 bisector = (old + NORMAL) / (1.0 + dot(old, NORMAL));
+		TANGENT -= bisector * dot(TANGENT, NORMAL);
+		BINORMAL -= bisector * dot(BINORMAL, NORMAL);
+	}
 	face_weight = 0.0;
 	for (int i = 0; i < 4; i++) {
 		if (int(BONE_INDICES[i]) == head_bind_index) {
@@ -209,6 +221,11 @@ void fragment() {
 		albedo *= max(0.18, 1.0 + 1.6 * response.r * relax);
 		albedo *= vec3(1.0) + vec3(0.18, -0.47, -0.57) * response.g;
 		albedo += vec3(0.032, 0.019, 0.014) * response.b * skin_luma;
+		float footprint = max(0.16, 0.37 * length(fwidth(p)));
+		if (projected > 0.0) {
+			vec3 planes = portrait_light(albedo, p, features.g, relax, age.x, footprint);
+			albedo = mix(albedo, planes, projected);
+		}
 		float line = features.a * mix(lash_line, 1.0, liner);
 		float closure = UV.x > face_mid_u ? lid_closure.x : lid_closure.y;
 		float eye_paint = clamp(eye_style_paint.y, 0.0, 1.0);
@@ -242,7 +259,9 @@ void fragment() {
 			? mix(vec3(brow_floor, brow_span, brow_gamma), brow_thick, thickness)
 			: mix(vec3(brow_floor, brow_span, brow_gamma), brow_thin, -thickness);
 		float brow = pow(clamp((mask - curve.x) / max(curve.y, 0.01), 0.0, 1.0), curve.z) * brow_density;
-		albedo = mix(albedo, rl_grey_colour(brow_color.rgb, UV, age.y), clamp(brow, 0.0, 1.0));
+		vec3 hairs = rl_grey_colour(brow_color.rgb, UV, age.y);
+		hairs = portrait_brow_ink(hairs, p, age.y, footprint);
+		albedo = mix(albedo, hairs, clamp(brow, 0.0, 1.0));
 		if (style_id > 0.0) {
 			albedo = rl_apply_marks(albedo, marks * (1.0 - features.g), pigment, value);
 		}

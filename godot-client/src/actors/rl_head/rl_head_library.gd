@@ -1266,6 +1266,38 @@ static func _with_wry_smile(source: ArrayMesh) -> ArrayMesh:
 	return result
 
 
+## A narrow return on the outer edge of the male socket has normals
+## pointing nearly backwards into the head. On a turn this made a deep,
+## vertical black line running down the cheek. A tangent-space adjustment
+## changes just the light on that ridge, leaving the eyelid, its silhouette
+## and every expression intact. Two floats, once per shared head LOD.
+static func _socket_normals(arrays: Array) -> PackedByteArray:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	var result := PackedByteArray()
+	result.resize(points.size() * 8)
+	for i: int in points.size():
+		var p := points[i]
+		if p.y < 1.629 or p.y > 1.658 or p.z < .049 or p.z > .067:
+			continue
+		var x := absf(p.x)
+		var n := normals[i]
+		if x < .042 or x > .056 or n.x * signf(p.x) < .68:
+			continue
+		var arc := Vector2((x - .048) / .008, (p.y - 1.644) / .017).length()
+		var weight := (1.0 - smoothstep(.76, 1.0, arc)) * (1.0 - smoothstep(.25, .65, n.z))
+		if weight <= 0.0:
+			continue
+		var toward := Vector3(.59 * signf(p.x), -.085, .805).normalized()
+		var target := n.slerp(toward, .975 * weight)
+		var tangent := Vector3(tangents[4 * i], tangents[4 * i + 1], tangents[4 * i + 2])
+		var bitangent := n.cross(tangent) * tangents[4 * i + 3]
+		result.encode_float(i * 8, target.dot(tangent))
+		result.encode_float(i * 8 + 4, target.dot(bitangent))
+	return result
+
+
 ## The skinned mesh pieces of a head or beard GLB, grouped by LOD level. Each
 ## piece keeps its mesh, the names of its skin joints and their inverse binds.
 ## The binds are glTF's own, in model space (the mesh node sits at the scene
@@ -1301,7 +1333,8 @@ static func _skinned_lods(path: String, base_name: String) -> Array:
 		# The rest point travels with the UVs, even after identity baking,
 		# facial animation and skinning. Derive it once per shared LOD.
 		if base_name == "rl_head":
-			mesh = REST_COORDS.for_material(mesh, "rl_skin")
+			var adjust := _socket_normals if path.get_file() == "rl_head_male.glb" else Callable()
+			mesh = REST_COORDS.for_material(mesh, "rl_skin", adjust)
 		if base_name == "rl_head" and path.get_file() == "rl_head_female.glb":
 			mesh = REST_COORDS.for_material(mesh, BODY_PATCH_MATERIAL)
 		# The edge of a hood stays at the same place on the beard as the

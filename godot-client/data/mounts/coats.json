@@ -1,14 +1,54 @@
 {
   "schemaVersion": 1,
   "presets": {
-    "ashen": {"colour": "627385", "strength": 0.84, "pattern": 0, "accent": "293844"},
-    "snow": {"colour": "e4dfd1", "strength": 0.92, "pattern": 0, "accent": "9aabb5"},
-    "dappled": {"colour": "96934f", "strength": 0.68, "pattern": 1, "accent": "373d25", "patternStrength": 0.66},
-    "striped": {"colour": "bf793b", "strength": 0.78, "pattern": 2, "accent": "3b2b25", "patternStrength": 0.76}
+    "ashen": {"colour": "687f94", "strength": 0.91, "pattern": 0, "accent": "273749"},
+    "snow": {"colour": "eee9da", "strength": 0.95, "pattern": 0, "accent": "939fb0"},
+    "dappled": {"colour": "888956", "strength": 0.85, "pattern": 1, "accent": "373e26", "patternStrength": 0.77},
+    "striped": {"colour": "c77436", "strength": 0.87, "pattern": 2, "accent": "412526", "patternStrength": 0.88}
+  },
+  "originalSwatches": {
+    "moor_pony": ["968e81", "463f3b"],
+    "golden_plains_horse": ["d5933e", "f5dfbd"],
+    "crystalback_tortoise": ["387e99", "72d3ec"],
+    "rabbit": ["bd7750", "f8e2c3"],
+    "jadefeather_raptor": ["16878a", "9ecfb1"],
+    "giant_rat": ["935032", "efc790"],
+    "cave_salamander": ["283783", "986dd4"],
+    "lantern_stag": ["754532", "dda24b"],
+    "cheetah": ["e3ae4d", "362624"]
+  },
+  "regions": {
+    "moor_pony":          {"back": 1.33, "shoulder": 0.56, "spacing": 0.131, "midtone": 0.21, "points": 0.40, "protect": ["head", "tail_1"]},
+    "golden_plains_horse":{"back": 1.23, "shoulder": 0.47, "spacing": 0.109, "midtone": 0.25, "points": 0.78, "blend": 0.78, "protect": ["head"]},
+    "crystalback_tortoise":{"back": 1.45, "shoulder": 0.79, "spacing": 0.177, "midtone": 0.16, "points": 0.24, "blend": 0.72, "protect": ["Bone_005"]},
+    "rabbit":             {"back": 0.57, "shoulder": 0.22, "spacing": 0.134, "midtone": 0.21, "points": 1.00, "blend": 0.92, "protect": ["head"]},
+    "jadefeather_raptor": {"back": 1.13, "shoulder": 0.53, "spacing": 0.162, "midtone": 0.12, "points": 0.65, "blend": 0.66, "protect": ["RL_Raptor_skull"], "centre": -0.27},
+    "giant_rat":          {"back": 1.40, "shoulder": 0.67, "spacing": 0.132, "midtone": 0.184, "points": 0.83, "blend": 0.0, "protect": ["ear_l", "ear_r", "tail_01", "front_l_paw", "front_r_paw", "hind_l_paw", "hind_r_paw"]},
+    "cave_salamander":    {"back": 1.07, "shoulder": 1.37, "spacing": 0.204, "midtone": 0.065, "points": 0.42, "blend": 0.7, "protect": ["Bone_036"]},
+    "lantern_stag":       {"back": 1.04, "shoulder": 0.30, "spacing": 0.119, "midtone": 0.10, "points": 0.48, "blend": 0.36, "protect": ["head"]},
+    "cheetah":            {"back": 0.40, "shoulder": 0.22, "spacing": 0.172, "midtone": 0.53, "points": 0.90, "blend": 0.7, "protect": ["head"]}
   },
   "mountOverrides": {
-    "cave_salamander": {"dappled": {"colour": "407b78", "accent": "152e3a"}},
-    "jadefeather_raptor": {"dappled": {"colour": "599269", "accent": "254c43"}},
-    "crystalback_tortoise": {"dappled": {"colour": "72835a", "accent": "384b39"}}
+    "moor_pony": {"dappled": {"colour": "88885b", "accent": "47432d"}},
+    "golden_plains_horse": {"dappled": {"colour": "ac9557", "accent": "4a3c28"}},
+    "crystalback_tortoise": {
+      "dappled": {"colour": "74945e", "accent": "254c44"},
+      "striped": {"colour": "c07649", "accent": "653441"}
+    },
+    "rabbit": {
+      "dappled": {"colour": "9d8657", "accent": "53382c"},
+      "striped": {"colour": "c77139", "accent": "683527"}
+    },
+    "jadefeather_raptor": {"dappled": {"colour": "4b956c", "accent": "1a4343"}},
+    "giant_rat": {"dappled": {"colour": "897257", "accent": "402d29"}},
+    "cave_salamander": {
+      "dappled": {"colour": "35898c", "accent": "132954"},
+      "striped": {"colour": "cf6543", "accent": "49294c"}
+    },
+    "lantern_stag": {"dappled": {"colour": "7d8651", "accent": "333d2c"}},
+    "cheetah": {
+      "dappled": {"colour": "948452", "accent": "544128", "patternStrength": 0.47},
+      "striped": {"colour": "d17f40", "accent": "552e28", "patternStrength": 0.64}
+    }
   }
 }

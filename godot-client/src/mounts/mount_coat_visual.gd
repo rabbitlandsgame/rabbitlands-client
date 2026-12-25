@@ -2,18 +2,31 @@ extends RefCounted
 ## Per-instance surfaces: shared scene-cache meshes/materials are never mutated.
 ## Mask only the imported animal, preserving tack and the face/head attachment.
 const Coats := preload("res://src/mounts/mount_coats.gd")
-const CoatShader := preload("res://src/mounts/mount_coat.gdshader")
+const Materials := preload("res://src/mounts/mount_materials.gd")
+const Rest := preload("res://src/actors/mesh_rest_coordinates.gd")
+const Lods := preload("res://src/actors/mesh_lods.gd")
+const MountFit := preload("res://src/mounts/mount_skin_fit.gd")
+const RatWhiskers := preload("res://src/mounts/rat_whiskers.gd")
 const RetainedSkin := preload("res://src/mounts/retained_mount_skin.gd")
 var current := "original"
 var mount_id := ""
 var parts: Array[Dictionary] = []
 var rig: Skeleton3D
 var protected := {}
+var _region := {}
 
-func configure(actor: ReplicatedActor3D, id: String, profile: Dictionary) -> Array[String]:
+# The rein socket isn't necessarily the head. Some sockets live on the spine,
+# or on a control bone with no skin weights. Follow only the painted model's
+# named bone trees. Keep profile-specific exclusions authoritative.
+
+func configure(actor: ReplicatedActor3D, id: String, profile: Dictionary, fit_skin: Callable = Callable()) -> Array[String]:
 	mount_id = id
 	rig = actor.get_skeleton()
-	var names: Array = profile.get("appearanceProtectedBones", [str(profile.reins.headBone)])
+	_region = Coats.catalogue().get("regions", {}).get(id, {})
+	if profile.has("appearanceProtectedBones"):
+		_region = _region.merged({"blend": 0.0}, true)
+	var names: Array = profile.get("appearanceProtectedBones",
+		_region.get("protect", [str(profile.reins.headBone)]))
 	if id == "moor_pony": names = names + ["Bone_021"]
 	for index: int in rig.get_bone_count():
 		var parent := index
@@ -25,9 +38,15 @@ func configure(actor: ReplicatedActor3D, id: String, profile: Dictionary) -> Arr
 	for node: Node in actor.get_node("NativeModel").find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if mesh.mesh != null:
-			var retained := RetainedSkin.for_mount(mesh.mesh,mesh.skin,rig)
+			var source := mesh.mesh
+			var retained := RetainedSkin.for_mount(source, mesh.skin, rig)
 			if not retained.errors.is_empty(): return Array(retained.errors,TYPE_STRING,"",null)
 			mesh.mesh = retained.mesh
+			# Record the fitted paws as the base of every pattern, including
+			# the original coat when the player switches back to it.
+			if fit_skin.is_valid():
+				fit_skin.call(mesh)
+			MountFit.apply(id, source, mesh, rig)
 			var materials: Array = []
 			var active: Array = []
 			for surface: int in mesh.mesh.get_surface_count():
@@ -36,6 +55,8 @@ func configure(actor: ReplicatedActor3D, id: String, profile: Dictionary) -> Arr
 			parts.append({"node":mesh, "mesh":mesh.mesh, "overrides":materials,
 				"materialOverride":mesh.material_override,"active":active,"masked":null,
 				"patternHeight":_pattern_height(mesh.mesh)})
+	if id == "giant_rat":
+		RatWhiskers.attach(rig, actor.actor_id)
 	return []
 
 func apply(coat_id: String) -> void:
@@ -67,7 +88,7 @@ func apply(coat_id: String) -> void:
 				texture = load(override_path) as Texture2D
 			if texture == null: continue
 			var material := ShaderMaterial.new()
-			material.shader = CoatShader
+			material.shader = Materials.COAT
 			material.set_shader_parameter("coat_texture",texture)
 			material.set_shader_parameter("base_colour",base.albedo_color)
 			material.set_shader_parameter("use_vertex_colour",base.vertex_color_use_as_albedo)
@@ -76,7 +97,18 @@ func apply(coat_id: String) -> void:
 			material.set_shader_parameter("coat_strength",float(preset.strength))
 			material.set_shader_parameter("pattern",int(preset.pattern))
 			material.set_shader_parameter("pattern_strength",float(preset.get("patternStrength",0.7)))
-			material.set_shader_parameter("pattern_scale",6.0 / maxf(.05,float(part.patternHeight)))
+			var height := maxf(.05, float(_region.get("back", part.patternHeight)))
+			material.set_shader_parameter("frame_origin", Vector3(float(_region.get("centre", 0.0)),
+				0.0, float(_region.get("shoulder", 0.0))))
+			material.set_shader_parameter("pattern_scale", 1.0 / height)
+			material.set_shader_parameter("value_mid", float(_region.get("midtone", 0.18)))
+			material.set_shader_parameter("marking_size", float(_region.get("spacing", 0.14)))
+			material.set_shader_parameter("pale_points", float(_region.get("points", 0.6)))
+			material.set_shader_parameter("face_blend", float(_region.get("blend", 0.0)))
+			material.set_shader_parameter("is_shell", mount_id == "crystalback_tortoise")
+			material.set_shader_parameter("is_stag", mount_id == "lantern_stag")
+			material.set_shader_parameter("is_rat", mount_id == "giant_rat")
+			material.set_shader_parameter("specular", base.metallic_specular)
 			material.set_shader_parameter("roughness",base.roughness)
 			material.set_shader_parameter("metallic",base.metallic)
 			if base.metallic_texture != null:
@@ -106,10 +138,24 @@ static func _channel(channel: int) -> Vector4:
 	result[clampi(channel,0,3)] = 1.0
 	return result
 
+
+# A bind names one bone for every vertex that uses it. Resolve it once for
+# the entire skin, including the index-only binds of the native GLBs.
+func _protected_binds(skin: Skin) -> PackedByteArray:
+	var keep := PackedByteArray()
+	if skin == null:
+		return keep
+	keep.resize(skin.get_bind_count())
+	for bind in keep.size():
+		var name := skin.get_bind_name(bind)
+		var bone := rig.find_bone(name) if not name.is_empty() else skin.get_bind_bone(bind)
+		keep[bind] = 1 if protected.has(bone) else 0
+	return keep
+
+
 func _masked_mesh(node: MeshInstance3D, source: Mesh) -> ArrayMesh:
-	var output := ArrayMesh.new()
-	for index: int in source.get_blend_shape_count(): output.add_blend_shape(source.get_blend_shape_name(index))
-	output.blend_shape_mode = source.blend_shape_mode
+	var output := Rest.copy_layout(source as ArrayMesh)
+	var keep := _protected_binds(node.skin)
 	for surface: int in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -117,43 +163,24 @@ func _masked_mesh(node: MeshInstance3D, source: Mesh) -> ArrayMesh:
 		if colours.is_empty():
 			colours.resize(vertices.size())
 			colours.fill(Color.WHITE)
-		var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES] if arrays[Mesh.ARRAY_BONES] != null else PackedInt32Array()
-		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS] if arrays[Mesh.ARRAY_WEIGHTS] != null else PackedFloat32Array()
-		var influences := joints.size() / maxi(1,vertices.size())
-		for vertex: int in vertices.size():
-			var mask := 1.0
-			for influence: int in influences:
-				var offset := vertex * influences + influence
-				var bind := joints[offset]
-				if node.skin == null: continue
-				var name := node.skin.get_bind_name(bind)
-				var bone := rig.find_bone(name) if not name.is_empty() else node.skin.get_bind_bone(bind)
-				if protected.has(bone): mask -= weights[offset]
-			colours[vertex].a = clampf(mask,0.0,1.0)
+		if not keep.is_empty() and arrays[Mesh.ARRAY_BONES] != null:
+			var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var influences := joints.size() / maxi(1, vertices.size())
+			for vertex in vertices.size():
+				var mask := 1.0
+				for influence in influences:
+					var offset := vertex * influences + influence
+					if keep[joints[offset]]:
+						mask -= weights[offset]
+				colours[vertex].a = clampf(mask, 0.0, 1.0)
 		arrays[Mesh.ARRAY_COLOR] = colours
-		# A dedicated rest-coordinate attribute keeps patterns fixed through
-		# GPU skinning and corrective morphs, including the eight-weight rigs.
-		var rest_coordinates := PackedFloat32Array()
-		for vertex: Vector3 in vertices:
-			rest_coordinates.append_array([vertex.x,vertex.y,vertex.z])
-		arrays[Mesh.ARRAY_CUSTOM0] = rest_coordinates
-		var flags: int = (source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) \
-			| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-		output.add_surface_from_arrays(source.surface_get_primitive_type(surface),arrays,
-			source.surface_get_blend_shape_arrays(surface),_surface_lods(source,surface),flags)
-		output.surface_set_material(surface,source.surface_get_material(surface))
-		output.surface_set_name(surface,source.surface_get_name(surface))
+		# Fixed before skinning. The two tortoise surfaces share one frame.
+		if arrays[Mesh.ARRAY_CUSTOM0] == null:
+			Rest.add(arrays)
+		Lods.add_surface(output, source.surface_get_primitive_type(surface), arrays,
+			source.surface_get_blend_shape_arrays(surface), Lods.read(source, surface),
+			Rest.with_rest(source.surface_get_format(surface)))
+		output.surface_set_material(surface, source.surface_get_material(surface))
+		output.surface_set_name(surface, source.surface_get_name(surface))
 	return output
-
-static func _surface_lods(source: Mesh, surface: int) -> Dictionary:
-	var raw: Dictionary = RenderingServer.mesh_get_surface(source.get_rid(),surface)
-	var width := 2 if int(raw.get("vertex_count",0)) <= 65536 else 4
-	var result := {}
-	for lod: Dictionary in raw.get("lods",[]):
-		var bytes: PackedByteArray = lod.index_data
-		var indices := PackedInt32Array()
-		indices.resize(bytes.size()/width)
-		for index: int in indices.size():
-			indices[index] = bytes.decode_u16(index*width) if width == 2 else bytes.decode_u32(index*width)
-		result[float(lod.edge_length)] = indices
-	return result

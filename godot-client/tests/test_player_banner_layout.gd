@@ -58,7 +58,53 @@ func run() -> void:
 	main.game_view.show()
 	await frames()
 	expect_fitted("returning to the game view")
+	combat_layout(app)
 	main.queue_free()
 	await frames(2)
 	print("PLAYER_BANNER_LAYOUT: ", checks, " checks, ", failures, " failures")
 	quit(1 if failures else 0)
+
+func combat_layout(app: Node) -> void:
+	var banner: Control = main.actor_resource_overlay
+	var camera: Camera3D = main.gameplay_camera
+	var combat: Control = main.extension_windows.combat_panel
+	app.local_actor_id = 42
+	var rider := Node3D.new()
+	main.world_root.add_child(rider)
+	main.actor_nodes[42] = rider
+	camera.global_position = Vector3(0, 3, 6)
+	camera.look_at(Vector3(0, 2, 0))
+	combat.hide()
+	main._update_actor_resource_overlay()
+	var normal := banner.get_global_rect()
+	expect(banner.is_visible_in_tree(), "local banner visible")
+	combat.global_position = normal.get_center() - combat.size * .5
+	combat.show()
+	var pinned := combat.get_global_rect()
+	expect(normal.intersects(pinned), "the close-zoom layout needs separation")
+	expect(not banner.get_global_rect().grow(7).intersects(pinned), "player clears combat panel on first show")
+	expect(combat.get_global_rect() == pinned, "combat panel keeps the player's position")
+	combat.global_position = banner.get_global_rect().position
+	expect(not banner.get_global_rect().grow(7).intersects(combat.get_global_rect()), "banner follows a dragged panel immediately")
+	combat.hide()
+	expect(banner.get_global_rect() == normal, "player returns above head when the panel closes")
+	main.actor_nodes.erase(42)
+	rider.free()
+
+	var anchor := Vector2(703, 46)
+	var size := Vector2(130, 128)
+	var target := Rect2(472, 108, 138, 70)
+	var hud := Rect2(606, 77, 324, 90)
+	var lower := Vector2(4, 34)
+	var upper := Vector2(1316, 746)
+	var placement := preload("res://src/ui/overhead/player_banner_placement.gd")
+	var pos := placement.place(anchor, size, lower, upper, target, hud)
+	var placed := Rect2(pos, size).grow(7)
+	expect(not placed.intersects(hud) and not placed.intersects(target),
+		"sidesteps a pinned panel and the adjacent enemy together")
+	expect(pos.y <= anchor.y and pos.x > anchor.x, "does not cover the mounted rider's face")
+	expect(placement.place(pos, size, lower, upper, target, hud) == pos, "resolved position is stable")
+	var tight := Vector2(100, 208)
+	var squeezed := placement.place(anchor, size, lower, tight, Rect2(120, 83, 90, 35), Rect2(0, 30, 275, 94))
+	expect(squeezed == squeezed.clamp(lower, tight) and squeezed.y >= 124,
+		"narrow windows can use the space below a full-width panel")

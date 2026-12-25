@@ -20,13 +20,17 @@ bool MountedReinRenderer::resolve(Node3D *&reins,MeshInstance3D *&straps,Skeleto
 }
 bool MountedReinRenderer::configure(Skeleton3D *rider,Node3D *owner,Node3D *reins,MeshInstance3D *straps,Skeleton3D *pony,
     const PackedInt32Array &indices,const PackedFloat64Array &anchors,const PackedFloat64Array &parameters,const Array &bridle_paths) {
-    if(!rider || !owner || !reins || !straps || !pony || indices.size()!=9 || anchors.size()!=6 || parameters.size()!=8
-        || !finite_buffer(anchors.ptr(),6) || !finite_buffer(parameters.ptr(),8) || bridle_paths.size()>16)return false;
+    if(!rider || !owner || !reins || !straps || !pony || indices.size()!=9 || anchors.size()!=6
+        || (parameters.size()!=8 && parameters.size()!=11) || !finite_buffer(anchors.ptr(),6)
+        || !finite_buffer(parameters.ptr(),parameters.size()) || bridle_paths.size()>16)return false;
     for(int i=0;i<9;++i) {
         if(indices[i]<0 || indices[i]>=(i==8?pony->get_bone_count():rider->get_bone_count()))return false;
         bones[i]=indices[i];
     }
     for(int i=0;i<8;++i)tuning[i]=parameters[i];
+    // New profiles give the front saddle attachment in the seat frame.
+    pommel=parameters.size()==11 ? Vector3(parameters[8],parameters[9],parameters[10]) : Vector3(.055,.12,.21);
+    if(!pommel.is_finite() || pommel.x<=0 || pommel.length_squared()>1)return false;
     if(tuning[0]!=std::floor(tuning[0]) || tuning[0]<1. || tuning[0]>128. || tuning[5]<=0. || tuning[6]<=0.)return false;
     for(int side=0;side<2;++side)sockets[side]=Vector3(anchors[side*3],anchors[side*3+1],anchors[side*3+2]);
     paths.clear();vertex_count=(2*(static_cast<size_t>(tuning[0])+9))*24;
@@ -48,16 +52,60 @@ void MountedReinRenderer::triangle(const Vector3 &a,const Vector3 &b,const Vecto
     const Vector3 normal=(b-a).cross(c-a).normalized();
     for(const Vector3 &p:{a,b,c}) {vertices.set(write_at,p);normals.set(write_at,normal);++write_at;}
 }
-void MountedReinRenderer::strip(const PackedVector3Array &points,const Vector3 &up) {
-    for(int64_t i=0;i<points.size()-1;++i) {
-        const Vector3 direction=(points[i+1]-points[i]).normalized();
-        Vector3 across=(up-direction*up.dot(direction)).normalized();
-        across=across.rotated(direction,static_cast<real_t>(tuning[7]*3.14159265358979323846/180.));
+void MountedReinRenderer::strip(const PackedVector3Array &points,const Vector3 &up,bool fitted) {
+    // Keep in sync with MountReins._strip. The two segments at a bend share
+    // one ring, including the seam of a closed noseband.
+    const int64_t end=points.size()-1;
+    if(end<1)return;
+    const bool loop=end>=3 && points[0].distance_squared_to(points[end])<1e-10f;
+    Vector3 axis;
+    if(fitted) {
+        for(int64_t i=1;i<end;++i)axis+=(points[i]-points[0]).cross(points[i+1]-points[0]);
+        if(axis.length_squared()>1e-12f)axis.normalize();
+        else axis=Vector3();
+    }
+    const real_t roll=static_cast<real_t>(tuning[7]*3.14159265358979323846/180.);
+    Vector3 across,previous;
+    std::array<Vector3,4> a,first;
+    for(int64_t i=0;i<=end;++i) {
+        const Vector3 p=loop && i==end?points[0]:points[i];
+        const Vector3 before=i>0?points[i-1]:(loop?points[end-1]:p);
+        const Vector3 after=i<end?points[i+1]:(loop?points[1]:p);
+        const Vector3 leaving=(after-p).normalized();
+        Vector3 direction=(p-before).normalized()+leaving;
+        if(direction.length_squared()<1e-8f)direction=leaving;
+        if(direction.is_zero_approx())direction=i?previous:Vector3(0,0,-1);
+        direction.normalize();
+
+        // Fitted bands lie flat around the muzzle. On a free strap, carry
+        // the section along the bend without rolling as it passes vertical.
+        Vector3 planar=axis-direction*axis.dot(direction);
+        if(planar.length_squared()>1e-6f) {
+            across=planar.normalized();
+        } else if(i==0) {
+            across=up-direction*up.dot(direction);
+            if(across.length_squared()<1e-6f) {
+                const Vector3 side=std::abs(direction.x)<.9f?Vector3(1,0,0):Vector3(0,0,1);
+                across=side-direction*side.dot(direction);
+            }
+            across=across.normalized().rotated(direction,roll);
+        } else {
+            const real_t d=1.f+previous.dot(direction);
+            if(d>.001f)across-=(previous+direction)*(across.dot(direction)/d);
+            across=(across-direction*across.dot(direction)).normalized();
+        }
+        previous=direction;
         const Vector3 wide=across*static_cast<real_t>(tuning[5])*.5f;
         const Vector3 thin=direction.cross(across)*static_cast<real_t>(tuning[6])*.5f;
-        const Vector3 a[4]={points[i]+wide+thin,points[i]-wide+thin,points[i]-wide-thin,points[i]+wide-thin};
-        const Vector3 b[4]={points[i+1]+wide+thin,points[i+1]-wide+thin,points[i+1]-wide-thin,points[i+1]+wide-thin};
-        for(int face=0;face<4;++face) {const int next=(face+1)%4;triangle(a[face],a[next],b[next]);triangle(a[face],b[next],b[face]);}
+        std::array<Vector3,4> b={p+wide+thin,p-wide+thin,p-wide-thin,p+wide-thin};
+        if(loop && i==0)first=b;
+        if(loop && i==end)b=first;
+        if(i>0)for(int face=0;face<4;++face) {
+            const int next=(face+1)%4;
+            triangle(a[face],a[next],b[next]);
+            triangle(a[face],b[next],b[face]);
+        }
+        a=b;
     }
 }
 bool MountedReinRenderer::render(Skeleton3D *rider,const Transform3D &seat,double grip_weight,const std::function<bool()> &still_valid) {
@@ -80,7 +128,7 @@ bool MountedReinRenderer::render(Skeleton3D *rider,const Transform3D &seat,doubl
         const Vector3 grip=rider_world.xform((fingers[0]+fingers[1])*.5f);
         const Vector3 exit=rider_world.xform((fingers[2]+fingers[3])*.5f);
         const double sign=side==0?1.:-1.;
-        const Vector3 parked=seat.origin+seat.basis.xform(Vector3(sign*.055,.12,.21));
+        const Vector3 parked=seat.xform(Vector3(sign*pommel.x,pommel.y,pommel.z));
         const Vector3 finish=grip.lerp(parked,static_cast<real_t>(grip_weight));
         const Vector3 leave=exit.lerp(parked+Vector3(0,-.025,0),static_cast<real_t>(grip_weight));
         const Vector3 start=head.xform(sockets[side]);
@@ -109,7 +157,7 @@ bool MountedReinRenderer::render(Skeleton3D *rider,const Transform3D &seat,doubl
     for(const PackedVector3Array &path:paths) {
         PackedVector3Array points;points.resize(path.size());
         for(int64_t i=0;i<path.size();++i)points.set(i,to_local.xform(head.xform(path[i])));
-        strip(points,up);
+        strip(points,up,true);
     }
     if(write_at!=vertex_count || !valid())return false;
     for(int64_t i=0;i<vertices.size();++i)if(!vertices[i].is_finite() || !normals[i].is_finite())return false;

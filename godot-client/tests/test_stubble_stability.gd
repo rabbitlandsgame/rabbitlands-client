@@ -52,7 +52,24 @@ func run() -> void:
 				actor.animation_player.seek(actor.animation_player.current_animation_length * frame / 12.0, true)
 				expect(body.mesh == source and face.get_shader_parameter("stubble_mask") == texture,
 					"animation does not rebuild or reproject stubble")
+		if sex == "male":
+			for pair: Array in [[0, 61], [0, 1], [1, 92], [1, 1], [5, 38], [0, 0]]:
+				look.facial_hair = pair[0]
+				look.stubble = pair[1]
+				actor.apply_appearance_variants(look)
+				var face := body.get_active_material(0) as ShaderMaterial
+				var amount := maxf(0.0, float(int(pair[1]) - 1) / 100.0)
+				expect(is_equal_approx(float(face.get_shader_parameter("stubble_density")), amount),
+					"PC/3 density survives a beard change without reusing a previous value")
+				expect(bool(face.get_shader_parameter("stubble_enabled")) == (amount > 0.0),
+					"minimum density removes pigment, even on the preset stubble style")
+				expect(body.mesh == source, "PC/3 density uses the same face mesh")
 		actor.free()
+	await process_frame
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	RLHeadLibrary.clear()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	await process_frame
 	print("STUBBLE_STABILITY: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

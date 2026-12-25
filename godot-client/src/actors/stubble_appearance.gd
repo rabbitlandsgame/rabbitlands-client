@@ -12,14 +12,22 @@ static func apply(root: Node3D, appearance: Dictionary, config: Dictionary) -> v
 	if root == null:
 		return
 	var human := str(config.get("culture", "")) == "luminous" and str(config.get("bodyTemplate", "")) in ["luminous_male", "luminous_female"]
-	var enabled := human and int(appearance.get("facial_hair", 0)) == 1
+	var sex := str(config.get("gender", "female"))
+	# Keep the original style on legacy appearances. PC/3 stores a separate
+	# male shadow control, including on clean-shaven and bearded looks.
+	var style := int(appearance.get("facial_hair", 0))
+	var amount := 0.60 if style == 1 else 0.0
+	if human and sex == "male":
+		var value := RLHeadPortraitMap.field(appearance, "stubble", 0, 101)
+		if value > 0:
+			amount = float(value - 1) / 100.0
+	var enabled := human and amount > 0.0
 	var texture: Texture2D
 	var pigment := AppearanceVariants.hair_color(int(appearance.get("hair", 0)))
 	if enabled:
 		var hair := COLOURS.hair(appearance, config)
 		if bool(hair.custom):
 			pigment = hair.brow
-		var sex := str(config.get("gender", "female"))
 		if not _textures.has(sex):
 			_textures[sex] = load("res://data/actors/grooming/stubble_%s.png" % sex)
 		texture = _textures[sex] as Texture2D
@@ -34,6 +42,7 @@ static func apply(root: Node3D, appearance: Dictionary, config: Dictionary) -> v
 				continue
 			seen[material.get_instance_id()] = true
 			material.set_shader_parameter("stubble_enabled", enabled)
+			material.set_shader_parameter("stubble_density", amount if enabled else 0.0)
 			if enabled:
 				material.set_shader_parameter("stubble_mask", texture)
 				material.set_shader_parameter("stubble_color", pigment)

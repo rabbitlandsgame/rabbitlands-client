@@ -87,7 +87,7 @@ fixed. After installing the reviewed file, rerun the hold-out checks above
 and `test_rl_head_colour_map.gd`. Refresh the [starting portraits](../../docs/creation-base-portraits.md)
 and [preset cards](../../docs/character-fidelity.md) after the final colour change.
 
-## Human portrait pass (Forward+, 2026-12-23)
+## Human portrait pass (Forward+, 2026-12-25)
 
 These are the largest absolute sRGB channel differences between Medium
 and the RL head on the neutral stage. Each body used 45 skin samples
@@ -96,13 +96,21 @@ body exercised the limits of the picker.
 
 | Check | Female | Male | Limit |
 |---|---:|---:|---:|
-| Skin without undertone | 0.0005 | 0.0004 | 0.002 |
-| Skin with undertone | 0.0024 | 0.0047 | 0.005 |
-| Iris | 0.0011 | 0.0008 | 0.02 |
+| Skin without undertone | 0.0003 | 0.0003 | 0.002 |
+| Skin with undertone | 0.0018 | 0.0017 | 0.005 |
+| Iris | 0.0017 | 0.0013 | 0.02 |
 
-The darkest allowed iris stayed at least 2.19 times as bright as the pupil
-on both heads. The hair and renderer limits below still matter when
-comparing a close-up with a distant player.
+The darkest allowed iris stayed at least 2.61 times as bright as the pupil
+on both heads.
+
+The Forward+ hair pass sampled 840 combinations on the GPU and checked
+25,200 dye cases. All 20,138 within the measured range met their limits.
+High base hair (B2) differed by at most 0.0009. The largest spread for
+the two shared in-range colours across cuts and settings was 0.0090.
+Within a fitted RL module, changing the finish varied the tone by at most
+0.0008 across 992 combinations. Palette selections and custom colours can
+still differ. See the renderer limits below when comparing a close-up with
+a distant player.
 
 ## Low hair lighting
 

@@ -41,7 +41,10 @@ static func copy_layout(source: ArrayMesh) -> ArrayMesh:
 		result.set_meta(key, source.get_meta(key))
 	return result
 
-static func for_material(source: Mesh, material_name: String) -> Mesh:
+## The optional pair in CUSTOM1 follows the same immutable bind frame.
+## Use two full floats. On Compatibility the four-byte RG_HALF stream
+## only delivers its first component to the vertex shader.
+static func for_material(source: Mesh, material_name: String, extra: Callable = Callable()) -> Mesh:
 	assert(source is ArrayMesh, "Rest coordinates require a packed ArrayMesh")
 	var surfaces: Array = source.get("_surfaces")
 	assert(surfaces.size() == source.get_surface_count())
@@ -56,6 +59,9 @@ static func for_material(source: Mesh, material_name: String) -> Mesh:
 		var count: int = packed["vertex_count"]
 		var next_format := format | Mesh.ARRAY_FORMAT_CUSTOM0 \
 			| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		if extra.is_valid():
+			assert((format & Mesh.ARRAY_FORMAT_CUSTOM1) == 0, "Extra coordinates require an unused CUSTOM1")
+			next_format |= Mesh.ARRAY_FORMAT_CUSTOM1 | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 		var stride := RenderingServer.mesh_surface_get_format_attribute_stride(format, count)
 		var next_stride := RenderingServer.mesh_surface_get_format_attribute_stride(next_format, count)
 		var original: PackedByteArray = packed.get("attribute_data", PackedByteArray())
@@ -80,7 +86,14 @@ static func for_material(source: Mesh, material_name: String) -> Mesh:
 			for vertex: int in count:
 				for byte: int in end - offset:
 					attributes[vertex * next_stride + next_offset + byte] = original[vertex * stride + offset + byte]
-		var points: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var arrays := source.surface_get_arrays(surface)
+		if extra.is_valid():
+			var data: PackedByteArray = extra.call(arrays)
+			assert(data.size() == count * 8)
+			var start := RenderingServer.mesh_surface_get_format_offset(next_format, count, Mesh.ARRAY_CUSTOM1)
+			for vertex: int in count:
+				attributes.encode_u64(vertex * next_stride + start, data.decode_u64(vertex * 8))
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var position_bytes := points.to_byte_array()
 		var offset := RenderingServer.mesh_surface_get_format_offset(next_format, count, Mesh.ARRAY_CUSTOM0)
 		for vertex: int in count:

@@ -6,6 +6,7 @@ const Profiles := preload("res://src/mounts/mount_profiles.gd")
 const Portrait := preload("res://src/mounts/mount_portrait.gd")
 const Hotkeys := preload("res://src/mounts/mount_hotkeys.gd")
 const Coats := preload("res://src/mounts/mount_coats.gd")
+const Swatch := preload("res://src/ui/mount_coat_swatch.gd")
 var panel: PanelContainer
 var cards := {}
 var portraits := {}
@@ -26,11 +27,15 @@ const CARD_GAP := 8
 var grid: GridContainer
 var scroll: ScrollContainer
 var search: LineEdit
+var inspect_button := Button.new()
+var turn_bar := HBoxContainer.new()
+var _inspecting := false
 var collection_count: Label
 var empty_label: Label
 var _fit_queued := false
 var _reveal_candidate := false
 var coat_choice: OptionButton
+var swatches := HBoxContainer.new()
 var apply_coat: Button
 var coat_drafts := {}
 var _browser_portrait_poll := 0
@@ -78,12 +83,29 @@ func _build() -> void:
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	header.add_child(close_button)
+	var tools := HBoxContainer.new()
+	column.add_child(tools)
 	search = LineEdit.new()
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.placeholder_text = "Find a mount…"
 	search.clear_button_enabled = true
 	search.custom_minimum_size.y = 28
 	search.text_changed.connect(func(_text: String) -> void: _filter_cards())
-	column.add_child(search)
+	tools.add_child(search)
+	turn_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	turn_bar.hide()
+	tools.add_child(turn_bar)
+	for caption in ["Turn left", "Reset view", "Turn right"]:
+		var button := Button.new()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.text = caption
+		button.tooltip_text = "You can also drag across the mount to turn it."
+		button.pressed.connect(_turn_view.bind((turn_bar.get_child_count() - 1) * 22.5))
+		turn_bar.add_child(button)
+	inspect_button.text = "Inspect"
+	inspect_button.tooltip_text = "See the selected mount close up and try different coats."
+	inspect_button.pressed.connect(func() -> void: _inspect(not _inspecting))
+	tools.add_child(inspect_button)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -100,10 +122,7 @@ func _build() -> void:
 		card.custom_minimum_size = Vector2(CARD_WIDTH, CARD_HEIGHT)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.gui_input.connect(func(event: InputEvent) -> void:
-			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-				choose(id)
-				card.accept_event())
+		card.gui_input.connect(_card_input.bind(id))
 		grid.add_child(card)
 		cards[id] = card
 		var body := VBoxContainer.new()
@@ -123,6 +142,7 @@ func _build() -> void:
 		var image := Portrait.new()
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		image.custom_minimum_size = Vector2(136, 82)
+		image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		body.add_child(image)
 		portraits[id] = image
@@ -148,6 +168,13 @@ func _build() -> void:
 		coat_choice.add_item(Coats.LABELS[id])
 	coat_choice.item_selected.connect(_choose_coat)
 	coat_row.add_child(coat_choice)
+	swatches.name = "CoatSwatches"
+	swatches.add_theme_constant_override("separation", 2)
+	for i in Coats.IDS.size():
+		var choice := Swatch.new(Coats.IDS[i])
+		choice.pressed.connect(_choose_coat.bind(i))
+		swatches.add_child(choice)
+	coat_row.add_child(swatches)
 	apply_coat = Button.new()
 	apply_coat.text = "Apply coat"
 	apply_coat.pressed.connect(_apply_coat)
@@ -258,14 +285,60 @@ func _queue_fit() -> void:
 	_fit_queued = true
 	_fit_panel.call_deferred()
 
+func _card_input(event: InputEvent, id: String) -> void:
+	var card: Control = cards[id]
+	if _inspecting:
+		var drag := 0.0
+		if event is InputEventScreenDrag:
+			drag = event.relative.x
+		elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT \
+				and event.device != InputEvent.DEVICE_ID_EMULATION:
+			drag = event.relative.x
+		if not is_zero_approx(drag):
+			_turn_view(drag * 300.0 / maxf(card.size.x, 1.0))
+			card.accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		choose(id)
+		card.accept_event()
+
+
+func _turn_view(degrees: float) -> void:
+	if not _inspecting: return
+	var image: Portrait = portraits[candidate]
+	image.turn(0.0 if degrees == 0.0 else image.yaw + degrees)
+
+
+# Enlarge the selected card in place. In particular, keep the browser's
+# existing model lease and viewport, and keep coat drafts local to this UI.
+func _inspect(enabled: bool) -> void:
+	if _inspecting == enabled: return
+	if enabled and (not cards.has(candidate) or not cards[candidate].visible): return
+	_inspecting = enabled
+	turn_bar.visible = enabled
+	search.visible = not enabled
+	inspect_button.text = "Back to list" if enabled else "Inspect"
+	inspect_button.tooltip_text = "Return to your collection." if enabled else "See the selected mount close up and try different coats."
+	var card: Control = cards[candidate]
+	card.mouse_default_cursor_shape = Control.CURSOR_DRAG if enabled else Control.CURSOR_POINTING_HAND
+	labels[candidate].visible = not enabled
+	if not enabled:
+		card.custom_minimum_size.y = CARD_HEIGHT
+		portraits[candidate].turn(0)
+	_reveal_candidate = not enabled
+	_browser_portrait_poll = 0
+	_filter_cards()
+
+
 func _filter_cards() -> void:
 	var query := search.text.strip_edges().to_lower()
 	var matches := 0
 	for id: String in cards:
-		cards[id].visible = query.is_empty() or Profiles.display_name(id).to_lower().contains(query)
+		var match_name := query.is_empty() or Profiles.display_name(id).to_lower().contains(query)
+		cards[id].visible = (id == candidate) if _inspecting else match_name
 		if cards[id].visible:
 			matches += 1
 	collection_count.text = "%d mounts" % cards.size() if query.is_empty() else "%d / %d mounts" % [matches, cards.size()]
+	if _inspecting: collection_count.text = "Drag to turn"
 	empty_label.visible = matches == 0
 	if matches > 0 and cards.has(candidate) and not cards[candidate].visible:
 		for id: String in cards:
@@ -282,12 +355,15 @@ func _fit_panel() -> void:
 		return
 	var screen := get_viewport_rect().size
 	var width := minf(760.0, maxf(320.0, screen.x - 112.0))
-	grid.columns = clampi(int((width - 24.0 + CARD_GAP) / (CARD_WIDTH + CARD_GAP)), 1, 3)
+	# The coat menu remains available even when the shortcut row won't fit.
+	swatches.visible = width >= 550.0
+	grid.columns = 1 if _inspecting else clampi(int((width - 24.0 + CARD_GAP) / (CARD_WIDTH + CARD_GAP)), 1, 3)
 	panel.custom_minimum_size.x = width
 	var visible_count := 0
 	for card: Variant in cards.values():
 		if card.visible: visible_count += 1
 	var rows := maxi(1, ceili(float(visible_count) / grid.columns))
+	if _inspecting: rows = 3
 	scroll.custom_minimum_size.y = minf(rows * (CARD_HEIGHT + CARD_GAP) - CARD_GAP,
 		maxf(80.0, screen.y - 308.0))
 	panel.reset_size()
@@ -295,6 +371,8 @@ func _fit_panel() -> void:
 	if excess > 0:
 		scroll.custom_minimum_size.y = maxf(70.0, scroll.custom_minimum_size.y - excess)
 		panel.reset_size()
+	if _inspecting:
+		cards[candidate].custom_minimum_size.y = maxf(CARD_HEIGHT, scroll.custom_minimum_size.y)
 	(panel.get_node("WindowDrag") as WindowDrag).clamp_into_view()
 	if _reveal_candidate and cards.has(candidate) and cards[candidate].visible:
 		scroll.ensure_control_visible(cards[candidate])
@@ -302,6 +380,7 @@ func _fit_panel() -> void:
 
 func close() -> void:
 	panel.hide()
+	_inspect(false)
 	if _portraits_built:
 		for portrait: Variant in portraits.values():
 			portrait.set_active(false)
@@ -319,7 +398,7 @@ func _process(_delta: float) -> void:
 		image.set_browser_preview(visible_card, id in owned or id == candidate)
 
 func choose(id: String) -> void:
-	if Profiles.supports(id):
+	if not _inspecting and Profiles.supports(id):
 		candidate = id
 		sync()
 		scroll.ensure_control_visible(cards[id])
@@ -328,6 +407,8 @@ func _saved_coat(id: String) -> String:
 	return str(_state().get("mount_coats", {}).get(id, "original"))
 
 func _choose_coat(index: int) -> void:
+	if coat_choice.disabled or index < 0 or index >= Coats.IDS.size():
+		return
 	coat_drafts[candidate] = Coats.IDS[index]
 	sync()
 
@@ -354,10 +435,14 @@ func sync() -> void:
 	if candidate.is_empty():
 		candidate = str(state.get("selected_mount_id", "moor_pony"))
 	var mode := str(state.get("mode", "on_foot"))
+	inspect_button.disabled = not cards.has(candidate) or not cards[candidate].visible
 	var chosen := str(coat_drafts.get(candidate,_saved_coat(candidate)))
-	coat_choice.select(maxi(0,Coats.IDS.find(chosen)))
+	coat_choice.disabled = inspect_button.disabled
+	coat_choice.select(maxi(0, Coats.IDS.find(chosen)))
+	for button: Swatch in swatches.get_children():
+		button.preview(candidate, chosen, not coat_choice.disabled)
 	coat_choice.tooltip_text = "Preview a color or pattern, then apply it to this mount."
-	apply_coat.disabled = not AppState.authenticated or candidate not in owned \
+	apply_coat.disabled = coat_choice.disabled or not AppState.authenticated or candidate not in owned \
 		or not state.has("mount_coats") or chosen == _saved_coat(candidate)
 	apply_coat.tooltip_text = "Saved for this mount and visible to other players."
 	for id: String in cards:
@@ -392,7 +477,7 @@ func sync() -> void:
 	var progress: Dictionary = state.get("mount_progression", {}).get(candidate, {})
 	progression.visible = not progress.is_empty() and candidate in owned
 	evolve.visible = progression.visible
-	evolve.disabled = not AppState.authenticated or not progress.get("can_evolve", false)
+	evolve.disabled = inspect_button.disabled or not AppState.authenticated or not progress.get("can_evolve", false)
 	if not progress.is_empty():
 		var stage: int = clampi(int(progress.get("stage", 0)), 0, 2)
 		var stages := ["Familiar", "Bonded", "Seasoned"]

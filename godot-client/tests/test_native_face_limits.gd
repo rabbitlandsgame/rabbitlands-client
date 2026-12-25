@@ -13,6 +13,9 @@ var tested := 0
 var triangles := 0
 var junctions := 0
 var failures := 0
+var split_edges: Array[PackedVector3Array] = []
+var maximum_gap := 0.0
+var edge_checks := 0
 
 func _init() -> void:
 	_run.call_deferred()
@@ -56,6 +59,21 @@ func _mesh(mesh: Mesh, label: String, touched: Dictionary) -> void:
 			var drawn := (points[b] - points[a]).cross(points[c] - points[a])
 			_check(normal.dot(drawn) > 0.0, label + " folded triangle " + str(j / 3))
 
+func _check_edges(touched: Dictionary, label: String) -> void:
+	for edge in split_edges:
+		var a := edge[0]
+		var cut := edge[1]
+		var b := edge[2]
+		if not (touched.has(a) and touched.has(b) and touched.has(cut)):
+			_check(false, label + " missing a skin edge")
+			continue
+		var t := cut.distance_to(a) / b.distance_to(a)
+		var start: Vector3 = touched[a]
+		var gap := start.lerp(touched[b], t).distance_to(touched[cut])
+		maximum_gap = maxf(maximum_gap, gap)
+		_check(gap < .000001, label + " open edge at " + str(cut))
+		edge_checks += 1
+
 func _face(model: Node3D, rig: Skeleton3D, name: String, values: Dictionary) -> void:
 	Fit.apply(model, rig, values)
 	var touched := {}
@@ -65,6 +83,7 @@ func _face(model: Node3D, rig: Skeleton3D, name: String, values: Dictionary) -> 
 		_mesh(instance.mesh, name + "/" + part, touched)
 		if part == "eyes":
 			_check(junctions - prior >= 30, name + " joined eye patches")
+	_check_edges(touched, name)
 	tested += 1
 
 func _mixed(model: Node3D, rig: Skeleton3D, sex: String) -> void:
@@ -99,6 +118,12 @@ func _run() -> void:
 		actor.apply_render_quality(1, true)
 		var model := actor.get_node("NativeModel") as Node3D
 		var rig := actor.get_skeleton()
+		var limits: Limits = Fit._skin_sources["luminous_" + sex].limits
+		split_edges.clear()
+		for cut in limits._junctions:
+			split_edges.append(PackedVector3Array([limits.rest[cut.x], limits.rest[cut.y], limits.rest[cut.z]]))
+		# Both upper lips, plus two narrow cuts under Rowan's right eye.
+		_check(split_edges.size() >= (2 if body == 0 else 3), sex + " split-edge coverage")
 		_face(model, rig, sex + " neutral", {})
 		for key: String in named:
 			if named[key].model == "luminous_" + sex:
@@ -126,6 +151,7 @@ func _run() -> void:
 	RLHeadLibrary.clear()
 	NativeAnimationImporter.clear()
 	GlbSceneCache.clear()
+	print("SKIN EDGES ", edge_checks, " checks, maximum gap (m) ", maximum_gap)
 	print("NATIVE FACE LIMITS ", tested, " faces, ", triangles, " triangles, ", junctions,
 		" shared points, ", failures, " failures")
 	quit(1 if failures else 0)

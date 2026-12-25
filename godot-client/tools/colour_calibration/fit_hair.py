@@ -47,7 +47,9 @@ def hair_sources(sex, path, style):
 
 
 def beard_sources(sex, path):
-    return [MODELS['luminous_' + sex]['scene'], 'res://src/actors/portrait_beard.gdshader']
+    return [MODELS['luminous_' + sex]['scene'], 'res://src/actors/portrait_beard.gdshader',
+            'res://src/actors/portrait_groom.gd',
+            'res://src/actors/appearance_pigment.gdshaderinc', 'res://src/actors/groom_grain.gdshaderinc']
 
 
 def rl_sources(kind, name):
@@ -62,7 +64,7 @@ def rl_sources(kind, name):
     default = f'hair_{name}.png' if kind == 'P5' else 'beard.png'
     textures = {mat.get('extras', {}).get('texture') or default for mat in materials}
     return [file, 'res://src/actors/rl_head/rl_hair.gdshader',
-            'res://src/actors/appearance_pigment.gdshaderinc',
+            'res://src/actors/appearance_pigment.gdshaderinc', 'res://src/actors/groom_grain.gdshaderinc',
             'res://src/actors/rl_head/rl_head_instance.gdshaderinc',
             'res://src/actors/rl_head/rl_age.gdshaderinc',
             *(f'res://assets/actors/native/rl_head_textures/{tex}' for tex in sorted(textures))]

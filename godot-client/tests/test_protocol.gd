@@ -100,7 +100,17 @@ func _init() -> void:
 		"adjacent_actors_v1": EloriaProtocol.ServerMessage.ELORIA_ADJACENT_MAPS,
 		"player_interest_v1": EloriaProtocol.ServerMessage.ELORIA_PRESENCE,
 		"server_time_v1": EloriaProtocol.ServerMessage.ELORIA_SERVER_TIME,
+		"mounts_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"mount_selection_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"mount_progression_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"crystalback_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"rabbit_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"raptor_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"giant_rat_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"wild_mounts_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
+		"mount_coats_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
 		"mount_deltas_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_DELTAS,
+		"mounted_melee_v1": EloriaProtocol.ServerMessage.ADD_ACTOR_COMMAND,
 		"actor_footprints_v1":
 			EloriaProtocol.ServerMessage.ELORIA_ACTOR_FOOTPRINTS,
 		"attribute_state_v1":
@@ -221,6 +231,18 @@ func _init() -> void:
 		EloriaProtocol.ServerMessage.ELORIA_PRESENCE:
 			"01015058a000030002000100" + "5b006400c80000",
 		EloriaProtocol.ServerMessage.ELORIA_SERVER_TIME: "e8030000",
+		# A rider in melee retains the selected mount, coat and progression.
+		# Combat only prevents a new call.
+		EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES:
+			('{"schema_version":1,"map":"landfall","states":[{"schema_version":1,'
+			+ '"actor_id":42,"mode":"mounted","gait":"cruise","map":"landfall","owner":"Rider",'
+			+ '"mount_id":"rabbit","selected_mount_id":"rabbit","blocked_reason":"combat",'
+			+ '"step_us":133333,"endurance_ms":6000,"summon_remaining_ms":0,"combat_remaining_ms":0,'
+			+ '"can_summon":false,"coat_id":"snow","mount_coats":{"rabbit":"snow"},'
+			+ '"owned_mount_ids":["moor_pony","golden_plains_horse","crystalback_tortoise","rabbit",'
+			+ '"jadefeather_raptor","giant_rat","cheetah","lantern_stag","cave_salamander"],'
+			+ '"mount_progression":{"rabbit":{"xp":26,"stage":0,"next_xp":250,"can_evolve":false}}}]}'
+			).to_utf8_buffer().hex_encode(),
 		EloriaProtocol.ServerMessage.ELORIA_MOUNT_DELTAS:
 			'{"schema_version":2,"map":"landfall","full":true,"states":[],"removed":[]}'.to_utf8_buffer().hex_encode(),
 		EloriaProtocol.ServerMessage.ELORIA_EXPERIENCE_STATE: "0000",
@@ -256,6 +278,8 @@ func _init() -> void:
 	var capability_specific_probes: Dictionary = {
 		"scenery_v1": "000100c8af042a002800526573696e0030385f31307c417574686f7265645f747265657c6375747c337c546170207472656500",
 		"melee_contact_v1": "fa01000200",
+		# Same actor, ordinary enter/attack commands, no dismount in between.
+		"mounted_melee_v1": "2a00122a002e",
 		"story_awards_v1": ('{"version":1,"event":"isle_rumours","view":"cards","offset":0,"more":false,"later":"",'
 			+ '"rows":[{"id":146,"who":"Pim","place":"Landfall Town","title":"The Fourth Knock","far":1,'
 			+ '"summary":"Three nails.","tags":["watch","music"],"xp":{"engineering":[150,450],"summoning":[150,450]}}]}'
@@ -296,6 +320,14 @@ func _init() -> void:
 			_expect(probe.type != "unknown" and probe.type != "invalid",
 				"the packet behind %s actually decodes (%s)" % [capability,
 					str(probe.get("error", probe.type))])
+			if capability == "mounted_melee_v1":
+				_expect(probe.type == "actor_commands" and probe.commands == [
+					{"actor_id":42, "command":18}, {"actor_id":42, "command":46}],
+					"mounted swings use the ordinary actor commands")
+			if capability == "mounts_v1":
+				_expect(probe.type == "mount_states" and probe.states[42].mode == "mounted"
+					and probe.states[42].blocked_reason == "combat" and not probe.states[42].can_summon,
+					"melee blocks calling another mount while the rider stays seated")
 			if capability == "tutorial_rewards_v1":
 				_expect(probe.type == "tutorial_experience" and probe.permanent
 					and probe.rewards.size() == 2 and probe.rewards[0].skill == "magic"

@@ -153,9 +153,13 @@ func fit_stock() -> void:
 	prop.transform = _socket if weight == 1.0 else _base.interpolate_with(_socket, amount)
 
 
-func release_origin(rig: Skeleton3D) -> Variant:
+func release_origin(rig: Skeleton3D, mounted := false) -> Variant:
 	if weight <= 0.0 or _muzzle == null or not is_instance_valid(prop) or not prop.is_visible_in_tree():
 		return null
+	# The rider blends into its grip after solving the stock. Its bones
+	# keep the composed pose, unlike a transient walking modifier.
+	if mounted:
+		return rig.global_transform * (rig.get_bone_global_pose(_right.z) * (prop.transform * _tip))
 	return rig.global_transform * (_muzzle as Vector3)
 
 
@@ -262,19 +266,33 @@ func apply(actor: ReplicatedActor3D, rig: Skeleton3D, delta: float, active: bool
 	if weight <= 0.0:
 		_action = &""
 		return
+	var player := actor.animation_player
+	var phase := player.current_animation_position / maxf(.001, player.current_animation_length)
+	_solve(actor, rig, actor.current_action, phase, active, step, amount)
+
+
+## On horseback the AnimationPlayer is parked in Rest_Pose. Use the seat's
+## draw and release clock and let the seat crossfade the whole upper body.
+func apply_mounted(actor: ReplicatedActor3D, rig: Skeleton3D, action: StringName, phase: float) -> void:
+	if not is_instance_valid(prop):
+		return
+	weight = 1.0
+	prop.transform = _socket
+	_solve(actor, rig, action, phase, true, 1.0, 1.0)
+
+
+func _solve(actor: ReplicatedActor3D, rig: Skeleton3D, action: StringName, phase: float,
+		active: bool, step: float, amount: float) -> void:
 	var forward := (rig.global_basis.inverse() * -actor.global_basis.z).normalized()
 	var right := rig.get_bone_global_pose(_right.x).origin
 	var left := rig.get_bone_global_pose(_left.x).origin
 	if active:
-		var action := actor.current_action
 		if _action != action:
 			_mix = 1.0 if _action == &"" else 0.0
 			_start_position = _position
 			_start_angles = _angles
 			_start_raise = _raise
 			_action = action
-		var player := actor.animation_player
-		var phase := player.current_animation_position / maxf(.001, player.current_animation_length)
 		_cycle(action == &"ranged_attack", phase)
 		_sample(action, phase, rad_to_deg(atan2(forward.x, forward.z)), (left - right).normalized().z)
 		if _mix < 1.0:

@@ -44,6 +44,8 @@ const HUMAN_BOOT_FIT := preload("res://src/actors/human_boot_fit.gd")
 const QUIVER_STRAP_FIT := preload("res://src/actors/quiver_strap_fit.gd")
 const CHARACTER_PROPORTIONS := preload("res://src/actors/character_proportions.gd")
 const PORTRAIT_GROOM := preload("res://src/actors/portrait_groom.gd")
+const ANCESTRY_FINISH := preload("res://src/actors/ancestry_finish.gd")
+const ANCESTRY_HAIR := preload("res://src/actors/ancestry_hair.gd")
 const STUBBLE_APPEARANCE := preload("res://src/actors/stubble_appearance.gd")
 const HUMAN_LOCOMOTION := preload("res://src/actors/human_locomotion_polish.gd")
 const CROWD_ANIMATION := preload("res://src/actors/crowd_animation_library.gd")
@@ -148,10 +150,18 @@ var server_scale := 1.0
 ## The client's own import scale for this model, kept so the two can be
 ## multiplied rather than one overwriting the other.
 var _import_scale := 1.0
-## Presentation boost for small creatures, chosen from the imported rest body
-## before server effects are applied so bosses retain the species' boost.
+## Presentation boost for small creatures, measured after server sizing.
 var _small_creature_scale := 1.0
+const CREATURE_PLACEMENT := preload("res://src/actors/creature_placement.gd")
+const CreatureTransition := preload("res://src/actors/creature_transition.gd")
+var _creature_blend: CreatureTransition
+const CreatureApproach := preload("res://src/actors/creature_approach.gd")
+var _creature_approach: CreatureApproach
+const CREATURE_STANCE := preload("res://src/actors/creature_stance.gd")
 var _is_creature := false
+var _wild_id := ""
+var _wild_height := 0.0
+var _wild_motion: SkeletonModifier3D
 var _align_creature_to_surface := false
 const SMALL_CREATURE_MAX_SIZE := 1.0
 const SMALL_CREATURE_SCALE := 2.0
@@ -271,6 +281,7 @@ const QUIVER_PART := 8
 ## Part 5: the torso. The cape is draped over whatever is worn there, so the
 ## two parts are not independent the way every other pair is.
 const BODY_PART := 5
+const EQUIPMENT_FINISH := preload("res://src/actors/equipment_finish.gd")
 const WORN_GARMENT := preload("res://src/actors/worn_garment.gd")
 const NPC_WARDROBE := preload("res://src/actors/npc_wardrobe_fit.gd")
 ## Parts 4 and 6, the legs and the boots: the cape's hem is kept off the shins
@@ -657,6 +668,7 @@ static func clear_wardrobe_texture_cache() -> void:
 	HUMAN_BOOT_FIT.clear()
 	CHARACTER_PROPORTIONS.clear()
 	PORTRAIT_GROOM.clear()
+	ANCESTRY_HAIR.clear()
 	STUBBLE_APPEARANCE.clear()
 	HUMAN_LOCOMOTION.clear()
 	CROWD_ANIMATION.clear()
@@ -675,6 +687,7 @@ static func clear_wardrobe_texture_cache() -> void:
 static func clear_static_caches() -> void:
 	_equipment_pieces_cache.clear()
 	WORN_GARMENT.clear()
+	EQUIPMENT_FINISH.clear()
 	NPC_WARDROBE.clear()
 	NpcStoryCostumes.clear()
 	_rebound_skins.clear()
@@ -801,6 +814,9 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 		if resolver.action_to_clip.has(action):
 			_default_melee_clips[action] = resolver.action_to_clip[action]
 	_model_config = model_config.duplicate(true)
+	_wild_id = CREATURE_PLACEMENT.wild_id(_model_config, dto) if _is_creature else ""
+	if not _wild_id.is_empty():
+		CREATURE_PLACEMENT.prepare(_wild_id, _model_config.get("import", {}))
 	_align_creature_to_surface = _is_creature and bool(
 		(_model_config.get("import", {}) as Dictionary).get("alignToSurface", false))
 	_face_material = null
@@ -849,6 +865,14 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 				errors.append("Skeleton3D missing")
 		else:
 			_native_skeleton = skeleton
+			if _is_creature and str(model_config.get("scene", "")).ends_with("/creatures/golden_plains_horse.glb"):
+				preload("res://src/actors/creature_motion_skin.gd").apply(_native_model, skeleton)
+			elif _wild_id == "imp":
+				preload("res://src/actors/creature_motion_skin.gd").apply(_native_model, skeleton, _wild_id)
+			elif _wild_id == "four_armed_guardian":
+				preload("res://src/actors/guardian_hands.gd").apply(_native_model, skeleton)
+			elif not _wild_id.is_empty():
+				preload("res://src/actors/creature_ornaments.gd").apply(_native_model, _wild_id)
 			if HUMAN_LOCOMOTION.supports(_model_config) and skeleton.find_bone("ball_l") >= 0 \
 					and skeleton.find_bone("ball_r") >= 0:
 				_foot_contact = (load("res://src/actors/human_foot_contact.gd") as Script).new()
@@ -909,6 +933,16 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 						_on_animation_finished):
 					animation_player.animation_finished.connect(_on_animation_finished)
 				errors.append_array(resolver.validate(animation_player.get_animation_list()))
+				if not _wild_id.is_empty():
+					const CREATURE_MOTION := preload("res://src/actors/creature_motion.gd")
+					CREATURE_STANCE.build(_wild_id, animation_player, resolver, skeleton, _native_model)
+					_creature_blend = CreatureTransition.new()
+					_creature_blend.prepare(_wild_id, animation_player, skeleton, _native_model)
+					if CREATURE_MOTION.Gestures.RIGS.has(_wild_id):
+						_wild_motion = CREATURE_MOTION.new()
+						_wild_motion.name = "CreatureMotion"
+						skeleton.add_child(_wild_motion)
+						_wild_motion.call("setup", self, _wild_id)
 				play_action(&"idle")
 				if resolver.action_to_clip.has("cast_channel"):
 					combat_presentation = CombatPresentation3D.new()
@@ -1139,6 +1173,7 @@ func _apply_face_appearance(native_model: Node3D, skin: Color, eyes: Color, hair
 		_face_material.set_shader_parameter("use_normal", original.normal_enabled)
 		_face_material.set_shader_parameter("normal_texture", original.normal_texture)
 		_face_material.set_shader_parameter("normal_scale", original.normal_scale)
+		ANCESTRY_FINISH.bind_face(_face_material, _model_config)
 	_face_material.set_shader_parameter("skin_tint", skin)
 	_configure_skin_color(_face_material, "body", surface)
 	_face_material.set_shader_parameter("eye_tint", eyes)
@@ -1610,7 +1645,8 @@ func _add_hair_variant(style: int, color: Color, rebuild := true) -> void:
 			mesh.extra_cull_margin = maxf(mesh.extra_cull_margin, _animated_head_cull_margin())
 			holder.add_child(mesh)
 			mesh.skeleton = NodePath("../..")
-			_tint_mesh(mesh, color)
+			if not ANCESTRY_HAIR.apply(mesh, _model_config, style, color):
+				_tint_mesh(mesh, color)
 		return
 	var native_hair: Node3D = _equipment_instance(path)
 	if native_hair == null:
@@ -1998,6 +2034,7 @@ func _beard_needs_fit() -> bool:
 func _rl_groom_appearance() -> Dictionary:
 	var groomed := _appearance.duplicate()
 	groomed["facial_hair"] = 0
+	groomed["stubble"] = 0
 	return groomed
 
 ## The appearance the groom sees on an unfinished Human (Low actor tier): the
@@ -3330,6 +3367,15 @@ func set_server_scale(value: float) -> void:
 	server_scale = next
 	_apply_model_scale()
 
+func _creature_boost(size: float) -> float:
+	if not _is_creature:
+		return 1.0
+	var body := _native_body_bounds.size * _import_scale * size
+	var longest := maxf(body.x, maxf(body.y, body.z))
+	if longest > 0.0 and longest < SMALL_CREATURE_MAX_SIZE:
+		return maxf(SMALL_CREATURE_SCALE, SMALL_CREATURE_MIN_SIZE / longest)
+	return 1.0
+
 ## The model's size combines its import scale, small-creature presentation
 ## boost, and what the server says this actor is. Applied to
 ## the model node rather than to the actor, so the nameplate, health bar,
@@ -3340,11 +3386,7 @@ func _apply_model_scale() -> void:
 	_clear_native_surface_tilt()
 	# Legibility is based on the final authored size. A tiny source model
 	# promoted to a giant must not keep its small-creature display boost.
-	if _native_body_bounds.size != Vector3.ZERO:
-		var body_size: Vector3 = _native_body_bounds.size * _import_scale * server_scale
-		var longest: float = maxf(body_size.x, maxf(body_size.y, body_size.z))
-		_small_creature_scale = (maxf(SMALL_CREATURE_SCALE, SMALL_CREATURE_MIN_SIZE / longest)
-			if _is_creature and longest > 0.0 and longest < SMALL_CREATURE_MAX_SIZE else 1.0)
+	_small_creature_scale = _creature_boost(server_scale)
 	var total: float = _import_scale * _small_creature_scale * server_scale
 	for node_name: String in ["NativeModel", "MissingModelFallback"]:
 		var model := get_node_or_null(node_name) as Node3D
@@ -3355,6 +3397,8 @@ func _apply_model_scale() -> void:
 				# The culling envelope can include every corrective shape.
 				# Anchor the measured clip plane, leaving authored leaps intact.
 				model.position.y = -float(settings.animatedGroundY) * total
+				if settings.has("animatedTopY"):
+					_wild_height = model.position.y + total * float(settings.animatedTopY)
 			elif node_name == "NativeModel" and _uses_portrait_customization() and _native_body_bounds.size.y > 0.0 and not is_instance_valid(_mount_visual):
 				# Scale around the authored sole, including source models whose
 				# floor is offset from their rig origin.
@@ -3371,6 +3415,8 @@ func _apply_model_scale() -> void:
 ## bounds through both model scales, or the fallback nameplate height less its
 ## clearance when no native body loaded.
 func head_height() -> float:
+	if _wild_height > 0.0:
+		return _wild_height
 	if is_instance_valid(_native_model) and _native_body_bounds.size.y > 0.0:
 		return (_native_model.transform * _native_body_bounds).end.y
 	return (NAMEPLATE_HEIGHT - NAMEPLATE_CLEARANCE) * server_scale * _portrait_scale.y
@@ -3870,7 +3916,7 @@ func apply_server_state(dto: Dictionary, adapter: CoordinateAdapter, teleport :=
 	apply_equipment_visuals(dto.get("equipment_visuals", {}) as Dictionary,
 		dto.get("equipment_fallback_parts", []) as Array)
 	_equipment_glow.sync(_equipment_nodes, _equipment_glow_descriptors, _native_skeleton)
-	if dto.has("command") and resolver != null and not _keep_low_finish(dto, previous_command, teleport or target_changed):
+	if dto.has("command") and resolver != null and not _keep_melee_finish(dto, previous_command, teleport, target_changed):
 		var action := _movement_aware_action(
 			_paced_travel_action(resolver.action_for_command(actor_command, _in_combat)), target_changed)
 		# Health/equipment/aim updates restate the last command. Replaying it
@@ -3938,7 +3984,7 @@ func _apply_server_state_native(dto: Dictionary, adapter: CoordinateAdapter, tel
 	apply_equipment_visuals(dto.get("equipment_visuals", {}) as Dictionary,
 		dto.get("equipment_fallback_parts", []) as Array)
 	_equipment_glow.sync(_equipment_nodes, _equipment_glow_descriptors, _native_skeleton)
-	if dto.has("command") and resolver != null and not _keep_low_finish(dto, previous_command, teleport or target_changed):
+	if dto.has("command") and resolver != null and not _keep_melee_finish(dto, previous_command, teleport, target_changed):
 		var service = RemotePresentationService.current()
 		var native_handled := false
 		if service != null and service.owns(self):
@@ -5489,6 +5535,10 @@ func _set_mount_state_legacy(state: Dictionary, models: Dictionary) -> void:
 			return
 		_mount_visual = visual
 		_mount_visual.name = "MountedPony"
+		if _low_strike != null:
+			_low_strike.call("clear_contact")
+		if _weapon_carry != null:
+			_weapon_carry.call("enter_saddle")
 		_mount_visual.call("apply_render_quality", _render_quality, _render_quality_local_actor)
 		_mount_visual.call("set_animation_tier", _animation_tier,
 			_animation_gate_owner.one_shot_tier if _animation_gate_owner != null else AnimationGate.Tier.HALF,
@@ -5650,7 +5700,9 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 		if idle_socket.has("floorPoint"):
 			native_model.set_meta(&"idle_floor_point", _vector3(idle_socket.get("floorPoint", []), Vector3.ZERO))
 	_tint_equipment(native_model, model_config.get("tint", []) as Array)
-	if part == 3:
+	if part in [0, 1]:
+		EQUIPMENT_FINISH.apply(native_model, scene_path)
+	elif part == 3:
 		if bone == "Head" and _uses_portrait_customization():
 			RLHeadwearFit.seat_closed(native_model, visual_id, scene_path)
 		for member: Node in native_model.find_children("*", "MeshInstance3D", true, false):
@@ -5664,12 +5716,12 @@ func _attach_socketed_equipment(socket: Dictionary, scene_path: String,
 ## offset. The offset is in the units the piece was fitted in, so it scales
 ## with the body the same way the piece does.
 func _socket_placement(socket: Dictionary, bone_rest: Transform3D, fit: float,
-		scale: float, fit_grip := true) -> Transform3D:
+		scale: float, fit_grip := true, seated := false) -> Transform3D:
 	var offset := _vector3(socket.get("offset", []), Vector3.ZERO) * fit
 	var orientation := Basis.from_euler(
 		_vector3(socket.get("rotationDegrees", []), Vector3.ZERO) * (PI / 180.0))
 	var bone: String = socket.get("bone", "")
-	if fit_grip and bone in ["hand_l", "hand_r"] and HUMAN_LOCOMOTION.supports(_model_config):
+	if fit_grip and bone in ["hand_l", "hand_r"] and (seated or HUMAN_LOCOMOTION.supports(_model_config)):
 		# Move the common hilt center into this mesh's finger curl. A staff's
 		# additional distance along its haft remains in the authored socket.
 		var side := 1.0 if bone == "hand_l" else -1.0
@@ -6273,7 +6325,7 @@ func end_charge_leap() -> void:
 ## busy hits are not queued to play after their damage is already stale.
 func receive_damage_reaction(amount: int) -> bool:
 	if amount <= 0 or not _drawn or _crowd_hidden or _cinematic_active or _charge_leap != null \
-			or is_instance_valid(_mount_visual) or _ranged_aiming \
+			or _ranged_aiming \
 			or _segment_duration > 0.0 or _movement_coast_remaining > 0.0 \
 			or current_action not in [&"idle", &"combat_idle", &"turn"] \
 			or animation_player == null or resolver == null:
@@ -6360,9 +6412,14 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		clip = resolver.clip_for_action(&"pain_idle")
 	if clip.is_empty() or not animation_player.has_animation(clip):
 		return
+	if not _wild_id.is_empty() and not _cinematic_active and animation_player.has_animation_library(&"stance"):
+		var pose := &"idle" if action == &"turn" else action
+		if animation_player.get_animation_library(&"stance").has_animation(pose):
+			clip = StringName("stance/" + str(pose))
 	var outgoing_speed := animation_player.get_playing_speed()
 	animation_player.speed_scale = _playback_speed_for(action)
-	if current_action == action and animation_player.is_playing() and not restart:
+	if current_action == action and animation_player.is_playing() and not restart \
+			and (_wild_id.is_empty() or animation_player.assigned_animation == clip):
 		return
 	if action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal", &"cast_exit"]:
 		var seat: String = resolver.clip_for_action(&"seated_idle") if _spell_seated and action not in [&"cast", &"cast_aggressive"] else ""
@@ -6426,7 +6483,7 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		var lift := animation_player.current_animation_position / maxf(.001, animation_player.current_animation_length)
 		blend = lerpf(.14, .045, smoothstep(.06, .75, lift))
 	elif action in [&"ranged_attack", &"pain", &"death"]:
-		blend = 0.045
+		blend = .076 if not _wild_id.is_empty() and not _cinematic_active else .045
 	elif action in [&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"cast_aggressive"]:
 		blend = 0.09
 	# A captured pose already matches the outgoing frame, even on an
@@ -6441,8 +6498,19 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	# shots. Keep the arms where they are when starting that blend.
 	var release := action == &"ranged_attack" and HUMAN_LOCOMOTION.supports(_model_config) \
 		and (_hand_prop_uses_ranged_animation() or _holds_bolt_weapon())
+	# The mixer's fade clock advances with the clip, even on a fast lunge.
+	if not _wild_id.is_empty() and not _cinematic_active and action == &"attack_primary":
+		blend *= maxf(1.0, animation_player.speed_scale)
 	var cold_restart := restart and not release and action not in [
 		&"attack_primary", &"attack_secondary", &"attack_flurry", &"attack_flurry_secondary", &"pain"]
+	var arc_height := 0.0
+	if not _wild_id.is_empty() and outgoing_action == &"attack_primary" and not _cinematic_active \
+			and animation_player.is_playing():
+		var recovery_arc := CREATURE_STANCE.interrupt(_wild_id, animation_player, action)
+		if recovery_arc.y > 0.0:
+			blend = maxf(blend, recovery_arc.y * maxf(.01, absf(animation_player.speed_scale)))
+			cold_restart = false
+			arc_height = recovery_arc.x
 	if cold_restart:
 		animation_player.stop(true)
 	var had_pose := not cold_restart and not animation_player.assigned_animation.is_empty()
@@ -6466,7 +6534,26 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	if reverse_at >= 0.0:
 		blend = 0.0
 	if not same_loop:
-		animation_player.play(clip, blend)
+		var start := 0.0
+		if not _wild_id.is_empty() and not _cinematic_active and action == &"attack_primary":
+			start = CREATURE_STANCE.strike_start(_wild_id, animation_player.get_animation(clip).length)
+		var mix := blend
+		if not _wild_id.is_empty() and not _cinematic_active and CREATURE_STANCE.matched_guard(
+				_wild_id, action, outgoing_action, animation_player.is_playing()):
+			mix = 0.0
+		if _creature_blend != null:
+			if action in [&"walk", &"run"] and mix > .0 and not _cinematic_active:
+				mix = minf(maxf(mix, .105 * absf(animation_player.speed_scale)),
+					animation_player.get_animation(clip).length * .8)
+				blend = mix
+			var duration := mix if had_pose and not _cinematic_active else .0
+			_creature_blend.start(clip, start, duration, arc_height)
+			if not _cinematic_active:
+				mix = .0
+		if start > 0.0:
+			animation_player.play_section(clip, start, CREATURE_STANCE.RECOVERED, mix)
+		else:
+			animation_player.play(clip, mix)
 		if reverse_at >= 0.0:
 			animation_player.seek(reverse_at * animation_player.current_animation_length, true)
 	if floor_transition:
@@ -6475,6 +6562,22 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		_lift_overhead(server_scale)
 	action_crossfade_seconds = blend / maxf(
 		absf(animation_player.speed_scale), 0.01) if had_pose and not same_loop else 0.0
+	if not same_loop and not _wild_id.is_empty():
+		var cue := _creature_approach
+		_creature_approach = null
+		if cue != null:
+			cue.stop()
+		if action == &"attack_primary" and not _cinematic_active:
+			if cue != null and cue.sequence == _last_command_sequence and cue.start():
+				_creature_approach = cue
+			elif server_scale > 1.0 and footprint != Vector2i.ONE:
+				# A giant's native travel is also scaled. Stop by the edge
+				# of its footprint until a more specific contact arrives.
+				cue = CreatureApproach.new()
+				if cue.prepare(self, null, -1) and cue.start():
+					_creature_approach = cue
+	if _wild_motion != null and not same_loop:
+		_wild_motion.call("start", action, action_crossfade_seconds)
 	if _foot_contact != null and not same_loop:
 		_foot_contact.call("set_gait", action, action_crossfade_seconds)
 	if _cape_cloth_worn and _cape_cloth != null:
@@ -6512,6 +6615,11 @@ func _playback_speed_for(action: StringName) -> float:
 		var clip := resolver.clip_for_action(action)
 		if animation_player.has_animation(clip):
 			return animation_player.get_animation(clip).length / _death_animation_seconds
+	if not _wild_id.is_empty() and not _cinematic_active and action == &"attack_primary":
+		var clip := resolver.clip_for_action(action)
+		if animation_player.has_animation(clip):
+			return CREATURE_STANCE.strike_rate(_wild_id, animation_player.get_animation(clip).length,
+				resolver.playback_speed_for_action(action))
 	var stride: float = resolver.stride_speed_for_action(action, _small_creature_scale * server_scale)
 	# Human breadth scales the complete visual in forward Z. It is separate
 	# from the creature profile's opt-in species/invasion scale policy.
@@ -6538,6 +6646,8 @@ func _travel_speed() -> float:
 	return _segment_start.distance_to(server_target) / _segment_duration
 
 func _on_animation_finished(_animation_name: StringName) -> void:
+	if _creature_approach != null:
+		_creature_approach.finish(_animation_name)
 	var remote = RemotePresentationService.current() if _remote_generation > 0 else null
 	if current_action != &"death" and remote != null and remote.owns(self) and remote.finished(self): return
 	# The server sends transition commands, not a second command for the resting
@@ -6642,6 +6752,9 @@ func spell_release_origin() -> Vector3:
 ## The local fighter tracks a live target. Observers get a single contact
 ## for the command they just received. Install before weapon and cloth.
 func set_melee_opponent(opponent: ReplicatedActor3D) -> void:
+	if is_instance_valid(_mount_visual):
+		_mount_visual.upper.set_opponent(opponent)
+		return
 	if _foot_contact == null or not is_instance_valid(_native_skeleton):
 		return
 	if _low_strike == null:
@@ -6658,6 +6771,28 @@ func set_melee_opponent(opponent: ReplicatedActor3D) -> void:
 
 
 func remember_low_contact(dto: Dictionary, observed: ReplicatedActor3D = null) -> void:
+	if not _wild_id.is_empty():
+		if not is_instance_valid(observed) or dto.get("command") != 46 or not dto.has("command_sequence") \
+				or _cinematic_active:
+			return
+		var incoming := int(dto.command_sequence)
+		var prior := _creature_approach
+		if incoming < _last_command_sequence or (prior != null and prior.sequence >= incoming):
+			return
+		var cue := CreatureApproach.new()
+		if not cue.prepare(self, observed, incoming):
+			return
+		if incoming == _last_command_sequence:
+			if current_action != &"attack_primary" or not cue.start(prior._shorten if prior != null else 0.0):
+				return
+		if prior != null:
+			prior.stop()
+		_creature_approach = cue
+		return
+	if is_instance_valid(_mount_visual):
+		if dto.get("command") == 46 and dto.has("command_sequence"):
+			_mount_visual.upper.remember_contact(int(dto.command_sequence), observed)
+		return
 	if dto.get("command") != 46 or not dto.has("command_sequence") or resolver == null \
 			or resolver.clip_for_action(&"attack_primary") != &"Fighting_Left_Jab":
 		return
@@ -6671,11 +6806,19 @@ func remember_low_contact(dto: Dictionary, observed: ReplicatedActor3D = null) -
 
 ## A lethal hit can share a frame with LEAVE_COMBAT. If the swing already
 ## began, keep its clock. Otherwise start exactly one, even on a remote rig.
-func _keep_low_finish(dto: Dictionary, previous: int, moved: bool) -> bool:
-	if moved or _low_strike == null or dto.command != 19 or not dto.has("command_sequence"):
+func _keep_melee_finish(dto: Dictionary, previous: int, teleport: bool, moved: bool) -> bool:
+	if teleport or dto.command != 19 or not dto.has("command_sequence"):
 		return false
 	var sequence := int(dto.command_sequence)
-	if previous == sequence or _low_strike.get("contact_sequence") != sequence - 1:
+	if is_instance_valid(_mount_visual):
+		# On approach the last step can be in the same batch too. The mount
+		# owns the gait and can finish that step underneath a fresh cut.
+		if previous >= sequence - 1 or dto.get("melee_sequence") != sequence - 1:
+			return false
+		_mount_visual.upper.ground_action = &"idle"
+		play_action(_next_melee_action(), true)
+		return true
+	if moved or _low_strike == null or previous == sequence or _low_strike.get("contact_sequence") != sequence - 1:
 		return false
 	if previous == sequence - 1:
 		return current_action in [&"attack_primary", &"attack_secondary"]
@@ -6714,13 +6857,22 @@ func _posed_trail_tip() -> Vector3:
 	var point := _trail_weapon_mesh.global_transform * _trail_weapon_tip
 	if is_instance_valid(_trail_attachment) and _trail_attachment.bone_idx >= 0:
 		var pose := _native_skeleton.get_bone_global_pose(_trail_attachment.bone_idx)
-		return _native_skeleton.global_transform * (pose * _trail_attachment.to_local(point))
+		var local_tip := _trail_attachment.to_local(point)
+		# A twin blade's longer end can be behind the saddle. Follow the
+		# forward edge of the seated strike, even after reusing a foot grip.
+		if local_tip.z < 0.0 and is_instance_valid(_mount_visual) and _mount_visual.upper.melee_active() \
+				and _mount_visual.upper.melee.double_ended():
+			var opposite := 2.0 * _trail_weapon_mesh.get_aabb().get_center() - _trail_weapon_tip
+			local_tip = _trail_attachment.to_local(_trail_weapon_mesh.to_global(opposite))
+		return _native_skeleton.global_transform * (pose * local_tip)
 	return point
 
 # A restart alias shares the fitted cut's hand metadata. An empty right
 # hand by itself does not turn a shield or a bow into a melee weapon.
 func weapon_trail_from_left() -> bool:
 	if _trail_interrupted or int(_equipment_visuals.get(1, 0)) < FIRST_OFFHAND_WEAPON: return false
+	if is_instance_valid(_mount_visual) and _mount_visual.upper.melee_active():
+		return _mount_visual.upper.melee.left_strike
 	if animation_player == null: return false
 	var assigned := animation_player.assigned_animation
 	if assigned.is_empty() or not animation_player.has_animation(assigned): return false
@@ -6730,6 +6882,10 @@ func weapon_trail_from_left() -> bool:
 func weapon_trail_tip() -> Variant:
 	if _trail_interrupted:
 		return null
+	if is_instance_valid(_mount_visual) and _mount_visual.upper.melee_active():
+		var swing = _mount_visual.upper.melee
+		if swing.shield_strike() or swing.ground_strike():
+			return null
 	var part := 1 if weapon_trail_from_left() else 0
 	if is_instance_valid(_trail_weapon_mesh) and _trail_part == part:
 		return _posed_trail_tip()
@@ -7805,6 +7961,10 @@ func _load_native_scene(path: String) -> Array[String]:
 	var fitted_skin := HUMAN_WARDROBE.apply(model, path)
 	if _uses_portrait_customization():
 		CHARACTER_PROPORTIONS.prepare_skin(model, str(_model_config.bodyTemplate), fitted_skin)
+	elif _model_config.has("faceAppearance"):
+		var ancestry := ANCESTRY_FINISH.key(_model_config)
+		if ANCESTRY_FINISH.PROFILES.has(ancestry):
+			CHARACTER_PROPORTIONS.prepare_skin(model, ancestry)
 	add_child(model)
 	return []
 

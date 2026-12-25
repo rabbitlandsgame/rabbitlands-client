@@ -1,18 +1,21 @@
-"""Offline mount-only fit of an existing imported Meshy Dock Rat.
+"""Archive of the revision 3 mount fit. Use fit_riding_rat.py for the current mount.
 
 The neutral source is preserved; this explicitly replaces its rejected legacy
 automatic skeleton. No creature definitions or existing animations are changed.
 Run with Python + NumPy + Pillow. All loops are in place with Y up / +Z forward.
 """
 from pathlib import Path
-import copy, hashlib, json, math, struct
+import argparse, copy, hashlib, json, math, struct
 import numpy as np
 from repair_surface import repair, repair_mouth_maps, OLD_TAIL, new_tail_points
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[3]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output', required=True, type=Path, help='New directory for the archived build')
+ARCHIVE = parser.parse_args().output
+ARCHIVE.mkdir(parents=True, exist_ok=False)
 SOURCE = HERE / 'giant_rat_neutral.glb'
-OUTPUT = ROOT / 'godot-client/assets/actors/native/mounts/giant_rat.glb'
+OUTPUT = ARCHIVE / 'giant_rat.glb'
 
 def read_glb(path):
     data = path.read_bytes()
@@ -134,7 +137,7 @@ def main():
         witnesses={'sourceSha256':regions['sourceSha256'],
             'facePoints':np.unique(fitted[regions['faceVertexIds']].astype('<f4'),axis=0).tolist(),
             'distalTailPoints':np.unique(fitted[regions['distalTailVertexIds']].astype('<f4'),axis=0).tolist()}
-        (HERE/'repair-witnesses-v3.json').write_text(json.dumps(witnesses,separators=(',',':'))+'\n',newline='\n')
+        (ARCHIVE/'repair-witnesses-v3.json').write_text(json.dumps(witnesses,separators=(',',':'))+'\n',newline='\n')
         repair_report['repaintedTexels']=repair_mouth_maps(doc,blob,accessor(doc,blob,primitive['attributes']['TEXCOORD_0']),indices,points,regions)
         primitive['attributes']['POSITION']=append(doc,blob,fitted,'VEC3',target=34962)
         primitive['attributes']['NORMAL']=append(doc,blob,fitted_normals,'VEC3',target=34962)
@@ -246,8 +249,8 @@ def main():
     output=struct.pack('<III',0x46546c67,2,28+len(encoded)+len(blob))+struct.pack('<II',len(encoded),0x4e4f534a)+encoded+struct.pack('<II',len(blob),0x004e4942)+blob
     OUTPUT.parent.mkdir(parents=True,exist_ok=True);OUTPUT.write_bytes(output)
     report={'draft':True,'revision':3,'sourceSha256':hashlib.sha256(SOURCE.read_bytes()).hexdigest(),'outputSha256':hashlib.sha256(output).hexdigest(),'joints':len(names),'triangles':4000,'clips':[(a['name'],doc['accessors'][a['samplers'][0]['input']]['max'][0]) for a in doc['animations']],'maximumIKReachErrorMetres':ik_error,'mountOnly':True,'surfaceRepair':repair_report,'losslessPacking':packing,'notes':'Straighter tail departure from the rump; accepted muzzle repair, topology/UVs and unrelated body motion retained. Creature combat slots are deliberately absent.'}
-    (HERE/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',newline='\n')
-    (HERE/'sole-witnesses.json').write_text(json.dumps(sole_witnesses,separators=(',',':'))+'\n',newline='\n')
+    (ARCHIVE/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',newline='\n')
+    (ARCHIVE/'sole-witnesses.json').write_text(json.dumps(sole_witnesses,separators=(',',':'))+'\n',newline='\n')
     print(json.dumps(report))
 
 if __name__=='__main__': main()

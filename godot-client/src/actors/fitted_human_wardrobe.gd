@@ -36,10 +36,25 @@ static func finish(material: StandardMaterial3D, part: StringName, sex: String) 
 		if not _lighting.has(thread):
 			_lighting[thread] = load(FINISH + thread + ".png")
 		material.detail_albedo = _lighting[thread]
+		material.detail_mask = _thread_mask()
 		material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 		material.detail_enabled = true
 		material.metallic_specular = .19
 		material.roughness = .82
+
+static func _thread_mask() -> Texture2D:
+	if not _lighting.has("thread_mask"):
+		# Front and back collar, narrow placket, then cuffs. Both shirt
+		# atlases reserve these UV islands for embroidery. Nearby shoulder
+		# darts share the same atlas and must take the base cloth dye.
+		var mask := Image.create(128, 128, false, Image.FORMAT_L8)
+		mask.fill(Color.BLACK)
+		for rect: Rect2i in [Rect2i(19, 2, 26, 15), Rect2i(24, 17, 16, 16),
+				Rect2i(83, 2, 26, 15), Rect2i(104, 62, 16, 66)]:
+			mask.fill_rect(rect, Color.WHITE)
+		mask.generate_mipmaps()
+		_lighting.thread_mask = ImageTexture.create_from_image(mask)
+	return _lighting.thread_mask
 
 static func fit_trousers(node: MeshInstance3D, footwear: int) -> void:
 	# Tall plate curves toward the shin well above the toe. Narrow

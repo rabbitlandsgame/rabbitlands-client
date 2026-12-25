@@ -110,7 +110,10 @@ static func prepare_skin(model: Node3D, template: String, fitted: Mesh = null) -
 			for point in limits.rest:
 				limits.aligned.append(_base_landmarks(point, template == "luminous_female"))
 			limits.corrections = limits.constrain(limits.rest, limits.aligned)
-		var skin := _native_skin(source, base.resource_name, template, limits)
+		# A bridged body uses a separate atlas on the head. Bind only that
+		# surface and its patches, leaving the shared torso untouched.
+		var face_material := base.resource_name if limits != null else TorsoBodyCover.RACE_HEAD_MATERIAL
+		var skin := _native_skin(source, face_material, template, limits)
 		# Reuse the canonical skin texture and body cut on the prepared copy.
 		# Neither the rig nor the wardrobe cache owns this new surface.
 		if fitted != null:
@@ -139,8 +142,10 @@ static func _native_skin(source: Mesh, material: String, template: String, limit
 	var rest := REST_COORDS.for_material(source, material)
 	if template not in ["luminous_female", "luminous_male"] or rest.get_blend_shape_count() > 0:
 		return rest
-	var edit := fit(rest, Transform3D.IDENTITY,
-		{"align": template, "corrections": limits.corrections}, Vector3.ZERO, false)
+	var alignment := {"align": template, "corrections": limits.corrections}
+	if template == "luminous_male":
+		alignment["native_seams"] = {}
+	var edit := fit(rest, Transform3D.IDENTITY, alignment, Vector3.ZERO, false)
 	# ArrayMesh quantizes normals and weights when publishing. Only copy the
 	# changed vertices from that encoding. An otherwise harmless extra pass
 	# can cause the neck, hands and split seams to drift by another unit.
@@ -160,8 +165,9 @@ static func _native_skin(source: Mesh, material: String, template: String, limit
 		var src: PackedByteArray = changed.vertex_data
 		var start := RenderingServer.mesh_surface_get_format_offset(format, count, Mesh.ARRAY_NORMAL)
 		var stride := RenderingServer.mesh_surface_get_format_normal_tangent_stride(format, count)
+		var seams: Dictionary = alignment.get("native_seams", {}).get(index, {})
 		for i in count:
-			if points[i] == moved[i]:
+			if points[i] == moved[i] and not seams.has(i):
 				continue
 			for byte in 12:
 				dst[12 * i + byte] = src[12 * i + byte]
@@ -526,6 +532,8 @@ static func fit(source: Mesh, to_head: Transform3D, frame: Dictionary, shape: Va
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		if not tangents.is_empty():
 			arrays[Mesh.ARRAY_TANGENT] = tangents
+		if frame.has("native_seams"):
+			frame.native_seams[surface] = _shade_native_seams(arrays)
 		if finish_normals and not face_is_neutral(shape):
 			_finish_face_normals(arrays, to_head, frame)
 		result.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays, blends, lods,
@@ -533,6 +541,57 @@ static func fit(source: Mesh, to_head: Transform3D, frame: Dictionary, shape: Va
 		result.surface_set_material(surface, source.surface_get_material(surface))
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	return result
+
+## At the native male ear the side of the jaw is split by a sliver
+## with a front-facing normal. On the bridge, lower lid and throat,
+## narrow atlas cuts instead point down into the skin. Share light
+## only across matching surface positions, retaining each island's
+## own tangent. Leave the mouth, inner eye and far side untouched.
+static func _shade_native_seams(arrays: Array) -> Dictionary:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var sides := {}
+	var slivers: Array[int] = []
+	for i in points.size():
+		var p := points[i]
+		if p.y < 1.490 or p.y > 1.665:
+			continue
+		var n := normals[i]
+		if absf(p.x) >= .060 and absf(p.x) <= .070 and p.z >= -.012 and p.z <= -.001 \
+				and p.y >= 1.574 and p.y <= 1.627:
+			if n.z > .86:
+				slivers.append(i)
+			elif n.x * signf(p.x) > .76 and n.z > -.35:
+				sides[p] = sides.get(p, Vector3.ZERO) + n
+			continue
+		var throat := p.y < 1.510 and absf(p.x) < .023 and p.z > .012
+		var bridge := p.y > 1.620 and absf(p.x) < .018 and p.z > .066
+		var lid := p.y > 1.630 and p.y < 1.640 and p.x < -.020 and p.x > -.043 and p.z > .060
+		if (throat or bridge or lid) and n.z > .2:
+			slivers.append(i)
+			if n.y > -.6:
+				sides[p] = sides.get(p, Vector3.ZERO) + n * n.z * n.z
+	var changed := {}
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
+	for i in slivers:
+		if not sides.has(points[i]):
+			continue
+		var n: Vector3 = sides[points[i]].normalized()
+		if normals[i].dot(n) > .99999:
+			continue
+		if not tangents.is_empty():
+			var tangent := Vector3(tangents[4 * i], tangents[4 * i + 1], tangents[4 * i + 2]).slide(n)
+			if tangent.length_squared() < .00001:
+				continue
+			tangent = tangent.normalized()
+			for axis in 3:
+				tangents[4 * i + axis] = tangent[axis]
+		normals[i] = n
+		changed[i] = true
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	if not tangents.is_empty():
+		arrays[Mesh.ARRAY_TANGENT] = tangents
+	return changed
 
 ## Reconcile shading with the sculpted front face. Area weighting replaces
 ## inconsistent imported seam normals while refusing opposite-facing mouth

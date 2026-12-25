@@ -19,6 +19,7 @@ class MountedReinRenderer {
     size_t rider_bones=0;
     std::array<int,9> bones{};
     std::array<Vector3,2> sockets{};
+    Vector3 pommel;
     std::array<double,8> tuning{};
     std::vector<PackedVector3Array> paths;
     Ref<ArrayMesh> mesh;
@@ -29,7 +30,7 @@ class MountedReinRenderer {
     uint64_t calls=0;
     bool resolve(Node3D *&reins,MeshInstance3D *&straps,Skeleton3D *&pony) const;
     void triangle(const Vector3 &a,const Vector3 &b,const Vector3 &c);
-    void strip(const PackedVector3Array &points,const Vector3 &up);
+    void strip(const PackedVector3Array &points,const Vector3 &up,bool fitted=false);
 public:
     bool configure(Skeleton3D *rider,Node3D *owner,Node3D *reins,MeshInstance3D *straps,Skeleton3D *pony,
         const PackedInt32Array &indices,const PackedFloat64Array &anchors,

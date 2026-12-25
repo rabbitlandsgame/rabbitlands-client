@@ -22,6 +22,7 @@ func _run() -> void:
 		for visual: int in range(1, 9):
 			_exercise(actor, sex, visual)
 			await process_frame
+		_check_riding_fit(actor, sex)
 		actor.free()
 		await process_frame
 	await _shutdown_fixture()
@@ -92,3 +93,36 @@ func _exercise(actor: ReplicatedActor3D, sex: String, visual: int) -> void:
 	_check(is_equal_approx(node.get_blend_shape_value(idx), limit), label + "restored after swaps")
 	actor.apply_equipment_visuals({2:142, 5:193})
 	_check(cloth.get("_quiver") == null, label + "released on removal")
+
+## A shared fitted mesh can be in both riding and walking use in one frame.
+## Only the rider's instance changes shape, even on a hot gear swap.
+func _check_riding_fit(actor: ReplicatedActor3D, sex: String) -> void:
+	const SHAPE := preload("res://src/actors/riding_quiver.gd").SHAPE
+	var walker := _spawn("luminous_" + sex, 193)
+	var gear := {0: 164, 2: 142, 5: 193, 8: 1}
+	for visual: int in range(1, 9):
+		gear[8] = visual
+		walker.apply_equipment_visuals(gear.duplicate())
+		actor.apply_equipment_visuals(gear.duplicate())
+		var sling := actor._equipment_nodes[8][0] as MeshInstance3D
+		var second := walker._equipment_nodes[8][0] as MeshInstance3D
+		var label := "%s-%d " % [sex, visual]
+		var index := sling.find_blend_shape_by_name(SHAPE)
+		_check(index >= 0, label + "mounted sling available")
+		if index < 0:
+			continue
+		if visual in [1, 5]:
+			var mount := "moor_pony" if visual == 1 else "rabbit"
+			actor.set_mount_state({"mode": "mounted", "mount_id": mount, "gait": "cruise"}, _models)
+			actor._mount_visual.set_process(false)
+		actor._mount_visual._process(STEP)
+		_check(is_equal_approx(sling.get_blend_shape_value(index), 1.0), label + "canted while riding")
+		_check(is_zero_approx(second.get_blend_shape_value(index)), label + "walking sling unaffected")
+		_check((sling.get_meta("quiver_authored_mesh") as Mesh).get_blend_shape_count() == 2,
+			label + "no change to the imported quiver")
+		if visual == 8:
+			actor.set_mount_state({}, _models)
+			_check(is_zero_approx(sling.get_blend_shape_value(index)), label + "restored at dismount")
+			actor.apply_equipment_visuals({0: 164, 5: 193, 8: visual})
+			_check(sling.find_blend_shape_by_name(SHAPE) < 0, label + "no riding fit without a cape")
+	walker.free()

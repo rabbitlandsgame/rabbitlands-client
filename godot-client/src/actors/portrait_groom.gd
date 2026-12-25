@@ -599,10 +599,12 @@ static func _beard_coverage(point: Vector3, eye_height: float, style: int, mouth
 	return clampf(mask * front * edge * bottom, 0.0, 1.0)
 
 static func _moustache_coverage(x: float, y: float) -> float:
-	var centre := -0.053 - 0.011 * pow(x / 0.040, 2.0)
-	var mask := smoothstep(centre - 0.008, centre - 0.004, y)
-	mask *= 1.0 - smoothstep(centre + 0.003, centre + 0.007, y)
-	return mask * smoothstep(0.002, 0.007, x) * (1.0 - smoothstep(0.033, 0.043, x))
+	# Leave enough of the skinned face under the whiskers to give the
+	# centre a soft part. The fragment mask tapers the two outer tips.
+	var centre := -0.051 - 0.014 * pow(clampf(x / 0.042, 0, 1), 1.65)
+	var mask := smoothstep(centre - 0.010, centre - 0.004, y)
+	mask *= 1.0 - smoothstep(centre + 0.003, centre + 0.009, y)
+	return mask * (1.0 - smoothstep(0.035, 0.047, x))
 
 static func _full_beard_coverage(point: Vector3, eye_height: float) -> float:
 	var y := point.y - eye_height

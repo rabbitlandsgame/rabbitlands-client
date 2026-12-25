@@ -1,39 +1,19 @@
 {
   "schemaVersion": 1,
-  "status": "giant_rat_mount_runtime_v3",
+  "status": "giant_rat_mount_runtime_v4",
   "mount": "giant_rat",
   "saddleBone": "spine",
-  "footOffsetMetres": [
-    0.57,
-    -0.6,
-    0.08
-  ],
-  "kneePoleOffsetMetres": [
-    0.72,
-    -0.14,
-    0.27
-  ],
-  "handOffsetMetres": [
-    0.12,
-    0.15,
-    0.3
-  ],
-  "elbowPoleOffsetMetres": [
-    0.3,
-    0.02,
-    -0.04
-  ],
+  "footOffsetMetres": [0.497, -0.62, 0.048],
+  "kneePoleOffsetMetres": [0.587, -0.14, 0.26],
+  "handOffsetMetres": [0.12, 0.15, 0.3],
+  "elbowPoleOffsetMetres": [0.3, 0.02, -0.04],
   "pelvisLeanDegrees": 5,
   "torsoStabilization": 0.7,
   "fingerGripWeight": 0.95,
-  "fingerCurlDegrees": [
-    55.0,
-    70.0,
-    50.0
-  ],
+  "fingerCurlDegrees": [55, 70, 50],
   "footToeOutDegrees": 10,
   "armMotion": {
-    "weight": 1.0,
+    "weight": 1,
     "idle": {
       "beatsPerCycle": 1,
       "handFollowMetres": 0.002,
@@ -56,157 +36,130 @@
     }
   },
   "reins": {
+    "parkedGripMetres": [0.07, -0.0835, 0.133],
     "headBone": "head",
     "bridleAnchorsNative": {
-      "l": [
-        -0.21,
-        0.823,
-        1.266
-      ],
-      "r": [
-        0.094,
-        0.816,
-        1.24
-      ]
+      "l": [0.468599, 1.245, 1.17],
+      "r": [-0.455402, 1.245, 1.17]
     },
-    "widthMetres": 0.018,
-    "thicknessMetres": 0.006,
-    "crossSectionRollDegrees": 35.0,
-    "sideClearanceMetres": 0.04,
-    "sagMetres": 0.015,
+    "widthMetres": 0.025,
+    "thicknessMetres": 0.0075,
+    "crossSectionRollDegrees": 35,
+    "sideClearanceMetres": 0.285,
+    "sagMetres": 0.097,
     "looseEndLengthMetres": 0.1,
     "looseEndSpreadMetres": 0.065,
     "segments": 20,
-    "colour": "77563a",
+    "colour": "5d3727",
     "bridlePathsNative": [
       [
-        [
-          -0.21,
-          0.823,
-          1.266
-        ],
-        [
-          -0.27,
-          0.94,
-          1.16
-        ],
-        [
-          -0.24,
-          1.08,
-          1.1
-        ],
-        [
-          0.14,
-          1.08,
-          1.1
-        ],
-        [
-          0.18,
-          0.94,
-          1.16
-        ],
-        [
-          0.094,
-          0.816,
-          1.24
-        ]
+        [0.156115, 1.342, 1.614105],
+        [0.14305, 1.3799, 1.620382],
+        [0.127358, 1.414409, 1.625863],
+        [0.11102, 1.448877, 1.631295],
+        [0.088248, 1.4815, 1.635984],
+        [0.056743, 1.507588, 1.638909],
+        [0.018209, 1.522548, 1.639317],
+        [-0.023, 1.527486, 1.637686],
+        [-0.064457, 1.523637, 1.634396],
+        [-0.103446, 1.509048, 1.62925],
+        [-0.135653, 1.483262, 1.622432],
+        [-0.158599, 1.450137, 1.614814],
+        [-0.178695, 1.416979, 1.607368],
+        [-0.198628, 1.382086, 1.599607],
+        [-0.21579, 1.342, 1.591047],
+        [-0.221162, 1.296771, 1.582256],
+        [-0.208356, 1.252737, 1.574816],
+        [-0.173561, 1.221932, 1.571212],
+        [-0.134607, 1.20205, 1.56991],
+        [-0.099028, 1.184125, 1.568764],
+        [-0.061545, 1.173125, 1.569031],
+        [-0.023, 1.169268, 1.570699],
+        [0.015928, 1.171446, 1.57352],
+        [0.05446, 1.181152, 1.577724],
+        [0.09185, 1.197983, 1.58319],
+        [0.132047, 1.218355, 1.589491],
+        [0.158645, 1.254524, 1.597904],
+        [0.164091, 1.299298, 1.606614],
+        [0.156115, 1.342, 1.614105]
       ],
       [
-        [
-          -0.21,
-          0.823,
-          1.266
-        ],
-        [
-          -0.18,
-          0.72,
-          1.28
-        ],
-        [
-          0.08,
-          0.72,
-          1.27
-        ],
-        [
-          0.094,
-          0.816,
-          1.24
-        ]
+        [0.164091, 1.299298, 1.606614],
+        [0.183812, 1.295121, 1.573028],
+        [0.203403, 1.290944, 1.539443],
+        [0.226072, 1.286768, 1.505857],
+        [0.253266, 1.282591, 1.472271],
+        [0.283395, 1.278414, 1.438686],
+        [0.313861, 1.274237, 1.4051],
+        [0.343251, 1.270061, 1.371514],
+        [0.371069, 1.265884, 1.337928],
+        [0.396141, 1.261707, 1.304343],
+        [0.416958, 1.25753, 1.270757],
+        [0.434781, 1.253354, 1.237171],
+        [0.45162, 1.249177, 1.203586],
+        [0.468599, 1.245, 1.17]
+      ],
+      [
+        [-0.221162, 1.296771, 1.582256],
+        [-0.229812, 1.292789, 1.550544],
+        [-0.238627, 1.288806, 1.518832],
+        [-0.251152, 1.284824, 1.48712],
+        [-0.26909, 1.280841, 1.455408],
+        [-0.291074, 1.276859, 1.423696],
+        [-0.314657, 1.272877, 1.391984],
+        [-0.338501, 1.268894, 1.360272],
+        [-0.362139, 1.264912, 1.32856],
+        [-0.384457, 1.26093, 1.296848],
+        [-0.403795, 1.256947, 1.265136],
+        [-0.421077, 1.252965, 1.233424],
+        [-0.438016, 1.248982, 1.201712],
+        [-0.455402, 1.245, 1.17]
       ]
     ]
   },
-  "walkStrideMetresPerSecond": 0.5058823529411764,
-  "trotStrideMetresPerSecond": 0.5058823529411764,
-  "gallopStrideMetresPerSecond": 1.111111111111111,
+  "walkStrideMetresPerSecond": 1.15,
+  "trotStrideMetresPerSecond": 2.55,
+  "gallopStrideMetresPerSecond": 3.22,
   "playbackRateMultipliers": {},
   "clips": {
     "idle": "Idle_A",
     "walk": "Walk",
-    "trot": "Walk",
+    "trot": "Trot",
     "gallop": "Jog"
   },
-  "notes": "Reviewed Giant Rat rider fit, muzzle repair, straighter tail and native normal/fast clips promoted unchanged to the normal mount catalogue. Uses the shared server-authoritative mount controls and travel speeds.",
+  "notes": "Dedicated riding animal. The native toe plants set the stride length for walking, trotting and fast scurrying. Travel speed is controlled by the server.",
   "displayName": "Giant Rat",
-  "visualScale": 1.0,
-  "seatPositionNative": [
-    0,
-    1.6,
-    0.06
-  ],
+  "visualScale": 1,
+  "seatPositionNative": [0, 1.561, 0.045],
   "borrowedTack": {
     "source": "res://assets/actors/native/creatures/moor_pony.glb",
     "sourceBone": "Bone_021",
     "bone": "spine",
-    "positionNative": [
-      0,
-      1.47,
-      0.06
-    ],
-    "scale": [
-      0.85,
-      0.52,
-      0.73
-    ],
-    "dropScale": 0.38
+    "positionNative": [0, 1.409, 0.156],
+    "scale": [1, 0.805, 1],
+    "dropScale": 1.57,
+    "skirtDropNative": 0.028,
+    "pitch": 0.154,
+    "panelFlareMetres": [0.022, 0.031],
+    "girthFlareMetres": 0.019,
+    "trimColour": "395658",
+    "barrelNative": [0.004, -0.529, 0.399, 0.498]
   },
   "capeContact": [
     {
       "bone": "hips",
-      "center": [
-        0,
-        0.93,
-        -0.45
-      ],
-      "radii": [
-        0.68,
-        0.44,
-        0.66
-      ],
+      "center": [0, 0.948, -0.61],
+      "radii": [0.52, 0.466, 0.702],
       "idleBackProfile": [
-        [
-          0.3,
-          1.6100100000000002
-        ],
-        [
-          0.08,
-          1.5700100000000001
-        ],
-        [
-          -0.53847791,
-          1.44565129
-        ],
-        [
-          -0.64086415,
-          1.4008255
-        ],
-        [
-          -0.89840372,
-          1.12894344
-        ],
-        [
-          -1.25,
-          0.48001
-        ]
+        [0.3, 1.61],
+        [0.08, 1.574],
+        [-0.445, 1.44],
+        [-0.712, 1.412],
+        [-0.923, 1.4],
+        [-1.092, 1.268],
+        [-1.28, 1.139],
+        [-1.45, 0.74],
+        [-1.62, 0.525]
       ]
     }
   ],
@@ -217,20 +170,23 @@
     "rippleMultiplier": 0.7,
     "clearanceMetres": 0.04,
     "gallopClearanceMetres": 0.06,
-    "idleHangFraction": 0.84,
+    "idleHangFraction": 0.95,
     "idleClearanceMetres": 0.018
   },
   "portraitCameraSize": 3.2,
-  "portraitLookAtHeight": 1.0,
+  "portraitLookAtHeight": 0.89,
   "maximumCyclesPerSecond": {
-    "trot": 2.0,
-    "gallop": 3.2
+    "walk": 2.1,
+    "trot": 3.12,
+    "gallop": 3.48
   },
-  "visualOffsetMetres": [
-    0,
-    0,
-    0
-  ],
+  "visualOffsetMetres": [0, 0, 0],
+  "clipGroundOffsetsMetres": {
+    "Idle_A": 0,
+    "Walk": 0.0001,
+    "Trot": 0.0004,
+    "Jog": 0.0006
+  },
   "normalPelvisLeanDegrees": 5,
   "gallopPelvisLeanDegrees": 9
 }

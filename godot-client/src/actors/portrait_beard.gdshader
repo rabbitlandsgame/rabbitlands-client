@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+#include "res://src/actors/appearance_pigment.gdshaderinc"
+#include "res://src/actors/groom_grain.gdshaderinc"
 
 uniform vec4 hair_color : source_color = vec4(0.24, 0.10, 0.04, 1.0);
 uniform float eye_height = 0.075;
@@ -11,13 +13,19 @@ float filtered_stroke(float phase) {
 	return cos(phase)*(1.0-smoothstep(0.65,2.5,fwidth(phase)));
 }
 
+float lip_sweep(float x) {
+	return -.051 - .017 * pow(clamp(x / .044, .0, 1.0), 1.85)
+		- .0009 * (1.0 - smoothstep(.0, .006, x));
+}
+
 float moustache_coverage(float x, float y) {
-	float centre = -0.052 - 0.014 * pow(clamp(x / 0.042, 0.0, 1.0), 1.4);
-	centre += filtered_stroke(x*1700.0+sin(x*240.0))*0.00045;
-	float width = mix(0.0085, 0.0045, smoothstep(0.010, 0.039, x));
-	float mask = smoothstep(centre - width, centre - width + 0.0025, y);
-	mask *= 1.0 - smoothstep(centre + width - 0.0025, centre + width, y);
-	return mask * smoothstep(0.001, 0.004, x) * (1.0 - smoothstep(0.036, 0.045, x));
+	float end = smoothstep(.026, .047, x);
+	float part = 1.0 - smoothstep(.0, .006, x);
+	float centre = lip_sweep(x);
+	float fuzz = groom_grain(vec2((x + .71 * (y - centre)) * 986.0, 348.0 * y));
+	float width = mix(.0080, .0010, end) - .0015 * part + .0011 * fuzz;
+	float mask = 1.0 - smoothstep(width - .0027, width + .0003, abs(y - centre));
+	return mask * (1.0 - smoothstep(.037, .046, x));
 }
 
 float full_beard_coverage(vec2 point, float z) {
@@ -60,7 +68,8 @@ float coverage(vec2 point, float z) {
 	float mask = max(jaw * lips_clear, moustache);
 	if (style == 2) { mask = moustache_coverage(x, y); }
 	if (style == 3) {
-		float chin = (1.0 - smoothstep(-0.081, -0.070, y)) * lips_clear;
+		float arch = .011 * smoothstep(.008, .034, x);
+		float chin = (1.0 - smoothstep(-.080, -.069, y + arch - tuft)) * lips_clear;
 		mask = max(chin * (1.0 - smoothstep(0.026, 0.042, x)), moustache_coverage(x, y));
 	}
 	return clamp(mask * front * edge * bottom, 0.0, 1.0);
@@ -71,25 +80,39 @@ void fragment() {
 	// Canonical UV2/COLOR.b carry coverage/paint through every facial slider.
 	vec2 anchor = UV2;
 	float y = anchor.y-mouth_height-0.063;
-	float side = sign(anchor.x)*smoothstep(0.012,0.045,abs(anchor.x));
-	float growth = anchor.x-side*0.43*(y+0.083);
-	growth += side*0.0025*sin((y+0.095)*48.0);
-	float phase = growth*2200.0+sin(growth*173.0+anchor.y*91.0)*0.65;
-	float moustache = smoothstep(-0.074,-0.064,y);
-	float lip_curve = -0.052-0.014*pow(clamp(abs(anchor.x)/0.042,0.0,1.0),1.4);
-	float upper_phase = (y-lip_curve)*2400.0+sin(anchor.x*121.0)*0.9;
-	float fibers = mix(filtered_stroke(phase),filtered_stroke(upper_phase),moustache);
-	float clumps = filtered_stroke(growth*520.0+sin(growth*113.0+anchor.y*31.0)*1.15);
-	float curl = sin(growth*387.0 + y*97.0 + 1.1*sin(growth*175.0-y*121.0));
-	float tufts = filtered_stroke(growth*810.0 + y*313.0 + 2.7*curl);
-	float broad = 0.86+0.095*clumps+0.135*finish_detail*fibers+0.107*tufts;
-	broad *= 0.98+0.075*curl+0.07*sin(growth*147.0+anchor.y*146.0);
-	ALBEDO = hair_color.rgb*broad;
-	ROUGHNESS = 0.76 - 0.07 * tufts;
-	SPECULAR = 0.22;
-	ALBEDO += vec3(0.032, 0.028, 0.020) * pow(max(clumps * tufts, 0.0), 2.0);
-	float lips = length(vec2(anchor.x/0.026,(y+0.063)/0.0095));
-	float lip_clear = smoothstep(1.00,1.23,lips);
-	ALPHA = coverage(anchor,COLOR.b-0.2)*lip_clear;
-	ALPHA_SCISSOR_THRESHOLD = 0.36;
+	float side = sign(anchor.x) * smoothstep(.012, .045, abs(anchor.x));
+	float centre = 1.0 - smoothstep(.026, .045, abs(anchor.x));
+	float x = abs(anchor.x);
+	float moustache = smoothstep(-.074, -.060, y) * centre;
+	float growth = anchor.x - side * .32 * (y + .083);
+	growth += .0021 * sin(anchor.x * 154.0 + 1.45 * cos(y * 67.0 + anchor.x * 49.0));
+	growth += side * .0027 * sin((y + .095) * 51.0);
+	// Keep the downward jaw grain independent of the outward sweep
+	// above the lip. A blend of the coordinates twists the chin fibres.
+	float sweep = y - lip_sweep(x) + .0013 * sin(142.0 * x + 73.0 * y);
+	float rake = x + (.49 + .36 * smoothstep(.0, .022, x)) * sweep;
+	vec2 whisker = vec2(sign(anchor.x) * rake, y);
+	float tufts = groom_grain(vec2(growth, y) * vec2(148.0, 46.0));
+	float wisps = groom_grain(vec2(growth, y) * vec2(513.0, 105.0));
+	float hairs = groom_grain(vec2(growth, y) * vec2(1170.0, 130.0));
+	tufts = mix(tufts, groom_grain(whisker * vec2(210.0, 70.0)), moustache);
+	wisps = mix(wisps, groom_grain(whisker * vec2(852.0, 96.0)), moustache);
+	float beard = 1.0 - smoothstep(-.091, -.069, y);
+	float root = smoothstep(-.056, -.028, y) + .33 * moustache;
+	float turn = (1.0 - smoothstep(-.123, -.083, y)) * centre;
+	float groove = .26 * tufts + .37 * wisps + .47 * finish_detail * hairs;
+	float broad = (.92 + groove) * (1.0 - .42 * root - .38 * turn) * (.86 + .18 * beard);
+	float edge = coverage(anchor, COLOR.b - .2);
+	float crown = 1.0 - smoothstep(.0, .0072, abs(sweep));
+	broad *= 1.0 + moustache * (.27 * crown - .42 * (1.0 - smoothstep(.0, .0034, x)) - .31 * smoothstep(.002, .007, sweep));
+	broad *= .67 + .33 * smoothstep(.3, .91, edge);
+	vec3 pigment = pigment_linear(hair_color.rgb) * broad;
+	float glint = max(.65 * wisps + .35 * hairs, 0.0);
+	ALBEDO = pigment_albedo(pigment + vec3(.024, .021, .017) * glint * glint);
+	ROUGHNESS = .74 - .12 * wisps;
+	SPECULAR = .20;
+	float lips = length(vec2(anchor.x / .026, (y + .063) / .0095));
+	float lip_clear = smoothstep(1.00, 1.23, lips);
+	ALPHA = edge * lip_clear;
+	ALPHA_SCISSOR_THRESHOLD = .38 - .23 * wisps - .12 * hairs;
 }

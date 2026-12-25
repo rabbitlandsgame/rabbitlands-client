@@ -1,6 +1,8 @@
 extends RefCounted
 ## Samples the existing player clips above the pelvis. The seat solver remains
 ## the sole owner of the pelvis, thighs, knees and feet, even during recovery.
+const Melee := preload("res://src/mounts/mounted_melee.gd")
+const Bolt := preload("res://src/actors/human_bolt_pose.gd")
 const ACTIONS := [&"ranged_draw", &"ranged_hold", &"ranged_attack", &"cast",
 	&"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive",
 	&"heal", &"cast_exit"]
@@ -11,9 +13,20 @@ var skeleton: Skeleton3D
 var bones: Array[int] = []
 var clips: Dictionary = {}
 var tracks: Dictionary = {}
+var melee: Melee
+var opponent_height := -1.0
+var _contact_sequence := -2
+var _diagonal := false
+var _contact_height := -1.0
+var _contact_diagonal := false
+var _offset := Vector2.ZERO
+var _contact_offset := Vector2.ZERO
+var _seat_rise := 0.0
+var _was_in_combat := false
 var action: StringName = &""
 var ground_action: StringName = &"idle"
 var time := 0.0
+var pose_time := 0.0
 var weight := 0.0
 var grip_weight := 0.0
 var _blend_time := 0.0
@@ -30,8 +43,9 @@ var _parent_tracks: Dictionary = {}
 var _parent_rest_rotations: Dictionary = {}
 var _reference_parent := Basis.IDENTITY
 
-func configure(player: ReplicatedActor3D) -> void:
+func configure(player: ReplicatedActor3D, seat_rise: float) -> void:
 	actor = player
+	_seat_rise = seat_rise
 	skeleton = actor.get_skeleton()
 	_spine = skeleton.find_bone("spine_01")
 	_neutral_spine = skeleton.get_bone_pose_rotation(_spine)
@@ -71,31 +85,156 @@ func _cache_clip(key: StringName, clip: Animation) -> void:
 	tracks[key] = rotations
 	_parent_tracks[key] = parents
 
+func _across_corner(opponent: ReplicatedActor3D) -> bool:
+	if not is_instance_valid(opponent) or opponent.footprint != Vector2i.ONE:
+		return false
+	# Use the committed tiles. A visual step or a gait blend must never
+	# drag the rider back and forth while the target stands still.
+	var gap := opponent.server_target - actor.server_target
+	var span := Vector2(gap.x, gap.z).length() / actor._metres_per_tile
+	return absf(span - sqrt(2.0)) < .01
+
+# Facing packets use eight headings. For a broad opponent the centre of
+# the occupied tiles can lie to one side of that heading. Turn the saddle
+# through the remaining angle and reach toward the near side of the box.
+func _target_offset(opponent: ReplicatedActor3D) -> Vector2:
+	if not is_instance_valid(opponent):
+		return Vector2.ZERO
+	if opponent.footprint == Vector2i.ONE:
+		# Some guards are well in front of the animal even before it
+		# attacks. Make room once on entering the stance, including the
+		# long pincers that sit in the rat's path on a low strike.
+		var id: String = actor.mount_state.get("mount_id", "")
+		match opponent._wild_id:
+			"walrus":
+				if id in ["crystalback_tortoise", "cave_salamander"]:
+					return Vector2(.0, -.209 if id == "cave_salamander" else -.158)
+				if id in ["jadefeather_raptor", "rabbit"]:
+					return Vector2(.0, .173 if id == "jadefeather_raptor" else .115)
+			"burrowing_landshark":
+				if id in ["jadefeather_raptor", "rabbit"]:
+					return Vector2(.0, .148)
+			"slime", "stalactite_maw", "crawling_hand":
+				if id in ["giant_rat", "cave_salamander"]:
+					return Vector2(.0, -.093)
+			"sapling_sprite":
+				if id in ["cave_salamander", "crystalback_tortoise"]:
+					return Vector2(.0, -.148)
+			"arcane_crystal_automaton":
+				# Its long front legs stay planted while the crystal
+				# rotates over them. Leave the full sweep clear.
+				if id == "moor_pony":
+					return Vector2(.0, -.209)
+				if id == "jadefeather_raptor" and int(actor._equipment_visuals.get(1, 0)) in [0, 11]:
+					return Vector2(.0, -.063)
+				if id == "cave_salamander":
+					return Vector2(.0, -.467)
+				return Vector2(.0, -.36)
+			"iron_eater":
+				if id == "giant_rat":
+					return Vector2(.0, -.214)
+			"hippopotamus", "cockatrice":
+				if id == "giant_rat":
+					return Vector2(.0, -.085)
+			"delta_mud_crab":
+				if id == "giant_rat":
+					return Vector2(.0, -.241)
+			"giant_amber_moth":
+				if id in ["giant_rat", "lantern_stag"]:
+					return Vector2(.0, -.118)
+		return Vector2.ZERO
+	var gap := opponent.server_target - actor.server_target
+	var span := Vector2(gap.x, gap.z).length() / actor._metres_per_tile
+	if span < 1.0:
+		return Vector2.ZERO
+	var angle := atan2(gap.x, gap.z)
+	var yaw := angle - snappedf(angle, PI / 4.0)
+	var width := minf(opponent.footprint.x, opponent.footprint.y)
+	# Leave room for the enemy's guard at the edge of its box.
+	# The angle is measured after the saddle has stepped in.
+	# The bugbear keeps its fists close. An ogre carries a hand
+	# in front of its chest even between blows.
+	var guard := 1.0
+	match opponent._wild_id:
+		"moss_bugbear": guard = .862
+		"crag_ogre": guard = 1.11
+		"gnoll":
+			# The muzzle swings past the far gill even in guard.
+			var mount_id: String = actor.mount_state.get("mount_id", "")
+			guard = 1.11 if mount_id == "cave_salamander" else 1.035
+	# At the far corner, short weapons can use the remaining space
+	# between a tucked guard and the usual front of the target.
+	var reserve := maxf(0.0, 1.0 - guard) if is_zero_approx(yaw) else .0
+	var step := clampf(span - guard - .35 * (width - 1.0), .0, Melee.Reach.FRONT_STEP + reserve)
+	return Vector2(atan2(span * sin(yaw), span * cos(yaw) - step), step)
+
+func set_opponent(opponent: ReplicatedActor3D) -> void:
+	opponent_height = opponent.banner_head_height() if is_instance_valid(opponent) else -1.0
+	_diagonal = _across_corner(opponent)
+	_offset = _target_offset(opponent)
+
+## Keep measurements for one command without retaining a despawned actor.
+func remember_contact(sequence: int, opponent: ReplicatedActor3D) -> void:
+	_contact_sequence = sequence
+	_contact_height = opponent.banner_head_height() if is_instance_valid(opponent) else opponent_height
+	_contact_diagonal = _across_corner(opponent) if is_instance_valid(opponent) else _diagonal
+	_contact_offset = _target_offset(opponent) if is_instance_valid(opponent) else _offset
+
+func melee_active() -> bool:
+	return action in Melee.ACTIONS
+
+func bolt_active() -> bool:
+	return action in Bolt.RANGED and actor._holds_bolt_weapon()
+
+func fitted_action() -> bool:
+	return melee_active() or bolt_active()
+
+func shows_weapons() -> bool:
+	if grip_weight <= (.7 if _returning else .45):
+		return false
+	return bolt_active() or (melee_active() and not actor._hand_prop_uses_ranged_animation() and not actor._holds_bolt_weapon())
+
+func _wants_guard() -> bool:
+	return (actor._in_combat or ground_action == &"combat_idle") \
+		and not actor._hand_prop_uses_ranged_animation() and not actor._holds_bolt_weapon()
+
 func request(next: StringName, restart := false) -> void:
-	if next in ACTIONS:
-		# Spell variants and ranged techniques select their clip immediately
-		# before play_action. Use that current mapping, not the mounting-time one.
-		var name := actor.resolver.clip_for_action(next)
-		if actor.animation_player.has_animation(name):
-			var clip := actor.animation_player.get_animation(name)
-			if clips.get(next) != clip:
-				_cache_clip(next, clip)
-	if next not in ACTIONS or not clips.has(next):
-		if next in [&"walk", &"run", &"idle", &"combat_idle"]:
-			ground_action = next
-		# Movement packets must not cancel a shot or spell halfway through.
-		# Explicit idle ends a held aim/channel, as it does on foot.
+	if next in [&"walk", &"run", &"idle", &"combat_idle", &"turn"]:
+		ground_action = next if next != &"turn" else &"idle"
+		# Travel and end-of-fight packets can overtake a strike. Let it finish.
 		if next in [&"idle", &"combat_idle"] and action in [&"ranged_draw", &"ranged_hold", &"cast_channel_enter", &"cast_channel"]:
 			begin_return()
+		if action == &"combat_idle" and not _wants_guard():
+			begin_return()
+		if next != &"combat_idle" or not _wants_guard() or (not action.is_empty() and not _returning and time < duration()):
+			if action.is_empty():
+				actor.current_action = next
+			return
+	if next not in ACTIONS and next not in Melee.ACTIONS:
 		if action.is_empty():
 			actor.current_action = next
 		return
 	if next == action and not restart and not _returning:
 		return
+	# Techniques and spell variants temporarily remap their clips immediately
+	# before play_action. Keep both the timing and the identity of this one.
+	var name := actor.resolver.clip_for_action(next)
+	if not actor.animation_player.has_animation(name):
+		return
+	var clip := actor.animation_player.get_animation(name)
+	if next in Melee.ACTIONS:
+		if melee == null:
+			melee = Melee.new()
+			melee.configure(actor, _seat_rise)
+		melee.begin(next, name, clip, melee_active() and not _returning and grip_weight >= 1.0)
+		clips[next] = clip
+	elif clips.get(next) != clip:
+		_cache_clip(next, clip)
 	_capture()
 	action = next
 	actor.current_action = next
 	time = 0.0
+	pose_time = 0.0
 	_blend_time = 0.0
 	_return_time = 0.0
 	_returning = false
@@ -115,11 +254,18 @@ func begin_return() -> void:
 	_return_grip = grip_weight
 
 func advance(delta: float) -> void:
+	if _was_in_combat and not actor._in_combat and ground_action == &"combat_idle":
+		ground_action = &"idle"
+	_was_in_combat = actor._in_combat
+	if action == &"combat_idle" and not _wants_guard():
+		begin_return()
+	elif action.is_empty() and _wants_guard():
+		request(&"combat_idle")
 	if action.is_empty():
 		weight = 0.0
 		grip_weight = 0.0
 		return
-	# A shot/spell owns current_action when the last buffered step finishes,
+	# An upper-body action owns current_action when the last buffered step finishes,
 	# so ordinary walk/run cleanup may never send idle to this layer. Retire
 	# its remembered travel action once interpolation/coasting really stops.
 	# Do not request idle: that would also cancel held aim and spell channels.
@@ -137,31 +283,87 @@ func advance(delta: float) -> void:
 			actor.current_action = ground_action
 		return
 	_blend_time += delta
-	weight = smoothstep(0.0, BLEND_SECONDS, _blend_time)
+	var fade := BLEND_SECONDS
+	if melee_active() and action in Melee.ATTACKS:
+		fade = minf(fade, melee.contact * .46)
+		var command := actor._last_command_sequence
+		var cue := _contact_sequence >= 0 and (command == _contact_sequence \
+			or (command == _contact_sequence + 1 and not actor._in_combat))
+		# A running animal needs its legs for the stride. A late target
+		# cue can change the attack during preparation, but never turn a
+		# committed cut into a stationary brace halfway through contact.
+		var planted := not travelling and actor._charge_leap == null
+		var early := time < melee.contact * .55
+		if early or not planted or not melee.ground_strike():
+			melee.aim(_contact_height if cue else opponent_height,
+				_contact_diagonal if cue else _diagonal, delta, early and planted,
+				_contact_offset if cue else _offset)
+	elif action == &"combat_idle" and opponent_height > 0.0:
+		melee.prepare(opponent_height, _diagonal, true, _offset)
+	weight = smoothstep(0.0, fade, _blend_time)
 	grip_weight = move_toward(grip_weight, 1.0, delta / BLEND_SECONDS)
 	var clip: Animation = clips[action]
 	# The server's aim packet leads release by 250 ms. Reach a full draw in
 	# that window, while keeping the existing 80 ms release/recoil timing.
 	var rate := clip.length / 0.25 if action == &"ranged_draw" else actor.resolver.playback_speed_for_action(action)
-	time += delta * rate
-	if clip.loop_mode != Animation.LOOP_NONE:
+	if melee_active() and melee.clip_name == &"Technique_Charge_Leap" and actor._charge_leap != null:
+		rate = clip.length / actor._charge_leap.duration
+	var span := delta * rate
+	time += span
+	pose_time = time
+	# A distant rider may be sampled only four times a second. Show the
+	# impact on its nearest sample without changing the action clock.
+	if span > .05 and action in Melee.ATTACKS:
+		var hit := melee.trail_beat(action, time, clip.length)
+		var half_span := minf(.125, .5 * span)
+		if hit > time - half_span and hit <= time + half_span:
+			pose_time = hit
+	if action == &"combat_idle" or (not melee_active() and clip.loop_mode != Animation.LOOP_NONE):
 		time = fposmod(time, clip.length)
+		pose_time = time
 	elif time >= clip.length:
 		time = clip.length
 		if action == &"ranged_draw":
 			request(&"ranged_hold")
 		elif action == &"cast_channel_enter":
 			request(&"cast_channel")
+		elif _wants_guard():
+			request(&"combat_idle")
 		else:
 			begin_return()
 
-func apply() -> void:
-	if action.is_empty():
+## Native upper-body samples cover only the original ten ranged/cast clips.
+## Fit hand-held weapons on either backend after solving the seat.
+func apply_equipment() -> void:
+	if not fitted_action():
 		return
 	if _returning:
-		for bone: int in bones:
-			var base := skeleton.get_bone_pose_rotation(bone)
-			skeleton.set_bone_pose_rotation(bone, base.slerp(_from.get(bone, base), weight))
+		_apply_return()
+	else:
+		var shaft_held := false
+		if bolt_active():
+			actor._weapon_carry.call("fit_mounted_bolt", action, time / duration())
+		else:
+			shaft_held = melee.apply(action, pose_time, duration(), weight)
+		if weight < 1.0 and not shaft_held:
+			for bone: int in bones:
+				var target := skeleton.get_bone_pose_rotation(bone)
+				var from: Quaternion = _from.get(bone, target)
+				skeleton.set_bone_pose_rotation(bone, from.slerp(target, weight).normalized())
+	if melee_active() and shows_weapons():
+		melee.fit_props()
+	skeleton.force_update_all_bone_transforms()
+
+func _apply_return() -> void:
+	for bone: int in bones:
+		var base := skeleton.get_bone_pose_rotation(bone)
+		skeleton.set_bone_pose_rotation(bone, base.slerp(_from.get(bone, base), weight))
+
+func apply() -> void:
+	if action.is_empty() or fitted_action():
+		return
+	if _returning:
+		_apply_return()
 	else:
 		var clip: Animation = clips[action]
 		var source_parent := Basis.IDENTITY

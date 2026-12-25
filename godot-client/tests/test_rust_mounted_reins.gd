@@ -93,7 +93,8 @@ func _same_input_reference(actor: ReplicatedActor3D) -> RecordingReins:
 	for side: String in ["l", "r"]:
 		bridle[side] = head * (visual.sockets[side] as Vector3)
 		var sign_value := 1.0 if side == "l" else -1.0
-		var saddle_grip := seat.origin + seat.basis * Vector3(sign_value * .055, .12, .21)
+		var hook: Array = visual.profile.reins.parkedGripMetres
+		var saddle_grip := seat * Vector3(sign_value * hook[0], hook[1], hook[2])
 		parked[side] = [reference.grip_world(actor.get_skeleton(), side).lerp(saddle_grip, visual.upper.grip_weight),
 			reference.grip_exit_world(actor.get_skeleton(), side).lerp(saddle_grip + Vector3.DOWN * .025, visual.upper.grip_weight)]
 	var straps: Array[PackedVector3Array] = []

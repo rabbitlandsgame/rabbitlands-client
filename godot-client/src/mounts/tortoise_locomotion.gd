@@ -30,61 +30,117 @@ func configure(skeleton: Skeleton3D, settings: Dictionary) -> Array[String]:
 		legs.append({"name":spec.name,"chain":chain,"phase":spec.phase,"side":spec.side,
 			"foot":rig.get_bone_global_rest(chain[2]).origin + Vector3(0,0,float(spec.trackOffsetZ)),
 			"basis":rig.get_bone_global_rest(chain[2]).basis.orthonormalized()})
-	_bind_paws()
 	return []
 
-func _bind_paws() -> void:
-	# The imported rear shin owns part of the claws. Give the physical sole
-	# one owner on this mounted instance so bending the shin cannot roll it
-	# through the floor. Rest geometry, UVs, materials and the shared source
-	# mesh stay intact; only this copied skin's local paw influences change.
+func fit_paws(mesh: MeshInstance3D) -> void:
+	# Retain the loose GLB's positions, normals, LODs and shared resources.
+	# Only the mounted instance gets different skin weights on its paws.
+	if mesh.skin == null or mesh.mesh is not ArrayMesh:
+		return
+	var source := mesh.mesh as ArrayMesh
 	var heights: Array = tuning.pawBlendHeight
-	for mesh: MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
-		if mesh.skin == null: continue
-		var bind_bones := PackedInt32Array()
-		for bind: int in mesh.skin.get_bind_count():
-			var bone := rig.find_bone(mesh.skin.get_bind_name(bind))
-			bind_bones.append(bone if bone >= 0 else mesh.skin.get_bind_bone(bind))
-		var source := mesh.mesh
-		var fitted := ArrayMesh.new()
-		for surface: int in source.get_surface_count():
-			var arrays := source.surface_get_arrays(surface)
-			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
-			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-			var count := joints.size() / points.size()
-			for vertex: int in points.size():
-				if points[vertex].y >= float(heights[1]): continue
-				var blend := 1.0 - smoothstep(float(heights[0]),float(heights[1]),points[vertex].y)
-				for leg: Dictionary in legs:
-					var chain: PackedInt32Array = leg.chain
-					var owner := bind_bones.find(chain[2])
-					var transferable := 0.0
-					var member_slots := PackedInt32Array()
-					for slot: int in count:
-						var at := vertex * count + slot
-						var bone := bind_bones[joints[at]]
-						while bone >= 0 and bone != chain[0]: bone = rig.get_bone_parent(bone)
-						if bone == chain[0]:
-							member_slots.append(at)
-							transferable += weights[at] * blend
-					if transferable <= 0.0: continue
-					var target := -1
-					for at: int in member_slots:
-						if joints[at] == owner: target = at
-						weights[at] *= 1.0 - blend
-					if target < 0:
-						target = member_slots[0]
-						transferable += weights[target]
-						weights[target] = 0.0
-						joints[target] = owner
-					weights[target] += transferable
-					rebound_paw_vertices += 1
-			arrays[Mesh.ARRAY_BONES] = joints
-			arrays[Mesh.ARRAY_WEIGHTS] = weights
-			fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-			fitted.surface_set_material(surface,source.surface_get_material(surface))
+	var bind_bones := PackedInt32Array()
+	for bind: int in mesh.skin.get_bind_count():
+		var bone := rig.find_bone(mesh.skin.get_bind_name(bind))
+		bind_bones.append(bone if bone >= 0 else mesh.skin.get_bind_bone(bind))
+	# Map each leg chain to its paw once. Accessory influences higher
+	# on the leg are preserved by the original blend.
+	var owner := PackedInt32Array()
+	owner.resize(bind_bones.size())
+	owner.fill(-1)
+	for leg: Dictionary in legs:
+		var chain: PackedInt32Array = leg.chain
+		var paw := bind_bones.find(chain[2])
+		if paw < 0:
+			continue
+		for slot in bind_bones.size():
+			var bone := bind_bones[slot]
+			while bone >= 0 and bone != chain[0]:
+				bone = rig.get_bone_parent(bone)
+			if bone == chain[0]:
+				owner[slot] = paw
+
+	var surfaces: Array = source.get("_surfaces")
+	var touched := false
+	var sole_height := {}
+	for surface: int in source.get_surface_count():
+		var packed: Dictionary = surfaces[surface].duplicate()
+		if not packed.has("skin_data"):
+			continue
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		@warning_ignore("integer_division")
+		var count := joints.size() / points.size()
+		var skin: PackedByteArray = packed.skin_data
+		assert(skin.size() == joints.size() * 4)
+		for vertex in points.size():
+			var height := points[vertex].y
+			if height >= float(heights[1]):
+				continue
+			var first := vertex * count
+			var strongest := -1
+			for at in range(first, first + count):
+				if owner[joints[at]] >= 0 and (strongest < 0 or weights[at] > weights[strongest]):
+					strongest = at
+			if strongest < 0:
+				continue
+			var paw := owner[joints[strongest]]
+			var leg_weight := 0.0
+			for at in range(first, first + count):
+				if owner[joints[at]] == paw:
+					leg_weight += weights[at]
+			if leg_weight <= .10:
+				continue
+			# Some rear claws have a secondary torso influence. The sole
+			# moves rigidly with the paw, fading back to the normal leg
+			# blend by the ankle, so a roll cannot sweep a planted claw.
+			if height <= float(heights[0]):
+				sole_height[paw] = minf(sole_height.get(paw, INF), height)
+			# A wide, gradual transition keeps the outer ankle from
+			# stretching abruptly between the shin and the moving foot.
+			var blend := clampf(inverse_lerp(float(heights[1]), float(heights[0]), height), 0.0, 1.0)
+			# Across the inner ankle the torso can have the largest single
+			# weight, while the shin and foot together own most of the
+			# vertex. Use that combined influence for a continuous join.
+			var influence := blend * smoothstep(.10, .70, leg_weight)
+			var target := -1
+			var least := strongest
+			for at in range(first, first + count):
+				if joints[at] == paw:
+					target = at
+					break
+				if weights[at] < weights[least]:
+					least = at
+			if target < 0:
+				target = least
+			var offset := first * 4
+			var remainder := 65535
+			for slot in count:
+				var index := first + slot
+				if index == target:
+					continue
+				var fraction := blend if owner[joints[index]] == paw else influence
+				var weight := mini(remainder, roundi(weights[index] * (1.0 - fraction) * 65535.0))
+				skin.encode_u16(offset + (count + slot) * 2, weight)
+				remainder -= weight
+			skin.encode_u16(offset + (target - first) * 2, paw)
+			skin.encode_u16(offset + (count + target - first) * 2, remainder)
+			rebound_paw_vertices += 1
+			touched = true
+		packed.skin_data = skin
+		surfaces[surface] = packed
+	if touched:
+		var fitted := preload("res://src/actors/mesh_rest_coordinates.gd").copy_layout(source)
+		fitted.set("_surfaces", surfaces)
 		mesh.mesh = fitted
+	# The four claws have slightly different rest heights. Use the actual
+	# lowest weighted vertex of each sole as the contact point.
+	for leg: Dictionary in legs:
+		var paw := bind_bones.find(leg.chain[2])
+		if sole_height.has(paw):
+			leg.foot.y -= float(sole_height[paw])
 
 func apply(gait: String, seconds: float, duration: float) -> void:
 	var spec: Dictionary = tuning.gaits[gait]

@@ -18,7 +18,11 @@ static func apply_command(actor: Dictionary, actor_command: int) -> Dictionary:
 	# and the facing the turn carried was gone before it was ever read.
 	if EloriaProtocol.actor_command_direction(actor_command) != Vector2i.ZERO:
 		next["facing_command"] = actor_command
-	if actor_command == 13:
+	# A final swing (46) and exit (19) can land in the same frame. Preserve
+	# the swing's exact sequence for riders without delaying the exit.
+	if actor_command == 46:
+		next["melee_sequence"] = next.command_sequence
+	elif actor_command == 13:
 		next["sitting"] = true
 	elif actor_command == 14:
 		next["sitting"] = false

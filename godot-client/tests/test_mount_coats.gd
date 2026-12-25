@@ -1,4 +1,5 @@
 extends SceneTree
+const Fit := preload("res://src/mounts/mount_skin_fit.gd")
 const Portrait := preload("res://src/mounts/mount_portrait.gd")
 const Profiles := preload("res://src/mounts/mount_profiles.gd")
 const Coats := preload("res://src/mounts/mount_coats.gd")
@@ -24,6 +25,13 @@ func run() -> void:
 		preview.configure(id)
 		other.configure(id)
 		expect(not preview.coat.parts.is_empty(),id+" has coat surfaces")
+		var fitted := 0
+		for part: Dictionary in preview.coat.parts:
+			if part.mesh.has_meta(Fit.FITTED):
+				fitted += 1
+				var count := int(part.mesh.get_meta(Fit.FITTED))
+				expect(count > 0 and count < part.mesh.surface_get_array_len(0), id + " sparse mount skin")
+		expect(fitted == 1, id + " source and joint signatures match the recorded mount fit")
 		for coat_id: String in Coats.IDS:
 			preview.set_coat(coat_id)
 			expect(preview.coat.current == coat_id,id+" applies "+coat_id)
@@ -71,7 +79,7 @@ func run() -> void:
 			expect(part.node.mesh == part.mesh,"Original restores the exact shared mesh")
 			expect(part.node.material_override == part.materialOverride,"Original restores runtime material override")
 		# The same catalogue also accepts real replacement albedo textures.
-		if id == "lantern_stag":
+		if id in ["lantern_stag", "giant_rat"]:
 			var material := preview.coat.parts[0].active[0] as StandardMaterial3D
 			var texture_path := "res://test-artifacts/mount-coats/replacement.tres"
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(texture_path.get_base_dir()))

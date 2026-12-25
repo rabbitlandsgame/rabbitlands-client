@@ -111,6 +111,8 @@ func run() -> void:
 			actor.apply_appearance_variants({"skin": 2, "hair": 1, "eyes": 3})
 			var surfaces: Array = lining.get_meta("neck_surfaces")
 			for surface: int in range(surfaces.size()):
+				var source := original.surface_get_material(int(surfaces[surface]))
+				expect(source != null and source.resource_name != "Race head", label + " never extends the chin to the collar")
 				expect(lining.get_active_material(surface) == body.get_active_material(int(surfaces[surface])), label + " follows the selected skin material")
 		actor.apply_equipment_visuals({})
 		await process_frame

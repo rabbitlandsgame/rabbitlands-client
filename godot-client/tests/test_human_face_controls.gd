@@ -141,6 +141,11 @@ func run() -> void:
 		actor.free()
 		await process_frame
 		expect(HIGH.cache_metrics().high_users == 0 and HIGH.cache_metrics().sculpt_cpu_bytes == 0,"actor removal releases High face resources")
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	RLHeadLibrary.clear()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
+	await process_frame
 	var output := OS.get_environment("RL_FACE_CONTROL_OUTPUT")
 	if output.is_empty():
 		output = ProjectSettings.globalize_path("res://test-artifacts/human-face-controls")

@@ -68,6 +68,17 @@ func _check_outfit(actor: ReplicatedActor3D, sex: String) -> void:
 	var hem := parts.wardrobe_tuck as MeshInstance3D
 	var shirt := parts.wardrobe_shirt as MeshInstance3D
 	var legwear := parts.wardrobe_pants as MeshInstance3D
+	var trim := shirt.get_active_material(0) as StandardMaterial3D
+	_expect(trim.detail_enabled and trim.detail_mask != null and trim.detail_albedo != null,
+		sex + " confines the shirt embroidery to the trim")
+	if trim.detail_mask != null:
+		var mask := trim.detail_mask.get_image()
+		_expect(mask != null and mask.has_mipmaps(), sex + " filters the trim at distance")
+		if mask != null:
+			for xy: Vector2i in [Vector2i(32, 7), Vector2i(32, 20), Vector2i(96, 6), Vector2i(111, 94)]:
+				_expect(mask.get_pixelv(xy).r > .99, sex + " keeps collar, placket and cuff " + str(xy))
+			for xy: Vector2i in [Vector2i(43, 21), Vector2i(84, 23), Vector2i(108, 23)]:
+				_expect(mask.get_pixelv(xy).r < .01, sex + " keeps shoulder cloth plain " + str(xy))
 	var boot_dye := (boots.get_active_material(0) as StandardMaterial3D).albedo_color
 	for leather: MeshInstance3D in [boots, belt]:
 		var material := leather.get_active_material(0) as StandardMaterial3D

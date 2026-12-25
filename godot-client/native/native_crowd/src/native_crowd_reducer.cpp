@@ -16,6 +16,7 @@ constexpr int COMMAND_SIT = 13;
 constexpr int COMMAND_STAND = 14;
 constexpr int COMMAND_ENTER_COMBAT = 18;
 constexpr int COMMAND_LEAVE_COMBAT = 19;
+constexpr int COMMAND_MELEE = 46;
 
 // reduce_run facet bits. They must equal AppState's FACET_* constants
 // (src/state/app_state.gd); tests/test_native_crowd_run_parity.gd checks both.
@@ -83,6 +84,7 @@ constexpr uint32_t FIELD_SITTING = 1u << 5;
 constexpr uint32_t FIELD_COMBAT = 1u << 6;
 constexpr uint32_t FIELD_ALIVE = 1u << 7;
 constexpr uint32_t FIELD_HEALTH = 1u << 8;
+constexpr uint32_t FIELD_MELEE = 1u << 9;
 
 // Which fields a touched copy already held, learned at each field's first
 // write (one `has` per written field per copy).
@@ -124,14 +126,17 @@ void apply_dictionary_command(Dictionary &record, int command,
             wrapping_add(integer_field(record, keys.y, 0), step_y));
     write_field(record, state, FIELD_COMMAND, keys.command, keys.command_text,
             command);
+    const int64_t sequence = wrapping_add(integer_field(record, keys.command_sequence, 0), 1);
     write_field(record, state, FIELD_SEQUENCE, keys.command_sequence,
-            keys.command_sequence_text,
-            wrapping_add(integer_field(record, keys.command_sequence, 0), 1));
+            keys.command_sequence_text, sequence);
     if (has_direction) {
         write_field(record, state, FIELD_FACING, keys.facing_command,
                 keys.facing_command_text, command);
     }
-    if (command == COMMAND_SIT) {
+    if (command == COMMAND_MELEE) {
+        write_field(record, state, FIELD_MELEE, keys.melee_sequence,
+                keys.melee_sequence_text, sequence);
+    } else if (command == COMMAND_SIT) {
         write_field(record, state, FIELD_SITTING, keys.sitting,
                 keys.sitting_text, true);
     } else if (command == COMMAND_STAND) {
@@ -164,7 +169,10 @@ void apply_store_command(NativeCrowdStore::ActorState &actor, int command) {
         actor.facing_command = command;
         actor.has_facing_command = true;
     }
-    if (command == COMMAND_SIT) {
+    if (command == COMMAND_MELEE) {
+        actor.melee_sequence = actor.command_sequence;
+        actor.has_melee_sequence = true;
+    } else if (command == COMMAND_SIT) {
         actor.sitting = true;
         actor.has_sitting = true;
     } else if (command == COMMAND_STAND) {
@@ -591,6 +599,8 @@ void NativeCrowdStore::reset(const Dictionary &actors) {
         actor.command = integer_field(record, keys.command, -1);
         actor.command_sequence = integer_field(
                 record, keys.command_sequence, 0);
+        actor.has_melee_sequence = record.has(keys.melee_sequence);
+        actor.melee_sequence = integer_field(record, keys.melee_sequence, 0);
         actor.has_facing_command = record.has(keys.facing_command);
         actor.facing_command = integer_field(record, keys.facing_command, -1);
         actor.has_health = record.has(keys.health);
@@ -708,6 +718,9 @@ PackedInt32Array NativeCrowdStore::snapshot_dirty(Dictionary actors) {
         record[keys.y] = actor->y;
         record[keys.command] = actor->command;
         record[keys.command_sequence] = actor->command_sequence;
+        if (actor->has_melee_sequence) {
+            record[keys.melee_sequence] = actor->melee_sequence;
+        }
         if (actor->has_facing_command) {
             record[keys.facing_command] = actor->facing_command;
         }

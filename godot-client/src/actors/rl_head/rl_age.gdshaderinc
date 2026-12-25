@@ -14,21 +14,22 @@ vec3 rl_grey_colour(vec3 colour, vec2 uv, float amount) {
 	if (amount <= 0.0) { return colour; }
 	// Blend every strand gradually. A threshold here produced stark black and
 	// white bands on arbitrary reference UVs, especially around beard seams.
-	float along = uv.x * 112.0;
+	float along = uv.x * 96.0 + .55 * sin(uv.y * 11.0 + uv.x * 18.0);
 	float cell = floor(along);
 	float first = fract(sin(cell * 127.1 + 17.4) * 43758.5453);
 	float next = fract(sin((cell + 1.0) * 127.1 + 17.4) * 43758.5453);
 	float strand = mix(first, next, smoothstep(0.0, 1.0, fract(along))) * 2.0 - 1.0;
 	float resolved = 1.0 - smoothstep(0.3, 1.5, fwidth(along));
-	float variation = 0.075 * 4.0 * amount * (1.0 - amount) * strand * resolved;
+	float variation = 0.050 * 4.0 * amount * (1.0 - amount) * strand * resolved;
 	float grey = clamp(amount + variation, 0.0, 1.0);
-	float lightness = max(max(colour.r, max(colour.g, colour.b)) * 0.95, 0.65);
+	float lightness = max(max(colour.r, max(colour.g, colour.b)) * 0.91, 0.52);
 	return mix(colour, vec3(0.97, 0.985, 1.0) * lightness, grey);
 }
 
 float rl_age_line(float distance_value, float width, float footprint) {
 	float filtered = max(width, footprint);
-	return exp(-pow(distance_value / filtered, 2.0)) * min(1.0, width / max(footprint, 0.00001));
+	float d = distance_value / filtered;
+	return exp(-d * d) * min(1.0, width / max(footprint, 0.00001));
 }
 
 // The head atlas is shared by both sexes and all identity/expression targets.
@@ -61,7 +62,8 @@ vec3 rl_age_masks(vec2 uv) {
 	float eye_span = 1.0 - smoothstep(0.72, 1.0, abs(eye_x));
 	lines += rl_age_line(uv.y - lower_lid, 0.0015, py) * eye_span * 0.75;
 	lines += rl_age_line(uv.y - lower_lid - 0.015, 0.0012, py) * eye_span * 0.42;
-	float under_eye = exp(-pow((uv.y - lower_lid - 0.010) / 0.015, 2.0)) * eye_span;
+	float bag = (uv.y - lower_lid - 0.010) / 0.015;
+	float under_eye = exp(-bag * bag) * eye_span;
 	tissue += under_eye * 0.65;
 	float fold_t = clamp((uv.y - 0.771) / 0.111, 0.0, 1.0);
 	float fold_x = 0.035 + 0.031 * fold_t - 0.010 * fold_t * fold_t;

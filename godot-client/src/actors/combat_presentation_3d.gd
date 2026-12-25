@@ -38,6 +38,7 @@ var _mesh := ImmediateMesh.new()
 var _material := CombatEffectMesh.material()
 var _trail: Array[TrailSample] = []
 var _trail_contact := 0.0
+var _trail_left := false
 var _trail_color := Color(0.77, 0.88, 1.0)
 var _last_action: StringName
 var _last_time := -1.0
@@ -168,9 +169,10 @@ func begin_technique_trail(contact: float, tint: Color) -> bool:
 	_last_time = actor.presentation_action_time()
 	return true
 
-func _trace(tip: Vector3, hand: Vector3, time: float) -> void:
-	var from := _trail_contact - 0.16 if _trail_contact > 0.0 else 0.20
-	var until := _trail_contact + 0.14 if _trail_contact > 0.0 else 0.48
+func _trace(tip: Vector3, hand: Vector3, time: float, beat := 0.0) -> void:
+	var contact := _trail_contact if _trail_contact > 0.0 else beat
+	var from := maxf(.045, contact - .16) if contact > 0.0 else .20
+	var until := contact + .14 if contact > 0.0 else .48
 	while not _trail.is_empty() and time - _trail[0].at >= TRAIL_SECONDS:
 		_trail.pop_front()
 	if time < from or time > until:
@@ -194,17 +196,21 @@ func _draw_trail(time: float) -> void:
 		var a := _trail[i - 1]
 		var b := _trail[i]
 		var after := _trail[mini(i + 1, _trail.size() - 1)]
-		var steps := clampi(ceili((b.at - a.at) * 90.0), 1, 4)
+		var distance := a.tip.distance_to(b.tip)
+		var steps := clampi(ceili(distance / .065), 1, 6)
 		for step in range(1, steps + 1):
 			var t := float(step) / steps
 			var tip := a.tip.cubic_interpolate(b.tip, before.tip, after.tip, t)
 			var hand := a.inside.cubic_interpolate(b.inside, before.inside, after.inside, t)
 			var fade := 1.0 - smoothstep(0.0, TRAIL_SECONDS, time - lerpf(a.at, b.at, t))
-			var hot := tint.lerp(Color.WHITE, 0.46 * fade)
-			CombatEffectMesh.ribbon(_mesh, tail.lerp(inside, strength), tail, tip.lerp(hand, fade), tip,
-				Color(tint, strength * 0.48), Color(hot, fade * 0.58))
-			var normal := (tip - tail).cross(hand - tip).normalized()
-			CombatEffectMesh.line(_mesh, tail, tip, 0.018 * fade, Color(hot, fade * 0.75), normal)
+			# Taper a narrow highlight into the softer transparent edge. Reuse
+			# the previous colour at every seam, even at low animation tiers.
+			var first := tint.lerp(Color.WHITE, .52 * strength)
+			var last := tint.lerp(Color.WHITE, .52 * fade)
+			CombatEffectMesh.ribbon(_mesh, tail.lerp(inside, strength * .84), tail, tip.lerp(hand, fade * .84), tip,
+				Color(first, strength * .28), Color(last, fade * .28))
+			CombatEffectMesh.ribbon(_mesh, tail.move_toward(inside, .018 * strength), tail,
+				tip.move_toward(hand, .018 * fade), tip, Color(first, strength * .48), Color(last, fade * .48))
 			inside = hand
 			tail = tip
 			strength = fade
@@ -228,6 +234,7 @@ func update_pose() -> void:
 		return
 	var action := actor.current_action
 	var mounted := is_instance_valid(actor._mount_visual)
+	var show_hands: bool = not mounted or actor._mount_visual.upper.shows_weapons()
 	var channel := action in CHANNEL
 	var casting := channel or action in RELEASE
 	if action != _power_action:
@@ -243,19 +250,20 @@ func update_pose() -> void:
 	var brightness := Color(1.0, 1.0, 1.0, SpellPresentation.power_intensity(spell_power))
 	if _material.albedo_color != brightness:
 		_material.albedo_color = brightness
-	var melee := action in [&"attack_primary", &"attack_secondary"]
+	var melee := action in [&"attack_primary", &"attack_secondary"] \
+		or (mounted and action in [&"attack_flurry", &"attack_flurry_secondary"])
 	var has_cue := casting or melee or action in [&"ranged_draw", &"ranged_hold", &"ranged_attack"]
 	if not has_cue and (not _equipped_bow or mounted):
 		if mounted:
 			if bow != null:
 				bow.hide()
-			actor.set_hand_props_visible(false)
+			actor.set_hand_props_visible(show_hands)
 		if action != _last_action:
 			_clear_effects()
 			_clear_trail()
 			if bow != null:
 				bow.hide()
-			actor.set_hand_props_visible(not mounted)
+			actor.set_hand_props_visible(show_hands)
 		_last_action = action
 		return
 	var time := actor.presentation_action_time()
@@ -298,7 +306,7 @@ func update_pose() -> void:
 				drawing, time if action == &"ranged_attack" else -1.0, size, skeleton_size, fitted)
 		else:
 			bow.carry(carried_bow_grip(), size, skeleton_size)
-	actor.set_hand_props_visible(not mounted and (not ranging or not _equipped_bow))
+	actor.set_hand_props_visible(show_hands and (not ranging or not _equipped_bow))
 	_clear_effects()
 	if not cues_allowed or not effects_enabled or not actor.is_visible_in_tree():
 		return
@@ -310,7 +318,15 @@ func update_pose() -> void:
 			_clear_trail()
 			return
 		if advanced:
-			_trace(to_local(tip_world as Vector3), to_local(left if actor.weapon_trail_from_left() else right), time)
+			var from_left := actor.weapon_trail_from_left()
+			if from_left != _trail_left:
+				_trail.clear()
+				_trail_left = from_left
+			var beat := 0.0
+			if mounted and actor._mount_visual.upper.melee_active():
+				var swing: RefCounted = actor._mount_visual.upper.melee
+				beat = swing.trail_beat(action, time, actor.presentation_action_length())
+			_trace(to_local(tip_world as Vector3), to_local(left if from_left else right), time, beat)
 		if _trail.size() < 2:
 			return
 	if action == &"ranged_attack" and time >= 0.15:

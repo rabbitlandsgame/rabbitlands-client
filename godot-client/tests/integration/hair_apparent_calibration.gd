@@ -94,10 +94,10 @@ var _environment: WorldEnvironment
 var _linear := PackedFloat32Array()
 var _report := {"instances": []}
 var _started := 0
-## The stage's tone-mapping exposure for the hair renders: 0.5 keeps every lit
-## hair pixel below the linear tone mapper's clip at 1 (bright dyes up to D_MAX
-## and light beards clip at the stage's exposure 1), and the means are divided
-## by it, so the probe measures the unclipped lit response.
+## Divide out the stage exposure in _mean so the probe measures the lit
+## response before clipping. Strand highlights on the classic beard shells
+## need more headroom at the dye limit than the other paths.
+const BEARD_EXPOSURE := 0.30
 var _exposure := 0.5
 ## RL_HEADS for the RL groups: "" (the renderer's default) or "all" (draws the
 ## RL head in the Compatibility renderer too); classic groups use "classic".
@@ -343,7 +343,13 @@ func _beard(actor: ReplicatedActor3D, sex: String, path: String, quality: String
 	var look := {"facial_hair": beard, "hair_detail": 0, "hair_finish": 0}
 	var key := "%s/%s/%d/50" % [sex, path, beard]
 	var keep := func(mesh: MeshInstance3D) -> bool: return str(mesh.name) == "PortraitFacialHair"
-	await _measure_appearance(actor, sex, key, path, quality, beard, 50, look, keep, {}, true)
+	var previous := _exposure
+	_exposure = minf(previous, BEARD_EXPOSURE)
+	_environment.environment.tonemap_exposure = _exposure
+	await _measure_appearance(actor, sex, key, path, quality, beard, 50, look, keep,
+		{"exposure":_exposure}, true)
+	_exposure = previous
+	_environment.environment.tonemap_exposure = previous
 
 
 ## One Low/Medium/classic High path: its mask, then each fit dye (forced

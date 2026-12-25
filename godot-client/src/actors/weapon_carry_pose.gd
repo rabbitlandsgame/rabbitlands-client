@@ -82,6 +82,8 @@ func refresh_equipment() -> void:
 	var kept := {}
 	for carry: Dictionary in _hands:
 		if carry.has("prop") and is_instance_valid(carry.prop):
+			if carry.has("standing"):
+				(carry.prop as Node3D).transform = carry.standing
 			kept[carry.prop] = carry
 	_hands.clear()
 	var guard := float(_shield.get("guard", _guard_target()))
@@ -91,6 +93,7 @@ func refresh_equipment() -> void:
 			(_shield.strap as MeshInstance3D).hide()
 	_shield.clear()
 	_human = HumanLocomotionPolish.supports(actor._model_config)
+	var mounted := is_instance_valid(actor._mount_visual)
 	var skeleton := get_skeleton()
 	var bow_equipped := false
 	for part: int in [0, 1]:
@@ -100,7 +103,7 @@ func refresh_equipment() -> void:
 		var model := actor._equipment_model_config(part, visual)
 		# Shields are strapped to the arm, outside the rigid weapon blend.
 		if part == 1 and visual < 160:
-			if not bow_equipped and _human:
+			if not bow_equipped and (_human or mounted):
 				_register_shield(skeleton, guard)
 			continue
 		if not actor._ranged_bow_path(model).is_empty():
@@ -133,14 +136,33 @@ func refresh_equipment() -> void:
 					# The off-hand registry is the set of one-handed weapons.
 					var single := part == 1 or not actor._equipment_model_config(1, handle - 114 + 160).is_empty()
 					var entry := _hand_entry(skeleton, hand, side, prop, single)
+					if mounted and not _human:
+						# All rider templates share the same palm landmarks. Their
+						# standing sockets and idle rotations can differ.
+						var rest := skeleton.get_bone_global_rest(hand)
+						var fit := actor.rig_fit_scale(str(model.get("fitProfile", "")))
+						var scale := fit * float(model.get("scale", 1.0))
+						var socket := actor._equipment_socket(part, model)
+						var seated := rest.affine_inverse() * actor._socket_placement(socket, rest, fit, scale, true, true)
+						seated.basis *= Basis(Vector3.UP, deg_to_rad(HUMAN_GRIP.roll_degrees(part, visual)))
+						entry["standing"] = prop.transform
+						entry["mounted"] = seated
+					if part == 1 and visual in [220, 224]:
+						# Swing the two coiled off-hand blades outward around the
+						# handle. Keep their old placement for walking and storage.
+						var pivot := HUMAN_GRIP.LEFT_PALM
+						var turn := Basis(Vector3.BACK, deg_to_rad(-54.0 if visual == 220 else 36.0))
+						var placed: Transform3D = entry.get("mounted", prop.get_meta(&"fighting_grip", prop.transform))
+						entry["standing"] = prop.transform
+						entry["mounted"] = Transform3D(turn, pivot - turn * pivot) * placed
 					entry["handle"] = handle
 					var before: Dictionary = kept.get(prop, {})
 					for key: String in ["anchor", "end", "toward", "floor", "reach"]:
 						if before.has(key):
 							entry[key] = before[key]
 					_hands.append(entry)
-	var both: bool = _human and not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" and _shield.is_empty()
-	if both and _hands[0].handle in BOLT.STOCKS:
+	var both: bool = not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" and _shield.is_empty()
+	if both and (_human or mounted) and _hands[0].handle in BOLT.STOCKS:
 		var id: int = _hands[0].handle
 		if _bolt == null or not is_instance_valid(_bolt.prop) or _bolt.prop != _hands[0].prop or _bolt.visual != id:
 			_bolt = BOLT.new(skeleton, id, _hands[0].prop, actor._model_config.bodyTemplate == "luminous_male")
@@ -151,7 +173,7 @@ func refresh_equipment() -> void:
 		if _bolt != null:
 			_bolt.resume(false)
 		_bolt = null
-	if both and _hands[0].handle in TWO_HAND.SUPPORT:
+	if _human and both and _hands[0].handle in TWO_HAND.SUPPORT:
 		var id: int = _hands[0].handle
 		if _two_hand == null or _two_hand.visual != id:
 			_two_hand = TWO_HAND.new(skeleton, id, actor._model_config.bodyTemplate == "luminous_male")
@@ -336,7 +358,8 @@ static func _crossing(a: Transform3D, b: Transform3D) -> Vector3:
 
 func update_activity() -> void:
 	var resumed := not active
-	active = (not _hands.is_empty() or not _shield.is_empty()) and actor.animation_tier() != AnimationGate.Tier.PAUSED
+	active = (not _hands.is_empty() or not _shield.is_empty()) and not is_instance_valid(actor._mount_visual) \
+		and actor.animation_tier() != AnimationGate.Tier.PAUSED
 	# Off screen nothing is blended. An actor whose action changed meanwhile
 	# comes back in the grip that action asks for, rather than seen easing
 	# its weapon there late, and sets a planted piece down afresh.
@@ -492,11 +515,29 @@ static func _eased(value: float, target: float, delta: float, crossfade: float) 
 		return target
 	return move_toward(value, target, maxf(delta, 0.0) / crossfade)
 
+func enter_saddle() -> void:
+	if _bolt != null:
+		_bolt.resume(false)
+	if not _human:
+		refresh_equipment()
+
+func leave_saddle() -> void:
+	# Equipment may have changed with the normal skeleton modifier paused.
+	# Restore the stock, shield mount and any standing-only sockets first.
+	active = false
+	if _bolt != null:
+		_bolt.resume(false)
+	refresh_equipment()
+
+func fit_mounted_bolt(action: StringName, phase: float) -> void:
+	if _bolt != null:
+		_bolt.apply_mounted(actor, get_skeleton(), action, phase)
+
 func holds_bolt_weapon() -> bool:
 	return _bolt != null
 
 func bolt_origin() -> Variant:
-	return _bolt.release_origin(get_skeleton()) if _bolt != null else null
+	return _bolt.release_origin(get_skeleton(), is_instance_valid(actor._mount_visual)) if _bolt != null else null
 
 func bolt_length() -> float:
 	return _bolt.projectile_length(get_skeleton()) if _bolt != null else 0.0
@@ -915,6 +956,28 @@ func _carry_shield(skeleton: Skeleton3D, weight: float, seated: float) -> void:
 		var crest := Vector3(-.72, .55, -.42) if tall else Vector3(-.73, .65, -.24)
 		normal = normal.slerp(face.normalized(), seated)
 		up = up.slerp(crest.normalized(), seated)
+	_fit_shield(prop, socket, hand, normal, up, fit, influence)
+
+## The normal walking modifier is paused while mounted. Reuse its calibrated
+## weapon sockets and shield boss/strap fit without applying a standing pose.
+func fit_mounted_guard(block: float, bash: float, turn: Basis) -> void:
+	for carry: Dictionary in _hands:
+		var prop := carry.get("prop") as Node3D
+		if is_instance_valid(prop):
+			if carry.has("mounted"):
+				prop.transform = carry.mounted
+			elif prop.has_meta(&"fighting_grip"):
+				prop.transform = prop.get_meta(&"fighting_grip")
+	if _shield.is_empty() or not is_instance_valid(_shield.prop):
+		return
+	var hand := get_skeleton().get_bone_global_pose(_shield.hand)
+	var outward := Vector3(.86, -.16, .51).lerp(Vector3(.60, .05, .80), block)
+	var normal := outward.lerp(Vector3(.39, -.25, .89), bash).normalized()
+	var up := Vector3(-.12, 1.0, .05)
+	_fit_shield(_shield.prop, _shield.socket, hand, turn * normal, turn * up, _shield.fit, 1.0)
+
+func _fit_shield(prop: Node3D, socket: Transform3D, hand: Transform3D, normal: Vector3,
+		up: Vector3, fit: float, influence: float) -> void:
 	var across := up.cross(normal).normalized()
 	var basis := Basis(across, normal.cross(across), normal).scaled(socket.basis.get_scale())
 	var center := hand * HUMAN_GRIP.LEFT_PALM + normal * (float(_shield.stand_off) * fit)

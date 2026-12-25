@@ -32,10 +32,14 @@ static func fit_lining(skin: Skin) -> void:
 
 static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 		path: String, name: String, dyes: Dictionary = {}) -> void:
-	if node.mesh == null or part not in [3, 4, 5, 6] or name == "EquipmentForearmSkin":
+	var pack := part == 2 and path.get_file() in ["rl-small-pack.glb", "rl-large-pack.glb"]
+	var quiver := part == 8 and path.get_file().begins_with("rl-quiver-")
+	if node.mesh == null or name == "EquipmentForearmSkin":
+		return
+	if not pack and not quiver and part not in [3, 4, 5, 6]:
 		return
 	var backing := name.begins_with("Generated")
-	if part != 3 and not backing and name != "ReconstructedInseams" and node.mesh.get_surface_count() == 1 \
+	if part in [4, 5, 6] and not backing and name != "ReconstructedInseams" and node.mesh.get_surface_count() == 1 \
 			and path.get_base_dir().get_file() == "human_" + sex:
 		var fit := {}
 		if part == 5:
@@ -67,7 +71,8 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 		# existing PBR maps and any independently authored render passes.
 		if origin == null or origin.albedo_texture == null or origin.emission_enabled \
 				or origin.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
-				or origin.normal_enabled or origin.next_pass != null or origin.metallic_texture != null:
+				or origin.normal_enabled or origin.next_pass != null or origin.metallic_texture != null \
+				or origin.roughness_texture != null:
 			continue
 		var bound := node.mesh.has_meta(&"worn_fit")
 		var key := [origin.albedo_texture.get_instance_id(), origin.albedo_color,
@@ -93,6 +98,8 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 ## Leather and metal coverage of the main panels. Studs, buckles and
 ## piping are selected locally from the source atlas in the material.
 static func _response(file: String, part: int, visual: int) -> Vector2:
+	if part == 8 or part == 2:
+		return Vector2(.94, .03)
 	if part == 5:
 		if visual >= 232 and visual <= 239:
 			return Vector2.ZERO

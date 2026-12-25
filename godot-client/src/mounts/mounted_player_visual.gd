@@ -24,11 +24,13 @@ var action := ""
 var modifiers: Dictionary = {}
 var cape_surface := CapeSurface.new()
 var upper := UpperBody.new()
+var combat_pose := preload("res://src/mounts/mount_combat_pose.gd").new()
 var seat_rest_inverse := Transform3D.IDENTITY
 var tack: Node3D
 var bridle_paths: Array[PackedVector3Array] = []
 var hind_legs := HindLegPose.new()
 var locomotion: RefCounted
+var balance: RefCounted
 var banner_head_height := 0.0
 var _requested_tier := AnimationGate.Tier.FULL
 var _effective_tier := AnimationGate.Tier.FULL
@@ -48,8 +50,7 @@ var _standing_margin := 0.0
 var _pose_steps := 0
 var _stepped_seconds := 0.0
 var _presentation_view_radius := 0.0
-var _gait_blend_poses: Array[Transform3D] = []
-var _gait_blend_elapsed := 0.0
+var gait_transition := preload("res://src/mounts/mount_gait_transition.gd").new()
 ## Each mount's creature animation map as parsed, once per process
 ## (avatar-worker AW-07): a bind read and parsed it every time (NET-STATE-05).
 ## `animation_map` hands out deep copies (configure adds the gait clips to
@@ -83,15 +84,25 @@ func configure(player: ReplicatedActor3D, models: Dictionary, mount_id := "moor_
 	add_child(pony)
 	var config: Dictionary = models[mount_id].duplicate(true)
 	config.import.scale = float(config.import.scale) * float(profile.get("visualScale", 1.0))
+	if profile.has("locomotionAdapter"):
+		# The four-beat adapter plants the imported soles on the native
+		# ground plane. Its wild-animation bounds include a lower crouch.
+		config.import.animatedGroundY = 0.0
 	var mapping: Dictionary = animation_map(str(config.animationMap))
 	# Mount gaits can use clips the unmounted creature no longer requests.
 	for gait: String in profile.clips:
 		mapping.actions["mount_" + gait] = profile.clips[gait]
 	var errors := pony.configure({"actor_id": actor.actor_id, "x": 0, "y": 0,
-		"rotation": 0, "kind": 5, "name": "", "scale": 1.0}, CoordinateAdapter.new(), config, mapping)
+		"rotation": 0, "kind": 5, "name": "", "scale": 1.0, "mount_body": true}, CoordinateAdapter.new(), config, mapping)
 	if not errors.is_empty():
 		return errors
-	var coat_errors := coat.configure(pony,mount_id,profile)
+	var fit_skin := Callable()
+	if profile.has("locomotionAdapter"):
+		locomotion = preload("res://src/mounts/tortoise_locomotion.gd").new()
+		var locomotion_errors: Array[String] = locomotion.configure(pony.get_skeleton(), profile.locomotionAdapter)
+		if not locomotion_errors.is_empty(): return locomotion_errors
+		fit_skin = locomotion.fit_paws
+	var coat_errors := coat.configure(pony, mount_id, profile, fit_skin)
 	if not coat_errors.is_empty(): return coat_errors
 	var offset: Array = profile.get("visualOffsetMetres", [0.0, 0.0, 0.0])
 	pony.position = Vector3(float(offset[0]), float(offset[1]), float(offset[2]))
@@ -104,6 +115,7 @@ func configure(player: ReplicatedActor3D, models: Dictionary, mount_id := "moor_
 	for child: Node in pony.get_children():
 		if child is Node3D and child.name != "NativeModel":
 			(child as Node3D).hide()
+	gait_transition.setup(pony.get_skeleton(), mount_id)
 	saddle = pony.get_skeleton().find_bone(str(profile.saddleBone))
 	head = pony.get_skeleton().find_bone(str(profile.reins.headBone))
 	if saddle < 0 or head < 0:
@@ -112,10 +124,11 @@ func configure(player: ReplicatedActor3D, models: Dictionary, mount_id := "moor_
 	var hind_errors := hind_legs.configure(pony.get_skeleton(), profile.get("hindLegPose", {}))
 	if not hind_errors.is_empty():
 		return hind_errors
-	if profile.has("locomotionAdapter"):
-		locomotion = preload("res://src/mounts/tortoise_locomotion.gd").new()
-		var locomotion_errors: Array[String] = locomotion.configure(pony.get_skeleton(), profile.locomotionAdapter)
-		if not locomotion_errors.is_empty(): return locomotion_errors
+	if profile.has("strideBalance"):
+		balance = preload("res://src/mounts/raptor_balance.gd").new()
+		var issues: Array[String] = balance.configure(pony.get_skeleton(), profile.strideBalance)
+		if not issues.is_empty():
+			return issues
 	var head_rest := pony.get_skeleton().get_bone_global_rest(head)
 	for side: String in ["l", "r"]:
 		var values: Array = profile.reins.bridleAnchorsNative[side]
@@ -128,7 +141,7 @@ func configure(player: ReplicatedActor3D, models: Dictionary, mount_id := "moor_
 	if profile.has("borrowedTack"):
 		tack = BorrowedTack.new()
 		add_child(tack)
-		var tack_errors: Array[String] = tack.configure(pony.get_skeleton(), profile.borrowedTack)
+		var tack_errors: Array[String] = tack.configure(pony.get_skeleton(), profile.borrowedTack, profile)
 		if not tack_errors.is_empty():
 			return tack_errors
 	var player_anim := actor.animation_player
@@ -158,9 +171,10 @@ func configure(player: ReplicatedActor3D, models: Dictionary, mount_id := "moor_
 		var seat_offset: Array = profile.seatOffsetNative
 		seat_point = pony.get_skeleton().get_bone_global_rest(saddle) * Vector3(
 			float(seat_offset[0]), float(seat_offset[1]), float(seat_offset[2]))
-	banner_head_height = actor.head_height() + actor.to_local(
-		pony.get_skeleton().to_global(seat_point)).y - pose.baseline_pelvis.y
-	upper.configure(actor)
+	var rise := actor.to_local(pony.get_skeleton().to_global(seat_point)).y - pose.baseline_pelvis.y
+	banner_head_height = actor.head_height() + rise
+	upper.configure(actor, rise)
+	combat_pose.configure(pony.get_skeleton(), mount_id)
 	for modifier: Node in actor.get_skeleton().find_children("*", "SkeletonModifier3D", true, false):
 		modifiers[modifier] = (modifier as SkeletonModifier3D).active
 		(modifier as SkeletonModifier3D).active = false
@@ -294,17 +308,17 @@ func _process(delta: float) -> void:
 
 func _step_visual(delta: float) -> void:
 	upper.advance(delta)
+	combat_pose.begin_sample()
 	var moving := upper.ground_action in [&"walk", &"run"] or actor.current_action in [&"walk", &"run"] or actor._segment_duration > 0.0
 	var next := "idle"
-	if moving:
+	if actor._charge_leap != null:
+		next = "gallop"
+	elif moving:
 		next = "walk" if state.get("gait") == "walk" else ("gallop" if state.get("gait") == "burst" else "trot")
+	combat_pose.align(self, upper, delta, next == "idle")
 	if next != action:
-		_gait_blend_poses.clear()
-		_gait_blend_elapsed = 0.0
-		if not action.is_empty() and float(profile.get("gaitBlendSeconds", 0.0)) > 0.0:
-			var mount_rig := pony.get_skeleton()
-			for bone: int in mount_rig.get_bone_count():
-				_gait_blend_poses.append(mount_rig.get_bone_pose(bone))
+		# Paused seeks and the initial pose need an immediate sample.
+		gait_transition.start(pony, profile, next, action.is_empty() or delta <= 0.0)
 		action = next
 		elapsed = 0.0
 	var rate := 1.0
@@ -321,6 +335,8 @@ func _step_visual(delta: float) -> void:
 	if cadence.has(action):
 		rate = minf(rate, duration * float(cadence[action]))
 	elapsed += delta * rate
+	if balance != null:
+		balance.begin_sample()
 	if locomotion != null:
 		locomotion.apply(action, elapsed, duration)
 	else:
@@ -328,8 +344,11 @@ func _step_visual(delta: float) -> void:
 		pony.animation_player.seek(fposmod(elapsed, duration), true)
 		pony.animation_player.pause()
 	pony.get_skeleton().force_update_all_bone_transforms()
+	if balance != null:
+		balance.apply(action, elapsed, duration)
 	hind_legs.apply(action)
-	_blend_mount_gait(delta)
+	gait_transition.apply(pony, profile, delta,
+		fposmod(elapsed, duration) / duration if action == "gallop" else -1.0)
 	actor.animation_player.pause()
 	var bone := pony.get_skeleton().global_transform * pony.get_skeleton().get_bone_global_pose(saddle)
 	var seat: Transform3D
@@ -340,37 +359,14 @@ func _step_visual(delta: float) -> void:
 	else:
 		var offset: Array = profile.seatOffsetNative
 		seat = Transform3D(bone.basis.orthonormalized(), bone * Vector3(float(offset[0]), float(offset[1]), float(offset[2])))
+	combat_pose.apply(delta, seat, upper, action == "idle")
 	if tack != null:
 		tack.update_pose()
 	# Gait-specific lean is optional; other mounts keep their approved pose.
-	var lean_key := "gallopPelvisLeanDegrees" if action == "gallop" else "normalPelvisLeanDegrees"
-	if profile.has(lean_key):
-		profile.pelvisLeanDegrees = float(profile[lean_key])
 	if rust_pose.try_fit(seat, action, elapsed, duration, _finish_visual.bind(delta, seat, action)):
 		return
 	pose.fit(seat, action, elapsed, duration)
 	_finish_visual(delta, seat, action)
-
-func _blend_mount_gait(delta: float) -> void:
-	if _gait_blend_poses.is_empty():
-		return
-	var rig := pony.get_skeleton()
-	var duration := float(profile.get("gaitBlendSeconds", 0.0))
-	if duration <= 0.0 or _gait_blend_poses.size() != rig.get_bone_count():
-		_gait_blend_poses.clear()
-		return
-	_gait_blend_elapsed += maxf(delta, 0.0)
-	var weight := smoothstep(0.0, duration, _gait_blend_elapsed)
-	# Blend the visible mount before sampling its saddle and collision bones.
-	# Rider, tack and cape therefore see the same continuous gait transition.
-	for bone: int in rig.get_bone_count():
-		var blended := _gait_blend_poses[bone].interpolate_with(rig.get_bone_pose(bone), weight)
-		rig.set_bone_pose_position(bone, blended.origin)
-		rig.set_bone_pose_rotation(bone, blended.basis.orthonormalized().get_rotation_quaternion())
-		rig.set_bone_pose_scale(bone, blended.basis.get_scale())
-	rig.force_update_all_bone_transforms()
-	if _gait_blend_elapsed >= duration:
-		_gait_blend_poses.clear()
 
 func _finish_visual(delta: float, seat: Transform3D, gait: String) -> void:
 	if _cape_pose_was_hidden:
@@ -379,6 +375,7 @@ func _finish_visual(delta: float, seat: Transform3D, gait: String) -> void:
 	var native_secondary := rust_pose.consume_native_upper_applied()
 	if not native_secondary:
 		upper.apply()
+	upper.apply_equipment()
 	refresh_cloth_permission(true)
 	if actor._cape_cloth != null:
 		actor._cape_cloth.call("set_native_mounted_constraint_kernel", rust_pose.mounted_constraint_backend())
@@ -411,7 +408,7 @@ func _finish_visual(delta: float, seat: Transform3D, gait: String) -> void:
 			var sign_value := 1.0 if side == "l" else -1.0
 			var grip := reins.grip_world(actor.get_skeleton(), side)
 			var exit := reins.grip_exit_world(actor.get_skeleton(), side)
-			var saddle_grip := seat.origin + seat.basis * Vector3(sign_value * .055, .12, .21)
+			var saddle_grip := seat * Vector3(sign_value * reins.pommel.x, reins.pommel.y, reins.pommel.z)
 			parked[side] = [grip.lerp(saddle_grip, upper.grip_weight), exit.lerp(saddle_grip + Vector3.DOWN * .025, upper.grip_weight)]
 		var straps: Array[PackedVector3Array] = []
 		for path: PackedVector3Array in bridle_paths:
@@ -420,9 +417,10 @@ func _finish_visual(delta: float, seat: Transform3D, gait: String) -> void:
 				points.append(head_frame * point)
 			straps.append(points)
 		reins.update_contact(bridle, actor.get_skeleton(), seat.basis, parked, straps)
-	actor.set_hand_props_visible(false)
 	if actor.combat_presentation != null:
 		actor.combat_presentation.update_pose()
+	else:
+		actor.set_hand_props_visible(upper.shows_weapons())
 
 func play_action(next: StringName, restart := false) -> void:
 	upper.request(next, restart)
@@ -447,6 +445,8 @@ func restore() -> void:
 	if actor.get_skeleton() != null:
 		actor.get_skeleton().modifier_callback_mode_process = _rider_modifier_process
 	actor.set_hand_props_visible(true)
+	if is_instance_valid(actor._weapon_carry):
+		actor._weapon_carry.call("leave_saddle")
 	actor._refresh_cape_cloth_activity(true)
 	actor._lift_overhead(actor.server_scale)
 

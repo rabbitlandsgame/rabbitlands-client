@@ -814,6 +814,74 @@ func _target_travel() -> float:
 	var weight := float(upper.get("weight")) if upper != null else 0.0
 	return lerpf(TARGET_TRAVEL, UPPER_TRAVEL, smoothstep(0.0, .4, weight))
 
+# Keep each weighted strip close to its measured length as the cloth bends
+# over a moving saddle. The collision solver blends a request with 65% of
+# the carried history. Relax that blend so a stretched corner cannot feed
+# the same error back into the next stride.
+const REQUEST_SHARE := .35
+const DRAPE_ERROR_M := .0175
+
+func _relax_strips(fabrics: Array[PackedVector3Array], spans: Array[PackedFloat32Array],
+		basis: Basis, request: PackedVector3Array) -> PackedVector3Array:
+	var warm := _last_projected.size() == COUNT
+	var carried := basis * _last_basis.inverse() if warm else Basis.IDENTITY
+	var share := REQUEST_SHARE if warm else 1.0
+	var result := request.duplicate()
+	for chain: int in 3:
+		var line := fabrics[chain].duplicate()
+		var start := chain * 4
+		for row: int in range(1, 4):
+			var i := start + row
+			var offset := request[i]
+			if warm:
+				offset = (carried * _last_projected[i]).lerp(offset, share)
+			line[row] += offset
+		var before := line.duplicate()
+		for _pass: int in 5:
+			for row: int in range(1, 4):
+				var edge := line[row] - line[row - 1]
+				var distance := edge.length()
+				if distance < .00001:
+					continue
+				var error := edge * (1.0 - spans[chain][row - 1] / distance)
+				# Pin the collar. Share the remaining tension between
+				# the two ends, giving the hem more freedom to move.
+				var weight := 1.0 if row == 1 else .61
+				line[row] -= weight * error
+				if row > 1:
+					line[row - 1] += (1.0 - weight) * error
+		for row: int in range(1, 4):
+			result[start + row] += ((line[row] - before[row]) / share).limit_length(.15)
+	return result
+
+func _strips_settled(fabrics: Array[PackedVector3Array], spans: Array[PackedFloat32Array],
+		pose: PackedVector3Array) -> bool:
+	for chain: int in 3:
+		var point := fabrics[chain][0]
+		for row: int in range(1, 4):
+			var next := fabrics[chain][row] + pose[chain * 4 + row]
+			if absf(next.distance_to(point) - spans[chain][row - 1]) >= DRAPE_ERROR_M:
+				return false
+			point = next
+	return true
+
+func project_drape(skeleton: Skeleton3D, world: Transform3D, frame: Transform3D,
+		translations: PackedVector3Array, contact: Callable, plane_contact: Callable,
+		fabrics: Array[PackedVector3Array], spans: Array[PackedFloat32Array]) -> PackedVector3Array:
+	var started := Time.get_ticks_usec()
+	var basis := world.basis * frame.basis
+	var pose := translations
+	# The first contact may catch a fold on the rim of a high saddle.
+	# Give it up to two chances to redistribute. Always finish on a full
+	# contact and mesh-edge solve, with no adjustment after projection.
+	for attempt: int in 3:
+		var request := _relax_strips(fabrics, spans, basis, pose)
+		pose = project(skeleton, world, frame, request, contact, plane_contact)
+		if attempt == 2 or (_last_gap < GAP_LIMIT and _strips_settled(fabrics, spans, pose)):
+			break
+	_project_usec = Time.get_ticks_usec() - started
+	return pose
+
 func project(skeleton: Skeleton3D, world: Transform3D, frame: Transform3D,
 		translations: PackedVector3Array, contact: Callable, plane_contact: Callable) -> PackedVector3Array:
 	var started := Time.get_ticks_usec()
@@ -869,7 +937,7 @@ func project(skeleton: Skeleton3D, world: Transform3D, frame: Transform3D,
 	if not cold:
 		var carry := basis * _last_basis.inverse()
 		for bone: int in FREE:
-			translations[bone] = (carry * _last_projected[bone]).lerp(translations[bone], .35)
+			translations[bone] = (carry * _last_projected[bone]).lerp(translations[bone], REQUEST_SHARE)
 	# Round the transition from the back into the sheet resting on the rump.
 	# Contact and material-edge constraints have final authority afterward.
 	var rigid := world * frame

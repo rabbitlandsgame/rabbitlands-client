@@ -1,25 +1,29 @@
 {
   "schemaVersion": 1,
   "name": "Giant Rat",
-  "status": "Registered normal-play mount; universal grants follow the normal server mount catalogue policy",
-  "source": "Existing Meshy Dock Rat; no new provider generation or upload",
-  "originalMeshySourceSha256": "feb53b026c61f16b6a4b35323bf1441f10c15dfd4c8ec0ce8c82ff240f4210df",
-  "existingLowPolySourceSha256": "a0e3ba1210c31068a88eeb056bd9e5cc077d2edf604457b11a2f34a21d5d61f6",
-  "neutralSourceSha256": "628696fb30c5e4edaf5914138319dc9460db83932757f97d13009de9aa069f05",
+  "revision": 4,
+  "status": "Dedicated riding model. The historical Dock Rat adaptation and its acceptance checks are recorded in source-v3.json.",
+  "source": "Original neutral mount built with Meshy from a Rabbit Lands single-animal concept. Keep the source GLB and generation record in the private authoring collection.",
+  "originalMeshySourceSha256": "a766bc79f2eeda5dbbba4ab4b865ef40ce68f8c47bac60403b57b64cc96199ec",
+  "outputSha256": "b56cee206633951022b41492051da4f36b083d762918d03e18c186385b51d81d",
+  "texture": {
+    "baseColor": "2048 x 2048 JPEG",
+    "sha256": "5f6cbdf71a9b11f3cb0d37a348393f2aa4d64338b5eff1243fbdf698e84a20fc"
+  },
   "preparation": [
-    "Reuse the existing 4000-triangle imported rat surface and textures",
-    "Remove the rejected automatic rig; prepare a static neutral source with smooth normals",
-    "Normalize the exported surface to a 1.45 metre height and centre the body separately from its curled tail",
-    "Fit a dedicated 23-joint mount skeleton with complete paw, head and tail ownership",
-    "Author in-place idle, normal walk and fast scurry loops with fixed-world paw orientation and a coherent tail wave",
-    "Revision 2: smooth and tuck the malformed whisker clumps into a closed muzzle; repair their baked colour/normal islands including filter padding",
-    "Revision 2: rigidly attach the complete lips, chin and cheeks to the skull, protecting original anatomical witnesses from foreleg motion",
-    "Revision 2: uncurl the physical tail behind the rump, preserving its proximal attachment, guide segment lengths, cross-section offsets and unrelated body surface",
-    "Losslessly drop unreachable source buffers without changing any animation keys",
-    "Revision 3: reduce the outward bend at the tail base; protect the 17 original attachment seam vertices and blend the adjacent tube rings toward a straighter posterior rest. Preserve the reviewed mouth, rider fit and inherited gait motion."
+    "Repair the lip and muzzle, remove a stray internal face and close the pinches. Retain the original texture and UV corners.",
+    "Relax the tail behind the rump by transporting its rings along a new centreline. Fit 11 tail joints, moving ears and four independent paw chains.",
+    "Fit the skin by surface diffusion with up to eight influences, rigid eyes and incisors. Bake the breathing, ear flicks, sniff, foot plants and tail follow through at 60 Hz.",
+    "Fit the saddle, stirrups, bridle, reins and cape to the new body. The mount skin correction table is generated separately with the live rider poses."
   ],
+  "geometry": {
+    "vertices": 11257,
+    "triangles": 16866,
+    "joints": 34,
+    "materials": 1
+  },
   "contract": {
-    "kind": "mount-only asset, not a combat creature",
+    "kind": "mount only",
     "upAxis": "+Y",
     "nativeForward": "+Z",
     "runtimeForwardCorrectionDegreesY": 180,
@@ -28,26 +32,23 @@
     "clips": [
       "Idle_A",
       "Walk",
+      "Trot",
       "Jog"
     ],
     "requiredCreatureCombatClips": false,
     "normalTravelRunMultiplier": 1.5,
-    "fastTravelRunMultiplier": 2.0
+    "fastTravelRunMultiplier": 2
   },
-  "replay": "python eloria-assets/source/mounts/giant_rat/build_mount.py",
+  "replay": "python eloria-assets/source/mounts/giant_rat/fit_riding_rat.py --source <original-neutral.glb> --output <new-local-directory>",
+  "replayDependencies": [
+    "NumPy 2.5.2",
+    "SciPy 1.18.1"
+  ],
+  "freshImportCheck": "blender --background --factory-startup --python-exit-code 1 --python eloria-assets/source/mounts/giant_rat/verify_import.py",
+  "freshImportReport": "riding_rat_report.json",
+  "runtimeProfile": "res://data/mounts/giant_rat.json",
   "reviewScene": "res://src/dev/giant_rat_mount_showcase.tscn",
   "engineCheck": "res://tests/test_giant_rat_mount_draft.gd",
   "renderCheck": "res://tests/integration/rendered_giant_rat_mount.gd",
-  "publication": "The normal client model/profile registries and capability handshake include Giant Rat. The server grants it through the existing all-mounts policy; selection and riding remain server-authoritative.",
-  "freshImportCheck": "blender --background --factory-startup --python eloria-assets/source/mounts/giant_rat/verify_import.py",
-  "revision": 3,
-  "repairRegions": "repair-regions-v2.json",
-  "repairWitnesses": "repair-witnesses-v3.json",
-  "replayDependencies": [
-    "NumPy",
-    "Pillow"
-  ],
-  "approvalReceipt": "docs/qa/mounts/giant-rat-draft-approval-2026-10-23.json",
-  "runtimeProfile": "res://data/mounts/giant_rat.json",
-  "runtimeVerification": "docs/qa/mounts/giant-rat-runtime-2026-10-23.json"
+  "publication": "The existing Giant Rat catalogue entry, coats, grants and server-controlled travel speeds are unchanged."
 }

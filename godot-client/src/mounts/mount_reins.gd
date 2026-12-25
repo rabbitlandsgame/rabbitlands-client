@@ -1,8 +1,13 @@
 extends Node3D
 ## Live leather straps between the existing bridle and posed finger grips.
 ## Like the live bowstring, this attachment does not replace a source model.
+const Materials := preload("res://src/mounts/mount_materials.gd")
+
 var surface := ImmediateMesh.new()
 var settings: Dictionary
+## Offset from the pelvis to the raised front of this saddle, in metres.
+## Mirror the width to secure a rein on each side when both hands are busy.
+var pommel := Vector3(.055, .12, .21)
 var _legacy_points: Dictionary = {}
 var _legacy_lengths: Dictionary = {}
 var _legacy_grip_points: Dictionary = {}
@@ -18,10 +23,19 @@ var straps: MeshInstance3D
 
 func configure(profile: Dictionary) -> void:
 	settings = profile
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(str(settings.colour))
-	material.roughness = .85
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if profile.has("parkedGripMetres"):
+		var grip: Array = profile.parkedGripMetres
+		pommel = Vector3(grip[0], grip[1], grip[2])
+	var material := ShaderMaterial.new()
+	material.shader = Materials.REIN
+	material.set_shader_parameter("leather", Color(str(settings.colour)))
+	material.set_shader_parameter("segments", int(settings.segments))
+	# A full halter adds the noseband first and then both cheek pieces.
+	# Locate their keepers by the actual lengths of the fitted strips.
+	var paths: Array = settings.get("bridlePathsNative", [])
+	if paths.size() == 3:
+		var first: int = paths[0].size() - 1
+		material.set_shader_parameter("cheek_starts", Vector2i(first, first + paths[1].size() - 1))
 	straps = MeshInstance3D.new()
 	straps.name = "LiveReins"
 	straps.mesh = surface
@@ -104,23 +118,70 @@ func update_contact(anchors: Dictionary, rig: Skeleton3D, seat_basis: Basis, gri
 		var points := PackedVector3Array()
 		for point: Vector3 in path:
 			points.append(to_local(point))
-		_strip(points)
+		_strip(points, true)
 	surface.surface_end()
 
-func _strip(points: PackedVector3Array) -> void:
-	for index: int in range(points.size() - 1):
-		var direction := (points[index + 1] - points[index]).normalized()
-		var up := global_basis.inverse() * Vector3.UP
-		var across := (up - direction * up.dot(direction)).normalized()
-		across = across.rotated(direction, deg_to_rad(float(settings.crossSectionRollDegrees)))
+# Keep this ring construction in sync with MountedReinRenderer::strip.
+# Each joint has one rectangular section, shared by the two neighbours.
+func _strip(points: PackedVector3Array, fitted := false) -> void:
+	var end := points.size() - 1
+	if end < 1:
+		return
+	var loop := end >= 3 and points[0].distance_squared_to(points[end]) < 1e-10
+	var axis := Vector3.ZERO
+	if fitted:
+		# A noseband lies flat on the muzzle, with its width perpendicular
+		# to the plane of the loop. Open chin straps use the same convention.
+		for i: int in range(1, end):
+			axis += (points[i] - points[0]).cross(points[i + 1] - points[0])
+		axis = axis.normalized() if axis.length_squared() > 1e-12 else Vector3.ZERO
+	var roll := deg_to_rad(float(settings.crossSectionRollDegrees))
+	var up := global_basis.inverse() * Vector3.UP
+	var across := Vector3.ZERO
+	var previous := Vector3.ZERO
+	var a: Array[Vector3] = []
+	var first: Array[Vector3] = []
+	for i: int in range(end + 1):
+		var p := points[0] if loop and i == end else points[i]
+		var before := points[i - 1] if i > 0 else (points[end - 1] if loop else p)
+		var after := points[i + 1] if i < end else (points[1] if loop else p)
+		var leaving := (after - p).normalized()
+		var direction := (p - before).normalized() + leaving
+		if direction.length_squared() < 1e-8:
+			direction = leaving
+		if direction.is_zero_approx():
+			direction = previous if i > 0 else Vector3.FORWARD
+		direction = direction.normalized()
+
+		var planar := axis - direction * axis.dot(direction)
+		if planar.length_squared() > 1e-6:
+			across = planar.normalized()
+		elif i == 0:
+			across = up - direction * up.dot(direction)
+			if across.length_squared() < 1e-6:
+				var side := Vector3.RIGHT if absf(direction.x) < .9 else Vector3.BACK
+				across = side - direction * side.dot(direction)
+			across = across.normalized().rotated(direction, roll)
+		else:
+			# Parallel transport keeps the free strap from flipping at vertical.
+			var d := 1.0 + previous.dot(direction)
+			if d > .001:
+				across -= (previous + direction) * (across.dot(direction) / d)
+			across = (across - direction * across.dot(direction)).normalized()
+		previous = direction
 		var wide := across * float(settings.widthMetres) * .5
 		var thin := direction.cross(across) * float(settings.thicknessMetres) * .5
-		var a := [points[index] + wide + thin, points[index] - wide + thin, points[index] - wide - thin, points[index] + wide - thin]
-		var b := [points[index + 1] + wide + thin, points[index + 1] - wide + thin, points[index + 1] - wide - thin, points[index + 1] + wide - thin]
-		for face: int in range(4):
-			var next := (face + 1) % 4
-			_triangle(a[face], a[next], b[next])
-			_triangle(a[face], b[next], b[face])
+		var b: Array[Vector3] = [p + wide + thin, p - wide + thin, p - wide - thin, p + wide - thin]
+		if loop and i == 0:
+			first = b
+		if loop and i == end:
+			b = first
+		if i > 0:
+			for face: int in range(4):
+				var next := (face + 1) % 4
+				_triangle(a[face], a[next], b[next])
+				_triangle(a[face], b[next], b[face])
+		a = b
 
 func _triangle(a: Vector3, b: Vector3, c: Vector3) -> void:
 	var normal := (b - a).cross(c - a).normalized()

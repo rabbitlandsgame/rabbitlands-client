@@ -25,7 +25,12 @@ func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
 	fixture = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/rabbit_mount_soles.json"))
-	check(FileAccess.get_sha256(models.rabbit.scene) == fixture.sourceSha256, "uses the current qualified rabbit source")
+	# sourceSha256 records the original sole selection. The approved
+	# runtime pack keeps its rest positions through animation compaction.
+	var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(models.rabbit.animationMap))
+	check(FileAccess.get_sha256(models.rabbit.scene) == fixture.runtimeSha256
+		and clips.runtimeVisualAcceptance.appliesToSHA256 == fixture.runtimeSha256,
+		"uses the qualified rabbit mesh and animation map")
 	check(Profiles.supports("rabbit"), "rabbit is registered for live selection")
 	for body: String in ["luminous_male", "luminous_female"]:
 		var actor := ReplicatedActor3D.new()

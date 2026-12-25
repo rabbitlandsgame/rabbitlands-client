@@ -23,6 +23,7 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 #include "res://src/actors/rl_head/rl_head_instance.gdshaderinc"
+#include "res://src/actors/portrait_light.gdshaderinc"
 
 uniform sampler2D eye_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool has_texture = false;
@@ -135,7 +136,8 @@ void fragment() {
 	float lower = smoothstep(0.02, 0.8, dot(magnify_centre - uv, up) / disc_radius);
 	albedo *= 1.0 - 0.48 * rim * iris;
 	albedo += (eye_color.rgb * 0.20 + vec3(0.038, 0.027, 0.011)) * iris * lower * (1.0 - rim);
-	ALBEDO = albedo;
+	vec2 spoke = (uv - magnify_centre) / disc_radius;
+	ALBEDO = portrait_iris(albedo, vec2(dot(spoke, across), dot(spoke, up)), rim_width * 0.5, iris);
 	// The shade takes the iris's gloss with it, in proportion to how dark it is
 	// against the stylised eye's full shade; never below none or above full gloss.
 	float gloss = clamp(1.0 - iris_lid_gloss * in_shade * (shade / max(iris_lid_shade, 0.001)), 0.0, 1.0);

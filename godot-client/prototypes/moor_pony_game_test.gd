@@ -43,6 +43,13 @@ func run() -> void:
 	game = load("res://src/app/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	# Cold installations may still be preparing terrain and login controls.
+	if not await wait_for(func() -> bool:
+		return is_instance_valid(game.get("extension_windows")) and not game.get("_geometry_maintenance_active")
+	, 150):
+		push_error("Login controls or terrain did not finish loading")
+		quit(1)
+		return
 	game.set("_dev_plain_tcp", true)
 	game.get("host_edit").text = "127.0.0.1"
 	game.get("port_edit").value = int(config.port)
@@ -96,11 +103,21 @@ func run() -> void:
 		push_error("Game summon failed: " + str(state.actor_mounts))
 		quit(1)
 		return
-	await process_frame
 	var actor: ReplicatedActor3D = game.get("actor_nodes")[state.local_actor_id]
+	if not await wait_for(func() -> bool: return is_instance_valid(actor._mount_visual), 30):
+		push_error("The mounted player did not finish loading")
+		quit(1)
+		return
 	if not is_instance_valid(actor._mount_visual) or str(actor.mount_state.get("mount_id")) != mount_id:
 		push_error("Server mount state did not create the selected mount on the real player")
 		quit(1)
+		return
+	var kit := str(config.get("melee", ""))
+	if not kit.is_empty():
+		if not await _check_melee(state, actor, kit):
+			failures += 1
+		print("MOUNT_REAL_GAME_MELEE ", mount_id, " ", kit, " failures=", failures)
+		await _finish(network)
 		return
 	if not mount_key(KEY_SPACE):
 		push_error("Mounted Space shortcut was not handled")
@@ -158,7 +175,66 @@ func run() -> void:
 		failures += 1
 	mount_key(KEY_R)
 	print("MOUNT_REAL_GAME_SMOKE ", mount_id, " failures=", failures)
+	await _finish(network)
+
+func _finish(network: Node) -> void:
 	network.disconnect_from_server()
 	game.queue_free()
 	await process_frame
 	quit(1 if failures else 0)
+
+func _check_melee(state: Node, actor: ReplicatedActor3D, kit: String) -> bool:
+	var id: int = state.local_actor_id
+	var ride := actor._mount_visual
+	var camera := game.get("camera_rig") as IsometricCameraController
+	camera.distance = 5.3
+	camera.pitch_degrees = -23.0
+	camera.yaw_degrees = 77.0 if kit == "shield" else 42.0
+	camera.set_focus(camera.focus)
+	var player: Dictionary = state.actors[id]
+	var victim := -1
+	for key: int in state.actors:
+		var dto: Dictionary = state.actors[key]
+		if key == id or int(dto.get("kind", 0)) not in [3, 5]:
+			continue
+		if absi(dto.x - player.x - 3) <= 1 and absi(dto.y - player.y) <= 1 \
+				and game.call("_is_attackable_actor", key, dto):
+			victim = key
+			break
+	if victim < 0:
+		push_error("No opponent at the Landfall test spawn")
+		return false
+	state.select_actor(victim)
+	game.call("_attack_selected_actor")
+	var contact := false
+	var until := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < until:
+		await process_frame
+		if not state.authenticated or not is_instance_valid(actor) or not is_instance_valid(ride) \
+				or actor._mount_visual != ride or state.actor_mounts.get(id, {}).get("mode") != "mounted":
+			push_error("Lost the rider or saddle during melee")
+			return false
+		var upper = ride.upper
+		if contact and (upper.action == &"combat_idle" or (not actor._in_combat and upper.action.is_empty())):
+			return true
+		if contact or not upper.melee_active() or upper.action not in upper.melee.ATTACKS \
+				or upper.pose_time < upper.melee.contact - .012:
+			continue
+		var melee = upper.melee
+		if melee.unarmed() != (kit == "unarmed") or melee._two_handed != (kit in ["spear", "greatsword"]) \
+				or melee._paired != (kit == "paired") or melee._shield != (kit == "shield"):
+			push_error("Hands do not match the equipment sent at login")
+			return false
+		if melee.ground_strike():
+			if actor.weapon_trail_tip() != null or not ride.combat_pose._low_attack or ride.combat_pose._extend < .5:
+				push_error("Missing mounted ground contact or an unexpected weapon trail")
+				return false
+		elif kit != "unarmed" and actor.weapon_trail_tip() == null:
+			push_error("No active blade at contact")
+			return false
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(evidence.path_join("melee-" + kit + ".png"))
+		contact = true
+	push_error("No mounted strike and recovery within 20 seconds")
+	return false

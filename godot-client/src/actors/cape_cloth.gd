@@ -1,6 +1,7 @@
 extends SkeletonModifier3D
 const ApprovedPlayer := preload("res://src/actors/cape_approved_player.gd")
 const HumanFit := preload("res://src/actors/human_cape_fit.gd")
+const RidingQuiver := preload("res://src/actors/riding_quiver.gd")
 const Yoke := preload("res://src/actors/quiver_yoke.gd")
 var _human_cape: MeshInstance3D
 var _quiver: MeshInstance3D
@@ -658,11 +659,14 @@ func set_cape_draw(value: float, stock := 0.0) -> void:
 ## The band sits lower with the shoulders at ease. Use the existing cape
 ## transition so a paused or sleeping actor needs no second animation clock.
 func set_quiver_band(node: MeshInstance3D, visual: int) -> void:
+	if is_instance_valid(_quiver) and node != _quiver:
+		_set_riding_quiver(false)
 	_quiver = node
 	_resting_strap = -1
 	_strap_limit = 0.0
 	if node == null or node.mesh == null:
 		return
+	_set_riding_quiver(_mount_surface != null)
 	_resting_strap = node.find_blend_shape_by_name(Yoke.RELAX)
 	if _resting_strap < 0:
 		return
@@ -670,6 +674,13 @@ func set_quiver_band(node: MeshInstance3D, visual: int) -> void:
 		var outfit := str(_human_cape.mesh.get_meta(HumanFit.OUTFIT, ""))
 		_strap_limit = Yoke.rest_weight(outfit, visual)
 	_apply_reach()
+
+func _set_riding_quiver(riding: bool) -> void:
+	if not is_instance_valid(_quiver) or _quiver.mesh == null:
+		return
+	var shape := _quiver.find_blend_shape_by_name(RidingQuiver.SHAPE)
+	if shape >= 0:
+		_quiver.set_blend_shape_value(shape, 1.0 if riding else 0.0)
 
 func _settle_strap(rest: float) -> void:
 	if _resting_strap < 0 or not is_instance_valid(_quiver) \
@@ -826,6 +837,7 @@ func set_mount_surface(surface: RefCounted) -> void:
 	_native_mounted_constraint_kernel = null
 	_native_mounted_constraint_disabled = false
 	_mount_surface = surface
+	_set_riding_quiver(surface != null)
 	if surface != null:
 		_settle_strap(0.0)
 	if surface == null:
@@ -2061,7 +2073,15 @@ func _project_mounted_skin(skeleton: Skeleton3D, world: Transform3D, fabrics: Ar
 			_mount_surface.call("native_snapshot", _simulation_step()), native_body)
 	else:
 		_mounted_fit.call("set_native_contacts", {}, PackedFloat64Array(), null)
-	var projected: PackedVector3Array = _mounted_fit.call("project", skeleton, world, frame, translations, _mounted_skin_contact, _mounted_skin_plane)
+	var projected: PackedVector3Array
+	# A held pose already has a fitted shape. Armour has its own travel
+	# limits for the arms and shoulder plates.
+	if _approved_profile == "wardrobe" and not _fitting_mounted_static:
+		projected = _mounted_fit.call("project_drape", skeleton, world, frame, translations,
+			_mounted_skin_contact, _mounted_skin_plane, fabrics, _lengths)
+	else:
+		projected = _mounted_fit.call("project", skeleton, world, frame, translations,
+			_mounted_skin_contact, _mounted_skin_plane)
 	for chain: int in 3:
 		for link: int in LINKS:
 			var bone := chain * LINKS + link

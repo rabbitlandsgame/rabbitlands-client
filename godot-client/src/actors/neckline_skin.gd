@@ -102,6 +102,16 @@ static func build(original: Mesh, skin: Skin, skeleton: Skeleton3D, inset_nape :
 			continue
 		if maxf(va.y,vb.y) <= 1.405:
 			continue
+		# Race heads have open texture cuts under the chin, notably on
+		# Stoneborn and Mycelari men. Count them for welding above, but
+		# never stretch a jaw edge or the upper neck down to the chest.
+		var material := original.surface_get_material(int(row[1]))
+		if material != null:
+			if material.resource_name == TorsoBodyCover.RACE_HEAD_MATERIAL:
+				continue
+			if material.resource_name == TorsoBodyCover.BRIDGE_MATERIAL \
+					and maxf(va.y, vb.y) > TorsoBodyCover.WARDROBE_BRIDGE_RIM_MAX_Y:
+				continue
 		if not strips.has(int(row[1])):
 			strips[int(row[1])] = []
 		strips[int(row[1])].append([int(row[2]),int(row[3]),int(row[4])])

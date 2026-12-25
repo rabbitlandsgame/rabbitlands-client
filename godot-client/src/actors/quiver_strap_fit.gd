@@ -2,6 +2,7 @@ extends RefCounted
 ## Fit a leather band around the worn layers. Build one pressure profile per
 ## source and outfit. Never backfeed a previous fit into the next change.
 
+const RIDER := preload("res://src/actors/riding_quiver.gd")
 const CACHE_LIMIT := 48
 const SOURCE_META := &"quiver_authored_mesh"
 const LOD_READER := preload("res://src/actors/wardrobe_shirt_fit.gd")
@@ -64,12 +65,15 @@ static func envelope(layers: Array, skeleton: Skeleton3D, armor_layers: int) -> 
 	grid.resize(width * height)
 	grid.fill(-INF)
 	var back := 0.0
+	var riding := false
 	var yoke := PackedVector3Array()
 	var frame := {}
 	for layer: int in layers.size():
 		var node := layers[layer] as MeshInstance3D
 		if node == null or node.mesh == null or node.skin == null or not node.visible:
 			continue
+		if layer >= armor_layers and node.has_meta("cape_approved_profile"):
+			riding = true
 		var tailored := armor_layers > 0 and layer >= armor_layers and node.mesh.has_meta(&"cape_outfit")
 		if tailored:
 			var sex := str(node.mesh.get_meta(&"cape_outfit")).get_slice("-", 0)
@@ -129,7 +133,7 @@ static func envelope(layers: Array, skeleton: Skeleton3D, armor_layers: int) -> 
 	return {"grid": grid, "step": step, "low": low, "half": half,
 		"width": width, "height": height, "stature": stature,
 		"pivot": pivot, "shoulder": shoulder, "back": back, "armor": armor_layers > 0,
-		"yoke": yoke, "frame": frame}
+		"yoke": yoke, "frame": frame, "riding": riding}
 
 
 ## Unroll the front of the garment into a common strip. Rays go forward at
@@ -306,6 +310,14 @@ static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape
 				wrap = index
 	if wrap >= 0:
 		result.add_blend_shape(YOKE.RELAX)
+	var riding := -1
+	if cape and armor >= 0 and field.get("riding", false) \
+			and result.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED:
+		for shape: int in source.get_blend_shape_count():
+			if source.get_blend_shape_name(shape) == &"Cape_Clearance":
+				riding = shape
+				result.add_blend_shape(RIDER.SHAPE)
+				break
 	for surface: int in range(source.get_surface_count()):
 		var arrays := source.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -351,6 +363,9 @@ static func fit(source: Mesh, field: Dictionary, armor: int, weight: float, cape
 					rest[attribute] = arrays[attribute].duplicate()
 			YOKE.fit(field, binding, arrays, shapes[wrap], shapes[armor], weight, rest)
 			shapes.append(rest)
+		if riding >= 0:
+			shapes.append(RIDER.fit(arrays, shapes[riding], shapes[armor], weight, stature))
+			moved = true
 		result.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays,
 			shapes, LOD_READER._surface_lods(source, surface),
 			source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)

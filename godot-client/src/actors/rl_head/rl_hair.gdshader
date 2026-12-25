@@ -25,7 +25,7 @@
 // calibration hold. Beards and older assets carry A = 1 everywhere, and beards
 // keep the default.
 //
-// The look is a flat, painterly color mass, as in the concept art: a wrapped
+// The look uses the painted color mass and individual locks: a wrapped
 // Lambert for gentle form, the atlas's strand contrast mostly flattened away
 // (`flatness`), and only a faint, broad sheen in the hair's own hue from a
 // Kajiya-Kay pair of highlights along the strands (a primary shifted toward
@@ -96,6 +96,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled;
 #endif
 
 #include "res://src/actors/appearance_pigment.gdshaderinc"
+#include "res://src/actors/groom_grain.gdshaderinc"
 #include "res://src/actors/rl_head/rl_head_instance.gdshaderinc"
 #include "res://src/actors/rl_head/rl_age.gdshaderinc"
 
@@ -226,7 +227,10 @@ void fragment() {
 	float boost = clamp(detail * 2.0 - 1.0, 0.0, 1.0);
 	vec4 atlas;
 	if (has_texture) {
-		atlas = texture(strand_texture, UV);
+		// Thin flyaways should resolve into a strand before the alpha test.
+		// A little positive bias keeps single bright flecks from dancing
+		// along the outside of a lock, including when MSAA is off.
+		atlas = texture(strand_texture, UV, card && !beard ? .62 : 0.0);
 		atlas.rgb = pigment_linear(atlas.rgb);
 	} else {
 		// No atlas yet: streaks along the strands, and thin tips on cards.
@@ -251,10 +255,27 @@ void fragment() {
 	// Beard and high fade use their own response.
 	vec3 dye = pigment_linear(hair_color.rgb);
 	vec3 pigment = rl_grey_colour(dye, UV, rl_age_amounts().y);
-	float fiber_weight = (beard || shaved_scalp_blend) ? 0.0 : 1.0;
+	// Shaved sides and longer locks can share a surface. Only the
+	// COLOR.b scalp patch should lose its reflection.
+	float shaved = shaved_scalp_blend ? clamp(COLOR.b, 0.0, 1.0) : 0.0;
+	// On the scalp the atlas can run an entire lock across one short
+	// triangle. Compare the UV footprint to the surface footprint so a
+	// distant lock doesn't get mistaken for that stretched root.
+	float density = length(fwidth(UV)) / max(0.000001, length(fwidth(VERTEX)));
+	// On swept locks with baked AO the dark roots are intentional.
+	float shell = smoothstep(.61, .86, COLOR.b);
+	float bed = (1.0 - smoothstep(.09, .17, COLOR.g)) * smoothstep(4.0, 11.0, density) * shell;
+	float fiber_weight = beard ? 0.0 : 1.0 - shaved;
 	float luminance = painted * exposure;
 	float fiber = has_texture ? dot(atlas.rgb, LUMA) : painted;
 	luminance += fiber_weight * clamp((fiber - painted) * 0.7, -0.14, 0.30);
+	if (card && !beard) {
+		// The flyaway atlas has a white matte outside the strand. Cap the
+		// influence of this matte in the partly covered border texels.
+		float fringe = smoothstep(.33, .76, fiber);
+		luminance = mix(luminance, .51 + .12 * lock_random, fringe);
+		fiber = mix(fiber, .34, fringe);
+	}
 	ALBEDO = pigment * clamp(luminance, 0.0, 2.0) * root * lock * shade * (beard ? beard_gain : 1.0);
 	float bright_fiber = smoothstep(0.08, 0.52, fiber);
 	// Narrow strokes run along the authored UVs. Filter them to their
@@ -269,6 +290,39 @@ void fragment() {
 		ALBEDO *= 1.0 + vec3(0.125, 0.107, 0.094) * lift * bright_fiber * (0.68 + 0.32 * fine * filament);
 	}
 	ALBEDO += vec3(0.00345, 0.0037, 0.0041) * 0.256 * fiber_weight * bright_fiber * root * lock * shade;
+	// Break up broad, flat values without a fixed comb of lines down the
+	// temples. G is root distance on locks. Feathered beard atlases instead
+	// carry coverage in R and use independent islands, so follow the jaw.
+	float tone = rl_age_amounts().y;
+	float bulb = 1.0 - smoothstep(.025, .27, COLOR.g);
+	float temple = bulb * shell * smoothstep(.022, .071, abs(rest_position.x))
+		* (1.0 - smoothstep(1.637, 1.721, rest_position.y));
+	float contact_shade = (beard ? 0.0 : 1.0 - shaved) * bulb;
+	float under = 1.0 - smoothstep(1.54, 1.70, rest_position.y);
+	if (beard) {
+		// Whiskers are skinned. Follow their atlas islands instead of a
+		// posed vertex so highlights never slide during a nod or smile.
+		float group = groom_grain(UV * vec2(104.0, 37.0));
+		float whisker = groom_grain(UV * vec2(340.0, 70.0));
+		float root_shade = 1.0 - smoothstep(.18, .8, COLOR.r);
+		ALBEDO *= (.875 - .14 * root_shade)
+			* (1.0 + .21 * group + .15 * whisker + .27 * clamp(fiber - painted, -.38, .35));
+	} else {
+		// Painted grooves roll across each lock. Compress high-frequency
+		// bands on planar caps where one atlas row spans the whole temple.
+		float groove = clamp(fiber - painted, -.26, .30);
+		float relief = 1.0 + .34 * groove + .089 * fine * filament;
+		ALBEDO *= mix(1.0, relief, 1.0 - shaved);
+		float cap = max(.76 * temple, .99 * bed) * (1.0 - shaved);
+		vec2 side = vec2(rest_position.z + .32 * abs(rest_position.x), rest_position.y - 1.65);
+		side.x -= .55 * side.y + .003 * sin(69.0 * side.y);
+		float clump = groom_grain(side * vec2(192.0, 44.0));
+		float wisp = groom_grain(side * vec2(626.0, 82.0));
+		vec3 base = rl_grey_colour(dye, side, tone);
+		ALBEDO = mix(ALBEDO, base * (.68 + .15 * clump + .085 * wisp), cap);
+		ALBEDO *= 1.0 - .29 * contact_shade - .13 * under * fiber_weight;
+	}
+	ALBEDO *= mix(vec3(1.0), vec3(.84, .85, .88), tone);
 	vec3 skin_dye = pigment_skin(skin_color.rgb);
 	float edge_alpha = 1.0;
 	if (!beard && !close_crop && !shaved_scalp_blend) {
@@ -303,12 +357,16 @@ void fragment() {
 	if (shaved_scalp_blend) {
 		// Keep the short painted stubble relief while exposing the actor's own
 		// skin dye. Hair pigment and graying still affect the remaining stubble.
-		float coverage = clamp(COLOR.b, 0.0, 1.0);
-		vec3 scalp = skin_dye * mix(0.86, 0.99, clamp(painted * 2.0, 0.0, 1.0));
+		float coverage = shaved;
+		// The short undercut has no lock direction. Use tiny flecks in
+		// the stationary hair-root frame and omit the clump atlas stripes.
+		vec2 strip = vec2(rest_position.z + .81 * abs(rest_position.x), rest_position.y - 1.64);
+		float bristle = groom_grain(strip * vec2(870.0, 625.0));
+		vec3 scalp = skin_dye * (.97 + .115 * bristle);
 		// Break up the skin-coloured band between the close sides and curls.
 		float level = smoothstep(-0.020, 0.055, crop_edge(rest_position));
-		float short_hairs = 0.10 + 0.28 * level + 0.115 * fine * filament;
-		ALBEDO = mix(ALBEDO, mix(scalp, pigment, short_hairs), coverage * 0.97);
+		float short_hairs = .11 + .32 * level + .09 * bristle;
+		ALBEDO = mix(ALBEDO, mix(scalp, pigment, short_hairs), smoothstep(0.0, .89, coverage));
 	}
 	ALBEDO = pigment_albedo(ALBEDO);
 	// A dropped detail fragment fails the scissor below like uncovered atlas
@@ -331,7 +389,11 @@ void fragment() {
 	ALPHA_ANTIALIASING_EDGE = alpha_scissor * 0.5;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(strand_texture, 0));
 #endif
-	fiber_sheen = (OUTPUT_IS_SRGB ? 0.96 : 0.49) * (beard ? 0.34 : fiber_weight) * (0.44 + 1.76 * bright_fiber) * (card ? 0.47 : 1.0);
+	// Untinted reflections set a minimum apparent colour even at zero dye.
+	// Keep that floor below the darkest palette entries. Let the pigment
+	// carry the broad highlight so auburn and black keep their warmth.
+	fiber_sheen = (OUTPUT_IS_SRGB ? .88 : .37) * (beard ? .64 : fiber_weight)
+		* (.35 + 1.6 * bright_fiber) * (card ? .52 : 1.0) * (beard ? 1.0 : 1.0 - .72 * max(temple, bed));
 	ROUGHNESS = 0.6;
 	// light() replaces only the direct lights; the environment's reflection
 	// still uses SPECULAR, and its Fresnel term mirrored the gray sky as silver
@@ -356,7 +418,16 @@ void light() {
 	// with the square of the color (see double_albedo).
 	DIFFUSE_LIGHT += diffuse * ATTENUATION * LIGHT_COLOR * mix(vec3(1.0), ALBEDO, double_albedo) / PI;
 	float grazing = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
-	float rim = 0.0003 + grazing * grazing * 0.021;
+	float rim = .00022 + grazing * grazing * .015;
+	// A broad key on the curved surface is independent of atlas direction,
+	// including modules with arbitrary UVs that opt out of strand highlights.
+	float slope = max(dot(NORMAL, normalize(VIEW + LIGHT)), 0.0);
+	float roll = slope * slope;
+	roll *= roll;
+	roll *= roll;
+	vec3 sheen = vec3(.96, .97, 1.0) * .0016 + ALBEDO * .198;
+	SPECULAR_LIGHT += sheen * fiber_sheen * roll * smoothstep(.08, .71, n_dot_l)
+		* ATTENUATION * LIGHT_COLOR / PI;
 	SPECULAR_LIGHT += vec3(0.83, 0.92, 1.0) * fiber_sheen * rim * smoothstep(-0.02, 0.65, n_dot_l) * ATTENUATION * LIGHT_COLOR / PI;
 	if (anisotropic) {
 		vec3 halfway = normalize(LIGHT + VIEW);

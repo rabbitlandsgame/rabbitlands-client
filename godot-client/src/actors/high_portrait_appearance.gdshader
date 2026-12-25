@@ -5,6 +5,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://src/actors/stubble_pigment.gdshaderinc"
 #include "res://src/actors/shirt_neckline.gdshaderinc"
 #include "res://src/actors/hand_pigment.gdshaderinc"
+#include "res://src/actors/portrait_features.gdshaderinc"
 
 uniform sampler2D base_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D region_texture : filter_linear_mipmap, repeat_enable;
@@ -33,6 +34,7 @@ uniform float portrait_normal_strength = 0.30;
 uniform bool portrait_eye_surface = false;
 uniform vec4 portrait_eye_centers = vec4(-0.035, 0.079, 0.032, 0.079);
 uniform vec2 portrait_iris_radii = vec2(0.007, 0.007);
+uniform vec2 portrait_landmarks = vec2(0.075, 1000.0);
 uniform vec4 portrait_bounds = vec4(-0.105, 0.105, -0.075, 0.205);
 
 void vertex() {
@@ -73,11 +75,38 @@ void fragment() {
 		// color continues to own the broad pigment of the head and body.
 		skin = pigment_skin(skin_color.rgb) * mix(vec3(value), pigment, mix(mix(0.20, 0.50, coverage), 0.85, lip_pigment));
 	}
+	vec2 head_xy = vec2(mix(portrait_bounds.x, portrait_bounds.y, UV2.x), mix(portrait_bounds.w, portrait_bounds.z, UV2.y));
+	vec2 p = vec2(1000.0 * head_xy.x, (portrait_landmarks.x - head_xy.y) * portrait_landmarks.y);
+	float orbit = 1.0 - smoothstep(7.0, 19.0, abs(p.y));
+	p.x *= mix(1.0, female_hands ? 0.83 : 0.96, 1.0 - smoothstep(21.0, 67.0, abs(p.y)));
+	p.y *= mix(1.0, 0.85, 1.0 - smoothstep(5.0, 59.0, abs(p.y)));
+	float aa = max(0.17, length(fwidth(p)) * 0.37);
+	float brow = mask.b;
 	if (!portrait_eye_surface) {
 		vec3 lip_base = mix(original, vec3(0.344, 0.123, 0.110), 0.34);
 		skin = mix(skin, lip_base, lip_pigment * 0.40);
 	}
-	skin = apply_stubble(skin, atlas_uv);
+	// Eye partitions include strips of cheek and eyelid. Only the actual
+	// eye pixels are excluded from the painted detail, on both sides.
+	if (portrait_body && coverage > 0.0) {
+		// The projection supplies its own lip boundary and lid texture.
+		// Fit the actual swatch and markings to that artwork.
+		vec3 plain = recolor_skin ? pigment_skin(skin_color.rgb) : reference * pigment_linear(skin_tint.rgb);
+		float local_light = clamp(dot(original, vec3(0.22, 0.68, 0.10)) * 3.4, 0.43, 1.2);
+		float tone = clamp(dot(plain, vec3(0.22, 0.68, 0.10)) * 2.55, 0.24, 1.2);
+		vec3 tint = pigment_linear(portrait_lips.rgb) * tone * mix(0.50, 1.0, local_light);
+		skin = mix(skin, tint, lip_pigment * 0.45);
+		if (portrait_brow.z > 0.5) {
+			float band = smoothstep(-43.0, -35.0, p.y) * (1.0 - smoothstep(-11.0, -5.0, p.y));
+			skin = portrait_brow_base(skin, plain, p, mask.b * coverage);
+			brow = band > 0.0 ? brow_coverage(p) * band : 0.0;
+		}
+		vec4 relief = texture(portrait_relief, (p + vec2(80.0, 44.0)) / 160.0);
+		float lids = orbit * smoothstep(13.0, 22.0, abs(p.x)) * (1.0 - smoothstep(41.0, 52.0, abs(p.x)));
+		skin *= 1.0 + (relief.r - 159.0 / 255.0) * lids * (0.35 + 0.97 * portrait_detail.y);
+		skin = mix(skin, portrait_accents(skin, p, aa, local_light, lip_pigment), coverage * (1.0 - mask.r));
+	}
+	skin = apply_stubble(skin, atlas_uv, neck_rest_position);
 	float peak = max(original.r, max(original.g, original.b));
 	float eye_value = dot(eye_dye, vec3(0.2126, 0.7152, 0.0722));
 	vec3 natural_eye = mix(eye_dye, vec3(eye_value), 0.16);
@@ -88,7 +117,6 @@ void fragment() {
 		// Canonical atlas coordinates follow the selected face and animation.
 		// Warm crypts around the pupil vary the selected hue locally, instead
 		// of multiplying the entire iris into one uniform green/blue disc.
-		vec2 head_xy = vec2(mix(portrait_bounds.x, portrait_bounds.y, UV2.x), mix(portrait_bounds.w, portrait_bounds.z, UV2.y));
 		vec2 center = head_xy.x < 0.0 ? portrait_eye_centers.xy : portrait_eye_centers.zw;
 		float radius = head_xy.x < 0.0 ? portrait_iris_radii.x : portrait_iris_radii.y;
 		vec2 plane = (head_xy - center) / max(radius, 0.001);
@@ -115,6 +143,8 @@ void fragment() {
 		// blinks and face edits. Fade it as it falls below a pixel.
 		float distance_uv = distance(plane, vec2(-0.245, 0.295));
 		float pixel = max(0.035, 0.5 * fwidth(distance_uv));
+		iris = portrait_iris(iris, plane, pixel, coverage * mask.g);
+		iris *= 0.88 - 0.22 * smoothstep(-0.23, 0.66, plane.y);
 		float disc = 1.0 - smoothstep(0.18 - pixel, 0.18 + pixel, distance_uv);
 		catchlight = coverage * mask.g * disc * min(1.0, 0.044 / (pixel * pixel));
 	}
@@ -125,7 +155,10 @@ void fragment() {
 	// The brow mask and the dark painted hairs overlap. Rebuild the
 	// underlying skin before dyeing them so the art cannot show through
 	// as a black outline around a light brow.
-	if (mask.b > 0.0) {
+	if (portrait_body && portrait_brow.z > 0.5) {
+		vec3 dye = pigment_linear(hair_tint.rgb) * mix(0.34, 0.86, portrait_grey) + skin * 0.043;
+		ALBEDO = mix(ALBEDO, portrait_brow_ink(dye, p, portrait_grey, aa), brow * coverage);
+	} else if (mask.b > 0.0) {
 		vec3 under = recolor_skin ? pigment_skin(skin_color.rgb) : reference * pigment_linear(skin_tint.rgb);
 		float grain = smoothstep(0.023, 0.14, peak);
 		float amount = mask.b * (1.0 - smoothstep(0.06, 0.43, peak));

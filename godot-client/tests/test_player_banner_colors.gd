@@ -16,7 +16,7 @@ func expect(value: bool, label: String) -> void:
 		push_error(label)
 
 func item_color(item: String) -> Color:
-	if item == "name": return main.overhead_player_name.get_theme_color("font_color")
+	if item == "name": return main.overhead_player_name.get_theme_color("default_color")
 	if item == "mount": return main.mount_status.status.get_theme_color("font_color")
 	return main._banner_row(item.capitalize() + "Row").get_node("Number").get_theme_color("font_color")
 
@@ -77,6 +77,8 @@ func run() -> void:
 	app.stats.health = 20
 	app.stats.carried = 240
 	app.state_changed.emit(&"stats")
+	# The main loop is paused here. Flush the normal queued stats pass.
+	main._flush_character_ui_sync()
 	expect_color("health", independent.health, "stat updates preserve custom health")
 	expect(main._banner_row("LoadRow").get_node("Number").text == "240/320", "load updates from live stats")
 	for item: String in Colors.RESOURCES:

@@ -1885,6 +1885,13 @@ func _ready() -> void:
 	extension_windows = ExtensionWindowsScript.new()
 	game_view.add_child(extension_windows)
 	extension_windows.configure(item_atlas, lantern_guide)
+	# A combat update can arrive after the camera pass. Keep both sets of
+	# bars readable on the very first frame, including a drag or resize.
+	var refit_banner := func() -> void:
+		if is_node_ready() and actor_resource_overlay.is_visible_in_tree():
+			_update_actor_resource_overlay()
+	extension_windows.combat_panel.visibility_changed.connect(refit_banner)
+	extension_windows.combat_panel.item_rect_changed.connect(refit_banner)
 	extension_windows.landing_requested.connect(func(id: int) -> void:
 		if not extension_windows.quest_panel.is_visible_in_tree() or _world_input_blocked():
 			return
@@ -6144,9 +6151,10 @@ func _apply_banner_colors() -> void:
 
 func _sync_local_name_colors(dto: Dictionary) -> void:
 	overhead_player_name.clear()
-	overhead_player_name.push_color(_banner_item_color("name", ReplicatedActor3D._nameplate_colour(dto)))
+	var ink := _banner_item_color("name", ReplicatedActor3D._nameplate_colour(dto))
+	if overhead_player_name.get_theme_color("default_color") != ink:
+		overhead_player_name.add_theme_color_override("default_color", ink)
 	overhead_player_name.add_text(str(dto.get("name", "Player")))
-	overhead_player_name.pop()
 	var tag := str(dto.get("guild_tag", ""))
 	if not tag.is_empty():
 		overhead_player_name.push_color(ReplicatedActor3D.guild_tag_color(dto))
@@ -16103,27 +16111,24 @@ func _update_actor_resource_overlay() -> void:
 	var panel_min := Vector2(4.0, 34.0)
 	var panel_max := Vector2(maxf(4.0, game_view.size.x - actor_resource_overlay.size.x - 90.0),
 		maxf(34.0, game_view.size.y - actor_resource_overlay.size.y - 86.0))
-	overlay_position = overlay_position.clamp(panel_min, panel_max)
+	var target_rect := Rect2()
 	var target_id := _combat_target_actor_id()
 	var target_actor := actor_nodes.get(target_id) as ReplicatedActor3D
 	if is_instance_valid(target_actor) and target_actor.is_inside_tree():
 		var target_point := target_actor.global_position + Vector3.UP * (target_actor.head_height() + 0.35)
 		if not gameplay_camera.is_position_behind(target_point):
 			var target_dto: Dictionary = AppState.actors.get(target_id, {})
-			var target_rect := _world_overhead_rect(gameplay_camera.unproject_position(target_point),
+			target_rect = _world_overhead_rect(gameplay_camera.unproject_position(target_point),
 				str(target_dto.get("name", "")), target_actor.occupation(), target_actor.status_effect_count())
 			target_rect = Rect2(viewport_container.position + target_rect.position * viewport_scale, target_rect.size * viewport_scale)
-			if Rect2(overlay_position, actor_resource_overlay.size).grow(8.0).intersects(target_rect):
-				for candidate: Vector2 in [
-						Vector2(overlay_position.x, target_rect.position.y - actor_resource_overlay.size.y - 12.0),
-						Vector2(overlay_position.x, target_rect.end.y + 12.0),
-						Vector2(target_rect.position.x - actor_resource_overlay.size.x - 12.0, overlay_position.y),
-						Vector2(target_rect.end.x + 12.0, overlay_position.y)]:
-					candidate = candidate.clamp(panel_min, panel_max)
-					if not Rect2(candidate, actor_resource_overlay.size).grow(8.0).intersects(target_rect):
-						overlay_position = candidate
-						break
-	actor_resource_overlay.position = overlay_position
+	var combat_rect := Rect2()
+	if is_instance_valid(extension_windows):
+		var combat := extension_windows.get("combat_panel") as Control
+		if is_instance_valid(combat) and combat.is_visible_in_tree():
+			var to_view := game_view.get_global_transform_with_canvas().affine_inverse()
+			combat_rect = (to_view * combat.get_global_transform_with_canvas()) * Rect2(Vector2.ZERO, combat.size)
+	actor_resource_overlay.position = preload("res://src/ui/overhead/player_banner_placement.gd").place(
+		overlay_position, actor_resource_overlay.size, panel_min, panel_max, target_rect, combat_rect)
 	actor_resource_overlay.show()
 
 ## Just over an actor's head, where your own banner and the experience that
@@ -16603,7 +16608,8 @@ func _spawn_floating_feedback(feedback: Dictionary) -> void:
 		label.set_meta("level_skill", skill)
 	if is_instance_valid(quest_notices):
 		quest_notices.track_gain(label, feedback)
-	_float_above(label, screen_position.x, bottom)
+	var center := actor_resource_overlay.get_rect().get_center().x if actor_resource_overlay.visible else screen_position.x
+	_float_above(label, center, bottom)
 
 
 func _float_above(label: Label, center_x: float, bottom: float) -> void:
@@ -18366,7 +18372,14 @@ func _on_magic_state(data: Dictionary) -> void:
 		_present_target_cast.call_deferred(data)
 		return
 	if data.get("kind") == "technique_effect":
-		_on_technique_effect(data)
+		# An attack command and its technique can share one socket read.
+		# Let the queued actor update start the ordinary swing first, then
+		# replace it with the resolved motion before anything is drawn.
+		var dto: Dictionary = AppState.actors.get(int(data.get("actor_id", -1)), {})
+		if data.get("phase") in ["strike", "counter"] and dto.get("command") == 46 and dto.has("command_sequence"):
+			_on_technique_effect.call_deferred(data, int(dto.command_sequence))
+		else:
+			_on_technique_effect(data)
 		return
 	if data.get("kind") == "spell_impact":
 		_on_special_effect_requested(data)
@@ -18442,12 +18455,18 @@ func _clear_boss_mechanic_cues() -> void:
 		if is_instance_valid(node): node.queue_free()
 	_boss_mechanic_cues.clear()
 
-func _on_technique_effect(data: Dictionary) -> void:
+func _on_technique_effect(data: Dictionary, swing := -1) -> void:
 	var key := str(data.get("key", ""))
 	var presentation = preload("res://src/world/technique_presentation.gd")
 	if not presentation.PROFILES.has(key): return
 	var source := actor_nodes.get(int(data.get("actor_id", -1))) as ReplicatedActor3D
 	if not is_instance_valid(source) or source.current_action == &"death": return
+	if swing >= 0:
+		var dto: Dictionary = AppState.actors.get(source.actor_id, {})
+		var command := int(dto.get("command", -1))
+		# Leave combat may already have followed the killing blow.
+		if command not in [46, 19] or dto.get("command_sequence") != swing + int(command == 19):
+			return
 	var phase := str(data.get("phase", "strike"))
 	if phase not in ["strike", "counter", "activate", "shot", "impact", "pulse", "land"]: return
 	if phase == "land" and key != "charge": return

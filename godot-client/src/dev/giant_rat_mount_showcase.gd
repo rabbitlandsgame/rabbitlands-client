@@ -1,13 +1,18 @@
 extends Control
 ## Offline review using the same rider, mount, action router and props as play.
 const Draft := preload("res://src/dev/giant_rat_mount_draft.gd")
+const Designs := preload("res://src/ui/appearance_designs.gd")
+const Outfits := preload("res://src/ui/creation_archetypes.gd")
+const RIDERS := ["Silas", "Sorrel", "Taran", "Osa", "Halden", "Linn"]
+# Label, body, gait from the server, rider action, metres per second.
 const PANELS := [
- ["REST / SIDE", "luminous_male", "cruise", "idle", false],
- ["REST / REAR + CAPE", "luminous_female", "cruise", "idle", false],
- ["NORMAL / SIDE  |  1.5x RUN", "luminous_male", "cruise", "run", true],
- ["NORMAL / GAME CAMERA  |  1.5x RUN", "luminous_female", "cruise", "run", true],
- ["FAST / SIDE  |  2x RUN", "luminous_male", "burst", "run", true],
- ["FAST / GAME CAMERA  |  2x RUN", "luminous_female", "burst", "run", true]]
+	["REST / SIDE", "luminous_male", "cruise", "idle", 0.0],
+	["REST / REAR + CAPE", "luminous_female", "cruise", "idle", 0.0],
+	["WALK / SIDE", "luminous_male", "walk", "walk", 1.5],
+	["TROT / RIDER", "luminous_female", "cruise", "run", 7.5],
+	["GALLOP / SIDE", "luminous_male", "burst", "run", 10.0],
+	["GALLOP / RIDER", "luminous_female", "burst", "run", 10.0],
+]
 var actors: Array[ReplicatedActor3D] = []
 var clock := 0.0
 var paused := false
@@ -16,7 +21,7 @@ var travelling := false
 var travel_views: Array[Dictionary] = []
 
 func _ready() -> void:
-	get_window().title = "Rabbit Lands — Giant Rat mount draft"
+	get_window().title = "Rabbit Lands — Giant Rat mount"
 	travelling = "--travel" in OS.get_cmdline_user_args()
 	var background := ColorRect.new()
 	background.color = Color("111b23")
@@ -74,7 +79,16 @@ func _ready() -> void:
 		stage.add_child(environment)
 		var light := DirectionalLight3D.new()
 		light.rotation_degrees = Vector3(-45, -35, 0)
-		light.light_energy = 1.2
+		light.light_energy = 1.4
+		light.light_color = Color("fff0d6")
+		light.shadow_enabled = true
+		light.directional_shadow_max_distance = 15.0
+		light.shadow_bias = .03
+		var rim := DirectionalLight3D.new()
+		rim.rotation_degrees = Vector3(-27, 137, 0)
+		rim.light_color = Color("bbdff0")
+		rim.light_energy = .55
+		stage.add_child(rim)
 		stage.add_child(light)
 		var ground := MeshInstance3D.new()
 		var mesh := CylinderMesh.new()
@@ -90,7 +104,7 @@ func _ready() -> void:
 		var camera := Camera3D.new()
 		camera.fov = 43
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = 6.3
+		camera.size = 4.98 if index in [0, 2, 4] else 4.5
 		camera.cull_mask = 3
 		stage.add_child(camera)
 		camera.position = Vector3(4.8, 3.1, -3.8) if index not in [3, 5] else Vector3(3.8, 3.8, 5.7)
@@ -98,7 +112,7 @@ func _ready() -> void:
 			camera.position = Vector3(6.5, 2.6, -.3)
 		elif index == 1:
 			camera.position = Vector3(.5, 3.5, 6.5)
-		camera.look_at(Vector3(0, 1.25, 1.05))
+		camera.look_at(Vector3(0, 1.39, .05 if index in [0, 2, 4] else .39))
 		if travelling and index >= 2:
 			ground.hide()
 			var floor_mesh := MeshInstance3D.new()
@@ -117,18 +131,19 @@ func _ready() -> void:
 				stage.add_child(line)
 		var actor := ReplicatedActor3D.new()
 		stage.add_child(actor)
-		var worn := {}
-		if index in [0, 1, 2, 3, 4, 5]:
-			worn[2] = 1
+		var worn := Outfits.loadout_at([1, 0, 0, 2, 3, 1][index])
+		for part: int in [0, 1, 3, 8]:
+			worn.erase(part)
 		var errors := actor.configure({"actor_id": 900 + index, "x": 0, "y": 0,
-			"rotation": 0, "kind": 1, "name": "", "appearance": {"hair": 0},
+			"rotation": 0, "kind": 1, "name": "", "appearance": Designs.portrait(RIDERS[index]),
 			"equipment_visuals": worn},
 			CoordinateAdapter.new({"walkingHeight": 0.0}), models[panel[1]], mapping, equipment)
 		if not errors.is_empty():
 			push_error(str(errors))
 		actor.set_physics_process(false)
 		actor.set_process(false)
-		actor._presentation_speed = 10.0 if panel[2] == "burst" else 7.5
+		actor.apply_render_quality(ActorRenderQuality.Quality.HIGH, false)
+		actor._presentation_speed = panel[4]
 		var mount_errors := Draft.attach(actor, models)
 		if not mount_errors.is_empty(): push_error(str(mount_errors))
 		Draft.pace(actor, panel[2])
@@ -139,7 +154,7 @@ func _ready() -> void:
 				(child as Node3D).hide()
 		actors.append(actor)
 	var instructions := Label.new()
-	instructions.text = "SPACE  pause / resume     R  restart     |     Giant Rat riding draft"
+	instructions.text = "SPACE  pause / resume     R  restart     |     Giant Rat riding review"
 	instructions.add_theme_font_size_override("font_size", 14)
 	column.add_child(instructions)
 	restart()
@@ -151,7 +166,7 @@ func restart() -> void:
 		(view.camera as Node3D).position = view.camera_rest
 	for index: int in actors.size():
 		actors[index]._mount_visual.elapsed = 0.0
-		actors[index].play_action(&"run" if PANELS[index][4] else &"idle")
+		Draft.pace(actors[index], PANELS[index][2])
 		actors[index].play_action(StringName(PANELS[index][3]), true)
 
 func _process(delta: float) -> void:

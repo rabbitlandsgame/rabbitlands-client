@@ -233,6 +233,7 @@ func _ensure_reins() -> bool:
 	var tuning := PackedFloat64Array()
 	for key: String in ["segments", "sagMetres", "sideClearanceMetres", "looseEndLengthMetres", "looseEndSpreadMetres", "widthMetres", "thicknessMetres", "crossSectionRollDegrees"]:
 		tuning.append(float(reins.settings[key]))
+	_append_vector(tuning, reins.pommel)
 	if not _native.configure_mounted_reins(_rider, reins, reins.straps, owner.pony.get_skeleton(), bones, anchors, tuning, owner.bridle_paths):
 		return false
 	reins.set_native_provider(_native, _rider)
@@ -240,6 +241,9 @@ func _ensure_reins() -> bool:
 	return true
 
 func upper_sample() -> PackedFloat64Array:
+	if _upper.fitted_action():
+		# No ranged donor. Fit the native seat and park the reins first.
+		return PackedFloat64Array([-1, 0, 0, 0, float(_upper.grip_weight)])
 	return PackedFloat64Array([_upper.ACTIONS.find(_upper.action), float(_upper.time),
 		float(_upper.weight), 1.0 if bool(_upper.get("_returning")) else 0.0, float(_upper.grip_weight)])
 

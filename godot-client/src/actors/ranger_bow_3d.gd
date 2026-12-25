@@ -124,6 +124,8 @@ func set_asset(path: String) -> void:
 	_notches = NOTCHES[index] if current else AMBERWOOD_NOTCHES
 	_tip_y = _notches[0].x if current else 0.68
 	_tip_z = _notches[0].y if current else 0.18
+	if current:
+		preload("res://src/actors/equipment_finish.gd").apply(bow, path)
 	add_child(bow)
 	bow.transform = (IDLE_FIT_TRANSFORM if _idle_fit_enabled else Transform3D.IDENTITY) * _asset_fit
 	var rest_string := bow.find_child("RestString", true, false) as Node3D

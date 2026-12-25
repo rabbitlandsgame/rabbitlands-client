@@ -56,23 +56,24 @@
     }
   },
   "reins": {
-    "headBone": "spine_6",
+    "parkedGripMetres": [0.06, 0.1401, 0.149],
+    "headBone": "RL_Raptor_neck_upper",
     "bridleAnchorsNative": {
       "l": [
-        -0.28,
-        1.24,
-        0.77
+        -0.31324,
+        1.18307,
+        0.70357
       ],
       "r": [
-        -0.53,
-        1.24,
-        0.77
+        -0.5351,
+        1.17199,
+        0.70345
       ]
     },
-    "widthMetres": 0.02,
+    "widthMetres": 0.023,
     "thicknessMetres": 0.006,
     "crossSectionRollDegrees": 35.0,
-    "sideClearanceMetres": 0.04,
+    "sideClearanceMetres": 0.109,
     "sagMetres": 0.015,
     "looseEndLengthMetres": 0.1,
     "looseEndSpreadMetres": 0.065,
@@ -81,39 +82,109 @@
     "bridlePathsNative": [
       [
         [
-          -0.28,
-          1.24,
-          0.77
+          -0.30498,
+          1.17691,
+          0.74006
         ],
         [
-          -0.24,
-          1.2,
-          0.74
+          -0.31324,
+          1.18307,
+          0.70357
         ],
         [
-          -0.29,
-          1.08,
-          0.72
+          -0.33145,
+          1.18794,
+          0.67143
         ],
         [
-          -0.41,
-          1.05,
-          0.7
+          -0.35575,
+          1.19184,
+          0.64299
         ],
         [
-          -0.54,
-          1.08,
-          0.72
+          -0.39032,
+          1.1928,
+          0.62808
         ],
         [
-          -0.59,
-          1.2,
-          0.74
+          -0.427,
+          1.19196,
+          0.62256
         ],
         [
-          -0.53,
-          1.24,
-          0.77
+          -0.46229,
+          1.18856,
+          0.63166
+        ],
+        [
+          -0.49336,
+          1.18399,
+          0.64841
+        ],
+        [
+          -0.51737,
+          1.17827,
+          0.67351
+        ],
+        [
+          -0.5351,
+          1.17199,
+          0.70345
+        ],
+        [
+          -0.54055,
+          1.1655,
+          0.73801
+        ],
+        [
+          -0.53154,
+          1.15991,
+          0.77156
+        ],
+        [
+          -0.51458,
+          1.15547,
+          0.80094
+        ],
+        [
+          -0.4913,
+          1.15219,
+          0.82564
+        ],
+        [
+          -0.46441,
+          1.14877,
+          0.85212
+        ],
+        [
+          -0.427,
+          1.15058,
+          0.85245
+        ],
+        [
+          -0.39359,
+          1.15438,
+          0.8406
+        ],
+        [
+          -0.36356,
+          1.15859,
+          0.82559
+        ],
+        [
+          -0.33883,
+          1.16391,
+          0.80289
+        ],
+        [
+          -0.31889,
+          1.17001,
+          0.77456
+        ],
+        [
+          -0.30498,
+          1.17691,
+          0.74006
         ]
       ]
     ]
@@ -142,15 +213,21 @@
     "bone": "hips",
     "positionNative": [
       -0.27,
-      1.09,
-      0.28
+      1.13841,
+      0.32876
     ],
     "scale": [
-      0.68,
-      0.5,
-      0.75
+      0.78403,
+      0.54734,
+      0.68787
     ],
-    "dropScale": 0.42
+    "dropScale": 1.06757,
+    "skirtDropNative": 0.02663,
+    "pitch": 0.48,
+    "panelFlareMetres": [0.074, 0.118],
+    "girthFlareMetres": 0.064,
+    "girthDropMetres": 0.095,
+    "trimColour": "136669"
   },
   "capeContact": [
     {
@@ -274,9 +351,37 @@
   },
   "visualOffsetMetres": [
     -0.365,
-    -0.05,
+    -0.056,
     0.257
   ],
+  "strideBalance": {
+    "idle": {
+      "transfer": 0,
+      "travelMetres": 0.005,
+      "swayMetres": 0.004,
+      "rollDegrees": 0.28
+    },
+    "walk": {
+      "transfer": 0.075,
+      "travelMetres": 0.017,
+      "swayMetres": 0.017,
+      "rollDegrees": 1.05
+    },
+    "trot": {
+      "transfer": 0.075,
+      "travelMetres": 0.021,
+      "swayMetres": 0.014,
+      "rollDegrees": 0.94
+    },
+    "gallop": {
+      "transfer": 0.035,
+      "travelMetres": 0.029,
+      "swayMetres": 0.009,
+      "rollDegrees": 0.69,
+      "flightFraction": 0.164,
+      "flightMetres": 0.015
+    }
+  },
   "normalPelvisLeanDegrees": 7.0,
   "gallopPelvisLeanDegrees": 12.0
 }

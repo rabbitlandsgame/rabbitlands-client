@@ -158,6 +158,16 @@ a look for a less capable viewer. No such extension is enabled here.
   the head bone. [Named and ambient NPCs](npc-human-appearances.md) use
   their own presentation records. Other ancestries retain their own head
   meshes, ears, horns, crests or muzzle.
+* `AncestryFinish` places the iris, lids and mouth on each of the 14
+  non-Human faces using that head's own proportions. The masks follow the
+  original surface through expression changes. The Ssarathi keep their
+  painted muzzle. [Hairline fits](../eloria-assets/tools/bake_ancestry_hairlines.py)
+  bring the roots to the scalp where supported. Recheck the hairline in
+  profile and in front of the ears when replacing a head or hairstyle.
+* Clothing and painted hand props use the original maps for surface
+  detail. Turn a blade, a wooden bow and a leather vest under the same
+  light to check how the highlights move. `EquipmentFinish` skips
+  transparent parts and props with authored material maps.
 * The original Human hair meshes lose self-shadow at Low. Their
   [lighting table](../godot-client/docs/colour-calibration.md#low-hair-lighting)
   follows the cut, length and finish. It leaves dyed textures, palette IDs,
@@ -176,6 +186,11 @@ a look for a less capable viewer. No such extension is enabled here.
   across trim seams and keeps the existing motion weights. The rider and
   shirt fits are independent. Check the pale Cape of Renewal (142) over a
   Studded Jack (209) from behind during a sword-and-shield run.
+* A mounted cape follows the saddle and hindquarters. The drape solver
+  redistributes excess length along the cloth strips as gaits blend.
+  Check the shoulder fastenings, hem and lining from the side through a
+  stop, a turn into guard and a gallop. The
+  [mount viewer](mount-appearances.md#giant-rat) includes a rear view.
 * `QuiverStrapFit` samples that fitted cloth. `QuiverYoke` identifies the
   flexible band from the upward component of `Armor_Clearance`. It predicts
   the body adjustment, fits the band to the worn cape, then transfers the
@@ -186,9 +201,13 @@ a look for a less capable viewer. No such extension is enabled here.
   attachment, particularly on the Arcane Quiver.
 * On foot, the fitted quiver also has a `Resting_Strap` bend. Its weight
   follows the cape's `Resting_Yoke` through idle, draw and release. The
-  jacket and quiver determine the maximum bend. A rider, shirt, pack or
-  unmeasured combination keeps the normal strap fit. This local mesh
-  change adds no animation clip or player field.
+  jacket and quiver determine the maximum bend. Shirts, packs and
+  unmeasured combinations keep the normal standing fit.
+* With a supported cape on horseback, `Riding_Sling` brings the case and
+  arrows over the upper fold together. The strap bends toward the case
+  from either end, leaving the band across the chest in place. Check
+  the transition back to the standing fit after a draw and dismount.
+  Neither fit adds an animation clip or player field.
 
 ## Reproduce the review
 

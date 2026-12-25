@@ -113,6 +113,10 @@ static func apply(native_root: Node3D, skeleton: Skeleton3D,
 		material.set_shader_parameter("portrait_eye_surface", part == "eyes")
 		material.set_shader_parameter("portrait_bounds", Vector4(float(projection.x_min), float(projection.x_max),
 			float(projection.y_min), float(projection.y_max)))
+		var geometry: Dictionary = bundle.descriptor.geometry
+		var eye_y := float(geometry.get("eye_y_m", .075))
+		var mouth_y := float(geometry.get("mouth_y_m", eye_y - .065))
+		material.set_shader_parameter("portrait_landmarks", Vector2(eye_y, 65.0 / maxf(.01, eye_y - mouth_y)))
 		var features: Dictionary = bundle.descriptor.get("features", {})
 		var eyes: Array = features.get("eyes", [])
 		if eyes.size() == 2:

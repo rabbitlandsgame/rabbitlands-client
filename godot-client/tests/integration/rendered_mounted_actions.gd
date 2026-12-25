@@ -13,9 +13,12 @@ func run() -> void:
 	for frame: int in 4:
 		await process_frame
 	var artifacts := ProjectSettings.globalize_path("res://test-artifacts/mounted-actions")
+	if view.melee:
+		var save_to := OS.get_environment("ELORIA_ARTIFACT_DIR")
+		artifacts = save_to if not save_to.is_empty() else artifacts.path_join("melee")
 	DirAccess.make_dir_recursive_absolute(artifacts.path_join("frames"))
 	var video := "--video" in OS.get_cmdline_user_args()
-	var frames := 135 if video else 18
+	var frames := (150 if video else 25) if view.melee else (135 if video else 18)
 	for frame: int in frames:
 		view.advance_sequence(1.0 / 30.0)
 		for actor: ReplicatedActor3D in view.actors:

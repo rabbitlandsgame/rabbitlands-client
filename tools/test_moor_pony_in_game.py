@@ -7,6 +7,7 @@ is changed. --probe checks the multiplayer wire without opening the game.
 from __future__ import annotations
 import argparse
 import asyncio
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -47,6 +48,42 @@ async def state(reader, actor_id, mode, seconds=5):
     raise AssertionError(f"mount state {mode} never arrived")
 
 
+class MeleeServer(LocalServer):
+    """Place a single nearby opponent in the disposable Landfall config."""
+
+    def _prepare_config(self) -> Path:
+        config = super()._prepare_config()
+        if config != Path(self._workdir.name) / "config":
+            raise RuntimeError("Melee smoke requires an isolated config")
+        x, y = self.mount_spawn
+        with (config / "continent-v2/spawns.txt").open("a", encoding="utf-8") as stream:
+            stream.write(f"\nspawn | landfall | river_otter | {x + 3} | {y} | leash:1\n")
+        return config
+
+
+def equip_rider(live, username, kit):
+    """Change only the hands in this disposable Vanguard's starter kit."""
+    path = Path(live._workdir.name) / "eloria.sqlite3"
+    with closing(sqlite3.connect(path)) as db, db:
+        row = db.execute("SELECT equipment FROM characters WHERE username=?", (username,)).fetchone()
+        equipment = json.loads(row[0])
+        slots = {item: slot for slot, item in equipment.items()}
+        weapon = slots["Militia Arming Sword"]
+        shield = slots["Wooden Round Shield"]
+        if kit == "paired":
+            equipment[shield] = "Ring Guard Parrying Dagger"
+        elif kit != "shield":
+            del equipment[shield]
+            if kit == "unarmed":
+                del equipment[weapon]
+            elif kit == "spear":
+                equipment[weapon] = "Militia Short Spear"
+            elif kit == "greatsword":
+                equipment[weapon] = "Knightly Greatsword"
+        db.execute("UPDATE characters SET equipment=?, has_logged_in=1 WHERE username=?",
+                   (json.dumps(equipment), username))
+
+
 def place_test_character(live, username):
     # Only this harness's newly created disposable database is writable here.
     path = Path(live._workdir.name) / "eloria.sqlite3"
@@ -83,7 +120,8 @@ async def probe(live):
     (reader, writer, actor_id), (watch, watch_writer, _), (legacy, _, _) = peers
     try:
         capabilities = ("mounts_v1,mount_selection_v1,crystalback_mount_v1,"
-                        "rabbit_mount_v1,raptor_mount_v1,continent_v2_maps_v1")
+                        "rabbit_mount_v1,raptor_mount_v1,giant_rat_mount_v1,wild_mounts_v1,"
+                    "continent_v2_maps_v1,mounted_melee_v1")
         await chat(writer, "#clientcaps " + capabilities)
         await chat(watch_writer, "#clientcaps " + capabilities)
         ready = await state(reader, actor_id, "on_foot")
@@ -123,14 +161,25 @@ def main():
     parser.add_argument("--server-root", type=Path, default=ROOT.parent / "rabbitlands-server")
     parser.add_argument("--godot", type=Path)
     parser.add_argument("--mount-id", default="moor_pony", choices=["moor_pony",
-        "golden_plains_horse", "crystalback_tortoise", "rabbit", "jadefeather_raptor"],
+        "golden_plains_horse", "crystalback_tortoise", "rabbit", "jadefeather_raptor",
+                        "giant_rat", "cave_salamander", "lantern_stag", "cheetah"],
         help="Start with this mount selected; non-pony mounts use normal Landfall settings")
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--melee", nargs="?", const="shield",
+                        choices=["shield", "sword", "paired", "spear", "greatsword", "unarmed"],
+                        help="Test a real mounted melee swing in Landfall with this loadout")
+    parser.add_argument("--headless", action="store_true",
+                        help="Run the automated check without a game window or screenshots")
     parser.add_argument("--landfall", action="store_true",
                         help="Test normal Landfall settings without --mount-prototype")
     args = parser.parse_args()
+    if args.headless:
+        args.smoke = True
+    if args.melee:
+        if args.probe:
+            parser.error("--melee needs a Godot client and cannot run with --probe")
+        args.landfall = args.smoke = True
     if args.mount_id != "moor_pony":
         args.landfall = True
     server = args.server_root.resolve()
@@ -148,31 +197,39 @@ def main():
     settings = (server / "config/eloria/server.txt").read_text()
     if not args.landfall:
         settings = re.sub(r"(?m)^home_map\s*=.*$", "home_map = four_gates", settings)
-    with LocalServer(server, prefix="moor-pony-game-", overrides={"--settings": settings},
-                     extra_arguments=[] if args.landfall else ["--mount-prototype"]) as live:
-        live.mount_id = args.mount_id
-        live.mount_map = "landfall" if args.landfall else "four_gates"
-        live.mount_spawn = test_spawn(server, terrain, live.mount_map)
+    server_type = MeleeServer if args.melee else LocalServer
+    local = server_type(server, prefix="moor-pony-game-", overrides={"--settings": settings},
+                        extra_arguments=[] if args.landfall else ["--mount-prototype"])
+    local.mount_id = args.mount_id
+    local.mount_map = "landfall" if args.landfall else "four_gates"
+    local.mount_spawn = test_spawn(server, terrain, local.mount_map)
+    with local as live:
         if args.probe:
             asyncio.run(probe(live))
             return
         if not args.godot or not args.godot.is_file():
             parser.error("Pass --godot with the Godot 4.7.2 executable path")
         user, password = asyncio.run(prepare_player(live))
+        if args.melee:
+            equip_rider(live, user, args.melee)
         session = Path(live._workdir.name) / "session.json"
         session.write_text(json.dumps({"host": "127.0.0.1", "port": live.port,
-            "username": user, "password": password, "mount_id": args.mount_id}))
+            "username": user, "password": password, "mount_id": args.mount_id, "melee": args.melee or ""}))
         try:
             game_log = work / (Path(live._workdir.name).name + "-game.log")
-            print(f"Local Moor Pony test game log: {game_log}", flush=True)
+            print(f"Local mount test game log: {game_log}", flush=True)
             arguments = [str(args.godot), "--path", str(ROOT / "godot-client"),
                 "--log-file", str(game_log), "--script", "res://prototypes/moor_pony_game_test.gd"]
+            if args.smoke:
+                arguments += ["--audio-driver", "Dummy"]
             if args.headless:
                 arguments += ["--headless"]
             arguments += ["--", "--dev-plain-tcp", "--server=127.0.0.1", f"--port={live.port}", f"--mount-session={session}"]
             if args.smoke:
                 arguments.append("--mount-smoke")
             client_env = os.environ.copy()
+            if args.smoke:
+                client_env["ELORIA_NO_MAP_CACHE"] = "1"
             profile = Path(live._workdir.name) / "player-profile"
             profile.mkdir(exist_ok=True)
             client_env["APPDATA"] = str(profile)

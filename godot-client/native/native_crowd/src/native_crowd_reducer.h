@@ -21,6 +21,7 @@ struct NativeCrowdActorKeys {
     StringName y{"y"};
     StringName command{"command"};
     StringName command_sequence{"command_sequence"};
+    StringName melee_sequence{"melee_sequence"};
     StringName facing_command{"facing_command"};
     StringName health{"health"};
     StringName sitting{"sitting"};
@@ -32,6 +33,7 @@ struct NativeCrowdActorKeys {
     String y_text{"y"};
     String command_text{"command"};
     String command_sequence_text{"command_sequence"};
+    String melee_sequence_text{"melee_sequence"};
     String facing_command_text{"facing_command"};
     String health_text{"health"};
     String sitting_text{"sitting"};
@@ -84,11 +86,13 @@ public:
         int64_t y = 0;
         int64_t command = -1;
         int64_t command_sequence = 0;
+        int64_t melee_sequence = 0;
         int64_t facing_command = -1;
         int64_t health = 0;
         bool sitting = false;
         bool in_combat = false;
         bool alive = false;
+        bool has_melee_sequence = false;
         bool has_facing_command = false;
         bool has_health = false;
         bool has_sitting = false;
