@@ -27,6 +27,7 @@ func run() -> void:
 		_daggers(actor, id)
 		_mount_attacks(actor, id)
 		_broad_targets(actor, baseline, id)
+		_buffered_approach(actor, baseline, id)
 		_slow_frames(actor)
 		_packets(actor, baseline)
 		if index == 0:
@@ -421,6 +422,99 @@ func _short_approach(actor: ReplicatedActor3D, target: ReplicatedActor3D, id: St
 		expect(absf(ride.position.z - guard) < .002, label + " stays planted through contact")
 		_tick(actor, 76)
 		expect(absf(ride.position.z - guard) < .002, label + " holds through recovery")
+
+func _buffered_approach(actor: ReplicatedActor3D, target: ReplicatedActor3D, id: String) -> void:
+	var ride = actor._mount_visual
+	var upper = ride.upper
+	var origin := actor.server_target
+	var saved := target.server_target
+	var height: float = target._mount_visual.banner_head_height
+	var footprint := target.footprint
+	var seq := actor._last_command_sequence
+	actor.set_melee_opponent(null)
+	actor.apply_equipment_visuals({0: 115, 1: 111})
+	actor._in_combat = true
+	actor._last_command_sequence = 140
+	for fps: int in [60, 12, 5, 4]:
+		var dt := 1.0 / fps
+		for mode: String in ["corner", "broad", "moving"]:
+			var broad := mode == "broad"
+			var label := "%s %s %d fps" % [id, mode, fps]
+			target.set_footprint(Vector2i(2, 2) if broad else Vector2i.ONE)
+			target._mount_visual.banner_head_height = 2.0 if broad else .38
+			actor.server_target = origin - Vector3.BACK * actor._metres_per_tile
+			var gap := Vector3(.5, .0, 1.5) if broad else Vector3(1, 0, 1)
+			target.server_target = origin + gap * actor._metres_per_tile
+			actor._segment_duration = .2
+			actor.play_action(&"run")
+			_tick(actor, 10)
+			# The observer receives the target first, then the rider's last tile.
+			var sequence := actor._last_command_sequence + 1
+			actor.remember_low_contact({"command": 46, "command_sequence": sequence}, target)
+			actor.server_target = origin
+			actor._last_command_sequence = sequence
+			actor.play_action(&"attack_primary", true)
+			var hit: float = upper.melee.contact
+			for frame in roundi(fps * 5.0 / 12.0):
+				ride._process(dt)
+			expect(upper.time > 0.0 and upper.time < hit and ride.combat_pose._extend < .001,
+				label + " prepares while completing the approach")
+			expect(upper._pending_contact == null and upper.melee._corner == (not broad),
+				label + " measures the turn from the last tile")
+			if broad:
+				var aim: Vector2 = upper.melee._offset
+				expect(aim.y > .0 and aim.y < .3 and is_equal_approx(tan(aim.x), .5 / (1.5 - aim.y)),
+					label + " steps from the settled position")
+			var paw := mode == "corner"
+			if mode != "moving":
+				actor._segment_duration = 0.0
+			for frame in fps:
+				ride._process(dt)
+				if upper.pose_time >= hit - .012:
+					break
+			expect(absf(upper.pose_time - hit) < .026 and upper.melee.ground_strike() == paw,
+				label + " reaches the contact beat in bounded time")
+			expect((ride.combat_pose._extend > .9) == paw and (actor.weapon_trail_tip() == null) == paw,
+				label + " matches the attacking limb to the final gait")
+			var sampled: float = upper.pose_time
+			_tick(actor, 1)
+			expect(upper.pose_time >= sampled, label + " no rewind on a faster frame")
+			actor._segment_duration = 0.0
+			_tick(actor, 92)
+	_departed_target(actor, id)
+	actor._last_command_sequence = seq
+	upper._contact_sequence = -2
+	actor._in_combat = false
+	actor.play_action(&"idle", true)
+	target.set_footprint(footprint)
+	target.server_target = saved
+	target._mount_visual.banner_head_height = height
+	_tick(actor, 62)
+
+func _departed_target(actor: ReplicatedActor3D, id: String) -> void:
+	var upper = actor._mount_visual.upper
+	for recycled in [false, true]:
+		var target := ReplicatedActor3D.new()
+		target.actor_id = 57
+		target._wild_height = .38
+		target.server_target = actor.server_target + Vector3(1, 0, 1) * actor._metres_per_tile
+		var sequence := actor._last_command_sequence + 1
+		actor.remember_low_contact({"command": 46, "command_sequence": sequence}, target)
+		if recycled:
+			target.actor_id = 58
+			target.server_target = actor.server_target
+		else:
+			target.free()
+		# The attack and combat exit share a frame after the enemy leaves.
+		actor._last_command_sequence = sequence + 1
+		actor._in_combat = false
+		actor.play_action(&"attack_primary", true)
+		_tick(actor, roundi(upper.melee.contact / STEP))
+		expect(upper._pending_contact == null and upper.melee.ground_strike() and upper.melee._corner,
+			id + " retains the last measurements for a departed target")
+		if recycled:
+			target.free()
+		_tick(actor, 94)
 
 func _slow_frames(actor: ReplicatedActor3D) -> void:
 	var ride = actor._mount_visual

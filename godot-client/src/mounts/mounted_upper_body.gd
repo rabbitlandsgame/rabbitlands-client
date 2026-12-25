@@ -8,6 +8,7 @@ const ACTIONS := [&"ranged_draw", &"ranged_hold", &"ranged_attack", &"cast",
 	&"heal", &"cast_exit"]
 const BLEND_SECONDS := 0.12
 const RETURN_SECONDS := 0.18
+const MAX_RUN_IN := .56
 var actor: ReplicatedActor3D
 var skeleton: Skeleton3D
 var bones: Array[int] = []
@@ -21,6 +22,9 @@ var _contact_height := -1.0
 var _contact_diagonal := false
 var _offset := Vector2.ZERO
 var _contact_offset := Vector2.ZERO
+var _contact_target := -1
+var _pending_contact: WeakRef
+var _run_in := 0.0
 var _seat_rise := 0.0
 var _was_in_combat := false
 var action: StringName = &""
@@ -179,6 +183,10 @@ func remember_contact(sequence: int, opponent: ReplicatedActor3D) -> void:
 	_contact_height = opponent.banner_head_height() if is_instance_valid(opponent) else opponent_height
 	_contact_diagonal = _across_corner(opponent) if is_instance_valid(opponent) else _diagonal
 	_contact_offset = _target_offset(opponent) if is_instance_valid(opponent) else _offset
+	_contact_target = opponent.actor_id if is_instance_valid(opponent) else -1
+	# A hit can precede the actor batch containing the last step. Keep the
+	# packet-time aim as a fallback if the victim leaves before that batch.
+	_pending_contact = weakref(opponent) if _contact_target >= 0 and sequence > actor._last_command_sequence else null
 
 func melee_active() -> bool:
 	return action in Melee.ACTIONS
@@ -233,6 +241,7 @@ func request(next: StringName, restart := false) -> void:
 	_capture()
 	action = next
 	actor.current_action = next
+	_run_in = 0.0
 	time = 0.0
 	pose_time = 0.0
 	_blend_time = 0.0
@@ -252,6 +261,37 @@ func begin_return() -> void:
 	_return_time = 0.0
 	_returning = true
 	_return_grip = grip_weight
+
+func _advance_attack(delta: float, travelling: bool) -> float:
+	var command := actor._last_command_sequence
+	var cue := _contact_sequence >= 0 and (command == _contact_sequence \
+		or (command == _contact_sequence + 1 and not actor._in_combat))
+	if _pending_contact != null and command >= _contact_sequence:
+		var victim := _pending_contact.get_ref() as ReplicatedActor3D
+		_pending_contact = null
+		if cue and is_instance_valid(victim) and victim.actor_id == _contact_target and not victim.is_queued_for_deletion():
+			_contact_diagonal = _across_corner(victim)
+			_contact_offset = _target_offset(victim)
+
+	# Spectators can still be interpolating the approach when the attack
+	# arrives. Ease into the brace while the legs finish the stride. Only
+	# stretch the windup, and fall back to a moving cut for continued travel.
+	var planted := not travelling and actor._charge_leap == null
+	var early := time < melee.contact * .55
+	var closing := early and cue and _contact_target >= 0 and travelling and _run_in < MAX_RUN_IN \
+		and actor._charge_leap == null and not actor._cinematic_active and not melee.clip_name.begins_with("Technique_")
+	var bracing := closing and _run_in + delta <= MAX_RUN_IN
+	if early or not planted or not melee.ground_strike():
+		if not cue and _run_in > .0 and travelling and melee.ground_strike():
+			melee.release_stance()
+		melee.aim(_contact_height if cue else opponent_height,
+			_contact_diagonal if cue else _diagonal, delta, early and (planted or bracing),
+			_contact_offset if cue else _offset)
+	if not closing:
+		return delta
+	var step := minf(delta, MAX_RUN_IN - _run_in)
+	_run_in += step
+	return delta - step * (.72 if melee.mount_strike() else .50)
 
 func advance(delta: float) -> void:
 	if _was_in_combat and not actor._in_combat and ground_action == &"combat_idle":
@@ -284,20 +324,10 @@ func advance(delta: float) -> void:
 		return
 	_blend_time += delta
 	var fade := BLEND_SECONDS
+	var stroke_delta := delta
 	if melee_active() and action in Melee.ATTACKS:
 		fade = minf(fade, melee.contact * .46)
-		var command := actor._last_command_sequence
-		var cue := _contact_sequence >= 0 and (command == _contact_sequence \
-			or (command == _contact_sequence + 1 and not actor._in_combat))
-		# A running animal needs its legs for the stride. A late target
-		# cue can change the attack during preparation, but never turn a
-		# committed cut into a stationary brace halfway through contact.
-		var planted := not travelling and actor._charge_leap == null
-		var early := time < melee.contact * .55
-		if early or not planted or not melee.ground_strike():
-			melee.aim(_contact_height if cue else opponent_height,
-				_contact_diagonal if cue else _diagonal, delta, early and planted,
-				_contact_offset if cue else _offset)
+		stroke_delta = _advance_attack(delta, travelling)
 	elif action == &"combat_idle" and opponent_height > 0.0:
 		melee.prepare(opponent_height, _diagonal, true, _offset)
 	weight = smoothstep(0.0, fade, _blend_time)
@@ -308,16 +338,18 @@ func advance(delta: float) -> void:
 	var rate := clip.length / 0.25 if action == &"ranged_draw" else actor.resolver.playback_speed_for_action(action)
 	if melee_active() and melee.clip_name == &"Technique_Charge_Leap" and actor._charge_leap != null:
 		rate = clip.length / actor._charge_leap.duration
-	var span := delta * rate
+	var span := stroke_delta * rate
 	time += span
+	var previous := pose_time
 	pose_time = time
-	# A distant rider may be sampled only four times a second. Show the
-	# impact on its nearest sample without changing the action clock.
-	if span > .05 and action in Melee.ATTACKS:
-		var hit := melee.trail_beat(action, time, clip.length)
-		var half_span := minf(.125, .5 * span)
-		if hit > time - half_span and hit <= time + half_span:
-			pose_time = hit
+	# Sparse steps can straddle contact when approach speed or visibility
+	# changes. Catch a missed beat once, without rewinding on a faster frame.
+	if action in Melee.ATTACKS:
+		pose_time = maxf(previous, time)
+		if span > .05:
+			var hit := melee.trail_beat(action, time, clip.length)
+			if previous < hit and hit <= time + minf(.125, .5 * span):
+				pose_time = hit
 	if action == &"combat_idle" or (not melee_active() and clip.loop_mode != Animation.LOOP_NONE):
 		time = fposmod(time, clip.length)
 		pose_time = time
