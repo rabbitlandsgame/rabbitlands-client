@@ -100,13 +100,17 @@ func _run() -> void:
 			and destinations[0].label == story.label and destinations[0].position.is_equal_approx(actor.global_position),
 			"both maps show the attached quest's name and position")
 	_expect(main.map_marker_list.get_parsed_text().contains("!  Protect the runner"), "the map key matches the glyph")
+	var story_sparks := story.get_node("RisingSparks") as GPUParticles3D
+	story.clear_nearby_label(actor.global_position + Vector3(4, 0, 4), 1.0)
+	_expect(not story_sparks.visible and story.get_node("GroundGlow").visible,
+		"a speaker within diagonal talking range has a foot ring and a clear face")
 	story.clear_nearby_label(actor.global_position, 1.0)
 	_expect(not story.get_node("WorldLabel").visible and story.visible,
 		"the glow stays on reaching the character, without a duplicate label")
 	story.clear_nearby_label(actor.global_position + Vector3.RIGHT * 5.5, 1.0)
-	_expect(not story.get_node("WorldLabel").visible, "no flicker at the edge")
+	_expect(not story.get_node("WorldLabel").visible and not story_sparks.visible, "no flicker at the edge")
 	story.clear_nearby_label(actor.global_position + Vector3.RIGHT * 7.0, 1.0)
-	_expect(story.get_node("WorldLabel").visible, "the quest name comes back as you leave")
+	_expect(story.get_node("WorldLabel").visible and story_sparks.visible, "the name and sparks come back as you leave")
 	state.call("_on_packet", 90, _marker(561, 7, 7))
 	for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
 		var leads := view.filter(func(mark: Dictionary) -> bool: return mark.get("glyph") == MapMarker3D.RUMOUR_SYMBOL)
@@ -120,6 +124,9 @@ func _run() -> void:
 
 	for guide_id in [534, 535, 536, 537]:
 		state.call("_on_packet", 90, _marker(guide_id, 7, 7))
+		var place: MapMarker3D = markers[guide_id]
+		place.clear_nearby_label(place.global_position, 1.0)
+		_expect(place.get_node("RisingSparks").visible, "a marked place keeps its close-range beacon")
 		_expect(not markers[guide_id].has_node("Pin"), "a training pin uses one fixed-size glyph")
 		for view: Array in [main._current_map_markers(), main._collect_minimap_marks()]:
 			_expect(view.any(func(mark: Dictionary) -> bool: return mark.get("glyph") == "!" \
@@ -201,6 +208,8 @@ func _check_rabbit(main: Control, state: Node, actor: ReplicatedActor3D, world: 
 	var label := marker.get_node("WorldLabel") as Label3D
 	_expect(is_equal_approx(label.position.y, actor.head_height() + .88), "marker height follows a rabbit rather than a tall beacon")
 	var sparks := marker.get_node("RisingSparks") as GPUParticles3D
+	marker.clear_nearby_label(actor.global_position, 1.0)
+	_expect(sparks.visible, "the low spark effect stays visible on a moving quarry")
 	_expect((sparks.draw_pass_1 as QuadMesh).size.x < .2, "rising sparks leave the rabbit visible")
 	var marks: Array = main.call("_collect_minimap_marks")
 	var prey := marks.filter(func(mark: Dictionary) -> bool: return mark.type == &"creature" and mark.position == actor.global_position)

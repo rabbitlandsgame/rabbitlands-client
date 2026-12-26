@@ -63,7 +63,8 @@ func run() -> void:
 	var conversation_at := 0
 	var saw_return := false
 	deadline = Time.get_ticks_msec() + 90000
-	while intro.blocks_input() and Time.get_ticks_msec() < deadline:
+	# Conversation and the walk back continue after control returns.
+	while intro.is_active() and Time.get_ticks_msec() < deadline:
 		await process_frame
 		var phase: StringName = intro.greeting_phase
 		if phase == &"wave" and intro._phase_elapsed > 0.7 and not captured.has("wave"):
@@ -85,7 +86,9 @@ func run() -> void:
 				conversation_at = Time.get_ticks_msec()
 				expect(main.dialogue_panel.visible and str(state.npc_dialogue.get("text", "")).contains("Ilyon"),
 					"Nash automatically opens the real first tutorial conversation")
-				expect(bool(main.call("_movement_locked", true)), "dialogue keeps player movement locked")
+				expect(not bool(main.call("_movement_locked", false)), "the player can walk away during dialogue")
+				var sparks := intro._guide_beacon.get_node_or_null("RisingSparks") as GPUParticles3D
+				expect(sparks != null and not sparks.visible, "the beacon clears Nash's face while he talks")
 				expect((state.npc_dialogue.get("options", []) as Array).any(func(option: Dictionary) -> bool:
 					return int(option.get("response_id", option.get("id", -1))) == 1523), "Nash offers a not-right-now choice")
 				await capture("greeting-conversation")
@@ -94,7 +97,8 @@ func run() -> void:
 				main.call("_on_dialogue_option", int(intro._guide_id), 1523 if decline else 1520)
 				if decline:
 					closed = true
-			if answered and not closed and Time.get_ticks_msec() - conversation_at > 2800:
+			if answered and not closed and _has_item("Mortar and Pestle") and (state.npc_dialogue.get("options", []) as Array).any(
+					func(option: Dictionary) -> bool: return int(option.get("response_id", -1)) == 900):
 				closed = true
 				expect(_has_item("Mortar and Pestle"), "the real dialogue issues the tutorial field kit")
 				main.call("_on_dialogue_option", int(intro._guide_id), 900)
@@ -102,11 +106,11 @@ func run() -> void:
 			saw_return = true
 			if intro._phase_elapsed > 0.3 and not captured.has("return"):
 				captured.return = true
-				expect(bool(main.call("_movement_locked", true)), "closing dialogue keeps movement locked during Nash's return")
+				expect(not bool(main.call("_movement_locked", false)), "the player can start the quest while Nash returns")
 				expect((intro._guide_beacon as Node3D).global_position.distance_to((intro._guide as Node3D).global_position) < 0.01,
 					"green animation follows the return to Nash's post")
 				await capture("greeting-return")
-	expect(saw_return and not intro.blocks_input(), "player control unlocks after Nash returns to his post")
+	expect(saw_return and not intro.is_active(), "Nash finishes his return to the beacon")
 	expect(captured.size() == 4 and answered and closed, "all stages completed without a skipped conversation")
 	for frame: int in range(3):
 		await process_frame

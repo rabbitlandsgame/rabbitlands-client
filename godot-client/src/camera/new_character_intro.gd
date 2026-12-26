@@ -171,12 +171,12 @@ func update(delta: float, rig: IsometricCameraController, actor: Node3D,
 		return
 	if greeting_phase != &"":
 		_update_greeting(delta, actor, dialogue)
-		_follow_guide_beacon()
+		_follow_guide_beacon(actor)
 		return
 	if is_instance_valid(guide):
 		_guide = guide
 		_guide_id = guide_id
-		_follow_guide_beacon()
+		_follow_guide_beacon(actor)
 	if pending:
 		var failed := is_instance_valid(_stream) and _stream.views_failed()
 		var timed_out := Time.get_ticks_msec() - _wait_started > LOAD_TIMEOUT_MSEC
@@ -306,15 +306,20 @@ func _restore_guide() -> void:
 	_guide = null
 	_guide_id = -1
 
-func _follow_guide_beacon() -> void:
+func _follow_guide_beacon(viewer: Node3D) -> void:
 	if not is_instance_valid(_guide):
 		return
 	if not is_instance_valid(_guide_beacon):
 		_guide_beacon = MapMarker3D.new()
 		_guide.get_parent().add_child(_guide_beacon)
-		_guide_beacon.configure({"label": "Nash"}, CoordinateAdapter.new(), false)
+		# Nash has a moving quest beacon. An anonymous marker without a
+		# map pin is a player's personal annotation and draws a tall column.
+		_guide_beacon.configure({"marker_id":MapMarker3D.TRAINING_ID, "actor_id":_guide_id,
+			"label":"Nash"}, CoordinateAdapter.new(), false)
 		_guide_beacon.get_node("WorldLabel").hide()
 	_guide_beacon.follow_actor(_guide.global_position)
+	if is_instance_valid(viewer):
+		_guide_beacon.clear_nearby_label(viewer.global_position, 1.0, false)
 
 func owns_guide_beacon(actor_id: int) -> bool:
 	return is_instance_valid(_guide_beacon) and _guide_id == actor_id

@@ -84,6 +84,25 @@ func _run() -> void:
 		"Name the nearest visible Sage in the meadow, ignoring the one behind the player's banner.")
 	_check(not cue.get_rect().intersects(main.actor_resource_overlay.get_rect()) and net.outgoing.is_empty(),
 		"Showing a prompt is not an action.")
+	var approach := player.global_position
+	player.global_position = visible.global_position
+	cue.sync()
+	var body: Rect2 = cue._player_bounds(camera, view, Vector2(main.main_viewport.size))
+	_check(cue.visible and cue._plant == visible and cue._behind_player and not body.intersects(cue.get_rect()),
+		"A plant underfoot keeps its target and places its button to the side of the player.")
+	var first_side := cue.get_rect()
+	hidden.hide()
+	var banner_at: Vector2 = main.actor_resource_overlay.position
+	main.actor_resource_overlay.position = first_side.get_center() - main.actor_resource_overlay.size * 0.5
+	cue.sync()
+	_check(cue.visible and cue._plant == visible and not body.intersects(cue.get_rect())
+		and not first_side.intersects(cue.get_rect()) and not main.actor_resource_overlay.get_rect().intersects(cue.get_rect()),
+		"Flip to the other side if the resource bars occupy the first choice.")
+	main.actor_resource_overlay.position = banner_at
+	hidden.show()
+	player.global_position = approach
+	cue.sync()
+	_check(not cue._behind_player, "Return the target circle to the plant once the player moves away.")
 	cue.button_down.emit()
 	cue.pressed.emit()
 	_check(net.outgoing == [EloriaProtocol.harvest(102)], "One deliberate click uses the actual plant.")

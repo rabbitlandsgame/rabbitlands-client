@@ -42,6 +42,7 @@ var _ground_glow: MeshInstance3D
 var _flat_glow: ArrayMesh
 var _quarry := false
 var _world_label: Label3D
+var _sparks: GPUParticles3D
 var _personal_light: StandardMaterial3D
 var _draped_at := Vector3(NAN, NAN, NAN)
 
@@ -83,13 +84,20 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter, draw_map_pin := true
 
 ## Once the player reaches a story, leave the glow at their feet and
 ## give the NPC, character bars and any local scenery the space above it.
-func clear_nearby_label(viewer: Vector3, unit: float) -> void:
+func clear_nearby_label(viewer: Vector3, unit: float, show_name := true) -> void:
 	if marker_id not in QUEST_PINS:
 		return
 	var distance := viewer - global_position
 	distance.y = 0.0
-	var limit := unit * (5.0 if _world_label.visible else 6.0)
-	_world_label.visible = distance.length_squared() > limit * limit
+	# Talking range includes diagonal tiles. Leave the foot ring visible
+	# without streaming particles across a nearby speaker's face.
+	var speaker := target_actor_id >= 0 and not _quarry
+	var showing := _sparks.visible if speaker else _world_label.visible
+	var limit := unit * (5.0 if showing else 6.0)
+	var far := (maxf(absf(distance.x), absf(distance.z)) > limit if speaker
+		else distance.length_squared() > limit * limit)
+	_world_label.visible = far and show_name
+	_sparks.visible = far or not speaker
 
 
 func follows_quarry() -> bool:
@@ -138,12 +146,11 @@ func set_quarry_height(height: float) -> void:
 	if attached != _quarry:
 		_quarry = attached
 		_draped_at = Vector3(NAN, NAN, NAN)
-		var sparks := get_node("RisingSparks") as GPUParticles3D
-		sparks.position.y = 0.12 if attached else 0.4
-		sparks.lifetime = 0.95 if attached else 2.4
+		_sparks.position.y = 0.12 if attached else 0.4
+		_sparks.lifetime = 0.95 if attached else 2.4
 		# Short-lived sparks cluster near a small animal's face. Keep
 		# the ground glow readable without covering the target.
-		var spark := sparks.draw_pass_1 as QuadMesh
+		var spark := _sparks.draw_pass_1 as QuadMesh
 		spark.size = Vector2(.137, .174) if attached else Vector2(.32, .40)
 		_ground_glow.scale = Vector3(0.74, 1.0, 0.74) if attached else Vector3.ONE
 	_world_label.position.y = height + 0.88 if attached else LABEL_HEIGHT
@@ -300,6 +307,7 @@ func _build_sparks() -> void:
 	ramp.gradient = gradient
 	particles.color_ramp = ramp
 	var sparks := GPUParticles3D.new()
+	_sparks = sparks
 	sparks.name = "RisingSparks"
 	sparks.amount = 24
 	sparks.lifetime = 2.4

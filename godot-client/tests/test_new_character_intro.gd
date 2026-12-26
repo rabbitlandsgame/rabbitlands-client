@@ -106,10 +106,14 @@ func run() -> void:
 	intro.update(0.2, rig, player, true, true)
 	expect(guide.action == &"run" and guide.global_position.distance_to(guide.post) > 0.1, "Nash runs towards the player after waving")
 	var beacon: MapMarker3D = intro._guide_beacon
-	var sparks: int = beacon.get_node("RisingSparks").get_instance_id()
+	var sparks := beacon.get_node_or_null("RisingSparks") as GPUParticles3D
+	expect(sparks != null and not beacon.has_node("PersonalBeacon") and not beacon.has_node("Pin"),
+		"Nash has one quest beacon and no personal map annotation")
 	expect(beacon.global_position.is_equal_approx(guide.global_position), "green particles follow Nash's approach")
 	intro.update(2.0, rig, player, true, true)
 	expect(requests == [100] and intro.allows_dialogue(), "approach opens the actual tutorial exactly once and enables dialogue controls")
+	expect(sparks != null and not sparks.visible and beacon.get_node("GroundGlow").visible
+		and not beacon.get_node("WorldLabel").visible, "only the ring remains around Nash while he speaks")
 	var conversation := {"open":true, "name":"Nash", "text":"Ilyon needs a dressing.", "options":[]}
 	intro.update(0.1, rig, player, true, true, null, -1, conversation)
 	intro.update(600.0, rig, player, true, true, null, -1, conversation)
@@ -117,7 +121,8 @@ func run() -> void:
 	intro.update(0.1, rig, player, true, true, null, -1, {"open":false})
 	intro.update(0.2, rig, player, true, true)
 	expect(intro.greeting_phase == &"return" and not intro.blocks_input(), "closing the conversation starts the run back without locking movement")
-	expect(beacon.global_position.is_equal_approx(guide.global_position) and beacon.get_node("RisingSparks").get_instance_id() == sparks,
+	expect(beacon.global_position.is_equal_approx(guide.global_position) and sparks != null
+		and beacon.get_node_or_null("RisingSparks") == sparks,
 		"the same particle animation follows Nash back without restarting")
 	intro.update(2.0, rig, player, true, true)
 	expect(guide.restored and guide.global_position.is_equal_approx(guide.post) and not intro.blocks_input(),
