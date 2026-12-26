@@ -3,6 +3,7 @@ extends PanelContainer
 const TextColors := preload("res://src/ui/text_colors.gd")
 const Placement := preload("res://src/ui/quest_tracker_placement.gd")
 const MENU_MARKS := {
+	"map": '<path d="M2 5L7 3L13 5L18 3V15L13 17L7 15L2 17Z M7 3V15M13 5V17"/>',
 	"instructions": '<path d="M10 5C7 3 4 3 2 4v12c3-1 5-1 8 1m0-12c3-2 6-2 8-1v12c-3-1-5-1-8 1V5z"/>',
 	"replay": '<path d="M4 8a6.5 6.5 0 1 1 0 5M4 3v5h5"/>',
 	"leave": '<path d="M8 3H3v14h5M10 6l5 4-5 4M6 10h10"/>',
@@ -10,6 +11,8 @@ const MENU_MARKS := {
 	"untrack": '<path d="M5 8V3h10v14l-5-3-5 3v-5M2 10h7"/>'}
 static var _menu_icons: Dictionary = {}
 signal compact_toggled(value: bool)
+signal map_requested()
+signal journal_requested()
 signal instructions_toggled(value: bool)
 signal replay_requested()
 signal hide_requested()
@@ -32,8 +35,11 @@ static var _tick_sound_msec := -1000000
 
 var heading: Label
 var objective: Label
+var journal_button: Button
+var objective_button: Button
 var collapse: Button
 var more: Button
+var map_button: Button
 var counter: Label
 var secondary: Label
 var shortcut: Button
@@ -108,8 +114,23 @@ func configure() -> void:
 	heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	heading.add_theme_font_size_override("font_size",13)
 	TextColors.bind(heading,"guide_heading"); header.add_child(heading)
+	journal_button = _text_link(heading, "OpenQuestJournal")
+	journal_button.pressed.connect(func() -> void:
+		close_more()
+		journal_requested.emit())
 	_ribbon_counter = Label.new(); _ribbon_counter.add_theme_font_size_override("font_size",12)
 	_ribbon_counter.add_theme_color_override("font_color",Color("e9c36f")); header.add_child(_ribbon_counter)
+	map_button = Button.new()
+	map_button.name = "QuestMap"
+	map_button.icon = _menu_icon("map")
+	map_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	TextColors.bind(map_button, "guide_heading", "icon_normal_color")
+	map_button.flat = true
+	map_button.custom_minimum_size = Vector2(28, 24)
+	map_button.tooltip_text = "View map"
+	map_button.hide()
+	map_button.pressed.connect(func() -> void: close_more(); map_requested.emit())
+	header.add_child(map_button)
 	more = Button.new(); more.name = "QuestMore"; more.text = "More"; more.flat = true
 	more.add_theme_font_size_override("font_size",12)
 	more.custom_minimum_size.y = 24
@@ -120,6 +141,10 @@ func configure() -> void:
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	objective.max_lines_visible = 2; objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	objective.add_theme_font_size_override("font_size",14); _column.add_child(objective)
+	objective_button = _text_link(objective, "ToggleQuestInstructions")
+	objective_button.pressed.connect(func() -> void:
+		close_more()
+		instructions_toggled.emit(not _details_open))
 	progress = ProgressBar.new(); progress.name = "QuestProgress"
 	progress.show_percentage = false; progress.custom_minimum_size.y = 4
 	var track := StyleBoxFlat.new(); track.bg_color = Color("34504a"); track.set_corner_radius_all(2)
@@ -127,15 +152,36 @@ func configure() -> void:
 	progress.add_theme_stylebox_override("background",track); progress.add_theme_stylebox_override("fill",fill)
 	_column.add_child(progress)
 	_meta = HBoxContainer.new(); _meta.add_theme_constant_override("separation",8); _column.add_child(_meta)
-	counter = Label.new(); counter.name = "QuestCounter"; counter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The count and the destination share the space *beside* the action.
+	# A long location must never squeeze a short count into a vertical stack.
+	var facts := VBoxContainer.new()
+	facts.add_theme_constant_override("separation", 1)
+	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	facts.alignment = BoxContainer.ALIGNMENT_CENTER
+	_meta.add_child(facts)
+	counter = Label.new(); counter.name = "QuestCounter"
 	counter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; counter.add_theme_font_size_override("font_size",12)
-	_meta.add_child(counter)
+	facts.add_child(counter)
 	secondary = Label.new(); secondary.add_theme_font_size_override("font_size",12)
-	secondary.add_theme_color_override("font_color",Color("bac8c2")); _meta.add_child(secondary)
+	secondary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	secondary.add_theme_color_override("font_color",Color("bac8c2")); facts.add_child(secondary)
 	shortcut = Button.new()
 	shortcut.name = "QuestShortcut"
 	shortcut.add_theme_font_size_override("font_size",13)
-	shortcut.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	shortcut.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	shortcut.custom_minimum_size.y = 30
+	TextColors.bind(shortcut, "ui_bright")
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var face := StyleBoxFlat.new()
+		face.bg_color = Color("1b3836") if state == "normal" else Color("29504a") if state == "hover" else Color("0e211e")
+		face.set_corner_radius_all(5)
+		face.set_border_width_all(1)
+		face.border_color = BORDER if state == "normal" else DONE_BORDER
+		face.content_margin_left = 10
+		face.content_margin_right = 10
+		shortcut.add_theme_stylebox_override(state, face)
+	shortcut.size_flags_horizontal = Control.SIZE_SHRINK_END
+	shortcut.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	shortcut.hide()
 	_meta.add_child(shortcut)
 	cargo = Label.new(); cargo.name = "QuestCarriedCargo"
@@ -205,6 +251,25 @@ func configure() -> void:
 	minimum_size_changed.connect(_queue_fit)
 	set_process(false)
 
+## Keep the title's ellipsis and the objective's two-line wrap. A transparent
+## button gives both labels ordinary click, touch and keyboard activation.
+func _text_link(label: Label, node_name: String) -> Button:
+	var link := Button.new()
+	link.name = node_name
+	link.flat = true
+	link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var underline := StyleBoxFlat.new()
+	underline.draw_center = false
+	underline.border_color = BORDER
+	underline.border_width_bottom = 1
+	for state: String in ["hover", "pressed", "hover_pressed", "focus"]:
+		link.add_theme_stylebox_override(state, underline)
+	link.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	label.add_child(link)
+	link.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return link
+
+
 static func _menu_icon(identity: String) -> Texture2D:
 	if not _menu_icons.has(identity):
 		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 20 20"><g fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</g></svg>' % MENU_MARKS[identity]
@@ -257,8 +322,11 @@ func apply_presentation(title: String, summary: Dictionary, compact: bool, detai
 	if ribbon_action.is_empty(): ribbon_action = action
 	heading.text = ribbon_action if _compact else title
 	heading.tooltip_text = title + "\n" + str(summary.get("full_objective",action))
+	journal_button.visible = not complete
+	journal_button.tooltip_text = heading.tooltip_text + "\nOpen in Quests"
 	heading.add_theme_font_size_override("font_size",18 if complete else 13)
 	objective.text = action; objective.tooltip_text = str(summary.get("full_objective",action))
+	objective_button.tooltip_text = objective.tooltip_text + ("\nClose instructions" if _details_open else "\nRead instructions")
 	objective.visible = not _compact and not complete and not action.is_empty()
 	counter.text = amount; counter.tooltip_text = shipment; counter.visible = not amount.is_empty()
 	secondary.text = str(summary.get("secondary","")); secondary.visible = not secondary.text.is_empty()
@@ -267,6 +335,7 @@ func apply_presentation(title: String, summary: Dictionary, compact: bool, detai
 	shortcut.text = str(summary.get("shortcut",""))
 	shortcut.visible = not shortcut.text.is_empty()
 	shortcut.tooltip_text = str(summary.get("shortcut_tip",""))
+	map_button.visible = not _compact and not complete and bool(summary.get("show_map", false))
 	_meta.visible = not _compact and not complete and (counter.visible or secondary.visible or shortcut.visible)
 	_ribbon_counter.text = str(summary.get("ribbon_counter",amount)); _ribbon_counter.tooltip_text = shipment
 	_ribbon_counter.visible = _compact and not amount.is_empty()

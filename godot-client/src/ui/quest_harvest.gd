@@ -44,6 +44,7 @@ func setup(main: Control) -> void:
 
 static func patch(state: Dictionary, here: String, player: Vector2i) -> Dictionary:
 	if not state.get("active", false) or state.get("paused", false) or state.get("control") != "world" \
+			or state.has("waypoint") \
 			or state.get("tutorial") not in ["watchpost", "signed_ashore", "field_dispatch"] \
 			or state.get("item", "").is_empty() or int(state.get("count", 0)) >= int(state.get("required", 0)) \
 			or state.get("map") != here or state.get("target", []).size() != 2:
@@ -177,16 +178,47 @@ static func placement(at: Vector2, extent: Vector2, world: Rect2, hud: Rect2, ac
 	return Rect2()
 
 
+## The card mirrors the world cue, down to the actual visible object.
+## A new patch, another plant or a start/stop change invalidates the click.
+func shortcut(state: Dictionary) -> Dictionary:
+	if not is_visible_in_tree() or not is_instance_valid(_plant) or _last_patch.is_empty() \
+			or state.get("control") != "world" or state.get("item") != _last_patch.item \
+			or state.get("adventure", state.get("tutorial")) != _last_patch.job:
+		return {}
+	var limit := int(state.get("gather_limit", 0))
+	var label := text
+	var tip := tooltip_text
+	if limit > 0 and not _stopping:
+		var item := str(state.item)
+		if limit != 1 and item in ["Lemon", "Olive"]:
+			item += "s"
+		label = ("Pick %d Sage" % limit) if item == "Sage" else "Gather %d %s" % [limit, item]
+		tip = "Stop at your quest goal. Click the plant in the world to keep gathering."
+	return {"kind":"gather", "label":label, "tip":tip, "guided":limit > 0, "node":_plant.get_instance_id(),
+		"stopping":_stopping, "patch":_last_patch, "key":state.get("key", "")}
+
+
+func use_shortcut(action: Dictionary) -> void:
+	sync()
+	if not action.is_empty() and action == shortcut(AppState.lantern_tutorial):
+		_use_plant(false, action.guided)
+
+
 func _activate() -> void:
 	# Harvest is a toggle. A press and release must both refer to the same
 	# object and action, even if a result arrived between the two.
 	var stamp := _down
 	_down = []
 	sync()
-	if not visible or stamp != [_plant, _stopping] or Time.get_ticks_msec() < _next_click:
+	if visible and stamp == [_plant, _stopping]:
+		_use_plant(Input.is_key_pressed(KEY_ALT))
+
+
+func _use_plant(inspect: bool, guided := false) -> void:
+	if Time.get_ticks_msec() < _next_click:
 		return
 	_next_click = Time.get_ticks_msec() + 450
-	_main._activate_map_object(_plant, Input.is_key_pressed(KEY_ALT))
+	_main._activate_map_object(_plant, inspect, guided, _stopping)
 
 
 func _draw() -> void:

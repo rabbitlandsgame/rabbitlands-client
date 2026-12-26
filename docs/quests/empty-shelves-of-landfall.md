@@ -96,7 +96,11 @@ Ilka provides one guard allowance: 1,500 Fire, 250 Life and 500 Water Essences, 
 
 Ilka assigns each chapter at The True Note and gives directions in her conversation. Accepting an assignment keeps the player at the shop. The quest instructions list the destination and tasks; **Do now · Show on map** opens the map without moving the player. The normal Instructions, minimize, Hide and Untrack controls remain available, and the assignment stays in the quest log.
 
-During play, the slim quest card shows your next action and the current shipment or objective counter. Its chevron collapses it to a quest ribbon. **More** holds **Instructions**, **Replay scene**, **Hide** and **Untrack**. Instructions folds out inside the card with the full objective, progress facts, map action and relevant work controls. Use its **×** to close the instructions while keeping the card visible. Longer instructions scroll inside the foldout. Hide keeps the quest tracked; Untrack stops following it without losing progress. Use the quest journal to show or track it again. Urgent Heal Target actions remain available with the instructions closed.
+The quest card shows the next action and the current shipment or objective counter. Click the title to open that assignment in the journal. Click the objective for full instructions, progress and work controls. Use **×** to close the instructions. Urgent **Heal Target** actions stay available.
+
+Choose **Walk there** for a single marked destination or **View map** to choose between routes. At a marked shop door, use **Go inside** or **Go outside**. Choose **Start** at the worksite when your party is ready.
+
+The chevron collapses the card to a ribbon. **More** holds **Instructions**, **Replay scene**, **Hide** and **Untrack**. **Hide** keeps the quest tracked. **Untrack** stops following it without losing progress. Double-click an active entry in the journal to show or track it again.
 
 The card makes room for the minimap and its labels where space allows. In a crowded layout, click an exposed part of the quest card or minimap to bring that HUD surface forward. Normal windows and confirmations keep their usual precedence.
 

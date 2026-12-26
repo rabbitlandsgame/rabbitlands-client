@@ -630,8 +630,8 @@ func cast_spell(sigils: Array[int], power: int = 0) -> Error:
 func popup_reply(popup_id: int, answers: Dictionary) -> Error:
 	return send_frame(EloriaProtocol.popup_reply(popup_id, answers))
 
-func harvest(object_id: int) -> Error:
-	return send_frame(EloriaProtocol.harvest(object_id))
+func harvest(object_id: int, guided := false, stopping := false) -> Error:
+	return send_frame(EloriaProtocol.harvest(object_id, guided, stopping))
 
 func use_map_object(object_id: int) -> Error:
 	return send_frame(EloriaProtocol.use_map_object(object_id))

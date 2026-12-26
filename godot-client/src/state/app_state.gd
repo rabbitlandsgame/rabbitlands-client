@@ -1883,14 +1883,16 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			else:
 				_hear_quest_line(str(event.text))
 		"npc_info":
-			npc_dialogue.erase("comparison")
-			npc_dialogue["open"] = true
-			npc_dialogue["name"] = event.name
+			# The name, line and replies are separate messages. Never show
+			# one speaker's answers under the next speaker's name.
+			npc_dialogue = {"open":true, "name":event.name, "text":"", "options":[],
+				"quest":false, "quest_id":0}
 			state_changed.emit(&"npc_dialogue")
 		"npc_text":
 			npc_dialogue.erase("comparison")
 			npc_dialogue["open"] = true
 			npc_dialogue["text"] = event.text
+			npc_dialogue["options"] = []
 			# The flag describes exactly one line, so it is spent here rather
 			# than left set: the next thing the NPC says is small talk again
 			# unless the server flags that too.

@@ -10,6 +10,8 @@ const QuestWalk := preload("res://src/world/quest_conversation.gd")
 
 signal tracking_changed()
 signal shortcut_requested()
+signal map_requested()
+signal journal_requested(title: String, campaign_id: String)
 signal window_visibility_changed()
 
 var main: Control
@@ -42,8 +44,10 @@ var _pending_campaign_msec := 0
 var _rescue_return_tracking: Dictionary = {}
 var _tracker
 var field_action: Dictionary = {}
+var harvest_action: Callable
 var _next_contact_check := 0
 var _pressed_action: Dictionary = {}
+var quest_door_at: Callable
 var _details_open := false
 var _standard_scroll: ScrollContainer
 var _standard_body: VBoxContainer
@@ -257,9 +261,15 @@ func configure(owner_ui: Control) -> void:
 	_tracker.encounter_leave_requested.connect(func() -> void:
 		if is_instance_valid(campaign_content): campaign_content.call("request_contract_leave"))
 	_tracker.hide_requested.connect(hide_window)
-	_tracker.shortcut.button_down.connect(func() -> void: _pressed_action = field_action)
+	_tracker.map_requested.connect(func() -> void: map_requested.emit())
+	_tracker.journal_requested.connect(func() -> void:
+		journal_requested.emit(quest_title(), campaign_identity() if using_campaign() else ""))
+	_tracker.shortcut.button_down.connect(func() -> void: _pressed_action = _shortcut_identity())
 	_tracker.shortcut.pressed.connect(func() -> void:
-		if _pressed_action == field_action:
+		var pressed := _pressed_action
+		_pressed_action = {}
+		if (pressed == _shortcut_identity() or (pressed.is_empty() and field_action.is_empty())) \
+				and _tracker.shortcut.is_visible_in_tree():
 			shortcut_requested.emit()
 	)
 	_tracker.untrack_requested.connect(func() -> void:
@@ -344,6 +354,40 @@ func set_quest_tracked(tracked: bool) -> void:
 	_refresh()
 	tracking_changed.emit()
 
+func _shortcut_identity() -> Dictionary:
+	if not field_action.is_empty():
+		return field_action
+	return {"key":state.get("key"), "control":state.get("control"), "item":state.get("item"),
+		"skill":state.get("recipe_skill"), "count":state.get("count"), "required":state.get("required"),
+		"draft":state.get("draft")}
+
+
+func current_action(guide: Dictionary) -> Dictionary:
+	if using_campaign():
+		return QuestWalk.campaign_action(_campaign, quest_door_at)
+	if guide.get("active", false) and not guide.get("paused", false) and harvest_action.is_valid():
+		var gather: Dictionary = harvest_action.call(guide)
+		if not gather.is_empty():
+			return gather
+	return QuestWalk.guide_action(guide)
+
+
+func _apply_action(summary: Dictionary, action: Dictionary) -> void:
+	field_action = action
+	if not action.is_empty():
+		summary.shortcut = action.label
+		summary.shortcut_tip = action.tip
+		summary.show_map = action.kind != "map"
+
+
+func _refresh_action() -> void:
+	if _tracker.shortcut.button_pressed or Time.get_ticks_msec() < _next_contact_check:
+		return
+	_next_contact_check = Time.get_ticks_msec() + 150
+	if field_action != current_action(state):
+		_refresh()
+
+
 func _refresh() -> void:
 	if card == null:
 		return
@@ -365,6 +409,7 @@ func _refresh() -> void:
 		skip.hide()
 		help.hide()
 		var summary := TrackerSummary.campaign(_campaign,AppState.current_map)
+		_apply_action(summary, {} if complete else current_action(state))
 		_tracker.recovery_slot.visible = not complete and not _details_open and not (summary.get("recovery",{}) as Dictionary).is_empty()
 		_tracker.apply_presentation("Quest complete!" if complete else str(_campaign.get("title","The Missing Measure")),
 			summary,compact,_details_open,bool(campaign_content.get("_replay_available")),bool(campaign_content.get("_replay_retry")),complete)
@@ -413,12 +458,8 @@ func _refresh() -> void:
 		instruction.text += "\nProgress: %d / %d" % [int(state.get("count", 0)), needed]
 	instruction.show()
 	var standard := TrackerSummary.guide(state)
-	field_action = QuestWalk.guide_action(state)
-	if not field_action.is_empty():
-		standard.shortcut = field_action.label
-		standard.shortcut_tip = field_action.tip
-	if (field or watchpost) and not bool(state.get("paused", false)):
-		match str(state.get("control", "")):
+	if (field or watchpost or signed_ashore) and not bool(state.get("paused", false)):
+		match "world" if state.has("waypoint") else str(state.get("control", "")):
 			"world":
 				if watchpost and state.get("key") == "sage" and needed > int(state.get("count", 0)):
 					var left := needed - int(state.get("count", 0))
@@ -433,6 +474,20 @@ func _refresh() -> void:
 						standard.objective = "Mix 2 Sage and 1 Cloth Roll into a Bandage using Potion."
 					standard.shortcut_tip = "Fill in the remaining quantity in Mixing. You choose when to mix."
 			"inventory": standard.shortcut = "Inventory"
+			"stats": standard.shortcut = "Statistics"
+			"knowledge": standard.shortcut = "Knowledge"
+			"map":
+				standard.shortcut = "View map"
+				standard.shortcut_tip = "Find the gate on the map." if signed_ashore else "Choose a crossing and check where it leads."
+			"chat":
+				standard.shortcut = "Open chat"
+				match state.get("draft", ""):
+					"mail_send":
+						standard.shortcut = "Write letter"
+						standard.shortcut_tip = "Start a letter to Hemmen in an empty chat box. You write the report and send it."
+					"beam":
+						standard.shortcut = "Prepare beam"
+						standard.shortcut_tip = "Put #beam me in an empty chat box for review. Press Enter when ready."
 			"spells": standard.shortcut = "Spellbook"
 			"summoning": standard.shortcut = "Summoning"
 		# A short second instruction can tell hunters what to keep before
@@ -448,6 +503,9 @@ func _refresh() -> void:
 					if second == -1: second = hint.length() - 1
 					if second < 64: end = second
 				standard.objective = hint.left(end + 1)
+		if (field or signed_ashore) and not str(state.get("next_step", "")).is_empty():
+			standard.objective = state.next_step
+	_apply_action(standard, current_action(state))
 	_tracker.apply_presentation(quest_title(),standard,compact,_details_open)
 
 func _node(name: String) -> Control:
@@ -484,6 +542,8 @@ func _selected_item(list: ItemList) -> String:
 	return list.get_item_text(selected[0]) if not selected.is_empty() else ""
 
 func control_for_step() -> Control:
+	if state.has("waypoint"):
+		return null
 	match str(state.get("control", "world")):
 		"summoning":
 			var summons: Control = main.get("summoning_window")
@@ -573,6 +633,7 @@ func _process(_delta: float) -> void:
 			hide()
 			return
 		if visible:
+			_refresh_action()
 			var area := get_viewport_rect().size
 			var width := minf(340 if compact else 300,maxf(190,area.x - 24))
 			_set_tracker_width(width)
@@ -608,11 +669,8 @@ func _process(_delta: float) -> void:
 	if not visible: return
 	# A map walk can bring the giver into reach without a new guide packet.
 	# Keep the original action under a held pointer until it is released.
-	if state.get("control") in ["world", "dialogue"] and not _tracker.shortcut.button_pressed \
-			and Time.get_ticks_msec() >= _next_contact_check:
-		_next_contact_check = Time.get_ticks_msec() + 150
-		if field_action != QuestWalk.guide_action(state):
-			_refresh()
+	if state.has("waypoint") or state.get("control") in ["world", "dialogue"] or state.get("tutorial") == "signed_ashore":
+		_refresh_action()
 	highlighted = control_for_step()
 	if docked:
 		_set_tracker_width(340 if compact else 300)

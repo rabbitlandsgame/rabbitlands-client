@@ -37,6 +37,7 @@ func _init() -> void:
 		"borrowed_sky_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"followup_tutorials_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"field_dispatch_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
+		"quest_guidance_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"signed_ashore_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
 		"landfall_underground_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
 		# No packet of its own: the change-map message naming landfall_town,
@@ -276,6 +277,11 @@ func _init() -> void:
 	# chapter's shape. Signed Ashore's is its first card, live, carrying the
 	# four countersigns in place of the Lantern's flags.
 	var capability_specific_probes: Dictionary = {
+		"quest_guidance_v1": ('{"version":1,"active":true,"tutorial":"field_dispatch","stage":1,"total":2,'
+			+ '"scene":1,"key":"gather","title":"Gather Reed","hint":"Gather 2 Reed.","item":"Reed",'
+			+ '"control":"world","map":"landfall","target_id":"reed","target":[42,50],'
+			+ '"flags":{"crafted":false,"prepared":false,"repaired":false,"lit":false},'
+			+ '"count":1,"required":3,"gather_limit":2}').to_utf8_buffer().hex_encode(),
 		"scenery_v1": "000100c8af042a002800526573696e0030385f31307c417574686f7265645f747265657c6375747c337c546170207472656500",
 		"melee_contact_v1": "fa01000200",
 		# Same actor, ordinary enter/attack commands, no dismount in between.

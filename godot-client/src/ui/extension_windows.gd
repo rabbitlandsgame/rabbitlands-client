@@ -10,6 +10,7 @@ const Rumours := preload("res://src/ui/isle_rumours.gd")
 signal contract_map_requested(identity: String)
 signal quest_emote_requested(gesture: String)
 signal story_contact_requested(action: Dictionary)
+signal journal_requested(title: String, campaign_id: String)
 signal forge_requested(saved: Dictionary)
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
 signal journal_training_requested(walk_to: int)
@@ -139,6 +140,7 @@ var _quest_pin_wanted := ""
 var _quest_clock_timer: Timer
 var _tracked_quest_entry: Dictionary = {}
 var _story_contact: Dictionary = {}
+var quest_door_at: Callable
 var _pressed_contact: Dictionary = {}
 var _contact_check := 0
 var _quest_pin_wanted_msec := 0
@@ -337,6 +339,8 @@ func configure(atlas: ItemAtlas, guide: Control = null) -> void:
 	if quest_guide != null:
 		quest_guide.tracking_changed.connect(_on_quest_guide_tracking_changed)
 		quest_guide.window_visibility_changed.connect(_sync_quests)
+		if quest_guide.has_signal("journal_requested"):
+			quest_guide.connect("journal_requested", journal_requested.emit)
 	if is_node_ready(): _sync_quests()
 
 func _on_quest_guide_tracking_changed() -> void:
@@ -387,9 +391,42 @@ func close_all() -> void:
 
 func toggle_quest_journal() -> void:
 	# Nearby jobs and training can change while the journal is packed away.
-	if not quest_panel.visible and not _quest_showing_archive:
+	var opening := not quest_panel.visible and not _quest_showing_archive
+	if opening:
 		_sync_quests()
 	_toggle(quest_panel)
+	if opening and _reading_notes.is_empty() and not rumours.visible:
+		for index in _quest_entries.size():
+			var entry: Dictionary = _quest_entries[index]
+			if _entry_tracked(entry) and not _quest_window_hidden(entry) and (
+					quest_guide == null or not quest_guide.using_campaign() or entry.get("_campaign", false)):
+				_read_active_row(index)
+				return
+
+## A title on either card always opens its own page, even from the archive,
+## field notes or the rumour board. Reading a page never changes tracking.
+func read_quest(title: String, campaign_id := "") -> void:
+	if title.is_empty():
+		return
+	_leave_rumours()
+	_reading_notes = ""
+	if _quest_showing_archive:
+		_on_quest_view(false)
+	else:
+		_sync_quests()
+	if not quest_panel.visible:
+		_toggle(quest_panel)
+	for index in _quest_entries.size():
+		var entry: Dictionary = _quest_entries[index]
+		if (entry.get("title") == title if campaign_id.is_empty() else entry.get("_campaign_identity") == campaign_id):
+			_read_active_row(index)
+			return
+
+func _read_active_row(index: int) -> void:
+	quest_list.select(index)
+	quest_list.ensure_current_is_visible()
+	_show_quest(index)
+	quest_detail.scroll_to_line(0)
 
 func toggle_mail() -> void:
 	_toggle(mail_panel)
@@ -562,7 +599,7 @@ func _story_destination() -> Dictionary:
 	var title := _tracked_quest_title
 	if _can_play_nails(title) or AppState.quest_gestures.has(title) or AppState.quest_watches.has(title):
 		return {}
-	return QuestWalk.story_action(title)
+	return QuestWalk.story_action(title, quest_door_at)
 
 
 func story_contact() -> Dictionary:
@@ -738,14 +775,31 @@ func _sync_quests() -> void:
 		return
 	var selected: int = _selected_index(quest_list)
 	var selected_key := str(quest_list.get_item_metadata(selected)) if selected >= 0 and selected < quest_list.item_count else ""
-	quest_list.clear()
-	for entry: Dictionary in _quest_entries:
+	# Keep the same list, keyboard focus and scroll position through live
+	# progress updates. Select by identity when a row moves or changes name.
+	quest_list.item_count = _quest_entries.size()
+	for row in _quest_entries.size():
+		var entry: Dictionary = _quest_entries[row]
 		var target: int = int(entry.get("target", 0))
 		var current: int = int(entry.get("current", 0))
 		var status: String = ("ready" if bool(entry.get("ready", false))
 			else ("%d/%d" % [current, target] if target > 0 else "in progress"))
-		quest_list.add_item(("▶  Current expedition · %s" if bool(entry.get("_campaign", false)) else "◆  %s  [" + status + "]") % str(entry.get("title", "")))
-		var row: int = quest_list.item_count - 1
+		var tracked := _entry_tracked(entry)
+		var hidden := _quest_window_hidden(entry)
+		var label := str(entry.get("title", ""))
+		if entry.get("_campaign", false):
+			status = "expedition"
+		if tracked:
+			status = ("hidden" if hidden else "tracked") + (" · " + status if status != "in progress" else "")
+		var line := ("▶  " if tracked else "◆  ") + label + "  [" + status + "]"
+		if quest_list.get_item_text(row) != line:
+			quest_list.set_item_text(row, line)
+		var tip := "Double-click or press Enter to track."
+		if hidden:
+			tip = "Double-click or press Enter to show this card."
+		elif tracked:
+			tip = "Tracked. Use Untrack to stop following this quest."
+		quest_list.set_item_tooltip(row, label + " · " + status + "\n" + tip)
 		var identity := str(entry.get("_campaign_identity", "quest:" + str(entry.get("title", ""))))
 		quest_list.set_item_metadata(row, identity)
 		if identity == selected_key:
@@ -762,7 +816,9 @@ func _sync_quests() -> void:
 		return
 	quest_track_button.disabled = false
 	var index: int = clampi(selected, 0, _quest_entries.size() - 1)
-	quest_list.select(index)
+	if index != _selected_index(quest_list) or not quest_list.is_selected(index):
+		quest_list.select(index)
+		quest_list.ensure_current_is_visible()
 	_sync_tracked_quest()
 	_show_quest(index)
 
@@ -1071,6 +1127,28 @@ func _quest_is_tracked(title: String) -> bool:
 		return quest_guide.is_quest_tracked()
 	return not title.is_empty() and title == _tracked_quest_title
 
+func _entry_tracked(entry: Dictionary) -> bool:
+	if entry.has("_contract_id"):
+		return str(AppState.contracts_board.get("tracked_id","")) == str(entry._contract_id)
+	if entry.get("_campaign", false) and quest_guide != null:
+		return quest_guide.using_campaign()
+	# The saved pin still belongs in the server's tracking report, but the
+	# expedition owns the card. Selecting that pin should bring it forward.
+	if quest_guide != null and quest_guide.using_campaign():
+		return false
+	return _quest_is_tracked(str(entry.get("title", "")))
+
+## Double-click and Enter only bring a quest forward. A second activation,
+## or key repeat during a tracking update, must never reverse that choice.
+func _on_quest_activated(index: int) -> void:
+	if _quest_showing_archive or index < 0 or index >= _quest_entries.size() or not quest_list.is_selected(index):
+		return
+	var entry: Dictionary = _quest_entries[index]
+	if _quest_window_hidden(entry):
+		_on_quest_show_pressed()
+	elif not _entry_tracked(entry):
+		_on_quest_track_pressed()
+
 ## A finished story can name someone who remembers it. Reuse the Track
 ## button's space without changing active tracking or touching the payout.
 func _sync_quest_archive() -> void:
@@ -1131,14 +1209,20 @@ func _on_quest_track_pressed() -> void:
 	if bool(entry.get("_campaign", false)) and quest_guide != null:
 		quest_guide.set_campaign_tracked(not quest_guide.using_campaign())
 		return
-	var was_tracked := _quest_is_tracked(title)
+	var was_tracked := _entry_tracked(entry)
 	if quest_guide != null and quest_guide.has_method("prefer_standard_quest"):
 		quest_guide.prefer_standard_quest()
 	if quest_guide != null and quest_guide.quest_title() == title:
 		if quest_guide.is_quest_tracked() != not was_tracked:
 			quest_guide.set_quest_tracked(not was_tracked)
+		elif not was_tracked and quest_guide.is_window_hidden():
+			quest_guide.show_window()
 		else:
 			_sync_quests()
+		return
+	if not was_tracked and not title.is_empty() and title == _tracked_quest_title:
+		_hidden_tracked_quests.erase(title)
+		_sync_quests()
 		return
 	if str(entry.get("location", "")) == "Main world":
 		var error := Network.send_chat("#quests untrack" if title == _tracked_quest_title else "#quests track " + title)
@@ -1264,10 +1348,11 @@ func _sync_tracked_quest() -> void:
 	elif AppState.quest_watches.has(_tracked_quest_title):
 		summary.ribbon_objective = _watch_text(_tracked_quest_title)
 	else:
-		_story_contact = QuestWalk.story_action(_tracked_quest_title)
+		_story_contact = _story_destination()
 		if not _story_contact.is_empty():
 			summary.shortcut = _story_contact.label
 			summary.shortcut_tip = _story_contact.tip
+			summary.show_map = _story_contact.kind != "map"
 	tracked_quest.call("apply_presentation", _tracked_quest_title, summary,
 		_tracked_quest_compact, _tracked_quest_details_open)
 	tracked_quest.show()
@@ -1379,6 +1464,7 @@ func _on_quest_selected(index: int) -> void:
 		_show_archived_quest(index)
 	else:
 		_show_quest(index)
+	quest_detail.scroll_to_line(0)
 
 ## A notice can lead straight to the right page, even if this discovery
 ## just finished the story. Reading never changes what the player tracks.
@@ -1491,9 +1577,7 @@ func _show_quest(index: int) -> void:
 		return
 	var entry: Dictionary = _quest_entries[index]
 	var campaign := bool(entry.get("_campaign", false)) and quest_guide != null
-	quest_track_button.text = "Untrack" if (quest_guide.using_campaign() if campaign else _quest_is_tracked(str(entry.get("title", "")))) else "Track"
-	if entry.has("_contract_id"):
-		quest_track_button.text = "Untrack" if str(AppState.contracts_board.get("tracked_id","")) == str(entry._contract_id) else "Track"
+	quest_track_button.text = "Untrack" if _entry_tracked(entry) else "Track"
 	quest_show_button.visible = _quest_window_hidden(entry)
 	quest_replay_button.visible = campaign
 	sync_campaign_replay()
@@ -1518,7 +1602,9 @@ func _show_quest(index: int) -> void:
 		lines.append("\n[font_size=11][color={quest_heading}][b]PROGRESS[/b][/color][/font_size]")
 		lines.append("%d of %d complete"
 			% [int(entry.get("current", 0)), target])
-	quest_detail.text = _quest_markup("\n".join(lines))
+	var page := _quest_markup("\n".join(lines))
+	if quest_detail.text != page:
+		quest_detail.text = page
 
 func sync_campaign_replay() -> void:
 	if quest_replay_button == null or quest_guide == null:
@@ -3165,6 +3251,7 @@ func _build() -> void:
 	quest_list.name = "QuestList"
 	quest_list.custom_minimum_size = Vector2(0.0, 170.0)
 	quest_list.item_selected.connect(_on_quest_selected)
+	quest_list.item_activated.connect(_on_quest_activated)
 	quest_columns.add_child(quest_list)
 	_isle_invitation = Rumours.Coast.new()
 	_isle_invitation.name = "IsleInvitation"
@@ -3314,7 +3401,11 @@ func _build() -> void:
 	_style_quest_button(gesture_button, true)
 	gesture_button.button_down.connect(func() -> void: _pressed_contact = _story_contact)
 	gesture_button.pressed.connect(_on_quest_shortcut_pressed)
+	tracked_quest.connect("map_requested", func() -> void:
+		if not story_contact().is_empty():
+			story_contact_requested.emit({"kind":"map"}))
 	tracked_quest.connect("compact_toggled", _on_tracked_quest_compact)
+	tracked_quest.connect("journal_requested", func() -> void: journal_requested.emit(_tracked_quest_title, ""))
 	tracked_quest.connect("instructions_toggled", _on_tracked_quest_instructions)
 	tracked_quest.connect("hide_requested", _on_quest_hide_pressed)
 	tracked_quest.connect("untrack_requested", _on_quest_untrack_pressed)

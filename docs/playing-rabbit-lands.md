@@ -24,17 +24,37 @@ you talk to Nash.
 patrol lead, or open **Quests** by his gate. **Ask Ilyon** leads to
 **The Missing Measure**. **Train a skill** lets you choose other work.
 
-By the meadow, look for **Pick Sage** above a plant. Click the plant
-or its name to start. When you have two Sage, click **Stop gathering**
-or walk away. Tracked gathering jobs in Signed Ashore and the field
-dispatches also label a nearby resource at the marked patch.
+### Following the quest card
 
-During **Help for the Watchpost** and Nash's field jobs, follow the card as
-you travel. Choose **View map** and click the gold quest label to walk to
-the next stop. When the person you need is nearby, **Walk to** approaches
-them and opens the conversation. Press **Esc** on the way to cancel the
-request to talk. In speaking range, **Talk to** works even if a nameplate
-hides the person. You still choose what to say or hand over.
+Choose **Walk there** to head for the gold marker. Hold **Shift** to run.
+The folded map button opens the map. If there are several routes, choose
+**View map** and click the label you want. Follow one leg at a time.
+By a marked shop door, **Go inside** or **Go outside** uses that door.
+On **The Road Home**, follow the lake road to Reedfall, then walk to
+Lakehead Landing. **Board boat** takes the free crossing to Greenlight.
+Follow the next marker to Ferryman Caldus at the quay.
+
+Near a marked speaker, **Walk to** approaches them and opens the
+conversation. Press **Esc** on the way to cancel the request to talk.
+In speaking range, **Talk to** works even if someone blocks your view.
+Look for your tracked job near the top of the replies. You choose what to
+say or hand over. When only a farewell remains, you can go straight to
+the next step on the card.
+
+At the meadow, **Pick 2 Sage** on the card stops when you reach the goal.
+To gather more, click a plant or its **Pick Sage** label in the world.
+Click **Stop gathering** or walk away to stop early. Tracked gathering jobs
+in Signed Ashore and the field dispatches also label a nearby resource.
+
+On the herb road, **Attack Rabbit** targets the marked animal when it is
+nearby. If you still need meat, **Open bag** lets you check the marked
+drop and choose what to take.
+
+Click the objective to read the full instructions. Click the title to
+open that quest in **Quests**. Double-click a quest in the Active list
+or select it and press **Enter** to track it or bring its card back.
+**Hide** puts the card away. **Untrack** stops following the quest and
+keeps your progress.
 
 When a job calls for mixing, **Open recipe** on the quest card selects the
 right method and fills in how many you still need for this step. Check the
@@ -45,6 +65,21 @@ sets of ingredients. Ressa keeps the spares and anything too heavy for you.
 When you hand in a quest, look for **↑ Level** beside each XP award in the
 full **Quest complete** banner. The number is the new level you reached.
 Your Overall XP already includes the XP earned in individual skills.
+
+### Signed Ashore
+
+Follow the marker to Hemmen and choose **Sign me in**. For the lemon
+sale, enter **The Unlit Boat** and talk to Hob Tennant. Choose **Shop**
+and then **Sell**. After the sale, head outside before opening the map
+to find the south-west gate.
+
+The card opens the Wood Plank and Torch recipes when you need them.
+After your first fight, **Open bag** lets you inspect the drop. If
+automatic gathering already picked it up, follow the next marker.
+
+On your way to Caldus, cross the causeway on foot. Follow the marker
+across the sand bar, then continue to the ferry quay with your Torch
+and two Reed. Caldus asks which road you want to take.
 
 ## Finding work around Landfall
 
@@ -199,7 +234,7 @@ to a building, check the name under **Markers** and use the door when
 you arrive. The marker will move inside.
 
 Track a story in **Quests**. Look for its gold **!** and name on the map.
-When the card offers **View map**, click the gold label to walk there.
+Choose **Walk there** to follow the marker or use the map to plan your route.
 For a marked speaker, the card changes to **Walk to** and then **Talk to**.
 You can open a conversation even if someone is standing in front of them.
 When the trail turns into a riddle, follow the clues. For example, Marta Quell
@@ -290,7 +325,17 @@ Companions follow their owner through ordinary walkable routes. Their health dec
 
 ## Dispatches and crafting
 
-The quest journal lets you track a dispatch again after stopping its guide. Stopping tracking keeps your progress. A destination on another map names that map in the guide.
+If a delivery comes up short, the card shows what to replace. For example,
+if you have one of Hanne's three Reed, you need two more. Follow the card
+to a patch, or visit Ressa if you have the missing supplies in storage.
+**Open recipe** helps replace a missing crafted item. You keep the rest
+of your order until you hand it over.
+
+In reading lessons, **Knowledge** opens your research progress. For the
+letter to Hemmen, choose **Write letter** and type your report after
+the bar. **Prepare beam** puts `#beam me` in chat for the trip home.
+Both buttons leave any existing draft alone. Check the line before
+pressing **Enter** to send it.
 
 Automatic area quests wait while another quest is tracked. A system message names that quest; finish it or choose **Untrack**, then leave and re-enter the area to begin the new quest. **Hide** keeps a quest tracked, even while its window is closed.
 

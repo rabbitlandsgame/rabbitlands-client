@@ -169,6 +169,20 @@ func run() -> void:
 	app.quest_journal.append({"title":"Another ordinary quest","objective":"Gather three supplies","location":"Four Gates","current":1,"target":3,"ready":false});app.state_changed.emit(&"quest_journal")
 	select_row(1);windows.quest_track_button.pressed.emit();guide.set_campaign_tracked(true);await settle()
 	expect(windows._tracked_quest_title=="Another ordinary quest" and not windows.tracked_quest.visible,"the expedition temporarily yields the one guide surface without deleting an ordinary pinned note")
+	select_row(1)
+	expect(windows.quest_track_button.text=="Track" and not windows.quest_list.get_item_text(1).begins_with("▶"),
+		"an ordinary pin behind an expedition offers Track instead of discarding the saved choice")
+	windows.quest_track_button.pressed.emit()
+	await settle()
+	expect(not guide.using_campaign() and windows.tracked_quest.visible and windows.quest_track_button.text=="Untrack",
+		"one click restores the saved story and immediately refreshes both cards")
+	guide.set_campaign_tracked(true)
+	windows.quest_list.item_activated.emit(1)
+	windows.quest_list.item_activated.emit(1)
+	await settle()
+	expect(windows.tracked_quest.visible and windows._tracked_quest_title=="Another ordinary quest" and not guide.using_campaign(),
+		"repeated keyboard activation restores the same story and keeps it pinned")
+	guide.set_campaign_tracked(true)
 	var public_complete:=state.duplicate(true);public_complete.active=false;public_complete.started=true;public_complete.available=false;public_complete.travel={};public_complete.party={"can_join":false,"can_start_own":false}
 	await show_state(public_complete)
 	expect(not guide.has_campaign() and campaign_row()==-1 and guide.quest_title()=="Signed Ashore","a fully quiescent public completion removes the expedition row and restores the standard guide")

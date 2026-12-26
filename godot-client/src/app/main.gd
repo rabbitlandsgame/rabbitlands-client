@@ -1741,6 +1741,7 @@ func _ready() -> void:
 	game_view.add_child(lantern_guide)
 	lantern_guide.configure(self)
 	lantern_guide.shortcut_requested.connect(_on_guide_shortcut)
+	lantern_guide.map_requested.connect(func() -> void: _use_quest_contact({"kind":"map"}))
 	lantern_guide.attach_campaign(campaign_hud)
 	actor_resource_overlay.get_node("Rows").add_child(mount_status)
 	mount_status.display_changed.connect(_layout_actor_resource_overlay)
@@ -1917,6 +1918,7 @@ func _ready() -> void:
 		extension_windows.quest_panel.hide()
 		_sync_hud_button_states(true))
 	_quest_walk.story_contact = extension_windows.story_contact
+	extension_windows.quest_door_at = _quest_door_at
 	extension_windows.story_contact_requested.connect(_use_quest_contact)
 	extension_windows.forge_requested.connect(_open_forge)
 	extension_windows.quest_emote_requested.connect(func(gesture: String) -> void:
@@ -1953,6 +1955,10 @@ func _ready() -> void:
 	quest_notices.read_field_notes.connect(func(title: String) -> void:
 		if not _world_input_blocked() and not AppState.combat_state.get("active", false):
 			extension_windows.read_field_notes(title)
+			_sync_hud_button_states(true))
+	extension_windows.journal_requested.connect(func(title: String, campaign_id: String) -> void:
+		if not _world_input_blocked() and not _map_spell_pending():
+			extension_windows.read_quest(title, campaign_id)
 			_sync_hud_button_states(true))
 	game_view.add_child(quest_notices)
 	quest_notices.avoid_window(dialogue_panel)
@@ -2129,6 +2135,8 @@ func _ready() -> void:
 	game_view.add_child(_quest_harvest)
 	game_view.move_child(_quest_harvest, _world_text_overlay.get_index() + 1)
 	_quest_harvest.setup(self)
+	lantern_guide.harvest_action = _quest_harvest.shortcut
+	lantern_guide.quest_door_at = _quest_door_at
 	minimap.texture = null
 	map_image.texture = null
 	full_map.hide()
@@ -6923,16 +6931,19 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_control.accept_event()
 		return
 	if target_value is Vector2i:
-		exterior_stream.pending_walk.clear()
-		_clear_keyboard_movement_tracking()
-		_clear_local_turn_prediction()
-		var move_error: Error = Network.move_to(target_value as Vector2i,
-			mouse_button.shift_pressed)
+		var move_error := _move_to_map_point(target_value, mouse_button.shift_pressed, selecting_spell)
 		if move_error != OK:
 			push_warning("%s MOVE_TO failed: %s" % [source, error_string(move_error)])
-		elif not selecting_spell:
-			_set_map_walk_target(MapRegistry.normalize_server_map_id(AppState.current_map), target_value)
 	map_control.accept_event()
+
+func _move_to_map_point(tile: Vector2i, run: bool, selecting_spell := false) -> Error:
+	exterior_stream.pending_walk.clear()
+	_clear_keyboard_movement_tracking()
+	_clear_local_turn_prediction()
+	var error := Network.move_to(tile, run)
+	if error == OK and not selecting_spell:
+		_set_map_walk_target(MapRegistry.normalize_server_map_id(AppState.current_map), tile)
+	return error
 
 ## Use the same command as the console so access and destination validation
 ## stay with the server. A teleport replaces any client-side walking route.
@@ -15283,25 +15294,122 @@ func _training_job(skill: String) -> void:
 	stats_panel.hide()
 	_sync_hud_button_states(true)
 
+var _next_field_click := 0
+
 func _use_quest_contact(action: Dictionary) -> void:
 	if full_map.visible or _map_input_blocked() or _has_carry():
 		return
+	if action.kind != "map" and QuestWalk.farewell_only():
+		if _movement_locked(false) or not Network.magic_pending.is_empty() or not AppState.pending_spell_target.is_empty():
+			return
+		# As with Esc, no reply is sent. The card click is for the next step.
+		AppState.close_dialogue()
 	if action.kind == "map":
 		_on_map_button_pressed()
+	elif action.kind == "travel":
+		_walk_to_quest_pin(action)
+	elif action.kind == "gather":
+		_quest_harvest.use_shortcut(action)
+	elif action.kind in ["bag", "hunt", "door", "ferry"]:
+		_use_field_target(action)
 	elif not _quest_walk.ask_guide(action):
 		AppState.append_local_message("Finish your current action before speaking to %s." % action.name)
 
 
+## A story or expedition may pin a building instead of its occupant.
+## Require one actual doorway on the marked tile. Never substitute a
+## neighbouring shop, a passage, a boat or an encounter trigger.
+func _quest_door_at(tile: Vector2i) -> Dictionary:
+	var match_door := {}
+	for id: int in AppState.map_objects:
+		var row: Dictionary = AppState.map_objects[id]
+		if row.get("kind") != EloriaProtocol.MAP_OBJECT_INTERACTIVE or row.get("x") != tile.x or row.get("y") != tile.y:
+			continue
+		var node := map_object_nodes.get(id) as MapObject3D
+		if not is_instance_valid(node) or node.is_queued_for_deletion() or node.server_tile != tile \
+				or node.object_id != id or not node.is_visible_in_tree() or _descent_fog_hides(node) \
+				or node.building_door == node.building_exit or node.departure_available or not match_door.is_empty():
+			return {}
+		match_door = {"id":id, "exit":node.building_exit}
+	return match_door
+
+
+func _use_field_target(action: Dictionary) -> void:
+	if Time.get_ticks_msec() < _next_field_click or _actor_input_locked(false) \
+			or not Network.magic_pending.is_empty() or not AppState.pending_spell_target.is_empty():
+		return
+	var live: Dictionary = extension_windows.story_contact() if action.has("story") \
+		else lantern_guide.current_action(AppState.lantern_tutorial)
+	if action != live:
+		return
+	if action.kind in ["door", "ferry"]:
+		var door := map_object_nodes.get(action.id) as MapObject3D
+		if _movement_locked(false) or not is_instance_valid(door) or door.is_queued_for_deletion() \
+				or door.server_tile != action.tile or door.object_id != action.id \
+				or door.kind != EloriaProtocol.MAP_OBJECT_INTERACTIVE:
+			return
+		if action.kind == "ferry":
+			if door.departure_available or door.sailing.get("region") != "greenlight":
+				return
+		elif not (door.building_exit if action.exit else door.building_door):
+			return
+		_quest_walk.cancel()
+		_next_field_click = Time.get_ticks_msec() + 500
+		_activate_map_object(door, false)
+		return
+	if action.kind == "bag":
+		if _movement_locked(false):
+			return
+		_quest_walk.cancel()
+		_next_field_click = Time.get_ticks_msec() + 500
+		_open_ground_bag(action.bag)
+		return
+	var actor: Node3D = actor_nodes.get(action.actor)
+	if not is_instance_valid(actor) or not actor.is_visible_in_tree() or actor.is_queued_for_deletion() \
+			or not _is_attackable_actor(action.actor, AppState.actors.get(action.actor, {})):
+		return
+	if action.shoot and not _range_weapon_equipped():
+		AppState.append_local_message("Equip the bow and quiver before taking a shot.")
+		return
+	_quest_walk.cancel()
+	AppState.select_actor(action.actor)
+	_send_attack(action.actor)
+	_next_field_click = Time.get_ticks_msec() + 500
+
+
+## Use the same visible, live waypoint as a click on the map label. Only
+## a map click can aim a spell. A travel button never issues that command.
+func _walk_to_quest_pin(action: Dictionary) -> void:
+	if _movement_locked(false) or not Network.magic_pending.is_empty() or not AppState.pending_spell_target.is_empty():
+		AppState.append_local_message("Finish your current action before walking.")
+		return
+	var pins := _campaign_destination_marks() if action.marker < 0 else _current_map_markers()
+	for pin: Dictionary in _without_fogged_marks(pins):
+		if pin.get("marker_id") != action.marker or pin.get("label") != action.pin_label:
+			continue
+		if not pin.get("quest", false) or pin.get("map_id") != EloriaProtocol.map_id_from_reference(action.map):
+			continue
+		var tile := adapter.godot_to_server(pin.position)
+		if action.marker < 0 and tile != action.tile:
+			continue
+		if _move_to_map_point(tile, Input.is_key_pressed(KEY_SHIFT)) != OK:
+			AppState.append_local_message("Could not start walking. Try again.")
+		return
+	AppState.append_local_message("That marker is no longer in view. Check the map.")
+
+
 func _on_guide_shortcut() -> void:
 	var guide := AppState.lantern_tutorial
-	if not guide.get("active", false) or guide.get("paused", false) or bool(AppState.trade.get("open", false)) \
-			or guide.get("tutorial") not in ["watchpost", "field_dispatch"]:
-		return
 	var field: Dictionary = lantern_guide.field_action
 	if not field.is_empty():
-		if field == QuestWalk.guide_action(guide):
+		if field == lantern_guide.current_action(guide):
 			_use_quest_contact(field)
 		return
+	if not guide.get("active", false) or guide.get("paused", false) or bool(AppState.trade.get("open", false)) \
+			or guide.get("tutorial") not in ["watchpost", "field_dispatch", "signed_ashore"]:
+		return
+	if QuestWalk.farewell_only() and guide.get("control") in ["inventory", "manufacture", "spells", "summoning", "knowledge", "stats", "map", "chat"]:
+		AppState.close_dialogue()
 	match str(guide.get("control", "")):
 		"world":
 			if guide.get("tutorial") == "watchpost" and guide.get("key") == "sage" \
@@ -15310,6 +15418,20 @@ func _on_guide_shortcut() -> void:
 		"inventory":
 			if not inventory_panel.visible:
 				_on_inventory_button_pressed()
+		"stats":
+			if not stats_panel.visible:
+				_on_stats_button_pressed()
+			elif stats_tabs.current_tab != 0:
+				stats_tabs.current_tab = 0
+		"knowledge":
+			if not stats_panel.visible or stats_tabs.current_tab != 1:
+				_on_knowledge_button_pressed()
+		"map":
+			if not full_map.visible and not _map_input_blocked():
+				_on_map_button_pressed()
+		"chat":
+			if not AppState.npc_dialogue.get("open", false) and not AppState.storage.get("open", false):
+				_open_quest_chat(str(guide.get("draft", "")))
 		"spells": _training_practice("magic", -1)
 		"summoning": _training_practice("summoning", -1)
 		"manufacture":
@@ -15319,6 +15441,19 @@ func _on_guide_shortcut() -> void:
 				_training_practice(skill, index)
 			else:
 				AppState.append_local_message("This recipe is missing from your Mixing book.")
+
+## These are fixed local drafts. Never put server-provided text in chat,
+## overwrite the player's draft, or submit a command from the card.
+func _open_quest_chat(draft: String) -> void:
+	var prefix := ""
+	match draft:
+		"mail_send": prefix = "#mail send Hemmen Dispatch | "
+		"beam": prefix = "#beam me"
+	_show_chat_input()
+	if not prefix.is_empty() and chat_input.text.is_empty():
+		chat_input.text = prefix
+		chat_input.caret_column = prefix.length()
+
 
 func _training_practice(skill: String, index: int) -> void:
 	if bool(AppState.trade.get("open", false)):
@@ -20419,12 +20554,30 @@ func _send_popup_reply(answers: Dictionary) -> void:
 		return
 	AppState.close_popup()
 
+var _reply_page: Array = []
+var _reply_presentation: Array = []
+var _awaiting_reply := false
+
+func _clear_dialogue_options() -> void:
+	for child: Node in dialogue_options.get_children():
+		dialogue_options.remove_child(child)
+		child.queue_free()
+
+
 func _sync_dialogue() -> void:
 	var dialogue: Dictionary = AppState.npc_dialogue
 	dialogue_panel.visible = bool(dialogue.get("open", false)) and (
 		not str(dialogue.get("text", "")).strip_edges().is_empty()
 		or not (dialogue.get("options", []) as Array).is_empty())
 	OldcraftDialogueStyleScript.sync_visibility(self, dialogue_panel.visible)
+	var page: Array = dialogue.get("options", [])
+	var changed := not is_same(_reply_page, page)
+	if changed or not dialogue_panel.visible:
+		_reply_page = page
+		_reply_presentation = []
+		_awaiting_reply = false
+		_clear_dialogue_options()
+		(get_node("%DialogueOptionsScroll") as ScrollContainer).scroll_vertical = 0
 	if not dialogue_panel.visible:
 		OldcraftDialogueStyleScript.show_comparison(self, {})
 		return
@@ -20442,34 +20595,41 @@ func _sync_dialogue() -> void:
 	# The quest's number means nothing to a player; its title, when this
 	# session has learned it, is said once in the line above the speaker.
 	dialogue_name.text = speaker
-	dialogue_text.text = str(dialogue.get("text", ""))
-	for child: Node in dialogue_options.get_children():
-		dialogue_options.remove_child(child)
-		child.queue_free()
-	var raw_options: Variant = dialogue.get("options", [])
-	var valid_options: Array[Dictionary] = []
-	if raw_options is Array:
-		for raw_option: Variant in raw_options:
-			if not raw_option is Dictionary:
-				continue
-			valid_options.append(raw_option as Dictionary)
-	OldcraftDialogueStyleScript.update_state(self, is_quest, quest_id,
-		not valid_options.is_empty(),
-		str(AppState.quest_titles.get(quest_id, "")) if is_quest and quest_id > 0 else "")
-	for option_index: int in range(valid_options.size()):
-		var option: Dictionary = valid_options[option_index]
-		var button: Button = Button.new()
-		var marked := AppState.marked_rumour_reply(option)
+	var line := str(dialogue.get("text", ""))
+	if dialogue_text.text != line:
+		dialogue_text.text = line
+		dialogue_text.scroll_to_line(0)
+	var title := str(AppState.quest_titles.get(quest_id, "")) if is_quest and quest_id > 0 else ""
+	var comparison: Dictionary = dialogue.get("comparison", {})
+	var replies: Array[Dictionary] = []
+	for option: Variant in page:
+		if not option is Dictionary:
+			continue
 		# The landing is offered inside ordinary conversation. Keep
 		# every reply in order and give the quest its usual diamond.
 		var quest_reply: bool = is_quest or (option.get("response_id") == QuestWalk.HELP_ODO
 			and int(option.get("actor_id", -1)) >= 0 and lantern_guide.landing_offer()
 			and QuestWalk.landing_contact() == option.actor_id)
-		OldcraftDialogueStyleScript.prepare_reply(button, option, option_index, quest_reply, marked)
+		replies.append({"option":option, "quest":quest_reply, "marked":AppState.marked_rumour_reply(option)})
+	# Learning an occupation or receiving unrelated quest data must not
+	# replace a focused button or fold an open skill comparison.
+	var presentation := [replies, is_quest, title, comparison]
+	if presentation == _reply_presentation:
+		return
+	_reply_presentation = presentation
+	if not changed:
+		_clear_dialogue_options()
+	OldcraftDialogueStyleScript.update_state(self, is_quest, quest_id, not replies.is_empty(), title)
+	for option_index in replies.size():
+		var row := replies[option_index]
+		var option: Dictionary = row.option
+		var button := Button.new()
+		OldcraftDialogueStyleScript.prepare_reply(button, option, option_index, row.quest, row.marked)
+		button.disabled = _awaiting_reply
+		button.gui_input.connect(_filter_reply_click.bind(button))
 		button.pressed.connect(_on_dialogue_option.bind(
 			int(option.get("actor_id", -1)), int(option.get("response_id", -1))))
 		dialogue_options.add_child(button)
-	var comparison: Dictionary = dialogue.get("comparison", {})
 	var study := _study_before_choice.bind(comparison) if _training != null else Callable()
 	OldcraftDialogueStyleScript.show_comparison(self, comparison, study)
 	OldcraftDialogueStyleScript.layout_content(self)
@@ -20484,12 +20644,38 @@ func _study_before_choice(skill: String, question: Dictionary) -> void:
 	if _training != null and _training.is_visible_in_tree() and _training.selected == skill:
 		AppState.close_dialogue()
 
+## A fast response can put a different choice underneath the second
+## click. Ignore that click without delaying keyboard or single-click use.
+func _filter_reply_click(event: InputEvent, button: Button) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
+		button.accept_event()
+
+
 func _on_dialogue_option(actor_id: int, response_id: int) -> void:
-	if actor_id < 0 or response_id < 0:
+	if actor_id < 0 or response_id < 0 or _awaiting_reply or not dialogue_panel.is_visible_in_tree() \
+			or not AppState.npc_dialogue.get("open", false) or not is_same(_reply_page, AppState.npc_dialogue.get("options")):
 		return
+	if not _reply_page.any(func(row: Variant) -> bool:
+			return row is Dictionary and row.get("actor_id") == actor_id and row.get("response_id") == response_id):
+		return
+	var page := _reply_page
 	var error: Error = Network.respond_to_npc(actor_id, response_id)
 	if error != OK:
 		push_warning("RESPOND_TO_NPC failed: " + error_string(error))
+		return
+	# Block repeated submissions of this page while waiting for its reply.
+	# A fresh page unlocks immediately. A service that leaves its menu in
+	# place allows a retry.
+	if not is_same(page, _reply_page):
+		return
+	_awaiting_reply = true
+	for button: Button in dialogue_options.get_children():
+		button.disabled = true
+	await get_tree().create_timer(1.25).timeout
+	if is_same(page, _reply_page):
+		_awaiting_reply = false
+		for button: Button in dialogue_options.get_children():
+			button.disabled = false
 
 func _viewport_position(global_position: Vector2) -> Vector2:
 	var local_position: Vector2 = viewport_container.get_global_transform().affine_inverse() * global_position
@@ -20609,7 +20795,7 @@ func _pick_map_object(viewport_position: Vector2) -> MapObject3D:
 ## A plain click acts on the object; Alt inspects it instead. Every outcome is
 ## a request: the server decides range, tools, level and whether anything
 ## happens at all.
-func _activate_map_object(map_object: MapObject3D, inspect: bool) -> void:
+func _activate_map_object(map_object: MapObject3D, inspect: bool, guided := false, stopping := false) -> void:
 	_clear_map_walk_target()
 	exterior_stream.pending_walk.clear()
 	_door_approach = {}
@@ -20635,7 +20821,7 @@ func _activate_map_object(map_object: MapObject3D, inspect: bool) -> void:
 	if map_object.is_harvestable():
 		# HARVEST is a toggle on the server: sending it for the node already
 		# being harvested stops the run.
-		var harvest_error: Error = Network.harvest(map_object.object_id)
+		var harvest_error: Error = Network.harvest(map_object.object_id, guided, stopping)
 		if harvest_error != OK:
 			push_warning("HARVEST failed: " + error_string(harvest_error))
 		return

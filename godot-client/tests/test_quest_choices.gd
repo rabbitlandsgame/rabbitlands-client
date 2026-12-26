@@ -24,6 +24,18 @@ func _settle() -> void:
 		await process_frame
 
 
+func _click(button: Button, double: bool) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = button.get_global_rect().get_center()
+		event.global_position = event.position
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		event.pressed = down
+		event.double_click = down and double
+		root.push_input(event, true)
+
+
 func _wire(rows: Array, locked: Array = [], who := 71) -> PackedByteArray:
 	return JSON.stringify({"event":"quest_choices", "version":1, "quest_id":145,
 		"actor_id":who, "rows":rows, "locked":locked}).to_utf8_buffer()
@@ -42,7 +54,9 @@ func _open(rows: Array) -> void:
 func _run() -> void:
 	create_timer(90).timeout.connect(func() -> void: quit(99))
 	root.size = Vector2i(1280, 720)
-	root.get_node("Network").block_for_hud_preview()
+	var net: Node = root.get_node("Network")
+	net.set_script(load("res://tests/fixtures/minimap_drag_network_probe.gd"))
+	net.block_for_hud_preview()
 	app = root.get_node("AppState")
 	var main: Control = (load("res://src/app/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -102,13 +116,33 @@ func _run() -> void:
 	await _settle()
 	_check(choices.get_combined_minimum_size().y > scroll.size.y and scroll.get_v_scroll_bar().visible,
 		"A short window retains scroll access to every choice.")
+	scroll.scroll_vertical = 40
+	var previous_scroll := scroll.scroll_vertical
+	app.state_changed.emit(&"quest_titles")
+	_check(previous_scroll > 0 and scroll.scroll_vertical == previous_scroll and choices.get_child(2) == reply
+		and button.button_pressed, "Keep focus, comparison and scroll through unrelated journal updates.")
+	net.outgoing.clear()
+	reply.pressed.emit()
+	reply.pressed.emit()
+	_check(net.outgoing == [Protocol.npc_response(71, 2363)] and reply.disabled,
+		"Repeated activation while waiting sends just one reply.")
 	app.call("_on_packet", MSG.NPC_TEXT, "New question.".to_utf8_buffer())
+	main._on_dialogue_option(71, 2363)
+	_check(net.outgoing.size() == 1 and choices.get_child_count() == 0 and app.npc_dialogue.options.is_empty(),
+		"Never reuse an answer from the previous question while waiting for the new list.")
 	await _settle()
 	_check(not button.visible and not goals.visible and not app.npc_dialogue.has("comparison"),
 		"The next line forgets the previous comparison.")
 	_open(rows)
 	app.call("_on_packet", MSG.ELORIA_LANTERN_STATE, _wire(rows, locked))
+	_check(scroll.scroll_vertical == 0 and not choices.get_child(2).disabled, "The new choices start at the top and are immediately usable.")
 	_check(not button.button_pressed, "The next choice starts folded.")
+	await _settle()
+	net.outgoing.clear()
+	_click(choices.get_child(0), true)
+	_check(net.outgoing.is_empty(), "A second click cannot answer the next question.")
+	_click(choices.get_child(0), false)
+	_check(net.outgoing == [Protocol.npc_response(71, 2360)], "A deliberate click can immediately answer it.")
 	app.close_dialogue()
 	app.call("_on_packet", MSG.ELORIA_LANTERN_STATE, _wire(rows, locked))
 	_check(not app.npc_dialogue.has("comparison") and not button.visible, "A delayed comparison cannot reopen a conversation.")
@@ -165,5 +199,11 @@ func _run() -> void:
 	_check(lessons.is_visible_in_tree() and speech.size.y >= speech.get_content_height()
 		and scroll.get_global_rect().encloses(choices.get_child(2).get_global_rect()),
 		"the full three-line question and the exit fit at 150%% with two lessons")
+	var name_packet := "Ressa".to_utf8_buffer()
+	name_packet.resize(20)
+	app.call("_on_packet", MSG.SEND_NPC_INFO, name_packet)
+	_check(app.npc_dialogue.name == "Ressa" and app.npc_dialogue.text.is_empty()
+		and app.npc_dialogue.options.is_empty() and not main.dialogue_panel.visible,
+		"A new speaker never inherits another NPC's words or choices.")
 	print("Quest comparisons: %d checks, %d failures." % [checks, failures])
 	quit(1 if failures else 0)

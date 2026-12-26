@@ -4,6 +4,9 @@ extends Node
 ## The server decides where the path ends and checks the interaction again.
 
 const HELP_ODO := 6100 # campaign_runtime.START
+const Guiding := preload("res://src/world/campaign_guidance.gd")
+const LANDING := 534
+const WATCHPOST := 535
 const SPEAK := 4
 const WALK := 18
 const TIMEOUT_MSEC := 18000
@@ -59,41 +62,172 @@ static func _has_business(id: int) -> bool:
 static func guide_action(guide: Dictionary) -> Dictionary:
 	var kind: String = guide.get("tutorial", "")
 	var step: String = guide.get("control", "")
-	if kind not in ["watchpost", "field_dispatch"] or not guide.get("active", false) \
+	# A spell or summon may name a patrol outside the current shop.
+	# Follow this leg before presenting the controls for the task itself.
+	if kind in ["field_dispatch", "signed_ashore"] and guide.has("waypoint"):
+		step = "world"
+	elif kind == "signed_ashore" and int(guide.get("target_actor", 0)) > 0:
+		step = "dialogue"
+	elif kind == "signed_ashore" and guide.get("key") in ["causeway_mid", "ferry_quay", "temple_door"]:
+		step = "world"
+	if kind not in ["watchpost", "signed_ashore", "field_dispatch"] or not guide.get("active", false) \
 			or guide.get("paused", false) or guide.get("map") != AppState.current_map \
 			or step not in ["world", "dialogue"]:
 		return {}
-	var pin := _pin(535 if kind == "watchpost" else 537)
+	var marker := WATCHPOST if kind == "watchpost" else LANDING if kind == "signed_ashore" else MapMarker3D.DISPATCH_ID
+	var pin := _pin(marker)
 	if pin.is_empty():
 		return {}
-	if step == "world":
-		return _show_map() if kind == "field_dispatch" else {}
+	# The new guide and the marker can arrive on separate frames. Don't
+	# borrow the previous step's walk while waiting for the matching pin.
+	var target: Array = guide.get("target", [])
+	if target.size() == 2 and (pin.get("x") != target[0] or pin.get("y") != target[1]):
+		return {}
 	var id := int(pin.get("actor_id", -1))
-	if id != int(guide.get("target_actor", id)) or AppState.actors.get(id, {}).get("name") != guide.get("target_id"):
+	if int(guide.get("target_actor", 0)) != maxi(0, id) and guide.has("target_actor"):
 		return _show_map()
-	return _contact(id, guide.get("key", ""))
+	if step == "dialogue" and _local_npc(id):
+		if AppState.actors[id].name != guide.get("target_id"):
+			return _show_map()
+		var contact := _contact(id, guide.get("key", ""))
+		if contact.kind != "map":
+			return contact
+	if target.size() != 2:
+		return _show_map()
+	if guide.has("door_id"):
+		var door_id := int(guide.door_id)
+		var door: Dictionary = AppState.map_objects.get(door_id, {})
+		var distance := _distance(pin)
+		if distance >= 0 and distance <= WALK and door.get("x") == pin.x and door.get("y") == pin.y \
+				and int(door.get("kind", -1)) == EloriaProtocol.MAP_OBJECT_INTERACTIVE:
+			if guide.get("waypoint") == "ferry":
+				var tile := Vector2i(pin.x, pin.y)
+				var passage := MapObject3D.Heraldry.sailing(str(pin.map_id), door_id, tile)
+				if pin.map_id != "reedfall" or passage.get("region") != "greenlight":
+					return _show_map()
+				return {"kind":"ferry", "map":AppState.current_map, "key":guide.key, "tile":tile,
+					"id":door_id, "label":"Board boat", "tip":"Walk aboard the free boat to Greenlight."}
+			return _door(Vector2i(pin.x, pin.y), guide.key, door_id, guide.get("waypoint") == "leave")
+	if step == "world" and (kind == "field_dispatch" or (kind == "signed_ashore" and guide.has("loot_bag"))):
+		if guide.has("loot_bag") and AppState.ground_bag.get("open", false) \
+				and AppState.ground_bag.get("bag_id") == guide.loot_bag:
+			return {}
+		var task := _field_target(guide, pin, id)
+		if not task.is_empty():
+			return task
+	return _waypoint(marker, pin, str(guide.get("key", "")))
+
+
+## Identify a particular local drop or animal, never the nearest actor or
+## bag by name. Walking to its marker carries no pending combat or loot.
+static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictionary:
+	if guide.has("loot_bag"):
+		var bid := int(guide.loot_bag)
+		var bag: Dictionary = AppState.ground_bags.get(bid, {})
+		if id > 0 or guide.get("item") not in ["", "Raw Meat", "Wood Plank"] or bag.is_empty() or bag.x != pin.x or bag.y != pin.y:
+			return {}
+		var distance := _distance(bag)
+		if distance < 0 or distance > WALK:
+			return {}
+		return {"kind":"bag", "map":AppState.current_map, "key":guide.key, "bag":bid,
+			"tile":Vector2i(bag.x, bag.y), "label":"Open bag",
+			"tip":"Approach the marked bag and open it. Choose what to take."}
+	if not guide.has("quarry") or id <= 0 or id == AppState.local_actor_id:
+		return {}
+	var animal: Dictionary = AppState.actors.get(id, {})
+	if int(animal.get("kind", 0)) != ReplicatedActor3D.CREATURE_ACTOR_KIND or int(animal.get("map_handle", 0)) \
+			or animal.get("name") != guide.quarry or not animal.has("x") or not animal.has("y") \
+			or not animal.get("alive", true) or int(animal.get("health", 0)) <= 0 \
+			or EloriaProtocol.map_id_from_reference(animal.get("map", AppState.current_map)) \
+			!= EloriaProtocol.map_id_from_reference(AppState.current_map):
+		return {}
+	var distance := _distance(animal)
+	if distance < 0 or distance > 6:
+		return {}
+	var verb := "Shoot" if guide.shoot else "Attack"
+	var name := str(guide.quarry)
+	return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
+		"name":name, "shoot":guide.shoot, "label":verb + (" " + name if name.length() <= 12 else ""),
+		"tip":"%s the marked %s with your equipped weapon." % [verb, name]}
+
+
+## A conversation ending in just Goodbye has no decision left to make.
+## A blank list can still be waiting for its replies and must stay open.
+static func farewell_only() -> bool:
+	var replies: Array = AppState.npc_dialogue.get("options", [])
+	return AppState.npc_dialogue.get("open", false) and replies.size() == 1 \
+		and replies[0].get("response_id") == 900 and not AppState.npc_dialogue.has("comparison")
 
 
 static func _pin(marker: int) -> Dictionary:
 	if not AppState.authenticated or not AppState.rumour_link.get("enabled", false) \
-			or AppState.npc_dialogue.get("open", false) or AppState.combat_state.get("active", false) \
+			or (AppState.npc_dialogue.get("open", false) and not farewell_only()) or AppState.combat_state.get("active", false) \
 			or AppState.trade.get("open", false) or AppState.storage.get("open", false):
 		return {}
 	var pin: Dictionary = AppState.map_markers.get(marker, {})
-	return pin if pin.get("map_id") == AppState.current_map else {}
+	if farewell_only() and pin.get("actor_id") == AppState.npc_dialogue.options[0].get("actor_id"):
+		return {}
+	return pin if pin.get("map_id") == EloriaProtocol.map_id_from_reference(AppState.current_map) else {}
 
 
 static func _show_map() -> Dictionary:
 	return {"kind":"map", "label":"View map", "tip":"Click the gold quest label to walk there."}
 
 
+static func _door(tile: Vector2i, key: String, id: int, leaving: bool) -> Dictionary:
+	return {"kind":"door", "map":AppState.current_map, "key":key, "tile":tile, "id":id, "exit":leaving,
+		"label":"Go outside" if leaving else "Go inside", "tip":"Walk to the marked door and use it."}
+
+
+## Only walk to a point the server is already showing on this map.
+## A long walk has no queued interaction, even when the pin is an NPC.
+static func _waypoint(marker: int, pin: Dictionary, key: String, door_at := Callable()) -> Dictionary:
+	if not pin.has("x") or not pin.has("y"):
+		return _show_map()
+	var distance := _distance(pin)
+	var tile := Vector2i(int(pin.x), int(pin.y))
+	if door_at.is_valid() and distance >= 0 and distance <= WALK and int(pin.get("actor_id", -1)) <= 0:
+		var door: Dictionary = door_at.call(tile)
+		if not door.is_empty():
+			return _door(tile, key, door.id, door.exit)
+	if distance <= 0:
+		return _show_map()
+	var label := str(pin.get("label", ""))
+	return {"kind":"travel", "marker":marker, "map":AppState.current_map, "key":key,
+		"tile":tile, "pin_label":label, "pin_actor":int(pin.get("actor_id", -1)),
+		"label":"Walk there", "tip":"Walk to the gold marker. Hold Shift to run.\n" + label}
+
+
+static func campaign_action(snapshot: Dictionary, door_at := Callable()) -> Dictionary:
+	if not AppState.authenticated or AppState.npc_dialogue.get("open", false) \
+			or AppState.combat_state.get("active", false) or AppState.trade.get("open", false) \
+			or AppState.storage.get("open", false) or snapshot.get("completed", false):
+		return {}
+	var choices := Guiding.navigation_targets(snapshot, AppState.current_map, true)
+	if choices.is_empty():
+		return {}
+	if choices.size() > 1:
+		return _show_map()
+	var pin := choices[0]
+	var at: Array = pin.get("tile", [])
+	if at.size() != 2:
+		return {}
+	return _waypoint(-1, {"x":at[0], "y":at[1], "label":pin.get("label", "")},
+		str([snapshot.get("run_id"), snapshot.get("key"), snapshot.get("stage")]), door_at)
+
+
 ## The story marker is absent during a riddle. A rumour, an earlier
 ## story or a nearby NPC with another errand cannot stand in for it.
-static func story_action(title: String) -> Dictionary:
+static func story_action(title: String, door_at := Callable()) -> Dictionary:
 	var pin := _pin(MapMarker3D.STORY_ID)
-	if title.is_empty() or pin.get("label") != title:
+	var label := str(pin.get("label", ""))
+	# questline_marker.pin also names the road or the exit on this leg.
+	var crossing := label.begins_with("Road to ") and label.ends_with(" — " + title)
+	if title.is_empty() or not (label == title or crossing or label == "Leave this building for " + title):
 		return {}
 	var action := _contact(int(pin.get("actor_id", -1)), title)
+	if action.kind == "map":
+		action = _waypoint(MapMarker3D.STORY_ID, pin, title, door_at)
 	action.story = title
 	return action
 
@@ -106,7 +240,7 @@ static func _contact(id: int, key: String) -> Dictionary:
 	if distance < 0 or distance > WALK:
 		return _show_map()
 	var title := str(npc.name)
-	var short := "Ilyon" if title == "Gate Warden Ilyon" else title.get_slice(" ", 0)
+	var short: String = {"Gate Warden Ilyon":"Ilyon", "Ferryman Caldus":"Caldus"}.get(title, title.get_slice(" ", 0))
 	var walking := distance > SPEAK
 	return {"kind":"walk" if walking else "talk", "actor":id, "name":title,
 		"key":key, "map":AppState.current_map,

@@ -320,6 +320,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"spell_ring_v1",
 	"followup_tutorials_v1",
 	"field_dispatch_v1",
+	"quest_guidance_v1",
 	"skill_training_v1",
 	"button_run_v1",
 	"quest_notes_v1",
@@ -614,9 +615,13 @@ static func popup_reply(popup_id: int, answers: Dictionary) -> PackedByteArray:
 
 ## Starts, or stops, harvesting one world object. The command is a toggle: the
 ## server cancels a run already in progress for the same request.
-static func harvest(object_id: int) -> PackedByteArray:
-	return encode(ClientMessage.HARVEST, PackedByteArray([
-		object_id & 0xff, (object_id >> 8) & 0xff]))
+static func harvest(object_id: int, guided := false, stopping := false) -> PackedByteArray:
+	var payload := PackedByteArray([object_id & 0xff, (object_id >> 8) & 0xff])
+	# A guide with gather_limit confirms server support. The server owns
+	# the quantity. Repeating an explicit start or stop cannot toggle it.
+	if guided:
+		payload.append_array(("Q-" if stopping else "Q+").to_ascii_buffer())
+	return encode(ClientMessage.HARVEST, payload)
 
 ## Asks the server to describe an item lying in the open bag. The bag packet
 ## carries an image id, a quantity and a slot and nothing else, so this is the
@@ -4079,10 +4084,15 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		return {"type":"invalid", "error":"ring_training"}
 	if value.has("tutorial") and value.tutorial not in ["second_bell", "borrowed_sky", "followup", "signed_ashore", "watchpost", "field_dispatch"]:
 		return {"type":"invalid", "error":"tutorial_kind"}
-	if value.has("recipe_skill") and (str(value.get("tutorial")) not in ["field_dispatch", "watchpost"] \
+	if value.has("recipe_skill") and (str(value.get("tutorial")) not in ["field_dispatch", "watchpost", "signed_ashore"] \
 			or str(value.get("control")) != "manufacture" or not value.recipe_skill is String \
 			or value.recipe_skill not in ["alchemy", "potion", "manufacturing", "tailoring", "crafting", "engineering"]):
 		return {"type":"invalid", "error":"tutorial_recipe"}
+	if value.has("recipe_skill") and value.get("tutorial") == "signed_ashore":
+		var recipes := {"plank":"Wood Plank", "torch":"Torch"}
+		if value.recipe_skill != "manufacturing" or not recipes.has(value.get("key")) \
+				or recipes[value.key] != value.get("item"):
+			return {"type":"invalid", "error":"tutorial_recipe"}
 	if value.has("equipment_slot"):
 		var slot: Variant = value.equipment_slot
 		if str(value.get("tutorial")) != "field_dispatch" or str(value.get("control")) != "inventory" \
@@ -4123,6 +4133,49 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 				return {"type":"invalid", "error":"lantern_text"}
 		if int(value.get("stage",0)) < 1 or int(value.get("stage",0)) > int(value.get("total",0)):
 			return {"type":"invalid", "error":"lantern_stage"}
+		if value.has("gather_limit"):
+			var limit: Variant = value.gather_limit
+			if typeof(limit) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(limit)) or limit < 1 \
+					or limit != value.required - value.count or value.control != "world" or value.item.is_empty():
+				return {"type":"invalid", "error":"lantern_gather_limit"}
+		if value.has("next_step") and (not value.next_step is String or value.next_step.length() > 256):
+			return {"type":"invalid", "error":"lantern_next_step"}
+		if value.get("tutorial") == "signed_ashore" and value.has("target_actor"):
+			var speaker: Variant = value.target_actor
+			if typeof(speaker) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(speaker)) \
+					or speaker != int(speaker) or speaker < 0 or speaker > 65535:
+				return {"type":"invalid", "error":"lantern_actor"}
+		if value.has("draft") and (value.get("tutorial") != "field_dispatch" or value.control != "chat" \
+				or value.get("target_actor") != 0 or value.has("waypoint") or value.draft not in ["beam", "mail_send"]):
+			return {"type":"invalid", "error":"lantern_draft"}
+		if value.has("waypoint") or value.has("door_id"):
+			if value.get("tutorial") not in ["field_dispatch", "signed_ashore"] or value.get("waypoint") not in ["road", "enter", "leave", "ferry"] \
+					or value.get("target_actor") != 0 or value.has("gather_limit") or value.has("loot_bag") or value.has("quarry"):
+				return {"type":"invalid", "error":"lantern_waypoint"}
+			if value.waypoint == "road":
+				if value.has("door_id"):
+					return {"type":"invalid", "error":"lantern_waypoint"}
+			else:
+				var door: Variant = value.get("door_id")
+				if typeof(door) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(door)) \
+						or int(door) != door or door < 0 or door > 65535:
+					return {"type":"invalid", "error":"lantern_waypoint"}
+		if value.has("quarry") or value.has("shoot") or value.has("loot_bag"):
+			var actor: Variant = value.get("target_actor")
+			var ashore_bag: bool = value.get("tutorial") == "signed_ashore" and value.key == "loot" and value.has("loot_bag")
+			if (value.get("tutorial") != "field_dispatch" and not ashore_bag) or value.control != "world" \
+					or typeof(actor) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(actor)) \
+					or actor != int(actor) or actor < 0 or actor > 65535:
+				return {"type":"invalid", "error":"lantern_field_target"}
+			if value.has("loot_bag"):
+				var bag: Variant = value.loot_bag
+				if typeof(bag) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(bag)) or int(bag) != bag \
+						or bag < 0 or bag > 255 or actor != 0 or value.item not in ["", "Raw Meat", "Wood Plank"] \
+						or value.has("quarry") or value.has("shoot"):
+					return {"type":"invalid", "error":"lantern_loot_bag"}
+			elif not value.get("quarry") is String or value.quarry.strip_edges().is_empty() \
+					or value.quarry.length() > 96 or not value.get("shoot") is bool or actor == 0:
+				return {"type":"invalid", "error":"lantern_quarry"}
 		if not value.get("flags") is Dictionary or not value.get("target") is Array:
 			return {"type":"invalid", "error":"lantern_target"}
 		if value.target.size() != 2:

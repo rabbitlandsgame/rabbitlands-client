@@ -45,6 +45,37 @@ func _init() -> void:
 	dispatch.tutorial="field_dispatch"
 	expect(decode(dispatch).get("type")=="lantern_tutorial","main-world dispatch guide decodes")
 	expect(EloriaProtocol.CLIENT_CAPABILITIES.has("field_dispatch_v1"),"public guide has a separate capability")
+	expect(EloriaProtocol.CLIENT_CAPABILITIES.has("quest_guidance_v1"),"advertise quest guidance")
+	var harvest := dispatch.merged({"control":"world", "count":1, "gather_limit":2}, true)
+	expect(decode(harvest).get("type")=="lantern_tutorial","accept the remaining amount on a live plant")
+	for change: Dictionary in [{"gather_limit":0},{"gather_limit":1},{"gather_limit":"2"},{"gather_limit":2.5},
+			{"gather_limit":true},{"gather_limit":null},{"control":"deposit"},{"item":""}]:
+		expect(decode(harvest.merged(change, true)).get("type")=="invalid","invalid harvest limit " + str(change))
+	var hunt := dispatch.merged({"control":"world", "item":"", "target_actor":60000,
+		"quarry":"Rabbit","shoot":false,"next_step":"Defeat 1 more Rabbit."}, true)
+	expect(decode(hunt).get("type")=="lantern_tutorial","a live named patrol target")
+	for change: Dictionary in [{"quarry":null}, {"shoot":1}, {"target_actor":-1}, {"target_actor":"1"},
+			{"target_actor":65536}, {"control":"spells"}, {"next_step":[]}, {"next_step":"A".repeat(257)}]:
+		expect(decode(hunt.merged(change, true)).get("type")=="invalid","invalid patrol " + str(change))
+	var bag := dispatch.merged({"control":"world", "item":"Raw Meat", "target_actor":0, "loot_bag":0}, true)
+	expect(decode(bag).get("type")=="lantern_tutorial","bag zero is a valid drop")
+	expect(decode(bag.merged({"item":"Wood Plank"},true)).get("type")=="lantern_tutorial","an issued plank can be retrieved")
+	expect(decode(bag.merged({"item":""},true)).get("type")=="lantern_tutorial","any one item in a patrol bag counts")
+	var letter := dispatch.merged({"control":"chat","target_actor":0,"draft":"mail_send"}, true)
+	expect(decode(letter).get("type")=="lantern_tutorial","allow a fixed draft for the letter lesson")
+	for change: Dictionary in [{"draft":"#beam me"}, {"draft":null}, {"draft":false}, {"draft":["mail_send"]},
+			{"control":"world"}, {"target_actor":1}, {"waypoint":"road"}, {"tutorial":"watchpost"}]:
+		expect(decode(letter.merged(change,true)).get("type")=="invalid","reject invalid draft " + str(change))
+	var crossing := dispatch.merged({"control":"world", "waypoint":"road", "target_actor":0}, true)
+	var entry := crossing.merged({"control":"dialogue","waypoint":"enter","door_id":348}, true)
+	expect(decode(crossing).get("type")=="lantern_tutorial" and decode(entry).get("type")=="lantern_tutorial",
+		"recognise a road and an exact entrance")
+	for change: Dictionary in [{"door_id":null}, {"door_id":-1}, {"door_id":1.5}, {"door_id":65536},
+			{"waypoint":"road"}, {"waypoint":"door"}, {"target_actor":1}, {"gather_limit":3}]:
+		expect(decode(entry.merged(change, true)).get("type")=="invalid","invalid door " + str(change))
+	for change: Dictionary in [{"loot_bag":-1},{"loot_bag":1.5},{"loot_bag":256},{"target_actor":1},
+			{"item":"Sage"},{"quarry":"Rabbit"},{"shoot":false}]:
+		expect(decode(bag.merged(change, true)).get("type")=="invalid","ambiguous drop " + str(change))
 	var bell: Dictionary=valid.duplicate(true)
 	bell.tutorial="second_bell";bell.chapter="THE SECOND BELL";bell.map="bellwatch"
 	bell.remaining=3;bell.pending=true;bell.assisted=false
@@ -99,6 +130,16 @@ func _init() -> void:
 	expect(decode(ashore).get("type")=="lantern_tutorial","Signed Ashore uses the native guide protocol")
 	expect(decode(ashore).get("state",{}).get("chapter")=="SIGNED ASHORE","Signed Ashore state keeps its chapter")
 	expect(EloriaProtocol.CLIENT_CAPABILITIES.has("signed_ashore_v1"),"Signed Ashore capability declared")
+	var shop := ashore.merged({"target_actor":0, "waypoint":"enter", "door_id":59201, "control":"merchant"}, true)
+	expect(decode(shop).get("type")=="lantern_tutorial","the lemon buyer may need a shop entrance")
+	var ferry := shop.merged({"waypoint":"ferry","door_id":31}, true)
+	expect(decode(ferry).get("type")=="lantern_tutorial","allow the marked boat")
+	ferry.erase("door_id")
+	expect(decode(ferry).get("type")=="invalid","a ferry must identify the boat")
+	var loot := ashore.merged({"target_actor":0,"key":"loot","loot_bag":0,"item":""}, true)
+	expect(decode(loot).get("type")=="lantern_tutorial","a novice may inspect their own first drop")
+	for change: Dictionary in [{"target_actor":true},{"key":"grove"},{"shoot":false},{"waypoint":"road"}]:
+		expect(decode(loot.merged(change,true)).get("type")=="invalid","reject wrong novice bag " + str(change))
 	# A chapter that is not text at all is refused as invalid, not a script error.
 	for chapter: Variant in ["THE LAST LANTERN", "THE SECOND BELL", "signed ashore", "", null, 1, 1.5, [], {}, true]:
 		var wrong: Dictionary=ashore.duplicate(true)

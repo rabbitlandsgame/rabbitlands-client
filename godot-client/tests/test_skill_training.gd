@@ -106,6 +106,22 @@ func _shortcuts(app: Node, main: Control, book: ManufacturingCatalog) -> void:
 	_expect(main.selected_manufacturing_recipe == Training.recipe_for(book, "potion", "Bandage")
 		and main._manufacturing_quantity_value() == 1, "use the Watchpost method without the old batch")
 	main.manufacturing_panel.hide()
+	var lesson := card.merged({"tutorial":"signed_ashore", "chapter":"SIGNED ASHORE", "stage":6, "total":10,
+		"recipe_skill":"manufacturing", "flags":{"grove":true,"temple":false,"gate":true,"light":false}}, true)
+	for pair: Array in [["plank","Wood Plank"], ["torch","Torch"]]:
+		lesson.key = pair[0]
+		lesson.item = pair[1]
+		_send(app, lesson)
+		shortcut.button_down.emit()
+		shortcut.pressed.emit()
+		_expect(shortcut.text == "Open recipe" and main.manufacturing_panel.visible
+			and main.selected_manufacturing_recipe == Training.recipe_for(book, "manufacturing", pair[1])
+			and main._manufacturing_quantity_value() == 1 and main._mix_pending.is_empty(),
+			"select the Signed Ashore method without crafting " + str(pair[1]))
+		main.manufacturing_panel.hide()
+	lesson.item = "Wood Plank"
+	_expect(P.decode_lantern(JSON.stringify(lesson).to_utf8_buffer()).type == "invalid",
+		"the Torch lesson cannot open another recipe")
 	card.paused = true
 	_send(app, card)
 	_expect(not shortcut.visible, "no step shortcut when the job is paused")
