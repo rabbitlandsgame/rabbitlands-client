@@ -16,7 +16,9 @@ async def verify(server_root, folder):
     sys.path.insert(0, str(server_root.resolve()))
     from eloria.server import GameServer
     from eloria.database import Database
+    from eloria.items import configure_items
     from eloria import protocol
+    configure_items(server_root / "config/eloria/items.txt")
     server = GameServer.__new__(GameServer)
     server.db = Database(':memory:')
     server.creation_limiter = SimpleNamespace(allow=lambda *args: True)

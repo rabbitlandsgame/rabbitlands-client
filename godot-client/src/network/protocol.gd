@@ -869,10 +869,10 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 		return {"type": "invalid", "error": "appearance_protocol"}
 	match command:
 		ServerMessage.ELORIA_INVASION_ASSISTANT_STATE:
-			var parsed: Variant = JSON.parse_string(payload.get_string_from_utf8())
-			if not parsed is Dictionary:
+			var json := JSON.new()
+			if json.parse(payload.get_string_from_utf8()) != OK or not json.data is Dictionary:
 				return {"type": "invalid", "error": "invasion_assistant_json"}
-			return {"type": "invasion_assistant", "state": parsed}
+			return {"type": "invasion_assistant", "state": json.data}
 		ServerMessage.LOG_IN_OK:
 			return {"type": "login_ok"}
 		ServerMessage.LOG_IN_NOT_OK:

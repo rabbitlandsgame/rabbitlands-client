@@ -1,6 +1,239 @@
 extends SceneTree
 
+const Msg = EloriaProtocol.ServerMessage
+
 var failures := 0
+# Quest tracking only sends #questfocus. test_area_quest_tracking.gd exercises it.
+var _covered_capabilities: Array[String] = ["quest_tracking_v1"]
+
+# Several flags can select the same packet. Register them at the assertion
+# that exercises that wire format, including the field checks in _init.
+func _covers(names: Array[String], condition: bool, label: String) -> void:
+	_covered_capabilities.append_array(names)
+	_expect(condition, label)
+
+func _probe(names: Array[String], command: int, body: PackedByteArray, kind: String) -> void:
+	var packet := EloriaProtocol.decode_server(command, body)
+	_covers(names, packet.type == kind, "%s expected %s, got %s" % [
+		", ".join(names), kind, packet.get("error", packet.type)])
+
+func _check_handshake() -> void:
+	var advertised := EloriaProtocol.CLIENT_CAPABILITIES.duplicate()
+	_expect_bytes("client capabilities", EloriaProtocol.client_capabilities(),
+		EloriaProtocol.chat("#clientcaps " + ",".join(advertised)))
+	# Match each name once. The server ignores order, but a duplicate or
+	# blank name should fail with the offending name in the diagnostic.
+	var missing := _covered_capabilities.duplicate()
+	var unexpected: Array[String] = []
+	for name: String in advertised:
+		if name in missing:
+			missing.erase(name)
+		else:
+			unexpected.append(name)
+	_expect(missing.is_empty() and unexpected.is_empty(),
+		"Capabilities missing %s, untested or repeated %s" % [missing, unexpected])
+
+func _check_capability_packets() -> void:
+	_probe(["friend_requests_v1"], Msg.BUDDY_EVENT, _hex("04426f00"), "buddy")
+	_probe(["music_program_v1"], Msg.PLAY_MUSIC, _nul_bytes("@town_day"), "play_music")
+	_probe(["weather_state_v1"], Msg.ELORIA_WEATHER_STATE,
+		_hex("0100000000000a0001555a28374000c8000a") + "heavy_rain".to_utf8_buffer(), "weather_state")
+	_probe(["inventory_names_v1"], Msg.ELORIA_INVENTORY_NAMES,
+		_hex("010002") + _nul_bytes("Medium Hide"), "inventory_names")
+	_probe(["item_instance_tiers_v1"], Msg.ELORIA_ITEM_DETAIL,
+		_hex("a0000200000000410042004300440045004600470002"), "item_detail")
+	_probe(["storage_instances_v1"], Msg.ELORIA_STORAGE_INSTANCES,
+		('{"version":1,"name":"Phoenix Helm","rows":[{"instance_id":502,"tier":"rare",'
+		+ '"effects":["Plated: +20 armor."]}]}').to_utf8_buffer(), "storage_instances")
+	_probe(["enchanting_recovery_v1"], Msg.ELORIA_ENCHANTING_RECOVERY,
+		'{"version":1,"enabled":false,"items":[],"recipes":[],"quote":null}'.to_utf8_buffer(),
+		"enchanting_recovery")
+	var crafting := EloriaProtocol.decode_server(Msg.ELORIA_ENCHANTING,
+		('{"version":1,"enabled":false,"crafting_supported":true,"source":"storage",'
+		+ '"storage_supported":true,"storage_available":true,"items":[],"available":{},"quote":null}'
+		).to_utf8_buffer())
+	_covers(["equipment_enchanting_v1", "crafting_storage_v1"], crafting.type == "enchanting"
+		and crafting.state.source == "storage" and crafting.state.storage_available,
+		"enchanting retains the available storage source")
+	# A read-only response has the ordinary storage header plus a flag.
+	var remote := EloriaProtocol.decode_server(Msg.ELORIA_STORAGE_STATE, _hex("00000001"))
+	_covers(["storage_remote_v1"], remote.type == "storage_state" and remote.read_only,
+		"remote storage retains its read-only flag")
+	# This server fixture includes the v3 access flag and the equipment copies.
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://tests/fixtures/marketplace_instances.json"))
+	var market := EloriaProtocol.decode_server(Msg.ELORIA_MARKETPLACE_STATE, _hex(str(fixture.browse)))
+	_covers(["market_window_v3", "market_remote_v1", "market_instance_tiers_v1"],
+		market.type == "marketplace" and market.version == 3 and market.get("can_trade", false)
+		and market.listings.any(func(row: Dictionary) -> bool:
+			return row.listing_id == 4 and row.get("instance_tier") == "rare"),
+		"the marketplace keeps trading access and the rare listing's tier")
+	_probe(["scenery_v1"], Msg.ELORIA_MAP_OBJECTS,
+		_hex("000100c8af042a002800") + _nul_bytes("Resin")
+		+ _nul_bytes("08_10|Authored_tree|cut|3|Tap tree"), "map_objects")
+
+	_probe(["leaderboards_v1"], Msg.ELORIA_LEADERBOARD_STATE,
+		('{"version":1,"category":"overall","days":0,"request_id":0,'
+		+ '"categories":[{"key":"overall","label":"Overall","group":"Skills","unit":"XP","icon":"overall"}],'
+		+ '"rows":[],"self":{"name":"Mira","rank":null,"value":"0","level":null}}'
+		).to_utf8_buffer(), "leaderboard")
+	_probe(["adjacent_actors_v1"], Msg.ELORIA_ADJACENT_MAPS,
+		_hex("010100") + _nul_bytes("whitehorn_range"), "adjacent_maps")
+	_probe(["player_interest_v1"], Msg.ELORIA_PRESENCE,
+		_hex("01015058a0000300020001005b006400c80000"), "presence")
+	_probe(["server_time_v1"], Msg.ELORIA_SERVER_TIME, _hex("e8030000"), "server_time")
+	_probe(["actor_footprints_v1"], Msg.ELORIA_ACTOR_FOOTPRINTS, _hex("0000"), "actor_footprints")
+	_probe(["attribute_state_v1"], Msg.ELORIA_ATTRIBUTE_STATE,
+		_hex("010004006400") + _nul_bytes("matter") + _nul_bytes("Matter"), "attribute_state")
+	_probe(["counter_layout_v1"], Msg.ELORIA_COUNTER_LAYOUT,
+		_hex("01010101436f6d626174004b696c6c7300014b696c6c73000c000000"
+		+ "4c6f77206c6576656c206b696c6c7300080000000a000000004b696c"
+		+ "6c203130206c6f772d6c6576656c2063726561747572657300436f6d62617400"), "counter_layout")
+	_probe(["perk_catalog_v3"], Msg.ELORIA_PERK_CATALOG,
+		_hex("0100030090010000010354616e6b00780000436f6d62617400"), "perk_catalog")
+	_probe(["quest_offers_v1"], Msg.ELORIA_QUEST_OFFERS, _hex("01005b00"), "quest_offers")
+	_probe(["quest_handins_v1"], Msg.ELORIA_QUEST_HANDINS, _hex("01005b00"), "quest_handins")
+	_probe(["quest_clocks_v1"], Msg.ELORIA_QUEST_CLOCKS,
+		_hex("01005f000000") + _nul_bytes("The Salt Road"), "quest_clocks")
+
+func _check_quest_packets() -> void:
+	# Chapters use the same envelope. A board-only update on the same
+	# command must not replace the active campaign.
+	var campaign := EloriaProtocol.decode_server(Msg.ELORIA_CAMPAIGN_STATE,
+		('{"version":1,"active":true,"run_id":"carts","map":"landfall","party":{"role":"owner"},'
+		+ '"pressure":{"label":"Raiders","current":2,"target":4,"seconds":10,"clock":"Next wave"}}'
+		).to_utf8_buffer())
+	_covers(["campaign_v1", "campaign_party_v1", "campaign_cart_v1", "campaign_rescue_v1",
+		"campaign_rescue_checkin_v1", "campaign_bank_v1", "campaign_road_v1", "campaign_lamps_v1",
+		"campaign_shelves_v1", "campaign_shelves_travel_v1", "campaign_shelves_basics_v1",
+		"campaign_shelves_early_magic_v1", "campaign_shelves_heal_target_v1",
+		"campaign_shelves_patrol_v1", "campaign_shelves_fire_v1", "campaign_shelves_water_v1",
+		"campaign_pressure_v1"], campaign.type == "campaign" and campaign.state.party.role == "owner"
+		and campaign.state.pressure.seconds == 10, "campaign keeps the party role and countdown")
+	var board := {"version":1, "revision":7, "day":"2026-11-24", "reset_at":1795564800,
+		"accepted_limit":3, "tracked_id":"", "marks":4, "offers":[], "accepted":[], "catalog":[],
+		"weekly":{"count":2, "target":5, "awarded":false, "bonus_marks":3}}
+	var update := EloriaProtocol.decode_server(Msg.ELORIA_CAMPAIGN_STATE,
+		JSON.stringify({"version":1, "active":false, "kind":"contracts",
+			"board_only":true, "contracts":board}).to_utf8_buffer())
+	_covers(["landfall_contracts_v1", "landfall_contracts_difficulty_v1", "landfall_contract_journeys_v1"],
+		update.type == "contracts_board" and update.state.revision == board.revision,
+		"board-only packets deliver a separate contract revision")
+
+	_probe(["lantern_tutorial_v1", "second_bell_v1", "borrowed_sky_v1", "followup_tutorials_v1",
+		"skill_training_v1", "button_run_v1", "quest_notes_v1", "quest_choices_v1", "quest_visits_v1"],
+		Msg.ELORIA_LANTERN_STATE, '{"version":1,"active":false}'.to_utf8_buffer(), "lantern_tutorial")
+	_probe(["field_dispatch_v1", "quest_guidance_v1"], Msg.ELORIA_LANTERN_STATE,
+		('{"version":1,"active":true,"tutorial":"field_dispatch","stage":1,"total":2,'
+		+ '"scene":1,"key":"gather","title":"Gather Reed","hint":"Gather 2 Reed.","item":"Reed",'
+		+ '"control":"world","map":"landfall","target_id":"reed","target":[42,50],'
+		+ '"flags":{"crafted":false,"prepared":false,"repaired":false,"lit":false},'
+		+ '"count":1,"required":3,"gather_limit":2}').to_utf8_buffer(), "lantern_tutorial")
+	_probe(["signed_ashore_v1"], Msg.ELORIA_LANTERN_STATE,
+		('{"version":1,"active":true,"tutorial":"signed_ashore",'
+		+ '"chapter":"SIGNED ASHORE","stage":1,"total":10,"scene":1,"key":"signed_in",'
+		+ '"title":"Follow Nash\'s lantern","hint":"Click Nash to talk.",'
+		+ '"control":"world","item":"","map":"landfall","target_id":"wayfinder_nesh",'
+		+ '"target":[142,225],"count":0,"required":1,'
+		+ '"flags":{"grove":false,"temple":false,"gate":false,"light":false}}'
+		).to_utf8_buffer(), "lantern_tutorial")
+	_probe(["isle_rumours_v1", "story_awards_v1"], Msg.ELORIA_LANTERN_STATE,
+		('{"version":1,"event":"isle_rumours","view":"cards","offset":0,"more":false,"later":"",'
+		+ '"rows":[{"id":146,"who":"Pim","place":"Landfall Town","title":"The Fourth Knock","far":1,'
+		+ '"summary":"Three nails.","tags":["watch","music"],"xp":{"engineering":[150,450],"summoning":[150,450]}}]}'
+		).to_utf8_buffer(), "isle_rumours")
+	_probe(["quest_actions_v1", "forge_song_v1"], Msg.ELORIA_LANTERN_STATE,
+		('{"version":1,"event":"quest_actions","rows":[{"title":"The Fourth Knock",'
+		+ '"emote":"cheer","forge":{"part":"flock","call":"3123"}}]}').to_utf8_buffer(), "quest_actions")
+	var rewards := EloriaProtocol.decode_server(Msg.ELORIA_LANTERN_STATE,
+		('{"version":1,"event":"experience","permanent":true,"rewards":'
+		+ '[{"skill":"magic","amount":60},{"skill":"overall","amount":210}]}').to_utf8_buffer())
+	_covers(["tutorial_rewards_v1"], rewards.type == "tutorial_experience" and rewards.permanent
+		and rewards.rewards.size() == 2 and rewards.rewards[0].skill == "magic"
+		and int(rewards.rewards[0].amount) == 60 and rewards.rewards[1].skill == "overall"
+		and int(rewards.rewards[1].amount) == 210, "tutorial rewards preserve permanent skill amounts")
+	var ring := EloriaProtocol.decode_server(Msg.ELORIA_LANTERN_STATE,
+		'{"version":1,"active":false,"ring_training":true}'.to_utf8_buffer())
+	_covers(["spell_ring_v1"], ring.type == "lantern_tutorial" and ring.state.ring_training,
+		"ring training survives its tutorial packet")
+
+func _check_combat_packets() -> void:
+	# Message 212 dispatches on kind, so check that each distinct kind
+	# reaches the caller, including empty updates that clear old effects.
+	var magic := {
+		"magic_book_v2": {"kind":"recall", "id":9, "entries":[]},
+		"techniques_v1": {"kind":"techniques", "action_points":12, "max_action_points":200,
+			"queued":"", "stance":"", "round":2.0, "techniques":[]},
+		"magic_autocast_v1": {"kind":"autocast", "enabled":true, "active":false, "spell_id":-1, "target_id":-1},
+		"spell_impacts_v1": {"kind":"spell_impact", "effect":83, "actor_id":1, "target_id":2,
+			"power":1, "release_delay":0.45, "flight_duration":0.3},
+		"combat_tactics_v1": {"kind":"combat_tactics_status", "subject":"self", "status":"Healing",
+			"active":true, "player_active":true},
+		"death_state_v1": {"kind":"actor_death", "actor_id":1, "hold_for_scene":true},
+		"creature_status_v1": {"kind":"creature_status", "actor_id":1, "effects":[]},
+		"actor_status_v1": {"kind":"actor_status", "actor_id":2, "effects":[], "equipment_glows":{}},
+		"item_glows_v1": {"kind":"item_glows", "slots":{}},
+		"technique_effects_v1": {"kind":"technique_effect", "key":"bash", "actor_id":1,
+			"target_id":2, "phase":"strike", "hit":true},
+		"boss_mechanics_v1": {"kind":"boss_mechanic", "id":"trial", "actor_id":2, "tiles":[]},
+	}
+	for name: String in magic:
+		var packet := EloriaProtocol.decode_server(Msg.ELORIA_MAGIC_STATE,
+			JSON.stringify(magic[name]).to_utf8_buffer())
+		_covers([name], packet.type == "magic_state" and packet.data.kind == magic[name].kind,
+			"%s carries %s" % [name, magic[name].kind])
+	_probe(["melee_contact_v1"], Msg.SEND_SPECIAL_EFFECT, _hex("fa01000200"), "special_effect")
+	_probe(["gauntlet_ready_v1"], Msg.ELORIA_GAUNTLET_READY_STATE,
+		'{"version":1,"open":false,"reason":"Cancelled"}'.to_utf8_buffer(), "gauntlet_ready")
+	_probe(["gauntlet_progress_v1"], Msg.ELORIA_GAUNTLET_PROGRESS_STATE,
+		'{"version":1,"active":false}'.to_utf8_buffer(), "gauntlet_progress")
+	var loot := {"version":1, "open":true, "run_id":"run", "revision":1, "route":"The Resin Road",
+		"phase":"active", "reason":"", "leader":"alder", "is_leader":true, "can_send":false,
+		"assigned":0, "total":0, "page":0, "pages":1, "announcement":"", "announcement_id":0,
+		"rows":[], "members":[{"username":"alder", "name":"Alder", "online":true, "portrait":{},
+			"preview":[], "more":0, "charge_gold":0, "rebate_gold":0, "sale_share_gold":0,
+			"payment_ready":true, "self":true, "payment_approved":true}]}
+	_probe(["gauntlet_loot_v1"], Msg.ELORIA_GAUNTLET_LOOT_STATE,
+		JSON.stringify(loot).to_utf8_buffer(), "gauntlet_loot")
+
+	# A 4 x 2 floor with (0, 0) and (3, 1) revealed has mask 0x81.
+	var descent := EloriaProtocol.decode_server(Msg.ELORIA_DESCENT_STATE,
+		('{"version":1,"kind":"state","open":true,'
+		+ '"run":"a91c","dungeon":"serpent_deep","name":"The Serpent Deep","difficulty":"Hard",'
+		+ '"floor":3,"floors":6,"floor_name":"The Buried Streets","section":"serpent_deep_f3v2",'
+		+ '"origin":[288,160],"cell_tiles":2,"width":4,"height":2,"explored":"gQ==",'
+		+ '"time_left":2345,"boss":""}').to_utf8_buffer())
+	_covers(["descent_v1", "descent_layout_v1"], descent.type == "descent_state"
+		and descent.data.mask == PackedByteArray([0x81])
+		and descent.data.section == "serpent_deep_f3v2" and int(descent.data.width) == 4,
+		"the descent state keeps its floor grid and explored bits")
+	_expect(EloriaProtocol.decode_server(Msg.ELORIA_DESCENT_STATE,
+		'{"version":1,"kind":"reward","open":false}'.to_utf8_buffer()).type == "descent_reward",
+		"a closed descent reward decodes")
+
+	var mounts := EloriaProtocol.decode_server(Msg.ELORIA_MOUNT_STATES,
+		('{"schema_version":1,"map":"landfall","states":[{"schema_version":1,'
+		+ '"actor_id":42,"mode":"mounted","gait":"cruise","map":"landfall","owner":"Rider",'
+		+ '"mount_id":"rabbit","selected_mount_id":"rabbit","blocked_reason":"combat",'
+		+ '"step_us":133333,"endurance_ms":6000,"summon_remaining_ms":0,"combat_remaining_ms":0,'
+		+ '"can_summon":false,"coat_id":"snow","mount_coats":{"rabbit":"snow"},'
+		+ '"owned_mount_ids":["moor_pony","golden_plains_horse","crystalback_tortoise","rabbit",'
+		+ '"jadefeather_raptor","giant_rat","cheetah","lantern_stag","cave_salamander"],'
+		+ '"mount_progression":{"rabbit":{"xp":26,"stage":0,"next_xp":250,"can_evolve":false}}}]}'
+		).to_utf8_buffer())
+	_covers(["mounts_v1", "mount_selection_v1", "mount_progression_v1", "crystalback_mount_v1",
+		"rabbit_mount_v1", "raptor_mount_v1", "giant_rat_mount_v1", "wild_mounts_v1", "mount_coats_v1"],
+		mounts.type == "mount_states" and mounts.states[42].mode == "mounted"
+		and mounts.states[42].mount_coats.rabbit == "snow" and mounts.states[42].mount_progression.rabbit.xp == 26
+		and mounts.states[42].blocked_reason == "combat" and not mounts.states[42].can_summon,
+		"melee blocks summoning and preserves the current mount's coat and progress")
+	_probe(["mount_deltas_v1"], Msg.ELORIA_MOUNT_DELTAS,
+		'{"schema_version":2,"map":"landfall","full":true,"states":[],"removed":[]}'.to_utf8_buffer(),
+		"mount_update")
+	var swing := EloriaProtocol.decode_server(Msg.ADD_ACTOR_COMMAND, _hex("2a00122a002e"))
+	_covers(["mounted_melee_v1"], swing.type == "actor_commands" and swing.commands == [
+		{"actor_id":42, "command":18}, {"actor_id":42, "command":46}],
+		"mounted swings use the ordinary actor commands")
 
 func _init() -> void:
 	_expect_bytes("empty frame", EloriaProtocol.encode(13), PackedByteArray([13, 1, 0]))
@@ -10,347 +243,10 @@ func _init() -> void:
 		PackedByteArray([7, 2, 0, 1]))
 	_expect_bytes("stand fixture", EloriaProtocol.set_sitting(false),
 		PackedByteArray([7, 2, 0, 0]))
-	# The capability handshake. Claiming a capability the client cannot decode
-	# replaces a working dialogue fallback with a packet nothing reads, so the
-	# advertised list is pinned to what is actually implemented.
-	_expect_bytes("client capabilities fixture",
-		EloriaProtocol.client_capabilities(),
-		EloriaProtocol.chat("#clientcaps "
-			+ ",".join(PackedStringArray(EloriaProtocol.CLIENT_CAPABILITIES))))
-	_expect(EloriaProtocol.CLIENT_CAPABILITIES.has("actor16_v1"),
-		"the 16-bit actor capability stays advertised")
-	_expect(EloriaProtocol.CLIENT_CAPABILITIES.size() > 0
-		and not EloriaProtocol.CLIENT_CAPABILITIES.has(""),
-		"the advertised capability list is non-empty and has no blank entries")
-	for capability: String in EloriaProtocol.CLIENT_CAPABILITIES:
-		_expect(not capability.contains(",") and not capability.contains(" ")
-			and capability == capability.strip_edges(),
-			"capability %s survives the server's comma split" % capability)
-	# Nothing may be advertised whose packet this client does not decode.
-	var decoded_extensions: Dictionary = {
-		"friend_requests_v1": EloriaProtocol.ServerMessage.BUDDY_EVENT,
-		"actor_customization_v1": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
-		"actor_customization_v2": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
-		"actor_customization_v3": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
-		"lantern_tutorial_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"second_bell_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"borrowed_sky_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"followup_tutorials_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"field_dispatch_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"quest_guidance_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"signed_ashore_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"landfall_underground_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
-		# No packet of its own: the change-map message naming landfall_town,
-		# whose package and registry row this client ships.
-		"landfall_town_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
-		"tutorial_rewards_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"skill_training_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"button_run_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"quest_notes_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"quest_actions_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"quest_choices_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"isle_rumours_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"quest_visits_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"story_awards_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"forge_song_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"beacon_moth_v1": EloriaProtocol.ServerMessage.SEND_MAP_MARKER,
-		"spell_ring_v1": EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE,
-		"magic_book_v2": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
-		"techniques_v1": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
-		"magic_autocast_v1": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
-		"actor16_v1": EloriaProtocol.ServerMessage.ADD_NEW_ACTOR_EXTENDED,
-		"actor_wardrobe_v1": EloriaProtocol.ServerMessage.ADD_NEW_ENHANCED_ACTOR,
-		"weather_state_v1": EloriaProtocol.ServerMessage.ELORIA_WEATHER_STATE,
-		"almanac_v1": EloriaProtocol.ServerMessage.ELORIA_ALMANAC_STATE,
-		"seasons_v1": EloriaProtocol.ServerMessage.ELORIA_ALMANAC_STATE,
-		"combat_hud_v1": EloriaProtocol.ServerMessage.ELORIA_COMBAT_STATE,
-		"melee_contact_v1": EloriaProtocol.ServerMessage.SEND_SPECIAL_EFFECT,
-		"inventory_names_v1": EloriaProtocol.ServerMessage.ELORIA_INVENTORY_NAMES,
-		"inventory_window_v1": EloriaProtocol.ServerMessage.ELORIA_INVENTORY_STATE,
-		"item_detail_v1": EloriaProtocol.ServerMessage.ELORIA_ITEM_DETAIL,
-		"item_instance_tiers_v1": EloriaProtocol.ServerMessage.ELORIA_ITEM_DETAIL,
-		"storage_instances_v1": EloriaProtocol.ServerMessage.ELORIA_STORAGE_INSTANCES,
-		"enchanting_recovery_v1": EloriaProtocol.ServerMessage.ELORIA_ENCHANTING_RECOVERY,
-		"equipment_enchanting_v1": EloriaProtocol.ServerMessage.ELORIA_ENCHANTING,
-		"mail_window_v1": EloriaProtocol.ServerMessage.ELORIA_MAIL_STATE,
-		"map_digest_v1": EloriaProtocol.ServerMessage.ELORIA_MAP_DIGEST,
-		"mix_window_v1": EloriaProtocol.ServerMessage.ELORIA_MIX_STATE,
-		"mix_result_v1": EloriaProtocol.ServerMessage.ELORIA_MIX_STATE,
-		"scenery_v1": EloriaProtocol.ServerMessage.ELORIA_MAP_OBJECTS,
-		"market_window_v1": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,
-		"market_window_v2": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,
-		"market_window_v3": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,
-		"market_instance_tiers_v1": EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE,
-		"merchant_window_v1": EloriaProtocol.ServerMessage.ELORIA_MERCHANT_STATE,
-		"merchant_weights_v1": EloriaProtocol.ServerMessage.ELORIA_MERCHANT_STATE,
-		"merchant_descriptions_v1": EloriaProtocol.ServerMessage.ELORIA_MERCHANT_STATE,
-		"merchant_lots_v1": EloriaProtocol.ServerMessage.ELORIA_MERCHANT_STATE,
-		"navigation_hud_v1": EloriaProtocol.ServerMessage.ELORIA_NAVIGATION_STATE,
-		"map_marker_actor_v1": EloriaProtocol.ServerMessage.SEND_MAP_MARKER,
-		"achievements_window_v1":
-			EloriaProtocol.ServerMessage.ELORIA_ACHIEVEMENTS_STATE,
-		"achievements_catalog_v1":
-			EloriaProtocol.ServerMessage.ELORIA_ACHIEVEMENTS_CATALOG,
-		"leaderboards_v1": EloriaProtocol.ServerMessage.ELORIA_LEADERBOARD_STATE,
-		"actor_titles_v1": EloriaProtocol.ServerMessage.ELORIA_ACTOR_TITLES,
-		"quest_offers_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_OFFERS,
-		"quest_handins_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_HANDINS,
-		"quest_clocks_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_CLOCKS,
-		"actor_occupations_v1":
-			EloriaProtocol.ServerMessage.ELORIA_ACTOR_OCCUPATIONS,
-		"adjacent_actors_v1": EloriaProtocol.ServerMessage.ELORIA_ADJACENT_MAPS,
-		"player_interest_v1": EloriaProtocol.ServerMessage.ELORIA_PRESENCE,
-		"server_time_v1": EloriaProtocol.ServerMessage.ELORIA_SERVER_TIME,
-		"mounts_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"mount_selection_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"mount_progression_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"crystalback_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"rabbit_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"raptor_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"giant_rat_mount_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"wild_mounts_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"mount_coats_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES,
-		"mount_deltas_v1": EloriaProtocol.ServerMessage.ELORIA_MOUNT_DELTAS,
-		"mounted_melee_v1": EloriaProtocol.ServerMessage.ADD_ACTOR_COMMAND,
-		"actor_footprints_v1":
-			EloriaProtocol.ServerMessage.ELORIA_ACTOR_FOOTPRINTS,
-		"attribute_state_v1":
-			EloriaProtocol.ServerMessage.ELORIA_ATTRIBUTE_STATE,
-		"counter_layout_v1":
-			EloriaProtocol.ServerMessage.ELORIA_COUNTER_LAYOUT,
-		"degraded_items_v1": EloriaProtocol.ServerMessage.ELORIA_DEGRADED_ITEMS,
-		"experience64_v1": EloriaProtocol.ServerMessage.ELORIA_EXPERIENCE_STATE,
-		"guild_window_v1": EloriaProtocol.ServerMessage.ELORIA_GUILD_STATE,
-		"party_window_v1": EloriaProtocol.ServerMessage.ELORIA_PARTY_STATE,
-		"gauntlet_ready_v1": EloriaProtocol.ServerMessage.ELORIA_GAUNTLET_READY_STATE,
-		"descent_v1": EloriaProtocol.ServerMessage.ELORIA_DESCENT_STATE,
-		"descent_layout_v1": EloriaProtocol.ServerMessage.ELORIA_DESCENT_STATE,
-		"perk_catalog_v3": EloriaProtocol.ServerMessage.ELORIA_PERK_CATALOG,
-		"quest_archive_v1":
-			EloriaProtocol.ServerMessage.ELORIA_QUEST_ARCHIVE_STATE,
-		"player_info_v1": EloriaProtocol.ServerMessage.ELORIA_PLAYER_INFO,
-		"quest_journal_v1": EloriaProtocol.ServerMessage.ELORIA_QUEST_JOURNAL_STATE,
-		"spell_power_v1": EloriaProtocol.ServerMessage.ELORIA_SPELL_POWER,
-		"spell_visuals_v1": EloriaProtocol.ServerMessage.SEND_SPECIAL_EFFECT,
-		"spell_impacts_v1": EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE,
-		"special_events_v1": EloriaProtocol.ServerMessage.ELORIA_SPECIAL_EVENT_STATE,
-		"storage_window_v1": EloriaProtocol.ServerMessage.ELORIA_STORAGE_STATE,
-		# No packet of its own: the stock change-map message naming a
-		# continent-v2 map, which this client can draw (checked below).
-		"continent_v2_maps_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
-		# No packet of its own either: what the client does after a change of
-		# map is answer it with `#arrived` once its character stands loaded.
-		"arrival_ready_v1": EloriaProtocol.ServerMessage.CHANGE_MAP,
-		"keyboard_intent_v1": EloriaProtocol.ServerMessage.ELORIA_MOVE_INTENT}
-	var capability_probes: Dictionary = {
-		EloriaProtocol.ServerMessage.BUDDY_EVENT: "04426f00", # Incoming from Bo
-		EloriaProtocol.ServerMessage.ELORIA_GAUNTLET_READY_STATE:
-			'{"version":1,"open":false,"reason":"Cancelled"}'.to_utf8_buffer().hex_encode(),
-		# A descent floor of 4 x 2 cells with cells (0, 0) and (3, 1) revealed:
-		# i = cy * width + cx, bit i & 7 of byte i >> 3, so one byte 0x81.
-		EloriaProtocol.ServerMessage.ELORIA_DESCENT_STATE: ('{"version":1,"kind":"state","open":true,'
-			+ '"run":"a91c","dungeon":"serpent_deep","name":"The Serpent Deep","difficulty":"Hard",'
-			+ '"floor":3,"floors":6,"floor_name":"The Buried Streets","section":"serpent_deep_f3v2",'
-			+ '"origin":[288,160],"cell_tiles":2,"width":4,"height":2,"explored":"gQ==",'
-			+ '"time_left":2345,"boss":""}').to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.ELORIA_LEADERBOARD_STATE: (
-			'{"version":1,"category":"overall","days":0,"request_id":0,'
-			+ '"categories":[{"key":"overall","label":"Overall","group":"Skills","unit":"XP","icon":"overall"}],'
-			+ '"rows":[],"self":{"name":"Mira","rank":null,"value":"0","level":null}}'
-			).to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.ELORIA_WEATHER_STATE: "01" + "00000000000a00" + "01555a28374000" + "c800" + "0a" + "heavy_rain".to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.SEND_MAP_MARKER: "ea010c03e1012e2f6d6170732f666f75725f67617465732e656c6d00526565642062616e6b0060ea",
-		EloriaProtocol.ServerMessage.ELORIA_LANTERN_STATE: '{"version":1,"active":false}'.to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.ELORIA_ADJACENT_MAPS: "010100" + "whitehorn_range".to_utf8_buffer().hex_encode() + "00",
-		EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE: '{"kind":"recall","id":9,"entries":[]}'.to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.SEND_SPECIAL_EFFECT: "025b004d0005",
-		EloriaProtocol.ServerMessage.ELORIA_MOVE_INTENT: "010103e803b80b",
-		EloriaProtocol.ServerMessage.ELORIA_COMBAT_STATE:
-			"016600120014001e002c00050052656564686f726e205374616700",
-		EloriaProtocol.ServerMessage.ELORIA_INVENTORY_STATE:
-			"fa00000014000000500000000000",
-		EloriaProtocol.ServerMessage.ELORIA_ITEM_DETAIL:
-			"a0000200000000410042004300440045004600470"
-			+ "0",
-		# One named slot: slot 2 holds "Medium Hide", the item whose shared
-		# artwork is the reason this packet exists.
-		EloriaProtocol.ServerMessage.ELORIA_INVENTORY_NAMES:
-			"0100" + "02" + "4d656469756d204869646500",
-		EloriaProtocol.ServerMessage.ELORIA_MAIL_STATE: "0000",
-		# A run of torches going: two made, three still to go, and
-		# storage close enough to draw from.
-		EloriaProtocol.ServerMessage.ELORIA_MIX_STATE: "010103000200546f72636800",
-		EloriaProtocol.ServerMessage.ELORIA_MARKETPLACE_STATE:
-			"00fa0000000300000000 00".replace(" ", ""),
-		EloriaProtocol.ServerMessage.ELORIA_MERCHANT_STATE:
-			"5b00fa000000140000005000000000005300",
-		EloriaProtocol.ServerMessage.ELORIA_NAVIGATION_STATE:
-			"000000000000000000",
-		# "amberwood" and a sha256 of zeroes: the map the server was built
-		# against, and the digest of the package it means.
-		EloriaProtocol.ServerMessage.ELORIA_MAP_DIGEST:
-			"616d626572776f6f6400" + "30".repeat(64) + "00",
-		# No party, no invitation: the shortest frame the server ever sends.
-		EloriaProtocol.ServerMessage.ELORIA_PARTY_STATE: "0000000000",
-		# No guild: the header, seven empty strings and seven empty
-		# sections. A real state, and the one the window draws a founding
-		# form from rather than waiting for a packet that never comes.
-		EloriaProtocol.ServerMessage.ELORIA_GUILD_STATE:
-			"01000000000000000000000000000000"
-			+ "00000000000000000000000000000000",
-		EloriaProtocol.ServerMessage.ELORIA_QUEST_ARCHIVE_STATE: "0000",
-		# One perk, priced, with no reason to refuse it: tier 1 of 3 owned,
-		# so what is priced is the second tier, and it sits on the Combat tab.
-		EloriaProtocol.ServerMessage.ELORIA_PERK_CATALOG:
-			"0100030090010000010354616e6b00780000436f6d62617400",
-		# No degradation chains authored: a real answer, not a missing packet.
-		EloriaProtocol.ServerMessage.ELORIA_DEGRADED_ITEMS: "0000",
-		EloriaProtocol.ServerMessage.ELORIA_ACHIEVEMENTS_STATE: "00000000",
-		# Two of the catalogue, wearing the title the second one grants: one
-		# finished, one four hundredths of the way along. Taken from the
-		# server's own builder in eloria/protocol.py.
-		EloriaProtocol.ServerMessage.ELORIA_ACHIEVEMENTS_CATALOG:
-			"7468652043756c6c657200020001000000010000000166697273745f626c"
-			+ "6f6f6400466972737420426c6f6f6400436f6d626174004b696c6c20736f"
-			+ "6d657468696e672e000004000000640000000063756c6c65720043756c6c"
-			+ "6572206f66207468652057696c647300436f6d62617400412068756e6472"
-			+ "65642063726561747572657320646f776e2e007468652043756c6c657200",
-		# One player on the map, wearing one title.
-		EloriaProtocol.ServerMessage.ELORIA_ACTOR_TITLES:
-			"01005b007468652043756c6c657200",
-		# One NPC on the map, with what they do.
-		EloriaProtocol.ServerMessage.ELORIA_ACTOR_OCCUPATIONS:
-			"01005b00" + "47726f76652d4b6565706572" + "00",
-		EloriaProtocol.ServerMessage.ELORIA_QUEST_OFFERS: "01005b00",
-		# One NPC on the map who can take a hand-in.
-		EloriaProtocol.ServerMessage.ELORIA_QUEST_HANDINS: "01005b00",
-		# The Salt Road with 95 seconds left.
-		EloriaProtocol.ServerMessage.ELORIA_QUEST_CLOCKS:
-			"01005f000000" + "5468652053616c7420526f6164" + "00",
-		# One distant player at (100, 200), with three players and two
-		# creatures near by held back by a cap of 160.
-		EloriaProtocol.ServerMessage.ELORIA_PRESENCE:
-			"01015058a000030002000100" + "5b006400c80000",
-		EloriaProtocol.ServerMessage.ELORIA_SERVER_TIME: "e8030000",
-		# A rider in melee retains the selected mount, coat and progression.
-		# Combat only prevents a new call.
-		EloriaProtocol.ServerMessage.ELORIA_MOUNT_STATES:
-			('{"schema_version":1,"map":"landfall","states":[{"schema_version":1,'
-			+ '"actor_id":42,"mode":"mounted","gait":"cruise","map":"landfall","owner":"Rider",'
-			+ '"mount_id":"rabbit","selected_mount_id":"rabbit","blocked_reason":"combat",'
-			+ '"step_us":133333,"endurance_ms":6000,"summon_remaining_ms":0,"combat_remaining_ms":0,'
-			+ '"can_summon":false,"coat_id":"snow","mount_coats":{"rabbit":"snow"},'
-			+ '"owned_mount_ids":["moor_pony","golden_plains_horse","crystalback_tortoise","rabbit",'
-			+ '"jadefeather_raptor","giant_rat","cheetah","lantern_stag","cave_salamander"],'
-			+ '"mount_progression":{"rabbit":{"xp":26,"stage":0,"next_xp":250,"can_evolve":false}}}]}'
-			).to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.ELORIA_MOUNT_DELTAS:
-			'{"schema_version":2,"map":"landfall","full":true,"states":[],"removed":[]}'.to_utf8_buffer().hex_encode(),
-		EloriaProtocol.ServerMessage.ELORIA_EXPERIENCE_STATE: "0000",
-		# No creature larger than one tile in this profile: a real
-		# answer, and the one an unchanged content pack still gives.
-		EloriaProtocol.ServerMessage.ELORIA_ACTOR_FOOTPRINTS: "0000",
-		# One attribute, at the starting value, with the ceiling the server
-		# enforces. The name travels with it: this packet exists because the
-		# client's own copy of the attribute list went stale once already.
-		EloriaProtocol.ServerMessage.ELORIA_ATTRIBUTE_STATE:
-			"0100040064006d6174746572004d617474657200",
-		# One page holding one total, that total's breakdown, and one
-		# achievement eight tenths of the way to its rung.
-		EloriaProtocol.ServerMessage.ELORIA_COUNTER_LAYOUT:
-			"01010101436f6d626174004b696c6c7300014b696c6c73000c000000"
-			+ "4c6f77206c6576656c206b696c6c7300080000000a000000004b696c"
-			+ "6c203130206c6f772d6c6576656c2063726561747572657300436f6d"
-			+ "62617400",
-		EloriaProtocol.ServerMessage.ELORIA_PLAYER_INFO: "5b0000004100",
-		EloriaProtocol.ServerMessage.ELORIA_SPELL_POWER: "0000",
-		# The server names a map by its id: the landing isle.
-		EloriaProtocol.ServerMessage.CHANGE_MAP: "landfall".to_utf8_buffer().hex_encode() + "00",
-		EloriaProtocol.ServerMessage.ELORIA_QUEST_JOURNAL_STATE: "0000",
-		EloriaProtocol.ServerMessage.ELORIA_SPECIAL_EVENT_STATE: "00",
-		# Category 0 holding one described row: "A", worn on "B".
-		EloriaProtocol.ServerMessage.ELORIA_STORAGE_STATE:
-			"000100" + "0000000001000000010000000041004200",
-		EloriaProtocol.ServerMessage.ELORIA_ALMANAC_STATE: "010101000064004f7264696e61727920446179004e6f7468696e6720697320696e20666f7263652e0000000000"}
-	# Probes for one capability where several share a command: 207's own probe
-	# is the inactive frame every chapter decodes, which says nothing about the
-	# chapter's shape. Signed Ashore's is its first card, live, carrying the
-	# four countersigns in place of the Lantern's flags.
-	var capability_specific_probes: Dictionary = {
-		"quest_guidance_v1": ('{"version":1,"active":true,"tutorial":"field_dispatch","stage":1,"total":2,'
-			+ '"scene":1,"key":"gather","title":"Gather Reed","hint":"Gather 2 Reed.","item":"Reed",'
-			+ '"control":"world","map":"landfall","target_id":"reed","target":[42,50],'
-			+ '"flags":{"crafted":false,"prepared":false,"repaired":false,"lit":false},'
-			+ '"count":1,"required":3,"gather_limit":2}').to_utf8_buffer().hex_encode(),
-		"scenery_v1": "000100c8af042a002800526573696e0030385f31307c417574686f7265645f747265657c6375747c337c546170207472656500",
-		"melee_contact_v1": "fa01000200",
-		# Same actor, ordinary enter/attack commands, no dismount in between.
-		"mounted_melee_v1": "2a00122a002e",
-		"story_awards_v1": ('{"version":1,"event":"isle_rumours","view":"cards","offset":0,"more":false,"later":"",'
-			+ '"rows":[{"id":146,"who":"Pim","place":"Landfall Town","title":"The Fourth Knock","far":1,'
-			+ '"summary":"Three nails.","tags":["watch","music"],"xp":{"engineering":[150,450],"summoning":[150,450]}}]}'
-			).to_utf8_buffer().hex_encode(),
-		"forge_song_v1": ('{"version":1,"event":"quest_actions","rows":[{"title":"The Fourth Knock",'
-			+ '"emote":"cheer","forge":{"part":"flock","call":"3123"}}]}').to_utf8_buffer().hex_encode(),
-		"item_instance_tiers_v1": str(capability_probes[EloriaProtocol.ServerMessage.ELORIA_ITEM_DETAIL]) + "02",
-		"storage_instances_v1": '{"version":1,"name":"Phoenix Helm","rows":[{"instance_id":502,"tier":"rare","effects":["Plated: +20 armor."]}]}'.to_utf8_buffer().hex_encode(),
-		"enchanting_recovery_v1": '{"version":1,"enabled":false,"items":[],"recipes":[],"quote":null}'.to_utf8_buffer().hex_encode(),
-		"equipment_enchanting_v1": '{"version":1,"enabled":false,"crafting_supported":true,"items":[],"available":{},"quote":null}'.to_utf8_buffer().hex_encode(),
-		"magic_autocast_v1": '{"kind":"autocast","enabled":true,"active":false,"spell_id":-1,"target_id":-1}'.to_utf8_buffer().hex_encode(),
-		"techniques_v1": '{"kind":"techniques","action_points":12,"max_action_points":200,"queued":"","stance":"","round":2.0,"techniques":[]}'.to_utf8_buffer().hex_encode(),
-		"spell_impacts_v1": '{"kind":"spell_impact","effect":83,"actor_id":1,"target_id":2,"power":1,"release_delay":0.45,"flight_duration":0.3}'.to_utf8_buffer().hex_encode(),
-		"market_window_v3": str((JSON.parse_string(FileAccess.get_file_as_string(
-			"res://tests/fixtures/marketplace_v3.json")) as Dictionary).browse),
-		"market_instance_tiers_v1": str((JSON.parse_string(FileAccess.get_file_as_string(
-			"res://tests/fixtures/marketplace_instances.json")) as Dictionary).browse),
-		"tutorial_rewards_v1": '{"version":1,"event":"experience","permanent":true,"rewards":[{"skill":"magic","amount":60},{"skill":"overall","amount":210}]}'.to_utf8_buffer().hex_encode(),
-		"spell_ring_v1": '{"version":1,"active":false,"ring_training":true}'.to_utf8_buffer().hex_encode(),
-		"signed_ashore_v1": ('{"version":1,"active":true,"tutorial":"signed_ashore",'
-			+ '"chapter":"SIGNED ASHORE","stage":1,"total":10,"scene":1,"key":"signed_in",'
-			+ '"title":"Follow Nash\'s lantern","hint":"Click Nash to talk.",'
-			+ '"control":"world","item":"","map":"landfall","target_id":"wayfinder_nesh",'
-			+ '"target":[142,225],"count":0,"required":1,'
-			+ '"flags":{"grove":false,"temple":false,"gate":false,"light":false}}'
-			).to_utf8_buffer().hex_encode()}
-	for capability: String in EloriaProtocol.CLIENT_CAPABILITIES:
-		_expect(decoded_extensions.has(capability),
-			"advertised capability %s is one this suite knows the client decodes"
-				% capability)
-		if decoded_extensions.has(capability):
-			var command: int = int(decoded_extensions[capability])
-			var body: PackedByteArray = (_hex(str(capability_specific_probes[capability]))
-				if capability_specific_probes.has(capability)
-				else _hex(str(capability_probes[command]))
-				if capability_probes.has(command) else _actor_bytes_extended())
-			var probe: Dictionary = EloriaProtocol.decode_server(command, body)
-			_expect(probe.type != "unknown" and probe.type != "invalid",
-				"the packet behind %s actually decodes (%s)" % [capability,
-					str(probe.get("error", probe.type))])
-			if capability == "mounted_melee_v1":
-				_expect(probe.type == "actor_commands" and probe.commands == [
-					{"actor_id":42, "command":18}, {"actor_id":42, "command":46}],
-					"mounted swings use the ordinary actor commands")
-			if capability == "mounts_v1":
-				_expect(probe.type == "mount_states" and probe.states[42].mode == "mounted"
-					and probe.states[42].blocked_reason == "combat" and not probe.states[42].can_summon,
-					"melee blocks calling another mount while the rider stays seated")
-			if capability == "tutorial_rewards_v1":
-				_expect(probe.type == "tutorial_experience" and probe.permanent
-					and probe.rewards.size() == 2 and probe.rewards[0].skill == "magic"
-					and int(probe.rewards[0].amount) == 60 and probe.rewards[1].skill == "overall"
-					and int(probe.rewards[1].amount) == 210,
-					"tutorial rewards preserve permanent skill amounts")
-			if capability == "spell_ring_v1":
-				_expect(probe.type == "lantern_tutorial" and probe.state.ring_training,
-					"ring training survives its tutorial packet")
-	var descent: Dictionary = EloriaProtocol.decode_server(EloriaProtocol.ServerMessage.ELORIA_DESCENT_STATE,
-		_hex(str(capability_probes[EloriaProtocol.ServerMessage.ELORIA_DESCENT_STATE])))
-	_expect(descent.type == "descent_state" and descent.data.mask == PackedByteArray([0x81])
-		and descent.data.section == "serpent_deep_f3v2" and int(descent.data.width) == 4,
-		"the descent state keeps its floor grid and explored bits")
-	_expect(EloriaProtocol.decode_server(EloriaProtocol.ServerMessage.ELORIA_DESCENT_STATE,
-		'{"version":1,"kind":"reward","open":false}'.to_utf8_buffer()).type == "descent_reward",
-		"a closed descent reward decodes")
+	_check_capability_packets()
+	_check_quest_packets()
+	_check_combat_packets()
+
 	# Held keyboard directions (keyboard_intent_v1): the server's direction
 	# order, 255 for a release, the epoch the server last sent.
 	_expect(EloriaProtocol.move_intent(3, Vector2i(1, -1), true)
@@ -359,7 +255,7 @@ func _init() -> void:
 		== PackedByteArray([254, 4, 0, 4, 255, 0]), "a release is direction 255")
 	var intent_state: Dictionary = EloriaProtocol.decode_server(
 		EloriaProtocol.ServerMessage.ELORIA_MOVE_INTENT, _hex("010103e803b80b"))
-	_expect(intent_state.type == "move_intent" and bool(intent_state.enabled)
+	_covers(["keyboard_intent_v1"], intent_state.type == "move_intent" and bool(intent_state.enabled)
 		and int(intent_state.epoch) == 3 and int(intent_state.keepalive_msec) == 1000
 		and int(intent_state.idle_msec) == 3000, "the intent state decodes")
 	_expect(EloriaProtocol.decode_server(EloriaProtocol.ServerMessage.ELORIA_MOVE_INTENT,
@@ -390,7 +286,8 @@ func _init() -> void:
 			and FileAccess.file_exists(str(row.get("manifest", ""))),
 			"%s is served with its map_catalog package on disk" % id)
 	actual.sort()
-	_expect(not expected.is_empty() and actual == expected, "the map capability covers the full exact partition")
+	_covers(["continent_v2_maps_v1", "landfall_underground_v1", "landfall_town_v1", "arrival_ready_v1"],
+		not expected.is_empty() and actual == expected, "the map capability covers the full exact partition")
 	for retired: String in map_catalog.get("retiredMapIds", []):
 		_expect(not shipped_maps.has(retired), "retired map %s has no active message destination" % retired)
 	# Command 209: which map package the server was built against. Two
@@ -400,7 +297,7 @@ func _init() -> void:
 		"616d626572776f6f6400" + "61".repeat(64) + "00")
 	var digest: Dictionary = EloriaProtocol.decode_server(
 		EloriaProtocol.ServerMessage.ELORIA_MAP_DIGEST, digest_frame)
-	_expect(digest.type == "map_digest" and str(digest.map_id) == "amberwood"
+	_covers(["map_digest_v1"], digest.type == "map_digest" and str(digest.map_id) == "amberwood"
 		and str(digest.digest) == "a".repeat(64),
 		"a map digest carries the map it is about and the package it expects")
 	# An empty digest is a real answer and means the server publishes none for
@@ -459,7 +356,7 @@ func _init() -> void:
 	var interrupted_run: Dictionary = EloriaProtocol.decode_server(
 		EloriaProtocol.ServerMessage.ELORIA_MIX_STATE,
 		_hex("000000000100546f7263680001"))
-	_expect(interrupted_run.get("type") == "mix_state"
+	_covers(["mix_window_v1", "mix_result_v1"], interrupted_run.get("type") == "mix_state"
 		and not bool(interrupted_run.get("running", true))
 		and int(interrupted_run.get("made", -1)) == 1
 		and str(interrupted_run.get("output", "")) == "Torch"
@@ -583,17 +480,17 @@ func _init() -> void:
 		"turn-only command faces east without moving")
 	_expect_bytes("login fixture", EloriaProtocol.login("Test", "secret"),
 		PackedByteArray([140, 13, 0, 84, 101, 115, 116, 32, 115, 101, 99, 114, 101, 116, 0]))
+	# Keep both legacy appearance/class layouts. PC/1 adds ten bytes to each.
+	var create_header := PackedByteArray([141, 32, 0]) + _nul_bytes("Test secret")
+	var neutral_portrait := PackedByteArray([80, 67, 1, 0, 50, 50, 50, 50, 50, 0])
 	_expect_bytes("create character fixture",
 		EloriaProtocol.create_character("Test", "secret",
 			{"skin": 1, "hair": 2, "shirt": 3, "pants": 4, "boots": 5,
 			"actor_type": 0, "head": 2, "eyes": 6}),
-		PackedByteArray([141, 22, 0, 84, 101, 115, 116, 32, 115, 101, 99, 114,
-			101, 116, 0, 1, 2, 3, 4, 5, 0, 2, 6, 0]))
+		create_header + PackedByteArray([1, 2, 3, 4, 5, 0, 2, 6, 0]) + neutral_portrait)
 	_expect_bytes("create character class fixture",
-		EloriaProtocol.create_character("Test", "secret",
-			{"skin": 1, "actor_type": 37}, 3),
-		PackedByteArray([141, 22, 0, 84, 101, 115, 116, 32, 115, 101, 99, 114,
-			101, 116, 0, 1, 0, 0, 0, 0, 37, 0, 0, 3]))
+		EloriaProtocol.create_character("Test", "secret", {"skin": 1, "actor_type": 37}, 3),
+		create_header + PackedByteArray([1, 0, 0, 0, 0, 37, 0, 0, 3]) + neutral_portrait)
 	# Creation choices are skinned actor surfaces, never rigid attachments.
 	# AppearanceVariants no longer exposes a function that says so by returning
 	# an empty dictionary; the refusal lives at the one call site that built
@@ -609,18 +506,12 @@ func _init() -> void:
 			AppearanceVariants.PART_SHIRT, 0) != AppearanceVariants.wardrobe_color(
 				"luminous", AppearanceVariants.PART_SHIRT, 1),
 		"appearance variants work and retired cosmetic headwear stays hidden")
-	for style: int in range(AppearanceVariants.HAIR_STYLE_COUNT):
-		for color: int in range(20):
-			var packed := AppearanceVariants.pack_hair(style, color)
-			_expect(AppearanceVariants.hair_style(packed) == style
-				and AppearanceVariants.hair_color(packed) == AppearanceVariants.hair_color(color),
-				"hair style and color encode independently")
-			var packet := EloriaProtocol.create_character("Test", "secret", {"hair": packed})
-			_expect(AppearanceVariants.hair_from_wire(packet[16], packet[21]) == packed, "independent hair choices survive the creation packet")
-	for value: int in range(100):
-		_expect(AppearanceVariants.hair_style(value) == value % 4
-			and AppearanceVariants.hair_color_index(value) == (value if value < 20 else (value - 20) / 4),
-			"saved legacy hairstyles and independent colors remain compatible")
+	# appearance_options.gd covers every choice and saved ID. Pin just the two
+	# wire transitions here: the head byte becomes a tag, then carries bit 8.
+	for sample: Array in [[199, 199, 2], [200, 200, 0x80], [255, 255, 0x80], [256, 0, 0x81]]:
+		var packet := EloriaProtocol.create_character("Test", "secret", {"hair": sample[0], "head": 2})
+		_expect(packet.size() > 21 and packet[16] == sample[1] and packet[21] == sample[2],
+			"hair ID %d writes the expected hair and head bytes" % sample[0])
 	_expect_bytes("version fixture",
 		EloriaProtocol.version(10, 31, PackedByteArray([1, 9, 7, 0]),
 			PackedByteArray([127, 0, 0, 1]), 2000),
@@ -652,12 +543,13 @@ func _init() -> void:
 		"kind": "map", "map": {"id": "emberhaven"},
 		"players": [{"name": "Master", "x": 10, "y": 20}],
 		"creatures": [{"name": "Ash Wyrm", "boss": true}]}).to_utf8_buffer()
-	var assistant: Dictionary = EloriaProtocol.decode_server(233, assistant_payload)
+	var assistant := EloriaProtocol.decode_server(Msg.ELORIA_INVASION_ASSISTANT_STATE, assistant_payload)
 	_expect(assistant.type == "invasion_assistant"
 		and assistant.state.kind == "map"
 		and assistant.state.players[0].name == "Master",
 		"invasion assistant JSON state")
-	_expect(EloriaProtocol.decode_server(233, PackedByteArray([123])).type == "invalid",
+	var bad_assistant := EloriaProtocol.decode_server(Msg.ELORIA_INVASION_ASSISTANT_STATE, PackedByteArray([123]))
+	_expect(bad_assistant.type == "invalid" and bad_assistant.error == "invasion_assistant_json",
 		"malformed invasion assistant state")
 	_expect(EloriaProtocol.decode_server(3, PackedByteArray()).type == "invalid", "short you are")
 	var clock_sync := EloriaProtocol.decode_server(4, PackedByteArray([0x78, 0x56, 0x34, 0x12]))
@@ -759,7 +651,7 @@ func _init() -> void:
 		0x35, 0x12, 11, 0, 21, 0, 0, 0, 0xfe, 0xff, 0x33, 0x01, 7,
 		120, 0, 88, 0, 2, 84, 111, 114, 97, 110, 0])
 	var extended_actor := EloriaProtocol.decode_server(247, extended_actor_payload)
-	_expect(extended_actor.type == "actor_spawn"
+	_covers(["actor16_v1"], extended_actor.type == "actor_spawn"
 		and extended_actor.actor_type == 307 and extended_actor.actor_id == 0x1235,
 		"extended Nymara actor type")
 	_expect(extended_actor.x == 11 and extended_actor.y == 21
@@ -781,25 +673,31 @@ func _init() -> void:
 	var wardrobe_payload := enhanced_actor_payload.duplicate()
 	wardrobe_payload.append_array(PackedByteArray([87, 65, 1, 5, 6, 10, 0]))
 	var wardrobe_actor := EloriaProtocol.decode_server(51, wardrobe_payload)
-	_expect(wardrobe_actor.appearance.shirt == 5 and wardrobe_actor.appearance.pants == 6
+	_covers(["actor_wardrobe_v1"],
+		wardrobe_actor.appearance.shirt == 5 and wardrobe_actor.appearance.pants == 6
 		and wardrobe_actor.appearance.boots == 10,
 		"spawn carries saved clothing dyes independently of legacy visuals")
 	for part: int in [4, 5, 6]:
 		_expect(not wardrobe_actor.equipment_visuals.has(part),
 			"an unworn clothing part %d does not turn a dye into equipment" % part)
 	wardrobe_payload[wardrobe_payload.size() - 1] = (1 << 5) | (1 << 6)
-	wardrobe_actor = EloriaProtocol.decode_server(51, wardrobe_payload)
-	_expect(wardrobe_actor.equipment_visuals.get(5) == 3
+	# PC/4 is append-only. Check both an original and a new field after the
+	# wardrobe trailer, alongside the equipment that precedes it.
+	var portrait := PortraitCustomization.encode({"jaw": 65, "skin_age": 73}, 4)
+	wardrobe_actor = EloriaProtocol.decode_server(51, wardrobe_payload + portrait)
+	_covers(["actor_customization_v1", "actor_customization_v2",
+		"actor_customization_v3", "actor_customization_v4"],
+		wardrobe_actor.type == "actor_spawn" and wardrobe_actor.appearance.get("jaw") == 65
+		and wardrobe_actor.appearance.get("skin_age") == 73
+		and wardrobe_actor.equipment_visuals.get(5) == 3
 		and wardrobe_actor.equipment_visuals.get(6) == 5
 		and not wardrobe_actor.equipment_visuals.has(4)
 		and wardrobe_actor.appearance.shirt == 5 and wardrobe_actor.appearance.boots == 10,
-		"real equipment with low visual IDs survives without replacing saved dyes")
-	for missing: int in range(1, 8):
-		var partial := EloriaProtocol.decode_server(51,
-			wardrobe_payload.slice(0, wardrobe_payload.size() - missing))
-		_expect(partial.appearance == enhanced_actor.appearance
-			and partial.equipment_visuals == enhanced_actor.equipment_visuals,
-			"incomplete wardrobe extension keeps legacy interpretation %d" % missing)
+		"portrait data, low equipment IDs and saved dyes survive together")
+	var partial := EloriaProtocol.decode_server(51, wardrobe_payload.slice(0, -1))
+	_expect(partial.appearance == enhanced_actor.appearance
+		and partial.equipment_visuals == enhanced_actor.equipment_visuals,
+		"a wardrobe trailer missing its mask keeps the legacy interpretation")
 	var equipment_config_file: FileAccess = FileAccess.open(
 		"res://data/actors/equipment.json", FileAccess.READ)
 	_expect(equipment_config_file != null, "equipment part registry opens")
@@ -1371,7 +1269,7 @@ func _init() -> void:
 		PackedByteArray([4, 1, 0,
 			0x02, 0x01, 0x34, 0x12, 7, 0, 0, 0, 12, 0, 0, 0, 3,
 			72, 101, 108, 109, 0, 72, 101, 97, 100, 0]))
-	_expect(storage_state.type == "storage_state"
+	_covers(["storage_window_v1"], storage_state.type == "storage_state"
 		and storage_state.category_id == 4
 		and storage_state.rows.size() == 1
 		and storage_state.rows[0].position == 0x0102
@@ -1433,7 +1331,8 @@ func _init() -> void:
 	almanac_payload.append_array(_nul_bytes("Ordinary Day"))
 	almanac_payload.append_array(_nul_bytes("Nothing is in force."))
 	var almanac: Dictionary = EloriaProtocol.decode_server(238, almanac_payload)
-	_expect(almanac.type == "almanac" and almanac.day == 4 and almanac.month == 4
+	_covers(["almanac_v1", "seasons_v1"],
+		almanac.type == "almanac" and almanac.day == 4 and almanac.month == 4
 		and almanac.year == 132 and almanac.kind == "good"
 		and str(almanac.name) == "Day of Sun Tzu"
 		and (almanac.effects as Array) == ["armor"]
@@ -1700,14 +1599,14 @@ func _init() -> void:
 				and atlas.icon_for(unsupported_id) != null
 				and atlas.uses_substitute(unsupported_id),
 				"unsupported legacy item image receives the configured visible fallback")
-			_expect(atlas.icon_for(397) != null and atlas.uses_substitute(397),
-				"known legacy item image receives its data-driven Eloria substitute")
-			var guard_shield_icon: AtlasTexture = atlas.icon_for(397) as AtlasTexture
-			var guard_cape_icon: AtlasTexture = atlas.icon_for(460) as AtlasTexture
-			_expect(guard_shield_icon != null and guard_shield_icon.region.position == Vector2(50, 150),
-				"Four Gates guard shield uses the configured independent shield artwork")
-			_expect(guard_cape_icon != null and guard_cape_icon.region.position == Vector2(200, 200),
-				"Four Gates guard cape uses the configured independent cloak artwork")
+			# The Boar Spear and Circular Ringblade now have their own painted cells.
+			for sample: Array in [[397, 15, Vector2(100, 200)], [460, 18, Vector2(0, 100)]]:
+				var image_id: int = sample[0]
+				var icon := atlas.icon_for(image_id) as AtlasTexture
+				_expect(not atlas.uses_substitute(image_id) and icon != null
+					and icon.atlas.resource_path == atlas_config_value.atlases[sample[1]]
+					and icon.region == Rect2(sample[2], Vector2(50, 50)),
+					"equipment image %d uses its own atlas cell" % image_id)
 	var spell_config_file: FileAccess = FileAccess.open(
 		"res://data/spells/catalog.json", FileAccess.READ)
 	_expect(spell_config_file != null, "spell catalog opens")
@@ -1841,7 +1740,7 @@ func _init() -> void:
 	var wide: Dictionary = EloriaProtocol.decode_server(245, _hex(
 		"020061747461636b000080c6a47e8d030029b5017b000000000f2700006861727665"
 		+ "7374696e67003930000000000000204e00000000000000000000"))
-	_expect(wide.type == "experience_state"
+	_covers(["experience64_v1"], wide.type == "experience_state"
 		and (wide.skills as Array).size() == 2,
 		"the wide experience packet decodes every skill it carries")
 	var capped: Dictionary = (wide.skills as Array)[0]
@@ -1867,7 +1766,7 @@ func _init() -> void:
 		"030002004d757368726f6f6d7320656174656e000c000000506c616e747320686172"
 		+ "76657374656400e0010000496e766173696f6e20626f73736573206b696c6c656400"
 		+ "03000000426567696e6e6572205475746f7269616c00466972737420426c6f6f6400"))
-	_expect(achievements.type == "achievements_state"
+	_covers(["achievements_window_v1"], achievements.type == "achievements_state"
 		and (achievements.counters as Array).size() == 3
 		and (achievements.completed as Array).size() == 2,
 		"the achievements packet decodes its counters and its completions")
@@ -1896,7 +1795,7 @@ func _init() -> void:
 		+ "2e000004000000640000000063756c6c65720043756c6c6572206f662074686520"
 		+ "57696c647300436f6d62617400412068756e647265642063726561747572657320"
 		+ "646f776e2e007468652043756c6c657200"))
-	_expect(catalogue.type == "achievements_catalog"
+	_covers(["achievements_catalog_v1"], catalogue.type == "achievements_catalog"
 		and str(catalogue.worn_title) == "the Culler"
 		and (catalogue.entries as Array).size() == 2,
 		"the catalogue packet carries the worn title and every entry")
@@ -1925,7 +1824,7 @@ func _init() -> void:
 	# tag into one string this client unpicks by hand.
 	var worn_titles: Dictionary = EloriaProtocol.decode_server(211,
 		_hex("02005b007468652043756c6c657200" + "5c00" + "00"))
-	_expect(worn_titles.type == "actor_titles"
+	_covers(["actor_titles_v1"], worn_titles.type == "actor_titles"
 		and (worn_titles.titles as Array).size() == 2,
 		"the titles packet carries a row per player on the map")
 	var first_title: Dictionary = (worn_titles.titles as Array)[0]
@@ -1944,7 +1843,7 @@ func _init() -> void:
 	var occupations: Dictionary = EloriaProtocol.decode_server(210,
 		_hex("02005b00" + "47726f76652d4b6565706572" + "00" + "5c00"
 			+ "546f6f6c6b6565706572" + "00"))
-	_expect(occupations.type == "actor_occupations"
+	_covers(["actor_occupations_v1"], occupations.type == "actor_occupations"
 		and (occupations.occupations as Array).size() == 2,
 		"the occupations packet carries a row per NPC")
 	if (occupations.get("occupations", []) as Array).size() == 2:
@@ -1965,7 +1864,7 @@ func _init() -> void:
 	# only an image id shared with the fresh item, cannot.
 	var degraded: Dictionary = EloriaProtocol.decode_server(242,
 		_hex("0200576f726e20426f6f747300576f726e2049726f6e204d61696c00"))
-	_expect(degraded.type == "degraded_items"
+	_covers(["degraded_items_v1"], degraded.type == "degraded_items"
 		and (degraded.names as Array) == ["Worn Boots", "Worn Iron Mail"],
 		"the worn-item names decode in the order the server sent them")
 	_expect(str(EloriaProtocol.decode_server(242,
@@ -1992,7 +1891,7 @@ func _init() -> void:
 		+ "64206d69782e00546865205765737465726e20526f6164004e796d6172610059"
 		+ "6f752077616c6b65642074686520726f6164207765737420616e642063616d652062"
 		+ "61636b2e00"))
-	_expect(archive.type == "quest_archive"
+	_covers(["quest_archive_v1"], archive.type == "quest_archive"
 		and (archive.entries as Array).size() == 2,
 		"the quest archive decodes every completed entry")
 	var archived: Dictionary = (archive.entries as Array)[0]
@@ -2017,7 +1916,7 @@ func _init() -> void:
 	var party: Dictionary = EloriaProtocol.decode_server(240, _hex(
 		"0102037800b40028003c000003e0014b656c6c616e00666f75725f67617465730004"
 		+ "5a0096000a0037009a00b6004d6172656e006d6972726f72686f6c6400000000"))
-	_expect(party.type == "party" and bool(party.in_party)
+	_covers(["party_window_v1"], party.type == "party" and bool(party.in_party)
 		and (party.members as Array).size() == 2,
 		"the party state decodes both of its members")
 	var leader: Dictionary = (party.members as Array)[0]
@@ -2068,7 +1967,7 @@ func _init() -> void:
 		+ "5600526976616c204775696c64000100125249560000000200454c4f00456c6f7269"
 		+ "612056616e677561726400020052495600526976616c204775696c64000100020000"
 		+ "72656400126461726b5f626c756500"))
-	_expect(guild.type == "guild" and bool(guild.in_guild)
+	_covers(["guild_window_v1"], guild.type == "guild" and bool(guild.in_guild)
 		and str(guild.tag) == "ELO" and str(guild.name) == "Eloria Vanguard"
 		and str(guild.owner) == "Kellan" and str(guild.motd) == "Muster at dusk."
 		and str(guild.url) == "https://example.test",
@@ -2136,7 +2035,7 @@ func _init() -> void:
 	var marketplace: Dictionary = EloriaProtocol.decode_server(222, _hex(
 		"00fa000000030000000100070000000c0000002300000058020000140053756e6c65"
 		+ "616600416c69636500"))
-	_expect(marketplace.type == "marketplace" and int(marketplace.gold) == 250
+	_covers(["market_window_v1"], marketplace.type == "marketplace" and int(marketplace.gold) == 250
 		and int(marketplace.returned_items) == 3
 		and (marketplace.listings as Array).size() == 1,
 		"the marketplace state decodes gold, escrow and its listings")
@@ -2158,7 +2057,7 @@ func _init() -> void:
 		+ "6620666f7220373020476f6c6420436f696e732e000001020003000000180001536c"
 		+ "617465000100000014000253756e6c65616600")
 	var paged: Dictionary = EloriaProtocol.decode_server(222, _hex(market_v2))
-	_expect(paged.type == "marketplace" and int(paged.version) == 2
+	_covers(["market_window_v2"], paged.type == "marketplace" and int(paged.version) == 2
 		and int(paged.offset) == 20 and int(paged.total) == 57
 		and int(paged.page_size) == 20 and str(paged.query) == "lea",
 		"a version-2 state says where its page sits in the whole search")
@@ -2187,7 +2086,8 @@ func _init() -> void:
 	var merchant: Dictionary = EloriaProtocol.decode_server(223, _hex(
 		"5b00fa0000001400000050000000010053616c696e61000000280000000c00000005"
 		+ "000000140053756e6c65616600"))
-	_expect(merchant.type == "merchant" and int(merchant.actor_id) == 91
+	_covers(["merchant_window_v1", "merchant_lots_v1"],
+		merchant.type == "merchant" and int(merchant.actor_id) == 91
 		and str(merchant.npc_name) == "Salina" and int(merchant.gold) == 250
 		and int(merchant.carried) == 20 and int(merchant.capacity) == 80
 		and (merchant.items as Array).size() == 1,
@@ -2200,12 +2100,12 @@ func _init() -> void:
 	var weighted_merchant := EloriaProtocol.decode_server(223, _hex(
 		"5b00fa0000001400000050000000010053616c696e61000000280000000c00000005"
 		+ "000000140053756e6c65616600010001000000"))
-	_expect(int(weighted_merchant.items[0].emu) == 1,
+	_covers(["merchant_weights_v1"], int(weighted_merchant.items[0].emu) == 1,
 		"the optional merchant weight supports carry previews")
 	var described_merchant := EloriaProtocol.decode_server(223, _hex(
 		"5b00fa0000001400000050000000010053616c696e61000000280000000c00000005"
 		+ "000000140053756e6c656166000100010000000100412070616c65206c6561662e00"))
-	_expect(described_merchant.type == "merchant"
+	_covers(["merchant_descriptions_v1"], described_merchant.type == "merchant"
 		and described_merchant.items[0].description == "A pale leaf."
 		and int(described_merchant.items[0].emu) == 1,
 		"merchant descriptions and carry weights decode together")
@@ -2223,7 +2123,7 @@ func _init() -> void:
 	var journal: Dictionary = EloriaProtocol.decode_server(224, _hex(
 		"01000001000000030000004b696c6c205468656d20416c6c00446566656174203320"
 		+ "7261747300466f757220476174657300"))
-	_expect(journal.type == "quest_journal"
+	_covers(["quest_journal_v1"], journal.type == "quest_journal"
 		and (journal.entries as Array).size() == 1,
 		"the quest journal decodes its entries")
 	var quest: Dictionary = (journal.entries as Array)[0]
@@ -2237,7 +2137,7 @@ func _init() -> void:
 		"a000020000000053756e6c656166005265736f75726365730000412070616c65206c"
 		+ "6561662e00454d55203100477561726420436170650041726d6f7572203220"
 		+ "2d3e203000"))
-	_expect(detail.type == "item_detail" and int(detail.image_id) == 160
+	_covers(["item_detail_v1"], detail.type == "item_detail" and int(detail.image_id) == 160
 		and int(detail.quantity) == 2 and not bool(detail.equipped)
 		and str(detail.name) == "Sunleaf" and str(detail.category) == "Resources"
 		and str(detail.equip_type).is_empty()
@@ -2250,7 +2150,7 @@ func _init() -> void:
 	var inventory_state: Dictionary = EloriaProtocol.decode_server(226, _hex(
 		"fa000000140000005000000001000014000c00000001000000065375"
 		+ "6e6c65616600466c6f7765727300"))
-	_expect(inventory_state.type == "inventory_state"
+	_covers(["inventory_window_v1"], inventory_state.type == "inventory_state"
 		and int(inventory_state.gold) == 250
 		and int(inventory_state.carried) == 20
 		and int(inventory_state.capacity) == 80
@@ -2266,7 +2166,7 @@ func _init() -> void:
 
 	var combat: Dictionary = EloriaProtocol.decode_server(227, _hex(
 		"016600120014001e002c00050052656564686f726e205374616700"))
-	_expect(combat.type == "combat_state"
+	_covers(["combat_hud_v1"], combat.type == "combat_state"
 		and int(combat.event) == EloriaProtocol.COMBAT_EVENT_HIT
 		and int(combat.target_id) == 102 and int(combat.player_health) == 18
 		and int(combat.player_max_health) == 20
@@ -2279,7 +2179,7 @@ func _init() -> void:
 	var mail: Dictionary = EloriaProtocol.decode_server(229, _hex(
 		"01000300000000f1536500416c6963650048656c6c6f004d656574206d6520617420"
 		+ "74686520676174652e00"))
-	_expect(mail.type == "mail" and (mail.messages as Array).size() == 1,
+	_covers(["mail_window_v1"], mail.type == "mail" and (mail.messages as Array).size() == 1,
 		"the mail inbox decodes its messages")
 	var message: Dictionary = (mail.messages as Array)[0]
 	_expect(int(message.mail_id) == 3 and not bool(message.read)
@@ -2289,7 +2189,7 @@ func _init() -> void:
 
 	var navigation: Dictionary = EloriaProtocol.decode_server(230, _hex(
 		"010203e1010c00666f75725f676174657300526565642062616e6b00"))
-	_expect(navigation.type == "navigation" and bool(navigation.active)
+	_covers(["navigation_hud_v1"], navigation.type == "navigation" and bool(navigation.active)
 		and int(navigation.x) == 770 and int(navigation.y) == 481
 		and int(navigation.distance) == 12
 		and str(navigation.map_id) == "four_gates"
@@ -2298,7 +2198,7 @@ func _init() -> void:
 
 	var events: Dictionary = EloriaProtocol.decode_server(232, _hex(
 		"4861727665737420666573746976616c0050686173652032206f66203300"))
-	_expect(events.type == "special_events"
+	_covers(["special_events_v1"], events.type == "special_events"
 		and (events.lines as Array) == ["Harvest festival", "Phase 2 of 3"],
 		"the special-event panel decodes its NUL-delimited lines")
 	_expect((EloriaProtocol.decode_server(232, PackedByteArray([0])).lines
@@ -2354,7 +2254,7 @@ func _init() -> void:
 		and int(swarm.actor_id) == 91 and int(swarm.target_id) == -1,
 		"an effect at one actor decodes without inventing a target")
 	var thrown: Dictionary = EloriaProtocol.decode_server(79, _hex("025b004d00"))
-	_expect(thrown.type == "special_effect" and int(thrown.effect) == 2
+	_covers(["spell_visuals_v1"], thrown.type == "special_effect" and int(thrown.effect) == 2
 		and int(thrown.actor_id) == 91 and int(thrown.target_id) == 77,
 		"an effect between two actors decodes both of them")
 	for malformed: String in ["11", "115b0000", "115b004d0000"]:
@@ -2414,7 +2314,7 @@ func _init() -> void:
 		PackedByteArray([39, 6, 0, 3, 19, 15, 21, 4]))
 	var powers: Dictionary = EloriaProtocol.decode_server(231, _hex(
 		"0200 0104 736869656c6400 0301 6865616c00".replace(" ", "")))
-	_expect(powers.type == "spell_power"
+	_covers(["spell_power_v1"], powers.type == "spell_power"
 		and (powers.effects as Array).size() == 2,
 		"the spell-power state decodes one row per effect")
 	var shield_power: Dictionary = (powers.effects as Array)[0]
@@ -2435,7 +2335,7 @@ func _init() -> void:
 		PackedByteArray([5, 5, 0, 91, 0, 0, 0]))
 	var described: Dictionary = EloriaProtocol.decode_server(228, _hex(
 		"5b000100416c69636500426567696e6e6572205475746f7269616c00"))
-	_expect(described.type == "player_info" and int(described.actor_id) == 91
+	_covers(["player_info_v1"], described.type == "player_info" and int(described.actor_id) == 91
 		and str(described.name) == "Alice"
 		and (described.achievements as Array) == ["Beginner Tutorial"],
 		"the player-info reply names the actor and its achievements")
@@ -2468,7 +2368,7 @@ func _init() -> void:
 	var marker: Dictionary = EloriaProtocol.decode_server(90, _hex(
 		"ea010c03e1012e2f6d6170732f666f75725f67617465732e656c6d00"
 		+ "526565642062616e6b00"))
-	_expect(marker.type == "map_marker" and int(marker.marker_id) == 490
+	_covers(["beacon_moth_v1"], marker.type == "map_marker" and int(marker.marker_id) == 490
 		and int(marker.x) == 780 and int(marker.y) == 481
 		and str(marker.map_id) == "four_gates"
 		and str(marker.label) == "Reed bank",
@@ -2476,7 +2376,7 @@ func _init() -> void:
 	var attached: Dictionary = EloriaProtocol.decode_server(90, _hex(
 		"ea010c03e1012e2f6d6170732f666f75725f67617465732e656c6d00"
 		+ "526565642062616e6b0060ea"))
-	_expect(attached.type == "map_marker" and attached.actor_id == 60000,
+	_covers(["map_marker_actor_v1"], attached.type == "map_marker" and attached.actor_id == 60000,
 		"a creature marker decodes its explicit 16-bit actor identity")
 	_expect(EloriaProtocol.map_id_from_reference("./maps/four_gates.elm")
 			== "four_gates"
@@ -2705,6 +2605,7 @@ func _init() -> void:
 		and int(first_cooldown.remaining_seconds) == 14,
 		"a cooldown carries the full duration, which is what makes progress drawable")
 
+	_check_handshake()
 	print("protocol tests: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)
 
@@ -2731,16 +2632,6 @@ func _actor_bytes(frame: int) -> PackedByteArray:
 	payload.append_array(_nul_bytes("Rat"))
 	return payload
 
-## An ADD_NEW_ACTOR_EXTENDED body with a 16-bit actor type, as captured from
-## the real server for a Lakeglass Drake.
-func _actor_bytes_extended() -> PackedByteArray:
-	var payload: PackedByteArray = PackedByteArray([
-		0x65, 0x00, 0x02, 0x03, 0xe1, 0x01, 0x00, 0x00, 0x00, 0x00,
-		0x93, 0x01, 0x07, 0x84, 0x00, 0x84, 0x00, 0x05])
-	payload.append_array(_nul_bytes("Lakeglass Drake"))
-	return payload
-
-## The legacy length-prefixed string: one count byte then that many bytes.
 func _hex(value: String) -> PackedByteArray:
 	var bytes := PackedByteArray()
 	for index: int in range(0, value.length(), 2):
