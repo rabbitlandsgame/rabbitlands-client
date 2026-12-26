@@ -24,7 +24,7 @@ func _run() -> void:
 	stage.add_child(light)
 	var camera := Camera3D.new()
 	camera.fov = 50.0
-	camera.cull_mask = 3
+	camera.cull_mask = 3 | ReplicatedActor3D.WORLD_LABEL_STYLE.RENDER_LAYER
 	stage.add_child(camera)
 	camera.position = Vector3(0.0, 4.0, 7.0)
 	camera.look_at(Vector3(0.0, 0.8, 0.0))
@@ -100,6 +100,9 @@ func _run() -> void:
 	stage.queue_free()
 	await process_frame
 	await process_frame
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
+	GlbSceneCache.clear()
 	quit(_failures)
 
 func _check_clearance(actor: ReplicatedActor3D) -> void:

@@ -420,7 +420,7 @@ func set_quest_available(available: bool, now_usec := -1) -> void:
 	_sync()
 
 ## show_speech_bubble (the actor keeps the expiry and calls clear_speech()).
-func show_speech(text: String, colour := Color.WHITE) -> void:
+func show_speech(text: String, colour := Style.SPEECH_BUBBLE_TEXT) -> void:
 	_speech_base = colour
 	_speech_text = text
 	_speech_shown = true

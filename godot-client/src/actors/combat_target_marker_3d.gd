@@ -13,6 +13,8 @@ var _size := Vector2.ZERO
 var _draped_at := Vector3(NAN, NAN, NAN)
 var _draped_msec := 0
 var _style := Style.defaults()
+var side := 0
+static var _web_font: FontFile
 
 func _init() -> void:
 	name = "CombatTargetMarker"
@@ -30,6 +32,14 @@ func _init() -> void:
 	pointer = Label3D.new()
 	pointer.name = "Pointer"
 	pointer.text = "▼"
+	# The browser has no system font fallback for the three triangles.
+	# Eloria Sans is already part of the startup asset group.
+	if OS.has_feature("web"):
+		if _web_font == null:
+			var path := "/eloria-assets/fonts/EloriaSans-Regular.ttf"
+			_web_font = FontFile.new()
+			_web_font.data = FileAccess.get_file_as_bytes(path)
+		pointer.font = _web_font
 	pointer.font_size = 48
 	pointer.pixel_size = 0.00075
 	pointer.fixed_size = true
@@ -52,7 +62,10 @@ func configure(enabled: bool, footprint_metres: Vector2, head_height: float,
 		pointer.font_size = roundi(48.0 * _style.triangle_size / 100.0)
 		pointer.outline_size = maxi(1, roundi(6.0 * _style.triangle_size / 100.0 * _style.triangle_thickness / 100.0))
 		pointer.modulate = _style.triangle_color
-	pointer.position.y = head_height + 0.75
+	if not enabled:
+		reset_side()
+	if side == 0:
+		pointer.position = Vector3.UP * (head_height + 0.75)
 	if enabled and not visible:
 		invalidate_ground()
 	if footprint_metres != _size or changed:
@@ -65,6 +78,50 @@ func configure(enabled: bool, footprint_metres: Vector2, head_height: float,
 	set_physics_process(enabled)
 	if enabled:
 		_physics_process(0.0)
+
+func reset_side() -> void:
+	if side != 0:
+		side = 0
+		pointer.text = "▼"
+
+## Point inward from the clear side of a small creature. The arrow and
+## health row are fixed-size billboards, the distance to the ring is in
+## world metres. Neither the rider's gait nor the target's turn moves them.
+func beside_target(camera: Camera3D, rider: Vector3, height: float, panel: QuadMesh) -> Vector3:
+	var head := global_position + Vector3.UP * height
+	if camera.is_position_behind(head) or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return Vector3.INF
+	var view := camera.get_camera_transform()
+	var depth := view.basis.z.dot(view.origin - head)
+	var viewport := camera.get_viewport().get_visible_rect().size
+	var pixels := .5 * viewport.y * camera.get_camera_projection().y.y
+	var point := camera.unproject_position(head)
+	var arrow := pointer.font_size * pointer.pixel_size * pixels
+	# The ring has a .66 m radius on one tile. Aim just inside its rim.
+	var radius := .61 * _size.x * pixels / depth
+	var width := panel.size.x * pixels
+	var margin := .006 * pixels
+	var half := .5 * maxf(arrow, panel.size.y * pixels)
+	var reach := radius + arrow + margin + width
+	# Keep the current side when looking straight down the line of attack.
+	var across := view.basis.x.dot(head - rider)
+	var next := side if side != 0 and absf(across) < .15 * _size.x else (1 if across >= .0 else -1)
+	# Leave the right toolbar and the lower quickbar free.
+	var left := point.x - reach > margin
+	var right := point.x + reach < viewport.x - .11 * viewport.y
+	if not left and not right:
+		return Vector3.INF
+	if not left or not right:
+		next = 1 if right else -1
+	if side != next:
+		side = next
+		pointer.text = "◀" if side > 0 else "▶"
+	var centre := Vector2(point.x + side * (radius + .5 * arrow),
+		clampf(point.y, half + margin, viewport.y * .87 - half))
+	pointer.global_position = camera.project_position(centre, depth)
+	centre.x += side * (.5 * (arrow + width) + margin)
+	centre.y += panel.center_offset.y * pixels
+	return camera.project_position(centre, depth)
 
 func invalidate_ground() -> void:
 	_draped_at = Vector3(NAN, NAN, NAN)

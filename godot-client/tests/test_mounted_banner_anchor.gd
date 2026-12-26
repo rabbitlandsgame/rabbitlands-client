@@ -14,6 +14,68 @@ func expect(ok: bool, message: String) -> void:
 		if failures < 8:
 			push_error(message)
 
+func _small_target(rider: ReplicatedActor3D, camera: Camera3D, models: Dictionary) -> void:
+	var target := ReplicatedActor3D.new()
+	root.add_child(target)
+	var config: Dictionary = models.river_otter
+	var errors := target.configure({"actor_id": 25, "x": 1, "y": 0, "rotation": 0,
+		"kind": ReplicatedActor3D.CREATURE_ACTOR_KIND, "name": "Otter", "health": 15, "max_health": 15},
+		CoordinateAdapter.new({"walkingHeight": 0.0}), config,
+		JSON.parse_string(FileAccess.get_file_as_string(config.animationMap)))
+	expect(errors.is_empty(), "small target loads")
+	target.set_physics_process(false)
+	target.set_process(false)
+	target.set_health_visible(true)
+	target.global_position = rider.global_position + Vector3.RIGHT
+	target.server_target = rider.server_target + Vector3.RIGHT
+	target.set_combat_target(true)
+	var head := target.head_height()
+	var normal := target._nameplate.position
+	var marker := target._combat_target_marker
+	var arrow := marker.pointer.position
+	var ring := marker.ring.global_transform
+	var focus := target.global_position + Vector3.UP * head
+	var camera_pose := camera.global_transform
+	for sign_x: float in [1., -1.]:
+		camera.position = focus + Vector3(.0, 2., 5. * sign_x)
+		camera.look_at(focus)
+		target.place_melee_target(camera, rider)
+		var label := target.overhead_focus_point()
+		var tip := camera.unproject_position(marker.pointer.global_position)
+		var centre := camera.unproject_position(focus)
+		var box := target.overhead_target_rect(camera, MapObject3D.screen_pixels_per_unit(camera))
+		expect(marker.pointer.text == ("◀" if sign_x > 0 else "▶"), "points back towards the low target")
+		expect((tip.x - centre.x) * sign_x > .0 and (box.get_center().x - tip.x) * sign_x > .0 \
+			and not box.has_point(tip), "pointer lies between the creature and its health row")
+		expect(target._health_bar_fill.global_position.is_equal_approx(label) and
+			target._nameplate.global_position.is_equal_approx(label), "label and health row move as one")
+		target.rotation.y += 1.2
+		target.place_melee_target(camera, rider)
+		expect(target._nameplate.global_position.is_equal_approx(label), "target turns without moving its label")
+		expect(is_equal_approx(target.banner_head_height(), head), "strike height stays on the animal")
+		marker._physics_process(.0)
+		expect(marker.ring.global_transform.is_equal_approx(ring), "circle stays on the same tile")
+		camera.position = focus + Vector3(-5., 2., -.03 * sign_x)
+		camera.look_at(focus)
+		target.place_melee_target(camera, rider)
+		expect(marker.side == int(sign_x), "no side flicker on a head-on view")
+	target.server_target += Vector3.RIGHT
+	target.place_melee_target(camera, rider)
+	expect(marker.pointer.position.is_equal_approx(arrow) and marker.pointer.text == "▼" and
+		target._nameplate.position.is_equal_approx(normal), "a distant opponent returns to its usual banner")
+	target.server_target -= Vector3.RIGHT
+	target.place_melee_target(camera, rider)
+	target.set_combat_target(false)
+	expect(target._nameplate.position.is_equal_approx(normal), "retargeting clears the side placement")
+	target.set_combat_target(true)
+	target.place_melee_target(camera, rider)
+	rider.set_mount_state({}, models)
+	target.place_melee_target(camera, rider)
+	expect(marker.pointer.position.is_equal_approx(arrow) and target._nameplate.position.is_equal_approx(normal),
+		"dismount restores the pointer and label")
+	camera.global_transform = camera_pose
+	target.free()
+
 func run() -> void:
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json")).models
 	var camera := Camera3D.new()
@@ -68,7 +130,7 @@ func run() -> void:
 			actor.position -= travel
 			print("MOUNTED_BANNER_ANCHOR ", body, " ", mount_id, " height=", height,
 				" body_bob=", maximum_body_height - minimum_body_height)
-		actor.set_mount_state({}, models)
+		_small_target(actor, camera, models)
 		expect(is_equal_approx(actor.banner_head_height(), standing_height), body + " dismount restores standing anchor")
 		expect(is_equal_approx(actor.get_node("Nameplate").position.y,
 			standing_height + ReplicatedActor3D.NAMEPLATE_CLEARANCE), body + " dismount restores overhead height")

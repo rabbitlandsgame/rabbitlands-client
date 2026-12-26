@@ -11940,7 +11940,7 @@ func _declutter_actor_overheads(target_id: int) -> void:
 		if int(raw_id) == AppState.local_actor_id or actor.overhead_fade() <= 0.0:
 			actor.set_overhead_crowded(false)
 			continue
-		var point := actor.global_position + Vector3.UP * (actor.head_height() + 0.35)
+		var point := actor.overhead_focus_point()
 		if gameplay_camera.is_position_behind(point):
 			actor.set_overhead_crowded(true)
 			continue
@@ -16084,11 +16084,18 @@ func _update_legacy_clock_and_compass() -> void:
 
 func _update_actor_resource_overlay() -> void:
 	_sync_local_status_icons()
+	var actor_value: Variant = actor_nodes.get(AppState.local_actor_id)
+	var target_id := _combat_target_actor_id()
+	var target_actor := actor_nodes.get(target_id) as ReplicatedActor3D
+	if is_instance_valid(target_actor) and target_actor.is_inside_tree():
+		var engaged := bool(AppState.combat_state.get("active", false)) \
+			and target_id == int(AppState.combat_state.get("target_id", -1))
+		var rider := actor_value as ReplicatedActor3D if engaged and is_instance_valid(actor_value) else null
+		target_actor.place_melee_target(gameplay_camera, rider)
 	if full_map.visible or console_panel.visible or not _banner_has_content():
 		if actor_resource_overlay.visible:
 			actor_resource_overlay.hide()
 		return
-	var actor_value: Variant = actor_nodes.get(AppState.local_actor_id)
 	if not actor_value is Node3D or not is_instance_valid(actor_value as Node3D):
 		actor_resource_overlay.hide()
 		return
@@ -16112,10 +16119,8 @@ func _update_actor_resource_overlay() -> void:
 	var panel_max := Vector2(maxf(4.0, game_view.size.x - actor_resource_overlay.size.x - 90.0),
 		maxf(34.0, game_view.size.y - actor_resource_overlay.size.y - 86.0))
 	var target_rect := Rect2()
-	var target_id := _combat_target_actor_id()
-	var target_actor := actor_nodes.get(target_id) as ReplicatedActor3D
 	if is_instance_valid(target_actor) and target_actor.is_inside_tree():
-		var target_point := target_actor.global_position + Vector3.UP * (target_actor.head_height() + 0.35)
+		var target_point := target_actor.overhead_focus_point()
 		if not gameplay_camera.is_position_behind(target_point):
 			var target_dto: Dictionary = AppState.actors.get(target_id, {})
 			target_rect = _world_overhead_rect(gameplay_camera.unproject_position(target_point),

@@ -172,7 +172,7 @@ const SMALL_CREATURE_MIN_SIZE := 0.7
 var _selection_ring: MeshInstance3D = null
 var _selected := false
 var _combat_target := false
-var _combat_target_marker: Node3D
+var _combat_target_marker: COMBAT_TARGET_MARKER
 var _default_melee_clips: Dictionary = {}
 ## The marker as built, before the ground was laid under it. Draping reads
 ## this every time, so a marker walked over a hill and back is shaped by the
@@ -3230,13 +3230,13 @@ func health_drop() -> float:
 ## Eternal Lands repeats local chat over the speaker's head while "Show Speech
 ## Bubbles" is on (text.c check_chat_text_to_overtext), sitting above the
 ## banner rather than replacing it.
-func show_speech_bubble(speech: String, duration_msec: int, color := Color.WHITE) -> void:
+func show_speech_bubble(speech: String, duration_msec: int, color := SPEECH_BUBBLE_TEXT) -> void:
 	_speech_color = color
 	if not is_instance_valid(_speech_bubble):
 		var label: Label3D = Label3D.new()
 		label.name = "SpeechBubble"
-		label.position.y = (_nameplate.position.y
-			if is_instance_valid(_nameplate) else NAMEPLATE_HEIGHT)
+		label.position = (_nameplate.position
+			if is_instance_valid(_nameplate) else Vector3.UP * NAMEPLATE_HEIGHT)
 		label.offset = Vector2(0.0, SPEECH_BUBBLE_RISE)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
@@ -3498,16 +3498,41 @@ func _lift_overhead(factor: float) -> void:
 		height = banner_head_height() + NAMEPLATE_CLEARANCE
 	else:
 		height += posture_height_offset()
-	# One height for the lot: the bar, the numbers and the bubble sit above or
-	# below the name inside the block rather than at world heights of their
-	# own, so the gaps between them hold their size along with the text.
-	for node_name: String in ["Nameplate", "GuildTag", "TitleLine", "OccupationLine", "QuestOfferMarker", "BossRank",
-			"HealthBarBackground", "HealthBarFill", "HealthNumbers", "SpeechBubble",
-			"OverheadBackground", "StatusIcons"]:
-		var node := get_node_or_null(node_name) as Node3D
-		if node != null:
-			node.position.y = height
+	if _combat_target_marker != null:
+		_combat_target_marker.reset_side()
+	_place_overhead(Vector3.UP * height)
 	_sync_combat_target_marker()
+
+## Keep the whole block on one anchor. Its internal spacing is in pixels.
+func _place_overhead(anchor: Vector3) -> void:
+	for node: Node3D in [_nameplate, _guild_nameplate, _title_line, _occupation_line,
+			_quest_marker, _boss_rank_label, _health_bar_background, _health_bar_fill,
+			_health_label, _speech_bubble, _overhead_background, _status_icons]:
+		if is_instance_valid(node) and node.position != anchor:
+			node.position = anchor
+
+func overhead_focus_point() -> Vector3:
+	if _combat_target_marker != null and _combat_target_marker.side != 0 and is_instance_valid(_nameplate):
+		return _nameplate.global_position
+	return global_position + Vector3.UP * (head_height() + .35)
+
+## At close range a ground creature's ordinary name and health bar can
+## cover the mount's face. Keep its measured height for the combat pose.
+func place_melee_target(camera: Camera3D, rider: ReplicatedActor3D) -> void:
+	if not _combat_target or _combat_target_marker == null:
+		return
+	if _is_creature and footprint == Vector2i.ONE and head_height() <= .90 \
+			and is_instance_valid(rider) and is_instance_valid(rider._mount_visual) \
+			and is_instance_valid(camera) and is_instance_valid(_overhead_background):
+		var gap := rider.server_target - server_target
+		if maxf(absf(gap.x), absf(gap.z)) < 1.1 * _metres_per_tile:
+			var anchor := _combat_target_marker.beside_target(camera, rider.global_position,
+				head_height(), _overhead_background.mesh as QuadMesh)
+			if anchor.is_finite():
+				_place_overhead(to_local(anchor))
+				return
+	if _combat_target_marker.side != 0:
+		_lift_overhead(server_scale)
 
 ## Restate how much ground this actor stands on, resizing what depends on
 ## it. Separate from `configure` because the footprint table is a login
@@ -7034,6 +7059,9 @@ func set_combat_target(value: bool) -> void:
 	if next == _combat_target:
 		return
 	_combat_target = next
+	if not next and _combat_target_marker != null and _combat_target_marker.side != 0:
+		_lift_overhead(server_scale)
+		return
 	if _combat_target and _combat_target_marker == null:
 		_combat_target_marker = COMBAT_TARGET_MARKER.new()
 		add_child(_combat_target_marker)
