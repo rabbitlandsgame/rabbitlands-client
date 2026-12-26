@@ -191,11 +191,13 @@ a look for a less capable viewer. No such extension is enabled here.
   same fabric where the paint runs into an empty part of the atlas. The
   green vertex channel marks the affected areas. Check the buckles,
   piping and cuffs on both bodies at near and distant camera settings.
-* On foot, `HumanCapeFit` leaves room over the upper back of an armored
-  Human before it builds the lining. The change follows the same points
-  across trim seams and keeps the existing motion weights. The rider and
-  shirt fits are independent. Check the pale Cape of Renewal (142) over a
-  Studded Jack (209) from behind during a sword-and-shield run.
+* `HumanCapeFit` leaves room over an armored Human's upper back before
+  it builds the lining. Both standing and seated fits follow the same
+  points across trim seams and keep their original motion weights. The
+  starter shirt has a separate pattern. Check the pale Cape of Renewal
+  (142) over a Studded Jack (209) during a sword-and-shield run. Mount
+  with the Bloodbound Cape (147) and look for exposed studs above the
+  drop emblem. Check again when the rider lets go of the reins.
 * A mounted cape follows the saddle and hindquarters. The drape solver
   redistributes excess length along the cloth strips as gaits blend.
   Check the shoulder fastenings, hem and lining from the side through a

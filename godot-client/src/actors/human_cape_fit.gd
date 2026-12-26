@@ -348,7 +348,7 @@ static func _layers(cut: Array, fit: Array, pose: int, name: String, quiver: boo
 			normals[j + start] += turn[j]
 	if quiver:
 		SLING.fit(name, points, normals)
-	if not name.ends_with("-0") and not name.begins_with("rider-"):
+	if not name.ends_with("-0"):
 		_clear_worn_armor(points, normals)
 	var surfaces := []
 	for i: int in 3:
@@ -374,7 +374,7 @@ static func _layers(cut: Array, fit: Array, pose: int, name: String, quiver: boo
 
 
 ## The fitted jackets can stand up to 9 mm farther out than the armor
-## used for the original cape fitting. Carry that space around the top
+## used for both cape fittings. Carry that space around the top
 ## of the shoulders with half a millimeter to spare. Keep the front
 ## clasps and moving hem on their original paths. Refit the shared
 ## stations before building each cached pose's lining and trim.

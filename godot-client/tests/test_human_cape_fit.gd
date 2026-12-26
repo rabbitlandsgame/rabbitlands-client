@@ -72,9 +72,20 @@ func _check_jacket(actor: ReplicatedActor3D, label: String) -> void:
 				"%s run %.3f sample %d leaves room for the lining" % [label, phase, i])
 
 
-func _shell_depth(rig: Skeleton3D, mesh: MeshInstance3D, frame: Transform3D) -> PackedFloat32Array:
-	const SITES := [Vector3(-.076, 1.382, -.5), Vector3(.043, 1.440, -.5), Vector3(.074, 1.375, -.5)]
-	var depth := PackedFloat32Array([INF, INF, INF])
+const RUN_SITES := [Vector3(-.076, 1.382, -.5), Vector3(.043, 1.440, -.5), Vector3(.074, 1.375, -.5)]
+const RIDER_SITES := [
+	Vector3(.048, 1.454, -.5), Vector3(.056, 1.418, -.5), Vector3(-.066, 1.386, -.5),
+	Vector3(.046, 1.444, -.5), Vector3(.058, 1.440, -.5), Vector3(.058, 1.434, -.5),
+	Vector3(-.072, 1.434, -.5), Vector3(.068, 1.430, -.5),
+]
+
+
+func _shell_depth(rig: Skeleton3D, mesh: MeshInstance3D, frame: Transform3D,
+		holding := false) -> PackedFloat32Array:
+	var sites := RIDER_SITES if holding else RUN_SITES
+	var depth := PackedFloat32Array()
+	depth.resize(sites.size())
+	depth.fill(INF)
 	var bind_bones := PackedInt32Array()
 	var bind_poses: Array[Transform3D] = []
 	for i: int in mesh.skin.get_bind_count():
@@ -83,8 +94,12 @@ func _shell_depth(rig: Skeleton3D, mesh: MeshInstance3D, frame: Transform3D) -> 
 		bind_poses.append(mesh.skin.get_bind_pose(i))
 	for surface: int in mesh.mesh.get_surface_count():
 		var a := mesh.mesh.surface_get_arrays(surface)
-		var count: int = a[Mesh.ARRAY_VERTEX].size()
-		var group := {"vertices": a[Mesh.ARRAY_VERTEX], "bones": a[Mesh.ARRAY_BONES],
+		var vertices: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if holding and mesh.get_blend_shape_count() == 1 and mesh.mesh.get_blend_shape_name(0) == &"Holding_Reins":
+			_check(is_equal_approx(mesh.get_blend_shape_value(0), 1.0), "check the fully seated shape")
+			vertices = mesh.mesh.surface_get_blend_shape_arrays(surface)[0][Mesh.ARRAY_VERTEX]
+		var count := vertices.size()
+		var group := {"vertices": vertices, "bones": a[Mesh.ARRAY_BONES],
 			"weights": a[Mesh.ARRAY_WEIGHTS], "slots": int(a[Mesh.ARRAY_WEIGHTS].size() / count),
 			"bind_bones": bind_bones, "bind_poses": bind_poses, "all": range(count)}
 		var points := frame * _posed(rig, {"groups": [group]}, "all")
@@ -93,10 +108,10 @@ func _shell_depth(rig: Skeleton3D, mesh: MeshInstance3D, frame: Transform3D) -> 
 			var p := points[indices[t]]
 			var q := points[indices[t + 1]]
 			var r := points[indices[t + 2]]
-			if maxf(p.y, maxf(q.y, r.y)) < 1.375 or minf(p.y, minf(q.y, r.y)) > 1.440:
+			if maxf(p.y, maxf(q.y, r.y)) < 1.375 or minf(p.y, minf(q.y, r.y)) > 1.454:
 				continue
-			for i: int in SITES.size():
-				var hit: Variant = Geometry3D.ray_intersects_triangle(SITES[i], Vector3.BACK, p, q, r)
+			for i: int in sites.size():
+				var hit: Variant = Geometry3D.ray_intersects_triangle(sites[i], Vector3.BACK, p, q, r)
 				if hit is Vector3:
 					depth[i] = minf(depth[i], hit.z)
 	return depth
@@ -342,7 +357,8 @@ func _swap_while_riding(actor: ReplicatedActor3D, sex: String) -> void:
 	var foot: Mesh
 	for pair: Vector2i in [Vector2i(0, 5), Vector2i(184, 5), Vector2i(195, 5),
 			Vector2i(195, 140), Vector2i(184, 140), Vector2i(0, 140), Vector2i(0, 151),
-			Vector2i(0, 0), Vector2i(0, 5), Vector2i(195, 141)]:
+			Vector2i(0, 0), Vector2i(0, 5), Vector2i(209, 147), Vector2i(210, 147),
+			Vector2i(211, 147), Vector2i(232, 147), Vector2i(235, 147), Vector2i(195, 141)]:
 		var gear := {}
 		if pair.x:
 			gear[5] = pair.x
@@ -371,6 +387,18 @@ func _swap_while_riding(actor: ReplicatedActor3D, sex: String) -> void:
 		_check((driver.get("_positions") as PackedVector3Array).size() ==
 			(5494 if pair.x else 11523), label + " solves the right garment")
 		_check(is_equal_approx(node.get_blend_shape_value(0), 1.0), label + " holds both reins")
+		if pair.y == 147:
+			# Studs on the starter jacket and plates at the right shoulder
+			# could break through the blood drop while the rider held the reins.
+			var rig := actor.get_skeleton()
+			var spine := rig.find_bone("spine_03")
+			var frame := (rig.get_bone_global_pose(spine) * node.skin.get_bind_pose(12)).affine_inverse()
+			var jacket := actor._equipment_nodes[5][0] as MeshInstance3D
+			var fabric := _shell_depth(rig, node, frame, true)
+			var armor := _shell_depth(rig, jacket, frame, true)
+			for i: int in fabric.size():
+				_check(is_finite(fabric[i]) and is_finite(armor[i]) and armor[i] - fabric[i] > HUMAN_FIT.THICKNESS,
+					"%s shoulder sample %d leaves room for the lining" % [label, i])
 		if pair.y == 5 and pair.x in [0, 195]:
 			_mounted_draw(visual, node, label)
 		if pair.y in [140, 141]:
