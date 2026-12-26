@@ -18475,19 +18475,29 @@ func _on_technique_effect(data: Dictionary, swing := -1) -> void:
 	if swing >= 0:
 		var dto: Dictionary = AppState.actors.get(source.actor_id, {})
 		var command := int(dto.get("command", -1))
-		# Leave combat may already have followed the killing blow.
-		if command not in [46, 19] or dto.get("command_sequence") != swing + int(command == 19):
+		# The last step of a two-tile lunge and combat entry can land in
+		# the same read as its swing. Never replay a superseded strike.
+		var approaching: bool = key == "lunge" and dto.get("melee_sequence") == swing \
+			and (command == 18 or EloriaProtocol.actor_command_step(command) != Vector2i.ZERO)
+		if not approaching and (command not in [46, 19] or dto.get("command_sequence") != swing + int(command == 19)):
 			return
 	var phase := str(data.get("phase", "strike"))
 	if phase not in ["strike", "counter", "activate", "shot", "impact", "pulse", "land"]: return
 	if phase == "land" and key != "charge": return
+	var target := actor_nodes.get(int(data.get("target_id", -1))) as Node3D
 	if key == "charge" and phase == "activate" and data.has("leap"):
 		var route := _charge_leap_route(source, data.leap)
 		if route.size() < 2: return
 		source.begin_charge_leap(route, float(data.leap.get("duration", 0.36)))
 	else:
 		if key == "charge" and phase in ["land", "strike"]: source.end_charge_leap()
-		source.play_technique(key, phase)
+		source.play_technique(key, phase, target as ReplicatedActor3D)
+	# A lunge can arrive before the creature's combat state. Both
+	# observers and fighters should see the step even with effects off.
+	if target is ReplicatedActor3D and phase in ["strike", "counter"] and key not in presentation.RANGED:
+		var lead: float = presentation.contact_delay(key, phase, .0)
+		if lead > .0:
+			target.meet_melee(lead)
 	if not _effects_enabled: return
 	# The live-effect budget replaces the old 48-node ceiling, which asked the
 	# scene tree for the whole group on every technique.
@@ -18495,7 +18505,6 @@ func _on_technique_effect(data: Dictionary, swing := -1) -> void:
 		if not _admit_effect(&"technique", [int(data.get("actor_id", -1)),
 				int(data.get("target_id", -1))]): return
 	elif get_tree().get_nodes_in_group("technique_visual_effects").size() >= 48: return
-	var target := actor_nodes.get(int(data.get("target_id", -1))) as Node3D
 	var effect = preload("res://src/world/technique_effect_3d.gd").new()
 	world_root.add_child(effect)
 	effect.configure(key, phase, source, target, bool(data.get("hit", false)))

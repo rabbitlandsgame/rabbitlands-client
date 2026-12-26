@@ -112,6 +112,7 @@ func _run() -> void:
 		_check(controller.is_rust_mode(), "native owner is verified client runtime")
 		_check_yaw_readback()
 		_check_parity()
+		_check_melee_entry()
 		_check_surface_orientation()
 		_check_finished_and_death()
 		_check_mount_floor()
@@ -253,6 +254,38 @@ func _check_parity() -> void:
 	_check(native.legacy_physics_calls == 0, "native actors never run the legacy integrator while owned")
 	_check(service.snapshot().physics_outputs > 0 and service.snapshot().action_decisions > 0,
 		"actual native interpolation and action decisions executed")
+	legacy.free()
+	native.free()
+
+func _check_melee_entry() -> void:
+	var legacy := _actor(131, false)
+	var native := _actor(132, false)
+	for actor: TimedActor in [legacy, native]:
+		actor._is_creature = true
+		actor._wild_id = "mire_goblin"
+	native._remote_enrollment_ready = true
+	_check(service.consider(native), "native owns the creature's approach")
+	var step := {"x": 1, "y": 1, "rotation": 0, "command": 22, "command_sequence": 1}
+	var entry := {"x": 1, "y": 1, "rotation": 0, "command": 18, "command_sequence": 3,
+		"facing_command": 44, "in_combat": true}
+	for actor: TimedActor in [legacy, native]:
+		actor.apply_server_state(step, adapter)
+	legacy._physics_process(.48)
+	_step(.48)
+	_compare(legacy, native, "partial step before combat")
+	for actor: TimedActor in [legacy, native]:
+		actor.clock += 480
+		actor.apply_server_state(entry, adapter)
+	_compare(legacy, native, "shortened creature approach")
+	for delta: float in [.025, .085, .125, .065, .15]:
+		legacy._physics_process(delta)
+		_step(delta)
+		for actor: TimedActor in [legacy, native]:
+			if actor.is_processing():
+				actor._process(delta)
+		_compare(legacy, native, "step to guard")
+	_check(legacy.global_position == legacy.server_target and native.current_action == &"combat_idle" \
+		and native._movement_coast_remaining == .0 and service.owns(native), "the creature plants and stays native")
 	legacy.free()
 	native.free()
 

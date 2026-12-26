@@ -6,6 +6,11 @@ class TimedActor extends ReplicatedActor3D:
 	func _movement_time_msec() -> int:
 		return clock_msec
 
+class SeatedProbe extends Node3D:
+	var requested: StringName
+	func play_action(action: StringName, _restart: bool) -> void:
+		requested = action
+
 var failures := 0
 var checks := 0
 var adapter := CoordinateAdapter.new({"metresPerTile": 1.0})
@@ -99,6 +104,65 @@ func check_post_combat_movement() -> void:
 		expect(actor.current_action == &"idle", "a stationary hit reaction still returns to idle")
 		actor.free()
 
+func check_creature_arrival() -> void:
+	for early: bool in [false, true]:
+		var actor := spawn_actor()
+		add_animation_fixture(actor)
+		actor._is_creature = true
+		actor._wild_id = "mire_goblin"
+		var step := ActorReducer.apply_command(state(0, 0, 7, false), 21)
+		actor.apply_server_state(step, adapter)
+		advance(actor, actor._segment_duration * .46)
+		var start := actor.global_position
+		var end := actor.server_target
+		var moving := actor._segment_duration - actor._segment_elapsed
+		var interval := actor._smoothed_server_interval
+		var entry := ActorReducer.apply_command(ActorReducer.apply_command(step, 44), 18)
+		if early:
+			actor.meet_melee(.25)
+			expect(actor._segment_duration <= .18, "a technique can precede combat entry")
+			advance(actor, .045)
+		var at_entry := actor.global_position
+		actor.apply_server_state(entry, adapter)
+		expect(actor.global_position == at_entry and actor.server_target == end,
+			"meeting the blow never changes the current position or the destination")
+		var left := actor._segment_duration - actor._segment_elapsed
+		expect(left > .0 and left < moving and left <= .21 and actor._travel_speed() <= 5.001,
+			"a creature finishes its buffered diagonal at a bounded pace")
+		expect(actor._smoothed_server_interval == interval and actor.is_processing(),
+			"the last stride retains the learned walking cadence")
+		actor.apply_server_state(entry, adapter)
+		expect(is_equal_approx(actor._segment_duration - actor._segment_elapsed, left),
+			"a repeated combat entry cannot restart the approach")
+		advance(actor, left * .5)
+		actor._process(.01)
+		expect(actor.global_position.is_equal_approx(at_entry.lerp(end, .5)) \
+				and actor.current_action in [&"walk", &"run"] and actor._travel_yaw_active,
+			"the feet stay in stride during the approach")
+		advance(actor, left * .5 + .001)
+		actor._process(.01)
+		expect(actor.global_position == end and actor.current_action == &"combat_idle" \
+				and not actor._travel_yaw_active and actor._movement_coast_remaining == .0 \
+				and not actor.is_processing(), "the last step plants in guard without running on the spot")
+		expect(start.distance_to(end) > .5 and actor.desired_facing_yaw() == actor._target_yaw,
+			"the turn survives the last step")
+		actor.free()
+	var actor := spawn_actor()
+	add_animation_fixture(actor)
+	actor.apply_server_state(state(1, 1, 21, false), adapter)
+	var duration := actor._segment_duration
+	actor.meet_melee(.15)
+	expect(actor._segment_duration == duration, "a rider's step keeps its original pace")
+	actor._is_creature = true
+	actor._wild_id = "mire_goblin"
+	actor._cinematic_active = true
+	actor.meet_melee(.15)
+	expect(actor._segment_duration == duration, "cinematic motion retains its own clock")
+	actor._cinematic_active = false
+	actor.meet_melee(.15)
+	expect(actor._segment_duration >= sqrt(2.) / 5. - .001, "a full diagonal does not jump to meet a short windup")
+	actor.free()
+
 func check_multicombat_idle() -> void:
 	var actor := spawn_actor()
 	add_animation_fixture(actor)
@@ -178,9 +242,12 @@ func check_damage_reactions() -> void:
 		actor.set(guard, 0.1)
 		expect(not actor.receive_damage_reaction(1), "%s prevents a hit clip replacing active travel" % guard)
 		actor.set(guard, 0.0)
-	var mount := Node3D.new()
+	var mount := SeatedProbe.new()
 	actor._mount_visual = mount
-	expect(not actor.receive_damage_reaction(1), "a mounted hit cannot replace the rider's seated layer")
+	var standing_clip := actor.animation_player.assigned_animation
+	actor.receive_damage_reaction(1)
+	expect(mount.requested == &"pain" and actor.animation_player.assigned_animation == standing_clip,
+		"a mounted hit goes to the seated layer and leaves the full-body clip alone")
 	actor._mount_visual = null
 	mount.free()
 	expect(actor.receive_damage_reaction(1), "a stationary combat guard can react without losing combat state")
@@ -274,6 +341,7 @@ func check_post_combat_pace() -> void:
 func run() -> void:
 	check_post_combat_movement()
 	check_multicombat_idle()
+	check_creature_arrival()
 	check_damage_reactions()
 	check_damage_feedback_wiring()
 	check_post_combat_pace()

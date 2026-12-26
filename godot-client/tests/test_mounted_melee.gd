@@ -33,6 +33,9 @@ func run() -> void:
 		if index == 0:
 			await _technique_packets(actor, {0: 114, 1: 161}, -1.0)
 			await _technique_packets(actor, {0: 119, 1: 166}, 1.21)
+			await _observed_lunge(actor)
+		if index == 0 or id == "giant_rat":
+			_approaching_flurry(actor)
 		_techniques(actor)
 		actor.set_mount_state({}, models)
 		expect(actor.animation_player.is_playing() and actor._weapon_carry.active, "walking pose resumes")
@@ -658,6 +661,148 @@ func _technique_packets(actor: ReplicatedActor3D, kit: Dictionary, height: float
 	app.magic_state_received.disconnect(main._on_magic_state)
 	main.free()
 	app.actors = {}
+
+# The step from spear range can share a network batch with the technique,
+# or follow it after the animation has already started. The spectator has
+# no local combat target and must also get the height with effects off.
+func _observed_lunge(actor: ReplicatedActor3D) -> void:
+	var app: Node = root.get_node("AppState")
+	var main: Control = load("res://src/app/main.gd").new()
+	main._effects_enabled = false
+	app.local_actor_id = 1
+	var upper = actor._mount_visual.upper
+	var target := ReplicatedActor3D.new()
+	target.actor_id = 17
+	target._wild_height = 1.21
+	main.actor_nodes = {42: actor, 17: target}
+	app.magic_state_received.connect(main._on_magic_state)
+	var adapter := CoordinateAdapter.new({"walkingHeight": 0.0})
+	target.server_target = adapter.footprint_center(2, 0, Vector2i.ONE)
+	var cue := {"kind": "technique_effect", "key": "lunge", "actor_id": 42,
+		"target_id": 17, "phase": "strike", "hit": true}
+	actor.set_melee_opponent(null)
+	for split in [true, false]:
+		app.actors = {42: {"actor_id": 42, "kind": 1, "x": 0, "y": 0, "health": 60, "max_health": 60,
+			"rotation": 0, "appearance": {}, "equipment_visuals": {0: 134}, "in_combat": false,
+			"command_sequence": actor._last_command_sequence}}
+		actor.apply_server_state(app.actors[42], adapter, true)
+		app._on_packet(2, PackedByteArray([42, 0, 40, 42, 0, 46]))
+		app._on_packet(212, JSON.stringify(cue).to_utf8_buffer())
+		if split:
+			app.flush_actor_commands()
+			actor.apply_server_state(app.actors[42], adapter)
+			actor.set_physics_process(false)
+			await process_frame
+			_tick(actor, 2)
+		app._on_packet(2, PackedByteArray([42, 0, 32, 42, 0, 18]))
+		app.flush_actor_commands()
+		actor.apply_server_state(app.actors[42], adapter)
+		actor.set_physics_process(false)
+		await process_frame
+		for frame in 30:
+			actor._physics_process(STEP)
+			_tick(actor, 1)
+			if upper.pose_time >= .25 - .001:
+				break
+		expect(upper.melee.clip_name == &"Technique_Thrust" and is_equal_approx(upper.melee._target_height, 1.21),
+			"observed lunge keeps the target when combat starts, split=%s" % split)
+		expect(actor.global_position.distance_to(actor.server_target) < .10,
+			"the observer sees the rider step into reach before the spear lands")
+		expect(upper.opponent_height < .0, "a technique never sets a spectator's combat target")
+		_tick(actor, 80)
+		actor._physics_process(2.)
+		app._on_packet(2, PackedByteArray([42, 0, 46]))
+		app.flush_actor_commands()
+		actor.apply_server_state(app.actors[42], adapter)
+		_tick(actor, 12)
+		expect(upper.melee._target_height <= .0, "technique aim ends at the next playback")
+		app._on_packet(2, PackedByteArray([42, 0, 19]))
+		app.flush_actor_commands()
+		actor.apply_server_state(app.actors[42], adapter)
+		_tick(actor, 112)
+	target._wild_height = .38
+	actor.apply_equipment_visuals({0: 114, 1: 161})
+	cue.key = "flurry"
+	main._on_technique_effect(cue)
+	target.free()
+	_tick(actor, 11)
+	expect(upper.melee.ground_strike() and upper.melee.mount_strike() and actor.weapon_trail_tip() == null,
+		"a spectator sees the mount deliver a low finishing strike when the target leaves")
+	_tick(actor, 105)
+	app.magic_state_received.disconnect(main._on_magic_state)
+	app.actors = {}
+	app.local_actor_id = 42
+	main.free()
+	actor.apply_equipment_visuals({0: 114, 1: 111})
+
+# The observer may be over two tiles behind on the first strike. The next
+# two Flurry commands are only 350 ms apart. End the approach, hit the
+# low target with the mount, then recover in time to switch sides.
+func _approaching_flurry(actor: ReplicatedActor3D) -> void:
+	var ride = actor._mount_visual
+	var upper = ride.upper
+	var foe := ReplicatedActor3D.new()
+	foe.actor_id = 311
+	foe._wild_height = .5
+	foe.server_target = actor.server_target + Vector3.RIGHT
+	var gear := actor._equipment_visuals.duplicate()
+	var initial_step: int = actor.mount_state.step_us
+	actor.set_melee_opponent(null)
+	actor.apply_equipment_visuals({0: 114, 1: 161})
+	actor.mount_state.step_us = 133333
+	actor._in_combat = true
+	actor.advance_presentation(STEP)
+	for fps: int in [60, 20, 18, 11, 8]:
+		var dt := 1.0 / fps
+		actor.global_position = actor.server_target - Vector3.RIGHT * 2.33
+		actor._segment_start = actor.global_position
+		actor._segment_duration = .40
+		actor._segment_elapsed = .0
+		actor.play_action(&"run", true)
+		var left := false
+		for i in 3:
+			var label := "%d fps Flurry strike %d" % [fps, i + 1]
+			actor.play_action(actor._next_melee_action(), true)
+			actor.play_technique("flurry", "strike", foe)
+			var struck := false
+			var peak := .0
+			for frame in floori(.35 * fps + .0001):
+				var before := actor.global_position
+				actor.advance_presentation(dt)
+				ride._process(dt)
+				expect(before.distance_to(actor.global_position) <= 10.0 * dt + .001, label + " bounded last step")
+				if absf(upper.pose_time - upper.melee.contact) < .08:
+					peak = maxf(peak, ride.combat_pose._extend)
+				if struck or upper.pose_time < upper.melee.contact - .001:
+					continue
+				struck = true
+				expect(actor.global_position.distance_to(actor.server_target) < .01,
+					label + " finishes the final stride")
+				expect(upper.melee.ground_strike() and actor.weapon_trail_tip() == null,
+					label + " hands the low attack to the mount")
+				expect(i == 0 or ride.combat_pose._side != int(left), label + " alternates sides")
+				left = ride.combat_pose._side == 1
+			expect(struck, label + " lands before the next command")
+			expect(peak > .80, label + " extends the striking limb " + str(peak))
+		_tick(actor, 55)
+	# A step away from the opponent keeps the moving cut at its usual pace.
+	actor.global_position = actor.server_target + Vector3.RIGHT * .25
+	actor._segment_start = actor.global_position
+	actor._segment_duration = .40
+	actor._segment_elapsed = .0
+	actor.play_action(&"run", true)
+	actor.play_technique("flurry", "strike", foe)
+	_tick(actor, 12)
+	expect(is_equal_approx(actor._segment_duration, .4) and not upper.melee.ground_strike(),
+		"an outgoing stride keeps its timing and moving cut")
+	actor.advance_presentation(.5)
+	_tick(actor, 55)
+	actor.apply_equipment_visuals(gear)
+	actor._in_combat = false
+	actor.mount_state.step_us = initial_step
+	actor.play_action(&"idle", true)
+	_tick(actor, 55)
+	foe.free()
 
 func _techniques(actor: ReplicatedActor3D) -> void:
 	var ride = actor._mount_visual

@@ -9,6 +9,8 @@ const ACTIONS := [&"ranged_draw", &"ranged_hold", &"ranged_attack", &"cast",
 const BLEND_SECONDS := 0.12
 const RETURN_SECONDS := 0.18
 const MAX_RUN_IN := .56
+# Flurry gives each strike 350 ms, including its 190 ms windup.
+const MAX_TECHNIQUE_DELAY := .13
 var actor: ReplicatedActor3D
 var skeleton: Skeleton3D
 var bones: Array[int] = []
@@ -17,6 +19,7 @@ var tracks: Dictionary = {}
 var melee: Melee
 var opponent_height := -1.0
 var _contact_sequence := -2
+var _technique_revision := -1
 var _diagonal := false
 var _contact_height := -1.0
 var _contact_diagonal := false
@@ -179,6 +182,7 @@ func set_opponent(opponent: ReplicatedActor3D) -> void:
 
 ## Keep measurements for one command without retaining a despawned actor.
 func remember_contact(sequence: int, opponent: ReplicatedActor3D) -> void:
+	_technique_revision = -1
 	_contact_sequence = sequence
 	_contact_height = opponent.banner_head_height() if is_instance_valid(opponent) else opponent_height
 	_contact_diagonal = _across_corner(opponent) if is_instance_valid(opponent) else _diagonal
@@ -187,6 +191,15 @@ func remember_contact(sequence: int, opponent: ReplicatedActor3D) -> void:
 	# A hit can precede the actor batch containing the last step. Keep the
 	# packet-time aim as a fallback if the victim leaves before that batch.
 	_pending_contact = weakref(opponent) if _contact_target >= 0 and sequence > actor._last_command_sequence else null
+
+## A technique effect names its victim directly. Its swing can precede
+## the step and ENTER_COMBAT, so bind the measurements to this playback
+## instead of the most recent movement command.
+func remember_technique(opponent: ReplicatedActor3D) -> void:
+	remember_contact(-1, opponent)
+	_technique_revision = _capture_revision
+	_pending_contact = weakref(opponent)
+	actor.finish_mounted_step(opponent)
 
 func melee_active() -> bool:
 	return action in Melee.ACTIONS
@@ -264,14 +277,19 @@ func begin_return() -> void:
 
 func _advance_attack(delta: float, travelling: bool) -> float:
 	var command := actor._last_command_sequence
-	var cue := _contact_sequence >= 0 and (command == _contact_sequence \
-		or (command == _contact_sequence + 1 and not actor._in_combat))
-	if _pending_contact != null and command >= _contact_sequence:
+	var technique := _technique_revision == _capture_revision
+	var cue := technique or (_contact_sequence >= 0 and (command == _contact_sequence \
+		or (command == _contact_sequence + 1 and not actor._in_combat)))
+	var final_step := .0
+	if _pending_contact != null and (technique or command >= _contact_sequence):
 		var victim := _pending_contact.get_ref() as ReplicatedActor3D
-		_pending_contact = null
+		if not technique or time >= melee.contact:
+			_pending_contact = null
 		if cue and is_instance_valid(victim) and victim.actor_id == _contact_target and not victim.is_queued_for_deletion():
 			_contact_diagonal = _across_corner(victim)
 			_contact_offset = _target_offset(victim)
+			if technique and travelling and time < melee.contact:
+				final_step = actor.finish_mounted_step(victim)
 
 	# Spectators can still be interpolating the approach when the attack
 	# arrives. Ease into the brace while the legs finish the stride. Only
@@ -281,12 +299,25 @@ func _advance_attack(delta: float, travelling: bool) -> float:
 	var closing := early and cue and _contact_target >= 0 and travelling and _run_in < MAX_RUN_IN \
 		and actor._charge_leap == null and not actor._cinematic_active and not melee.clip_name.begins_with("Technique_")
 	var bracing := closing and _run_in + delta <= MAX_RUN_IN
+	var arriving := final_step > .0 and final_step <= melee.contact - time + MAX_TECHNIQUE_DELAY - _run_in
 	if early or not planted or not melee.ground_strike():
 		if not cue and _run_in > .0 and travelling and melee.ground_strike():
 			melee.release_stance()
 		melee.aim(_contact_height if cue else opponent_height,
-			_contact_diagonal if cue else _diagonal, delta, early and (planted or bracing),
+			_contact_diagonal if cue else _diagonal, delta, arriving or (early and (planted or bracing)),
 			_contact_offset if cue else _offset)
+	if arriving:
+		# Give a hoof or paw time to unfold after planting. Use only
+		# the missing part of the windup and never stall the clip.
+		var reach := .08 if melee.mount_strike() else .0
+		var extra := final_step + delta + reach - (melee.contact - time)
+		var budget := MAX_TECHNIQUE_DELAY
+		if melee.clip_name == &"Technique_Flurry":
+			# Leave the nearest sample clear of the next strike.
+			budget = minf(budget, .35 - melee.contact - .5 * delta)
+		var delay := clampf(extra, .0, minf(delta * .66, maxf(.0, budget - _run_in)))
+		_run_in += delay
+		return delta - delay
 	if not closing:
 		return delta
 	var step := minf(delta, MAX_RUN_IN - _run_in)

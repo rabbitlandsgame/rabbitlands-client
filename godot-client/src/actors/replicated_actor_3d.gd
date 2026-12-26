@@ -4014,6 +4014,8 @@ func apply_server_state(dto: Dictionary, adapter: CoordinateAdapter, teleport :=
 		_segment_duration = 0.0
 		_movement_coast_remaining = 0.0
 		_travel_yaw_active = false
+	elif combat_changed and _in_combat and _segment_duration > .0:
+		meet_melee()
 
 func _apply_server_state_native(dto: Dictionary, adapter: CoordinateAdapter, teleport := false) -> void:
 	# A revived body starts a new movement stream at its respawn tile. Do
@@ -4089,6 +4091,8 @@ func _apply_server_state_native(dto: Dictionary, adapter: CoordinateAdapter, tel
 		_segment_duration = 0.0
 		_movement_coast_remaining = 0.0
 		_travel_yaw_active = false
+	elif combat_changed and _in_combat and _segment_duration > .0:
+		meet_melee()
 	var remote = RemotePresentationService.current()
 	if remote != null: remote.sync_sink(self)
 
@@ -4384,7 +4388,66 @@ func _set_corpse_transparency(amount: float) -> void:
 		if is_instance_valid(geometry):
 			geometry.transparency = amount
 
+## A creature may still be finishing a buffered walk when a fighter gets
+## into reach. Complete only the visible remainder before the blow. The
+## creature can break into a run, but never jumps to the server tile.
+func meet_melee(lead := .30) -> void:
+	if _wild_id.is_empty() or _cinematic_active or _snap_pending or current_action == &"death" \
+			or _segment_duration <= 0.0:
+		return
+	if _in_combat:
+		# End the travel clip on the landing frame on either physics clock.
+		set_process(true)
+	_finish_melee_step(lead * .68, minf(run_presentation_speed, 5.0 * _metres_per_tile))
+
+## A spectator can still be interpolating the approach when a technique
+## arrives. Spend only the buffer on a step into reach of this opponent.
+## Return the travel still to show, with the usual mount catch-up limit.
+func finish_mounted_step(opponent: ReplicatedActor3D) -> float:
+	if _segment_duration <= .0 or _cinematic_active or _snap_pending or _charge_leap != null \
+			or not is_instance_valid(_mount_visual):
+		return .0
+	var start := _segment_start - opponent.server_target
+	var end := server_target - opponent.server_target
+	var across := Vector2(end.x, end.z).length()
+	if across > 1.42 * _metres_per_tile or across >= Vector2(start.x, start.z).length():
+		return .0
+	var step := maxf(.1, float(mount_state.get("step_us", 200000)) * .000001)
+	_finish_melee_step(minimum_segment_duration, _metres_per_tile / step * maxf(1.0, catch_up_factor))
+	return _segment_duration - _segment_elapsed
+
+func _finish_melee_step(budget: float, speed: float) -> void:
+	var remaining := _segment_duration - _segment_elapsed
+	if remaining <= .0 or speed <= .0:
+		return
+	var seconds := maxf(maxf(minimum_segment_duration, budget),
+		global_position.distance_to(server_target) / speed)
+	if seconds >= remaining - .001:
+		return
+	_segment_start = global_position
+	_segment_elapsed = .0
+	_segment_duration = seconds
+	# A coalesced final step has a deadline. A separate combat entry
+	# already cleared it. Leave the measured gait and its history alone.
+	if _schedule_due >= .0:
+		_schedule_due -= remaining - seconds
+	var remote = RemotePresentationService.current() if _remote_generation > 0 else null
+	if remote != null:
+		remote.sync_transfer(self)
+	if current_action in [&"walk", &"run"]:
+		play_action(_paced_travel_action(current_action))
+
 func _process(delta: float) -> void:
+	# Ordinary travel bridges a possible gap to the next step. The first
+	# combat stance takes over as soon as this last step has landed.
+	if not _wild_id.is_empty() and _in_combat and not _cinematic_active and current_action in [&"walk", &"run"]:
+		if _segment_duration > .0:
+			return
+		_movement_coast_remaining = .0
+		var remote = RemotePresentationService.current() if _remote_generation > 0 else null
+		if remote != null:
+			remote.sync_transfer(self)
+		play_action(&"combat_idle")
 	if current_action in [&"sit", &"stand"]:
 		_lift_overhead(server_scale)
 		return
@@ -6349,7 +6412,7 @@ func _equipment_fallback_mesh(shape: String) -> MeshInstance3D:
 	instance.material_override = material
 	return instance
 
-func play_technique(key: String, phase: String) -> void:
+func play_technique(key: String, phase: String, target: ReplicatedActor3D = null) -> void:
 	if animation_player == null or resolver == null: return
 	var motion := preload("res://src/world/technique_presentation.gd").motion_for(key, phase)
 	if motion.is_empty() or not animation_player.has_animation(motion[0]): return
@@ -6361,6 +6424,11 @@ func play_technique(key: String, phase: String) -> void:
 	resolver.action_to_clip[action] = str(motion[0])
 	play_action(StringName(action), true)
 	resolver.action_to_clip[action] = original
+	if is_instance_valid(target) and is_instance_valid(_mount_visual) and phase in ["strike", "counter"] \
+			and action in ["attack_primary", "attack_secondary"]:
+		var upper = _mount_visual.upper
+		if upper.melee_active() and upper.melee.clip_name == motion[0]:
+			upper.remember_technique(target)
 
 func begin_charge_leap(route: PackedVector3Array, seconds: float) -> void:
 	var remote = RemotePresentationService.current()
