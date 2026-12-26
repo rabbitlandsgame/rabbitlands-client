@@ -46,6 +46,39 @@ func run() -> void:
 			"reusing a dissolve material keeps exactly one fragment call")
 		var uniforms := replay.shader.get_shader_uniform_list()
 		expect(not uniforms.is_empty(), "the shader compiler accepts the replayed native/custom dissolve")
+	expect(patched.shader.code.find("dissolve_body((INV_VIEW_MATRIX") > patched.shader.code.rfind("ALBEDO ="),
+		"the ash edge shades the finished face colour")
+	for shader: Shader in [
+			preload("res://src/actors/high_portrait_appearance.gdshader"),
+			preload("res://src/actors/rl_head/rl_skin.gdshader"),
+			preload("res://src/actors/rl_head/rl_eye.gdshader"),
+			preload("res://src/actors/rl_head/rl_hair.gdshader"),
+			preload("res://src/actors/low_hair_light.gdshader"),
+			preload("res://src/actors/ancestry_hair.gdshader"),
+			preload("res://src/actors/portrait_beard.gdshader"),
+			preload("res://src/actors/equipment_finish.gdshader"),
+			preload("res://src/actors/worn_material.gdshader"),
+			preload("res://src/mounts/mount_coat.gdshader")]:
+		var original := ShaderMaterial.new()
+		original.shader = shader
+		var first := effect._body_material(original)
+		var second := effect._body_material(original)
+		var label := shader.resource_path.get_file()
+		var code := first.shader.code
+		expect(first != second and first.shader == second.shader and first.shader != shader,
+			label + " shares only its compiled variant")
+		var start := code.find("void fragment(")
+		var hit := code.find("dissolve_body((INV_VIEW_MATRIX")
+		var light := code.find("void light(")
+		expect(not code.contains("#include") and code.count("dissolve_body(") == 2
+			and start >= 0 and hit > start and (light < 0 or hit < light), label + " resolves its fragment")
+		var uniforms: Array[String] = []
+		for uniform: Dictionary in first.shader.get_shader_uniform_list():
+			uniforms.append(str(uniform.name))
+		var valid := "dissolve_progress" in uniforms
+		for uniform: Dictionary in shader.get_shader_uniform_list():
+			valid = valid and str(uniform.name) in uniforms
+		expect(valid, label + " compiles with its original parameters")
 	actor.queue_free()
 	await process_frame
 	print("Custom dissolve checks: ",checks,"; failures: ",failures)

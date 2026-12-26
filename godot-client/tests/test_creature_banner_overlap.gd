@@ -136,6 +136,34 @@ func _run() -> void:
 	creatures[0].position = Vector3.ZERO
 	var npc := make_actor(904, 2)
 	expect_creatures_visible(true, "an NPC banner does not suppress creature names")
+	var target := creatures[1]
+	target.set_combat_target(true)
+	npc.set_occupation("Wayfinder")
+	npc.set_quest_available(true)
+	var offer := npc.get_node("QuestOfferMarker") as Label3D
+	var pixels := MapObject3D.screen_pixels_per_unit(camera)
+	var focus := target.combat_label_rect(camera, pixels)
+	main._declutter_actor_overheads(902)
+	expect(npc.overhead_crowded() and not npc.get_node("OccupationLine").visible
+		and not target.overhead_crowded(), "the active target clears the overlapping NPC name and occupation")
+	for kind: String in ["handin", "offer"]:
+		npc.set_quest_marker(kind)
+		# Put the quest mark itself over the target. This also covers a
+		# low creature's side pointer and an NPC behind the arrow.
+		var centre := focus.get_center() + Vector2.DOWN * (39. * ReplicatedActor3D.OVERHEAD_PIXEL * pixels)
+		var anchor := camera.project_position(centre, 15.)
+		npc.global_position += anchor - offer.global_position
+		main._declutter_actor_overheads(902)
+		var x := centre.x + offer.offset.x * offer.pixel_size * pixels
+		expect(offer.visible and (x < focus.position.x or x > focus.end.x),
+			"the pulsing " + kind + " mark remains clear of the target")
+		npc.global_position = Vector3.ZERO
+	target.set_combat_target(false)
+	main._declutter_actor_overheads(-1)
+	expect(offer.visible and is_zero_approx(offer.offset.x) and npc.get_node("Nameplate").visible
+		and npc.get_node("OccupationLine").visible, "NPC name, occupation and quest return after combat")
+	npc.set_quest_available(false)
+	npc.set_occupation("")
 	npc.set_nameplate_visible(false)
 	var player := make_actor(905, 1)
 	main._declutter_actor_overheads(-1)

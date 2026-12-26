@@ -11974,6 +11974,8 @@ func _declutter_actor_overheads(target_id: int) -> void:
 	var occupied: Array[Rect2] = []
 	var player_occupied: Array[Rect2] = []
 	var creature_occupied: Array[Rect2] = []
+	var target_label := Rect2()
+	var pixels := .0
 	if actor_resource_overlay.visible:
 		var scale_to_view := Vector2(main_viewport.size) / viewport_container.size
 		var own := actor_resource_overlay.get_global_rect()
@@ -11985,10 +11987,11 @@ func _declutter_actor_overheads(target_id: int) -> void:
 		crowd.begin_overhead_pass()
 	for candidate: Dictionary in candidates:
 		var candidate_actor := candidate.actor as ReplicatedActor3D
+		var crowded: bool = candidate.type == &"npc" and candidate_actor.avoid_combat_label(
+			gameplay_camera, pixels, target_label, OVERHEAD_REVEAL_GAP_PIXELS)
 		if capped and crowd.overhead_capped(bool(candidate.exempt)):
 			candidate_actor.set_overhead_crowded(true)
 			continue
-		var crowded := false
 		var creature: bool = candidate.type in [&"creature", &"invasion"]
 		var obstacles: Array[Rect2] = (occupied + creature_occupied if target_id >= 0 else player_occupied) if creature else occupied
 		# A shown block hides on actual overlap; a hidden block returns only
@@ -12001,6 +12004,9 @@ func _declutter_actor_overheads(target_id: int) -> void:
 					crowded = true
 					break
 		candidate_actor.set_overhead_crowded(crowded)
+		if creature and candidate.id == target_id:
+			pixels = MapObject3D.screen_pixels_per_unit(gameplay_camera)
+			target_label = candidate_actor.combat_label_rect(gameplay_camera, pixels)
 		if capped and not crowded and not bool(candidate.exempt) \
 				and candidate_actor._overhead_shown():
 			crowd.count_overhead(int(candidate.id))

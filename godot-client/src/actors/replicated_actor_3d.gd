@@ -2817,6 +2817,9 @@ func overhead_target_rect(camera: Camera3D, pixels_per_unit: float) -> Rect2:
 	if not _overhead_shown() or not is_instance_valid(_overhead_background) \
 			or not (_overhead_background.visible or _nameplate.visible or _health_label.visible or _health_bar_background.visible):
 		return Rect2()
+	return _overhead_panel_rect(camera, pixels_per_unit)
+
+func _overhead_panel_rect(camera: Camera3D, pixels_per_unit: float) -> Rect2:
 	var anchor := _overhead_background.global_position
 	if camera.is_position_behind(anchor):
 		return Rect2()
@@ -2825,6 +2828,48 @@ func overhead_target_rect(camera: Camera3D, pixels_per_unit: float) -> Rect2:
 		+ Vector2(quad.center_offset.x, -quad.center_offset.y) * pixels_per_unit
 	var size := quad.size * pixels_per_unit
 	return Rect2(center - size * 0.5, size)
+
+## Only the target's visible panel and pointer reserve space. The ring and
+## the world target remain at the actor's feet.
+func combat_label_rect(camera: Camera3D, pixels: float) -> Rect2:
+	var rect := overhead_target_rect(camera, pixels)
+	if not is_instance_valid(_combat_target_marker) or not _combat_target_marker.is_visible_in_tree():
+		return rect
+	var arrow := _combat_target_marker.pointer
+	var size := (arrow.font_size + 2 * arrow.outline_size) * arrow.pixel_size * pixels
+	var point := camera.unproject_position(arrow.global_position)
+	var tip := Rect2(point - Vector2.ONE * size * .5, Vector2.ONE * size)
+	return rect.merge(tip) if rect.has_area() else tip
+
+## A quest giver can stand behind the current opponent. Hide only the
+## overlapping name block. Keep the quest mark and its vertical pulse,
+## sliding just far enough to clear the arrow and the health bar.
+func avoid_combat_label(camera: Camera3D, pixels: float, rect: Rect2, gap: float) -> bool:
+	var reserved := rect.has_area() and pixels > 0.0
+	if is_instance_valid(_quest_marker) and _quest_marker.visible:
+		var shift := .0
+		if reserved:
+			var unit := _quest_marker.pixel_size * pixels
+			var scale := WORLD_LABEL_STYLE.RASTER_SCALE * unit
+			# The 30 px glyph pulses between 36 and 42 px above its anchor.
+			var centre := camera.unproject_position(_quest_marker.global_position)
+			centre.y -= 39.0 * scale
+			var half := Vector2(12., 21.) * scale
+			var padding := gap if _quest_marker.offset.x != 0.0 else 0.0
+			if rect.grow(padding).intersects(Rect2(centre - half, half * 2.)):
+				var dx := centre.x - rect.get_center().x
+				if absf(dx) <= gap and _quest_marker.offset.x != 0.0:
+					dx = _quest_marker.offset.x
+				var left := rect.position.x - half.x - gap
+				var right := rect.end.x + half.x + gap
+				var edge := camera.get_viewport().get_visible_rect().size.x
+				var use_left := (dx < .0 and left >= half.x) or right > edge - half.x
+				shift = ((left if use_left else right) - centre.x) / unit
+		if not is_equal_approx(_quest_marker.offset.x, shift):
+			_quest_marker.offset.x = shift
+	if not reserved or not is_instance_valid(_overhead_background):
+		return false
+	return rect.grow(gap if _overhead_crowded else .0).intersects(_overhead_panel_rect(camera, pixels))
 
 ## The standing physics capsule stays at the actor's tile. While targeting
 ## a heal, measure the visible pose from head to boots, including bent limbs.

@@ -10,6 +10,8 @@ const FRAGMENT_COUNT := 320
 
 var _saved: Array[Dictionary] = []
 var _materials: Array[ShaderMaterial] = []
+# Share compiled code within this effect, never the per-surface parameters.
+var _variants: Dictionary[Shader, Shader] = {}
 var _ash: MultiMeshInstance3D
 var _actor: Node3D
 
@@ -150,32 +152,69 @@ func reset() -> void:
 			source.set_surface_override_material(surface, saved.surfaces[surface])
 	_saved.clear()
 	_materials.clear()
+	_variants.clear()
 	if is_instance_valid(_ash):
 		_ash.free()
 	_ash = null
+
+# Shader.code can come from a loose file or a remapped export. Preserve
+# each include's directory, including dependencies of the face and hair
+# libraries. Only shader includes from the game belong in this copy.
+func _expanded(code: String, directory: String, depth := 0) -> String:
+	if not code.contains("#include") or depth >= 16:
+		return code
+	var lines := code.split("\n")
+	for i in lines.size():
+		var line := lines[i].strip_edges()
+		if not line.begins_with("#include"):
+			continue
+		var path := line.get_slice('"', 1)
+		if path.is_relative_path():
+			path = directory.path_join(path).simplify_path()
+		if not path.begins_with("res://") or not path.ends_with(".gdshaderinc"):
+			continue
+		var include := load(path) as ShaderInclude
+		if include != null:
+			lines[i] = _expanded(include.code, path.get_base_dir(), depth + 1)
+	return "\n".join(lines)
+
+func _dissolve_shader(source: Shader) -> Shader:
+	if _variants.has(source):
+		return _variants[source]
+	var code := _expanded(source.code, source.resource_path.get_base_dir())
+	if code.count("dissolve_body(") < 2:
+		var entry := RegEx.create_from_string(r"void\s+fragment\s*\(\s*\)\s*\{").search(code)
+		if entry == null:
+			return BODY_SHADER
+		# Apply the ash rim to the finished albedo. Some hair shaders have a
+		# separate light() after fragment(), with nested blocks in both.
+		var braces := RegEx.create_from_string(r"//[^\n]*|(?s:/\*.*?\*/)|[{}]")
+		var depth := 1
+		for token in braces.search_all(code, entry.get_end()):
+			match token.get_string():
+				"{": depth += 1
+				"}": depth -= 1
+			if depth == 0:
+				code = code.insert(token.get_start(),
+					"\n\tdissolve_body((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, ALBEDO);\n")
+				break
+		if not code.contains("void dissolve_body("):
+			code = code.insert(entry.get_start(), BODY_INCLUDE.code + "\n")
+	if code == source.code:
+		return source
+	var shader := Shader.new()
+	shader.code = code
+	_variants[source] = shader
+	return shader
 
 func _body_material(source: Material) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	# Preserve custom creature shaders as well as the usual imported PBR finish.
 	if source is ShaderMaterial and (source as ShaderMaterial).shader != null:
 		material = source.duplicate() as ShaderMaterial
-		var code := material.shader.code
-		var entry := RegEx.new()
-		entry.compile("void\\s+fragment\\s*\\(\\s*\\)\\s*\\{")
-		if entry.search(code) != null:
-			# Shader.code is compiled directly; it does not resolve resource-file
-			# includes. A replay can also encounter an existing dissolve material;
-			# resolve its include and keep exactly one set of functions and calls.
-			for path: String in ["creature_dissolve.gdshaderinc", "res://src/actors/creature_dissolve.gdshaderinc"]:
-				code = code.replace("#include \"" + path + "\"", BODY_INCLUDE.code)
-			if not code.contains("void dissolve_body("):
-				code = code.replace("shader_type spatial;", "shader_type spatial;\n" + BODY_INCLUDE.code + "\n")
-			if code.count("dissolve_body(") <= 1:
-				code = entry.sub(code, "void fragment() {\n dissolve_body((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, ALBEDO);\n")
-			material.shader = Shader.new()
-			material.shader.code = code
-			material.next_pass = null
-			return material
+		material.shader = _dissolve_shader(material.shader)
+		material.next_pass = null
+		return material
 	material.shader = BODY_SHADER
 	if source is BaseMaterial3D:
 		var base := source as BaseMaterial3D
