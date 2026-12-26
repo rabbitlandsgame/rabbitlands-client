@@ -18,6 +18,7 @@ static func apply(root: Node3D, path: String) -> void:
 	var name := path.get_file().get_basename()
 	var response := _response(name)
 	var blade := _blade(name)
+	var pickaxe := name == "pickaxe"
 	for child: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if child.mesh == null or child.material_override != null or child.name == "RestString":
 			continue
@@ -27,7 +28,7 @@ static func apply(root: Node3D, path: String) -> void:
 			var source := child.get_active_material(index) as StandardMaterial3D
 			if not _painted(source):
 				continue
-			var key := [source.albedo_texture.get_instance_id(), source.albedo_color, response, blade]
+			var key := [source.albedo_texture.get_instance_id(), source.albedo_color, response, blade, pickaxe]
 			if not _materials.has(key):
 				var finish := ShaderMaterial.new()
 				finish.resource_name = source.resource_name
@@ -36,6 +37,7 @@ static func apply(root: Node3D, path: String) -> void:
 				finish.set_shader_parameter("dye", source.albedo_color)
 				finish.set_shader_parameter("response", response)
 				finish.set_shader_parameter("blade", blade)
+				finish.set_shader_parameter("pickaxe", pickaxe)
 				if _materials.size() >= MAX_CACHED:
 					_materials.erase(_materials.keys()[0])
 				_materials[key] = finish

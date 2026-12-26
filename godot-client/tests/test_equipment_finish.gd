@@ -37,6 +37,8 @@ func _run() -> void:
 		var material := _inspect(actor, part, key, Gear.FINISH)
 		if material != null:
 			hand += 1
+			_check(material.get_shader_parameter("pickaxe") == (key in ["0:194", "1:240"]),
+				key + " only the two fitted picks use the wooden handle and iron head")
 			if carried.has(path):
 				_check(carried[path] == material, key + " shares the main-hand finish")
 			carried[path] = material

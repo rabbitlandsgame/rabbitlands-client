@@ -21,6 +21,9 @@ the original pieces and visibility. All eight legendary outfits use their Boots
 variants. Their Sabatons are temporarily hidden from the slot lists; older saved
 notes can still replay those original appearances. Spare weapons, off-hand
 weapons, capes and quivers are available in the slot lists.
+Both hand lists include the Pickaxe and Gathering Hatchet. The Gathering
+Hatchet shares a model with the Woodsman's Hatchet. Select either item to
+see its own stats. Saved notes keep the chosen item.
 Registry visuals without an equippable item definition are marked **visual only**;
 their game stats are explicitly unavailable.
 
@@ -71,9 +74,11 @@ use the new labels. The mixed Ranger Starter Kit remains a separate outfit.
 The detail icons depict the actual registered gear, fitted to the client actor
 and captured in a fixed idle pose. Boots use the canonical bind pose with
 parallel toe directions, preserving the ankle angle through the whole leg.
-Actor skin, hair, generated fitting liners,
-floor and background are excluded. The two animated bows use their registered
-rigid source scenes. Each transparent 512-pixel PNG is keyed by part and visual
+Hand weapons are shown broadside, angled toward the hand that carries them.
+The camera follows the fitted prop so the guard cannot hide the blade.
+Shields face outward. Animated bows use their rigid rest shape with the same
+finish as a drawn bow. Actor skin, hair, generated fitting liners, floor
+and background are excluded. Each transparent 512-pixel PNG is keyed by part and visual
 ID, including color capes and historical Sabatons for old note replay. The
 classic gameplay inventory atlases remain separate.
 
@@ -83,7 +88,9 @@ Rebuild these icons with a graphics-capable Godot process:
 godot --path godot-client --script res://tools/equipment_review/render_icons.gd -- --out C:/path/to/icons
 ```
 
-`--keys 5:209,6:249` scopes a repair. The render manifest records source scenes,
+Use `--keys 5:209,6:249` to refresh selected components. The renderer checks
+for at least eight pixels of transparent padding before saving a new icon.
+The render manifest records source scenes,
 hashes and capture settings. `tests/test_equipment_review_presentation.py`
 checks full coverage, unique names, preserved game facts, 512-pixel resolution,
 transparent image borders and unclipped content. See the preview icon audit in

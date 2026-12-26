@@ -21,6 +21,21 @@ func _run() -> void:
 	for piece: Dictionary in catalog.items:
 		_expect(wardrobe.by_id.has(str(piece.id)), "catalog choice is available: " + str(piece.id))
 		_expect(not str(piece.name).is_empty() and not (piece.stats as Dictionary).is_empty(), "item has game name and stats")
+	for hand in [0, 1]:
+		var pick := "item:6:%d" % hand
+		var tool := "item:7:%d" % hand
+		var key := 124 if hand == 0 else 170
+		wardrobe.use_set({hand: key})
+		_expect(wardrobe.piece_at(hand).get("canonical_name") == "Woodsman's Hatchet",
+			"sets keep the original hatchet")
+		wardrobe.choose(hand, tool)
+		_expect(wardrobe.visuals().get(hand) == key and wardrobe.piece_at(hand).get("name") == "Gathering Hatchet",
+			"the gathering tool has its own item details")
+		var saved_tool := wardrobe.snapshot()
+		wardrobe.choose(hand, pick)
+		_expect(wardrobe.visuals().get(hand) == (194 if hand == 0 else 240), "pickaxe fits the selected hand")
+		wardrobe.restore(saved_tool)
+		_expect(wardrobe.piece_at(hand).get("id") == tool, "notes distinguish items sharing one model")
 	var covered := {}
 	for entry: Dictionary in CreationArchetypes.CLASSES:
 		wardrobe.use_set(entry.equipment_visuals)

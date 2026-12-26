@@ -236,6 +236,11 @@ COLOR_CAPES = {
     15: "Teal", 16: "Crimson", 17: "Moss", 18: "Steel", 19: "Cream", 20: "Burgundy",
     21: "Ash", 22: "Tan",
 }
+GATHERING_TOOLS = {
+    "Pickaxe": ("Pickaxe", "A worn iron pick with a narrow point and a flat chisel at the other end. Use it to break rock and mine ore."),
+    "Hatchet": ("Gathering Hatchet", "A small axe with a broad edge for tapping sap and resin. It also works as a crafting tool in your backpack."),
+}
+
 QUIVERS = {
     "Basic Quiver": ("Basic Quiver", "A simple arrow case with a shoulder strap."),
     "Hunter's Quiver": ("Hunting Quiver", "A hunting arrow case with a fitted shoulder strap."),
@@ -284,6 +289,9 @@ def decorate_items(items: list[dict], registry: dict) -> dict:
         old_name = item["name"]
         if key in armor:
             presentation = armor[key]
+        elif item["canonical_name"] in GATHERING_TOOLS:
+            name, text = GATHERING_TOOLS[item["canonical_name"]]
+            presentation = {"name": name, "description": text, "set_name": ""}
         elif old_name in weapons:
             name, text = weapons[old_name]
             context = " It can be combined with different armor sets."

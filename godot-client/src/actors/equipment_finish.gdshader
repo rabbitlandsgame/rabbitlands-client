@@ -10,6 +10,7 @@ uniform vec4 dye : source_color = vec4(1.0);
 uniform vec4 response = vec4(1.0, 0.8, 0.0, 0.0);
 
 uniform bool blade = false;
+uniform bool pickaxe = false;
 
 varying vec3 point;
 varying float bevel;
@@ -40,6 +41,13 @@ void fragment() {
 	float fire = response.w * smoothstep(.15, .52, pigment.r - pigment.b)
 		* smoothstep(.064, .224, pigment.g) * smoothstep(.25, .61, high);
 	float metal = max(response.x * steel, response.y * gilt) * (1.0 - glass);
+	// Dust on the pick obscures the difference between wood and iron
+	// in the atlas. Follow the socket and exposed end grain in metres.
+	float haft = 0.0;
+	if (pickaxe) {
+		haft = 1.0 - smoothstep(.619, .630, point.y) + smoothstep(.698, .705, point.y);
+		metal = mix(.57 + .36 * steel, 0.0, haft);
+	}
 	float organic = (1.0 - metal) * (1.0 - glass) * (1.0 - fire);
 
 	// Low relief from the painted grain, etching, binding and inset edges.
@@ -65,6 +73,23 @@ void fragment() {
 	colour *= mix(vec3(1.0), silver + vec3(.43, .432, .383) * sheen, metal);
 	colour += metal * (.048 * sheen + .108 * rim) * smoothstep(.02, .35, value);
 	colour *= 1.0 + glass * (.02 + .14 * sheen - .19 * smoothstep(.22, .72, value));
+	if (pickaxe) {
+		// Preserve the painted wear down the shaft. Wear on the working
+		// ends exposes a finer edge of steel under the weathered surface.
+		float palm = 1.0 - smoothstep(.063, .194, abs(point.y));
+		// Let the grain follow the slight bend of the shaft. Fade it
+		// out when the lines would be finer than a screen pixel.
+		vec2 cross_section = point.xz - vec2(-.002, .012) * point.y;
+		float grain = dot(cross_section, vec2(850.0, 432.0)) + sin(point.y * 23.0) * .78;
+		float fine = 1.0 - smoothstep(.9, 3.1, fwidth(grain));
+		float streak = (sin(grain) + .6 * sin(1.73 * grain)) * fine;
+		vec3 wood = vec3(.78, .39, .158) * (1.0 + .088 * streak - .24 * palm);
+		wood *= 1.0 - .22 * smoothstep(.55, .63, point.y);
+		vec3 iron = vec3(.47, .57, .72);
+		float edge_wear = smoothstep(.148, .196, abs(point.x));
+		colour *= mix(iron, wood, haft);
+		colour += vec3(.12, .15, .18) * edge_wear * (.36 + .64 * sheen);
+	}
 	if (blade) {
 		// Ground steel takes a long, travelling highlight along the cutting
 		// bevel. Keep the guard and pommel on the ordinary metal response.

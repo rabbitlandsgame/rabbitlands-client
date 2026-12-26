@@ -28,7 +28,9 @@ def build_catalog(server: Path, client: Path = CLIENT) -> dict:
     items = load_items(source)
     degraded = {item.degrades_to for item in items.values() if item.degrades_to}
     entries = []
-    for item in sorted(items.values(), key=lambda item: item.item_id):
+    # A preset names only the visual and uses its first matching item.
+    # Keep the Woodsman's Hatchet as that default when a tool shares it.
+    for item in sorted(items.values(), key=lambda item: (item.category == "Tools", item.item_id)):
         visual = equipment_visual(item)
         if visual is None:
             continue

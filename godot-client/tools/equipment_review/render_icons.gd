@@ -7,6 +7,7 @@ var viewport: SubViewport
 var stage: Node3D
 var actor: ReplicatedActor3D
 var camera: Camera3D
+var lighting: Node3D
 var registry: Dictionary
 var records: Dictionary = {}
 var failures: Array[String] = []
@@ -42,11 +43,13 @@ func _run() -> void:
 	world.environment.ambient_light_energy = 0.85
 	world.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	stage.add_child(world)
+	lighting = Node3D.new()
+	stage.add_child(lighting)
 	for setup: Array in [[Vector3(-35, -25, 0), 1.25], [Vector3(-15, 145, 0), 0.6], [Vector3(20, 60, 0), 0.25]]:
 		var light := DirectionalLight3D.new()
 		light.rotation_degrees = setup[0]
 		light.light_energy = float(setup[1])
-		stage.add_child(light)
+		lighting.add_child(light)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.near = 0.01
@@ -147,12 +150,16 @@ func _render(key: String, path: String) -> void:
 		_parallel_boot_pose()
 	actor._advance_facing_offset(1.0)
 	await process_frame
+	# A new BoneAttachment3D follows its hand when the skeleton finishes
+	# updating. Measure the same socket transform the viewport will draw.
+	await RenderingServer.frame_post_draw
 	var wanted: Array[MeshInstance3D] = []
 	if part == 0 and not actor._ranged_bow_path(resolved).is_empty():
-		# These two registered bow meshes are hidden by the actor's animated
+		# These registered bow meshes are hidden by the actor's animated
 		# presentation. Render their existing rigid source directly for the icon.
 		standalone = GlbSceneCache.instantiate(source) as Node3D
 		if standalone != null:
+			preload("res://src/actors/equipment_finish.gd").apply(standalone, source)
 			stage.add_child(standalone)
 			actor.hide()
 			for child: Node in standalone.find_children("*", "MeshInstance3D", true, false):
@@ -199,6 +206,9 @@ func _render(key: String, path: String) -> void:
 		direction = Vector3(0.6, 0.25, 1.0).normalized()
 	camera.position = focus + direction * 5.0
 	camera.look_at(focus)
+	lighting.basis = Basis.IDENTITY
+	if part in [0, 1]:
+		_frame_hand_prop(wanted[0], part, visual, focus)
 	var view := camera.global_transform.affine_inverse()
 	var low := Vector2(INF, INF)
 	var high := Vector2(-INF, -INF)
@@ -219,6 +229,11 @@ func _render(key: String, path: String) -> void:
 		failures.append(key + ": empty render")
 		records.erase(key)
 		return
+	# Keep the previous icon intact if the camera clipped any part of the piece.
+	if not Rect2i(Vector2i.ZERO, viewport.size).grow(-8).encloses(used):
+		failures.append(key + ": insufficient padding " + str(used))
+		records.erase(key)
+		return
 	var error := image.save_png(path)
 	if error != OK:
 		failures.append(key + ": " + error_string(error))
@@ -233,6 +248,27 @@ func _render(key: String, path: String) -> void:
 		records[key]["pose"] = "registered rigid bow source; native rest shape"
 	elif part == 6:
 		records[key]["pose"] = "canonical bind pose with whole legs turned to parallel toes; luminous_male client fit"
+
+
+# Use the same broadside view for a weapon in either hand. Looking along
+# the left wrist can hide most of the blade behind the guard and pommel.
+func _frame_hand_prop(prop: MeshInstance3D, part: int, visual: int, focus: Vector3) -> void:
+	var axes := prop.global_basis.orthonormalized()
+	var shield := part == 1 and visual < 160
+	var size := prop.get_aabb().size
+	var aim := Vector3(0.32, 0.18, 1.0)
+	if shield:
+		# Present the emblem, leaving just enough depth to read the rim.
+		if axes.z.dot(camera.global_basis.z) < 0.0:
+			aim.z = -1.0
+	elif size.z > size.x * 1.2:
+		# The hoops, chains and flails hang in the other plane.
+		aim = Vector3(1.0, 0.18, 0.32)
+	camera.position = focus + axes * aim.normalized() * 5.0
+	camera.look_at(focus, axes.y)
+	if not shield:
+		camera.rotate_object_local(Vector3.BACK, deg_to_rad(41.0 if part == 0 else -41.0))
+	lighting.basis = camera.basis
 
 
 func _parallel_boot_pose() -> void:
