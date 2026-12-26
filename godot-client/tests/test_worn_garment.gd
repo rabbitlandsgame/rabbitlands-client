@@ -2,6 +2,8 @@ extends SceneTree
 ## Run against the imported actors with --headless. Pass -- --all for the
 ## complete two-body wardrobe, otherwise exercise the four starting kits.
 const Stage := preload("res://prototypes/rl_heads/rl_head_stage.gd")
+const Waist := preload("res://src/actors/npc_wardrobe_fit.gd")
+const Boot := preload("res://src/actors/human_boot_fit.gd")
 const Worn := preload("res://src/actors/worn_garment.gd")
 const Lods := preload("res://src/actors/mesh_lods.gd")
 const Kits := preload("res://src/ui/creation_archetypes.gd")
@@ -30,15 +32,20 @@ func _run() -> void:
 	var ids := []
 	for calling in 4:
 		ids.append(Kits.loadout_at(calling)[5])
-	if "--all" in OS.get_cmdline_user_args():
+	var full := "--all" in OS.get_cmdline_user_args()
+	if full:
 		ids = range(184, 248)
 	for sex: String in ["female", "male"]:
 		var actor := Stage.spawn(stage, sex, {}, {}, 1)
 		for id: int in ids:
-			actor.apply_equipment_visuals({5: id})
+			actor.apply_equipment_visuals({5: id, 4: 189, 6: 193} if full else {5: id})
 			Stage.pose(actor, "Walk", .42)
 			await process_frame
 			_inspect(actor, sex, id)
+			if full:
+				_lower_layer(actor, id, sex)
+		if full:
+			_swap_layers(actor, sex)
 		actor.queue_free()
 		await process_frame
 	print("WORN checked ", fitted, " shells and ", matched, "/", anchors,
@@ -117,4 +124,74 @@ func _inspect(actor: ReplicatedActor3D, sex: String, id: int) -> void:
 		var material := item.get_active_material(0) as ShaderMaterial
 		_check(material != null and material.shader == Worn.FINISH and material.get_shader_parameter("bound_edges"),
 			label + "finish remains after whole-body refinement")
+		if material != null:
+			# Unset shader parameters read back as null in headless mode.
+			var patch: Variant = material.get_shader_parameter("swatch")
+			var mended := id in [225, 229, 235, 237, 247]
+			_check((patch is Vector3 and patch.x > 0.) == mended, label + "patch remains local to its atlas")
+			if mended:
+				var marked := 0
+				for c: Color in changed[Mesh.ARRAY_COLOR].slice(0, size):
+					if c.g > .9:
+						marked += 1
+				_check(marked >= 3 and marked < size, label + "selective mending")
 	_check(count == 1, label + "one worn shell")
+
+
+## The same pair of cuisses stays equipped for the entire tour of tops.
+## Read the waist before the independent whole-body and boot adjustments.
+func _lower_layer(actor: ReplicatedActor3D, top: int, sex: String) -> Mesh:
+	var label := "%s %d " % [sex, top]
+	var active := top != 0 and top != 238
+	var outer: Mesh
+	for part: MeshInstance3D in actor._equipment_nodes.get(4, []):
+		_check(part.has_meta(Waist.SOURCE) == (active and part.visible), label + "visible layers")
+		if not part.visible or part.has_meta("leg_backing_with_boots") \
+				or String(part.name).ends_with("ReconstructedInseams"):
+			continue
+		outer = part.mesh
+		if part.has_meta(Boot.ORIGINAL):
+			outer = part.get_meta(Boot.ORIGINAL) as Mesh
+		if part.has_meta(CharacterProportions.BODY_RESULT_META) \
+				and part.get_meta(CharacterProportions.BODY_RESULT_META) == outer:
+			outer = part.get_meta(CharacterProportions.BODY_SOURCE_META) as Mesh
+		if active and part.has_meta(Waist.SOURCE):
+			var source: Mesh = part.get_meta(Waist.SOURCE)[0]
+			_check(source != outer and outer != null, label + "separate fitted waist")
+			_check(Lods.read(source, 0).keys() == Lods.read(outer, 0).keys(), label + "leg LODs")
+	_check(outer != null, label + "leg shell")
+	return outer
+
+
+func _swap_layers(actor: ReplicatedActor3D, sex: String) -> void:
+	actor.apply_equipment_visuals({4: 189})
+	var original := _lower_layer(actor, 0, sex)
+	actor.apply_equipment_visuals({5: 190, 4: 189})
+	var coat := _lower_layer(actor, 190, sex)
+	actor.apply_equipment_visuals({5: 237, 4: 189, 6: 193})
+	var shirt := _lower_layer(actor, 237, sex)
+	if not original or not coat or not shirt:
+		return
+	_check(coat != shirt and original != shirt and original != coat, sex + "two hem lengths")
+	var a := original.surface_get_arrays(0)
+	var b := coat.surface_get_arrays(0)
+	var c := shirt.surface_get_arrays(0)
+	for field: int in [Mesh.ARRAY_INDEX, Mesh.ARRAY_BONES, Mesh.ARRAY_TEX_UV]:
+		_check(a[field] == b[field] and a[field] == c[field], sex + "preserve leg channel %d" % field)
+	var moved := 0
+	var stable := true
+	for i in a[Mesh.ARRAY_VERTEX].size():
+		var p: Vector3 = a[Mesh.ARRAY_VERTEX][i]
+		var q: Vector3 = b[Mesh.ARRAY_VERTEX][i]
+		var r: Vector3 = c[Mesh.ARRAY_VERTEX][i]
+		if p.y < .55:
+			stable = stable and p.is_equal_approx(q) and p.is_equal_approx(r)
+		elif p.y > .84 and p.distance_to(q) > .016 and p.distance_to(r) > .010:
+			moved += 1
+	_check(stable and moved > 10, sex + "tuck at hips and leave shins in place")
+	actor.apply_equipment_visuals({4: 189, 5: 238})
+	_check(_lower_layer(actor, 238, sex) == original, sex + "capelet exposes waistband")
+	actor.apply_equipment_visuals({6: 193, 5: 190, 4: 189})
+	_check(_lower_layer(actor, 190, sex) == coat, sex + "reuse after boot swap")
+	actor.apply_equipment_visuals({4: 189, 6: 193})
+	_check(_lower_layer(actor, 0, sex) == original, sex + "shirt removed")

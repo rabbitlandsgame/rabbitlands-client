@@ -88,7 +88,9 @@ Rebuild these icons with a graphics-capable Godot process:
 godot --path godot-client --script res://tools/equipment_review/render_icons.gd -- --out C:/path/to/icons
 ```
 
-Use `--keys 5:209,6:249` to refresh selected components. The renderer checks
+Use `--keys 5:209,6:249` to refresh selected components. Each shot resets
+the camera so a selection keeps the same angle as the full catalog, even
+when you change the order of the items. The renderer checks
 for at least eight pixels of transparent padding before saving a new icon.
 The render manifest records source scenes,
 hashes and capture settings. `tests/test_equipment_review_presentation.py`

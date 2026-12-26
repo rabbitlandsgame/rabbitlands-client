@@ -1,5 +1,5 @@
 extends RefCounted
-## Local alterations to the named wardrobe, before body refinement and footwear.
+## Fitted layers below tunics and coats, before body refinement and footwear.
 ## Use the original skinned surface, material and LODs. No additional draws.
 const LODS := preload("res://src/actors/mesh_lods.gd")
 const FORMAT := preload("res://src/actors/mesh_rest_coordinates.gd")
@@ -8,9 +8,14 @@ const SOURCE := &"npc_waist_source"
 const LIMIT := 128
 const BELT_EDGE := Vector3(1.08, 1.13, .16)
 const TRIMMED := &"npc_belt_edge"
-enum Cut { BELT, SHORT, REGULAR, LONG, BARK, PLATE, LION, RIDER, COAT, CUFF, HIGH_LINING, MYCELARI_BELT }
+enum Cut {
+	BELT, SHORT, REGULAR, LONG, BARK, PLATE, LION, RIDER, COAT, CUFF, HIGH_LINING,
+	MYCELARI_BELT, JACKET, OVERCOAT,
+}
 ## Start and end height in metres, then width and depth taken in under the top.
 const CUTS := {
+	Cut.JACKET: Vector4(.687, .888, .26, .404),
+	Cut.OVERCOAT: Vector4(.555, .822, .30, .44),
 	Cut.SHORT: Vector4(.735, .941, .078, .24),
 	Cut.REGULAR: Vector4(.635, .890, .195, .38),
 	Cut.LONG: Vector4(.465, .778, .335, .48),
@@ -19,6 +24,13 @@ const CUTS := {
 	Cut.PLATE: Vector4(.65, .86, .24, .36),
 	Cut.LION: Vector4(.535, .837, .23, .47),
 }
+## A full suit may have several layers of metal around the hips. Leave
+## more room for the lower guards below a short hem. The capelet ends
+## above the waistband, so it needs no alteration. Named outfits use
+## their own cuts and dyes in fit_legs().
+const SHORT_HEMS := [
+	189, 200, 201, 205, 206, 207, 209, 211, 213, 225, 232, 233, 234, 236, 237, 239, 242,
+]
 ## Boot models with exposed lining or a split above the toe. Keep the
 ## full backing where it also closes the gaps behind the laces.
 const INSET_BOOTS := [
@@ -255,6 +267,21 @@ static func restore(node: MeshInstance3D) -> void:
 		node.remove_meta(SOURCE)
 
 
+static func fit_layers(pieces: Array, top: int, legs: int) -> void:
+	var pair := top >= 184 and top <= 247 and top != 238 \
+		and ((legs >= 171 and legs <= 202) or (legs >= 219 and legs <= 250))
+	var cut := Cut.JACKET if top in SHORT_HEMS else Cut.OVERCOAT
+	for piece: Node in pieces:
+		var node := piece as MeshInstance3D
+		if not is_instance_valid(node):
+			continue
+		# Restore even when the shirt is removed or a boot change switches
+		# linings. Always derive a new cut from the original fitted mesh.
+		restore(node)
+		if pair and node.visible and node.skin != null:
+			_fit(node, cut, node.has_meta("leg_backing_with_boots"), 0)
+
+
 static func fit_legs(pieces: Array, top: int, legs: int, dyes: Dictionary) -> void:
 	var matched: bool = PAIRS.has(top) and legs in PAIRS[top]
 	var cut := Cut.REGULAR
@@ -392,7 +419,10 @@ static func _section(y: float, cut: Vector4, lining: bool, profile: Cut) -> Vect
 		return Vector3(1. - cut.z * fade, y + rise, 1. - cut.w * fade)
 	var inset := .0
 	if lining:
-		inset = .120 * smoothstep(.709, .880, y) if profile == Cut.LONG or profile == Cut.BARK else .215 * smoothstep(.680, .788, y)
+		if profile in [Cut.LONG, Cut.BARK, Cut.OVERCOAT, Cut.JACKET]:
+			inset = .120 * smoothstep(.709, .880, y)
+		else:
+			inset = .215 * smoothstep(.680, .788, y)
 	var lift := .024 * smoothstep(.78, .98, y) if lining else 0.
 	if profile == Cut.HIGH_LINING:
 		lift += .072 * smoothstep(.89, 1.04, y)

@@ -204,6 +204,9 @@ func _render(key: String, path: String) -> void:
 		direction = Vector3(-0.35, 0.12, -1.0).normalized()
 	elif part == 6:
 		direction = Vector3(0.6, 0.25, 1.0).normalized()
+	# Start from a unit frame for each item. look_at preserves scale and
+	# rounding in the previous basis can otherwise drift over a long run.
+	camera.basis = Basis.IDENTITY
 	camera.position = focus + direction * 5.0
 	camera.look_at(focus)
 	lighting.basis = Basis.IDENTITY

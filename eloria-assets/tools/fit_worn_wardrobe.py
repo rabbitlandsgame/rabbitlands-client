@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 from scipy.sparse import coo_matrix, vstack
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from equipment_authoring import accessor_array, read_glb
@@ -70,10 +72,15 @@ class Surface:
         self.n = len(self.p)
         self.draw_points = int(np.unique(accessor_array(doc, raw, primitive["indices"])).size)
         self.rest = v
+        self.lining_inset = None
         self.original = accessor_array(doc, raw, primitive["indices"]).reshape(-1, 3)
 
     def pose(self, frame, delta=None):
         transforms = np.array(frame["skin"]).reshape(-1, 3, 4)
+        if self.lining_inset is not None:
+            # Mirror the extra inner skin bind used by Worn.fit_lining.
+            bones, inset = self.lining_inset
+            transforms[bones] = transforms[bones] @ inset
         M = np.einsum("nk,nkij->nij", self.w, transforms[self.joints])
         p = self.p if delta is None else self.p + delta
         v = np.einsum("nij,nj->ni", M[:, :, :3], p) + M[:, :, 3]
@@ -233,6 +240,110 @@ def protect_edges(shell, delta):
     raise ValueError("Could not preserve the orientation of the input shell")
 
 
+# The hidden lining is a separate surface, but each badge, clasp or
+# overlapping scale belongs to the same draw as the coat. A separation
+# constraint alone can choose the right distance and the wrong layer order.
+# Identify the junctions by their input glTF vertices, before Godot splits or
+# compacts them. Check both source positions and triangle order before using
+# these marks. The shipped table still contains only position-keyed offsets.
+# Each pair is the female and male mesh, respectively.
+PANEL_GEOMETRY = {
+    190: ("6fd665d7a0ac0130", "a6b9b5e453bc3af5"),  # Amberglass
+    194: ("1df1c2c4c98a4d65", "13ce6b193dcdc2d1"),  # Nightstorm
+    197: ("b102b9a2fce404c6", "d7dfb0d413ed59a1"),  # Amethyst
+    204: ("2ee3a9cf2b535cd6", "ec90cf5e10628095"),  # Rosette
+    205: ("a32bf12584036722", "6b08c8f1f6786a11"),  # Tasset
+    210: ("ebe0c16bb2b9af9c", "5202be2cc41477d7"),  # Splinted Vest
+    212: ("a62a640dc48afb03", "57dcaabf6ce39960"),  # Riveted Lamellar
+    225: ("2b4814cc8e6d18c8", "ba34bad04f019b26"),  # Scout Vest
+    230: ("5aecab66ecb010d7", "3d67e68363c258b6"),  # Riveted Jerkin
+    245: ("4174318b8a2eee4e", "a8de82b76768bce8"),  # Red Sash Wrap
+    246: ("205b4531d0a6d5e3", "69e902ad6cab0a47"),  # Riding Jacket
+}
+
+
+def panel_fit(shell, delta, sex, visual):
+    """Seat the backing below its hardware. Keep the solver's 9 mm budget."""
+    fingerprint = hashlib.sha256(shell.rest.astype("<f4").tobytes() +
+                                 shell.original.astype("<u4").tobytes()).hexdigest()[:16]
+    if fingerprint != PANEL_GEOMETRY[visual][("female", "male").index(sex)]:
+        raise ValueError(f"Refit the panel marks for {sex} torso {visual} before baking")
+    shift = delta.copy()
+    graph = coo_matrix((np.ones(len(shell.edge)), shell.edge.T), shape=(shell.n, shell.n))
+    _, labels = connected_components(graph, directed=False)
+
+    def panels(*seeds):
+        # Select whole welded islands, including the return at each rim.
+        return np.isin(labels, labels[shell.weld[list(seeds)]])
+
+    def front(mm, *vertices):
+        shift[shell.weld[list(vertices)]] = (0., 0., mm * .001)
+
+    if visual == 190:
+        # The amber setting needs the sideways corrections as well. Leave
+        # room in the displacement budget for the folds at its lower point.
+        lining = [1330, 1337, 1334, 1335, 698, 2443]
+        crest = [729, 858, 731, 857, 1721, 1720, 1164, 1167, 855, 1168, 1562, 853, 859, 860, 1723]
+        for vertices, depth in ((lining, -.0052), (crest, .0085)):
+            for i in shell.weld[vertices]:
+                shift[i, 2] = depth
+                span = np.sqrt(.009**2 - depth**2)
+                shift[i, :2] *= min(1., span / max(1.e-12, np.linalg.norm(shift[i, :2])))
+    elif visual == 194:
+        front(-8.55, 1400, 1490, 846, 847, 1494, 1493, 850, 611)
+        shift[panels(443)] = (0., 0., .00865)  # Brooch above the scarf
+    elif visual == 197:
+        front(-8.3, 343, 118, 345, 344, 1206, 1207)
+        shift[panels(517, 750)] = (0., 0., .0087)
+    elif visual == 204:
+        front(-8.3, 256, 260, 257, 513)
+        front(8.4, 382, 88, 383, 150, 380, 381, 11)
+        shift[panels(625)] = (0., 0., .0087)
+    elif visual == 205:
+        front(-8.4, 701, 707, 708, 843, 847, 848, 1234, 1286)
+        front(8.5, 269, 285, 384, 544, 547, 548, 562, 880, 912, 913, 1045, 1046, 1255, 1256)
+    elif visual == 210:
+        front(-8.3, 1821, 1294, 1818, 815, 1038, 814, 423, 1375, 424, 811, 801, 817, 419, 426, 587, 799)
+        shift[panels(1701, 558, 978, 1251)] = (0., 0., .0087)  # Four fasteners
+    elif visual == 212:
+        # These scales wrap all the way around the jacket. Move each row
+        # radially and leave the belt, shoulders, sleeves and collar alone.
+        x, y, z = shell.p.T
+        radial = unit(np.column_stack((x, np.zeros_like(x), z + .027)))
+        coat = panels(24) & (abs(x) < np.where(y > 1.065, .199, .185)) & (y < 1.421)
+        if sex == "female":
+            rows = panels(933, 261, 882, 399, 2202, 336, 0, 3, 858, 861)
+            coat |= panels(177)
+        else:
+            rows = panels(945, 264, 894, 405, 2244, 339, 0, 3, 870, 873)
+            coat |= panels(180)
+        shift[coat] = -.0083 * radial[coat]
+        shift[rows] = .0084 * radial[rows]
+    elif visual == 225:
+        # The scout's belt crosses the bandolier and two small tabs.
+        front(-5.6, 53, 703, 505, 504, 935, 129, 512)
+        shift[panels(704)] = (0., 0., .0072)
+        shift[panels(851, 1081, 1482)] = (0., 0., -.0086)
+    elif visual == 230:
+        front(-8.5, 548, 756, 668, 664, 919, 757, 549, 557)
+        front(8.7, 661, 298, 662, 570, 567, 294, 822, 823, 824)
+        shift[panels(822, 886)] = (0., 0., .0087)
+    elif visual == 245:
+        front(-8.3, 999, 360, 369, 748, 365, 996, 1220)
+        front(8.4, 1476, 1480, 1499, 121, 478, 122, 477, 482, 481, 483, 476, 123, 480)
+    elif visual == 246:
+        # The red collar lies between two folded lapels.
+        front(8.5, 34, 169, 33, 701, 698, 697, 696, 699)
+        front(-8.4, 682, 683, 689, 687, 686, 1577, 749, 748, 1081, 125, 122)
+        shift[panels(498, 1153)] = (0., 0., .0081)
+    # The two cuts share some marks but skip different triangles. Godot
+    # compacts unreferenced vertices and rejects any incomplete fit.
+    used = np.zeros(shell.n, dtype=bool)
+    used[shell.faces.ravel()] = True
+    shift[~used] = 0.
+    return protect_edges(shell, shift)
+
+
 def stats(gaps, inner):
     return {key: int(value) for key, value in {
         "sample_count": len(gaps), "crossed": (gaps < -.00025).sum(),
@@ -286,6 +397,18 @@ def fit(poses, path, sex, visual, review):
         delta, after = min(choices, key=score)
     if review:
         _, held, layer = sample(REVIEW)
+    if visual == 212:
+        # A straight undershirt must clear both the plate and the jacket.
+        # Contract at the four trunk binds, leaving sleeves and neck intact.
+        bones = [poses["bones"].index(b) for b in ("pelvis", "spine_01", "spine_02", "spine_03")]
+        inset = np.diag([.85, 1., .85, 1.])
+        inset[2, 3] = -.027 * (1. - inset[2, 2])
+        lining.lining_inset = bones, inset
+    if visual in PANEL_GEOMETRY:
+        delta = panel_fit(shell, delta, sex, visual)
+        _, verified, sides = sample(FIT, delta)
+        after = stats(verified, sides)
+    if review:
         _, checked, side = sample(REVIEW, delta)
         before_test, after_test = stats(held, layer), stats(checked, side)
     else:

@@ -5316,6 +5316,7 @@ func _refresh_wardrobe_cover() -> void:
 	var workshirt_region := -1
 	var wrist_fit := ""
 	var open_throat := 0.0
+	var fitted_top := false
 	var fitted_legs := false
 	var fitted_boots := false
 	var high_cuff := false
@@ -5351,6 +5352,8 @@ func _refresh_wardrobe_cover() -> void:
 					trouser_regions.append(region)
 				if piece.has_meta("generated_open_throat"):
 					open_throat = float(piece.get_meta("generated_open_throat"))
+				if part == BODY_PART:
+					fitted_top = true
 				if part == 4:
 					fitted_legs = true
 				if part == 6:
@@ -5376,6 +5379,9 @@ func _refresh_wardrobe_cover() -> void:
 	if _named_wardrobe:
 		NPC_WARDROBE.fit_legs(_equipment_nodes.get(LEGS_PART, []),
 			torso_visual if named_pair else 0, leg_visual, _npc_dyes)
+	elif _equipment_nodes.has(LEGS_PART):
+		NPC_WARDROBE.fit_layers(_equipment_nodes[LEGS_PART],
+			torso_visual if fitted_top and fitted_legs else 0, leg_visual)
 	for node_value: Node in native_model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node: MeshInstance3D = node_value as MeshInstance3D
 		if mesh_node.has_meta("native_equipment"):
@@ -5897,8 +5903,9 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 	for piece_value: Variant in _equipment_pieces(scene_path):
 		var piece: Dictionary = piece_value as Dictionary
 		var surface_key: String = "%s|%s" % [cache_key, str(piece.get("name", ""))]
-		var lined := tailored and part == BODY_PART and visual_id in [232, 234, 236] \
-			and str(piece.get("name", "")) == "GeneratedArmorBacking"
+		var lined := part == BODY_PART and str(piece.get("name", "")) == "GeneratedArmorBacking" \
+			and ((tailored and visual_id in [232, 234, 236]) or (visual_id == 212 \
+				and scene_path.get_file() == "militia_torso_armor_05.glb"))
 		var inset_boot := (part == BOOTS_PART and str(piece.get("name", "")) == "GeneratedBootBackingWithLegs"
 			and (_uses_portrait_customization() or tailored))
 		var named_boot := inset_boot and tailored and visual_id in NPC_WARDROBE.INSET_BOOTS
@@ -5928,7 +5935,7 @@ func _attach_skinned_equipment(scene_path: String, part: int, visual_id: int,
 			if rebound != null:
 				var part_name := str(piece.get("name", ""))
 				if lined:
-					WORN_GARMENT.fit_lining(rebound)
+					WORN_GARMENT.fit_lining(rebound, visual_id)
 				if part == 4 and part_name.begins_with("GeneratedLegBacking") and _uses_portrait_customization():
 					HUMAN_WARDROBE.fit_lining(rebound, visual_id)
 				if inset_boot:

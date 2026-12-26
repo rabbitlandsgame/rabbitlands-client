@@ -7,6 +7,27 @@ const FINISH := preload("res://src/actors/worn_material.gdshader")
 const SHAFT := preload("res://src/actors/worn_shaft.gd")
 const TABLE := "res://data/actors/worn_wardrobe.json"
 const MAX_CACHED := 96
+## Source patch on each 1024px fabric atlas and the linear red value at
+## which the original weave takes over completely. Leave other dyes alone.
+const PATCHES := {
+	"leather_ranger_torso_02.glb": Vector3(879., 806., .058),
+	"leather_ranger_torso_06.glb": Vector3(506., 140., .062),
+	"eloria_frontier_shirt_04.glb": Vector3(388., 721., .341),
+	"eloria_frontier_shirt_06.glb": Vector3(412., 623., .138),
+	"sunmane_steppe_shirt_08.glb": Vector3(235., 315., .068),
+}
+const MARGINS := {
+	"leather_ranger_torso_02.glb": [Rect2(350, 501, 28, 61)],
+	"leather_ranger_torso_06.glb": [Rect2(973, 110, 40, 48)],
+	"eloria_frontier_shirt_04.glb": [
+		Rect2(295, 372, 55, 50), Rect2(463, 792, 90, 92), Rect2(66, 874, 69, 53),
+		Rect2(237, 732, 43, 60), Rect2(755, 428, 46, 36), Rect2(34, 473, 39, 43),
+	],
+	"eloria_frontier_shirt_06.glb": [
+		Rect2(428, 485, 69, 59), Rect2(742, 126, 68, 64), Rect2(99, 10, 53, 63),
+		Rect2(39, 380, 46, 47), Rect2(407, 910, 39, 55),
+	],
+}
 static var _fits := {}
 static var _meshes := {}
 static var _materials := {}
@@ -19,14 +40,21 @@ static func clear() -> void:
 	_materials.clear()
 
 
-## Keep the frontier shirts' inner cloth inside the shoulder seam. Apply
-## in author space once on a new binding, before sharing the finished skin.
-static func fit_lining(skin: Skin) -> void:
+## Amend a new lining binding only once, before sharing the finished skin.
+## Riveted Lamellar has both a jacket and a set of moving plates. Tuck
+## its lining into the jacket around the trunk only. Frontier shirts
+## instead need room inside the shoulder seams of their named outfits.
+static func fit_lining(skin: Skin, visual: int) -> void:
 	var centre := Vector3(0.0, 1.416, -.033)
 	var scale := Basis.from_scale(Vector3(.97, .84, .76))
+	var joints := [&"spine_03", &"clavicle_l", &"clavicle_r", &"upperarm_l", &"upperarm_r"]
+	if visual == 212:
+		centre = Vector3(0., 0., -.027)
+		scale = Basis.from_scale(Vector3(.85, 1., .85))
+		joints = [&"pelvis", &"spine_01", &"spine_02", &"spine_03"]
 	var inset := Transform3D(scale, centre - scale * centre)
 	for i in skin.get_bind_count():
-		if skin.get_bind_name(i) in [&"spine_03", &"clavicle_l", &"clavicle_r", &"upperarm_l", &"upperarm_r"]:
+		if skin.get_bind_name(i) in joints:
 			skin.set_bind_pose(i, skin.get_bind_pose(i) * inset)
 
 
@@ -75,8 +103,9 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 				or origin.roughness_texture != null:
 			continue
 		var bound := node.mesh.has_meta(&"worn_fit")
+		var patch: Vector3 = PATCHES.get(path.get_file(), Vector3.ZERO) if bound else Vector3.ZERO
 		var key := [origin.albedo_texture.get_instance_id(), origin.albedo_color,
-			origin.roughness, origin.metallic, feel, bound, colour, trim]
+			origin.roughness, origin.metallic, feel, bound, colour, trim, patch]
 		if not _materials.has(key):
 			var material := ShaderMaterial.new()
 			material.resource_name = origin.resource_name
@@ -87,6 +116,8 @@ static func dress(node: MeshInstance3D, part: int, visual: int, sex: String,
 			material.set_shader_parameter("plate", maxf(feel.y, origin.metallic))
 			material.set_shader_parameter("source_roughness", origin.roughness)
 			material.set_shader_parameter("bound_edges", bound)
+			if patch.x > 0.:
+				material.set_shader_parameter("swatch", patch)
 			material.set_shader_parameter("cloth_colour", colour)
 			material.set_shader_parameter("trim_colour", trim)
 			if _materials.size() >= MAX_CACHED * 3:
@@ -164,6 +195,8 @@ static func _fit(source: Mesh, entry: Dictionary) -> Mesh:
 	# open edges. Never extrude the boundaries of an internal LOD collapse.
 	var edges := _open_edges(arrays[Mesh.ARRAY_INDEX], welded)
 	_bind_edges(arrays, edges, lods)
+	if PATCHES.has(entry.file):
+		_mend(arrays, str(entry.file))
 	var result := ArrayMesh.new()
 	result.resource_name = source.resource_name
 	LODS.add_surface(result, Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods,
@@ -173,6 +206,27 @@ static func _fit(source: Mesh, entry: Dictionary) -> Mesh:
 	result.set_meta(&"worn_fit", {"adjusted": matched, "anchors": correction.size(),
 		"edges": edges.size(), "source_vertices": welded.size(), "lods": lods.size()})
 	return result
+
+
+## Keep the pigment of the buckle, piping and laces. Mark only corners
+## in the damaged islands in the unused green channel of the seam mesh.
+## Boneplate has small voids scattered over both sleeves and side tabs.
+static func _mend(arrays: Array, file: String) -> void:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var islands: Array = MARGINS.get(file, [])
+	for i in vertices.size():
+		var weight := 0.
+		if islands.is_empty():
+			weight = smoothstep(.025, .080, absf(vertices[i].x))
+		else:
+			for patch: Rect2 in islands:
+				if patch.has_point(uv[i] * 1024.):
+					weight = 1.
+					break
+		colours[i].g = weight
+	arrays[Mesh.ARRAY_COLOR] = colours
 
 
 static func _open_edges(indices: PackedInt32Array, welded: PackedInt32Array) -> Dictionary:

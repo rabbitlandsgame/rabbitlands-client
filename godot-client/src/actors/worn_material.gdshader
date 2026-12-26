@@ -10,11 +10,24 @@ uniform float leather = 0.0;
 uniform float plate = 0.0;
 uniform float source_roughness = 0.8;
 uniform bool bound_edges = false;
+// Source pixels and the fade threshold for the marked islands.
+uniform vec3 swatch = vec3(0.0);
 uniform vec4 cloth_colour : source_color = vec4(0.0);
 uniform vec4 trim_colour : source_color = vec4(0.0);
 
 void fragment() {
 	vec3 texel = pigment_linear(texture(paint, UV).rgb);
+	vec3 under = pigment_linear(texture(paint, UV, 1.55).rgb);
+	if (swatch.x > 0.0) {
+		// Some of the stitched triangles sample black unpainted margins.
+		// Sample both the colour and its relief from intact cloth nearby.
+		vec2 mended = (swatch.xy + 22.0 * sin(UV * 45.0)) / 1024.0;
+		vec3 thread = pigment_linear(texture(paint, mended).rgb);
+		vec2 coverage = COLOR.g * (1.0 - smoothstep(vec2(swatch.z * 0.36),
+			vec2(swatch.z), vec2(texel.r, under.r)));
+		texel = mix(texel, thread, coverage.x);
+		under = mix(under, thread, coverage.y);
+	}
 	vec3 fabric = texel * pigment_linear(dye.rgb);
 	float intensity = dot(texel, vec3(0.213, 0.715, 0.072));
 	float high = max(texel.r, max(texel.g, texel.b));
@@ -42,7 +55,6 @@ void fragment() {
 	}
 	// Use the authored ornament as relief. A mip one octave wider is the
 	// same local pigment without the fine seams, rivets and tooling.
-	vec3 under = pigment_linear(texture(paint, UV, 1.55).rgb);
 	float tooling = clamp(intensity - dot(under, vec3(0.213, 0.715, 0.072)), -0.23, 0.23);
 	vec2 weave_uv = vec2(UV.x + UV.y * .24, UV.y - UV.x * .18) * 2460.0;
 	vec2 filter_width = fwidth(weave_uv);

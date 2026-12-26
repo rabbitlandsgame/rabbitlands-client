@@ -181,6 +181,16 @@ a look for a less capable viewer. No such extension is enabled here.
   opening while the sole and knee stay fixed. Garments with unsuitable
   sections or no consistent improvement keep their original fit. Layered
   pieces can still intersect, especially inside covered panels.
+* Try the Amberglass Cuirass (190) and Splinted Vest (210) with
+  armored trousers. Turn the wearer to check the clasps and the sides
+  of the hem. The trousers tuck under a jacket or a longer coat according
+  to hem height. Switching boots or removing the coat starts from the
+  original trousers. The Tattered Blue Shirt (238) ends above the waist.
+  Named outfits keep their individual cuts and dyes.
+* On five tops the material borrows color from a neighboring patch of the
+  same fabric where the paint runs into an empty part of the atlas. The
+  green vertex channel marks the affected areas. Check the buckles,
+  piping and cuffs on both bodies at near and distant camera settings.
 * On foot, `HumanCapeFit` leaves room over the upper back of an armored
   Human before it builds the lining. The change follows the same points
   across trim seams and keeps the existing motion weights. The rider and
@@ -264,6 +274,17 @@ Only rebake these when changing the corresponding art or fit. Review the
 generated offsets before replacing the runtime tables. Sampled ray crossings
 are a diagnostic for shell contact, including hidden surfaces. Check the
 rendered limbs, grips, shoulders and cape at speed as well.
+
+For eleven tops, `panel_fit()` in the wardrobe baker seats fabric beneath
+the ornaments and overlapping plates. Each entry in `PANEL_GEOMETRY`
+identifies the exact rest positions and triangle indices for both bodies.
+If a model changes, locate the marked panels on the new mesh and review
+the offsets before updating its fingerprint. Preserve the matching 0.85
+trunk lining scale for Riveted Lamellar (212) in the baker and
+`WornGarment.fit_lining()`. When changing an atlas, inspect `PATCHES` and
+`MARGINS` against the new UV layout. After installing reviewed offsets,
+run the full `test_worn_garment.gd -- --all` check above and refresh the
+quiver fit against those surfaces.
 
 ```powershell
 New-Item -ItemType Directory -Path $out -Force
