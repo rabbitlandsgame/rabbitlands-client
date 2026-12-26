@@ -865,10 +865,30 @@ func apply(action: StringName, time: float, duration: float, weight: float) -> b
 		if _lean > .2:
 			_rotate(_neck, Basis(axis, -(_lean - .2) * .49).get_euler())
 	_clear_knee(mirror)
+	if _shield and _fold > 0.0:
+		_lower_guard_elbow()
 	if actor.hand_detail_full():
 		for pair: Array in _fingers:
 			rig.set_bone_pose_rotation(pair[0], pair[1])
 	return _carry
+
+## As the shield folds back, the elbow can cross the trailing edge of
+## the cape. Lower it around the shoulder-to-wrist axis, leaving both the
+## shield hand and the weapon strike on their original paths.
+func _lower_guard_elbow() -> void:
+	var shoulder := rig.get_bone_global_pose(_left.x).origin
+	var elbow := rig.get_bone_global_pose(_left.y).origin
+	var hand := rig.get_bone_global_pose(_left.z)
+	var back := rig.get_bone_global_pose(_spine[2]).basis
+	var frame := rig.get_bone_global_rest(_spine[2]).basis * back.transposed()
+	var local := frame * (elbow - shoulder)
+	var ease := 1.0 - pow(1.0 - _fold, 3)
+	var bend := clampf(.50 - 1.6 * local.z, 0.0, .84) * ease
+	var axis := (hand.origin - shoulder).normalized()
+	if axis.is_zero_approx():
+		return
+	elbow = shoulder + (elbow - shoulder).rotated(axis, -bend)
+	Arms.orient_arm(rig, _left, shoulder, elbow, hand.origin, hand.basis, 1.0)
 
 func _clear_knee(mirror: bool) -> void:
 	if _two_handed or _shield:

@@ -37,6 +37,7 @@ func run() -> void:
 		if index == 0 or id == "giant_rat":
 			_approaching_flurry(actor)
 		_techniques(actor)
+		_shield_elbow(actor, id)
 		actor.set_mount_state({}, models)
 		expect(actor.animation_player.is_playing() and actor._weapon_carry.active, "walking pose resumes")
 		actor.set_mount_state(state, models)
@@ -845,4 +846,35 @@ func _techniques(actor: ReplicatedActor3D) -> void:
 	expect(actor._charge_leap == null and actor.global_position.is_equal_approx(actor.server_target)
 		and actor._mount_visual == ride and ride.upper.melee.clip_name == &"Technique_Charge_Land",
 		"same rider lands on the confirmed tile")
+	actor._in_combat = false
+
+## The shield is carried behind the cut. On both passes through the fold,
+## its sleeve must stay outside the curved trim below the shoulder blade.
+func _shield_elbow(actor: ReplicatedActor3D, id: String) -> void:
+	var rig := actor.get_skeleton()
+	var spine := rig.find_bone("spine_03")
+	var arm := Arms.arm_indices(rig, "l")
+	var ride = actor._mount_visual
+	actor.apply_equipment_visuals({0: 194, 1: 106})
+	actor._in_combat = true
+	for action: StringName in [&"attack_primary", &"attack_secondary"]:
+		actor.play_action(&"combat_idle", true)
+		_tick(actor, 36)
+		actor.play_action(action, true)
+		var folded := false
+		var rear := 0.0
+		for frame in ceili(ride.upper.duration() / STEP):
+			ride._process(STEP)
+			if ride.upper.action != action:
+				continue
+			folded = folded or ride.upper.melee._fold > .98
+			var frame_to_rest := rig.get_bone_global_rest(spine) * rig.get_bone_global_pose(spine).affine_inverse()
+			var elbow := frame_to_rest * rig.get_bone_global_pose(arm.y).origin
+			var shoulder := frame_to_rest * rig.get_bone_global_pose(arm.x).origin
+			# Check the rearward excursion in the torso frame, allowing
+			# extra depth as the sleeve swings outward past the cape.
+			rear = maxf(rear, shoulder.z - elbow.z - .25 * (elbow.x - shoulder.x))
+		var label := id + " " + str(action)
+		expect(folded and ride.upper.melee._shield, label + " lifts the blade beside a folded shield")
+		expect(rear < .08, label + " sleeve clears the rider's cape, rear travel " + str(rear))
 	actor._in_combat = false
