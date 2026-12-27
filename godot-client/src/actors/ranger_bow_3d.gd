@@ -214,7 +214,12 @@ func shot_line(forward: Vector3, up: Vector3, fit: float) -> Vector3:
 	var shelf := arrow_rest() * fit
 	var pitch := atan2(shelf.y, DRAW)
 	var yaw := atan2(shelf.x, Vector2(DRAW, shelf.y).length())
-	return (forward * cos(yaw) + up.cross(forward) * sin(yaw)) * cos(pitch) - up * sin(pitch)
+	# An animated rig can pitch relative to world up. Build the shelf
+	# offset in the plane normal to the shot so it cannot stretch the
+	# draw or leave a non-unit axis for the wrist solver.
+	var side := up.cross(forward).normalized()
+	var vertical := forward.cross(side)
+	return ((forward * cos(yaw) + side * sin(yaw)) * cos(pitch) - vertical * sin(pitch)).normalized()
 
 ## Intersect the moving notch with a circle about the draw hand. This keeps
 ## each half-string at its braced length even between the authored shapes.

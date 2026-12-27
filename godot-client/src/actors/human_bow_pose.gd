@@ -176,8 +176,10 @@ func _place_arm(rig: Skeleton3D, arm: Vector3i, palm: Vector3, target: Vector3, 
 	var lower := hand * palm - elbow.origin
 	var reach := target - shoulder.origin
 	var axis := reach.normalized()
+	if axis.is_zero_approx():
+		return
 	var bend := pole.slide(axis)
-	if axis.is_zero_approx() or bend.is_zero_approx():
+	if bend.is_zero_approx():
 		return
 	# Intersect the upper-arm and forearm spheres in the elbow plane.
 	var span := clampf(reach.length(), absf(upper.length() - lower.length()) + .01,
@@ -189,6 +191,8 @@ func _place_arm(rig: Skeleton3D, arm: Vector3i, palm: Vector3, target: Vector3, 
 		# The wrist comes from the clip. Rotate the elbow around the line
 		# of reach to keep the bore of the fist parallel to the bow.
 		var vertical := up.slide(axis)
+		if vertical.is_zero_approx():
+			return
 		var side := bend.slide(vertical.normalized()).normalized()
 		var height_up := (span - along) * axis.dot(up) - lower.dot(hand.basis.z.normalized())
 		var tilt := clampf(height_up / maxf(height * vertical.length(), 0.001), -0.92, 0.92)

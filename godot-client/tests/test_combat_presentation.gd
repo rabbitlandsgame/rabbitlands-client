@@ -195,6 +195,13 @@ func _check_cue_gate(models: Dictionary, config: Dictionary, equipment: Dictiona
 		str(failures - cue_checks_before) + " FAILURES")
 
 func run() -> void:
+	var tilted_bow := RangerBow3D.new()
+	var flat := tilted_bow.shot_line(Vector3.FORWARD, Vector3.UP, 1.0)
+	var slope := Basis(Vector3.RIGHT, .19)
+	var tilted := tilted_bow.shot_line(slope * Vector3.FORWARD, Vector3.UP, 1.0)
+	check(tilted.is_normalized() and tilted.is_equal_approx(slope * flat),
+		"a pitching rig keeps the shot frame square and the draw length unchanged")
+	tilted_bow.free()
 	var models: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json"))
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/animations/luminous.json"))
 	var equipment: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/equipment.json"))
