@@ -256,10 +256,47 @@ func run() -> void:
 	var repaired := Presets.normalise(invalid)
 	expect(is_finite(repaired.scale) and repaired.position.is_finite() and repaired.parts.backpack.columns >= 1 and repaired.parts.backpack.enabled, "invalid preferences recover safely")
 	await _check_packet_refreshes()
+	await _check_loadouts()
 	print("INVENTORY WORKSPACE: ", checks, " checks, ", failures, " failures")
 	main.queue_free()
 	await frames()
 	quit(1 if failures > 0 else 0)
+
+func _check_loadouts() -> void:
+	var panel: PanelContainer = workspace.gear_window
+	expect(not workspace.gear_button.visible, "loadouts stay hidden on servers without support")
+	var data := {"kind":"gear_sets_v1", "available":true}
+	var cmd := EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE
+	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
+	expect(workspace.gear_button.visible and not panel.visible, "login offers sets without opening another window")
+	data.merge({"rows":[], "current":["Militia Arming Sword", "Wooden Round Shield"], "notice":"", "failed":false, "show":true})
+	for label: String in ["Melee", "Ranged", "Magic", "Work", "Mounted"]:
+		data.rows.append({"label":label, "active":label == "Melee", "items":[], "reason":""})
+	data.rows[0].items = data.current
+	data.rows[1].items = ["Amberwood Yew Longbow", "Basic Quiver"]
+	data.rows[3].items = ["Pickaxe"]
+	data.rows[3].reason = "Withdraw Pickaxe from storage first."
+	var sent: Array[String] = []
+	panel.send_command = func(text: String) -> Error:
+		sent.append(text)
+		return OK
+	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
+	await frames()
+	var rows: VBoxContainer = panel._row_list
+	expect(panel.visible and rows.get_child_count() == 5 and panel.get_global_rect().end.y <= root.size.y - 88,
+		"all five loadouts and the footer fit above the bottom HUD")
+	var buttons := func(index: int) -> Array: return rows.get_child(index).find_children("*", "Button", true, false)
+	expect(buttons.call(0)[0].disabled and buttons.call(3)[0].disabled, "already worn or unavailable sets cannot be worn")
+	buttons.call(1)[0].pressed.emit()
+	buttons.call(1)[1].pressed.emit()
+	expect(sent == ["#gear wear 2"] and panel._confirm.visible, "one wear request and confirmation before replacing")
+	panel._confirm.get_child(2).pressed.emit()
+	buttons.call(2)[0].pressed.emit()
+	expect(sent == ["#gear wear 2", "#gear replace 2", "#gear save 3"], "replacing and saving select the right server slot")
+	panel.hide()
+	data.show = false
+	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
+	expect(not panel.visible, "late replies leave a closed loadout window alone")
 
 ## Inventory packets repaint data only: the design's theme and slot frames
 ## survive them, and a closed inventory catches up when it is shown.

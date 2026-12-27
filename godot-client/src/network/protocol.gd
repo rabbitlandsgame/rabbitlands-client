@@ -311,6 +311,7 @@ static func turn(left: bool) -> PackedByteArray:
 const CLIENT_CAPABILITIES: Array[String] = [
 	"friend_requests_v1",
 	"combat_tactics_v1",
+	"gear_sets_v1",
 	"death_state_v1",
 	"music_program_v1",
 	"lantern_tutorial_v1",
@@ -480,6 +481,24 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	# ELORIA_MOVE_INTENT both ways, used only once the server says it takes them.
 	"keyboard_intent_v1",
 ]
+
+static func _valid_gear_sets(data: Dictionary) -> bool:
+	if data.get("available") != true: return false
+	if not data.has("rows"): return data.size() == 2
+	if not data.rows is Array or data.rows.size() != 5 or not data.get("show") is bool: return false
+	if not data.get("failed") is bool or not data.get("notice") is String or data.notice.length() > 256: return false
+	if not _gear_names(data.get("current")): return false
+	for row: Variant in data.rows:
+		if not row is Dictionary or not row.get("label") is String or row.label.length() > 24: return false
+		if not row.get("reason") is String or row.reason.length() > 256 or not row.get("active") is bool: return false
+		if not _gear_names(row.get("items")): return false
+	return true
+
+static func _gear_names(items: Variant) -> bool:
+	if not items is Array or items.size() > 8: return false
+	for item: Variant in items:
+		if not item is String or item.length() > 128: return false
+	return true
 
 ## `#clientcaps` is an ordinary chat command; the server parses it out of
 ## RAW_TEXT and stores the set on the session. A positive `actor_cap` adds the
@@ -1333,6 +1352,8 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 		ServerMessage.ELORIA_MAGIC_STATE:
 			var magic: Variant = JSON.parse_string(payload.get_string_from_utf8())
 			if magic is Dictionary:
+				if magic.get("kind") == "gear_sets_v1" and not _valid_gear_sets(magic):
+					return {"type":"invalid", "error":"gear_sets_shape"}
 				if magic.get("kind") == "combat_tactics_status" and (not magic.get("subject") is String or not magic.get("status") is String or not magic.get("active") is bool or not magic.get("player_active") is bool):
 					return {"type":"invalid", "error":"combat_tactics_status"}
 				if magic.get("kind") == "combat_tactics" and not preload("res://src/network/combat_tactics_protocol.gd").valid(magic):

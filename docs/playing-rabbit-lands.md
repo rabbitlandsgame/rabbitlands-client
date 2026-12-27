@@ -183,6 +183,38 @@ The title picker shows the titles you've earned. In chat, `#title`,
 `#title list` and `#titles` show your choices and which one you're wearing.
 Use `#title <name>` to wear a title or `#title none` to take it off.
 
+## The Second Alarm and the west gate
+
+At the start of **The Second Alarm**, ask Ilyon about the patrol or follow
+the missing runner's trail. On the trail, search the satchel beside the
+Sage beds and find Nell by the broken cart. Lift the shaft by hand, or use
+a Hatchet to right the cart and ride back together. You keep the Hatchet.
+Nell leaves you two Cloth Rolls. Mix each with two Sage to make a Bandage.
+Both routes end with the same hand-in, reward and progress toward the seal.
+
+Revisit the gate after a delivery. Your torches light the watch lamp, Ilyon
+wears a quiver, and the patrol chest holds dressings. While defending the
+gate, use the chest to recover up to 6 health once per watch. Finishing
+**The Unfinished Page** opens a free cart ride between Ilyon and Nash.
+
+### The Late Cart
+
+After **The Watch Between Lights**, talk to Ilyon and choose **The Late Cart**.
+Go alone or form a party of two graduates. To pair up, use `#party invite Name`
+and have your partner use `#party accept`. Stand together by the gate. Each of
+you chooses **Stand ready** within one minute. Keep the conversation open
+while you wait.
+
+Check the cart and light the road lantern in either order. In a pair, take
+one stop each. Stay within four steps of the driver to keep him moving,
+deal with the ambush, then hold the gate. Your watch lamp gives the group
+more time between attackers. Speak to Ilyon to bring the crew home early.
+If someone falls, leaves the party or signs out, you can try again.
+
+Your first successful escort each day pays 25 gold, resetting at midnight
+UTC. You can still help someone else earn their pay after you have yours.
+The original gate practice replay remains available through `#tutorial replay t14`.
+
 ## Button's Run
 
 After **Help for the Watchpost** or **The Last Lantern**, open **Quests**
@@ -379,6 +411,21 @@ Only your most recent gathering spot counts. Leaving it or waiting three
 minutes after your last harvest ends the bonus.
 
 ## Equipment and carrying
+
+Open **Pack → Sets** to save up to five outfits. The labels suggest uses
+for each slot. Any slot can hold any valid outfit. For example, save your
+sword and shield to **Melee**, equip a bow and quiver, then save **Ranged**.
+Choose **Wear** to change the whole outfit when you're out of combat and
+have finished trading or mixing.
+
+A set remembers the exact pieces, including two swords of the same kind.
+Keep them equipped or in your pack. If a piece is in storage, withdraw it
+first. If you lack an item or pack space, your current outfit stays on.
+**Update** replaces the saved outfit. **Clear** forgets it. Both leave your
+items intact. **Mounted** stores equipment only. It won't call a mount.
+
+Type `#gear` to see your sets. Use `#gear save 1`, `#gear wear 1`,
+`#gear replace 1` or `#gear clear 1` with a number from 1 to 5.
 
 Open **Pack** and choose **Look** to compare a piece with what it would
 replace. A two-handed weapon can cost you both a sword and a shield.

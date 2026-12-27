@@ -1108,6 +1108,8 @@ func map_dot_colour() -> Color:
 ## (modulo the list), else the object id does (`variant_index`), so every
 ## client stands the same model on the same node without it being sent.
 func _catalog_entry(catalog: Dictionary, region := "") -> Dictionary:
+	if kind == EloriaProtocol.MAP_OBJECT_INTERACTIVE and is_watch_site():
+		return WATCH_SITES[object_id]
 	var section: Dictionary = catalog.get(
 		"harvestables" if is_harvestable() else "interactives", {}) as Dictionary
 	var keys: Dictionary = section.get(
@@ -1312,12 +1314,12 @@ func _build_visual(catalog: Dictionary, region := "") -> void:
 		_add_hover_title(title)
 		if building_door and faces_away_from_play_camera(_door_point):
 			_add_door_arch()
-	elif not scenery.is_empty() or (pick_only and not object_label.is_empty()):
+	elif not scenery.is_empty() or (pick_only and not object_label.is_empty()) or is_watch_site():
 		# Named under the pointer only: a room of lore objects is not a wall of
 		# labels (main keeps it in step: update_label_focus).
 		var title := Label3D.new()
 		title.name = "ObjectLabel"
-		title.text = detail if not scenery.is_empty() else object_label
+		title.text = label if is_watch_site() else detail if not scenery.is_empty() else object_label
 		_label_point = _model_offset
 		title.position = _label_point + Vector3.UP * (maxf(height, 0.8) + .35)
 		title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1495,6 +1497,22 @@ func _add_storage_particles() -> void:
 	_storage_sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_storage_sparks)
 
+## Personal gate props use the same shipped models as the isles. Their picks
+## are live only when the server sends both the matching id and role.
+const WATCH_SITES := {
+	55860: {"id":"watch_satchel", "label":"Nell's satchel", "height":0.26, "scale":2.1, "scene":"res://assets/world/isles/e08-herbalist-field-satchel.glb"},
+	55861: {"id":"watch_axle", "label":"Stranded herb cart", "height":1.27, "scale":0.8, "scene":"res://assets/world/isles/d27-lantern-mine-broken-cart.glb"},
+	55862: {"id":"watch_lamp", "label":"Watch lamp", "height":2.6, "scale":0.82, "scene":"res://assets/world/underground/iron_lantern.glb"},
+	55863: {"id":"watch_chest", "label":"Patrol chest", "height":0.64, "scene":"res://assets/world/isles/d01-descent-common-chest.glb"},
+	55864: {"id":"watch_gate", "label":"Cart to the beacon", "height":2.72, "scale":0.54, "scene":"res://assets/world/isles/t06-bellwatch-boarding-cart.glb"},
+	55865: {"id":"watch_beacon", "label":"Cart to the gate", "height":2.72, "scale":0.54, "scene":"res://assets/world/isles/t06-bellwatch-boarding-cart.glb"},
+	55866: {"id":"watch_cart", "label":"Relief cart", "height":1.27, "scale":0.8, "scene":"res://assets/world/isles/d27-lantern-mine-broken-cart.glb"},
+	55867: {"id":"watch_flare", "label":"Road lantern", "height":2.6, "scale":0.82, "scene":"res://assets/world/underground/iron_lantern.glb"}
+}
+
+func is_watch_site() -> bool:
+	return kind == EloriaProtocol.MAP_OBJECT_INTERACTIVE and WATCH_SITES.has(object_id) and label == WATCH_SITES[object_id].label
+
 ## Returns the height of the model that was placed, or 0.0 for none.
 func _add_model(entry: Dictionary) -> float:
 	if entry.is_empty():
@@ -1539,6 +1557,19 @@ func _add_model(entry: Dictionary) -> float:
 	if is_wall_placed() and entry.get("mineralSample", false):
 		role_scale *= clampf(1.08 / float(entry.height), 1.0, 1.33)
 	model.scale = Vector3.ONE * (1.0 if not _footprint().is_empty() else random_scale) * role_scale
+	if model_id == "watch_satchel":
+		# The belt attachment's origin is at the buckle, halfway up the bag.
+		model.position.y = 0.13 * model.scale.y
+	elif model_id == "watch_lamp":
+		var glow := OmniLight3D.new()
+		glow.light_color = Color("ffb768")
+		glow.light_energy = 1.35
+		glow.omni_range = 4.5
+		glow.position.y = 1.8 * model.scale.y
+		glow.distance_fade_enabled = true
+		glow.distance_fade_begin = 26.0
+		glow.distance_fade_length = 6.0
+		add_child(glow)
 	# A wall node's model stands in the rock face, `inset` metres back from the
 	# tile's centre against its facing (the yaw's +Z points out of the rock).
 	if is_wall_placed() and _stated_number("inset"):

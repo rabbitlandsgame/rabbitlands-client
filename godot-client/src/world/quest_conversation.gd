@@ -77,7 +77,9 @@ static func guide_action(guide: Dictionary) -> Dictionary:
 			or step not in ["world", "dialogue"]:
 		return {}
 	var marker: int = GUIDE_PINS[kind]
-	var pin := _pin(marker)
+	# A private escort has its own field marker but no public island offers.
+	var escort := kind == "field_dispatch" and step == "world" and str(guide.get("key", "")).begins_with("late_cart_")
+	var pin := _pin(marker, escort)
 	if pin.is_empty():
 		return {}
 	# The new guide and the marker can arrive on separate frames. Don't
@@ -120,9 +122,26 @@ static func guide_action(guide: Dictionary) -> Dictionary:
 	return _waypoint(marker, pin, str(guide.get("key", "")))
 
 
+const WATCH_ACTIONS := {
+	"Nell's satchel": {"id":55860, "label":"Search", "tip":"Look for clues in Nell's satchel."},
+	"Relief cart": {"id":55866, "label":"Check cart", "tip":"Look behind the sacks for the driver."},
+	"Road lantern": {"id":55867, "label":"Light lantern", "tip":"Show the driver the path to the post."},
+}
+
 ## Identify a particular local drop or animal, never the nearest actor or
 ## bag by name. Walking to its marker carries no pending combat or loot.
 static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictionary:
+	if id <= 0 and WATCH_ACTIONS.has(guide.get("target_id")):
+		var site: Dictionary = WATCH_ACTIONS[guide.target_id]
+		var bag: Dictionary = AppState.map_objects.get(site.id, {})
+		# The guide can park the player two squares beside the object so
+		# their character and the marker do not cover the clue.
+		var distance := _distance(bag) if not bag.is_empty() else -1
+		if distance >= 0 and distance <= 4 and bag.get("label") == guide.target_id \
+				and bag.get("kind") == EloriaProtocol.MAP_OBJECT_INTERACTIVE and bag.y == pin.y \
+				and absi(int(bag.x) - int(pin.x)) in [0, 2]:
+			return {"kind":"search", "map":AppState.current_map, "key":guide.key, "id":site.id,
+				"tile":Vector2i(bag.x, bag.y), "label":site.label, "tip":site.tip}
 	if guide.has("loot_bag"):
 		var bid := int(guide.loot_bag)
 		var bag: Dictionary = AppState.ground_bags.get(bid, {})
@@ -163,8 +182,8 @@ static func farewell_only() -> bool:
 		and replies[0].get("response_id") == 900 and not AppState.npc_dialogue.has("comparison")
 
 
-static func _pin(marker: int) -> Dictionary:
-	if not AppState.authenticated or not AppState.rumour_link.get("enabled", false) \
+static func _pin(marker: int, escort := false) -> Dictionary:
+	if not AppState.authenticated or (not escort and not AppState.rumour_link.get("enabled", false)) \
 			or (AppState.npc_dialogue.get("open", false) and not farewell_only()) or AppState.combat_state.get("active", false) \
 			or AppState.trade.get("open", false) or AppState.storage.get("open", false):
 		return {}

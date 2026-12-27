@@ -40,6 +40,11 @@ func _check_capability_packets() -> void:
 		_hex("0100000000000a0001555a28374000c8000a") + "heavy_rain".to_utf8_buffer(), "weather_state")
 	_probe(["inventory_names_v1"], Msg.ELORIA_INVENTORY_NAMES,
 		_hex("010002") + _nul_bytes("Medium Hide"), "inventory_names")
+	_probe(["gear_sets_v1"], Msg.ELORIA_MAGIC_STATE,
+		'{"kind":"gear_sets_v1","available":true}'.to_utf8_buffer(), "magic_state")
+	var incomplete := '{"kind":"gear_sets_v1","available":true,"rows":[],"current":[],"show":true,"failed":false,"notice":""}'
+	_expect(EloriaProtocol.decode_server(Msg.ELORIA_MAGIC_STATE, incomplete.to_utf8_buffer()).type == "invalid",
+		"Reject an incomplete set list before opening the loadout window.")
 	_probe(["item_instance_tiers_v1"], Msg.ELORIA_ITEM_DETAIL,
 		_hex("a0000200000000410042004300440045004600470002"), "item_detail")
 	_probe(["storage_instances_v1"], Msg.ELORIA_STORAGE_INSTANCES,

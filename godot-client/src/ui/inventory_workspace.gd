@@ -9,6 +9,8 @@ const InstanceTiers := preload("res://src/state/item_instance_tiers.gd")
 const RecoveryWindow := preload("res://src/ui/enchanting_recovery_window.gd")
 const EnchantingWindow := preload("res://src/ui/equipment_enchanting_window.gd")
 var recovery_window: PanelContainer
+var gear_window: PanelContainer
+var gear_button: Button
 var enchanting_window: PanelContainer
 var model := Presets.new()
 var main: Control
@@ -206,6 +208,18 @@ func configure(owner_main: Control) -> void:
 		button.text = pair[1]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_style_button(button)
+	gear_button = _button("Sets", func() -> void: Network.send_chat("#gear"))
+	gear_button.name = "GearSets"
+	gear_button.tooltip_text = "Save or wear equipment loadouts"
+	gear_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gear_button.visible = not AppState.gear_sets.is_empty()
+	tools.add_child(gear_button)
+	AppState.state_changed.connect(func(path: StringName) -> void:
+		if path == &"gear_sets" or path == &"connection":
+			gear_button.visible = not AppState.gear_sets.is_empty())
+	gear_window = preload("res://src/ui/gear_sets_window.gd").new()
+	main.game_view.add_child(gear_window)
+	gear_window.configure(main)
 	_build_menu()
 	_build_settings()
 	editor = preload("res://src/ui/inventory_editor.gd").new()
@@ -334,6 +348,7 @@ func _build_menu() -> void:
 		if id == 21: open_editor()
 		elif id == 23 and AppState.enchanting_recovery_available: recovery_window.open(0)
 		elif id == 24 and AppState.enchanting_available: enchanting_window.open()
+		elif id == 25 and not AppState.gear_sets.is_empty(): Network.send_chat("#gear")
 		elif id in [5, 6]:
 			var menu: PopupMenu = main._store_options_menu if id == 5 else main._drop_options_menu
 			menu.position = Vector2i(more.global_position)
@@ -348,6 +363,11 @@ func _build_menu() -> void:
 ## connection's server has shown it can answer (see
 ## `AppState.enchanting_recovery_available`); an older one never replies.
 func _offer_recovery(popup: PopupMenu) -> void:
+	if not AppState.gear_sets.is_empty() and popup.get_item_index(25) < 0:
+		popup.add_item("Equipment loadouts…", 25)
+		popup.set_item_index(popup.get_item_index(25), 0)
+	elif AppState.gear_sets.is_empty() and popup.get_item_index(25) >= 0:
+		popup.remove_item(popup.get_item_index(25))
 	var index := popup.get_item_index(23)
 	if AppState.enchanting_recovery_available and index < 0:
 		popup.add_item("Break Down & Refine…", 23)

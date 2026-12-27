@@ -95,6 +95,28 @@ func _tracker_contact() -> void:
 	commands.clear()
 
 
+func _watch_stops() -> void:
+	var guide := {"active":true, "tutorial":"field_dispatch", "control":"world", "map":"landfall",
+		"target_id":"Nell's satchel", "target_actor":0, "key":"t23_1", "target":[3, 1]}
+	app.map_markers[537] = {"map_id":"landfall", "x":3, "y":1, "label":"Nell's satchel"}
+	for role: String in controller.WATCH_ACTIONS:
+		var stop: Dictionary = controller.WATCH_ACTIONS[role]
+		if role != "Nell's satchel":
+			app.rumour_link.enabled = false
+			guide.key = "late_cart_1"
+		guide.target_id = role
+		app.map_markers[537].label = role
+		app.map_objects[stop.id] = {"kind":EloriaProtocol.MAP_OBJECT_INTERACTIVE, "label":role, "x":5, "y":1}
+		var action: Dictionary = controller.guide_action(guide)
+		_expect(action.kind == "search" and action.id == stop.id and action.tile == Vector2i(5, 1),
+			"Approach beside the object and interact with the actual " + role)
+		app.map_objects[stop.id].label = "Another object"
+		_expect(controller.guide_action(guide).kind != "search", "No stale click on a replacement object.")
+		app.map_objects.erase(stop.id)
+	app.rumour_link.enabled = true
+	app.map_markers.erase(537)
+
+
 func _return_to_nash() -> void:
 	var notices = load("res://src/ui/quest_notices.gd").new()
 	root.add_child(notices)
@@ -189,6 +211,7 @@ func _run() -> void:
 	app.actors[99].x = 8
 	app.actors[99].name = "Nash"
 	_tracker_contact()
+	_watch_stops()
 	_expect(not approach.begin(99) and not approach.is_processing(), "No automatic walk for ordinary services.")
 	app.quest_offer_actors[99] = true
 	_expect(controller.nash_on_plaza() == 99, "Offer the walk at the plaza.")

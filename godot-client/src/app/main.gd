@@ -15381,7 +15381,7 @@ func _use_quest_contact(action: Dictionary) -> void:
 		_describe_slot(action.slot, true)
 	elif action.kind == "gather":
 		_quest_harvest.use_shortcut(action)
-	elif action.kind in ["bag", "hunt", "door", "ferry"]:
+	elif action.kind in ["bag", "hunt", "door", "ferry", "search"]:
 		_use_field_target(action)
 	elif not _quest_walk.ask_guide(action, Input.is_key_pressed(KEY_SHIFT)):
 		AppState.append_local_message("Finish your current action before speaking to %s." % action.name)
@@ -15415,13 +15415,15 @@ func _use_field_target(action: Dictionary) -> void:
 		else lantern_guide.current_action(AppState.lantern_tutorial)
 	if action != live:
 		return
-	if action.kind in ["door", "ferry"]:
+	if action.kind in ["door", "ferry", "search"]:
 		var door := map_object_nodes.get(action.id) as MapObject3D
 		if _movement_locked(false) or not is_instance_valid(door) or door.is_queued_for_deletion() \
 				or door.server_tile != action.tile or door.object_id != action.id \
 				or door.kind != EloriaProtocol.MAP_OBJECT_INTERACTIVE:
 			return
-		if action.kind == "ferry":
+		if action.kind == "search":
+			if not door.is_watch_site() or door.object_id not in [55860, 55866, 55867]: return
+		elif action.kind == "ferry":
 			if door.departure_available or door.sailing.get("region") != "greenlight":
 				return
 		elif not (door.building_exit if action.exit else door.building_door):
@@ -20962,7 +20964,7 @@ func _activate_map_object(map_object: MapObject3D, inspect: bool, guided := fals
 			push_warning("HARVEST failed: " + error_string(harvest_error))
 		return
 	if (map_object.building_door or map_object.building_exit or map_object.cave_entrance \
-			or map_object.is_stair_end() or map_object.is_boarding_point()) \
+			or map_object.is_stair_end() or map_object.is_boarding_point() or map_object.is_watch_site()) \
 			and _approach_door(map_object):
 		return
 	var use_error: Error = Network.use_map_object(map_object.object_id)
@@ -20984,7 +20986,7 @@ func _approach_door(map_object: MapObject3D) -> bool:
 	_stop_keyboard_movement()
 	var at := Vector2i(int(local.get("x", 0)), int(local.get("y", 0)))
 	var reach := maxi(absi(at.x - map_object.server_tile.x), absi(at.y - map_object.server_tile.y))
-	var limit := 3 if map_object.departure_available else DOOR_REACH_TILES
+	var limit := 4 if map_object.is_watch_site() else 3 if map_object.departure_available else DOOR_REACH_TILES
 	if reach <= limit:
 		return false
 	if Network.move_to(map_object.server_tile, false) != OK:
