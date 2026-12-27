@@ -3,6 +3,7 @@ const TextColors := preload("res://src/ui/text_colors.gd")
 const FieldReadout := preload("res://src/ui/campaign_field_readout.gd")
 const CompactTracker := preload("res://src/ui/compact_quest_tracker.gd")
 const TrackerSummary := preload("res://src/ui/quest_tracker_summary.gd")
+const ItemNames := preload("res://src/state/item_names.gd")
 const QuestWalk := preload("res://src/world/quest_conversation.gd")
 ## This overlay teaches the existing UI. It cannot perform gameplay actions
 ## or locally advance a quest. Tracking changes only its presentation; skipping
@@ -370,6 +371,8 @@ func current_action(guide: Dictionary) -> Dictionary:
 	var action := _field_target(guide)
 	if action.get("kind") == "travel" and trip_status.is_valid():
 		var status: Dictionary = trip_status.call(action)
+		if status.get("unavailable", false):
+			return {}
 		if not status.is_empty():
 			action.run = not status.running
 			action.label = "" if status.running else "Run there"
@@ -380,7 +383,7 @@ func current_action(guide: Dictionary) -> Dictionary:
 func _trip_progress(action: Dictionary) -> String:
 	if action.has("run") and trip_status.is_valid():
 		var status: Dictionary = trip_status.call(action)
-		if not status.is_empty():
+		if status.has("tiles"):
 			return "%s · %d %s" % ["Running" if status.running else "Walking", status.tiles,
 				"tile" if status.tiles == 1 else "tiles"]
 	return ""
@@ -477,6 +480,8 @@ func _refresh() -> void:
 	if field:
 		chapter.text = "MAIN WORLD DISPATCH  ·  %d / %d" % [int(state.get("stage",1)),int(state.get("total",1))]
 	instruction.text = str(state.get("hint", ""))
+	if field and state.get("control") == "inventory":
+		instruction.text = ItemNames.in_text(instruction.text)
 	if field and state.has("challenge") and compact:
 		instruction.text += "\n" + str(state.challenge)
 	if road:
@@ -507,7 +512,7 @@ func _refresh() -> void:
 					if watchpost:
 						standard.objective = "Mix 2 Sage and 1 Cloth Roll into a Bandage using Potion."
 					standard.shortcut_tip = "Fill in the remaining quantity in Mixing. You choose when to mix."
-			"inventory": standard.shortcut = "Inventory"
+			"inventory": standard.shortcut = "Open pack"
 			"stats": standard.shortcut = "Statistics"
 			"knowledge": standard.shortcut = "Knowledge"
 			"map":
@@ -539,6 +544,9 @@ func _refresh() -> void:
 				standard.objective = hint.left(end + 1)
 		if (field or signed_ashore) and not str(state.get("next_step", "")).is_empty():
 			standard.objective = state.next_step
+		if field and state.get("control") == "inventory":
+			standard.objective = ItemNames.in_text(standard.objective)
+			standard.full_objective = ItemNames.in_text(standard.full_objective)
 	_apply_action(standard, current_action(state))
 	_tracker.apply_presentation(quest_title(),standard,compact,_details_open)
 

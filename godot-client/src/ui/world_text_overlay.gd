@@ -58,6 +58,7 @@ func _exit_tree() -> void:
 func _sync_camera() -> void:
 	var camera := source.get_camera_3d() if is_instance_valid(source) else null
 	var shown := is_visible_in_tree() and camera != null
+	if shown: presence.space_resources(camera)
 	drawing = shown and (not presence.watching()
 		or presence.any_drawable(camera.global_position))
 	text_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if drawing \

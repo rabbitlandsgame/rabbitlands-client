@@ -27,6 +27,22 @@ func check_guide(recipe: int) -> void:
 	expect(change.get("label") == "Set to 1", "guide does not silently spend a larger batch")
 	quest_mix.perform(main, change)
 	expect(main._manufacturing_quantity_value() == 1 and main._mix_pending.is_empty(), "adjusting amount only changes quantity")
+	app.inventory[0].quantity = 2
+	main.manufacturing_server_status = "Ready for server validation."
+	await frames()
+	workspace.quantity_controls.back().pressed.emit()
+	await frames()
+	var labels: Array = workspace.details.find_children("*", "Label", true, false)
+	expect(labels.any(func(node: Node) -> bool: return node.text == "2 / 4") and main.manufacturing_status.text.contains("Missing 2 Sage"),
+		"increasing the batch updates both the ingredient total and the shortage")
+	guide.required = 2
+	expect(quest_mix.action(main, guide).get("label") == "", "one attempt's ingredients cannot cover two guided attempts")
+	guide.required = 1
+	quest_mix.perform(main, quest_mix.action(main, guide))
+	await frames()
+	labels = workspace.details.find_children("*", "Label", true, false)
+	expect(labels.any(func(node: Node) -> bool: return node.text == "2 / 2") and quest_mix.action(main, guide).get("label") == "Mix ×1",
+		"Set to 1 restores the ingredient totals and needs a separate Mix click")
 	app.inventory.erase(0)
 	app.inventory_names.erase(0)
 	app.mix_state.merge({"storage_known":true, "storage_recipes":[main.manufacturing_catalog.wire_id(recipe)]})

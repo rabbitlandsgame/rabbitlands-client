@@ -96,11 +96,12 @@ func configure(owner_main: Control) -> void:
 		pin.text = "◆" if _pinned else "◇")
 	pin.tooltip_text = "Keep this quick-mix card open when clicking the world"
 	header.add_child(pin)
-	header.add_child(_button("⌕", func() -> void:
+	var find := _button("", func() -> void:
 		_browse = not _browse
 		_tab = 0
 		apply_layout()
-		if _browse or model.working.recipe == "tabbed": main.manufacturing_filter.grab_focus()))
+		if _browse or model.working.recipe == "tabbed": main.manufacturing_filter.grab_focus())
+	header.add_child(Chrome.search_icon(find, "Browse recipes"))
 	more = MenuButton.new()
 	more.name = "MixingMore"
 	more.text = "•••"
@@ -378,6 +379,19 @@ func _refresh_pickers() -> void:
 			picker.set_item_metadata(picker.item_count - 1, id)
 			if id == model.active: picker.select(picker.item_count - 1)
 
+## Availability on the recipe list is for one attempt. Warn when the
+## pack can cover that attempt but falls short of the requested total.
+## Storage quantities are known only to the server.
+func batch_shortage(recipe: Dictionary, quantity: int) -> String:
+	if quantity <= 1:
+		return ""
+	for ingredient: Dictionary in recipe.get("ingredients", []):
+		var have: int = main._carried_count(ingredient.name)
+		var need := int(ingredient.quantity) * quantity
+		if have >= 0 and have < need:
+			return "Missing %d %s for the full batch" % [need - have, ItemNames.display(ingredient.name)]
+	return ""
+
 func queue_sync() -> void:
 	if _sync_pending or not ready_to_layout: return
 	_sync_pending = true
@@ -432,6 +446,12 @@ func sync() -> void:
 		reasons = main._manufacturing_availability(main.selected_manufacturing_recipe).reasons
 		if server_status in ["Ready for server validation.", "Select a recipe."]:
 			server_status = "Ready for storage check." if main._manufacturing_from_storage() else "Ready to mix."
+			if reasons.is_empty() and not main._manufacturing_from_storage():
+				var missing := batch_shortage(main.manufacturing_catalog.recipe(main.selected_manufacturing_recipe),
+					main._manufacturing_quantity_value())
+				if not missing.is_empty():
+					server_status = missing + "."
+					reasons = [server_status]
 	elif server_status == "Ready for server validation.":
 		server_status = "Select a recipe."
 	var failed := server_status.to_lower().contains("fail") or server_status.to_lower().contains("interrupted")

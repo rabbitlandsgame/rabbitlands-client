@@ -142,7 +142,7 @@ static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictio
 		return {}
 	if AppState.ranging_target == id:
 		return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
-			"name":guide.quarry, "shoot":false, "label":"Stop shooting",
+			"name":guide.quarry, "shoot":false, "stop":true, "label":"Stop shooting",
 			"tip":"Stop shooting this %s. Nearby attackers may still fight you." % guide.quarry}
 	var distance := _distance(animal)
 	if distance < 0 or distance > 6:

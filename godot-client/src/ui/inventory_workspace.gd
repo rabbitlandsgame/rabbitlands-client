@@ -105,12 +105,13 @@ func configure(owner_main: Control) -> void:
 	search.text_changed.connect(func(_text: String) -> void: _filter_slots())
 	search.hide()
 	header.add_child(search)
-	header.add_child(_button("⌕", func() -> void:
+	var find := _button("", func() -> void:
 		search.visible = not search.visible
 		if search.visible: search.grab_focus()
 		else:
 			search.text = ""
-			search.release_focus()))
+			search.release_focus())
+	header.add_child(Chrome.search_icon(find, "Find an item"))
 	search.visibility_changed.connect(func() -> void:
 		if not search.visible:
 			search.text = ""
@@ -925,9 +926,11 @@ func guide_inspection(guide: Dictionary) -> Dictionary:
 	var shown: bool = _detail_slot == slot and _detail.get("name") == wanted and groups.inspection.is_visible_in_tree()
 	var result := {"kind":"inspect", "slot":slot, "key":guide.get("key"), "name":wanted,
 		"label":"" if shown else "Inspect item", "tip":"Open the item card for %s." % ItemNames.display(wanted)}
-	if shown and wanted in ["Amberwood Yew Longbow", "Basic Quiver", "Wool Cap"] \
-			and inspection_actions.get_node("equip").is_visible_in_tree():
-		result.objective = "Choose Equip on the %s card." % ItemNames.display(wanted)
+	if slot < 36 and wanted in ["Amberwood Yew Longbow", "Basic Quiver", "Wool Cap"]:
+		if not shown:
+			result.objective = "Inspect the %s, then choose Equip." % ItemNames.display(wanted)
+		elif inspection_actions.get_node("equip").is_visible_in_tree():
+			result.objective = "Choose Equip on the %s card." % ItemNames.display(wanted)
 	return result
 
 func _render_detail() -> void:
@@ -968,7 +971,9 @@ func _render_detail() -> void:
 			inspection_category.tooltip_text = inspection_category.text
 			var tint := Color("9ae9c2") if heading == "Stat gains" else Color("f7d481") if heading == "Trade-offs" else Color("ffb299")
 			inspection_category.add_theme_color_override("font_color", tint)
-		lines.append("Compared with %s\n%s\n" % [ItemNames.in_text(str(_detail.comparison_name)), delta])
+		var against := ItemNames.in_text(str(_detail.comparison_name))
+		var swap := "Replaces " + against if " + " in against else "Compared with " + against
+		lines.append("%s\n%s\n" % [swap, delta])
 	if model.working.show_stats and not str(_detail.get("stats", "")).is_empty(): lines.append(str(_detail.stats))
 	if model.working.show_description and not str(_detail.get("description", "")).is_empty(): lines.append(str(_detail.description))
 	inspection_text.text = "\n".join(lines)

@@ -11176,8 +11176,13 @@ func _manufacturing_quantity_value() -> int:
 func _set_manufacturing_quantity(value: int) -> void:
 	if manufacturing_quantity == null:
 		return
+	var previous := manufacturing_quantity.text
 	manufacturing_quantity.text = str(clampi(value, 1, MANUFACTURING_MAX_QUANTITY))
 	manufacturing_quantity.caret_column = manufacturing_quantity.text.length()
+	# LineEdit.text_changed only covers typing. Refresh the ingredient
+	# totals for the quantity buttons and the guide's correction as well.
+	if previous != manufacturing_quantity.text and is_instance_valid(mixing_workspace):
+		mixing_workspace.queue_sync()
 
 func _on_manufacturing_quantity_changed(text: String) -> void:
 	var digits := ""
@@ -14245,7 +14250,10 @@ func _formatted_chat_line(line: Dictionary) -> String:
 				prefix = "[To %s] " % ChatMessages.peer(line)
 				text = text.substr(text.find(": ") + 2).trim_suffix("]")
 		"guild": prefix = "[Guild] "
-		"system": prefix = "[Client] " if int(line.get("channel", 0)) == AppState.LOCAL_CHAT_CHANNEL else "[System] "
+		"system":
+			prefix = "[Client] " if int(line.get("channel", 0)) == AppState.LOCAL_CHAT_CHANNEL else "[System] "
+			if text.begins_with("New dispatch: ") or text.begins_with("Resuming: "):
+				text = ItemNames.in_text(text)
 		"local": prefix = "[Local] "
 		"channel":
 			var number := _chat_channel_number(line)
@@ -15387,7 +15395,9 @@ func _quest_door_at(tile: Vector2i) -> Dictionary:
 
 
 func _use_field_target(action: Dictionary) -> void:
-	if Time.get_ticks_msec() < _next_field_click or _actor_input_locked(false) \
+	# A confirmed firing loop can be stopped as soon as its control
+	# appears. The release check below still requires the same target.
+	if (Time.get_ticks_msec() < _next_field_click and not action.get("stop", false)) or _actor_input_locked(false) \
 			or not Network.magic_pending.is_empty() or not AppState.pending_spell_target.is_empty():
 		return
 	var live: Dictionary = extension_windows.story_contact() if action.has("story") \
@@ -15445,6 +15455,9 @@ func _training_contact() -> Dictionary:
 ## Report tile distance, not an ETA. A detour or blocked path can make
 ## the actual walk longer. Movement and cancellation own this marker.
 func _quest_trip_status(action: Dictionary) -> Dictionary:
+	var pin := map_marker_nodes.get(action.marker) as MapMarker3D
+	if is_instance_valid(pin) and pin.quarry_unavailable:
+		return {"unavailable":true}
 	if _map_walk_target.is_empty() or MapRegistry.normalize_server_map_id(action.map) != _map_walk_target.map:
 		return {}
 	# A roaming quarry updates its marker as it moves. The current walk
@@ -21465,7 +21478,12 @@ func _sync_map_markers() -> void:
 			marker = MapMarker3D.new()
 			world_root.add_child(marker)
 			map_marker_nodes[marker_id] = marker
+		var previous_tile := marker.server_tile
 		marker.configure(dto, adapter)
+		# Once a quarry leaves sight its last interpolated position is
+		# stale. A *new* server tile can lead us back to that same animal.
+		if marker.follows_quarry() and marker.server_tile != previous_tile and not AppState.actors.has(marker.target_actor_id):
+			marker.set_quarry_height(0.0)
 		_fit_lantern_map_marker(marker, "Pin")
 		_place_map_marker_on_surface(marker)
 	_update_attached_map_markers()

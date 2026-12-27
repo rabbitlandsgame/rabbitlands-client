@@ -1,6 +1,7 @@
 class_name InvasionAssistantWindow
 extends Window
 const TextColors := preload("res://src/ui/text_colors.gd")
+const Chrome := preload("res://src/ui/compact_hud_style.gd")
 
 signal command_requested(command: String)
 
@@ -1292,7 +1293,7 @@ func _build_maps_tab() -> void:
 	tabs.add_child(column)
 	var selector_row := HBoxContainer.new()
 	column.add_child(selector_row)
-	_button(selector_row, "⌕", _show_map_browser).tooltip_text = "Find a map"
+	Chrome.search_icon(_button(selector_row, "", _show_map_browser), "Find a map")
 	map_selector = _picker(selector_row)
 	map_selector.custom_minimum_size.y = 36
 	map_selector.item_selected.connect(func(index: int) -> void: _select_map(str(map_selector.get_item_metadata(index))))

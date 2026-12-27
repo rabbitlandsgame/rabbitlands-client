@@ -229,6 +229,15 @@ func _check_rabbit(main: Control, state: Node, actor: ReplicatedActor3D, world: 
 	actors.erase(60000)
 	main.call("_update_attached_map_markers")
 	_expect(not marker.visible, "the last known position cannot masquerade as live prey")
+	var trip := {"map":"four_gates", "marker":537, "pin_actor":60000, "key":"t03_1", "tile":Vector2i(2, 3)}
+	_expect(main._quest_trip_status(trip).get("unavailable", false), "the guide cannot walk to the missing beacon")
+	state.call("_on_packet", 90, _marker(537, 2, 3, 60000))
+	_expect(not marker.visible, "refreshing an old position does not revive the quarry")
+	state.call("_on_packet", 90, _marker(537, 6, 4, 60000))
+	_expect(marker.visible and not marker.follows_quarry() and main._current_map_markers().size() == 1
+		and not main._quest_trip_status(trip).get("unavailable", false)
+		and _same_horizontal(marker.position, main.adapter.tile_center(6, 4)),
+		"an updated server tile restores the walk to the same roaming animal beyond sight")
 	state.call("_on_packet", 90, _marker(537, 2, 3, 60001))
 	_expect(marker.visible and marker.global_position == other.global_position, "replacement quarry immediately receives the marker")
 	state.set("lantern_tutorial", {})

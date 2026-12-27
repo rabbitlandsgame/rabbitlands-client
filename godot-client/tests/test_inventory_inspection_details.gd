@@ -91,6 +91,10 @@ func run() -> void:
 	workspace.equipment_received()
 	var guide := {"tutorial":"field_dispatch", "key":"helm", "control":"inventory", "item":"Phoenix Helm", "active":true}
 	expect(workspace.guide_inspection(guide).get("slot") == 0, "the open pack can inspect the exact named lesson item")
+	var message := "New dispatch: A Clear Shot. Equip the Amberwood Yew Longbow and Basic Quiver."
+	expect("Amberwood Longbow" in main._formatted_chat_line({"channel":255, "text":message})
+		and message in main._formatted_chat_line({"kind":"local", "text":message}),
+		"match the displayed bow name in dispatches and leave nearby players' words intact")
 	workspace.wearing(0)
 	workspace.equipment_received()
 	expect(main.quest_notices.notice_texts().is_empty(), "the request alone does not celebrate a swap")

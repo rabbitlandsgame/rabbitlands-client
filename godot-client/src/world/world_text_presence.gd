@@ -41,6 +41,9 @@ var _world: World3D
 ## Instance id -> [node, visible in tree, has a visibility range,
 ## visibility callable, exit callable].
 var _tracked: Dictionary = {}
+var _resources: Dictionary = {}
+var _suppressed: Dictionary = {}
+var _next_spacing := 0
 ## Visible text with no visibility range: always counts.
 var _unbounded := 0
 ## Visible text with a visibility range, by instance id: counts when near.
@@ -110,6 +113,41 @@ func any_drawable(camera_position: Vector3) -> bool:
 	_clear_gap = gap
 	return false
 
+## Keep the nearest label where several identical harvest titles overlap.
+## Different minerals must stay identifiable. Only the titles are affected.
+func space_resources(camera: Camera3D) -> void:
+	if (_resources.size() < 2 and _suppressed.is_empty()) or Time.get_ticks_msec() < _next_spacing: return
+	_next_spacing = Time.get_ticks_msec() + 120
+	var eye := camera.global_position
+	var near: Array[Label3D] = []
+	for title: Label3D in _resources.values():
+		if not title.visible and not _suppressed.has(title): continue
+		var point := title.global_position
+		if eye.distance_squared_to(point) > title.visibility_range_end * title.visibility_range_end: continue
+		if title.get_parent_node_3d().is_visible_in_tree() and camera.is_position_in_frustum(point):
+			near.append(title)
+	near.sort_custom(func(a: Label3D, b: Label3D) -> bool:
+		return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
+	var accepted := {}
+	var hidden := {}
+	var scale := MapObject3D.screen_pixels_per_unit(camera)
+	var bounds := {}
+	for title: Label3D in near:
+		var placed: Array = accepted.get(title.text, [])
+		if not bounds.has(title.text):
+			bounds[title.text] = Vector2(MapObject3D.label_half_width(title), MapObject3D.label_half_height(title)) * scale
+		var half: Vector2 = bounds[title.text]
+		var box := Rect2(camera.unproject_position(title.global_position) - half, 2.0 * half).grow(2.0)
+		if placed.any(func(other: Rect2) -> bool: return other.intersects(box)):
+			hidden[title] = true
+			title.hide()
+		else:
+			placed.append(box)
+			accepted[title.text] = placed
+	for title: Label3D in _suppressed:
+		if not hidden.has(title): title.show()
+	_suppressed = hidden
+
 func _on_node_added(node: Node) -> void:
 	var geometry := node as GeometryInstance3D
 	if geometry == null or (geometry.layers & LabelStyle.RENDER_LAYER) == 0 \
@@ -121,6 +159,9 @@ func _on_node_added(node: Node) -> void:
 	var changed := _on_visibility_changed.bind(id)
 	var exiting := _forget.bind(id)
 	_tracked[id] = [geometry, false, geometry.visibility_range_end > 0.0, changed, exiting]
+	if node is Label3D and node.name == &"ResourceLabel" and node.get_parent_node_3d() != null:
+		_resources[id] = node
+		_next_spacing = 0
 	geometry.visibility_changed.connect(changed)
 	geometry.tree_exiting.connect(exiting)
 	_on_visibility_changed(id)
@@ -145,6 +186,10 @@ func _forget(id: int) -> void:
 		if geometry.tree_exiting.is_connected(entry[4]):
 			geometry.tree_exiting.disconnect(entry[4])
 	_tracked.erase(id)
+	# Restore after disconnecting. A visibility signal during removal
+	# must not put a departing label back into the distance checks.
+	if _resources.erase(id) and _suppressed.erase(node) and is_instance_valid(node):
+		node.show()
 
 func _count(id: int, entry: Array, visible: bool) -> void:
 	if bool(entry[1]) == visible:

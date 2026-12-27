@@ -32,9 +32,12 @@ static func action(ui: Control, guide: Dictionary) -> Dictionary:
 		base.tip = "Change the batch size without starting it."
 		return base
 	var reasons: Array = ui._manufacturing_availability(index).reasons
+	var shortage: String = ui.mixing_workspace.batch_shortage(definition, batch)
+	if reasons.is_empty() and not stored and not shortage.is_empty():
+		reasons = [shortage]
 	if not reasons.is_empty():
 		base.objective = str(reasons[0]).trim_suffix(".") + "."
-		if stored and ui.manufacturing_catalog.availability(index, AppState.inventory,
+		if stored and shortage.is_empty() and ui.manufacturing_catalog.availability(index, AppState.inventory,
 				AppState.known_knowledge, AppState.stats, AppState.inventory_names).reasons.is_empty():
 			base.command = "pack"
 			base.label = "Use pack"

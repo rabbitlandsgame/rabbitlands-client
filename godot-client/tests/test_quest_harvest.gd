@@ -508,11 +508,11 @@ func _patrol(action: Button) -> void:
 	app._on_packet(effect, PackedByteArray([focus, 123, 0, 96, 234, 1]))
 	app._on_packet(effect, PackedByteArray([focus, 123, 0, 95, 234, 2]))
 	main.lantern_guide.apply_state(hunt)
-	main._next_field_click = 0
+	main._next_field_click = Time.get_ticks_msec() + 500
 	action.button_down.emit()
 	action.pressed.emit()
 	_check(action.text == "Stop shooting" and net.outgoing == [EloriaProtocol.stop_shooting(60000)]
-		and main._combat_target_actor_id() == 60000, "Keep the confirmed target between arrows until the server stops it.")
+		and main._combat_target_actor_id() == 60000, "Stop immediately after confirmation and keep the target until the server stops it.")
 	net.outgoing.clear()
 	main._next_field_click = 0
 	action.button_down.emit()
