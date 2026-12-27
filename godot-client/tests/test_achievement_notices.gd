@@ -248,6 +248,24 @@ func _in_game() -> void:
 		"the earner's achievement is over their head")
 	_expect(bubble != null and bubble.modulate.is_equal_approx(EloriaProtocol.EL_TEXT_COLOURS[4]),
 		"in the colour the server asked for")
+	var previous_id: int = app.local_actor_id
+	app.local_actor_id = 10
+	var pair: Array[Dictionary] = [{"name": "Wolfsbane"}, {"name": "Far Walker"}]
+	app.call("_tell_achievements", pair)
+	await _frames(2)
+	_expect(notices.notice_texts() == PackedStringArray(["Unlocked  ·  Wolfsbane  ·  Far Walker"])
+		and bubble != null and not bubble.visible, "two local unlocks fit in one row, with no duplicate overhead")
+	app.call("_on_packet", 58, _overtext(10, "Far Walker", 4))
+	_expect(bubble != null and not bubble.visible, "a later duplicate is also suppressed")
+	app.call("_on_packet", 58, _overtext(10, "Rare mix", 4))
+	_expect(bubble != null and bubble.visible and bubble.text == "Rare mix", "other announcements stay")
+	bystander.show_speech_bubble("Wolfsbane", 3000)
+	app.call("_tell_achievements", pair)
+	_expect(bubble != null and bubble.visible and notices.notice_texts().size() == 1,
+		"a matching chat message stays and a repeated catalogue adds no new rows")
+	app.local_actor_id = previous_id
+	app.call("_on_packet", 58, _overtext(10, "Far Walker", 4))
+	_expect(bubble != null and bubble.visible and bubble.text == "Far Walker", "nearby earners stay visible")
 	main.actor_nodes.erase(10)
 	bystander.queue_free()
 	main.queue_free()

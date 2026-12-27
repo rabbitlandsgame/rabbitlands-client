@@ -460,6 +460,7 @@ var _quest_marker_kind := ""
 var _quest_marker_tween: Tween
 var _speech_bubble: Label3D
 var _speech_bubble_expiry_msec := 0
+var _bubble_is_announcement := false
 var _speech_color := Color.WHITE
 var _health_bar_background: MeshInstance3D
 var _overhead_background: MeshInstance3D
@@ -3275,7 +3276,9 @@ func health_drop() -> float:
 ## Eternal Lands repeats local chat over the speaker's head while "Show Speech
 ## Bubbles" is on (text.c check_chat_text_to_overtext), sitting above the
 ## banner rather than replacing it.
-func show_speech_bubble(speech: String, duration_msec: int, color := SPEECH_BUBBLE_TEXT) -> void:
+func show_speech_bubble(speech: String, duration_msec: int, color := SPEECH_BUBBLE_TEXT,
+		announcement := false) -> void:
+	_bubble_is_announcement = announcement
 	_speech_color = color
 	if not is_instance_valid(_speech_bubble):
 		var label: Label3D = Label3D.new()
@@ -3304,6 +3307,10 @@ func show_speech_bubble(speech: String, duration_msec: int, color := SPEECH_BUBB
 	_speech_bubble.modulate = TextColors.color("world_speech") if TextColors.is_overridden("world_speech") else color
 	_speech_bubble.show()
 	_speech_bubble_expiry_msec = Time.get_ticks_msec() + duration_msec
+
+func clear_announcement(text: String) -> void:
+	if _bubble_is_announcement and is_instance_valid(_speech_bubble) and _speech_bubble.text == text:
+		clear_speech_bubble()
 
 func clear_speech_bubble() -> void:
 	_speech_bubble_expiry_msec = 0

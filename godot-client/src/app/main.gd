@@ -1975,6 +1975,7 @@ func _ready() -> void:
 	quest_notices.avoid_window(stats_panel)
 	quest_notices.avoid_window(extension_windows.tracked_quest)
 	AppState.actor_overtext.connect(_on_actor_overtext)
+	quest_notices.achievement_shown.connect(_on_achievement_shown)
 	window_started = _record_startup_window("extensions", window_started)
 	invasion_assistant_window = InvasionAssistantScript.new()
 	add_child(invasion_assistant_window)
@@ -6305,15 +6306,24 @@ func _capture_speech_bubble_from_chat() -> void:
 				spoken, SPEECH_BUBBLE_MSEC, _speech_body_color(line, separator + 2))
 		return
 
+## The owner's catalogue and the public announcement can arrive in either
+## order. Only remove this exact announcement when the HUD shows it.
+func _on_achievement_shown(achievement: String) -> void:
+	var actor := actor_nodes.get(AppState.local_actor_id) as ReplicatedActor3D
+	if is_instance_valid(actor):
+		actor.clear_announcement(achievement)
+
 ## A line the server puts over one actor's head for everyone near them: the
 ## achievement somebody has just earned, a rare mix. It is the server's own
 ## announcement, not chat, so the chat-bubble option does not hide it.
 func _on_actor_overtext(actor_id: int, text: String, colour: int) -> void:
+	if actor_id == AppState.local_actor_id and quest_notices.shows_achievement(text):
+		return
 	var node_value: Variant = actor_nodes.get(actor_id)
 	if not node_value is ReplicatedActor3D or not is_instance_valid(node_value as ReplicatedActor3D):
 		return
 	(node_value as ReplicatedActor3D).show_speech_bubble(text, SPEECH_BUBBLE_MSEC,
-		EloriaProtocol.el_text_colour(colour, TextColors.color("world_speech")))
+		EloriaProtocol.el_text_colour(colour, TextColors.color("world_speech")), true)
 
 func _speech_body_color(line: Dictionary, start: int) -> Color:
 	var offset := 0

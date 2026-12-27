@@ -2562,6 +2562,7 @@ func _tell_achievements(earned: Array[Dictionary]) -> void:
 		var achievement := str(entry.get("name", "")).strip_edges()
 		if not achievement.is_empty():
 			notice_requested.emit({"text": "Achievement unlocked: " + achievement, "kind": "achievement",
+				"achievement": achievement,
 				"sound": "level_up", "pitch": 1.19, "gain": 0.8})
 		var title := str(entry.get("title", "")).strip_edges()
 		if title.is_empty():

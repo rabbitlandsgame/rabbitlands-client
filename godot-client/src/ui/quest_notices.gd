@@ -13,6 +13,7 @@ extends Control
 ## director, the reduced-motion preference and the HUD parts to keep clear of.
 
 signal read_field_notes(title: String)
+signal achievement_shown(achievement: String)
 
 const Discovery := preload("res://src/ui/discovery_notice.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
@@ -232,19 +233,44 @@ func show_notice(notice: Dictionary) -> void:
 	var title := str(notice.get("title", ""))
 	if notice.get("kind") in ["find", "progress"]:
 		_retire_progress(title)
+	var earned := str(notice.get("achievement", "")) if not notice.has("action") else ""
+	var unlocks := PackedStringArray()
+	if not earned.is_empty():
+		unlocks.append(earned)
+		achievement_shown.emit(earned)
+	var pair: Control
 	for row: Node in _live_notices():
 		# Two clues in quick succession still leave both in the journal.
 		if notice.get("kind") == "find" and row.has_meta("story"):
 			_drop_notice(row as Control)
 			continue
 		# The server says some lines twice; the one showing simply stays longer.
-		if str(row.get_meta("text", "")) == text:
+		if str(row.get_meta("text", "")) == text or (
+				not earned.is_empty() and earned in row.get_meta("unlocks", PackedStringArray())):
 			_run_notice(row as Control, _notice_seconds(text, notice))
 			return
+		if not earned.is_empty() and row.has_meta("unlocks"):
+			pair = row as Control
+	# Two achievements often arrive around a first kill. Keep the area above
+	# the character free for damage and levels. Never combine title buttons.
+	if pair != null:
+		var names: PackedStringArray = pair.get_meta("unlocks")
+		if names.size() == 1:
+			var together := "Unlocked  ·  %s  ·  %s" % [names[0], earned]
+			var label := pair.get_node("Line/Text") as Label
+			var font := label.get_theme_font("font")
+			var width := font.get_string_size(together, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				label.get_theme_font_size("font_size")).x
+			if width <= minf(NOTICE_WIDTH, _top_band().size.x) - 24.0:
+				unlocks.insert(0, names[0])
+				text = together
+				_drop_notice(pair)
 	var live := _live_notices()
 	while live.size() >= NOTICE_LIMIT:
 		_drop_notice(live.pop_front() as Control)
 	var row := _notice_row(text, notice)
+	if not unlocks.is_empty():
+		row.set_meta("unlocks", unlocks)
 	if notice.get("kind") == "progress" and not title.is_empty():
 		row.set_meta("progress_for", title)
 	notices.add_child(row)
@@ -267,6 +293,12 @@ func clear() -> void:
 	banner.hide()
 	for row: Node in _live_notices():
 		_drop_notice(row as Control)
+
+func shows_achievement(achievement: String) -> bool:
+	for row: Node in _live_notices():
+		if achievement in row.get_meta("unlocks", PackedStringArray()):
+			return true
+	return false
 
 func notice_texts() -> PackedStringArray:
 	var texts := PackedStringArray()
