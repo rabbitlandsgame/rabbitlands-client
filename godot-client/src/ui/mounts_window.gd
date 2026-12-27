@@ -495,7 +495,7 @@ func sync() -> void:
 		var stage: int = clampi(int(progress.get("stage", 0)), 0, 2)
 		var stages := ["Familiar", "Bonded", "Seasoned"]
 		var next_xp: int = int(progress.get("next_xp", 0))
-		progression.text = "%s · %d travel XP%s\nCosmetic bond only; riding stats and appearance are unchanged." % [
+		progression.text = "%s · %d travel XP%s\nRide to grow your bond. Coats change appearance only." % [
 			stages[stage], int(progress.get("xp", 0)), " / %d to evolve" % next_xp if next_xp > 0 else " · final stage"]
 		progression.tooltip_text = "Earn one XP per completed adjacent mounted walking step. Standing still and teleports do not count."
 

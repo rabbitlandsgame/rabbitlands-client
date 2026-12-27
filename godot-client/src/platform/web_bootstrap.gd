@@ -48,6 +48,16 @@ func _ready() -> void:
 	if not str(service.bridge.stats.storage_error).is_empty():
 		label.text = "Game files could not be saved by this browser. Future visits may download again."
 		await get_tree().create_timer(3.0).timeout
+	# The browser has no system symbols for quest arrows, hand-in
+	# diamonds or recipe checkmarks. Use the startup font for missing
+	# glyphs only, leaving the regular typeface and its metrics intact.
+	var face := ThemeDB.fallback_font
+	if not face.has_char(0x25be) or not face.has_char(0x2713):
+		var symbols := FontFile.new()
+		symbols.data = FileAccess.get_file_as_bytes("/eloria-assets/fonts/EloriaSans-Regular.ttf")
+		var chain: Array[Font] = face.fallbacks.duplicate()
+		chain.append(symbols)
+		face.fallbacks = chain
 	print("browser_assets_ready startup root=", ProjectSettings.globalize_path("res://"))
 	get_tree().change_scene_to_file("res://src/app/main.tscn")
 

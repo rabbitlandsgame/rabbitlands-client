@@ -14,7 +14,6 @@ var _draped_at := Vector3(NAN, NAN, NAN)
 var _draped_msec := 0
 var _style := Style.defaults()
 var side := 0
-static var _web_font: FontFile
 
 func _init() -> void:
 	name = "CombatTargetMarker"
@@ -32,14 +31,6 @@ func _init() -> void:
 	pointer = Label3D.new()
 	pointer.name = "Pointer"
 	pointer.text = "▼"
-	# The browser has no system font fallback for the three triangles.
-	# Eloria Sans is already part of the startup asset group.
-	if OS.has_feature("web"):
-		if _web_font == null:
-			var path := "/eloria-assets/fonts/EloriaSans-Regular.ttf"
-			_web_font = FontFile.new()
-			_web_font.data = FileAccess.get_file_as_bytes(path)
-		pointer.font = _web_font
 	pointer.font_size = 48
 	pointer.pixel_size = 0.00075
 	pointer.fixed_size = true

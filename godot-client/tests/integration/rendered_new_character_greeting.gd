@@ -82,6 +82,10 @@ func run() -> void:
 			await capture("greeting-approach")
 		if phase == &"conversation":
 			if not captured.has("conversation"):
+				# The greeting and its replies arrive in separate packets.
+				# Keep the original deadline and check the actual choices.
+				if state.npc_dialogue.get("options", []).is_empty():
+					continue
 				captured.conversation = true
 				conversation_at = Time.get_ticks_msec()
 				expect(main.dialogue_panel.visible and str(state.npc_dialogue.get("text", "")).contains("Ilyon"),
