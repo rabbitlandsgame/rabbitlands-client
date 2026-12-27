@@ -306,7 +306,7 @@ func _process(_delta: float) -> void:
 			queue_layout()
 		_root("target").visible = bool(model.working.parts.target.enabled) and not AppState.actors.get(AppState.selected_actor_id, {}).is_empty()
 		for key: String in ["chat", "system_chat"]:
-			parts[key]._header.visible = not model.working.parts[key].compact or parts[key].get_global_rect().has_point(get_global_mouse_position())
+			parts[key]._header.visible = not model.working.parts[key].compact or parts[key].pointer_over()
 		if not parts.objectives.has_method("apply_presentation"):
 			var tracker_text: RichTextLabel = main.extension_windows.tracked_quest_text
 			if tracker_text.text.contains("[color="):
@@ -1721,6 +1721,8 @@ func _style_part(key: String) -> void:
 		var backdrop: Color = config.background_color
 		backdrop.a = 1.0 if config.show_background else 0.0
 		(surface._fade.material as ShaderMaterial).set_shader_parameter("backdrop_color", backdrop)
+		# SoftFade extends six pixels beyond the inner frame on every edge.
+		box.set_content_margin_all(6)
 		box.bg_color.a = 0
 		surface.add_theme_stylebox_override("panel", box)
 	elif key in ["gauntlet_loot", "fps"]:

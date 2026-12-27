@@ -55,6 +55,13 @@ func run() -> void:
 	guide.apply_state(state)
 	list.select(0)
 	expect(guide.control_for_step() == host.manufacturing_mix_one, "selected Bandage highlights Mix One")
+	guide.recipe_action = func(_job: Dictionary) -> Dictionary:
+		return {"kind":"recipe", "label":"Mix ×1", "tip":"Make a Bandage"}
+	guide.apply_state(state)
+	expect(guide.window_pin() == 535, "only the active Watchpost caption yields to its recipe")
+	guide.recipe_action = Callable()
+	guide.apply_state(state)
+	expect(guide.window_pin() == -1, "the destination caption returns after the recipe closes")
 	list.select(1)
 	expect(guide.control_for_step() == list, "another recipe points back to the recipe list")
 	guide.apply_state({"active":false})

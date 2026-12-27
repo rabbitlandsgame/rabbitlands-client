@@ -92,6 +92,27 @@ func _live(cue: Dictionary, now: int) -> bool:
 	var dto: Dictionary = AppState.actors.get(cue.id, {})
 	return not dto.is_empty() and dto.get("alive", true) and int(dto.get("health", 1)) > 0
 
+## The system log polls this at its usual idle-fade interval. Project into
+## the actual HUD rectangle even when the 3D view uses a lower resolution.
+func overlaps_target(area: Rect2) -> bool:
+	if not AppState.authenticated or _main.full_map.visible or AppState.death.get("dead", false):
+		return false
+	var id: int = _request.id if _live(_request, Time.get_ticks_msec()) else _main._combat_target_actor_id()
+	if id < 0: return false
+	var actor := _actor(id)
+	if actor == null or not actor.is_drawn() or not actor.is_visible_in_tree() or actor.is_queued_for_deletion():
+		return false
+	var camera: Camera3D = _main.gameplay_camera
+	var size_px := Vector2(_main.main_viewport.size)
+	var foot := actor.global_position
+	if size_px.x <= 0 or size_px.y <= 0 or camera.is_position_behind(foot):
+		return false
+	var view: Rect2 = _main.viewport_container.get_global_rect()
+	var head := foot + Vector3.UP * maxf(0.15, actor.head_height())
+	var start := view.position + camera.unproject_position(foot) * view.size / size_px
+	var end := view.position + camera.unproject_position(head) * view.size / size_px
+	return Rect2(start, end - start).abs().grow(24).intersection(view).intersects(area)
+
 func _process(_delta: float) -> void:
 	if not AppState.authenticated or _main.full_map.visible or not _main.game_view.is_visible_in_tree() \
 			or AppState.death.get("dead", false):

@@ -16,6 +16,7 @@ signal urls_requested
 signal configuration_changed(key: String, value: Variant)
 var preferences_path := WindowPreferences.SETTINGS_PATH
 var feed_role := "chat"
+var target_overlap: Callable
 var options: Dictionary = DEFAULT_OPTIONS.duplicate()
 var buttons: Dictionary = {}
 var channel_buttons: Dictionary = {}
@@ -466,15 +467,26 @@ func dismiss() -> void:
 	set_option("visible", false)
 	input.release_focus()
 
+func pointer_over() -> bool:
+	# The viewport tracks forwarded pointer events too, even when they
+	# don't move the operating system's mouse cursor.
+	var hovered := get_viewport().gui_get_hovered_control()
+	return get_global_rect().has_point(get_global_mouse_position()) or hovered == self \
+		or (hovered != null and is_ancestor_of(hovered))
+
 func _process(delta: float) -> void:
 	_refresh_seconds += delta
 	if _refresh_seconds < 0.1:
 		return
 	_refresh_seconds = 0.0
-	var engaged := get_global_rect().has_point(get_global_mouse_position()) or input.has_focus()
+	var engaged := pointer_over() or input.has_focus()
 	var delay := int(options.idle_fade)
 	var faded := delay > 0 and Time.get_ticks_msec() - _last_message_msec > delay * 1000
-	output.modulate.a = 0.35 if faded and not engaged else 1.0
+	# Make room for an opponent behind the system log until the player reads
+	# it. Preserve the log, the player's opacity setting and all input controls.
+	var covered := not engaged and target_overlap.is_valid() and output.is_visible_in_tree() \
+		and not output.has_focus() and bool(target_overlap.call(output.get_global_rect()))
+	output.modulate.a = 0.14 if covered else 0.35 if faded and not engaged else 1.0
 	options_button.modulate.a = 1.0 if engaged else 0.55
 	grip.modulate.a = 0.9 if engaged else 0.25
 
@@ -508,6 +520,7 @@ func _on_resize_input(event: InputEvent) -> void:
 			_resize_size = size
 		else:
 			save_layout()
+			configuration_changed.emit("size", size)
 		grip.accept_event()
 	elif event is InputEventMouseMotion and _resizing:
 		resize_window(_resize_size + (event as InputEventMouseMotion).global_position - _resize_mouse)

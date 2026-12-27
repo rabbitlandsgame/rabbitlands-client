@@ -380,6 +380,14 @@ func current_action(guide: Dictionary) -> Dictionary:
 	return action
 
 
+## The open recipe or item is the current instruction. Leave the destination
+## glow, trail and map pins in place, but avoid a second title behind the card.
+func window_pin() -> int:
+	if field_action.get("kind") not in ["inspect", "recipe"] or not card.is_visible_in_tree():
+		return -1
+	return QuestWalk.GUIDE_PINS.get(state.get("tutorial"), -1)
+
+
 func _trip_progress(action: Dictionary) -> String:
 	if action.has("run") and trip_status.is_valid():
 		var status: Dictionary = trip_status.call(action)

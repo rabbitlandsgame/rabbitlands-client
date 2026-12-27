@@ -7,6 +7,7 @@ const HELP_ODO := 6100 # campaign_runtime.START
 const Guiding := preload("res://src/world/campaign_guidance.gd")
 const LANDING := 534
 const WATCHPOST := 535
+const GUIDE_PINS := {"watchpost": WATCHPOST, "signed_ashore": LANDING, "field_dispatch": MapMarker3D.DISPATCH_ID}
 const SPEAK := 4
 const WALK := 18
 const TIMEOUT_MSEC := 18000
@@ -75,7 +76,7 @@ static func guide_action(guide: Dictionary) -> Dictionary:
 			or guide.get("paused", false) or guide.get("map") != AppState.current_map \
 			or step not in ["world", "dialogue"]:
 		return {}
-	var marker := WATCHPOST if kind == "watchpost" else LANDING if kind == "signed_ashore" else MapMarker3D.DISPATCH_ID
+	var marker: int = GUIDE_PINS[kind]
 	var pin := _pin(marker)
 	if pin.is_empty():
 		return {}

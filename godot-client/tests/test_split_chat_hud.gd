@@ -20,10 +20,12 @@ func _run() -> void:
 	var system: PanelContainer = main.system_chat_hud
 	_expect(chat.visible and system.visible, "both feeds start visible and separate")
 	_expect(chat.position.y < 100 and system.position.y > 400, "conversation starts upper left and system lower left")
-	_expect(chat.get_theme_stylebox("panel") is StyleBoxEmpty
-		and system.get_theme_stylebox("panel") is StyleBoxEmpty, "both surfaces have no solid frame")
 	_expect(chat.get_node("Frame/SoftFade").material is ShaderMaterial, "the backdrop is a feathered shader")
 	for surface: PanelContainer in [chat, system]:
+		var frame := surface.get_theme_stylebox("panel")
+		_expect(frame is StyleBoxEmpty or (frame is StyleBoxFlat and frame.bg_color.a == 0.0
+			and frame.border_width_left + frame.border_width_right + frame.border_width_top + frame.border_width_bottom == 0),
+			"each feed leaves the backdrop to the shader")
 		var backdrop: Rect2 = surface.get_node("Frame/SoftFade").get_global_rect()
 		var window := surface.get_global_rect()
 		_expect(backdrop.is_equal_approx(window), "the backdrop stays inside the window's resize bounds")
@@ -108,15 +110,18 @@ func _run() -> void:
 	chat.input.clear()
 	chat.set_destination("local")
 	var system_before := system.position
+	var chat_start := chat.position
 	await _drag(chat.get_node("Frame/Layout/Header/Title"), Vector2(70, 25))
-	_expect(chat.position.is_equal_approx(Vector2(88, 73)) and system.position == system_before, "dragging conversations leaves system position alone")
+	_expect(chat.position.is_equal_approx(chat_start + Vector2(70, 25)) and system.position == system_before, "dragging conversations leaves system position alone")
 	var chat_before := chat.position
 	await _drag(system.get_node("Frame/Layout/Header/Title"), Vector2(80, -35))
 	_expect(system.position.is_equal_approx(system_before + Vector2(80, -35)) and chat.position == chat_before,
 		"dragging system leaves conversation position alone")
 	var old_size := system.size
-	await _drag(system.grip, Vector2(55, -15))
-	_expect(system.size.is_equal_approx(old_size + Vector2(55, -15)), "the system window also resizes through its real grip")
+	await _drag(system.grip, Vector2(55, 15))
+	_expect(system.size.is_equal_approx(old_size + Vector2(55, 15))
+		and main.hud_workspace.model.working.chat_windows.system_chat.size == system.size,
+		"resizing with the grip updates the active layout immediately")
 	(main.settings_window.panel.find_child("chat_font_size", true, false) as SpinBox).value = 19
 	(main.settings_window.panel.find_child("system_chat_font_size", true, false) as SpinBox).value = 13
 	(main.settings_window.panel.find_child("system_chat_background_opacity", true, false) as SpinBox).value = 45
@@ -344,6 +349,10 @@ func _drag(handle: Control, delta: Vector2) -> void:
 	hover.position = start
 	hover.global_position = start
 	root.push_input(hover, true)
+	# The compact headers appear on hover. Let them lay out before pressing.
+	await _settle()
+	_expect(handle.is_visible_in_tree(), "the pointer reveals the control before the drag")
+	start = handle.get_global_rect().get_center()
 	_mouse(start, true)
 	var motion := InputEventMouseMotion.new()
 	motion.position = start + delta

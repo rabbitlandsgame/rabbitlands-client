@@ -462,6 +462,22 @@ func _patrol(action: Button) -> void:
 		"One normal attack, even on double click.")
 	var fx: Control = main._combat_feedback
 	_check(fx._request.get("id") == 60000 and fx._request.kind == "aim", "identify the requested target before a round comes back")
+	var system: Control = main.system_chat_hud
+	var view: Rect2 = main.viewport_container.get_global_rect()
+	var log_area: Rect2 = system.output.get_global_rect()
+	var spot := (log_area.get_center() - view.position) * Vector2(main.main_viewport.size) / view.size
+	rabbit.global_position = main.gameplay_camera.project_position(spot, 40)
+	system.call("_process", 0.2)
+	_check(fx.overlaps_target(log_area) and system.output.modulate.a < 0.2,
+		"unattended system text yields to a rabbit behind it")
+	system.output.grab_focus()
+	system.call("_process", 0.2)
+	_check(is_equal_approx(system.output.modulate.a, 1.0), "reading restores the system text")
+	system.output.release_focus()
+	rabbit.global_position = main.gameplay_camera.project_position(Vector2(main.main_viewport.size) * 0.5, 40)
+	system.call("_process", 0.2)
+	_check(not fx.overlaps_target(log_area) and is_equal_approx(system.output.modulate.a, 1.0),
+		"the system log returns as the target moves clear")
 	fx.outcome({"active":false, "event":EloriaProtocol.COMBAT_EVENT_DEFEAT, "target_id":59999})
 	_check(fx._request.get("id") == 60000, "a late defeat cannot cancel the next requested target")
 	fx.windup({"actor_id":60000, "target_id":124, "power":6})

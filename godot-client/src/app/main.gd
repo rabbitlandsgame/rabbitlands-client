@@ -3916,6 +3916,7 @@ func _build_chat_surfaces() -> void:
 	system_chat_hud = ChatHudScript.new()
 	system_chat_hud.name = "SystemChatWindow"
 	system_chat_hud.feed_role = "system"
+	system_chat_hud.target_overlap = _combat_feedback.overlaps_target
 	system_chat_hud.preferences_path = chat_hud.preferences_path
 	game_view.add_child(system_chat_hud)
 	for surface: PanelContainer in [chat_hud, system_chat_hud]:
@@ -21516,6 +21517,7 @@ func _dispatch_actor(marker: MapMarker3D) -> int:
 
 func _update_attached_map_markers() -> void:
 	var viewer: Variant = actor_nodes.get(AppState.local_actor_id)
+	var window_pin: int = lantern_guide.window_pin() if is_instance_valid(lantern_guide) else -1
 	_quest_creatures.clear()
 	for raw_marker: Variant in map_marker_nodes.values():
 		if not is_instance_valid(raw_marker):
@@ -21558,7 +21560,8 @@ func _update_attached_map_markers() -> void:
 					marker.set_quarry_height(actor.head_height())
 				marker.follow_actor((target as Node3D).global_position)
 		if is_instance_valid(viewer):
-			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile)
+			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile,
+				marker.marker_id != window_pin)
 
 func _layout_personal_mark_names() -> void:
 	if player_mark_nodes.is_empty() or full_map.visible or console_panel.visible \
