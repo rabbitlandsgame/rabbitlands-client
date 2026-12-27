@@ -159,6 +159,10 @@ func _run() -> void:
 	DialogueStyle.prepare_reply(ready, {"label": "revisit", "response_id": 2391}, 1, false, true)
 	_expect(ready.text.begins_with("✦"), "a marked visit keeps its star")
 
+	for response_id: int in [4423, 4493, 4496]:
+		DialogueStyle.prepare_reply(ready, {"label":"At the gate", "response_id":response_id}, 1, false, false)
+		_expect(ready.text.begins_with("◆"), "Both routes and the follow-up escort are marked as work.")
+
 	# A short viewport and a branchy server response must stay within the frame;
 	# the response list scrolls instead of pushing the HUD below the screen.
 	root.size = Vector2i(800, 480)
