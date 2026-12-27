@@ -18883,7 +18883,7 @@ func _party_spell_actor(member: Dictionary) -> int:
 	for actor_id: int in AppState.actors:
 		var actor: Dictionary = AppState.actors[actor_id]
 		if actor_id == AppState.local_actor_id or int(actor.get("kind", 0)) not in [1, 4] \
-				or int(actor.get("map_handle", 0)) != 0:
+				or not AppState.actor_on_current_map(actor):
 			continue
 		var actor_name := str(actor.get("name", ""))
 		# The legacy name decoder can split a bot's last word as a guild tag.
@@ -20819,7 +20819,7 @@ func _pick_heal_recipient(point: Vector2, direct: int, heal_id: int) -> int:
 		if id == AppState.local_actor_id:
 			continue
 		var dto: Dictionary = AppState.actors.get(id, {})
-		if int(dto.get("kind", 0)) not in [1, 2, 4] or int(dto.get("map_handle", 0)) != 0:
+		if int(dto.get("kind", 0)) not in [1, 2, 4] or not AppState.actor_on_current_map(dto):
 			continue
 		var actor := actor_nodes[id] as ReplicatedActor3D
 		if not is_instance_valid(actor) or not actor.is_visible_in_tree() or not actor.is_drawn() \

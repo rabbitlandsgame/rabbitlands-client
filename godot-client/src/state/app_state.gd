@@ -412,7 +412,15 @@ var _mount_countdown_msec := 0
 ## KILL_ALL_ACTORS each supersede what is kept here.
 var _unseen_mount_rows: Dictionary = {}
 
-## The footprint of an actor type, defaulting to a single tile.
+## The spawn packet's handle is relative to the map we stood on when
+## that actor arrived. A seamless crossing keeps the actor, so only the
+## resolved map name still tells us which side of the border they are on.
+func actor_on_current_map(actor: Dictionary) -> bool:
+	var location := str(actor.get("map", ""))
+	if location.is_empty():
+		return int(actor.get("map_handle", 0)) == 0
+	return location == current_map or EloriaProtocol.map_id_from_reference(location) == EloriaProtocol.map_id_from_reference(current_map)
+
 func mark_actor_changed(actor_id: int) -> void:
 	changed_actors[actor_id] = true
 	if _command_runs:
@@ -589,6 +597,7 @@ func _hand_over_removed(actor_ids: Array) -> void:
 		presence.hand_over(actor_id, Vector2i(int(actor.get("x", 0)),
 			int(actor.get("y", 0))), now)
 
+## The footprint of an actor type, defaulting to a single tile.
 func footprint_for_actor_type(actor_type: int) -> Vector2i:
 	var size: Variant = actor_footprints.get(actor_type)
 	return size if size is Vector2i else Vector2i.ONE

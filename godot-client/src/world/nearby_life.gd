@@ -63,7 +63,7 @@ func update(ui: Control, delta: float) -> void:
 		var dto: Dictionary = AppState.actors.get(id, {})
 		var kind := int(dto.get("kind", -1))
 		if kind != 2 and kind != ReplicatedActor3D.CREATURE_ACTOR_KIND: continue
-		if int(dto.get("map_handle", 0)) or dto.get("in_combat", false) or not dto.get("alive", true): continue
+		if not AppState.actor_on_current_map(dto) or dto.get("in_combat", false) or not dto.get("alive", true): continue
 		var node: ReplicatedActor3D = ui.actor_nodes.get(id)
 		if not is_instance_valid(node) or node.is_queued_for_deletion() or not node.is_drawn() \
 				or not node.is_visible_in_tree() or node._cinematic_active or node._in_combat: continue

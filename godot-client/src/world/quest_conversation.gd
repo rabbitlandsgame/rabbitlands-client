@@ -36,7 +36,7 @@ func _ready() -> void:
 
 static func _local_npc(id: int) -> bool:
 	var npc: Dictionary = AppState.actors.get(id, {})
-	return int(npc.get("kind", 0)) == 2 and not int(npc.get("map_handle", 0)) \
+	return int(npc.get("kind", 0)) == 2 and AppState.actor_on_current_map(npc) \
 		and npc.has("x") and npc.has("y") and not str(npc.get("name", "")).is_empty()
 
 
@@ -136,11 +136,9 @@ static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictio
 	if not guide.has("quarry") or id <= 0 or id == AppState.local_actor_id:
 		return {}
 	var animal: Dictionary = AppState.actors.get(id, {})
-	if int(animal.get("kind", 0)) != ReplicatedActor3D.CREATURE_ACTOR_KIND or int(animal.get("map_handle", 0)) \
+	if int(animal.get("kind", 0)) != ReplicatedActor3D.CREATURE_ACTOR_KIND or not AppState.actor_on_current_map(animal) \
 			or animal.get("name") != guide.quarry or not animal.has("x") or not animal.has("y") \
-			or not animal.get("alive", true) or int(animal.get("health", 0)) <= 0 \
-			or EloriaProtocol.map_id_from_reference(animal.get("map", AppState.current_map)) \
-			!= EloriaProtocol.map_id_from_reference(AppState.current_map):
+			or not animal.get("alive", true) or int(animal.get("health", 0)) <= 0:
 		return {}
 	var distance := _distance(animal)
 	if distance < 0 or distance > 6:

@@ -443,6 +443,14 @@ func _patrol(action: Button) -> void:
 	action.pressed.emit()
 	app.map_markers[537].actor_id = 60000
 	_check(net.outgoing.is_empty(), "A marker update never redirects an attack.")
+	var local: Dictionary = app.actors[60000]
+	app.actors[60000] = local.merged({"map_handle":7, "map":"maps/landfall.elm"})
+	_check(main.lantern_guide.current_action(hunt).get("kind") == "hunt",
+		"an animal first seen across a seam is a local target after the crossing")
+	app.actors[60000] = local.merged({"map_handle":0, "map":"maps/warrenmead.elm"})
+	_check(main.lantern_guide.current_action(hunt).get("kind") != "hunt",
+		"an actor left behind cannot be attacked by its original zero handle")
+	app.actors[60000] = local
 	action.button_down.emit()
 	action.pressed.emit()
 	action.button_down.emit()
