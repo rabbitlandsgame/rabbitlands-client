@@ -41,6 +41,10 @@ func _cue(id: int, kind: String, duration: int) -> Dictionary:
 func targeting(id: int) -> void:
 	_request = _cue(id, "aim", 750)
 
+func ranging(id: int) -> void:
+	if id > 0 and _request.get("id") == id:
+		_request = _cue(id, "lock", 240)
+
 func windup(effect: Dictionary) -> void:
 	var id := int(effect.get("actor_id", -1))
 	if id == AppState.local_actor_id or effect.get("target_id") != AppState.local_actor_id:

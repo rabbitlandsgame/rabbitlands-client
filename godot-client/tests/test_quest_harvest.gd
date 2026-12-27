@@ -234,6 +234,9 @@ func _run() -> void:
 	await _patrol(action)
 	_campaign_walk()
 	app.authenticated = false
+	# A cancelled draw may have queued a final world refresh. Retire the
+	# synthetic actor records together with their stand-in nodes.
+	app.actors.clear()
 	main.actor_nodes.clear()
 	main.map_object_nodes.clear()
 	main.queue_free()
@@ -497,6 +500,27 @@ func _patrol(action: Button) -> void:
 	action.button_down.emit()
 	action.pressed.emit()
 	_check(net.outgoing == [EloriaProtocol.attack_actor(60000)], "A shot uses the newly equipped training bow and its quiver.")
+	net.outgoing.clear()
+	var focus := EloriaProtocol.RANGING_FOCUS_EFFECT
+	var effect := EloriaProtocol.ServerMessage.SEND_SPECIAL_EFFECT
+	app._on_packet(effect, PackedByteArray([focus, 124, 0, 96, 234, 1]))
+	_check(app.ranging_target == -1, "Ignore another player's shots.")
+	app._on_packet(effect, PackedByteArray([focus, 123, 0, 96, 234, 1]))
+	app._on_packet(effect, PackedByteArray([focus, 123, 0, 95, 234, 2]))
+	main.lantern_guide.apply_state(hunt)
+	main._next_field_click = 0
+	action.button_down.emit()
+	action.pressed.emit()
+	_check(action.text == "Stop shooting" and net.outgoing == [EloriaProtocol.stop_shooting(60000)]
+		and main._combat_target_actor_id() == 60000, "Keep the confirmed target between arrows until the server stops it.")
+	net.outgoing.clear()
+	main._next_field_click = 0
+	action.button_down.emit()
+	app.actors[123].aiming_at = 60000
+	app._on_packet(effect, PackedByteArray([focus, 123, 0, 96, 234, 2]))
+	action.pressed.emit()
+	_check(main._combat_target_actor_id() == -1 and net.outgoing.is_empty(),
+		"Interrupting a draw clears the pose and a late Stop cannot restart the attack.")
 	app.inventory.erase(37)
 	app.inventory_names.erase(37)
 	main._next_field_click = 0

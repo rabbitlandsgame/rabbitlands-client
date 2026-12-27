@@ -641,6 +641,9 @@ var guild: Dictionary = {"in_guild": false, "rank": 0, "permissions": 0,
 var item_detail: Dictionary = {"open": false}
 var inventory_state: Dictionary = {"gold": 0, "carried": 0, "capacity": 0,
 	"items": []}
+## Confirmed repeat fire persists between draws. aiming_at lives only
+## as long as one nocked arrow and must never be used as a toggle.
+var ranging_target := -1
 var combat_state: Dictionary = {"active": false, "event": 0, "target_id": -1,
 	"target_name": "", "player_health": 0, "player_max_health": 0,
 	"target_health": 0, "target_max_health": 0, "recent_damage": 0,
@@ -1021,6 +1024,7 @@ func _on_connection_state_changed(value: String) -> void:
 	if value == "disconnected":
 		authenticated = false
 		local_actor_id = -1
+		ranging_target = -1
 		actors.clear()
 		actor_roster_generation += 1
 		inventory.clear()
@@ -1185,6 +1189,16 @@ func _queue_map_marker_removal(marker_id: int) -> void:
 		if map_markers.erase(marker_id):
 			state_changed.emit(&"map_markers"), CONNECT_ONE_SHOT)
 
+func _set_ranging_target(id: int) -> void:
+	if ranging_target == id: return
+	var shooter: Dictionary = actors.get(local_actor_id, {})
+	if ranging_target > 0 and shooter.get("aiming_at", -1) == ranging_target:
+		shooter.aiming_at = -1
+		mark_actor_changed(local_actor_id)
+		state_changed.emit(&"actors")
+	ranging_target = id
+	state_changed.emit(&"ranging_target")
+
 func _on_packet(command: int, payload: PackedByteArray) -> void:
 	# A pending command run is reduced before anything else is handled, so
 	# every other packet sees the actors as the packets before it left them.
@@ -1276,6 +1290,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			marketplace = _empty_marketplace_state()
 			merchant = _empty_merchant_state()
 			combat_state = _empty_combat_state()
+			_set_ranging_target(-1)
 			# Actors are the server's to keep or clear: a teleport sends
 			# KILL_ALL_ACTORS ahead of the change, a seamless land crossing keeps
 			# every actor the client shows and re-files them on its side. The
@@ -1323,12 +1338,15 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				_mount_handoffs.erase(removed_actor_id)
 				quest_offer_actors.erase(removed_actor_id)
 				quest_handin_actors.erase(removed_actor_id)
+				if ranging_target == removed_actor_id or local_actor_id == removed_actor_id:
+					_set_ranging_target(-1)
 				if selected_actor_id == removed_actor_id:
 					selected_actor_id = -1
 					state_changed.emit(&"selection")
 			state_changed.emit(&"actors")
 		"clear_actors":
 			Network.coordinate_route_cancelled.emit()
+			ranging_target = -1
 			actors.clear()
 			actor_roster_generation += 1
 			actor_occupations.clear()
@@ -1831,9 +1849,16 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			actor_animation_requested.emit({"actor_id": int(event.actor_id),
 				"action": str(event.action)})
 		"special_effect":
-			special_effect_requested.emit({"effect": int(event.effect),
-				"actor_id": int(event.actor_id),
-				"target_id": int(event.target_id), "power": int(event.get("power", 1))})
+			if event.effect == EloriaProtocol.RANGING_FOCUS_EFFECT:
+				if event.actor_id == local_actor_id and event.target_id > 0:
+					if event.power == 1 and actors.has(event.target_id):
+						_set_ranging_target(event.target_id)
+					elif event.power == 2 and ranging_target == event.target_id:
+						_set_ranging_target(-1)
+			else:
+				special_effect_requested.emit({"effect": int(event.effect),
+					"actor_id": int(event.actor_id),
+					"target_id": int(event.target_id), "power": int(event.get("power", 1))})
 		"actor_buffs":
 			# Which visible effects an actor is under, stated per actor. Kept on
 			# the actor rather than in a table of its own, so it disappears with

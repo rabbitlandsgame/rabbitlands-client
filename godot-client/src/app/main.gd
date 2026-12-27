@@ -6394,6 +6394,8 @@ func _combat_target_actor_id() -> int:
 	var aiming_at: int = int(local_actor.get("aiming_at", -1))
 	if aiming_at >= 0:
 		return aiming_at
+	if AppState.ranging_target > 0:
+		return AppState.ranging_target
 	if bool(AppState.combat_state.get("active", false)):
 		return int(AppState.combat_state.get("target_id", -1))
 	return -1
@@ -7538,6 +7540,10 @@ func _on_state_changed(path: StringName) -> void:
 			_queue_character_ui_sync(CHARACTER_UI_SPELLS)
 		&"selection":
 			_sync_selection()
+		&"ranging_target":
+			_combat_feedback.ranging(AppState.ranging_target)
+			_sync_selection()
+			_sync_overhead_health_for([])
 		&"combat_state":
 			_combat_feedback.outcome(AppState.combat_state)
 			# Which actor wears the overhead bar changes with the fight, not
@@ -20280,16 +20286,19 @@ func _sync_selection() -> void:
 	var local_actor: Dictionary = AppState.actors.get(
 		AppState.local_actor_id, {}) as Dictionary
 	var aiming_at: int = int(local_actor.get("aiming_at", -1))
-	if aiming_at >= 0:
-		var aimed: Dictionary = AppState.actors.get(aiming_at, {}) as Dictionary
-		selected_target.text = "Aiming at %s%s" % [
-			str(aimed.get("name", "actor %d" % aiming_at)),
+	if aiming_at >= 0 or AppState.ranging_target > 0:
+		var target := aiming_at if aiming_at >= 0 else AppState.ranging_target
+		var aimed: Dictionary = AppState.actors.get(target, {}) as Dictionary
+		selected_target.text = "%s %s%s" % ["Aiming at" if aiming_at >= 0 else "Shooting",
+			str(aimed.get("name", "actor %d" % target)),
 			"  Health: %d / %d" % [int(aimed.get("health", 0)),
 				int(aimed.get("max_health", 0))] if not aimed.is_empty() else ""]
 	var can_attack: bool = _is_attackable_actor(AppState.selected_actor_id, dto)
 	attack_button.disabled = not can_attack
 	attack_button.tooltip_text = ("Attack selected target [A] or Alt-click; the server approaches and validates combat"
 		if can_attack else "Select a living player or creature to attack")
+	if can_attack and AppState.selected_actor_id == AppState.ranging_target:
+		attack_button.tooltip_text = "Stop shooting this target [A]"
 	var can_trade: bool = _is_tradeable_player(AppState.selected_actor_id, dto)
 	var inspect_creature := _can_inspect_creature(AppState.selected_actor_id, dto)
 	look_button.disabled = not (can_trade or inspect_creature)
@@ -20463,6 +20472,10 @@ func _attack_selected_actor() -> void:
 		_send_attack(actor_id)
 
 func _send_attack(actor_id: int) -> void:
+	if actor_id > 0 and actor_id == AppState.ranging_target:
+		if Network.send_frame(EloriaProtocol.stop_shooting(actor_id)) != OK:
+			AppState.append_local_message("Could not send Stop shooting. Try again.")
+		return
 	print_debug("combat_input command=ATTACK_SOMEONE target_actor_id=", actor_id,
 		" redacted_bytes=not_sensitive")
 	var error: Error = Network.attack_actor(actor_id)

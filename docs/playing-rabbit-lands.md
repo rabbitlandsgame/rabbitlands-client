@@ -395,7 +395,11 @@ The pack always has 36 server positions and eight equipment positions. Reflowing
 
 A **Basic Quiver** supplies unlimited ordinary bow ammunition. A **Basic Bolt Case** does the same for a crossbow. Equip the matching container as ammunition. These basic containers add no special accuracy or damage. Ordinary Arrow and Bolt stacks, and special ammunition, still run out. The ranged dispatch supplies a Basic Quiver; quartermasters sell both containers.
 
-Ranged attacks need at least two tiles of space. Start with a nearby Rabbit two to four tiles away: shorter shots are easier. Click the target again to stop aiming, or switch to melee if it reaches you.
+For **A Clear Shot**, start with a Rabbit two to four tiles away. Short shots
+are easier. One click starts repeated shots. When the guide says **Stop
+shooting**, choose it or click that creature again to hold fire. You can
+still shoot at close quarters, but a melee attacker can reduce your accuracy
+and damage. Holding fire leaves nearby enemies free to fight back.
 
 At the default Carry attribute of 4, carrying capacity is 160 EMU through overall level 20, 280 at level 50, 480 at level 100, and 680 at level 200. Overall growth slows after level 100. Existing Carry investments still add 20 EMU per attribute point. Completing a tutorial never removes carrying capacity.
 

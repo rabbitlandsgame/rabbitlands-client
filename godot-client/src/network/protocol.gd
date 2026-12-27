@@ -366,6 +366,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"combat_hud_v1",
 	"melee_contact_v1",
 	"melee_warning_v1",
+	"ranging_focus_v1",
 	"inventory_names_v1",
 	"inventory_window_v1",
 	"item_detail_v1",
@@ -657,6 +658,12 @@ static func attack_actor(actor_id: int) -> PackedByteArray:
 	return encode(ClientMessage.ATTACK_SOMEONE, PackedByteArray([
 		actor_id & 0xff, (actor_id >> 8) & 0xff,
 		(actor_id >> 16) & 0xff, (actor_id >> 24) & 0xff]))
+
+## Only sent for a confirmed target. Three bytes cannot be read as a
+## four-byte attack, including by a server without ranging_focus_v1.
+static func stop_shooting(actor_id: int) -> PackedByteArray:
+	return encode(ClientMessage.ATTACK_SOMEONE, PackedByteArray([
+		0x2d, actor_id & 0xff, (actor_id >> 8) & 0xff]))
 
 static func trade_with(actor_id: int) -> PackedByteArray:
 	return encode(ClientMessage.TRADE_WITH, PackedByteArray([
@@ -2806,12 +2813,14 @@ static func decode_inventory_state(payload: PackedByteArray) -> Dictionary:
 	return {"type": "inventory_state", "gold": u32(payload),
 		"carried": u32(payload, 4), "capacity": u32(payload, 8), "items": items}
 
-## Command 227. The combat HUD: both health bars and the most recent outcome.
-## Event 0 is a state refresh; the rest name what just happened.
+## The player's own repeated shots. Power 1 begins and 2 ends.
+const RANGING_FOCUS_EFFECT := 248
 ## Remaining tenths of a second for the local defender, without a hit result.
 const MELEE_WARNING_EFFECT := 249
 ## Cosmetic, targeted SEND_SPECIAL_EFFECT for observers of an unarmed swing.
 const MELEE_CONTACT_EFFECT := 250
+## Command 227. The combat HUD: both health bars and the most recent outcome.
+## Event 0 is a state refresh; the rest name what just happened.
 const COMBAT_EVENT_STATE := 0
 const COMBAT_EVENT_HIT := 1
 const COMBAT_EVENT_MISS := 2

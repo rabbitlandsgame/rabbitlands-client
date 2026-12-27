@@ -183,6 +183,10 @@ func _check_combat_packets() -> void:
 		_covers([name], packet.type == "magic_state" and packet.data.kind == magic[name].kind,
 			"%s carries %s" % [name, magic[name].kind])
 	_probe(["melee_contact_v1"], Msg.SEND_SPECIAL_EFFECT, _hex("fa01000200"), "special_effect")
+	var focus := EloriaProtocol.decode_server(Msg.SEND_SPECIAL_EFFECT, _hex("f8010060ea02"))
+	_covers(["ranging_focus_v1"], focus.type == "special_effect" and focus.effect == EloriaProtocol.RANGING_FOCUS_EFFECT
+		and focus.actor_id == 1 and focus.target_id == 60000 and focus.power == 2, "repeat shots end for a specific target")
+	_expect_bytes("hold fire cannot initiate combat", EloriaProtocol.stop_shooting(60000), _hex("2804002d60ea"))
 	var tell := EloriaProtocol.decode_server(Msg.SEND_SPECIAL_EFFECT, _hex("f90100020006"))
 	_covers(["melee_warning_v1"], tell.type == "special_effect" and tell.effect == EloriaProtocol.MELEE_WARNING_EFFECT
 		and tell.actor_id == 1 and tell.target_id == 2 and tell.power == 6, "a melee warning carries a defender and lead time")
