@@ -355,9 +355,22 @@ func begin(id: int, run := false) -> bool:
 	if distance <= SPEAK or distance > WALK:
 		return false
 	var goal := Vector2i(int(npc.x), int(npc.y))
+	# A personal NPC can stand on walkable ground. Use the server's
+	# adjacent approach point, but keep following the actual speaker.
+	var destination := goal
+	var pin := _pin(MapMarker3D.DISPATCH_ID)
+	var guide := AppState.lantern_tutorial
+	if pin.get("actor_id") == id and guide.get("target_actor") == id and guide.get("target_id") == npc.name \
+			and guide.get("tutorial") == "field_dispatch" and guide.get("control") == "dialogue" \
+			and guide.get("map") == AppState.current_map and pin.has("x") and pin.has("y"):
+		var point := Vector2i(pin.x, pin.y)
+		var target: Array = guide.get("target", [])
+		var gap := (point - goal).abs()
+		if target.size() == 2 and point == Vector2i(target[0], target[1]) and maxi(gap.x, gap.y) <= 2:
+			destination = point
 	# The movement signal cancels any older destination. Arm only after
 	# this request succeeds, and never retry automatically.
-	if walk.call(goal, run) != OK:
+	if walk.call(destination, run) != OK:
 		return false
 	speaker = id
 	_name = str(npc.name)

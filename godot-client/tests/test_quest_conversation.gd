@@ -131,6 +131,19 @@ func _watch_stops() -> void:
 	_expect(controller.escort_speaker() == -1, "Dismissing other dialogue stays local.")
 	app.close_dialogue()
 	app.rumour_link.enabled = true
+	app.map_markers[537] = {"map_id":"landfall", "x":6, "y":1, "actor_id":15}
+	app.actors[15] = {"name":"Nell Reed", "kind":2, "x":8, "y":1, "map_handle":0}
+	app.lantern_tutorial = {"active":true, "tutorial":"field_dispatch", "control":"dialogue", "map":"landfall",
+		"target_id":"Nell Reed", "target_actor":15, "key":"t23_2", "target":[6.0, 1.0]}
+	commands.clear()
+	_expect(approach.ask_guide(controller.guide_action(app.lantern_tutorial)) and commands == [[Vector2i(6, 1), false]],
+		"The personal rescue points to the ground beside Nell.")
+	_step(6)
+	_expect(commands == [[Vector2i(6, 1), false], 15], "The approach still speaks to the marked runner once.")
+	_step(2)
+	commands.clear()
+	app.lantern_tutorial = {}
+	app.actors.erase(15)
 	app.map_markers.erase(537)
 
 
