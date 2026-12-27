@@ -24,6 +24,11 @@ var _habit: int
 var _intensity := 1.0
 var _gaze_scale := 1.0
 var _clock := 0.0
+var _notice_at := -60.0
+var _noticed_yaw := 0.0
+var _brace_at := -60.0
+var _brace_duration := .6
+var _jolt_at := -60.0
 var _tempo := 1.0
 var _side := 1.0
 var _strike_side := 1.0
@@ -93,6 +98,10 @@ func start(action: StringName, blend: float) -> void:
 	_elapsed = 0.0
 	_fade = blend
 	_action = action
+	if action not in [&"idle", &"turn", &"alternate_idle", &"walk"]:
+		_notice_at = -60.0
+	if action != &"combat_idle": _brace_at = -60.0
+	_jolt_at = -60.0
 	if action in [&"attack_primary", &"attack_secondary"]:
 		_strike_side = -_strike_side
 		_side = _strike_side
@@ -122,7 +131,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	_aim = Vector3.ZERO
 	_sweep = Vector2.ZERO
 	_listen = Vector2.ZERO
-	if _action not in [&"idle", &"alternate_idle", &"turn", &"combat_idle",
+	var listening := _action == &"walk" and _clock - _notice_at < 2.2
+	if not listening and _action not in [&"idle", &"alternate_idle", &"turn", &"combat_idle",
 			&"attack_primary", &"attack_secondary", &"pain"] and _elapsed >= _fade:
 		active = false
 		return
@@ -153,6 +163,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		match _action:
 			&"idle", &"turn", &"alternate_idle":
 				_listen_idle()
+			&"walk":
+				# Let the existing gait carry the body. Just lift the head.
+				if listening: _notice_pose(.62)
 			&"combat_idle":
 				_guard()
 			&"pain":
@@ -177,6 +190,28 @@ func _process_modification_with_delta(delta: float) -> void:
 
 static func _pulse(t: float, start_time: float, peak: float, release: float, end: float) -> float:
 	return smoothstep(start_time, peak, t) * (1.0 - smoothstep(release, end, t))
+
+## A nearby passer-by interrupts foraging with a short, bounded glance.
+## Stay on the animation clock so paused bodies never accrue gestures.
+func notice(local: Vector3) -> void:
+	if _habit not in [Habit.HARE, Habit.GRAZE, Habit.HOUND, Habit.NOSE, Habit.BURROW] \
+			or _action not in [&"idle", &"turn", &"alternate_idle", &"walk"] \
+			or local.z > maxf(.6, absf(local.x) * .6) or _clock - _notice_at < 12.0:
+		return
+	_noticed_yaw = clampf(rad_to_deg(atan2(-local.x, -local.z)), -25, 25)
+	_notice_at = _clock
+	active = true
+
+func brace(seconds: float) -> void:
+	if _action == &"combat_idle":
+		_brace_at = _clock
+		_brace_duration = maxf(.1, seconds * _tempo)
+
+func jolt() -> void:
+	# A full pain clip would cancel this strike. Only add the small
+	# upper-body follow-through to a grounded animal already attacking.
+	if _action in [&"attack_primary", &"attack_secondary"] and _clock - _jolt_at >= .32:
+		_jolt_at = _clock
 
 func _listen_idle() -> void:
 	var t := _clock
@@ -240,6 +275,16 @@ func _listen_idle() -> void:
 	_aim = Vector3(lift + 1.7 * breath, _side * turn, _side * tilt)
 	_sweep = Vector2(-1.6 - 1.5 * sin(t * 3.5), _side * swish)
 	_listen = Vector2(_pulse(cycle, .05, .19, .23, .53), _pulse(cycle, 2.06, 2.21, 2.3, 2.54)) * 17.0
+	_notice_pose(1.0)
+
+func _notice_pose(strength: float) -> void:
+	var age := _clock - _notice_at
+	if age >= 0.0 and age < 2.2:
+		var focus := _pulse(age, .0, .29, 1.26, 2.2) * strength
+		var pitch := 10.0 if _habit in [Habit.GRAZE, Habit.HARE] else 6.0
+		_aim = _aim.lerp(Vector3(pitch + sin(_clock * 3.0), _noticed_yaw, -0.15 * _noticed_yaw), focus)
+		_listen += Vector2(_pulse(age, .0, .12, .19, .47), _pulse(age, .1, .24, .35, .58)) * 14.0 * strength
+		_sweep.y *= 1.0 - .78 * focus
 
 func _bird(phase: float) -> void:
 	# Lift from the collar before the head settles. Birds scan in short
@@ -422,6 +467,11 @@ func _guard() -> void:
 	_aim = Vector3(low + 1.9 * focus, _side * (air * 4.5 + 2.5), air * 2.2)
 	_sweep = Vector2(-3.0, 9.5 * sin(pace * .76))
 	_listen = Vector2(4.0 + 3.0 * focus, 5.0 - 2.0 * focus)
+	var load := _pulse((_clock - _brace_at) / _brace_duration, .0, .38, .84, 1.12)
+	_aim.x -= 5.8 * load
+	_aim.y *= 1.0 - load
+	_sweep.y *= 1.0 - load
+	_listen += Vector2.ONE * 8.0 * load
 
 func _flinch(phase: float) -> void:
 	var recoil := _pulse(phase, .0, .18, .24, .66)
@@ -437,6 +487,12 @@ func _attack(phase: float) -> void:
 	_aim = Vector3(2.0 * brace, _side * (5.0 * brace - 4.0 * pull), _side * 2.0 * brace)
 	_sweep = Vector2(0.0, _side * (-10.0 * brace + 12.0 * pull))
 	_listen = Vector2.ONE * (12.0 * brace + 7.0 * pull)
+	var age := (_clock - _jolt_at) / _tempo
+	if age < .30:
+		var impact := _pulse(age, 0.0, .055, .075, .23) - .28 * _pulse(age, .1, .21, .23, .30)
+		# Keep the authored bite on its target during contact.
+		impact *= 1.0 - _pulse(phase, .19, .31, .46, .55)
+		_aim += Vector3(6.0, -_side * 4.5, _side * 3.0) * impact
 
 func _bend_rings() -> void:
 	# The front rings are siblings. Integrate a turn along the row of

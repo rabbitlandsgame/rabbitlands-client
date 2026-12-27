@@ -14,6 +14,46 @@ func expect(value: bool, label: String) -> void:
 		push_error(label)
 func frames(count := 6) -> void:
 	for frame: int in count: await process_frame
+func check_guide(recipe: int) -> void:
+	var quest_mix: Script = load("res://src/ui/quest_mix.gd")
+	var app := root.get_node("AppState")
+	var guide := {"tutorial":"watchpost", "active":true, "key":"bandage", "control":"manufacture",
+		"item":"Bandage", "recipe_skill":"potion", "count":0, "required":1}
+	app.lantern_tutorial = guide
+	main._training_recipe_open = true
+	main.manufacturing_panel.show()
+	await frames()
+	var change: Dictionary = quest_mix.action(main, guide)
+	expect(change.get("label") == "Set to 1", "guide does not silently spend a larger batch")
+	quest_mix.perform(main, change)
+	expect(main._manufacturing_quantity_value() == 1 and main._mix_pending.is_empty(), "adjusting amount only changes quantity")
+	app.inventory.erase(0)
+	app.inventory_names.erase(0)
+	app.mix_state.merge({"storage_known":true, "storage_recipes":[main.manufacturing_catalog.wire_id(recipe)]})
+	main._sync_manufacturing_detail()
+	var stored: Dictionary = quest_mix.action(main, guide)
+	expect(stored.get("label") == "Use storage", "missing Sage can be supplied by confirmed nearby storage")
+	app.mix_state.storage_recipes = []
+	quest_mix.perform(main, stored)
+	expect(not main._manufacturing_from_storage(), "a stale storage offer cannot switch ingredients")
+	app.mix_state.storage_recipes = [main.manufacturing_catalog.wire_id(recipe)]
+	quest_mix.perform(main, stored)
+	await frames()
+	var mix: Dictionary = quest_mix.action(main, guide)
+	expect(main._manufacturing_from_storage() and mix.get("label") == "Mix ×1" and main._mix_pending.is_empty(),
+		"switching ingredients needs a separate click to mix")
+	app.inventory[0] = {"image_id":101, "quantity":2}
+	app.inventory_names[0] = "Sage"
+	app.mix_state.storage_recipes = []
+	main._sync_manufacturing_detail()
+	quest_mix.perform(main, mix)
+	var pack: Dictionary = quest_mix.action(main, guide)
+	expect(pack.get("label") == "Use pack" and main._mix_pending.is_empty(), "empty storage cancels a pending click and offers the stocked pack")
+	quest_mix.perform(main, pack)
+	expect(not main._manufacturing_from_storage() and main._mix_pending.is_empty(), "returning to carried items spends nothing")
+	main._training_recipe_open = false
+	app.lantern_tutorial = {}
+
 func run() -> void:
 	create_timer(100).timeout.connect(func() -> void: quit(99))
 	root.get_node("Network").block_for_hud_preview()
@@ -28,6 +68,9 @@ func run() -> void:
 	main.game_view.show()
 	var recipe := Fixture.populate(main)
 	workspace = main.mixing_workspace
+	await frames()
+	await check_guide(recipe)
+	Fixture.populate(main)
 	await frames()
 	var list: ItemList = main.manufacturing_list
 	var quantity: LineEdit = main.manufacturing_quantity

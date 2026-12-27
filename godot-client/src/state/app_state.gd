@@ -2205,7 +2205,11 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			inventory_state = {"gold": int(event.gold),
 				"carried": int(event.carried), "capacity": int(event.capacity),
 				"items": (event.items as Array).duplicate(true)}
-			inventory_names.clear()
+			# The organizer describes only the backpack. Keep the separate
+			# named equipment rows until their actual grid entries change.
+			for slot: int in inventory_names.keys():
+				if slot < 36 or slot >= 44 or not inventory.has(slot):
+					inventory_names.erase(slot)
 			for entry: Dictionary in inventory_state.items:
 				inventory_names[int(entry.slot)] = str(entry.name)
 			state_changed.emit(&"inventory_state")

@@ -121,6 +121,8 @@ static func decode_mount_deltas(payload: PackedByteArray) -> Dictionary:
 		var row: Dictionary = value
 		if not MountState._integer(row.get("actor_id"), 0, 65535) or states.has(int(row.actor_id)):
 			return {"type": "invalid", "error": "mount_deltas_actor"}
+		if not MountState.Coats.resolve_finishes(row):
+			return {"type":"invalid", "error":"mount_deltas_finish"}
 		var shaped: Dictionary = MountDeltaState.v1_row(row)
 		if shaped.is_empty():
 			return {"type": "invalid", "error": "mount_deltas_timing"}

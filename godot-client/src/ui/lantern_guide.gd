@@ -45,6 +45,10 @@ var _rescue_return_tracking: Dictionary = {}
 var _tracker
 var field_action: Dictionary = {}
 var harvest_action: Callable
+var recipe_action: Callable
+var inspect_action: Callable
+var trip_status: Callable
+var _trip_caption := ""
 var _next_contact_check := 0
 var _pressed_action: Dictionary = {}
 var quest_door_at: Callable
@@ -363,8 +367,34 @@ func _shortcut_identity() -> Dictionary:
 
 
 func current_action(guide: Dictionary) -> Dictionary:
+	var action := _field_target(guide)
+	if action.get("kind") == "travel" and trip_status.is_valid():
+		var status: Dictionary = trip_status.call(action)
+		if not status.is_empty():
+			action.run = not status.running
+			action.label = "" if status.running else "Run there"
+			action.tip = "" if status.running else "Run the rest of the way to the same marker."
+	return action
+
+
+func _trip_progress(action: Dictionary) -> String:
+	if action.has("run") and trip_status.is_valid():
+		var status: Dictionary = trip_status.call(action)
+		if not status.is_empty():
+			return "%s · %d %s" % ["Running" if status.running else "Walking", status.tiles,
+				"tile" if status.tiles == 1 else "tiles"]
+	return ""
+
+
+func _field_target(guide: Dictionary) -> Dictionary:
 	if using_campaign():
 		return QuestWalk.campaign_action(_campaign, quest_door_at)
+	if guide.get("control") == "manufacture" and recipe_action.is_valid():
+		var recipe: Dictionary = recipe_action.call(guide)
+		if not recipe.is_empty(): return recipe
+	if guide.get("control") == "inventory" and inspect_action.is_valid():
+		var pack: Dictionary = inspect_action.call(guide)
+		if not pack.is_empty(): return pack
 	if guide.get("active", false) and not guide.get("paused", false) and harvest_action.is_valid():
 		var gather: Dictionary = harvest_action.call(guide)
 		if not gather.is_empty():
@@ -374,17 +404,21 @@ func current_action(guide: Dictionary) -> Dictionary:
 
 func _apply_action(summary: Dictionary, action: Dictionary) -> void:
 	field_action = action
+	_trip_caption = _trip_progress(action)
+	if not _trip_caption.is_empty():
+		summary.counter = _trip_caption
 	if not action.is_empty():
 		summary.shortcut = action.label
 		summary.shortcut_tip = action.tip
-		summary.show_map = action.kind != "map"
+		summary.show_map = action.kind not in ["map", "recipe", "inspect"]
+		if action.has("objective"): summary.objective = action.objective
 
 
 func _refresh_action() -> void:
 	if _tracker.shortcut.button_pressed or Time.get_ticks_msec() < _next_contact_check:
 		return
 	_next_contact_check = Time.get_ticks_msec() + 150
-	if field_action != current_action(state):
+	if field_action != current_action(state) or _trip_caption != _trip_progress(field_action):
 		_refresh()
 
 
@@ -594,6 +628,8 @@ func control_for_step() -> Control:
 			return _node("StatsTabs")
 		"manufacture":
 			if not _visible(_node("ManufacturingPanel")): return _node("ManufacturingButton")
+			if field_action.get("kind") == "recipe":
+				return _node("ManufacturingMixOne") if field_action.command == "mix" else null
 			var list := _node("ManufacturingList") as ItemList
 			# The Lantern only ever makes a Torch; the others name the recipe
 			# (Signed Ashore mixes a Wood Plank before its Torch).
@@ -669,7 +705,7 @@ func _process(_delta: float) -> void:
 	if not visible: return
 	# A map walk can bring the giver into reach without a new guide packet.
 	# Keep the original action under a held pointer until it is released.
-	if state.has("waypoint") or state.get("control") in ["world", "dialogue"] or state.get("tutorial") == "signed_ashore":
+	if state.has("waypoint") or state.get("control") in ["world", "dialogue", "manufacture", "inventory"] or state.get("tutorial") == "signed_ashore":
 		_refresh_action()
 	highlighted = control_for_step()
 	if docked:

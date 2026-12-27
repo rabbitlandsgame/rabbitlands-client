@@ -71,6 +71,8 @@ func _run() -> void:
 		and is_equal_approx(windows.combat_player_bar.max_value, 20.0)
 		and is_equal_approx(windows.combat_target_bar.value, 30.0)
 		and is_equal_approx(windows.combat_target_bar.max_value, 44.0)
+		and windows.combat_player_hp.text == "18 / 20"
+		and windows.combat_target_hp.text == "30 / 44"
 		and windows.combat_event.text.contains("5"),
 		"the combat HUD shows both health bars and the outcome")
 	app_state.call("_on_packet", 227, _hex(

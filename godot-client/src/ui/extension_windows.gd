@@ -90,6 +90,8 @@ var combat_panel: PanelContainer
 var combat_target: Label
 var combat_player_bar: ProgressBar
 var combat_target_bar: ProgressBar
+var combat_target_hp: Label
+var combat_player_hp: Label
 var combat_event: Label
 var combat_menu: PopupMenu
 ## Off entirely: the player dismissed it from its own menu and gets it back
@@ -590,7 +592,15 @@ func _sync_combat() -> void:
 	combat_target_bar.max_value = maxi(1, int(
 		AppState.combat_state.get("target_max_health", 1)))
 	combat_target_bar.value = int(AppState.combat_state.get("target_health", 0))
+	combat_target_hp.text = "%d / %d" % [combat_target_bar.value, combat_target_bar.max_value]
+	combat_player_hp.text = "%d / %d" % [combat_player_bar.value, combat_player_bar.max_value]
 	combat_event.text = _combat_event_text()
+	var event := int(AppState.combat_state.get("event", 0))
+	var landed := int(AppState.combat_state.get("recent_damage", 0)) > 0
+	var ink := Color("ffe1a1")
+	if landed and event == EloriaProtocol.COMBAT_EVENT_INCOMING: ink = Color("ffac92")
+	if landed and event == EloriaProtocol.COMBAT_EVENT_HIT: ink = Color("a9edce")
+	combat_event.add_theme_color_override("font_color", ink)
 	combat_panel.modulate.a = 1.0
 	combat_panel.show()
 	_combat_expiry_msec = Time.get_ticks_msec() + COMBAT_HOLD_MSEC
@@ -690,13 +700,13 @@ func _combat_event_text() -> String:
 	var damage: int = int(AppState.combat_state.get("recent_damage", 0))
 	match int(AppState.combat_state.get("event", 0)):
 		EloriaProtocol.COMBAT_EVENT_HIT:
-			return "Hit for %d" % damage
+			return "You dealt %d damage" % damage if damage > 0 else "Your hit was blocked"
 		EloriaProtocol.COMBAT_EVENT_INCOMING:
-			return "Took %d damage" % damage
+			return "You took %d damage" % damage if damage > 0 else "No damage taken"
 		EloriaProtocol.COMBAT_EVENT_MISS:
-			return "Missed"
+			return "You missed"
 		EloriaProtocol.COMBAT_EVENT_DODGE:
-			return "Dodged"
+			return "You dodged"
 		EloriaProtocol.COMBAT_EVENT_DEFEAT:
 			return "Fight ended"
 		_:
@@ -991,6 +1001,7 @@ func _fit_quest_journal() -> void:
 	var wanted := Vector2(minf(QUEST_JOURNAL_SIZE.x, available.x - 24.0),
 		minf(QUEST_JOURNAL_SIZE.y, available.y - 24.0))
 	var short := wanted.y < QUEST_JOURNAL_SIZE.y
+	_fit_quest_tabs(wanted.y < 560)
 	# The list and the page share what height there is; both scroll.
 	_fit_quest_list()
 	_quest_record_heading.visible = not short and _reading_notes.is_empty() and not _isle_invitation.visible
@@ -1113,13 +1124,29 @@ func _leave_rumours() -> void:
 
 
 func _sync_button_run() -> void:
-	# Keep the optional book with the finished story, including the older opening.
+	# A server unlock adds a journal destination. No automatic puzzle or
+	# change to the tracked quest, even if the link arrives mid-story.
 	var data: Dictionary = AppState.button_run_link
-	button_run_link.visible = _quest_showing_archive and int(data.get("available", 0)) > 0 \
-		and _quest_page_title in ["Help for the Watchpost", "The Last Lantern"]
+	button_run_link.visible = int(data.get("available", 0)) > 0
+	_fit_quest_tabs(get_viewport_rect().size.y - 24.0 < 560)
 	if button_run_link.visible:
-		button_run_link.tooltip_text = ("Optional trail puzzle. %d of %d open trails finished."
+		button_run_link.tooltip_text = ("Button's Run · Optional trail puzzle. %d of %d open trails finished."
 			% [int(data.get("cleared", 0)), int(data.get("available", 0))])
+
+
+func _fit_quest_tabs(compact: bool) -> void:
+	if not is_instance_valid(button_run_link): return
+	# Only wrap into two rows when the page has space for them. The page
+	# and the list must both keep a readable scroll area at 150% UI scale.
+	var tabs := button_run_link.get_parent()
+	for button: Button in tabs.get_children():
+		button.custom_minimum_size.x = 142.0 if button_run_link.visible and not compact else 0.0
+		button.add_theme_font_size_override("font_size", 14 if compact else 16)
+	quest_done_button.text = ("Done (%d)" if compact else "Completed (%d)") % AppState.quest_archive.size()
+	var data: Dictionary = AppState.button_run_link
+	if button_run_link.visible:
+		button_run_link.text = ("Puzzle %d/%d" if compact else "Button's Run · puzzle %d/%d") \
+			% [int(data.get("cleared", 0)), int(data.get("available", 0))]
 
 
 func _quest_is_tracked(title: String) -> bool:
@@ -3126,15 +3153,12 @@ func _build() -> void:
 	combat_target.add_theme_color_override("font_outline_color", Color.BLACK)
 	combat_target.add_theme_constant_override("outline_size", 3)
 	combat_target.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combat_target.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	combat_box.add_child(combat_target)
 	combat_target_bar = _bar("CombatTargetBar", Color(0.82, 0.32, 0.28))
-	combat_target_bar.custom_minimum_size = Vector2(0.0, 9.0)
-	combat_target_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	combat_box.add_child(combat_target_bar)
+	combat_target_hp = _combat_health_row(combat_box, "Foe", combat_target_bar, Color("ffb99e"))
 	combat_player_bar = _bar("CombatPlayerBar", Color(0.36, 0.72, 0.42))
-	combat_player_bar.custom_minimum_size = Vector2(0.0, 9.0)
-	combat_player_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	combat_box.add_child(combat_player_bar)
+	combat_player_hp = _combat_health_row(combat_box, "You", combat_player_bar, Color("aaeac1"))
 	combat_event = Label.new()
 	combat_event.name = "CombatEvent"
 	combat_event.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3218,10 +3242,10 @@ func _build() -> void:
 	rumour_button.custom_minimum_size.y = 32
 	rumour_button.pressed.connect(_toggle_rumours)
 	record.add_child(rumour_button)
-	var quest_views := HBoxContainer.new()
+	var quest_views := HFlowContainer.new()
 	quest_views.name = "QuestViews"
-	quest_views.alignment = BoxContainer.ALIGNMENT_CENTER
-	quest_views.add_theme_constant_override("separation", 8)
+	quest_views.alignment = FlowContainer.ALIGNMENT_CENTER
+	quest_views.add_theme_constant_override("h_separation", 8)
 	_window_body(quest_panel).add_child(quest_views)
 	quest_active_button = Button.new()
 	quest_active_button.name = "QuestActive"
@@ -3350,7 +3374,7 @@ func _build() -> void:
 		if Network.send_chat("#tutorial button") != OK:
 			AppState.append_local_message("Could not open Button's Run. Reconnect and try again."))
 	_style_quest_button(button_run_link, false)
-	quest_actions.add_child(button_run_link)
+	quest_views.add_child(button_run_link)
 	quest_show_button = Button.new()
 	quest_show_button.name = "QuestShow"
 	quest_show_button.text = "Show quest"
@@ -3631,7 +3655,7 @@ func _style_quest_button(button: Button, primary: bool) -> void:
 	button.add_theme_constant_override("outline_size", 2)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 38.0)
 
-func _style_quest_journal(quest_views: HBoxContainer,
+func _style_quest_journal(quest_views: HFlowContainer,
 		parchment: PanelContainer, parchment_surface: PanelContainer,
 		record_heading: Label) -> void:
 	# The transparent centre of the carved frame reveals JournalBackdrop while
@@ -3661,7 +3685,6 @@ func _style_quest_journal(quest_views: HBoxContainer,
 	for child: Node in quest_views.get_children():
 		if child is Button:
 			var tab := child as Button
-			tab.custom_minimum_size.x = 142.0
 			tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_style_quest_button(tab, false)
 	var list_panel := _quest_box(Color(0.055, 0.05, 0.048, 0.98),
@@ -4237,6 +4260,31 @@ func _market_action_button(button_name: String, text: String, action: Callable) 
 	button.add_theme_stylebox_override("hover", _quest_box(Color("77552a"), Color("ebc982"), 1, 3, 8.0))
 	button.pressed.connect(action)
 	return button
+
+func _combat_health_row(box: VBoxContainer, title: String, bar: ProgressBar, ink: Color) -> Label:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(row)
+	var who := Label.new()
+	var hp := Label.new()
+	for tag: Label in [who, hp]:
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.add_theme_font_size_override("font_size", 12)
+		tag.add_theme_color_override("font_color", ink)
+	who.text = title
+	who.custom_minimum_size.x = 33
+	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(who)
+	bar.custom_minimum_size = Vector2(0, 8)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(bar)
+	hp.custom_minimum_size.x = 66
+	hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(hp)
+	return hp
+
 
 func _bar(bar_name: String, colour: Color) -> ProgressBar:
 	var bar := ProgressBar.new()

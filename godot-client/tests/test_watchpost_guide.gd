@@ -78,7 +78,7 @@ func check_medicine_catalog() -> void:
 	if medicine_index < 0:
 		return
 	var definition := catalog.recipe(medicine_index)
-	expect(int(definition.get("id", -1)) == medicine_index, "medicine uses its server recipe index")
+	expect(catalog.wire_id(medicine_index) == 364, "Bandage keeps its server recipe ID when the list is reordered")
 	expect(int(definition.get("level", -1)) == 0 and int(definition.get("knowledgeIndex", 0)) == -1,
 		"new players can mix medicine without research")
 	var ingredients := {}

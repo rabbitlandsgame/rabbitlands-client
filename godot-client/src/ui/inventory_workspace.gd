@@ -42,6 +42,8 @@ var _tab := 0
 var _detail: Dictionary = {}
 var _detail_slot := -1
 var _detail_cache: Dictionary = {}
+var _wear_request: Dictionary = {}
+var _last_equipment: Dictionary = {}
 var _pending_slot := -1
 var _pending_image := -1
 var _pending_full := false
@@ -769,6 +771,51 @@ func _quantity_all() -> void:
 	main._save_hud_settings()
 	quantity_value.text = _quantity_text()
 
+func request_external_inspection() -> void:
+	# Looking at loot after a tool preview must still open the full card,
+	# and never borrow the previewed slot's Drop or Equip actions.
+	_pending_slot = -1
+	main.extension_windows.detail_popup_allowed = true
+
+func _equipped_names() -> Dictionary:
+	var result := {}
+	for slot in range(36, 44):
+		if AppState.inventory_names.has(slot): result[slot] = AppState.inventory_names[slot]
+	return result
+
+func wearing(source: int) -> void:
+	var item := str(AppState.inventory_names.get(source, ""))
+	if item.is_empty(): return
+	var before := _equipped_names()
+	_wear_request = {"item":item, "before":before, "owner":AppState.local_actor_id,
+		"until":Time.get_ticks_msec() + 5000}
+
+func equipment_received() -> void:
+	# Only the named, authoritative inventory knows which hand won a swap.
+	# The wear destination in a request is merely a suggested position.
+	var worn := _equipped_names()
+	for slot in range(36, 44):
+		if AppState.inventory.has(slot) and not worn.has(slot): return
+	var request := _wear_request
+	if not request.is_empty():
+		if Time.get_ticks_msec() > request.until or request.owner != AppState.local_actor_id:
+			_wear_request = {}
+		elif worn != request.before:
+			_wear_request = {}
+			if worn.values().count(request.item) > request.before.values().count(request.item):
+				main.quest_notices.show_notice({"kind":"gear", "text":"Equipped  ·  " + ItemNames.display(request.item)})
+	if worn == _last_equipment: return
+	_last_equipment = worn
+	_detail_cache.clear()
+	if _detail_slot >= 0 and not _detail.is_empty() and AppState.inventory_names.get(_detail_slot) != _detail.get("name"):
+		_detail = {}
+		_detail_slot = -1
+		if _inspection_open: close_inspection()
+	elif not str(_detail.get("comparison_name", "")).is_empty():
+		_detail.erase("comparison_name")
+		_detail.erase("comparison")
+		_render_detail()
+
 func request_inspection(slot: int, full: bool) -> void:
 	# Two equipment copies can share artwork while having different saved rolls.
 	if not bool(AppState.inventory.get(slot, {}).get("stackable", false)):
@@ -820,7 +867,9 @@ func present_detail(value: Dictionary, allowed: bool) -> void:
 	var slot := -1
 	if _pending_slot >= 0:
 		var current: Dictionary = AppState.inventory.get(_pending_slot, {})
-		if int(value.get("image_id", -2)) == _pending_image and int(current.get("image_id", -3)) == _pending_image:
+		if int(value.get("image_id", -2)) == _pending_image and int(current.get("image_id", -3)) == _pending_image \
+				and value.get("name") == AppState.inventory_names.get(_pending_slot, value.get("name")) \
+				and bool(value.get("equipped", false)) == (_pending_slot >= 36 and _pending_slot < 44):
 			slot = _pending_slot
 			_detail_cache[slot] = value.duplicate(true)
 		else:
@@ -837,7 +886,52 @@ func present_detail(value: Dictionary, allowed: bool) -> void:
 	sync_inventory()
 	queue_layout()
 
+## Keep the server's complete deltas together, even on a narrow card. A
+## heavier piece is a cost, and a wider damage range may have a lower floor.
+static func comparison_heading(delta: String) -> String:
+	var gain := false
+	var loss := false
+	for part: String in delta.split(", ", false):
+		var weight := part.begins_with("Weight ")
+		var last: String = part.trim_suffix(" EMU").rsplit(" ", false, 1)[-1]
+		for number: String in last.split("/"):
+			if not number.is_valid_int(): continue
+			var change := int(number) * (-1 if weight else 1)
+			gain = gain or change > 0
+			loss = loss or change < 0
+	if gain and loss: return "Trade-offs"
+	if gain: return "Stat gains"
+	if loss: return "Stat costs"
+	return ""
+
+## The guide can open the same inspection a player gets from Look. It
+## cannot wear anything or choose between copies with individual rolls.
+func guide_inspection(guide: Dictionary) -> Dictionary:
+	if not guide.get("active", false) or guide.get("paused", false) or guide.has("waypoint") \
+			or guide.get("control") != "inventory" or guide.get("tutorial") not in ["watchpost", "field_dispatch", "signed_ashore"] \
+			or not main.inventory_panel.is_visible_in_tree() or is_editing() or AppState.trade.get("open", false) \
+			or AppState.storage.get("open", false) or not main._inventory_mix_feedback_output().is_empty():
+		return {}
+	var wanted := str(guide.get("item", ""))
+	if wanted.is_empty(): return {}
+	var slot := int(guide.get("equipment_slot", -1))
+	if slot < 0:
+		for pos in range(36):
+			if AppState.inventory_names.get(pos) == wanted and AppState.inventory.has(pos):
+				if slot >= 0: return {}
+				slot = pos
+	if slot < 0 or slot >= 44 or not AppState.inventory.has(slot) or AppState.inventory_names.get(slot) != wanted:
+		return {}
+	var shown: bool = _detail_slot == slot and _detail.get("name") == wanted and groups.inspection.is_visible_in_tree()
+	var result := {"kind":"inspect", "slot":slot, "key":guide.get("key"), "name":wanted,
+		"label":"" if shown else "Inspect item", "tip":"Open the item card for %s." % ItemNames.display(wanted)}
+	if shown and wanted in ["Amberwood Yew Longbow", "Basic Quiver", "Wool Cap"] \
+			and inspection_actions.get_node("equip").is_visible_in_tree():
+		result.objective = "Choose Equip on the %s card." % ItemNames.display(wanted)
+	return result
+
 func _render_detail() -> void:
+	inspection_category.remove_theme_color_override("font_color")
 	var mix_output: String = main._inventory_mix_feedback_output()
 	if not mix_output.is_empty():
 		inspection_title.text = ItemNames.display(mix_output)
@@ -866,10 +960,17 @@ func _render_detail() -> void:
 		inspection_icon.texture = main._slot_icon(int(_detail.get("image_id", 0)), _detail_slot)
 	var lines: Array[String] = []
 	if _detail.is_empty(): lines.append("Select an item, then choose Look to inspect it.")
+	if model.working.show_comparison and not str(_detail.get("comparison_name", "")).is_empty():
+		var delta := str(_detail.get("comparison", ""))
+		var heading := comparison_heading(delta)
+		if not heading.is_empty():
+			inspection_category.text = heading + " · " + inspection_category.text
+			inspection_category.tooltip_text = inspection_category.text
+			var tint := Color("9ae9c2") if heading == "Stat gains" else Color("f7d481") if heading == "Trade-offs" else Color("ffb299")
+			inspection_category.add_theme_color_override("font_color", tint)
+		lines.append("Compared with %s\n%s\n" % [ItemNames.in_text(str(_detail.comparison_name)), delta])
 	if model.working.show_stats and not str(_detail.get("stats", "")).is_empty(): lines.append(str(_detail.stats))
 	if model.working.show_description and not str(_detail.get("description", "")).is_empty(): lines.append(str(_detail.description))
-	if model.working.show_comparison and not str(_detail.get("comparison_name", "")).is_empty():
-		lines.append("Compared with %s\n%s" % [ItemNames.display(str(_detail.comparison_name)), _detail.get("comparison", "")])
 	inspection_text.text = "\n".join(lines)
 	refresh_actions()
 

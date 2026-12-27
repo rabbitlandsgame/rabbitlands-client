@@ -14,6 +14,8 @@ static func decode(payload: PackedByteArray) -> Dictionary:
 	for value: Variant in data.states:
 		if not value is Dictionary or not value.get("map") is String or not value.get("owner") is String:
 			return {"type": "invalid", "error": "mount_row"}
+		if not MountState.Coats.resolve_finishes(value):
+			return {"type":"invalid", "error":"mount_finish"}
 		var row: Dictionary = value.duplicate(true)
 		for key: String in ["mode", "gait", "mount_id", "selected_mount_id", "blocked_reason"]:
 			if not row.get(key) is String:

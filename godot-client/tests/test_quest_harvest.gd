@@ -449,6 +449,26 @@ func _patrol(action: Button) -> void:
 	action.pressed.emit()
 	_check(net.outgoing == [EloriaProtocol.attack_actor(60000)] and app.selected_actor_id == 60000,
 		"One normal attack, even on double click.")
+	var fx: Control = main._combat_feedback
+	_check(fx._request.get("id") == 60000 and fx._request.kind == "aim", "identify the requested target before a round comes back")
+	fx.outcome({"active":false, "event":EloriaProtocol.COMBAT_EVENT_DEFEAT, "target_id":59999})
+	_check(fx._request.get("id") == 60000, "a late defeat cannot cancel the next requested target")
+	fx.windup({"actor_id":60000, "target_id":124, "power":6})
+	_check(fx._threats.is_empty(), "do not warn for an attack on a different player")
+	fx.windup({"actor_id":60000, "target_id":123, "power":6})
+	_check(fx._threats.has(60000) and fx._threats[60000].duration == 600, "a timed warning points to the attacker")
+	fx.outcome({"active":true, "event":EloriaProtocol.COMBAT_EVENT_MISS, "target_id":60000})
+	_check(fx._request.get("kind") == "lock" and fx._results.get(false, {}).get("kind") == "evade", "a confirmed miss shows a glancing cue")
+	fx.outcome({"active":true, "event":EloriaProtocol.COMBAT_EVENT_INCOMING, "target_id":60000, "recent_damage":1})
+	_check(fx._threats.is_empty(), "a real strike retires its warning")
+	fx.reset()
+	main._map_walk_target = {"map":"landfall", "tile":Vector2i(67, 248), "run":true,
+		"quest_actor":60000, "quest_key":hunt.key, "quest_marker":537}
+	var route := {"tile":Vector2i(68, 248), "map":"landfall", "key":hunt.key, "pin_actor":60000, "marker":537}
+	_check(main._quest_trip_status(route).get("running", false), "a moving rabbit keeps the running caption")
+	route.pin_actor = 60001
+	_check(main._quest_trip_status(route).is_empty(), "a different rabbit needs a new trip")
+	main._map_walk_target.clear()
 	net.outgoing.clear()
 	hunt.shoot = true
 	main.lantern_guide.apply_state(hunt)
@@ -457,9 +477,20 @@ func _patrol(action: Button) -> void:
 	action.pressed.emit()
 	_check(action.text == "Shoot Rabbit" and net.outgoing.is_empty(), "Never turn a shot into a melee attack.")
 	app.actors[123].appearance.weapon = 64
+	_check(main._range_weapon_equipped(), "a classic bow on the initial appearance enables range lock")
+	app.actors[123].equipment_visuals = {}
+	_check(not main._range_weapon_equipped(), "unwear clears range lock even if the character logged in with a bow")
+	app.actors[123].equipment_visuals = {0:164}
 	action.button_down.emit()
 	action.pressed.emit()
-	_check(net.outgoing == [EloriaProtocol.attack_actor(60000)], "A shot uses the equipped ranged weapon.")
+	_check(net.outgoing.is_empty(), "an unequipped quiver never turns Shoot into a melee approach")
+	app.inventory[37] = {"quantity":1}
+	app.inventory_names[37] = "Basic Quiver"
+	action.button_down.emit()
+	action.pressed.emit()
+	_check(net.outgoing == [EloriaProtocol.attack_actor(60000)], "A shot uses the newly equipped training bow and its quiver.")
+	app.inventory.erase(37)
+	app.inventory_names.erase(37)
 	main._next_field_click = 0
 	net.outgoing.clear()
 	var loot := {"tutorial":"field_dispatch", "active":true, "map":"landfall", "control":"world",

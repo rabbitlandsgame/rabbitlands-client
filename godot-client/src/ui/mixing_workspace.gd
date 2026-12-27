@@ -683,6 +683,16 @@ func queue_layout() -> void:
 	_layout_pending = true
 	apply_layout.call_deferred()
 
+## A quest recipe should open at its ingredients even on touch-sized layouts.
+func show_recipe_details() -> void:
+	if not ready_to_layout or is_editing(): return
+	if model.working.recipe == "popover":
+		_browse = false
+	elif model.working.recipe == "tabbed":
+		_tab = 1
+	else: return
+	apply_layout()
+
 func apply_layout() -> void:
 	_layout_pending = false
 	if not ready_to_layout: return

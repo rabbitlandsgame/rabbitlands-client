@@ -57,6 +57,17 @@ static func preset(id: String) -> Dictionary:
 		value.parts.minimap.direction_offset = 12.0
 		_place(value, "minimap", "top_right", Vector2(-30, 56))
 	elif id == "heritage":
+		# Existing layouts deserialize their own icons and banner settings.
+		# Give new players a short, labeled bar and leave the rest in More.
+		value.icons = {"__default": false, "__more": true}
+		for button: String in ["Walk", "Mounts", "Look", "Attack", "Inventory", "Spells",
+				"Manufacturing", "Quest", "Map", "Stats", "Options"]:
+			value.icons[button + "Button"] = true
+		for button: String in ["Leaderboards", "Exchange", "StoragePreview", "Jukebox"]:
+			value.icons[button + "Button"] = false
+		value.parts.fps.enabled = false
+		value.parts.nameplate.enabled = false
+		value.parts.skills.compact = true
 		# On a fresh Classic HUD, Track should actually show the quest and
 		# its live clock. A saved part's own enabled flag still wins on load.
 		value.parts.objectives.enabled = true

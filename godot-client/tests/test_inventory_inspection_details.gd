@@ -73,14 +73,38 @@ func run() -> void:
 			expect(bar.max_value > bar.page, label + " scrolls the long instance detail instead of clipping it")
 			text.scroll_to_line(text.get_line_count() - 1)
 			await frames(2)
-			expect(bar.value > 0, label + " reaches the comparison at the bottom")
+			expect(bar.value > 0, label + " reaches the last instance effect")
 			workspace.close_inspection()
 	# Loot/storage replies do not bind inventory actions to an unrelated slot.
+	workspace.request_inspection(0, false)
+	workspace.request_external_inspection()
 	workspace.present_detail(detail, true)
 	await frames()
 	expect(workspace._detail_slot == -1 and main.extension_windows.detail_panel.visible,
 		"external loot/storage details use the full inspection card")
 	expect(workspace.inspection_text.text.contains(str(detail.description)), "external details retain all instance effects")
+	expect(workspace.inspection_text.text.begins_with("Compared with Iron Helm") and workspace.inspection_category.text.begins_with("Trade-offs"),
+		"loot shows gains and heavier weight before long effect descriptions")
+	expect(workspace.comparison_heading("Damage +0/+2, Weight -2 EMU") == "Stat gains" \
+		and workspace.comparison_heading("Armor -2/+1") == "Trade-offs" \
+		and workspace.comparison_heading("Weight +1 EMU") == "Stat costs", "range endpoints and weight have the right signs")
+	workspace.equipment_received()
+	var guide := {"tutorial":"field_dispatch", "key":"helm", "control":"inventory", "item":"Phoenix Helm", "active":true}
+	expect(workspace.guide_inspection(guide).get("slot") == 0, "the open pack can inspect the exact named lesson item")
+	workspace.wearing(0)
+	workspace.equipment_received()
+	expect(main.quest_notices.notice_texts().is_empty(), "the request alone does not celebrate a swap")
+	app.set("inventory", {38: {"image_id":118, "quantity":1}})
+	app.set("inventory_names", {})
+	workspace.equipment_received()
+	expect(main.quest_notices.notice_texts().is_empty(), "wait for names when the gear grid arrives before labels")
+	app.set("inventory_names", {38: "Phoenix Helm"})
+	workspace.equipment_received()
+	app.call("_on_packet", 226, "fa00000014000000500000000000".hex_decode())
+	expect(app.inventory_names.get(38) == "Phoenix Helm" and workspace.guide_inspection(guide).is_empty(),
+		"an empty backpack refresh keeps the equipped name without offering the old slot")
+	expect("Equipped  ·  Phoenix Helm" in main.quest_notices.notice_texts() and not workspace.inspection_text.text.contains("Iron Helm"),
+		"server-chosen wear position confirms the item and retires the old comparison")
 	print("INVENTORY INSPECTION DETAILS: ", checks, " checks, ", failures, " failures")
 	main.queue_free()
 	await frames()

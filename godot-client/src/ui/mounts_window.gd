@@ -356,7 +356,7 @@ func _fit_panel() -> void:
 	var screen := get_viewport_rect().size
 	var width := minf(760.0, maxf(320.0, screen.x - 112.0))
 	# The coat menu remains available even when the shortcut row won't fit.
-	swatches.visible = width >= 550.0
+	swatches.visible = width >= 630.0
 	grid.columns = 1 if _inspecting else clampi(int((width - 24.0 + CARD_GAP) / (CARD_WIDTH + CARD_GAP)), 1, 3)
 	panel.custom_minimum_size.x = width
 	var visible_count := 0
@@ -437,14 +437,22 @@ func sync() -> void:
 	var mode := str(state.get("mode", "on_foot"))
 	inspect_button.disabled = not cards.has(candidate) or not cards[candidate].visible
 	var chosen := str(coat_drafts.get(candidate,_saved_coat(candidate)))
+	var earned: Array = state.get("earned_coats", [])
+	var locked := Coats.QUESTS.has(chosen) and chosen not in earned
+	for id: String in Coats.QUESTS:
+		var index := Coats.IDS.find(id)
+		var title: String = Coats.LABELS[id] + (" · Preview" if id not in earned else " · Earned")
+		if coat_choice.get_item_text(index) != title: coat_choice.set_item_text(index, title)
 	coat_choice.disabled = inspect_button.disabled
 	coat_choice.select(maxi(0, Coats.IDS.find(chosen)))
 	for button: Swatch in swatches.get_children():
 		button.preview(candidate, chosen, not coat_choice.disabled)
 	coat_choice.tooltip_text = "Preview a color or pattern, then apply it to this mount."
-	apply_coat.disabled = coat_choice.disabled or not AppState.authenticated or candidate not in owned \
+	apply_coat.disabled = locked or coat_choice.disabled or not AppState.authenticated or candidate not in owned \
 		or not state.has("mount_coats") or chosen == _saved_coat(candidate)
-	apply_coat.tooltip_text = "Saved for this mount and visible to other players."
+	apply_coat.text = "Locked" if locked else "Apply coat"
+	apply_coat.tooltip_text = "Finish %s to earn this coat." % Coats.QUESTS[chosen] if locked \
+		else "Saved for this mount and visible to other players."
 	for id: String in cards:
 		var selected := candidate == id
 		var frame := _card_box(selected)
@@ -472,6 +480,11 @@ func sync() -> void:
 			"dead": status.text = "Revive before calling a mount."
 			"immobilized": status.text = "Stand up and finish your current activity before mounting."
 			_: status.text = "Choose a mount, then Ride."
+	if locked:
+		status.text = "Preview only. Complete %s to unlock %s." % [Coats.QUESTS[chosen], Coats.LABELS[chosen]]
+	elif Coats.QUESTS.has(chosen) and chosen == _saved_coat(candidate):
+		status.text = "%s wears %s · Earned in %s" % [Profiles.display_name(candidate),
+			Coats.LABELS[chosen], Coats.QUESTS[chosen]]
 	hints.text = "Mount / Dismount" + Hotkeys.key_hint("toggle_mount") + "     Gallop" + Hotkeys.key_hint("toggle_gallop")
 
 	var progress: Dictionary = state.get("mount_progression", {}).get(candidate, {})

@@ -86,17 +86,19 @@ func _run() -> void:
 	journal._sync_quests()
 	journal.quest_panel.show()
 	await process_frame
-	_expect(not link.visible and main.get("_button_run") == null, "No puzzle tab or popup while questing.")
+	_expect(link.is_visible_in_tree() and main.get("_button_run") == null and "0/1" in link.text,
+		"A newly earned puzzle is discoverable without opening it.")
 	journal._on_quest_view(true)
 	await process_frame
-	_expect(link.is_visible_in_tree() and link.get_parent().name == "QuestActions",
-		"The book is an action in the finished Watchpost story.")
+	_expect(link.is_visible_in_tree() and link.get_parent().name == "QuestViews",
+		"The book is a journal destination beside Contracts.")
 	_expect(journal.quest_panel.get_global_rect().encloses(link.get_global_rect()), "The link fits the journal.")
 	_expect("puzzle" in link.text and not journal.quest_track_button.visible,
 		"Identify the optional puzzle and leave no disabled Track action beside it.")
 	journal.quest_list.select(1)
 	journal._on_quest_selected(1)
-	_expect(not link.visible, "The link stays out of other stories.")
+	_expect(link.visible and link.get_parent() == journal.quest_active_button.get_parent(),
+		"The book stays separate from unrelated story actions.")
 	journal.quest_list.select(2)
 	journal._on_quest_selected(2)
 	_expect(link.visible, "The original opening also keeps its book.")
@@ -105,7 +107,8 @@ func _run() -> void:
 	_send({"view":"link", "available":1, "cleared":0})
 	_expect(link.visible, "A delayed unlock also reaches an open page.")
 	journal._on_quest_view(false)
-	_expect(not link.visible, "An empty active journal still leads to work.")
+	_expect(link.visible and journal.quest_active_button.button_pressed,
+		"The optional activity does not change the active page.")
 	journal._on_quest_view(true)
 	await process_frame
 	var guide := {"version":1, "active":true, "title":"Carry on"}

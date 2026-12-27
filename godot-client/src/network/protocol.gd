@@ -365,6 +365,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"seasons_v1",
 	"combat_hud_v1",
 	"melee_contact_v1",
+	"melee_warning_v1",
 	"inventory_names_v1",
 	"inventory_window_v1",
 	"item_detail_v1",
@@ -416,6 +417,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"giant_rat_mount_v1",
 	"wild_mounts_v1",
 	"mount_coats_v1",
+	"quest_coats_v1",
 	"mounted_melee_v1",
 	# ELORIA_MOUNT_DELTAS: changed riders only, countdowns as server-time
 	# deadlines (mount_delta_state.gd).
@@ -2806,6 +2808,8 @@ static func decode_inventory_state(payload: PackedByteArray) -> Dictionary:
 
 ## Command 227. The combat HUD: both health bars and the most recent outcome.
 ## Event 0 is a state refresh; the rest name what just happened.
+## Remaining tenths of a second for the local defender, without a hit result.
+const MELEE_WARNING_EFFECT := 249
 ## Cosmetic, targeted SEND_SPECIAL_EFFECT for observers of an unarmed swing.
 const MELEE_CONTACT_EFFECT := 250
 const COMBAT_EVENT_STATE := 0

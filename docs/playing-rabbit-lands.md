@@ -2,6 +2,10 @@
 
 ## Your first job in Landfall
 
+On the default action bar, **Pack** opens your inventory and **Mix** opens
+crafting. Look under **More** for commands that aren't pinned to the bar.
+If only a few skills fit beside the world, click the page number to see the rest.
+
 Talk to **Nash** by the beacon and take the field kit for **Help for the Watchpost**.
 You can also open **Quests** and choose **Walk to Nash** on the plaza.
 **Ask Nash** opens his offer within talking distance or marks him on your map
@@ -15,7 +19,8 @@ much Sage to replace if you lost some. Nash has more cloth. You can also ask
 him to resume the errand if you skipped it.
 
 Once Ilyon pays you, choose **I'll ask Nash about the herb road** to
-mark the beacon. Nash will show you **Hold the Herb Road**. Defeating two
+mark the beacon. Choose **Run to Nash** on the notice to go straight to him.
+Nash will show you **Hold the Herb Road**. Defeating two
 rabbits earns 80 Attack XP and 80 Defense XP toward the reward. Take the
 meat back to Ilyon for the rest. You decide whether to take the job when
 you talk to Nash.
@@ -27,6 +32,8 @@ patrol lead, or open **Quests** by his gate. **Ask Ilyon** leads to
 ### Following the quest card
 
 Choose **Walk there** to head for the gold marker. Hold **Shift** to run.
+You can also choose **Run there** during a walk. The card shows how many
+tiles away the marker is. A bridge or a bend in the road can make the trip longer.
 The folded map button opens the map. If there are several routes, choose
 **View map** and click the label you want. Follow one leg at a time.
 By a marked shop door, **Go inside** or **Go outside** uses that door.
@@ -58,7 +65,11 @@ keeps your progress.
 
 When a job calls for mixing, **Open recipe** on the quest card selects the
 right method and fills in how many you still need for this step. Check the
-ingredients and quantity, then choose **Mix now**. For dispatches you can
+ingredients and quantity. **Set to** adjusts the amount. Near storage,
+**Use storage** or **Use pack** switches the source when the other one
+has the missing supplies. Review the new batch before choosing **Mix ×1**
+for a single item, the displayed batch size for several, or **Mix now**.
+For dispatches you can
 mix in the field, the watch provides five attempts. You carry up to three
 sets of ingredients. Ressa keeps the spares and anything too heavy for you.
 
@@ -174,9 +185,10 @@ Use `#title <name>` to wear a title or `#title none` to take it off.
 
 ## Button's Run
 
-For an optional trail puzzle, open **Quests → Completed**, select
-**Help for the Watchpost**, then choose **Button's Run (puzzle)**. If you started
-on Lantern Reach, look under **The Last Lantern**. You can earn every
+After **Help for the Watchpost** or **The Last Lantern**, open **Quests**
+and choose **Button's Run** beside **Contracts**. On a small screen, look
+for **Puzzle**. The two numbers show how many open trails you've cleared
+and how many you can play. You can earn every
 dispatch seal and finish the watch without opening the book.
 
 Tap a lit square or use the arrow keys to hop. Pick up everything on the page,
@@ -368,6 +380,13 @@ minutes after your last harvest ends the bonus.
 
 ## Equipment and carrying
 
+Open **Pack** and choose **Look** to compare a piece with what it would
+replace. A two-handed weapon can cost you both a sword and a shield.
+The first line of numbers shows the change, including the weight difference.
+You can also inspect loot before taking it. When a lesson points to a single
+item in your open pack, **Inspect item** brings up its card. Choose **Equip**
+to wear it. The green notice confirms the change.
+
 Choose an inventory design in **Settings → HUD** or **Settings → Inventory**, or open the inventory's **••• → Inventory design** menu. The five defaults are **Unified compact**, **Tabbed satchel**, **Edge dock**, **Adaptive inspect**, and **Shallow bottom tray**. **Unified compact** is the starting design for new players. Inventory designs are saved separately from your main HUD layout.
 
 Choose **Edit inventory…** to arrange the backpack, equipment, text preview and inspection. Drag sections to move them, drag a selected corner to resize, or adjust columns, slot sizes, positioning, colors, opacity and borders in the editor. **Undo**, **Redo**, **Reset this section**, and **Restore default** help refine a design. **Save** keeps your edits; **Cancel** or Escape discards them. Each default remembers its own edits, and you can save up to five named custom inventory designs.
@@ -389,6 +408,11 @@ The **Exchange** menu icon or **Ctrl+Shift+E** opens prices from anywhere. **My 
 The **Storage preview** chest icon or **Ctrl+Shift+S** opens a view-only copy of your personal storage. You can browse categories, inspect goods and use the usual sorting and filters. Transfers and favorite-list collection are disabled. Open normal storage through a nearby keeper or chest to transfer items. Both shortcuts can be changed in **Settings → Controls** and are saved with your other hotkeys.
 
 ## Fighting and gauntlets
+
+Gold brackets mark the target you just picked. They turn pale green when
+the target is confirmed. Watch for an orange arc over an enemy winding up
+for a melee strike at you. You can still dodge or take no damage. The
+combat panel shows your health, your foe's health and the last outcome.
 
 Aggressive creatures can notice you while roaming, usually within eight
 tiles, and pursue you before you're in striking distance. While channeling
@@ -440,7 +464,12 @@ sighting starts.
 
 The Moor Pony, Golden Plains Horse, Crystalback Tortoise, Giant Meadow Rabbit and Jadefeather Raptor all travel at 1.5 times ordinary running speed. Press Space to gallop at twice running speed: with the normal five-metre-per-second run, those mounted paces are 7.5 and 10 metres per second. Fast mode lasts eight seconds of movement and takes eight seconds to recover. The on-foot walk/run switch does not change mounted speed. Press R to mount or dismount, and use the Mounts window to switch mounts.
 
-The horse-head icon beside Sit on the bottom HUD opens the Mounts window. Its compact grid shows the current collection together, and the search field filters mounts by name. Select a card, then Ride to call or switch mounts.
+Choose **Mounts** on the bottom bar. The search field filters mounts by name.
+Select a card, then **Ride** to call or switch mounts.
+
+Choose **Inspect** to preview different coats. **Help for the Watchpost**
+earns **Beacon gold** and **Hold the Herb Road** earns **Briar mist**.
+Select a swatch and choose **Apply coat** to keep that look on the selected mount.
 
 Right-click your character or your name and status bars to open Banner display. Character and Mount tabs keep the options together, and changes apply immediately and are saved. Right-clicking the mount status line opens the Mount tab directly. Escape or a click outside closes the panel. The full Banners page in Settings remains available.
 

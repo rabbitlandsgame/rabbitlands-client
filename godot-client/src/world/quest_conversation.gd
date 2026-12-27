@@ -21,6 +21,7 @@ var _map := ""
 var _closest := 0
 var _deadline := 0
 var _guide_action: Dictionary = {}
+var _referral := {}
 var story_contact: Callable
 
 
@@ -255,11 +256,11 @@ func _current_action(action: Dictionary) -> Dictionary:
 	return guide_action(AppState.lantern_tutorial)
 
 
-func ask_guide(action: Dictionary) -> bool:
+func ask_guide(action: Dictionary, run := false) -> bool:
 	if not action.has("actor") or _blocked() or action != _current_action(action):
 		return false
 	if action.kind == "walk":
-		if not begin(action.actor):
+		if not begin(action.actor, run):
 			return false
 		_guide_action = action
 		return true
@@ -331,8 +332,31 @@ func begin(id: int, run := false) -> bool:
 	return true
 
 
+## A referral can originate outside Nash's visibility radius. Bind the
+## trip to his actual server pin, then wait for the matching local NPC.
+func visit_beacon(pin: Dictionary, move: Callable) -> bool:
+	if _blocked() or pin != _pin(MapMarker3D.TRAINING_ID) or int(pin.get("actor_id", -1)) <= 0 \
+			or not pin.has("x") or not pin.has("y") or _distance(pin) < 0:
+		return false
+	cancel()
+	var tile := Vector2i(pin.x, pin.y)
+	if _distance(pin) > SPEAK and move.call(tile, true) != OK:
+		return false
+	_referral = pin.duplicate()
+	_map = AppState.current_map
+	_tile = tile
+	_name = "Nash"
+	speaker = int(pin.actor_id)
+	_closest = _distance(pin)
+	_deadline = Time.get_ticks_msec() + TIMEOUT_MSEC
+	set_process(true)
+	set_process_input(true)
+	return true
+
+
 func cancel() -> void:
 	_guide_action = {}
+	_referral = {}
 	speaker = -1
 	set_process(false)
 	set_process_input(false)
@@ -345,6 +369,17 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _referral.is_empty():
+		var gap := _distance(_referral)
+		if _blocked() or _map != AppState.current_map or gap < 0 or gap > _closest + 4 \
+				or _referral != _pin(MapMarker3D.TRAINING_ID):
+			cancel()
+			return
+		if gap < _closest:
+			_closest = gap
+			_deadline = Time.get_ticks_msec() + TIMEOUT_MSEC
+		if gap > SPEAK and Time.get_ticks_msec() <= _deadline:
+			return
 	if _map != AppState.current_map or not _local_npc(speaker) or not _has_business(speaker) or _blocked():
 		cancel()
 		return

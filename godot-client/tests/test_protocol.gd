@@ -183,6 +183,9 @@ func _check_combat_packets() -> void:
 		_covers([name], packet.type == "magic_state" and packet.data.kind == magic[name].kind,
 			"%s carries %s" % [name, magic[name].kind])
 	_probe(["melee_contact_v1"], Msg.SEND_SPECIAL_EFFECT, _hex("fa01000200"), "special_effect")
+	var tell := EloriaProtocol.decode_server(Msg.SEND_SPECIAL_EFFECT, _hex("f90100020006"))
+	_covers(["melee_warning_v1"], tell.type == "special_effect" and tell.effect == EloriaProtocol.MELEE_WARNING_EFFECT
+		and tell.actor_id == 1 and tell.target_id == 2 and tell.power == 6, "a melee warning carries a defender and lead time")
 	_probe(["gauntlet_ready_v1"], Msg.ELORIA_GAUNTLET_READY_STATE,
 		'{"version":1,"open":false,"reason":"Cancelled"}'.to_utf8_buffer(), "gauntlet_ready")
 	_probe(["gauntlet_progress_v1"], Msg.ELORIA_GAUNTLET_PROGRESS_STATE,
@@ -227,6 +230,16 @@ func _check_combat_packets() -> void:
 		and mounts.states[42].mount_coats.rabbit == "snow" and mounts.states[42].mount_progression.rabbit.xp == 26
 		and mounts.states[42].blocked_reason == "combat" and not mounts.states[42].can_summon,
 		"melee blocks summoning and preserves the current mount's coat and progress")
+	var reward: Dictionary = mounts.states[42].duplicate(true)
+	reward.coat_id = "dappled"
+	reward.coat_finish = "beacon"
+	reward.earned_coats = ["beacon"]
+	reward.mount_finishes = {"rabbit":"beacon"}
+	reward.mount_coats.rabbit = "dappled"
+	var special := EloriaProtocol.decode_server(Msg.ELORIA_MOUNT_STATES, JSON.stringify({
+		"schema_version":1, "map":reward.map, "states":[reward]}).to_utf8_buffer())
+	_covers(["quest_coats_v1"], special.type == "mount_states" and special.states[42].coat_id == "beacon"
+		and special.states[42].mount_coats.rabbit == "beacon", "earned coat and collection share the same finish")
 	_probe(["mount_deltas_v1"], Msg.ELORIA_MOUNT_DELTAS,
 		'{"schema_version":2,"map":"landfall","full":true,"states":[],"removed":[]}'.to_utf8_buffer(),
 		"mount_update")

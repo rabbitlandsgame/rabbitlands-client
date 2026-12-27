@@ -26,6 +26,8 @@ var _forge_song: ForgeSong
 const SkillTraining = preload("res://src/ui/skill_training.gd")
 var _training: SkillTraining
 var _training_recipe_open := false
+const QuestMix := preload("res://src/ui/quest_mix.gd")
+var _quest_recipe_opened_at := -1000
 const ItemNames = preload("res://src/state/item_names.gd")
 const SeasonSky = preload("res://src/world/season_sky.gd")
 const SeasonSurfaces = preload("res://src/world/season_surfaces.gd")
@@ -138,6 +140,8 @@ const QuestWalk := preload("res://src/world/quest_conversation.gd")
 @onready var _quest_walk := QuestWalk.new()
 @onready var quest_trail := preload("res://src/world/quest_trail_3d.gd").new()
 @onready var _quest_harvest := preload("res://src/ui/quest_harvest.gd").new()
+@onready var _combat_feedback := preload("res://src/ui/combat_feedback.gd").new()
+var _nearby_life := preload("res://src/world/nearby_life.gd").new()
 @onready var beacon_moth := preload("res://src/world/beacon_moth_3d.gd").new()
 
 @onready var login_panel: Control = %LoginPanel
@@ -1313,10 +1317,9 @@ const BANNER_ROWS := [
 	["LoadRow", "load_bar", "load_numbers", "load"]]
 
 const BANNER_BAR_MIN_WIDTH := 46.0
-## client_serv.h: BOW_LONG through BOW_CROSS are the ranged weapon visuals, and
-## gamewin.c gates Ranging Lock on exactly that span.
-const RANGE_WEAPON_FIRST := 64
-const RANGE_WEAPON_LAST := 68
+## Classic bows and the current catalogue's arrow and bolt weapons.
+const BOW_VISUALS := [64, 65, 66, 67, 164, 165, 170, 183, 188]
+const BOLT_VISUALS := [68, 139, 166, 167, 168, 185]
 ## interface.c defaults instance_mode_banner_height to five banner lines.
 const BANNER_INSTANCE_LIFT_ROWS := 5.0
 ## World metres between the top of your head and the foot of your own banner.
@@ -1946,6 +1949,11 @@ func _ready() -> void:
 	quest_notices.reduced_motion = func() -> bool: return campaign_scene.reduced_motion
 	quest_notices.obstacles = _quest_notice_obstacles
 	quest_notices.sender = func(command: String) -> void: Network.send_chat(command)
+	quest_notices.training_contact = _training_contact
+	quest_notices.visit_trainer = func(pin: Dictionary) -> bool:
+		if full_map.visible or _map_input_blocked() or _has_carry() or _map_spell_pending():
+			return false
+		return pin == _training_contact() and _quest_walk.visit_beacon(pin, _move_to_map_point)
 	quest_notices.training_map = func() -> bool:
 		if _map_input_blocked() or _map_spell_pending():
 			return false
@@ -2135,7 +2143,13 @@ func _ready() -> void:
 	game_view.add_child(_quest_harvest)
 	game_view.move_child(_quest_harvest, _world_text_overlay.get_index() + 1)
 	_quest_harvest.setup(self)
+	game_view.add_child(_combat_feedback)
+	game_view.move_child(_combat_feedback, _world_text_overlay.get_index())
+	_combat_feedback.setup(self)
 	lantern_guide.harvest_action = _quest_harvest.shortcut
+	lantern_guide.recipe_action = func(guide: Dictionary) -> Dictionary: return QuestMix.action(self, guide)
+	lantern_guide.inspect_action = func(guide: Dictionary) -> Dictionary: return inventory_workspace.guide_inspection(guide)
+	lantern_guide.trip_status = _quest_trip_status
 	lantern_guide.quest_door_at = _quest_door_at
 	minimap.texture = null
 	map_image.texture = null
@@ -2577,6 +2591,9 @@ func _process(delta: float) -> void:
 		_update_actor_resource_overlay()
 		_layout_personal_mark_names()
 		_quest_harvest.sync()
+		if AppState.harvest.get("active", false):
+			harvest_banner.visible = not _quest_harvest.is_visible_in_tree()
+		_nearby_life.update(self, delta)
 		_update_cooldown_overlays()
 		_update_magic_preview()
 		_update_hud_timer()
@@ -5115,6 +5132,7 @@ func _on_storage_inspect_pressed() -> void:
 	if selected.is_empty():
 		return
 	var position: int = _list_metadata_int(storage_items, int(selected[0]))
+	inventory_workspace.request_external_inspection()
 	var error: Error = Network.look_at_storage_item(position)
 	if error != OK:
 		push_warning("LOOK_AT_STORAGE_ITEM failed: " + error_string(error))
@@ -5500,6 +5518,8 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 		shelves_prewarm.discard()
 	quest_trail.clear()
 	_quest_harvest.reset()
+	_combat_feedback.reset()
+	_nearby_life.reset()
 	beacon_moth.clear()
 	character_intro.cancel()
 	_clear_map_walk_target()
@@ -6322,11 +6342,29 @@ func _actor_input_locked(ctrl_pressed: bool) -> bool:
 		return true
 	return false
 
-func _range_weapon_equipped() -> bool:
+func _weapon_visual() -> int:
 	var local_actor: Dictionary = AppState.actors.get(AppState.local_actor_id, {})
-	var appearance: Dictionary = local_actor.get("appearance", {}) as Dictionary
-	var weapon: int = int(appearance.get("weapon", 0))
-	return weapon >= RANGE_WEAPON_FIRST and weapon <= RANGE_WEAPON_LAST
+	# The appearance is the spawn snapshot. Wear and unwear packets update
+	# the live equipment dictionary, including removing part zero entirely.
+	if local_actor.has("equipment_visuals"):
+		return int(local_actor.equipment_visuals.get(0, -1))
+	return int(local_actor.get("appearance", {}).get("weapon", -1))
+
+func _range_weapon_equipped() -> bool:
+	var weapon := _weapon_visual()
+	return weapon in BOW_VISUALS or weapon in BOLT_VISUALS
+
+func _quest_shot_ready() -> bool:
+	var weapon := _weapon_visual()
+	if weapon not in BOW_VISUALS and weapon not in BOLT_VISUALS: return false
+	# ATTACK can become a melee approach when ammunition comes off. Check
+	# the named equipment again on release before submitting a Shoot action.
+	for slot in range(36, 44):
+		if not AppState.inventory.has(slot): continue
+		var item := str(AppState.inventory_names.get(slot, ""))
+		if weapon in BOW_VISUALS and item.ends_with(" Quiver"): return true
+		if weapon in BOLT_VISUALS and (item in ["Bolt", "Basic Bolt Case"] or item.ends_with(" bolts")): return true
+	return false
 
 func _banner_row(row_name: String) -> HBoxContainer:
 	return actor_resource_overlay.get_node("Rows/" + row_name) as HBoxContainer
@@ -6943,6 +6981,7 @@ func _move_to_map_point(tile: Vector2i, run: bool, selecting_spell := false) -> 
 	var error := Network.move_to(tile, run)
 	if error == OK and not selecting_spell:
 		_set_map_walk_target(MapRegistry.normalize_server_map_id(AppState.current_map), tile)
+		_map_walk_target["run"] = run
 	return error
 
 ## Use the same command as the console so access and destination validation
@@ -7432,6 +7471,8 @@ func _on_state_changed(path: StringName) -> void:
 			_track_experience()
 			_queue_character_ui_sync(CHARACTER_UI_STATS | CHARACTER_UI_SPELLS | CHARACTER_UI_CRAFTING)
 		&"inventory", &"inventory_text", &"inventory_state":
+			if path == &"inventory" and is_instance_valid(inventory_workspace):
+				inventory_workspace.equipment_received()
 			if path == &"inventory_text" and manufacturing_panel.visible:
 				manufacturing_server_status = AppState.inventory_text
 			_sync_inventory_if_shown()
@@ -7498,6 +7539,7 @@ func _on_state_changed(path: StringName) -> void:
 		&"selection":
 			_sync_selection()
 		&"combat_state":
+			_combat_feedback.outcome(AppState.combat_state)
 			# Which actor wears the overhead bar changes with the fight, not
 			# with the actor packets, so it is re-read here as well: only the
 			# old and the new target can have changed.
@@ -10887,6 +10929,7 @@ func _on_ground_bag_look_pressed(index: int) -> void:
 	var slot: int = _ground_bag_slot_position(index)
 	if slot < 0:
 		return
+	inventory_workspace.request_external_inspection()
 	var error: Error = Network.look_at_ground_item(slot)
 	if error != OK:
 		push_warning("LOOK_AT_GROUND_ITEM failed: " + error_string(error))
@@ -15308,11 +15351,14 @@ func _use_quest_contact(action: Dictionary) -> void:
 		_on_map_button_pressed()
 	elif action.kind == "travel":
 		_walk_to_quest_pin(action)
+	elif action.kind == "inspect":
+		selected_inventory_slot = action.slot
+		_describe_slot(action.slot, true)
 	elif action.kind == "gather":
 		_quest_harvest.use_shortcut(action)
 	elif action.kind in ["bag", "hunt", "door", "ferry"]:
 		_use_field_target(action)
-	elif not _quest_walk.ask_guide(action):
+	elif not _quest_walk.ask_guide(action, Input.is_key_pressed(KEY_SHIFT)):
 		AppState.append_local_message("Finish your current action before speaking to %s." % action.name)
 
 
@@ -15368,13 +15414,45 @@ func _use_field_target(action: Dictionary) -> void:
 	if not is_instance_valid(actor) or not actor.is_visible_in_tree() or actor.is_queued_for_deletion() \
 			or not _is_attackable_actor(action.actor, AppState.actors.get(action.actor, {})):
 		return
-	if action.shoot and not _range_weapon_equipped():
-		AppState.append_local_message("Equip the bow and quiver before taking a shot.")
+	if action.shoot and not _quest_shot_ready():
+		AppState.append_local_message("Equip a ranged weapon and matching ammunition before taking a shot.")
 		return
 	_quest_walk.cancel()
 	AppState.select_actor(action.actor)
 	_send_attack(action.actor)
 	_next_field_click = Time.get_ticks_msec() + 500
+
+
+func _training_contact() -> Dictionary:
+	if not MapMarker3D.training_marked(AppState) or not MapMarker3D.visit_label(AppState).is_empty():
+		return {}
+	var id := MapMarker3D.TRAINING_ID
+	var marker: Dictionary = AppState.map_markers[id]
+	if int(marker.get("actor_id", -1)) <= 0 or marker.get("label") != "Nash - Training":
+		return {}
+	for pin: Dictionary in _without_fogged_marks(_current_map_markers()):
+		if pin.get("marker_id") == id and pin.get("quest", false) and pin.get("label") == marker.label:
+			return marker.duplicate()
+	return {}
+
+
+## Report tile distance, not an ETA. A detour or blocked path can make
+## the actual walk longer. Movement and cancellation own this marker.
+func _quest_trip_status(action: Dictionary) -> Dictionary:
+	if _map_walk_target.is_empty() or MapRegistry.normalize_server_map_id(action.map) != _map_walk_target.map:
+		return {}
+	# A roaming quarry updates its marker as it moves. The current walk
+	# still approaches that animal, even when it takes another step.
+	if action.tile != _map_walk_target.tile and (int(action.get("pin_actor", -1)) <= 0 \
+			or _map_walk_target.get("quest_actor") != action.pin_actor \
+			or _map_walk_target.get("quest_key") != action.key \
+			or _map_walk_target.get("quest_marker") != action.marker):
+		return {}
+	var actor: Dictionary = AppState.actors.get(AppState.local_actor_id, {})
+	if not actor.has("x") or not actor.has("y"):
+		return {}
+	var gap: Vector2i = (action.tile - Vector2i(actor.x, actor.y)).abs()
+	return {"running":_map_walk_target.get("run", false), "tiles":maxi(gap.x, gap.y)}
 
 
 ## Use the same visible, live waypoint as a click on the map label. Only
@@ -15392,8 +15470,13 @@ func _walk_to_quest_pin(action: Dictionary) -> void:
 		var tile := adapter.godot_to_server(pin.position)
 		if action.marker < 0 and tile != action.tile:
 			continue
-		if _move_to_map_point(tile, Input.is_key_pressed(KEY_SHIFT)) != OK:
+		var running := bool(action.get("run", false)) or Input.is_key_pressed(KEY_SHIFT)
+		if _move_to_map_point(tile, running) != OK:
 			AppState.append_local_message("Could not start walking. Try again.")
+		elif not _map_walk_target.is_empty() and int(action.get("pin_actor", -1)) > 0:
+			_map_walk_target.quest_actor = action.pin_actor
+			_map_walk_target.quest_key = action.key
+			_map_walk_target.quest_marker = action.marker
 		return
 	AppState.append_local_message("That marker is no longer in view. Check the map.")
 
@@ -15401,8 +15484,13 @@ func _walk_to_quest_pin(action: Dictionary) -> void:
 func _on_guide_shortcut() -> void:
 	var guide := AppState.lantern_tutorial
 	var field: Dictionary = lantern_guide.field_action
+	if field.get("kind") == "recipe":
+		# A double-click to open a recipe must never spend ingredients.
+		if Time.get_ticks_msec() - _quest_recipe_opened_at >= 550:
+			QuestMix.perform(self, field)
+		return
 	if not field.is_empty():
-		if field == lantern_guide.current_action(guide):
+		if field == lantern_guide.current_action(guide) and not field.label.is_empty():
 			_use_quest_contact(field)
 		return
 	if not guide.get("active", false) or guide.get("paused", false) or bool(AppState.trade.get("open", false)) \
@@ -15476,6 +15564,7 @@ func _training_practice(skill: String, index: int) -> void:
 			# Reveal a missing-ingredient recipe for this visit only. Leave
 			# the user's filter preference, source and queue alone.
 			_training_recipe_open = true
+			_quest_recipe_opened_at = Time.get_ticks_msec()
 			manufacturing_filter.text = ""
 			manufacturing_skill = skill
 			selected_manufacturing_recipe = index
@@ -15491,6 +15580,7 @@ func _training_practice(skill: String, index: int) -> void:
 				stats_panel.hide()
 				_sync_manufacturing()
 			manufacturing_list.ensure_current_is_visible()
+			mixing_workspace.show_recipe_details()
 	_sync_hud_button_states(true)
 
 func _on_stats_tab_changed(tab: int) -> void:
@@ -16518,6 +16608,9 @@ func _resolve_melee_contacts() -> void:
 ## at the middle of the map.
 func _on_special_effect_requested(effect: Dictionary) -> void:
 	var attacker := int(effect.get("actor_id", -1))
+	if effect.get("effect") == EloriaProtocol.MELEE_WARNING_EFFECT:
+		_combat_feedback.windup(effect)
+		return
 	if effect.get("effect") == EloriaProtocol.MELEE_CONTACT_EFFECT:
 		# The command plays the swing. This supplies its target only.
 		var target := int(effect.get("target_id", -1))
@@ -18988,7 +19081,9 @@ func _report_health_change(actor_id: int, health: int, max_health: int,
 	if delta == 0:
 		return
 	if delta < 0 and health > 0 and is_instance_valid(actor):
-		actor.receive_damage_reaction(-delta)
+		if not actor.receive_damage_reaction(-delta) and actor._wild_motion != null \
+				and actor.is_drawn() and not actor._cinematic_active and not campaign_scene.reduced_motion:
+			actor._wild_motion.call("jolt")
 	var is_self: bool = actor_id == AppState.local_actor_id
 	var option: String = ("damage_numbers_self" if is_self
 		else ("damage_numbers_players" if _is_player_actor(actor_id)
@@ -19656,6 +19751,8 @@ func _move_inventory_item(source: int, destination: int) -> void:
 	var error: Error = Network.move_inventory_item(source, destination)
 	if error != OK:
 		push_warning("MOVE_INVENTORY_ITEM failed: " + error_string(error))
+	elif source >= 0 and source < 36 and destination >= 36 and destination < 44:
+		inventory_workspace.wearing(source)
 
 func _on_quick_slot_pressed(slot: int) -> void:
 	_use_inventory_slot(slot)
@@ -20371,6 +20468,8 @@ func _send_attack(actor_id: int) -> void:
 	var error: Error = Network.attack_actor(actor_id)
 	if error != OK:
 		push_warning("ATTACK_SOMEONE failed: " + error_string(error))
+	else:
+		_combat_feedback.targeting(actor_id)
 
 ## A server-driven modal question. The server had no way to ask the player
 ## anything at all: DISPLAY_POPUP(83) fell through to an unknown packet and
@@ -21409,6 +21508,9 @@ func _update_attached_map_markers() -> void:
 				continue
 			if quarry:
 				_quest_creatures[id] = true
+				if id == _combat_target_actor_id():
+					# The combat ring and warning must stay clear of quest sparks.
+					marker.hide()
 			if present:
 				var actor := target as ReplicatedActor3D
 				if quarry and actor != null:
@@ -22133,15 +22235,17 @@ func _apply_eloria_theme() -> void:
 	var active_icon := StyleBoxFlat.new()
 	active_icon.bg_color = Color(EL_GUI_INVERT_COLOUR, 0.95)
 	active_icon.border_color = EL_GUI_BRIGHT_COLOUR
-	active_icon.set_border_width_all(1)
+	active_icon.set_border_width_all(2)
+	active_icon.set_corner_radius_all(3)
 	active_icon.set_content_margin_all(HUD_ICON_PADDING)
 	var hover_icon: StyleBoxFlat = active_icon.duplicate() as StyleBoxFlat
+	hover_icon.set_border_width_all(1)
 	hover_icon.bg_color = Color(EL_GUI_INVERT_COLOUR, 0.5)
 	hover_icon.border_color = Color(EL_GUI_COLOUR, 0.75)
 	for child: Node in $GameView/Quickbar/QuickRows/Buttons.get_children():
 		if child is Button:
 			var icon_button: Button = child as Button
-			icon_button.flat = true
+			icon_button.flat = false
 			icon_button.focus_mode = Control.FOCUS_NONE
 			# Twenty-three icons share the bar now, so each cell is trimmed to
 			# what fits; the icons are still 40px against Eternal Lands' 32.

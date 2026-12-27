@@ -43,6 +43,8 @@ var banner_heading: Label
 var banner_title: Label
 var banner_rule: HSeparator
 var banner_rewards: VBoxContainer
+const MountCoats := preload("res://src/mounts/mount_coats.gd")
+var _earned_line := ""
 var banner_visit: Label
 var notices: VBoxContainer
 ## The audio director, or anything with its `play(name, pitch, gain)`.
@@ -55,6 +57,8 @@ var obstacles: Callable
 var sender: Callable
 ## Opens the current map if the player can use it now.
 var training_map: Callable
+var training_contact: Callable
+var visit_trainer: Callable
 var _shown_route := ""
 ## Seconds a banner or a notice stays at full strength. Tests shorten them.
 var banner_hold := 3.4
@@ -155,6 +159,9 @@ func _on_state_changed(path: StringName) -> void:
 	elif path in [&"quest_visits", &"rumour_link"] and banner.visible:
 		# The archive may arrive just after the reward. No second toast or chime.
 		_update_visit()
+	elif path in [&"mount_states", &"mount_deltas"] and banner.visible and _earned_line != _coat_reward():
+		_fill_banner()
+		_queue_layout()
 	elif path in [&"map_markers", &"map"]:
 		_training_route()
 	elif path == &"quest_notes":
@@ -182,6 +189,12 @@ func _training_route() -> void:
 		if row.has_meta("training"):
 			_drop_notice(row as Control)
 	if not route.is_empty() and training_map.is_valid() and not _in_fight():
+		var pin: Dictionary = training_contact.call() if training_contact.is_valid() else {}
+		if not pin.is_empty() and visit_trainer.is_valid():
+			show_notice({"kind":"training", "text":"Nash can explain the job at the beacon.",
+				"action":{"label":"Run to Nash", "pin":pin,
+				"tooltip":"Run to Nash and talk when you arrive. Esc cancels the conversation."}})
+			return
 		var text := "Nash is by the beacon. Click Nash - Training on your map to walk there."
 		if route != "Nash - Training":
 			text = "%s   ·   Click the gold label on your map to walk there." % route
@@ -327,12 +340,22 @@ func _next_banner() -> void:
 	_banner_tween.tween_property(banner, "modulate:a", 0.0, 0.2 if _calm() else 0.6)
 	_banner_tween.tween_callback(_next_banner)
 
+func _coat_reward() -> String:
+	var row: Dictionary = _app.actor_mounts.get(_app.local_actor_id, {})
+	for id: String in row.get("earned_coats", []):
+		if MountCoats.QUESTS.get(id) == _showing.get("title", ""):
+			return "Mount coat earned · " + MountCoats.LABELS[id]
+	return ""
+
+
 ## Write the banner for the quest in `_showing`, tall or short as the moment
 ## allows. Combat leaves the most room for play.
 func _fill_banner() -> void:
 	_banner_short = _short_form()
 	_single_line = _single_reward_line()
 	var rewards: Array[String] = []
+	_earned_line = _coat_reward()
+	if not _earned_line.is_empty(): rewards.append(_earned_line)
 	for raw: Variant in _showing.get("rewards", []):
 		if not str(raw).strip_edges().is_empty():
 			rewards.append(str(raw).strip_edges())
@@ -363,7 +386,7 @@ func _fill_banner() -> void:
 	for text: String in lines:
 		var label := _line(banner_rewards, "Reward", 12 if _banner_short else 14)
 		label.text = text
-		label.add_theme_color_override("font_color", Color("d9e7c4"))
+		label.add_theme_color_override("font_color", Color("8ee4ce") if text == _earned_line else Color("d9e7c4"))
 		label.clip_text = true
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	banner_rule.visible = not _banner_short and not lines.is_empty()
@@ -488,6 +511,7 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("14262bec")
 	style.border_color = Color("e9c36f") if kind in ["achievement", "title"] else Color("9f8a53")
+	if kind == "gear": style.border_color = Color("82cfae")
 	style.set_border_width_all(1)
 	style.border_width_left = 3
 	style.set_corner_radius_all(4)
@@ -522,7 +546,7 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	label.add_theme_font_size_override("font_size", 14)
 	label.add_theme_color_override("font_color",
-		Color("f1d58c") if kind in ["achievement", "title"] else Color("e6ece4"))
+		Color("a1ebc8") if kind == "gear" else Color("f1d58c") if kind in ["achievement", "title"] else Color("e6ece4"))
 	line.add_child(label)
 	var action: Dictionary = notice.get("action", {})
 	if kind == "training" or not str(action.get("command", "")).is_empty():
@@ -539,8 +563,12 @@ func _notice_row(text: String, notice: Dictionary) -> PanelContainer:
 			row.set_meta("training", true)
 			var route := _shown_route
 			button.pressed.connect(func() -> void:
-				if not route.is_empty() and route == _current_training_route() and not _in_fight() \
-						and training_map.is_valid() and training_map.call():
+				if route.is_empty() or route != _current_training_route() or _in_fight():
+					return
+				if action.has("pin"):
+					if visit_trainer.is_valid() and visit_trainer.call(action.pin):
+						_drop_notice(row)
+				elif training_map.is_valid() and training_map.call():
 					_drop_notice(row))
 			line.add_child(button)
 			return row

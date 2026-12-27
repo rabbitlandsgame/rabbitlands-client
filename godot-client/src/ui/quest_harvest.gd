@@ -264,6 +264,19 @@ func _draw() -> void:
 	var p := Vector2(15, size.y * 0.5)
 	if _stopping:
 		draw_rect(Rect2(p - Vector2.ONE * 5, Vector2.ONE * 10), RIM)
+		# A pair of rustling leaves identifies the actual plant being
+		# gathered. Do not imply a countdown or cover the player.
+		if _main._effects_enabled:
+			var at := point if not _behind_player else edge.lerp(point, .5)
+			var angle := 0.0 if _main.campaign_scene.reduced_motion else sin(Time.get_ticks_msec() * .006) * .17
+			for side: float in [-1.0, 1.0]:
+				var stem := Vector2(side * 8, -9).rotated(angle * side)
+				var half := stem.orthogonal() * .31
+				var mid := at + stem * .5
+				var leaf := PackedVector2Array([at, mid + half, at + stem, mid - half, at])
+				draw_polyline(leaf, SHADE, 3.0, true)
+				draw_colored_polygon(leaf.slice(0, 4), LEAF)
+				draw_line(at, mid, SHADE, 1.0, true)
 	else:
 		draw_colored_polygon(PackedVector2Array([p + Vector2(-7,5), p + Vector2(-5,-2),
 			p + Vector2(-2,-5), p + Vector2(7,-8), p + Vector2(5,1), p + Vector2(2,4)]), LEAF)

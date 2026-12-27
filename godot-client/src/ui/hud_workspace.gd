@@ -27,6 +27,8 @@ var original: Dictionary = {}
 var containers: Dictionary = {}
 var icon_buttons: Array[Button] = []
 var utility_grid: GridContainer
+var _more := preload("res://src/ui/hud_action_menu.gd").new()
+var _skill_pages := preload("res://src/ui/hud_skill_pages.gd").new()
 var panel: PanelContainer
 var console_fit_toggle: CheckBox
 var preset_picker: OptionButton
@@ -155,6 +157,10 @@ func configure(owner_main: Control) -> void:
 	utility_grid.add_theme_constant_override("h_separation", 3)
 	utility_grid.add_theme_constant_override("v_separation", 3)
 	main.get_node("GameView/Quickbar/QuickRows").add_child(utility_grid)
+	_more.configure(icon_buttons)
+	_skill_pages.configure(main.skill_rows)
+	utility_grid.add_child(_more)
+	_more.hide()
 	utility_grid.hide()
 	var medallion := Medallion.new()
 	medallion.name = "HealthMedallion"
@@ -932,6 +938,10 @@ func select_component(key: String, arc_index := -1) -> void:
 				else: offset.y = value
 				change_part(key, offset_key, offset))
 	if key == "utilities":
+		_toggle("Show unpinned actions in More", model.working.icons.get("__more", false), func(value: bool) -> void:
+			_checkpoint("icon:more")
+			model.working.icons["__more"] = value
+			apply_layout())
 		for button: Button in icon_buttons:
 			var label := button.tooltip_text.split("\n")[0]
 			_toggle(label if not label.is_empty() else str(button.name).trim_suffix("Button"),
@@ -939,6 +949,8 @@ func select_component(key: String, arc_index := -1) -> void:
 					_checkpoint("icon:" + str(button.name))
 					model.working.icons[str(button.name)] = value
 					apply_layout())
+	if key == "skills":
+		_toggle("Page skills on the side rail", config.compact, func(value: bool) -> void: change_part(key, "compact", value))
 	if key in ["resources", "food_meter", "load_meter", "xp_meter"]:
 		_toggle("Show resource labels", config.show_labels, func(value: bool) -> void: change_part(key, "show_labels", value))
 		_toggle("Show resource values", config.show_values, func(value: bool) -> void: change_part(key, "show_values", value))
@@ -1293,7 +1305,7 @@ func change_frame_color(key: String, field: String, color: Color) -> void:
 
 func _grid_count(key: String) -> int:
 	if key != "utilities": return int(model.working.parts[key].slots)
-	var count := 0
+	var count := int(_more.visible)
 	for button: Button in icon_buttons:
 		if button.visible: count += 1
 	return maxi(1, count)
@@ -1525,6 +1537,9 @@ func apply_layout() -> void:
 		var parent: Node = row if legacy else utility_grid
 		if button.get_parent() != parent: button.reparent(parent, false)
 		button.visible = bool(model.working.icons.get(str(button.name), model.working.icons.get("__default", true)))
+	utility_grid.move_child(_more, -1)
+	_more.visible = not legacy and model.working.icons.get("__more", false) and icon_buttons.any(
+		func(button: Button) -> bool: return not button.visible)
 	if legacy:
 		for index: int in icon_buttons.size(): row.move_child(icon_buttons[index], index)
 	row.visible = legacy
@@ -1747,10 +1762,9 @@ func _restore_text(control: Control) -> void:
 func _layout_menu_icons(override_size := Vector2.ZERO) -> void:
 	var config: Dictionary = model.working.parts.utilities.duplicate(true)
 	if override_size != Vector2.ZERO: config.dimensions = override_size / float(config.scale)
-	var count := 0
-	for button: Button in icon_buttons:
-		if button.visible: count += 1
+	var count := _grid_count("utilities")
 	var geometry := HudGrid.measure(config, count, Vector2(32, 32), _root("utilities").get_theme_stylebox("panel").get_minimum_size(), main.game_view.size / float(config.scale))
+	_more.reflow(geometry.cell)
 	for button: Button in icon_buttons:
 		button.custom_minimum_size = Vector2(geometry.cell).floor()
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1897,8 +1911,11 @@ func console_view_rect() -> Rect2:
 func _fit_rail_statistics() -> void:
 	var config: Dictionary = model.working.parts.skills
 	var stats := _root("skills")
-	if not stats.is_visible_in_tree() or config.dock_target != "research" or config.dock_side != "top": return
-	if model.working.parts.research.dock_target != "clock": return
+	var on_rail: bool = config.dock_target == "research" and config.dock_side == "top" \
+		and model.working.parts.research.dock_target == "clock"
+	var pages: bool = on_rail and config.compact and config.dock_align == "stretch"
+	if not pages: _skill_pages.fit(0)
+	if not stats.is_visible_in_tree() or not on_rail: return
 	var rect := Rect2(stats.position, stats.size * stats.scale)
 	var top := 0.0
 	for key: String in ["logo", "spells", "items"]:
@@ -1907,7 +1924,12 @@ func _fit_rail_statistics() -> void:
 			top = maxf(top, other.end.y)
 	var bottom := rect.end.y
 	var available := maxf(32, bottom - top)
-	if config.dock_align == "stretch":
+	if pages:
+		_skill_pages.fit(available - 8.0)
+		stats.scale = Vector2.ONE * minf(1.0, available / maxf(1.0, stats.get_combined_minimum_size().y))
+		stats.position.y = top
+		stats.size = Vector2(rect.size.x, available) / stats.scale
+	elif config.dock_align == "stretch":
 		# Stretch the empty rail below the skills, not the rows or their text.
 		# Width determines their natural scale; shrink both axes only when the
 		# space between the quick slots and research is too short to fit them.

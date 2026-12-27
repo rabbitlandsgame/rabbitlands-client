@@ -33,7 +33,12 @@ func run() -> void:
 					"Classic skills retain the full rail width at %s" % viewport)
 				print("Classic rail at %s: skills=%s scale=%s research=%s rail=%s" % [viewport, skills, stats.scale, research, w._visual_rect("rail_panel")])
 				if main.game_view.size.y > 1000:
-					check(research.position.y - skills.end.y > 20 and w._visual_rect("rail_panel").encloses(Rect2(skills.position, Vector2(skills.size.x, research.position.y - skills.position.y))),
+					# The panel fills the gap. Its rows must stay at a readable size.
+					var last_row := skills.position.y
+					for row: Control in main.skill_rows.get_children():
+						if row.is_visible_in_tree():
+							last_row = maxf(last_row, row.get_global_rect().end.y)
+					check(last_row > skills.position.y and research.position.y - last_row > 20 and w._visual_rect("rail_panel").encloses(Rect2(skills.position, Vector2(skills.size.x, research.position.y - skills.position.y))),
 						"Classic empty HUD rail absorbs extra height at %s" % viewport)
 			for key: String in Presets.PARTS:
 				var config: Dictionary = w.model.working.parts[key]

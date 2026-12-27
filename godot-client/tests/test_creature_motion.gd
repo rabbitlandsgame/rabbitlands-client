@@ -112,6 +112,11 @@ func _verify(id: String, actor: ReplicatedActor3D) -> void:
 	var duration := player.get_animation(attack).length
 	var clock := motion._clock
 	actor.play_action(&"idle", true)
+	if id == "rabbit":
+		motion.notice(Vector3(-2, 0, -3))
+		motion.notice(Vector3(2, 0, -3))
+		_check(motion._notice_at == clock and motion._noticed_yaw == 25.0,
+			"nearby footsteps get a bounded glance without a turn every frame")
 	actor.set_animation_tier(AnimationGate.Tier.QUARTER, gate)
 	# Skeleton3D commits manual advances at the end of the frame.
 	var updates := [0]
@@ -122,6 +127,8 @@ func _verify(id: String, actor: ReplicatedActor3D) -> void:
 		await process_frame
 	rig.skeleton_updated.disconnect(count)
 	_check(motion.active and updates[0] >= 6 and is_equal_approx(motion._clock - clock, .8 * motion._tempo), "%s reduced rate" % id)
+	if id == "rabbit":
+		_check(motion._aim.y > 0.0 and motion._aim.x > 0.0, "a nearby rabbit raises its head and looks towards the passer-by")
 	actor.pause_for_parking(gate)
 	var time := player.current_animation_position
 	clock = motion._clock
@@ -145,6 +152,9 @@ func _verify(id: String, actor: ReplicatedActor3D) -> void:
 			dto.command = 46
 			actor.apply_server_state(dto, _adapter)
 			_check(actor.current_action == &"attack_primary", "%s attack at %d" % [id, rate])
+			if id == "rabbit":
+				motion.jolt()
+				_check(motion._notice_at < 0 and actor.current_action == &"attack_primary", "contact keeps the strike and cancels foraging")
 			actor.set_animation_tier(AnimationGate.Tier.PAUSED, gate)
 			_check(player.active, "%s finish a one-shot out of view" % id)
 			var frames := 0
@@ -160,6 +170,7 @@ func _verify(id: String, actor: ReplicatedActor3D) -> void:
 					actor.apply_server_state(dto, _adapter)
 			_check(frames > 0 and actor.current_action == &"combat_idle" and player.is_playing(),
 				"%s guard between rounds at %d" % [id, rate])
+			if id == "rabbit": motion.brace(.6)
 			actor.set_animation_tier(AnimationGate.Tier.HALF, gate)
 
 	_check(base.get_animation(attack).length == duration, "%s native attack retained" % id)

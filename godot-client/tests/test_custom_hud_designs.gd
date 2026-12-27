@@ -100,6 +100,34 @@ func run() -> void:
 		"a new client scene applies Classic automatically")
 	expect(workspace.settings_picker.item_count == 5 and workspace.preset_picker.item_count == 5,
 		"both preset pickers show exactly five built-in designs")
+	var more: MenuButton = workspace._more
+	more._populate()
+	var hidden := 0
+	for button: Button in workspace.icon_buttons:
+		if not button.visible: hidden += 1
+	expect(more.visible and more.get_popup().item_count == hidden and hidden > 0
+		and workspace._grid_count("utilities") == 12, "Classic keeps every unpinned action in More")
+	var extra: Button = main.get_node("%EmotesButton")
+	var old_disabled := extra.disabled
+	var received := [0]
+	extra.pressed.connect(func() -> void: received[0] += 1, CONNECT_ONE_SHOT)
+	var id: int = workspace.icon_buttons.find(extra)
+	extra.disabled = true
+	more._invoke(id)
+	extra.disabled = false
+	more._invoke(id)
+	extra.disabled = old_disabled
+	expect(received[0] == 1, "More checks command availability again on release")
+	var pages: Button = workspace._skill_pages
+	var seen := {}
+	for page in 13:
+		for item: Node in main.skill_rows.get_children():
+			if item is ProgressBar and item.visible:
+				seen[item.name] = true
+		if not pages.visible: break
+		pages.pressed.emit()
+		if pages._page == 0: break
+	expect(seen.size() == 13, "All 13 skill controls are reachable at laptop height")
 	workspace.open_editor()
 	workspace.select_component("minimap")
 	expect(workspace.selection_summary.text.contains("hidden")
