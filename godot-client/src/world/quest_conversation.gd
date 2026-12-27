@@ -165,8 +165,13 @@ static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictio
 			"name":guide.quarry, "shoot":false, "stop":true, "label":"Stop shooting",
 			"tip":"Stop shooting this %s. Nearby attackers may still fight you." % guide.quarry}
 	var distance := _distance(animal)
-	if distance < 0 or distance > 6:
+	if distance < 0:
 		return {}
+	if distance > 6:
+		# A live quarry can leave its last reported tile while the player
+		# is walking. Use its attached marker, even if we reached the old
+		# pin. Approaching the animal still never queues an attack.
+		return _waypoint(MapMarker3D.DISPATCH_ID, pin.merged({"x":animal.x, "y":animal.y}, true), guide.key)
 	var verb := "Shoot" if guide.shoot else "Attack"
 	var name := str(guide.quarry)
 	return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
@@ -180,6 +185,17 @@ static func farewell_only() -> bool:
 	var replies: Array = AppState.npc_dialogue.get("options", [])
 	return AppState.npc_dialogue.get("open", false) and replies.size() == 1 \
 		and replies[0].get("response_id") == 900 and not AppState.npc_dialogue.has("comparison")
+
+
+## Esc usually closes a conversation locally. A waiting escort partner
+## also needs to withdraw consent at the server, even if the ready request
+## is still in flight. These are the PAIR and CANCEL choices at Ilyon.
+static func escort_speaker() -> int:
+	if AppState.npc_dialogue.get("open", false):
+		for row: Dictionary in AppState.npc_dialogue.get("options", []):
+			if row.get("response_id") in [4498, 4499]:
+				return int(row.get("actor_id", -1))
+	return -1
 
 
 static func _pin(marker: int, escort := false) -> Dictionary:

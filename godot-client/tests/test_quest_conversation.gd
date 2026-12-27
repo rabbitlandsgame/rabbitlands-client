@@ -113,6 +113,23 @@ func _watch_stops() -> void:
 		app.map_objects[stop.id].label = "Another object"
 		_expect(controller.guide_action(guide).kind != "search", "No stale click on a replacement object.")
 		app.map_objects.erase(stop.id)
+	app.map_markers[537] = {"map_id":"landfall", "x":2, "y":1, "actor_id":15, "label":"Old Brock"}
+	guide.merge({"target":[2, 1], "target_id":"Old Brock", "key":"late_cart_4",
+		"quarry":"Old Brock", "shoot":false, "target_actor":15}, true)
+	app.actors[15] = {"name":"Old Brock", "kind":5, "x":10, "y":1, "health":15, "map_handle":0}
+	var follow: Dictionary = controller.guide_action(guide)
+	_expect(follow.kind == "travel" and follow.pin_actor == 15 and follow.tile == Vector2i(10, 1),
+		"At the last known tile, offer a walk to the same moving enemy.")
+	app.actors[15].x = 8
+	_expect(controller.guide_action(guide).kind == "hunt", "Attack is a separate, in-range click.")
+	app.actors[15].name = "Another animal"
+	_expect(controller.guide_action(guide).kind == "map", "A reused actor ID cannot redirect the walk.")
+	app.actors.erase(15)
+	app.npc_dialogue = {"open":true, "options":[{"actor_id":99, "response_id":4499}]}
+	_expect(controller.escort_speaker() == 99, "Esc can withdraw from the waiting party.")
+	app.npc_dialogue.options[0].response_id = 900
+	_expect(controller.escort_speaker() == -1, "Dismissing other dialogue stays local.")
+	app.close_dialogue()
 	app.rumour_link.enabled = true
 	app.map_markers.erase(537)
 

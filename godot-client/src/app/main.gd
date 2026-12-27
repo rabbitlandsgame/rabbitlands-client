@@ -6029,6 +6029,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif console_panel.visible:
 			console_panel.hide()
 		elif dialogue_panel.visible:
+			var escort_speaker := QuestWalk.escort_speaker()
+			if escort_speaker >= 0:
+				Network.respond_to_npc(escort_speaker, 900)
 			AppState.close_dialogue()
 		elif bool(AppState.trade.get("open", false)):
 			_on_trade_cancel_pressed()
