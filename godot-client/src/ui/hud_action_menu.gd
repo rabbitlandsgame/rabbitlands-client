@@ -22,6 +22,9 @@ func configure(buttons: Array[Button]) -> void:
 	text = "More"
 	tooltip_text = "More actions and windows"
 	flat = false
+	# MenuButton normally opens on the down event. At the bottom edge
+	# the popup can cover the cursor and release can trigger Disconnect.
+	action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	focus_mode = Control.FOCUS_NONE
 	_commands = buttons
 	for button in _commands:
@@ -47,7 +50,27 @@ func configure(buttons: Array[Button]) -> void:
 	menu.add_theme_constant_override("v_separation", 6)
 	menu.add_theme_font_size_override("font_size", 15)
 	menu.about_to_popup.connect(_populate)
+	menu.about_to_popup.connect(func() -> void: _place_menu.call_deferred())
 	menu.id_pressed.connect(_invoke)
+
+func _place_menu() -> void:
+	var menu := get_popup()
+	if not menu.visible: return
+	var area := Rect2i(get_viewport().get_visible_rect())
+	var anchor := get_global_transform_with_canvas() * Rect2(Vector2.ZERO, size)
+	if not menu.is_embedded():
+		area = Rect2i(get_viewport().get_screen_transform() * get_viewport().get_visible_rect())
+		var screen := DisplayServer.screen_get_usable_rect(get_window().current_screen)
+		if screen.intersects(area): area = area.intersection(screen)
+		anchor = get_screen_transform() * Rect2(Vector2.ZERO, size)
+	var above := floori(anchor.position.y) - area.position.y - 3
+	var below := area.end.y - ceili(anchor.end.y) - 3
+	# Scroll on shorter displays and leave More itself clear.
+	menu.max_size = Vector2i(area.size.x, maxi(64, maxi(above, below)))
+	var at := Vector2i(anchor.position.x, ceili(anchor.end.y) + 3)
+	if below < menu.size.y and above > below:
+		at.y = floori(anchor.position.y) - menu.size.y - 3
+	menu.position = at.clamp(area.position, (area.end - menu.size).max(area.position))
 
 func _populate() -> void:
 	var menu := get_popup()

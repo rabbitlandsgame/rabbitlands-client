@@ -107,6 +107,14 @@ func run() -> void:
 		if not button.visible: hidden += 1
 	expect(more.visible and more.get_popup().item_count == hidden and hidden > 0
 		and workspace._grid_count("utilities") == 12, "Classic keeps every unpinned action in More")
+	expect(more.action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE,
+		"the click opening More cannot release on the last command")
+	more.show_popup()
+	await frames(3)
+	var popup := more.get_popup()
+	expect(popup.visible and (not popup.is_embedded() or not Rect2i(popup.position, popup.size).intersects(
+		Rect2i(more.get_global_rect()))), "More leaves the action bar button outside the popup")
+	popup.hide()
 	var extra: Button = main.get_node("%EmotesButton")
 	var old_disabled := extra.disabled
 	var received := [0]
