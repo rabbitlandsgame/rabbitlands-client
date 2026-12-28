@@ -19,6 +19,56 @@ func fixture() -> Dictionary:
 		"statuses":[{"id":"shield","name":"Shield","kind":"buff"},{"id":"magic_protection","name":"Magic ward","kind":"buff"},{"id":"poison","name":"Poisoned","kind":"debuff"}],
 		"plan":{"revision":0,"selected":0,"profiles":[{"name":"Balanced","rules":[entry]},{"name":"Defensive","rules":[]},{"name":"Offensive","rules":[]}]}}
 
+func check_hotkey(app: Node, state: Dictionary) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_G
+	key.pressed = true
+	check(key.is_action_pressed("start_tactics", false, true), "G starts tactics")
+	key.ctrl_pressed = true
+	check(not key.is_action_pressed("start_tactics", false, true) and key.is_action_pressed("toggle_quest_journal", false, true), "Ctrl+G still opens the journal")
+	var panel = load("res://src/ui/combat_tactics_panel.gd").new()
+	root.add_child(panel)
+	panel.hide()
+	panel._request = func(data: Dictionary) -> void: requests.append(data)
+	var hud = load("res://src/ui/combat_tactics_hud.gd").new()
+	var target := Rect2(370, 0, 284, 70)
+	hud.obstacles = func() -> Array[Rect2]: return [target]
+	root.add_child(hud)
+	panel.start_from_hotkey()
+	panel.start_from_hotkey()
+	check(requests == [{"op":"get", "subject":"self"}] and not hud.visible, "first press fetches our plan once without showing a false start")
+	var live := state.duplicate(true)
+	live.plan.selected = 1
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(live).to_utf8_buffer())
+	check(requests.size() == 2 and requests[-1] == {"op":"run", "subject":"self", "active":true, "revision":int(live.plan.revision), "context":live.context} and not hud.visible, "start uses the returned revision and context")
+	live.player_active = true
+	live.active = true
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(live).to_utf8_buffer())
+	panel.start_from_hotkey()
+	check(requests.size() == 2 and hud.visible and hud.text.contains(live.plan.profiles[1].name), "confirmed preset stays live on repeated G")
+	check(not hud.get_global_rect().intersects(target) and root.get_visible_rect().encloses(hud.get_global_rect()), "live indicator clears the target frame")
+	live.plan.selected = 2
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(live).to_utf8_buffer())
+	check(hud.text.contains(live.plan.profiles[2].name), "preset switch updates the live name")
+	live.subject = "1"
+	live.plan.selected = 0
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(live).to_utf8_buffer())
+	check(hud.text.contains(live.plan.profiles[2].name), "viewing a companion does not relabel the player's tactics")
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify({"kind":"combat_tactics_status", "subject":"self", "active":false, "player_active":false, "status":"Paused"}).to_utf8_buffer())
+	check(not hud.visible, "pause hides the indicator even while inspecting another subject")
+	panel.start_from_hotkey()
+	check(requests[-1] == {"op":"get", "subject":"self"} and panel.cancel_pending_start(), "Escape can cancel a pending self lookup")
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(state).to_utf8_buffer())
+	check(requests.size() == 3, "late plan cannot restart after cancellation")
+	panel.start_from_hotkey()
+	check(requests.size() == 4 and requests[-1].op == "run", "a known player plan starts directly")
+	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(live).to_utf8_buffer())
+	app._on_connection_state_changed("disconnected")
+	check(not hud.visible and app.player_tactics_profile.is_empty(), "disconnect clears the player's indicator and preset")
+	panel.free()
+	hud.free()
+	requests.clear()
+
 func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1024, 720)
@@ -42,6 +92,7 @@ func run() -> void:
 	warnings_panel.free()
 	check(Protocol.valid(state), "actual server tactics state passes the client contract")
 	var app := root.get_node("AppState")
+	check_hotkey(app, state)
 	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify(state).to_utf8_buffer())
 	check(app.combat_tactics.plan == JSON.parse_string(JSON.stringify(state.plan)), "the real protocol reducer receives the server plan")
 	app._on_packet(EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE, JSON.stringify({"kind":"combat_tactics_status", "subject":"self", "active":true, "player_active":true, "status":"Healing", "revision":state.plan.revision}).to_utf8_buffer())

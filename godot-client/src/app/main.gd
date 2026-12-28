@@ -259,6 +259,7 @@ var invasion_assistant_window
 var extension_windows: Control
 ## The "Quest complete" banner and the fading notices (quest_notices.gd).
 var quest_notices: Control
+var tactics_hud: Label
 @onready var gameplay_camera: Camera3D = %Camera
 @onready var world_loader: WorldLoader = %WorldLoader
 var exterior_stream: ExteriorRegionStream
@@ -1940,6 +1941,9 @@ func _ready() -> void:
 	extension_windows.gauntlet_loot_window.configure(item_atlas, model_registry, equipment_config)
 	extension_windows.gauntlet_loot_window.configure_completion_wait(_gauntlet_creature_deaths_pending)
 	extension_windows.combat_hud_preference_changed.connect(_save_hud_settings)
+	tactics_hud = preload("res://src/ui/combat_tactics_hud.gd").new()
+	tactics_hud.obstacles = _hud_obstacles
+	game_view.add_child(tactics_hud)
 	# Over the HUD and the windows, under anything modal, and never in the
 	# way of the mouse: it is only ever looked at.
 	quest_notices = QuestNoticesScript.new()
@@ -5830,6 +5834,10 @@ func _handle_bound_action(event: InputEvent) -> bool:
 		return true
 	if not game_view.visible:
 		return false
+	if event.is_action_pressed("start_tactics", false, true):
+		if _ring_allowed():
+			spells_window.tactics_panel.start_from_hotkey()
+		return true
 	if event.is_action_pressed("toggle_range_lock", false, true):
 		var lock_box: CheckBox = _banner_option_boxes["ranging_lock"] as CheckBox
 		lock_box.button_pressed = not lock_box.button_pressed
@@ -5984,7 +5992,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("cancel"):
-		if AppState.player_tactics_active:
+		if spells_window.tactics_panel.cancel_pending_start() or AppState.player_tactics_active:
 			Network.send_chat('#tactics {"op":"run","subject":"self","active":false}')
 		elif popup_panel.visible:
 			# The popup is modal: it takes the cancel before anything under it.
@@ -16767,13 +16775,19 @@ func _track_effect(node: Node, kind: StringName) -> void:
 ## (the target frame, the compass, the readouts), wherever the player's
 ## layout has put them.
 func _quest_notice_obstacles() -> Array[Rect2]:
+	var rects := _hud_obstacles()
+	if is_instance_valid(tactics_hud) and tactics_hud.is_visible_in_tree():
+		rects.append(tactics_hud.get_global_rect())
+	return rects
+
+func _hud_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	var controls: Array[Control] = []
 	if hud_workspace != null:
 		controls = hud_workspace.part_controls()
 	if extension_windows != null:
 		# The combat readout and what hangs under it: top centre by default.
-		controls.append_array([extension_windows.combat_panel,
+		controls.append_array([extension_windows.navigation_label, extension_windows.combat_panel,
 			extension_windows.gauntlet_progress_hud.panel, extension_windows.descent_status_hud.panel])
 	for part: Control in controls:
 		if is_instance_valid(part) and part.is_visible_in_tree():

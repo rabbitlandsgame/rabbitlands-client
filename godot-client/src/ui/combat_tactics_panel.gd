@@ -21,6 +21,7 @@ const STATUSES := ["poison", "shield", "regeneration", "magic_protection", "magi
 const STATUS_LABELS := ["Poisoned", "Shield", "Regeneration", "Magic ward", "Magic immunity", "Haste", "Accuracy"]
 const REFRESH := 0
 const RESTORE := 1
+const START_TIMEOUT_MSEC := 5000
 var _state: Dictionary = {}
 var _rules: Array = []
 var _dirty := false
@@ -69,6 +70,8 @@ var _short := false
 var _switch_dialog: ConfirmationDialog
 var _switch_target: Dictionary = {}
 var _after_ack_switch: Dictionary = {}
+var _start_pending := ""
+var _start_deadline := 0
 
 func _ready() -> void:
 	name = "CombatTactics"
@@ -209,6 +212,40 @@ func _ready() -> void:
 func refresh() -> void:
 	_send({"op":"get"})
 
+## Starting needs the player's revision and character context, even if the
+## tactics tab hasn't been opened this session. Never submit draft rules.
+func start_from_hotkey() -> void:
+	if AppState.player_tactics_active or Time.get_ticks_msec() < _start_deadline:
+		return
+	if _saving or (_dirty and _state.get("subject") != "self"):
+		AppState.append_local_message("Finish editing tactics before starting your preset.")
+		return
+	_request_start(AppState.combat_tactics)
+
+func _request_start(state: Dictionary) -> void:
+	_start_deadline = Time.get_ticks_msec() + START_TIMEOUT_MSEC
+	if state.get("subject") == "self":
+		_start_pending = "run"
+		_request.call(Protocol.request_payload({"op":"run", "active":true}, state))
+	else:
+		_start_pending = "get"
+		_request.call({"op":"get", "subject":"self"})
+
+func cancel_pending_start() -> bool:
+	var pending := Time.get_ticks_msec() < _start_deadline
+	_start_pending = ""
+	_start_deadline = 0
+	return pending
+
+func _continue_start(value: Dictionary) -> void:
+	if value.subject != "self": return
+	var fetching := _start_pending == "get"
+	if not cancel_pending_start(): return
+	if not str(value.notice).is_empty():
+		AppState.append_local_message(str(value.notice))
+	elif fetching and not value.player_active:
+		_request_start(value)
+
 func _send(data: Dictionary) -> void:
 	_request.call(Protocol.request_payload(data, _state))
 
@@ -269,6 +306,8 @@ func _more_action(id: int) -> void:
 		_send({"op":"reset"})
 
 func _on_state(path: StringName) -> void:
+	if path in [&"map", &"death", &"connection"]:
+		cancel_pending_start()
 	if path == &"connection" and AppState.connection_state == "disconnected":
 		_state.clear(); _rules.clear(); _dirty = false; _saving = false; _conflicted = false
 		_switch_target.clear(); _after_ack_switch.clear(); _switch_dialog.hide()
@@ -286,6 +325,7 @@ func _on_state(path: StringName) -> void:
 
 func set_state(value: Dictionary) -> void:
 	if not is_node_ready() or value.is_empty(): return
+	if not _start_pending.is_empty(): _continue_start(value)
 	var same: bool = not _state.is_empty() and value.subject == _state.subject and value.context == _state.context
 	var revision_changed: bool = same and value.plan.revision != _state.plan.revision
 	_sync_runtime(value)

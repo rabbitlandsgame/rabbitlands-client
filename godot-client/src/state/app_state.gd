@@ -276,6 +276,7 @@ var techniques: Dictionary = {}
 var autocast: Dictionary = {}
 var combat_tactics: Dictionary = {}
 var player_tactics_active := false
+var player_tactics_profile := ""
 ## Debuffs shown under a creature's name. Keep in step with
 ## status_effect_icons.gd NEGATIVE (that script preloads art; this one must not).
 const NEGATIVE_STATUSES := ["poison", "cripple", "expose_heat", "expose_cold",
@@ -1070,6 +1071,7 @@ func _on_connection_state_changed(value: String) -> void:
 		autocast.clear()
 		combat_tactics.clear()
 		player_tactics_active = false
+		player_tactics_profile = ""
 		npc_dialogue = {"open": false, "name": "", "text": "", "options": [],
 			"quest": false, "quest_id": 0}
 		trade = _empty_trade_state()
@@ -2300,6 +2302,9 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			elif magic.get("kind") == "combat_tactics":
 				combat_tactics = magic.duplicate(true)
 				player_tactics_active = bool(magic.get("player_active", false))
+				# The editor can switch to a companion while our own plan is running.
+				if magic.subject == "self":
+					player_tactics_profile = magic.plan.profiles[int(magic.plan.selected)].name
 				combat_tactics_received.emit(combat_tactics)
 				state_changed.emit(&"combat_tactics")
 			elif magic.get("kind") == "combat_tactics_status":
@@ -2307,7 +2312,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				if magic.get("subject") == combat_tactics.get("subject"):
 					combat_tactics.status = magic.status
 					combat_tactics.active = magic.active
-					state_changed.emit(&"combat_tactics")
+				state_changed.emit(&"combat_tactics")
 			elif magic.get("kind") == "autocast":
 				autocast = magic.duplicate(true)
 				state_changed.emit(&"autocast")

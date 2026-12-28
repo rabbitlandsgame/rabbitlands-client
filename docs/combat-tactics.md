@@ -90,8 +90,11 @@ items on cooldown. Normal consumable effects and cooldown reductions apply.
 Unavailable items, active potion effects and full resources fall through to
 lower rules. Saved rules identify the item, so moving inventory slots is safe.
 
-Your rules begin paused. **Start** explicitly enables
-them for this session and map. Combat actions require an eligible opponent.
+Your rules begin paused. Press **G** in the world or click **Start** to run
+your selected saved preset for this session and map. The viewport shows
+**Tactics live** and your preset name while it runs, even between fights.
+Pressing **G** again leaves tactics running. You can rebind **Start Tactics**
+under **Actions** in the key settings. Combat actions require an eligible opponent.
 Item rules and explicit Out of combat rules for Self or Ally can also run
 outside a fight. Clicking a creature to attack or use **Charge** keeps tactics
 enabled and gives your chosen target priority. During a fight, ordinary ground
