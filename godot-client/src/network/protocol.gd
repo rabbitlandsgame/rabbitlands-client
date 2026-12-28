@@ -312,6 +312,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"friend_requests_v1",
 	"combat_tactics_v1",
 	"gear_sets_v1",
+	"companions_v1",
 	"death_state_v1",
 	"music_program_v1",
 	"lantern_tutorial_v1",
@@ -481,6 +482,45 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	# ELORIA_MOVE_INTENT both ways, used only once the server says it takes them.
 	"keyboard_intent_v1",
 ]
+
+static func _valid_companions(data: Dictionary) -> bool:
+	if data.get("available") != true or not data.get("active") is Array or data.active.size() > 3: return false
+	if not data.get("allies") is Array or not data.get("path") is String or not data.get("favorite") is String: return false
+	if not data.get("notice") is String or not data.get("failed") is bool: return false
+	for peer: Variant in data.allies:
+		if not peer is Dictionary or not peer.get("name") is String or not _companion_number(peer.get("id")): return false
+	for pet: Variant in data.active:
+		if not pet is Dictionary or not pet.get("here") is bool: return false
+		for key: String in ["species", "name", "nickname", "ability", "effect", "order", "behavior", "guard"]:
+			if not pet.get(key) is String: return false
+		for key: String in ["id", "hp", "maximum", "rank", "cost", "life", "ready", "decay", "next_tick"]:
+			if not _companion_number(pet.get(key)): return false
+		if pet.id < 1 or pet.maximum < 1 or pet.hp > pet.maximum or pet.decay <= 0 or pet.rank > 5: return false
+	if not _companion_number(data.get("used")) or not _companion_number(data.get("capacity")): return false
+	if data.capacity < 1 or data.used > data.capacity: return false
+	if not data.has("book"): return true
+	var book: Variant = data.book
+	if not book is Dictionary or not book.get("rows") is Array or book.rows.size() > 128: return false
+	if not book.get("paths") is Dictionary or not book.get("ranks") is Array or not _companion_number(book.get("unlock")): return false
+	for path: Variant in book.paths:
+		if not path is String or not book.paths[path] is String: return false
+	var threshold := 0
+	for rank: Variant in book.ranks:
+		if not rank is Array or rank.size() != 2 or not _companion_number(rank[0]) or not rank[1] is String: return false
+		if rank[0] <= threshold: return false
+		threshold = int(rank[0])
+	for row: Variant in book.rows:
+		if not row is Dictionary: return false
+		for key: String in ["species", "name", "role", "ability", "description", "nickname", "style", "reason", "stone_name", "effect"]:
+			if not row.get(key) is String: return false
+		for key: String in ["recipe", "chance", "loss", "bind_chance", "bind_loss", "mana", "cost", "hp", "attack", "defense", "rank", "fights", "seconds", "stones"]:
+			if not _companion_number(row.get(key)): return false
+		if not _companion_number(row.get("stone")) and row.get("stone") != -1: return false
+		if row.rank > book.ranks.size() or row.chance > 100 or row.bind_chance > 100: return false
+	return true
+
+static func _companion_number(value: Variant) -> bool:
+	return (value is float or value is int) and value >= 0 and value <= 1000000
 
 static func _valid_gear_sets(data: Dictionary) -> bool:
 	if data.get("available") != true: return false
@@ -1356,6 +1396,10 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 		ServerMessage.ELORIA_MAGIC_STATE:
 			var magic: Variant = JSON.parse_string(payload.get_string_from_utf8())
 			if magic is Dictionary:
+				if magic.get("kind") == "companions_v1" and not _valid_companions(magic):
+					return {"type":"invalid", "error":"companion_state_shape"}
+				if magic.get("kind") == "companion_fx_v1" and (not magic.get("effect") is String or not magic.get("species") is String or not _companion_number(magic.get("actor")) or not _companion_number(magic.get("target")) or not _companion_number(magic.get("amount")) or not magic.get("legendary") is bool):
+					return {"type":"invalid", "error":"companion_effect_shape"}
 				if magic.get("kind") == "gear_sets_v1" and not _valid_gear_sets(magic):
 					return {"type":"invalid", "error":"gear_sets_shape"}
 				if magic.get("kind") == "combat_tactics_status" and (not magic.get("subject") is String or not magic.get("status") is String or not magic.get("active") is bool or not magic.get("player_active") is bool):

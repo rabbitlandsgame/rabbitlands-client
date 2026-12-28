@@ -139,7 +139,7 @@ func _shortcuts(app: Node, main: Control, book: ManufacturingCatalog) -> void:
 	_expect(objective.text == "Gather 1 more Sage in the marked meadow.", "count what is still needed")
 	card.merge({"key":"t06_0", "required":1, "count":0, "control":"inventory"}, true)
 	_send(app, card)
-	_expect(shortcut.visible and shortcut.text == "Inventory", "equipment step opens the pack")
+	_expect(shortcut.visible and shortcut.text == "Open pack", "equipment step opens the pack")
 	card.tutorial = "field_dispatch"
 	card.item = "Wool Cap"
 	for slot: Variant in [35, 44, 38.5, "37"]:
@@ -188,8 +188,9 @@ func _shortcuts(app: Node, main: Control, book: ManufacturingCatalog) -> void:
 	_expect(companions.is_open() and companions.status_label.text == card.hint
 		and objective.text == "Call an Otter out of combat." and objective.tooltip_text == card.hint,
 		"the short action fits the tracker and the window keeps the complete instruction")
-	_expect(main.lantern_guide.control_for_step() == companions.rows_box.get_child(0),
-		"point to the Otter for the first call")
+	_expect(main.lantern_guide.control_for_step() == companions.call_button
+		and companions.catalog.recipe(companions._chosen).output == "Otter",
+		"point to the button that calls the selected Otter")
 	card.item = ""
 	card.hint = "Let your Otter hit a Rabbit. Choose Attack at will in Behaviour."
 	_send(app, card)

@@ -1,0 +1,239 @@
+extends PanelContainer
+## Orders are per field actor. Selecting a new companion never issues an order.
+const Parts := preload("res://src/ui/crafting_window_parts.gd")
+const Book := preload("res://src/ui/companion_book.gd")
+const MINT := Color("9ee0c7")
+var catalog: ManufacturingCatalog
+var selection := -1
+var _main: Control
+var _image: TextureRect
+var _name: Label
+var _vitals: Label
+var _next: Button
+var _meter: ProgressBar
+var _use: Button
+var _buttons := {}
+var _extra: VBoxContainer
+var _fold: Button
+var _notice: Label
+var _guard := PopupMenu.new()
+var _who: Array[int] = []
+var _confirm := false
+var _last_second := -1
+var _dismiss: Button
+var _was_moved := false
+var send_command: Callable = func(text: String) -> Error: return Network.send_chat(text)
+
+func configure(main: Control, recipes: ManufacturingCatalog) -> void:
+	_main = main
+	catalog = recipes
+	name = "CompanionBar"
+	hide()
+	custom_minimum_size.x = 306
+	theme = main.theme.duplicate() if main.theme != null else Theme.new()
+	theme.set_color("font_color", "Label", Color.WHITE)
+	add_theme_stylebox_override("panel", Parts.style(Color("997b44"), Color("15221fff"), 7))
+	var body := VBoxContainer.new()
+	add_child(body)
+	var header := HBoxContainer.new()
+	body.add_child(header)
+	_image = Parts.icon(header, null, 40)
+	_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var summary := VBoxContainer.new()
+	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(summary)
+	_name = Parts.label(summary, "", 13)
+	_name.modulate = Parts.AMBER
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_vitals = Parts.label(summary, "", 12)
+	_vitals.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_vitals.modulate = Parts.IVORY
+	_meter = ProgressBar.new()
+	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_meter.show_percentage = false
+	_meter.custom_minimum_size.y = 4
+	_meter.add_theme_stylebox_override("background", _track(Color("41483d")))
+	_meter.add_theme_stylebox_override("fill", _track(Color("67cfac")))
+	summary.add_child(_meter)
+	_next = Parts.button(header, "", _cycle)
+	_next.tooltip_text = "Select the next companion"
+	var drag := WindowDrag.attach(self, header)
+	drag.moved.connect(func(_point: Vector2) -> void: _was_moved = true)
+	_fold = Parts.button(header, "−", _toggle)
+	_fold.tooltip_text = "Show or hide orders"
+	_fold.custom_minimum_size.x = 24
+	_extra = VBoxContainer.new()
+	body.add_child(_extra)
+	var commands := HBoxContainer.new()
+	_extra.add_child(commands)
+	for key: String in ["assist", "focus", "guard", "recall", "stay"]:
+		var button := Parts.button(commands, key.capitalize(), _order.bind(key))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.name = key.capitalize()
+		button.tooltip_text = {"assist":"Join my fight", "guard":"Protect me or a nearby party member",
+			"focus":"Send this companion to attack the selected wild creature",
+			"recall":"Disengage and return without attacking", "stay":"Stop here and hold position"}[key]
+		_buttons[key] = button
+	var tools := HBoxContainer.new()
+	_extra.add_child(tools)
+	_use = Parts.button(tools, "", _order.bind("use"), true)
+	_use.name = "Ability"
+	_use.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Parts.button(tools, "Book", _main._on_summoning_button_pressed)
+	_dismiss = Parts.button(tools, "Dismiss", _check_dismiss)
+	_dismiss.tooltip_text = "Release this companion and free its capacity"
+	_notice = Parts.label(_extra, "", 12)
+	_notice.custom_minimum_size.x = 235
+	_notice.modulate = MINT
+	add_child(_guard)
+	_guard.id_pressed.connect(_protect)
+	AppState.state_changed.connect(_changed)
+	get_viewport().size_changed.connect(_fit)
+	minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
+	main.full_map.visibility_changed.connect(_refresh)
+	main.dialogue_panel.visibility_changed.connect(_refresh)
+	main.summoning_window.panel.visibility_changed.connect(_refresh)
+	_refresh()
+
+func _track(color: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(2)
+	return box
+
+func _fit() -> void:
+	if not visible: return
+	size = Vector2(306, get_combined_minimum_size().y)
+	if not _was_moved:
+		# The transparent chat surface still receives pointer events.
+		var chat: Rect2 = _main.chat_hud.get_rect()
+		var y := maxf(112, chat.end.y + 10.0) if chat.position.x < 324 and _main.chat_hud.visible else 112.0
+		position = Vector2(18, y)
+	position = position.clamp(Vector2(6, 6), (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6)))
+
+func _changed(part: StringName) -> void:
+	if part in [&"companions", &"connection", &"map", &"death"]:
+		_refresh()
+
+func _refresh() -> void:
+	if not is_instance_valid(_main): return
+	var data: Dictionary = AppState.companions
+	var pets: Array = data.get("active", [])
+	visible = not pets.is_empty() and not (_main.full_map.visible or _main.dialogue_panel.visible or _main.summoning_window.is_open())
+	set_process(visible)
+	if not visible:
+		_guard.hide()
+		_reset_dismiss()
+		return
+	var index := pets.find_custom(func(row: Dictionary) -> bool: return int(row.id) == selection)
+	if index < 0:
+		selection = int(pets[0].id)
+		index = 0
+		_reset_dismiss()
+	var a: Dictionary = pets[index]
+	_name.text = (a.nickname if a.nickname else a.name) + ("   ★" if int(a.rank) == 5 else "")
+	_name.tooltip_text = a.name
+	_image.texture = Book.portrait(catalog, a.name)
+	_next.visible = pets.size() > 1
+	_next.text = "%d/%d  ›" % [index + 1, pets.size()]
+	for key: String in _buttons:
+		var button: Button = _buttons[key]
+		var on := key == str(a.order)
+		button.disabled = not a.here and key != "recall"
+		button.add_theme_stylebox_override("normal", Parts.style(MINT if on else Parts.BRONZE,
+			Color("295048") if on else Color("1b1e19"), 4))
+	var message := str(data.get("notice", ""))
+	if not a.here and not data.get("failed", false): message = "Away · Recall on open ground or dismiss"
+	elif not message:
+		match str(a.order):
+			"guard": message = "Guarding " + str(a.guard)
+			"filter": message = a.behavior
+			"recall": message = "Returning · Attacks paused"
+			"stay": message = "Holding position"
+			_: message = "Assisting your fight"
+	_notice.text = message
+	_notice.modulate = Color("ffc096") if data.get("failed", false) else MINT
+	for row: Dictionary in AppState.companion_book.get("rows", []):
+		if row.species == a.species:
+			_use.tooltip_text = row.description
+			break
+	_draw_time()
+	_fit()
+
+func _cycle() -> void:
+	var pets: Array = AppState.companions.get("active", [])
+	if pets.is_empty(): return
+	var index := pets.find_custom(func(row: Dictionary) -> bool: return int(row.id) == selection)
+	selection = int(pets[(index + 1) % pets.size()].id)
+	_reset_dismiss()
+	_refresh()
+
+func _toggle() -> void:
+	_extra.visible = not _extra.visible
+	_fold.text = "−" if _extra.visible else "+"
+	_reset_dismiss()
+	_fit()
+
+func _process(_delta: float) -> void:
+	var second := floori(Time.get_ticks_msec() / 250.0)
+	if _last_second != second:
+		_last_second = second
+		_draw_time()
+
+func _draw_time() -> void:
+	var data: Dictionary = AppState.companions
+	for a: Dictionary in data.get("active", []):
+		if int(a.id) != selection: continue
+		var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
+		var server_hp := int(AppState.actors.get(selection, {}).get("health", a.hp))
+		var hp := clampi(server_hp, 0, int(a.maximum))
+		_meter.max_value = a.maximum
+		_meter.value = hp
+		var delta := ceili(float(hp) / a.decay) - ceili(float(a.hp) / a.decay)
+		var seconds := maxi(0, ceili(float(a.life) + delta * 20 - elapsed))
+		_vitals.text = "%d/%d HP    ~%d:%02d" % [hp, a.maximum, floori(seconds / 60.0), seconds % 60]
+		var remaining := maxi(0, ceili(float(a.ready) - elapsed))
+		_use.disabled = not a.here or remaining > 0 or a.order in ["stay", "recall"]
+		_use.text = str(a.ability) + ("   %ds" % remaining if remaining else "")
+		break
+
+func _reset_dismiss() -> void:
+	_confirm = false
+	_dismiss.text = "Dismiss"
+
+func _check_dismiss() -> void:
+	if _confirm:
+		_order("dismiss")
+	else:
+		_confirm = true
+		_dismiss.text = "Confirm?"
+		get_tree().create_timer(4.0).timeout.connect(_reset_dismiss)
+
+func _order(key: String) -> void:
+	_reset_dismiss()
+	if key == "focus":
+		if AppState.selected_actor_id < 1:
+			_notice.text = "Select a wild creature first."
+			return
+		_send("focus %d %d" % [selection, AppState.selected_actor_id])
+		return
+	if key == "guard" and not AppState.companions.get("allies", []).is_empty():
+		_guard.clear()
+		_who = [0]
+		_guard.add_item("Guard me", 0)
+		for ally: Dictionary in AppState.companions.allies:
+			_guard.add_item("Guard " + str(ally.name), _who.size())
+			_who.append(int(ally.id))
+		_guard.position = Vector2i(_buttons.guard.get_screen_position() + Vector2(0, 28))
+		_guard.popup()
+		return
+	_send("%s %d" % [key, selection])
+
+func _protect(index: int) -> void:
+	if index >= 0 and index < _who.size():
+		_send("guard %d" % selection + (" %d" % _who[index] if index else ""))
+
+func _send(args: String) -> void:
+	if send_command.call("#companion " + args) != OK: _notice.text = "Command failed. Check your connection."

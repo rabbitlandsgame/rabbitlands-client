@@ -68,6 +68,15 @@ static func guide_action(guide: Dictionary) -> Dictionary:
 	# Follow this leg before presenting the controls for the task itself.
 	if kind in ["field_dispatch", "signed_ashore"] and guide.has("waypoint"):
 		step = "world"
+	elif kind == "field_dispatch" and step == "summoning" and guide.get("item") == "Otter" \
+			and int(guide.get("target_actor", 0)) > 0:
+		# Save the lifetime of a first call for the fight. Walk to the
+		# marked animal first, then offer Summoning within reach.
+		var destination: Dictionary = _pin(MapMarker3D.DISPATCH_ID, false)
+		var prey: Dictionary = AppState.actors.get(int(guide.target_actor), {})
+		if destination.is_empty() or _distance(prey if not prey.is_empty() else destination) <= 6:
+			return {}
+		step = "world"
 	elif kind == "signed_ashore" and int(guide.get("target_actor", 0)) > 0:
 		step = "dialogue"
 	elif kind == "signed_ashore" and guide.get("key") in ["causeway_mid", "ferry_quay", "temple_door"]:
@@ -174,6 +183,13 @@ static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictio
 		return _waypoint(MapMarker3D.DISPATCH_ID, pin.merged({"x":animal.x, "y":animal.y}, true), guide.key)
 	var verb := "Shoot" if guide.shoot else "Attack"
 	var name := str(guide.quarry)
+	if guide.get("key") == "t10_2":
+		for pet: Dictionary in AppState.companions.get("active", []):
+			if pet.here:
+				return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
+					"name":name, "shoot":false, "companion":int(pet.id),
+					"label":"Send " + (str(pet.name) if str(pet.name).length() <= 12 else "companion"),
+					"tip":"Send %s to attack the marked %s first." % [pet.name, name]}
 	return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
 		"name":name, "shoot":guide.shoot, "label":verb + (" " + name if name.length() <= 12 else ""),
 		"tip":"%s the marked %s with your equipped weapon." % [verb, name]}

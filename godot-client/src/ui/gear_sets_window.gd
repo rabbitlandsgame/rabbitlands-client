@@ -142,7 +142,10 @@ func _display(data: Dictionary) -> void:
 			var update := Parts.button(line, "Update", _ask.bind("replace " + key, "Replace %s with your current gear?" % entry.label))
 			update.disabled = data.current.is_empty() or entry.active
 			Parts.button(line, "Clear", _ask.bind("clear " + key, "Forget %s? You keep every item." % entry.label))
-		var items := Parts.label(card, ", ".join(entry.items) if entry.items else "Empty", 12)
+		var names := PackedStringArray(entry.items)
+		if not str(entry.get("companion", "")).is_empty():
+			names.append("Companion · " + str(entry.companion))
+		var items := Parts.label(card, ", ".join(names) if entry.items else "Empty", 12)
 		items.modulate = Parts.IVORY if entry.items else Parts.MUTED
 		if entry.reason: Parts.label(card, entry.reason, 12).modulate = Color("f5ac87")
 	var hint := HINT

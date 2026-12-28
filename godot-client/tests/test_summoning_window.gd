@@ -1,20 +1,6 @@
 extends SceneTree
-## Guards the Summoning window and the two seams it depends on.
-##
-## The window is a view of two honest sources: the client's own compiled
-## recipe catalog, and the server's state in AppState - inventory, skills,
-## nexus, ether. It lists the summons alone, dims what the client can see no
-## way to call, writes the first blocking reason where the ingredients would
-## go, and its rows only ask: a click hands the ingredient picks to a
-## Callable and the server decides whether anything is standing there
-## afterwards.
-##
-## The last section is not about the window. It is the wire fact the window
-## exists to be reachable from: a summon's actor packet says "summon" only in
-## the colour byte on its name, and it now also carries the summoner's guild
-## tag. Both are decoded here through the client's real decoder, because the
-## click that opens the behaviour popup is gated on the first and the
-## nameplate is drawn from the second.
+## Exercise both the old backpack request and negotiated calls, including
+## shared artwork, training targets, storage and masteries.
 
 var failures := 0
 var summoned: Array = []
@@ -57,164 +43,110 @@ func _run() -> void:
 		and rect.end.y <= 720.0,
 		"it fits 1280x720 clear of the resource rail: %s" % rect)
 
-	# Only the summons, and every one of them. The catalog holds five hundred
-	# and thirty-two recipes across seven skills; the window is not another
-	# manufacture list.
-	var listed: Array[int] = window.call("summon_recipes") as Array[int]
-	var names: Array[String] = []
-	for index: int in listed:
-		names.append(str(catalog.recipe(index).get("output", "")))
-	_expect(names == ["Otter", "Crown Stag", "Crystalback Tortoise"],
-		"the three profile summons are listed, cheapest first: %s" % str(names))
-	for index: int in range(catalog.count()):
-		if str(catalog.recipe(index).get("skill", "")) != "summoning":
-			_expect(not listed.has(index),
-				"recipe %d is not a summon and is not listed" % index)
-
-	var rows: VBoxContainer = window.get_node(
-		"SummoningWindow/SummoningBody/SummoningScroll/SummonRows") as VBoxContainer
-	_expect(rows.get_child_count() == 3, "one row per summon: %d"
-		% rows.get_child_count())
-	var otter: Button = rows.get_node("SummonRow%d" % listed[0]) as Button
-	var turtle: Button = rows.get_node("SummonRow%d" % listed[2]) as Button
-
-	# The row reads left to right: icon, name, then what it asks for.
-	var icon: TextureRect = otter.get_node("Row/Icon") as TextureRect
-	_expect(icon.texture is Texture2D and icon.texture == SubjectIcons.icon_for("summoning"),
-		"summons use the same skill icon as Training")
-	_expect(str((otter.get_node("Row/Name") as Label).text)
-		== "Otter", "the name sits beside the icon")
-	var otter_cost: Label = otter.get_node("Row/Asks/Cost") as Label
-	_expect(otter_cost.text.contains("Ether 5") and otter_cost.text.contains("6 XP")
-		and otter_cost.text.contains("Summoning 0"),
-		"the costs are written to the right: " + otter_cost.text)
-	var turtle_cost: Label = turtle.get_node("Row/Asks/Cost") as Label
-	_expect(turtle_cost.text.contains("Animal Nexus 2")
-		and turtle_cost.text.contains("Ether 14"),
-		"a nexus requirement is stated where there is one: " + turtle_cost.text)
-	_expect(not otter_cost.text.contains("Animal Nexus"),
-		"and left off where there is none: " + otter_cost.text)
-
-	# With nothing owned, nothing can be summoned: dimmed, not hidden, with
-	# the reason where the ingredients would be.
-	window.call("sync")
-	var blocked_alpha: float = float(window.get("BLOCKED_ALPHA"))
-	_expect(otter.disabled and is_equal_approx(otter.modulate.a, blocked_alpha),
-		"an unaffordable summon is dimmed and unclickable: %f" % otter.modulate.a)
-	var otter_note: Label = otter.get_node("Row/Asks/Requirements") as Label
-	_expect(otter_note.text == "Waiting for server statistics",
-		"and says why: " + otter_note.text)
-	otter.pressed.emit()
-	_expect(summoned.is_empty(),
-		"a blocked row asks for nothing: %s" % str(summoned))
-
-	# Nash's first Otter needs no training or nexus.
-	stats["summoning"] = 0
-	stats["animal_nexus"] = 0
-	stats["food"] = 40
-	stats["ether"] = 4
-	# Stocked from the catalog's own image ids rather than from a list written
-	# out here. The ids are the server's, and it renumbered 43 of them once
-	# already: a fixture that spells them out goes on passing against artwork
-	# the server stopped using, which is exactly how the shipped catalog came
-	# to hunt for an Aether Salt nobody had.
-	var slot_of_ingredient: Dictionary = _stock(inventory, slot_names, catalog, listed)
-	window.call("sync")
-	_expect(otter.disabled and otter_note.text == "Need 5 ethereal points",
-		"tell a beginner how much ether an Otter needs: " + otter_note.text)
-	stats["ether"] = 5
-	window.call("sync")
-	_expect(turtle.disabled and (rows.get_node("SummonRow%d" % listed[1]) as Button).disabled,
-		"a new summoner has just one choice")
-	_expect(not otter.disabled and is_equal_approx(otter.modulate.a, 1.0),
-		"a summon the client can see no obstacle to is lit and clickable")
-	_expect(otter_note.text.contains("Bones x1")
-		and otter_note.text.contains("Reed x2"),
-		"and lists what it will spend: " + otter_note.text)
-
-	app_state.combat_state.active = true
-	app_state.state_changed.emit(&"combat_state")
-	_expect(otter.disabled and otter_note.text == "Leave combat before summoning"
-		and not window.behavior_button.disabled, "combat blocks new calls but leaves orders available")
-	otter.pressed.emit()
-	_expect(summoned.is_empty(), "an unavailable call spends no ingredients")
-	app_state.combat_state.active = false
-	app_state.state_changed.emit(&"combat_state")
-	_expect(not otter.disabled, "leaving combat restores the ready Otter")
-
-	stats["summoning"] = 20
-	stats["ether"] = 60
-	window.call("sync")
-	# The nexus is the requirement the manufacture window never asked about,
-	# and the server refuses the mix without it.
-	var turtle_note: Label = turtle.get_node("Row/Asks/Requirements") as Label
-	_expect(turtle.disabled and turtle_note.text == "Needs Animal Nexus 2",
-		"the turtle is held back by its nexus: " + turtle_note.text)
-	stats["animal_nexus"] = 2
-	window.call("sync")
-	_expect(not turtle.disabled,
-		"and released once the server says the nexus is there")
-	stats["summoning"] = 19
-	window.call("sync")
-	_expect(turtle.disabled and turtle_note.text == "Needs summoning level 20",
-		"the skill level is checked too: " + turtle_note.text)
-	stats["summoning"] = 20
-	window.call("sync")
-
-	# Clicking only asks, and it asks with the slots the catalog picked.
-	otter.pressed.emit()
-	_expect(summoned.size() == 1, "clicking a summon asks once: %d" % summoned.size())
-	var request: Array = summoned[0] as Array
-	var slots: Array[int] = []
-	var quantities: Array[int] = []
-	for pick_value: Variant in request:
-		var pick: Dictionary = pick_value as Dictionary
-		slots.append(int(pick.get("slot", -1)))
-		quantities.append(int(pick.get("quantity", 0)))
-	var wanted_slots: Array[int] = []
-	var wanted_quantities: Array[int] = []
-	for ingredient_value: Variant in catalog.recipe(listed[0]).get("ingredients", []) as Array:
-		var ingredient: Dictionary = ingredient_value as Dictionary
-		wanted_slots.append(int(slot_of_ingredient[str(ingredient.get("name", ""))]))
-		wanted_quantities.append(int(ingredient.get("quantity", 0)))
-	_expect(slots == wanted_slots and quantities == wanted_quantities,
-		"with the inventory slots holding each ingredient: %s %s, wanted %s %s"
-		% [str(slots), str(quantities), str(wanted_slots), str(wanted_quantities)])
-
-	# The stag's Medium Hide shares its picture with five other hides and furs and its
-	# Sage with Rosemary. Before the server named the slots there was
-	# no honest way to pick either, and the window refused. With the names it
-	# is an ordinary summon.
-	var stag: Button = rows.get_node("SummonRow%d" % listed[1]) as Button
-	stats["summoning"] = 24
-	window.call("sync")
-	_expect(stag.disabled and (stag.get_node("Row/Asks/Requirements") as Label).text == "Needs summoning level 25",
-		"the Crown Stag needs more training than the tortoise")
-	stats["summoning"] = 25
-	window.call("sync")
-	_expect(not stag.disabled,
-		"the server's slot names make the stag summonable: %s"
-			% str(window.call("blocking_reasons", listed[1])))
+	var listed: Array[int] = window.call("summon_recipes")
+	var rows: Dictionary = window.get("_rows")
+	var by_name := {}
+	for i in listed:
+		var recipe := catalog.recipe(i)
+		by_name[recipe.output] = i
+		_expect(int(recipe.outputImageId) < 0 and recipe.skill == "summoning", "no stones in the creature roster")
+		_expect(rows[i].icon is AtlasTexture, "portrait for " + str(recipe.output))
+	_expect(rows.size() == 20 and listed.size() == rows.size(), "one row per species")
+	var otter: int = by_name["Otter"]
+	var stag: int = by_name["Crown Stag"]
+	var tortoise: int = by_name["Crystalback Tortoise"]
+	var stock_ids: Array[int] = [otter, stag, tortoise]
+	_expect(window.call_button.disabled, "no call before supplies")
+	stats.merge({"summoning": 0, "animal_nexus": 0, "food": 10, "ether": 5}, true)
+	var slots := _stock(inventory, slot_names, catalog, stock_ids)
+	window.sync()
+	_expect(not window.call_button.disabled, "starter supplies enable Otter")
+	_expect(window.training_target("Otter") == window.call_button, "lesson leads to the action")
+	window.call_button.pressed.emit()
+	_expect(summoned.size() == 1 and summoned[0].size() == 3, "legacy click sends the complete selection")
+	_expect(summoned[0][1] == {"slot":slots.Reed, "quantity":2}, "spends two reed")
+	window._pending = false
+	window._timer.stop()
+	app_state.combat_state["active"] = true
+	window.sync()
+	_expect(window.call_button.disabled and not window.behavior_button.disabled, "orders remain available in combat")
+	app_state.combat_state["active"] = false
+	window.behavior_button.pressed.emit()
+	_expect(behavior_requests == 1, "advanced behavior remains available at level zero")
+	stats.merge({"summoning": 19, "ether": 40}, true)
+	rows[tortoise].pressed.emit()
+	_expect(window.call_button.disabled and "Nexus" in window.blocking_reasons(tortoise)[0], "Animal Nexus remains mandatory")
+	stats.animal_nexus = 2
+	window.sync()
+	_expect(not window.call_button.disabled and ManufacturingCatalog.success_percent(catalog.recipe(tortoise), 19) == 35, "native level 24 is recommended")
+	var book = load("res://src/ui/companion_book.gd")
+	_expect(book.eligibility(catalog.recipe(tortoise), true).has("Reach Summoning 24 to use this stone"),
+		"trading a stone cannot skip the species level")
+	stats.summoning = 7
+	window.sync()
+	_expect(window.call_button.disabled, "zero chance blocks a request")
+	stats.summoning = 30
+	rows[stag].pressed.emit()
+	_expect(not window.call_button.disabled, "named shared artwork resolves the hide")
 	slot_names.clear()
-	window.call("sync")
-	_expect(stag.disabled
-		and str((stag.get_node("Row/Asks/Requirements") as Label).text)
-			.contains("shares legacy artwork"),
-		"and without them it refuses rather than guessing")
-	_stock(inventory, slot_names, catalog, listed)
-	window.call("sync")
-
-	# Directing companions is a core feature, available from the first summon.
-	var behavior: Button = window.get_node(
-		"SummoningWindow/SummoningBody/SummoningHeader/SummoningBehavior") as Button
-	_expect(not behavior.disabled,
-		"the behaviour button is available below summoning 30")
-	stats["summoning"] = 30
-	window.call("sync")
-	_expect(not behavior.disabled, "and on at 30")
-	behavior.pressed.emit()
-	_expect(behavior_requests == 1,
-		"pressing it asks the server: %d" % behavior_requests)
+	window.sync()
+	_expect(window.call_button.disabled and str(window.blocking_reasons(stag)).contains("shares legacy artwork"), "ambiguous supplies stay unusable")
+	_stock(inventory, slot_names, catalog, stock_ids)
+	var calls: Array = []
+	var commands: Array = []
+	window.send_command = func(command: String) -> Error:
+		commands.append(command)
+		return OK
+	window.send_mix = func(id: int, bank: bool, recipe: Dictionary) -> Error:
+		calls.append([id, bank, recipe.output])
+		return OK
+	var bind_id := -1
+	for i in catalog.count():
+		if catalog.recipe(i).output == "Reedway Summoning Stone": bind_id = catalog.wire_id(i)
+	var entry := {"recipe":catalog.wire_id(otter), "stone":bind_id, "species":"river_otter", "name":"Otter",
+		"chance":97, "bind_chance":97, "bind_loss":0.6, "loss":0.6, "mana":4, "rank":4, "style":"flow",
+		"role":"Skirmisher", "ability":"Splash", "description":"Block one strike.", "seconds":14, "nickname":"Finn", "reason":"", "effect":"splash",
+		"attack":5, "defense":5, "hp":22, "cost":2, "fights":52, "stones":1, "stone_name":"Reedway Summoning Stone"}
+	app_state.companion_book = {"rows":[entry], "unlock":30, "paths":{"packmaster":"Command more companions."},
+		"ranks":[[3,"Familiar"],[10,"Trained"],[25,"Bonded"],[50,"Veteran"],[100,"Legendary"]]}
+	app_state.companions = {"active":[], "allies":[], "path":"", "favorite":"", "capacity":4, "used":0}
+	var message: Dictionary = app_state.companions.merged({"kind":"companions_v1", "available":true,
+		"notice":"", "failed":false, "book":app_state.companion_book})
+	var packet := EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type != "invalid",
+		"a negotiated book can pass through the magic-state channel")
+	entry.rank = 6
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type == "invalid",
+		"reject a rank outside the server's progression before drawing it")
+	entry.rank = 4
+	inventory.clear()
+	slot_names.clear()
+	stats.ether = 4
+	app_state.mix_state = {"near_storage":true, "storage_known":true, "storage_recipes":[bind_id, catalog.wire_id(otter)]}
+	rows[otter].pressed.emit()
+	_expect(window.call_button.disabled and not window.stone_button.disabled, "no loose ingredients needed for a stone")
+	window.storage.button_pressed = true
+	_expect(not window.call_button.disabled and not window.bind_button.disabled, "storage plus bonded price")
+	window.bind_button.pressed.emit()
+	_expect(calls == [[bind_id, true, "Reedway Summoning Stone"]], "claims exact stone recipe")
+	window._changed(&"mix_state")
+	window.stone_button.pressed.emit()
+	_expect(commands.has("#companion stone river_otter"), "stone use is explicit")
+	_expect(window.stone_button.disabled, "a second order waits for the server")
+	app_state.companions.active = [{"id":92, "species":"river_otter"}]
+	window._changed(&"companions")
+	_expect(not panel.visible, "successful call reveals the companion")
+	window.toggle()
+	app_state.companions.used = 4
+	window.sync()
+	_expect(window.call_button.disabled and window.stone_button.disabled and not window.bind_button.disabled, "capacity only applies to calls")
+	window._switch(1)
+	_expect(window._detail.find_children("*", "LineEdit", true, false).size() == 1, "a veteran can be named")
+	window._switch(2)
+	await process_frame
+	_expect(panel.get_global_rect().end.x <= 1184, "path view stays inside play area")
+	app_state.companions.clear()
+	app_state.companion_book.clear()
 
 	window.call("close")
 	_expect(not panel.visible and not bool(window.call("is_open")),

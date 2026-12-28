@@ -583,7 +583,9 @@ func _render_detail() -> void:
 	var skill := str(definition.get("skill", ""))
 	if AppState.stats.has(skill + "_base"):
 		var level := int(AppState.stats[skill + "_base"])
-		var odds := _label(ManufacturingCatalog.chances(definition, level, true))
+		var odds := _label(load("res://src/ui/companion_book.gd").chances(definition, level, true))
+		if skill == "summoning":
+			meta.text += " · %d ether" % load("res://src/ui/companion_book.gd").ether(definition)
 		odds.name = "MixingOdds"
 		odds.set_meta("mix_small_text", true)
 		odds.set_meta("mix_semantic_color", true)
@@ -591,7 +593,7 @@ func _render_detail() -> void:
 		odds.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		odds.mouse_filter = Control.MOUSE_FILTER_PASS
 		odds.tooltip_text = "%s %d recommended. %s per attempt." % [skill.capitalize(), int(definition.level),
-			ManufacturingCatalog.chances(definition, level)]
+			load("res://src/ui/companion_book.gd").chances(definition, level)]
 		details.add_child(odds)
 	if bool(definition.get("equipmentOutput", false)) and AppState.enchanting_available:
 		var rules: Dictionary = AppState.enchanting.get("rules", {})

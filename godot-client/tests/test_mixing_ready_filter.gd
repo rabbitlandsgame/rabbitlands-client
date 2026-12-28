@@ -22,7 +22,7 @@ func stock(recipe: Dictionary) -> void:
 			var slot: int = app_state.inventory.size()
 			app_state.inventory[slot] = {"image_id":int(item.imageId), "quantity":int(item.quantity)}
 			app_state.inventory_names[slot] = str(item.name)
-	app_state.stats = {"food":45, "ether":1000, "animal_nexus":100}
+	app_state.stats = {"food":45, "ether":1000, "animal_nexus":100, "summoning":30}
 	app_state.known_knowledge.clear()
 	if int(recipe.get("knowledgeIndex", -1)) >= 0:
 		app_state.known_knowledge.append(int(recipe.knowledgeIndex))
@@ -62,7 +62,7 @@ func run() -> void:
 		if recipe.skill == "potion" and recipe.output == "Bandage": medicine = index
 		if int(recipe.knowledgeIndex) >= 0: researched = index
 		if int(recipe.mana) > 0 and recipe.skill != "summoning": mana_recipe = index
-		if recipe.skill == "summoning" and int(recipe.animalNexus) > 0: summon = index
+		if recipe.skill == "summoning" and recipe.output == "Crown Stag": summon = index
 	expect(medicine >= 0 and researched >= 0 and mana_recipe >= 0 and summon >= 0,
 		"served catalog has medicine, research, mana and nexus examples")
 	if medicine < 0 or researched < 0 or mana_recipe < 0 or summon < 0:

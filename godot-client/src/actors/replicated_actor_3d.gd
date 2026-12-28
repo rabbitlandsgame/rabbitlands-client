@@ -446,6 +446,7 @@ const RL_HEADS_EVERYWHERE: Array[String] = ["all", "force"]
 var _nameplate: Label3D
 var _guild_nameplate: Label3D
 var _name_dto: Dictionary = {}
+var _companion_name := ""
 var _overhead_crowded := false
 var _status_effects: Array[String] = []
 var _status_icons: Node3D
@@ -2590,10 +2591,18 @@ static func _name_info(dto: Dictionary) -> Dictionary:
 		if dto.has(field): result[field] = dto[field]
 	return result
 
+## A keeper's nickname is local presentation. Keep the wire name for
+## creature lookup, quest matching, guild colors and other players.
+func set_companion_name(value: String) -> void:
+	if value == _companion_name: return
+	_companion_name = value
+	_sync_nameplate_text()
+	_layout_overhead()
+
 func _sync_nameplate_text() -> void:
 	if not is_instance_valid(_nameplate):
 		return
-	_nameplate.text = str(_name_dto.get("name", "Unknown actor"))
+	_nameplate.text = _companion_name if _companion_name else str(_name_dto.get("name", "Unknown actor"))
 	var name_color := _nameplate_colour(_name_dto)
 	_nameplate.modulate = Color(name_color, name_color.a * _overhead_fade)
 	var tag := str(_name_dto.get("guild_tag", ""))
@@ -3567,6 +3576,27 @@ func overhead_focus_point() -> Vector3:
 	if _combat_target_marker != null and _combat_target_marker.side != 0 and is_instance_valid(_nameplate):
 		return _nameplate.global_position
 	return global_position + Vector3.UP * (head_height() + .35)
+
+## A fixed-size banner can cover a small companion at high camera angles.
+## Keep the bottom above its head, stacking adjacent pack labels as needed.
+func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rect2]) -> void:
+	if not _overhead_shown() or not is_instance_valid(_overhead_background) or _combat_target: return
+	var head := global_position + Vector3.UP * banner_head_height()
+	if camera.is_position_behind(head): return
+	var quad := _overhead_background.mesh as QuadMesh
+	var point := camera.unproject_position(head)
+	var size := quad.size * pixels
+	var rect := Rect2(point - Vector2(size.x * 0.5, size.y + 6.0), size)
+	for i in mini(3, occupied.size()):
+		var before := rect.position.y
+		for previous: Rect2 in occupied:
+			if rect.intersects(previous):
+				rect.position.y = previous.position.y - rect.size.y - 2.0
+		if rect.position.y == before: break
+	occupied.append(rect)
+	var origin := rect.get_center() - Vector2(quad.center_offset.x, -quad.center_offset.y) * pixels
+	var depth := camera.global_basis.z.dot(camera.global_position - head)
+	_place_overhead(to_local(camera.project_position(origin, depth)))
 
 ## At close range a ground creature's ordinary name and health bar can
 ## cover the mount's face. Keep its measured height for the combat pose.

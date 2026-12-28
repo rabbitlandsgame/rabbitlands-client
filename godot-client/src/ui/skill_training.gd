@@ -326,7 +326,7 @@ func _show_practice(row: Dictionary, left: int, level: int, open: bool, finished
 	if _recipe < 0:
 		return
 	var recipe := _book.recipe(_recipe)
-	_chance.text = ManufacturingCatalog.chances(recipe, level)
+	_chance.text = load("res://src/ui/companion_book.gd").chances(recipe, level)
 	if _ready_in_pack.is_valid() and selected != "summoning":
 		_chance.text += "   ·   " + ("Ready to make" if _ready_in_pack.call(_recipe) else "Check supplies")
 	var xp := int(recipe.experience)
@@ -344,5 +344,5 @@ func _show_practice(row: Dictionary, left: int, level: int, open: bool, finished
 	if int(recipe.food) > 0:
 		costs.append("%d food" % int(recipe.food))
 	if int(recipe.mana) > 0:
-		costs.append("%d ether" % int(recipe.mana))
+		costs.append("%d ether" % load("res://src/ui/companion_book.gd").ether(recipe))
 	_materials.text = "  ·  ".join(costs)

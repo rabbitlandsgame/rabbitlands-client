@@ -216,6 +216,8 @@ var enchanting_recovery: Dictionary = {}
 var enchanting: Dictionary = {}
 var item_glows: Dictionary = {}
 var gear_sets: Dictionary = {}
+var companions: Dictionary = {}
+var companion_book: Dictionary = {}
 var enchanting_available := false
 var equipment_mixing_available := false
 ## Whether the server on this connection has shown that it keeps exact
@@ -1036,6 +1038,8 @@ func _on_connection_state_changed(value: String) -> void:
 		enchanting.clear()
 		item_glows.clear()
 		gear_sets.clear()
+		companions.clear()
+		companion_book.clear()
 		enchanting_available = false
 		equipment_mixing_available = false
 		enchanting_recovery_available = false
@@ -2296,6 +2300,12 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				techniques = magic.duplicate(true)
 				techniques["received_msec"] = Time.get_ticks_msec()
 				state_changed.emit(&"techniques")
+			elif magic.get("kind") == "companions_v1":
+				companions = magic.duplicate(true)
+				companions["received_msec"] = Time.get_ticks_msec()
+				if magic.has("book"):
+					companion_book = companions.book
+				state_changed.emit(&"companions")
 			elif magic.get("kind") == "gear_sets_v1":
 				gear_sets = magic.duplicate(true)
 				state_changed.emit(&"gear_sets")

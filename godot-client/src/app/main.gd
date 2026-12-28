@@ -219,6 +219,7 @@ const AudioMix := preload("res://src/audio/audio_mix.gd")
 const FootstepSurface := preload("res://src/audio/footstep_surface.gd")
 const SpellsWindowScript := preload("res://src/ui/spells_window.gd")
 const SummoningWindowScript := preload("res://src/ui/summoning_window.gd")
+const CompanionEffect := preload("res://src/world/companion_effect.gd")
 const EmotesWindowScript := preload("res://src/ui/emotes_window.gd")
 const RangingWindowScript := preload("res://src/ui/ranging_window.gd")
 const MountsWindowScript := preload("res://src/ui/mounts_window.gd")
@@ -550,6 +551,7 @@ var audio_director: Node
 var map_ambience_root: Node3D
 var spells_window: Control
 var summoning_window: Control
+var companion_bar: Control
 var emotes_window: Control
 var ranging_window: Control
 var mounts_window: Control
@@ -566,6 +568,7 @@ var reference_window: Control
 var _shadows_enabled := true
 var _effects_enabled := true
 var _nameplates_enabled := true
+var _companion_label_obstacles: Array[Rect2] = []
 var _target_marker_style := TargetMarkerStyle.defaults()
 var _chat_colors: Dictionary = ChatColors.defaults()
 ## Trailer capture (`_configure_trailer_capture`): off unless the client was
@@ -2081,6 +2084,9 @@ func _ready() -> void:
 	manufacturing_catalog.configure(_json("res://data/manufacturing/recipes.json"))
 	summoning_window.call("configure", manufacturing_catalog, item_atlas,
 		_summon_by_ingredients, _request_summon_behavior)
+	companion_bar = preload("res://src/ui/companion_bar.gd").new()
+	game_view.add_child(companion_bar)
+	companion_bar.configure(self, manufacturing_catalog)
 	var knowledge_catalog_value: Variant = _json(
 		"res://data/knowledge/catalog.json").get("entries", [])
 	if knowledge_catalog_value is Array:
@@ -6292,6 +6298,8 @@ func _creature_banner_profile() -> Dictionary:
 func _apply_actor_banner_options(id: int, actor: ReplicatedActor3D) -> void:
 	actor.set_nameplate_visible(_nameplate_visible_for(id))
 	var dto: Dictionary = AppState.actors.get(id, {})
+	if ReplicatedActor3D.is_summon(dto):
+		_update_companion_seal(id, actor)
 	actor.set_banner_parts(_creature_banner_profile() \
 		if int(dto.get("kind", 0)) == ReplicatedActor3D.CREATURE_ACTOR_KIND else {})
 
@@ -7384,6 +7392,12 @@ func _show_walk_highlight(tile: Vector2i, ground_height: float) -> void:
 	walk_highlight_markers[tile] = marker
 
 func _on_state_changed(path: StringName) -> void:
+	if path == &"companions":
+		_refresh_companion_seals()
+		if is_instance_valid(manufacturing_panel) and manufacturing_panel.visible:
+			_sync_manufacturing()
+		if is_instance_valid(_training):
+			_refresh_training()
 	if _button_run != null:
 		if path == &"button_run_link":
 			_button_run.sync_link(AppState.button_run_link)
@@ -11389,6 +11403,8 @@ func _manufacturing_recipe_matches(index: int) -> bool:
 	return not manufacturing_ready_only.button_pressed or bool(_manufacturing_availability(index).get("ingredients_available", false))
 
 func _manufacturing_availability(recipe_index: int) -> Dictionary:
+	if manufacturing_catalog.recipe(recipe_index).get("skill") == "summoning":
+		return preload("res://src/ui/companion_book.gd").availability(manufacturing_catalog, recipe_index, _manufacturing_from_storage())
 	var availability := manufacturing_catalog.availability(recipe_index,
 		AppState.inventory, AppState.known_knowledge, AppState.stats,
 		AppState.inventory_names)
@@ -11403,13 +11419,6 @@ func _manufacturing_availability(recipe_index: int) -> Dictionary:
 			availability.reasons.append("Waiting for storage ingredient availability")
 		elif not stocked:
 			availability.reasons.append("Missing ingredients in storage")
-	var definition := manufacturing_catalog.recipe(recipe_index)
-	if definition.get("skill", "") == "summoning":
-		var nexus := int(definition.get("animalNexus", 0))
-		if int(AppState.stats.get("animal_nexus", 0)) < nexus:
-			availability.reasons.append("Needs Animal Nexus %d" % nexus)
-		if bool(AppState.combat_state.get("active", false)):
-			availability.reasons.append("You cannot summon while in combat")
 	return availability
 
 ## What the search box matches against: the result, the skill, and everything
@@ -11446,11 +11455,11 @@ func _sync_manufacturing_detail() -> void:
 		"%s %d recommended  •  %d XP  •  food %d  •  mana %d" % [
 			str(definition.get("skill", "skill")).capitalize(),
 			int(definition.get("level", 0)), int(definition.get("experience", 0)),
-			int(definition.get("food", 0)), int(definition.get("mana", 0))],
+			int(definition.get("food", 0)), preload("res://src/ui/companion_book.gd").ether(definition)],
 		"", "Ingredients:"]
 	var skill := str(definition.get("skill", ""))
 	if AppState.stats.has(skill + "_base"):
-		lines.insert(2, ManufacturingCatalog.chances(definition, int(AppState.stats[skill + "_base"])))
+		lines.insert(2, preload("res://src/ui/companion_book.gd").chances(definition, int(AppState.stats[skill + "_base"])))
 	if int(definition.get("outputQuantity", 1)) > 1:
 		lines.insert(1, "Makes %d per successful batch" % int(definition.outputQuantity))
 	var ingredients_value: Variant = definition.get("ingredients", [])
@@ -12042,6 +12051,8 @@ const OVERHEAD_REVEAL_GAP_PIXELS := 6.0
 ## banner shown on the last pass sorts a little nearer (crowd hysteresis), so
 ## the last one in and the first one out do not swap as a crowd mills.
 func _declutter_actor_overheads(target_id: int) -> void:
+	_companion_label_obstacles.clear()
+	var pets_visible := int(AppState.companions.get("used", 0)) > 0
 	var capped: bool = int(crowd.overhead_cap) > 0
 	var exempt_ids: Dictionary = {}
 	var party_names: Dictionary = {}
@@ -12132,6 +12143,12 @@ func _declutter_actor_overheads(target_id: int) -> void:
 			creature_occupied.append(candidate.rect)
 		if not crowded and not creature and candidate_actor._overhead_shown():
 			occupied.append(candidate.rect)
+			# Reuse the visible character pass. Projecting all NPCs again
+			# for each companion every frame is costly in the market.
+			if pets_visible and candidate.type in [&"npc", &"player"]:
+				if pixels == 0.0: pixels = MapObject3D.screen_pixels_per_unit(gameplay_camera)
+				var banner := candidate_actor.overhead_target_rect(gameplay_camera, pixels)
+				if banner.has_area(): _companion_label_obstacles.append(banner)
 			if candidate.type == &"player":
 				player_occupied.append(candidate.rect)
 	if capped:
@@ -15488,7 +15505,11 @@ func _use_field_target(action: Dictionary) -> void:
 		return
 	_quest_walk.cancel()
 	AppState.select_actor(action.actor)
-	_send_attack(action.actor)
+	if action.has("companion"):
+		if Network.send_chat("#companion focus %d %d" % [action.companion, action.actor]) != OK:
+			AppState.append_local_message("Could not reach your companion.")
+	else:
+		_send_attack(action.actor)
 	_next_field_click = Time.get_ticks_msec() + 500
 
 
@@ -16395,6 +16416,14 @@ func _update_actor_resource_overlay() -> void:
 			and target_id == int(AppState.combat_state.get("target_id", -1))
 		var rider := actor_value as ReplicatedActor3D if engaged and is_instance_valid(actor_value) else null
 		target_actor.place_melee_target(gameplay_camera, rider)
+	if AppState.companions.get("used", 0) > 0 and is_instance_valid(gameplay_camera):
+		var pixels := MapObject3D.screen_pixels_per_unit(gameplay_camera)
+		var labels := _companion_label_obstacles.duplicate()
+		for pet: Dictionary in AppState.companions.active:
+			var id := int(pet.id)
+			var actor := actor_nodes.get(id) as ReplicatedActor3D
+			if is_instance_valid(actor) and actor.is_inside_tree() and ReplicatedActor3D.is_summon(AppState.actors.get(id, {})):
+				actor.place_companion_banner(gameplay_camera, pixels, labels)
 	if full_map.visible or console_panel.visible or not _banner_has_content():
 		if actor_resource_overlay.visible:
 			actor_resource_overlay.hide()
@@ -18444,6 +18473,7 @@ func _on_client_setting_changed(section: String, key: String,
 			_apply_day_night()
 		"particles":
 			_effects_enabled = bool(value)
+			_refresh_companion_seals()
 			if not _effects_enabled:
 				for effect: Variant in world_effects:
 					if is_instance_valid(effect) and effect.is_in_group("technique_visual_effects"): effect.queue_free()
@@ -18681,6 +18711,9 @@ func _cast_spell_by_id(spell_id: int) -> void:
 	_begin_prepared_cast(spell_id, power)
 
 func _on_magic_state(data: Dictionary) -> void:
+	if data.get("kind") == "companion_fx_v1":
+		_companion_cue(data)
+		return
 	if data.get("kind") == "boss_mechanic":
 		_on_boss_mechanic(data)
 		return
@@ -18772,6 +18805,47 @@ func _clear_boss_mechanic_cues() -> void:
 	for node: Variant in _boss_mechanic_cues.values():
 		if is_instance_valid(node): node.queue_free()
 	_boss_mechanic_cues.clear()
+
+func _update_companion_seal(id: int, actor: ReplicatedActor3D) -> void:
+	for pet: Dictionary in AppState.companions.get("active", []):
+		if int(pet.id) == id:
+			actor.set_companion_name(str(pet.nickname))
+			CompanionEffect.mark(actor, pet if _effects_enabled else {})
+			return
+	actor.set_companion_name("")
+	CompanionEffect.mark(actor, {})
+
+func _refresh_companion_seals() -> void:
+	for pet: Dictionary in AppState.companions.get("active", []):
+		var id := int(pet.id)
+		var source: ReplicatedActor3D = actor_nodes.get(id)
+		if is_instance_valid(source) and ReplicatedActor3D.is_summon(AppState.actors.get(id, {})):
+			_update_companion_seal(id, source)
+
+func _companion_cue(data: Dictionary) -> void:
+	var actor_id := int(data.actor)
+	var source: ReplicatedActor3D = actor_nodes.get(actor_id)
+	if data.effect == "arrive" and not is_instance_valid(source):
+		# The actor packet and the arrival can share a socket read. On a cold
+		# browser the presentation may still be streaming from the local cache.
+		var until := Time.get_ticks_msec() + 3500
+		while not is_instance_valid(source) and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+			if not is_inside_tree() or not AppState.actors.has(actor_id): return
+			source = actor_nodes.get(actor_id)
+	if not is_instance_valid(source) or not ReplicatedActor3D.is_summon(AppState.actors.get(actor_id, {})): return
+	if data.effect == "depart":
+		CompanionEffect.mark(source, {})
+	elif data.effect == "arrive":
+		_update_companion_seal(actor_id, source)
+	elif data.effect not in ["recall", "guard"] and source.current_action in [&"idle", &"combat_idle"]:
+		source.play_action(&"attack_primary", true)
+	if not _effects_enabled or not _admit_effect(&"technique", [actor_id, int(data.target)]): return
+	if not crowd.effects and get_tree().get_nodes_in_group("technique_visual_effects").size() >= 48: return
+	var effect := CompanionEffect.new()
+	world_root.add_child(effect)
+	effect.configure(data, source, actor_nodes.get(int(data.target)))
+	_track_effect(effect, &"technique")
 
 func _on_technique_effect(data: Dictionary, swing := -1) -> void:
 	var key := str(data.get("key", ""))

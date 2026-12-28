@@ -119,7 +119,7 @@ func refresh(skill: String, book: ManufacturingCatalog, level: int, preferred: S
 		button.text = entries[i][1]
 		button.set_pressed_no_signal(pick == i)
 		button.tooltip_text = "%s  ·  %s\n%s" % [recipe.output,
-			ManufacturingCatalog.chances(recipe, level), entries[i][2]]
+			load("res://src/ui/companion_book.gd").chances(recipe, level), entries[i][2]]
 		if icon.is_valid():
 			button.icon = icon.call(int(recipe.get("outputImageId", -1)), str(recipe.output))
 	return _recipes[pick]

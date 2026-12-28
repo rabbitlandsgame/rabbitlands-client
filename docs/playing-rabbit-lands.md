@@ -146,8 +146,9 @@ equip the bow. Try a Rabbit two to four tiles away. Moving targets are
 harder to hit and earn extra Ranging XP. Save the Raw Meat for Ilyon.
 
 For **A Companion on the Road**, find a Rabbit before calling your Otter.
-Choose **Behavior** in Summoning, then **Attack at will**. Let the Otter
-land a hit before you finish the fight.
+Follow **Walk there** until the tracker offers **Summoning**. Call the
+Otter, then choose **Send Otter** on the tracker. Give your companion
+time to land a hit before you finish the fight.
 
 For **A Little Fire**, talk to Ilka Tarn in Landfall Town. Open **Spellbook**
 from the guide to see the spell and its cost. Cast Fire Bolt at a creature,
@@ -363,9 +364,17 @@ Use **#day** or click the clock to see the current season and when the next one 
 
 ## Companions
 
-Open Summoning and choose **Behavior** to direct your summons at any level, including level zero. The six choices control which targets a companion may attack. New companions help you fight your opponent. If you saved a passive setting, it stays in effect. Directions do not bypass a recipe's skill, Animal Nexus, ingredients, ether or food requirements.
+Open **Summoning** outside combat to compare creatures, call one from
+ingredients or bind a stone for later. Your first Otter on the training
+job is guaranteed. The companion bar shows health, remaining time and
+the creature’s special ability. Use **Assist** to fight together,
+**Focus** to send it against a selected creature or **Guard** to protect
+yourself or a party member.
 
-Companions follow their owner through ordinary walkable routes. Their health decays over time, so plan supplies and replacements. A small companion normally lasts about five minutes without fighting or healing.
+Each species has the base strength of its wild counterpart. Shared
+victories earn Summoning XP and build a lasting bond. See the
+[Summoning guide](summoning.md) for the roster, orders, mastery rewards
+and the three paths available at level 30.
 
 ## Dispatches and crafting
 
