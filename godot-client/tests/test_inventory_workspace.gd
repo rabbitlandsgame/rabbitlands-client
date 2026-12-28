@@ -319,12 +319,18 @@ func _check_loadouts() -> void:
 	expect(sent == ["#gear", "#gear wear 4"], "one Wear click requests the entire set without a withdrawal")
 	data.show = false
 	app.inventory_contents_changed.emit()
+	await create_timer(0.3).timeout
+	expect(sent.size() == 2, "a slow Wear reply is not overtaken by an inventory sync")
 	data.notice = "Work equipped. Moved 2 items to storage."
 	data.storage_changed = true
 	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
 	app.state_changed.emit(&"inventory")
 	await create_timer(0.2).timeout
 	expect(sent.size() == 2 and panel._status.text == data.notice, "a late item description keeps the swap result")
+	app.inventory_contents_changed.emit()
+	app.inventory_contents_changed.emit()
+	await create_timer(0.25).timeout
+	expect(sent == ["#gear", "#gear wear 4", "#gear sync"], "independent pack changes still refresh the sets once")
 	data.notice = ""
 	data.storage_changed = false
 	data.at_storage = false

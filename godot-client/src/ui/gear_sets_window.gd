@@ -60,10 +60,7 @@ func configure(main: Control) -> void:
 	# settles, including when a confirmation or a longer outfit appears.
 	minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	_row_list.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
-	# The pack and the loadout result can arrive on different frames.
-	# Let the result cancel a redundant sync.
 	_refresh_timer.one_shot = true
-	_refresh_timer.wait_time = 0.15
 	_refresh_timer.timeout.connect(_refresh)
 	add_child(_refresh_timer)
 	AppState.inventory_contents_changed.connect(_inventory_updated)
@@ -92,7 +89,8 @@ func _fit() -> void:
 func _inventory_updated() -> void:
 	if visible:
 		_cancel()
-		_refresh_timer.start()
+		if _refresh_timer.is_stopped():
+			_refresh_timer.start(0.15)
 
 func _changed(path: StringName) -> void:
 	if path == &"connection" and AppState.gear_sets.is_empty():
@@ -172,3 +170,7 @@ func _send(command: String) -> void:
 	_cancel()
 	if send_command.call("#gear " + command) != OK:
 		_status.text = "Could not reach the server. Reopen loadouts when connected."
+	elif command.begins_with("wear "):
+		# Wear sends inventory first, then the full set list. Wait for that
+		# reply across slow frames and only sync if it fails to arrive.
+		_refresh_timer.start(5.0)
