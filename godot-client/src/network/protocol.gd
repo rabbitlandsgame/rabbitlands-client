@@ -488,10 +488,14 @@ static func _valid_gear_sets(data: Dictionary) -> bool:
 	if not data.rows is Array or data.rows.size() != 5 or not data.get("show") is bool: return false
 	if not data.get("failed") is bool or not data.get("notice") is String or data.notice.length() > 256: return false
 	if not _gear_names(data.get("current")): return false
+	for flag: String in ["at_storage", "storage_changed"]:
+		if data.has(flag) and not data[flag] is bool: return false
 	for row: Variant in data.rows:
 		if not row is Dictionary or not row.get("label") is String or row.label.length() > 24: return false
 		if not row.get("reason") is String or row.reason.length() > 256 or not row.get("active") is bool: return false
 		if not _gear_names(row.get("items")): return false
+		for field: String in ["from_storage", "to_storage"]:
+			if row.has(field) and not _gear_names(row[field]): return false
 	return true
 
 static func _gear_names(items: Variant) -> bool:

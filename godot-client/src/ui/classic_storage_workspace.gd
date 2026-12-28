@@ -21,6 +21,7 @@ var storage_content: VBoxContainer
 var list_content: VBoxContainer
 var storage_grid: GridContainer
 var _transfer_buttons: Array[Button] = []
+var loadouts_button: Button
 var favorite_grid: GridContainer
 var filter: LineEdit
 var description: Label
@@ -183,6 +184,10 @@ func _build_bank() -> void:
 	_transfer_buttons.append(_button(actions, "Deposit", deposit_selected, "Deposit the selected inventory item using the quantity shortcuts"))
 	_button(actions, "Look", inspect_selected, "Ask for the selected stored item's description")
 	_button(actions, "+ List", add_selected_storage, "Add the selected stored item to the active favorite list")
+	loadouts_button = _button(actions, "Loadouts", func() -> void: main.inventory_workspace.open_gear_sets(),
+		"Open equipment loadouts to wear gear from your pack or storage")
+	loadouts_button.hide()
+	AppState.state_changed.connect(_loadouts_changed)
 	_button(actions, "⋮", _popup_layout, "Storage layout; also available by right-clicking the title")
 	layout_menu = PopupMenu.new()
 	layout_menu.name = "StorageLayoutMenu"
@@ -350,7 +355,19 @@ func _style_inventory() -> void:
 	quantity_edit.z_index = 31
 	inventory.reset_size()
 
+func _loadouts_changed(path: StringName) -> void:
+	if path != &"gear_sets" and path != &"connection": return
+	_update_loadouts_button()
+	if path == &"gear_sets" and _open and AppState.gear_sets.get("storage_changed", false):
+		# A set can remove several rows and renumber the remaining stacks.
+		_selected_position = -1
+		_refresh_grid()
+
+func _update_loadouts_button() -> void:
+	loadouts_button.visible = not AppState.gear_sets.is_empty() and not AppState.storage.get("read_only", false)
+
 func refresh() -> void:
+	_update_loadouts_button()
 	for button: Button in _transfer_buttons:
 		button.disabled = bool(AppState.storage.get("read_only", false))
 	var is_open: bool = (bool(AppState.storage.get("open", false))

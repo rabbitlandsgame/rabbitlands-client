@@ -145,6 +145,8 @@ func _state_changed(part: StringName) -> void:
 	if part == &"storage" and not bool(AppState.storage.get("open", false)):
 		hide()
 		snapshot = {}
+	elif part == &"gear_sets" and visible and AppState.gear_sets.get("storage_changed", false):
+		_request_page(offset)
 	elif part == &"storage_instances" and visible:
 		var incoming: Dictionary = AppState.storage.get("instances", {})
 		if str(incoming.get("name", "")) == item_name:

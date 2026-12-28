@@ -2,6 +2,10 @@ extends PanelContainer
 ## The server resolves actual copies and swaps the complete outfit as one move.
 const Parts := preload("res://src/ui/crafting_window_parts.gd")
 const HINT := "Wear a set outside combat. Keep the exact pieces in your pack."
+const PACK_HINT := "Wear a set outside combat. Open storage nearby to use stored gear."
+const STORAGE_HINT := "For sets marked Storage, gear you take off goes into storage."
+var _bank: Control
+var _pack: Control
 var _current: Label
 var _status: Label
 var _row_list: VBoxContainer
@@ -9,11 +13,13 @@ var _confirm: HBoxContainer
 var _prompt: Label
 var _pending := ""
 var _placed := false
-var _refresh_queued := false
+var _refresh_timer := Timer.new()
 var send_command: Callable = func(command: String) -> Error: return Network.send_chat(command)
 
 func configure(main: Control) -> void:
 	name = "GearSetsWindow"
+	_bank = main.storage_panel
+	_pack = main.inventory_panel
 	hide()
 	theme = main.theme.duplicate() as Theme if main.theme != null else Theme.new()
 	theme.set_color("font_color", "Label", Color.WHITE)
@@ -54,35 +60,53 @@ func configure(main: Control) -> void:
 	# settles, including when a confirmation or a longer outfit appears.
 	minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	_row_list.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
+	# The pack and the loadout result can arrive on different frames.
+	# Let the result cancel a redundant sync.
+	_refresh_timer.one_shot = true
+	_refresh_timer.wait_time = 0.15
+	_refresh_timer.timeout.connect(_refresh)
+	add_child(_refresh_timer)
+	AppState.inventory_contents_changed.connect(_inventory_updated)
 	AppState.state_changed.connect(_changed)
 	visibility_changed.connect(_cancel)
+	visibility_changed.connect(_refresh_timer.stop)
 
 func _fit() -> void:
 	if not visible: return
 	var room := get_viewport_rect().size - Vector2(112, 104)
 	var height := get_combined_minimum_size().y + _row_list.get_combined_minimum_size().y + 6
-	size = Vector2(minf(480, room.x), minf(clampf(height, 360, 520), room.y))
-	if not _placed: position = (room - size) * 0.5 + Vector2(8, 8)
+	var width := minf(480, room.x)
+	var center := room * 0.5 + Vector2(8, 8)
+	# Keep both sides of a storage swap visible when the windows are apart.
+	if not _placed and _bank.visible and _pack.visible and _pack.get_parent() == get_parent():
+		var left := _bank.get_rect() if _bank.position.x < _pack.position.x else _pack.get_rect()
+		var right := maxf(_bank.position.x, _pack.position.x)
+		var gap := right - left.end.x - 16
+		if gap >= 380:
+			width = minf(width, gap)
+			center.x = (left.end.x + right) * 0.5
+	size = Vector2(width, minf(clampf(height, 360, 520), room.y))
+	if not _placed: position = center - size * 0.5
 	position = position.clamp(Vector2(8, 8), (room - size + Vector2(8, 8)).max(Vector2(8, 8)))
+
+func _inventory_updated() -> void:
+	if visible:
+		_cancel()
+		_refresh_timer.start()
 
 func _changed(path: StringName) -> void:
 	if path == &"connection" and AppState.gear_sets.is_empty():
 		hide()
-	elif path == &"inventory" and visible:
-		_cancel()
-		if not _refresh_queued:
-			_refresh_queued = true
-			_refresh.call_deferred()
 	elif path == &"gear_sets":
 		var data: Dictionary = AppState.gear_sets
 		if not data.has("rows"): return
-		_refresh_queued = false
-		if data.show: show()
+		_refresh_timer.stop()
+		if data.show:
+			show()
+			WindowStack.activate(self)
 		if visible: _display(data)
 
 func _refresh() -> void:
-	if not _refresh_queued: return
-	_refresh_queued = false
 	if visible: _send("sync")
 
 func _display(data: Dictionary) -> void:
@@ -107,13 +131,26 @@ func _display(data: Dictionary) -> void:
 			var wear := Parts.button(line, "Worn" if entry.active else "Wear", _send.bind("wear " + key), true)
 			wear.disabled = entry.active or not entry.reason.is_empty()
 			wear.tooltip_text = entry.reason if entry.reason else "Wear this set  ·  #gear wear " + key
+			var stored: Array = entry.get("from_storage", [])
+			var returned: Array = entry.get("to_storage", [])
+			if not wear.disabled and (not stored.is_empty() or not returned.is_empty()):
+				caption.text += "  ·  Storage"
+				var lines: PackedStringArray = []
+				if not stored.is_empty():
+					lines.append("From storage  ·  " + ", ".join(stored))
+				if not returned.is_empty():
+					lines.append("To storage  ·  " + ", ".join(returned))
+				wear.tooltip_text = "\n".join(lines)
 			var update := Parts.button(line, "Update", _ask.bind("replace " + key, "Replace %s with your current gear?" % entry.label))
 			update.disabled = data.current.is_empty() or entry.active
 			Parts.button(line, "Clear", _ask.bind("clear " + key, "Forget %s? You keep every item." % entry.label))
 		var items := Parts.label(card, ", ".join(entry.items) if entry.items else "Empty", 12)
 		items.modulate = Parts.IVORY if entry.items else Parts.MUTED
 		if entry.reason: Parts.label(card, entry.reason, 12).modulate = Color("f5ac87")
-	_status.text = data.notice if data.notice else HINT
+	var hint := HINT
+	if data.has("at_storage"):
+		hint = STORAGE_HINT if data.at_storage else PACK_HINT
+	_status.text = data.notice if data.notice else hint
 	_status.modulate = Color("f5ac87") if data.failed else Parts.IVORY
 	_fit()
 

@@ -294,7 +294,51 @@ func _check_loadouts() -> void:
 	buttons.call(2)[0].pressed.emit()
 	expect(sent == ["#gear wear 2", "#gear replace 2", "#gear save 3"], "replacing and saving select the right server slot")
 	panel.hide()
+	sent.clear()
+	app.set("storage", {"open": true, "read_only": true})
+	main._sync_storage()
+	var shortcut: Button = main.classic_storage.loadouts_button
+	expect(not shortcut.visible, "remote storage has no loadout transfer shortcut")
+	app.storage.read_only = false
+	main._sync_storage()
+	await frames()
+	expect(shortcut.is_visible_in_tree() and main.storage_panel.get_global_rect().encloses(shortcut.get_global_rect()),
+		"loadouts fit in the open storage window")
+	await _click_action(shortcut, MOUSE_BUTTON_LEFT)
+	expect(sent == ["#gear"], "the storage shortcut opens the same loadout list")
+	data.at_storage = true
+	data.rows[3].reason = ""
+	data.rows[3].from_storage = ["Pickaxe"]
+	data.rows[3].to_storage = data.current
+	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
+	await frames()
+	var wear: Button = buttons.call(3)[0]
+	expect(not wear.disabled and "Pickaxe" in wear.tooltip_text and "Wooden Round Shield" in wear.tooltip_text
+		and "Storage" in panel._status.text, "stored sets preview both sides of the swap")
+	await _click_action(wear, MOUSE_BUTTON_LEFT)
+	expect(sent == ["#gear", "#gear wear 4"], "one Wear click requests the entire set without a withdrawal")
 	data.show = false
+	app.inventory_contents_changed.emit()
+	data.notice = "Work equipped. Moved 2 items to storage."
+	data.storage_changed = true
+	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
+	app.state_changed.emit(&"inventory")
+	await create_timer(0.2).timeout
+	expect(sent.size() == 2 and panel._status.text == data.notice, "a late item description keeps the swap result")
+	data.notice = ""
+	data.storage_changed = false
+	data.at_storage = false
+	data.rows[3].from_storage = []
+	data.rows[3].to_storage = []
+	data.rows[3].reason = "Visit a keeper or chest and open storage to use your saved Pickaxe."
+	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
+	expect(buttons.call(3)[0].disabled, "leaving transfer range disables a stored set in place")
+	data.rows[3].from_storage = [5]
+	expect(EloriaProtocol.decode_server(cmd, JSON.stringify(data).to_utf8_buffer()).type == "invalid",
+		"reject malformed stored item names")
+	data.rows[3].from_storage = []
+	app.close_storage()
+	panel.hide()
 	app._on_packet(cmd, JSON.stringify(data).to_utf8_buffer())
 	expect(not panel.visible, "late replies leave a closed loadout window alone")
 

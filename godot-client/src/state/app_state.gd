@@ -40,6 +40,8 @@ const MOUNT_COUNTDOWN_MSEC := 100
 const MOUNT_TABLE_CLOSE_MSEC := 500
 
 signal state_changed(path: StringName)
+## Slot updates only. Names and glows also redraw inventory, but never move gear.
+signal inventory_contents_changed
 signal scenery_updated(object: Dictionary)
 signal login_succeeded
 signal login_failed(message: String)
@@ -1441,7 +1443,6 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			_refresh_reading()
 			state_changed.emit(&"stats")
 		"inventory":
-			inventory_metadata_dirty = true
 			_removed_cooldown_items.clear()
 			var previous_inventory := inventory.duplicate()
 			inventory.clear()
@@ -1452,11 +1453,8 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				if not inventory.has(slot) or int(inventory[slot].get("image_id", -1)) != int(
 						(previous_inventory.get(slot, {}) as Dictionary).get("image_id", -2)):
 					inventory_names.erase(slot)
-			_refresh_inventory_cooldowns()
-			state_changed.emit(&"inventory")
-			_sync_trade_inventory()
+			_inventory_updated()
 		"inventory_update":
-			inventory_metadata_dirty = true
 			var updated_item: Dictionary = event.item as Dictionary
 			var updated_slot := int(updated_item.get("slot", -1))
 			var previous_item: Dictionary = inventory.get(updated_slot, {}) as Dictionary
@@ -1466,19 +1464,14 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			if int(previous_item.get("image_id", -1)) != int(updated_item.get("image_id", -2)):
 				inventory_names.erase(updated_slot)
 			inventory[int(updated_item.get("slot", -1))] = updated_item
-			_refresh_inventory_cooldowns()
-			state_changed.emit(&"inventory")
-			_sync_trade_inventory()
+			_inventory_updated()
 		"inventory_remove":
-			inventory_metadata_dirty = true
 			for raw_slot: Variant in event.slots:
 				if inventory.has(int(raw_slot)):
 					_removed_cooldown_items[int(raw_slot)] = inventory[int(raw_slot)]
 				inventory.erase(int(raw_slot))
 				inventory_names.erase(int(raw_slot))
-			_refresh_inventory_cooldowns()
-			state_changed.emit(&"inventory")
-			_sync_trade_inventory()
+			_inventory_updated()
 		"inventory_text":
 			inventory_text = str(event.text)
 			inventory_text_color = int(event.get("color", 5))
@@ -2883,7 +2876,11 @@ func _refresh_inventory_cooldowns() -> void:
 		if _item_cooldowns.has(key):
 			inventory_cooldowns[slot] = _item_cooldowns[key]
 
-func _sync_trade_inventory() -> void:
+func _inventory_updated() -> void:
+	inventory_metadata_dirty = true
+	_refresh_inventory_cooldowns()
+	state_changed.emit(&"inventory")
+	inventory_contents_changed.emit()
 	if bool(trade.get("open", false)):
 		trade["source_inventory"] = inventory.duplicate(true)
 		state_changed.emit(&"trade")

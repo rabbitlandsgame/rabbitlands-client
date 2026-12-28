@@ -208,7 +208,7 @@ func configure(owner_main: Control) -> void:
 		button.text = pair[1]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_style_button(button)
-	gear_button = _button("Sets", func() -> void: Network.send_chat("#gear"))
+	gear_button = _button("Sets", open_gear_sets)
 	gear_button.name = "GearSets"
 	gear_button.tooltip_text = "Save or wear equipment loadouts"
 	gear_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -348,7 +348,7 @@ func _build_menu() -> void:
 		if id == 21: open_editor()
 		elif id == 23 and AppState.enchanting_recovery_available: recovery_window.open(0)
 		elif id == 24 and AppState.enchanting_available: enchanting_window.open()
-		elif id == 25 and not AppState.gear_sets.is_empty(): Network.send_chat("#gear")
+		elif id == 25: open_gear_sets()
 		elif id in [5, 6]:
 			var menu: PopupMenu = main._store_options_menu if id == 5 else main._drop_options_menu
 			menu.position = Vector2i(more.global_position)
@@ -358,6 +358,10 @@ func _build_menu() -> void:
 			(buttons[id] as Button).pressed.emit())
 	preset_menu.id_pressed.connect(func(index: int) -> void: choose_preset(str(preset_menu.get_item_metadata(index))))
 	_refresh_pickers()
+
+func open_gear_sets() -> void:
+	if gear_window != null and not AppState.gear_sets.is_empty():
+		gear_window.send_command.call("#gear")
 
 ## "Break Down & Refine…" sits under "Customize inventory…" only while this
 ## connection's server has shown it can answer (see
