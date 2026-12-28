@@ -16843,6 +16843,8 @@ func _hud_obstacles() -> Array[Rect2]:
 	var controls: Array[Control] = []
 	if hud_workspace != null:
 		controls = hud_workspace.part_controls()
+	if is_instance_valid(companion_bar) and companion_bar.is_visible_in_tree():
+		rects.append(companion_bar.get_global_rect())
 	if extension_windows != null:
 		# The combat readout and what hangs under it: top centre by default.
 		controls.append_array([extension_windows.navigation_label, extension_windows.combat_panel,
