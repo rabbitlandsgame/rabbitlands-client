@@ -60,8 +60,9 @@ Large creatures need open ground.
 ## Direct the fight
 
 Choose the companion in the bar with the arrow beside its name.
-**Assist** joins your fight. **Focus** sends that companion to attack a
-nearby selected wild creature first. **Guard** protects you or a nearby
+**Assist** joins your fight. Choose **Focus**, then click a nearby wild
+creature to send your companion in first. Press Escape or right-click to
+cancel the order before choosing a target. **Guard** protects you or a nearby
 party member. Use the named ability when it is ready. Companions of the
 same species share a cooldown.
 

@@ -6027,6 +6027,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("cancel"):
+		if is_instance_valid(companion_bar) and companion_bar.cancel_focus():
+			get_viewport().set_input_as_handled()
+			return
 		if spells_window.tactics_panel.cancel_pending_start() or AppState.player_tactics_active:
 			Network.send_chat('#tactics {"op":"run","subject":"self","active":false}')
 		elif popup_panel.visible:
@@ -6119,6 +6122,9 @@ func _on_world_gui_input(event: InputEvent) -> void:
 		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_button.button_index == MOUSE_BUTTON_RIGHT:
 			if mouse_button.pressed:
+				if is_instance_valid(companion_bar) and companion_bar.cancel_focus():
+					viewport_container.accept_event()
+					return
 				if not magic_selection.pending.is_empty() or not magic_selection.active_target_cast.is_empty():
 					magic_selection.cancel()
 				elif _has_carry():
@@ -7256,6 +7262,12 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 		_drop_carry()
 		return
 	var picked_actor_id: int = _pick_actor(viewport_position)
+	if is_instance_valid(companion_bar) and companion_bar.choosing_target:
+		if AppState.pending_spell_target == "actor":
+			companion_bar.cancel_focus()
+		else:
+			companion_bar.focus_on(picked_actor_id)
+			return
 	if picked_actor_id >= 0:
 		# A technique armed from the Techniques window takes the creature
 		# clicked next, the way a pending spell takes its target.

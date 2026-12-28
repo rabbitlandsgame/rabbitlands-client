@@ -19,6 +19,7 @@ var _notice: Label
 var _guard := PopupMenu.new()
 var _who: Array[int] = []
 var _confirm := false
+var choosing_target := false
 var _last_second := -1
 var _notice_until := 0
 var _dismiss: Button
@@ -74,7 +75,7 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.name = key.capitalize()
 		button.tooltip_text = {"assist":"Join my fight", "guard":"Protect me or a nearby party member",
-			"focus":"Send this companion to attack the selected wild creature",
+			"focus":"Choose a wild creature with your next click. Right-click or Escape cancels.",
 			"recall":"Disengage and return without attacking", "stay":"Stop here and hold position"}[key]
 		_buttons[key] = button
 	var tools := HBoxContainer.new()
@@ -115,6 +116,7 @@ func _fit() -> void:
 	position = position.clamp(Vector2(6, 6), (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6)))
 
 func _changed(part: StringName) -> void:
+	if choosing_target and part in [&"map", &"connection", &"death"]: cancel_focus()
 	if part in [&"companions", &"connection", &"map", &"death"]:
 		_refresh()
 
@@ -125,15 +127,18 @@ func _refresh() -> void:
 	visible = not pets.is_empty() and not (_main.full_map.visible or _main.dialogue_panel.visible or _main.summoning_window.is_open())
 	set_process(visible)
 	if not visible:
+		cancel_focus()
 		_guard.hide()
 		_reset_dismiss()
 		return
 	var index := pets.find_custom(func(row: Dictionary) -> bool: return int(row.id) == selection)
 	if index < 0:
+		cancel_focus()
 		selection = int(pets[0].id)
 		index = 0
 		_reset_dismiss()
 	var a: Dictionary = pets[index]
+	if not a.here: cancel_focus()
 	_name.text = (a.nickname if a.nickname else a.name) + ("   ★" if int(a.rank) == 5 else "")
 	_name.tooltip_text = a.name
 	_image.texture = Book.portrait(catalog, a.name)
@@ -158,7 +163,7 @@ func _refresh() -> void:
 			"recall": message = "Returning · Attacks paused"
 			"stay": message = "Holding position"
 			_: message = "Assisting your fight"
-	_notice.text = message
+	_notice.text = "Click a wild creature · Esc to cancel" if choosing_target else message
 	_notice.modulate = Color("ffc096") if _notice_until and data.get("failed", false) else MINT
 	for row: Dictionary in AppState.companion_book.get("rows", []):
 		if row.species == a.species:
@@ -168,6 +173,7 @@ func _refresh() -> void:
 	_fit()
 
 func _cycle() -> void:
+	cancel_focus()
 	var pets: Array = AppState.companions.get("active", [])
 	if pets.is_empty(): return
 	var index := pets.find_custom(func(row: Dictionary) -> bool: return int(row.id) == selection)
@@ -176,6 +182,7 @@ func _cycle() -> void:
 	_refresh()
 
 func _toggle() -> void:
+	cancel_focus()
 	_extra.visible = not _extra.visible
 	_fold.text = "−" if _extra.visible else "+"
 	_reset_dismiss()
@@ -212,6 +219,7 @@ func _reset_dismiss() -> void:
 	_dismiss.text = "Dismiss"
 
 func _check_dismiss() -> void:
+	cancel_focus()
 	if _confirm:
 		_order("dismiss")
 	else:
@@ -221,11 +229,15 @@ func _check_dismiss() -> void:
 
 func _order(key: String) -> void:
 	_reset_dismiss()
+	var aiming := cancel_focus()
 	if key == "focus":
-		if AppState.selected_actor_id < 1:
-			_notice.text = "Select a wild creature first."
+		if aiming: return
+		if _main._has_carry() or not _main.magic_selection.pending.is_empty():
+			_notice.text = "Finish your current action first."
 			return
-		_send("focus %d %d" % [selection, AppState.selected_actor_id])
+		choosing_target = true
+		_buttons.focus.text = "Cancel"
+		_refresh()
 		return
 	if key == "guard" and not AppState.companions.get("allies", []).is_empty():
 		_guard.clear()
@@ -238,6 +250,24 @@ func _order(key: String) -> void:
 		_guard.popup()
 		return
 	_send("%s %d" % [key, selection])
+
+func cancel_focus() -> bool:
+	if not choosing_target: return false
+	choosing_target = false
+	_buttons.focus.text = "Focus"
+	_refresh.call_deferred()
+	return true
+
+func focus_on(id: int) -> void:
+	if not choosing_target: return
+	var target: Dictionary = AppState.actors.get(id, {})
+	if int(target.get("kind", 0)) != ReplicatedActor3D.CREATURE_ACTOR_KIND \
+			or ReplicatedActor3D.is_summon(target) or not _main._is_attackable_actor(id, target):
+		_notice.text = "Choose a living wild creature · Esc to cancel"
+		return
+	cancel_focus()
+	AppState.select_actor(id)
+	_send("focus %d %d" % [selection, id])
 
 func _protect(index: int) -> void:
 	if index >= 0 and index < _who.size():
