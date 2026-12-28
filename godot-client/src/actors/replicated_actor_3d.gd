@@ -3585,6 +3585,16 @@ func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rec
 	if camera.is_position_behind(head): return
 	var quad := _overhead_background.mesh as QuadMesh
 	var point := camera.unproject_position(head)
+	# A wyvern's wings or a dragon's snout can project higher on screen
+	# than the point directly over its feet, especially when looking down.
+	if is_instance_valid(_native_model) and _native_body_bounds.has_volume() and head_height() > 1.5:
+		var top := point.y
+		var pose := _native_model.global_transform
+		for i in 8:
+			var corner := pose * _native_body_bounds.get_endpoint(i)
+			if not camera.is_position_behind(corner):
+				top = minf(top, camera.unproject_position(corner).y)
+		point.y = maxf(top, point.y - 60.0)
 	var size := quad.size * pixels
 	var rect := Rect2(point - Vector2(size.x * 0.5, size.y + 6.0), size)
 	for i in mini(3, occupied.size()):

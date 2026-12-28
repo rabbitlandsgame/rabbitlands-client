@@ -20,6 +20,7 @@ var _guard := PopupMenu.new()
 var _who: Array[int] = []
 var _confirm := false
 var _last_second := -1
+var _notice_until := 0
 var _dismiss: Button
 var _was_moved := false
 var send_command: Callable = func(text: String) -> Error: return Network.send_chat(text)
@@ -145,6 +146,10 @@ func _refresh() -> void:
 		button.add_theme_stylebox_override("normal", Parts.style(MINT if on else Parts.BRONZE,
 			Color("295048") if on else Color("1b1e19"), 4))
 	var message := str(data.get("notice", ""))
+	_notice_until = int(data.received_msec) + 4200 if message else 0
+	if Time.get_ticks_msec() >= _notice_until:
+		message = ""
+		_notice_until = 0
 	if not a.here and not data.get("failed", false): message = "Away · Recall on open ground or dismiss"
 	elif not message:
 		match str(a.order):
@@ -154,7 +159,7 @@ func _refresh() -> void:
 			"stay": message = "Holding position"
 			_: message = "Assisting your fight"
 	_notice.text = message
-	_notice.modulate = Color("ffc096") if data.get("failed", false) else MINT
+	_notice.modulate = Color("ffc096") if _notice_until and data.get("failed", false) else MINT
 	for row: Dictionary in AppState.companion_book.get("rows", []):
 		if row.species == a.species:
 			_use.tooltip_text = row.description
@@ -180,7 +185,10 @@ func _process(_delta: float) -> void:
 	var second := floori(Time.get_ticks_msec() / 250.0)
 	if _last_second != second:
 		_last_second = second
-		_draw_time()
+		if _notice_until and Time.get_ticks_msec() >= _notice_until:
+			_refresh()
+		else:
+			_draw_time()
 
 func _draw_time() -> void:
 	var data: Dictionary = AppState.companions
