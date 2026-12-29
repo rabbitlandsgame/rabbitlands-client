@@ -2082,6 +2082,7 @@ func _ready() -> void:
 
 	Diagnostics.startup_stage("reference_catalogues")
 	manufacturing_catalog.configure(_json("res://data/manufacturing/recipes.json"))
+	summoning_window.spell_catalog = spell_catalog
 	summoning_window.call("configure", manufacturing_catalog, item_atlas,
 		_summon_by_ingredients, _request_summon_behavior)
 	companion_bar = preload("res://src/ui/companion_bar.gd").new()
@@ -18763,6 +18764,12 @@ func _cast_spell_by_id(spell_id: int) -> void:
 	_begin_prepared_cast(spell_id, power)
 
 func _on_magic_state(data: Dictionary) -> void:
+	if data.get("kind") == "pact_mark_v1":
+		var id := int(data.actor)
+		var actor: ReplicatedActor3D = actor_nodes.get(id)
+		if is_instance_valid(actor) and ReplicatedActor3D.is_summon(AppState.actors.get(id, {})):
+			_update_companion_seal(id, actor)
+		return
 	if data.get("kind") == "companion_fx_v1":
 		_companion_cue(data)
 		return
@@ -18865,7 +18872,8 @@ func _update_companion_seal(id: int, actor: ReplicatedActor3D) -> void:
 			CompanionEffect.mark(actor, pet if _effects_enabled else {})
 			return
 	actor.set_companion_name("")
-	CompanionEffect.mark(actor, {})
+	var mark: Dictionary = AppState.actors.get(id, {}).get("pact_mark", {})
+	CompanionEffect.mark(actor, mark if _effects_enabled else {})
 
 func _refresh_companion_seals() -> void:
 	for pet: Dictionary in AppState.companions.get("active", []):

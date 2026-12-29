@@ -3,6 +3,8 @@ extends Control
 ## window. Only a legacy connection submits a selection of backpack slots.
 const Parts := preload("res://src/ui/crafting_window_parts.gd")
 const Book := preload("res://src/ui/companion_book.gd")
+const Collection := preload("res://src/ui/companion_collection.gd")
+const PactPage := preload("res://src/ui/companion_pact_page.gd")
 const RESERVED_RIGHT_RAIL := 96.0
 const TEAL := Color("8bdac7")
 const RUST := Color("ffc096")
@@ -10,6 +12,7 @@ const RANK_HELP := ["Give this species a name.", "Respond faster and catch up so
 	"Spend 20% less ether on calls and stones.", "Choose stronger or more frequent abilities.",
 	"Show a golden crest and a legendary arrival."]
 var catalog: ManufacturingCatalog
+var spell_catalog: SpellCatalog
 var panel: PanelContainer
 var rows_box: VBoxContainer
 var status_label: Label
@@ -28,6 +31,9 @@ var _profile: Label
 var _detail: VBoxContainer
 var _tab := 0
 var _chosen := -1
+var _pinned := -1
+var _filters := Collection.new()
+var _page: ScrollContainer
 var _pending := false
 var _calling := ""
 var _prior_ids := {}
@@ -72,6 +78,9 @@ func toggle() -> void:
 	panel.show()
 	panel.move_to_front()
 	_have_selection = false
+	_filters.reset(false)
+	_pinned = -1
+	_page.scroll_vertical = 0
 	_tab = 0
 	_fit()
 	_select_initial()
@@ -100,7 +109,10 @@ func _select_initial() -> void:
 		if favorite != "" and Book.details(definition).get("species") == favorite:
 			pick = index
 	_chosen = pick
-	_scroll.ensure_control_visible.call_deferred(_rows[_chosen])
+	if _chosen == _rows.keys()[0]:
+		_scroll.set_deferred("scroll_vertical", 0)
+	else:
+		_scroll.ensure_control_visible.call_deferred(_rows[_chosen])
 
 func training_target(creature: String) -> Control:
 	if creature.is_empty(): return behavior_button
@@ -151,7 +163,7 @@ func _changed(part: StringName) -> void:
 			_timer.stop()
 	if part == &"companions" and not _have_selection and AppState.companions.has("book"):
 		_select_initial()
-	if part in [&"companions", &"stats", &"inventory", &"inventory_state", &"knowledge", &"combat_state", &"mix_state", &"lantern_tutorial"]:
+	if part in [&"companions", &"pact_tracking", &"stats", &"inventory", &"inventory_state", &"knowledge", &"combat_state", &"mix_state", &"lantern_tutorial"]:
 		if part == &"stats" and not _timer.is_stopped(): return
 		sync()
 
@@ -169,7 +181,7 @@ func _heading(row: HBoxContainer, title: String) -> Label:
 func _fit() -> void:
 	if not is_open(): return
 	var room := get_viewport_rect().size - Vector2(RESERVED_RIGHT_RAIL + 16, 102)
-	panel.size = Vector2(minf(room.x, 732), minf(room.y, 490))
+	panel.size = Vector2(minf(room.x, 962), minf(room.y, 587))
 	var center := (room - panel.size) * 0.5 + Vector2(8, 19)
 	WindowDrag.place_default(panel, center.clamp(Vector2(8, 8), (room - panel.size + Vector2(8, 8)).max(Vector2(8, 8))))
 
@@ -207,11 +219,19 @@ func _build() -> void:
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 12)
 	body.add_child(split)
+	_filters.setup()
+	split.add_child(_filters)
+	_filters.changed.connect(func() -> void:
+		_scroll.scroll_vertical = 0
+		_page.scroll_vertical = 0
+		_have_selection = true
+		sync())
 	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.name = "SummoningScroll"
 	_scroll.custom_minimum_size.x = 248
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	split.add_child(_scroll)
+	_filters.add_child(_scroll)
 	rows_box = VBoxContainer.new()
 	rows_box.name = "SummonRows"
 	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -223,11 +243,12 @@ func _build() -> void:
 	split.add_child(area)
 	var tabs := HBoxContainer.new()
 	area.add_child(tabs)
-	for label: String in ["Call", "Mastery", "Paths"]:
+	for label: String in ["Call", "Mastery", "Paths", "Compare"]:
 		var button := Parts.button(tabs, label, _switch.bind(_tabs.size()))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tabs.append(button)
-	var page := ScrollContainer.new()
+	_page = ScrollContainer.new()
+	var page := _page
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	area.add_child(page)
@@ -268,12 +289,27 @@ func _populate() -> void:
 func _choose(index: int) -> void:
 	_have_selection = true
 	_chosen = index
+	_page.scroll_vertical = 0
 	_name_draft = ""
 	if _tab == 2: _tab = 0
 	sync()
 
+func select_tracked_pact() -> void:
+	for index: int in _rows:
+		if Book.details(catalog.recipe(index)).get("species") == AppState.tracked_pact:
+			_choose(index)
+			_scroll.ensure_control_visible.call_deferred(_rows[index])
+			return
+
+func _pin() -> void:
+	_pinned = _chosen
+	_page.scroll_vertical = 0
+	sync()
+
 func _switch(tab: int) -> void:
+	if tab == 3 and _pinned < 0: _pinned = _chosen
 	_tab = tab
+	_page.scroll_vertical = 0
 	_name_draft = ""
 	sync()
 
@@ -313,16 +349,32 @@ func sync() -> void:
 	for i in _tabs.size():
 		_tabs[i].disabled = i != 0 and AppState.companion_book.is_empty()
 		_highlight(_tabs[i], _tab == i)
+	_filters.refresh_families()
+	var shown: Array[int] = []
+	var learned := 0
 	for i: int in _rows:
 		var row: Button = _rows[i]
 		var def := catalog.recipe(i)
 		var entry := Book.details(def)
+		var known: bool = entry.get("pact", {}).get("learned", true)
+		if known and (not entry.is_empty() or def.output in Book.LEGACY): learned += 1
+		row.visible = _filters.matches(catalog, i, entry, _from_storage())
+		if not row.visible: continue
+		shown.append(i)
 		var favored: bool = not entry.is_empty() and entry.species == field.get("favorite", "")
 		var rate := "%d%%" % Book.odds(def) if Book.eligibility(def).is_empty() else "—"
-		row.text = ("★ " if favored else "") + str(def.output) + "\nLv %d   ·   %s" % [int(def.level), rate]
-		row.tooltip_text = "%s  ·  Recommended level %d\n%s" % [def.output, int(def.level),
+		if not known:
+			rate = "Trial" if entry.has("trial") else ("Discovered" if entry.pact.seen else "Locked")
+		row.text = ("★ " if favored else "") + str(def.output) + "\nLv %d   ·   %s   ·   %s" % [int(def.level), str(entry.get("role", "Companion")), rate]
+		var level_tag := "Required level" if entry.get("pact", {}).get("strict", false) else "Recommended level"
+		row.tooltip_text = "%s  ·  %s %d\n%s" % [def.output, level_tag, int(def.level),
 			entry.get("description", "Select to inspect requirements.")]
-		_highlight(row, i == _chosen)
+	_filters.counter.text = "%d shown    ·    %d / %d learned" % [shown.size(), learned, _rows.size()]
+	if not shown.is_empty() and not shown.has(_chosen):
+		_chosen = shown[0]
+		_name_draft = ""
+	for index: int in shown:
+		_highlight(_rows[index], index == _chosen)
 	var notice: String = str(field.get("notice", ""))
 	var guide: Dictionary = AppState.lantern_tutorial
 	if notice.is_empty() and guide.get("active", false) and guide.get("control") == "summoning":
@@ -332,10 +384,21 @@ func sync() -> void:
 	if _tab == 1 and _detail.get_viewport().gui_get_focus_owner() is LineEdit and _detail.is_ancestor_of(_detail.get_viewport().gui_get_focus_owner()):
 		return
 	_clear(_detail)
+	call_button = null
+	bind_button = null
+	stone_button = null
+	favorite_button = null
 	var recipe := catalog.recipe(_chosen)
 	var entry := Book.details(recipe)
 	if _tab == 2:
 		_paths()
+		return
+	if shown.is_empty():
+		_line(_detail, "No companions match these filters.", Parts.AMBER, 16)
+		Parts.button(_detail, "Show all companions", _filters.reset)
+		return
+	if _tab == 3 and _pinned >= 0:
+		PactPage.compare(_detail, catalog, _chosen, _pinned, _pin)
 		return
 	var hero := HBoxContainer.new()
 	hero.add_theme_constant_override("separation", 12)
@@ -345,7 +408,9 @@ func sync() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.alignment = BoxContainer.ALIGNMENT_CENTER
 	hero.add_child(title)
-	_line(title, str(entry.get("role", "Companion")).to_upper(), TEAL, 11)
+	var heading := str(entry.get("role", "Companion"))
+	if entry.has("family"): heading += "   ·   " + str(entry.family)
+	_line(title, heading.to_upper(), TEAL, 11)
 	_line(title, str(recipe.output), Parts.AMBER, 18)
 	if not entry.is_empty():
 		_line(title, "Base   %d HP   ·   %d attack   ·   %d defense" % [entry.hp, entry.attack, entry.defense], Parts.IVORY, 12)
@@ -354,7 +419,11 @@ func sync() -> void:
 		favorite_button.custom_minimum_size.x = 32
 		favorite_button.add_theme_font_size_override("font_size", 17)
 		favorite_button.tooltip_text = "Remember this favorite when saving an equipment loadout"
+	if _tab == 0 and entry.has("trial") and entry.trial.has("choices"):
+		PactPage.trial(_detail, entry, recipe, _command, spell_catalog)
+		return
 	if _tab == 1 and not entry.is_empty():
+		PactPage.crest(_detail, entry, _command)
 		_mastery(entry)
 		return
 	_cast(recipe, entry)
@@ -366,10 +435,18 @@ func _cast(recipe: Dictionary, entry: Dictionary) -> void:
 		_line(skill, entry.description, Parts.IVORY, 12)
 	_line(_detail, "Animal Nexus %d    ·    %d ether    ·    %d capacity    ·    %d XP" % [
 		recipe.animalNexus, entry.get("mana", recipe.mana), entry.get("cost", 2), recipe.experience], Parts.AMBER, 12)
+	if entry.get("solo", false):
+		_line(_detail, "Requires the entire pack, including on the Packmaster path.", RUST, 12)
 	var ingredients := PackedStringArray()
 	for mat: Dictionary in recipe.ingredients:
 		ingredients.append("%d× %s" % [mat.quantity, mat.name])
 	_line(_detail, "   ".join(ingredients))
+	if not entry.get("pact", {}).get("learned", true):
+		if entry.has("trial"):
+			PactPage.trial(_detail, entry, recipe, _command, spell_catalog)
+		else:
+			PactPage.discovery(_detail, entry, recipe, _command)
+		return
 	var reasons := blocking_reasons(_chosen)
 	var pct := Book.odds(recipe)
 	var risk := float(entry.get("loss", (100 - pct) * 0.2))
@@ -405,6 +482,7 @@ func _cast(recipe: Dictionary, entry: Dictionary) -> void:
 			if detail.is_empty() and not needed.is_empty(): detail = "Binding · " + needed[0]
 	if busy: detail = "Preparing…"
 	if detail: _line(_detail, detail, RUST, 12)
+	PactPage.crest(_detail, entry, _command)
 
 func _request(index: int) -> void:
 	if _pending or not is_open() or not blocking_reasons(index).is_empty(): return

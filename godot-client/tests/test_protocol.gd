@@ -44,6 +44,11 @@ func _check_capability_packets() -> void:
 	_probe(["companions_v1"], Msg.ELORIA_MAGIC_STATE,
 		('{"kind":"companion_fx_v1","actor":92,"species":"river_otter",'
 		+ '"effect":"splash","target":76,"amount":0,"legendary":false}').to_utf8_buffer(), "magic_state")
+	_probe(["pact_marks_v1"], Msg.ELORIA_MAGIC_STATE,
+		'{"kind":"pact_mark_v1","actor":92,"ally":true,"crest":"solar"}'.to_utf8_buffer(), "magic_state")
+	_expect(EloriaProtocol.decode_server(Msg.ELORIA_MAGIC_STATE,
+		'{"kind":"pact_mark_v1","actor":92,"ally":1,"crest":false}'.to_utf8_buffer()).type == "invalid",
+		"Malformed pact marks cannot reach an actor")
 	_probe(["gear_sets_v1"], Msg.ELORIA_MAGIC_STATE,
 		'{"kind":"gear_sets_v1","available":true}'.to_utf8_buffer(), "magic_state")
 	var incomplete := '{"kind":"gear_sets_v1","available":true,"rows":[],"current":[],"show":true,"failed":false,"notice":""}'

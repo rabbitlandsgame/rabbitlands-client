@@ -157,6 +157,52 @@ func _run() -> void:
 	window._switch(2)
 	await process_frame
 	_expect(panel.get_global_rect().end.x <= 1184, "path view stays inside play area")
+	# Keep the catalog's IDs stable through search, filtering and comparisons.
+	var trial := entry.duplicate(true)
+	trial.merge({"species":"manticore", "name":"Manticore", "recipe":catalog.wire_id(by_name.Manticore),
+		"stone":-1, "ability":"Tail Volley", "role":"Ranged", "family":"Dragons & kin", "chance":0,
+		"pact":{"method":"trial", "rite":"The quill hunt", "offering":"", "habitat":"",
+			"learned":false, "seen":false, "strict":true},
+		"trial":{"intro":"Dodge quills", "turn":0}}, true)
+	app_state.companion_book.rows.append(trial)
+	window._switch(0)
+	window._filters.search.text = "quill hunt"
+	window._filters.changed.emit()
+	_expect(window._chosen == by_name.Manticore and window._filters.counter.text.begins_with("1 shown"), "find a pact by its title")
+	var start: Button = window._detail.find_child("StartTrial", true, false)
+	_expect(start.disabled and not is_instance_valid(window.call_button), "a locked pact cannot call or use a stone")
+	stats.summoning = 173
+	stats.animal_nexus = 6
+	window.sync()
+	start = window._detail.find_child("StartTrial", true, false)
+	_expect(not start.disabled, "qualified keeper can play the trial")
+	start.pressed.emit()
+	_expect(commands.back() == "#companion trial manticore 0 start", "the first turn is versioned")
+	trial.trial.merge({"turn":1, "choices":["Left", "Middle", "Right"], "tiles":["Open", "Quills", "Quills"],
+		"hearts":3, "done":0, "goal":2, "feedback":"", "clue":"First volley"}, true)
+	window.sync()
+	await process_frame
+	var move: Button = window._detail.find_child("TrialMove1", true, false)
+	move.pressed.emit()
+	_expect(commands.back() == "#companion trial manticore 1 1", "submit a lane and the displayed turn")
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type == "magic_state",
+		"accept a trial with three lanes")
+	trial.trial.tiles.pop_back()
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type == "invalid",
+		"reject an incomplete trial before drawing")
+	trial.trial.tiles.append("Quills")
+	window._switch(3)
+	window._filters.reset()
+	window._filters.search.text = "splash"
+	window._filters.changed.emit()
+	await process_frame
+	var pin: Button = window._detail.find_child("PinCompanion", true, false)
+	_expect(window._pinned == by_name.Manticore and window._chosen == otter and not pin.disabled,
+		"compare filtered results with the pinned companion")
+	_expect(window._page.get_global_rect().encloses(pin.get_global_rect()), "pin button fits without scrolling")
+	window._filters.search.text = "no such species"
+	window._filters.changed.emit()
+	_expect(not window._detail.find_child("PinCompanion", true, false), "empty search removes stale actions")
 	app_state.companions.clear()
 	app_state.companion_book.clear()
 

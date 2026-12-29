@@ -30,7 +30,7 @@ func _run() -> void:
 	await _settle()
 	var listed: Array[int] = _window.summon_recipes()
 	var rows: Dictionary = _window._rows
-	_expect(_window.is_open() and rows.size() == 20, "the scrollable roster opens")
+	_expect(_window.is_open() and rows.size() == 50, "the scrollable roster opens")
 	_expect(not _window.call_button.disabled, "first call has the ingredients")
 	_expect(_window.panel.get_global_rect().end.x <= 1184 and _window.panel.get_global_rect().end.y <= 632, "HUD rails remain accessible")
 	await _capture("summoning-window.png", "An Otter with novice supplies")

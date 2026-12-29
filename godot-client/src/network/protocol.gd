@@ -313,6 +313,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"combat_tactics_v1",
 	"gear_sets_v1",
 	"companions_v1",
+	"pact_marks_v1",
 	"death_state_v1",
 	"music_program_v1",
 	"lantern_tutorial_v1",
@@ -496,6 +497,7 @@ static func _valid_companions(data: Dictionary) -> bool:
 		for key: String in ["id", "hp", "maximum", "rank", "cost", "life", "ready", "decay", "next_tick"]:
 			if not _companion_number(pet.get(key)): return false
 		if pet.id < 1 or pet.maximum < 1 or pet.hp > pet.maximum or pet.decay <= 0 or pet.rank > 5: return false
+		if pet.has("crest") and not pet.crest is String: return false
 		if pet.has("focus"):
 			var focus: Variant = pet.focus
 			if not focus is Dictionary or not _companion_number(focus.get("actor")) \
@@ -515,13 +517,49 @@ static func _valid_companions(data: Dictionary) -> bool:
 		if rank[0] <= threshold: return false
 		threshold = int(rank[0])
 	for row: Variant in book.rows:
-		if not row is Dictionary: return false
+		if not row is Dictionary or not _valid_pact(row): return false
 		for key: String in ["species", "name", "role", "ability", "description", "nickname", "style", "reason", "stone_name", "effect"]:
 			if not row.get(key) is String: return false
 		for key: String in ["recipe", "chance", "loss", "bind_chance", "bind_loss", "mana", "cost", "hp", "attack", "defense", "rank", "fights", "seconds", "stones"]:
 			if not _companion_number(row.get(key)): return false
 		if not _companion_number(row.get("stone")) and row.get("stone") != -1: return false
 		if row.rank > book.ranks.size() or row.chance > 100 or row.bind_chance > 100: return false
+	return true
+
+static func _valid_pact(row: Dictionary) -> bool:
+	if not row.get("family", "") is String or not row.get("solo", false) is bool: return false
+	if not _companion_number(row.get("reach", 1)): return false
+	if row.has("damage"):
+		if not row.damage is Array or row.damage.size() != 2: return false
+		if not _companion_number(row.damage[0]) or not _companion_number(row.damage[1]): return false
+	if row.has("crest"):
+		var crest: Variant = row.crest
+		if not crest is Dictionary or not crest.get("name") is String or not crest.get("boss") is String: return false
+		if not crest.get("worn") is bool or not crest.get("earned") is bool: return false
+	if row.has("pact"):
+		var pact: Variant = row.pact
+		if not pact is Dictionary: return false
+		for key: String in ["rite", "habitat", "offering", "method"]:
+			if not pact.get(key) is String: return false
+		if pact.has("steps"):
+			if not pact.steps is Array or not _companion_number(pact.get("step")): return false
+			if pact.step >= pact.steps.size() or pact.step != int(pact.step): return false
+			for step: Variant in pact.steps:
+				if not step is String: return false
+		for key: String in ["strict", "seen", "learned"]:
+			if not pact.get(key) is bool: return false
+	if row.has("trial"):
+		var trial: Variant = row.trial
+		if not row.has("pact") or not trial is Dictionary or not trial.get("intro") is String: return false
+		if not _companion_number(trial.get("turn")): return false
+		if trial.has("choices"):
+			for key: String in ["choices", "tiles"]:
+				if not trial.get(key) is Array or trial[key].size() != 3: return false
+				for element: Variant in trial[key]:
+					if not element is String: return false
+			for key: String in ["hearts", "done", "goal"]:
+				if not _companion_number(trial.get(key)): return false
+			if not trial.get("clue") is String or not trial.get("feedback") is String: return false
 	return true
 
 static func _companion_number(value: Variant) -> bool:
@@ -1401,9 +1439,11 @@ static func decode_server(command: int, payload: PackedByteArray, logical_coordi
 		ServerMessage.ELORIA_MAGIC_STATE:
 			var magic: Variant = JSON.parse_string(payload.get_string_from_utf8())
 			if magic is Dictionary:
+				if magic.get("kind") == "pact_mark_v1" and (not _companion_number(magic.get("actor")) or not magic.get("ally") is bool or not magic.get("crest") is String):
+					return {"type":"invalid", "error":"pact_mark_shape"}
 				if magic.get("kind") == "companions_v1" and not _valid_companions(magic):
 					return {"type":"invalid", "error":"companion_state_shape"}
-				if magic.get("kind") == "companion_fx_v1" and (not magic.get("effect") is String or not magic.get("species") is String or not _companion_number(magic.get("actor")) or not _companion_number(magic.get("target")) or not _companion_number(magic.get("amount")) or not magic.get("legendary") is bool):
+				if magic.get("kind") == "companion_fx_v1" and (not magic.get("effect") is String or not magic.get("species") is String or not _companion_number(magic.get("actor")) or not _companion_number(magic.get("target")) or not _companion_number(magic.get("amount")) or not magic.get("legendary") is bool or not magic.get("crest", "") is String):
 					return {"type":"invalid", "error":"companion_effect_shape"}
 				if magic.get("kind") == "gear_sets_v1" and not _valid_gear_sets(magic):
 					return {"type":"invalid", "error":"gear_sets_shape"}

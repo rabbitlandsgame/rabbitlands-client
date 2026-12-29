@@ -46,6 +46,10 @@ static func ether(recipe: Dictionary) -> int:
 	return int(details(recipe).get("mana", recipe.get("mana", 0)))
 
 static func chances(recipe: Dictionary, level: int, compact := false) -> String:
+	if not details(recipe).get("pact", {}).get("learned", true):
+		return "Pact required"
+	if details(recipe).get("pact", {}).get("strict", false) and level < int(recipe.level):
+		return "Requires Summoning %d" % int(recipe.level)
 	if recipe.get("skill") == "summoning" and odds(recipe) == 100:
 		return "First call guaranteed"
 	return ManufacturingCatalog.chances(recipe, level, compact)
@@ -60,6 +64,9 @@ static func eligibility(recipe: Dictionary, use_stone := false) -> Array[String]
 		result.append("Leave combat before summoning")
 	if entry.is_empty() and recipe.output not in LEGACY:
 		result.append("This recipe is unavailable on this server")
+	var pact: Dictionary = entry.get("pact", {})
+	if not pact.get("learned", true):
+		result.append("Complete the trial in Summoning" if pact.get("method") == "trial" else "Earn the pact in Summoning")
 	if is_call(recipe) and not entry.is_empty():
 		var field: Dictionary = AppState.companions
 		if field.get("path") == "beastmaster" and int(field.used) > 0:
@@ -71,7 +78,9 @@ static func eligibility(recipe: Dictionary, use_stone := false) -> Array[String]
 		result.append("Needs Animal Nexus %d" % nx)
 	if use_stone and int(AppState.stats.get("summoning", 0)) < int(recipe.level):
 		result.append("Reach Summoning %d to use this stone" % int(recipe.level))
-	elif odds(recipe) == 0:
+	elif pact.get("strict", false) and int(AppState.stats.get("summoning", 0)) < int(recipe.level):
+		result.append("Requires Summoning %d" % int(recipe.level))
+	elif odds(recipe) == 0 and pact.get("learned", true):
 		result.append("Needs Summoning %d to attempt" % (int(recipe.level) - 16))
 	if use_stone and carried(recipe) < 1:
 		result.append("Carry a bound stone first")

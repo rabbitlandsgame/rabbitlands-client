@@ -462,6 +462,8 @@ func _toggle(panel: PanelContainer) -> void:
 
 func _on_state_changed(path: StringName) -> void:
 	match path:
+		&"pact_tracking":
+			report_quest_tracking()
 		&"contracts_reset":
 			var skills: Array = AppState.contracts_board.get("reset_skills",[])
 			contracts_board.reset_contracts(skills)
@@ -1309,6 +1311,8 @@ func tracked_quest_titles() -> Array[String]:
 		for entry:Dictionary in AppState.quest_journal:
 			if str(entry.get("title",""))==_tracked_quest_title and _tracked_quest_title not in titles:
 				titles.append(_tracked_quest_title)
+	var pact := AppState.pact_target()
+	if not pact.is_empty(): titles.append("%s pact" % pact.name)
 	return titles
 
 func report_quest_tracking() -> void:

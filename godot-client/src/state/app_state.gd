@@ -218,6 +218,7 @@ var item_glows: Dictionary = {}
 var gear_sets: Dictionary = {}
 var companions: Dictionary = {}
 var companion_book: Dictionary = {}
+var tracked_pact := ""
 var enchanting_available := false
 var equipment_mixing_available := false
 ## Whether the server on this connection has shown that it keeps exact
@@ -1005,6 +1006,20 @@ func _try_native_actor_commands(command: int,
 	state_changed.emit(&"actors")
 	return true
 
+## A field discovery is a local tracking choice. The saved pact itself is
+## always supplied by the server, including after a hunt or an offering.
+func pact_target() -> Dictionary:
+	if not tracked_pact.is_empty():
+		for row: Dictionary in companion_book.get("rows", []):
+			if row.get("species") == tracked_pact and row.has("pact") and not row.pact.learned and row.pact.method != "trial":
+				return row
+	return {}
+
+func track_pact(species: String) -> void:
+	tracked_pact = species
+	if pact_target().is_empty(): tracked_pact = ""
+	state_changed.emit(&"pact_tracking")
+
 ## The server said it was built against a different package than the one this
 ## machine loaded. Said out loud in the console because it is not something the
 ## client can fix and not something it should hide: nothing about the map is
@@ -1040,6 +1055,7 @@ func _on_connection_state_changed(value: String) -> void:
 		gear_sets.clear()
 		companions.clear()
 		companion_book.clear()
+		tracked_pact = ""
 		enchanting_available = false
 		equipment_mixing_available = false
 		enchanting_recovery_available = false
@@ -2300,11 +2316,18 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				techniques = magic.duplicate(true)
 				techniques["received_msec"] = Time.get_ticks_msec()
 				state_changed.emit(&"techniques")
+			elif magic.get("kind") == "pact_mark_v1":
+				var pact_id := int(magic.actor)
+				if actors.has(pact_id):
+					actors[pact_id]["pact_mark"] = magic.duplicate()
+					mark_actor_changed(pact_id)
+					state_changed.emit(&"actors")
 			elif magic.get("kind") == "companions_v1":
 				companions = magic.duplicate(true)
 				companions["received_msec"] = Time.get_ticks_msec()
 				if magic.has("book"):
 					companion_book = companions.book
+					if not tracked_pact.is_empty() and pact_target().is_empty(): track_pact("")
 				state_changed.emit(&"companions")
 			elif magic.get("kind") == "gear_sets_v1":
 				gear_sets = magic.duplicate(true)

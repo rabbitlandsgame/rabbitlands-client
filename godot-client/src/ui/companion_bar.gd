@@ -10,6 +10,10 @@ var _image: TextureRect
 var _name: Label
 var _vitals: Label
 var _next: Button
+var _orders: VBoxContainer
+var _trail: VBoxContainer
+var _goal: Label
+var _hint: Label
 var _meter: ProgressBar
 var _use: Button
 var _buttons := {}
@@ -36,8 +40,11 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	theme = main.theme.duplicate() if main.theme != null else Theme.new()
 	theme.set_color("font_color", "Label", Color.WHITE)
 	add_theme_stylebox_override("panel", Parts.style(Color("997b44"), Color("15221fff"), 7))
+	var stack := VBoxContainer.new()
+	add_child(stack)
 	var body := VBoxContainer.new()
-	add_child(body)
+	_orders = body
+	stack.add_child(body)
 	var header := HBoxContainer.new()
 	body.add_child(header)
 	_image = Parts.icon(header, null, 40)
@@ -91,6 +98,18 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_notice = Parts.label(_extra, "", 12)
 	_notice.custom_minimum_size.x = 235
 	_notice.modulate = MINT
+	_trail = VBoxContainer.new()
+	stack.add_child(_trail)
+	var aim := HBoxContainer.new()
+	_trail.add_child(aim)
+	_goal = Parts.label(aim, "", 13)
+	_goal.modulate = Parts.AMBER
+	_goal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	WindowDrag.attach(self, aim)
+	Parts.button(aim, "Pact", _open_pact).name = "ViewPact"
+	Parts.button(aim, "×", AppState.track_pact.bind("")).tooltip_text = "Stop tracking this pact"
+	_hint = Parts.label(_trail, "", 12)
+	_hint.modulate = Parts.IVORY
 	add_child(_guard)
 	_guard.id_pressed.connect(_protect)
 	AppState.state_changed.connect(_changed)
@@ -100,6 +119,24 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	main.dialogue_panel.visibility_changed.connect(_refresh)
 	main.summoning_window.panel.visibility_changed.connect(_refresh)
 	_refresh()
+
+func _open_pact() -> void:
+	cancel_focus()
+	_main._on_summoning_button_pressed()
+	_main.summoning_window.select_tracked_pact()
+
+func _show_trail(row: Dictionary) -> void:
+	_trail.visible = not row.is_empty()
+	if not _trail.visible: return
+	_goal.text = str(row.name) + " pact"
+	var pact: Dictionary = row.pact
+	if pact.seen:
+		_hint.text = "Discovery complete. Offer 1× %s in the book." % pact.offering
+		return
+	var task := "Help defeat one"
+	if pact.method == "partner": task = "Hunt with your companion"
+	elif pact.method == "offer": task = "Approach within six tiles"
+	_hint.text = "%s in %s. Bring 1× %s." % [task, pact.habitat, pact.offering]
 
 func _track(color: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -118,19 +155,22 @@ func _fit() -> void:
 
 func _changed(part: StringName) -> void:
 	if choosing_target and part in [&"map", &"connection", &"death"]: cancel_focus()
-	if part in [&"companions", &"connection", &"map", &"death"]:
+	if part in [&"companions", &"pact_tracking", &"connection", &"map", &"death"]:
 		_refresh()
 
 func _refresh() -> void:
 	if not is_instance_valid(_main): return
 	var data: Dictionary = AppState.companions
 	var pets: Array = data.get("active", [])
-	visible = not pets.is_empty() and not (_main.full_map.visible or _main.dialogue_panel.visible or _main.summoning_window.is_open())
-	set_process(visible)
-	if not visible:
+	_show_trail(AppState.pact_target())
+	_orders.visible = not pets.is_empty()
+	visible = (_orders.visible or _trail.visible) and not (_main.full_map.visible or _main.dialogue_panel.visible or _main.summoning_window.is_open())
+	set_process(visible and _orders.visible)
+	if not visible or not _orders.visible:
 		cancel_focus()
 		_guard.hide()
 		_reset_dismiss()
+		_fit()
 		return
 	var index := pets.find_custom(func(row: Dictionary) -> bool: return int(row.id) == selection)
 	if index < 0:
@@ -236,7 +276,8 @@ func _draw_time() -> void:
 		var seconds := maxi(0, ceili(float(a.life) + delta * 20 - elapsed))
 		_vitals.text = "%d/%d HP    ~%d:%02d" % [hp, a.maximum, floori(seconds / 60.0), seconds % 60]
 		var remaining := maxi(0, ceili(float(a.ready) - elapsed))
-		_use.disabled = not a.here or remaining > 0 or a.order in ["stay", "recall"]
+		var from_stay: bool = a.get("effect", "") in ["chest", "ambush", "brace", "moonwell", "fault"]
+		_use.disabled = not a.here or remaining > 0 or a.order == "recall" or (a.order == "stay" and not from_stay)
 		_use.text = str(a.ability) + ("   %ds" % remaining if remaining else "")
 		break
 
