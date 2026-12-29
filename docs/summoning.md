@@ -12,6 +12,10 @@ loss of health. Report back to Gate Warden Ilyon.
 
 ## Choose a companion
 
+Open the [offline bestiary](bestiary/creatures.html), select **Summonable**
+and enter your Summoning level and Animal Nexus to filter the list. Select
+a creature for its recipe and wild combat stats.
+
 Each companion starts with the health, attack, defense and damage of its
 wild species before perks or paths. A level 100 summoner still calls a
 22 HP Otter. Choose a stronger species for tougher fights or keep the

@@ -1,18 +1,26 @@
 # Rabbit Lands bestiary
 
-Open `creatures.html` directly in a browser. It is one self-contained file:
-the creature data, portrait atlas, styles and interactions work offline.
+Open [the bestiary](creatures.html) directly in a browser. The creature data,
+portrait atlas, styles and interactions work offline.
+
+Select **Summonable** and enter your **Summoning** level and **Animal Nexus**
+to see which companions meet both requirements. The badge shows the
+recommended level. Select a creature for its ether cost and ingredients.
+These values also appear in the filtered CSV export, except for ingredients.
+The [summoning guide](../summoning.md) covers early attempts, binding,
+abilities, orders and mastery.
 
 The three sortable tables follow the comparison-table format of
 [EL-DB's creature page](https://el-db.com/Creatures.html). The visual design,
 game data and rendered portraits are Rabbit Lands content.
 
-The guide includes every current definition, with searchable names and
+The guide covers field and encounter species, with searchable names and
 habitats, family and A/D filters, named bosses, endgame creatures, summoning,
 field aggression checks, full combat attributes, drops and filtered CSV export.
-Numbers are native species stats; encounter scaling and equipment can modify
+Numbers are native species stats. Encounter scaling and equipment can modify
 them. The special-encounter table includes creatures without ordinary field
-placements, named bosses and tame livestock.
+placements, named bosses and tame livestock. Reusable training dummies are
+excluded.
 
 The October 21 wildlife revision ranks adult animals by size, defensive
 anatomy, dangerous names and magical identity. Bison is passive. The A/D

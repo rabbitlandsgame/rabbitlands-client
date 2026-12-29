@@ -51,7 +51,7 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     drops = load_drops(profile / "drops.txt")
     maps, _ = load_maps(str(profile / "maps.txt"))
     spawns = load_spawns(profile / "spawns.txt")
-    summons = {r.summon for r in load_recipes(profile / "recipes.txt") if r.summon}
+    summons = {r.summon: r for r in load_recipes(profile / "recipes.txt") if r.summon}
     families = load_families(profile / "drop_families.txt")
     extents = json.loads((server / "tools/creature_extents.json").read_text(encoding="utf-8"))["extents"]
     registry = json.loads((ROOT / "godot-client/data/actors/models.json").read_text())
@@ -63,6 +63,9 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
         return maps[key].name if key in maps else key.replace("_", " ").title()
 
     for key, c in sorted(creatures.items(), key=lambda pair: pair[1].name.casefold()):
+        # Reusable training targets have no creature loot or field encounters.
+        if key == "temple_practice_dummy":
+            continue
         model_key = registry["actorTypes"][str(c.actor_type)]
         model = registry["models"][model_key]
         relative = model["scene"].removeprefix("res://")
@@ -110,6 +113,10 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
             "drops": [{"item": d.item, "min": d.minimum, "max": d.maximum,
                        "chance": d.chance, "rare": d.rare} for d in drops[key]],
         }
+        if key in summons:
+            call = summons[key]
+            row.update(summoningLevel=call.level, animalNexus=call.animal_nexus,
+                       callEther=call.mana, callSupplies=call.ingredients)
         rows.append(row)
     return rows, list(models.values())
 
