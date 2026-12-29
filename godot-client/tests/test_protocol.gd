@@ -40,6 +40,10 @@ func _check_capability_packets() -> void:
 		_hex("0100000000000a0001555a28374000c8000a") + "heavy_rain".to_utf8_buffer(), "weather_state")
 	_probe(["inventory_names_v1"], Msg.ELORIA_INVENTORY_NAMES,
 		_hex("010002") + _nul_bytes("Medium Hide"), "inventory_names")
+	# The book and active orders are exercised by test_summoning_window.gd.
+	_probe(["companions_v1"], Msg.ELORIA_MAGIC_STATE,
+		('{"kind":"companion_fx_v1","actor":92,"species":"river_otter",'
+		+ '"effect":"splash","target":76,"amount":0,"legendary":false}').to_utf8_buffer(), "magic_state")
 	_probe(["gear_sets_v1"], Msg.ELORIA_MAGIC_STATE,
 		'{"kind":"gear_sets_v1","available":true}'.to_utf8_buffer(), "magic_state")
 	var incomplete := '{"kind":"gear_sets_v1","available":true,"rows":[],"current":[],"show":true,"failed":false,"notice":""}'
@@ -1497,7 +1501,7 @@ func _init() -> void:
 			# IDs are stable across retirements. The server manifest independently
 			# verifies the size and source of the generated catalog.
 			_expect(str(sources.get("profile", "")) == "eloria"
-				and manufacturing_recipes.size() == 372
+				and manufacturing_recipes.size() == 409
 				and str((manufacturing_recipes[0] as Dictionary).get("output", "")) == "Torch",
 				"manufacturing catalog matches the served profile's own recipes")
 			# Both catalogs come out of one generator run, so an index into the
