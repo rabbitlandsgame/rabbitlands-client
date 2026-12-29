@@ -124,6 +124,10 @@ if you encounter it. The same offering and participation rules apply.
 | Moor Revenant | Help defeat a Glacier Paladin | Whitepeak |
 | Storm Chimera | Help defeat an Emerald Dragon | Suncoil |
 
+Some wild creatures have a personal name above their health bar. Search the
+book by name or species. For example, look for **Tinder** when hunting the
+Imp. Any Lantern Goblin counts for its pact, including **The Lamplighter**.
+
 ### Cave entrances
 
 The underground map contains several separate dungeons. Start on the
@@ -208,12 +212,12 @@ under **Mastery**.
 
 | Companion | Island guardian | Named boss | Appearance |
 | --- | --- | --- | --- |
-| Crag Ogre | Glacier Titan in Whitepeak | Grashk the Warlord | Armored Crag Ogre |
+| Crag Ogre | Longwinter (Glacier Titan) in Whitepeak | Grashk the Warlord | Armored Crag Ogre |
 | Stormmane Lion | Rime Matriarch in the Frozen Deep | Duskmane | Lightning Stormmane Lion |
 | Forest Knight | Heartwood Treant in Suncoil | Barrow Reeve | Barrow Forest Knight |
 | Geode Golem | Sunken Colossus in the Sunken Sanctum | The Songstone Tyrant | Resonant Geode Golem |
 | Death Knight | Lich King in the Sunken Sanctum | The Hollow Castellan | Spectral Death Knight |
-| Emerald Dragon | Frost Wraith Queen in Whitepeak | Sunscale Sovereign | Golden Emerald Dragon |
+| Emerald Dragon | Hoarfrost (Frost Wraith Queen) in Whitepeak | Sunscale Sovereign | Golden Emerald Dragon |
 
 ## Prepare and save a call
 

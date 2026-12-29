@@ -40,7 +40,12 @@ static func discovery(parent: Node, row: Dictionary, recipe: Dictionary, send: C
 		line(card, "Discovery complete", TEAL)
 	else:
 		line(card, step)
-		line(card, "Look in " + str(pact.habitat) + ".", TEAL)
+		var hint := "Look in %s." % pact.habitat
+		if pact.get("sole", false):
+			hint = "Look for %s in %s." % [pact.resident, pact.habitat]
+		elif pact.has("resident"):
+			hint += " %s counts too." % pact.resident
+		line(card, hint, TEAL)
 		if pact.has("target"):
 			line(card, "A wild %s also counts." % recipe.output, Parts.MUTED, 12)
 	var offering := str(pact.offering)
@@ -124,8 +129,13 @@ static func crest(parent: Node, row: Dictionary, send: Callable) -> void:
 		toggle.disabled = _busy()
 	else:
 		if skin.has("guardian"):
+			var guardian := str(skin.guardian)
+			if skin.get("sole", false):
+				guardian = "%s (%s)" % [skin.resident, guardian]
+			elif skin.has("resident"):
+				guardian += " (including %s)" % skin.resident
 			line(card, "Defeat %s in %s with help from your %s." % [
-				skin.guardian, skin.habitat, row.name], TEAL, 12)
+				guardian, skin.habitat, row.name], TEAL, 12)
 			line(card, "Or help defeat %s to earn this appearance." % skin.boss, Parts.MUTED, 12)
 		else:
 			line(card, "Help defeat %s to earn this appearance." % skin.boss, Parts.MUTED, 12)

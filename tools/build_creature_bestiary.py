@@ -39,9 +39,11 @@ FAMILY_NAMES = {
 def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     sys.path.insert(0, str(server))
     from eloria import companion_pacts as pacts, companion_rules as keepers
+    from eloria import content_overlay
     from eloria.creatures import load_creatures
     from eloria.drops import load_drops
     from eloria.maps import load_maps
+    from eloria.questlines import load_questlines
     from eloria.spawns import load_spawns
     from eloria.recipes import load_recipes
     from eloria.stats import MAX_SKILL_LEVEL
@@ -52,6 +54,12 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     drops = load_drops(profile / "drops.txt")
     maps, _ = load_maps(str(profile / "maps.txt"))
     spawns = load_spawns(profile / "spawns.txt")
+    isles = content_overlay.overlay_maps(profile / "maps.txt", True)
+    hunts = load_questlines(profile / "questlines.txt", overlay=True)
+    residents = pacts.resident_hints(
+        spawns, isles, ((stage.target, stage.map_id, stage.mark)
+                        for quest in hunts.values() for stage in quest.stages if stage.mark))
+
     summons = {r.summon: r for r in load_recipes(profile / "recipes.txt") if r.summon}
     families = load_families(profile / "drop_families.txt")
     extents = json.loads((server / "tools/creature_extents.json").read_text(encoding="utf-8"))["extents"]
@@ -123,12 +131,13 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
                        callStrict=pacts.strict(key), solo=key in pacts.SOLO)
             if pact := pacts.PACTS.get(key):
                 row["pact"] = dict(method=pact.method, rite=pact.rite, supplies=pact.offerings,
-                                   habitat=pact.habitat)
+                                   habitat=pact.habitat, **residents.get(pact.quarry or key, {}))
                 if pact.quarry:
                     row["pact"]["target"] = creatures[pact.quarry].name
             if crest := pacts.CRESTS.get(key):
                 row["crest"] = dict(name=crest.name, boss=creatures[crest.boss].name,
-                                    guardian=creatures[crest.guardian].name, habitat=crest.habitat)
+                                    guardian=creatures[crest.guardian].name, habitat=crest.habitat,
+                                    **residents.get(crest.guardian, {}))
         rows.append(row)
     return rows, list(models.values())
 

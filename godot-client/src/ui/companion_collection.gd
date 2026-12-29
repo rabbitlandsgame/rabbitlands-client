@@ -103,6 +103,7 @@ func matches(catalog: ManufacturingCatalog, index: int, row: Dictionary, storage
 		var haystack := " ".join([recipe.output, group, job, row.get("ability", ""),
 			row.get("description", ""), pact.get("habitat", ""), row.get("nickname", ""),
 			pact.get("rite", ""), pact.get("target", ""), pact.get("offering", ""),
+			pact.get("resident", ""), crest.get("resident", ""),
 			crest.get("name", ""), crest.get("boss", ""), crest.get("guardian", ""),
 			crest.get("habitat", "")]).to_lower()
 		for word in search.text.to_lower().split(" ", false):

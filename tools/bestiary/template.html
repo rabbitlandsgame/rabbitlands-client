@@ -63,7 +63,7 @@ function portrait(c,large=false){const x=c.portrait%DATA.columns,y=Math.floor(c.
 function playerStats(){return{attack:Number(el("player-attack").value)||0,defense:Number(el("player-defense").value)||0,might:Number(el("player-might").value)||0,toughness:Number(el("player-toughness").value)||0};}
 function wouldAttack(c){if(!c.aggressive||!c.fieldMaps.length||c.boss)return false;const p=playerStats(),v=c.cutoffs;if("ignore_defense" in v)return p.defense<=v.ignore_defense;if("ignore_attack" in v)return p.attack<=v.ignore_attack;if("ignore_combat" in v)return p.attack+p.defense+p.might+p.toughness<=v.ignore_combat;return true;}
 function filteredCreatures(){const q=el("search").value.trim().toLocaleLowerCase(),family=el("family").value,band=el("ad-band").value.split(":").map(Number);return CREATURES.filter(c=>{
- if(q&&!`${c.name} ${c.family} ${c.base} ${c.availability} ${c.fieldMaps.join(" ")} ${c.callAbility||""} ${c.callRole||""} ${c.pact?.rite||""} ${c.pact?.target||""} ${c.pact?.habitat||""} ${c.pact?.supplies.join(" ")||""} ${c.crest?.boss||""} ${c.crest?.name||""} ${c.crest?.guardian||""} ${c.crest?.habitat||""}`.toLocaleLowerCase().includes(q))return false;
+ if(q&&!`${c.name} ${c.family} ${c.base} ${c.availability} ${c.fieldMaps.join(" ")} ${c.callAbility||""} ${c.callRole||""} ${c.pact?.rite||""} ${c.pact?.target||""} ${c.pact?.habitat||""} ${c.pact?.supplies.join(" ")||""} ${c.crest?.boss||""} ${c.crest?.name||""} ${c.crest?.guardian||""} ${c.crest?.habitat||""} ${c.crest?.resident||""} ${c.pact?.resident||""}`.toLocaleLowerCase().includes(q))return false;
  if(family&&c.family!==family)return false;
  if(el("ad-band").value&&(c.average<band[0]||c.average>=band[1]))return false;
  if(state.filter==="field"&&!c.fieldMaps.length)return false;
@@ -77,6 +77,15 @@ function rowHtml(c){let badges=c.boss?'<span class="tiny-badge boss">BOSS</span>
 function render(){el("calls").hidden=state.filter!=="summon";const rows=filteredCreatures();let nonempty=0;el("columns").innerHTML=GROUPS.map(g=>{const entries=rows.filter(c=>c.group===g.id),sort=sorts[g.id];entries.sort((a,b)=>{const result=sort.key==="name"?a.name.localeCompare(b.name,"en"):a[sort.key]-b[sort.key];return result*sort.direction||a.name.localeCompare(b.name,"en");});if(entries.length)nonempty++;return `<section class="creature-group ${g.id}${entries.length?"":" group-empty"}" aria-labelledby="heading-${g.id}"><div class="group-heading"><svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><h2 id="heading-${g.id}">${g.name}</h2><span class="group-total">${entries.length}</span></div><p class="group-caption">${g.caption}</p><table class="creature-table"><caption class="sr-only">${g.name} creatures, native attack and defense</caption><thead><tr>${tableHeader(g.id,"name","Creature")}${tableHeader(g.id,"average","A/D Avg")}${tableHeader(g.id,"attack","Att")}${tableHeader(g.id,"defense","Def")}</tr></thead><tbody>${entries.length?entries.map(rowHtml).join(""):'<tr><td colspan="4" class="empty">No matching creatures.</td></tr>'}</tbody></table></section>`;}).join("");el("columns").className="columns"+(rows.length<CREATURES.length?" filtered":"")+(nonempty===1?" single":nonempty===2?" double":"");if(!rows.length)el("columns").insertAdjacentHTML("beforeend",'<div class="empty-all"><strong>No creatures found</strong>Try a different name, family, or A/D range.</div>');el("result-count").innerHTML=`Showing <strong>${rows.length}</strong> of <strong>${CREATURES.length}</strong> creatures · click a name for details`;const threats=CREATURES.filter(wouldAttack).length;el("threat-result").textContent=`${threats} field ${threats===1?"creature would":"creatures would"} attack at these stats.`;}
 function aggressionText(c){if(c.boss)return"This named boss appears through its encounter. Difficulty and strength can vary.";if(c.availability==="Livestock")return"Tame livestock. This creature is not an ordinary combat target.";if(!c.aggressive)return"Passive in ordinary field conditions. It does not initiate combat.";const v=c.cutoffs;let rule="Aggressive in ordinary field conditions.";if("ignore_defense" in v)rule=`Initiates field combat while your Defense is ${fmt(v.ignore_defense)} or below.`;else if("ignore_attack" in v)rule=`Initiates field combat while your Attack is ${fmt(v.ignore_attack)} or below.`;else if("ignore_combat" in v)rule=`Initiates field combat while your Attack + Defense + Might + Toughness total is ${fmt(v.ignore_combat)} or below.`;return rule;}
 const ATTRIBUTE_LABELS={matter:"Matter",toughness:"Toughness",carry:"Carry",charm:"Charm",reaction:"Reaction",perception:"Perception",rationality:"Rationality",magic_offense:"Magic Offense",magic_defense:"Magic Defense",dexterity:"Dexterity",ethereality:"Ethereality",might:"Might"};
+function guardianText(info){
+ const guardian=escapeHtml(info.guardian);
+ if(!info.resident)return guardian;
+ return info.sole?escapeHtml(info.resident)+" ("+guardian+")":guardian+" (including "+escapeHtml(info.resident)+")";
+}
+function residentHint(info){
+ if(!info.resident)return "";
+ return info.sole?" Look for "+escapeHtml(info.resident)+".":" "+escapeHtml(info.resident)+" counts too.";
+}
 function pactText(c){
  const p=c.pact;
  if(!p)return "";
@@ -85,7 +94,7 @@ function pactText(c){
  const hunt=p.method==="offer"?"Approach within six tiles of "+target+" and leave it alive.":
             "Help defeat "+target+(p.method==="partner"?" alongside your companion.":".");
  const other=p.target?" A wild "+escapeHtml(c.name)+" also counts.":"";
- return escapeHtml(p.rite)+". "+hunt+other+" Offer "+p.supplies.map(name=>"1× "+escapeHtml(name)).join(" then ")+" in the book.";
+ return escapeHtml(p.rite)+". "+hunt+residentHint(p)+other+" Offer "+p.supplies.map(name=>"1× "+escapeHtml(name)).join(" then ")+" in the book.";
 }
 function summonPanel(c){
  if(!c.summonable)return "";
@@ -100,7 +109,7 @@ function summonPanel(c){
   <p>${fmt(c.callEther)} ether · ${materials}</p>
   <p><strong>${escapeHtml(c.callRole)} · ${escapeHtml(c.callAbility)}</strong> ${escapeHtml(c.callEffect)}</p>
   ${c.pact?`<p><strong>Pact</strong> · ${pactText(c)}</p>`:""}
-  ${c.crest?`<p><strong>${escapeHtml(c.crest.name)}</strong> · Defeat ${escapeHtml(c.crest.guardian)} in ${escapeHtml(c.crest.habitat)} with help from your ${escapeHtml(c.name)}, or help defeat ${escapeHtml(c.crest.boss)}. This changes appearance only.</p>`:""}
+  ${c.crest?`<p><strong>${escapeHtml(c.crest.name)}</strong> · Defeat ${guardianText(c.crest)} in ${escapeHtml(c.crest.habitat)} with help from your ${escapeHtml(c.name)}, or help defeat ${escapeHtml(c.crest.boss)}. This changes appearance only.</p>`:""}
   <p>The preview uses wild health and damage before perks and paths. A stone uses your level when called. ${c.solo?"This companion needs your entire pack. ":""}${c.callStrict?"The full level is required for every call. ":""}A prepared stone gives a guaranteed call at the listed level once learned.</p>
  </section>`;
 }

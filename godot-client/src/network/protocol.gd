@@ -532,6 +532,10 @@ static func _valid_companions(data: Dictionary) -> bool:
 		if row.rank > book.ranks.size() or row.chance > 100 or row.bind_chance > 100: return false
 	return true
 
+static func _valid_resident(info: Dictionary) -> bool:
+	if not info.has("resident") and not info.has("sole"): return true
+	return info.get("resident") is String and not str(info.resident).is_empty() and info.get("sole") is bool
+
 static func _valid_pact(row: Dictionary) -> bool:
 	if not row.get("family", "") is String or not row.get("solo", false) is bool: return false
 	if row.has("native"):
@@ -545,12 +549,13 @@ static func _valid_pact(row: Dictionary) -> bool:
 	if row.has("crest"):
 		var crest: Variant = row.crest
 		if not crest is Dictionary or not crest.get("name") is String or not crest.get("boss") is String: return false
+		if not _valid_resident(crest): return false
 		if not crest.get("worn") is bool or not crest.get("earned") is bool: return false
 		if crest.has("guardian") or crest.has("habitat"):
 			if not crest.get("guardian") is String or not crest.get("habitat") is String: return false
 	if row.has("pact"):
 		var pact: Variant = row.pact
-		if not pact is Dictionary or not pact.get("target", "") is String: return false
+		if not pact is Dictionary or not pact.get("target", "") is String or not _valid_resident(pact): return false
 		for key: String in ["rite", "habitat", "offering", "method"]:
 			if not pact.get(key) is String: return false
 		if pact.has("steps"):

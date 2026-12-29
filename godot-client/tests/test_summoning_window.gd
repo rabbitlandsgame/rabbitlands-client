@@ -188,16 +188,18 @@ func _run() -> void:
 	lion.merge({"species":"stormmane_lion", "name":"Stormmane Lion",
 		"recipe":catalog.wire_id(by_name["Stormmane Lion"]), "stone":-1,
 		"pact":{"method":"hunt", "target":"Tidal Lion", "rite":"Mark a hunting ground",
+			"resident":"Greywater", "sole":false,
 			"offering":"Bright Feather", "habitat":"Hornmere", "learned":false, "seen":false, "strict":false},
 		"crest":{"name":"Lightning Stormmane Lion", "boss":"Duskmane", "guardian":"Rime Matriarch",
 			"habitat":"Landfall Underground", "earned":false, "worn":false}}, true)
 	app_state.companion_book.rows.append(lion)
 	window._switch(0)
-	window._filters.search.text = "tidal hornmere"
+	window._filters.search.text = "tidal hornmere greywater"
 	window._filters.changed.emit()
 	labels = window._detail.find_children("*", "Label", true, false)
 	_expect(window._chosen == by_name["Stormmane Lion"] and labels.any(
-		func(node: Label) -> bool: return "wild Tidal Lion" in node.text), "find and display the island hunt")
+		func(node: Label) -> bool: return "wild Tidal Lion" in node.text) and labels.any(
+		func(node: Label) -> bool: return "Greywater" in node.text), "find and display the island hunt by name")
 	window._switch(1)
 	window._filters.search.text = "matriarch"
 	window._filters.changed.emit()
@@ -212,6 +214,10 @@ func _run() -> void:
 	malformed.book.rows.back().pact.target = 5
 	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(malformed).to_utf8_buffer()).type == "invalid",
 		"reject a non-text island target")
+	malformed = message.duplicate(true)
+	malformed.book.rows.back().pact.erase("sole")
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(malformed).to_utf8_buffer()).type == "invalid",
+		"reject an incomplete resident hint")
 	window._switch(0)
 	window._filters.search.text = "quill hunt"
 	window._filters.changed.emit()
