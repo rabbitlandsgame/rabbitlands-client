@@ -5,7 +5,9 @@ portrait atlas, styles and interactions work offline.
 
 Select **Summonable** and enter your **Summoning** level and **Animal Nexus**
 to see which companions meet both requirements. The badge shows the
-recommended level. Select a creature for its ether cost and ingredients.
+listed level. Select a creature to see its ability, ether cost, recipe,
+pact requirements and boss rewards. Of the 50 companions, 26 require
+a field discovery and four have trials in the Summoning book.
 These values also appear in the filtered CSV export, except for ingredients.
 The [summoning guide](../summoning.md) covers early attempts, binding,
 abilities, orders and mastery.

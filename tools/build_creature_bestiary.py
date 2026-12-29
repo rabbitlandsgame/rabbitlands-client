@@ -38,6 +38,7 @@ FAMILY_NAMES = {
 
 def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     sys.path.insert(0, str(server))
+    from eloria import companion_pacts as pacts, companion_rules as keepers
     from eloria.creatures import load_creatures
     from eloria.drops import load_drops
     from eloria.maps import load_maps
@@ -115,8 +116,15 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
         }
         if key in summons:
             call = summons[key]
+            skill = keepers.ROSTER[key]
             row.update(summoningLevel=call.level, animalNexus=call.animal_nexus,
-                       callEther=call.mana, callSupplies=call.ingredients)
+                       callEther=call.mana, callSupplies=call.ingredients,
+                       callRole=skill.role, callAbility=skill.skill, callEffect=skill.description,
+                       callStrict=pacts.strict(key), solo=key in pacts.SOLO)
+            if pact := pacts.PACTS.get(key):
+                row["pact"] = dict(method=pact.method, rite=pact.rite, supplies=pact.offerings)
+            if crest := pacts.CRESTS.get(key):
+                row["crest"] = dict(name=crest.name, boss=creatures[crest.boss].name)
         rows.append(row)
     return rows, list(models.values())
 

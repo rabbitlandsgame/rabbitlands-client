@@ -12,6 +12,16 @@ loss of health. Report back to Gate Warden Ilyon.
 
 ## Choose a companion
 
+Your book lists **50 companions**. You know 20 calls at the start. Learn
+26 more in the field and four in book trials. Every call still checks your
+skill, Animal Nexus and available capacity.
+
+Search by species, nickname, ability or pact. Combine a family with a role,
+level and availability filter. For example, select **Locked** and search
+for a region to find a pact to pursue. Select **Compare** to pin the current
+companion. Choose another to compare native stats, reach, costs and abilities
+side by side. **Reset** clears the filters.
+
 Open the [offline bestiary](bestiary/creatures.html), select **Summonable**
 and enter your Summoning level and Animal Nexus to filter the list. Select
 a creature for its recipe and wild combat stats.
@@ -20,6 +30,8 @@ Each companion starts with the health, attack, defense and damage of its
 wild species before perks or paths. A level 100 summoner still calls a
 22 HP Otter. Choose a stronger species for tougher fights or keep the
 Otter for Splash.
+
+### Starting collection
 
 The table gives recommended Summoning levels and base costs. At level 200
 you can choose the Cave Spider for its health or the Emerald Dragon for its
@@ -48,15 +60,108 @@ higher attack. Their wild counterparts are level 202 and 210 respectively.
 | 200 | Cave Spider | 1800 | 205 | 200 | 6 | 4 | 45 | Web slows a creature and softens two hits. |
 | 200 | Emerald Dragon | 1050 | 215 | 205 | 6 | 4 | 48 | Canopy Flame strengthens the next strike and shields the party. |
 
-You can try a recipe up to 16 levels early if you have the required
-Animal Nexus. Check the odds in the book before committing supplies.
+## Learn a pact
+
+Try the **Lantern Goblin** first. Bring a Reed to the public Upper Galleries
+of Lantern Mine in Landfall. Select **Track pact** before leaving town to
+keep the goal beside your orders. Automatic area quests wait while a pact
+is tracked. Select **×** to stop tracking, or finish the pact to clear it.
+Help defeat a wild Lantern Goblin. Once safe,
+open **Summoning**, search for the Goblin and offer the Reed. This seals the
+pact permanently. The call itself uses two Bones, one Reed, one Aether Salt
+and eight ether before discounts. It requires Animal Nexus 1 and has a
+recommended Summoning level of 8.
+
+- A hunt credits active contributions, including healing and companion
+  work that earns a share of the fight. Stay alive and nearby. Private
+  encounters, practice targets, tame creatures and summons do not count.
+- Bring your own companion into the Praying Mantis and Shadow Warg hunts.
+  It must contribute to the fight.
+- Approach a wild Sapling Sprite, Snapping Turtle, Glacier Crab, Moonlit
+  Unicorn or Amethyst Scorpion within six tiles. Keep it alive and make
+  the offering while you can still see it.
+- For a recovered pattern, remains or spirit, finish the ritual in the
+  book with the named material in your pack. The Storm Chimera takes a
+  Bright Feather, a Small Dragon Scale and Aether Salt, in order. Each
+  step saves separately.
+
+### Trials
+
+Select **Trials**, meet both requirements and choose **Begin trial**.
+Closing the book saves your turn. A failed trial costs no materials.
+
+| Companion | Summoning | Animal Nexus | Goal |
+| --- | ---: | ---: | --- |
+| Living Spellbook | 110 | 4 | Read three clues and match each missing page to the right spell. |
+| Manticore | 173 | 5 | Dodge the quills, then aim against the wind. Hit the middle lane twice. |
+| Cerberus | 188 | 6 | Guard the gate under attack and break each exposed collar. Keep all three gates standing. |
+| Vampire | 195 | 6 | Rescue three villagers. Ward the bite, use light against mist and strike the exposed heart. |
+
+### Pact companions
+
+| Level | Companion | HP | Attack | Defense | Animal Nexus | Capacity | Ether | Ability |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 8 | Lantern Goblin | 50 | 8 | 7 | 1 | 2 | 8 | **Lantern Flare** · Mark one foe to help your party land its next two attacks. |
+| 17 | Sapling Sprite | 85 | 18 | 16 | 1 | 2 | 12 | **Sunleaf** · Heal a guarded ally in three gentle pulses. |
+| 18 | Sporefolk | 90 | 19 | 17 | 1 | 2 | 12 | **Spore Cloud** · Poison your quarry at up to eight tiles. Further doses refresh it. |
+| 33 | Imp | 162 | 35 | 30 | 2 | 3 | 15 | **Cinder Swap** · Trade places on a clear stretch of ground up to six tiles long. |
+| 48 | Snapping Turtle | 238 | 40 | 55 | 2 | 3 | 18 | **Lockjaw** · Hold a foe for three seconds. Moving or recalling the Turtle lets it go. |
+| 53 | Skeleton | 262 | 55 | 50 | 3 | 3 | 19 | **Riposte** · Parry and return the next melee blow aimed at the Skeleton. |
+| 53 | Zombie | 400 | 55 | 50 | 3 | 3 | 19 | **Dead Weight** · Brace against the next two melee blows aimed at an adjacent ally. |
+| 58 | Drowned Pirate | 288 | 60 | 55 | 3 | 3 | 20 | **Grappling Hook** · Pull a small foe one clear tile closer. A failed pull shields your ally. |
+| 70 | Glacier Harpy | 350 | 65 | 75 | 3 | 3 | 22 | **Winter Cry** · Slow the next attacks of up to two engaged foes. |
+| 83 | Tidal Construct | 412 | 75 | 90 | 3 | 3 | 25 | **Undertow** · Wash poison from a guarded ally and protect them from a hit. |
+| 88 | Glacier Crab | 438 | 80 | 95 | 3 | 3 | 25 | **Ice Carapace** · Block the next melee strike on your ally and chill the attacker. |
+| 103 | Crag Ogre | 512 | 110 | 95 | 4 | 4 | 28 | **Fault Line** · Cleave up to two adjacent enemies already in the fight. |
+| 110 | Living Spellbook | 550 | 100 | 120 | 4 | 4 | 29 | **Margin Note** · Echo a portion of your next healing spell onto the guarded ally. |
+| 110 | Viridian Basilisk | 550 | 115 | 105 | 4 | 4 | 29 | **Stone Gaze** · Briefly petrify a foe facing you. A boss instead deals a weaker hit. |
+| 115 | Mimic | 575 | 120 | 110 | 4 | 4 | 30 | **False Chest** · Set an ambush in place. Catch the first engaged foe to approach. |
+| 123 | Ironhorn Minotaur | 612 | 130 | 115 | 4 | 4 | 32 | **Linebreaker** · Charge a clear line to your quarry and stop its advance. |
+| 125 | Animated Sword | 625 | 120 | 130 | 4 | 4 | 32 | **Crosscut** · Mirror part of your next melee hit from across the quarry. |
+| 133 | Stormmane Lion | 662 | 140 | 125 | 5 | 4 | 34 | **Ambush** · Arm a stronger bite. For the full bonus, wait in Stay before pouncing. |
+| 140 | Forest Knight | 700 | 135 | 145 | 5 | 4 | 35 | **Challenge** · Intercept two blows from one foe. Boss strikes can only be partly blocked. |
+| 150 | Geode Golem | 750 | 145 | 155 | 5 | 4 | 36 | **Crystal Shell** · Block part of one blow and return the absorbed force. |
+| 155 | Praying Mantis | 775 | 165 | 145 | 5 | 4 | 37 | **Scissor Strike** · Follow your next hit on the same quarry with a quick cut. |
+| 168 | Shadow Warg | 838 | 175 | 160 | 5 | 4 | 40 | **Flank** · Circle to the far side of the quarry for a stronger bite. |
+| 170 | Moonlit Unicorn | 850 | 160 | 180 | 5 | 4 | 40 | **Moonwell** · Heal nearby party members in three pulses around the Unicorn. |
+| 173 | Manticore | 862 | 180 | 165 | 5 | 4 | 41 | **Tail Volley** · Fan poisoned quills across up to three engaged enemies in reach. |
+| 175 | Moor Revenant | 875 | 180 | 170 | 5 | 4 | 41 | **Last Watch** · Sacrifice the Revenant to save a nearby ally from a lethal creature hit. |
+| 183 | Amethyst Scorpion | 1200 | 185 | 180 | 6 | 4 | 42 | **Pincer Grip** · Pin a foe and expose its armor. Moving ends the grip. |
+| 188 | Cerberus | 938 | 195 | 180 | 6 | Full | 43 | **Threefold Watch** · Intercept one blow from each of up to three nearby enemies. |
+| 195 | Vampire | 975 | 190 | 200 | 6 | Full | 44 | **Blood Pact** · Drain living foes on three hits. Natural decay still limits healing. |
+| 200 | Death Knight | 1050 | 205 | 215 | 6 | Full | 45 | **Dark Oath** · Redirect part of your guarded ally’s damage to the Knight for eight seconds. |
+| 200 | Storm Chimera | 1025 | 210 | 200 | 6 | Full | 45 | **Threefold Storm** · Divide a single burst of lightning over up to three engaged foes. |
+
+**Full** means the companion travels alone even on the Packmaster path.
+All four trial companions, the Death Knight and the Storm Chimera require
+the full level for calling, binding and using a stone.
+
+### Boss appearances
+
+Help defeat a named boss to earn a cosmetic crest. The related companion
+still needs its own pact if listed above. Dismiss that species before
+switching between the crest and original colors. Find this choice under
+**Mastery**. You can earn the crest before the pact.
+
+| Boss | Appearance |
+| --- | --- |
+| Grashk the Warlord | Armored Crag Ogre |
+| Duskmane | Lightning Stormmane Lion |
+| Barrow Reeve | Barrow Forest Knight |
+| The Songstone Tyrant | Resonant Geode Golem |
+| The Hollow Castellan | Spectral Death Knight |
+| Sunscale Sovereign | Golden Emerald Dragon |
+
+## Prepare and save a call
+
+You can attempt most recipes up to 16 levels early with the required Animal
+Nexus. Check the odds in the book before committing supplies.
 Make sure your food is above zero. Direct calls spend ether. Binding a
 stone also costs one food before discounts. A failed attempt still spends
 those resources and can cost ingredients. Beginners have extra protection
 against losing ingredients through level 14. Large creatures need open
-ground.
-
-## Prepare and save a call
+ground. Learning a pact is permanent. Each call or stone still uses its own
+supplies, and a traded stone requires the same pact.
 
 - **Bind stone** uses the recipe ingredients plus the extra material shown
   in the book. You can work from your pack or from storage while near a
@@ -114,6 +219,7 @@ with no companions on the field. You can change paths freely.
 - **Beastmaster** commands one companion with 15% more health, 10% more
   attack and stronger abilities.
 - **Packmaster** has six capacity. Try three small companions, two medium
-  ones or one large companion and one small companion.
+  ones or one large companion and one small companion. Full-pack companions
+  still travel alone.
 - **Spiritcaller** strengthens healing and wards. Abilities also protect
   nearby party members.
