@@ -4,6 +4,7 @@ signal edit_slot(index: int)
 signal open_book
 signal open_wheel
 signal layout_changed
+signal dragging
 signal settings_requested
 const SpellButton := preload("res://src/ui/prepared_spell_button.gd")
 const TechniqueIcons := preload("res://src/ui/technique_icons.gd")
@@ -650,9 +651,11 @@ func _grip_input(event: InputEvent) -> void:
 		if not workspace_layout.is_empty():
 			workspace_layout.anchor = "free"
 			workspace_layout.dock_target = "none"
+			workspace_layout.edge_dock = "none"
 			workspace_layout.position = (_grab_panel + delta).clamp(Vector2.ONE * EDGE,
 				(size - panel.size * panel.scale - Vector2.ONE * EDGE).max(Vector2.ONE * EDGE))
 		_layout()
+		dragging.emit()
 		grip.accept_event()
 
 func _input(event: InputEvent) -> void:

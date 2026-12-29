@@ -35,7 +35,7 @@ func configure(main: Control) -> void:
 	Parts.button(header, "×", hide).tooltip_text = "Close loadouts"
 	var drag := WindowDrag.attach(self, header)
 	drag.reserved_bottom = 88
-	drag.moved.connect(func(_pos: Vector2) -> void: _placed = true)
+	drag.dragging.connect(func() -> void: _placed = true)
 	_current = Parts.label(body, "", 12)
 	_current.modulate = Parts.IVORY
 	var scroll := ScrollContainer.new()

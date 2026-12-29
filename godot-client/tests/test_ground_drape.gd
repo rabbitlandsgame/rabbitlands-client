@@ -46,6 +46,7 @@ func _run() -> void:
 	_no_ground_leaves_the_marker_alone()
 	await _an_actor_re_drapes_as_it_walks()
 	_a_harvest_node_ring_clears()
+	_harvest_rings_fit_the_patch()
 	await _stationary_targets_follow_late_paving()
 	await _target_rings_clear_ground_overlays()
 
@@ -205,6 +206,56 @@ func _a_harvest_node_ring_clears() -> void:
 		"the draped ring lies on the ridge rather than in it (%.3f m under)"
 			% buried_draped)
 	node.queue_free()
+
+func _harvest_rings_fit_the_patch() -> void:
+	var adapter := CoordinateAdapter.new({"metresPerTile": 1.0, "walkingHeight": 0.0})
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/objects.json"))
+	var row := MapObject3D.new()
+	root.add_child(row)
+	row.configure({"object_id": 12, "kind": EloriaProtocol.MAP_OBJECT_HARVEST,
+		"label": "Hearthroot"}, adapter, catalog, false, {"yaw": 37.0, "footprint": [3.0, 0.9]})
+	row.global_position = Vector3.ZERO
+	row.set_surface_height(0.0)
+	var ring := row.get_node("Ring") as MeshInstance3D
+	var pick := row.get_node("PickShape") as CollisionShape3D
+	_expect(not ring.visible, "a planted row is unmarked until harvesting starts")
+	row.set_active(true)
+	var size := ring.mesh.get_aabb().size
+	_expect(ring.visible and size.x > 3.0 and size.z < 1.8
+		and ring.basis.is_equal_approx(pick.basis), "the active oval covers the row along its pick axis")
+	_expect(_deepest_burial(ring) <= 0.05, "both ends of the rotated oval follow the ridge")
+	row.set_active(false)
+	_expect(not ring.visible, "stopping the harvest hides the oval")
+	row.set_active(true)
+	_expect(ring.mesh.get_aabb().size.is_equal_approx(size),
+		"reactivating the row does not compound its sizing or drape")
+	row.free()
+
+	var patch := MapObject3D.new()
+	root.add_child(patch)
+	patch.configure({"object_id": 14, "kind": EloriaProtocol.MAP_OBJECT_HARVEST,
+		"label": "Sage"}, adapter, {}, false, {"footprint": [1.6, 1.6]})
+	patch.set_active(true)
+	var patch_size := (patch.get_node("Ring") as MeshInstance3D).mesh.get_aabb().size
+	_expect(patch_size.x > 1.6 and is_equal_approx(patch_size.x, patch_size.z),
+		"a square patch gets a larger circle even without a model")
+	patch.free()
+
+	for label: String in ["Hearthroot", "Lotus"]:
+		var plant := MapObject3D.new()
+		root.add_child(plant)
+		plant.configure({"object_id": 13, "kind": EloriaProtocol.MAP_OBJECT_HARVEST,
+			"label": label}, adapter, catalog)
+		plant.set_active(true)
+		var circle := plant.get_node("Ring") as MeshInstance3D
+		var diameter := circle.mesh.get_aabb().size
+		var minimum := 2.0 * MapObject3D.RING_OUTER_RADIUS
+		_expect(is_equal_approx(diameter.x, diameter.z), label + " keeps a circular outline")
+		if label == "Lotus":
+			_expect(diameter.x > minimum, "a broad model without a stated footprint enlarges the circle")
+		else:
+			_expect(is_equal_approx(diameter.x, minimum), "a small clump keeps the original circle")
+		plant.free()
 
 ## A streamed walk deck may become queryable after a marker has already
 ## sampled the underlying terrain. Neither target needs to move to recover.

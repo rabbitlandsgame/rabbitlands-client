@@ -58,7 +58,7 @@ func _fit() -> void:
 	# Keep the header and the navigation together on narrow viewports.
 	size = Vector2(WINDOW.x, clampf(room.y, 656.0, WINDOW.y))
 	scale = Vector2.ONE * minf(1.0, minf(room.x / size.x, room.y / size.y))
-	position = ((available - size * scale) / 2.0).round()
+	WindowDrag.place_default(self, ((available - size * scale) / 2.0).round())
 
 func _draw() -> void:
 	Art.frame(self, GOLD)

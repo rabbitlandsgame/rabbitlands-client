@@ -86,7 +86,7 @@ func configure(owner_main: Node) -> void:
 	_totals = frame.totals
 	confirm_button = frame.confirm
 	_more = frame.more
-	(frame.dragger as WindowDrag).moved.connect(func(_to: Vector2) -> void: _placed = true)
+	(frame.dragger as WindowDrag).dragging.connect(func() -> void: _placed = true)
 	var left: VBoxContainer = frame.left
 	location_controls = preload("res://src/ui/crafting_location_controls.gd").new()
 	left.add_child(location_controls)

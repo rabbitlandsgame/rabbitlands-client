@@ -244,9 +244,12 @@ func configure(owner_main: Control) -> void:
 	main.game_view.visibility_changed.connect(func() -> void:
 		if is_open() and not main.game_view.visible: cancel_edit())
 	main.casting_bar.layout_changed.connect(_casting_changed)
-	for key: String in ["party", "minimap", "objectives"]:
+	main.casting_bar.dragging.connect(_track_drag.bind("spells"))
+	for key: String in ["party", "minimap", "objectives", "chat", "system_chat"]:
 		var dragger := parts[key].get_node_or_null("WindowDrag") as WindowDrag
-		if dragger != null: dragger.moved.connect(func(_where: Vector2) -> void: _remember_moved(key))
+		if dragger != null:
+			dragger.dragging.connect(_track_drag.bind(key))
+			dragger.moved.connect(func(_where: Vector2) -> void: _remember_moved(key))
 	parts.party.resized.connect(func() -> void:
 		if not _layout_running: queue_layout())
 	parts.objectives.resized.connect(func() -> void:
@@ -258,7 +261,6 @@ func configure(owner_main: Control) -> void:
 		if not is_open(): _store())
 	for key: String in ["chat", "system_chat"]:
 		var surface: PanelContainer = parts[key]
-		surface.dragger.moved.connect(func(_where: Vector2) -> void: _remember_moved(key))
 		surface.configuration_changed.connect(func(option: String, _value: Variant) -> void:
 			if not _applying and not is_open():
 				_capture_live(model.working)
@@ -1379,13 +1381,30 @@ func _capture_positions() -> void:
 func _normal_position(control: Control) -> Vector2:
 	return ((main.game_view.get_global_transform().affine_inverse() * control.global_position) / main.game_view.size.max(Vector2.ONE)).clamp(Vector2.ZERO, Vector2.ONE)
 
-func _remember_moved(key: String, persist := true) -> void:
-	if _applying or not model.loaded and bool(model.working.legacy): return
+func _track_drag(key: String) -> void:
+	# A queued layout resolves anchors and docks from the working copy. Keep
+	# that copy current without saving preferences on every mouse motion.
+	if _applying or not manages_layout(): return
+	# A flush screen dock becomes a free window on the first motion.
+	if model.working.parts[key].edge_dock != "none":
+		var dragger := parts[key].get_node_or_null("WindowDrag") as WindowDrag
+		if dragger != null:
+			dragger.edge_margin = WindowDrag.EDGE_MARGIN
+			dragger.reserved_right = WindowDrag.EDGE_MARGIN
+			dragger.clamp_into_view()
+	_set_free_position(key)
+	_update_chrome()
+
+func _set_free_position(key: String) -> void:
 	model.working.parts[key].anchor = "free"
 	model.working.parts[key].dock_target = "none"
 	model.working.parts[key].edge_dock = "none"
 	model.working.parts[key].position = _normal_position(parts[key])
 	model.working.parts[key].offset = Vector2.ZERO
+
+func _remember_moved(key: String, persist := true) -> void:
+	if _applying or not model.loaded and bool(model.working.legacy): return
+	_set_free_position(key)
 	if key in ["chat", "system_chat"]: _capture_chat(model.working, key)
 	elif key == "party": model.working.parts.party.dimensions = main.extension_windows._party_expanded_size if main.extension_windows._party_custom_size else Vector2.ZERO
 	elif key == "minimap": model.working.parts[key].dimensions = parts[key].size
@@ -1522,12 +1541,14 @@ func apply_layout() -> void:
 	for key: String in ["chat", "system_chat", "party", "minimap", "objectives"]:
 		var dragger := parts[key].get_node_or_null("WindowDrag") as WindowDrag
 		if dragger != null:
-			dragger.reserved_right = WindowDrag.RESERVED_RIGHT_RAIL if legacy else 6.0
-			dragger.reserved_bottom = WindowDrag.RESERVED_BOTTOM_BAR if legacy else 6.0
-			dragger.edge_margin = WindowDrag.EDGE_MARGIN if legacy else 0.0
+			# Free HUD windows use the same six-pixel inset as _position_for.
+			# WindowDrag already adds edge_margin to the bottom reservation.
+			dragger.reserved_right = WindowDrag.RESERVED_RIGHT_RAIL if legacy else WindowDrag.EDGE_MARGIN
+			dragger.reserved_bottom = WindowDrag.RESERVED_BOTTOM_BAR if legacy else 0.0
+			dragger.edge_margin = WindowDrag.EDGE_MARGIN
 			if not legacy and model.working.parts[key].edge_dock != "none":
 				dragger.reserved_right = 0
-				dragger.reserved_bottom = 0
+				dragger.edge_margin = 0
 			if key in ["chat", "system_chat"]:
 				dragger.bottom_hud = original[key].bottom_hud if legacy else null
 				parts[key].bottom_hud = original[key].bottom_hud if legacy else null

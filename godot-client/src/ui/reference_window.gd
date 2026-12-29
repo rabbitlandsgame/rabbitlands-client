@@ -572,5 +572,5 @@ func _fit_reference_panel() -> void:
 		panel.remove_theme_stylebox_override("panel")
 	panel.custom_minimum_size = Vector2.ZERO
 	panel.size = desired.min(available)
-	panel.position = Vector2(maxf(12.0, (available.x - panel.size.x) * 0.5 + 12.0),
-		maxf(12.0, (get_viewport_rect().size.y - panel.size.y) * 0.5 - 16.0))
+	WindowDrag.place_default(panel, Vector2(maxf(12.0, (available.x - panel.size.x) * 0.5 + 12.0),
+		maxf(12.0, (get_viewport_rect().size.y - panel.size.y) * 0.5 - 16.0)))

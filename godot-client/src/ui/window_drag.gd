@@ -21,6 +21,8 @@ const EDGE_MARGIN := 6.0
 
 ## Emitted when a drag ends, for a caller that remembers where its window was.
 signal moved(to: Vector2)
+## Live motion for HUD layouts that need to follow the pointer before release.
+signal dragging
 
 var window: Control
 ## Optional fixed bottom surface, for HUDs taller than the default reserve.
@@ -34,9 +36,27 @@ var reserved_bottom := RESERVED_BOTTOM_BAR
 var edge_margin := EDGE_MARGIN
 
 var _dragging := false
+var _has_moved := false
 var _grab_offset := Vector2.ZERO
 
+func is_dragging() -> bool:
+	return enabled and _dragging
+
+## Content and viewport changes can re-fit a dialog many times. Once the
+## player places it, only move it as far as needed to keep it reachable.
+static func place_default(target: Control, where: Vector2) -> void:
+	var dragger := target.get_node_or_null("WindowDrag") as WindowDrag
+	if dragger != null and (dragger._has_moved or dragger.is_dragging()):
+		dragger.clamp_into_view()
+	else:
+		target.position = where
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_dragging = false
+
 func _ready() -> void:
+	window.hidden.connect(func() -> void: _dragging = false)
 	window.visibility_changed.connect(_clamp_when_visible)
 	window.resized.connect(_clamp_when_visible)
 	window.get_viewport().size_changed.connect(_clamp_when_visible)
@@ -51,10 +71,14 @@ func _clamp_when_visible() -> void:
 static func attach(target: Control, handle: Control) -> WindowDrag:
 	if target == null or handle == null:
 		return null
-	var dragger := WindowDrag.new()
-	dragger.name = "WindowDrag"
-	dragger.window = target
-	target.add_child(dragger)
+	# A workspace may replace the scene's original title. Both handles must
+	# share one drag state and one set of deferred resize/visibility clamps.
+	var dragger := target.get_node_or_null("WindowDrag") as WindowDrag
+	if dragger == null:
+		dragger = WindowDrag.new()
+		dragger.name = "WindowDrag"
+		dragger.window = target
+		target.add_child(dragger)
 	# A header that ignores the mouse cannot be grabbed, and a label inside it
 	# that stops the mouse would swallow the grab before the header sees it.
 	handle.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -80,8 +104,10 @@ func _on_handle_input(event: InputEvent, handle: Control) -> void:
 			moved.emit(window.position)
 		handle.accept_event()
 	elif event is InputEventMouseMotion and _dragging:
+		_has_moved = true
 		window.global_position = (event as InputEventMouseMotion).global_position - _grab_offset
 		clamp_into_view()
+		dragging.emit()
 		handle.accept_event()
 
 ## Keeps the window on screen and clear of the rail. `maxf` rather than a plain

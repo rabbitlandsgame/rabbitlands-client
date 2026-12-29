@@ -114,6 +114,7 @@ func _run() -> void:
 		if output == main.console_output:
 			main.call("_toggle_console")
 		await _settle()
+		_expect(output.tooltip_text.is_empty(), "no copy prompt over messages in " + str(output.get_path()))
 		# A virtual pointer keeps the drag check independent of desktop mouse
 		# movement. Rendered runs check the native clipboard and menus below.
 		if DisplayServer.get_name() == "headless":

@@ -63,7 +63,8 @@ func configure(owner_main: Node, window_theme: Theme) -> void:
 	close.add_theme_font_size_override("font_size", 22)
 	var dragger := WindowDrag.attach(self, header_panel)
 	dragger.reserved_bottom = 88
-	dragger.moved.connect(func(_to: Vector2) -> void: _placed = true)
+	dragger.dragging.connect(func() -> void: _placed = true)
+	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
 	content.add_child(columns)
@@ -318,7 +319,6 @@ func _fit() -> void:
 	var viewport: Vector2 = get_viewport_rect().size
 	for row: Node in rows.get_children():
 		(row.find_child("Effects", true, false) as GridContainer).columns = 2 if viewport.x >= 1050 else 1
-	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	custom_minimum_size = Vector2(minf(930, maxf(580, viewport.x - 112)), 0)
 	var chrome_height := get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
 	var body_height := minf(clampf(rows.get_combined_minimum_size().y, 170, 420), maxf(120, viewport.y - chrome_height - 96))

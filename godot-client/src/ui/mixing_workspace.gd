@@ -747,7 +747,9 @@ func apply_layout() -> void:
 			extent = extent.max((part.position + part.offset).max(Vector2(4, 33)) + part.dimensions + Vector2(8, 8))
 		elif groups[key].visible: extent = extent.max(groups[key].position + dimensions + Vector2(8, 8))
 	queue_scroll.visible = config.queue_expanded or recipe == "tabbed" and _tab == 2
-	main.manufacturing_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var moving := dragger.is_dragging() or _drag_group == "window"
+	if not moving:
+		main.manufacturing_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	main.manufacturing_panel.custom_minimum_size = Vector2.ZERO
 	main.manufacturing_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	main.manufacturing_panel.size = extent
@@ -773,9 +775,14 @@ func apply_layout() -> void:
 	if config.anchor == "right": position_ratio = Vector2(1, 0.35)
 	elif config.anchor == "bottom_right": position_ratio = Vector2.ONE
 	elif config.anchor == "bottom_center": position_ratio = Vector2(0.5, 1)
-	main.manufacturing_panel.position = available.position + travel * position_ratio
+	# Use the same travel on motion, refresh and drop, even when auto-fitted.
+	if moving:
+		main.manufacturing_panel.position = main.manufacturing_panel.position.clamp(available.position, available.position + travel)
+	else:
+		main.manufacturing_panel.position = available.position + travel * position_ratio
+	dragger.edge_margin = available.position.x
 	dragger.reserved_right = main.game_view.size.x - available.end.x
-	dragger.reserved_bottom = main.game_view.size.y - available.end.y
+	dragger.reserved_bottom = main.game_view.size.y - available.end.y - dragger.edge_margin
 	dragger.enabled = not is_editing()
 	queue_redraw()
 
@@ -938,6 +945,7 @@ func handle_editor_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and not _drag_group.is_empty():
 		if _drag_group == "window":
 			main.manufacturing_panel.position = _drag_origin + (event.position - _drag_mouse) / main.game_view.get_global_transform().get_scale()
+			dragger.clamp_into_view()
 			remember_position()
 		else:
 			var delta: Vector2 = (event.position - _drag_mouse) / main.manufacturing_panel.get_global_transform().get_scale()

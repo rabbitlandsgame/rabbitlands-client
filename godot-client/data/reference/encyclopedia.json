@@ -133,7 +133,7 @@
           "id": "perks-overview",
           "title": "How perks work",
           "summary": "Pick points, tiers, exclusions and gear",
-          "body": "A perk is bought with pick points, and most of them are bought more than once. There are 33 perks on the shelf and 33 of them come in tiers.\n\nPick points come from overall levels: two for each, spent on attributes, nexus or perks, and never spent twice. Every tier of a perk costs 3 pick points; most perks have three purchasable tiers, and Essence Keeper has five. Gold costs rise with each tier.\n\nSome perks cannot be held together - Lucky Hitter and Lucky Dodger answer the same question from opposite sides, and so do Mirror and Life Stealing. The page for each perk says what it clashes with.\n\nWorn gear can carry a perk. A cape does not simply grant one: it adds a tier up to the perk effect cap. Most perks need gear to reach tiers four and five. Essence Keeper can learn all five levels; its cape adds one level up to the 95% cap.\n\nA removal stone takes back one tier and returns what that tier cost. At its highest tier a perk that says so can be switched off with the #perk command, which hands back the effect and not the pick points.\n\n#list_perks names everything you hold, the tier you are at, and what that tier does.",
+          "body": "A perk is bought with pick points, and most of them are bought more than once. There are 33 perks on the shelf and 33 of them come in tiers.\n\nPick points come from overall levels: two for each, spent on attributes, nexus or perks, and never spent twice. Every tier of a perk costs 3 pick points; most perks have three purchasable tiers, and Essence Keeper has five. Gold costs rise with each tier.\n\nSome perks cannot be held together. For example, you can take Lucky Hitter or Lucky Dodger, but not both. Each perk's page lists any conflicts.\n\nWorn gear can carry a perk. A cape does not simply grant one: it adds a tier up to the perk effect cap. Most perks need gear to reach tiers four and five. Essence Keeper can learn all five levels; its cape adds one level up to the 95% cap.\n\nA removal stone takes back one tier and returns what that tier cost. At its highest tier a perk that says so can be switched off with the #perk command, which hands back the effect and not the pick points.\n\n#list_perks names everything you hold, the tier you are at, and what that tier does.",
           "facts": [
             [
               "Perks",
@@ -694,20 +694,14 @@
               "kind": "facts",
               "rows": [
                 [
-                  "Cannot be held with",
-                  "Mirror"
-                ],
-                [
                   "Taken back by",
                   "Life Stealing Removal"
                 ]
               ]
             }
           ],
-          "related": [
-            "perk-mirror"
-          ],
-          "body": "Bought in 3 tiers, each one costing 3 pick points and more gold than the last.\n\nTier 1 - 3 pick points, 600 gold. Each blow you land in melee returns one health to you.\nTier 2 - 3 pick points, 5,000 gold. Each blow you land in melee returns two health to you.\nTier 3 - 3 pick points, 25,000 gold. Each blow you land in melee returns three health to you.\n\nWorn gear adds tiers on top of what pick points buy, so this perk goes further than tier 3 for anybody who owns the right piece:\nTier 4 - Each blow you land in melee returns four health to you.\nTier 5 - Each blow you land in melee returns five health to you.\n\nCarried by: Bloodbound Cape.\n\nCannot be held with Mirror.",
+          "related": [],
+          "body": "Bought in 3 tiers, each one costing 3 pick points and more gold than the last.\n\nTier 1 - 3 pick points, 600 gold. Each blow you land in melee returns one health to you.\nTier 2 - 3 pick points, 5,000 gold. Each blow you land in melee returns two health to you.\nTier 3 - 3 pick points, 25,000 gold. Each blow you land in melee returns three health to you.\n\nWorn gear adds tiers on top of what pick points buy, so this perk goes further than tier 3 for anybody who owns the right piece:\nTier 4 - Each blow you land in melee returns four health to you.\nTier 5 - Each blow you land in melee returns five health to you.\n\nCarried by: Bloodbound Cape.",
           "facts": [
             [
               "Tiers",
@@ -724,10 +718,6 @@
             [
               "Gear",
               "Bloodbound Cape"
-            ],
-            [
-              "Excludes",
-              "Mirror"
             ],
             [
               "Taken back by",
@@ -930,20 +920,14 @@
               "kind": "facts",
               "rows": [
                 [
-                  "Cannot be held with",
-                  "Life Stealing"
-                ],
-                [
                   "Taken back by",
                   "Mirror Removal"
                 ]
               ]
             }
           ],
-          "related": [
-            "perk-life-stealing"
-          ],
-          "body": "Bought in 3 tiers, each one costing 3 pick points and more gold than the last.\n\nTier 1 - 3 pick points, 500 gold. A tenth of the damage dealt to you is dealt back, never less than one. You still take the blow in full.\nTier 2 - 3 pick points, 4,000 gold. A fifth of the damage dealt to you is dealt back.\nTier 3 - 3 pick points, 20,000 gold. Three tenths of the damage dealt to you is dealt back.\n\nWorn gear adds tiers on top of what pick points buy, so this perk goes further than tier 3 for anybody who owns the right piece:\nTier 4 - Two fifths of the damage dealt to you is dealt back.\nTier 5 - Half the damage dealt to you is dealt back.\n\nCarried by: Mirror Cape, Mirror Cloak.\n\nCannot be held with Life Stealing.",
+          "related": [],
+          "body": "Bought in 3 tiers, each one costing 3 pick points and more gold than the last.\n\nTier 1 - 3 pick points, 500 gold. A tenth of the damage dealt to you is dealt back, never less than one. You still take the blow in full.\nTier 2 - 3 pick points, 4,000 gold. A fifth of the damage dealt to you is dealt back.\nTier 3 - 3 pick points, 20,000 gold. Three tenths of the damage dealt to you is dealt back.\n\nWorn gear adds tiers on top of what pick points buy, so this perk goes further than tier 3 for anybody who owns the right piece:\nTier 4 - Two fifths of the damage dealt to you is dealt back.\nTier 5 - Half the damage dealt to you is dealt back.\n\nCarried by: Mirror Cape, Mirror Cloak.",
           "facts": [
             [
               "Tiers",
@@ -960,10 +944,6 @@
             [
               "Gear",
               "Mirror Cape, Mirror Cloak"
-            ],
-            [
-              "Excludes",
-              "Life Stealing"
             ],
             [
               "Taken back by",
