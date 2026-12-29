@@ -243,9 +243,16 @@ supplies, and a traded stone requires the same pact.
 
 ## Direct the fight
 
-Use the arrow beside a companion’s name to cycle through your summons.
-Choose **All** to command the whole group, then **One** to return to the
-individual you selected. Changing scope cancels a pending target or dismissal.
+Each companion’s portrait has a health ring and exact HP. The ring turns
+amber below 55% and red at 25% or less. A **!** marks the ones in danger.
+Fold the orders with **−** to keep the rings visible. If your tracked pact
+would overlap system chat, its **Pact** button moves into the header.
+Fold the orders or hover over **Pact** to read the directions.
+
+Click a portrait to command that summon, or use the arrow to cycle between
+them. Click the highlighted portrait again or choose **All** to command the
+whole group. **One** returns to the last individual you selected. Changing
+scope cancels a pending target or dismissal without issuing an order.
 
 - **Focus** sends the selected summons after one nearby wild creature for
   up to 15 seconds. Choose **All → Focus**, then click the creature once.

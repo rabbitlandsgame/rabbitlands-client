@@ -2,11 +2,12 @@ extends PanelContainer
 ## Selecting one companion or the whole group never issues an order.
 const Parts := preload("res://src/ui/crafting_window_parts.gd")
 const Book := preload("res://src/ui/companion_book.gd")
+const HealthRing := preload("res://src/ui/companion_health_ring.gd")
 const MINT := Color("9ee0c7")
 var catalog: ManufacturingCatalog
 var selection := -1
 var _main: Control
-var _image: TextureRect
+var _solo := HealthRing.new(true)
 var _header: HBoxContainer
 var _dropped := Vector2.INF
 var _name: Label
@@ -15,11 +16,14 @@ var _next: Button
 var _all: Button
 var _members: Array[int] = []
 var _portraits := HBoxContainer.new()
+var _status: Label
 var _orders: VBoxContainer
 var _trail: VBoxContainer
+var _tracking := false
+var _short_trail := HBoxContainer.new()
+var _short_pact: Button
 var _goal: Label
 var _hint: Label
-var _meter: ProgressBar
 var _use: Button
 var _buttons := {}
 var _extra: VBoxContainer
@@ -52,19 +56,20 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_orders = body
 	stack.add_child(body)
 	var header := HBoxContainer.new()
-	header.custom_minimum_size.y = 40
 	_header = header
 	body.add_child(header)
-	_image = Parts.icon(header, null, 36)
-	_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_portraits.add_theme_constant_override("separation", 0)
-	_portraits.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.add_child(_portraits)
+	header.add_child(_solo)
+	_portraits.add_theme_constant_override("separation", 4)
+	body.add_child(_portraits)
 	for i in 3:
-		Parts.icon(_portraits, null, 26).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ring := HealthRing.new()
+		ring.name = "Summon%d" % (i + 1)
+		ring.pressed.connect(_select_ring.bind(ring))
+		_portraits.add_child(ring)
 	var summary := VBoxContainer.new()
 	summary.add_theme_constant_override("separation", 0)
 	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	summary.alignment = BoxContainer.ALIGNMENT_CENTER
 	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(summary)
 	_name = Parts.label(summary, "", 13)
@@ -74,13 +79,15 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_vitals = Parts.label(summary, "", 12)
 	_vitals.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_vitals.modulate = Parts.IVORY
-	_meter = ProgressBar.new()
-	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_meter.show_percentage = false
-	_meter.custom_minimum_size.y = 4
-	_meter.add_theme_stylebox_override("background", _track(Color("41483d")))
-	_meter.add_theme_stylebox_override("fill", _track(Color("67cfac")))
-	summary.add_child(_meter)
+	summary.add_child(_short_trail)
+	_short_pact = Parts.button(_short_trail, "Pact", _open_pact)
+	_short_pact.modulate = Parts.AMBER
+	_short_pact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Parts.button(_short_trail, "×", AppState.track_pact.bind("")).tooltip_text = "Stop tracking this pact"
+	_status = Parts.label(header, "", 12)
+	_status.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_next = Parts.button(header, "", _cycle)
 	_next.name = "OneSummon"
 	_all = Parts.button(header, "All", _scope_changed)
@@ -162,8 +169,8 @@ func _open_pact() -> void:
 	_main.summoning_window.select_tracked_pact()
 
 func _show_trail(row: Dictionary) -> void:
-	_trail.visible = not row.is_empty()
-	if not _trail.visible: return
+	_tracking = not row.is_empty()
+	if not _tracking: return
 	_goal.text = str(row.name) + " pact"
 	var pact: Dictionary = row.pact
 	if pact.seen:
@@ -183,18 +190,24 @@ func _show_trail(row: Dictionary) -> void:
 	elif pact.method == "offer": task = "Approach within six tiles"
 	_hint.text = "%s in %s. Bring 1× %s." % [task, pact.habitat, pact.offering]
 
-func _track(color: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(2)
-	return box
-
 func _fit() -> void:
 	if not visible: return
-	size = Vector2(306, get_combined_minimum_size().y)
 	# The transparent chat surface still receives pointer events.
 	var chat: Rect2 = _main.chat_hud.get_rect()
 	var y := maxf(112, chat.end.y + 10.0) if chat.position.x < 324 and _main.chat_hud.visible else 112.0
+	# When a full pact would run under the system log, keep its actions in
+	# the title. Folding the orders brings the complete directions back.
+	var compact := false
+	var system := _main.get("system_chat_hud") as Control
+	if _tracking and _orders.visible and _portraits.visible and _extra.visible and is_instance_valid(system) and system.visible:
+		var top := _dropped if _dropped.is_finite() else Vector2(18, y)
+		var height := _orders.get_combined_minimum_size().y + _trail.get_combined_minimum_size().y + 12
+		compact = Rect2(top, Vector2(306, height)).intersects(system.get_rect())
+	_trail.visible = _tracking and not compact
+	_short_trail.visible = compact
+	_name.visible = not compact
+	if compact: _short_pact.tooltip_text = _goal.text + "\n" + _hint.text
+	size = Vector2(306, get_combined_minimum_size().y)
 	var limit := (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6))
 	var drag := get_node("WindowDrag") as WindowDrag
 	if drag.is_dragging(): return
@@ -223,7 +236,7 @@ func _refresh() -> void:
 		_reset_dismiss()
 	_show_trail(AppState.pact_target())
 	_orders.visible = not pets.is_empty()
-	visible = (_orders.visible or _trail.visible) and not (_main.full_map.visible or _main.dialogue_panel.visible or _main.summoning_window.is_open())
+	visible = (_orders.visible or _tracking) and not (_main.full_map.visible or _main.dialogue_panel.visible or _main.summoning_window.is_open())
 	set_process(visible and _orders.visible)
 	if not visible or not _orders.visible:
 		cancel_focus()
@@ -241,22 +254,25 @@ func _refresh() -> void:
 	var group := _all.button_pressed
 	var nearby: bool = pets.any(func(pet: Dictionary) -> bool: return pet.here) if group else a.here
 	if not nearby: cancel_focus()
-	_name.text = "All summons · %d" % pets.size() if group else (a.nickname if a.nickname else a.name) + ("   ★" if int(a.rank) == 5 else "")
-	_header.tooltip_text = "Orders apply to the whole group" if group else str(a.name)
-	if not group and a.has("attack") and a.has("defense"):
-		_header.tooltip_text += "   ·   %d attack   ·   %d defense at call" % [a.attack, a.defense]
-	_image.visible = not group
-	_meter.visible = not group
-	_portraits.visible = group
-	if group:
+	var multiple := pets.size() > 1
+	_solo.visible = not multiple
+	_vitals.visible = not multiple
+	_portraits.visible = multiple
+	_status.visible = multiple
+	_all.visible = multiple
+	_next.visible = multiple
+	_name.text = "Summons · %d" % pets.size() if multiple else _title(a)
+	_header.tooltip_text = "Orders apply to all summons" if group else _details(a)
+	if multiple:
 		for i in _portraits.get_child_count():
-			var portrait := _portraits.get_child(i) as TextureRect
-			portrait.visible = i < pets.size()
-			if portrait.visible: portrait.texture = Book.portrait(catalog, pets[i].name)
+			var ring := _portraits.get_child(i) as HealthRing
+			ring.visible = i < pets.size()
+			if not ring.visible: continue
+			var pet: Dictionary = pets[i]
+			var selected := not group and i == index
+			ring.bind_pet(int(pet.id), _title(pet), Book.portrait(catalog, pet.name), selected)
 	else:
-		_image.texture = Book.portrait(catalog, a.name)
-	_all.visible = pets.size() > 1
-	_next.visible = pets.size() > 1
+		_solo.bind_pet(selection, _name.text, Book.portrait(catalog, a.name), false)
 	_next.text = "One" if group else "%d/%d  ›" % [index + 1, pets.size()]
 	_next.tooltip_text = "Return to one companion" if group else "Select the next companion"
 	_dismiss.tooltip_text = "Release every active summon" if group else "Release this companion and free its capacity"
@@ -276,6 +292,24 @@ func _refresh() -> void:
 			break
 	_draw_time()
 	_fit()
+
+func _title(pet: Dictionary) -> String:
+	var title := str(pet.nickname if pet.nickname else pet.name)
+	if int(pet.rank) == 5: title += " ★"
+	return title if pet.here else "Away · " + title
+
+func _details(pet: Dictionary) -> String:
+	var details := _title(pet)
+	if pet.nickname: details += " (%s)" % pet.name
+	if pet.has("attack") and pet.has("defense"):
+		details += "   ·   %d attack   ·   %d defense at call" % [pet.attack, pet.defense]
+	return details
+
+func _select_ring(ring: HealthRing) -> void:
+	# Selecting an already active portrait returns to the group.
+	_all.set_pressed_no_signal(not _all.button_pressed and selection == ring.actor_id)
+	selection = ring.actor_id
+	_scope_changed()
 
 func _cycle() -> void:
 	var pets: Array = AppState.companions.get("active", [])
@@ -362,10 +396,41 @@ func _allows_ability(a: Dictionary) -> bool:
 	var stationary: bool = a.get("effect", "") in ["chest", "ambush", "brace", "moonwell", "fault"]
 	return a.here and a.order != "recall" and (a.order != "stay" or stationary)
 
+func _draw_health(pets: Array, elapsed: float) -> int:
+	var low := 0
+	var selected_time := ""
+	for i in pets.size():
+		var pet: Dictionary = pets[i]
+		var ring := _solo if pets.size() == 1 else _portraits.get_child(i) as HealthRing
+		# Hits arrive on the world actor before the next companion snapshot.
+		# Off-map companions only have their last reported vitals.
+		var actor: Dictionary = AppState.actors.get(int(pet.id), {})
+		var hp := int(pet.hp)
+		if pet.here and ReplicatedActor3D.is_summon(actor):
+			hp = clampi(int(actor.get("health", hp)), 0, int(pet.maximum))
+		ring.show_health(hp, int(pet.maximum))
+		if ring.low: low += 1
+		var delta := ceili(float(hp) / pet.decay) - ceili(float(pet.hp) / pet.decay)
+		var seconds := maxi(0, ceili(float(pet.life) + delta * 20 - elapsed))
+		var duration := "~%d:%02d" % [floori(seconds / 60.0), seconds % 60]
+		var vitals := "%d/%d HP    %s" % [hp, pet.maximum, duration]
+		if pets.size() == 1:
+			_vitals.text = vitals
+			_vitals.modulate = HealthRing.LOW if low else Parts.IVORY
+			return low
+		if ring.actor_id == selection: selected_time = duration
+		var action := "Select all summons" if ring.button_pressed else "Give orders to this summon"
+		ring.tooltip_text = "%s\n%s   ·   %s\n%s" % [_details(pet), vitals, pet.ability, action]
+	_status.modulate = HealthRing.LOW if low else Parts.IVORY
+	if low: _status.text = "%d low HP" % low
+	elif not _all.button_pressed: _status.text = selected_time
+	return low
+
 func _draw_time() -> void:
 	var data: Dictionary = AppState.companions
+	var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
+	var low := _draw_health(data.active, elapsed)
 	if _all.button_pressed and _members.size() > 1:
-		var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
 		var ready := {}
 		var nearby := 0
 		var abilities := PackedStringArray()
@@ -377,23 +442,16 @@ func _draw_time() -> void:
 				if left: next_ready = mini(left, next_ready) if next_ready else left
 				else: ready[pet.species] = true
 			abilities.append("%s · %s" % [pet.name, pet.ability] + (" · %ds" % left if left else ""))
-		_vitals.text = "%d here · %d ready" % [nearby, ready.size()]
+		var count := "%d here · %d ready" % [nearby, ready.size()]
+		if not low: _status.text = count
 		_use.text = "Next ability · %ds" % next_ready if ready.is_empty() and next_ready else "Use ready abilities"
-		_use.tooltip_text = "\n".join(abilities) + "\nOne cooldown per species."
+		_use.tooltip_text = count + "\n" + "\n".join(abilities) + "\nOne cooldown per species."
 		_use.disabled = ready.is_empty()
 		_draw_order(data.active[0], elapsed)
 		return
 	for a: Dictionary in data.get("active", []):
 		if int(a.id) != selection: continue
-		var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
 		_draw_order(a, elapsed)
-		var server_hp := int(AppState.actors.get(selection, {}).get("health", a.hp))
-		var hp := clampi(server_hp, 0, int(a.maximum))
-		_meter.max_value = a.maximum
-		_meter.value = hp
-		var delta := ceili(float(hp) / a.decay) - ceili(float(a.hp) / a.decay)
-		var seconds := maxi(0, ceili(float(a.life) + delta * 20 - elapsed))
-		_vitals.text = "%d/%d HP    ~%d:%02d" % [hp, a.maximum, floori(seconds / 60.0), seconds % 60]
 		var remaining := maxi(0, ceili(float(a.ready) - elapsed))
 		_use.disabled = remaining > 0 or not _allows_ability(a)
 		_use.text = str(a.ability) + ("   %ds" % remaining if remaining else "")

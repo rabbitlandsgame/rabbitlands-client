@@ -10,10 +10,11 @@ class OrderHost extends Control:
 	var summoning_window: Control
 	var full_map := Control.new()
 	var chat_hud := Control.new()
+	var system_chat_hud := Control.new()
 	var dialogue_panel := Control.new()
 	var magic_selection := {"pending":{}}
 	func _ready() -> void:
-		for part: Control in [full_map, chat_hud, dialogue_panel]:
+		for part: Control in [full_map, chat_hud, system_chat_hud, dialogue_panel]:
 			add_child(part)
 			part.hide()
 	func _on_summoning_button_pressed() -> void: summoning_window.toggle()
@@ -304,6 +305,51 @@ func _run() -> void:
 	second.merge({"id":93, "order":"free", "ready":20}, true)
 	app_state.companions = {"active":[first, second], "received_msec":Time.get_ticks_msec()}
 	controls.configure(host, catalog)
+	var left: Button = controls._portraits.get_child(0)
+	var right: Button = controls._portraits.get_child(1)
+	var actor := {"kind":ReplicatedActor3D.CREATURE_ACTOR_KIND,
+		"name_colour":ReplicatedActor3D.SUMMON_NAME_COLOUR, "health":5}
+	app_state.actors[93] = actor
+	controls._fold.pressed.emit()
+	controls._draw_time()
+	_expect(left.is_visible_in_tree() and right.is_visible_in_tree() and not controls._extra.visible
+		and left.hp == 22 and right.hp == 5 and right.low and controls._status.text == "1 low HP",
+		"two Otters have independent live rings even with orders folded")
+	host.chat_hud.size = Vector2(440, 276)
+	host.chat_hud.show()
+	host.system_chat_hud.position = Vector2(18, 500)
+	host.system_chat_hud.size = Vector2(440, 100)
+	host.system_chat_hud.show()
+	controls._show_trail({"name":"Ogre", "pact":{"seen":false, "method":"hunt", "target":"Ogre",
+		"habitat":"Pinebrow", "offering":"Iron Ingot"}})
+	controls._fit()
+	await process_frame
+	_expect(controls._trail.visible and not controls._short_trail.visible, "folding reveals the tracked pact")
+	controls._fold.pressed.emit()
+	await process_frame
+	await process_frame
+	_expect(controls._short_trail.visible and not controls._trail.visible
+		and not controls.get_rect().intersects(host.system_chat_hud.get_rect()),
+		"at 720p the pact controls fit above system chat with expanded orders")
+	controls._dismiss.pressed.emit()
+	right.pressed.emit()
+	_expect(controls.selection == 93 and right.button_pressed and not left.button_pressed
+		and controls._dismiss.text == "Dismiss", "a portrait changes the recipient and cancels dismissal")
+	controls._buttons.focus.pressed.emit()
+	right.pressed.emit()
+	_expect(controls._all.button_pressed and not controls.choosing_target and not right.button_pressed,
+		"the selected portrait returns to All and cancels aim")
+	actor.health = 12
+	controls._draw_time()
+	_expect(not right.low and right.tint == right.WOUNDED and controls._status.text.ends_with("ready"),
+		"healing restores the group summary")
+	second.here = false
+	controls._refresh()
+	_expect(right.hp == 22 and right._title.text.begins_with("Away"),
+		"an away companion uses the roster instead of a world actor with the same ID")
+	second.here = true
+	app_state.actors.erase(93)
+	left.pressed.emit()
 	controls._buttons.focus.pressed.emit()
 	controls._all.button_pressed = true
 	controls._all.pressed.emit()
@@ -317,6 +363,8 @@ func _run() -> void:
 	controls._buttons.recall.pressed.emit()
 	_expect(sent == ["#companion free all", "#companion recall 93"] and not controls._all.visible,
 		"one group command, then a changed roster cancels dismissal and selects the survivor")
+	_expect(controls._solo.is_visible_in_tree() and not controls._portraits.visible and controls._solo.actor_id == 93,
+		"the final companion gets a single compact ring")
 	host.free()
 	app_state.companions.clear()
 
