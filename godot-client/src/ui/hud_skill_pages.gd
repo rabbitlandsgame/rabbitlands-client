@@ -9,7 +9,7 @@ var _row_height := 0.0
 var _page := 0
 var _capacity := 0
 const NAMES := {"att":"Attack", "def":"Defend", "har":"Gather", "alc":"Alchemy",
-	"mag":"Magic", "pot":"Potion", "sum":"Summon", "man":"Make", "cra":"Craft",
+	"mag":"Magic", "pot":"Potion", "sum":"Summ.", "man":"Make", "cra":"Craft",
 	"eng":"Engin.", "tai":"Tailor", "ran":"Range", "oa":"Overall"}
 
 func configure(list: VBoxContainer) -> void:

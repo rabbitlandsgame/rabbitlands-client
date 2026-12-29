@@ -3594,7 +3594,10 @@ func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rec
 			var corner := pose * _native_body_bounds.get_endpoint(i)
 			if not camera.is_position_behind(corner):
 				top = minf(top, camera.unproject_position(corner).y)
-		point.y = maxf(top, point.y - 60.0)
+		# The animation bounds include raised claws and leaps. Only
+		# very large bodies need a full wing or snout of clearance.
+		var lift := 60.0 if maxi(footprint.x, footprint.y) >= 3 else 18.0
+		point.y = maxf(top, point.y - lift)
 	var size := quad.size * pixels
 	var rect := Rect2(point - Vector2(size.x * 0.5, size.y + 6.0), size)
 	for i in mini(3, occupied.size()):
@@ -3638,6 +3641,9 @@ func set_footprint(value: Vector2i) -> void:
 	footprint = next
 	_resize_selection()
 
+func footprint_size_metres() -> Vector2:
+	return Vector2(footprint) * _metres_per_tile
+
 ## Grow the click target and the ground marker to the actor's own size.
 func _resize_selection() -> void:
 	var span: float = float(maxi(footprint.x, footprint.y))
@@ -3647,7 +3653,7 @@ func _resize_selection() -> void:
 		(shape.shape as CapsuleShape3D).radius = SELECTION_RADIUS * span
 	if _selection_ring != null:
 		_selection_ring_flat = COMBAT_TARGET_MARKER.outline(
-			Vector2(footprint) * _metres_per_tile,
+			footprint_size_metres(),
 			_target_marker_style.square_size / 100.0,
 			_target_marker_style.square_thickness / 100.0,
 			_target_marker_style.square_color)
@@ -7238,7 +7244,7 @@ func _sync_combat_target_marker() -> void:
 	_sync_selection_marker()
 	if _combat_target_marker != null:
 		_combat_target_marker.call("configure", _combat_target and _drawn,
-			Vector2(footprint) * _metres_per_tile, head_height(), _target_marker_style)
+			footprint_size_metres(), head_height(), _target_marker_style)
 
 ## The height the ground was sampled at under the tile this actor is heading
 ## for. Main takes the sample after `apply_server_state` has already opened the

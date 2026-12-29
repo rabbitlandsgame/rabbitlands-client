@@ -42,9 +42,18 @@ static func _node(parent: Node3D, model: ImmediateMesh) -> MeshInstance3D:
 	parent.add_child(visual)
 	return visual
 
+## Keep wide bodies inside their markings even at steep camera angles.
+## A single-tile companion still gets a close-fitting ring.
+static func _radius(actor: ReplicatedActor3D) -> float:
+	var radius := clampf(actor.head_height() * 0.47, 0.31, 0.9)
+	if actor.footprint == Vector2i.ONE:
+		return radius
+	var size := actor.footprint_size_metres()
+	return maxf(radius, minf(3.0, 0.47 * maxf(size.x, size.y)))
+
 ## A broken circle below the player's own companions remains at rest. The
 ## crest for Legendary floats above it, clear of the ground and the banner.
-static func mark(actor: Node3D, info: Dictionary) -> void:
+static func mark(actor: ReplicatedActor3D, info: Dictionary) -> void:
 	var marker := actor.get_node_or_null("CompanionSeal")
 	if info.is_empty():
 		if marker:
@@ -52,26 +61,29 @@ static func mark(actor: Node3D, info: Dictionary) -> void:
 			marker.queue_free()
 		return
 	var legend := int(info.rank) == 5
-	if marker and marker.get_meta("legend") == legend: return
+	var r := _radius(actor)
+	if marker and marker.get_meta("legend") == legend and is_equal_approx(marker.get_meta("radius"), r):
+		return
 	if marker: mark(actor, {})
 	var mesh := ImmediateMesh.new()
 	marker = _node(actor, mesh)
 	marker.name = "CompanionSeal"
 	marker.set_meta("legend", legend)
-	var r := clampf(float(actor.head_height()) * 0.47, 0.31, 0.9)
-	var floor_point := Vector3.UP * 0.045
+	marker.set_meta("radius", r)
+	var floor_point := Vector3.UP * maxf(0.045, 0.04 * r)
+	var line := clampf(0.026 * r, 0.028, 0.054)
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, Draw.material())
 	var hue := GOLD if legend else AQUA
 	for i in 4:
 		var a := TAU * i / 4
-		Draw.arc(mesh, floor_point, r, 0.024, Color(hue, 0.76), a + 0.20, PI * 0.5 - 0.40)
-		_gem(mesh, floor_point + _rim(a, r), a, 0.065, Color(hue, 0.9))
+		Draw.arc(mesh, floor_point, r, line, Color(hue, 0.76), a + 0.20, PI * 0.5 - 0.40)
+		_gem(mesh, floor_point + _rim(a, r), a, line * 2.7, Color(hue, 0.9))
 	if legend:
 		for i in 8:
 			var a := TAU * i / 8
 			var origin := _rim(a, r * 0.86) + Vector3.UP * (r * 0.75)
 			Draw.glint(mesh, origin, 0.105 if i % 2 == 0 else 0.06, 0.018, GOLD)
-		Draw.arc(mesh, floor_point, r * 1.15, 0.012, Color(GOLD, 0.75))
+		Draw.arc(mesh, floor_point, r * 1.15, line * 0.55, Color(GOLD, 0.75))
 	mesh.surface_end()
 
 func configure(data: Dictionary, source: ReplicatedActor3D, target: Node3D) -> void:
@@ -80,7 +92,7 @@ func configure(data: Dictionary, source: ReplicatedActor3D, target: Node3D) -> v
 	_source = weakref(source)
 	if is_instance_valid(target): _target = weakref(target)
 	_high = clampf(source.head_height(), 0.45, 2.4)
-	_size = clampf(_high * 0.72, 0.52, 1.4)
+	_size = maxf(clampf(_high * 0.72, 0.52, 1.4), _radius(source) * 1.12)
 	global_position = source.global_position
 	_from = Vector3.UP * 0.05
 	_to = _from if not _target else target.global_position - global_position + Vector3.UP * 0.06
@@ -117,8 +129,9 @@ func _summoning(t: float, hue: Color, alpha: float) -> void:
 	var p := 1.0 - t if _kind == "depart" else t
 	var r := _size * (0.35 + 0.65 * smoothstep(0.0, 0.34, p))
 	var gold := Color(GOLD, alpha)
-	Draw.arc(_mesh, _from, r, 0.028, hue)
-	Draw.arc(_mesh, _from, r * 0.69, 0.013, gold)
+	var line := clampf(0.027 * _size, 0.032, 0.066)
+	Draw.arc(_mesh, _from, r, line, hue)
+	Draw.arc(_mesh, _from, r * 0.69, line * 0.5, gold)
 	for i in 8:
 		var angle := i * TAU / 8 + p * 0.86
 		_gem(_mesh, _from + _rim(angle, r * 0.84), angle, r * 0.115, gold if i % 2 else hue)
