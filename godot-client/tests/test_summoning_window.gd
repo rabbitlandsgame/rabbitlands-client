@@ -340,7 +340,8 @@ func _run() -> void:
 	_expect(controls._all.button_pressed and not controls.choosing_target and not right.button_pressed,
 		"the selected portrait returns to All and cancels aim")
 	actor.health = 12
-	controls._draw_time()
+	app_state.state_changed.emit(&"actors")
+	controls._process(0.0)
 	_expect(not right.low and right.tint == right.WOUNDED and controls._status.text.ends_with("ready"),
 		"healing restores the group summary")
 	second.here = false
@@ -350,6 +351,16 @@ func _run() -> void:
 	second.here = true
 	app_state.actors.erase(93)
 	left.pressed.emit()
+	first.focus = {"actor":76, "seconds":15.0}
+	app_state.actors[76] = {"name":"Rabbit", "health":10, "max_health":10}
+	controls._refresh()
+	app_state.actors[76].health = 4
+	app_state.state_changed.emit(&"actors")
+	controls._process(0.0)
+	_expect(controls._notice.text == "Focus · Rabbit · 4/10 HP",
+		"a focused quarry's HP catches up to a hit in the next frame")
+	first.erase("focus")
+	app_state.actors.erase(76)
 	controls._buttons.focus.pressed.emit()
 	controls._all.button_pressed = true
 	controls._all.pressed.emit()

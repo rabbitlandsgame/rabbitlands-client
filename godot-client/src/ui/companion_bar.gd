@@ -33,7 +33,9 @@ var _guard := PopupMenu.new()
 var _who: Array[int] = []
 var _confirm_until := 0
 var choosing_target := false
-var _last_second := -1
+var _last_tick := -1
+var _actors_changed := false
+var _watched_hp: Dictionary[int, int] = {}
 var _notice_until := 0
 var _dismissed_notice_at := -1
 var _highlighted := ""
@@ -217,6 +219,9 @@ func _fit() -> void:
 	position = at.clamp(Vector2(6, 6), limit)
 
 func _changed(part: StringName) -> void:
+	if part == &"actors":
+		_actors_changed = true
+		return
 	if choosing_target and part in [&"map", &"connection", &"death"]: cancel_focus()
 	if part in [&"companions", &"pact_tracking", &"connection", &"map", &"death"]:
 		_refresh()
@@ -336,16 +341,25 @@ func _toggle() -> void:
 	_reset_dismiss()
 	_fit()
 
+# Coalesce actor packets for this frame. Only damage or healing on the
+# displayed summons and quarry should bypass the ordinary timer tick.
+func _health_changed() -> bool:
+	if not _actors_changed: return false
+	_actors_changed = false
+	for id: int in _watched_hp:
+		if int(AppState.actors.get(id, {}).get("health", -1)) != _watched_hp[id]: return true
+	return false
+
 func _process(_delta: float) -> void:
-	var second := floori(Time.get_ticks_msec() / 250.0)
-	if _last_second != second:
-		_last_second = second
-		if _confirm_until and Time.get_ticks_msec() >= _confirm_until:
-			_reset_dismiss()
-		if _notice_until and Time.get_ticks_msec() >= _notice_until:
-			_refresh()
-		else:
-			_draw_time()
+	var tick := floori(Time.get_ticks_msec() / 250.0)
+	if _last_tick == tick and not _health_changed(): return
+	_last_tick = tick
+	if _confirm_until and Time.get_ticks_msec() >= _confirm_until:
+		_reset_dismiss()
+	if _notice_until and Time.get_ticks_msec() >= _notice_until:
+		_refresh()
+	else:
+		_draw_time()
 
 ## Read hits and heals from the same visible actor as the overhead bar.
 ## The keeper's own selection can change independently of this order.
@@ -362,6 +376,9 @@ static func focus_line(a: Dictionary, elapsed: float, actors: Dictionary) -> Str
 
 func _draw_order(a: Dictionary, elapsed: float) -> void:
 	var line := focus_line(a, elapsed, AppState.actors)
+	if line:
+		var id := int(a.focus.actor)
+		_watched_hp[id] = int(AppState.actors[id].health)
 	var order := "focus" if line else str(a.order)
 	if _all.button_pressed:
 		for pet: Dictionary in AppState.companions.active:
@@ -405,6 +422,7 @@ func _draw_health(pets: Array, elapsed: float) -> int:
 		# Hits arrive on the world actor before the next companion snapshot.
 		# Off-map companions only have their last reported vitals.
 		var actor: Dictionary = AppState.actors.get(int(pet.id), {})
+		if pet.here: _watched_hp[int(pet.id)] = int(actor.get("health", -1))
 		var hp := int(pet.hp)
 		if pet.here and ReplicatedActor3D.is_summon(actor):
 			hp = clampi(int(actor.get("health", hp)), 0, int(pet.maximum))
@@ -427,6 +445,8 @@ func _draw_health(pets: Array, elapsed: float) -> int:
 	return low
 
 func _draw_time() -> void:
+	_actors_changed = false
+	_watched_hp.clear()
 	var data: Dictionary = AppState.companions
 	var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
 	var low := _draw_health(data.active, elapsed)
