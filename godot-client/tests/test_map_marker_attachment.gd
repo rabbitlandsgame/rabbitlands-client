@@ -208,6 +208,24 @@ func _check_rabbit(main: Control, state: Node, actor: ReplicatedActor3D, world: 
 	var label := marker.get_node("WorldLabel") as Label3D
 	_expect(is_equal_approx(label.position.y, actor.head_height() + .88), "marker height follows a rabbit rather than a tall beacon")
 	var sparks := marker.get_node("RisingSparks") as GPUParticles3D
+	var keeper := Node3D.new()
+	world.add_child(keeper)
+	keeper.global_position = marker.global_position + Vector3.RIGHT * 12.0 * main.adapter.metres_per_tile
+	var original_id: int = state.local_actor_id
+	state.local_actor_id = 77
+	nodes[77] = keeper
+	main.call("_update_attached_map_markers")
+	_expect(label.visible, "a distant patrol stays labelled until a companion reaches it")
+	state.companions = {"active": [{"id": 60001}]}
+	main.call("_update_attached_map_markers")
+	_expect(not label.visible and marker.visible and sparks.visible,
+		"the patrol caption clears a companion fighting away from its keeper")
+	state.companions.clear()
+	main.call("_update_attached_map_markers")
+	_expect(label.visible, "the distant patrol caption returns after dismissal")
+	state.local_actor_id = original_id
+	nodes.erase(77)
+	keeper.queue_free()
 	marker.clear_nearby_label(actor.global_position, 1.0)
 	_expect(sparks.visible, "the low spark effect stays visible on a moving quarry")
 	_expect((sparks.draw_pass_1 as QuadMesh).size.x < .2, "rising sparks leave the rabbit visible")

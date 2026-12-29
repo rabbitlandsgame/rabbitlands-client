@@ -21713,8 +21713,22 @@ func _update_attached_map_markers() -> void:
 					marker.set_quarry_height(actor.head_height())
 				marker.follow_actor((target as Node3D).global_position)
 		if is_instance_valid(viewer):
-			marker.clear_nearby_label((viewer as Node3D).global_position, adapter.metres_per_tile,
-				marker.marker_id != window_pin)
+			var nearest := (viewer as Node3D).global_position
+			# A companion can reach the marked quarry while its keeper is
+			# still out of range. Clear the quest caption over their health
+			# bars, retaining the ground ring, sparks and minimap pin.
+			if marker.follows_quarry():
+				var anchor := marker.global_position
+				nearest.y = anchor.y
+				for pet: Dictionary in AppState.companions.get("active", []):
+					var body := actor_nodes.get(int(pet.id)) as Node3D
+					if not is_instance_valid(body) or not body.is_visible_in_tree():
+						continue
+					var feet := body.global_position
+					feet.y = anchor.y
+					if feet.distance_squared_to(anchor) < nearest.distance_squared_to(anchor):
+						nearest = feet
+			marker.clear_nearby_label(nearest, adapter.metres_per_tile, marker.marker_id != window_pin)
 
 func _layout_personal_mark_names() -> void:
 	if player_mark_nodes.is_empty() or full_map.visible or console_panel.visible \
