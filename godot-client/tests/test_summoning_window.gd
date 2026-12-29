@@ -187,6 +187,15 @@ func _check_summon_actor_packets() -> void:
 		"with the colour the server chose for it")
 	_expect(ReplicatedActor3D.is_summon(summon),
 		"so the client knows a summon when it is clicked")
+	var pending := ReplicatedActor3D.new()
+	root.add_child(pending)
+	pending.configure(summon, CoordinateAdapter.new(), {}, {}, {}, false)
+	var spirit := pending.get_node_or_null("StandIn") as MeshInstance3D
+	_expect(pending.stand_in_visible() and spirit != null and spirit.mesh is ImmediateMesh,
+		"a streaming companion shows a summoning wisp")
+	pending.set_crowd_hidden(true)
+	_expect(not pending.stand_in_visible(), "the wisp respects the crowd limit")
+	pending.free()
 
 	# Wildlife is the same packet without the colour byte, and it must not
 	# open a behaviour popup.

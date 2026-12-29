@@ -554,6 +554,7 @@ var _stand_in: MeshInstance3D
 var _crowd_hidden := false
 static var _stand_in_mesh: CapsuleMesh
 static var _stand_in_material: StandardMaterial3D
+static var _summon_wisp: ImmediateMesh
 
 # Visual layer 2. The gameplay camera renders layers 1 and 2; the full-map
 # camera renders layers 1 and 3, and the minimap camera renders layer 1 alone.
@@ -836,7 +837,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 		return []
 	if not build_model:
 		_model_deferred = true
-		_add_stand_in()
+		_add_stand_in(is_summon(dto))
 		_configuration_phases_us["total"] = Time.get_ticks_usec() - configure_started
 		return []
 	var source_path := _external_path(str(model_config.get("scene", "")))
@@ -8015,11 +8016,35 @@ func model_processing() -> bool:
 func is_model_deferred() -> bool:
 	return _model_deferred
 
-## A plain capsule where a deferred actor's body will be, so a crowd walking
-## into view is not empty ground for the frames it takes to build. One mesh and
-## one material are shared by every stand-in; it casts no shadow and is drawn
-## by the gameplay camera only.
-func _add_stand_in() -> void:
+## A summoning stone suspended in two hoops while a creature streams in.
+## Like the ordinary capsule, the mesh is shared and has no process callback.
+static func _summon_stand_in() -> ImmediateMesh:
+	if _summon_wisp != null:
+		return _summon_wisp
+	const Draw := preload("res://src/world/combat_effect_mesh.gd")
+	var mesh := ImmediateMesh.new()
+	var material := Draw.material()
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
+	for i in 6:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 6.0) * 0.14
+		var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 6.0) * 0.14
+		for end: float in [0.27, -0.23]:
+			mesh.surface_set_color(Color("eeffef") if end > 0 else Color("1b4a6e"))
+			mesh.surface_add_vertex(Vector3.UP * end)
+			mesh.surface_set_color(Color("5effdd") if i % 2 == 0 else Color("27aeb4"))
+			mesh.surface_add_vertex(a)
+			mesh.surface_add_vertex(b)
+	for tilt: float in [-0.52, 0.52]:
+		Draw.arc(mesh, Vector3.ZERO, 0.24, 0.019, Color("ffdc85"), 0, TAU, Basis(Vector3.RIGHT, tilt))
+		Draw.glint(mesh, Vector3.RIGHT * tilt * 0.46, 0.09, 0.02, Color.WHITE)
+	mesh.surface_end()
+	_summon_wisp = mesh
+	return mesh
+
+## A deferred actor remains visible and selectable during the body build.
+## Stand-ins cast no shadow and are drawn by the gameplay camera only.
+func _add_stand_in(summoned := false) -> void:
 	if _stand_in_mesh == null:
 		_stand_in_mesh = CapsuleMesh.new()
 		_stand_in_mesh.radius = 0.3
@@ -8032,7 +8057,7 @@ func _add_stand_in() -> void:
 		_stand_in_mesh.material = _stand_in_material
 	_stand_in = MeshInstance3D.new()
 	_stand_in.name = "StandIn"
-	_stand_in.mesh = _stand_in_mesh
+	_stand_in.mesh = _summon_stand_in() if summoned else _stand_in_mesh
 	_stand_in.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stand_in.layers = GAMEPLAY_ONLY_VISUAL_LAYER
 	add_child(_stand_in)
@@ -8063,6 +8088,11 @@ func _size_stand_in() -> void:
 	if not is_instance_valid(_stand_in):
 		return
 	var span: float = float(maxi(footprint.x, footprint.y)) * _metres_per_tile
+	if _stand_in.mesh == _summon_wisp:
+		var size := clampf(0.5 + span * 0.5, 1.0, 2.4)
+		_stand_in.scale = Vector3.ONE * size
+		_stand_in.position.y = 0.46 * size
+		return
 	var height: float = (0.8 if _is_creature else 1.0) * server_scale
 	_stand_in.scale = Vector3(span, height, span)
 	_stand_in.position.y = 0.8 * height

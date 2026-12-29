@@ -16431,6 +16431,22 @@ func _update_actor_resource_overlay() -> void:
 	if AppState.companions.get("used", 0) > 0 and is_instance_valid(gameplay_camera):
 		var pixels := MapObject3D.screen_pixels_per_unit(gameplay_camera)
 		var labels := _companion_label_obstacles.duplicate()
+		# The keeper may have their own name hidden. Keep the head clear
+		# anyway, especially when a small companion appears behind them.
+		var keeper := actor_value as ReplicatedActor3D
+		if is_instance_valid(keeper) and keeper.is_inside_tree():
+			var top := keeper.global_position + Vector3.UP * keeper.banner_head_height()
+			if not gameplay_camera.is_position_behind(top):
+				var crown := gameplay_camera.unproject_position(top)
+				var chin := gameplay_camera.unproject_position(top - Vector3.UP * 0.38)
+				var edge := gameplay_camera.unproject_position(top + gameplay_camera.global_basis.x * 0.25)
+				labels.append(Rect2(crown, Vector2.ZERO).expand(chin).grow(maxf(8.0, edge.distance_to(crown))))
+		# Focus selects the quarry without entering player combat.
+		var quarry_id := target_id if target_id > 0 else AppState.selected_actor_id
+		var quarry := actor_nodes.get(quarry_id) as ReplicatedActor3D
+		if is_instance_valid(quarry) and quarry.is_inside_tree() and not ReplicatedActor3D.is_summon(AppState.actors.get(quarry_id, {})):
+			var banner := quarry.combat_label_rect(gameplay_camera, pixels)
+			if banner.has_area(): labels.append(banner)
 		for pet: Dictionary in AppState.companions.active:
 			var id := int(pet.id)
 			var actor := actor_nodes.get(id) as ReplicatedActor3D
@@ -18839,11 +18855,11 @@ func _refresh_companion_seals() -> void:
 func _companion_cue(data: Dictionary) -> void:
 	var actor_id := int(data.actor)
 	var source: ReplicatedActor3D = actor_nodes.get(actor_id)
-	if data.effect == "arrive" and not is_instance_valid(source):
-		# The actor packet and the arrival can share a socket read. On a cold
-		# browser the presentation may still be streaming from the local cache.
+	if data.effect == "arrive" and (not is_instance_valid(source) or source.is_model_deferred()):
+		# The streaming wisp already marks the call. Start the burst on the
+		# actual model so that it follows the companion's first steps.
 		var until := Time.get_ticks_msec() + 3500
-		while not is_instance_valid(source) and Time.get_ticks_msec() < until:
+		while (not is_instance_valid(source) or source.is_model_deferred()) and Time.get_ticks_msec() < until:
 			await get_tree().process_frame
 			if not is_inside_tree() or not AppState.actors.has(actor_id): return
 			source = actor_nodes.get(actor_id)
