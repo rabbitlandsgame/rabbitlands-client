@@ -20,8 +20,8 @@ var _catalog_key := ""
 
 func setup() -> void:
 	name = "Collection"
-	custom_minimum_size.x = 279
-	add_theme_constant_override("separation", 5)
+	custom_minimum_size.x = 264
+	add_theme_constant_override("separation", 3)
 	var top := HBoxContainer.new()
 	add_child(top)
 	search.name = "FindCompanion"
@@ -52,7 +52,7 @@ func _option(parent: Node, title: String, values: Array) -> OptionButton:
 	menu.fit_to_longest_item = false
 	menu.clip_text = true
 	menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu.custom_minimum_size.y = 27
+	menu.custom_minimum_size.y = 25
 	menu.add_theme_font_size_override("font_size", 12)
 	menu.get_popup().add_theme_font_size_override("font_size", 14)
 	for value: String in values: menu.add_item(value)

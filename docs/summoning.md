@@ -243,19 +243,33 @@ supplies, and a traded stone requires the same pact.
 
 ## Direct the fight
 
-Choose the companion in the bar with the arrow beside its name.
-**Assist** joins your fight. Choose **Focus**, then click a nearby wild
-creature to send your companion in first. The bar shows the targeted
-creature’s health while the order lasts, for up to 15 seconds. Press Escape
-or right-click to cancel before choosing a target. **Guard** protects you or a nearby
-party member. Use the named ability when it is ready. Companions of the
-same species share a cooldown.
+Use the arrow beside a companion’s name to cycle through your summons.
+Choose **All** to command the whole group, then **One** to return to the
+individual you selected. Changing scope cancels a pending target or dismissal.
 
-**Recall** brings a companion back with attacks paused. **Stay** holds its
-position. Choose **Assist** or **Guard** to resume fighting. **Dismiss**
-asks for confirmation before freeing the capacity. **Behavior** sets the
-shared targeting filter for all companions and replaces individual orders.
-The game remembers your filter, including a passive setting.
+- **Focus** sends the selected summons after one nearby wild creature for
+  up to 15 seconds. Choose **All → Focus**, then click the creature once.
+  Another of your summons can join a fight already started by the first.
+  The bar shows the target’s health. Escape or right-click cancels aiming.
+  When the order ends, your companions return to **Assist**.
+- **Free Attack** hunts the nearest eligible target within eight tiles of
+  each summon, even when you are out of combat. They can pick different
+  targets, including peaceful wildlife. In PvP areas they can also attack
+  opposing players and their summons. Party members and their summons
+  are protected. Engage a boss yourself first.
+- **Assist** joins your fight. **Guard** protects you or a nearby party
+  member. **Recall** brings summons back with attacks paused. **Stay**
+  holds them in place. Issue a new combat order to resume fighting.
+- Use a named ability for one companion, or **Use ready abilities** for
+  the group. Each move still needs a valid target and position. Companions
+  of the same species share a cooldown. If one cannot act, the others
+  still try and the bar reports how many succeeded.
+- **Dismiss** and **Dismiss all** ask for confirmation before freeing
+  capacity.
+
+These orders affect the summons already with you. **Behavior** in the book
+sets the saved targeting preference for current and future summons and
+replaces individual orders.
 
 Companions follow on foot or while you ride and can regroup on public
 ground. A companion left behind in a private encounter cannot be called

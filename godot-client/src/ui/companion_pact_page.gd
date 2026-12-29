@@ -148,7 +148,7 @@ static func compare(parent: Node, catalog: ManufacturingCatalog, chosen: int, re
 		var keep := Parts.button(header, "Pin %s" % catalog.recipe(chosen).output, pin, true)
 		keep.name = "PinCompanion"
 	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation", 9)
+	pair.add_theme_constant_override("separation", 6)
 	parent.add_child(pair)
 	for side: int in 2:
 		var index := reference if side == 0 else chosen
@@ -162,13 +162,17 @@ static func compare(parent: Node, catalog: ManufacturingCatalog, chosen: int, re
 		var recipe := catalog.recipe(index)
 		var row := Book.details(recipe)
 		var card := Parts.card(pair)
-		card.add_theme_constant_override("separation", 3)
-		line(card, "PINNED" if side == 0 else "SELECTED", TEAL, 11)
-		var face := Parts.icon(card, Book.portrait(catalog, recipe.output), 72)
-		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var label := line(card, recipe.output, Parts.AMBER, 16)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.custom_minimum_size.y = 26
+		card.add_theme_constant_override("separation", 2)
+		var identity := HBoxContainer.new()
+		card.add_child(identity)
+		Parts.icon(identity, Book.portrait(catalog, recipe.output), 48)
+		var title := VBoxContainer.new()
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.alignment = BoxContainer.ALIGNMENT_CENTER
+		title.add_theme_constant_override("separation", 1)
+		identity.add_child(title)
+		line(title, "PINNED" if side == 0 else "SELECTED", TEAL, 11)
+		line(title, recipe.output, Parts.AMBER, 15)
 		line(card, "Summoning %d   ·   Nexus %d" % [recipe.level, recipe.animalNexus])
 		if row.is_empty():
 			line(card, "Awaiting server details", Parts.MUTED)

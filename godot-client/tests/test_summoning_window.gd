@@ -6,6 +6,19 @@ var failures := 0
 var summoned: Array = []
 var behavior_requests := 0
 
+class OrderHost extends Control:
+	var summoning_window: Control
+	var full_map := Control.new()
+	var chat_hud := Control.new()
+	var dialogue_panel := Control.new()
+	var magic_selection := {"pending":{}}
+	func _ready() -> void:
+		for part: Control in [full_map, chat_hud, dialogue_panel]:
+			add_child(part)
+			part.hide()
+	func _on_summoning_button_pressed() -> void: summoning_window.toggle()
+	func _has_carry() -> bool: return false
+
 func _init() -> void:
 	call_deferred("_run")
 
@@ -39,6 +52,7 @@ func _run() -> void:
 	_expect(panel.visible and bool(window.call("is_open")), "toggle opens it")
 	var rect: Rect2 = panel.get_global_rect()
 	_expect(rect.position.x >= 0.0 and rect.position.y >= 0.0
+		and rect.size.x <= 840 and rect.size.y <= 510
 		and rect.end.x <= 1280.0 - float(window.get("RESERVED_RIGHT_RAIL"))
 		and rect.end.y <= 720.0,
 		"it fits 1280x720 clear of the resource rail: %s" % rect)
@@ -274,6 +288,37 @@ func _run() -> void:
 		"the bar drops expired and missing targets")
 	quarry[76].health = 0
 	_expect(bar.focus_line(order, 5.0, quarry) == "", "the bar drops defeated targets")
+
+	var host := OrderHost.new()
+	host.summoning_window = window
+	root.add_child(host)
+	var controls: Control = bar.new()
+	host.add_child(controls)
+	var sent := []
+	controls.send_command = func(text: String) -> Error:
+		sent.append(text)
+		return OK
+	var first: Dictionary = focused.active[0].duplicate(true)
+	first.erase("focus")
+	var second := first.duplicate(true)
+	second.merge({"id":93, "order":"free", "ready":20}, true)
+	app_state.companions = {"active":[first, second], "received_msec":Time.get_ticks_msec()}
+	controls.configure(host, catalog)
+	controls._buttons.focus.pressed.emit()
+	controls._all.button_pressed = true
+	controls._all.pressed.emit()
+	_expect(sent.is_empty() and not controls.choosing_target and controls._highlighted == "mixed",
+		"All cancels aim and shows mixed orders without directing the pack")
+	controls._buttons["free"].pressed.emit()
+	controls._dismiss.pressed.emit()
+	app_state.companions.active.pop_front()
+	controls._refresh()
+	controls._dismiss.pressed.emit()
+	controls._buttons.recall.pressed.emit()
+	_expect(sent == ["#companion free all", "#companion recall 93"] and not controls._all.visible,
+		"one group command, then a changed roster cancels dismissal and selects the survivor")
+	host.free()
+	app_state.companions.clear()
 
 	# Leave AppState as this suite found it.
 	stats.clear()

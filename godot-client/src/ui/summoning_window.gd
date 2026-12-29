@@ -181,7 +181,7 @@ func _heading(row: HBoxContainer, title: String) -> Label:
 func _fit() -> void:
 	if not is_open(): return
 	var room := get_viewport_rect().size - Vector2(RESERVED_RIGHT_RAIL + 16, 102)
-	panel.size = Vector2(minf(room.x, 962), minf(room.y, 587))
+	panel.size = Vector2(minf(room.x, 836), minf(room.y, 502))
 	var center := (room - panel.size) * 0.5 + Vector2(8, 19)
 	WindowDrag.place_default(panel, center.clamp(Vector2(8, 8), (room - panel.size + Vector2(8, 8)).max(Vector2(8, 8))))
 
@@ -192,10 +192,10 @@ func _build() -> void:
 	add_child(panel)
 	panel.theme = theme.duplicate() if theme != null else Theme.new()
 	panel.theme.set_color("font_color", "Label", Color.WHITE)
-	panel.add_theme_stylebox_override("panel", Parts.style(Parts.BRONZE, Color("151510"), 10))
+	panel.add_theme_stylebox_override("panel", Parts.style(Parts.BRONZE, Color("151510"), 7))
 	var body := VBoxContainer.new()
 	body.name = "SummoningBody"
-	body.add_theme_constant_override("separation", 7)
+	body.add_theme_constant_override("separation", 4)
 	panel.add_child(body)
 	var header := HBoxContainer.new()
 	header.name = "SummoningHeader"
@@ -210,7 +210,7 @@ func _build() -> void:
 	behavior_button = Parts.button(header, "Behavior", func() -> void:
 		if _behavior.is_valid(): _behavior.call())
 	behavior_button.name = "SummoningBehavior"
-	behavior_button.tooltip_text = "Advanced targeting filters for all companions"
+	behavior_button.tooltip_text = "Set the default for current and future summons. Use the field bar to order one or all."
 	Parts.button(header, "×", close).tooltip_text = "Close Summoning"
 	var drag := WindowDrag.attach(panel, header)
 	drag.edge_margin = 8
@@ -218,7 +218,7 @@ func _build() -> void:
 	drag.reserved_bottom = 86
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 12)
+	split.add_theme_constant_override("separation", 8)
 	body.add_child(split)
 	_filters.setup()
 	split.add_child(_filters)
@@ -236,11 +236,11 @@ func _build() -> void:
 	rows_box = VBoxContainer.new()
 	rows_box.name = "SummonRows"
 	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows_box.add_theme_constant_override("separation", 3)
+	rows_box.add_theme_constant_override("separation", 2)
 	_scroll.add_child(rows_box)
 	var area := VBoxContainer.new()
 	area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	area.add_theme_constant_override("separation", 8)
+	area.add_theme_constant_override("separation", 5)
 	split.add_child(area)
 	var tabs := HBoxContainer.new()
 	area.add_child(tabs)
@@ -255,14 +255,14 @@ func _build() -> void:
 	area.add_child(page)
 	_detail = VBoxContainer.new()
 	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail.add_theme_constant_override("separation", 7)
+	_detail.add_theme_constant_override("separation", 4)
 	page.add_child(_detail)
 	var bottom := HBoxContainer.new()
 	body.add_child(bottom)
 	status_label = _line(bottom, "", Parts.MUTED, 12)
 	status_label.name = "SummoningStatus"
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_label.custom_minimum_size = Vector2(340, 31)
+	status_label.custom_minimum_size = Vector2(340, 22)
 	storage = CheckButton.new()
 	storage.text = "From storage"
 	storage.tooltip_text = "Take ingredients from storage. Bound stones go into your pack."
@@ -277,12 +277,12 @@ func _populate() -> void:
 		var recipe := catalog.recipe(index)
 		var row := Parts.button(rows_box, "", _choose.bind(index))
 		row.name = "SummonRow%d" % index
-		row.custom_minimum_size.y = 52
+		row.custom_minimum_size.y = 44
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.icon = Book.portrait(catalog, recipe.output)
-		row.add_theme_constant_override("icon_max_width", 42)
+		row.add_theme_constant_override("icon_max_width", 36)
 		row.add_theme_font_size_override("font_size", 13)
-		row.add_theme_constant_override("h_separation", 7)
+		row.add_theme_constant_override("h_separation", 5)
 		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_rows[index] = row
 		if _chosen < 0: _chosen = index
@@ -348,7 +348,7 @@ func sync() -> void:
 	var scaling: Dictionary = AppState.companion_book.get("scaling", {})
 	_profile.tooltip_text = ""
 	if not scaling.is_empty():
-		_profile.text = "Attack %s%%   ·   Defense %s%%       " % [
+		_profile.text = "Attack %s%%  ·  Defense %s%%    " % [
 			String.num(scaling.attack, 3).trim_suffix(".0"),
 			String.num(scaling.defense, 3).trim_suffix(".0")] + _profile.text
 		_profile.tooltip_text = ("Percent of wild levels before perks and paths.\n"
@@ -412,12 +412,13 @@ func sync() -> void:
 		PactPage.compare(_detail, catalog, _chosen, _pinned, _pin)
 		return
 	var hero := HBoxContainer.new()
-	hero.add_theme_constant_override("separation", 12)
+	hero.add_theme_constant_override("separation", 8)
 	_detail.add_child(hero)
-	Parts.icon(hero, Book.portrait(catalog, recipe.output), 64 if _tab == 1 else 91)
+	Parts.icon(hero, Book.portrait(catalog, recipe.output), 58 if _tab == 1 else 72)
 	var title := VBoxContainer.new()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.alignment = BoxContainer.ALIGNMENT_CENTER
+	title.add_theme_constant_override("separation", 1)
 	hero.add_child(title)
 	var heading := str(entry.get("role", "Companion"))
 	if entry.has("family"): heading += "   ·   " + str(entry.family)
