@@ -173,6 +173,15 @@ def build_portraits(models: list[dict]) -> tuple[str, int, int]:
     return base64.b64encode(encoded.getvalue()).decode(), columns, rows
 
 
+def guide_payload(date_text, rows, columns, portrait_rows):
+    """Use the same fractional percentages as the server selected by load_catalog."""
+    from eloria.stats import MAX_SKILL_LEVEL
+    from eloria.summoning import combat_percentages
+    return {"date": date_text, "playerCap": MAX_SKILL_LEVEL, "columns": columns,
+            "portraitRows": portrait_rows, "creatures": rows,
+            "callScales": [combat_percentages(level) for level in range(MAX_SKILL_LEVEL + 1)]}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=DEFAULT_SERVER)
@@ -185,8 +194,7 @@ def main() -> None:
     if args.render_only:
         print(f"Cached {len(models)} current-model portraits.")
         return
-    payload = {"date": args.date, "playerCap": 200, "columns": columns,
-               "portraitRows": portrait_rows, "creatures": rows}
+    payload = guide_payload(args.date, rows, columns, portrait_rows)
     # HTML-safe JSON also handles future authored names containing markup.
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     html = TEMPLATE.read_text(encoding="utf-8").replace("__CREATURE_DATA__", data).replace("__PORTRAIT_ATLAS__", atlas)

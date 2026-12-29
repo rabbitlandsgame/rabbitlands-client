@@ -7,6 +7,8 @@ var catalog: ManufacturingCatalog
 var selection := -1
 var _main: Control
 var _image: TextureRect
+var _header: HBoxContainer
+var _dropped := Vector2.INF
 var _name: Label
 var _vitals: Label
 var _next: Button
@@ -46,6 +48,7 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_orders = body
 	stack.add_child(body)
 	var header := HBoxContainer.new()
+	_header = header
 	body.add_child(header)
 	_image = Parts.icon(header, null, 40)
 	_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,6 +73,7 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_next = Parts.button(header, "", _cycle)
 	_next.tooltip_text = "Select the next companion"
 	var drag := WindowDrag.attach(self, header)
+	drag.moved.connect(func(at: Vector2) -> void: _dropped = at)
 	drag.reserved_bottom = 90
 	drag.reserved_right = 101
 	_fold = Parts.button(header, "−", _toggle)
@@ -104,12 +108,20 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_trail.add_child(aim)
 	_goal = Parts.label(aim, "", 13)
 	_goal.modulate = Parts.AMBER
+	_goal.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_goal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	WindowDrag.attach(self, aim)
 	Parts.button(aim, "Pact", _open_pact).name = "ViewPact"
 	Parts.button(aim, "×", AppState.track_pact.bind("")).tooltip_text = "Stop tracking this pact"
 	_hint = Parts.label(_trail, "", 12)
 	_hint.modulate = Parts.IVORY
+	# Reserve the line width before revealing a hidden tracker. A label that
+	# wraps at one pixel briefly makes the entire bar taller than the screen.
+	_hint.custom_minimum_size.x = 288
+	stack.add_theme_constant_override("separation", 2)
+	_trail.add_theme_constant_override("separation", 1)
+	_extra.add_theme_constant_override("separation", 2)
 	add_child(_guard)
 	_guard.id_pressed.connect(_protect)
 	AppState.state_changed.connect(_changed)
@@ -151,7 +163,12 @@ func _fit() -> void:
 	var chat: Rect2 = _main.chat_hud.get_rect()
 	var y := maxf(112, chat.end.y + 10.0) if chat.position.x < 324 and _main.chat_hud.visible else 112.0
 	var limit := (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6))
-	WindowDrag.place_default(self, Vector2(18, y).min(limit))
+	var drag := get_node("WindowDrag") as WindowDrag
+	if drag.is_dragging(): return
+	# Restore the player's drop after temporary size changes (especially
+	# when a tracked goal reappears after closing the book).
+	var at := _dropped if _dropped.is_finite() else Vector2(18, y)
+	position = at.clamp(Vector2(6, 6), limit)
 
 func _changed(part: StringName) -> void:
 	if choosing_target and part in [&"map", &"connection", &"death"]: cancel_focus()
@@ -181,7 +198,9 @@ func _refresh() -> void:
 	var a: Dictionary = pets[index]
 	if not a.here: cancel_focus()
 	_name.text = (a.nickname if a.nickname else a.name) + ("   ★" if int(a.rank) == 5 else "")
-	_name.tooltip_text = a.name
+	_header.tooltip_text = str(a.name)
+	if a.has("attack") and a.has("defense"):
+		_header.tooltip_text += "   ·   %d attack   ·   %d defense at call" % [a.attack, a.defense]
 	_image.texture = Book.portrait(catalog, a.name)
 	_next.visible = pets.size() > 1
 	_next.text = "%d/%d  ›" % [index + 1, pets.size()]

@@ -497,6 +497,8 @@ static func _valid_companions(data: Dictionary) -> bool:
 		for key: String in ["id", "hp", "maximum", "rank", "cost", "life", "ready", "decay", "next_tick"]:
 			if not _companion_number(pet.get(key)): return false
 		if pet.id < 1 or pet.maximum < 1 or pet.hp > pet.maximum or pet.decay <= 0 or pet.rank > 5: return false
+		for key: String in ["attack", "defense"]:
+			if pet.has(key) and not _companion_number(pet[key]): return false
 		if pet.has("crest") and not pet.crest is String: return false
 		if pet.has("focus"):
 			var focus: Variant = pet.focus
@@ -509,6 +511,10 @@ static func _valid_companions(data: Dictionary) -> bool:
 	var book: Variant = data.book
 	if not book is Dictionary or not book.get("rows") is Array or book.rows.size() > 128: return false
 	if not book.get("paths") is Dictionary or not book.get("ranks") is Array or not _companion_number(book.get("unlock")): return false
+	if book.has("scaling"):
+		if not book.scaling is Dictionary: return false
+		for key: String in ["level", "attack", "defense"]:
+			if not _companion_number(book.scaling.get(key)): return false
 	for path: Variant in book.paths:
 		if not path is String or not book.paths[path] is String: return false
 	var threshold := 0
@@ -528,6 +534,10 @@ static func _valid_companions(data: Dictionary) -> bool:
 
 static func _valid_pact(row: Dictionary) -> bool:
 	if not row.get("family", "") is String or not row.get("solo", false) is bool: return false
+	if row.has("native"):
+		if not row.native is Array or row.native.size() != 3: return false
+		for level: Variant in row.native:
+			if not _companion_number(level): return false
 	if not _companion_number(row.get("reach", 1)): return false
 	if row.has("damage"):
 		if not row.damage is Array or row.damage.size() != 2: return false

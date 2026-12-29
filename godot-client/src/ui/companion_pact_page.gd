@@ -159,7 +159,12 @@ static func compare(parent: Node, catalog: ManufacturingCatalog, chosen: int, re
 		var dmg: Array = row.get("damage", [])
 		var damage := "%d–%d" % dmg if dmg.size() == 2 else "—"
 		line(card, "%s   ·   %s" % [row.role, "Learned" if row.get("pact", {}).get("learned", true) else "Locked"], TEAL)
-		for stat: Array in [["Health", row.hp], ["Attack", row.attack], ["Defense", row.defense],
+		var levels := [row.hp, row.attack, row.defense]
+		if row.has("native"):
+			line(card, "Wild   →   Next call", Parts.MUTED, 11).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			for i in levels.size():
+				levels[i] = "%d   →   %d" % [row.native[i], levels[i]]
+		for stat: Array in [["Health", levels[0]], ["Attack", levels[1]], ["Defense", levels[2]],
 			["Damage", damage], ["Reach", row.get("reach", 1)], ["Ether", row.mana],
 			["Capacity", "Full pack" if row.get("solo", false) else row.cost]]:
 			var metric := HBoxContainer.new()

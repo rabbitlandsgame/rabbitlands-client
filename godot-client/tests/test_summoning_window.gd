@@ -115,6 +115,25 @@ func _run() -> void:
 	var packet := EloriaProtocol.ServerMessage.ELORIA_MAGIC_STATE
 	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type != "invalid",
 		"a negotiated book can pass through the magic-state channel")
+	app_state.companion_book.scaling = {"level":101, "attack":150.5, "defense":62.875}
+	entry.native = [22, 3, 8]
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type == "magic_state",
+		"accept wild stats and the fractional multipliers")
+	rows[otter].pressed.emit()
+	_expect("Attack 150.5%" in window._profile.text and "Defense 62.875%" in window._profile.text,
+		"keep full precision in the next-call percentages")
+	var labels: Array = window._detail.find_children("*", "Label", true, false)
+	_expect(labels.any(func(node: Label) -> bool: return "Next call" in node.text and "5 attack" in node.text)
+		and labels.any(func(node: Label) -> bool: return "Wild" in node.text and "3 attack" in node.text),
+		"show next-call and wild combat levels separately")
+	var malformed := message.duplicate(true)
+	malformed.book.scaling.attack = "150%"
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(malformed).to_utf8_buffer()).type == "invalid",
+		"reject nonnumeric multipliers")
+	malformed = message.duplicate(true)
+	malformed.book.rows[0].native.pop_back()
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(malformed).to_utf8_buffer()).type == "invalid",
+		"reject an incomplete wild profile")
 	entry.rank = 6
 	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type == "invalid",
 		"reject a rank outside the server's progression before drawing it")

@@ -19,17 +19,38 @@ skill, Animal Nexus and available capacity.
 Search by species, nickname, ability or pact. Combine a family with a role,
 level and availability filter. For example, select **Locked** and search
 for a region to find a pact to pursue. Select **Compare** to pin the current
-companion. Choose another to compare native stats, reach, costs and abilities
-side by side. **Reset** clears the filters.
+companion. Choose another to compare wild and summoned stats, reach, costs
+and abilities side by side. **Reset** clears the filters.
 
 Open the [offline bestiary](bestiary/creatures.html), select **Summonable**
 and enter your Summoning level and Animal Nexus to filter the list. Select
-a creature for its recipe and wild combat stats.
+a creature for its recipe, wild stats and a preview at your level.
 
-Each companion starts with the health, attack, defense and damage of its
-wild species before perks or paths. A level 100 summoner still calls a
-22 HP Otter. Choose a stronger species for tougher fights or keep the
-Otter for Splash.
+### How strong will my companion be?
+
+**Next call** shows the actual health, attack and defense you’ll get with
+your current Summoning level, perks and path. **Wild** shows the species
+in the field. The percentages at the top of the book apply to the wild
+attack and defense levels before bonuses.
+
+| Summoning | Attack | Defense |
+| ---: | ---: | ---: |
+| 0 | 50% | 25% |
+| 50 | 100% | 43.75% |
+| 100 | 150% | 62.5% |
+| 150 | 175% | 81.25% |
+| 200 | 200% | 100% |
+
+Attack gains one percentage point per level through 100, then half a
+point per level. Defense gains 0.375 points per level throughout. The game
+rounds the resulting combat levels to whole numbers, with halves rounded up.
+Health and the damage range start at the wild values. For example, at
+Summoning 0 an Otter has 22 HP, 3 attack and 1 defense. At 200 it has
+22 HP, 10 attack and 5 defense before bonuses.
+
+A traded stone uses **your** level when you call the companion. A companion
+already in the field keeps its stats until it leaves. Hover over its name
+in the orders bar to check its attack and defense.
 
 ### Starting collection
 
@@ -37,7 +58,7 @@ The table gives recommended Summoning levels and base costs. At level 200
 you can choose the Cave Spider for its health or the Emerald Dragon for its
 higher attack. Their wild counterparts are level 202 and 210 respectively.
 
-| Level | Companion | HP | Attack | Defense | Animal Nexus | Capacity | Ether | Ability |
+| Level | Companion | HP | Wild attack | Wild defense | Animal Nexus | Capacity | Ether | Ability |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 0 | Otter | 22 | 5 | 5 | 0 | 2 | 5 | Splash shields against a hit. |
 | 7 | Red Fox | 28 | 7 | 7 | 1 | 2 | 8 | Hamstring slows your quarry and softens a hit. |
@@ -99,7 +120,7 @@ Closing the book saves your turn. A failed trial costs no materials.
 
 ### Pact companions
 
-| Level | Companion | HP | Attack | Defense | Animal Nexus | Capacity | Ether | Ability |
+| Level | Companion | HP | Wild attack | Wild defense | Animal Nexus | Capacity | Ether | Ability |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 8 | Lantern Goblin | 50 | 8 | 7 | 1 | 2 | 8 | **Lantern Flare** · Mark one foe to help your party land its next two attacks. |
 | 17 | Sapling Sprite | 85 | 18 | 16 | 1 | 2 | 12 | **Sunleaf** · Heal a guarded ally in three gentle pulses. |

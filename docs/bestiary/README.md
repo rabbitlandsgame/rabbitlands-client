@@ -19,8 +19,11 @@ game data and rendered portraits are Rabbit Lands content.
 The guide covers field and encounter species, with searchable names and
 habitats, family and A/D filters, named bosses, endgame creatures, summoning,
 field aggression checks, full combat attributes, drops and filtered CSV export.
-Numbers are native species stats. Encounter scaling and equipment can modify
-them. The special-encounter table includes creatures without ordinary field
+The tables give wild stats, which equipment and encounter scaling can modify.
+Select **Summonable**, set your Summoning level and Animal Nexus and open a
+creature to preview its call before perks and path bonuses. Other filters
+show the call at the species’ recommended level.
+The special-encounter table includes creatures without ordinary field
 placements, named bosses and tame livestock. Reusable training dummies are
 excluded.
 

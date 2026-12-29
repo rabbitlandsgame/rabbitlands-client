@@ -205,7 +205,8 @@ func _build() -> void:
 	_profile = _line(header, "", TEAL)
 	_profile.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_profile.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_profile.custom_minimum_size.x = 200
+	_profile.custom_minimum_size.x = 340
+	_profile.mouse_filter = Control.MOUSE_FILTER_PASS
 	behavior_button = Parts.button(header, "Behavior", func() -> void:
 		if _behavior.is_valid(): _behavior.call())
 	behavior_button.name = "SummoningBehavior"
@@ -344,6 +345,16 @@ func sync() -> void:
 	_title.text = "Summoning   ·   %d" % int(AppState.stats.get("summoning", 0))
 	_profile.text = "%s   %d / %d capacity" % [str(field.get("path", "")).capitalize(),
 		int(field.get("used", 0)), int(field.get("capacity", 4))]
+	var scaling: Dictionary = AppState.companion_book.get("scaling", {})
+	_profile.tooltip_text = ""
+	if not scaling.is_empty():
+		_profile.text = "Attack %s%%   ·   Defense %s%%       " % [
+			String.num(scaling.attack, 3).trim_suffix(".0"),
+			String.num(scaling.defense, 3).trim_suffix(".0")] + _profile.text
+		_profile.tooltip_text = ("Percent of wild levels before perks and paths.\n"
+			+ "Attack rises from 50% to 150% at Summoning 100, then to 200% at 200.\n"
+			+ "Defense rises from 25% to 100% over 200 levels.\n"
+			+ "Calls and stones use your level when the companion arrives.")
 	storage.visible = _tab == 0 and not field.is_empty() and AppState.mix_state.get("near_storage", false)
 	if not AppState.mix_state.get("near_storage", false): storage.set_pressed_no_signal(false)
 	for i in _tabs.size():
@@ -413,7 +424,10 @@ func sync() -> void:
 	_line(title, heading.to_upper(), TEAL, 11)
 	_line(title, str(recipe.output), Parts.AMBER, 18)
 	if not entry.is_empty():
-		_line(title, "Base   %d HP   ·   %d attack   ·   %d defense" % [entry.hp, entry.attack, entry.defense], Parts.IVORY, 12)
+		var caption := "Next call" if entry.has("native") else "Base"
+		_line(title, "%s   %d HP   ·   %d attack   ·   %d defense" % [caption, entry.hp, entry.attack, entry.defense], Parts.IVORY, 12)
+		if entry.has("native"):
+			_line(title, "Wild   %d HP   ·   %d attack   ·   %d defense" % entry.native, Parts.MUTED, 12)
 		favorite_button = Parts.button(hero, "★" if entry.species == field.favorite else "☆", _command.bind("favorite " + str(entry.species)))
 		favorite_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		favorite_button.custom_minimum_size.x = 32
