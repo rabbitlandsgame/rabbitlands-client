@@ -3,8 +3,6 @@ extends SceneTree
 const Presets := preload("res://src/ui/hud_presets.gd")
 const Stack := preload("res://src/ui/window_stack.gd")
 const FOLDER := "res://test-artifacts/full-window-views"
-class CaptureNetwork extends EloriaNetworkClient:
-	func send_frame(_frame: PackedByteArray, _sensitive := false) -> Error: return OK
 var checks := 0
 var failures := 0
 var main: Control
@@ -203,13 +201,34 @@ func check_layout(label: String) -> void:
 	if label in ["heritage", "adventure"]: await capture(label + "-console")
 	root.gui_release_focus()
 	await press(KEY_T)
-	expect(main.chat_hud.is_visible_in_tree() and main.chat_input.has_focus()
-		and main.chat_hud.get_index() > main.console_panel.get_index(), label + ": chat hotkey works above the console")
-	main._hide_chat_input()
+	var field: Rect2 = main.chat_input.get_global_rect()
+	expect(not main.chat_hud.is_visible_in_tree() and main.chat_input.has_focus()
+		and main.chat_input.is_visible_in_tree() and main.chat_hud.destination.is_visible_in_tree()
+		and main.console_panel.get_global_rect().encloses(field)
+		and field.position.y >= main.console_output.get_global_rect().end.y,
+		label + ": T focuses the shared composer below the log")
+	for point: Vector2 in [main.chat_hud.destination.get_global_rect().get_center(),
+			field.get_center(), field.end - Vector2(8, 8)]:
+		var hover := InputEventMouseMotion.new()
+		hover.position = point
+		root.push_input(hover, true)
+		expect(root.gui_get_hovered_control() in [main.chat_input, main.chat_hud.destination],
+			label + ": HUD leaves the composer accessible at " + str(point))
+	var network := root.get_node("Network")
+	network.frames.clear()
+	main.chat_input.text = "ready"
+	await press(KEY_ENTER)
+	expect(network.frames == [EloriaProtocol.chat("ready")] and main.console_panel.visible
+		and not main.chat_input.has_focus(), label + ": Enter sends once and keeps the log open")
+	await press(KEY_T)
+	await press(KEY_ESCAPE)
+	expect(main.console_panel.visible and not main.chat_input.has_focus(),
+		label + ": Escape leaves typing without closing the log")
 	root.gui_release_focus()
 	var close: Button = main.get_node("%ConsoleClose")
 	await click_at(close.get_global_rect().get_center())
 	expect(not main.console_panel.visible, label + ": console Close button stays accessible")
+	expect(main.chat_hud.is_ancestor_of(main.chat_input), label + ": closing returns the composer to chat")
 	root.gui_release_focus()
 	await press(KEY_QUOTELEFT)
 	if button.is_visible_in_tree():
@@ -222,14 +241,14 @@ func check_layout(label: String) -> void:
 	expect(workspace.model.working == layout, label + ": opening and closing views preserves every HUD setting")
 	var after := geometry()
 	for key: String in before:
-		if before[key] != after[key]:
-			print("HUD geometry changed: ", label, " / ", key, ": ", before[key], " -> ", after[key])
-	expect(geometry() == before, label + ": HUD positions and sizes stay unchanged")
+		# Scaled controls can round-trip through layout a fraction of a pixel away.
+		expect(before[key].rect.is_equal_approx(after[key].rect) and before[key].scale == after[key].scale,
+			label + ": unchanged HUD geometry for " + key)
 
 func run() -> void:
 	create_timer(150).timeout.connect(func() -> void: quit(99))
 	var network := root.get_node("Network")
-	network.set_script(CaptureNetwork)
+	network.set_script(load("res://tests/fixtures/viewport_actions_network.gd"))
 	network.block_for_hud_preview()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var path := FOLDER.path_join("settings.cfg")

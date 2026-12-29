@@ -228,6 +228,8 @@ func _select_with_mouse(output: RichTextLabel) -> void:
 	hover.global_position = start
 	Input.parse_input_event(hover)
 	await _settle()
+	# Hovering a compact chat window reveals its header and moves the text.
+	start = output.get_global_rect().position + Vector2(4, 8)
 	var click := InputEventMouseButton.new()
 	click.position = start
 	click.global_position = start

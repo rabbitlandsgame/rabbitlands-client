@@ -1889,25 +1889,40 @@ func layout_hud() -> void:
 
 ## The console replaces the world view while the fixed HUD remains usable.
 ## Floating chat/party panels do not reserve an entire edge of the viewport.
-func console_view_rect() -> Rect2:
+func console_view_rect(for_composer := false) -> Rect2:
 	var area := Rect2(Vector2.ZERO, main.game_view.size)
 	if bool(model.working.legacy):
 		area.end = Vector2(main.right_rail.position.x, parts.utilities.position.y)
 		return area
 	var rail := _root("rail_panel")
 	if rail.is_visible_in_tree() and model.working.parts.rail_panel.full_height:
-		var rect := _visual_rect("rail_panel")
-		if rect.get_center().x >= area.get_center().x:
-			area.end.x = minf(area.end.x, rect.position.x)
-		else:
-			area = Rect2(Vector2(maxf(area.position.x, rect.end.x), area.position.y),
-				Vector2(maxf(1, area.end.x - maxf(area.position.x, rect.end.x)), area.size.y))
-	for key: String in ["utilities", "resources", "status", "xp_meter", "food_meter", "load_meter"]:
+		area = _exclude_console_side(area, _visual_rect("rail_panel"))
+	# The log can extend behind short HUD bars. Keep the message row clear
+	# of those too, even when the panel fills the whole screen.
+	var bars := ["utilities", "resources", "status", "xp_meter", "food_meter", "load_meter"]
+	if for_composer:
+		bars.append_array(["spells", "items", "medallion"])
+	for key: String in bars:
 		if not _root(key).is_visible_in_tree(): continue
 		var rect := _visual_rect(key)
-		if rect.position.y >= main.game_view.size.y * 0.5 and rect.size.x >= area.size.x * 0.5:
+		if not for_composer and rect.size.x < area.size.x * 0.5: continue
+		if rect.position.y >= main.game_view.size.y * 0.5 and area.intersects(rect):
 			area.end.y = minf(area.end.y, rect.position.y)
+	if for_composer and _root("minimap").is_visible_in_tree():
+		var map := _visual_rect("minimap")
+		var height: float = main.chat_hud.composer.get_combined_minimum_size().y
+		if map.position.y < area.end.y and map.end.y > area.end.y - height:
+			area = _exclude_console_side(area, map)
 	area.size = area.size.max(Vector2.ONE)
+	return area
+
+func _exclude_console_side(area: Rect2, obstacle: Rect2) -> Rect2:
+	if obstacle.get_center().x >= area.get_center().x:
+		area.end.x = minf(area.end.x, obstacle.position.x)
+	else:
+		var right := area.end.x
+		area.position.x = maxf(area.position.x, obstacle.end.x)
+		area.end.x = right
 	return area
 
 func _fit_rail_statistics() -> void:

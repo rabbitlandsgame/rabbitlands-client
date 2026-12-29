@@ -49,12 +49,16 @@ func _run() -> void:
 	var announced: Array[Array] = []
 	network.reconnect_progress.connect(func(attempt: int, total: int, delay: int) -> void:
 		announced.append([attempt, total, delay]))
+	scene._toggle_console()
+	scene._show_chat_input()
 	network.call("_drop_connection", "socket_error")
 	await process_frame
 	_expect(scene.game_view.visible and not scene.get_node("LoginPanel").visible
 		and scene.console_panel.visible, "a dropped session opens the console and retains the game HUD")
 	_expect(bool(scene.get("_disconnect_console_active")) and not app.authenticated
 		and app.actors.is_empty(), "the disconnected console blocks gameplay and clears stale actors")
+	_expect(not scene.chat_input.is_visible_in_tree() and not scene.chat_input.has_focus(),
+		"a disconnect while typing in the log removes the composer")
 	_expect(not scene.popup_panel.visible and not scene.purchase_confirm.visible
 		and not (scene.reference_window.get("panel") as Control).visible,
 		"old session popups cannot cover the disconnect console")

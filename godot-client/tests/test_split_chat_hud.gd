@@ -93,7 +93,31 @@ func _run() -> void:
 		_expect(chat.destination_key == target, "log browsing never retargets the composer")
 	main.chat_log_tabs.buttons["all"].pressed.emit()
 	await _capture("03-log-all.png")
+	_expect(main.console_output.tooltip_text.is_empty() and main.console_output.selection_enabled
+		and main.console_output.shortcut_keys_enabled and main.console_output.context_menu_enabled,
+		"the log supports copying without a hover prompt")
+	main.console_output.grab_focus()
+	_key(KEY_T)
+	_expect(chat.input.has_focus() and chat.input.text.is_empty() and not chat.visible
+		and main.call("_chat_message_for_tab", "ready") == "#p ready",
+		"T moves focus from log text to the existing Party composer")
+	chat.input.text = "#cal"
+	_key(KEY_TAB)
+	_expect(chat.input.text == "#calc ", "Tab completes commands in the log")
+	chat.input.text += "2+3"
+	_key(KEY_ENTER)
+	_expect(main.console_panel.visible and chat.input.text.is_empty() and not chat.input.has_focus(),
+		"Enter submits a command and leaves the log open")
+	_key(KEY_T)
+	_key(KEY_UP)
+	_expect(chat.input.text == "#calc 2+3", "the log recalls sent messages")
+	_key(KEY_DOWN)
+	chat.input.text = "/Mira unfinished"
+	_key(KEY_ESCAPE)
 	main.call("_toggle_console")
+	_expect(chat.input.is_visible_in_tree() and chat.input.text == "/Mira unfinished",
+		"closing the log returns an unfinished private draft to normal chat")
+	chat.input.clear()
 	main.call("_on_chat_tab_pressed", "private")
 	chat.input.text = "keep this draft private"
 	main.call("_on_chat_submitted", chat.input.text)

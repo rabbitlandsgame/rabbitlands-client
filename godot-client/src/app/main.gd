@@ -449,6 +449,7 @@ var _pending_purchase: Array[String] = []
 @onready var chat_hud: PanelContainer = %ChatWindow
 var system_chat_hud: PanelContainer
 var chat_log_tabs: HFlowContainer
+var console_composer := MarginContainer.new()
 @onready var console_panel: PanelContainer = %ConsolePanel
 @onready var connection_banner: Label = %ConnectionBanner
 @onready var harvest_banner: Label = %HarvestBanner
@@ -3938,7 +3939,6 @@ func _build_chat_surfaces() -> void:
 	console_output.context_menu_enabled = true
 	console_output.shortcut_keys_enabled = true
 	console_output.mouse_default_cursor_shape = Control.CURSOR_IBEAM
-	console_output.tooltip_text = "Drag to select text. Ctrl+C or right-click → Copy."
 	var urls_button := Button.new()
 	urls_button.name = "URLs"
 	urls_button.text = "URLs"
@@ -3954,6 +3954,8 @@ func _build_chat_surfaces() -> void:
 	log_header.move_child(urls_button, 1)
 	content.add_child(chat_log_tabs)
 	content.move_child(chat_log_tabs, 1)
+	console_composer.name = "ConsoleComposer"
+	content.add_child(console_composer)
 	chat_log_tabs.tab_selected.connect(func(_key: String) -> void: _sync_console())
 	chat_log_tabs.sync(AppState.active_channels, AppState.chat_history)
 	for line: Dictionary in AppState.chat_lines:
@@ -3975,8 +3977,13 @@ func _on_invasion_assistant_command_requested(command: String) -> void:
 			"Invasion assistant request failed: %s" % error_string(error))
 
 func _show_chat_input() -> void:
-	chat_hud.open_chat(true)
-	WindowStackScript.activate(chat_hud)
+	if _disconnect_console_active:
+		return
+	if console_panel.visible:
+		console_diagnostics_button.button_pressed = false
+	else:
+		chat_hud.open_chat(true)
+		WindowStackScript.activate(chat_hud)
 	chat_input.show()
 	chat_input.grab_focus()
 	_sync_hud_button_states(true)
@@ -4041,6 +4048,7 @@ func _sync_console_session_controls() -> void:
 	title.tooltip_text = ("Press a key to reconnect, or use the disconnect icon to return to login."
 		if _disconnect_console_active else CONSOLE_TITLE_TOOLTIP % AppState.CHAT_HISTORY_LIMIT)
 	%ConsoleClose.disabled = _disconnect_console_active
+	_sync_chat_composer()
 
 ## World annotations belong to the covered scene beneath the map and console.
 ## Follow visibility signals so close buttons, Escape and direct show/hide agree.
@@ -4055,6 +4063,26 @@ func _sync_chat_surface_visibility() -> void:
 	var covered := console_panel.visible or _disconnect_console_active
 	chat_hud.set_feed_suppressed(covered)
 	system_chat_hud.set_feed_suppressed(covered or bool(chat_hud.options.get("combined", false)))
+	_sync_chat_composer()
+
+func _sync_chat_composer() -> void:
+	# Share the draft and destination. Log tabs only filter what the player reads.
+	var in_log := console_panel.visible and console_output.visible and not _disconnect_console_active
+	console_composer.visible = in_log
+	var host := console_composer if in_log else chat_hud.get_node("Frame/Layout")
+	if chat_hud.composer.get_parent() != host:
+		chat_hud.composer.reparent(host, false)
+		if in_log:
+			_layout_console_composer()
+
+func _layout_console_composer() -> void:
+	if not console_composer.visible or hud_workspace == null or not hud_workspace.ready_to_layout:
+		return
+	var area: Rect2 = hud_workspace.console_view_rect(true)
+	var panel := console_panel.get_rect()
+	console_composer.add_theme_constant_override("margin_left", maxi(0, ceili(area.position.x - panel.position.x)))
+	console_composer.add_theme_constant_override("margin_right", maxi(0, ceili(panel.end.x - area.end.x)))
+	console_composer.add_theme_constant_override("margin_bottom", maxi(0, ceili(panel.end.y - area.end.y)))
 
 ## The console panel shows either the session message history or the protocol
 ## diagnostics. Undecoded packets and decode errors were reduced into AppState
@@ -4064,6 +4092,7 @@ func _on_console_diagnostics_toggled(enabled: bool) -> void:
 	console_output.visible = not enabled
 	diagnostics_output.visible = enabled
 	chat_log_tabs.visible = not enabled
+	_sync_chat_composer()
 	if enabled:
 		_sync_diagnostics()
 
@@ -17018,6 +17047,7 @@ func _layout_full_window_views() -> void:
 		console_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		console_panel.position = area.position
 		console_panel.size = area.size
+	_layout_console_composer()
 
 func _sync_hud_button_states(force := false) -> void:
 	if _hud_icon_regions.is_empty():
