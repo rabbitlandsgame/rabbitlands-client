@@ -80,6 +80,8 @@ const PASSAGE_DESTINATION_PHRASE := "A way leads on into "
 ## object the registry could not place a model for.
 const RING_INNER_RADIUS := 0.62
 const RING_OUTER_RADIUS := 0.78
+const RING_MARGIN := 0.10
+const RING_SEGMENT_METRES := 0.16
 ## Door names appear only on hover, including in a crowded street.
 ## A building door's label never draws beyond this distance from the camera,
 ## even when its pick surface is visible from across the town.
@@ -1060,19 +1062,64 @@ func set_active(active: bool) -> void:
 
 ## Lay the ring over the ground it is drawn on.
 ##
-## The ring is a flat circle a metre and a half across, and the ground under it
-## is not flat: on a region such as Whitehorn Range most of it disappeared into
-## the slope, leaving a crescent that grew and shrank as the camera moved past.
-## Draping it holds the whole circle the same height over the ground all the
-## way round, so what is drawn stays the ring the node is marked with.
+## Fit only visible markers, then keep the undraped shape for later terrain
+## refreshes. Otherwise a slope can swallow one end of a long row's oval.
 func _drape_ring() -> void:
 	var ring: MeshInstance3D = get_node_or_null("Ring") as MeshInstance3D
 	if not is_instance_valid(ring) or not ring.visible:
 		return
 	if _ring_flat == null:
-		_ring_flat = ring.mesh
+		_ring_flat = _harvest_ring(ring) if is_harvestable() else ring.mesh
 	var draped: ArrayMesh = GroundDrape.drape(ring, _ring_flat)
 	ring.mesh = _ring_flat if draped == null else draped
+
+## Follow the patch's pick box, allowing for foliage that extends beyond it.
+## Standalone plants have only a generic pick cylinder, so use their actual
+## model dimensions before terrain tilt. Keep wall markers on the walk tile.
+func _harvest_ring(ring: MeshInstance3D) -> Mesh:
+	var span := Vector2.ZERO
+	var yaw := _model_yaw
+	var pick := get_node_or_null("PickShape") as CollisionShape3D
+	if pick != null and pick.shape is BoxShape3D:
+		var box := pick.shape as BoxShape3D
+		span = Vector2(box.size.x, box.size.z)
+		yaw = pick.rotation.y
+	if _has_model_rest and not is_wall_placed():
+		var size := _model_bounds.size * _model_rest.basis.get_scale()
+		span = span.max(Vector2(size.x, size.z))
+	var inner := (span * 0.5 + Vector2.ONE * RING_MARGIN).max(Vector2.ONE * RING_INNER_RADIUS)
+	var longest := maxf(inner.x, inner.y)
+	if is_equal_approx(longest, RING_INNER_RADIUS):
+		return ring.mesh
+	var band_width := RING_OUTER_RADIUS - RING_INNER_RADIUS
+	var torus := ring.mesh as TorusMesh
+	# Include both axes and add terrain samples as the ring grows.
+	var circumference := TAU * (longest + band_width)
+	torus.rings = 4 * ceili(circumference / (4.0 * RING_SEGMENT_METRES))
+	# Slightly irregular clumps still read as round.
+	if minf(inner.x, inner.y) >= longest * 0.9:
+		torus.outer_radius = longest + band_width
+		torus.inner_radius = longest
+		return torus
+	ring.rotation.y = yaw
+	# Sweep the band along the normals of an inset ellipse. This rounds out
+	# the ends around the corners of the planting bed and keeps the gold
+	# line the same width at the tips as along the sides.
+	var inset := minf(inner.x, inner.y) * 0.45
+	var radii := inner - Vector2.ONE * inset
+	var arrays := torus.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in vertices.size():
+		var point := Vector2(vertices[i].x, vertices[i].z)
+		var direction := point.normalized()
+		var normal := (direction / radii).normalized()
+		var offset := point.length() - RING_INNER_RADIUS + inset
+		var moved := direction * radii + normal * offset
+		vertices[i] = Vector3(moved.x, vertices[i].y, moved.y)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var oval := ArrayMesh.new()
+	oval.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return oval
 
 func _marker_colour() -> Color:
 	if is_exit():
