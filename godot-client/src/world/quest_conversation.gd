@@ -183,13 +183,23 @@ static func _field_target(guide: Dictionary, pin: Dictionary, id: int) -> Dictio
 		return _waypoint(MapMarker3D.DISPATCH_ID, pin.merged({"x":animal.x, "y":animal.y}, true), guide.key)
 	var verb := "Shoot" if guide.shoot else "Attack"
 	var name := str(guide.quarry)
-	if guide.get("key") == "t10_2":
+	if guide.get("key") in ["t10_2", "t35_3"]:
+		# Both patrols ask for the companion's first strike. Prefer the
+		# lesson Otter even when another member of the pack was called first.
+		var chosen: Dictionary = {}
 		for pet: Dictionary in AppState.companions.get("active", []):
-			if pet.here:
-				return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
-					"name":name, "shoot":false, "companion":int(pet.id),
-					"label":"Send " + (str(pet.name) if str(pet.name).length() <= 12 else "companion"),
-					"tip":"Send %s to attack the marked %s first." % [pet.name, name]}
+			if not pet.here:
+				continue
+			if chosen.is_empty() or pet.species == "river_otter":
+				chosen = pet
+			if pet.species == "river_otter":
+				break
+		if chosen.is_empty():
+			return {}
+		return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
+			"name":name, "shoot":false, "companion":int(chosen.id),
+			"label":"Send " + (str(chosen.name) if str(chosen.name).length() <= 12 else "companion"),
+			"tip":"Send %s to attack the marked %s first." % [chosen.name, name]}
 	return {"kind":"hunt", "map":AppState.current_map, "key":guide.key, "actor":id,
 		"name":name, "shoot":guide.shoot, "label":verb + (" " + name if name.length() <= 12 else ""),
 		"tip":"%s the marked %s with your equipped weapon." % [verb, name]}

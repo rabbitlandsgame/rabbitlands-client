@@ -122,6 +122,18 @@ func _watch_stops() -> void:
 		"At the last known tile, offer a walk to the same moving enemy.")
 	app.actors[15].x = 8
 	_expect(controller.guide_action(guide).kind == "hunt", "Attack is a separate, in-range click.")
+	app.rumour_link.enabled = true
+	app.companions = {"active":[{"here":true, "species":"red_fox", "id":31, "name":"Red Fox"},
+		{"here":true, "species":"river_otter", "id":32, "name":"Otter"}]}
+	for key: String in ["t10_2", "t35_3"]:
+		guide.key = key
+		var order: Dictionary = controller.guide_action(guide)
+		_expect(order.get("companion") == 32 and order.label == "Send Otter" and order.actor == 15,
+			"Both companion patrols send the Otter at the marked creature.")
+	app.companions = {}
+	_expect(controller.guide_action(guide).get("kind") != "hunt", "A fading Otter cannot turn Send into a personal attack.")
+	app.rumour_link.enabled = false
+	guide.key = "late_cart_4"
 	app.actors[15].name = "Another animal"
 	_expect(controller.guide_action(guide).kind == "map", "A reused actor ID cannot redirect the walk.")
 	app.actors.erase(15)
