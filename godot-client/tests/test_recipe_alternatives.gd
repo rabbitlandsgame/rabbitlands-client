@@ -58,6 +58,8 @@ func run() -> void:
 		"the dressing uses Sage, a Cloth Roll and the mortar")
 	await capture("mixing-bandage")
 	# Keep exercising the variant picker with an item that still has two recipes.
+	# Summoning also finds recipes that consume Frost Essence.
+	main.manufacturing_skill = "potion"
 	main.manufacturing_filter.text = "Frost Essence"
 	main._sync_manufacturing()
 	main._on_manufacturing_selected(0)
@@ -82,6 +84,7 @@ func run() -> void:
 		await capture("mixing-frost-" + str(index))
 	# The group's position follows its lowest visible level while a higher
 	# alternative remains the actual selected crafting recipe.
+	main.manufacturing_skill = ""
 	main.manufacturing_filter.text = ""
 	main.mixing_workspace.set_sort_mode("level")
 	await frames()
@@ -116,8 +119,14 @@ func run() -> void:
 	var view: EncyclopediaView = window.encyclopedia
 	view.show_index()
 	view.call("_filter_changed", "type", "recipe")
-	expect(view.filtered_entries().size() == catalog.output_count(), "encyclopedia has one entry per output")
+	var covered: Array[int] = []
+	for entry in view.filtered_entries():
+		for variant: Dictionary in entry.variants:
+			covered.append(variant.index)
+	covered.sort()
+	expect(covered == range(catalog.count()), "grouped encyclopedia entries include every recipe once")
 	view.search("Frost Essence")
+	view.call("_filter_changed", "topic", "potions")
 	view.call("_filter_changed", "type", "recipe")
 	var entries := view.filtered_entries()
 	expect(entries.size() == 1 and entries[0].title == "Frost Essence", "encyclopedia groups alternatives")

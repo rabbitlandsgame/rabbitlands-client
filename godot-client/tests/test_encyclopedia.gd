@@ -40,12 +40,29 @@ func _run() -> void:
 	_expect(bool(window.call("is_encyclopedia_open")),
 		"and opens it on the encyclopedia rather than whichever tab was last used")
 	_expect(icon.button_pressed, "so the icon is lit while it is showing")
+	view.show_index()
+	view.open_category("summoning", 1)
+	var selected := view.ledger.get_root().get_first_child().get_next()
+	selected.select(0)
+	view.ledger.item_selected.emit()
+	var location := view.current_location()
 	icon.pressed.emit()
 	await process_frame
 	_expect(not panel.visible, "and the icon closes it again")
 	main.call("_input", _key(KEY_E, true))
 	await process_frame
 	_expect(bool(window.call("is_encyclopedia_open")), "Ctrl+E opens it")
+	_expect(view.current_location() == location and view.page_key() == "cat:summoning:1",
+		"Ctrl+E retains the page and selected preview after closing with the HUD icon")
+	main.call("_flush_hud_settings_save", true)
+	var settings := ConfigFile.new()
+	_expect(settings.load(str(main.get("SETTINGS_PATH"))) == OK
+		and settings.get_value("encyclopedia", "location") == location,
+		"the client saves the selected preview in its local settings")
+	view.reset_to_index()
+	main.call("_load_hud_settings")
+	_expect(view.current_location() == location, "loading local settings restores the selected preview")
+	view.show_index()
 	# Turning right is a bare E. It must not open the encyclopedia as well.
 	main.call("_input", _key(KEY_E, true))
 	await process_frame

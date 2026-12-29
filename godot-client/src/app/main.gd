@@ -1885,6 +1885,7 @@ func _ready() -> void:
 	game_view.add_child(reference_window)
 	reference_window.notes_changed.connect(_on_notes_changed)
 	reference_window.bookmarks_changed.connect(_on_encyclopedia_bookmarks_changed)
+	(reference_window.get("encyclopedia") as EncyclopediaView).location_changed.connect(_queue_hud_settings_save)
 	window_started = _record_startup_window("reference", window_started)
 	active_buff_bar = ActiveBuffBarScript.new()
 	active_buff_bar.bottom_hud = $GameView/Quickbar
@@ -13235,6 +13236,8 @@ func _load_hud_settings() -> void:
 	_load_look_settings(config)
 	reference_window.call("configure", console_commands,
 		settings_window.get("BINDABLE"), _player_notes, _encyclopedia_bookmarks)
+	var encyclopedia: EncyclopediaView = reference_window.get("encyclopedia")
+	encyclopedia.restore_location(config.get_value("encyclopedia", "location", {}))
 	sound_enabled.set_pressed_no_signal(bool(audio_director.enabled))
 	sound_volume.set_value_no_signal(float(audio_director.volume_linear))
 	sound_volume_value.text = "%d%%" % roundi(
@@ -13352,6 +13355,8 @@ func _save_hud_settings() -> void:
 	# A developer's plain TCP session must never become a saved player default.
 	config.set_value("connection", "secure", true)
 	config.set_value("encyclopedia", "bookmarks", _encyclopedia_bookmarks)
+	var encyclopedia: EncyclopediaView = reference_window.get("encyclopedia")
+	config.set_value("encyclopedia", "location", encyclopedia.current_location())
 	config.set_value("graphics", "shadows", _shadows_enabled)
 	config.set_value("graphics", "particles", _effects_enabled)
 	config.set_value("graphics", "cape_emblems", CapeEmblems.enabled)
