@@ -23,7 +23,6 @@ var choosing_target := false
 var _last_second := -1
 var _notice_until := 0
 var _dismiss: Button
-var _was_moved := false
 var send_command: Callable = func(text: String) -> Error: return Network.send_chat(text)
 
 func configure(main: Control, recipes: ManufacturingCatalog) -> void:
@@ -62,7 +61,8 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_next = Parts.button(header, "", _cycle)
 	_next.tooltip_text = "Select the next companion"
 	var drag := WindowDrag.attach(self, header)
-	drag.moved.connect(func(_point: Vector2) -> void: _was_moved = true)
+	drag.reserved_bottom = 90
+	drag.reserved_right = 101
 	_fold = Parts.button(header, "−", _toggle)
 	_fold.tooltip_text = "Show or hide orders"
 	_fold.custom_minimum_size.x = 24
@@ -108,12 +108,11 @@ func _track(color: Color) -> StyleBoxFlat:
 func _fit() -> void:
 	if not visible: return
 	size = Vector2(306, get_combined_minimum_size().y)
-	if not _was_moved:
-		# The transparent chat surface still receives pointer events.
-		var chat: Rect2 = _main.chat_hud.get_rect()
-		var y := maxf(112, chat.end.y + 10.0) if chat.position.x < 324 and _main.chat_hud.visible else 112.0
-		position = Vector2(18, y)
-	position = position.clamp(Vector2(6, 6), (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6)))
+	# The transparent chat surface still receives pointer events.
+	var chat: Rect2 = _main.chat_hud.get_rect()
+	var y := maxf(112, chat.end.y + 10.0) if chat.position.x < 324 and _main.chat_hud.visible else 112.0
+	var limit := (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6))
+	WindowDrag.place_default(self, Vector2(18, y).min(limit))
 
 func _changed(part: StringName) -> void:
 	if choosing_target and part in [&"map", &"connection", &"death"]: cancel_focus()

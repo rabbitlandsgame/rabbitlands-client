@@ -14159,6 +14159,7 @@ func _configure_window_stack() -> void:
 	_layout_full_window_views()
 	var tracker: Control = extension_windows.get("tracked_quest")
 	tracker.reparent(game_view)
+	window_stack.register_hud(companion_bar, companion_bar)
 	window_stack.register_hud(lantern_guide, lantern_guide.card)
 	window_stack.register_hud(tracker, tracker)
 	window_stack.register_hud(minimap_frame, minimap_frame)

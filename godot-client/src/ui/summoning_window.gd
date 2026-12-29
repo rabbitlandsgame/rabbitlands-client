@@ -28,7 +28,6 @@ var _profile: Label
 var _detail: VBoxContainer
 var _tab := 0
 var _chosen := -1
-var _placed := false
 var _pending := false
 var _calling := ""
 var _prior_ids := {}
@@ -171,9 +170,8 @@ func _fit() -> void:
 	if not is_open(): return
 	var room := get_viewport_rect().size - Vector2(RESERVED_RIGHT_RAIL + 16, 102)
 	panel.size = Vector2(minf(room.x, 732), minf(room.y, 490))
-	if not _placed:
-		panel.position = (room - panel.size) * 0.5 + Vector2(8, 19)
-	panel.position = panel.position.clamp(Vector2(8, 8), (room - panel.size + Vector2(8, 8)).max(Vector2(8, 8)))
+	var center := (room - panel.size) * 0.5 + Vector2(8, 19)
+	WindowDrag.place_default(panel, center.clamp(Vector2(8, 8), (room - panel.size + Vector2(8, 8)).max(Vector2(8, 8))))
 
 func _build() -> void:
 	panel = PanelContainer.new()
@@ -202,8 +200,9 @@ func _build() -> void:
 	behavior_button.tooltip_text = "Advanced targeting filters for all companions"
 	Parts.button(header, "×", close).tooltip_text = "Close Summoning"
 	var drag := WindowDrag.attach(panel, header)
-	drag.reserved_bottom = 90
-	drag.moved.connect(func(_point: Vector2) -> void: _placed = true)
+	drag.edge_margin = 8
+	drag.reserved_right = RESERVED_RIGHT_RAIL + drag.edge_margin
+	drag.reserved_bottom = 86
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 12)

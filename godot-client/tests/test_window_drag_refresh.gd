@@ -140,6 +140,8 @@ func run() -> void:
 	extensions.achievements_panel.sync({})
 	await check_dialog(extensions.achievements_panel, extensions.achievements_panel._fit)
 	await check_dialog(main.reference_window.panel, main.reference_window._fit_reference_panel)
+	await check_dialog(main.summoning_window.panel, main.summoning_window._fit)
+	await check_dialog(main.companion_bar, main.companion_bar._fit)
 	await check_dialog(main.leaderboards_window.panel, main.leaderboards_window._layout)
 	var hud: Control = main.hud_workspace
 	for key: String in ["chat", "system_chat", "party", "spells"]:
