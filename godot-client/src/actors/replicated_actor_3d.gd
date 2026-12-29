@@ -3578,6 +3578,25 @@ func overhead_focus_point() -> Vector3:
 		return _nameplate.global_position
 	return global_position + Vector3.UP * (head_height() + .35)
 
+## A pet coming toward the camera can put its own health bar between
+## a rabbit's name and its feet. Keep that small silhouette visible too.
+func companion_target_rect(camera: Camera3D, pixels: float) -> Rect2:
+	var banner := combat_label_rect(camera, pixels)
+	if not _is_creature or footprint != Vector2i.ONE or not is_visible_in_tree():
+		return banner
+	var height := head_height()
+	if height > 1.3 or camera.is_position_behind(global_position):
+		return banner
+	var head := global_position + Vector3.UP * height
+	if camera.is_position_behind(head):
+		return banner
+	var feet := camera.unproject_position(global_position)
+	var edge := camera.unproject_position(global_position + camera.global_basis.x * _metres_per_tile * 0.3)
+	var half_width := maxf(5.0, edge.distance_to(feet))
+	var body := Rect2(feet, Vector2.ZERO).expand(camera.unproject_position(head))
+	body = body.grow_individual(half_width, 2.0, half_width, 2.0)
+	return body.merge(banner) if banner.has_area() else body
+
 ## A fixed-size banner can cover a small companion at high camera angles.
 ## Keep the bottom above its head, stacking adjacent pack labels as needed.
 func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rect2]) -> void:

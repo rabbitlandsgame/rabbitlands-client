@@ -143,6 +143,12 @@ func _run() -> void:
 	var offer := npc.get_node("QuestOfferMarker") as Label3D
 	var pixels := MapObject3D.screen_pixels_per_unit(camera)
 	var focus := target.combat_label_rect(camera, pixels)
+	var old_height := target._wild_height
+	target._wild_height = 0.5
+	var reserved := target.companion_target_rect(camera, pixels)
+	expect(reserved.encloses(focus) and reserved.has_point(camera.unproject_position(
+		target.global_position + Vector3.UP * 0.25)), "a companion leaves the small quarry and its health bar clear")
+	target._wild_height = old_height
 	main._declutter_actor_overheads(902)
 	expect(npc.overhead_crowded() and not npc.get_node("OccupationLine").visible
 		and not target.overhead_crowded(), "the active target clears the overlapping NPC name and occupation")

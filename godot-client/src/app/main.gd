@@ -16445,7 +16445,7 @@ func _update_actor_resource_overlay() -> void:
 		var quarry_id := target_id if target_id > 0 else AppState.selected_actor_id
 		var quarry := actor_nodes.get(quarry_id) as ReplicatedActor3D
 		if is_instance_valid(quarry) and quarry.is_inside_tree() and not ReplicatedActor3D.is_summon(AppState.actors.get(quarry_id, {})):
-			var banner := quarry.combat_label_rect(gameplay_camera, pixels)
+			var banner := quarry.companion_target_rect(gameplay_camera, pixels)
 			if banner.has_area(): labels.append(banner)
 		for pet: Dictionary in AppState.companions.active:
 			var id := int(pet.id)
