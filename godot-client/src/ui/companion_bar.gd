@@ -22,6 +22,7 @@ var _confirm := false
 var choosing_target := false
 var _last_second := -1
 var _notice_until := 0
+var _highlighted := ""
 var _dismiss: Button
 var send_command: Callable = func(text: String) -> Error: return Network.send_chat(text)
 
@@ -144,24 +145,11 @@ func _refresh() -> void:
 	_next.visible = pets.size() > 1
 	_next.text = "%d/%d  ›" % [index + 1, pets.size()]
 	for key: String in _buttons:
-		var button: Button = _buttons[key]
-		var on := key == str(a.order)
-		button.disabled = not a.here and key != "recall"
-		button.add_theme_stylebox_override("normal", Parts.style(MINT if on else Parts.BRONZE,
-			Color("295048") if on else Color("1b1e19"), 4))
+		_buttons[key].disabled = not a.here and key != "recall"
 	var message := str(data.get("notice", ""))
 	_notice_until = int(data.received_msec) + 4200 if message else 0
-	if Time.get_ticks_msec() >= _notice_until:
-		message = ""
+	if Time.get_ticks_msec() >= _notice_until or (not a.here and not data.get("failed", false)):
 		_notice_until = 0
-	if not a.here and not data.get("failed", false): message = "Away · Recall on open ground or dismiss"
-	elif not message:
-		match str(a.order):
-			"guard": message = "Guarding " + str(a.guard)
-			"filter": message = a.behavior
-			"recall": message = "Returning · Attacks paused"
-			"stay": message = "Holding position"
-			_: message = "Assisting your fight"
 	_notice.text = "Click a wild creature · Esc to cancel" if choosing_target else message
 	_notice.modulate = Color("ffc096") if _notice_until and data.get("failed", false) else MINT
 	for row: Dictionary in AppState.companion_book.get("rows", []):
@@ -196,11 +184,46 @@ func _process(_delta: float) -> void:
 		else:
 			_draw_time()
 
+## Read hits and heals from the same visible actor as the overhead bar.
+## The keeper's own selection can change independently of this order.
+static func focus_line(a: Dictionary, elapsed: float, actors: Dictionary) -> String:
+	var focus: Dictionary = a.get("focus", {})
+	if focus.is_empty() or elapsed >= float(focus.seconds) or not a.here: return ""
+	var target: Dictionary = actors.get(int(focus.actor), {})
+	var hp := int(target.get("health", 0))
+	var maximum := int(target.get("max_health", 0))
+	if hp <= 0 or maximum <= 0: return ""
+	var title := str(target.get("name", "Target"))
+	if title.length() > 20: title = title.left(19).strip_edges() + "…"
+	return "Focus · %s · %d/%d HP" % [title, hp, maximum]
+
+func _draw_order(a: Dictionary, elapsed: float) -> void:
+	var line := focus_line(a, elapsed, AppState.actors)
+	var order := "focus" if line else str(a.order)
+	if order != _highlighted:
+		_highlighted = order
+		for key: String in _buttons:
+			var on := key == order
+			_buttons[key].add_theme_stylebox_override("normal", Parts.style(MINT if on else Parts.BRONZE,
+				Color("295048") if on else Color("1b1e19"), 4))
+	if choosing_target or _notice_until: return
+	if not a.here:
+		_notice.text = "Away · Recall on open ground or dismiss"
+		return
+	match order:
+		"focus": _notice.text = line
+		"guard": _notice.text = "Guarding " + str(a.guard)
+		"filter": _notice.text = a.behavior
+		"recall": _notice.text = "Returning · Attacks paused"
+		"stay": _notice.text = "Holding position"
+		_: _notice.text = "Assisting your fight"
+
 func _draw_time() -> void:
 	var data: Dictionary = AppState.companions
 	for a: Dictionary in data.get("active", []):
 		if int(a.id) != selection: continue
 		var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
+		_draw_order(a, elapsed)
 		var server_hp := int(AppState.actors.get(selection, {}).get("health", a.hp))
 		var hp := clampi(server_hp, 0, int(a.maximum))
 		_meter.max_value = a.maximum
@@ -232,6 +255,7 @@ func _order(key: String) -> void:
 	if key == "focus":
 		if aiming: return
 		if _main._has_carry() or not _main.magic_selection.pending.is_empty():
+			_notice_until = Time.get_ticks_msec() + 4200
 			_notice.text = "Finish your current action first."
 			return
 		choosing_target = true
@@ -273,4 +297,6 @@ func _protect(index: int) -> void:
 		_send("guard %d" % selection + (" %d" % _who[index] if index else ""))
 
 func _send(args: String) -> void:
-	if send_command.call("#companion " + args) != OK: _notice.text = "Command failed. Check your connection."
+	if send_command.call("#companion " + args) != OK:
+		_notice_until = Time.get_ticks_msec() + 4200
+		_notice.text = "Command failed. Check your connection."

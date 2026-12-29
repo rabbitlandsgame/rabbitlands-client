@@ -153,6 +153,16 @@ func _run() -> void:
 		"close hides it")
 
 	_check_summon_actor_packets()
+	var bar: GDScript = load("res://src/ui/companion_bar.gd")
+	var order := {"here":true, "focus":{"actor":76.0, "seconds":8.5}}
+	var quarry := {76:{"name":"Rabbit", "health":10, "max_health":10}}
+	_expect(bar.focus_line(order, 0.0, quarry) == "Focus · Rabbit · 10/10 HP", "the bar identifies the ordered quarry")
+	quarry[76].health = 1
+	_expect(bar.focus_line(order, 5.0, quarry) == "Focus · Rabbit · 1/10 HP", "the order follows a wounded quarry")
+	_expect(bar.focus_line(order, 8.5, quarry) == "" and bar.focus_line(order, 5.0, {}) == "",
+		"the bar drops expired and missing targets")
+	quarry[76].health = 0
+	_expect(bar.focus_line(order, 5.0, quarry) == "", "the bar drops defeated targets")
 
 	# Leave AppState as this suite found it.
 	stats.clear()

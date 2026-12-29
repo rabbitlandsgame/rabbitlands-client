@@ -69,8 +69,9 @@ ground.
 
 Choose the companion in the bar with the arrow beside its name.
 **Assist** joins your fight. Choose **Focus**, then click a nearby wild
-creature to send your companion in first. Press Escape or right-click to
-cancel the order before choosing a target. **Guard** protects you or a nearby
+creature to send your companion in first. The bar shows the targeted
+creature’s health while the order lasts, for up to 15 seconds. Press Escape
+or right-click to cancel before choosing a target. **Guard** protects you or a nearby
 party member. Use the named ability when it is ready. Companions of the
 same species share a cooldown.
 
