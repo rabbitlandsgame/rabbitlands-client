@@ -115,14 +115,36 @@ if you encounter it. The same offering and participation rules apply.
 | Pact | Island encounter | Where to look |
 | --- | --- | --- |
 | Glacier Harpy | Help defeat a Cobalt Ibex | Ringholm or Saltsound |
-| Viridian Basilisk | Help defeat a Saltmarsh Crocodile | Coilmere, Suncoil or Landfall Underground |
+| Viridian Basilisk | Help defeat a Saltmarsh Crocodile | Coilmere or Suncoil |
 | Ironhorn Minotaur | Help defeat a Frosthorn Elk | Hornmere |
 | Stormmane Lion | Help defeat a Tidal Lion | Hornmere |
 | Forest Knight | Help defeat a Verdant Treant | Coilmere |
-| Shadow Warg | Hunt a Crystal Wolf with your companion | Landfall Underground |
+| Shadow Warg | Hunt a Crystal Wolf with your companion | The Amethyst Geode in Saltsound |
 | Moonlit Unicorn | Offer Sunleaf within six tiles of a living Golden Plains Horse | Ringholm |
-| Moor Revenant | Help defeat a Glacier Paladin | Whitepeak or Landfall Underground |
+| Moor Revenant | Help defeat a Glacier Paladin | Whitepeak |
 | Storm Chimera | Help defeat an Emerald Dragon | Suncoil |
+
+### Cave entrances
+
+The underground map contains several separate dungeons. Start on the
+island in the table. The coordinates mark a usable entrance. You can earn
+a discovery at any eligible wild encounter, including other locations.
+
+| Pact | Island and entrance | Destination |
+| --- | --- | --- |
+| Lantern Goblin | Landfall (332, 86) | Lantern Mine, Upper Galleries |
+| Sporefolk | Boarsend (998, 328) | The Deep Workings |
+| Imp | Stagheath (762, 304) | Heath Barrow |
+| Snapping Turtle, Drowned Pirate | Greenlight (524, 308) | Smugglers' Grotto |
+| Skeleton | Boarsend (825, 489) | Boarsend Old Barrow |
+| Zombie | Brambleshaw (310, 132) | Brambleshaw Undercroft |
+| Tidal Construct, Mimic, Animated Sword, Death Knight | Suncoil (530, 975) | The Undercity |
+| Geode Golem, Shadow Warg | Saltsound (469, 741) | The Amethyst Geode |
+
+For the Rime Matriarch, enter the Mirror Vaults in Hornmere (714, 754)
+and follow the passage at (405, 43) to the Frozen Deep. For the Lich King
+or Sunken Colossus, enter the Undercity in Suncoil and take the passage
+at (579, 282) to the Sunken Sanctum.
 
 ### Trials
 
@@ -187,10 +209,10 @@ under **Mastery**.
 | Companion | Island guardian | Named boss | Appearance |
 | --- | --- | --- | --- |
 | Crag Ogre | Glacier Titan in Whitepeak | Grashk the Warlord | Armored Crag Ogre |
-| Stormmane Lion | Rime Matriarch in Landfall Underground | Duskmane | Lightning Stormmane Lion |
+| Stormmane Lion | Rime Matriarch in the Frozen Deep | Duskmane | Lightning Stormmane Lion |
 | Forest Knight | Heartwood Treant in Suncoil | Barrow Reeve | Barrow Forest Knight |
-| Geode Golem | Sunken Colossus in Landfall Underground | The Songstone Tyrant | Resonant Geode Golem |
-| Death Knight | Lich King in Landfall Underground | The Hollow Castellan | Spectral Death Knight |
+| Geode Golem | Sunken Colossus in the Sunken Sanctum | The Songstone Tyrant | Resonant Geode Golem |
+| Death Knight | Lich King in the Sunken Sanctum | The Hollow Castellan | Spectral Death Knight |
 | Emerald Dragon | Frost Wraith Queen in Whitepeak | Sunscale Sovereign | Golden Emerald Dragon |
 
 ## Prepare and save a call
