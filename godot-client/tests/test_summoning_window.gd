@@ -341,7 +341,7 @@ func _run() -> void:
 		"the selected portrait returns to All and cancels aim")
 	actor.health = 12
 	app_state.state_changed.emit(&"actors")
-	controls._process(0.0)
+	await process_frame
 	_expect(not right.low and right.tint == right.WOUNDED and controls._status.text.ends_with("ready"),
 		"healing restores the group summary")
 	second.here = false
@@ -356,7 +356,7 @@ func _run() -> void:
 	controls._refresh()
 	app_state.actors[76].health = 4
 	app_state.state_changed.emit(&"actors")
-	controls._process(0.0)
+	await process_frame
 	_expect(controls._notice.text == "Focus · Rabbit · 4/10 HP",
 		"a focused quarry's HP catches up to a hit in the next frame")
 	first.erase("focus")

@@ -34,7 +34,7 @@ var _who: Array[int] = []
 var _confirm_until := 0
 var choosing_target := false
 var _last_tick := -1
-var _actors_changed := false
+var _health_check_queued := false
 var _watched_hp: Dictionary[int, int] = {}
 var _notice_until := 0
 var _dismissed_notice_at := -1
@@ -220,7 +220,9 @@ func _fit() -> void:
 
 func _changed(part: StringName) -> void:
 	if part == &"actors":
-		_actors_changed = true
+		if is_processing() and not _health_check_queued:
+			_health_check_queued = true
+			_sync_health.call_deferred()
 		return
 	if choosing_target and part in [&"map", &"connection", &"death"]: cancel_focus()
 	if part in [&"companions", &"pact_tracking", &"connection", &"map", &"death"]:
@@ -341,18 +343,21 @@ func _toggle() -> void:
 	_reset_dismiss()
 	_fit()
 
-# Coalesce actor packets for this frame. Only damage or healing on the
-# displayed summons and quarry should bypass the ordinary timer tick.
-func _health_changed() -> bool:
-	if not _actors_changed: return false
-	_actors_changed = false
+# Network reads again after _process. Coalesce both reads in the same
+# deferred phase as the world labels, ignoring unrelated actor updates.
+func _sync_health() -> void:
+	_health_check_queued = false
+	if not is_processing(): return
+	var changed := false
 	for id: int in _watched_hp:
-		if int(AppState.actors.get(id, {}).get("health", -1)) != _watched_hp[id]: return true
-	return false
+		if int(AppState.actors.get(id, {}).get("health", -1)) != _watched_hp[id]:
+			changed = true
+			break
+	if changed: _draw_time()
 
 func _process(_delta: float) -> void:
 	var tick := floori(Time.get_ticks_msec() / 250.0)
-	if _last_tick == tick and not _health_changed(): return
+	if _last_tick == tick: return
 	_last_tick = tick
 	if _confirm_until and Time.get_ticks_msec() >= _confirm_until:
 		_reset_dismiss()
@@ -445,7 +450,6 @@ func _draw_health(pets: Array, elapsed: float) -> int:
 	return low
 
 func _draw_time() -> void:
-	_actors_changed = false
 	_watched_hp.clear()
 	var data: Dictionary = AppState.companions
 	var elapsed := (Time.get_ticks_msec() - int(data.received_msec)) / 1000.0
