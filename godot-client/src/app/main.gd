@@ -6246,6 +6246,9 @@ func _sync_local_name_colors(dto: Dictionary) -> void:
 		overhead_player_name.push_color(ReplicatedActor3D.guild_tag_color(dto))
 		overhead_player_name.add_text("  [%s]" % tag)
 		overhead_player_name.pop()
+	# Rich text can wrap a new guild tag before the next minimum-size
+	# notification. Reserve the settled bounds for companion labels now.
+	actor_resource_overlay.reset_size()
 
 func _set_mount_banner_option(key: String, value: bool) -> void:
 	if not _mount_banner_options.has(key):
@@ -12126,6 +12129,7 @@ func _declutter_actor_overheads(target_id: int) -> void:
 			own.size * scale_to_view)
 		occupied.append(own_rect)
 		player_occupied.append(own_rect)
+		if pets_visible: _companion_label_obstacles.append(own_rect)
 	if capped:
 		crowd.begin_overhead_pass()
 	for candidate: Dictionary in candidates:
@@ -16450,11 +16454,18 @@ func _update_actor_resource_overlay() -> void:
 		if is_instance_valid(quarry) and quarry.is_inside_tree() and not ReplicatedActor3D.is_summon(AppState.actors.get(quarry_id, {})):
 			var banner := quarry.companion_target_rect(gameplay_camera, pixels)
 			if banner.has_area(): labels.append(banner)
+		var pack: Array[ReplicatedActor3D] = []
+		var bodies: Array[Rect2] = []
 		for pet: Dictionary in AppState.companions.active:
 			var id := int(pet.id)
 			var actor := actor_nodes.get(id) as ReplicatedActor3D
 			if is_instance_valid(actor) and actor.is_inside_tree() and ReplicatedActor3D.is_summon(AppState.actors.get(id, {})):
-				actor.place_companion_banner(gameplay_camera, pixels, labels)
+				var body := actor.companion_body_rect(gameplay_camera)
+				if body.has_area(): labels.append(body)
+				pack.append(actor)
+				bodies.append(body)
+		for i in pack.size():
+			pack[i].place_companion_banner(gameplay_camera, pixels, labels, bodies[i])
 	if full_map.visible or console_panel.visible or not _banner_has_content():
 		if actor_resource_overlay.visible:
 			actor_resource_overlay.hide()

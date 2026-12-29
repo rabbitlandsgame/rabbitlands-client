@@ -3582,24 +3582,74 @@ func overhead_focus_point() -> Vector3:
 ## a rabbit's name and its feet. Keep that small silhouette visible too.
 func companion_target_rect(camera: Camera3D, pixels: float) -> Rect2:
 	var banner := combat_label_rect(camera, pixels)
-	if not _is_creature or footprint != Vector2i.ONE or not is_visible_in_tree():
-		return banner
-	var height := head_height()
-	if height > 1.3 or camera.is_position_behind(global_position):
-		return banner
-	var head := global_position + Vector3.UP * height
-	if camera.is_position_behind(head):
-		return banner
-	var feet := camera.unproject_position(global_position)
-	var edge := camera.unproject_position(global_position + camera.global_basis.x * _metres_per_tile * 0.3)
-	var half_width := maxf(5.0, edge.distance_to(feet))
-	var body := Rect2(feet, Vector2.ZERO).expand(camera.unproject_position(head))
-	body = body.grow_individual(half_width, 2.0, half_width, 2.0)
+	var body := companion_body_rect(camera)
+	if not body.has_area(): return banner
 	return body.merge(banner) if banner.has_area() else body
 
+## Reserve bodies before placing the first label in a pack. A previous
+## frame's banner must not push its replacement farther away every frame.
+func companion_body_rect(camera: Camera3D) -> Rect2:
+	if not _is_creature or footprint != Vector2i.ONE or not is_visible_in_tree():
+		return Rect2()
+	var height := head_height()
+	if height > 1.3 or camera.is_position_behind(global_position):
+		return Rect2()
+	var head := global_position + Vector3.UP * height
+	if camera.is_position_behind(head):
+		return Rect2()
+	var feet := camera.unproject_position(global_position)
+	var edge := camera.unproject_position(global_position + camera.global_basis.x * _metres_per_tile * 0.42)
+	var half_width := maxf(5.0, edge.distance_to(feet))
+	var body := Rect2(feet, Vector2.ZERO).expand(camera.unproject_position(head))
+	return body.grow_individual(half_width, 3.0, half_width, 3.0)
+
+## Find the first clear spot in a column. Each move clears one obstacle
+## permanently. Hidden labels never enter the list.
+static func _clear_column(rect: Rect2, occupied: Array[Rect2], down: bool) -> Rect2:
+	for sweep in occupied.size():
+		var before := rect.position.y
+		for block: Rect2 in occupied:
+			if rect.intersects(block):
+				rect.position.y = block.end.y + 3.0 if down else block.position.y - rect.size.y - 3.0
+		if before == rect.position.y: break
+	return rect
+
+## First try the original overhead position. For a crowded group, a
+## neighboring gap starts at the edge of a nearby body or label. Measure
+## from the pet to the nearest panel edge, favoring centered names.
+static func companion_banner_rect(above: Rect2, body: Rect2, view: Rect2, occupied: Array[Rect2]) -> Rect2:
+	var best := _clear_column(above, occupied, false)
+	if not body.has_area() or not view.intersects(body): return best
+	if view.encloses(best) and above.position.y - best.position.y <= 8.0: return best
+	var center := body.get_center()
+	var half := (body.size + above.size) * 0.5
+	var neighborhood := body.grow(above.size.x * 1.8)
+	var columns := PackedFloat32Array([above.position.x])
+	var nearby: Array[Rect2] = []
+	for block: Rect2 in occupied:
+		if neighborhood.intersects(block):
+			nearby.append(block)
+			columns.append(block.position.x - above.size.x - 3.0)
+			columns.append(block.end.x + 3.0)
+	var best_cost := INF
+	for x: float in columns:
+		if x < view.position.x or x + above.size.x > view.end.x: continue
+		var at := Rect2(Vector2(x, center.y - above.size.y * 0.5), above.size)
+		for down: bool in [false, true]:
+			var candidate := _clear_column(at, nearby, down)
+			if not view.encloses(candidate) or not neighborhood.encloses(candidate): continue
+			var delta := (candidate.get_center() - center).abs()
+			var gap := (delta - half).max(Vector2.ZERO).length()
+			var cost := gap + 0.22 * delta.length()
+			if candidate.position.y >= body.end.y: cost += 9.0
+			if cost < best_cost:
+				best = candidate
+				best_cost = cost
+	return best
+
 ## A fixed-size banner can cover a small companion at high camera angles.
-## Keep the bottom above its head, stacking adjacent pack labels as needed.
-func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rect2]) -> void:
+## The natural anchor stays above the highest visible part of the body.
+func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rect2], body: Rect2) -> void:
 	if not _overhead_shown() or not is_instance_valid(_overhead_background) or _combat_target: return
 	var head := global_position + Vector3.UP * banner_head_height()
 	if camera.is_position_behind(head): return
@@ -3619,13 +3669,8 @@ func place_companion_banner(camera: Camera3D, pixels: float, occupied: Array[Rec
 		var lift := 60.0 if maxi(footprint.x, footprint.y) >= 3 else 18.0
 		point.y = maxf(top, point.y - lift)
 	var size := quad.size * pixels
-	var rect := Rect2(point - Vector2(size.x * 0.5, size.y + 6.0), size)
-	for i in mini(3, occupied.size()):
-		var before := rect.position.y
-		for previous: Rect2 in occupied:
-			if rect.intersects(previous):
-				rect.position.y = previous.position.y - rect.size.y - 2.0
-		if rect.position.y == before: break
+	var above := Rect2(point - Vector2(size.x * 0.5, size.y + 6.0), size)
+	var rect := companion_banner_rect(above, body, camera.get_viewport().get_visible_rect(), occupied)
 	occupied.append(rect)
 	var origin := rect.get_center() - Vector2(quad.center_offset.x, -quad.center_offset.y) * pixels
 	var depth := camera.global_basis.z.dot(camera.global_position - head)

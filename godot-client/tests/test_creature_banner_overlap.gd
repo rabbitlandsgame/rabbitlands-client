@@ -65,6 +65,21 @@ func place_banner_with_gap(actor: ReplicatedActor3D, reference: ReplicatedActor3
 	expect(absf(placed_rect.position.x - reference_rect.end.x - gap) < 0.1,
 		"the real camera projects the requested %.1f-pixel banner gap" % gap)
 
+func exercise_pack_placement() -> void:
+	var body := Rect2(640, 390, 28, 20)
+	var above := Rect2(604, 350, 100, 34)
+	var view := Rect2(0, 0, 1280, 720)
+	# A second body and two names block the column above a small pet.
+	var occupied: Array[Rect2] = [body, Rect2(635, 346, 33, 26),
+		Rect2(610, 300, 110, 42), Rect2(629, 256, 110, 42)]
+	var placed := ReplicatedActor3D.companion_banner_rect(above, body, view, occupied)
+	expect(view.encloses(placed) and not occupied.any(func(block: Rect2) -> bool:
+		return block.intersects(placed)), "pack labels clear neighboring bodies and names")
+	expect(placed.get_center().distance_to(body.get_center()) < 100.0,
+		"crowded labels stay close to the pet")
+	expect(placed == ReplicatedActor3D.companion_banner_rect(above, body, view, occupied),
+		"repeated companion layout stays stable")
+
 func exercise_overlap_hysteresis(camera: Camera3D) -> void:
 	var player := make_actor(907, 1)
 	place_banner_with_gap(player, creatures[0], camera, 12.0)
@@ -214,6 +229,7 @@ func _run() -> void:
 	overlay.hide()
 	expect_creatures_visible(true, "creature banners return when the local banner clears")
 	exercise_overlap_hysteresis(camera)
+	exercise_pack_placement()
 	for actor: ReplicatedActor3D in creatures:
 		remove_actor(actor)
 	main.queue_free()
