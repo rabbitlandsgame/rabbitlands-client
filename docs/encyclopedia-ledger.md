@@ -2,6 +2,10 @@
 
 The Encyclopedia tab uses a dense reference table above a resizable article preview. The topic rail remains visible. Select a row to inspect it; double-click or choose **Open full article** to read the complete page. Full articles retain breadcrumbs, section links and related pages. Back restores the previous filters, page and selected entry.
 
+Reopen the encyclopedia with the HUD button or **Ctrl+E** to return to the last preview or full article. The client saves the topic, search, filters, sort order, page and selection locally. After restarting the client, **Back** from a restored article returns to its list.
+
+Summoning lists each creature and its stone together. Search for either name and select the row to compare the **Summon** and **Bind** recipes. Each section lists its own materials, level and costs. Existing bookmarks for either name open the shared article.
+
 Search covers titles, summaries, article text, structured sections, ingredients, tools, required books and facts. Words match without regard to case or order. Topic and entry-type filters combine with search. Sorting and filtering cover the complete installed catalogue before pagination, including entries on other pages.
 
 The level column means a recipe's or harvesting resource's **recommended** level or a spell's **unlock** level. Maximum-level and book-requirement filters apply only where that information exists. A missing level is placed after numbered levels when sorting. Bookmark controls keep article keys in the existing player settings; earlier article, category and search bookmarks still work. Saved filtered views also restore their filters. The other Reference tabs keep their compact size.

@@ -56,6 +56,7 @@ const BROWSE_ICON_SIZE := 18
 const FACT_LABEL_WIDTH := 164
 
 signal bookmarks_changed(bookmarks: Array)
+signal location_changed
 
 var navigation: HBoxContainer
 var back_button: Button
@@ -181,11 +182,59 @@ func show_entry_at(index: int) -> void:
 func show_index() -> void:
 	_navigate({"kind": PAGE_INDEX})
 
-## Back to the front page with nothing behind it. Opening the window does this
-## rather than show_index(), so Back is not lit on a page nobody came from.
+## Back to the front page with nothing behind it.
 func reset_to_index() -> void:
 	_history.clear()
 	_navigate({"kind": PAGE_INDEX}, false)
+
+## Bookmark keys omit the preview selection and most filters. Keep the
+## actual ledger state and, for a full article, one route back to its list.
+func current_location() -> Dictionary:
+	var location := {"page": _browse_state()}
+	if _page.get("kind") == "entry":
+		for i in range(_history.size() - 1, -1, -1):
+			if _history[i].get("kind") != "entry":
+				location["ledger"] = _history[i].duplicate()
+				break
+	return location
+
+func restore_location(location: Variant) -> void:
+	if not location is Dictionary or location.is_empty():
+		return
+	_history.clear()
+	var page := _saved_page(location.get("page"))
+	var previous := _saved_page(location.get("ledger"))
+	if not previous.is_empty() and previous.kind != "entry":
+		if page.is_empty():
+			page = previous
+		elif page.kind == "entry":
+			_history.append(previous)
+	_navigate(page if not page.is_empty() else {"kind": PAGE_INDEX}, false)
+
+func _saved_page(saved: Variant) -> Dictionary:
+	if not saved is Dictionary or saved.get("kind") not in [PAGE_INDEX, "browse", "category", "search", "bookmarks", "entry"]:
+		return {}
+	var state: Dictionary = saved.duplicate()
+	for field in ["page", "book_filter", "max_level"]:
+		if state.has(field) and not state[field] is int:
+			return {}
+	if state.has("limit_level") and not state.limit_level is bool:
+		return {}
+	if state.has("book_filter") and state.book_filter not in [0, 1, 2]:
+		return {}
+	if state.get("type", "") not in TYPE_IDS or state.get("sort", "name") not in SORT_IDS:
+		return {}
+	var topic := str(state.get("topic", ""))
+	if not topic.is_empty() and _category(topic).is_empty():
+		return {}
+	if state.kind == "entry":
+		var entry := _entry(str(state.get("category", "")), str(state.get("id", "")))
+		if entry.is_empty():
+			return {}
+		state.merge({"category": entry.category, "id": entry.id, "selected": _key_for(entry)}, true)
+	else:
+		state["selected"] = _canonical_page_key(str(state.get("selected", "")))
+	return state
 
 func open_category(category_id: String, page := 0) -> void:
 	var state := _browse_state()
@@ -279,6 +328,7 @@ func go_back() -> void:
 		return
 	_page = _history.pop_back()
 	_render()
+	location_changed.emit()
 
 func _navigate(page: Dictionary, remember := true) -> void:
 	if remember:
@@ -287,6 +337,8 @@ func _navigate(page: Dictionary, remember := true) -> void:
 			_history.remove_at(0)
 	_page = page
 	_render()
+	if remember:
+		location_changed.emit()
 
 func _category(category_id: String) -> Dictionary:
 	for category: Dictionary in _categories:
@@ -438,7 +490,7 @@ func _entry_record(id: String, title: String, summary: String, body: String,
 		"type": "guide", "level": -1, "book": "",
 		"search": ("%s %s %s" % [title, summary, body]).to_lower()}
 
-## One entry per output, with each recipe's own materials and requirements.
+## One entry per output or summon/stone pair, with each recipe's own requirements.
 ## Cross-skill alternatives share a page and remain discoverable by either topic.
 func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 	var by_skill: Dictionary = {}
@@ -448,14 +500,21 @@ func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 		return by_skill
 	# Retain former page names as aliases for saved bookmarks.
 	var repeated: Dictionary = {}
+	var stones: Dictionary = {}
 	for index: int in range(catalogue.count()):
-		for key: String in _naming_keys(catalogue.recipe(index)):
+		var recipe := catalogue.recipe(index)
+		for key: String in _naming_keys(recipe):
 			repeated[key] = int(repeated.get(key, 0)) + 1
+		if recipe.has("summonOutput"):
+			stones[recipe.summonOutput] = index
 	var used: Dictionary = {}
 	for index: int in range(catalogue.count()):
 		var recipe: Dictionary = catalogue.recipe(index)
 		var output: String = str(recipe.get("output", ""))
 		if used.has(output): continue
+		# A partial catalogue may still contain a stone without its call.
+		if recipe.has("summonOutput") and repeated.has(recipe.summonOutput):
+			continue
 		var skill: String = str(recipe.get("skill", ""))
 		var category_id: String = str(skill_categories.get(skill, ""))
 		if category_id.is_empty():
@@ -470,6 +529,14 @@ func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 			+ " any nexus requirements are checked by the server. Near a storage"
 			+ " keeper, the mixing window can draw materials from storage; tools"
 			+ " still need to be carried or equipped.")
+		var alternatives := catalogue.alternatives(index)
+		var stone: Dictionary = {}
+		if stones.has(output):
+			var stone_index := int(stones[output])
+			stone = catalogue.recipe(stone_index)
+			alternatives.append_array(catalogue.alternatives(stone_index))
+			title = "%s + Stone" % output
+			body = "Summon %s directly, or bind the %s to use later from your inventory." % [output, stone.output]
 		var variants: Array[Dictionary] = []
 		var sections: Array[Dictionary] = [{"title": "Overview", "kind": "prose", "text": body}]
 		var aliases: Array[String] = []
@@ -478,21 +545,23 @@ func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 			aliases.append_array(["tailoring/bandage", "tailoring/bandage-level-4", "potions/bandage-level-0"])
 		var books: Array[String] = []
 		var minimum_level := int(recipe.get("level", 0))
-		for alternative: int in catalogue.alternatives(index):
+		for alternative: int in alternatives:
 			var variant := catalogue.recipe(alternative)
 			var variant_category := str(skill_categories.get(str(variant.get("skill", "")), ""))
 			var facts := _recipe_facts(variant)
 			variants.append({"index": alternative, "category": variant_category, "level": int(variant.get("level", 0)),
 				"book": str(variant.get("knowledge", "")), "facts": facts})
 			minimum_level = mini(minimum_level, int(variant.get("level", 0)))
-			sections.append({"title": "Recipe %d · %s level %d" % [variants.size(),
-				str(variant.get("skill", "")).capitalize(), int(variant.get("level", 0))],
-				"kind": "facts", "rows": facts})
+			var heading := "Recipe %d · %s level %d" % [variants.size(),
+				str(variant.get("skill", "")).capitalize(), int(variant.get("level", 0))]
+			if not stone.is_empty():
+				heading = "Summon %s" % output if variant.output == output else "Bind %s" % variant.output
+			sections.append({"title": heading, "kind": "facts", "rows": facts})
 			aliases.append("%s/%s" % [variant_category, _slug(_recipe_title(variant, repeated))])
 			aliases.append("%s/%s" % [variant_category, entry_id])
 			var book := str(variant.get("knowledge", ""))
 			if not book.is_empty() and not books.has(book): books.append(book)
-		var image: Dictionary = _item_image(int(recipe.get("outputImageId", -1)))
+		var image: Dictionary = _item_image(int(stone.get("outputImageId", recipe.get("outputImageId", -1))))
 		var entry: Dictionary = _entry_record(entry_id, title, "", body, _recipe_facts(recipe),
 			image, category_id)
 		entry.merge({"type": "recipe", "level": minimum_level,
@@ -500,7 +569,10 @@ func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 			"tools": recipe.get("tools", []), "variants": variants, "recipe_aliases": aliases}, true)
 		if variants.size() > 1:
 			entry["sections"] = sections
-			entry["summary"] = "%d alternative recipes for the same item." % variants.size()
+			if stone.is_empty():
+				entry["summary"] = "%d alternative recipes for the same item." % variants.size()
+			else:
+				entry["stone_output"] = stone.output
 		if not by_skill.has(skill):
 			by_skill[skill] = []
 		(by_skill[skill] as Array).append(entry)
@@ -711,7 +783,7 @@ func _ingredient_lines(value: Variant) -> String:
 		var title := str(ingredient.get("name", ""))
 		var label := _escape(title)
 		for target: Dictionary in _flat:
-			if str(target.get("output", "")) == title:
+			if str(target.get("output", "")) == title or target.get("stone_output") == title:
 				label = _link("entry:%s:%s" % [target.category, target.id], title)
 				break
 		lines.append("%s%d %s" % [_image_tag(image, 22),
@@ -826,6 +898,8 @@ func _render() -> void:
 			row.set_icon_max_width(0, 20)
 		if key == selected:
 			row.select(0)
+	if not full and has_selected:
+		ledger.ensure_cursor_is_visible.call_deferred()
 	page_label.text = "Page %d/%d" % [page_number + 1, pages]
 	page_label.visible = not full
 	previous_button.visible = not full
@@ -864,7 +938,8 @@ func _render_entry_preview(entry: Dictionary) -> void:
 	_anchors.clear()
 	var variants: Array = entry.get("variants", [])
 	if variants.size() > 1:
-		entry_page.add_child(_shell_note(str(entry.get("summary", ""))))
+		if not str(entry.get("summary", "")).is_empty():
+			entry_page.add_child(_shell_note(str(entry.summary)))
 		var links := HFlowContainer.new()
 		links.name = "AlternativeRecipes"
 		entry_page.add_child(links)
@@ -879,7 +954,7 @@ func _render_entry_preview(entry: Dictionary) -> void:
 	var rows: Array = []
 	for pair: Array in entry.get("facts", []) as Array:
 		var label := str(pair[0])
-		if label in ["Required materials", "Tools required to have", "Knowledge needed",
+		if label in ["Required materials", "Tools required to have", "Tool to equip", "Knowledge needed",
 				"Learned from", "Reagents", "Magic nexus required", "Animal nexus required"] or label.begins_with("Recommended "):
 			rows.append(pair)
 	if not rows.is_empty():
@@ -1420,6 +1495,7 @@ func _change_page(delta: int) -> void:
 		get_node("/root/AppState").sound_requested.emit({"name":"page_turn", "gain":0.7})
 	_page["page"] = maxi(0, int(_page.get("page", 0)) + delta)
 	_render()
+	location_changed.emit()
 
 func _on_meta_clicked(meta: Variant) -> void:
 	open_page_key(str(meta))
@@ -1621,6 +1697,7 @@ func _on_ledger_selected() -> void:
 	var key := str(ledger.get_selected().get_metadata(0))
 	_page["selected"] = key
 	_render_selection(key)
+	location_changed.emit()
 
 func _open_selected_article() -> void:
 	var parts := str(_page.get("selected", "")).split(":")

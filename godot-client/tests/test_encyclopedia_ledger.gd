@@ -65,7 +65,11 @@ func run() -> void:
 	expect(not view.filtered_entries().is_empty(), "typing searches without submitting")
 	view.show_index()
 	view.call("_filter_changed", "type", "recipe")
-	expect(view.filtered_entries().size() == recipes.output_count(), "one indexed row per output, across all topics")
+	var stones := 0
+	for i in recipes.count():
+		if recipes.recipe(i).has("summonOutput"): stones += 1
+	expect(stones == 50 and view.filtered_entries().size() == recipes.output_count() - stones,
+		"only paired summon and stone outputs share a row")
 	view.call("_filter_changed", "sort", "level")
 	var previous := -1
 	for entry: Dictionary in view.filtered_entries():
@@ -147,6 +151,65 @@ func run() -> void:
 	await capture("04-empty-results")
 	view.show_index()
 	view.entries_per_page = 24
+	view.open_category("summoning")
+	expect(view.filtered_entries().size() == stones, "one row per summon in Summoning")
+	for entry in view.filtered_entries():
+		var variants: Array = entry.variants
+		expect(variants.size() == 2 and recipes.recipe(variants[1].index).summonOutput == entry.output,
+			"stone calls the correct creature for " + str(entry.title))
+	view.call("_filter_changed", "query", "Reedway Summoning Stone")
+	expect(view.filtered_entries().size() == 1 and view.preview_title.text.contains("Otter"),
+		"a differently named stone finds its summon")
+	var preview := page_text(view.entry_page)
+	expect(preview.contains("Summon Otter") and preview.contains("Bind Reedway Summoning Stone")
+		and preview.contains("Crystal"), "preview shows both recipes, including the stone's extra ingredient")
+	await capture("08-summoning-preview")
+	var jumps := view.entry_page.get_node("AlternativeRecipes")
+	jumps.get_child(1).pressed.emit()
+	await settle()
+	var scroll := view.content_scroll.scroll_vertical
+	window.call("close")
+	window.call("toggle_encyclopedia")
+	await settle()
+	expect(scroll > 0 and view.content_scroll.scroll_vertical == scroll,
+		"closing and reopening keeps the player at the selected stone section")
+	var ledger_location := view.current_location()
+	view.full_article_button.pressed.emit()
+	var article_location := view.current_location()
+	window.call("toggle_encyclopedia")
+	window.call("toggle_encyclopedia")
+	expect(view.current_location() == article_location and not view.ledger_column.visible,
+		"reopening retains the full article")
+	view.reset_to_index()
+	view.restore_location(article_location)
+	var article := page_text(view.entry_page)
+	expect(view.page_key() == "entry:summoning:otter" and article.contains("Summon Otter")
+		and article.contains("Bind Reedway Summoning Stone"), "restored article includes both sections")
+	await capture("09-summoning-article")
+	view.go_back()
+	expect(view.current_location() == ledger_location, "Back restores the saved search and selection")
+	view.set_bookmarks([{"key": "entry:summoning:reedway-summoning-stone", "label": "Stone"}])
+	view.open_page_key("entry:summoning:reedway-summoning-stone")
+	expect(view.page_title().contains("Otter") and view.bookmark_entry_button.text.contains("Saved"),
+		"old stone links and bookmarks resolve to the shared article")
+	view.set_bookmarks([])
+	view.restore_location({"page": {"kind": "entry", "category": "summoning", "id": "missing"}})
+	expect(view.page_key() == "index", "a retired article falls back to the index")
+	view.restore_location({"page": {"kind": "browse", "page": []}})
+	expect(view.page_key() == "index", "malformed settings are ignored")
+	view.open_category("summoning", 1)
+	view.call("_filter_changed", "sort", "level_desc")
+	view.next_button.pressed.emit()
+	var last_row := view.ledger.get_root().get_child(view.ledger.get_root().get_child_count() - 1)
+	last_row.select(0)
+	view.ledger.item_selected.emit()
+	var saved_list := view.current_location()
+	view.reset_to_index()
+	view.restore_location(saved_list)
+	await settle()
+	expect(view.current_location() == saved_list and view.ledger.get_scroll().y > 0,
+		"restoring a sorted page brings a selected row below the fold into view")
+	view.show_index()
 	view.open_category("gathering", 0)
 	view.call("_filter_changed", "type", "resource")
 	var resources: Array = data("res://data/harvesting/catalog.json").resources

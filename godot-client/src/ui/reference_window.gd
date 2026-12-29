@@ -110,7 +110,6 @@ func toggle_encyclopedia() -> void:
 	else:
 		panel.move_to_front()
 	tabs.current_tab = ENCYCLOPEDIA_TAB
-	encyclopedia.reset_to_index()
 
 func toggle() -> void:
 	panel.visible = not panel.visible

@@ -56,6 +56,7 @@ def main() -> int:
         load_books,
     )
     from eloria.recipes import load_recipes  # pylint: disable=import-outside-toplevel
+    from eloria.summoning import SUMMONING_STONES
 
     profile_root = server_root / "config" / args.profile
     if not profile_root.is_dir():
@@ -86,6 +87,9 @@ def main() -> int:
             "imageAliases": aliases if len(aliases) > 1 else [],
         }
 
+    # Some stones have unrelated names (Reedway calls an Otter). Resolve
+    # the species here so the offline encyclopedia can use the same pairing.
+    calls = {r.summon: r.output for r in recipes if r.summon}
     entries = []
     for recipe in recipes:
         knowledge = recipe.knowledge or infer_recipe_knowledge(
@@ -120,6 +124,10 @@ def main() -> int:
             }
         )
 
+        if recipe.skill == "summoning" and recipe.output in SUMMONING_STONES:
+            call = calls.get(SUMMONING_STONES[recipe.output])
+            if call:
+                entries[-1]["summonOutput"] = call
         if recipe.output_quantity != 1:
             entries[-1]["outputQuantity"] = recipe.output_quantity
         equipment_inputs = [item_definition(name, quantity) for name, quantity in recipe.ingredients if tracks_instances(name)]
