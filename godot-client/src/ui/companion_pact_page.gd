@@ -35,12 +35,14 @@ static func discovery(parent: Node, row: Dictionary, recipe: Dictionary, send: C
 		AppState.track_pact.bind("" if tracking else str(row.species)))
 	follow.name = "TrackPact"
 	follow.tooltip_text = "Show this goal beside companion orders and defer automatic story scenes while tracking."
-	var step := str(LOCKED.get(pact.method, "Find a wild %s.")) % recipe.output
+	var step := str(LOCKED.get(pact.method, "Find a wild %s.")) % pact.get("target", recipe.output)
 	if pact.seen:
 		line(card, "Discovery complete", TEAL)
 	else:
 		line(card, step)
 		line(card, "Look in " + str(pact.habitat) + ".", TEAL)
+		if pact.has("target"):
+			line(card, "A wild %s also counts." % recipe.output, Parts.MUTED, 12)
 	var offering := str(pact.offering)
 	var carried := 0
 	for slot: Variant in AppState.inventory_names:
@@ -115,13 +117,18 @@ static func crest(parent: Node, row: Dictionary, send: Callable) -> void:
 	var card := Parts.card(parent)
 	line(card, str(skin.name), Parts.AMBER, 14)
 	if skin.earned:
-		line(card, "Earned from %s. Appearance only." % skin.boss, TEAL, 12)
+		line(card, "Crest earned. Changes appearance only.", TEAL, 12)
 		var toggle := Parts.button(card, "Wear original colors" if skin.worn else "Wear boss crest",
 			send.bind("crest " + str(row.species)))
 		toggle.name = "ToggleCrest"
 		toggle.disabled = _busy()
 	else:
-		line(card, "Help defeat %s to earn this appearance." % skin.boss, Parts.MUTED, 12)
+		if skin.has("guardian"):
+			line(card, "Defeat %s in %s with help from your %s." % [
+				skin.guardian, skin.habitat, row.name], TEAL, 12)
+			line(card, "Or help defeat %s to earn this appearance." % skin.boss, Parts.MUTED, 12)
+		else:
+			line(card, "Help defeat %s to earn this appearance." % skin.boss, Parts.MUTED, 12)
 
 static func compare(parent: Node, catalog: ManufacturingCatalog, chosen: int, reference: int, pin: Callable) -> void:
 	var header := HBoxContainer.new()

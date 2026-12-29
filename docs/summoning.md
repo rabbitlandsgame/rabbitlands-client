@@ -106,6 +106,24 @@ recommended Summoning level of 8.
   Bright Feather, a Small Dragon Scale and Aether Salt, in order. Each
   step saves separately.
 
+### Island hunts
+
+Nine pacts have a second route on the islands. Search the book by either
+creature, its home or the offering. The original wild species still counts
+if you encounter it. The same offering and participation rules apply.
+
+| Pact | Island encounter | Where to look |
+| --- | --- | --- |
+| Glacier Harpy | Help defeat a Cobalt Ibex | Ringholm or Saltsound |
+| Viridian Basilisk | Help defeat a Saltmarsh Crocodile | Coilmere, Suncoil or Landfall Underground |
+| Ironhorn Minotaur | Help defeat a Frosthorn Elk | Hornmere |
+| Stormmane Lion | Help defeat a Tidal Lion | Hornmere |
+| Forest Knight | Help defeat a Verdant Treant | Coilmere |
+| Shadow Warg | Hunt a Crystal Wolf with your companion | Landfall Underground |
+| Moonlit Unicorn | Offer Sunleaf within six tiles of a living Golden Plains Horse | Ringholm |
+| Moor Revenant | Help defeat a Glacier Paladin | Whitepeak or Landfall Underground |
+| Storm Chimera | Help defeat an Emerald Dragon | Suncoil |
+
 ### Trials
 
 Select **Trials**, meet both requirements and choose **Begin trial**.
@@ -159,19 +177,21 @@ the full level for calling, binding and using a stone.
 
 ### Boss appearances
 
-Help defeat a named boss to earn a cosmetic crest. The related companion
-still needs its own pact if listed above. Dismiss that species before
-switching between the crest and original colors. Find this choice under
-**Mastery**. You can earn the crest before the pact.
+Earn each cosmetic crest in either of two ways. You and the listed companion
+can fight an island guardian together. Both of you must contribute. You can
+also help defeat the named boss, even before learning the companion’s pact.
+A crest grants no combat bonus and leaves all call requirements in place.
+Dismiss that species to switch between its crest and original colors
+under **Mastery**.
 
-| Boss | Appearance |
-| --- | --- |
-| Grashk the Warlord | Armored Crag Ogre |
-| Duskmane | Lightning Stormmane Lion |
-| Barrow Reeve | Barrow Forest Knight |
-| The Songstone Tyrant | Resonant Geode Golem |
-| The Hollow Castellan | Spectral Death Knight |
-| Sunscale Sovereign | Golden Emerald Dragon |
+| Companion | Island guardian | Named boss | Appearance |
+| --- | --- | --- | --- |
+| Crag Ogre | Glacier Titan in Whitepeak | Grashk the Warlord | Armored Crag Ogre |
+| Stormmane Lion | Rime Matriarch in Landfall Underground | Duskmane | Lightning Stormmane Lion |
+| Forest Knight | Heartwood Treant in Suncoil | Barrow Reeve | Barrow Forest Knight |
+| Geode Golem | Sunken Colossus in Landfall Underground | The Songstone Tyrant | Resonant Geode Golem |
+| Death Knight | Lich King in Landfall Underground | The Hollow Castellan | Spectral Death Knight |
+| Emerald Dragon | Frost Wraith Queen in Whitepeak | Sunscale Sovereign | Golden Emerald Dragon |
 
 ## Prepare and save a call
 

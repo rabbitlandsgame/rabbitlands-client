@@ -546,9 +546,11 @@ static func _valid_pact(row: Dictionary) -> bool:
 		var crest: Variant = row.crest
 		if not crest is Dictionary or not crest.get("name") is String or not crest.get("boss") is String: return false
 		if not crest.get("worn") is bool or not crest.get("earned") is bool: return false
+		if crest.has("guardian") or crest.has("habitat"):
+			if not crest.get("guardian") is String or not crest.get("habitat") is String: return false
 	if row.has("pact"):
 		var pact: Variant = row.pact
-		if not pact is Dictionary: return false
+		if not pact is Dictionary or not pact.get("target", "") is String: return false
 		for key: String in ["rite", "habitat", "offering", "method"]:
 			if not pact.get(key) is String: return false
 		if pact.has("steps"):

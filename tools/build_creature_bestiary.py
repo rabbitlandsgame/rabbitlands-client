@@ -122,9 +122,13 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
                        callRole=skill.role, callAbility=skill.skill, callEffect=skill.description,
                        callStrict=pacts.strict(key), solo=key in pacts.SOLO)
             if pact := pacts.PACTS.get(key):
-                row["pact"] = dict(method=pact.method, rite=pact.rite, supplies=pact.offerings)
+                row["pact"] = dict(method=pact.method, rite=pact.rite, supplies=pact.offerings,
+                                   habitat=pact.habitat)
+                if pact.quarry:
+                    row["pact"]["target"] = creatures[pact.quarry].name
             if crest := pacts.CRESTS.get(key):
-                row["crest"] = dict(name=crest.name, boss=creatures[crest.boss].name)
+                row["crest"] = dict(name=crest.name, boss=creatures[crest.boss].name,
+                                    guardian=creatures[crest.guardian].name, habitat=crest.habitat)
         rows.append(row)
     return rows, list(models.values())
 

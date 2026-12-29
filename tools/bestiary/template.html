@@ -63,7 +63,7 @@ function portrait(c,large=false){const x=c.portrait%DATA.columns,y=Math.floor(c.
 function playerStats(){return{attack:Number(el("player-attack").value)||0,defense:Number(el("player-defense").value)||0,might:Number(el("player-might").value)||0,toughness:Number(el("player-toughness").value)||0};}
 function wouldAttack(c){if(!c.aggressive||!c.fieldMaps.length||c.boss)return false;const p=playerStats(),v=c.cutoffs;if("ignore_defense" in v)return p.defense<=v.ignore_defense;if("ignore_attack" in v)return p.attack<=v.ignore_attack;if("ignore_combat" in v)return p.attack+p.defense+p.might+p.toughness<=v.ignore_combat;return true;}
 function filteredCreatures(){const q=el("search").value.trim().toLocaleLowerCase(),family=el("family").value,band=el("ad-band").value.split(":").map(Number);return CREATURES.filter(c=>{
- if(q&&!`${c.name} ${c.family} ${c.base} ${c.availability} ${c.fieldMaps.join(" ")} ${c.callAbility||""} ${c.callRole||""} ${c.pact?.rite||""} ${c.crest?.boss||""}`.toLocaleLowerCase().includes(q))return false;
+ if(q&&!`${c.name} ${c.family} ${c.base} ${c.availability} ${c.fieldMaps.join(" ")} ${c.callAbility||""} ${c.callRole||""} ${c.pact?.rite||""} ${c.pact?.target||""} ${c.pact?.habitat||""} ${c.pact?.supplies.join(" ")||""} ${c.crest?.boss||""} ${c.crest?.name||""} ${c.crest?.guardian||""} ${c.crest?.habitat||""}`.toLocaleLowerCase().includes(q))return false;
  if(family&&c.family!==family)return false;
  if(el("ad-band").value&&(c.average<band[0]||c.average>=band[1]))return false;
  if(state.filter==="field"&&!c.fieldMaps.length)return false;
@@ -81,9 +81,11 @@ function pactText(c){
  const p=c.pact;
  if(!p)return "";
  if(p.method==="trial")return "Win “"+escapeHtml(p.rite)+"” in the Summoning book.";
- const hunt=p.method==="offer"?"Approach within six tiles of a wild one and leave it alive.":
-            p.method==="partner"?"Help defeat a wild one alongside your companion.":"Help defeat a wild one.";
- return escapeHtml(p.rite)+". "+hunt+" Offer "+p.supplies.map(name=>"1× "+escapeHtml(name)).join(" then ")+" in the book.";
+ const target="a wild "+escapeHtml(p.target||c.name)+" in "+escapeHtml(p.habitat);
+ const hunt=p.method==="offer"?"Approach within six tiles of "+target+" and leave it alive.":
+            "Help defeat "+target+(p.method==="partner"?" alongside your companion.":".");
+ const other=p.target?" A wild "+escapeHtml(c.name)+" also counts.":"";
+ return escapeHtml(p.rite)+". "+hunt+other+" Offer "+p.supplies.map(name=>"1× "+escapeHtml(name)).join(" then ")+" in the book.";
 }
 function summonPanel(c){
  if(!c.summonable)return "";
@@ -98,7 +100,7 @@ function summonPanel(c){
   <p>${fmt(c.callEther)} ether · ${materials}</p>
   <p><strong>${escapeHtml(c.callRole)} · ${escapeHtml(c.callAbility)}</strong> ${escapeHtml(c.callEffect)}</p>
   ${c.pact?`<p><strong>Pact</strong> · ${pactText(c)}</p>`:""}
-  ${c.crest?`<p><strong>${escapeHtml(c.crest.name)}</strong> · Help defeat ${escapeHtml(c.crest.boss)} for this appearance.</p>`:""}
+  ${c.crest?`<p><strong>${escapeHtml(c.crest.name)}</strong> · Defeat ${escapeHtml(c.crest.guardian)} in ${escapeHtml(c.crest.habitat)} with help from your ${escapeHtml(c.name)}, or help defeat ${escapeHtml(c.crest.boss)}. This changes appearance only.</p>`:""}
   <p>The preview uses wild health and damage before perks and paths. A stone uses your level when called. ${c.solo?"This companion needs your entire pack. ":""}${c.callStrict?"The full level is required for every call. ":""}A prepared stone gives a guaranteed call at the listed level once learned.</p>
  </section>`;
 }

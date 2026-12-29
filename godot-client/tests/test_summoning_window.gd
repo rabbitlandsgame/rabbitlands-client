@@ -184,6 +184,34 @@ func _run() -> void:
 			"learned":false, "seen":false, "strict":true},
 		"trial":{"intro":"Dodge quills", "turn":0}}, true)
 	app_state.companion_book.rows.append(trial)
+	var lion := entry.duplicate(true)
+	lion.merge({"species":"stormmane_lion", "name":"Stormmane Lion",
+		"recipe":catalog.wire_id(by_name["Stormmane Lion"]), "stone":-1,
+		"pact":{"method":"hunt", "target":"Tidal Lion", "rite":"Mark a hunting ground",
+			"offering":"Bright Feather", "habitat":"Hornmere", "learned":false, "seen":false, "strict":false},
+		"crest":{"name":"Lightning Stormmane Lion", "boss":"Duskmane", "guardian":"Rime Matriarch",
+			"habitat":"Landfall Underground", "earned":false, "worn":false}}, true)
+	app_state.companion_book.rows.append(lion)
+	window._switch(0)
+	window._filters.search.text = "tidal hornmere"
+	window._filters.changed.emit()
+	labels = window._detail.find_children("*", "Label", true, false)
+	_expect(window._chosen == by_name["Stormmane Lion"] and labels.any(
+		func(node: Label) -> bool: return "wild Tidal Lion" in node.text), "find and display the island hunt")
+	window._switch(1)
+	window._filters.search.text = "matriarch"
+	window._filters.changed.emit()
+	labels = window._detail.find_children("*", "Label", true, false)
+	_expect(labels.any(func(node: Label) -> bool: return "Rime Matriarch" in node.text and "Stormmane Lion" in node.text),
+		"the crest guide names the guardian and required companion")
+	malformed = message.duplicate(true)
+	malformed.book.rows.back().crest.erase("habitat")
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(malformed).to_utf8_buffer()).type == "invalid",
+		"reject incomplete island crest directions")
+	malformed = message.duplicate(true)
+	malformed.book.rows.back().pact.target = 5
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(malformed).to_utf8_buffer()).type == "invalid",
+		"reject a non-text island target")
 	window._switch(0)
 	window._filters.search.text = "quill hunt"
 	window._filters.changed.emit()

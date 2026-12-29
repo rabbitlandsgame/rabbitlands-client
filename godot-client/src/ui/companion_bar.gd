@@ -145,6 +145,14 @@ func _show_trail(row: Dictionary) -> void:
 	if pact.seen:
 		_hint.text = "Discovery complete. Offer 1× %s in the book." % pact.offering
 		return
+	if pact.has("target"):
+		var action := "Defeat %s" % pact.target
+		if pact.method == "partner": action = "Hunt %s together" % pact.target
+		elif pact.method == "offer": action = "Get within 6 tiles of %s" % pact.target
+		# A single suggested destination fits the tracker. The book lists all routes.
+		var place := str(pact.habitat).get_slice(",", 0).get_slice(" or ", 0)
+		_hint.text = "%s\n%s   ·   Bring 1× %s" % [action, place, pact.offering]
+		return
 	var task := "Help defeat one"
 	if pact.method == "partner": task = "Hunt with your companion"
 	elif pact.method == "offer": task = "Approach within six tiles"

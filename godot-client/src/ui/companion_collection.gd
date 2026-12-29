@@ -99,9 +99,12 @@ func matches(catalog: ManufacturingCatalog, index: int, row: Dictionary, storage
 			var high: int = [50, 100, 150, 200][level.selected-3]
 			if lv < low or lv > high: return false
 	if not search.text.strip_edges().is_empty():
+		var crest: Dictionary = row.get("crest", {})
 		var haystack := " ".join([recipe.output, group, job, row.get("ability", ""),
 			row.get("description", ""), pact.get("habitat", ""), row.get("nickname", ""),
-			pact.get("rite", ""), row.get("crest", {}).get("boss", "")]).to_lower()
+			pact.get("rite", ""), pact.get("target", ""), pact.get("offering", ""),
+			crest.get("name", ""), crest.get("boss", ""), crest.get("guardian", ""),
+			crest.get("habitat", "")]).to_lower()
 		for word in search.text.to_lower().split(" ", false):
 			if not haystack.contains(word): return false
 	match supply.selected:
