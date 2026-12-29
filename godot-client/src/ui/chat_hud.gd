@@ -139,7 +139,6 @@ func _ready() -> void:
 	output.mouse_default_cursor_shape = Control.CURSOR_IBEAM
 	output.context_menu_enabled = true
 	output.shortcut_keys_enabled = true
-	output.tooltip_text = "Drag to select text. Ctrl+C or right-click → Copy."
 	output.add_theme_color_override("default_color", Color.WHITE)
 	TextColors.bind($Frame/Layout/Header/Title, "chat_selector")
 	PreviewScript.style_text($Frame/Layout/Header/Title, 14)
