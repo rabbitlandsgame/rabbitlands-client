@@ -80,6 +80,40 @@ func exercise_pack_placement() -> void:
 	expect(placed == ReplicatedActor3D.companion_banner_rect(above, body, view, occupied),
 		"repeated companion layout stays stable")
 
+func exercise_companion_quarry(camera: Camera3D) -> void:
+	var pet := make_actor(908, ReplicatedActor3D.CREATURE_ACTOR_KIND, ReplicatedActor3D.SUMMON_NAME_COLOUR)
+	var rabbit := make_actor(909, ReplicatedActor3D.CREATURE_ACTOR_KIND)
+	pet._wild_height = 0.58
+	rabbit._wild_height = 0.52
+	rabbit.position.x = 0.65
+	camera.global_position = Vector3(0, 8, 10)
+	camera.look_at(Vector3(0, 1, 0))
+	var pixels := MapObject3D.screen_pixels_per_unit(camera)
+	var entry := {"id": 908, "here": true}
+	state.companions = {"used": 2, "active": [entry], "received_msec": Time.get_ticks_msec()}
+	state.selected_actor_id = -1
+	main._declutter_actor_overheads(-1)
+	var reserved := rabbit.companion_target_rect(camera, pixels)
+	main._update_actor_resource_overlay()
+	var resting := pet.overhead_target_rect(camera, pixels)
+	main._quest_creatures[909] = true
+	main._update_actor_resource_overlay()
+	var marked := pet.overhead_target_rect(camera, pixels)
+	expect(marked.has_area() and not marked.intersects(reserved) and not marked.is_equal_approx(resting),
+		"the first call clears the marked Rabbit before the player selects it")
+	main._quest_creatures.clear()
+	entry.focus = {"actor": 909, "seconds": 15}
+	main._update_actor_resource_overlay()
+	expect(pet.overhead_target_rect(camera, pixels).is_equal_approx(marked),
+		"a companion's own Focus protects the same quarry independently of selection")
+	state.companions.received_msec -= 16000
+	main._update_actor_resource_overlay()
+	expect(pet.overhead_target_rect(camera, pixels).is_equal_approx(resting),
+		"an expired order releases space over an ordinary unselected creature")
+	state.companions = {}
+	remove_actor(pet)
+	remove_actor(rabbit)
+
 func exercise_overlap_hysteresis(camera: Camera3D) -> void:
 	var player := make_actor(907, 1)
 	place_banner_with_gap(player, creatures[0], camera, 12.0)
@@ -232,6 +266,7 @@ func _run() -> void:
 	exercise_pack_placement()
 	for actor: ReplicatedActor3D in creatures:
 		remove_actor(actor)
+	exercise_companion_quarry(camera)
 	main.queue_free()
 	await process_frame
 	print("CREATURE_BANNER_OVERLAP checks=%d failures=%d" % [checks, failures])

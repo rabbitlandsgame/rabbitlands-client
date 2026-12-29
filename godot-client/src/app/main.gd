@@ -16448,22 +16448,30 @@ func _update_actor_resource_overlay() -> void:
 				var chin := gameplay_camera.unproject_position(top - Vector3.UP * 0.38)
 				var edge := gameplay_camera.unproject_position(top + gameplay_camera.global_basis.x * 0.25)
 				labels.append(Rect2(crown, Vector2.ZERO).expand(chin).grow(maxf(8.0, edge.distance_to(crown))))
-		# Focus selects the quarry without entering player combat.
-		var quarry_id := target_id if target_id > 0 else AppState.selected_actor_id
-		var quarry := actor_nodes.get(quarry_id) as ReplicatedActor3D
-		if is_instance_valid(quarry) and quarry.is_inside_tree() and not ReplicatedActor3D.is_summon(AppState.actors.get(quarry_id, {})):
-			var banner := quarry.companion_target_rect(gameplay_camera, pixels)
-			if banner.has_area(): labels.append(banner)
+		# A patrol can mark a quarry before the first order. Each companion
+		# can then keep a different focus while the keeper selects another.
+		var quarries := _quest_creatures.duplicate()
+		if target_id > 0: quarries[target_id] = true
+		if AppState.selected_actor_id > 0: quarries[AppState.selected_actor_id] = true
+		var elapsed := (Time.get_ticks_msec() - int(AppState.companions.get("received_msec", 0))) / 1000.0
 		var pack: Array[ReplicatedActor3D] = []
 		var bodies: Array[Rect2] = []
 		for pet: Dictionary in AppState.companions.active:
 			var id := int(pet.id)
 			var actor := actor_nodes.get(id) as ReplicatedActor3D
 			if is_instance_valid(actor) and actor.is_inside_tree() and ReplicatedActor3D.is_summon(AppState.actors.get(id, {})):
+				var focus: Dictionary = pet.get("focus", {})
+				if not focus.is_empty() and pet.here and elapsed < float(focus.seconds):
+					quarries[int(focus.actor)] = true
 				var body := actor.companion_body_rect(gameplay_camera)
 				if body.has_area(): labels.append(body)
 				pack.append(actor)
 				bodies.append(body)
+		for quarry_id: int in quarries:
+			var quarry := actor_nodes.get(quarry_id) as ReplicatedActor3D
+			if is_instance_valid(quarry) and quarry.is_inside_tree() and not ReplicatedActor3D.is_summon(AppState.actors.get(quarry_id, {})):
+				var banner := quarry.companion_target_rect(gameplay_camera, pixels)
+				if banner.has_area(): labels.append(banner)
 		for i in pack.size():
 			pack[i].place_companion_banner(gameplay_camera, pixels, labels, bodies[i])
 	if full_map.visible or console_panel.visible or not _banner_has_content():
