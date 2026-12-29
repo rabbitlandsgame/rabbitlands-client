@@ -1,5 +1,5 @@
 extends SceneTree
-## Bind each of the twenty portrait subjects in a faceted crystal for the
+## Bind each of the portrait subjects in a faceted crystal for the
 ## inventory, hotbar and trading windows. Run after companion_portraits.gd.
 const PORTRAITS = preload("res://tools/companion_portraits.gd")
 const SIDE := 192
@@ -26,6 +26,36 @@ const GEM := {
 	"rune_stone_golem": Color("efb66c"),
 	"crystal_cave_spider": Color("9376f1"),
 	"emerald_canopy_dragon": Color("5bf6a4"),
+	"lantern_goblin": Color("ffc659"),
+	"sapling_sprite": Color("a8ed5b"),
+	"sporefolk": Color("8dd29d"),
+	"imp": Color("ff5544"),
+	"snapping_turtle": Color("61df8d"),
+	"skeleton": Color("dac7fc"),
+	"zombie": Color("96a265"),
+	"drowned_pirate": Color("4adebc"),
+	"glacier_harpy": Color("8bccf7"),
+	"tidal_claw_construct": Color("51dacd"),
+	"glacier_crab": Color("7e9bdd"),
+	"crag_ogre": Color("db853f"),
+	"living_spellbook": Color("c2a4fd"),
+	"viridian_basilisk": Color("71fc45"),
+	"mimic": Color("e4b23b"),
+	"ironhorn_minotaur": Color("ffa178"),
+	"animated_sword": Color("82bad9"),
+	"stormmane_lion": Color("f4c14b"),
+	"spectral_forest_knight": Color("88f7a4"),
+	"amethyst_stone_golem": Color("c182ef"),
+	"giant_praying_mantis": Color("c5ed50"),
+	"shadow_warg": Color("9f93e3"),
+	"moonlit_unicorn": Color("efb9fb"),
+	"manticore": Color("e06649"),
+	"spectral_moors_knight": Color("74e6d8"),
+	"amethyst_scorpion": Color("ba71fc"),
+	"cerberus": Color("fe7542"),
+	"vampire": Color("ed4475"),
+	"storm_chimera": Color("78caff"),
+	"black_iron_death_knight": Color("897afb"),
 }
 
 static func _cut(v: Vector2) -> float:
@@ -61,7 +91,7 @@ func _initialize() -> void:
 	var atlas := Image.load_from_file("res://assets/ui/companion_portraits.png")
 	var ordered: Array = PORTRAITS.SPECIES.keys()
 	ordered.sort()
-	var sheet := Image.create_empty(5 * 96, 4 * 96, false, Image.FORMAT_RGBA8)
+	var sheet := Image.create_empty(5 * 96, ceili(ordered.size() / 5.0) * 96, false, Image.FORMAT_RGBA8)
 	for i in ordered.size():
 		var species: String = PORTRAITS.SPECIES[ordered[i]]
 		var cell := Vector2i(i % 5, floori(i / 5.0))

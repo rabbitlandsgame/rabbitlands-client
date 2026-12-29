@@ -1501,7 +1501,7 @@ func _init() -> void:
 			# IDs are stable across retirements. The server manifest independently
 			# verifies the size and source of the generated catalog.
 			_expect(str(sources.get("profile", "")) == "eloria"
-				and manufacturing_recipes.size() == 409
+				and manufacturing_recipes.size() == 469
 				and str((manufacturing_recipes[0] as Dictionary).get("output", "")) == "Torch",
 				"manufacturing catalog matches the served profile's own recipes")
 			# Both catalogs come out of one generator run, so an index into the

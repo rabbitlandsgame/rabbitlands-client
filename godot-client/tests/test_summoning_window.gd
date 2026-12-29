@@ -51,7 +51,7 @@ func _run() -> void:
 		by_name[recipe.output] = i
 		_expect(int(recipe.outputImageId) < 0 and recipe.skill == "summoning", "no stones in the creature roster")
 		_expect(rows[i].icon is AtlasTexture, "portrait for " + str(recipe.output))
-	_expect(rows.size() == 20 and listed.size() == rows.size(), "one row per species")
+	_expect(rows.size() == 50 and listed.size() == rows.size(), "one row per species")
 	var otter: int = by_name["Otter"]
 	var stag: int = by_name["Crown Stag"]
 	var tortoise: int = by_name["Crystalback Tortoise"]
