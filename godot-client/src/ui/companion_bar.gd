@@ -22,6 +22,7 @@ var _confirm := false
 var choosing_target := false
 var _last_second := -1
 var _notice_until := 0
+var _dismissed_notice_at := -1
 var _highlighted := ""
 var _dismiss: Button
 var send_command: Callable = func(text: String) -> Error: return Network.send_chat(text)
@@ -148,7 +149,8 @@ func _refresh() -> void:
 		_buttons[key].disabled = not a.here and key != "recall"
 	var message := str(data.get("notice", ""))
 	_notice_until = int(data.received_msec) + 4200 if message else 0
-	if Time.get_ticks_msec() >= _notice_until or (not a.here and not data.get("failed", false)):
+	if int(data.received_msec) == _dismissed_notice_at or Time.get_ticks_msec() >= _notice_until \
+			or (not a.here and not data.get("failed", false)):
 		_notice_until = 0
 	_notice.text = "Click a wild creature · Esc to cancel" if choosing_target else message
 	_notice.modulate = Color("ffc096") if _notice_until and data.get("failed", false) else MINT
@@ -165,6 +167,8 @@ func _cycle() -> void:
 	if pets.is_empty(): return
 	var index := pets.find_custom(func(row: Dictionary) -> bool: return int(row.id) == selection)
 	selection = int(pets[(index + 1) % pets.size()].id)
+	# An acknowledgement belongs to the previous order, not the next pet.
+	_dismissed_notice_at = int(AppState.companions.received_msec)
 	_reset_dismiss()
 	_refresh()
 

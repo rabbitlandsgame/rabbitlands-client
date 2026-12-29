@@ -496,6 +496,11 @@ static func _valid_companions(data: Dictionary) -> bool:
 		for key: String in ["id", "hp", "maximum", "rank", "cost", "life", "ready", "decay", "next_tick"]:
 			if not _companion_number(pet.get(key)): return false
 		if pet.id < 1 or pet.maximum < 1 or pet.hp > pet.maximum or pet.decay <= 0 or pet.rank > 5: return false
+		if pet.has("focus"):
+			var focus: Variant = pet.focus
+			if not focus is Dictionary or not _companion_number(focus.get("actor")) \
+					or not _companion_number(focus.get("seconds")): return false
+			if focus.actor < 1 or focus.actor != int(focus.actor) or focus.seconds > 15: return false
 	if not _companion_number(data.get("used")) or not _companion_number(data.get("capacity")): return false
 	if data.capacity < 1 or data.used > data.capacity: return false
 	if not data.has("book"): return true

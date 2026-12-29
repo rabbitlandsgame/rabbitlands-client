@@ -119,6 +119,18 @@ func _run() -> void:
 	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(message).to_utf8_buffer()).type == "invalid",
 		"reject a rank outside the server's progression before drawing it")
 	entry.rank = 4
+	var focused := message.duplicate(true)
+	focused.used = 2
+	focused.active = [{"id":92, "species":"river_otter", "name":"Otter", "nickname":"", "ability":"Splash",
+		"effect":"splash", "order":"assist", "guard":"you", "behavior":"Assist", "here":true, "rank":0,
+		"hp":22, "maximum":22, "cost":2, "life":200, "ready":0, "decay":1.47, "next_tick":9,
+		"focus":{"actor":76, "seconds":8.5}}]
+	_expect(EloriaProtocol.decode_server(packet, JSON.stringify(focused).to_utf8_buffer()).type == "magic_state",
+		"an active companion can include a visible Focus target")
+	for invalid: Variant in [null, {}, {"actor":"Rabbit", "seconds":8}, {"actor":76, "seconds":16}]:
+		focused.active[0].focus = invalid
+		_expect(EloriaProtocol.decode_server(packet, JSON.stringify(focused).to_utf8_buffer()).type == "invalid",
+			"reject invalid Focus target data before drawing it")
 	inventory.clear()
 	slot_names.clear()
 	stats.ether = 4
