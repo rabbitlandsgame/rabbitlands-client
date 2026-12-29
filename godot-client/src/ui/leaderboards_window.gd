@@ -544,7 +544,7 @@ func _layout() -> void:
 			_draw_rankings()
 	panel.custom_minimum_size = Vector2(minf(900, available.x), minf(470, available.y))
 	panel.size = Vector2(minf(1460, available.x), minf(880, available.y))
-	panel.position = Vector2(available.x - panel.size.x + 16, available.y - panel.size.y + 16) * 0.5
+	WindowDrag.place_default(panel, Vector2(available.x - panel.size.x + 16, available.y - panel.size.y + 16) * 0.5)
 	if _dragger != null:
 		_dragger.clamp_into_view()
 	if _sidebar != null:

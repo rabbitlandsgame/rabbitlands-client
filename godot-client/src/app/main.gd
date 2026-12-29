@@ -2289,6 +2289,7 @@ func _ready() -> void:
 	inventory_store_all.gui_input.connect(_on_bulk_button_gui_input.bind("store"))
 	inventory_drop_all.gui_input.connect(_on_bulk_button_gui_input.bind("drop"))
 	inventory_header.gui_input.connect(_on_inventory_header_gui_input)
+	inventory_panel.hidden.connect(func() -> void: _inventory_dragging = false)
 	inventory_resize_grip.gui_input.connect(_on_inventory_resize_grip_gui_input)
 	ground_bag_resize_grip.gui_input.connect(_on_ground_bag_resize_grip_gui_input)
 	for tool_button: Button in [inventory_use_button, inventory_equip_button,
@@ -5814,6 +5815,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT 			or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_set_attack_modifier(false)
 		_cancel_full_map_drag()
+		_inventory_dragging = false
+		_ground_bag_dragging = false
+		_minimap_dragging = false
 		if is_instance_valid(camera_rig):
 			camera_rig.cancel_rotation()
 		for action: String in CAMERA_ACTIONS:
@@ -13433,14 +13437,12 @@ func _on_inventory_header_gui_input(event: InputEvent) -> void:
 		_inventory_dragging = mouse.pressed
 		if mouse.pressed:
 			inventory_panel.move_to_front()
-			_inventory_drag_offset = (get_viewport().get_mouse_position()
-				- inventory_panel.global_position)
+			_inventory_drag_offset = mouse.global_position - inventory_panel.global_position
 		else:
 			_save_hud_settings()
 		inventory_header.accept_event()
 	elif event is InputEventMouseMotion and _inventory_dragging:
-		inventory_panel.global_position = (get_viewport().get_mouse_position()
-			- _inventory_drag_offset)
+		inventory_panel.global_position = event.global_position - _inventory_drag_offset
 		_clamp_inventory_window_to_viewport()
 		inventory_header.accept_event()
 

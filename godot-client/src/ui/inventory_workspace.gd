@@ -593,16 +593,19 @@ func apply_layout() -> void:
 	_layout_contents()
 	if not _docked():
 		var available := _available_rect()
-		var extent: Vector2 = main.inventory_panel.size * main.inventory_panel.scale
-		var where: Vector2
-		match options.anchor:
-			"bottom_right": where = available.end - extent
-			"bottom_center": where = Vector2(available.get_center().x - extent.x * 0.5, available.end.y - extent.y)
-			"free": where = available.position + (available.size - extent).max(Vector2.ZERO) * options.position
-			_: where = Vector2(available.end.x - extent.x, available.get_center().y - extent.y * 0.5)
-		main.inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		main.inventory_panel.position = where
-		clamp_window()
+		var extent := _fit_window(available)
+		# The saved anchor describes the last drop. A HUD refresh can run
+		# between mouse events, including while the pointer is stationary.
+		if not main._inventory_dragging:
+			var ratio := Vector2(1, 0.5)
+			match options.anchor:
+				"bottom_right": ratio = Vector2.ONE
+				"bottom_center": ratio = Vector2(0.5, 1)
+				"free": ratio = options.position
+			main.inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+			main.inventory_panel.position = available.position + (available.size - extent).max(Vector2.ZERO) * ratio
+		else:
+			_clamp_position(available, extent)
 	else: main.classic_storage.layout_dock()
 	if _external and groups.inspection.visible:
 		detail_root.show()
@@ -740,13 +743,18 @@ func clamp_window() -> void:
 		main.classic_storage.layout_dock()
 		return
 	var available := _available_rect()
+	_clamp_position(available, _fit_window(available))
+	if _external and _inspection_open: _position_card()
+
+func _fit_window(available: Rect2) -> Vector2:
 	var extent: Vector2 = main.inventory_panel.size * main.inventory_panel.scale
 	# Very wide custom layouts fit the viewport without losing any slots.
 	var fit := minf(1, minf(available.size.x / maxf(1, extent.x), available.size.y / maxf(1, extent.y)))
 	if fit < 1: main.inventory_panel.scale *= fit
-	extent = main.inventory_panel.size * main.inventory_panel.scale
+	return main.inventory_panel.size * main.inventory_panel.scale
+
+func _clamp_position(available: Rect2, extent: Vector2) -> void:
 	main.inventory_panel.position = main.inventory_panel.position.clamp(available.position, (available.end - extent).max(available.position))
-	if _external and _inspection_open: _position_card()
 
 func remember_position() -> void:
 	if _docked() or _applying: return
@@ -1200,7 +1208,7 @@ func handle_editor_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if editor.get_global_rect().has_point(event.position): return
+		if _drag_group.is_empty() and editor.get_global_rect().has_point(event.position): return
 		if not event.pressed:
 			if _drag_group == "window": remember_position()
 			_drag_group = ""

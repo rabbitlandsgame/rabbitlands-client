@@ -115,7 +115,7 @@ func _fit() -> void:
 	for title: String in ["Available","Accepted"]:
 		var grid: GridContainer = columns.get(title)
 		if grid != null: grid.columns = 2 if paired and grid.get_child_count() > 1 else 1
-	panel.position = ((available-panel.size)*0.5).max(Vector2(12,12))
+	WindowDrag.place_default(panel, ((available-panel.size)*0.5).max(Vector2(12,12)))
 
 func _sync_discipline_selection() -> void:
 	for skill: String in _discipline_buttons:
