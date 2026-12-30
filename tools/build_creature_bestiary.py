@@ -36,19 +36,13 @@ FAMILY_NAMES = {
 }
 
 
-def landfall_encounters(server: Path, creatures, spawns, maps) -> dict:
-    """Public encounter labels, derived from the same homes and courts as the game."""
+def underground_habitats(server: Path) -> dict[tuple[int, int], str]:
+    """Resolve every wild resident on the shared underground map to its own cave."""
     from collections import deque
     from eloria.collision import CollisionMap
-    from eloria.spawn_groups import load_bosses, load_instance_control, load_spawn_groups
     from tools.authored_collision import read_grid
 
     profile = server / "config/eloria"
-    invasion = profile / "spawn_groups/invasion"
-    roster = {key: dict(homes=[], gauntlets=[], events=[])
-              for key, c in creatures.items() if c.raw.get("spawn_mode") == "landfall"}
-    if not roster:
-        return {}
     # Several caves share one map. Use the walkable component of each
     # entrance so a book entry never directs a player to a different cave.
     inside = "landfall_insides"
@@ -66,6 +60,20 @@ def landfall_encounters(server: Path, creatures, spawns, maps) -> dict:
                 if point not in cave and grid.can_step(x, y, *point, 2):
                     cave[point] = section["name"]
                     todo.append(point)
+    return cave
+
+
+def landfall_encounters(server: Path, creatures, spawns, maps, cave) -> dict:
+    """Public encounter labels, derived from the same homes and courts as the game."""
+    from eloria.spawn_groups import load_bosses, load_instance_control, load_spawn_groups
+
+    profile = server / "config/eloria"
+    invasion = profile / "spawn_groups/invasion"
+    roster = {key: dict(homes=[], gauntlets=[], events=[])
+              for key, c in creatures.items() if c.raw.get("spawn_mode") == "landfall"}
+    if not roster:
+        return {}
+    inside = "landfall_insides"
     for row in spawns:
         if row.creature in roster and not row.tame:
             habitat = (cave[row.x, row.y] if row.map_id == inside else maps[row.map_id].name)
@@ -156,7 +164,8 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     drops = load_drops(profile / "drops.txt")
     maps, _ = load_maps(str(profile / "maps.txt"), overlay=True)
     spawns = load_spawns(profile / "spawns.txt", overlay=True)
-    landfall = landfall_encounters(server, creatures, spawns, maps)
+    cave = underground_habitats(server)
+    landfall = landfall_encounters(server, creatures, spawns, maps, cave)
     isles = content_overlay.overlay_maps(profile / "maps.txt", True)
     hunts = load_questlines(profile / "questlines.txt", overlay=True)
     residents = pacts.resident_hints(
@@ -190,7 +199,8 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
             models[model_key] = {"key": model_key, "path": str(source),
                                  "index": len(models)}
         placements = [s for s in spawns if s.creature == key]
-        field = sorted({map_name(s.map_id) for s in placements
+        field = sorted({cave[s.x, s.y] if s.map_id == "landfall_insides" else map_name(s.map_id)
+                        for s in placements
                         if not s.tame and not s.map_id.endswith("_secrets")})
         training = sorted({map_name(s.map_id) for s in placements
                            if not s.tame and s.map_id.endswith("_secrets")})
@@ -225,6 +235,9 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
             "drops": [{"item": d.item, "min": d.minimum, "max": d.maximum,
                        "chance": d.chance, "rare": d.rare} for d in drops[key]],
         }
+        # Combat allies can cross loot categories and include several roles.
+        if c.assist_family:
+            row["assistFamily"] = c.assist_family.replace("_", " ").title()
         if key in summons:
             call = summons[key]
             skill = keepers.ROSTER[key]

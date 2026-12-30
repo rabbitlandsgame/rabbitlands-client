@@ -14,9 +14,27 @@ from the authored underground plan into `cartography-continent-v2.json`.
 | Area | Exterior entrance | Resources | Encounters |
 |---|---|---|---|
 | Lantern Mine: Upper Galleries → workings → Old Seam | Landfall `(332, 86)` | Entry Coal vein; existing workings and Old Seam resources retained | Four native groups of three Lantern Goblins in the Upper Galleries |
-| Pinebrow Deep Workings | Pinebrow `(537, 490)` | Coal, Iron Ore, Copper, Sulfur, Slate | 2 Coal Kobolds, 1 Nightweave Spider |
-| Cenote Deeps | Coilmere `(230, 754)` | Quartz, Salt, Slate, Sulfur, Crystal, Geode | 2 Cave Spiders, 1 Moss Golem |
-| Boarsend Old Barrow | Boarsend `(825, 489)` | Quartz, Salt | 2 Skeletons, 1 Moss Golem |
+| Pinebrow Deep Workings | Pinebrow `(537, 490)` | Coal, Iron Ore, Copper, Sulfur, Slate | 2 Coal Kobolds, a Pit Kobold, a Veinseam Diviner, a Nightweave Spider and a Webwood Spider |
+| Cenote Deeps | Coilmere `(230, 754)` | Quartz, Salt, Slate, Sulfur, Crystal, Geode | An Otter, a Moss Golem and a Saltmarsh Crocodile |
+| Boarsend Old Barrow | Boarsend `(825, 489)` | Quartz, Salt | 2 Skeletons, a Moss Golem, a Barrow Bowwatch and a Hollow Trickster |
+
+## Cave wildlife
+
+Search for a section by name in the [bestiary](../../../../docs/bestiary/README.md)
+to find its residents. The Old Warren still has rabbits and both marked quarries.
+A Bramblepaw Forager lives in the fern den and a Quillhide Scout in the roots.
+A Pit Kobold and a Shaleburrow Digger work the southern runs.
+
+Look for a Rockpool Prawn and a Shorefin Hunter in Smugglers' Grotto, a
+Mosswing Whelp and a Bramblepaw Forager in the Resin Hollow, and a
+Sunbronze Whelp, Dust Gnoll and Azure Scale Initiate in Saltwind Caves.
+A second Shaleburrow Digger and a Shale Golem occupy the Deep Workings.
+The Mill Race has a Silt Golem by the wheel.
+
+These residents let travellers walk past. Creatures marked **Defends kin**
+can join a fight when they see a player fighting a member of their family.
+For instance, a nearby Azure Scale Magus can defend the Initiate. A solid
+column between the Magus and the player blocks that line of sight.
 
 ## The Cenote Deeps
 
