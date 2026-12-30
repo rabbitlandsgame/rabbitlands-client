@@ -144,10 +144,11 @@ func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnviron
 	var section := Lighting.section_at(manifest, focus)
 	lighting.apply(manifest, section, owner, sun, moon, markers, focus)
 	expect(section == "old_warren" and lighting.is_active()
-		and is_equal_approx(owner.environment.ambient_light_energy, Lighting.AMBIENT_ENERGY)
+		and is_equal_approx(owner.environment.ambient_light_energy, Lighting.WARREN_AMBIENT_ENERGY)
+		and Lighting.WARREN_AMBIENT_ENERGY > Lighting.AMBIENT_ENERGY
 		and owner.environment.ambient_light_color == Color("59616f")
 		and sun.light_energy == 0.0 and moon.light_energy == 0.0,
-		"The Old Warren uses Lantern Mine's dark ambient fill")
+		"The Old Warren gets stronger cool fill between lights with sun and moon still off")
 	var warm := 0
 	var openings := 0
 	for light: OmniLight3D in lighting.lamps:
@@ -172,8 +173,14 @@ func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnviron
 	for light: OmniLight3D in native_settings:
 		restored = restored and not light.has_meta(MarkerBinder.LEASE_META) \
 			and [light.light_energy, light.light_color, light.omni_range, light.light_cull_mask] == native_settings[light]
-	expect(restored and not lamp.visible and lighting.is_active(),
-		"Switching directly to the mine restores Warren lights without changing section visibility")
+	expect(restored and not lamp.visible and lighting.is_active()
+		and is_equal_approx(owner.environment.ambient_light_energy, Lighting.AMBIENT_ENERGY),
+		"Switching directly to the mine restores its dimmer fill and releases the Warren lights")
+	lighting.set_cinematic_region(manifest, Vector3(42, 0, 345))
+	lighting.apply(manifest, "lantern_upper_galleries", owner, sun, moon, markers)
+	expect(is_equal_approx(owner.environment.ambient_light_energy, Lighting.WARREN_AMBIENT_ENERGY),
+		"A cutaway to an unlit Warren chamber uses the stage's fill while the player stays in the mine")
+	lighting.clear_cinematic_region()
 	lighting.before_regrade(manifest, "pinebrow_workings")
 	expect(owner.environment == original, "An unrelated room recovers its ordinary environment")
 	lamp.show()

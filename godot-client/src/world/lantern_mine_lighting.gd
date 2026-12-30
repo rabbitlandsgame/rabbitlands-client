@@ -10,6 +10,9 @@ const MAP := "landfall_insides"
 # Keep unlit actors and connecting paths readable between the warm lantern
 # pools. This cool fill also reaches surfaces facing away from a lamp.
 const AMBIENT_ENERGY := 0.30
+# Thirteen of the Warren's 29 chamber centres are beyond every light's
+# reach. Lift the cool fill there without widening the warm pools.
+const WARREN_AMBIENT_ENERGY := 1.10
 const LANTERN_ENERGY := 2.4
 const LANTERN_RANGE := 16.0
 # The Warren's openings are nine metres overhead. A shorter reach than
@@ -83,6 +86,10 @@ func apply(manifest: WorldManifest, section: String, owner: WorldEnvironment,
 	if not wants_mine(manifest, section) or not is_instance_valid(owner):
 		_restore()
 		return
+	if _cinematic_manifest != null:
+		focus = _cinematic_focus
+		section = section_at(_cinematic_manifest, focus)
+		markers = _cinematic_markers.get_ref() as Node3D if _cinematic_markers != null else null
 	var previous := _owner.get_ref() as WorldEnvironment if _owner != null else null
 	if previous != owner: _restore()
 	_owner = weakref(owner)
@@ -96,7 +103,7 @@ func apply(manifest: WorldManifest, section: String, owner: WorldEnvironment,
 	_write(_dark, &"background_color", Color("080a13"))
 	_write(_dark, &"ambient_light_source", Environment.AMBIENT_SOURCE_COLOR)
 	_write(_dark, &"ambient_light_color", Color("59616f"))
-	_write(_dark, &"ambient_light_energy", AMBIENT_ENERGY)
+	_write(_dark, &"ambient_light_energy", WARREN_AMBIENT_ENERGY if section == WARREN else AMBIENT_ENERGY)
 	_write(_dark, &"ambient_light_sky_contribution", 0.0)
 	_write(_dark, &"reflected_light_source", Environment.REFLECTION_SOURCE_DISABLED)
 	_write(_dark, &"sdfgi_enabled", false)
@@ -108,10 +115,7 @@ func apply(manifest: WorldManifest, section: String, owner: WorldEnvironment,
 		if not _directionals.has(key) or not is_zero_approx(light.light_energy):
 			_directionals[key] = {"node":weakref(light), "energy":light.light_energy}
 		if light.light_energy != 0.0: light.light_energy = 0.0
-	if _cinematic_manifest != null:
-		markers = _cinematic_markers.get_ref() as Node3D if _cinematic_markers != null else null
-	_apply_markers(markers, section_at(_cinematic_manifest, _cinematic_focus) if _cinematic_manifest != null else section)
-	if _cinematic_manifest != null: focus = _cinematic_focus
+	_apply_markers(markers, section)
 	if RendererFamily.per_mesh_light_limit() > 0 and focus.is_finite() \
 			and _limited_focus.distance_squared_to(focus) >= LIMIT_STEP * LIMIT_STEP:
 		limit_lamps(focus)
