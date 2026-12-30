@@ -1390,21 +1390,6 @@ func _build_visual(catalog: Dictionary, region := "") -> void:
 		title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		title.visibility_range_end = 80
 		_add_hover_title(title)
-	elif is_harvestable() and (model_id.is_empty() or entry.has("resourcePalette") \
-			or entry.get("mineralSample", false)):
-		# Name both unmodelled resources and reused mineral forms explicitly;
-		# the resource material and the server label must agree.
-		var title := Label3D.new()
-		title.name = "ResourceLabel"
-		title.text = label
-		title.position = Vector3(_model_offset.x, maxf(.9,height+.15), _model_offset.z)
-		title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		title.fixed_size = true
-		WORLD_LABEL_STYLE.apply(title,14,.0012953,5)
-		TextColors.bind_property(title, "world_resource", "modulate")
-		title.layers = WORLD_LABEL_STYLE.RENDER_LAYER
-		title.visibility_range_end = 35
-		add_child(title)
 
 ## Keep the service readable above the lid, with a soft animated ground halo.
 ## Layer 2 belongs to the gameplay camera; the maps keep their storage dot.

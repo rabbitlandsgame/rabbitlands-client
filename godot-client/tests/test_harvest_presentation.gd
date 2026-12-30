@@ -192,8 +192,8 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 	_expect(cotton.model_id.is_empty() and cotton.get_node_or_null("Model") == null,
 		"an undescribed Cotton node stands no row: " + cotton.model_id)
 	_expect((cotton.get_node("Ring") as MeshInstance3D).visible
-		and (cotton.get_node("ResourceLabel") as Label3D).text == "Cotton",
-		"it keeps the bare ring and its resource name")
+		and cotton.label == "Cotton" and not cotton.has_node("ResourceLabel"),
+		"unmodelled Cotton keeps its ring and identity without an overhead name")
 	cotton.free()
 	# The older stand-alone plants retain the retired model's provenance.
 	var standalones := {"Bramble": "bramble_bush_a", "Hearthroot": "hearthroot_clump_a",
@@ -207,12 +207,12 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 			"%s answers with its stand-alone model, which is no patch variant" % standalone_label)
 		_expect(not (variants.get(standalone_label, []) as Array).has(standalones[standalone_label]),
 			"and its patch variants are unchanged: " + standalone_label)
-	for mineral: String in ["Salt", "Quartz", "Clay", "Bog Iron"]:
+	for mineral: String in ["Coal", "Flint", "Salt", "Quartz", "Clay", "Bog Iron"]:
 		var sample := _object(adapter, catalog, mineral, 4102)
 		var entry: Dictionary = models[harvest.resources[mineral]]
 		_expect(sample.model_id == harvest.resources[mineral] and entry.get("mineralSample", false)
-			and sample.has_node("Model") and sample.get_node("ResourceLabel").text == mineral,
-			mineral + " stands alone with the corresponding ore and label")
+			and sample.has_node("Model") and sample.label == mineral and not sample.has_node("ResourceLabel"),
+			mineral + " keeps its ore model and identity without an overhead name")
 		sample.free()
 	var bramble := _object(adapter, catalog, "Bramble", 4102)
 	var bramble_model := bramble.get_node_or_null("Model") as Node3D
