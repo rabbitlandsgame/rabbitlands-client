@@ -651,6 +651,7 @@ var inventory_state: Dictionary = {"gold": 0, "carried": 0, "capacity": 0,
 ## Confirmed repeat fire persists between draws. aiming_at lives only
 ## as long as one nocked arrow and must never be used as a toggle.
 var ranging_target := -1
+var creature_attackers := {}
 var combat_state: Dictionary = {"active": false, "event": 0, "target_id": -1,
 	"target_name": "", "player_health": 0, "player_max_health": 0,
 	"target_health": 0, "target_max_health": 0, "recent_damage": 0,
@@ -1046,6 +1047,7 @@ func _on_connection_state_changed(value: String) -> void:
 		authenticated = false
 		local_actor_id = -1
 		ranging_target = -1
+		creature_attackers.clear()
 		actors.clear()
 		actor_roster_generation += 1
 		inventory.clear()
@@ -1317,6 +1319,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			merchant = _empty_merchant_state()
 			combat_state = _empty_combat_state()
 			_set_ranging_target(-1)
+			creature_attackers.clear()
 			# Actors are the server's to keep or clear: a teleport sends
 			# KILL_ALL_ACTORS ahead of the change, a seamless land crossing keeps
 			# every actor the client shows and re-files them on its side. The
@@ -1358,6 +1361,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			for removed_actor_value: Variant in event.actor_ids:
 				var removed_actor_id: int = int(removed_actor_value)
 				actors.erase(removed_actor_id)
+				creature_attackers.erase(removed_actor_id)
 				mark_actor_changed(removed_actor_id)
 				actor_occupations.erase(removed_actor_id)
 				actor_mounts.erase(removed_actor_id)
@@ -1373,6 +1377,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 		"clear_actors":
 			Network.coordinate_route_cancelled.emit()
 			ranging_target = -1
+			creature_attackers.clear()
 			actors.clear()
 			actor_roster_generation += 1
 			actor_occupations.clear()
@@ -1866,7 +1871,14 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			actor_animation_requested.emit({"actor_id": int(event.actor_id),
 				"action": str(event.action)})
 		"special_effect":
-			if event.effect == EloriaProtocol.RANGING_FOCUS_EFFECT:
+			if event.effect == EloriaProtocol.CREATURE_FOCUS_EFFECT:
+				if event.target_id == local_actor_id and local_actor_id > 0:
+					if event.power == 1 and actors.has(event.actor_id):
+						creature_attackers[event.actor_id] = true
+						state_changed.emit(&"creature_attackers")
+					elif event.power == 2:
+						creature_attackers.erase(event.actor_id)
+			elif event.effect == EloriaProtocol.RANGING_FOCUS_EFFECT:
 				if event.actor_id == local_actor_id and event.target_id > 0:
 					if event.power == 1 and actors.has(event.target_id):
 						_set_ranging_target(event.target_id)
