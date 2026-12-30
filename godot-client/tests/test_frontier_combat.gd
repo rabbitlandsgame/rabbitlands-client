@@ -170,6 +170,11 @@ func _run() -> void:
 	registry = JSON.parse_string(FileAccess.get_file_as_string("res://data/actors/models.json"))
 	clips = JSON.parse_string(FileAccess.get_file_as_string("res://data/animations/frontier.json"))
 	main = (load("res://src/app/main.tscn") as PackedScene).instantiate()
+	# This fixture never enters the tree, so Main's UI setup cannot parent the
+	# console composer. Give it the same lifetime as the detached scene.
+	var composer := main.get("console_composer") as Node
+	if composer != null and composer.get_parent() == null:
+		main.add_child(composer)
 	main.set("world_root", stage)
 	state = root.get_node("AppState")
 	state.connect("actor_animation_requested", main._on_actor_animation_requested)
