@@ -641,14 +641,13 @@ FALLBACK_TOLERANCE = .01
 
 #: Classes whose head hangs to one side of the haft, so that which side leads
 #: the swing is a property of the mesh: the larger half of the head goes to the
-#: knuckles in the fighting grip, where the swing strikes.  A blade is left
-#: alone -- the curve of a saber or a sickle already runs the way the hand
-#: closes on it (``ROLL_EXCEPTIONS`` settles the odd ones in the mesh).
+#: knuckles in the fighting grip, where the swing strikes. Curved blades
+#: use the explicit grip corrections below instead of the head's mass.
 HEADED = {"axe", "greataxe", "polearm"}
 
 #: Pieces fought with a half turn about their own length from the way the
-#: rules above put them in the fist.  Both are drawn as crescents held at the
-#: middle, and the turn decides which way the crescents hook: the way the
+#: rules above put them in the fist. The bow and glaive are crescents held
+#: at the middle, and the turn decides which way they hook: the way the
 #: rules hold them, the folding bow drove its lower limb 0.14 m into the floor
 #: in Combat_Slash_B, and the twin glaive both its blades -- 0.10 m in the
 #: Combat_Slash_A wind-up, 0.02 m in B.  Turned, measured in the client at 121
@@ -656,6 +655,9 @@ HEADED = {"axe", "greataxe", "polearm"}
 #: +0.02/+0.08 m) and the bow touches the body in one combat-idle frame rather
 #: than eight.  Settled by measuring and looking, like the flips.
 FIGHTING_TURNED = {
+    # The sickle's hook and the greatblade's convex edge both face local -X.
+    "030_crescent_spellblade_sickle",
+    "097_void_glass_greatblade",
     "090_folding_crescent_bow",
     "058_sunmane_twin_crescent_glaive",
 }

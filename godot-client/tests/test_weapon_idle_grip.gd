@@ -196,11 +196,27 @@ func run() -> void:
 		if first:
 			first = false
 			await _check_every_idle_socket(actor, equipment, name)
+		await _check_curved_blades(actor, name)
 		actor.queue_free()
 		await process_frame
 	print("weapon idle grip tests: ", ("PASS (%d checks)" % checks) if failures == 0 else "FAIL (%d of %d)" % [failures, checks])
 	NativeAnimationImporter.clear()
 	quit(0 if failures == 0 else 1)
+
+## The Void Glass Greatblade's convex edge and the Crescent Spellblade
+## Sickle's hook are on local -X. Both should face out in the combat guard.
+func _check_curved_blades(actor: ReplicatedActor3D, label: String) -> void:
+	for gear: Dictionary in [{0: 190}, {0: 143}, {0: 143, 1: 189}]:
+		actor.apply_equipment_visuals(gear)
+		actor.play_action(&"combat_idle", true)
+		_step(actor, actor._weapon_carry, 0.35)
+		await _settle(actor)
+		var props := _props(actor)
+		check(props.size() == gear.size(), "%s: equipped %s for the guard check" % [label, gear])
+		for prop: Node3D in props:
+			var edge := _actor_direction(actor, -prop.global_basis.x)
+			check(edge.dot(Vector3.FORWARD) > 0.4,
+				"%s %s: %s faces away from the wielder in guard (%s)" % [label, gear, prop.name, edge])
 
 ## Every weapon a hand can hold has an idle grip on the same bone as its
 ## fighting grip, except the bows whose ranged presentation stands in for them;
