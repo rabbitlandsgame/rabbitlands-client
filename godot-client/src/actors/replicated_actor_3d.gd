@@ -6776,6 +6776,8 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 		_death_elapsed = 0.0
 		set_process(true)
 	var blend := action_blend_seconds
+	var fitted_ranged := action in [&"ranged_attack", &"ranged_hold"] and (
+			_holds_bolt_weapon() or (HUMAN_LOCOMOTION.supports(_model_config) and _hand_prop_uses_ranged_animation()))
 	if action in [&"walk", &"run"] and HUMAN_LOCOMOTION.supports(_model_config):
 		# A paused stride resumes at its own phase. Blending the same clip
 		# with itself would drag the previous pose along at the new speed.
@@ -6796,8 +6798,7 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 				elif cut and animation_player.speed_scale > outgoing_speed:
 					animation_player.play(animation_player.assigned_animation, 0.0,
 						outgoing_speed / animation_player.speed_scale)
-	elif action in [&"ranged_attack", &"ranged_hold"] and outgoing_action not in [&"ranged_draw", &"ranged_hold", &"ranged_attack"] \
-			and HUMAN_LOCOMOTION.supports(_model_config) and (_hand_prop_uses_ranged_animation() or _holds_bolt_weapon()):
+	elif fitted_ranged and outgoing_action not in BOLT_POSE.RANGED:
 		# A late packet can skip the draw. Give both hands time to get
 		# into position without changing the release clock.
 		blend = 0.20
@@ -6820,8 +6821,7 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	# New strikes and hit reactions instead keep the pose they blend from.
 	# Both missile packets restart the release clock, including late
 	# shots. Keep the arms where they are when starting that blend.
-	var release := action == &"ranged_attack" and HUMAN_LOCOMOTION.supports(_model_config) \
-		and (_hand_prop_uses_ranged_animation() or _holds_bolt_weapon())
+	var release := action == &"ranged_attack" and fitted_ranged
 	# The mixer's fade clock advances with the clip, even on a fast lunge.
 	if not _wild_id.is_empty() and not _cinematic_active and action == &"attack_primary":
 		blend *= maxf(1.0, animation_player.speed_scale)

@@ -655,6 +655,9 @@ HEADED = {"axe", "greataxe", "polearm"}
 #: +0.02/+0.08 m) and the bow touches the body in one combat-idle frame rather
 #: than eight.  Settled by measuring and looking, like the flips.
 FIGHTING_TURNED = {
+    # Present the spear hook and the glaive's thin bevel toward the target.
+    "025_hooked_dueling_spear",
+    "037_single_edged_glaive",
     # The sickle's hook and the greatblade's convex edge both face local -X.
     "030_crescent_spellblade_sickle",
     "097_void_glass_greatblade",

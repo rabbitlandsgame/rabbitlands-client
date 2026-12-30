@@ -197,16 +197,17 @@ func run() -> void:
 			first = false
 			await _check_every_idle_socket(actor, equipment, name)
 		await _check_curved_blades(actor, name)
+		await _check_stock_aim(actor, name)
 		actor.queue_free()
 		await process_frame
 	print("weapon idle grip tests: ", ("PASS (%d checks)" % checks) if failures == 0 else "FAIL (%d of %d)" % [failures, checks])
 	NativeAnimationImporter.clear()
 	quit(0 if failures == 0 else 1)
 
-## The Void Glass Greatblade's convex edge and the Crescent Spellblade
-## Sickle's hook are on local -X. Both should face out in the combat guard.
+## The spear hook, sickle hook, glaive bevel and greatblade's convex edge
+## are on local -X. The cutlass has its knuckle bow and edge on +X.
 func _check_curved_blades(actor: ReplicatedActor3D, label: String) -> void:
-	for gear: Dictionary in [{0: 190}, {0: 143}, {0: 143, 1: 189}]:
+	for gear: Dictionary in [{0: 116, 1: 162}, {0: 138}, {0: 150}, {0: 190}, {0: 143}, {0: 143, 1: 189}]:
 		actor.apply_equipment_visuals(gear)
 		actor.play_action(&"combat_idle", true)
 		_step(actor, actor._weapon_carry, 0.35)
@@ -214,9 +215,33 @@ func _check_curved_blades(actor: ReplicatedActor3D, label: String) -> void:
 		var props := _props(actor)
 		check(props.size() == gear.size(), "%s: equipped %s for the guard check" % [label, gear])
 		for prop: Node3D in props:
-			var edge := _actor_direction(actor, -prop.global_basis.x)
+			var cutlass: bool = gear[0] == 116
+			if cutlass:
+				var bounds := _bounds(prop)
+				check(bounds.position.x < -0.09 and bounds.end.x > 0.1,
+					"%s: cutlass tip sweeps back opposite the knuckle bow (%s)" % [label, bounds])
+			var edge := _actor_direction(actor, prop.global_basis.x if cutlass else -prop.global_basis.x)
 			check(edge.dot(Vector3.FORWARD) > 0.4,
 				"%s %s: %s faces away from the wielder in guard (%s)" % [label, gear, prop.name, edge])
+
+## Every player body must use the stock's firing axis instead of holding it
+## upright in the string hand of the underlying bow animation.
+func _check_stock_aim(actor: ReplicatedActor3D, label: String) -> void:
+	const BOLT := preload("res://src/actors/human_bolt_pose.gd")
+	for visual: int in BOLT.STOCKS:
+		actor.apply_equipment_visuals({0: visual})
+		check(actor.preview_attack_action() == &"ranged_draw", "%s: draw stock %d" % [label, visual])
+		actor.play_action(&"ranged_hold", true)
+		actor._advance_facing_offset(1.0)
+		_step(actor, actor._weapon_carry, 0.35)
+		await _settle(actor)
+		var tilt: Vector2 = BOLT.STOCKS[visual][0] * (PI / 180.0)
+		var radial := Vector3(cos(tilt.x), 0, sin(tilt.x))
+		var axis := Vector3.UP * cos(tilt.y) + radial * sin(tilt.y)
+		var aim := _actor_direction(actor, _props(actor)[0].global_basis * axis)
+		check(aim.dot(Vector3.FORWARD) > 0.999, "%s: stock %d aims ahead (%s)" % [label, visual, aim])
+	actor.apply_equipment_visuals({0: 139, 1: 106})
+	check(not actor._holds_bolt_weapon(), label + ": shield keeps the support hand")
 
 ## Every weapon a hand can hold has an idle grip on the same bone as its
 ## fighting grip, except the bows whose ranged presentation stands in for them;

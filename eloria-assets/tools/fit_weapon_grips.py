@@ -596,6 +596,19 @@ def add_crossbow_action(out, visual, points, normals, faces):
     mesh["primitives"][0]["targets"] = targets
 
 
+def turn_cutlass_blade(points, normals, triangles):
+    """Turn the blade around its seat in the guard, keeping the knuckle bow forward."""
+    parts = connected_parts(points, triangles)
+    blade = parts == parts[points[:, 1].argmax()]
+    if points[blade, 1].min() < 0.08 or blade.all() or points[~blade, 1].max() > 0.1:
+        raise ValueError("Unexpected Frontier Cutlass blade or hilt")
+    # The blade sits 15 mm across and 2 mm forward of the handle axis.
+    points[blade, 0] = 0.030 - points[blade, 0]
+    points[blade, 2] = 0.004 - points[blade, 2]
+    normals[blade, 0] *= -1
+    normals[blade, 2] *= -1
+
+
 def fit(visual, source, target):
     if target.exists():
         raise FileExistsError(target)
@@ -652,6 +665,8 @@ def fit(visual, source, target):
         raise ValueError(f"Invalid normals on {source.name}")
 
     tex = data[:, 6:]
+    if visual == 116:
+        turn_cutlass_blade(points, normals, triangles)
     if visual == 139 or visual in LEVERS:
         points, normals, tex, triangles = fit_trigger(visual, points, normals, tex, triangles)
     # The imported texture precedes the four mesh accessors.

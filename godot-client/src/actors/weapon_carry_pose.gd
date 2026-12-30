@@ -161,11 +161,15 @@ func refresh_equipment() -> void:
 						if before.has(key):
 							entry[key] = before[key]
 					_hands.append(entry)
-	var both: bool = not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" and _shield.is_empty()
-	if both and (_human or mounted) and _hands[0].handle in BOLT.STOCKS:
+	# A shield still occupies the support arm on bodies without a shield modifier.
+	var both: bool = not bow_equipped and _hands.size() == 1 and _hands[0].side == "r" \
+			and int(actor._equipment_visuals.get(1, 0)) == 0
+	# All player cultures share the wrist and shoulder landmarks used by the stock.
+	var template := str(actor._model_config.get("bodyTemplate", ""))
+	if both and template in ["luminous_male", "luminous_female"] and _hands[0].handle in BOLT.STOCKS:
 		var id: int = _hands[0].handle
 		if _bolt == null or not is_instance_valid(_bolt.prop) or _bolt.prop != _hands[0].prop or _bolt.visual != id:
-			_bolt = BOLT.new(skeleton, id, _hands[0].prop, actor._model_config.bodyTemplate == "luminous_male")
+			_bolt = BOLT.new(skeleton, id, _hands[0].prop, template == "luminous_male")
 			_bolt.resume(_bolt.engaged(actor, actor.current_action in GUARD_ACTIONS))
 		else:
 			_bolt.fit_stock()
