@@ -208,6 +208,8 @@ func button(parent: Node, caption: String, callback: Callable, expand := false) 
 	return b
 
 func start() -> void:
+	# The standalone viewer has no Main scene to release the last animation source.
+	root.tree_exiting.connect(NativeAnimationImporter.clear)
 	root.title = "Rabbit Lands  |  Frontier form and motion review"
 	root.min_size = Vector2i(1080, 620)
 	Engine.max_fps = 60
