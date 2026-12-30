@@ -86,18 +86,18 @@ maps. Tier aliases share their canonical scene. Landfall means the complete
 `continent-v2` territory group; the region named `landfall` is only one member.
 Streaming territories prepare their declared chunk leaves, excluding review
 GLBs. Used underground scenery assets are separate preparation targets.
-The 35 production roots resolve to 1,294 world targets and 155 used scenery
-assets, or 1,449 targets in total. `landfall_insides` is one full-map
-package with 23 sections; its 6,684 scenery placements reuse those 155 assets.
+The 35 production roots resolve to 1,294 world targets and 182 used scenery
+assets, or 1,476 targets in total. `landfall_insides` is one full-map
+package with 23 sections. Its 6,682 scenery placements reuse those 182 assets.
 The separate collision-face and paving shortcuts below apply to streamed
 continent chunks.
 
 `godot-client/data/maps/geometry-cache-interior-candidates.json` is a separate,
 self-contained experimental scope. It retains those production roots and adds
-the other 33 registered interior packages, including regional underground
-assemblies, individual rooms and 12 secret-area assemblies. Its 68 roots resolve
-to 1,482 preparation targets. The `interiors` group contains all 34 canonical
-interiors; compatibility aliases share their canonical package. A coverage
+the other 35 registered interior packages, including regional underground
+assemblies, individual rooms and 12 secret-area assemblies. Its 70 roots resolve
+to 1,511 preparation targets. The `interiors` group contains all 36 canonical
+interiors. Compatibility aliases share their canonical package. A coverage
 contract checks registry entries marked `interiorOf` or `insidesOf` against that
 inventory. These additional full-scene packages did not improve load/first-ready
 times in the qualification cohort, so they are not read from this candidate file

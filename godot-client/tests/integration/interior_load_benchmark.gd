@@ -302,7 +302,9 @@ func _run() -> void:
 	_check(str(loader.cache_status) == expected,"expected scoped cache branch",str(loader.cache_status))
 	_check((str(config.mode) == "native" or loader.cache_file.is_empty()) and loader._cache_write_countdown == 0,"legacy disk cache unused")
 	if str(config.target) == "landfall_insides":
-		_check(int(assets.entries) == (155 if str(config.mode) == "native" else 0),"expected underground native asset count",assets.entries)
+		var placed := int(config.scenery_entries)
+		_check(placed > 0 and int(assets.entries) == (placed if str(config.mode) == "native" else 0),
+			"expected underground native asset count", assets.entries)
 	var witness := {}
 	if qualification:
 		witness = await _qualify(point)

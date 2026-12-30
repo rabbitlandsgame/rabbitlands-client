@@ -32,9 +32,8 @@ static func _collision(root: Node) -> Dictionary:
 	for node: Node in root.find_children("*", "CollisionShape3D", true, false):
 		var shape := (node as CollisionShape3D).shape as ConcavePolygonShape3D
 		if shape != null:
-			# The shape node's own name is generated (@CollisionShape3D@n): key
-			# by its body's path and its place under the body.
-			result["%s#%d" % [root.get_path_to(node.get_parent()), node.get_index()]] = shape.get_faces()
+			# The collision shape itself must have a stable path across loads.
+			result[str(root.get_path_to(node))] = shape.get_faces()
 	return result
 
 func _run() -> void:
