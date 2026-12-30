@@ -20,8 +20,8 @@ static func _ranked_creature(dto: Dictionary) -> bool:
 static func is_rare_spawn(dto: Dictionary) -> bool:
 	return _ranked_creature(dto) and str(dto.get("name", "")).begins_with("Rare ")
 
-## The colored tag already identifies the rank. Keep the complete server
-## name for the combat log, targeting and any displays without a badge.
+## Keep rank prefixes off the nameplate and preserve the complete server
+## name for the combat log and targeting.
 static func nameplate_text(dto: Dictionary) -> String:
 	var title := str(dto.get("name", "Unknown actor"))
 	if _ranked_creature(dto):
@@ -31,9 +31,7 @@ static func nameplate_text(dto: Dictionary) -> String:
 	return title
 
 static func rank_text(rank: int, rare: bool) -> String:
-	if rank == 1:
-		return "RARE" if rare else "MINIBOSS"
-	return "BOSS" if rank == 2 else ""
+	return "RARE" if rank == 1 and rare else ""
 
 static func rank_colour(rank: int, rare: bool) -> Color:
 	if rank == 1:

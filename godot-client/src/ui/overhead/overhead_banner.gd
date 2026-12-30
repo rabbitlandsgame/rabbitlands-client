@@ -12,7 +12,7 @@ extends RefCounted
 ## - Block: backing, health bar and fill, status icons, name, guild tag,
 ##   title, occupation and health numbers. Visible while shown(); faded with
 ##   the banner (set_fade), so a fade never re-records.
-## - Boss: the BOSS / MINIBOSS / RARE tag. It ignores crowding and the name setting
+## - Boss: the RARE tag. It ignores crowding and the name setting
 ##   but is faded; it hangs at its own height (see set_boss_rank).
 ## - Quest: the quest-offer "!". It ignores crowding and the name setting, is
 ##   hidden at fade 0 and otherwise not faded, and pulses by formula
@@ -401,10 +401,11 @@ func set_boss_rank(value: int, height: float, rare := false) -> void:
 	_set_boss_height(height)
 	_layout_revision = 0
 	_boss.clear()
-	if rank > 0:
-		_boss.add_text(_boss_text(), BOSS_FONT_SIZE, Vector2(0.0, -BOSS_RISE), _boss_colour(),
+	var badge := _boss_text()
+	if not badge.is_empty():
+		_boss.add_text(badge, BOSS_FONT_SIZE, Vector2(0.0, -BOSS_RISE), _boss_colour(),
 			BOSS_OUTLINE_SIZE, Color.BLACK)
-	_sources[ITEM_BOSS] = [BOSS_RANK] if rank > 0 else []
+	_sources[ITEM_BOSS] = [] if badge.is_empty() else [BOSS_RANK]
 	_sync()
 
 ## set_quest_available. The pulse starts at `now_usec` (the layer's clock,
@@ -706,7 +707,8 @@ func _layout() -> Dictionary:
 		parts[_icon_names[index]] = _rect_part(m.icons, _icon_centre(index, m.rise), ICON_SIZE,
 			Color.WHITE, block_anchor, StatusIcons.TEXTURES[_status_effects[index]])
 	# The separate items.
-	parts[BOSS_RANK] = _text_part(ITEM_BOSS, _boss_rank > 0, _boss_text(), BOSS_FONT_SIZE,
+	var badge := _boss_text()
+	parts[BOSS_RANK] = _text_part(ITEM_BOSS, not badge.is_empty(), badge, BOSS_FONT_SIZE,
 		BOSS_OUTLINE_SIZE, Vector2(0.0, -BOSS_RISE), _boss_colour(), Color.BLACK,
 		Vector3(0.0, _boss_height, 0.0))
 	parts[QUEST_MARKER] = _text_part(ITEM_QUEST, _quest_available, QUEST_TEXT if _quest_available else "",
@@ -785,7 +787,7 @@ func _set_boss_height(height: float) -> void:
 func _sync() -> void:
 	_block.visible = shown()
 	_block.fade = _fade
-	_boss.visible = _drawn and not _crowd_hidden and _fade > 0.0 and _boss_rank > 0
+	_boss.visible = _drawn and not _crowd_hidden and _fade > 0.0 and not _boss_text().is_empty()
 	_boss.fade = _fade
 	_quest.visible = _drawn and not _crowd_hidden and _fade > 0.0 and _quest_available
 	_speech.visible = _speech_shown and _drawn

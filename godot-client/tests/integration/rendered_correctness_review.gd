@@ -102,7 +102,7 @@ func run() -> void:
 	footprint.position.y = .04
 	await capture("terrain-footprint")
 	scene()
-	title("Boss rank stays readable when ordinary creature banners declutter")
+	title("Miniboss and boss creatures have no overhead rank labels in crowds")
 	flat_ground()
 	for z: int in 4:
 		for x: int in 8:

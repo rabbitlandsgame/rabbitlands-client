@@ -3144,7 +3144,8 @@ func overhead_fade() -> float:
 
 func _refresh_overhead() -> void:
 	if is_instance_valid(_boss_rank_label):
-		_boss_rank_label.visible = _drawn and not _crowd_hidden and _overhead_fade > 0.0 and _boss_rank > 0
+		_boss_rank_label.visible = _drawn and not _crowd_hidden and _overhead_fade > 0.0 \
+			and not _boss_rank_label.text.is_empty()
 		_fade_label(_boss_rank_label)
 	if is_instance_valid(_quest_marker):
 		# Quest offers remain visible when nameplates are disabled or crowded.
@@ -3358,7 +3359,8 @@ func set_boss_rank(value: int, rare := false) -> void:
 			_apply_model_scale()
 		if _corpse_dissolve == null:
 			FRONTIER_RANK.apply(_native_model, rank == 1, rare)
-	if rank > 0 and not is_instance_valid(_boss_rank_label):
+	var badge := WORLD_LABEL_STYLE.rank_text(rank, rare)
+	if not badge.is_empty() and not is_instance_valid(_boss_rank_label):
 		_boss_rank_label = Label3D.new()
 		_boss_rank_label.name = "BossRank"
 		_boss_rank_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -3370,7 +3372,7 @@ func set_boss_rank(value: int, rare := false) -> void:
 		_boss_rank_label.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		add_child(_boss_rank_label)
 	if is_instance_valid(_boss_rank_label):
-		_boss_rank_label.text = WORLD_LABEL_STYLE.rank_text(rank, rare)
+		_boss_rank_label.text = badge
 		_boss_rank_label.modulate = WORLD_LABEL_STYLE.rank_colour(rank, rare)
 		_boss_rank_label.position.y = banner_head_height() + NAMEPLATE_CLEARANCE
 	_refresh_overhead()

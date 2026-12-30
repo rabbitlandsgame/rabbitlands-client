@@ -1154,9 +1154,12 @@ func _check_layer() -> void:
 	layer.update_now()
 	var pointer: Item = banner.item(Banner.ITEM_POINTER)
 	var boss: Item = banner.item(Banner.ITEM_BOSS)
+	expect(not boss.is_drawn(), "boss has no overhead badge")
+	banner.set_boss_rank(1, 2.6, true)
+	layer.update_now()
 	expect(layer.item_count() == 5 and pointer.is_drawn() and boss.is_drawn()
 		and is_equal_approx(pointer.drawn_scale(), k * Style.design_scale(Style.POINTER_PIXEL)),
-		"pointer and boss tag join when shown; the pointer keeps its own scale")
+		"rare badge and pointer are drawn at their own scales")
 	# A scaled item's glyphs are rasterised at the size it is drawn at (the
 	# TextServer size cache gets size x oversampling x scale), not minified.
 	var scaled := Item.new(actor, Vector3(0.0, 1.0, 0.0), &"Scaled")
@@ -1186,6 +1189,10 @@ func _check_layer() -> void:
 	layer.update_now()
 	expect(none_drawn and block.is_drawn() and boss.is_drawn() and pointer.is_drawn(),
 		"hiding and showing the actor node hides and shows every item on every anchor")
+	banner.set_boss_rank(1, 2.6)
+	layer.update_now()
+	expect(not boss.is_drawn() and banner.op_sources(Banner.ITEM_BOSS).is_empty(),
+		"miniboss clears the previous rare badge")
 	banner.unregister()
 	expect(layer.item_count() == 0 and banner.layer() == null and layer.watched_node_count() == 0
 		and actor.visibility_changed.get_connections().is_empty()

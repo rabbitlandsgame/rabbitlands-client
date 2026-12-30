@@ -62,8 +62,9 @@ func _exercise(ordinary: Dictionary, mini: Dictionary, rare: Dictionary) -> void
 	for dto: Dictionary in [mini, rare, mini]:
 		var gold := dto == rare
 		actor.apply_server_state(dto, adapter, true)
-		check(actor._boss_rank_label.text == ("RARE" if gold else "MINIBOSS")
-			and actor._nameplate.text == ordinary.name, key + " rank and species")
+		var badge := actor._boss_rank_label
+		check((is_instance_valid(badge) and badge.visible) == gold
+			and actor._nameplate.text == ordinary.name, key + " rare badge and species")
 		if not actor._frontier_creature:
 			check(actor._native_model.scale.is_equal_approx(peer._native_model.scale)
 				and is_equal_approx(actor.head_height(), peer.head_height()), key + " original proportions")
