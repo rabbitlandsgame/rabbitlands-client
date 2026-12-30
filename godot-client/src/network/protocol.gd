@@ -369,6 +369,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"combat_hud_v1",
 	"melee_contact_v1",
 	"melee_warning_v1",
+	"creature_focus_v1",
 	"ranging_focus_v1",
 	"inventory_names_v1",
 	"inventory_window_v1",
@@ -2950,6 +2951,8 @@ static func decode_inventory_state(payload: PackedByteArray) -> Dictionary:
 	return {"type": "inventory_state", "gold": u32(payload),
 		"carried": u32(payload, 4), "capacity": u32(payload, 8), "items": items}
 
+## Creature attacking the local player. Power 1 begins and 2 ends.
+const CREATURE_FOCUS_EFFECT := 247
 ## The player's own repeated shots. Power 1 begins and 2 ends.
 const RANGING_FOCUS_EFFECT := 248
 ## Remaining tenths of a second for the local defender, without a hit result.

@@ -4,10 +4,10 @@ extends Control
 const AMBER := Color("ffdc8e")
 const DANGER := Color("ff7045")
 const EDGE := Color("291411")
-const MAX_THREATS := 6
+const ATTACKER := Color("ffb633")
+var _diamond := PackedVector2Array([Vector2(0, -5), Vector2(5, 0), Vector2(0, 5), Vector2(-5, 0)])
 var _main: Control
 var _request := {}
-var _threats := {}
 var _results := {}
 
 func setup(ui: Control) -> void:
@@ -19,9 +19,8 @@ func setup(ui: Control) -> void:
 
 func reset() -> void:
 	_request = {}
-	_threats.clear()
 	_results.clear()
-	set_process(false)
+	set_process(not AppState.creature_attackers.is_empty())
 	hide()
 
 func _actor(id: int) -> ReplicatedActor3D:
@@ -49,22 +48,17 @@ func windup(effect: Dictionary) -> void:
 	var id := int(effect.get("actor_id", -1))
 	if id == AppState.local_actor_id or effect.get("target_id") != AppState.local_actor_id:
 		return
-	var cue := _cue(id, "warning", clampi(int(effect.get("power", 1)), 1, 10) * 100)
-	if cue.is_empty(): return
-	if _threats.size() >= MAX_THREATS and not _threats.has(id):
-		_threats.erase(_threats.keys().front())
-	_threats[id] = cue
-	var node: ReplicatedActor3D = _main.actor_nodes[id]
-	if node._wild_motion != null and not _main.campaign_scene.reduced_motion:
-		node._wild_motion.call("brace", cue.duration * .001)
+	# Keep the creature's brace animation separate from the persistent marker.
+	var node := _actor(id)
+	if node != null and node.is_drawn() and node._wild_motion != null and not _main.campaign_scene.reduced_motion:
+		node._wild_motion.call("brace", clampi(int(effect.get("power", 1)), 1, 10) * .1)
 
 func outcome(state: Dictionary) -> void:
 	var target := int(state.get("target_id", -1))
 	var event := int(state.get("event", -1))
 	if not state.get("active", false):
 		# A last reply from the previous opponent must not cancel the
-		# player's new request, nor erase a different attacker's warning.
-		_threats.erase(target)
+		# player's new request.
 		if _request.get("id") == target: _request = {}
 		if event == EloriaProtocol.COMBAT_EVENT_DEFEAT and state.get("target_health", 1) == 0:
 			var last := _cue(target, "hit", 290)
@@ -73,7 +67,6 @@ func outcome(state: Dictionary) -> void:
 	if _request.get("id") == target and _request.get("kind") == "aim":
 		_request = _cue(target, "lock", 240)
 	var incoming := event in [EloriaProtocol.COMBAT_EVENT_INCOMING, EloriaProtocol.COMBAT_EVENT_DODGE]
-	if incoming: _threats.erase(target)
 	if event not in [EloriaProtocol.COMBAT_EVENT_HIT, EloriaProtocol.COMBAT_EVENT_MISS] and not incoming:
 		return
 	var actor := AppState.local_actor_id if incoming else target
@@ -120,12 +113,12 @@ func _process(_delta: float) -> void:
 		return
 	var now := Time.get_ticks_msec()
 	if not _live(_request, now): _request = {}
-	for group: Dictionary in [_threats, _results]:
-		for key: Variant in group.keys():
-			if not _live(group[key], now): group.erase(key)
-	if _request.is_empty() and _threats.is_empty() and _results.is_empty():
+	for key: Variant in _results.keys():
+		if not _live(_results[key], now): _results.erase(key)
+	if _request.is_empty() and AppState.creature_attackers.is_empty() and _results.is_empty():
 		reset()
 	else:
+		show()
 		queue_redraw()
 
 func _draw() -> void:
@@ -136,7 +129,9 @@ func _draw() -> void:
 	if not is_instance_valid(camera) or not camera.is_current() or extent.x <= 0 or extent.y <= 0: return
 	var now := Time.get_ticks_msec()
 	var still: bool = _main.campaign_scene.reduced_motion or not _main._effects_enabled
-	var cues: Array = _threats.values() + _results.values()
+	if not AppState.creature_attackers.is_empty():
+		_draw_attackers(camera, view, extent)
+	var cues: Array = _results.values()
 	if not _request.is_empty(): cues.push_back(_request)
 	for cue: Dictionary in cues:
 		if not _live(cue, now): continue
@@ -150,8 +145,6 @@ func _draw() -> void:
 		var span := clampf(foot.distance_to(center) * 0.72 + 11, 16, 50)
 		var t: float = 1.0 - float(cue.end - now) / float(cue.duration)
 		match cue.kind:
-			"warning":
-				_warning(center, span, 0.75 if still else t)
 			"aim", "lock":
 				_brackets(center, span, 1.0 if still else t, cue.kind == "lock")
 			_:
@@ -166,20 +159,34 @@ func _brackets(at: Vector2, radius: float, t: float, locked: bool) -> void:
 		draw_polyline(lines, EDGE, 5, true)
 		draw_polyline(lines, ink, 2.5, true)
 
-func _warning(at: Vector2, radius: float, t: float) -> void:
-	# A notched arc fills from both sides towards a small downstroke.
-	var r := radius + 6.0
-	for side in [-1, 1]:
-		var start: float = -PI * 0.5 + side * 0.24
-		var stop: float = start + side * 0.96
-		draw_arc(at, r, minf(start, stop), maxf(start, stop), 15, EDGE, 6, true)
-		var fill: float = lerpf(stop, start, t)
-		draw_arc(at, r, minf(fill, stop), maxf(fill, stop), 15, DANGER.lerp(AMBER, t), 3, true)
-	var tip := at - Vector2(0, r)
-	draw_line(tip - Vector2(0, 9), tip, EDGE, 6, true)
-	draw_line(tip - Vector2(0, 9), tip, DANGER, 3, true)
-	draw_circle(tip + Vector2(0, 5), 3, EDGE)
-	draw_circle(tip + Vector2(0, 5), 1.7, AMBER)
+func _draw_attackers(camera: Camera3D, view: Control, extent: Vector2) -> void:
+	var pixels := MapObject3D.screen_pixels_per_unit(camera)
+	for id: int in AppState.creature_attackers:
+		var actor := _actor(id)
+		if actor == null or not actor.is_drawn() or not actor.is_visible_in_tree() or actor.is_queued_for_deletion():
+			continue
+		var dto: Dictionary = AppState.actors.get(id, {})
+		if dto.is_empty() or not dto.get("alive", true) or int(dto.get("health", 1)) <= 0:
+			continue
+		var anchor := actor.overhead_focus_point()
+		if camera.is_position_behind(anchor): continue
+		# Use the panel's outer edge, clearing even a sideways mounted-target
+		# arrow. Without a nameplate, stay just above the creature.
+		var panel := actor.overhead_target_rect(camera, pixels)
+		var bounds := actor.combat_label_rect(camera, pixels)
+		var point := camera.unproject_position(anchor)
+		if panel.has_area():
+			point.y = panel.end.y - 8.0 * actor.OVERHEAD_PIXEL * pixels
+		if bounds.has_area():
+			point.x = bounds.position.x
+		point = view.position + point * view.size / extent
+		if bounds.has_area(): point.x -= 8.0
+		if not view.get_rect().grow(-6).has_point(point): continue
+		draw_set_transform(point.round())
+		draw_colored_polygon(_diamond, EDGE)
+		draw_set_transform(point.round(), 0, Vector2(.75, .75))
+		draw_colored_polygon(_diamond, ATTACKER)
+	draw_set_transform(Vector2.ZERO)
 
 func _impact(at: Vector2, t: float, kind: String) -> void:
 	var shade := DANGER if kind == "hurt" else AMBER

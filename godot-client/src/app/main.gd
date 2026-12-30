@@ -7628,6 +7628,8 @@ func _on_state_changed(path: StringName) -> void:
 			_queue_character_ui_sync(CHARACTER_UI_SPELLS)
 		&"selection":
 			_sync_selection()
+		&"creature_attackers":
+			_combat_feedback.set_process(true)
 		&"ranging_target":
 			_combat_feedback.ranging(AppState.ranging_target)
 			_sync_selection()

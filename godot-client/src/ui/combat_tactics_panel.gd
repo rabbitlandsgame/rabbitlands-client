@@ -32,6 +32,9 @@ var _subjects: OptionButton
 var _profile_buttons: Array[Button] = []
 var _run: Button
 var _pause: Button
+var _pursuit: HBoxContainer
+var _chase: Button
+var _hold: Button
 var _status: Label
 var _message: Label
 var _rows: VBoxContainer
@@ -122,6 +125,21 @@ func _ready() -> void:
 	_status.name = "TacticsStatus"
 	_status.add_theme_stylebox_override("normal", Style.box(Color("423016"), Style.BRASS, 4))
 	status_row.add_child(_status)
+	_pursuit = HBoxContainer.new()
+	_pursuit.name = "MeleePursuit"
+	_pursuit.add_theme_constant_override("separation", 0)
+	status_row.add_child(_pursuit)
+	_pursuit.add_child(Style.label("PvE melee  ", 13))
+	_chase = Style.button("Chase")
+	_hold = Style.button("Hold Position")
+	var modes := ButtonGroup.new()
+	for button: Button in [_chase, _hold]:
+		button.toggle_mode = true
+		button.button_group = modes
+		button.pressed.connect(_choose_pursuit.bind(button == _chase))
+		_pursuit.add_child(button)
+	_chase.tooltip_text = "Follow a creature you attack up to 12 tiles from first contact. Taking a hit alone never starts a chase."
+	_hold.tooltip_text = "Approach when you click Attack, then stay put if the creature moves away. Click Attack again to close the gap."
 	_help = Style.label("Attack and Charge keep tactics running.", 12, true)
 	_help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_help.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -249,6 +267,10 @@ func _continue_start(value: Dictionary) -> void:
 func _send(data: Dictionary) -> void:
 	_request.call(Protocol.request_payload(data, _state))
 
+func _choose_pursuit(chase: bool) -> void:
+	if _state.get("subject") == "self" and _state.get("melee_chase") != chase:
+		_send({"op":"melee_chase", "enabled":chase})
+
 func _choose_subject(index: int) -> void:
 	var request := {"op":"get", "subject":str(_subjects.get_item_metadata(index))}
 	if _dirty:
@@ -363,6 +385,13 @@ func set_state(value: Dictionary) -> void:
 
 func _sync_runtime(value: Dictionary) -> void:
 	var own: bool = value.subject == "self"
+	_pursuit.visible = own and value.has("melee_chase")
+	if _pursuit.visible:
+		# A preference update is independent of unsaved rule edits.
+		if _state.get("context") == value.context:
+			_state.melee_chase = value.melee_chase
+		_chase.button_pressed = value.melee_chase
+		_hold.button_pressed = not value.melee_chase
 	_run.visible = own
 	_pause.visible = own
 	_run.disabled = bool(value.active)
@@ -417,7 +446,7 @@ func _render() -> void:
 	_count.text = "%d / %d rules" % [_rules.size(), limit]
 	_more.disabled = _state.is_empty()
 	if _state.is_empty():
-		_run.hide(); _pause.hide()
+		_run.hide(); _pause.hide(); _pursuit.hide()
 
 func _render_rows() -> void:
 	UI.clear(_rows)

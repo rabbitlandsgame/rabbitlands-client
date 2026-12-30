@@ -97,8 +97,11 @@ func _check_capability_packets() -> void:
 		_hex("01015058a0000300020001005b006400c80000"), "presence")
 	_probe(["server_time_v1"], Msg.ELORIA_SERVER_TIME, _hex("e8030000"), "server_time")
 	_probe(["actor_footprints_v1"], Msg.ELORIA_ACTOR_FOOTPRINTS, _hex("0000"), "actor_footprints")
-	_probe(["attribute_state_v1"], Msg.ELORIA_ATTRIBUTE_STATE,
-		_hex("010004006400") + _nul_bytes("matter") + _nul_bytes("Matter"), "attribute_state")
+	var attribute_row := _hex("010004006400") + _nul_bytes("matter") + _nul_bytes("Matter")
+	_probe(["attribute_state_v1"], Msg.ELORIA_ATTRIBUTE_STATE, attribute_row, "attribute_state")
+	var modified := EloriaProtocol.decode_server(Msg.ELORIA_ATTRIBUTE_STATE, attribute_row + _hex("0300"))
+	_covers(["attribute_base_v1"], modified.type == "attribute_state" and modified.attributes[0].value == 4
+		and modified.attributes[0].base == 3, "the base attribute travels alongside the modified value")
 	_probe(["counter_layout_v1"], Msg.ELORIA_COUNTER_LAYOUT,
 		_hex("01010101436f6d626174004b696c6c7300014b696c6c73000c000000"
 		+ "4c6f77206c6576656c206b696c6c7300080000000a000000004b696c"
@@ -197,6 +200,9 @@ func _check_combat_packets() -> void:
 		_covers([name], packet.type == "magic_state" and packet.data.kind == magic[name].kind,
 			"%s carries %s" % [name, magic[name].kind])
 	_probe(["melee_contact_v1"], Msg.SEND_SPECIAL_EFFECT, _hex("fa01000200"), "special_effect")
+	var attacker := EloriaProtocol.decode_server(Msg.SEND_SPECIAL_EFFECT, _hex("f760ea010001"))
+	_covers(["creature_focus_v1"], attacker.type == "special_effect" and attacker.effect == EloriaProtocol.CREATURE_FOCUS_EFFECT
+		and attacker.actor_id == 60000 and attacker.target_id == 1 and attacker.power == 1, "creature focus identifies the defender")
 	var focus := EloriaProtocol.decode_server(Msg.SEND_SPECIAL_EFFECT, _hex("f8010060ea02"))
 	_covers(["ranging_focus_v1"], focus.type == "special_effect" and focus.effect == EloriaProtocol.RANGING_FOCUS_EFFECT
 		and focus.actor_id == 1 and focus.target_id == 60000 and focus.power == 2, "repeat shots end for a specific target")

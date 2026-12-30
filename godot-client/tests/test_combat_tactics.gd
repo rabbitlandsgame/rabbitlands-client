@@ -14,7 +14,7 @@ func fixture() -> Dictionary:
 	var path := OS.get_environment("RL_TACTICS_FIXTURE")
 	if not path.is_empty(): return JSON.parse_string(FileAccess.get_file_as_string(path))
 	var entry := {"enabled":true,"target":"self","condition":"health_below","value":40,"status":"poison","action":"spell:7","power":1}
-	return {"kind":"combat_tactics","version":1,"subject":"self","context":"fixture","role":"self","active":false,"player_active":false,"status":"Paused","notice":"","max_rules":20,"max_conditions":8,
+	return {"kind":"combat_tactics","version":1,"subject":"self","context":"fixture","role":"self","melee_chase":true,"active":false,"player_active":false,"status":"Paused","notice":"","max_rules":20,"max_conditions":8,
 		"subjects":[{"id":"self","name":"My combat actions"}],"actions":[{"id":"attack","name":"Weapon attack"},{"id":"spell:7","name":"Heal","scope":"self","hostile":false},{"id":"item:1653","name":"Use Potion of Mana","scope":"self","item_group":"Ether"}],
 		"statuses":[{"id":"shield","name":"Shield","kind":"buff"},{"id":"magic_protection","name":"Magic ward","kind":"buff"},{"id":"poison","name":"Poisoned","kind":"debuff"}],
 		"plan":{"revision":0,"selected":0,"profiles":[{"name":"Balanced","rules":[entry]},{"name":"Defensive","rules":[]},{"name":"Offensive","rules":[]}]}}
@@ -118,6 +118,25 @@ func run() -> void:
 	var panel = load("res://src/ui/combat_tactics_panel.gd").new()
 	margin.add_child(panel)
 	panel._request = func(data: Dictionary) -> void: requests.append(data.duplicate(true))
+	var pursuit := state.duplicate(true)
+	pursuit.erase("melee_chase")
+	panel.set_state(pursuit)
+	check(not panel._pursuit.visible, "older servers hide pursuit controls")
+	pursuit.melee_chase = "yes"
+	check(not Protocol.valid(pursuit), "pursuit must be a boolean")
+	pursuit.melee_chase = true
+	panel.set_state(pursuit)
+	check(panel._pursuit.visible and panel._chase.button_pressed and not panel._hold.button_pressed, "Chase is selected")
+	panel._hold.pressed.emit()
+	check(requests[-1].op == "melee_chase" and requests[-1].enabled == false and requests[-1].context == state.context, "Hold Position sends a character preference")
+	panel._dirty = true
+	pursuit.melee_chase = false
+	panel.set_state(pursuit)
+	check(panel._dirty and panel._hold.button_pressed and not panel._chase.button_pressed, "Hold Position preserves draft rules")
+	panel._chase.pressed.emit()
+	check(requests[-1].enabled == true, "Chase can be restored")
+	panel._dirty = false
+	requests.clear()
 	panel.set_state(state)
 	check(panel._rules == state.plan.profiles[0].rules, "editor uses authoritative ordered rules")
 	check(panel._action_picker.selected_id == panel._rules[0].action, "the displayed action matches the saved spell identity")
@@ -240,6 +259,7 @@ func run() -> void:
 		book.tactics_panel._reveal_condition.call_deferred()
 		for frame in range(8): await process_frame
 		check(root.get_visible_rect().encloses(book.panel.get_global_rect()), "Tactics fits the real action book at %s" % dimensions)
+		check(book.panel.get_global_rect().encloses(book.tactics_panel._pursuit.get_global_rect()), "Melee pursuit controls fit at %s" % dimensions)
 		check(book.panel.get_global_rect().encloses(book.tactics_panel._save.get_global_rect()), "Save stays inside the real action book at %s" % dimensions)
 		check(book.tactics_panel._inspector.global_position.x >= book.tactics_panel._browser.get_global_rect().end.x, "the shared editor stays beside the list at %s" % dimensions)
 		check(book.panel.get_global_rect().encloses(book.tactics_panel._delete.get_global_rect()), "editor actions remain visible at %s" % dimensions)
@@ -283,6 +303,7 @@ func run() -> void:
 	companion.subject = "2"; companion.role = "warden"; companion.context = "companion-fixture"; companion.active = true
 	companion.subjects.append({"id":"2", "name":"Warden 2"})
 	book.tactics_panel.set_state(companion)
+	check(not book.tactics_panel._pursuit.visible, "companion tactics do not control the player's pursuit")
 	check(not book.tactics_panel._run.visible and not book.tactics_panel._pause.visible and book.tactics_panel._status.text == "Running", "companion configuration preserves role automation without player Start controls")
 	companion.plan.profiles[0].rules = []
 	book.tactics_panel.set_state(companion)
