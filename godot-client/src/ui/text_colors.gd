@@ -27,6 +27,7 @@ const DEFAULTS := {
 	"quantity_editing": Color(1.0, 0.0, 0.3), "equipment_heading": Color(0.57, 0.67, 0.49),
 	"manufacture_normal": Color(0.77, 0.57, 0.39), "manufacture_error": Color.RED,
 	"stats_heading": Color(0.95, 0.76, 0.52), "stats_attribute": Color.YELLOW,
+	"stats_increase": Color("83ea88"), "stats_decrease": Color("ff8680"),
 	"stats_nexus": Color.WHITE, "stats_skill": Color(1.0, 0.5, 0.2),
 	"stats_watched": Color(1.0, 0.5, 0.5), "stats_resource": Color(0.5, 0.5, 1.0),
 	"stats_spend": Color(0.45, 0.85, 0.45), "stats_pending": Color(0.63, 0.91, 0.6),
@@ -96,7 +97,7 @@ const GROUPS := {
 	"Login": ["login_label", "login_input", "login_placeholder", "login_error", "login_status"],
 	"NPC dialogue": ["npc_text", "npc_reply", "npc_reply_hover", "npc_unavailable", "npc_footer"],
 	"Inventory and crafting": ["inventory_text", "inventory_selected", "inventory_count", "inventory_equipped", "quantity", "quantity_selected", "quantity_editing", "equipment_heading", "manufacture_normal", "manufacture_error"],
-	"Statistics": ["stats_heading", "stats_attribute", "stats_nexus", "stats_skill", "stats_watched", "stats_resource", "stats_spend", "stats_pending"],
+	"Statistics": ["stats_heading", "stats_attribute", "stats_nexus", "stats_skill", "stats_watched", "stats_increase", "stats_decrease", "stats_resource", "stats_spend", "stats_pending"],
 	"Knowledge": ["knowledge_read", "knowledge_unread", "knowledge_selected", "knowledge_hover", "knowledge_complete", "search"],
 	"Quests": ["quest_active", "quest_completed", "quest_heading", "quest_ready"],
 	"Books and spells": ["book_text", "book_muted", "book_heading", "book_points", "spell_text", "spell_muted", "spell_ready", "spell_blocked", "spell_cost", "summon_ready", "summon_blocked", "summon_cost"],
@@ -117,7 +118,7 @@ const LABELS := {
 	"login_label": "Labels and help", "login_input": "Input text", "login_placeholder": "Input hints", "login_error": "Errors", "login_status": "Status",
 	"npc_text": "Speaker and dialogue", "npc_reply": "Replies", "npc_reply_hover": "Hovered replies", "npc_unavailable": "Unavailable replies", "npc_footer": "Instructions",
 	"inventory_text": "Lists and buttons", "inventory_selected": "Selected list entry", "inventory_count": "Stack counts", "quantity": "Quantity presets", "quantity_selected": "Selected quantity", "quantity_editing": "Edited quantity", "equipment_heading": "Equipment heading", "manufacture_normal": "Crafting status", "manufacture_error": "Crafting errors",
-	"stats_heading": "Headings", "stats_attribute": "Cross attributes", "stats_nexus": "Nexus", "stats_skill": "Skills", "stats_watched": "Watched skills", "stats_resource": "Resource values", "stats_spend": "Spend pickpoints", "stats_pending": "Pending pickpoints",
+	"stats_heading": "Headings", "stats_attribute": "Cross attributes", "stats_nexus": "Nexus", "stats_skill": "Skills", "stats_watched": "Watched skills", "stats_increase": "Raised stats", "stats_decrease": "Lowered stats", "stats_resource": "Resource values", "stats_spend": "Spend pickpoints", "stats_pending": "Pending pickpoints",
 	"knowledge_read": "Known entries", "knowledge_unread": "Unread entries", "knowledge_selected": "Selected entries", "knowledge_hover": "Hovered entries", "knowledge_complete": "Reading completion", "search": "Search matches",
 	"quest_active": "Active quests and body", "quest_completed": "Completed quests", "quest_heading": "Headings", "quest_ready": "Contextual highlights",
 	"reference_online": "Online contacts", "reference_offline": "Offline contacts",
@@ -147,6 +148,11 @@ static func defaults() -> Dictionary:
 
 static func overrides() -> Dictionary:
 	return _overrides.duplicate()
+
+static func stat_role(current: int, base: int, normal: String) -> String:
+	if current == base:
+		return normal
+	return "stats_increase" if current > base else "stats_decrease"
 
 static func colors() -> Dictionary:
 	var result := defaults()

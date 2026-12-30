@@ -441,6 +441,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"actor_customization_v4",
 	"weather_state_v1",
 	"attribute_state_v1",
+	"attribute_base_v1",
 	"counter_layout_v1",
 	"degraded_items_v1",
 	"experience64_v1",
@@ -1849,7 +1850,12 @@ static func decode_attribute_state(payload: PackedByteArray) -> Dictionary:
 		var pair: Array = names.values
 		rows.append({"key": str(pair[0]), "label": str(pair[1]),
 			"value": value, "maximum": maximum})
-	if offset != payload.size():
+	# New servers append base values in row order. Older ones send only current.
+	if payload.size() == offset + count * 2:
+		for row: Dictionary in rows:
+			row["base"] = s16(payload, offset)
+			offset += 2
+	elif offset != payload.size():
 		return {"type": "invalid", "error": "attributes_trailing"}
 	return {"type": "attribute_state", "attributes": rows}
 

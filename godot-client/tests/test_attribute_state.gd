@@ -65,6 +65,14 @@ func _decoding() -> void:
 	_expect(str((rows[1] as Dictionary).label) == "Magic Offense",
 		"the label is written, not derived from the key")
 
+	_expect(not first.has("base"), "a legacy row has no distinct base")
+	payload.append_array(PackedByteArray([7, 0, 8, 0]))
+	decoded = P.decode_attribute_state(payload)
+	_expect(decoded.attributes[0].base == 7 and decoded.attributes[1].base == 8,
+		"base values follow the attribute order")
+	payload.resize(payload.size() - 2)
+	_expect(P.decode_attribute_state(payload).type == "invalid", "partial base lists are refused")
+
 func _rejects_a_short_packet() -> void:
 	# A row cut off mid-name has to fail rather than decode to a blank
 	# attribute, which the window would draw as a nameless buyable line.

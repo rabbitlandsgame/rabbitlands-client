@@ -582,7 +582,7 @@ func _render_detail() -> void:
 		main.manufacturing_quantity.tooltip_text = "Number of mixing attempts."
 	var skill := str(definition.get("skill", ""))
 	if AppState.stats.has(skill + "_base"):
-		var level := int(AppState.stats[skill + "_base"])
+		var level := int(AppState.stats.get(skill, AppState.stats[skill + "_base"]))
 		var odds := _label(load("res://src/ui/companion_book.gd").chances(definition, level, true))
 		if skill == "summoning":
 			meta.text += " · %d ether" % load("res://src/ui/companion_book.gd").ether(definition)

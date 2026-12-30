@@ -7544,6 +7544,8 @@ func _on_state_changed(path: StringName) -> void:
 			_apply_day_night()
 			_sync_diagnostics()
 		&"attributes", &"techniques":
+			if path == &"attributes" and hud_workspace != null:
+				hud_workspace.sync_stat_rows()
 			_queue_character_ui_sync(CHARACTER_UI_STATS)
 		&"autocast":
 			_sync_autocast()
@@ -11480,7 +11482,7 @@ func _sync_manufacturing_detail() -> void:
 		"", "Ingredients:"]
 	var skill := str(definition.get("skill", ""))
 	if AppState.stats.has(skill + "_base"):
-		lines.insert(2, preload("res://src/ui/companion_book.gd").chances(definition, int(AppState.stats[skill + "_base"])))
+		lines.insert(2, preload("res://src/ui/companion_book.gd").chances(definition, int(AppState.stats.get(skill, AppState.stats[skill + "_base"]))))
 	if int(definition.get("outputQuantity", 1)) > 1:
 		lines.insert(1, "Makes %d per successful batch" % int(definition.outputQuantity))
 	var ingredients_value: Variant = definition.get("ingredients", [])
@@ -14586,7 +14588,7 @@ func _sync_statistics_document(stats: Dictionary) -> void:
 	for row: Dictionary in _attribute_rows(stats):
 		var value: int = int(row.value)
 		stats_character.add_child(_stats_spend_row(str(row.label), value,
-			value, "attribute", str(row.key), int(row.maximum)))
+			int(row.get("base", value)), "attribute", str(row.key), int(row.maximum)))
 	stats_character.add_child(_stats_heading("Nexus"))
 	for pair: Array in [["Human", "human_nexus"], ["Animal", "animal_nexus"],
 			["Vegetal", "vegetal_nexus"], ["Inorganic", "inorganic_nexus"],
@@ -14644,7 +14646,44 @@ static func _stats_pool(title: String, value: int, maximum: int) -> Control:
 	box.add_child(amount)
 	return box
 
-## Minus only undoes the draft; committed points are never removed here.
+## A temporary increase or drain leaves the base level in its normal color.
+static func _stat_value(current: int, base: int, role: String) -> Control:
+	# The draft changes both numbers equally, so the modifier stays fixed.
+	var value: Control
+	if current == base:
+		value = _stats_cell("", false, HORIZONTAL_ALIGNMENT_RIGHT, 90)
+	else:
+		var pair := HBoxContainer.new()
+		pair.custom_minimum_size.x = 90
+		pair.alignment = BoxContainer.ALIGNMENT_END
+		pair.add_theme_constant_override("separation", 3)
+		for part: String in ["Current", "Base", "Modifier"]:
+			var cell := Label.new()
+			cell.name = part
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if part == "Modifier":
+				cell.text = "%+d" % (current - base)
+				cell.add_theme_font_size_override("font_size", 13)
+			if part != "Base":
+				TextColors.bind(cell, TextColors.stat_role(current, base, role))
+			pair.add_child(cell)
+		value = pair
+	value.name = "Value"
+	_update_stat_value(value, current, base, role)
+	return value
+
+static func _update_stat_value(value: Control, current: int, base: int, role: String) -> void:
+	if value is Label:
+		value.text = "%d / %d" % [current, base]
+		TextColors.bind(value, role)
+	else:
+		(value.get_node("Current") as Label).text = str(current)
+		var base_label := value.get_node("Base") as Label
+		base_label.text = "/ %d" % base
+		TextColors.bind(base_label, role)
+	value.tooltip_text = "Current / Base" + ("  (%+d temporary)" % (current - base) if current != base else "")
+
+## Minus only undoes the draft. Committed points stay spent.
 func _stats_spend_row(label: String, current: int, base: int, kind: String,
 		key: String, maximum: int) -> Control:
 	var row := HBoxContainer.new()
@@ -14663,10 +14702,7 @@ func _stats_spend_row(label: String, current: int, base: int, kind: String,
 	remove.tooltip_text = "Undo one unconfirmed point in %s" % label
 	remove.pressed.connect(_adjust_pickpoint.bind(kind, key, -1))
 	row.add_child(remove)
-	var value := _stats_cell("", false, HORIZONTAL_ALIGNMENT_RIGHT, 90)
-	value.name = "Value"
-	TextColors.bind(value, "stats_nexus" if kind == "nexus" else "stats_attribute")
-	row.add_child(value)
+	row.add_child(_stat_value(current, base, "stats_nexus" if kind == "nexus" else "stats_attribute"))
 	var spend := Button.new()
 	spend.name = "Spend"
 	spend.custom_minimum_size = Vector2(30, 0)
@@ -14697,11 +14733,12 @@ func _refresh_pickpoint_controls() -> void:
 		var base := int(row.get_meta("base"))
 		var maximum := int(row.get_meta("maximum"))
 		valid = valid and (amount == 0 or base + amount <= maximum)
-		var value := row.get_node("Value") as Label
-		value.text = "%d / %d" % [int(row.get_meta("current")) + amount, base + amount]
-		value.modulate = Color.WHITE
-		TextColors.bind(value, "stats_pending" if amount > 0 else ("stats_nexus" if str(row.get_meta("allocation")).begins_with("nexus:") else "stats_attribute"))
-		value.tooltip_text = "%d unconfirmed point(s)" % amount if amount > 0 else ""
+		var value := row.get_node("Value") as Control
+		var role := "stats_nexus" if str(row.get_meta("allocation")).begins_with("nexus:") else "stats_attribute"
+		_update_stat_value(value, int(row.get_meta("current")) + amount, base + amount,
+			"stats_pending" if amount > 0 else role)
+		if amount > 0:
+			value.tooltip_text += "\n%d unconfirmed point(s)" % amount
 		(row.get_node("Remove") as Button).disabled = _pickpoint_submitting or amount == 0
 		(row.get_node("Spend") as Button).disabled = _pickpoint_submitting or remaining <= 0 or base + amount >= maximum
 	valid = valid and found == total
@@ -14801,9 +14838,10 @@ func _stats_skill_row(skill: String, stats: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.name = "Skill%s" % skill.capitalize()
 	row.add_child(_stats_skill_icon(skill))
-	row.add_child(_stats_cell(skill.capitalize(), true))
-	row.add_child(_stats_cell("%d / %d" % [level, base], false,
-		HORIZONTAL_ALIGNMENT_RIGHT, 90))
+	var skill_name := _stats_cell(skill.capitalize(), true)
+	row.add_child(skill_name)
+	var role := "stats_watched" if skill == _selected_experience_skill else "stats_skill"
+	row.add_child(_stat_value(level, base, role))
 	var meter := HBoxContainer.new()
 	meter.name = "Experience"
 	meter.custom_minimum_size = Vector2(260, 0)
@@ -14822,10 +14860,8 @@ func _stats_skill_row(skill: String, stats: Dictionary) -> Control:
 	totals.text = _experience_text(skill, stats)
 	meter.add_child(totals)
 	row.add_child(meter)
-	for child: Node in row.get_children():
-		if child is Label:
-			TextColors.bind(child, "stats_watched" if skill == _selected_experience_skill else "stats_skill")
-	TextColors.bind(totals, "stats_watched" if skill == _selected_experience_skill else "stats_skill")
+	TextColors.bind(skill_name, role)
+	TextColors.bind(totals, role)
 	return row
 
 ## How far along reads as a colour as well as a length, so a glance at the
@@ -14919,7 +14955,8 @@ func _attribute_rows(stats: Dictionary) -> Array[Dictionary]:
 	for label_and_key: Array in LEGACY_ATTRIBUTES:
 		var key: String = str(label_and_key[1])
 		rows.append({"key": key, "label": str(label_and_key[0]),
-			"value": int(stats.get(key + "_base", stats.get(key, 0))),
+			"value": int(stats.get(key, 0)),
+			"base": int(stats.get(key + "_base", stats.get(key, 0))),
 			"maximum": ATTRIBUTE_MAXIMUM})
 	return rows
 
@@ -16057,38 +16094,43 @@ static func _skill_is_capped(skill: String, stats: Dictionary) -> bool:
 func _build_skill_rows() -> void:
 	for spec: Array in SKILL_ROW_SPECS:
 		var key: String = str(spec[1])
-		var row := SkillProgressScript.new()
+		var row := _make_stat_row(str(spec[0]))
 		row.name = "SkillRow" + key.capitalize()
-		# Tall enough for the whole line box, not just the x-height: at twelve
-		# pixels the descender of "eng" was sliced off by the row's own frame.
-		row.custom_minimum_size = Vector2(0.0, SKILL_ROW_HEIGHT)
-		row.max_value = 1.0
-		row.show_percentage = false
-		row.mouse_filter = Control.MOUSE_FILTER_STOP
-		var name_label := Label.new()
-		name_label.name = "Name"
-		name_label.text = str(spec[0])
-		SkillProgressScript.style_label(name_label)
-		TextColors.bind(name_label, "hud_skill")
-		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		name_label.offset_left = 4.0
-		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(name_label)
-		var value_label := Label.new()
-		value_label.name = "Value"
-		value_label.text = "0"
-		SkillProgressScript.style_label(value_label)
-		TextColors.bind(value_label, "hud_skill")
-		value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		value_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		value_label.offset_right = -4.0
-		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(value_label)
+		row.set_meta("stat_key", key)
 		row.gui_input.connect(_on_skill_row_gui_input.bind(key))
 		skill_rows.add_child(row)
 		_skill_row_nodes[key] = row
+
+func _make_stat_row(caption: String) -> ProgressBar:
+	var row := SkillProgressScript.new()
+	# Tall enough for the whole line box, not just the x-height: at twelve
+	# pixels the descender of "eng" was sliced off by the row's own frame.
+	row.custom_minimum_size = Vector2(0.0, SKILL_ROW_HEIGHT)
+	row.max_value = 1.0
+	row.show_percentage = false
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	var name_label := Label.new()
+	name_label.name = "Name"
+	name_label.text = caption
+	SkillProgressScript.style_label(name_label)
+	TextColors.bind(name_label, "hud_skill")
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	name_label.offset_left = 4.0
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(name_label)
+	var value_label := Label.new()
+	value_label.name = "Value"
+	value_label.text = "0"
+	SkillProgressScript.style_label(value_label)
+	TextColors.bind(value_label, "hud_skill")
+	value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	value_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	value_label.offset_right = -4.0
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(value_label)
+	return row
 
 func _sync_skill_rows(stats: Dictionary) -> void:
 	for spec: Array in SKILL_ROW_SPECS:
@@ -16100,7 +16142,9 @@ func _sync_skill_rows(stats: Dictionary) -> void:
 		row.set("watched", key == _selected_experience_skill)
 		var level: int = int(stats.get("overall_level", 0)) \
 			if key == "overall" else int(stats.get(key, 0))
-		(row.get_node("Value") as Label).text = str(level)
+		var value_label := row.get_node("Value") as Label
+		value_label.text = str(level)
+		TextColors.bind(value_label, TextColors.stat_role(level, _experience_level_for_skill(key, stats), "hud_skill"))
 		var name_label: Label = row.get_node("Name") as Label
 		TextColors.bind(name_label, "hud_selected" if key == _selected_experience_skill else "hud_skill")
 		var current_experience: int = _experience_total(key, stats)

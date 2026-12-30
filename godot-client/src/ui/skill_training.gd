@@ -21,6 +21,7 @@ var _buttons := {}
 var _list: ScrollContainer
 var _body: ScrollContainer
 var _heading: Label
+var _modifier: Label
 var _icon: TextureRect
 var _watch: Button
 var _progress: ProgressBar
@@ -93,6 +94,7 @@ func configure(book: ManufacturingCatalog, grouped: Callable, ready_in_pack := C
 	header.add_child(_icon)
 	_heading = _label(header, "Skill", "stats_heading", 21, false)
 	_heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	_modifier = _label(header, "Modifier", "stats_heading", 17, false)
 	_watch = Button.new()
 	_watch.name = "Watch"
 	_watch.pressed.connect(func() -> void: watch_requested.emit(selected))
@@ -199,7 +201,11 @@ func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, 
 	for key: String in _buttons:
 		var button: Button = _buttons[key]
 		button.set_pressed_no_signal(key == selected)
-		(button.get_node("Rank") as Label).text = str(_level(key, stats))
+		var rank := button.get_node("Rank") as Label
+		var base := _level(key, stats)
+		var current := int(stats.get(key, base))
+		rank.text = str(current)
+		TextColors.bind(rank, TextColors.stat_role(current, base, "stats_heading"))
 		var info: Dictionary = page.skills[key]
 		button.tooltip_text = str(info.get("title", info.tip))
 	var level := _level(selected, stats)
@@ -207,7 +213,12 @@ func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, 
 	var start := XPTable.for_level(level)
 	var target := XPTable.for_level(level + 1)
 	var left := maxi(0, target - earned) if not capped else 0
+	var effective := int(stats.get(selected, level))
 	_heading.text = "%s  ·  Level %d" % [selected.capitalize(), level]
+	_modifier.visible = effective != level
+	_modifier.text = "%+d" % (effective - level)
+	_modifier.tooltip_text = "Current level %d" % effective
+	TextColors.bind(_modifier, TextColors.stat_role(effective, level, "stats_heading"))
 	_icon.texture = SubjectIcons.icon_for(selected)
 	_watch.disabled = watched == selected
 	_watch.text = "Watching XP" if _watch.disabled else "Watch XP"
@@ -232,7 +243,7 @@ func refresh(page: Dictionary, stats: Dictionary, earned: int, watched: String, 
 		_show_opening(page.opening, guide)
 	else:
 		_show_job(row, str(page.mode), level, earned, finished)
-	_show_practice(row, left, level, page.mode == "open", not finished.is_empty())
+	_show_practice(row, left, effective, page.mode == "open", not finished.is_empty())
 
 func _show_opening(opening: Dictionary, guide: Dictionary) -> void:
 	_kind.text = "GETTING STARTED"

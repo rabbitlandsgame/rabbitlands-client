@@ -342,6 +342,8 @@ func _run() -> void:
 	await process_frame
 	_expect(training.is_visible_in_tree() and training.selected == "tailoring", "right-click opens the chosen skill")
 	_expect(main.get("_selected_experience_skill") == previous, "browsing leaves the meter alone")
+	_expect(training._modifier.visible and training._modifier.text == "+4"
+		and training._buttons.tailoring.get_node("Rank").text == "5", "training shows current level and signed modifier")
 	_expect(training._goal.text.contains("35 XP to level 2") and is_equal_approx(training._progress.value, 0.5),
 		"base level, not boosted level, determines the next goal")
 	_expect(training._reward.text.contains("300 Tailoring XP") and training._reward.text.contains("level 4"),
