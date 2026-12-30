@@ -289,7 +289,7 @@ func _make_pair(spec: Dictionary, phase: String) -> Pair:
 	model.attach(actor)
 	model.set_creature(int(dto.kind) == Banner.CREATURE_ACTOR_KIND)
 	model.set_boss_rank(int(dto.get("boss_rank", 0)),
-		actor.banner_head_height() + ReplicatedActor3D.NAMEPLATE_CLEARANCE)
+		actor.banner_head_height() + ReplicatedActor3D.NAMEPLATE_CLEARANCE, Banner.RankStyle.is_rare_spawn(dto))
 	model.set_name_info(Banner.name_info(dto))
 	model.set_vitals(int(dto.health), int(dto.max_health))
 	model.set_status_effects(dto.get("status_effects", dto.get("negative_statuses", [])))
@@ -602,7 +602,7 @@ func _run_refresh(spec: Dictionary) -> void:
 		var scale_before: float = pair.actor.server_scale
 		pair.actor.apply_server_state(dto, _adapter)
 		# apply_server_state's overhead calls, in its order.
-		pair.model.set_boss_rank(int(dto.get("boss_rank", 0)), height)
+		pair.model.set_boss_rank(int(dto.get("boss_rank", 0)), height, Banner.RankStyle.is_rare_spawn(dto))
 		if dto.has("scale") and not is_equal_approx(maxf(0.01, float(dto.scale)), scale_before):
 			pair.model.lift(ReplicatedActor3D.NAMEPLATE_HEIGHT * pair.actor.server_scale)
 		pair.model.set_name_info(Banner.name_info(dto))

@@ -3,6 +3,21 @@
 Open [the bestiary](creatures.html) directly in a browser. The creature data,
 portrait atlas, styles and interactions work offline.
 
+## Landfall
+
+Open the [Landfall roster](creatures.html#landfall) for the 200 creatures at
+levels 50–250. Select **Show** to narrow the list to wild creatures, named
+bosses, the north island surface, underground habitats, hunts or invasions.
+Search by cave or gauntlet name, then open a creature for its final court,
+hunt command or invasion. The CSV export includes these routes and events.
+
+The 182 wild species have permanent homes. The other 18 appear only as
+named bosses. A run of four local kills can bring back a stronger **Miniboss**.
+A **Rare** can appear on its own and rolls the species' loot table twice.
+The guide lists each species' base stats before gear or encounter bonuses.
+
+## Summoning
+
 Select **Summonable** and enter your **Summoning** level and **Animal Nexus**
 to see which companions meet both requirements. The badge shows the
 listed level. Select a creature to see its ability, ether cost, recipe,
@@ -11,6 +26,8 @@ a field discovery and four have trials in the Summoning book.
 These values also appear in the filtered CSV export, except for ingredients.
 The [summoning guide](../summoning.md) covers early attempts, binding,
 abilities, orders and mastery.
+
+## Reading the tables
 
 The three sortable tables follow the comparison-table format of
 [EL-DB's creature page](https://el-db.com/Creatures.html). The visual design,
@@ -49,15 +66,26 @@ raised tail. It stays passive at 185/180 A/D and 1,200 health, between Giant
 Centipede and Cave Spider. `giant-scorpion-20261022.png` compares all three
 with a player at their transmitted in-game sizes.
 
-Rebuild from the client root with the sibling server checkout available:
+## Rebuilding the guide
+
+Run the builder from the client root with a matching sibling server checkout.
 
 ```powershell
 python tools/build_creature_bestiary.py
 ```
 
-The builder reads only public creature, map, spawn, recipe and drop definitions
-from `../rabbitlands-server/config/eloria/`. It reads current models from the
-client actor registry and refuses retired procedural paths. It never modifies
-models or runtime assets. Portrait render caches stay in the ignored
-`.local/asset-authoring/working/bestiary-20261021/` directory. The HTML template
-is maintained at `tools/bestiary/template.html`.
+Supply `--server PATH` to select a different checkout. Add `--sync-frontier`
+when changing the Landfall roster to refresh the game review metadata in
+`godot-client/data/actors/frontier.json`. This keeps the earlier display names
+searchable in the review and updates levels, stats, habitats and encounters.
+Launch `res://prototypes/frontier_review.gd` with `-- --landfall` for the
+level order or `-- --bosses` for the final courts. Append `--actor=889`
+to the level view to open the Briar Archer, for example.
+
+The builder reads creature, recipe, drop, map, hunt, invasion and gauntlet
+definitions under `config/eloria/`. It uses the underground collision grid
+under `tools/collision/` to match each home to its cave. The guide includes
+the public habitat names. It reads current models from the client actor
+registry and refuses retired procedural paths. Portrait render caches
+stay in the ignored `.local/asset-authoring/working/bestiary-20261021/`
+directory. Edit `tools/bestiary/template.html` to change the page layout.

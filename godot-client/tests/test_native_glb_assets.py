@@ -834,6 +834,11 @@ class NativeGlbAssetsTest(unittest.TestCase):
         expansion = json.loads((CLIENT / "data/actors/basic_creature_expansion.json").read_text())
         declared.update({entry["type"]: entry["forwardAxisCorrectionDegreesY"]
                          for entry in expansion["creatures"]})
+        # Frontier rigs use +Z forward. Compact rigs without readable
+        # landmarks carry their source axis alongside the asset hash.
+        frontier = json.loads((CLIENT / "data/actors/frontier.json").read_text())
+        declared.update({row["type"]: row["forwardAxisCorrectionDegreesY"]
+                         for row in frontier["creatures"]})
         for model_id, entry in self.models["models"].items():
             scene = entry["scene"].removeprefix("res://")
             with self.subTest(model=model_id):

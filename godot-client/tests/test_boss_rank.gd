@@ -41,6 +41,22 @@ func run() -> void:
 	check(actor._boss_rank_label.visible, "rank survives ordinary crowd decluttering")
 	actor.set_boss_rank(1)
 	check(actor._boss_rank_label.text == "MINIBOSS", "promotion/demotion updates rank")
+	# The wire rank stays at one between consecutive miniboss and rare lives.
+	var dto := EloriaProtocol.decode_actor(packet(1), false)
+	dto.name = "Rare Briar Archer"
+	actor.apply_server_state(dto, CoordinateAdapter.new({}))
+	check(actor._boss_rank_label.text == "MINIBOSS", "unrelated actors keep their rank")
+	dto.actor_type = 889
+	actor.apply_server_state(dto, CoordinateAdapter.new({}))
+	check(actor._boss_rank_label.text == "RARE" and actor._boss_rank_label.visible,
+		"rare sighting has its own badge when crowded")
+	check(actor._nameplate.text == "Briar Archer" and dto.name == "Rare Briar Archer",
+		"the badge carries the rank without changing the wire name")
+	var rare_colour := actor._boss_rank_label.modulate
+	dto.name = "Miniboss Briar Archer"
+	actor.apply_server_state(dto, CoordinateAdapter.new({}))
+	check(actor._boss_rank_label.text == "MINIBOSS" and actor._boss_rank_label.modulate != rare_colour,
+		"same-rank replacement restores the ordinary miniboss tag")
 	actor.set_boss_rank(0)
 	check(not actor._boss_rank_label.visible, "rank removal clears marker")
 	actor.free()

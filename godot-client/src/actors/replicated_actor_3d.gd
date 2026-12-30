@@ -31,6 +31,7 @@ const NpcStoryCostumes := preload("res://src/actors/npc_story_costumes.gd")
 const REBOUND_SKIN_POOL := preload("res://src/actors/rebound_skin_pool.gd")
 const WARDROBE_DYE_CACHE := preload("res://src/actors/wardrobe_dye_cache.gd")
 const ACTOR_RENDER_QUALITY := preload("res://src/actors/actor_render_quality.gd")
+const FRONTIER_RANK := preload("res://src/actors/frontier_rank.gd")
 const OLDCRAFT_ACTOR_STYLE := preload("res://src/actors/oldcraft_actor_style.gd")
 const CapeEmblems := preload("res://src/actors/cape_emblems.gd")
 const PACK_FIT := preload("res://src/actors/pack_fit.gd")
@@ -158,6 +159,7 @@ var _creature_blend: CreatureTransition
 const CreatureApproach := preload("res://src/actors/creature_approach.gd")
 var _creature_approach: CreatureApproach
 const CREATURE_STANCE := preload("res://src/actors/creature_stance.gd")
+const FRONTIER_RANGED := preload("res://src/actors/frontier_ranged.gd")
 var _is_creature := false
 var _wild_id := ""
 var _wild_height := 0.0
@@ -190,7 +192,10 @@ var _selection_ring_refresh: Timer
 var _metres_per_tile := 1.0
 var resolver: AnimationResolver
 var animation_player: AnimationPlayer
+var _frontier_creature := false
+var frontier_shot: FRONTIER_RANGED
 var _boss_rank := 0
+var _rare_spawn := false
 var _boss_rank_label: Label3D
 var combat_presentation: CombatPresentation3D
 var _in_combat := false
@@ -768,6 +773,8 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	_npc_attire = dto.get("npc_attire", {}) if int(dto.get("kind", 0)) == 2 else {}
 	_named_wardrobe = int(dto.get("kind", 0)) == 2 and dto.has("npc_attire")
 	_is_creature = int(dto.get("kind", 0)) == CREATURE_ACTOR_KIND
+	_frontier_creature = _is_creature and WORLD_LABEL_STYLE.is_landfall_creature(dto)
+	frontier_shot = null
 	_small_creature_scale = 1.0
 	_metres_per_tile = maxf(0.01, adapter.metres_per_tile)
 	footprint = dto.get("footprint", Vector2i.ONE) as Vector2i
@@ -813,6 +820,10 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	_add_nameplate(dto)
 	_add_map_dot(dto)
 	resolver = AnimationResolver.new(animation_config)
+	# Creatures sharing an action map can have different authored stride lengths.
+	if _is_creature and model_config.get("strideMetresPerSecond") is Dictionary:
+		resolver.stride_speeds = model_config.strideMetresPerSecond.duplicate()
+		resolver.stride_scales_with_actor = true
 	for action: String in ["attack_primary", "attack_secondary"]:
 		if resolver.action_to_clip.has(action):
 			_default_melee_clips[action] = resolver.action_to_clip[action]
@@ -939,6 +950,9 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 				if not _wild_id.is_empty():
 					const CREATURE_MOTION := preload("res://src/actors/creature_motion.gd")
 					CREATURE_STANCE.build(_wild_id, animation_player, resolver, skeleton, _native_model)
+					if _frontier_creature and model_config.has("frontierShot"):
+						frontier_shot = FRONTIER_RANGED.new(model_config.frontierShot, skeleton,
+							animation_player, resolver)
 					_creature_blend = CreatureTransition.new()
 					_creature_blend.prepare(_wild_id, animation_player, skeleton, _native_model)
 					if CREATURE_MOTION.Gestures.RIGS.has(_wild_id):
@@ -970,6 +984,8 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	_equipment_glow.sync(_equipment_nodes, _equipment_glow_descriptors, _native_skeleton)
 	_configuration_profile_scope = ""
 	_configuration_phases_us["equipment"] = Time.get_ticks_usec() - phase_started
+	if _frontier_creature and _boss_rank == 1 and is_instance_valid(_native_model):
+		FRONTIER_RANK.apply(_native_model, true, _rare_spawn)
 	_lift_overhead(server_scale)
 	if dto.has("workstation") and _native_skeleton != null:
 		var work_pose: SkeletonModifier3D = (load("res://src/actors/seated_work_pose.gd") as Script).new()
@@ -2575,7 +2591,7 @@ func _add_nameplate(dto: Dictionary) -> void:
 	label.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 	add_child(label)
 	_nameplate = label
-	set_boss_rank(int(dto.get("boss_rank", 0)))
+	set_boss_rank(int(dto.get("boss_rank", 0)), WORLD_LABEL_STYLE.is_rare_spawn(dto))
 	_name_dto = _name_info(dto)
 	if not TextColors.events().changed.is_connected(_on_text_colors_changed):
 		TextColors.events().changed.connect(_on_text_colors_changed)
@@ -2590,6 +2606,8 @@ static func _name_info(dto: Dictionary) -> Dictionary:
 	var result := {}
 	for field: String in ["name", "kind", "name_colour", "guild_tag", "guild_colour", "enhanced", "map_type"]:
 		if dto.has(field): result[field] = dto[field]
+	if dto.has("name") and int(dto.get("boss_rank", 0)) == 1:
+		result["name"] = WORLD_LABEL_STYLE.nameplate_text(dto)
 	return result
 
 ## A keeper's nickname is local presentation. Keep the wire name for
@@ -3327,15 +3345,18 @@ func clear_speech_bubble() -> void:
 	if is_instance_valid(_speech_bubble):
 		_speech_bubble.hide()
 
-## Restate how large this actor is drawn. Separate from `configure` for the
-## same reason the footprint's setter is: the size can change after the
-## model is built - an ordinary creature is promoted to an invasion boss
-## and is redrawn larger without being respawned.
-func set_boss_rank(value: int) -> void:
+## The nameplate is created before the model. Later snapshots can promote
+## or demote a live actor, even when the server scale stays the same.
+func set_boss_rank(value: int, rare := false) -> void:
 	var rank := clampi(value, 0, 2)
-	if rank == _boss_rank:
+	if rank == _boss_rank and rare == _rare_spawn:
 		return
 	_boss_rank = rank
+	_rare_spawn = rare
+	if _frontier_creature and is_instance_valid(_native_model):
+		_apply_model_scale()
+		if _corpse_dissolve == null:
+			FRONTIER_RANK.apply(_native_model, rank == 1, rare)
 	if rank > 0 and not is_instance_valid(_boss_rank_label):
 		_boss_rank_label = Label3D.new()
 		_boss_rank_label.name = "BossRank"
@@ -3348,8 +3369,8 @@ func set_boss_rank(value: int) -> void:
 		_boss_rank_label.layers = WORLD_LABEL_STYLE.RENDER_LAYER
 		add_child(_boss_rank_label)
 	if is_instance_valid(_boss_rank_label):
-		_boss_rank_label.text = "BOSS" if rank == 2 else ("MINIBOSS" if rank == 1 else "")
-		_boss_rank_label.modulate = Color("ffd166") if rank == 2 else Color("ff9c66")
+		_boss_rank_label.text = WORLD_LABEL_STYLE.rank_text(rank, rare)
+		_boss_rank_label.modulate = WORLD_LABEL_STYLE.rank_colour(rank, rare)
 		_boss_rank_label.position.y = banner_head_height() + NAMEPLATE_CLEARANCE
 	_refresh_overhead()
 
@@ -3449,6 +3470,10 @@ func _apply_model_scale() -> void:
 	# Legibility is based on the final authored size. A tiny source model
 	# promoted to a giant must not keep its small-creature display boost.
 	_small_creature_scale = _creature_boost(server_scale)
+	# The stride, contact points and nameplate follow the visual size.
+	# Tile occupancy, server scale and the targeting ring stay authoritative.
+	if _frontier_creature and _boss_rank == 1:
+		_small_creature_scale *= FRONTIER_RANK.RARE_SCALE if _rare_spawn else FRONTIER_RANK.MINI_SCALE
 	var total: float = _import_scale * _small_creature_scale * server_scale
 	for node_name: String in ["NativeModel", "MissingModelFallback"]:
 		var model := get_node_or_null(node_name) as Node3D
@@ -3871,7 +3896,7 @@ func apply_server_state(dto: Dictionary, adapter: CoordinateAdapter, teleport :=
 	if not _remote_pending_transfer.is_empty():
 		RemotePresentationService.restore_pending(self)
 		if is_queued_for_deletion(): return
-	set_boss_rank(int(dto.get("boss_rank", 0)))
+	set_boss_rank(int(dto.get("boss_rank", 0)), WORLD_LABEL_STYLE.is_rare_spawn(dto))
 	var remote = RemotePresentationService.current() if _remote_enrollment_ready else null
 	if remote != null and remote._ready_native:
 		if remote.is_local_actor(actor_id):
@@ -4432,6 +4457,9 @@ func _sync_death_presentation(dto: Dictionary) -> void:
 				_corpse_dissolve.reset()
 				_corpse_dissolve = null
 				_corpse_geometry.clear()
+				# reset() restored the previous life's materials.
+				if _frontier_creature and is_instance_valid(_native_model):
+					FRONTIER_RANK.apply(_native_model, _boss_rank == 1, _rare_spawn)
 			_set_corpse_transparency(0.0)
 			play_action(&"idle", true)
 			_refresh_stand_in()
@@ -6604,7 +6632,37 @@ func receive_damage_reaction(amount: int) -> bool:
 	_last_damage_reaction_msec = now
 	return true
 
+func shoot_at(opponent: Node3D) -> void:
+	play_action(&"ranged_attack", true)
+	if frontier_shot != null and current_action == frontier_shot.action:
+		frontier_shot.opponent = opponent
+		_face_shot_target()
+
+func _face_shot_target() -> void:
+	var opponent := frontier_shot.opponent
+	if is_instance_valid(opponent) and opponent.is_inside_tree():
+		face_for_spell(travel_yaw(global_position, opponent.global_position, rotation.y))
+
 func play_action(action: StringName, restart := false) -> void:
+	if frontier_shot != null and not _cinematic_active:
+		# A creature's AIM, FIRE and attack command describe a single strike.
+		# FIRE drives the full wind-up. The subsequent command is a fallback
+		# for observers who did not receive the targeted missile.
+		if action == &"ranged_draw":
+			return
+		if current_action == frontier_shot.action and animation_player.is_playing():
+			if action == &"attack_primary":
+				return
+			# A shooter can backpedal on the same tick as FIRE. Keep its
+			# movement segment, but finish the loose before taking a new pose.
+			if presentation_action_time() < frontier_shot.release + .06 \
+					and action in [&"turn", &"idle", &"combat_idle", &"pain", &"walk", &"run"]:
+				_face_shot_target()
+				return
+		if action in [&"ranged_attack", &"attack_primary"]:
+			action = frontier_shot.action
+			frontier_shot.sequence += 1
+			frontier_shot.opponent = null
 	var remote = RemotePresentationService.current() if _remote_generation > 0 else null
 	var timed: bool = remote != null and remote.owns(self)
 	var started := Time.get_ticks_usec() if timed else 0
@@ -6684,7 +6742,7 @@ func _play_action_legacy(action: StringName, restart := false) -> void:
 	if current_action == action and animation_player.is_playing() and not restart \
 			and (_wild_id.is_empty() or animation_player.assigned_animation == clip):
 		return
-	if action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal", &"cast_exit"]:
+	if frontier_shot == null and action in [&"cast", &"cast_channel_enter", &"cast_channel", &"cast_aggressive", &"cast_defensive", &"heal", &"cast_exit"]:
 		var seat: String = resolver.clip_for_action(&"seated_idle") if _spell_seated and action not in [&"cast", &"cast_aggressive"] else ""
 		clip = SpellAnimationLibrary.presentation_clip(animation_player, get_skeleton(), clip, seat,
 			_render_quality == ACTOR_RENDER_QUALITY.Quality.HIGH)
@@ -6991,6 +7049,10 @@ func preview_attack_action() -> StringName:
 	return &"ranged_draw" if _hand_prop_uses_ranged_animation() or _holds_bolt_weapon() else &"attack_primary"
 
 func ranged_release_origin() -> Vector3:
+	if frontier_shot != null:
+		var point := frontier_shot.origin()
+		if point.is_finite():
+			return point
 	if combat_presentation != null and combat_presentation.bow != null and combat_presentation.bow.visible:
 		return combat_presentation.bow.nock_position()
 	if _holds_bolt_weapon():

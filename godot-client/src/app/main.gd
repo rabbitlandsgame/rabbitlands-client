@@ -16584,18 +16584,19 @@ func _banner_has_content() -> bool:
 func _banner_row_height() -> float:
 	return maxf(1.0, _banner_row("HealthRow").get_combined_minimum_size().y)
 
-## Draws the arrow the server said was loosed. The shot is already resolved -
+## Draws the missile the server said was loosed. The shot is already resolved -
 ## the damage arrives in its own packet - so this decides nothing, and an
 ## actor the client has not been told about is not guessed at.
 func _on_missile_fired(shot: Dictionary) -> void:
 	var source := actor_nodes.get(int(shot.get("source_actor_id", -1))) as ReplicatedActor3D
+	var target := actor_nodes.get(int(shot.get("target_actor_id", -1))) as Node3D
 	var release_origin: Variant = null
 	var bolt_length := 0.0
 	if is_instance_valid(source):
 		release_origin = source.ranged_release_origin()
 		bolt_length = source.ranged_bolt_length()
 		source.set_combat_effects_enabled(_effects_enabled)
-		source.play_action(&"ranged_attack", true)
+		source.shoot_at(target)
 	if not _effects_enabled:
 		return
 	var from_value: Variant = _actor_effect_position(
@@ -16606,6 +16607,12 @@ func _on_missile_fired(shot: Dictionary) -> void:
 		return
 	if not _admit_effect(&"missile", [int(shot.get("source_actor_id", -1)),
 			int(shot.get("target_actor_id", -1))]):
+		return
+	if source != null and source.frontier_shot != null:
+		var shot_fx := preload("res://src/world/frontier_shot_3d.gd").new()
+		world_root.add_child(shot_fx)
+		shot_fx.configure(source, target)
+		_track_effect(shot_fx, &"missile")
 		return
 	var missile := MissileFlight3D.new()
 	world_root.add_child(missile)

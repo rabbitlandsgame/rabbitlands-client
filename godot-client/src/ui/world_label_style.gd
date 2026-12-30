@@ -6,6 +6,38 @@ const RASTER_SCALE := 4
 ## Layer 20 is drawn only by WorldTextOverlay, after the world effects.
 const RENDER_LAYER := 1 << 19
 
+## Wild rares use the existing rank-one packet and a reserved name prefix.
+## Only this roster distinguishes between two kinds of rank-one wildlife.
+static func is_landfall_creature(dto: Dictionary) -> bool:
+	var type_id := int(dto.get("actor_type", -1))
+	return type_id >= 800 and type_id < 1000
+
+static func _landfall_leader(dto: Dictionary) -> bool:
+	return int(dto.get("boss_rank", 0)) == 1 and is_landfall_creature(dto)
+
+static func is_rare_spawn(dto: Dictionary) -> bool:
+	return _landfall_leader(dto) and str(dto.get("name", "")).begins_with("Rare ")
+
+## The colored tag already identifies the rank. Keep the complete server
+## name for the combat log, targeting and any displays without a badge.
+static func nameplate_text(dto: Dictionary) -> String:
+	var title := str(dto.get("name", "Unknown actor"))
+	if _landfall_leader(dto):
+		for prefix: String in ["Rare ", "Miniboss ", "Elite "]:
+			if title.begins_with(prefix):
+				return title.trim_prefix(prefix)
+	return title
+
+static func rank_text(rank: int, rare: bool) -> String:
+	if rank == 1:
+		return "RARE" if rare else "MINIBOSS"
+	return "BOSS" if rank == 2 else ""
+
+static func rank_colour(rank: int, rare: bool) -> Color:
+	if rank == 1 and rare:
+		return Color("68ebcf")
+	return Color("ffd166") if rank == 2 else Color("ff9c66")
+
 static func apply(label: Label3D, font_size: int, pixel_size: float,
 		outline_size: int) -> void:
 	label.font = ThemeDB.fallback_font

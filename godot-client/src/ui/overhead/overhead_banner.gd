@@ -12,7 +12,7 @@ extends RefCounted
 ## - Block: backing, health bar and fill, status icons, name, guild tag,
 ##   title, occupation and health numbers. Visible while shown(); faded with
 ##   the banner (set_fade), so a fade never re-records.
-## - Boss: the BOSS / MINIBOSS tag. It ignores crowding and the name setting
+## - Boss: the BOSS / MINIBOSS / RARE tag. It ignores crowding and the name setting
 ##   but is faded; it hangs at its own height (see set_boss_rank).
 ## - Quest: the quest-offer "!". It ignores crowding and the name setting, is
 ##   hidden at fade 0 and otherwise not faded, and pulses by formula
@@ -89,8 +89,7 @@ const CREATURE_ACTOR_KIND := 5
 const BOSS_FONT_SIZE := 16
 const BOSS_OUTLINE_SIZE := 2
 const BOSS_RISE := 26.0
-const BOSS_COLOUR := Color("ffd166")
-const MINIBOSS_COLOUR := Color("ff9c66")
+const RankStyle := preload("res://src/ui/world_label_style.gd")
 const QUEST_TEXT := "!"
 ## combat_target_marker_3d.gd's pointer: text, colours, and its 48-point
 ## glyph and 6-point outline at 100 % triangle size and thickness.
@@ -134,6 +133,7 @@ var _drawn := true
 var _crowd_hidden := false
 var _status_effects: Array[String] = []
 var _boss_rank := 0
+var _rare_spawn := false
 var _quest_available := false
 var _quest_start_usec := 0
 var _quest_colour := Color.WHITE
@@ -180,6 +180,8 @@ static func name_info(dto: Dictionary) -> Dictionary:
 	for field: String in ["name", "kind", "name_colour", "guild_tag", "guild_colour", "enhanced", "map_type"]:
 		if dto.has(field):
 			result[field] = dto[field]
+	if dto.has("name") and int(dto.get("boss_rank", 0)) == 1:
+		result["name"] = RankStyle.nameplate_text(dto)
 	return result
 
 ## ReplicatedActor3D.name_color_role.
@@ -390,11 +392,12 @@ func set_status_effects(effects: Array) -> void:
 ## set_boss_rank. `height` is where the actor puts the tag when the rank
 ## changes: banner_head_height() + NAMEPLATE_CLEARANCE; lift() moves it with
 ## the block afterwards, as _lift_overhead moves the BossRank label.
-func set_boss_rank(value: int, height: float) -> void:
+func set_boss_rank(value: int, height: float, rare := false) -> void:
 	var rank := clampi(value, 0, 2)
-	if rank == _boss_rank:
+	if rank == _boss_rank and rare == _rare_spawn:
 		return
 	_boss_rank = rank
+	_rare_spawn = rare
 	_set_boss_height(height)
 	_layout_revision = 0
 	_boss.clear()
@@ -756,10 +759,10 @@ static func _text_size(text: String, font_size: int, wrap: int, scale: float, ra
 	return measured / factor * scale
 
 func _boss_text() -> String:
-	return "BOSS" if _boss_rank == 2 else ("MINIBOSS" if _boss_rank == 1 else "")
+	return RankStyle.rank_text(_boss_rank, _rare_spawn)
 
 func _boss_colour() -> Color:
-	return BOSS_COLOUR if _boss_rank == 2 else MINIBOSS_COLOUR
+	return RankStyle.rank_colour(_boss_rank, _rare_spawn)
 
 func _speech_colour() -> Color:
 	return TextColors.color("world_speech") if TextColors.is_overridden("world_speech") else _speech_base

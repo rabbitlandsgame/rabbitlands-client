@@ -1,8 +1,8 @@
 """Build the standalone public bestiary from the current sibling server.
 
 Portraits use the active client models and the maintained offline renderer.
-Only public creature, map and loot definitions are read from the server.
-Source models and runtime assets are never written.
+Public map and encounter names are resolved from the served definitions and cave grid.
+The optional sync updates review metadata. Source models remain untouched.
 
     python tools/build_creature_bestiary.py
 """
@@ -36,6 +36,108 @@ FAMILY_NAMES = {
 }
 
 
+def landfall_encounters(server: Path, creatures, spawns, maps) -> dict:
+    """Public encounter labels, derived from the same homes and courts as the game."""
+    from collections import deque
+    from eloria.collision import CollisionMap
+    from eloria.spawn_groups import load_bosses, load_instance_control, load_spawn_groups
+    from tools.authored_collision import read_grid
+
+    profile = server / "config/eloria"
+    invasion = profile / "spawn_groups/invasion"
+    roster = {key: dict(homes=[], gauntlets=[], events=[])
+              for key, c in creatures.items() if c.raw.get("spawn_mode") == "landfall"}
+    if not roster:
+        return {}
+    # Several caves share one map. Use the walkable component of each
+    # entrance so a book entry never directs a player to a different cave.
+    inside = "landfall_insides"
+    cave = {}
+    meta = json.loads((profile / "client_content_manifest.json").read_text(encoding="utf-8"))
+    sections = meta["continentV2"]["interiorMaps"][inside]["sections"]
+    grid = CollisionMap.from_grid(read_grid(server / "tools/collision" / f"{inside}.escg.gz"))
+    for section in sections:
+        start = tuple(section["arrival"])
+        todo = deque([start])
+        cave[start] = section["name"]
+        while todo:
+            x, y = todo.popleft()
+            for point in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if point not in cave and grid.can_step(x, y, *point, 2):
+                    cave[point] = section["name"]
+                    todo.append(point)
+    for row in spawns:
+        if row.creature in roster and not row.tame:
+            habitat = (cave[row.x, row.y] if row.map_id == inside else maps[row.map_id].name)
+            record = roster[row.creature]
+            if habitat not in record["homes"]:
+                record["homes"].append(habitat)
+            if row.map_id == inside:
+                record["underground"] = True
+            elif row.map_id in {"hornmere", "whitepeak"}:
+                record["north"] = True
+
+    ecology = json.loads((profile / "gauntlet_ecology.json").read_text(encoding="utf-8"))
+    bosses = load_bosses(invasion / "bosses.def")
+    courts = load_spawn_groups(invasion / "gauntlets_trail.def")
+    for route, keys in ecology.items():
+        road = load_instance_control(profile / "instances" / f"{route}_gauntlet.def")
+        if road.exit_map != "landfall":
+            continue
+        kinds = set(keys)
+        for leg in road.legs:
+            if leg.kind == "court":
+                for variant in leg.variants:
+                    for name in variant:
+                        boss = bosses.get(courts[name.casefold()].boss_type.casefold())
+                        if boss:
+                            kinds.add(boss.creature)
+        for key in kinds & roster.keys():
+            roster[key]["gauntlets"].append(road.description)
+
+    for hunt in json.loads((profile / "field_hunts.json").read_text(encoding="utf-8")):
+        for key in (hunt["pack"], hunt["boss"]):
+            if key in roster:
+                roster[key]["hunt"] = True
+                roster[key]["events"].append(
+                    f'{maps[hunt["map"]].name} hunt · {hunt["window"]} or clear the pack · #hunts {hunt["map"]}')
+    for table in ("invasion_landfall.def", "invasion_frontier.def"):
+        for wave in load_spawn_groups(invasion / table).values():
+            # A _b alternative has the same guards. Only its named leader
+            # needs another entry in the guide.
+            members = set() if wave.name.endswith("_b") else {point.creature for point in wave.points}
+            if wave.boss_type:
+                members.add(bosses[wave.boss_type.casefold()].creature)
+            for key in members & roster.keys():
+                roster[key]["invasion"] = True
+                roster[key]["events"].append("Invasion · " + wave.description.replace(": ", " · ", 1))
+    return roster
+
+
+def sync_frontier(rows: list[dict]) -> None:
+    """Keep the optional motion viewer searchable by body name and final title."""
+    path = ROOT / "godot-client/data/actors/frontier.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    by_key = {row["id"]: row for row in rows if "landfall" in row}
+    if set(by_key) != {entry["type"] for entry in data["creatures"]}:
+        raise ValueError("Frontier review and server roster differ")
+    for entry in data["creatures"]:
+        row = by_key[entry["type"]]
+        if entry["name"] != row["name"]:
+            entry.setdefault("formName", entry["name"])
+        entry["name"] = row["name"]
+        for key in ("level", "health", "attack", "defense", "boss"):
+            entry[key] = row[key]
+        entry["landfall"] = row["landfall"]
+        if row.get("projectile"):
+            entry.update(projectile=row["projectile"], range=row["range"])
+        else:
+            entry.pop("projectile", None)
+            entry.pop("range", None)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
+
+
 def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     sys.path.insert(0, str(server))
     from eloria import companion_pacts as pacts, companion_rules as keepers
@@ -52,8 +154,9 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     profile = server / "config/eloria"
     creatures = load_creatures(profile / "creatures.txt")
     drops = load_drops(profile / "drops.txt")
-    maps, _ = load_maps(str(profile / "maps.txt"))
-    spawns = load_spawns(profile / "spawns.txt")
+    maps, _ = load_maps(str(profile / "maps.txt"), overlay=True)
+    spawns = load_spawns(profile / "spawns.txt", overlay=True)
+    landfall = landfall_encounters(server, creatures, spawns, maps)
     isles = content_overlay.overlay_maps(profile / "maps.txt", True)
     hunts = load_questlines(profile / "questlines.txt", overlay=True)
     residents = pacts.resident_hints(
@@ -138,6 +241,14 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
                 row["crest"] = dict(name=crest.name, boss=creatures[crest.boss].name,
                                     guardian=creatures[crest.guardian].name, habitat=crest.habitat,
                                     **residents.get(crest.guardian, {}))
+        if key in landfall:
+            if (model.get("frontierShot", {}).get("kind", "") != c.missile
+                    or bool(c.missile) != c.is_ranged):
+                raise ValueError(f"Ranged profile differs between server and client for {key}")
+            if c.missile:
+                row["projectile"] = c.missile
+            row["landfall"] = landfall[key]
+            row["fieldMaps"] = landfall[key]["homes"]
         rows.append(row)
     return rows, list(models.values())
 
@@ -201,8 +312,12 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--date", default=date.today().isoformat())
     parser.add_argument("--render-only", action="store_true")
+    parser.add_argument("--sync-frontier", action="store_true",
+                        help="Update the review metadata from this server roster")
     args = parser.parse_args()
     rows, models = load_catalog(args.server.resolve())
+    if args.sync_frontier:
+        sync_frontier(rows)
     atlas, columns, portrait_rows = build_portraits(models)
     if args.render_only:
         print(f"Cached {len(models)} current-model portraits.")
