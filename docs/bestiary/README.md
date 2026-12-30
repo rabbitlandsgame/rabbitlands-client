@@ -12,9 +12,19 @@ Search by cave or gauntlet name, then open a creature for its final court,
 hunt command or invasion. The CSV export includes these routes and events.
 
 The 182 wild species have permanent homes. The other 18 appear only as
-named bosses. A run of four local kills can bring back a stronger **Miniboss**.
-A **Rare** can appear on its own and rolls the species' loot table twice.
-The guide lists each species' base stats before gear or encounter bonuses.
+named bosses. The guide lists base stats before gear or encounter bonuses.
+
+Those 182 species and 94 earlier species can return as stronger creatures
+on the main island, the north island and underground. Look for the same
+blue and gold used for magic and rare items.
+
+* **Blue minibosses** can appear after four nearby kills. Kills of different
+  species count together. The chance rises with each kill up to seven.
+* **Gold rares** can appear without any kills. Each eligible spawn has a
+  1 in 64 chance. A wild rare rolls its species' loot table twice.
+
+Only one of these leaders can be active nearby. After it falls, the area
+has a six-minute cooldown. Named quest targets keep their usual identities.
 
 ## Summoning
 

@@ -984,7 +984,7 @@ func configure(dto: Dictionary, adapter: CoordinateAdapter,
 	_equipment_glow.sync(_equipment_nodes, _equipment_glow_descriptors, _native_skeleton)
 	_configuration_profile_scope = ""
 	_configuration_phases_us["equipment"] = Time.get_ticks_usec() - phase_started
-	if _frontier_creature and _boss_rank == 1 and is_instance_valid(_native_model):
+	if _is_creature and _boss_rank == 1 and is_instance_valid(_native_model):
 		FRONTIER_RANK.apply(_native_model, true, _rare_spawn)
 	_lift_overhead(server_scale)
 	if dto.has("workstation") and _native_skeleton != null:
@@ -3353,8 +3353,9 @@ func set_boss_rank(value: int, rare := false) -> void:
 		return
 	_boss_rank = rank
 	_rare_spawn = rare
-	if _frontier_creature and is_instance_valid(_native_model):
-		_apply_model_scale()
+	if _is_creature and is_instance_valid(_native_model):
+		if _frontier_creature:
+			_apply_model_scale()
 		if _corpse_dissolve == null:
 			FRONTIER_RANK.apply(_native_model, rank == 1, rare)
 	if rank > 0 and not is_instance_valid(_boss_rank_label):
@@ -4458,7 +4459,7 @@ func _sync_death_presentation(dto: Dictionary) -> void:
 				_corpse_dissolve = null
 				_corpse_geometry.clear()
 				# reset() restored the previous life's materials.
-				if _frontier_creature and is_instance_valid(_native_model):
+				if _is_creature and is_instance_valid(_native_model):
 					FRONTIER_RANK.apply(_native_model, _boss_rank == 1, _rare_spawn)
 			_set_corpse_transparency(0.0)
 			play_action(&"idle", true)

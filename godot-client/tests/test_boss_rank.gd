@@ -1,4 +1,6 @@
 extends SceneTree
+const LABELS := preload("res://src/ui/world_label_style.gd")
+const TIERS := preload("res://src/state/item_instance_tiers.gd")
 var failures := 0
 
 class NativeRouteActor extends ReplicatedActor3D:
@@ -43,20 +45,31 @@ func run() -> void:
 	check(actor._boss_rank_label.text == "MINIBOSS", "promotion/demotion updates rank")
 	# The wire rank stays at one between consecutive miniboss and rare lives.
 	var dto := EloriaProtocol.decode_actor(packet(1), false)
-	dto.name = "Rare Briar Archer"
-	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._boss_rank_label.text == "MINIBOSS", "unrelated actors keep their rank")
-	dto.actor_type = 889
+	dto.actor_type = 685
+	dto.name = "Rare Rabbit"
+	for fields: Dictionary in [{"kind": 2}, {"kind": 0}, {"boss_rank": 0}, {"boss_rank": 2}]:
+		var other := dto.merged(fields, true)
+		check(not LABELS.is_rare_spawn(other) and LABELS.nameplate_text(other) == dto.name,
+			"only rank-one creatures carry a reserved prefix")
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
 	check(actor._boss_rank_label.text == "RARE" and actor._boss_rank_label.visible,
 		"rare sighting has its own badge when crowded")
+	check(actor._nameplate.text == "Rabbit" and dto.name == "Rare Rabbit" and
+		actor._boss_rank_label.modulate == TIERS.color("rare"), "earlier wildlife uses rare gold")
+	dto.name = "Miniboss Rabbit"
+	actor.apply_server_state(dto, CoordinateAdapter.new({}))
+	check(actor._nameplate.text == "Rabbit" and actor._boss_rank_label.text == "MINIBOSS" and
+		actor._boss_rank_label.modulate == TIERS.color("magic"), "same-rank swap uses magic blue")
+	dto.actor_type = 889
+	dto.name = "Rare Briar Archer"
+	actor.apply_server_state(dto, CoordinateAdapter.new({}))
 	check(actor._nameplate.text == "Briar Archer" and dto.name == "Rare Briar Archer",
 		"the badge carries the rank without changing the wire name")
-	var rare_colour := actor._boss_rank_label.modulate
-	dto.name = "Miniboss Briar Archer"
+	check(actor._boss_rank_label.modulate == TIERS.color("rare"), "Frontier rare shares the item color")
+	dto.name = "Elite Briar Archer"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._boss_rank_label.text == "MINIBOSS" and actor._boss_rank_label.modulate != rare_colour,
-		"same-rank replacement restores the ordinary miniboss tag")
+	check(actor._nameplate.text == "Briar Archer" and actor._boss_rank_label.text == "MINIBOSS" and
+		actor._boss_rank_label.modulate == TIERS.color("magic"), "compact title preserves miniboss color")
 	actor.set_boss_rank(0)
 	check(not actor._boss_rank_label.visible, "rank removal clears marker")
 	actor.free()

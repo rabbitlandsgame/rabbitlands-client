@@ -3,6 +3,7 @@ extends SceneTree
 ## starting a session. Walk the weapon tracks using the playback clock.
 const SHOT := preload("res://src/world/frontier_shot_3d.gd")
 const RANK := preload("res://src/actors/frontier_rank.gd")
+const TIERS := preload("res://src/state/item_instance_tiers.gd")
 var registry: Dictionary
 var clips: Dictionary
 var stage := Node3D.new()
@@ -40,12 +41,14 @@ func _rank_check() -> void:
 	var peer := a._native_model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var painted := mesh.mesh.surface_get_material(0) as StandardMaterial3D
 	var dye := mesh.get_surface_override_material(0) as ShaderMaterial
-	check(dye != null and dye.shader == RANK.DYE and not dye.get_shader_parameter("rare"), "initial copper")
+	check(dye != null and dye.shader == RANK.DYE and not dye.get_shader_parameter("rare")
+		and dye.get_shader_parameter("rank_color") == TIERS.color("magic"), "initial magic blue")
 	check(b._native_model.scale.is_equal_approx(base * 1.14), "miniboss compounds server scale")
 	check(is_equal_approx(b.head_height(), a.head_height() * 1.14), "miniboss head clearance")
 	b.set_boss_rank(1, true)
 	check(b._native_model.scale.is_equal_approx(base * 1.22), "same-rank replacement")
-	check(dye != null and dye.get_shader_parameter("rare") and dye.get_shader_parameter("base_texture") == painted.albedo_texture, "rare reuses paint")
+	check(dye != null and dye.get_shader_parameter("rare") and dye.get_shader_parameter("rank_color") == TIERS.color("rare")
+		and dye.get_shader_parameter("base_texture") == painted.albedo_texture, "rare gold reuses paint")
 	check(is_equal_approx(b.head_height(), a.head_height() * 1.22), "rare head clearance")
 	check(peer.get_surface_override_material(0) == null and mesh.mesh.surface_get_material(0) == painted, "peer unchanged")
 	check(b.global_position == at and b.footprint == a.footprint and b.server_scale == a.server_scale, "logical size unchanged")
@@ -75,7 +78,7 @@ func _rank_check() -> void:
 	var old := _actor("briar_archer", 799)
 	var before := old._native_model.scale
 	old.set_boss_rank(1, true)
-	check(old._native_model.scale == before and old.frontier_shot == null, "other creature types unaffected")
+	check(old._native_model.scale == before and old.frontier_shot == null, "scale and shot data stay Frontier-only")
 	old.free()
 
 func _test_fire(key: String, id: int, kind: String) -> void:
