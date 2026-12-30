@@ -530,6 +530,9 @@ func _on_combat_changed() -> void:
 			play("combat_miss")
 
 func _on_special_effect(effect: Dictionary) -> void:
+	# Melee cues guide the animation. Combat outcomes supply the sound.
+	if effect.get("effect") in [EloriaProtocol.MELEE_WARNING_EFFECT, EloriaProtocol.MELEE_CONTACT_EFFECT]:
+		return
 	if soundscape != null and soundscape.spell(effect):
 		return
 	play("world_effect")
