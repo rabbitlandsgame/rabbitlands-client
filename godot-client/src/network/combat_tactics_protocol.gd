@@ -24,6 +24,7 @@ static func request_payload(data: Dictionary, state: Dictionary) -> Dictionary:
 	return result
 
 static func valid(state: Dictionary) -> bool:
+	if state.has("melee_chase") and not state.melee_chase is bool: return false
 	if state.get("version") != 1 or not state.get("subject") is String or not state.get("role") is String:
 		return false
 	if not state.get("context") is String or state.context.length() > 64: return false
