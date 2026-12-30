@@ -12,7 +12,7 @@ const PARTS := {"rail_panel": "Blank HUD panel", "utilities": "Menu icons", "res
 	"spells": "Quick spells / techniques", "items": "Quick items",
 	"medallion": "Resource circle", "chat": "Conversation window",
 	"system_chat": "System window", "party": "Party roster", "minimap": "Minimap",
-	"skills": "Skill statistics", "clock": "Game clock", "compass": "Compass",
+	"skills": "Skills and attributes", "clock": "Game clock", "compass": "Compass",
 	"status": "Status indicators", "timer": "Countdown / stopwatch",
 	"research": "Research progress", "logo": "Rabbit Lands logo", "fps": "FPS",
 	"objectives": "Tracked objectives", "target": "Selected target", "nameplate": "Character banner",
@@ -280,6 +280,7 @@ static func _preset_recipe(id: String) -> Dictionary:
 	for key: String in ["rail_panel", "player_card", "food_meter", "load_meter", "xp_meter"]:
 		value.parts[key].enabled = false
 		if key in ["food_meter", "load_meter", "xp_meter"]: value.parts[key].meter_keys = [{"food_meter":"food", "load_meter":"load", "xp_meter":"experience"}[key]]
+	value.parts.skills.stat_visibility = {}
 	value.parts.fps.dimensions = FPS_DEFAULT_SIZE
 	value.parts.jukebox.enabled = false
 	value.parts.jukebox.dimensions = Vector2(560, 64)
@@ -743,6 +744,11 @@ static func normalise(raw: Variant) -> Dictionary:
 			part.show_self = input.get("show_self", true) == true
 			part.show_player_details = input.get("show_player_details", false) == true
 			part.show_badges = input.get("show_badges", true) == true
+			if key == "skills" and input.get("stat_visibility") is Dictionary:
+				var choices: Dictionary = input.stat_visibility
+				for stat: Variant in choices:
+					if stat is String and choices[stat] is bool:
+						part.stat_visibility[stat] = choices[stat]
 			var meter_keys: Variant = input.get("meter_keys", [])
 			if meter_keys is Array:
 				for meter: Variant in meter_keys:

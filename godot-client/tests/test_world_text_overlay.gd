@@ -126,27 +126,6 @@ func _run() -> void:
 	name_label.hide()
 	expect(idle.call(), "and still counted out when hidden")
 	expect(overlay.presence.tracked() == 2, "only text-layer nodes in this world are followed")
-	var rocks: Array[Node3D] = []
-	for i in 3:
-		var stone := Node3D.new()
-		world.add_child(stone)
-		rocks.append(stone)
-		stone.position = Vector3(0, 0, -5 - i)
-		var mineral := Label3D.new()
-		mineral.name = "ResourceLabel"
-		mineral.text = "Flint" if i < 2 else "Copper"
-		LabelStyle.apply(mineral, 14, 0.0012953, 5)
-		mineral.visibility_range_end = 35
-		stone.add_child(mineral)
-	overlay._sync_camera()
-	expect(rocks[0].get_child(0).visible and not rocks[1].get_child(0).visible and rocks[2].get_child(0).visible,
-		"the nearest of two overlapping Flint labels stays legible without suppressing Copper")
-	rocks[1].position.x += 3
-	OS.delay_msec(140)
-	overlay._sync_camera()
-	expect(rocks[1].get_child(0).visible, "the second label returns as soon as the cluster separates")
-	for stone: Node3D in rocks: stone.free()
-	expect(overlay.presence.tracked() == 2, "departed resources leave the text pass")
 
 	name_label.show()
 	overlay.hide()

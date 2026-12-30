@@ -64,9 +64,8 @@ func harvest() -> void:
 		expect(not plant.get_node("Ring").visible, "idle ring " + key)
 		expect(plant.get_node_or_null("MapMarker") == null, "map clutter " + key)
 		expect(row.scene == Art._paths[id], "catalog path " + key)
-		if row.get("mineralSample", false):
-			expect(plant.has_node("ResourceLabel") and plant.get_node("ResourceLabel").text == row.label,
-				"ore's own name " + key)
+		expect(plant.label == row.label and not plant.has_node("ResourceLabel"),
+			"harvestable keeps its identity without an overhead name " + key)
 		covered[id] = true
 		plant.free()
 

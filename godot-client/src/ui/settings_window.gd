@@ -524,7 +524,7 @@ func _build_hud() -> void:
 	_add_toggle(page, "show_game_seconds", "Show Game Seconds", true)
 	_add_toggle(page, "knowledge_bar", "Knowledge Bar", true)
 	_add_toggle(page, "hud_timer", "Countdown/Stopwatch Timer", true)
-	_add_toggle(page, "side_stats", "Stats In HUD", true)
+	_add_toggle(page, "side_stats", "Skills and attributes in HUD", true)
 	_add_toggle(page, "indicators", "Show Status Indicators in HUD", true)
 	_add_toggle(page, "quick_item_quantities", "Show Quick Item Quantities", true)
 	_add_toggle(page, "chat_timestamps", "Show Time Stamps", true)

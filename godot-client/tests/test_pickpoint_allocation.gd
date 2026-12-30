@@ -104,6 +104,7 @@ func run() -> void:
 	main._sync_stats()
 	# A real loopback transport proves Confirm sends exactly one batch.
 	expect(listener.listen(0, "127.0.0.1") == OK, "loopback listener starts")
+	network._secure = false # This fixture uses a plain TCP loopback listener.
 	network._peer.connect_to_host("127.0.0.1", listener.get_local_port())
 	var deadline := Time.get_ticks_msec() + 2000
 	while not listener.is_connection_available() and Time.get_ticks_msec() < deadline:

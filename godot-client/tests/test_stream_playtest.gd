@@ -88,7 +88,8 @@ func check_crafting_and_bar(main: Control) -> void:
 	var mineral := MapObject3D.new()
 	main.world_root.add_child(mineral)
 	mineral.configure({"object_id":8199,"kind":EloriaProtocol.MAP_OBJECT_HARVEST,"x":0,"y":0,"label":"Copper"},CoordinateAdapter.new({}),catalog)
-	expect(mineral.get_node_or_null("Model") != null and mineral.get_node("ResourceLabel").text == "Copper", "reused mineral art keeps the actual resource identity")
+	expect(mineral.has_node("Model") and mineral.label == "Copper" and not mineral.has_node("ResourceLabel"),
+		"Copper keeps its model and identity without an overhead name")
 	mineral.set_active(true)
 	expect(mineral.get_node("Ring").visible,"harvesting marks the modelled mineral")
 	mineral.set_active(false)

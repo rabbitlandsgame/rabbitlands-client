@@ -870,7 +870,7 @@ func select_component(key: String, arc_index := -1) -> void:
 		_choice("Clock display", ["dial", "digital", "both"], config.clock_mode, func(value: String) -> void: change_part(key, "clock_mode", value))
 	if key == "rail_panel":
 		_toggle("Fill screen height", config.full_height, func(value: bool) -> void: change_part(key, "full_height", value))
-		_toggle("Hide while skill statistics visible", config.hide_with_stats, func(value: bool) -> void: change_part(key, "hide_with_stats", value))
+		_toggle("Hide while skills and attributes are visible", config.hide_with_stats, func(value: bool) -> void: change_part(key, "hide_with_stats", value))
 	if key == "minimap":
 		_choice("Map shape", ["square", "round"], config.map_shape, func(value: String) -> void: change_part(key, "map_shape", value))
 		_choice("Minimap frame", ["match_map", "circle", "rectangle"], config.frame_shape, func(value: String) -> void: change_part(key, "frame_shape", value))
@@ -952,7 +952,9 @@ func select_component(key: String, arc_index := -1) -> void:
 					model.working.icons[str(button.name)] = value
 					apply_layout())
 	if key == "skills":
-		_toggle("Page skills on the side rail", config.compact, func(value: bool) -> void: change_part(key, "compact", value))
+		_toggle("Page stats on the side rail", config.compact, func(value: bool) -> void: change_part(key, "compact", value))
+		_stat_choices("Skills", config.stat_visibility, false)
+		_stat_choices("Attributes", config.stat_visibility, true)
 	if key in ["resources", "food_meter", "load_meter", "xp_meter"]:
 		_toggle("Show resource labels", config.show_labels, func(value: bool) -> void: change_part(key, "show_labels", value))
 		_toggle("Show resource values", config.show_values, func(value: bool) -> void: change_part(key, "show_values", value))
@@ -1035,6 +1037,46 @@ func _filter_details() -> void:
 		# This surface follows a world actor rather than a screen anchor.
 		if selected == "nameplate" and group in ["Layout", "Dock"] and caption != "Scale": child.hide()
 		if selected == "medallion" and _selected_arc >= 0 and group in ["Layout", "Dock"]: child.hide()
+
+func _stat_choices(title: String, choices: Dictionary, attributes: bool) -> void:
+	var heading := Label.new()
+	heading.text = title
+	heading.add_theme_font_size_override("font_size", 14)
+	TextColors.bind(heading, "stats_heading")
+	details.add_child(heading)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	details.add_child(grid)
+	var items := {}
+	if attributes:
+		for item: Dictionary in AppState.attributes:
+			items["attribute:" + str(item.key)] = str(item.label)
+		if items.is_empty():
+			heading.text = "Attributes (available after login)"
+	else:
+		for skill: String in main.EXPERIENCE_SKILLS:
+			items[skill] = skill.capitalize()
+	for stat: String in items:
+		var box := CheckBox.new()
+		box.text = items[stat]
+		box.tooltip_text = box.text
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.clip_text = true
+		box.add_theme_font_size_override("font_size", 12)
+		box.button_pressed = choices.get(stat, not attributes)
+		box.toggled.connect(_toggle_stat.bind(stat))
+		grid.add_child(box)
+
+func _toggle_stat(enabled: bool, stat: String) -> void:
+	var choices: Dictionary = model.working.parts.skills.stat_visibility.duplicate()
+	choices[stat] = enabled
+	change_part("skills", "stat_visibility", choices)
+
+func sync_stat_rows() -> void:
+	if not ready_to_layout: return
+	if _skill_pages.sync(main, model.working.parts.skills.stat_visibility, AppState.attributes):
+		_root("skills").reset_size()
+		queue_layout()
 
 func _toggle(caption: String, value: bool, callback: Callable) -> void:
 	var box := CheckBox.new()
@@ -1584,6 +1626,7 @@ func apply_layout() -> void:
 	main._hud_element_options.analog_clock = clock.enabled and clock.clock_mode != "digital"
 	main._hud_element_options.digital_clock = clock.enabled and clock.clock_mode != "dial"
 	main._apply_hud_element_options()
+	sync_stat_rows()
 	clock_art.configure(main, _text_config("clock", "hud_detail"), legacy)
 	for field: String in model.working.banner_options:
 		if main._banner_option_boxes.has(field): main._banner_option_boxes[field].set_pressed_no_signal(model.working.banner_options[field])
