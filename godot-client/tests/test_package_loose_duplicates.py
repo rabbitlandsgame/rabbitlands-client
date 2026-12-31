@@ -582,7 +582,8 @@ class CommittedClient(unittest.TestCase):
             "hud borders": "assets/ui/hud-borders/",
             "leaderboard art": "assets/ui/leaderboards/",
             "login posters": "assets/ui/start_screen/",
-            "service menu icons": "assets/ui/menu-icons/exchange.png",
+            "HUD actions": "assets/ui/eloria_gamebuttons.png",
+            "disabled HUD actions": "assets/ui/eloria_gamebuttons_inactive.png",
             "cursors": "assets/ui/cursors/",
         }
         candidates = set()

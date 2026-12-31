@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 UI = ROOT / "godot-client" / "assets" / "ui"
 CELL_SIZE = 32
-ICON_COUNT = 25
+ICON_COUNT = 30
 
 
 class HudIconAtlasTest(unittest.TestCase):
@@ -38,6 +38,15 @@ class HudIconAtlasTest(unittest.TestCase):
                 cell = self.cell(self.active, index)
                 self.assertGreater((cell[:, :, 3] > 8).mean(), .98)
                 self.assertGreater(len(np.unique(cell.reshape(-1, 4), axis=0)), 80)
+
+    def test_corners_stay_dark_in_both_states(self) -> None:
+        for index in range(ICON_COUNT):
+            with self.subTest(index=index):
+                for atlas in (self.active, self.inactive):
+                    cell = self.cell(atlas, index)
+                    for corner in (cell[:3, :3], cell[:3, -3:],
+                                   cell[-3:, :3], cell[-3:, -3:]):
+                        self.assertLess(corner[:, :, :3].max(), 64)
 
     def test_unused_cells_are_transparent(self) -> None:
         for index in range(ICON_COUNT, 64):

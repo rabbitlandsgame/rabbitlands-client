@@ -1874,12 +1874,6 @@ func _ready() -> void:
 	leaderboards_window = LeaderboardsWindowScript.new()
 	game_view.add_child(leaderboards_window)
 	leaderboards_window.call("configure", Network.send_chat, model_registry, equipment_config)
-	%LeaderboardsButton.icon = _external_texture("res://assets/ui/menu-icons/leaderboard.png")
-	%LeaderboardsButton.expand_icon = true
-	%LeaderboardsButton.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	%LeaderboardsButton.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	%LeaderboardsButton.text = ""
-	%LeaderboardsButton.toggle_mode = true
 	%LeaderboardsButton.pressed.connect(func() -> void: leaderboards_window.call("toggle"))
 	(leaderboards_window.get("panel") as Control).visibility_changed.connect(func() -> void: _sync_hud_button_states(true))
 	window_started = _record_startup_window("leaderboards", window_started)
@@ -4402,27 +4396,11 @@ func _on_stats_button_pressed() -> void:
 	_sync_hud_button_states(true)
 
 func _configure_jukebox_button() -> void:
-	var button: Button = %JukeboxButton
-	button.icon = _external_texture("res://assets/ui/menu-icons/jukebox.png")
-	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	button.expand_icon = true
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	button.text = ""
-	button.toggle_mode = true
-	button.pressed.connect(func() -> void:
+	%JukeboxButton.pressed.connect(func() -> void:
 		settings_window.toggle_jukebox()
 		_sync_hud_button_states(true))
 
 func _configure_service_buttons() -> void:
-	%SummoningButton.icon = _external_texture("res://assets/ui/items/summons/jackalope.png")
-	%SummoningButton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var icons := preload("res://src/ui/service_menu_icons.gd")
-	for button: Button in [%ExchangeButton, %StoragePreviewButton]:
-		button.icon = icons.texture(button == %StoragePreviewButton)
-		button.expand_icon = true
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.toggle_mode = true
 	%ExchangeButton.pressed.connect(func() -> void: extension_windows.call("toggle_marketplace"))
 	%StoragePreviewButton.pressed.connect(_toggle_storage_preview)
 	(extension_windows.get("market_panel") as Control).visibility_changed.connect(func() -> void: _sync_hud_button_states(true))
@@ -17336,7 +17314,6 @@ func _sync_hud_button_states(force := false) -> void:
 		# an open window says so with the lit frame its pressed style carries.
 		var atlas: Texture2D = (_hud_inactive_atlas if button.disabled
 			else _hud_active_atlas)
-		# A button the atlas has no art for yet (Techniques) keeps its label.
 		if atlas != null and _hud_icon_regions.has(button):
 			button.icon = _atlas_region(atlas, _icon_region_for(button, sitting))
 	_apply_click_preview(preview)
@@ -22508,7 +22485,6 @@ func _apply_eloria_art() -> void:
 	_apply_rabbitlands_branding()
 	_hud_active_atlas = _external_texture("res://assets/ui/eloria_gamebuttons.png")
 	_hud_inactive_atlas = _external_texture("res://assets/ui/eloria_gamebuttons_inactive.png")
-	%MountsButton.icon = _external_texture("res://assets/ui/menu-icons/mounts.png")
 	if _hud_active_atlas != null:
 		# The Godot HUD atlas uses one canonical row-major icon order.  Keeping
 		# these regions contiguous makes the art easy to audit and prevents the
@@ -22522,12 +22498,16 @@ func _apply_eloria_art() -> void:
 			%TradeButton: Rect2(0, 32, 32, 32), %InventoryButton: Rect2(32, 32, 32, 32),
 			%ManufacturingButton: Rect2(64, 32, 32, 32),
 			%EncyclopediaButton: Rect2(96, 32, 32, 32),
-			%MapButton: Rect2(128, 32, 32, 32),
+			%MapButton: Rect2(128, 32, 32, 32), %SummoningButton: Rect2(160, 32, 32, 32),
 			%SpellsButton: Rect2(192, 32, 32, 32), %EmotesButton: Rect2(224, 32, 32, 32),
 			%QuestButton: Rect2(0, 64, 32, 32), %InfoButton: Rect2(32, 64, 32, 32),
 			%BuddyButton: Rect2(64, 64, 32, 32), %ConsoleButton: Rect2(96, 64, 32, 32),
 			%HelpButton: Rect2(128, 64, 32, 32), %OptionsButton: Rect2(160, 64, 32, 32),
-			%RangingButton: Rect2(192, 64, 32, 32), %MinimapButton: Rect2(224, 64, 32, 32)}
+			%RangingButton: Rect2(192, 64, 32, 32), %MinimapButton: Rect2(224, 64, 32, 32),
+			# Cell 24 is STAND_ICON_REGION, the alternate for Sit.
+			%MountsButton: Rect2(32, 96, 32, 32), %LeaderboardsButton: Rect2(64, 96, 32, 32),
+			%ExchangeButton: Rect2(96, 96, 32, 32), %StoragePreviewButton: Rect2(128, 96, 32, 32),
+			%JukeboxButton: Rect2(160, 96, 32, 32)}
 		for button_value: Variant in _hud_icon_regions:
 			var icon_button: Button = button_value as Button
 			icon_button.icon = _atlas_region(_hud_active_atlas,
@@ -22647,9 +22627,7 @@ func _apply_eloria_theme() -> void:
 	map_sidebar_style.bg_color = Color(0.0, 0.0, 0.0, 0.98)
 	($GameView/FullMap/MapLayout/Sidebar as PanelContainer).add_theme_stylebox_override(
 		"panel", map_sidebar_style)
-	# Each icon carries its own painted frame right up to the edge of its
-	# 32-pixel cell, so with no margin at all the frames butted against each
-	# other and against the panel border, and the end ones read as cut off.
+	# Reserve the same space for hover and pressed outlines in every state.
 	var empty_button: StyleBoxEmpty = StyleBoxEmpty.new()
 	empty_button.set_content_margin_all(HUD_ICON_PADDING)
 	# An open window used to be told apart by its icon being the coloured one.
@@ -22671,8 +22649,6 @@ func _apply_eloria_theme() -> void:
 			var icon_button: Button = child as Button
 			icon_button.flat = false
 			icon_button.focus_mode = Control.FOCUS_NONE
-			# Twenty-three icons share the bar now, so each cell is trimmed to
-			# what fits; the icons are still 40px against Eternal Lands' 32.
 			icon_button.custom_minimum_size = Vector2(
 				40.0 + HUD_ICON_PADDING * 2.0, 40.0 + HUD_ICON_PADDING * 2.0)
 			for state_name: String in ["normal", "disabled", "focus"]:

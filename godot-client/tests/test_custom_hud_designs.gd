@@ -103,8 +103,14 @@ func run() -> void:
 	var more: MenuButton = workspace._more
 	more._populate()
 	var hidden := 0
+	var regions := {}
 	for button: Button in workspace.icon_buttons:
 		if not button.visible: hidden += 1
+		var icon := button.icon as AtlasTexture
+		var atlas: Texture2D = main._hud_inactive_atlas if button.disabled else main._hud_active_atlas
+		expect(icon != null and icon.atlas == atlas and not regions.has(icon.region),
+			"%s has a distinct HUD icon in the correct state" % button.name)
+		if icon != null: regions[icon.region] = true
 	expect(more.visible and more.get_popup().item_count == hidden and hidden > 0
 		and workspace._grid_count("utilities") == 12, "Classic keeps every unpinned action in More")
 	expect(more.action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE,
@@ -126,6 +132,8 @@ func run() -> void:
 		for key: String in ["Inventory", "Spells", "Summoning", "Quest", "Map", "Options"]:
 			expect(main.get_node("%" + key + "Button").is_visible_in_tree(), id + " pins " + key)
 	var summon: Button = main.get_node("%SummoningButton")
+	expect(summon.icon is AtlasTexture and (summon.icon as AtlasTexture).region == Rect2(160, 32, 32, 32),
+		"Summoning uses the spirit wolf icon")
 	summon.pressed.emit()
 	await frames()
 	expect(main.summoning_window.is_open() and summon.button_pressed, "Summoning opens the live companion book")
