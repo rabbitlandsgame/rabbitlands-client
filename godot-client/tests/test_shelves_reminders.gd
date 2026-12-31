@@ -6,7 +6,7 @@ extends SceneTree
 const Scenes := preload("res://src/world/campaign_scene.gd")
 const SCHOOLS := {
 	"life": ["Sage", "Hearthroot", "Life Essences"],
-	"fire": ["Flint", "Sunleaf", "Lavender", "Fire Essences"],
+	"fire": ["Flint", "Sunleaf", "Fire Essences"],
 	"water": ["Watercress", "Kelp", "Water Essences"],
 }
 ## The house limit for anything a person says.
@@ -42,6 +42,8 @@ func run() -> void:
 		expect(line.get("speaker", "") == "Ilka Tarn" and line.get("speaker_actor", "") == "mentor",
 			id + " is said by Ilka Tarn")
 		expect(not text.is_empty() and text.length() <= SAID_LIMIT, id + " is said in at most %d characters" % SAID_LIMIT)
+		if school == "fire":
+			expect(not text.contains("Lavender"), "Fire Essence needs only Flint and Sunleaf")
 		for word: String in SCHOOLS[school]:
 			expect(text.contains(word), "%s names %s" % [id, word])
 		for other: String in SCHOOLS:

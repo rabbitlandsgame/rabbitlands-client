@@ -6,7 +6,7 @@ Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. 
 
 Equip a Pickaxe to mine ore, Flint and gems. For each mix below, use a Mortar and Pestle on the Alchemy tab. Levels are recommendations. Read the listed book before attempting a gated mix. Ennis Calloway in Landfall Town and Varric Lens in the Amethyst Barrens sell these books at the same prices.
 
-**Fire Essence** takes one Sunleaf, one Lavender and one Flint. Gather both flowers and mine Flint in Landfall. The recommended Alchemy level is 2. Each successful mix earns 12 base Alchemy XP.
+**Fire Essence** takes one Flint and two Sunleaf. Mine Flint and gather Sunleaf in Landfall. The recommended Alchemy level is 2. Each successful mix earns 12 base Alchemy XP.
 
 | Output | Alchemy | Ingredients for one | Required book | Gold |
 |---|---:|---|---|---:|
