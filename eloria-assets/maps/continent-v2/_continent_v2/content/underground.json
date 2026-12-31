@@ -3,7 +3,7 @@
   "map": {"id": "landfall_insides", "name": "Landfall Underground", "alias": "LFI", "cells": 720},
   "sections": [
     {
-      "id": "lantern_mine", "name": "Lantern Mine", "style": "mine", "danger": "Goblins in the workings below the Upper Galleries",
+      "id": "lantern_mine", "name": "Lantern Mine", "style": "mine", "danger": "These workings are quiet. Watch for Lantern Goblins on the way back through the Upper Galleries",
       "arrival": [55,32], "exit": [55,26],
       "about": "Wave 1 refresh (owner 2026-10-20): the starter mine in Rabbit Lands kit art - a headframe over the shaft out with daylight down it, rails down the main drift, ore carts, sledges, crates and tool racks, warm lanterns, veined crags along the walls. Layout, nodes and its peace kept. Rooms in order: shaft foot, main drift, west cut, east cut, south cut. Pass 2 wave A (owner 2026-10-21): its ore set into wall veins and a crawl through the south rockfall to the Old Seam. Owner-requested expansion 2026-10-31: the Upper Galleries now connect the exterior to this preserved workings level; the Old Seam remains below it. Continuous warm lanterns mark the drifts.",
       "rooms": [[55,32,8,8],[55,53,14,12],[32,60,9,10],[80,64,10,12],[55,85,10,8]],
@@ -70,7 +70,7 @@
       "spawns": []
     },
     {
-      "id": "pinebrow_workings", "name": "Pinebrow Deep Workings", "style": "deep_mine", "danger": "Kobolds and spiders in the lower cuts",
+      "id": "pinebrow_workings", "name": "Pinebrow Deep Workings", "style": "deep_mine", "danger": "Kobolds work the lower cuts. A Nightweave Spider of strength 774 hunts here. Bring a party",
       "entrance": {"map": "pinebrow", "marker": "pinebrow--deep-workings-door", "object": 59002, "tile": [537,490], "position": [128.5,155.95,-96.5], "returnTile": [537,485]},
       "arrival": [177,32], "exit": [177,26],
       "about": "Wave 1 refresh (owner 2026-10-20): the mine kit with a darker, deeper feel - collapsed rockfall, ore carts left in the drifts, vein scree, copper-veined crags along the walls. Layout, nodes and encounters kept. Rooms in order: shaft foot, main drift, west cut, east cut, lower cuts. Pass 2 wave A (owner 2026-10-21): its ore set into wall veins and a stair down from the west cut to the Deep Workings.",
@@ -126,7 +126,7 @@
       "spawns": [["coal_kobold",174,87,6],["coal_kobold",184,86,6],["nightweave_spider",198,64,5]]
     },
     {
-      "id": "spindle_cavern", "name": "Cenote Deeps", "style": "cenote", "danger": "Marsh crocodiles and a moss golem; otters at the pools",
+      "id": "spindle_cavern", "name": "Cenote Deeps", "style": "cenote", "danger": "A Saltmarsh Crocodile guards the otter pools. A Rune Golem stands watch downstream",
       "entrance": {"map": "coilmere", "marker": "spindle-hill--mineral-cavern-door", "object": 59003, "tile": [230,754], "position": [-392.5,85.7,-6.5], "returnTile": [230,749]},
       "arrival": [55,153], "exit": [55,147],
       "about": "Owner 2026-10-20: a jungle cenote laid out like the reference undergrounds - an entry grotto, a winding root tunnel, the great sinkhole with its pool, waterfall and daylight shaft, and three side caves (Drowned Gallery west, Glowmoss Grotto east, Root Crawl south-east). Rooms in order: grotto, cenote, gallery, glowmoss, crawl. Pass 2 wave C (owner 2026-10-21): only its ore moved into wall veins, and a flooded way in the Root Crawl leads under the sea to the Undercity below Suncoil.",
@@ -195,11 +195,11 @@
         {"asset": "jade_lantern_pole", "at": [83,171], "yaw": 0, "block": 0.7}
       ],
       "nodes": [[1209,"Geode",102,209],[1210,"Geode",99,221],[1201,"Quartz",60,159],[1202,"Quartz",61,157],[5007,"Quartz",61,158],[1203,"Salt",14,209],[1204,"Salt",15,208],[5008,"Salt",16,207],[1205,"Slate",25,204],[5009,"Slate",26,204],[5010,"Slate",27,204],[1207,"Crystal",106,214],[1208,"Crystal",106,215],[5011,"Crystal",106,216],[5012,"Crystal",106,217],[5013,"Crystal",106,218],[1206,"Sulfur",95,223],[5014,"Sulfur",96,223],[5015,"Sulfur",97,222]],
-      "spawns": [["river_otter",23,209,5],["mossbound_stone_golem",97,216,5],["saltmarsh_crocodile",75,195,4]],
+      "spawns": [["river_otter",23,209,5],["rune_stone_golem",97,216,5],["saltmarsh_crocodile",75,195,4]],
       "veins": [{"resource": "Quartz", "nodes": [1201,1202,5007]},{"resource": "Salt", "nodes": [1203,1204,5008]},{"resource": "Slate", "nodes": [1205,5009,5010]},{"resource": "Crystal", "nodes": [1207,1208,5011,5012,5013]},{"resource": "Sulfur", "nodes": [1206,5014,5015]}]
     },
     {
-      "id": "boarsend_barrow", "name": "Boarsend Old Barrow", "style": "barrow", "danger": "Skeletons beyond the burial hall",
+      "id": "boarsend_barrow", "name": "Boarsend Old Barrow", "style": "barrow", "danger": "Skeletons and a marksman watch the burial hall. Beware the Hollow Trickster",
       "entrance": {"map": "boarsend", "marker": "boarsend--old-barrow-door", "object": 59004, "tile": [825,489], "position": [143.5,144.35,-60.5], "returnTile": [825,484]},
       "arrival": [177,153], "exit": [177,147],
       "about": "Wave 1 refresh (owner 2026-10-20): drystone and moor boulders for walls; a giant skeleton in the burial hall, grave markers, candle stakes and cold wisp lanterns. Layout, nodes and encounters kept. Rooms in order: entry, hub, west grave chamber, golem chamber, burial hall. Pass 2 wave A (owner 2026-10-21): its ore set into wall veins.",
@@ -328,7 +328,7 @@
       "spawns": [["rabbit",67,406,3],["rabbit",53,459,3],["rabbit",126,372,3],["shrew",103,406,3],["bramblepaw_forager",22,445,2],["pit_kobold",67,442,3],["hedgehog",42,375,3],["skunk",103,441,3],["quillhide_scout",128,416,3],["stoat",87,380,3],["kobold_tunneler",85,443,3],["mossback_badger",150,439,3],["giant_mole",85,488,3]]
     },
     {
-      "id": "amethyst_geode", "name": "The Amethyst Geode", "style": "geode", "danger": "Crystal beetles, dire wolves and an amethyst golem among the crystal pillars",
+      "id": "amethyst_geode", "name": "The Amethyst Geode", "style": "geode", "danger": "Crystal beetles guard the mouth. Crystal wolves, cave spiders and the Lord of the Web wait beyond",
       "entrance": {"map": "saltsound", "marker": "saltsound--amethyst-geode-door", "object": 59006, "tile": [469,741], "position": [-134.5,28.7,-150.5], "returnTile": [469,736]},
       "arrival": [290,525], "exit": [285,525],
       "exitFacing": [-1,0],
@@ -394,11 +394,11 @@
         {"asset": "crystal_sluice", "at": [421.0,554.0], "yaw": 0, "block": 1.2}
       ],
       "nodes": [[4201,"Quartz",302,520],[4202,"Quartz",302,521],[4203,"Quartz",303,519],[4204,"Quartz",304,518],[4205,"Crystal",310,513],[4206,"Crystal",311,511],[4207,"Crystal",311,512],[4208,"Geode",365,508],[4209,"Geode",366,508],[4210,"Geode",367,507],[4211,"Geode",368,507],[4212,"Geode",369,506],[4213,"Geode",370,505],[4214,"Crystal",374,507],[4215,"Crystal",375,507],[4216,"Crystal",376,508],[4217,"Crystal",376,509],[4218,"Crystal",377,510],[4219,"Quartz",396,539],[4220,"Quartz",396,540],[4221,"Quartz",396,541],[4222,"Quartz",396,542],[4223,"Quartz",397,538],[4224,"Quartz",397,543],[4225,"Geode",403,537],[4226,"Geode",404,538],[4227,"Geode",405,538],[4228,"Geode",405,539],[4229,"Geode",406,540],[4230,"Crystal",424,557],[4231,"Crystal",425,555],[4232,"Crystal",425,556],[4233,"Crystal",426,552],[4234,"Crystal",426,553],[4235,"Crystal",426,554],[4236,"Geode",415,556],[4237,"Geode",416,556],[4238,"Geode",417,557],[4239,"Geode",418,557],[4240,"Geode",419,557],[4241,"Quartz",330,517],[4242,"Quartz",331,529]],
-      "spawns": [["crystal_carapace_beetle",322,514,4],["crystal_carapace_beetle",327,536,4],["amethyst_stag_beetle",355,516,3],["crystal_cave_spider",371,510,3],["crystal_carapace_beetle",390,533,4],["amethyst_stag_beetle",407,500,3],["crystal_dire_wolf",373,551,4],["crystal_cave_spider",392,542,3],["crystal_dire_wolf",424,516,4],["amethyst_stag_beetle",390,517,3],["amethyst_stone_golem",410,534,4],["crystal_carapace_beetle",356,551,3]],
+      "spawns": [["crystal_carapace_beetle",322,514,4],["crystal_carapace_beetle",327,536,4],["amethyst_stag_beetle",355,516,3],["crystal_cave_spider",371,510,3],["crystal_carapace_beetle",390,533,4],["amethyst_stag_beetle",407,500,3],["crystal_dire_wolf",373,551,4],["crystal_cave_spider",392,542,3],["crystal_dire_wolf",424,516,4],["amethyst_stag_beetle",390,517,3],["amethyst_stone_golem",410,534,4],["crystal_dire_wolf",356,551,3]],
       "veins": [{"resource": "Quartz", "nodes": [4201,4202,4203,4204]},{"resource": "Crystal", "nodes": [4205,4206,4207]},{"resource": "Geode", "nodes": [4208,4209,4210,4211,4212,4213]},{"resource": "Crystal", "nodes": [4214,4215,4216,4217,4218]},{"resource": "Quartz", "nodes": [4219,4220,4221,4222,4223,4224]},{"resource": "Geode", "nodes": [4225,4226,4227,4228,4229]},{"resource": "Crystal", "nodes": [4230,4231,4232,4233,4234,4235]},{"resource": "Geode", "nodes": [4236,4237,4238,4239,4240]}]
     },
     {
-      "id": "brambleshaw_undercroft", "name": "Brambleshaw Undercroft", "style": "cellar", "danger": "Giant moles in the vaults, a zombie in the old crypt",
+      "id": "brambleshaw_undercroft", "name": "Brambleshaw Undercroft", "style": "cellar", "danger": "A mole and a boar in the vaults, a Dusk Troll and a zombie in the old crypt",
       "entrance": {"map": "brambleshaw", "marker": "brambleshaw--undercroft-door", "object": 59007, "tile": [310,132], "position": [33.5,78.3,44.5], "returnTile": [313,130]},
       "arrival": [111,274], "exit": [111,271],
       "about": "Wave 2 (owner 2026-10-20): the wine cellars under Brambleshaw's old chapel - a cut-stone grid of barrel vaults round two piers, a press room, and a smugglers' crawl down to a forgotten crypt. Rooms in order: chapel stair, barrel vault, west cellar, press room, east vault, smugglers' hole, old crypt. Pass 2 wave A (owner 2026-10-21): its ore set into wall veins.",
@@ -449,7 +449,7 @@
       ],
       "nodes": [[1604,"Toadstool",135,315],[1605,"Toadstool",133,313],[1606,"Toadstool",111,295],[1607,"Moss",146,311],[1608,"Moss",151,297],[1609,"Moss",107,273],[1601,"Clay",107,290],[1602,"Clay",107,291],[1603,"Clay",107,292],[1610,"Flint",149,271],[1611,"Flint",150,271],[1612,"Flint",151,271]],
       "veins": [{"resource": "Clay", "nodes": [1601,1602,1603]},{"resource": "Flint", "nodes": [1610,1611,1612]}],
-      "spawns": [["giant_mole",149,276,3],["giant_mole",140,307,2],["zombie",140,311,3]]
+      "spawns": [["mossback_boar",149,276,3],["giant_mole",140,307,2],["zombie",140,311,3]]
     },
     {
       "id": "smugglers_grotto", "name": "Smugglers' Grotto", "style": "sea_cave", "danger": "A Rockpool Prawn and lobsters on the ledges, a Shorefin Hunter by the boats, snapping turtles and drowned pirates beyond",
@@ -522,7 +522,7 @@
       "veins": [{"resource": "Salt", "nodes": [4301,4302,4303]},{"resource": "Flint", "nodes": [4304,4305,4306]},{"resource": "Flint", "nodes": [4307,4308,4309,4310]},{"resource": "Salt", "nodes": [4311,4312,4313,4314]},{"resource": "Flint", "nodes": [4315,4316,4317,4318]},{"resource": "Salt", "nodes": [4319,4320,4321]},{"resource": "Salt", "nodes": [4322,4323,4324,4325,4326]},{"resource": "Flint", "nodes": [4327,4328,4329,4330]}]
     },
     {
-      "id": "resin_hollow", "name": "The Resin Hollow", "style": "roots", "danger": "Lantern moths and a Mosswing Whelp in the grotto, a Bramblepaw Forager in the roots and an ember leaf spirit by the pools",
+      "id": "resin_hollow", "name": "The Resin Hollow", "style": "roots", "danger": "Lantern moths and a Mosswing Whelp hide in the roots. Beware the Ember Leaf Spirit by the pools",
       "entrance": {"map": "twinbrook", "marker": "twinbrook--resin-hollow-door", "object": 59009, "tile": [195,340], "position": [-263.5,124.2,-121.5], "returnTile": [195,335]},
       "arrival": [282,276], "exit": [281,272],
       "about": "Wave 2 (owner 2026-10-20): under Twinbrook's great amber oak - a star of chambers round the vast root hall at its heart, glowing amber pools, the resin cutters' taps and drying racks, and daylight down the hollow trunk. Rooms in order: root door, heart of the oak, amber grotto, sap pool, deep root, cutters' camp. Pass 2 wave A (owner 2026-10-21): clay and flint veins in its root walls; resin and sap stay open.",
@@ -577,7 +577,7 @@
       "spawns": [["amber_lantern_moth",306,290,3],["mosswing_whelp",321,280,3],["amber_lantern_moth",285,312,3],["bramblepaw_forager",319,315,3],["mossback_badger",282,298,2],["ember_leaf_spirit",310,305,3]]
     },
     {
-      "id": "basalt_tubes", "name": "Ravenhead Basalt Tubes", "style": "basalt", "danger": "Ashen wolves in the tubes, cave salamanders by the ember vents and an obsidian bear in its den",
+      "id": "basalt_tubes", "name": "Ravenhead Basalt Tubes", "style": "basalt", "danger": "Ashen wolves patrol the vents. An Obsidian Drake and fire spirits guard the deeper cuts",
       "entrances": [
         {"map": "ravenhead", "marker": "ravenhead--basalt-tubes-door", "object": 59010, "tile": [276,281], "position": [-383.5,128.7,297.5], "returnTile": [276,276], "arrival": [277,368], "exit": [271,368], "exitFacing": [-1,0]},
         {"map": "ringholm", "marker": "ringholm--basalt-tubes-door", "object": 59026, "tile": [270,350], "position": [-184.5,87.1,41.5], "returnTile": [275,348], "arrival": [453,361], "exit": [458,361], "exitFacing": [1,0]}
@@ -639,7 +639,7 @@
       "veins": [{"resource": "Flint", "nodes": [4001,4002,4003]},{"resource": "Coal", "nodes": [4004,4005,4006]},{"resource": "Ember Crystal", "nodes": [4007,4008,4009,4010,4011]},{"resource": "Sulfur", "nodes": [4012,4013,4014,4015]},{"resource": "Sulfur", "nodes": [4016,4017,4018,4019]},{"resource": "Ember Crystal", "nodes": [4020,4021,4022]},{"resource": "Ember Crystal", "nodes": [4023,4024,4025,4026,4027]},{"resource": "Coal", "nodes": [4028,4029,4030,4031]}]
     },
     {
-      "id": "saltwind_caves", "name": "Saltwind Caves", "style": "sandstone", "danger": "A Sunbronze Whelp in the wind hall, a Dust Gnoll among the scorpions, cobras on the rails, Azure Scales in the salt cavern and an ashen wolf at the tomb",
+      "id": "saltwind_caves", "name": "Saltwind Caves", "style": "sandstone", "danger": "Azure Scales hold the salt cavern. Scorpions, cobras and the Coiltail Royal Guard block the wind hall",
       "entrances": [
         {"map": "ringholm", "marker": "ringholm--saltwind-caves-door", "object": 59011, "tile": [840,444], "position": [385.5,4.25,-52.5], "returnTile": [840,439], "arrival": [277,442], "exit": [271,442], "exitFacing": [-1,0]},
         {"map": "saltsound", "marker": "saltsound--saltwind-caves-door", "object": 59027, "tile": [1313,537], "position": [709.5,4.1,53.5], "returnTile": [1313,532], "arrival": [453,442], "exit": [458,442], "exitFacing": [1,0]}
@@ -695,11 +695,11 @@
         {"asset": "iron_lantern", "at": [452.4,438.7], "yaw": 0, "block": 0.5}
       ],
       "nodes": [[4101,"Salt",290,437],[4102,"Salt",291,436],[4103,"Salt",292,435],[4104,"Flint",296,433],[4105,"Flint",297,432],[4106,"Flint",298,431],[4107,"Copper",336,423],[4108,"Copper",336,424],[4109,"Copper",337,422],[4110,"Copper",338,422],[4111,"Slate",342,427],[4112,"Slate",342,428],[4113,"Slate",342,429],[4114,"Slate",343,430],[4115,"Salt",373,427],[4116,"Salt",374,427],[4117,"Salt",375,427],[4118,"Salt",376,427],[4119,"Salt",377,427],[4120,"Copper",388,426],[4121,"Copper",389,426],[4122,"Copper",390,426],[4123,"Copper",391,427],[4124,"Slate",403,419],[4125,"Slate",404,418],[4126,"Slate",405,417],[4127,"Slate",406,417],[4128,"Slate",407,416],[4129,"Copper",414,418],[4130,"Copper",415,419],[4131,"Copper",415,420],[4132,"Copper",415,421],[4133,"Salt",377,436],[4134,"Salt",390,437]],
-      "spawns": [["amethyst_scorpion",304,447,3],["sunbronze_whelp",312,433,3],["amethyst_scorpion",340,455,3],["dust_gnoll",353,446,3],["amethyst_scorpion",342,438,2],["cobra",377,433,3],["cobra",393,434,3],["frilled_lizard",418,456,3],["azure_scale_initiate",425,446,3],["ashen_wolf",409,422,2]],
+      "spawns": [["amethyst_scorpion",304,447,3],["sunbronze_whelp",312,433,3],["amethyst_scorpion",340,455,3],["dust_gnoll",353,446,3],["amethyst_scorpion",342,438,2],["cobra",377,433,3],["cobra",393,434,3],["crystal_shore_crab",418,456,3],["azure_scale_initiate",425,446,3],["ashen_wolf",409,422,2]],
       "veins": [{"resource": "Salt", "nodes": [4101,4102,4103]},{"resource": "Flint", "nodes": [4104,4105,4106]},{"resource": "Copper", "nodes": [4107,4108,4109,4110]},{"resource": "Slate", "nodes": [4111,4112,4113,4114]},{"resource": "Salt", "nodes": [4115,4116,4117,4118,4119]},{"resource": "Copper", "nodes": [4120,4121,4122,4123]},{"resource": "Slate", "nodes": [4124,4125,4126,4127,4128]},{"resource": "Copper", "nodes": [4129,4130,4131,4132]}]
     },
     {
-      "id": "rimewater_ice_caves", "name": "Rimewater Ice Caves", "style": "ice", "danger": "Yetis, frost golems and glacier trolls; the Rime Matriarch has left her throne for the Frozen Deep below",
+      "id": "rimewater_ice_caves", "name": "Rimewater Ice Caves", "style": "ice", "danger": "Yetis, frost golems and a Rime Troll Oracle. The Rime Matriarch waits in the Frozen Deep below",
       "entrances": [
         {"map": "whitepeak", "marker": "whitepeak--rimewater-ice-caves-door", "object": 59012, "tile": [865,700], "position": [111.5,112.8,-96.5], "returnTile": [862,696], "arrival": [259,72], "exit": [255,73], "exitFacing": [-1,0]},
         {"map": "whitepeak", "marker": "whitepeak--rimewater-ice-caves-south-door", "object": 59037, "tile": [888,321], "position": [134.5,16.9,282.5], "returnTile": [888,316], "arrival": [367,80], "exit": [370,80], "exitFacing": [1,0]}
@@ -778,11 +778,11 @@
         {"asset": "ice_shards_2", "at": [362.56,15.5], "yaw": 5, "light": true}
       ],
       "nodes": [[2105,"Slate",269,63],[2106,"Slate",270,61],[2107,"Slate",270,62],[2111,"Stormglass",285,56],[2112,"Stormglass",286,56],[2113,"Stormglass",287,56],[2114,"Stormglass",288,56],[2101,"Iron Ore",341,57],[2102,"Iron Ore",342,57],[2103,"Iron Ore",343,57],[2104,"Iron Ore",344,57],[5016,"Iron Ore",345,57],[2108,"Quartz",339,61],[2109,"Quartz",339,62],[2110,"Quartz",340,63],[5017,"Quartz",340,64]],
-      "spawns": [["snow_yeti",297,44,3],["snow_yeti",312,52,3],["snow_yeti",325,30,3],["frost_stone_golem",309,49,2],["frost_stone_golem",344,60,3],["glacier_troll",334,29,3],["glacier_troll",291,55,3]],
+      "spawns": [["snow_yeti",297,44,3],["snow_yeti",312,52,3],["crystal_polar_bear",325,30,3],["frost_stone_golem",309,49,2],["frost_stone_golem",344,60,3],["glacier_troll",334,29,3],["glacier_troll",291,55,3]],
       "veins": [{"resource": "Slate", "nodes": [2105,2106,2107]},{"resource": "Stormglass", "nodes": [2111,2112,2113,2114]},{"resource": "Iron Ore", "nodes": [2101,2102,2103,2104,5016]},{"resource": "Quartz", "nodes": [2108,2109,2110,5017]}]
     },
     {
-      "id": "serpent_catacombs", "name": "Serpent Catacombs", "style": "catacomb", "danger": "Skeletons, gargoyles and mummies; the sanctum stair goes down to the Undercity",
+      "id": "serpent_catacombs", "name": "Serpent Catacombs", "style": "catacomb", "danger": "Temple guards and mummies patrol the tombs. A Death Knight guards the deeper vault",
       "entrance": {"map": "suncoil", "marker": "suncoil--serpent-catacombs-door", "object": 59013, "tile": [288,755], "position": [-185.5,55.05,38.5], "returnTile": [288,750]},
       "arrival": [408,176], "exit": [408,172],
       "about": "Wave 3 (owner 2026-10-20): a formal cross of cut-stone halls under Suncoil's temple precinct - a processional lined with burial niches, a transept, two ossuary wings and the sanctum of the Drowned Lich King. Rooms in order: temple stair, processional, four burial niches, transept, sanctum, west ossuary, east ossuary. Pass 2 wave C (owner 2026-10-21): the entry level of the Serpent Underways. The Drowned Lich King went down to the Sunken Sanctum; his emptied sanctum holds the stair down into the Undercity. Ore in wall veins.",
@@ -841,11 +841,11 @@
         {"asset": "serpent_gate_column", "at": [412.25,240.4], "yaw": 180}
       ],
       "nodes": [[2201,"Lichen",374,214],[2202,"Lichen",383,208],[2203,"Lichen",416,210],[2204,"Lichen",404,203],[2205,"Venom Bulb",380,223],[2206,"Venom Bulb",441,214],[2207,"Venom Bulb",402,240],[2208,"Verdigris",403,173],[2209,"Verdigris",403,174],[2210,"Verdigris",403,175],[5001,"Quartz",396,186],[5002,"Quartz",397,185],[5003,"Quartz",398,185],[5004,"Quartz",399,185],[2211,"Verdigris",396,200],[2212,"Verdigris",397,199],[5005,"Verdigris",398,199],[5006,"Verdigris",399,199]],
-      "spawns": [["skeleton",408,201,3],["skeleton",399,202,2],["skeleton",396,212,3],["gargoyle",420,212,3],["gargoyle",416,201,2],["mummy",381,213,3],["mummy",436,212,3]],
+      "spawns": [["skeleton",408,201,3],["crownwater_temple_guard",399,202,2],["crownwater_temple_guard",396,212,3],["black_iron_death_knight",420,212,3],["gargoyle",416,201,2],["mummy",381,213,3],["mummy",436,212,3]],
       "veins": [{"resource": "Verdigris", "nodes": [2208,2209,2210]},{"resource": "Quartz", "nodes": [5001,5002,5003,5004]},{"resource": "Verdigris", "nodes": [2211,2212,5005,5006]}]
     },
     {
-      "id": "mirror_vaults", "name": "Mirror Vaults", "style": "vault", "danger": "Crystal automatons, rune golems and the void construct in the sealed vault",
+      "id": "mirror_vaults", "name": "Mirror Vaults", "style": "vault", "danger": "Crystal automatons and rune golems outside, a Rift Revenant and a void construct within",
       "entrance": {"map": "hornmere", "marker": "hornmere--mirror-vaults-door", "object": 59014, "tile": [714,754], "position": [-244.5,101.9,-345.5], "returnTile": [716,750]},
       "arrival": [404,41], "exit": [400,41],
       "exitFacing": [-1,0],
@@ -893,11 +893,11 @@
         {"asset": "mirror_obelisk", "at": [403.25,45.4], "yaw": 180, "scale": 0.7}
       ],
       "nodes": [[2307,"Quartz",414,32],[2308,"Quartz",414,33],[2309,"Quartz",414,34],[2301,"Stormglass",460,34],[2302,"Stormglass",461,34],[2303,"Stormglass",462,34],[2304,"Crystal",460,47],[2305,"Crystal",461,47],[2306,"Crystal",462,47],[2310,"Verdigris",455,55],[2311,"Verdigris",455,56],[5018,"Verdigris",455,57]],
-      "spawns": [["arcane_crystal_automaton",441,25,3],["arcane_crystal_automaton",428,45,2],["arcane_crystal_automaton",448,61,2],["rune_stone_golem",444,54,3],["rune_stone_golem",451,25,3],["void_tentacle_construct",463,41,3]],
+      "spawns": [["arcane_crystal_automaton",441,25,3],["arcane_crystal_automaton",428,45,2],["rune_stone_golem",448,61,2],["rune_stone_golem",444,54,3],["rune_stone_golem",451,25,3],["void_tentacle_construct",463,41,3]],
       "veins": [{"resource": "Quartz", "nodes": [2307,2308,2309]},{"resource": "Stormglass", "nodes": [2301,2302,2303]},{"resource": "Crystal", "nodes": [2304,2305,2306]},{"resource": "Verdigris", "nodes": [2310,2311,5018]}]
     },
     {
-      "id": "old_seam", "name": "The Old Seam", "style": "mine", "danger": "Safe: a worked-out drift with its richest seam left in the walls",
+      "id": "old_seam", "name": "The Old Seam", "style": "mine", "danger": "This quiet drift still has a rich seam in its walls",
       "about": "Pass 2 wave A (owner 2026-10-21): a rich starter seam behind the collapsed south drift of the Lantern Mine, reached only by the crawl through the rockfall. Coal, iron and copper still line its walls. Rooms in order: the old face, the side cuts.",
       "rooms": [[207.0,362.0,11.0,9.0],[200.5,355.5,6.0,5.5],[206.5,353.0,6.0,5.5]],
       "links": [[0,1,8.0],[0,2,8.0]],
@@ -922,7 +922,7 @@
       "spawns": []
     },
     {
-      "id": "deep_workings", "name": "The Deep Workings", "style": "deep_mine", "danger": "Kobolds, nightweave spiders and moles in the drifts, a gremlin, sporefolk and a Shale Golem in the far cuts",
+      "id": "deep_workings", "name": "The Deep Workings", "style": "deep_mine", "danger": "Barrow Bowwatch archers guard the old workings. Beyond them lie Nightweave Spider nests and a rift in the rock",
       "entrances": [
         {"map": "boarsend", "marker": "boarsend--deep-workings-adit", "object": 59019, "tile": [998,328], "position": [316.5,106.75,100.5], "returnTile": [998,323], "arrival": [222,693], "exit": [225,693], "exitFacing": [1,0]}
       ],
@@ -1019,10 +1019,10 @@
       ],
       "nodes": [[3101,"Copper",76,559],[3102,"Copper",77,560],[3103,"Copper",78,560],[3104,"Copper",79,561],[3105,"Coal",74,602],[3106,"Coal",75,603],[3107,"Coal",76,603],[3108,"Iron Ore",104,620],[3109,"Iron Ore",105,619],[3110,"Iron Ore",106,619],[3111,"Sulfur",173,569],[3112,"Sulfur",174,569],[3113,"Sulfur",175,569],[3114,"Coal",191,610],[3115,"Coal",191,611],[3116,"Coal",192,612],[3117,"Iron Ore",201,568],[3118,"Iron Ore",202,567],[3119,"Iron Ore",203,567],[3120,"Iron Ore",204,568],[3121,"Coal",54,637],[3122,"Coal",55,636],[3123,"Coal",56,636],[3124,"Slate",44,680],[3125,"Slate",45,680],[3126,"Slate",46,679],[3127,"Sulfur",169,653],[3128,"Sulfur",170,654],[3129,"Sulfur",171,655],[3130,"Copper",148,682],[3131,"Copper",148,683],[3132,"Copper",149,684],[3133,"Iron Ore",86,708],[3134,"Iron Ore",87,708],[3135,"Iron Ore",88,708],[3136,"Copper",45,709],[3137,"Copper",46,709],[3138,"Copper",47,709],[3139,"Slate",132,713],[3140,"Slate",133,713],[3141,"Slate",134,712],[3142,"Iron Ore",211,626],[3143,"Iron Ore",212,627],[3144,"Iron Ore",212,628],[3145,"Gold Ore",212,651],[3146,"Gold Ore",212,652],[3147,"Gold Ore",212,653],[3148,"Gold Ore",212,654],[3149,"Coal",76,622],[3150,"Coal",77,623],[3151,"Coal",77,624],[3152,"Copper",107,646],[3153,"Copper",108,647],[3154,"Copper",108,648],[3155,"Coal",22,583],[3156,"Coal",23,583],[3157,"Coal",24,584],[3158,"Iron Ore",126,627],[3159,"Iron Ore",127,627],[3160,"Iron Ore",128,628],[3161,"Copper",151,618],[3162,"Copper",152,619],[3163,"Copper",153,620],[3164,"Coal",49,560],[3165,"Coal",49,561],[3166,"Coal",50,559],[3167,"Iron Ore",173,691],[3168,"Iron Ore",173,692],[3169,"Iron Ore",173,693],[3170,"Coal",186,691],[3171,"Coal",186,692],[3172,"Coal",186,693],[3173,"Copper",205,690],[3174,"Copper",206,690],[3175,"Copper",207,690],[3176,"Iron Ore",205,699],[3177,"Iron Ore",206,699],[3178,"Iron Ore",207,699],[3179,"Toadstool",20,668],[3180,"Toadstool",45,696],[3181,"Moss",56,629],[3182,"Moss",22,587]],
       "veins": [{"resource": "Copper", "nodes": [3101,3102,3103,3104]},{"resource": "Coal", "nodes": [3105,3106,3107]},{"resource": "Iron Ore", "nodes": [3108,3109,3110]},{"resource": "Sulfur", "nodes": [3111,3112,3113]},{"resource": "Coal", "nodes": [3114,3115,3116]},{"resource": "Iron Ore", "nodes": [3117,3118,3119,3120]},{"resource": "Coal", "nodes": [3121,3122,3123]},{"resource": "Slate", "nodes": [3124,3125,3126]},{"resource": "Sulfur", "nodes": [3127,3128,3129]},{"resource": "Copper", "nodes": [3130,3131,3132]},{"resource": "Iron Ore", "nodes": [3133,3134,3135]},{"resource": "Copper", "nodes": [3136,3137,3138]},{"resource": "Slate", "nodes": [3139,3140,3141]},{"resource": "Iron Ore", "nodes": [3142,3143,3144]},{"resource": "Gold Ore", "nodes": [3145,3146,3147,3148]},{"resource": "Coal", "nodes": [3149,3150,3151]},{"resource": "Copper", "nodes": [3152,3153,3154]},{"resource": "Coal", "nodes": [3155,3156,3157]},{"resource": "Iron Ore", "nodes": [3158,3159,3160]},{"resource": "Copper", "nodes": [3161,3162,3163]},{"resource": "Coal", "nodes": [3164,3165,3166]},{"resource": "Iron Ore", "nodes": [3167,3168,3169]},{"resource": "Coal", "nodes": [3170,3171,3172]},{"resource": "Copper", "nodes": [3173,3174,3175]},{"resource": "Iron Ore", "nodes": [3176,3177,3178]}],
-      "spawns": [["coal_kobold",101,615,5],["coal_kobold",159,615,5],["coal_kobold",61,653,5],["coal_kobold",110,699,5],["nightweave_spider",158,595,4],["nightweave_spider",154,700,4],["nightweave_spider",100,632,4],["giant_mole",59,611,4],["giant_mole",64,696,4],["kobold_tunneler",159,665,4],["shale_golem",174,702,3],["amethyst_scorpion",84,585,3],["gremlin",193,654,3],["sporefolk",107,674,3],["nightweave_spider",121,596,2],["nightweave_spider",120,636,3],["nightweave_spider",172,682,2]]
+      "spawns": [["coal_kobold",101,615,5],["coal_kobold",159,615,5],["mossbound_stone_golem",61,653,5],["mossbound_stone_golem",110,699,5],["nightweave_spider",158,595,4],["nightweave_spider",154,700,4],["nightweave_spider",100,632,4],["giant_mole",59,611,4],["amethyst_scorpion",64,696,4],["kobold_tunneler",159,665,4],["shale_golem",174,702,3],["amethyst_scorpion",84,585,3],["gremlin",193,654,3],["sporefolk",107,674,3],["crystal_dire_wolf",121,596,2],["nightweave_spider",120,636,3],["nightweave_spider",172,682,2]]
     },
     {
-      "id": "heath_barrow", "name": "Heath Barrow", "style": "barrow", "danger": "Ravens, stoats and an imp among the old graves",
+      "id": "heath_barrow", "name": "Heath Barrow", "style": "barrow", "danger": "A raven, a stag and an imp among the old graves",
       "entrances": [
         {"map": "stagheath", "marker": "stagheath--heath-barrow-door", "object": 59020, "tile": [762,304], "position": [228.5,85.2,-4.5], "returnTile": [762,299], "arrival": [201,401], "exit": [201,399], "exitFacing": [0,-1]}
       ],
@@ -1049,10 +1049,10 @@
       ],
       "nodes": [[3401,"Flint",206,431],[3402,"Flint",207,431],[3403,"Flint",208,431],[3404,"Lichen",203,416],[3405,"Lichen",209,414]],
       "veins": [{"resource": "Flint", "nodes": [3401,3402,3403]}],
-      "spawns": [["raven",208,429,4],["stoat",221,425,2],["imp",196,425,2]]
+      "spawns": [["raven",208,429,4],["crown_antler_stag",221,425,2],["imp",196,425,2]]
     },
     {
-      "id": "mill_race", "name": "The Mill Race", "style": "culvert", "danger": "An axolotl in the culvert, a platypus and a Silt Golem by the wheel",
+      "id": "mill_race", "name": "The Mill Race", "style": "culvert", "danger": "A mud crab in the culvert, a platypus and a Silt Golem by the wheel",
       "entrances": [
         {"map": "reedfall", "marker": "reedfall--mill-race-door", "object": 59021, "tile": [453,407], "position": [106.5,59.55,-140.5], "returnTile": [453,412], "arrival": [77,525], "exit": [74,525], "exitFacing": [-1,0]}
       ],
@@ -1080,7 +1080,7 @@
       ],
       "nodes": [[3421,"Clay",108,520],[3422,"Clay",109,520],[3423,"Clay",110,520],[3424,"Moss",82,526],[3425,"Moss",101,523]],
       "veins": [{"resource": "Clay", "nodes": [3421,3422,3423]}],
-      "spawns": [["silt_golem",131,523,3],["azure_axolotl",112,523,2],["platypus",129,523,2]]
+      "spawns": [["silt_golem",131,523,3],["delta_mud_crab",112,523,2],["platypus",129,523,2]]
     },
     {
       "id": "old_well", "name": "The Old Well", "style": "cistern", "danger": "A frilled lizard and an opossum by the outfall",
@@ -1106,7 +1106,7 @@
       "spawns": [["opossum",227,491,2],["frilled_lizard",225,491,2]]
     },
     {
-      "id": "serpent_undercity", "name": "The Undercity", "style": "undercity", "danger": "Drowned pirates, tide constructs, ghouls, temple guards and mummies in the buried streets",
+      "id": "serpent_undercity", "name": "The Undercity", "style": "undercity", "danger": "Mire kelpies stalk the buried streets. Mummies hold the plazas and a Sunken Colossus guards the lower halls",
       "entrances": [
         {"map": "suncoil", "marker": "suncoil--undercity-chapel-door", "object": 59035, "tile": [530,975], "position": [56.5,55.0,-181.5], "returnTile": [530,970], "arrival": [640,348], "exit": [640,353], "exitFacing": [0,1]},
         {"map": "suncoil", "marker": "suncoil--undercity-sea-door", "object": 59036, "tile": [733,664], "position": [259.5,4.75,129.5], "returnTile": [738,664], "arrival": [688,232], "exit": [693,232], "exitFacing": [1,0]}
@@ -1350,11 +1350,11 @@
         {"asset": "serpent_gate_column", "at": [520.95,224.1]}
       ],
       "nodes": [[5019,"Verdigris",655,323],[5020,"Verdigris",656,320],[5021,"Verdigris",656,321],[5022,"Verdigris",656,322],[5023,"Verdigris",656,323],[5024,"Verdigris",657,319],[5025,"Verdigris",658,319],[5026,"Crystal",644,322],[5027,"Crystal",645,322],[5028,"Crystal",646,322],[5029,"Crystal",647,322],[5030,"Crystal",648,322],[5031,"Crystal",649,322],[5032,"Crystal",650,322],[5033,"Quartz",659,308],[5034,"Quartz",660,308],[5035,"Quartz",660,309],[5036,"Quartz",660,310],[5037,"Quartz",660,311],[5038,"Quartz",660,312],[5039,"Quartz",660,313],[5040,"Quartz",569,269],[5041,"Quartz",570,269],[5042,"Quartz",571,269],[5043,"Quartz",572,270],[5044,"Quartz",572,271],[5045,"Quartz",572,272],[5046,"Verdigris",577,264],[5047,"Verdigris",578,265],[5048,"Verdigris",579,266],[5049,"Verdigris",580,267],[5050,"Verdigris",581,267],[5051,"Verdigris",582,267],[5052,"Crystal",567,261],[5053,"Crystal",567,262],[5054,"Crystal",568,261],[5055,"Crystal",569,261],[5056,"Crystal",570,261],[5057,"Crystal",571,262],[5058,"Crystal",679,329],[5059,"Crystal",679,330],[5060,"Crystal",680,331],[5061,"Crystal",681,331],[5062,"Crystal",682,331],[5063,"Crystal",683,331],[5064,"Quartz",678,339],[5065,"Quartz",679,339],[5066,"Quartz",680,339],[5067,"Quartz",681,339],[5068,"Quartz",682,339],[5069,"Verdigris",669,327],[5070,"Verdigris",669,328],[5071,"Verdigris",670,327],[5072,"Verdigris",671,327],[5073,"Verdigris",672,327],[5074,"Verdigris",673,327],[5075,"Verdigris",597,284],[5076,"Verdigris",598,279],[5077,"Verdigris",598,280],[5078,"Verdigris",598,281],[5079,"Verdigris",598,282],[5080,"Verdigris",598,283],[5081,"Crystal",606,281],[5082,"Crystal",606,282],[5083,"Crystal",606,283],[5084,"Crystal",606,284],[5085,"Crystal",607,285],[5086,"Crystal",608,285],[5087,"Quartz",595,292],[5088,"Quartz",596,292],[5089,"Quartz",597,292],[5090,"Quartz",598,293],[5091,"Quartz",598,294],[5092,"Quartz",665,246],[5093,"Quartz",666,246],[5094,"Quartz",667,246],[5095,"Quartz",668,247],[5096,"Quartz",668,248],[5097,"Quartz",668,249],[5098,"Quartz",668,250],[5099,"Verdigris",673,251],[5100,"Verdigris",674,251],[5101,"Verdigris",675,251],[5102,"Verdigris",676,251],[5103,"Verdigris",677,252],[5104,"Verdigris",678,252],[5105,"Verdigris",679,251],[5106,"Crystal",619,328],[5107,"Crystal",620,328],[5108,"Crystal",621,328],[5109,"Crystal",622,326],[5110,"Crystal",622,327],[5111,"Quartz",615,332],[5112,"Quartz",615,333],[5113,"Quartz",615,334],[5114,"Quartz",615,335],[5115,"Quartz",615,336],[5116,"Quartz",615,337],[5117,"Verdigris",616,225],[5118,"Verdigris",617,225],[5119,"Verdigris",618,225],[5120,"Verdigris",619,225],[5121,"Verdigris",620,225],[5122,"Verdigris",621,226],[5123,"Verdigris",621,227],[5124,"Verdigris",621,228],[5125,"Crystal",629,225],[5126,"Crystal",629,226],[5127,"Crystal",629,227],[5128,"Crystal",629,228],[5129,"Crystal",630,224],[5130,"Crystal",631,224],[5131,"Quartz",631,273],[5132,"Quartz",632,270],[5133,"Quartz",632,271],[5134,"Quartz",632,272],[5135,"Quartz",633,269],[5136,"Quartz",634,269],[5137,"Verdigris",629,259],[5138,"Verdigris",629,260],[5139,"Verdigris",629,261],[5140,"Verdigris",630,262],[5141,"Verdigris",631,262],[5257,"Lichen",535,254],[5258,"Lichen",651,232],[5259,"Lichen",635,296],[5260,"Lichen",685,317],[5261,"Lichen",511,234],[5262,"Lichen",685,288],[5263,"Lichen",644,298],[5264,"Lichen",545,319],[5265,"Lichen",512,326],[5266,"Lichen",661,297],[5267,"Lichen",663,232],[5268,"Lichen",564,253],[5269,"Lichen",589,278],[5270,"Lichen",540,349],[5271,"Lichen",614,274],[5272,"Lichen",565,345],[5273,"Lichen",680,231],[5274,"Lichen",590,341],[5275,"Lichen",590,254],[5276,"Lichen",516,300],[5277,"Venom Bulb",568,227],[5278,"Venom Bulb",643,273],[5279,"Venom Bulb",585,226],[5280,"Venom Bulb",536,297],[5281,"Venom Bulb",644,307],[5282,"Venom Bulb",603,346],[5283,"Venom Bulb",685,239],[5284,"Venom Bulb",620,345],[5285,"Venom Bulb",613,249],[5286,"Venom Bulb",564,320],[5287,"Venom Bulb",688,324],[5288,"Venom Bulb",589,287],[5289,"Venom Bulb",515,275],[5290,"Venom Bulb",639,279],[5291,"Venom Bulb",590,350],[5292,"Venom Bulb",590,321],[5293,"Crystal",609,255],[5294,"Crystal",610,347],[5295,"Crystal",585,293],[5296,"Crystal",544,303]],
-      "spawns": [["skeleton",544,322,3],["skeleton",569,345,3],["drowned_pirate",544,275,3],["drowned_pirate",638,230,3],["gargoyle",593,345,3],["gargoyle",664,251,3],["gargoyle",688,323,3],["tidal_claw_construct",617,230,3],["tidal_claw_construct",688,278,3],["mire_kelpie",614,251,3],["barnacle_ogre",664,300,3],["barnacle_ogre",570,230,3],["ghoul",543,301,3],["ghoul",642,300,3],["crownwater_temple_guard",566,252,3],["crownwater_temple_guard",616,276,3],["levitating_jellyfish",592,230,3],["animated_sword",617,320,3],["black_iron_death_knight",593,323,3],["mimic",665,325,2],["mummy",618,299,3],["mummy",663,277,3],["skeleton",688,297,3],["ghoul",639,254,3]],
+      "spawns": [["gargoyle",544,322,3],["crownwater_temple_guard",569,345,3],["mire_kelpie",544,275,3],["drowned_pirate",638,230,3],["mire_kelpie",593,345,3],["mummy",664,251,3],["gargoyle",688,323,3],["void_tentacle_construct",617,230,3],["tidal_claw_construct",688,278,3],["mire_kelpie",614,251,3],["barnacle_ogre",664,300,3],["black_iron_death_knight",570,230,3],["black_iron_death_knight",543,301,3],["mummy",642,300,3],["void_tentacle_construct",566,252,3],["mire_kelpie",616,276,3],["mire_kelpie",592,230,3],["animated_sword",617,320,3],["black_iron_death_knight",593,323,3],["mimic",665,325,2],["sunken_stone_colossus",618,299,3],["mummy",663,277,3],["crownwater_temple_guard",688,297,3],["ghoul",639,254,3]],
       "veins": [{"resource": "Verdigris", "nodes": [5019,5020,5021,5022,5023,5024,5025]},{"resource": "Crystal", "nodes": [5026,5027,5028,5029,5030,5031,5032]},{"resource": "Quartz", "nodes": [5033,5034,5035,5036,5037,5038,5039]},{"resource": "Quartz", "nodes": [5040,5041,5042,5043,5044,5045]},{"resource": "Verdigris", "nodes": [5046,5047,5048,5049,5050,5051]},{"resource": "Crystal", "nodes": [5052,5053,5054,5055,5056,5057]},{"resource": "Crystal", "nodes": [5058,5059,5060,5061,5062,5063]},{"resource": "Quartz", "nodes": [5064,5065,5066,5067,5068]},{"resource": "Verdigris", "nodes": [5069,5070,5071,5072,5073,5074]},{"resource": "Verdigris", "nodes": [5075,5076,5077,5078,5079,5080]},{"resource": "Crystal", "nodes": [5081,5082,5083,5084,5085,5086]},{"resource": "Quartz", "nodes": [5087,5088,5089,5090,5091]},{"resource": "Quartz", "nodes": [5092,5093,5094,5095,5096,5097,5098]},{"resource": "Verdigris", "nodes": [5099,5100,5101,5102,5103,5104,5105]},{"resource": "Crystal", "nodes": [5106,5107,5108,5109,5110]},{"resource": "Quartz", "nodes": [5111,5112,5113,5114,5115,5116]},{"resource": "Verdigris", "nodes": [5117,5118,5119,5120,5121,5122,5123,5124]},{"resource": "Crystal", "nodes": [5125,5126,5127,5128,5129,5130]},{"resource": "Quartz", "nodes": [5131,5132,5133,5134,5135,5136]},{"resource": "Verdigris", "nodes": [5137,5138,5139,5140,5141]}]
     },
     {
-      "id": "sunken_sanctum", "name": "The Sunken Sanctum", "style": "sunken", "danger": "Mummies, death knights and a sunken colossus; the Drowned Lich King on his throne in the apse",
+      "id": "sunken_sanctum", "name": "The Sunken Sanctum", "style": "sunken", "danger": "Death knights and a sunken colossus guard the Lich King in the apse",
       "about": "Pass 2 wave C (owner 2026-10-21): the deep end of the Serpent Underways, a flooded temple hall below the Undercity's forum - a landing where the forum stair comes out of the water, a nave whose aisles are flooded either side of the causeway, drowned colonnades, two chapels, and the apse where the Drowned Lich King sits. Rooms in order: landing, vestibule, nave, apse, north chapel, south chapel.",
       "rooms": [[545,448,8,7.5],[562,448,5,6.5],[598,448,30,14],[650,448,13,12.5],[588,475,11,7.5],[608,421,11,7.5]],
       "links": [[0,1,8],[1,2,11],[2,3,13],[2,4,8],[2,5,8]],
@@ -1406,11 +1406,11 @@
         {"asset": "serpent_gate_column", "at": [537.6,446.05], "yaw": 90}
       ],
       "nodes": [[5142,"Quartz",557,452],[5143,"Quartz",558,453],[5144,"Quartz",559,453],[5145,"Quartz",560,453],[5146,"Crystal",577,480],[5147,"Crystal",578,481],[5148,"Crystal",579,481],[5149,"Crystal",580,481],[5150,"Crystal",581,481],[5151,"Crystal",582,481],[5152,"Quartz",594,481],[5153,"Quartz",595,481],[5154,"Quartz",596,481],[5155,"Quartz",597,481],[5156,"Quartz",598,480],[5157,"Quartz",613,414],[5158,"Quartz",614,414],[5159,"Quartz",615,414],[5160,"Quartz",616,414],[5161,"Quartz",617,414],[5162,"Crystal",598,414],[5163,"Crystal",599,414],[5164,"Crystal",600,414],[5165,"Crystal",601,414],[5166,"Crystal",602,414],[5167,"Crystal",662,453],[5168,"Crystal",662,454],[5169,"Crystal",662,455],[5170,"Crystal",662,456],[5171,"Crystal",662,457],[5172,"Crystal",662,458],[5297,"Venom Bulb",584,459],[5298,"Venom Bulb",634,451],[5299,"Venom Bulb",611,436],[5300,"Venom Bulb",577,450],[5301,"Venom Bulb",602,446],[5302,"Lichen",639,442],[5303,"Lichen",625,458],[5304,"Lichen",651,442],[5305,"Lichen",610,452],[5306,"Crystal",648,453],[5307,"Crystal",574,441]],
-      "spawns": [["levitating_jellyfish",575,452,3],["levitating_jellyfish",606,444,3],["black_iron_death_knight",590,448,3],["mummy",588,476,3],["mummy",608,420,3],["sunken_stone_colossus",613,448,2],["drowned_lich_king",650,452,3]],
+      "spawns": [["levitating_jellyfish",575,452,3],["void_tentacle_construct",606,444,3],["black_iron_death_knight",590,448,3],["mummy",588,476,3],["black_iron_death_knight",608,420,3],["sunken_stone_colossus",613,448,2],["drowned_lich_king",650,452,3]],
       "veins": [{"resource": "Quartz", "nodes": [5142,5143,5144,5145]},{"resource": "Crystal", "nodes": [5146,5147,5148,5149,5150,5151]},{"resource": "Quartz", "nodes": [5152,5153,5154,5155,5156]},{"resource": "Quartz", "nodes": [5157,5158,5159,5160,5161]},{"resource": "Crystal", "nodes": [5162,5163,5164,5165,5166]},{"resource": "Crystal", "nodes": [5167,5168,5169,5170,5171,5172]}]
     },
     {
-      "id": "frozen_deep", "name": "The Frozen Deep", "style": "deep_ice", "danger": "Yetis, polar bears, frost golems, glacier trolls and paladins; the Rime Matriarch in her lair",
+      "id": "frozen_deep", "name": "The Frozen Deep", "style": "deep_ice", "danger": "Glacier paladins and frost golems hold the ice. The Rime Matriarch and her warband wait beyond",
       "about": "Pass 2 wave C (owner 2026-10-21): a vast ice cavern under the Rimewater Ice Caves - ice chambers looped round glacier islands, the frozen falls in the great hall, and the Rime Matriarch's lair at the bottom, down one winding way off the east end. The stair from the Ice Caves' throne cave comes down on the west side; a stair in the north-east chamber climbs to the Mirror Vaults under Hornmere. Rooms in order: a 6 x 4 lattice of chambers west to east, then south to north, then the lair.",
       "rooms": [[520.0,40.0,10.5,10.0],[543.5,40.0,10.0,9.5],[571.0,40.0,9.5,8.5],[596.0,40.0,10.0,8.0],[621.5,40.0,9.0,8.0],[645.0,40.0,9.5,7.5],[520.0,64.5,11.5,10.0],[545.5,63.0,11.5,9.0],[568.0,67.0,9.0,8.0],[597.0,68.5,10.5,9.5],[619.5,64.5,10.5,9.5],[645.0,68.0,11.0,9.0],[520.0,90.5,11.5,9.5],[542.0,93.5,10.5,9.5],[572.5,90.0,15.0,12.5],[594.5,92.5,9.5,9.0],[619.5,90.5,10.5,9.5],[645.0,89.5,9.0,8.5],[520.0,118.0,10.5,10.0],[547.5,118.0,8.5,7.5],[571.0,118.0,9.5,9.0],[595.0,118.0,9.0,7.5],[621.0,118.0,11.0,9.0],[645.0,118.0,9.5,9.0],[690,92,12,11]],
       "links": [[0,1,8.0],[0,6,9.0],[1,2,8.0],[1,7,8.0],[2,3,9.0],[2,8,7.5],[3,4,8.5],[4,5,9.0],[4,10,9.0],[5,11,8.0],[6,7,8.0],[6,12,7.0],[7,8,8.5],[7,13,8.5],[8,14,8.0],[9,10,7.5],[9,15,8.0],[10,11,9.0],[10,16,8.5],[11,17,7.0],[12,13,7.5],[12,18,8.5],[13,14,7.0],[14,15,7.5],[14,20,7.5],[15,16,8.5],[15,21,8.5],[16,22,8.5],[17,23,8.5],[18,19,9.0],[19,20,7.5],[20,21,7.0],[21,22,8.5],[22,23,7.5],[11,24,7,[[668,78],[680,80]]]],
@@ -1529,11 +1529,11 @@
         {"asset": "ice_shards_2", "at": [642.23,127.22], "yaw": 179, "scale": 1.1, "light": true}
       ],
       "nodes": [[5173,"Stormglass",511,57],[5174,"Stormglass",511,58],[5175,"Stormglass",511,59],[5176,"Stormglass",512,56],[5177,"Stormglass",513,56],[5178,"Stormglass",514,56],[5179,"Stormglass",515,55],[5180,"Quartz",512,45],[5181,"Quartz",513,46],[5182,"Quartz",514,46],[5183,"Quartz",514,47],[5184,"Quartz",515,48],[5185,"Stormglass",523,53],[5186,"Stormglass",523,54],[5187,"Stormglass",523,55],[5188,"Stormglass",524,56],[5189,"Stormglass",525,57],[5190,"Iron Ore",561,81],[5191,"Iron Ore",562,80],[5192,"Iron Ore",563,79],[5193,"Iron Ore",564,79],[5194,"Iron Ore",565,79],[5195,"Iron Ore",566,78],[5196,"Slate",560,69],[5197,"Slate",561,70],[5198,"Slate",562,70],[5199,"Slate",563,71],[5200,"Slate",563,72],[5201,"Slate",563,73],[5202,"Iron Ore",555,89],[5203,"Iron Ore",556,89],[5204,"Iron Ore",557,88],[5205,"Iron Ore",558,86],[5206,"Iron Ore",558,87],[5207,"Iron Ore",558,88],[5208,"Quartz",650,83],[5209,"Quartz",651,84],[5210,"Quartz",652,84],[5211,"Quartz",652,86],[5212,"Quartz",652,87],[5213,"Quartz",653,85],[5214,"Stormglass",655,75],[5215,"Stormglass",656,75],[5216,"Stormglass",657,76],[5217,"Stormglass",658,76],[5218,"Stormglass",659,77],[5219,"Stormglass",660,77],[5220,"Slate",611,87],[5221,"Slate",612,84],[5222,"Slate",612,85],[5223,"Slate",612,86],[5224,"Slate",613,83],[5225,"Slate",614,82],[5226,"Iron Ore",601,88],[5227,"Iron Ore",602,88],[5228,"Iron Ore",603,88],[5229,"Iron Ore",604,88],[5230,"Iron Ore",605,88],[5231,"Iron Ore",606,88],[5232,"Titanium Ore",587,36],[5233,"Titanium Ore",588,35],[5234,"Titanium Ore",589,34],[5235,"Titanium Ore",590,33],[5236,"Titanium Ore",591,33],[5237,"Titanium Ore",592,33],[5238,"Quartz",576,34],[5239,"Quartz",577,34],[5240,"Quartz",578,35],[5241,"Quartz",579,36],[5242,"Quartz",580,36],[5243,"Quartz",581,36],[5244,"Quartz",582,36],[5245,"Iron Ore",588,64],[5246,"Iron Ore",588,65],[5247,"Iron Ore",588,66],[5248,"Iron Ore",589,63],[5249,"Iron Ore",590,62],[5250,"Iron Ore",591,61],[5251,"Iron Ore",592,61],[5252,"Slate",588,72],[5253,"Slate",589,73],[5254,"Slate",590,74],[5255,"Slate",591,74],[5256,"Slate",592,75],[5308,"Crystal",598,67],[5309,"Crystal",524,113],[5310,"Crystal",517,63]],
-      "spawns": [["snow_yeti",546,66,3],["snow_yeti",548,121,3],["snow_yeti",571,43,3],["snow_yeti",520,43,3],["crystal_polar_bear",595,121,3],["crystal_polar_bear",544,43,3],["frost_stone_golem",568,70,3],["frost_stone_golem",620,68,3],["frost_stone_golem",596,43,3],["glacier_troll",594,96,3],["glacier_troll",622,43,3],["glacier_troll",645,43,3],["glacier_paladin",645,71,3],["glacier_paladin",620,94,3],["whitehorn_ice_griffin",571,121,3],["snow_yeti",572,93,3],["rime_matriarch",693,92,3]],
+      "spawns": [["snow_yeti",546,66,3],["glacier_paladin",548,121,3],["glacier_paladin",571,43,3],["snow_yeti",520,43,3],["crystal_polar_bear",595,121,3],["crystal_polar_bear",544,43,3],["frost_stone_golem",568,70,3],["frost_stone_golem",620,68,3],["frost_stone_golem",596,43,3],["glacier_troll",594,96,3],["glacier_troll",622,43,3],["frost_stone_golem",645,43,3],["glacier_paladin",645,71,3],["glacier_paladin",620,94,3],["whitehorn_ice_griffin",571,121,3],["frost_wraith_queen",572,93,3],["rime_matriarch",693,92,3]],
       "veins": [{"resource": "Stormglass", "nodes": [5173,5174,5175,5176,5177,5178,5179]},{"resource": "Quartz", "nodes": [5180,5181,5182,5183,5184]},{"resource": "Stormglass", "nodes": [5185,5186,5187,5188,5189]},{"resource": "Iron Ore", "nodes": [5190,5191,5192,5193,5194,5195]},{"resource": "Slate", "nodes": [5196,5197,5198,5199,5200,5201]},{"resource": "Iron Ore", "nodes": [5202,5203,5204,5205,5206,5207]},{"resource": "Quartz", "nodes": [5208,5209,5210,5211,5212,5213]},{"resource": "Stormglass", "nodes": [5214,5215,5216,5217,5218,5219]},{"resource": "Slate", "nodes": [5220,5221,5222,5223,5224,5225]},{"resource": "Iron Ore", "nodes": [5226,5227,5228,5229,5230,5231]},{"resource": "Titanium Ore", "nodes": [5232,5233,5234,5235,5236,5237]},{"resource": "Quartz", "nodes": [5238,5239,5240,5241,5242,5243,5244]},{"resource": "Iron Ore", "nodes": [5245,5246,5247,5248,5249,5250,5251]},{"resource": "Slate", "nodes": [5252,5253,5254,5255,5256]}]
     },
     {
-      "id": "lantern_upper_galleries", "name": "Lantern Mine: Upper Galleries", "style": "mine", "danger": "Small groups of goblin scavengers occupy the galleries; the entry shaft is safe",
+      "id": "lantern_upper_galleries", "name": "Lantern Mine: Upper Galleries", "style": "mine", "danger": "The entry shaft is safe. Lantern Goblins patrol the galleries beyond it",
       "entrance": {"map": "landfall", "marker": "landfall--lantern-mine-door", "object": 59001, "tile": [332,86], "position": [50.5,106.15,161.5], "returnTile": [332,81]},
       "arrival": [520,548], "exit": [520,542],
       "about": "Owner-requested 2026-10-31: a longer first level between Landfall and the original mine workings. The entry shaft leads through the bent tramway, winch hall, loading junction, eastern galleries, switchback, lamp fork and lower haulage hall to the workings stair. Side cuts reconnect around rock pillars and reach quiet ore faces. Existing reviewed mine kit art, warm lanterns, rails and abandoned tools match the two deeper levels.",

@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "ringholm",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "sourceCommit": "72fbd49e11f39fc9c1a00f5cadd9e447ae34e46e",
   "originalSources": {
@@ -77,7 +77,7 @@
   },
   {
    "id": "th-spawn-0012",
-   "creature": "coralcrest_heron",
+   "creature": "crystal_shore_crab",
    "local": [
     -119.5,
     -204.5
@@ -85,8 +85,13 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 10,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "coralcrest_heron",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0013",
@@ -164,7 +169,7 @@
   },
   {
    "id": "th-spawn-0017",
-   "creature": "suncrest_heron",
+   "creature": "cobalt_ibex",
    "local": [
     -106.5,
     -98.5
@@ -172,7 +177,7 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 10,
+   "level": 78,
    "habitat": "rock",
    "retyped": {
     "from": "raven",
@@ -182,7 +187,7 @@
   },
   {
    "id": "th-spawn-0018",
-   "creature": "glowhorn_sheep",
+   "creature": "cobalt_ibex",
    "local": [
     -9.0,
     -88.0
@@ -190,7 +195,7 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 6,
+   "level": 78,
    "habitat": "rock",
    "retyped": {
     "from": "frilled_lizard",
@@ -200,7 +205,7 @@
   },
   {
    "id": "th-spawn-0019",
-   "creature": "coralcrest_heron",
+   "creature": "crystal_shore_crab",
    "local": [
     101.0,
     -88.0
@@ -208,8 +213,13 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 10,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "coralcrest_heron",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0020",
@@ -283,7 +293,7 @@
   },
   {
    "id": "th-spawn-0023",
-   "creature": "goose",
+   "creature": "golden_plains_horse",
    "local": [
     50.5,
     -108.5
@@ -291,7 +301,7 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 6,
+   "level": 98,
    "habitat": "meadow",
    "moved": {
     "from": [
@@ -300,6 +310,11 @@
     ],
     "why": "Sunmane camp (A3 Ringholm retheme)",
     "pass": "a3-2026-10-20"
+   },
+   "retyped": {
+    "from": "goose",
+    "pass": "landfall-ecology",
+    "band": "4-12"
    }
   },
   {
@@ -344,7 +359,7 @@
   },
   {
    "id": "th-spawn-0026",
-   "creature": "russet_faun",
+   "creature": "skystripe_antelope",
    "local": [
     -179.0,
     -24.0
@@ -352,12 +367,17 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 8,
-   "habitat": "forest"
+   "level": 68,
+   "habitat": "forest",
+   "retyped": {
+    "from": "russet_faun",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0027",
-   "creature": "glowhorn_sheep",
+   "creature": "skystripe_antelope",
    "local": [
     -153.0,
     -24.0
@@ -365,7 +385,7 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 6,
+   "level": 68,
    "habitat": "forest",
    "retyped": {
     "from": "mossback_boar",
@@ -510,7 +530,7 @@
   },
   {
    "id": "th-spawn-0034",
-   "creature": "pelican",
+   "creature": "crystal_shore_crab",
    "local": [
     173.0,
     8.0
@@ -518,8 +538,13 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 9,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0035",
@@ -609,7 +634,7 @@
   },
   {
    "id": "th-spawn-0040",
-   "creature": "suncrest_heron",
+   "creature": "skystripe_antelope",
    "local": [
     -157.0,
     46.0
@@ -617,7 +642,7 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 10,
+   "level": 68,
    "habitat": "forest",
    "retyped": {
     "from": "raven",
@@ -749,7 +774,7 @@
   },
   {
    "id": "th-spawn-0048",
-   "creature": "bronze_tide_crab",
+   "creature": "crystal_shore_crab",
    "local": [
     169.0,
     78.0
@@ -757,8 +782,13 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 12,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "bronze_tide_crab",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0049",
@@ -861,7 +891,7 @@
   },
   {
    "id": "th-spawn-0055",
-   "creature": "glowhorn_sheep",
+   "creature": "golden_plains_horse",
    "local": [
     -219.0,
     144.0
@@ -869,7 +899,7 @@
    "leash": 40,
    "zone": "adjacent:east_islet",
    "band": "4-12",
-   "level": 6,
+   "level": 98,
    "habitat": "meadow",
    "retyped": {
     "from": "magpie",
@@ -986,7 +1016,7 @@
   },
   {
    "id": "th-spawn-0115",
-   "creature": "pelican",
+   "creature": "crystal_shore_crab",
    "local": [
     34.5,
     -105.5
@@ -994,9 +1024,14 @@
    "leash": 40,
    "zone": "adjacent:tollholms-fill",
    "band": "4-12",
-   "level": 9,
+   "level": 65,
    "habitat": "shore",
-   "note": "review fix 2026-10-03: off reached ground on the built map's served-rule union check; moved to the nearest reached 3x3 tile of its habitat"
+   "note": "review fix 2026-10-03: off reached ground on the built map's served-rule union check; moved to the nearest reached 3x3 tile of its habitat",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0116",
@@ -1088,7 +1123,7 @@
   },
   {
    "id": "th-spawn-0121",
-   "creature": "coralcrest_heron",
+   "creature": "crystal_shore_crab",
    "local": [
     131.0,
     -20.0
@@ -1096,12 +1131,17 @@
    "leash": 40,
    "zone": "adjacent:tollholms-fill",
    "band": "4-12",
-   "level": 10,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "coralcrest_heron",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "th-spawn-0122",
-   "creature": "crown_antler_stag",
+   "creature": "golden_plains_horse",
    "local": [
     1.5,
     64.5
@@ -1109,7 +1149,7 @@
    "leash": 40,
    "zone": "adjacent:tollholms-fill",
    "band": "4-12",
-   "level": 6,
+   "level": 98,
    "habitat": "meadow",
    "moved": {
     "from": [
@@ -1118,6 +1158,11 @@
     ],
     "why": "re-seated on a fully reached 3x3 ring (A3 server check)",
     "pass": "a3-2026-10-20"
+   },
+   "retyped": {
+    "from": "crown_antler_stag",
+    "pass": "landfall-ecology",
+    "band": "4-12"
    }
   },
   {
@@ -1159,7 +1204,7 @@
   },
   {
    "id": "th-spawn-0125",
-   "creature": "riverglass_otter",
+   "creature": "crystal_shore_crab",
    "local": [
     47.5,
     95.5
@@ -1167,9 +1212,14 @@
    "leash": 40,
    "zone": "adjacent:tollholms-fill",
    "band": "4-12",
-   "level": 4,
+   "level": 65,
    "habitat": "shore",
-   "note": "review fix 2026-10-03: off reached ground on the built map's served-rule union check; moved to the nearest reached 3x3 tile of its habitat"
+   "note": "review fix 2026-10-03: off reached ground on the built map's served-rule union check; moved to the nearest reached 3x3 tile of its habitat",
+   "retyped": {
+    "from": "riverglass_otter",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   },
   {
    "id": "lv-ringholm-road-01",
@@ -1343,7 +1393,7 @@
   },
   {
    "id": "a3-ringholm-0011",
-   "creature": "glowhorn_sheep",
+   "creature": "golden_plains_horse",
    "local": [
     -272.5,
     92.5
@@ -1351,9 +1401,14 @@
    "leash": 40,
    "zone": "a3:ringholm-plateau",
    "band": "6-22",
-   "level": 6,
+   "level": 98,
    "habitat": "steppe",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "glowhorn_sheep",
+    "pass": "landfall-ecology",
+    "band": "6-22"
+   }
   },
   {
    "id": "a3-ringholm-0012",

@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "hornmere",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "originalSources": {}
  },
@@ -22,7 +22,7 @@
   },
   {
    "id": "a3-hornmere-0002",
-   "creature": "river_otter",
+   "creature": "frosthorn_elk",
    "local": [
     -639.5,
     -340.5
@@ -30,9 +30,14 @@
    "leash": 40,
    "zone": "a3:hornmere-low",
    "band": "1-45",
-   "level": 1,
+   "level": 122,
    "habitat": "quay slopes",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "river_otter",
+    "pass": "landfall-ecology",
+    "band": "1-45"
+   }
   },
   {
    "id": "a3-hornmere-0003",
@@ -50,7 +55,7 @@
   },
   {
    "id": "a3-hornmere-0004",
-   "creature": "river_otter",
+   "creature": "frosthorn_elk",
    "local": [
     -305.5,
     -602.5
@@ -58,9 +63,14 @@
    "leash": 40,
    "zone": "a3:hornmere-low",
    "band": "1-45",
-   "level": 1,
+   "level": 122,
    "habitat": "quay slopes",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "river_otter",
+    "pass": "landfall-ecology",
+    "band": "1-45"
+   }
   },
   {
    "id": "a3-hornmere-0005",
@@ -92,7 +102,7 @@
   },
   {
    "id": "a3-hornmere-0007",
-   "creature": "river_otter",
+   "creature": "riverglass_otter",
    "local": [
     -502.5,
     41.5
@@ -100,9 +110,14 @@
    "leash": 40,
    "zone": "a3:hornmere-low",
    "band": "1-45",
-   "level": 1,
+   "level": 4,
    "habitat": "quay slopes",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "river_otter",
+    "pass": "landfall-ecology",
+    "band": "1-45"
+   }
   },
   {
    "id": "a3-hornmere-0008",
@@ -148,7 +163,7 @@
   },
   {
    "id": "a3-hornmere-0011",
-   "creature": "crown_antler_stag",
+   "creature": "frosthorn_elk",
    "local": [
     -458.5,
     -201.5
@@ -156,9 +171,14 @@
    "leash": 40,
    "zone": "a3:hornmere-slopes",
    "band": "1-45",
-   "level": 6,
+   "level": 122,
    "habitat": "alpine",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "crown_antler_stag",
+    "pass": "landfall-ecology",
+    "band": "1-45"
+   }
   },
   {
    "id": "a3-hornmere-0012",
@@ -268,7 +288,7 @@
   },
   {
    "id": "a3-hornmere-0019",
-   "creature": "crown_antler_stag",
+   "creature": "frosthorn_elk",
    "local": [
     -476.5,
     -224.5
@@ -276,9 +296,14 @@
    "leash": 40,
    "zone": "a3:hornmere-slopes",
    "band": "1-45",
-   "level": 6,
+   "level": 122,
    "habitat": "alpine",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "crown_antler_stag",
+    "pass": "landfall-ecology",
+    "band": "1-45"
+   }
   },
   {
    "id": "a3-hornmere-0020",

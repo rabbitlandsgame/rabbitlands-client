@@ -1,14 +1,14 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "suncoil",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "originalSources": {}
  },
  "spawns": [
   {
    "id": "a3-suncoil-0001",
-   "creature": "sapphire_peafowl",
+   "creature": "coiltail_myrmidon",
    "local": [
     -363.5,
     113.5
@@ -16,13 +16,18 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 15,
+   "level": 162,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "sapphire_peafowl",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0002",
-   "creature": "swamp_heron",
+   "creature": "coiltail_myrmidon",
    "local": [
     -352.5,
     128.5
@@ -30,13 +35,18 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 10,
+   "level": 162,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "swamp_heron",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0003",
-   "creature": "leafwing_owl",
+   "creature": "ancient_coil_hydra",
    "local": [
     -294.5,
     1.5
@@ -44,13 +54,18 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 10,
+   "level": 203,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "leafwing_owl",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0004",
-   "creature": "leafwing_owl",
+   "creature": "coiltail_myrmidon",
    "local": [
     -252.5,
     101.5
@@ -58,13 +73,18 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 10,
+   "level": 162,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "leafwing_owl",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0005",
-   "creature": "sapphire_peafowl",
+   "creature": "coiltail_myrmidon",
    "local": [
     -249.5,
     -17.5
@@ -72,13 +92,18 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 15,
+   "level": 162,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "sapphire_peafowl",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0006",
-   "creature": "sapphire_peafowl",
+   "creature": "coiltail_myrmidon",
    "local": [
     -322.5,
     96.5
@@ -86,9 +111,14 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 15,
+   "level": 162,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "sapphire_peafowl",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0007",
@@ -106,7 +136,7 @@
   },
   {
    "id": "a3-suncoil-0008",
-   "creature": "sapphire_peafowl",
+   "creature": "azure_scale_magus",
    "local": [
     -226.5,
     9.5
@@ -114,9 +144,14 @@
    "leash": 40,
    "zone": "a3:suncoil-plaza",
    "band": "10-50",
-   "level": 15,
+   "level": 154,
    "habitat": "temple plaza",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "sapphire_peafowl",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0009",
@@ -358,7 +393,7 @@
   },
   {
    "id": "a3-suncoil-0022",
-   "creature": "delta_mud_crab",
+   "creature": "azure_scale_soldier",
    "local": [
     373.5,
     -49.5
@@ -366,9 +401,14 @@
    "leash": 40,
    "zone": "a3:suncoil-shore",
    "band": "10-50",
-   "level": 12,
+   "level": 122,
    "habitat": "mangrove shore",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "delta_mud_crab",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0023",
@@ -422,7 +462,7 @@
   },
   {
    "id": "a3-suncoil-0026",
-   "creature": "swamp_heron",
+   "creature": "brackish_hydra",
    "local": [
     275.5,
     99.5
@@ -430,9 +470,14 @@
    "leash": 40,
    "zone": "a3:suncoil-shore",
    "band": "10-50",
-   "level": 10,
+   "level": 166,
    "habitat": "mangrove shore",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "swamp_heron",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0027",
@@ -450,7 +495,7 @@
   },
   {
    "id": "a3-suncoil-0028",
-   "creature": "delta_mud_crab",
+   "creature": "coiltail_myrmidon",
    "local": [
     350.5,
     -92.5
@@ -458,9 +503,14 @@
    "leash": 40,
    "zone": "a3:suncoil-shore",
    "band": "10-50",
-   "level": 12,
+   "level": 162,
    "habitat": "mangrove shore",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "delta_mud_crab",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0029",
@@ -478,7 +528,7 @@
   },
   {
    "id": "a3-suncoil-0030",
-   "creature": "delta_mud_crab",
+   "creature": "brackish_hydra",
    "local": [
     294.5,
     174.5
@@ -486,7 +536,7 @@
    "leash": 40,
    "zone": "a3:suncoil-shore",
    "band": "10-50",
-   "level": 12,
+   "level": 166,
    "habitat": "mangrove shore",
    "pass": "a3-2026-10-20",
    "moved": {
@@ -496,6 +546,11 @@
     ],
     "pass": "a3-2026-10-20",
     "why": "re-seated on a fully reached 3x3 ring (A3 server check)"
+   },
+   "retyped": {
+    "from": "delta_mud_crab",
+    "pass": "landfall-ecology",
+    "band": "10-50"
    }
   },
   {
@@ -603,7 +658,7 @@
   },
   {
    "id": "a3-suncoil-0038",
-   "creature": "moonshadow_lynx",
+   "creature": "gloom_wyvern",
    "local": [
     -339.5,
     192.5
@@ -611,9 +666,14 @@
    "leash": 40,
    "zone": "a3:suncoil-jungle",
    "band": "10-50",
-   "level": 22,
+   "level": 162,
    "habitat": "jungle",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "moonshadow_lynx",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0039",
@@ -681,7 +741,7 @@
   },
   {
    "id": "a3-suncoil-0043",
-   "creature": "moonshadow_lynx",
+   "creature": "gloom_wyvern",
    "local": [
     -52.5,
     -139.5
@@ -689,9 +749,14 @@
    "leash": 40,
    "zone": "a3:suncoil-jungle",
    "band": "10-50",
-   "level": 22,
+   "level": 162,
    "habitat": "jungle",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "moonshadow_lynx",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0044",
@@ -793,7 +858,7 @@
   },
   {
    "id": "a3-suncoil-0051",
-   "creature": "moonshadow_lynx",
+   "creature": "gloom_wyvern",
    "local": [
     -418.5,
     -76.5
@@ -801,9 +866,14 @@
    "leash": 40,
    "zone": "a3:suncoil-jungle",
    "band": "10-50",
-   "level": 22,
+   "level": 162,
    "habitat": "jungle",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "moonshadow_lynx",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0052",
@@ -966,7 +1036,7 @@
   },
   {
    "id": "a3-suncoil-0063",
-   "creature": "moonshadow_lynx",
+   "creature": "giant_praying_mantis",
    "local": [
     38.5,
     -125.5
@@ -974,9 +1044,14 @@
    "leash": 40,
    "zone": "a3:suncoil-jungle",
    "band": "10-50",
-   "level": 22,
+   "level": 155,
    "habitat": "jungle",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "moonshadow_lynx",
+    "pass": "landfall-ecology",
+    "band": "10-50"
+   }
   },
   {
    "id": "a3-suncoil-0064",

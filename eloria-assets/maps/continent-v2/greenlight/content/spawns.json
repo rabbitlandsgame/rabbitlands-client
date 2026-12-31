@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "greenlight",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "sourceCommit": "72fbd49e11f39fc9c1a00f5cadd9e447ae34e46e",
   "originalSources": {
@@ -72,7 +72,7 @@
   },
   {
    "id": "sw-spawn-0565",
-   "creature": "rabbit",
+   "creature": "pelican",
    "local": [
     -404.5,
     -211.5
@@ -80,8 +80,13 @@
    "leash": 25,
    "zone": "lakeside:B",
    "band": "B",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 9,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0878",
@@ -98,7 +103,7 @@
   },
   {
    "id": "sw-spawn-0879",
-   "creature": "river_otter",
+   "creature": "crystal_shore_crab",
    "local": [
     6.5,
     165.5
@@ -106,8 +111,13 @@
    "leash": 35,
    "zone": "lighthouse_strand:C",
    "band": "C",
-   "level": 1,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "river_otter",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0880",
@@ -125,7 +135,7 @@
   },
   {
    "id": "sw-spawn-0881",
-   "creature": "riverglass_otter",
+   "creature": "crystal_shore_crab",
    "local": [
     218.5,
     363.5
@@ -133,12 +143,17 @@
    "leash": 45,
    "zone": "lighthouse_strand:D",
    "band": "D",
-   "level": 4,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "riverglass_otter",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0882",
-   "creature": "pelican",
+   "creature": "crystal_shore_crab",
    "local": [
     173.5,
     306.5
@@ -146,8 +161,13 @@
    "leash": 45,
    "zone": "lighthouse_strand:D",
    "band": "D",
-   "level": 9,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0883",
@@ -165,7 +185,7 @@
   },
   {
    "id": "lv-greenlight-stop-03",
-   "creature": "pelican",
+   "creature": "bronze_tide_crab",
    "local": [
     234.5,
     179.5
@@ -173,8 +193,13 @@
    "leash": 20,
    "zone": "lv-causeway-stops",
    "band": "D",
-   "level": 9,
-   "habitat": "shore"
+   "level": 55,
+   "habitat": "shore",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "lv-greenlight-road-01",
@@ -231,7 +256,7 @@
   },
   {
    "id": "lv-greenlight-road-06",
-   "creature": "pelican",
+   "creature": "bronze_tide_crab",
    "local": [
     -260.5,
     -91.5
@@ -239,8 +264,13 @@
    "leash": 12,
    "zone": "lv-roadside-life",
    "band": "4-12",
-   "level": 9,
-   "habitat": "shore"
+   "level": 55,
+   "habitat": "shore",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   }
  ]
 }

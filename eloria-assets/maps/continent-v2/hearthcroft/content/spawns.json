@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "hearthcroft",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "sourceCommit": "72fbd49e11f39fc9c1a00f5cadd9e447ae34e46e",
   "originalSources": {
@@ -33,7 +33,7 @@
   },
   {
    "id": "sw-spawn-0404",
-   "creature": "stoat",
+   "creature": "crown_antler_stag",
    "local": [
     -350.5,
     -83.5
@@ -41,8 +41,13 @@
    "leash": 35,
    "zone": "ne_bay:C",
    "band": "C",
-   "level": 6,
-   "habitat": "forest"
+   "level": 30,
+   "habitat": "forest",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0409",
@@ -72,7 +77,7 @@
   },
   {
    "id": "sw-spawn-0419",
-   "creature": "squirrel",
+   "creature": "crown_antler_stag",
    "local": [
     -363.5,
     -124.5
@@ -80,12 +85,17 @@
    "leash": 35,
    "zone": "ne_bay:C",
    "band": "C",
-   "level": 1,
-   "habitat": "forest"
+   "level": 30,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0427",
-   "creature": "magpie",
+   "creature": "cobalt_ibex",
    "local": [
     -345.5,
     -45.5
@@ -93,8 +103,13 @@
    "leash": 35,
    "zone": "ne_bay:C",
    "band": "C",
-   "level": 5,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0433",
@@ -165,7 +180,7 @@
   },
   {
    "id": "sw-spawn-0465",
-   "creature": "rabbit",
+   "creature": "skystripe_antelope",
    "local": [
     3.5,
     200.5
@@ -173,8 +188,13 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0467",
@@ -217,7 +237,7 @@
   },
   {
    "id": "sw-spawn-0473",
-   "creature": "pheasant",
+   "creature": "crown_antler_stag",
    "local": [
     -291.5,
     13.5
@@ -225,8 +245,13 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 3,
-   "habitat": "forest"
+   "level": 30,
+   "habitat": "forest",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0475",
@@ -243,7 +268,7 @@
   },
   {
    "id": "sw-spawn-0478",
-   "creature": "stoat",
+   "creature": "skystripe_antelope",
    "local": [
     -25.5,
     196.5
@@ -251,9 +276,14 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 6,
+   "level": 68,
    "habitat": "meadow",
-   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox"
+   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0479",
@@ -297,7 +327,7 @@
   },
   {
    "id": "sw-spawn-0483",
-   "creature": "chameleon",
+   "creature": "cobalt_ibex",
    "local": [
     -280.5,
     132.5
@@ -305,12 +335,17 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 4,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0484",
-   "creature": "pheasant",
+   "creature": "skystripe_antelope",
    "local": [
     -70.5,
     27.5
@@ -318,8 +353,13 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0485",
@@ -336,7 +376,7 @@
   },
   {
    "id": "sw-spawn-0489",
-   "creature": "rabbit",
+   "creature": "mossback_boar",
    "local": [
     -232.5,
     186.5
@@ -344,8 +384,13 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0490",
@@ -375,7 +420,7 @@
   },
   {
    "id": "sw-spawn-0494",
-   "creature": "pheasant",
+   "creature": "skystripe_antelope",
    "local": [
     -101.5,
     196.5
@@ -383,12 +428,17 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0496",
-   "creature": "squirrel",
+   "creature": "crown_antler_stag",
    "local": [
     -259.5,
     155.5
@@ -396,8 +446,13 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 1,
-   "habitat": "forest"
+   "level": 30,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0499",
@@ -414,7 +469,7 @@
   },
   {
    "id": "sw-spawn-0503",
-   "creature": "magpie",
+   "creature": "cobalt_ibex",
    "local": [
     -211.5,
     -27.5
@@ -422,12 +477,17 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 5,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0506",
-   "creature": "pheasant",
+   "creature": "skystripe_antelope",
    "local": [
     -43.5,
     223.5
@@ -435,12 +495,17 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0507",
-   "creature": "magpie",
+   "creature": "skystripe_antelope",
    "local": [
     -100.5,
     104.5
@@ -448,8 +513,13 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 5,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0508",
@@ -492,7 +562,7 @@
   },
   {
    "id": "sw-spawn-0512",
-   "creature": "squirrel",
+   "creature": "crown_antler_stag",
    "local": [
     -187.5,
     181.5
@@ -500,12 +570,17 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 1,
-   "habitat": "forest"
+   "level": 30,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0518",
-   "creature": "chameleon",
+   "creature": "crown_antler_stag",
    "local": [
     -286.5,
     43.5
@@ -513,12 +588,17 @@
    "leash": 35,
    "zone": "east_hamlet_fields:C",
    "band": "C",
-   "level": 4,
-   "habitat": "forest"
+   "level": 30,
+   "habitat": "forest",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0519",
-   "creature": "rabbit",
+   "creature": "skystripe_antelope",
    "local": [
     46.5,
     151.5
@@ -526,12 +606,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0520",
-   "creature": "gecko",
+   "creature": "cobalt_ibex",
    "local": [
     33.5,
     16.5
@@ -539,12 +624,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 1,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "gecko",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0525",
-   "creature": "stoat",
+   "creature": "skystripe_antelope",
    "local": [
     47.5,
     69.5
@@ -552,9 +642,14 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 6,
+   "level": 68,
    "habitat": "meadow",
-   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox"
+   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0528",
@@ -584,7 +679,7 @@
   },
   {
    "id": "sw-spawn-0532",
-   "creature": "rabbit",
+   "creature": "skystripe_antelope",
    "local": [
     21.5,
     99.5
@@ -592,12 +687,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0535",
-   "creature": "magpie",
+   "creature": "skystripe_antelope",
    "local": [
     48.5,
     233.5
@@ -605,8 +705,13 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 5,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "lv-hearthcroft-b14bay-01",
@@ -623,7 +728,7 @@
   },
   {
    "id": "lv-hearthcroft-road-01",
-   "creature": "pheasant",
+   "creature": "skystripe_antelope",
    "local": [
     -157.5,
     24.5
@@ -631,12 +736,17 @@
    "leash": 25,
    "zone": "lv-roadside-life",
    "band": "C",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "lv-hearthcroft-road-02",
-   "creature": "magpie",
+   "creature": "mossback_boar",
    "local": [
     -5.5,
     -42.5
@@ -644,8 +754,13 @@
    "leash": 25,
    "zone": "lv-roadside-life",
    "band": "C",
-   "level": 5,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "lv-hearthcroft-road-04",
@@ -662,7 +777,7 @@
   },
   {
    "id": "lv-hearthcroft-road-05",
-   "creature": "stoat",
+   "creature": "skystripe_antelope",
    "local": [
     -111.5,
     -9.5
@@ -670,8 +785,13 @@
    "leash": 25,
    "zone": "lv-roadside-life",
    "band": "C",
-   "level": 6,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "lv-hearthcroft-road-06",
@@ -688,7 +808,7 @@
   },
   {
    "id": "lv-hearthcroft-road-07",
-   "creature": "pheasant",
+   "creature": "mossback_boar",
    "local": [
     -402.5,
     -45.5
@@ -696,8 +816,13 @@
    "leash": 25,
    "zone": "lv-roadside-life",
    "band": "C",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "lv-hearthcroft-road-08",
@@ -727,7 +852,7 @@
   },
   {
    "id": "lv-hearthcroft-road-10",
-   "creature": "magpie",
+   "creature": "skystripe_antelope",
    "local": [
     -2.5,
     4.5
@@ -735,8 +860,13 @@
    "leash": 25,
    "zone": "lv-roadside-life",
    "band": "C",
-   "level": 5,
-   "habitat": "meadow"
+   "level": 68,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "lv-hearthcroft-road-11",

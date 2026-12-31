@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "saltsound",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "sourceCommit": "72fbd49e11f39fc9c1a00f5cadd9e447ae34e46e",
   "originalSources": {
@@ -38,7 +38,7 @@
   },
   {
    "id": "sw-spawn-0402",
-   "creature": "amethyst_moth",
+   "creature": "dusk_camel",
    "local": [
     -569.5,
     247.5
@@ -46,7 +46,7 @@
    "leash": 35,
    "zone": "ne_bay:C",
    "band": "C",
-   "level": 9,
+   "level": 108,
    "habitat": "meadow",
    "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox",
    "retyped": {
@@ -255,7 +255,7 @@
   },
   {
    "id": "sw-spawn-0431",
-   "creature": "amethyst_moth",
+   "creature": "cobalt_ibex",
    "local": [
     -540.5,
     41.5
@@ -263,7 +263,7 @@
    "leash": 35,
    "zone": "ne_bay:C",
    "band": "C",
-   "level": 9,
+   "level": 78,
    "habitat": "rock",
    "retyped": {
     "from": "gecko",
@@ -287,7 +287,7 @@
   },
   {
    "id": "sw-spawn-0435",
-   "creature": "riverglass_otter",
+   "creature": "crystal_shore_crab",
    "local": [
     -457.5,
     268.5
@@ -295,8 +295,13 @@
    "leash": 45,
    "zone": "ne_bay:D",
    "band": "D",
-   "level": 4,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "riverglass_otter",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0436",
@@ -353,7 +358,7 @@
   },
   {
    "id": "sw-spawn-0441",
-   "creature": "riverglass_otter",
+   "creature": "bronze_tide_crab",
    "local": [
     -2.5,
     -216.5
@@ -361,12 +366,17 @@
    "leash": 45,
    "zone": "ne_islet:D",
    "band": "D",
-   "level": 4,
-   "habitat": "shore"
+   "level": 55,
+   "habitat": "shore",
+   "retyped": {
+    "from": "riverglass_otter",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0442",
-   "creature": "crystalback_tortoise",
+   "creature": "amethyst_moth",
    "local": [
     -122.5,
     -208.5
@@ -374,7 +384,7 @@
    "leash": 45,
    "zone": "ne_islet:D",
    "band": "D",
-   "level": 24,
+   "level": 32,
    "habitat": "forest",
    "retyped": {
     "from": "mossback_boar",
@@ -612,7 +622,7 @@
   },
   {
    "id": "lv-saltsound-road-03",
-   "creature": "amethyst_moth",
+   "creature": "dusk_camel",
    "local": [
     -524.5,
     61.5
@@ -620,7 +630,7 @@
    "leash": 25,
    "zone": "lv-roadside-life",
    "band": "6-30",
-   "level": 9,
+   "level": 108,
    "habitat": "meadow",
    "retyped": {
     "from": "pheasant",
@@ -690,7 +700,7 @@
   },
   {
    "id": "a3-saltsound-0005",
-   "creature": "cave_salamander",
+   "creature": "dusk_camel",
    "local": [
     -83.5,
     212.5
@@ -698,9 +708,14 @@
    "leash": 40,
    "zone": "a3:saltsound-bay",
    "band": "6-30",
-   "level": 21,
+   "level": 108,
    "habitat": "barrens",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "cave_salamander",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0006",
@@ -732,7 +747,7 @@
   },
   {
    "id": "a3-saltsound-0008",
-   "creature": "cave_salamander",
+   "creature": "dusk_camel",
    "local": [
     -373.5,
     -22.5
@@ -740,7 +755,7 @@
    "leash": 40,
    "zone": "a3:saltsound-bay",
    "band": "6-30",
-   "level": 21,
+   "level": 108,
    "habitat": "barrens",
    "pass": "a3-2026-10-20",
    "retyped": {
@@ -779,7 +794,7 @@
   },
   {
    "id": "a3-saltsound-0011",
-   "creature": "cave_salamander",
+   "creature": "cobalt_ibex",
    "local": [
     74.5,
     88.5
@@ -787,9 +802,14 @@
    "leash": 40,
    "zone": "a3:saltsound-bay",
    "band": "6-30",
-   "level": 21,
+   "level": 78,
    "habitat": "barrens",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "cave_salamander",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0012",
@@ -901,7 +921,7 @@
   },
   {
    "id": "a3-saltsound-0019",
-   "creature": "crystalback_tortoise",
+   "creature": "amethyst_scorpion",
    "local": [
     -196.5,
     -59.5
@@ -909,7 +929,7 @@
    "leash": 40,
    "zone": "a3:saltsound-crater",
    "band": "6-30",
-   "level": 24,
+   "level": 182,
    "habitat": "crater",
    "pass": "a3-2026-10-20",
    "retyped": {
@@ -939,7 +959,7 @@
   },
   {
    "id": "a3-saltsound-0021",
-   "creature": "crystalback_tortoise",
+   "creature": "amethyst_scorpion",
    "local": [
     -51.5,
     -97.5
@@ -947,13 +967,18 @@
    "leash": 40,
    "zone": "a3:saltsound-crater",
    "band": "6-30",
-   "level": 24,
+   "level": 182,
    "habitat": "crater",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "crystalback_tortoise",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0022",
-   "creature": "crystalback_tortoise",
+   "creature": "amethyst_scorpion",
    "local": [
     -136.5,
     -181.5
@@ -961,9 +986,14 @@
    "leash": 40,
    "zone": "a3:saltsound-crater",
    "band": "6-30",
-   "level": 24,
+   "level": 182,
    "habitat": "crater",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "crystalback_tortoise",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0023",
@@ -986,7 +1016,7 @@
   },
   {
    "id": "a3-saltsound-0024",
-   "creature": "crystalback_tortoise",
+   "creature": "amethyst_scorpion",
    "local": [
     -79.5,
     -112.5
@@ -994,9 +1024,14 @@
    "leash": 40,
    "zone": "a3:saltsound-crater",
    "band": "6-30",
-   "level": 24,
+   "level": 182,
    "habitat": "crater",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "crystalback_tortoise",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0025",
@@ -1019,7 +1054,7 @@
   },
   {
    "id": "a3-saltsound-0026",
-   "creature": "crystalback_tortoise",
+   "creature": "amethyst_scorpion",
    "local": [
     -102.5,
     -133.5
@@ -1027,9 +1062,14 @@
    "leash": 40,
    "zone": "a3:saltsound-crater",
    "band": "6-30",
-   "level": 24,
+   "level": 182,
    "habitat": "crater",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "crystalback_tortoise",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0027",
@@ -1061,7 +1101,7 @@
   },
   {
    "id": "a3-saltsound-0029",
-   "creature": "amethyst_moth",
+   "creature": "dusk_camel",
    "local": [
     -568.5,
     276.5
@@ -1069,9 +1109,14 @@
    "leash": 40,
    "zone": "a3:saltsound-west",
    "band": "6-30",
-   "level": 9,
+   "level": 108,
    "habitat": "barrens",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "amethyst_moth",
+    "pass": "landfall-ecology",
+    "band": "6-30"
+   }
   },
   {
    "id": "a3-saltsound-0030",

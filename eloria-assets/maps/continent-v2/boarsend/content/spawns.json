@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "boarsend",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "sourceCommit": "72fbd49e11f39fc9c1a00f5cadd9e447ae34e46e",
   "originalSources": {
@@ -132,7 +132,7 @@
   },
   {
    "id": "sw-spawn-0746",
-   "creature": "hedgehog",
+   "creature": "russet_faun",
    "local": [
     171.5,
     -260.5
@@ -140,12 +140,17 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "forest"
+   "level": 8,
+   "habitat": "forest",
+   "retyped": {
+    "from": "hedgehog",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0747",
-   "creature": "squirrel",
+   "creature": "mossback_boar",
    "local": [
     122.5,
     -213.5
@@ -153,8 +158,13 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0748",
@@ -171,7 +181,7 @@
   },
   {
    "id": "sw-spawn-0749",
-   "creature": "stoat",
+   "creature": "mossback_boar",
    "local": [
     65.5,
     -325.5
@@ -179,13 +189,18 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 6,
+   "level": 40,
    "habitat": "meadow",
-   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox"
+   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0750",
-   "creature": "stoat",
+   "creature": "mossback_boar",
    "local": [
     152.5,
     -218.5
@@ -193,9 +208,14 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 6,
+   "level": 40,
    "habitat": "forest",
-   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox"
+   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0751",
@@ -212,7 +232,7 @@
   },
   {
    "id": "sw-spawn-0752",
-   "creature": "squirrel",
+   "creature": "mossback_boar",
    "local": [
     108.5,
     -186.5
@@ -220,8 +240,13 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0753",
@@ -238,7 +263,7 @@
   },
   {
    "id": "sw-spawn-0754",
-   "creature": "hedgehog",
+   "creature": "frilled_lizard",
    "local": [
     46.5,
     -213.5
@@ -246,12 +271,17 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "rock"
+   "level": 8,
+   "habitat": "rock",
+   "retyped": {
+    "from": "hedgehog",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0755",
-   "creature": "pheasant",
+   "creature": "jackalope",
    "local": [
     85.5,
     -327.5
@@ -259,8 +289,13 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 7,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0756",
@@ -290,7 +325,7 @@
   },
   {
    "id": "sw-spawn-0760",
-   "creature": "squirrel",
+   "creature": "mossback_boar",
    "local": [
     129.5,
     -274.5
@@ -298,12 +333,17 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0761",
-   "creature": "hedgehog",
+   "creature": "russet_faun",
    "local": [
     20.5,
     -254.5
@@ -311,12 +351,17 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 8,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "hedgehog",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0762",
-   "creature": "shrew",
+   "creature": "mossback_boar",
    "local": [
     113.5,
     -249.5
@@ -324,12 +369,17 @@
    "leash": 25,
    "zone": "south_hamlet:B",
    "band": "B",
-   "level": 1,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "shrew",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0763",
-   "creature": "rabbit",
+   "creature": "mossback_boar",
    "local": [
     144.5,
     13.5
@@ -337,8 +387,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0764",
@@ -368,7 +423,7 @@
   },
   {
    "id": "sw-spawn-0766",
-   "creature": "chameleon",
+   "creature": "mossback_boar",
    "local": [
     131.5,
     -9.5
@@ -376,12 +431,17 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 4,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0767",
-   "creature": "stoat",
+   "creature": "jackalope",
    "local": [
     290.5,
     -276.5
@@ -389,12 +449,17 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 6,
-   "habitat": "forest"
+   "level": 7,
+   "habitat": "forest",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0768",
-   "creature": "pheasant",
+   "creature": "mossback_boar",
    "local": [
     103.5,
     -98.5
@@ -402,8 +467,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 3,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0769",
@@ -420,7 +490,7 @@
   },
   {
    "id": "sw-spawn-0770",
-   "creature": "magpie",
+   "creature": "giant_mole",
    "local": [
     392.5,
     -210.5
@@ -428,8 +498,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 5,
-   "habitat": "rock"
+   "level": 12,
+   "habitat": "rock",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0771",
@@ -446,7 +521,7 @@
   },
   {
    "id": "sw-spawn-0772",
-   "creature": "chameleon",
+   "creature": "mossback_boar",
    "local": [
     140.5,
     -74.5
@@ -454,8 +529,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 4,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0773",
@@ -472,7 +552,7 @@
   },
   {
    "id": "sw-spawn-0774",
-   "creature": "squirrel",
+   "creature": "mossback_boar",
    "local": [
     214.5,
     -16.5
@@ -480,8 +560,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 1,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "squirrel",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0775",
@@ -511,7 +596,7 @@
   },
   {
    "id": "sw-spawn-0777",
-   "creature": "rabbit",
+   "creature": "crown_antler_stag",
    "local": [
     94.5,
     10.5
@@ -519,12 +604,17 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 30,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0778",
-   "creature": "pheasant",
+   "creature": "jackalope",
    "local": [
     314.5,
     -236.5
@@ -532,8 +622,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 3,
-   "habitat": "forest"
+   "level": 7,
+   "habitat": "forest",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0779",
@@ -576,7 +671,7 @@
   },
   {
    "id": "sw-spawn-0782",
-   "creature": "chameleon",
+   "creature": "giant_mole",
    "local": [
     289.5,
     -173.5
@@ -584,8 +679,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 4,
-   "habitat": "rock"
+   "level": 12,
+   "habitat": "rock",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0783",
@@ -602,7 +702,7 @@
   },
   {
    "id": "sw-spawn-0784",
-   "creature": "stoat",
+   "creature": "mossback_boar",
    "local": [
     253.5,
     12.5
@@ -610,8 +710,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 6,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0785",
@@ -628,7 +733,7 @@
   },
   {
    "id": "sw-spawn-0786",
-   "creature": "magpie",
+   "creature": "giant_mole",
    "local": [
     374.5,
     -245.5
@@ -636,12 +741,17 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 5,
-   "habitat": "rock"
+   "level": 12,
+   "habitat": "rock",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0787",
-   "creature": "rabbit",
+   "creature": "mossback_boar",
    "local": [
     103.5,
     -16.5
@@ -649,12 +759,17 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0788",
-   "creature": "chameleon",
+   "creature": "frilled_lizard",
    "local": [
     367.5,
     -145.5
@@ -662,8 +777,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 4,
-   "habitat": "rock"
+   "level": 8,
+   "habitat": "rock",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0789",
@@ -693,7 +813,7 @@
   },
   {
    "id": "sw-spawn-0791",
-   "creature": "chameleon",
+   "creature": "mossback_boar",
    "local": [
     220.5,
     -104.5
@@ -701,8 +821,13 @@
    "leash": 35,
    "zone": "south_hamlet:C",
    "band": "C",
-   "level": 4,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0792",
@@ -719,7 +844,7 @@
   },
   {
    "id": "sw-spawn-0811",
-   "creature": "stoat",
+   "creature": "jackalope",
    "local": [
     -84.5,
     -391.5
@@ -727,9 +852,14 @@
    "leash": 25,
    "zone": "southwest_slopes:B",
    "band": "B",
-   "level": 6,
+   "level": 7,
    "habitat": "forest",
-   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox"
+   "note": "owner swap 2026-10-02 (fox_to_stoat): was red_fox",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0824",
@@ -772,7 +902,7 @@
   },
   {
    "id": "sw-spawn-0845",
-   "creature": "pheasant",
+   "creature": "russet_faun",
    "local": [
     -26.5,
     -355.5
@@ -780,12 +910,17 @@
    "leash": 25,
    "zone": "southwest_slopes:B",
    "band": "B",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 8,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0858",
-   "creature": "pheasant",
+   "creature": "crown_antler_stag",
    "local": [
     10.5,
     -393.5
@@ -793,8 +928,13 @@
    "leash": 25,
    "zone": "southwest_slopes:B",
    "band": "B",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 30,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0866",
@@ -811,7 +951,7 @@
   },
   {
    "id": "sw-spawn-0870",
-   "creature": "rabbit",
+   "creature": "mossback_boar",
    "local": [
     71.5,
     -345.5
@@ -819,12 +959,17 @@
    "leash": 25,
    "zone": "southwest_slopes:B",
    "band": "B",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "rabbit",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0873",
-   "creature": "shrew",
+   "creature": "mossback_boar",
    "local": [
     -103.5,
     -352.5
@@ -832,12 +977,17 @@
    "leash": 25,
    "zone": "southwest_slopes:B",
    "band": "B",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "shrew",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "sw-spawn-0876",
-   "creature": "hedgehog",
+   "creature": "mossback_boar",
    "local": [
     -94.5,
     -311.5
@@ -845,12 +995,17 @@
    "leash": 25,
    "zone": "southwest_slopes:B",
    "band": "B",
-   "level": 1,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "hedgehog",
+    "pass": "landfall-ecology",
+    "band": "B"
+   }
   },
   {
    "id": "gs-spawn-0001",
-   "creature": "pheasant",
+   "creature": "crown_antler_stag",
    "local": [
     146.0,
     49.0
@@ -858,12 +1013,17 @@
    "leash": 45,
    "zone": "adjacent:gull_skerries-fill",
    "band": "2-9",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 30,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "2-9"
+   }
   },
   {
    "id": "gs-spawn-0002",
-   "creature": "stoat",
+   "creature": "mossback_boar",
    "local": [
     214.0,
     55.0
@@ -871,8 +1031,13 @@
    "leash": 45,
    "zone": "adjacent:gull_skerries-fill",
    "band": "2-9",
-   "level": 6,
-   "habitat": "forest"
+   "level": 40,
+   "habitat": "forest",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "2-9"
+   }
   },
   {
    "id": "gs-spawn-0003",
@@ -956,7 +1121,7 @@
   },
   {
    "id": "gs-spawn-0009",
-   "creature": "magpie",
+   "creature": "mossback_boar",
    "local": [
     178.5,
     105.5
@@ -964,8 +1129,13 @@
    "leash": 45,
    "zone": "adjacent:south_tip",
    "band": "2-9",
-   "level": 5,
-   "habitat": "meadow"
+   "level": 40,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "2-9"
+   }
   },
   {
    "id": "gs-spawn-0010",

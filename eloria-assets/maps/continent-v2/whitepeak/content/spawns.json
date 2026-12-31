@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "whitepeak",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall A3 (2026-10-20): rows re-typed and added by work-output/landfall-a3-build/dress-tools/author_spawns_a3.py for the map's new theme. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "originalSources": {}
  },
@@ -92,7 +92,7 @@
   },
   {
    "id": "a3-whitepeak-0007",
-   "creature": "ice_wolverine",
+   "creature": "ice_snow_leopard",
    "local": [
     394.5,
     -172.5
@@ -100,9 +100,14 @@
    "leash": 40,
    "zone": "a3:whitepeak-low",
    "band": "10-56",
-   "level": 10,
+   "level": 135,
    "habitat": "lower slopes",
-   "pass": "a3-2026-10-20"
+   "pass": "a3-2026-10-20",
+   "retyped": {
+    "from": "ice_wolverine",
+    "pass": "landfall-ecology",
+    "band": "10-56"
+   }
   },
   {
    "id": "a3-whitepeak-0008",

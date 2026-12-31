@@ -1,7 +1,7 @@
 {
  "schema": "eloria-continent-v2-spawns-v1",
  "map": "ravenhead",
- "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth.",
+ "about": "Pinned original spawn rows, partitioned by exact continent position. local remains the source of truth. Landfall ecology assigns wildlife by habitat and travel from the beam. The original band still sets the leash.",
  "source": {
   "sourceCommit": "72fbd49e11f39fc9c1a00f5cadd9e447ae34e46e",
   "originalSources": {
@@ -46,7 +46,7 @@
   },
   {
    "id": "sw-spawn-0523",
-   "creature": "crown_antler_stag",
+   "creature": "cobalt_ibex",
    "local": [
     -541.5,
     54.5
@@ -54,12 +54,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 6,
-   "habitat": "meadow"
+   "level": 78,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "crown_antler_stag",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0524",
-   "creature": "chameleon",
+   "creature": "cobalt_ibex",
    "local": [
     -484.5,
     -5.5
@@ -67,8 +72,13 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 4,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "chameleon",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0526",
@@ -150,7 +160,7 @@
   },
   {
    "id": "sw-spawn-0536",
-   "creature": "pheasant",
+   "creature": "raven",
    "local": [
     -478.5,
     108.5
@@ -158,12 +168,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 3,
-   "habitat": "forest"
+   "level": 7,
+   "habitat": "forest",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0537",
-   "creature": "stoat",
+   "creature": "raven",
    "local": [
     -455.5,
     52.5
@@ -171,12 +186,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 6,
-   "habitat": "forest"
+   "level": 7,
+   "habitat": "forest",
+   "retyped": {
+    "from": "stoat",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0538",
-   "creature": "pheasant",
+   "creature": "delta_mud_crab",
    "local": [
     -393.5,
     81.5
@@ -184,8 +204,13 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 3,
-   "habitat": "meadow"
+   "level": 45,
+   "habitat": "meadow",
+   "retyped": {
+    "from": "pheasant",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0539",
@@ -203,7 +228,7 @@
   },
   {
    "id": "sw-spawn-0540",
-   "creature": "magpie",
+   "creature": "cobalt_ibex",
    "local": [
     -484.5,
     -29.5
@@ -211,12 +236,17 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 5,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "magpie",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0541",
-   "creature": "gecko",
+   "creature": "cobalt_ibex",
    "local": [
     -474.5,
     139.5
@@ -224,8 +254,13 @@
    "leash": 35,
    "zone": "east_point:C",
    "band": "C",
-   "level": 1,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "gecko",
+    "pass": "landfall-ecology",
+    "band": "C"
+   }
   },
   {
    "id": "sw-spawn-0542",
@@ -282,7 +317,7 @@
   },
   {
    "id": "sw-spawn-0548",
-   "creature": "frilled_lizard",
+   "creature": "cobalt_ibex",
    "local": [
     -321.5,
     131.5
@@ -290,8 +325,13 @@
    "leash": 45,
    "zone": "east_point:D",
    "band": "D",
-   "level": 8,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "frilled_lizard",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0549",
@@ -308,7 +348,7 @@
   },
   {
    "id": "sw-spawn-0550",
-   "creature": "red_fox",
+   "creature": "raven",
    "local": [
     -287.5,
     252.5
@@ -316,8 +356,13 @@
    "leash": 45,
    "zone": "east_point:D",
    "band": "D",
-   "level": 3,
-   "habitat": "forest"
+   "level": 7,
+   "habitat": "forest",
+   "retyped": {
+    "from": "red_fox",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0551",
@@ -335,7 +380,7 @@
   },
   {
    "id": "sw-spawn-0552",
-   "creature": "frilled_lizard",
+   "creature": "cobalt_ibex",
    "local": [
     -355.5,
     131.5
@@ -343,8 +388,13 @@
    "leash": 45,
    "zone": "east_point:D",
    "band": "D",
-   "level": 8,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "frilled_lizard",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0553",
@@ -361,7 +411,7 @@
   },
   {
    "id": "sw-spawn-0554",
-   "creature": "pelican",
+   "creature": "crystal_shore_crab",
    "local": [
     -174.5,
     143.5
@@ -369,12 +419,17 @@
    "leash": 45,
    "zone": "east_point:D",
    "band": "D",
-   "level": 9,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0555",
-   "creature": "frilled_lizard",
+   "creature": "cobalt_ibex",
    "local": [
     -393.5,
     -43.5
@@ -382,8 +437,13 @@
    "leash": 45,
    "zone": "east_point:D",
    "band": "D",
-   "level": 8,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "frilled_lizard",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0556",
@@ -413,7 +473,7 @@
   },
   {
    "id": "sw-spawn-0558",
-   "creature": "frilled_lizard",
+   "creature": "cobalt_ibex",
    "local": [
     -391.5,
     6.5
@@ -421,8 +481,13 @@
    "leash": 45,
    "zone": "east_point:D",
    "band": "D",
-   "level": 8,
-   "habitat": "rock"
+   "level": 78,
+   "habitat": "rock",
+   "retyped": {
+    "from": "frilled_lizard",
+    "pass": "landfall-ecology",
+    "band": "D"
+   }
   },
   {
    "id": "sw-spawn-0559",
@@ -491,7 +556,7 @@
   },
   {
    "id": "lv-ravenhead-road-03",
-   "creature": "pelican",
+   "creature": "crystal_shore_crab",
    "local": [
     -81.5,
     301.5
@@ -499,8 +564,13 @@
    "leash": 12,
    "zone": "lv-roadside-life",
    "band": "4-12",
-   "level": 9,
-   "habitat": "shore"
+   "level": 65,
+   "habitat": "shore",
+   "retyped": {
+    "from": "pelican",
+    "pass": "landfall-ecology",
+    "band": "4-12"
+   }
   }
  ]
 }
