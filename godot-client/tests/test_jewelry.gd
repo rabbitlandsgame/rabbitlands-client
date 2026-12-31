@@ -26,6 +26,43 @@ func _model(path: String) -> void:
 		_check(not model.find_children("*", "MeshInstance3D", true, false).is_empty(), "mesh " + path)
 		model.free()
 
+func _check_refit(equipment: Dictionary) -> void:
+	var models: Dictionary = _catalog("actors/models").models
+	var registry := EquipmentRegistrySnapshotCache.prepare(equipment)
+	var adapter := CoordinateAdapter.new({"walkingHeight": 0.0})
+	for rig: String in ["orun_female", "luminous_male"]:
+		var gender := str(models[rig].gender)
+		var model: Dictionary = models[rig]
+		var profile: Dictionary = equipment.parts["7"].medallionDepthMm[gender]
+		for key: String in equipment.models:
+			var piece: Dictionary = equipment.models[key]
+			if key.begins_with("5:") and piece.get("attach") == "skinned":
+				_check(profile.has(key.get_slice(":", 1)), "chest measurement " + gender + " " + key)
+		var wearer := ReplicatedActor3D.new()
+		root.add_child(wearer)
+		wearer.configure({"actor_id": 9001, "x": 0, "y": 0, "rotation": 0, "kind": 1,
+			"name": "fit", "appearance": {}, "equipment_visuals": {7: 20}},
+			adapter, model, _catalog("animations/luminous"), registry)
+		var mount := wearer._equipment_nodes[7][0] as BoneAttachment3D
+		var pendant := mount.get_child(0) as Node3D
+		var shirt := pendant.transform
+		var rest := wearer._native_skeleton.get_bone_global_rest(mount.bone_idx)
+		for torso: int in [184, 185, 184]:
+			wearer.apply_equipment_visuals({7: 20, 5: torso})
+			var depth := ((rest * pendant.transform).origin.z - rest.origin.z) * 1000.0
+			_check(absf(depth - float(profile[str(torso)])) < 0.1, "refit " + rig + " " + str(torso))
+			wearer.apply_equipment_visuals({7: 20})
+			_check(pendant.transform.is_equal_approx(shirt), "restore shirt fit " + rig)
+		if rig == "orun_female":
+			for helm: int in [127, 132]:
+				wearer.apply_equipment_visuals({7: 20, 3: helm})
+				var shift := ((rest * shirt).origin.y - (rest * pendant.transform).origin.y) * 1000.0
+				var expected := float(equipment.parts["7"].gorgetDropMm[str(helm)][rig])
+				_check(absf(shift - expected) < 0.1, "clear throat guard " + str(helm))
+				wearer.apply_equipment_visuals({7: 20})
+				_check(pendant.transform.is_equal_approx(shirt), "restore after helm " + str(helm))
+		wearer.free()
+
 func _run() -> void:
 	var main: GDScript = load("res://src/app/main.gd")
 	_check(main != null and main.can_instantiate(), "client entry point")
@@ -52,12 +89,19 @@ func _run() -> void:
 	var equipment := _catalog("actors/equipment")
 	for visual in range(20, 39):
 		var entry: Dictionary = equipment.models["7:%d" % visual]
-		_check(entry.socket.bone == "spine_03", entry.name)
+		_check(entry.socket.bone == "spine_03" and entry.socket.medallion, entry.name)
 		_model(entry.scene)
+	_check_refit(equipment)
 	var harvest: Dictionary = _catalog("world/objects").harvestables
 	for gem: String in ["Ruby", "Sapphire", "Emerald", "Amethyst", "Diamond", "Amber"]:
 		var deposit: Dictionary = harvest.models[harvest.resources["Uncut " + gem]]
 		_model(deposit.scene)
+	for frame in 5:
+		await process_frame
+	ReplicatedActor3D.clear_static_caches()
+	ReplicatedActor3D.clear_wardrobe_texture_cache()
+	NativeAnimationImporter.clear()
+	EquipmentRegistrySnapshotCache.clear()
 	GlbSceneCache.clear()
 	var actor := Fallen.new()
 	root.add_child(actor)

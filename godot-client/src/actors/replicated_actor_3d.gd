@@ -282,9 +282,9 @@ const FIRST_OFFHAND_WEAPON := 160
 ## Part 2 in the equipment registry: the cape, and the only part with cloth.
 const CAPE_PART := 2
 const QUIVER_PART := 8
-## Part 5: the torso. The cape is draped over whatever is worn there, so the
-## two parts are not independent the way every other pair is.
+## A torso change affects the cape drape and the medallion socket.
 const BODY_PART := 5
+const NECK_PART := 7
 const EQUIPMENT_FINISH := preload("res://src/actors/equipment_finish.gd")
 const WORN_GARMENT := preload("res://src/actors/worn_garment.gd")
 const NPC_WARDROBE := preload("res://src/actors/npc_wardrobe_fit.gd")
@@ -4659,6 +4659,8 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 	profile_started = _configuration_profile_step("restore", profile_started)
 	_equipment_applied = true
 	var torso_before: int = int(_equipment_visuals.get(BODY_PART, 0))
+	var neck_before := int(_equipment_visuals.get(NECK_PART, 0))
+	var helm_before := int(_equipment_visuals.get(3, 0))
 	var quiver_before := _equipment_nodes.has(QUIVER_PART)
 	var shins_before := Vector2i(int(_equipment_visuals.get(LEGS_PART, 0)),
 		int(_equipment_visuals.get(BOOTS_PART, 0)))
@@ -4691,6 +4693,9 @@ func apply_equipment_visuals(visuals: Dictionary, fallback_parts: Array = []) ->
 		cape_rebuilt = cape_rebuilt or part == CAPE_PART
 	profile_started = _configuration_profile_step("parts", profile_started)
 	var refit := int(_equipment_visuals.get(BODY_PART, 0)) != torso_before
+	if refit or neck_before != int(_equipment_visuals.get(NECK_PART, 0)) \
+			or helm_before != int(_equipment_visuals.get(3, 0)):
+		_refit_medallion()
 	if quiver_before != _equipment_nodes.has(QUIVER_PART) and _uses_portrait_customization():
 		refit = refit or not _approved_cape_profile(_worn_skinned_scene(CAPE_PART), CAPE_PART).is_empty()
 	if refit and not cape_rebuilt and _equipment_nodes.has(CAPE_PART):
@@ -5032,6 +5037,45 @@ func _create_equipment_part(part: int, visual_id: int, allow_fallback: bool) -> 
 			if node is MeshInstance3D:
 				CapeEmblems.apply(node as MeshInstance3D, str(model_config.get("emblem", "")))
 		_set_cape_cloth_active(not created.is_empty() and str(model_config.get("kind", "")) != "pack")
+
+## Chest depths are measured in the canonical spine rest frame. A shirt and
+## a breastplate share a bone but need different pendant and strap clearance.
+## Re-seat the existing socket after the entire outfit has been reconciled.
+func _refit_medallion() -> void:
+	var nodes: Array = _equipment_nodes.get(NECK_PART, [])
+	if nodes.is_empty() or not nodes[0] is BoneAttachment3D:
+		return
+	var mount := nodes[0] as BoneAttachment3D
+	var prop := mount.get_node_or_null("NativeEquipment") as Node3D
+	if prop == null or mount.bone_name != &"spine_03":
+		return
+	var neck: Dictionary = _equipment_config.get("parts", {}).get(str(NECK_PART), {})
+	var gender := str(_model_config.get("gender", ""))
+	var profiles: Dictionary = neck.get("medallionDepthMm", {}).get(gender, {})
+	if not profiles.has("0"):
+		return
+	var torso := str(int(_equipment_visuals.get(BODY_PART, 0)))
+	var depth := float(profiles.get(torso, profiles["0"])) * 0.001
+	var rest := _native_skeleton.get_bone_global_rest(mount.bone_idx)
+	var model := _equipment_model_config(NECK_PART, int(_equipment_visuals[NECK_PART]))
+	var socket := _equipment_socket(NECK_PART, model)
+	if not socket.get("medallion", false):
+		return
+	# Always start from the authored transform so repeated armor changes
+	# cannot accumulate tilt. Pivot the cord around the center of the disk.
+	var fit := rig_fit_scale()
+	var placement := _socket_placement(socket, rest, fit, fit * float(model.get("scale", 1.0)))
+	if not profiles.has(torso) or torso == "0":
+		var angle := deg_to_rad(float(neck.get("shirtPitchDegrees", {}).get(gender, 0)))
+		placement.basis = Basis(Vector3.RIGHT, angle) * placement.basis
+		depth += sin(angle) * 0.102
+	# Low gorgets follow the head. Let the strap pass behind the collar
+	# but keep the face of the medallion just below its bottom edge.
+	var helm := str(int(_equipment_visuals.get(3, 0)))
+	var drops: Dictionary = neck.get("gorgetDropMm", {}).get(helm, {})
+	placement.origin.y -= float(drops.get(rig_name(), 0)) * 0.001 * fit
+	placement.origin.z = rest.origin.z + depth * fit
+	prop.transform = rest.affine_inverse() * placement
 
 ## The skinned torso or an empty path for the actor's ordinary wardrobe.
 func _worn_torso_scene() -> String:
