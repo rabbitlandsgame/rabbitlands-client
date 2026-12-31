@@ -57,10 +57,43 @@ func run() -> void:
 				check(absf(center.x-main.game_view.size.x/2)<1.1,"Adventure circle center at %s"%viewport)
 				check(w.model.working.parts.spells.dock_target=="medallion" and w.model.working.parts.items.dock_target=="medallion",
 					"Adventure quick bars remain attached at %s"%viewport)
+	await _busy_presets(main)
 	main.queue_free()
 	for index: int in 3: await process_frame
 	print("HUD ALIGNMENT: %d checks, %d failures"%[checks,failures])
 	quit(0 if failures==0 else 1)
+
+func _busy_presets(main: Control) -> void:
+	var app := root.get_node("AppState")
+	var workspace: Control = main.hud_workspace
+	preload("res://prototypes/hud_preview_state.gd").populate(main, app)
+	app.selected_actor_id = app.local_actor_id
+	var pet := {"id":92, "species":"river_otter", "name":"Otter", "nickname":"Pip",
+		"ability":"Splash", "order":"assist", "guard":"you", "here":true, "rank":0,
+		"hp":10, "maximum":22, "life":200, "ready":0, "decay":1.47}
+	app.companions = {"active":[pet, pet.merged({"id":93, "nickname":"Dot"}, true)], "received_msec":Time.get_ticks_msec()}
+	main.companion_bar._refresh()
+	root.size = Vector2i(1280, 720)
+	for factor: float in [1.0, 1.25, 1.5]:
+		root.content_scale_factor = factor
+		for id: String in Presets.BUILT_INS:
+			workspace.choose_preset(id, true)
+			for frame in 8: await process_frame
+			var label := "%s at %s" % [id, factor]
+			check(main.companion_bar.is_visible_in_tree() and workspace._root("objectives").is_visible_in_tree(),
+				label + " shows companion orders and the tracked quest")
+			var rects := {"orders": main.companion_bar.get_rect()}
+			var collisions: Array[String] = []
+			for key: String in Presets.PARTS:
+				if key in ["rail_panel", "nameplate"] or not workspace._root(key).is_visible_in_tree(): continue
+				var rect: Rect2 = workspace._visual_rect(key)
+				for other: String in rects:
+					# The orb intentionally overlaps the bars connected to its sockets.
+					if key == "medallion" and other in ["resources", "items", "spells"]: continue
+					if rect.grow(-1).intersects(rects[other]): collisions.append(other + "/" + key)
+				rects[key] = rect
+			check(collisions.is_empty(), label + " clear of overlaps " + str(collisions))
+
 func check(value: bool,label: String) -> void:
 	checks+=1
 	if value: print("PASS: ",label)

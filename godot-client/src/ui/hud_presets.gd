@@ -45,6 +45,16 @@ static func preset(id: String) -> Dictionary:
 	var value := _preset_recipe("heritage" if id == "classic" else id)
 	if id == "classic":
 		for key: String in PARTS: value.parts[key].style = "classic"
+		_show_icons(value, ["Walk", "Mounts", "Attack", "Inventory", "Spells", "Summoning",
+			"Manufacturing", "Quest", "Map", "Exchange", "StoragePreview", "Buddy", "Stats", "Options"])
+		value.parts.fps.enabled = false
+		value.parts.objectives.enabled = true
+		_dock(value, "objectives", "minimap", "bottom", "end", 12)
+		value.chat_windows.chat.options.combined = true
+		value.parts.chat.compact = true
+		value.parts.chat.dimensions = Vector2(390, 166)
+		_fit_below(value, ["party", "chat", "minimap", "objectives"], Vector2(0, 620))
+		_fit_below(value, ["clock", "compass", "items", "spells", "utilities", "resources"], Vector2(1060, 0))
 		value.parts.skills.enabled = false
 		value.parts.minimap.enabled = true
 		value.parts.minimap.map_shape = "round"
@@ -59,12 +69,8 @@ static func preset(id: String) -> Dictionary:
 	elif id == "heritage":
 		# Existing layouts deserialize their own icons and banner settings.
 		# Give new players a short, labeled bar and leave the rest in More.
-		value.icons = {"__default": false, "__more": true}
-		for button: String in ["Walk", "Mounts", "Look", "Attack", "Inventory", "Spells",
-				"Manufacturing", "Quest", "Map", "Stats", "Options"]:
-			value.icons[button + "Button"] = true
-		for button: String in ["Leaderboards", "Exchange", "StoragePreview", "Jukebox"]:
-			value.icons[button + "Button"] = false
+		_show_icons(value, ["Walk", "Mounts", "Attack", "Inventory", "Spells", "Summoning",
+			"Manufacturing", "Quest", "Map", "Stats", "Options"])
 		value.parts.fps.enabled = false
 		value.parts.nameplate.enabled = false
 		value.parts.skills.compact = true
@@ -72,7 +78,7 @@ static func preset(id: String) -> Dictionary:
 		# its live clock. A saved part's own enabled flag still wins on load.
 		value.parts.objectives.enabled = true
 		value.parts.objectives.compact = false
-		_place(value, "objectives", "top_right", Vector2(-96, 56))
+		_place(value, "objectives", "top_right", Vector2(-96, 80))
 		for key: String in PARTS:
 			value.parts[key].dock_target = "none"
 			value.parts[key].dock_offset = Vector2.ZERO
@@ -131,15 +137,25 @@ static func preset(id: String) -> Dictionary:
 		_dock(value, "resources", "rail_panel", "left", "end")
 		value.parts.resources.dock_offset.y = -44
 		value.parts.resources.extend_to_edge = true
-		value.parts.chat.dimensions = Vector2(490, 220)
-		_place(value, "chat", "top_left", Vector2(12, 48))
+		value.parts.chat.dimensions = Vector2(420, 184)
+		_place(value, "chat", "top_left", Vector2(12, 80))
+		_fit_below(value, ["chat", "system_chat"], Vector2(1000, 540))
+		_fit_below(value, ["rail_panel", "logo", "items", "spells", "clock", "research", "compass"], Vector2(0, 660))
 		value.parts.chat.frame_style = "floating"
 		value.parts.chat.show_background = false
 		value.parts.chat.show_border = false
 		value.parts.chat.compact = true
 		value.parts.resources.show_icons = true
 		value.parts.resources.show_labels = true
+	elif id == "modular":
+		_show_icons(value, ["Attack", "Inventory", "Spells", "Summoning", "Manufacturing", "Quest", "Map", "Stats", "Options"])
+		_fit_below(value, ["resources", "spells", "items", "xp_meter", "utilities", "chat", "system_chat"], Vector2(1280, 0))
+		_fit_below(value, ["minimap", "objectives", "party"], Vector2(0, 650))
 	elif id == "adventure":
+		_show_icons(value, ["Inventory", "Spells", "Summoning", "Quest", "Map", "Options"])
+		_fit_below(value, ["objectives"], Vector2(960, 0))
+		_fit_below(value, ["medallion", "resources", "items", "spells", "food_meter", "load_meter", "utilities"], Vector2(1120, 0))
+		_fit_below(value, ["chat", "party"], Vector2(0, 640))
 		# Preserve the player's completed option-4 arrangement as its factory layout.
 		_dock(value, "medallion", "resources", "top")
 		value.parts.spells.dock_align = "end"
@@ -167,10 +183,9 @@ static func preset(id: String) -> Dictionary:
 			value.parts.medallion.arcs[index].sweep_angle = 100.0
 		value.parts.medallion.arcs[5].enabled = true
 		value.parts.medallion.arcs[5].sweep_angle = 68.0
-		value.parts.minimap.anchor = "free"
-		value.parts.minimap.position = Vector2(0.821694, 0.546395)
-		value.parts.minimap.dock_target = "none"
-		value.parts.minimap.edge_dock = "right"
+		# Keep the map above the menu as the corner meters grow or shrink.
+		_dock(value, "minimap", "utilities", "top", "end", 42)
+		_fit_below(value, ["minimap"], Vector2(1120, 670))
 		value.parts.minimap.map_shape = "round"
 		value.parts.minimap.map_palette = "natural"
 		value.parts.minimap.hud_border_style = "beveled"
@@ -182,6 +197,9 @@ static func preset(id: String) -> Dictionary:
 		value.parts.load_meter.offset = Vector2.ZERO
 		value.parts.load_meter.position = Vector2(0.823438, 0.931937)
 	elif id == "minimal":
+		_show_icons(value, ["Inventory", "Spells", "Summoning", "Quest", "Map", "Options"])
+		_fit_below(value, ["party", "chat", "compass", "minimap", "objectives"], Vector2(0, 660))
+		_fit_below(value, ["spells", "items", "utilities"], Vector2(1060, 0))
 		# Adopt the player's saved option-5 presentation without runtime state.
 		for key: String in ["resources", "food_meter", "load_meter", "xp_meter"]: value.parts[key].enabled = false
 		value.parts.spells.anchor = "free"
@@ -193,27 +211,22 @@ static func preset(id: String) -> Dictionary:
 		value.parts.spells.background_color = Color.TRANSPARENT
 		_dock(value, "spells", "items", "top")
 		value.parts.spells.dock_offset.x = 0.772278
-		value.parts.items.anchor = "free"
+		value.parts.items.anchor = "bottom_center"
 		value.parts.items.offset = Vector2.ZERO
-		value.parts.items.position = Vector2(0.355391, 0.91825)
 		value.parts.items.slots = 8
 		value.parts.items.dock_target = "none"
 		value.parts.items.edge_dock = "bottom"
 		value.parts.items.slot_border_style = "beveled"
 		value.parts.party.dimensions = Vector2(244, 239)
 		value.parts.party.show_player_details = true
-		value.parts.minimap.anchor = "free"
-		value.parts.minimap.offset = Vector2.ZERO
-		value.parts.minimap.position = Vector2(0.815278, 0.051667)
+		_place(value, "minimap", "top_right", Vector2(0, 28))
 		value.parts.minimap.edge_dock = "right"
 		value.parts.minimap.map_shape = "round"
 		value.parts.minimap.map_palette = "natural"
 		value.parts.minimap.map_directions = "north"
 		value.parts.minimap.direction_offset = 18.0
 		value.parts.minimap.north_marker = "arrow"
-		value.parts.compass.anchor = "free"
-		value.parts.compass.offset = Vector2.ZERO
-		value.parts.compass.position = Vector2(0.351563, 0.02)
+		_place(value, "compass", "top_center", Vector2(0, 8))
 		value.parts.compass.dimensions = Vector2(380, 25.33334)
 		value.parts.logo.scale = 0.5
 		value.parts.objectives.background_color = Color(0.18636246, 0.24665597, 0.29187614, 0.69803923)
@@ -229,6 +242,13 @@ static func preset(id: String) -> Dictionary:
 		value.parts.load_meter.position = Vector2(0.004688, 0.9275)
 		value.parts.load_meter.dock_target = "none"
 		value.parts.load_meter.edge_dock = "bottom_left"
+	# A selection appears above the combat readout. Minimal reserves that
+	# space for its heading ribbon. Leave existing saved choices alone.
+	if id != "minimal":
+		value.parts.target.enabled = true
+		value.parts.target.scale = 0.8
+		_place(value, "target", "top_center", Vector2(0, -2))
+	value.parts.rare_drops.dimensions = Vector2(400, 42)
 	value.parts.jukebox.background_color = Color("0d1824f5")
 	value.parts.jukebox.border_color = Color("526a7e")
 	_unify_chat_opacity(value)
@@ -504,7 +524,6 @@ static func _art_directed(value: Dictionary, id: String) -> Dictionary:
 		value.parts.minimap.scale = 0.72
 		_place(value, "objectives", "top_right", Vector2(-12, 220))
 		value.parts.objectives.dimensions = Vector2(260, 100)
-		_show_icons(value, ["InventoryButton", "StatsButton", "AttackButton", "ManufacturingButton", "QuestButton", "EncyclopediaButton", "LeaderboardsButton", "OptionsButton"])
 		value.parts.utilities.rows = 1
 		value.parts.utilities.scale = 1
 	elif id == "adventure":
@@ -527,7 +546,6 @@ static func _art_directed(value: Dictionary, id: String) -> Dictionary:
 		_place(value, "utilities", "bottom_right", Vector2(-12, -62))
 		value.parts.utilities.rows = 1
 		value.parts.utilities.scale = 0.9
-		_show_icons(value, ["InventoryButton", "MapButton", "BuddyButton", "LeaderboardsButton", "OptionsButton"])
 	elif id == "minimal":
 		value.parts.minimap.map_palette = "muted"
 		value.parts.spells.show_badges = false
@@ -565,16 +583,19 @@ static func _art_directed(value: Dictionary, id: String) -> Dictionary:
 		value.parts.utilities.frame_style = "floating"
 		value.parts.utilities.rows = 1
 		value.parts.utilities.scale = 0.9
-		_show_icons(value, ["InventoryButton", "StatsButton", "ManufacturingButton", "QuestButton", "MapButton", "LeaderboardsButton", "OptionsButton"])
 	return _connected_defaults(value, id)
 
-static func _show_icons(value: Dictionary, visible: Array) -> void:
-	value.icons["__default"] = false
-	value.icons["ExchangeButton"] = true
-	value.icons["StoragePreviewButton"] = true
-	value.icons["JukeboxButton"] = true
-	for key: String in ["WalkButton", "SitButton", "MountsButton", "LookButton", "TradeButton", "AttackButton", "InventoryButton", "SpellsButton", "ManufacturingButton", "EmotesButton", "QuestButton", "MapButton", "InfoButton", "BuddyButton", "StatsButton", "KnowledgeButton", "ConsoleButton", "HelpButton", "EncyclopediaButton", "RangingButton", "MinimapButton", "OptionsButton", "ChatButton", "DisconnectButton", "LeaderboardsButton"]:
-		value.icons[key] = key in visible
+static func _show_icons(value: Dictionary, pinned: Array) -> void:
+	value.icons = {"__default": false, "__more": true}
+	# Be explicit for actions that older profiles gain during normalisation.
+	for button: String in ["Leaderboards", "Exchange", "StoragePreview", "Jukebox"]:
+		value.icons[button + "Button"] = false
+	for button: String in pinned:
+		value.icons[button + "Button"] = true
+
+static func _fit_below(value: Dictionary, keys: Array, extent: Vector2) -> void:
+	for key: String in keys:
+		value.parts[key].fit_below = extent
 
 static func _dock(value: Dictionary, key: String, target: String, side: String, alignment := "center", gap := 0.0) -> void:
 	value.parts[key].dock_target = target
@@ -711,6 +732,8 @@ static func normalise(raw: Variant) -> Dictionary:
 			part.grid_mode = "aspect" if input.get("grid_mode") == "aspect" else "fixed"
 			part.slots = int(_number(input.get("slots"), 8 if key == "items" else 6, 1, 12 if key == "spells" else 8))
 			part.scale = _number(input.get("scale"), 1, 0.5, 2.0)
+			var fit: Variant = input.get("fit_below")
+			if fit is Vector2 and fit.is_finite(): part.fit_below = fit.clamp(Vector2.ZERO, Vector2(1280, 720))
 			var axes: Variant = input.get("axis_scale", Vector2.ONE)
 			if axes is Vector2 and axes.is_finite() and key != "medallion": part.axis_scale = axes.clamp(Vector2.ONE * 0.25, Vector2.ONE * 4)
 			for field: String in ["background_color", "border_color", "text_color", "center_color", "slot_border_color"]:
@@ -811,6 +834,8 @@ static func normalise(raw: Variant) -> Dictionary:
 	result.icons["ExchangeButton"] = result.icons.get("ExchangeButton", true)
 	result.icons["StoragePreviewButton"] = result.icons.get("StoragePreviewButton", true)
 	result.icons["JukeboxButton"] = result.icons.get("JukeboxButton", true)
+	# Keep the width of older player-designed bars. More still lists Summoning.
+	result.icons["SummoningButton"] = result.icons.get("SummoningButton", false)
 	var colors: Variant = raw.get("resource_colors", {})
 	result.banner_colors = BannerColors.normalise(raw.get("banner_colors", {}))
 	if colors is Dictionary:

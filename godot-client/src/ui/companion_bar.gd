@@ -5,8 +5,10 @@ signal heal_input(recipient: Dictionary, button: MouseButton)
 const Parts := preload("res://src/ui/crafting_window_parts.gd")
 const Book := preload("res://src/ui/companion_book.gd")
 const HealthRing := preload("res://src/ui/companion_health_ring.gd")
+const Placement := preload("res://src/ui/quest_tracker_placement.gd")
 const MINT := Color("9ee0c7")
 var catalog: ManufacturingCatalog
+var hud_obstacles: Callable
 var selection := -1
 var _main: Control
 var _solo := HealthRing.new(true)
@@ -215,13 +217,25 @@ func _fit() -> void:
 	_name.visible = not compact
 	if compact: _short_pact.tooltip_text = _goal.text + "\n" + _hint.text
 	size = Vector2(306, get_combined_minimum_size().y)
-	var limit := (get_viewport_rect().size - size - Vector2(101, 96)).max(Vector2(6, 6))
 	var drag := get_node("WindowDrag") as WindowDrag
 	if drag.is_dragging(): return
+	var limit := (get_viewport_rect().size - size * scale - Vector2(101, 96)).max(Vector2(6, 6))
 	# Restore the player's drop after temporary size changes (especially
 	# when a tracked goal reappears after closing the book).
 	var at := _dropped if _dropped.is_finite() else Vector2(18, y)
-	position = at.clamp(Vector2(6, 6), limit)
+	if _dropped.is_finite() or not hud_obstacles.is_valid():
+		position = at.clamp(Vector2(6, 6), limit)
+		return
+	# Layouts with bottom chat need the orders above it. Keep the full
+	# controls whenever they fit, even at a large interface scale.
+	var obstacles: Array[Rect2] = hud_obstacles.call()
+	var bounds := get_viewport_rect().grow(-6)
+	for factor: float in [1.0, 0.9, 0.8]:
+		var placed := Placement.place(Rect2(at, size * factor), bounds, obstacles, 6)
+		if factor == 0.8 or not obstacles.any(placed.intersects):
+			scale = Vector2.ONE * factor
+			position = placed.position
+			break
 
 func _changed(part: StringName) -> void:
 	if part == &"actors":

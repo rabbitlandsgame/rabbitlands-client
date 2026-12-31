@@ -109,6 +109,31 @@ func run() -> void:
 		and workspace._grid_count("utilities") == 12, "Classic keeps every unpinned action in More")
 	expect(more.action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE,
 		"the click opening More cannot release on the last command")
+	for id: String in Presets.BUILT_INS:
+		workspace.choose_preset(id, true)
+		await frames()
+		more._populate()
+		var menu := more.get_popup()
+		var accessible := true
+		for button: Button in workspace.icon_buttons:
+			var pinned := button.is_visible_in_tree()
+			var listed := more.is_visible_in_tree() and menu.get_item_index(workspace.icon_buttons.find(button)) >= 0
+			if pinned == listed: accessible = false
+		expect(accessible, id + " exposes every command exactly once")
+		var normalized := Presets.normalise(workspace.model.working)
+		expect(normalized.parts.objectives.enabled and normalized.icons == workspace.model.working.icons,
+			id + " tracks quests and retains the same pins after saving")
+		for key: String in ["Inventory", "Spells", "Summoning", "Quest", "Map", "Options"]:
+			expect(main.get_node("%" + key + "Button").is_visible_in_tree(), id + " pins " + key)
+	var summon: Button = main.get_node("%SummoningButton")
+	summon.pressed.emit()
+	await frames()
+	expect(main.summoning_window.is_open() and summon.button_pressed, "Summoning opens the live companion book")
+	summon.pressed.emit()
+	await frames()
+	expect(not main.summoning_window.is_open() and not summon.button_pressed, "Summoning toggles closed")
+	workspace.choose_preset("heritage", true)
+	await frames()
 	more.show_popup()
 	await frames(3)
 	var popup := more.get_popup()

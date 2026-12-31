@@ -11,6 +11,7 @@ const HudGrid := preload("res://src/ui/hud_grid_layout.gd")
 const SlotStyle := preload("res://src/ui/hud_quick_slot_style.gd")
 const HudChrome := preload("res://src/ui/compact_hud_style.gd")
 const PanelChrome := preload("res://src/ui/hud_panel_chrome.gd")
+const Placement := preload("res://src/ui/quest_tracker_placement.gd")
 const ResizeSnap := preload("res://src/ui/hud_resize_snap.gd")
 const MinimapLabels := preload("res://src/ui/hud_minimap_labels.gd")
 const ClockFace := preload("res://src/ui/hud_clock_face.gd")
@@ -158,6 +159,7 @@ func configure(owner_main: Control) -> void:
 	utility_grid.add_theme_constant_override("v_separation", 3)
 	main.get_node("GameView/Quickbar/QuickRows").add_child(utility_grid)
 	_more.configure(icon_buttons)
+	main.companion_bar.hud_obstacles = _hud_rects
 	_skill_pages.configure(main.skill_rows)
 	utility_grid.add_child(_more)
 	_more.hide()
@@ -1825,8 +1827,18 @@ func _restore_text(control: Control) -> void:
 	if saved.override: control.add_theme_color_override(saved.field, saved.color)
 	else: control.remove_theme_color_override(saved.field)
 
+## Factory groups share a design extent so they shrink together in a small
+## logical viewport. Leave the saved scale and player-positioned parts alone.
+func _layout_scale(config: Dictionary) -> float:
+	var extent: Vector2 = config.get("fit_below", Vector2.ZERO)
+	if extent == Vector2.ZERO or (config.anchor == "free" and config.edge_dock == "none" and config.dock_target == "none"):
+		return config.scale
+	var room: Vector2 = main.game_view.size / extent.max(Vector2.ONE)
+	return float(config.scale) * clampf(minf(room.x, room.y), 0.65, 1.0)
+
 func _layout_menu_icons(override_size := Vector2.ZERO) -> void:
 	var config: Dictionary = model.working.parts.utilities.duplicate(true)
+	config.scale = _layout_scale(config)
 	if override_size != Vector2.ZERO: config.dimensions = override_size / float(config.scale)
 	var count := _grid_count("utilities")
 	var geometry := HudGrid.measure(config, count, Vector2(32, 32), _root("utilities").get_theme_stylebox("panel").get_minimum_size(), main.game_view.size / float(config.scale))
@@ -1851,6 +1863,7 @@ func _layout_menu_icons(override_size := Vector2.ZERO) -> void:
 
 func _layout_items(override_size := Vector2.ZERO) -> void:
 	var config: Dictionary = model.working.parts.items.duplicate(true)
+	config.scale = _layout_scale(config)
 	if override_size != Vector2.ZERO: config.dimensions = override_size / float(config.scale)
 	var grid: GridContainer = main.quick_slot_container
 	var count := int(config.slots)
@@ -1910,10 +1923,11 @@ func layout_hud() -> void:
 			continue
 		if key == "spells":
 			main.casting_bar.workspace_layout = config.duplicate(true)
-			main.casting_bar.workspace_layout.position = _position_for(key, main.casting_bar.workspace_size(config))
+			main.casting_bar.workspace_layout.scale = _layout_scale(config)
+			main.casting_bar.workspace_layout.position = _position_for(key, main.casting_bar.workspace_size(main.casting_bar.workspace_layout))
 			main.casting_bar._layout()
 			continue
-		control.scale = config.axis_scale * float(config.scale)
+		control.scale = config.axis_scale * _layout_scale(config)
 		if key not in ["utilities", "chat", "system_chat", "party", "items", "minimap", "compass", "medallion", "resources", "food_meter", "load_meter", "xp_meter", "player_card", "target", "jukebox"]: control.reset_size()
 		var dimensions := control.size
 		if key in ["gauntlet_loot", "rare_drops"]:
@@ -1930,7 +1944,7 @@ func layout_hud() -> void:
 			if config.full_height: dimensions.y = main.game_view.size.y / control.scale.y
 		if key == "minimap" and main._minimap_shape == "round":
 			dimensions = Vector2.ONE * minf(dimensions.x, dimensions.y)
-			control.scale = Vector2.ONE * float(config.scale)
+			control.scale = Vector2.ONE * _layout_scale(config)
 		if key in ["resources", "food_meter", "load_meter", "xp_meter"]: dimensions = control.fitted_size(dimensions)
 		control.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		control.size = dimensions
@@ -1942,6 +1956,8 @@ func layout_hud() -> void:
 	_apply_docking()
 	_fit_rail_statistics()
 	_pack_chat()
+	_place_notices()
+	if main.companion_bar.is_visible_in_tree(): main.companion_bar._fit()
 	_update_chrome()
 	main._layout_minimap_cardinals()
 	main._layout_full_window_views()
@@ -2006,8 +2022,10 @@ func _fit_rail_statistics() -> void:
 	var bottom := rect.end.y
 	var available := maxf(32, bottom - top)
 	if pages:
-		_skill_pages.fit(available - 8.0)
-		stats.scale = Vector2.ONE * minf(1.0, available / maxf(1.0, stats.get_combined_minimum_size().y))
+		var width_scale := minf(1.0, rect.size.x / maxf(1.0, stats.get_combined_minimum_size().x))
+		_skill_pages.fit(available / width_scale - 8.0)
+		var minimum := stats.get_combined_minimum_size().max(Vector2.ONE)
+		stats.scale = Vector2.ONE * minf(1.0, minf(rect.size.x / minimum.x, available / minimum.y))
 		stats.position.y = top
 		stats.size = Vector2(rect.size.x, available) / stats.scale
 	elif config.dock_align == "stretch":
@@ -2091,6 +2109,33 @@ func _frame_shape_for(key: String) -> String:
 			if model.working.parts[other].dock_target == key and _root(other).is_visible_in_tree(): connected = true
 		if config.compass_corners == "transparent" or config.compass_corners == "fill_when_docked" and not connected: return "circle"
 	return "rectangle"
+
+func _hud_rects(exclude: Array[String] = []) -> Array[Rect2]:
+	var obstacles: Array[Rect2] = []
+	for key: String in Presets.PARTS:
+		if key != "nameplate" and key not in exclude and _root(key).is_visible_in_tree():
+			obstacles.append(_visual_rect(key))
+	return obstacles
+
+## These conditional notices share space with the quest tracker, minimap
+## and target. Only relocate their automatic positions, never a player dock.
+func _place_notices() -> void:
+	var notices := ["descent_status", "gauntlet_loot", "rare_drops"]
+	var automatic: Array[String] = []
+	for key: String in notices:
+		var config: Dictionary = model.working.parts[key]
+		if not _root(key).is_visible_in_tree() or config.dock_target != "none" or config.edge_dock != "none": continue
+		if config.anchor != "original" and not (key == "descent_status" and config.anchor == "top_center" and config.offset == Vector2(0, 138)): continue
+		var group: Array[String] = []
+		_gather_docked(key, group)
+		if group.size() == 1: automatic.append(key)
+	if automatic.is_empty(): return
+	var obstacles := _hud_rects(automatic)
+	var bounds := Rect2(Vector2.ZERO, main.game_view.size).grow(-6)
+	for key: String in automatic:
+		var placed := Placement.place(_visual_rect(key), bounds, obstacles, 6)
+		_root(key).position = placed.position
+		obstacles.append(placed)
 
 func _pack_chat() -> void:
 	# Anchored chat avoids the center dock as its row count/scale changes.
@@ -2316,7 +2361,8 @@ func _resize_layout_part(key: String, screen_size: Vector2) -> void:
 		"items": _layout_items(screen_size)
 		"spells":
 			main.casting_bar.workspace_layout = model.working.parts.spells.duplicate(true)
-			main.casting_bar.workspace_layout.dimensions = screen_size / float(model.working.parts.spells.scale)
+			main.casting_bar.workspace_layout.scale = _layout_scale(model.working.parts.spells)
+			main.casting_bar.workspace_layout.dimensions = screen_size / float(main.casting_bar.workspace_layout.scale)
 			main.casting_bar.workspace_layout.position = parts.spells.position
 			main.casting_bar._layout()
 		_:

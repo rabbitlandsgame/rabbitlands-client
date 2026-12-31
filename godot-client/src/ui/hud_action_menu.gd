@@ -4,7 +4,7 @@ extends MenuButton
 const LABELS := {
 	"WalkButton":"Walk", "SitButton":"Sit", "MountsButton":"Mounts",
 	"LookButton":"Look", "TradeButton":"Trade", "AttackButton":"Attack",
-	"InventoryButton":"Pack", "SpellsButton":"Spells", "ManufacturingButton":"Mix",
+	"InventoryButton":"Pack", "SpellsButton":"Spells", "SummoningButton":"Summon", "ManufacturingButton":"Mix",
 	"EmotesButton":"Emotes", "QuestButton":"Quests", "MapButton":"Map",
 	"LeaderboardsButton":"Rankings", "JukeboxButton":"Music", "InfoButton":"Info",
 	"ExchangeButton":"Exchange", "StoragePreviewButton":"Storage",

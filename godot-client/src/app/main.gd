@@ -4399,6 +4399,8 @@ func _configure_jukebox_button() -> void:
 		_sync_hud_button_states(true))
 
 func _configure_service_buttons() -> void:
+	%SummoningButton.icon = _external_texture("res://assets/ui/items/summons/jackalope.png")
+	%SummoningButton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var icons := preload("res://src/ui/service_menu_icons.gd")
 	for button: Button in [%ExchangeButton, %StoragePreviewButton]:
 		button.icon = icons.texture(button == %StoragePreviewButton)
@@ -4412,6 +4414,7 @@ func _configure_service_buttons() -> void:
 	_refresh_service_tooltips()
 
 func _refresh_service_tooltips() -> void:
+	%SummoningButton.tooltip_text = "Summoning · Stones, pacts and companion orders [%s]" % settings_window.call("binding_text", "toggle_summoning")
 	var chat_keys: String = settings_window.call("binding_text", "chat_focus")
 	%ChatButton.tooltip_text = "Chat [%s]" % chat_keys
 	$GameView/ChatWindow/Frame/Layout/Header/Close.tooltip_text = "Hide chat. Reopen with the Chat button or %s." % chat_keys
@@ -17208,7 +17211,7 @@ func _sync_hud_button_states(force := false) -> void:
 			%EncyclopediaButton, %SpellsButton, %EmotesButton, %QuestButton,
 			%InfoButton, %BuddyButton, %ConsoleButton, %HelpButton,
 			%RangingButton, %MinimapButton, %OptionsButton, %MountsButton, %LeaderboardsButton,
-			%ExchangeButton, %StoragePreviewButton, %JukeboxButton]
+			%ExchangeButton, %StoragePreviewButton, %JukeboxButton, %SummoningButton]
 	var local_actor: Dictionary = AppState.actors.get(AppState.local_actor_id, {})
 	var sitting: bool = bool(local_actor.get("sitting", false))
 	var stats_open: bool = stats_panel.visible
@@ -17242,7 +17245,8 @@ func _sync_hud_button_states(force := false) -> void:
 		leaderboards_window != null and bool(leaderboards_window.call("is_open")),
 		extension_windows != null and (extension_windows.get("market_panel") as Control).visible,
 		storage_panel.visible,
-		settings_window != null and bool(settings_window.call("is_jukebox_open"))]
+		settings_window != null and bool(settings_window.call("is_jukebox_open")),
+		summoning_window != null and summoning_window.is_open()]
 	# Only while the player has not chosen attack mode from the HUD: a mode
 	# they picked stays picked, and Alt must not appear to be what put it there.
 	var attack_preview: bool = _alt_attack_preview and _interaction_mode != "attack"

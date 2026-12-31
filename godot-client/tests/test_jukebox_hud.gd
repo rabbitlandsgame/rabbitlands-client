@@ -48,8 +48,11 @@ func _run() -> void:
 	expect(compact.jukebox == box, "The HUD player uses the production jukebox")
 	for key: String in Presets.BUILT_INS:
 		expect(not Presets.preset(key).parts.jukebox.enabled, "The new component preserves the saved/default " + key + " layout")
-		var icons: Dictionary = Presets.preset(key).icons
-		expect(bool(icons.get("JukeboxButton", icons.get("__default", true))), "The jukebox menu icon is available in the " + key + " preset")
+		workspace.choose_preset(key, true)
+		workspace._more._populate()
+		var music: Button = main.get_node("%JukeboxButton")
+		var in_more: bool = workspace._more.visible and workspace._more.get_popup().get_item_index(workspace.icon_buttons.find(music)) >= 0
+		expect(music.visible or in_more, "Music is pinned or listed in More in the " + key + " preset")
 	var old := Presets.preset("heritage")
 	old.parts.erase("jukebox")
 	var migrated := Presets.normalise(old)
@@ -60,8 +63,12 @@ func _run() -> void:
 	expect(not Presets.normalise(old).icons.JukeboxButton, "An explicit choice to hide the jukebox menu icon is preserved")
 	workspace.choose_preset("heritage", true)
 	var menu_button: Button = main.get_node("%JukeboxButton")
-	expect(menu_button in workspace.icon_buttons and menu_button.icon != null and menu_button.text.is_empty(), "The real HUD menu includes the painted jukebox icon")
-	menu_button.pressed.emit()
+	workspace._more._populate()
+	var music_id: int = workspace.icon_buttons.find(menu_button)
+	var popup: PopupMenu = workspace._more.get_popup()
+	var music_row := popup.get_item_index(music_id)
+	expect(music_row >= 0 and menu_button.icon != null and popup.get_item_icon(music_row) == menu_button.icon, "More shows the painted jukebox icon")
+	workspace._more._invoke(music_id)
 	await frames()
 	var menu_window: Window = main.settings_window.get_node_or_null("JukeboxWindow")
 	expect(menu_window != null and menu_window.visible and menu_window.jukebox == box and menu_button.button_pressed, "The menu icon opens the shared jukebox and shows its active state")
@@ -82,11 +89,11 @@ func _run() -> void:
 			icon_toggle = row as CheckBox
 	expect(icon_toggle != null, "The HUD editor lists the jukebox menu icon")
 	if icon_toggle != null:
-		icon_toggle.button_pressed = false
+		icon_toggle.button_pressed = true
 		await frames()
-		expect(not menu_button.visible, "The HUD editor can hide the jukebox menu icon")
+		expect(menu_button.visible, "The HUD editor can pin the jukebox menu icon")
 	workspace.cancel_edit()
-	expect(menu_button.visible, "Cancel restores the jukebox menu icon")
+	expect(not menu_button.visible, "Cancel returns the jukebox to More")
 	workspace.open_editor()
 	workspace.select_component("jukebox")
 	var found := false

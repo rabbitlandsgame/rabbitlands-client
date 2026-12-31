@@ -210,7 +210,9 @@ func _grid_and_edge_docks(workspace: Control) -> void:
 	handles = workspace._resize_handles("utilities")
 	origin = handles.top.get_center()
 	old_size = menu.size
-	await _gesture(workspace, origin, origin + Vector2(0, -60))
+	# Size for two rows of the actual pinned set, including More.
+	var two_rows := 2.0 * old_size.x / ceilf(workspace._grid_count("utilities") / 2.0)
+	await _gesture(workspace, origin, origin + Vector2(0, old_size.y - two_rows))
 	_expect(menu.size.y > old_size.y + 40 and absf(menu.size.x - old_size.x) < 1,
 		"top resize handle changes menu height independently of width")
 	_expect(workspace.utility_grid.columns < workspace._grid_count("utilities"),
