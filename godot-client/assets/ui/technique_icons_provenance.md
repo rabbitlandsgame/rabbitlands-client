@@ -48,7 +48,11 @@ Subjects, in order:
 23. Step Back: a hooded archer leaping backwards with bow in hand, dust trail at the feet.
 24. Mark Target: a glowing red crosshair rune hovering over a beast's head.
 
-## Spells & Techniques HUD button
+## Previous Spells & Techniques HUD button
+
+The borderless HUD set supersedes this design. Cell 14 now shows a wand,
+next to the summoning spirit in cell 13. The disabled sheet is derived from
+the full active sheet by `godot-client/tools/generate_inactive_hud_atlas.py`.
 
 The Spells cell of `eloria_gamebuttons.png` (region 192,32) was repainted with a
 book-and-blade pictogram; its frame is unchanged. The greyed cell in
