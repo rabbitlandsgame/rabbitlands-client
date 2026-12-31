@@ -361,6 +361,7 @@ func _run() -> void:
 	_expect(regions == [Rect2i(70,80,21,21)], "drawing in either direction normalizes inclusive logical region corners")
 	_check_refresh_protocol(assistant, commands)
 	_check_design_modes(assistant, commands)
+	_check_map_and_copies(assistant, commands)
 	assistant.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(monitor_preferences))
 	if failures == 0:
@@ -633,3 +634,39 @@ func _expect(condition: bool, message: String) -> void:
 		return
 	failures += 1
 	push_error("FAIL: " + message)
+
+
+func _check_map_and_copies(assistant, commands: Array[String]) -> void:
+	assistant.set_monitor_mode(false)
+	assistant.group_filter.clear()
+	var preset := {"map_id": "ember", "map_name": "Emberhaven", "name": "ember_patrol",
+		"minimum": 200, "maximum": 500, "points": 4, "boss": "Cinder Maw", "active": false}
+	var other := {"map_id": "wastes", "name": "other", "dynamic": true, "points": 1}
+	assistant._select_map("ember")
+	assistant.apply_update({"kind": "groups", "max_spawn_copies": 5, "groups": [other, preset]})
+	_expect(assistant.group_picker.item_count == 1 and assistant.selected_group.name == "ember_patrol",
+		"picker selects only the current map's preset even when it is not first")
+	_expect(assistant.monster_group.item_count == 0, "other maps' editable groups stay hidden")
+	assistant.group_copies.value = 2
+	assistant._spawn_group()
+	_expect(assistant.action_dialog.dialog_text.contains("600–1500 creatures + 1 boss")
+		and assistant.action_dialog.dialog_text.contains("2 extra copies without bosses"),
+		"review counts waves instead of anchors and keeps one leader")
+	assistant._confirm_action()
+	assistant.action_dialog.hide()
+	_expect(commands[-1] == "#invasion_assistant group activate ember_patrol|2", "review adds two copies")
+	assistant.apply_update({"kind": "group_status", "groups": [{"name": "ember_patrol", "active": true}]})
+	_expect(assistant.group_copies.value == 1 and not assistant.group_spawn.disabled,
+		"an active preset can send more copies")
+	assistant._spawn_group()
+	assistant._confirm_action()
+	assistant.action_dialog.hide()
+	_expect(commands[-1] == "#invasion_assistant group copies ember_patrol|1", "active original is not restarted")
+	assistant._select_map("wastes")
+	_expect(assistant.group_picker.item_count == 1 and assistant.selected_group.name == "other"
+		and assistant.monster_group.item_count == 1 and not assistant.group_copies.visible,
+		"switching maps immediately replaces the preset and editable group pickers")
+	assistant._select_map("empty")
+	_expect(assistant.group_picker.item_count == 0 and assistant.selected_group.is_empty()
+		and assistant.group_spawn.disabled and assistant.group_duplicate.disabled,
+		"empty map cannot spawn the previous map's group")

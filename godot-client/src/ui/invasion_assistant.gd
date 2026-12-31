@@ -53,6 +53,7 @@ var group_open_map: Button
 var group_create: Button
 var group_duplicate: Button
 var group_spawn: Button
+var group_copies: SpinBox
 var group_clear: Button
 var group_delete: Button
 var group_name: LineEdit
@@ -518,11 +519,15 @@ func _update_freshness() -> void:
 func _select_map(map_id: String) -> void:
 	if map_id.is_empty():
 		return
+	var changed := selected_map_id != map_id
 	selected_map_id = map_id
 	_pending_pages.erase("map")
 	teleport_button.disabled = true
 	map_canvas.coordinates_supported = false
 	monitor_canvas.coordinates_supported = false
+	if changed:
+		_rebuild_maps()
+		_rebuild_groups()
 	_sync_group_views()
 	command_requested.emit("#invasion_assistant map " + map_id)
 
@@ -872,9 +877,6 @@ func _apply_group_status(update: Dictionary) -> void:
 	if membership_changed:
 		groups_state.groups.sort_custom(_group_before)
 		_rebuild_groups()
-		var selected_name := str(selected_group.get("name", ""))
-		if changed.has(selected_name) and not _group_rows.has(selected_name):
-			_show_group(changed[selected_name])
 	else:
 		for group_name: String in changed:
 			if _group_rows.has(group_name):
@@ -904,6 +906,7 @@ func apply_update(update: Dictionary) -> void:
 			index_state = update.duplicate(true)
 			if selected_map_id.is_empty():
 				selected_map_id = str(update.get("selected_map", ""))
+				_rebuild_groups()
 			_rebuild_maps()
 			_update_summary()
 		"map":
@@ -911,8 +914,9 @@ func apply_update(update: Dictionary) -> void:
 			if not selected_map_id.is_empty() and incoming != selected_map_id:
 				return # A response for the previous selection cannot change bounds.
 			map_state = update
-			var map: Dictionary = map_state.get("map", {}) as Dictionary
-			selected_map_id = str(map.get("id", selected_map_id))
+			if selected_map_id.is_empty():
+				selected_map_id = incoming
+				_rebuild_groups()
 			if _is_last_page(update):
 				_last_map_update = Time.get_ticks_msec()
 				_show_map_state()
@@ -940,7 +944,11 @@ func apply_update(update: Dictionary) -> void:
 					_live_group_names[str(group.name)] = true
 			if _is_last_page(update):
 				_last_groups_update = Time.get_ticks_msec()
-				_rebuild_groups()
+				var pending: Dictionary = _groups_by_name.get(_pending_created_group, {})
+				if not pending.is_empty() and str(pending.map_id) != selected_map_id:
+					_select_map(str(pending.map_id))
+				else:
+					_rebuild_groups()
 		"group_status":
 			_apply_group_status(update)
 		"monsters":
@@ -1050,16 +1058,18 @@ func _sync_layout_details() -> void:
 	group_badge.text = "Active" if active else "Ready"
 	group_badge.modulate = Color("71deb0") if active else Color("b1c0c4")
 	var respawn := "Spawns once" if int(selected_group.get("auto_respawn_minutes", 0)) < 0 else "Respawns: " + _respawn_summary(selected_group)
-	group_counts.text = "%d Alive  /  %d Queued · %s" % [int(selected_group.get("alive", 0)), int(selected_group.get("queued", 0)), respawn] if not selected_group.is_empty() else "Choose a group to prepare an invasion."
+	if selected_group.is_empty():
+		group_counts.text = "No groups on this map." if group_picker.disabled else "Choose a group to prepare an invasion."
+	elif active:
+		group_counts.text = "%d Alive  /  %d Queued · %s" % [int(selected_group.get("alive", 0)), int(selected_group.get("queued", 0)), respawn]
+	else:
+		group_counts.text = "%s creatures · %s" % [_population(), respawn]
 	group_counts.tooltip_text = group_counts.text
-	group_spawn.visible = not active
-	group_open_map.visible = str(selected_group.get("map_id", "")) != selected_map_id
-	var count := 0
-	for entry: Dictionary in selected_group.get("composition", []):
-		count += int(entry.get("quantity", 0))
-	_update_section_titles(count)
+	group_spawn.visible = not active or group_copies.visible
+	group_open_map.visible = not selected_group.is_empty() and str(selected_group.get("map_id", "")) != selected_map_id
+	_update_section_titles()
 	monitor_detail.text = respawn
-	monitor_composition_button.text = "Composition · %d creatures   ›" % count
+	monitor_composition_button.text = "Composition · %s creatures   ›" % _population()
 	if monitor_composition.get_meta("group", "") != str(selected_group.get("name", "")) or monitor_composition.get_meta("composition", []) != selected_group.get("composition", []):
 		monitor_composition.clear()
 		for entry: Dictionary in selected_group.get("composition", []):
@@ -1069,14 +1079,10 @@ func _sync_layout_details() -> void:
 	_refresh_active_views()
 
 
-func _update_section_titles(count: int = -1) -> void:
-	if count < 0:
-		count = 0
-		for entry: Dictionary in selected_group.get("composition", []):
-			count += int(entry.get("quantity", 0))
+func _update_section_titles() -> void:
 	for index: int in range(section_headers.size()):
 		var suffix := "⌄" if inspector_tabs.visible and inspector_tabs.current_tab == index else "›"
-		var title: String = ["Composition   ·   %d creatures" % count, "Movement", "Settings"][index]
+		var title: String = ["Composition   ·   %s creatures" % _population(), "Movement", "Settings"][index]
 		if (index == 1 and _movement_dirty) or (index == 2 and _draft_dirty):
 			title += " · Unsaved"
 		section_headers[index].text = title + "   " + suffix
@@ -1390,14 +1396,14 @@ func _build_groups_tab() -> void:
 	group_duplicate = _button(actions, "Duplicate to edit", _duplicate_group)
 	_button(actions, "God storage", func() -> void: command_requested.emit("#god_storage"))
 	group_filter = LineEdit.new()
-	group_filter.placeholder_text = "Search group, map, creature or active…"
+	group_filter.placeholder_text = "Search group, creature or active…"
 	group_filter.text_changed.connect(func(_value: String) -> void: _rebuild_groups())
 	page.add_child(group_filter)
 	group_list = ItemList.new()
 	group_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	group_list.item_selected.connect(_on_group_selected)
 	page.add_child(group_list)
-	_label(page, "Configured groups are read-only. Duplicate one to prepare your own.").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(page, "Duplicate a group to edit a copy without bosses or minibosses.").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func _open_quick_spawn() -> void:
@@ -1512,6 +1518,11 @@ func _build_inspector() -> void:
 	column.add_child(actions)
 	group_spawn = _button(actions, "Review spawn…", _spawn_group)
 	_primary_button(group_spawn)
+	group_copies = _spin(actions, "Extra copies", 0)
+	group_copies.min_value = 0
+	group_copies.custom_minimum_size.x = 134
+	group_copies.tooltip_text = "Extra waves use the same roster without bosses or minibosses. Clear each separately."
+	group_copies.hide()
 	group_open_map = _button(actions, "Locate", _open_group_map)
 	group_spawn.disabled = true
 	group_open_map.disabled = true
@@ -2044,10 +2055,11 @@ func _rebuild_groups() -> void:
 	monitor_groups.clear()
 	var query := group_filter.text.strip_edges().to_lower()
 	var selected_name := _pending_created_group if not _pending_created_group.is_empty() else str(selected_group.get("name", ""))
-	var selected_index := -1
 	for raw_group: Variant in groups_state.get("groups", []):
 		var group := raw_group as Dictionary
 		var name := str(group.get("name", ""))
+		if not selected_map_id.is_empty() and str(group.get("map_id", "")) != selected_map_id:
+			continue
 		group_picker.add_item(name)
 		group_picker.set_item_metadata(group_picker.item_count - 1, name)
 		if name == selected_name:
@@ -2065,19 +2077,20 @@ func _rebuild_groups() -> void:
 		_group_rows[name] = row
 		group_list.set_item_metadata(row, group)
 		group_list.set_item_tooltip(row, "%s\n%s" % [name, searchable])
-		if name == selected_name:
-			selected_index = row
-	if selected_index < 0 and selected_group.is_empty() and group_list.item_count > 0:
-		selected_index = 0
+	# Search filters the browser list only. The inspector must always match
+	# its map-scoped picker, even when the current group is hidden by search.
+	group_picker.disabled = group_picker.item_count == 0
+	var picked := "" if group_picker.disabled else str(group_picker.get_item_metadata(group_picker.selected))
+	var selected_index := int(_group_rows.get(picked, -1))
 	if selected_index >= 0:
 		group_list.select(selected_index)
-		_on_group_selected(selected_index)
-		_pending_created_group = ""
+	_show_group(_groups_by_name.get(picked, {}))
 	_rebuild_monster_group_picker()
-	_refresh_active_views()
-	if selected_index >= 0 and _pending_add_to_created and not selected_monster.is_empty():
-		_pending_add_to_created = false
-		_add_monster_to_group()
+	if not picked.is_empty() and picked == _pending_created_group:
+		_pending_created_group = ""
+		if _pending_add_to_created and not selected_monster.is_empty():
+			_pending_add_to_created = false
+			_add_monster_to_group()
 
 
 func _group_row_text(group: Dictionary) -> String:
@@ -2092,6 +2105,7 @@ func _on_group_selected(index: int) -> void:
 func _show_group(next_group: Dictionary) -> void:
 	_stash_draft()
 	var same_group := str(next_group.get("name", "")) == str(selected_group.get("name", ""))
+	var was_active := bool(selected_group.get("active", false))
 	var focused := gui_get_focus_owner()
 	var preserve_fields := same_group and (_draft_dirty or (focused != null and settings_column.is_ancestor_of(focused)))
 	var editing_movement := false
@@ -2107,9 +2121,18 @@ func _show_group(next_group: Dictionary) -> void:
 	var dynamic := bool(selected_group.get("dynamic", false))
 	var active := bool(selected_group.get("active", false))
 	group_open_map.disabled = str(selected_group.get("map_id", "")).is_empty()
-	group_duplicate.disabled = false
+	group_duplicate.disabled = selected_group.is_empty()
 	group_delete.disabled = not dynamic or active
-	group_spawn.disabled = active or int(selected_group.get("points",0)) == 0
+	var copy_limit := int(groups_state.get("max_spawn_copies", 0))
+	var has_points := int(selected_group.get("points", 0)) > 0
+	group_copies.visible = (copy_limit > 0 and has_points and not dynamic
+		and not bool(selected_group.get("temporary_copy", false)))
+	group_copies.max_value = copy_limit
+	group_copies.min_value = 1 if active and group_copies.visible else 0
+	if not same_group or active != was_active:
+		group_copies.value = group_copies.min_value
+	group_spawn.text = "Review copies…" if active else "Review spawn…"
+	group_spawn.disabled = not has_points or (active and not group_copies.visible)
 	group_clear.disabled = not active
 	group_save.disabled = not dynamic
 	group_detail.text = "[b]%s[/b]\n%s · %s\n%s\nRespawns: %s\nHealth ×%.1f · Strongest base species rating %d\n%s" % [
@@ -2142,7 +2165,7 @@ func _show_group(next_group: Dictionary) -> void:
 		var row := group_composition.add_item("%s × %d" % [entry.get("name",entry.get("type","Creature")), int(entry.get("quantity",0))])
 		group_composition.set_item_metadata(row, entry)
 		total += int(entry.get("quantity",0))
-	composition_total.text = "%d creatures · %d distinct locations" % [total, (selected_group.get("locations",[]) as Array).size()]
+	composition_total.text = "%d per cycle · %d distinct locations" % [total, (selected_group.get("locations",[]) as Array).size()]
 	group_remove_monster.disabled = true
 	if not previous_type.is_empty():
 		for row: int in range(group_composition.item_count):
@@ -2259,13 +2282,34 @@ func _spawn_group() -> void:
 		inspector_tabs.current_tab = 2
 		status.text = "Save group settings and apply movement changes before reviewing a spawn."
 		return
+	var active := bool(selected_group.get("active", false))
+	var copies := int(group_copies.value) if group_copies.visible else 0
+	var waves := copies if active else copies + 1
+	var action := "copies" if active else "activate"
+	var command := "#invasion_assistant group %s %s" % [action, _clean_field(str(selected_group.name))]
+	if copies > 0:
+		command += "|%d" % copies
+	var body := "%s on %s\n%s creatures" % [selected_group.name, selected_group.get("map_name", ""), _population(waves)]
+	if not active and not str(selected_group.get("boss", "")).is_empty():
+		body += " + 1 boss (%s)" % selected_group.boss
+	if copies > 0:
+		body += "\n%s%d extra %s without bosses or minibosses." % [
+			"" if active else "Original + ", copies, "copy" if copies == 1 else "copies"]
 	var locations: Array[String] = []
-	for location: Dictionary in selected_group.get("locations", []):
-		locations.append("[%d, %d] × %d" % [int(location.get("x",0)),int(location.get("y",0)),int(location.get("quantity",0))])
-	var body := "%s on %s\n%s\nLocations: %s\nHealth ×%.1f\nRespawns: %s" % [selected_group.get("name",""),
-		selected_group.get("map_name",""),composition_total.text, ", ".join(locations),
-		float(selected_group.get("health_multiplier",1)),_respawn_summary(selected_group)]
-	_review_action("Review spawn", "Spawn group", body, "#invasion_assistant group activate " + _clean_field(str(selected_group.name)))
+	var tiles: Array = selected_group.get("locations", [])
+	for location: Dictionary in tiles.slice(0, 4):
+		locations.append("[%d, %d]" % [int(location.get("x",0)), int(location.get("y",0))])
+	if tiles.size() > 4:
+		locations.append("%d more" % (tiles.size() - 4))
+	body += "\nLocations: %s\nHealth ×%.1f\nRespawns: %s" % [", ".join(locations),
+		float(selected_group.get("health_multiplier",1)), "Off" if active else _respawn_summary(selected_group)]
+	_review_action("Review spawn", "Spawn copies" if active else "Spawn group", body, command)
+
+
+func _population(waves: int = 1) -> String:
+	var low := int(selected_group.get("minimum", selected_group.get("points", 0))) * waves
+	var high := int(selected_group.get("maximum", selected_group.get("points", 0))) * waves
+	return str(low) if low == high else "%d–%d" % [low, high]
 
 
 func _clear_group() -> void:
@@ -2365,6 +2409,8 @@ func _rebuild_monster_group_picker() -> void:
 	for raw_group: Variant in groups_state.get("groups", []):
 		var group := raw_group as Dictionary
 		if not bool(group.get("dynamic", false)):
+			continue
+		if not selected_map_id.is_empty() and str(group.get("map_id", "")) != selected_map_id:
 			continue
 		monster_group.add_item("%s — %s" % [group.get("name", "Group"),
 			group.get("map_name", "Map")])
