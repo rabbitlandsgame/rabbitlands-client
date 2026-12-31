@@ -71,6 +71,19 @@ func _check_mixing_catalog() -> void:
 	for index in catalog.count():
 		var recipe := catalog.recipe(index)
 		var image_id := int(recipe.outputImageId)
+		if str(recipe.output).ends_with(" Bar") or recipe.output == "Stormglass Ingot":
+			var tools := catalog.tool_state(index, {0: {"image_id": 760, "quantity": 1}})
+			_check(tools.size() == 1 and tools[0].name == "Bar Mold" and tools[0].held,
+				"bar mold for " + str(recipe.output))
+		if image_id >= 700 and image_id <= 705:
+			var mold := "Ring Mold" if image_id <= 702 else "Medallion Mold"
+			var pack := {0: {"image_id": 707, "quantity": 1}}
+			var tools := catalog.tool_state(index, pack)
+			_check(tools.size() == 2 and tools[0].name == "Jeweler's Pliers" and tools[0].held
+				and tools[1].name == mold and not tools[1].held, "missing mold for " + str(recipe.output))
+			pack[1] = {"image_id": 761 if image_id <= 702 else 762, "quantity": 1}
+			tools = catalog.tool_state(index, pack)
+			_check(tools.size() == 2 and tools[1].held, "held mold for " + str(recipe.output))
 		if image_id < 700 or image_id > 759:
 			continue
 		outputs[image_id] = recipe.output
@@ -102,12 +115,12 @@ func _run() -> void:
 	var atlas := AtlasScript.new()
 	atlas.configure(_catalog("items/atlases"))
 	var paths := {}
-	for id in range(700, 760):
+	for id in range(700, 763):
 		var icon := atlas.icon_for(id)
 		_check(is_instance_valid(icon) and icon.get_width() == 50, "icon %d" % id)
 		if is_instance_valid(icon):
 			paths[icon.resource_path] = true
-	_check(paths.size() == 60, "distinct icons")
+	_check(paths.size() == 63, "distinct icons")
 	var equipment := _catalog("actors/equipment")
 	for visual in range(20, 39):
 		var entry: Dictionary = equipment.models["7:%d" % visual]

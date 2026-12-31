@@ -61,7 +61,7 @@ The proposed primary chain uses current recipes: **Iron Ore + Coal + Fire Essenc
 
 **Voice:** “Make one. See what changed before you make many.”
 
-**Play:** Keep Mortar and Pestle in inventory or equipped as permitted, select the Iron Bar recipe and use Mix One. Inspect actual consumed ingredients, food, XP and output. The current recipe uses 6 Iron Ore, 3 Coal and 2 Fire Essence. Each attempt costs 5 food.
+**Play:** Keep a Bar Mold in your pack, select the Iron Bar recipe and use Mix One. Inspect actual consumed ingredients, food, XP and output. The current recipe uses 6 Iron Ore, 3 Coal and 2 Fire Essence. Each attempt costs 5 food.
 
 **Learn:** One request may fail; a successful mix has an observable material result.
 
@@ -131,7 +131,7 @@ The proposed primary chain uses current recipes: **Iron Ore + Coal + Fire Essenc
 
 **Voice:** “Now the knowledge and the materials can meet.”
 
-**Play:** Return to Steel Bar after real research completion. Bring 2 Iron Bars, 2 Coal, 2 Fire Essence and a Mortar and Pestle. Each attempt costs 6 food and 2 ether. Make the bar and install it at the pump through normal object use. This installation is authored quest content, not a claim that all pumps take a Steel Bar.
+**Play:** Return to Steel Bar after real research completion. Bring 2 Iron Bars, 2 Coal, 2 Fire Essence and a Bar Mold. Each attempt costs 6 food and 2 ether. Make the bar and install it at the pump through normal object use. This installation is authored quest content, not a claim that all pumps take a Steel Bar.
 
 **Learn:** Knowledge removes one blocker; every other recipe requirement still applies.
 

@@ -31,7 +31,7 @@ const TRADES := {
 	],
 	"alchemy": [
 		["Life Essence", "Life", "Use Life Essence to cast Heal or to mix a healing potion."],
-		["Fire Essence", "Fire", "Keep a few for Fire Bolt or use one to smelt an Iron Bar."],
+		["Fire Essence", "Fire", "Keep a few for Fire Bolt or use two with a Bar Mold to smelt an Iron Bar."],
 		["Water Essence", "Water", "Recover ether with Restore Ether or save this essence for a potion."],
 		["Iron Bar", "Iron", "Use your bars in Engineering to make a Needle, Hatchet or Pickaxe."],
 	],

@@ -1,12 +1,12 @@
 # Jewelry and field magic
 
-Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. Ennis Calloway sells the research books. Ilka Tarn carries Portal Shards and essences. Bring each tool in your pack. You keep it when you finish a mix.
+Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. She also sells the **Bar Mold** for 50 gold (3 EMU) and the **Ring Mold** and **Medallion Mold** for 100 gold each (2 EMU each). Ennis Calloway sells the research books. Ilka Tarn carries Portal Shards and essences. Bring each tool in your pack. You keep it when you finish a mix.
 
 ## Smelting and wire
 
-Equip a Pickaxe to mine ore, Flint and gems. For each mix below, use a Mortar and Pestle on the Alchemy tab. Levels are recommendations. Read the listed book before attempting a gated mix. Ennis Calloway in Landfall Town and Varric Lens in the Amethyst Barrens sell these books at the same prices.
+Equip a Pickaxe to mine ore, Flint and gems. Use a Bar Mold on the Alchemy tab to smelt all bars and the Stormglass Ingot. Levels are recommendations. Read the listed book before attempting a gated mix. Ennis Calloway in Landfall Town and Varric Lens in the Amethyst Barrens sell these books at the same prices.
 
-**Fire Essence** takes one Flint and two Sunleaf. Mine Flint and gather Sunleaf in Landfall. The recommended Alchemy level is 2. Each attempt costs 1 food and each success earns 12 base Alchemy XP.
+Use a Mortar and Pestle to mix one Flint and two Sunleaf into **Fire Essence**. Mine Flint and gather Sunleaf in Landfall. The recommended Alchemy level is 2. Each attempt costs 1 food and each success earns 12 base Alchemy XP.
 
 Food is the base cost per attempt. Input EMU counts the listed ingredients, including the weightless Fire Essence in your reagent pouch. Allow extra room for equipment, tools and food. Frugal Mixer can reduce the cost to zero, but you still need positive food to start.
 
@@ -46,7 +46,7 @@ An uncut gem weighs 3 EMU and a polished gem weighs 2 EMU. Each gemstone has six
 
 ## Making jewelry
 
-Use Jeweler's Pliers for blanks, rings and medallions. One mix makes three blank rings or two blank medallions. Setting an enchantment takes just one blank. The book column names the research you need to complete.
+Use Jeweler's Pliers for blanks, rings and medallions. To cast blanks, also bring a Ring Mold for rings or a Medallion Mold for medallions. You can leave the mold behind when enchanting a blank. One mix makes three blank rings or two blank medallions. Setting an enchantment takes just one blank. The book column names the research you need to complete.
 
 ### Blanks
 
