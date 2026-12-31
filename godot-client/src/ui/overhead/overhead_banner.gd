@@ -4,16 +4,14 @@ extends RefCounted
 ##
 ## Today ReplicatedActor3D draws its banner as Label3D and billboard quads on
 ## render layer 20: the name and guild tag, title, occupation, health bar and
-## numbers, the translucent backing, status icons, the boss tag, the quest
+## numbers, the translucent backing, status icons, the quest
 ## "!", the speech line, and (combat_target_marker_3d.gd) the target pointer.
-## This model holds the same state and produces the same layout as five
+## This model holds the same state and produces the same layout as four
 ## OverheadItems for the 2D layer (src/ui/overhead/overhead_layer.gd):
 ##
 ## - Block: backing, health bar and fill, status icons, name, guild tag,
 ##   title, occupation and health numbers. Visible while shown(); faded with
 ##   the banner (set_fade), so a fade never re-records.
-## - Boss: the RARE tag. It ignores crowding and the name setting
-##   but is faded; it hangs at its own height (see set_boss_rank).
 ## - Quest: the quest-offer "!". It ignores crowding and the name setting, is
 ##   hidden at fade 0 and otherwise not faded, and pulses by formula
 ##   (OverheadItem.set_pulse) instead of a looping Tween per quest giver.
@@ -59,16 +57,14 @@ const OVERHEAD_BACKGROUND := &"OverheadBackground"
 const STATUS_ICONS := &"StatusIcons"
 const QUEST_MARKER := &"QuestOfferMarker"
 const SPEECH_BUBBLE := &"SpeechBubble"
-const BOSS_RANK := &"BossRank"
 const POINTER := &"Pointer"
 ## Every fixed part (status icons add "StatusIcons/<effect>" per icon).
 const PARTS: Array[StringName] = [NAMEPLATE, GUILD_TAG, TITLE_LINE, OCCUPATION_LINE,
 	HEALTH_NUMBERS, HEALTH_BAR_BACKGROUND, HEALTH_BAR_FILL, OVERHEAD_BACKGROUND,
-	STATUS_ICONS, QUEST_MARKER, SPEECH_BUBBLE, BOSS_RANK, POINTER]
+	STATUS_ICONS, QUEST_MARKER, SPEECH_BUBBLE, POINTER]
 
 ## Item names.
 const ITEM_BLOCK := &"Block"
-const ITEM_BOSS := &"Boss"
 const ITEM_QUEST := &"Quest"
 const ITEM_SPEECH := &"Speech"
 const ITEM_POINTER := &"Pointer"
@@ -84,11 +80,6 @@ const WIDTH_CACHE_LIMIT := 4096
 const NAMEPLATE_HEIGHT := 2.15
 const CREATURE_ACTOR_KIND := 5
 
-## Boss tag (replicated_actor_3d.gd set_boss_rank): 16 px, 2 px black
-## outline, 26 design pixels over its anchor.
-const BOSS_FONT_SIZE := 16
-const BOSS_OUTLINE_SIZE := 2
-const BOSS_RISE := 26.0
 const RankStyle := preload("res://src/ui/world_label_style.gd")
 const QUEST_TEXT := "!"
 ## combat_target_marker_3d.gd's pointer: text, colours, and its 48-point
@@ -105,7 +96,6 @@ static var _widths: Dictionary = {}
 static var _health_gradient: GradientTexture2D
 
 var _block: Item
-var _boss: Item
 var _quest: Item
 var _speech: Item
 var _pointer: Item
@@ -132,8 +122,6 @@ var _crowded := false
 var _drawn := true
 var _crowd_hidden := false
 var _status_effects: Array[String] = []
-var _boss_rank := 0
-var _rare_spawn := false
 var _quest_available := false
 var _quest_start_usec := 0
 var _quest_colour := Color.WHITE
@@ -145,9 +133,8 @@ var _pointer_font_size := Style.POINTER_FONT_SIZE
 var _pointer_outline_size := Style.POINTER_OUTLINE_SIZE
 var _pointer_colour := POINTER_COLOUR
 ## Anchor heights (actor-local metres): the block's (with the quest and
-## speech), the boss tag's and the pointer's.
+## speech) and the pointer's.
 var _height := NAMEPLATE_HEIGHT
-var _boss_height := NAMEPLATE_HEIGHT
 var _pointer_height := NAMEPLATE_HEIGHT
 
 ## "StatusIcons/<effect>" for each current effect (part names, op sources).
@@ -164,7 +151,6 @@ func _init() -> void:
 	_metrics_cache = Metrics.new()
 	_block = Item.new(null, Vector3.ZERO, ITEM_BLOCK)
 	_block.builder = _build_block
-	_boss = Item.new(null, Vector3.ZERO, ITEM_BOSS)
 	_quest = Item.new(null, Vector3.ZERO, ITEM_QUEST)
 	_speech = Item.new(null, Vector3.ZERO, ITEM_SPEECH)
 	_pointer = Item.new(null, Vector3.ZERO, ITEM_POINTER)
@@ -259,7 +245,6 @@ func attach(node: Node3D) -> void:
 	_block.attach(node, Vector3(0.0, _height, 0.0))
 	_quest.share_anchor(_block)
 	_speech.share_anchor(_block)
-	_boss.attach(node, Vector3(0.0, _boss_height, 0.0))
 	_pointer.attach(node, Vector3(0.0, _pointer_height, 0.0))
 	_sync()
 
@@ -350,7 +335,7 @@ func set_banner_parts(options: Dictionary) -> void:
 	_banner_background = background
 	_content_changed()
 
-## set_overhead_fade: block and boss alpha, without a re-record.
+## set_overhead_fade: block alpha, without a re-record.
 func set_fade(value: float) -> void:
 	var next := clampf(value, 0.0, 1.0)
 	if next == _fade:
@@ -389,25 +374,6 @@ func set_status_effects(effects: Array) -> void:
 		_icon_names.append(StringName("%s/%s" % [STATUS_ICONS, effect]))
 	_content_changed()
 
-## set_boss_rank. `height` is where the actor puts the tag when the rank
-## changes: banner_head_height() + NAMEPLATE_CLEARANCE; lift() moves it with
-## the block afterwards, as _lift_overhead moves the BossRank label.
-func set_boss_rank(value: int, height: float, rare := false) -> void:
-	var rank := clampi(value, 0, 2)
-	if rank == _boss_rank and rare == _rare_spawn:
-		return
-	_boss_rank = rank
-	_rare_spawn = rare
-	_set_boss_height(height)
-	_layout_revision = 0
-	_boss.clear()
-	var badge := _boss_text()
-	if not badge.is_empty():
-		_boss.add_text(badge, BOSS_FONT_SIZE, Vector2(0.0, -BOSS_RISE), _boss_colour(),
-			BOSS_OUTLINE_SIZE, Color.BLACK)
-	_sources[ITEM_BOSS] = [] if badge.is_empty() else [BOSS_RANK]
-	_sync()
-
 ## set_quest_available. The pulse starts at `now_usec` (the layer's clock,
 ## Time.get_ticks_usec when -1), as the Tween starts when the marker appears.
 func set_quest_available(available: bool, now_usec := -1) -> void:
@@ -437,14 +403,12 @@ func clear_speech() -> void:
 	_speech_shown = false
 	_sync()
 
-## _lift_overhead: one height for the block, the quest mark, the speech line
-## and the boss tag.
+## _lift_overhead: one height for the block, the quest mark and the speech line.
 func lift(height: float) -> void:
 	if height != _height:
 		_height = height
 		_block.set_anchor_point(Vector3(0.0, height, 0.0))
 		_layout_revision = 0
-	_set_boss_height(height)
 
 ## _sync_combat_target_marker: CombatTargetMarker.configure(enabled,
 ## footprint, head_height, appearance). The pointer hangs 0.75 m over the head.
@@ -504,7 +468,7 @@ func health_drop() -> float:
 		if _banner_names else 0.0
 
 func items() -> Array[Item]:
-	return [_block, _boss, _quest, _speech, _pointer]
+	return [_block, _quest, _speech, _pointer]
 
 func item(item_name: StringName) -> Item:
 	for candidate: Item in items():
@@ -546,9 +510,6 @@ func part(part_name: StringName) -> Dictionary:
 	match item_name:
 		ITEM_BLOCK:
 			visible = visible and _block.visible
-			faded = true
-		ITEM_BOSS:
-			visible = visible and _boss.visible
 			faded = true
 		ITEM_QUEST:
 			visible = visible and _quest.visible
@@ -707,10 +668,6 @@ func _layout() -> Dictionary:
 		parts[_icon_names[index]] = _rect_part(m.icons, _icon_centre(index, m.rise), ICON_SIZE,
 			Color.WHITE, block_anchor, StatusIcons.TEXTURES[_status_effects[index]])
 	# The separate items.
-	var badge := _boss_text()
-	parts[BOSS_RANK] = _text_part(ITEM_BOSS, not badge.is_empty(), badge, BOSS_FONT_SIZE,
-		BOSS_OUTLINE_SIZE, Vector2(0.0, -BOSS_RISE), _boss_colour(), Color.BLACK,
-		Vector3(0.0, _boss_height, 0.0))
 	parts[QUEST_MARKER] = _text_part(ITEM_QUEST, _quest_available, QUEST_TEXT if _quest_available else "",
 		Style.QUEST_FONT_SIZE, Style.QUEST_OUTLINE_SIZE, Vector2(0.0, -Style.QUEST_RISE_FROM),
 		_quest_colour, Style.QUEST_OUTLINE, block_anchor)
@@ -760,12 +717,6 @@ static func _text_size(text: String, font_size: int, wrap: int, scale: float, ra
 			font.get_height(size_px))
 	return measured / factor * scale
 
-func _boss_text() -> String:
-	return RankStyle.rank_text(_boss_rank, _rare_spawn)
-
-func _boss_colour() -> Color:
-	return RankStyle.rank_colour(_boss_rank, _rare_spawn)
-
 func _speech_colour() -> Color:
 	return TextColors.color("world_speech") if TextColors.is_overridden("world_speech") else _speech_base
 
@@ -776,19 +727,10 @@ func _content_changed() -> void:
 	_block.invalidate()
 	_sync()
 
-func _set_boss_height(height: float) -> void:
-	if height == _boss_height:
-		return
-	_boss_height = height
-	_boss.set_anchor_point(Vector3(0.0, height, 0.0))
-	_layout_revision = 0
-
 ## Item visibility and fade from the state, and lazy layer membership.
 func _sync() -> void:
 	_block.visible = shown()
 	_block.fade = _fade
-	_boss.visible = _drawn and not _crowd_hidden and _fade > 0.0 and not _boss_text().is_empty()
-	_boss.fade = _fade
 	_quest.visible = _drawn and not _crowd_hidden and _fade > 0.0 and _quest_available
 	_speech.visible = _speech_shown and _drawn
 	_pointer.visible = _pointer_enabled and _drawn

@@ -288,8 +288,6 @@ func _make_pair(spec: Dictionary, phase: String) -> Pair:
 	var model := Banner.new()
 	model.attach(actor)
 	model.set_creature(int(dto.kind) == Banner.CREATURE_ACTOR_KIND)
-	model.set_boss_rank(int(dto.get("boss_rank", 0)),
-		actor.banner_head_height() + ReplicatedActor3D.NAMEPLATE_CLEARANCE, Banner.RankStyle.is_rare_spawn(dto))
 	model.set_name_info(Banner.name_info(dto))
 	model.set_vitals(int(dto.health), int(dto.max_health))
 	model.set_status_effects(dto.get("status_effects", dto.get("negative_statuses", [])))
@@ -367,9 +365,7 @@ func _op_clear_speech(pair: Pair) -> void:
 	pair.speech_stale = not pair.drawn
 
 func _op_boss(pair: Pair, rank: int) -> void:
-	var height: float = pair.actor.banner_head_height() + ReplicatedActor3D.NAMEPLATE_CLEARANCE
 	pair.actor.set_boss_rank(rank)
-	pair.model.set_boss_rank(rank, height)
 
 ## set_server_scale lifts the overhead block (with no native body to NAMEPLATE_HEIGHT
 ## times the scale) and restates the combat marker's head height.
@@ -598,11 +594,9 @@ func _run_refresh(spec: Dictionary) -> void:
 	for packet: Dictionary in packets:
 		var dto := base.duplicate()
 		dto.merge(packet, true)
-		var height: float = pair.actor.banner_head_height() + ReplicatedActor3D.NAMEPLATE_CLEARANCE
 		var scale_before: float = pair.actor.server_scale
 		pair.actor.apply_server_state(dto, _adapter)
 		# apply_server_state's overhead calls, in its order.
-		pair.model.set_boss_rank(int(dto.get("boss_rank", 0)), height, Banner.RankStyle.is_rare_spawn(dto))
 		if dto.has("scale") and not is_equal_approx(maxf(0.01, float(dto.scale)), scale_before):
 			pair.model.lift(ReplicatedActor3D.NAMEPLATE_HEIGHT * pair.actor.server_scale)
 		pair.model.set_name_info(Banner.name_info(dto))
@@ -778,14 +772,14 @@ static func _on_segment(value: Color, from: Color, to: Color) -> bool:
 ## its place, in its colour once the item's fade and pass tints apply.
 func _check_ops(model: RefCounted) -> String:
 	model.call("build_now")
-	for item_name: StringName in [Banner.ITEM_BLOCK, Banner.ITEM_BOSS, Banner.ITEM_QUEST,
+	for item_name: StringName in [Banner.ITEM_BLOCK, Banner.ITEM_QUEST,
 			Banner.ITEM_SPEECH, Banner.ITEM_POINTER]:
 		var item: Item = model.call("item", item_name)
 		var ops: Array = item.ops()
 		var sources: Array[StringName] = model.call("op_sources", item_name)
 		if ops.size() != sources.size():
 			return "%s: %d ops for %d sources" % [item_name, ops.size(), sources.size()]
-		var faded := item_name == Banner.ITEM_BLOCK or item_name == Banner.ITEM_BOSS
+		var faded := item_name == Banner.ITEM_BLOCK
 		var item_fade: float = item.fade
 		if faded and absf(item_fade - float(model.call("fade"))) > 0.000001:
 			return "%s fade %s vs banner %s" % [item_name, item_fade, model.call("fade")]
@@ -1150,16 +1144,14 @@ func _check_layer() -> void:
 	expect(block.drawn_origin().distance_to(lifted) < 0.01 and banner.builds == built
 		and layer.rerecords_total == rerecords, "lift moves the anchor without a re-record")
 	banner.set_pointer(true, 2.0)
-	banner.set_boss_rank(2, 2.6)
+	banner.set_creature(true)
+	banner.set_name_info(Banner.name_info({"kind": 5, "name": "Rare Rabbit", "boss_rank": 1}))
 	layer.update_now()
 	var pointer: Item = banner.item(Banner.ITEM_POINTER)
-	var boss: Item = banner.item(Banner.ITEM_BOSS)
-	expect(not boss.is_drawn(), "boss has no overhead badge")
-	banner.set_boss_rank(1, 2.6, true)
-	layer.update_now()
-	expect(layer.item_count() == 5 and pointer.is_drawn() and boss.is_drawn()
-		and is_equal_approx(pointer.drawn_scale(), k * Style.design_scale(Style.POINTER_PIXEL)),
-		"rare badge and pointer are drawn at their own scales")
+	expect(layer.item_count() == 4 and banner.part(&"BossRank").is_empty()
+		and banner.part(Banner.NAMEPLATE).text == "Rabbit", "rare shows the species without a badge")
+	expect(pointer.is_drawn() and is_equal_approx(pointer.drawn_scale(), k * Style.design_scale(Style.POINTER_PIXEL)),
+		"the pointer is drawn at its own scale")
 	# A scaled item's glyphs are rasterised at the size it is drawn at (the
 	# TextServer size cache gets size x oversampling x scale), not minified.
 	var scaled := Item.new(actor, Vector3(0.0, 1.0, 0.0), &"Scaled")
@@ -1177,22 +1169,18 @@ func _check_layer() -> void:
 		"a half-scale item's 28 px text is rasterised at %s px (oversampling %.3f x 0.5)" % [
 			wanted_size.x, layer.oversampling()])
 	layer.remove_item(scaled)
-	# Three anchors (block, boss, pointer) on one node: one watch, all follow it.
-	expect(layer.anchor_count() == 3 and layer.watched_node_count() == 1,
-		"three anchors on one actor are watched through one set of connections (%d anchors, %d nodes)" % [
+	# Two anchors (block and pointer) on one node: one watch, all follow it.
+	expect(layer.anchor_count() == 2 and layer.watched_node_count() == 1,
+		"two anchors on one actor are watched through one set of connections (%d anchors, %d nodes)" % [
 			layer.anchor_count(), layer.watched_node_count()])
 	actor.visible = false
 	layer.update_now()
-	var none_drawn := not block.is_drawn() and not boss.is_drawn() and not pointer.is_drawn() \
+	var none_drawn := not block.is_drawn() and not pointer.is_drawn() \
 		and not quest.is_drawn()
 	actor.visible = true
 	layer.update_now()
-	expect(none_drawn and block.is_drawn() and boss.is_drawn() and pointer.is_drawn(),
+	expect(none_drawn and block.is_drawn() and pointer.is_drawn(),
 		"hiding and showing the actor node hides and shows every item on every anchor")
-	banner.set_boss_rank(1, 2.6)
-	layer.update_now()
-	expect(not boss.is_drawn() and banner.op_sources(Banner.ITEM_BOSS).is_empty(),
-		"miniboss clears the previous rare badge")
 	banner.unregister()
 	expect(layer.item_count() == 0 and banner.layer() == null and layer.watched_node_count() == 0
 		and actor.visibility_changed.get_connections().is_empty()

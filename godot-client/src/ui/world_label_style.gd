@@ -35,9 +35,6 @@ static func nameplate_text(dto: Dictionary) -> String:
 		title += "  [%s·%d]" % [Strength.MARKS[Strength.tier(rating)], rating]
 	return title
 
-static func rank_text(rank: int, rare: bool) -> String:
-	return "RARE" if rank == 1 and rare else ""
-
 static func rank_colour(rank: int, rare: bool) -> Color:
 	if rank == 1:
 		return ITEM_TIERS.color("rare" if rare else "magic")

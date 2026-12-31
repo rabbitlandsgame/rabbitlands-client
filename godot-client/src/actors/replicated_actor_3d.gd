@@ -196,7 +196,6 @@ var _frontier_creature := false
 var frontier_shot: FRONTIER_RANGED
 var _boss_rank := 0
 var _rare_spawn := false
-var _boss_rank_label: Label3D
 var combat_presentation: CombatPresentation3D
 var _in_combat := false
 var _ranged_aiming := false
@@ -3143,10 +3142,6 @@ func overhead_fade() -> float:
 	return _overhead_fade
 
 func _refresh_overhead() -> void:
-	if is_instance_valid(_boss_rank_label):
-		_boss_rank_label.visible = _drawn and not _crowd_hidden and _overhead_fade > 0.0 \
-			and not _boss_rank_label.text.is_empty()
-		_fade_label(_boss_rank_label)
 	if is_instance_valid(_quest_marker):
 		# Quest offers remain visible when nameplates are disabled or crowded.
 		_quest_marker.visible = _drawn and not _crowd_hidden and _overhead_fade > 0.0 \
@@ -3346,8 +3341,7 @@ func clear_speech_bubble() -> void:
 	if is_instance_valid(_speech_bubble):
 		_speech_bubble.hide()
 
-## The nameplate is created before the model. Later snapshots can promote
-## or demote a live actor, even when the server scale stays the same.
+## Rank can change between snapshots even when the server scale stays the same.
 func set_boss_rank(value: int, rare := false) -> void:
 	var rank := clampi(value, 0, 2)
 	if rank == _boss_rank and rare == _rare_spawn:
@@ -3359,23 +3353,6 @@ func set_boss_rank(value: int, rare := false) -> void:
 			_apply_model_scale()
 		if _corpse_dissolve == null:
 			FRONTIER_RANK.apply(_native_model, rank == 1, rare)
-	var badge := WORLD_LABEL_STYLE.rank_text(rank, rare)
-	if not badge.is_empty() and not is_instance_valid(_boss_rank_label):
-		_boss_rank_label = Label3D.new()
-		_boss_rank_label.name = "BossRank"
-		_boss_rank_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_boss_rank_label.no_depth_test = true
-		_boss_rank_label.fixed_size = true
-		_boss_rank_label.offset = Vector2(0, 26)
-		WORLD_LABEL_STYLE.apply(_boss_rank_label, 16, OVERHEAD_PIXEL, 2)
-		_boss_rank_label.outline_modulate = Color.BLACK
-		_boss_rank_label.layers = WORLD_LABEL_STYLE.RENDER_LAYER
-		add_child(_boss_rank_label)
-	if is_instance_valid(_boss_rank_label):
-		_boss_rank_label.text = badge
-		_boss_rank_label.modulate = WORLD_LABEL_STYLE.rank_colour(rank, rare)
-		_boss_rank_label.position.y = banner_head_height() + NAMEPLATE_CLEARANCE
-	_refresh_overhead()
 
 ## Keep scale in the visual hierarchy, after all named rest/bind fitting.
 ## Mounted seating records that hierarchy's neutral transform, so update its
@@ -3596,7 +3573,7 @@ func _lift_overhead(factor: float) -> void:
 ## Keep the whole block on one anchor. Its internal spacing is in pixels.
 func _place_overhead(anchor: Vector3) -> void:
 	for node: Node3D in [_nameplate, _guild_nameplate, _title_line, _occupation_line,
-			_quest_marker, _boss_rank_label, _health_bar_background, _health_bar_fill,
+			_quest_marker, _health_bar_background, _health_bar_fill,
 			_health_label, _speech_bubble, _overhead_background, _status_icons]:
 		if is_instance_valid(node) and node.position != anchor:
 			node.position = anchor

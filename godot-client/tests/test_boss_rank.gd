@@ -89,10 +89,10 @@ func run() -> void:
 	var actor := ReplicatedActor3D.new()
 	root.add_child(actor)
 	actor.configure(EloriaProtocol.decode_actor(packet(2), false), CoordinateAdapter.new({}), {}, {})
-	check(actor._boss_rank_label == null, "boss has no overhead badge")
+	check(not actor.has_node("BossRank"), "boss has no overhead badge")
 	actor.set_overhead_crowded(true)
 	actor.set_boss_rank(1)
-	check(actor._boss_rank == 1 and actor._boss_rank_label == null, "miniboss updates rank without a badge")
+	check(actor._boss_rank == 1 and not actor.has_node("BossRank"), "miniboss updates rank without a badge")
 	# The wire rank stays at one between consecutive miniboss and rare lives.
 	var dto := EloriaProtocol.decode_actor(packet(1), false)
 	dto.actor_type = 685
@@ -102,36 +102,37 @@ func run() -> void:
 		check(not LABELS.is_rare_spawn(other) and LABELS.nameplate_text(other) == dto.name,
 			"only rank-one creatures carry a reserved prefix")
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._boss_rank_label.text == "RARE" and actor._boss_rank_label.visible,
-		"rare sighting has its own badge when crowded")
+	check(actor._rare_spawn and not actor.has_node("BossRank"),
+		"rare sighting has no text badge when crowded")
 	check(actor._nameplate.text == "Rabbit" and dto.name == "Rare Rabbit" and
-		actor._boss_rank_label.modulate == TIERS.color("rare"), "earlier wildlife uses rare gold")
+		LABELS.rank_colour(actor._boss_rank, actor._rare_spawn) == TIERS.color("rare"),
+		"rare wildlife keeps the species name and gold colour")
 	dto.name = "Miniboss Rabbit"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._nameplate.text == "Rabbit" and actor._boss_rank_label.text.is_empty() and
-		not actor._boss_rank_label.visible, "same-rank swap clears the rare badge")
+	check(actor._nameplate.text == "Rabbit" and not actor._rare_spawn and not actor.has_node("BossRank"),
+		"same-rank swap clears the rare state without adding a badge")
 	dto.actor_type = 889
 	dto.name = "Rare Briar Archer"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
 	check(actor._nameplate.text == "Briar Archer" and dto.name == "Rare Briar Archer",
-		"the badge carries the rank without changing the wire name")
-	check(actor._boss_rank_label.modulate == TIERS.color("rare"), "Frontier rare shares the item color")
+		"the nameplate omits the rank without changing the wire name")
+	check(actor._rare_spawn and not actor.has_node("BossRank"), "Frontier rare has no text badge")
 	dto.combat_rating = 190
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
 	check(actor._nameplate.text == "Briar Archer  [IV·190]" and
-		OverheadBanner.name_info(dto).name == actor._nameplate.text and actor._boss_rank_label.visible,
-		"both nameplate paths display the rolled rating alongside the rare badge")
+		OverheadBanner.name_info(dto).name == actor._nameplate.text and not actor.has_node("BossRank"),
+		"both nameplate paths display the rolled rating without a rare badge")
 	dto.erase("combat_rating")
 	dto.name = "Elite Briar Archer"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._nameplate.text == "Briar Archer" and not actor._boss_rank_label.visible,
+	check(actor._nameplate.text == "Briar Archer" and not actor.has_node("BossRank"),
 		"elite prefix stays off the nameplate without a miniboss badge")
 	actor.set_boss_rank(1, true)
 	actor.set_boss_rank(2)
 	actor.set_overhead_crowded(false)
-	check(not actor._boss_rank_label.visible, "boss clears the rare badge even after a visibility refresh")
+	check(not actor.has_node("BossRank"), "visibility refresh keeps the boss badge-free")
 	actor.set_boss_rank(0)
-	check(not actor._boss_rank_label.visible, "rank removal clears marker")
+	check(not actor.has_node("BossRank"), "rank removal leaves no badge")
 	actor.free()
 	# A native presentation owner returns before the ordinary DTO sink. Rank
 	# must update at the shared boundary, without requiring a native DLL.

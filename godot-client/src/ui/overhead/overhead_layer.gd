@@ -679,8 +679,8 @@ func _refresh_anchor(slot: int) -> void:
 ## Follows a node's tree membership and visibility for one more anchor slot.
 ## Godot counts one method bound to different arguments as one connection, so
 ## each node is connected once, bound to its instance id, and its handlers
-## refresh every anchor slot it carries (a banner hangs its block, boss tag and
-## pointer from the same actor at three heights).
+## refresh every anchor slot it carries (a banner hangs its block and
+## pointer from the same actor at different heights).
 func _watch_node(node: Node3D, slot: int) -> void:
 	var id := node.get_instance_id()
 	_anchor_node_ids[slot] = id
