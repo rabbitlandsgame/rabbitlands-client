@@ -23,7 +23,7 @@ Propose **128 × 128 tiles**. Work Court (64,64) has storage, Edda and the order
 | South · Foundry | Storage-side bench and separate distant bench | Compare source modes, queue and recovery |
 | West · Dispatch | Guard, pump and revised order board | Independent chain and actual delivery |
 
-The proposed primary chain uses current recipes: **Iron Ore + Deep Coal → Iron Bar → Militia Arming Sword**. A later **Steel Bar** requires Steel Smelting knowledge, Iron Bars, Deep Coal and Bone Ash. Exact quantities come from the current catalog; stock includes a failure allowance beyond the guaranteed successful minimum.
+The proposed primary chain uses current recipes: **Iron Ore + Coal + Fire Essence → Iron Bar → Militia Arming Sword**. A later **Steel Bar** requires Steel Smelting knowledge, Iron Bars, Coal and Fire Essence. Exact quantities come from the current catalog; stock includes a failure allowance beyond the guaranteed successful minimum.
 
 ## Ten storyboard frames
 
@@ -47,7 +47,7 @@ The proposed primary chain uses current recipes: **Iron Ore + Deep Coal → Iron
 
 **Voice:** “Bring the first batch. The whole quarry need not come with you.”
 
-**Play:** Collect a small number of actual Iron Ore and Deep Coal harvests using each configured tool and approach tile. Withdraw the remaining order allowance from Storage. Keep room for intermediates and the finished item; return bulky stock if necessary. For one sword, the current successful minimum includes three Iron Bars plus one Wood Plank.
+**Play:** Collect a small number of actual Iron Ore and Coal harvests using each configured tool and approach tile. Withdraw the remaining order allowance from Storage. Keep room for intermediates and the finished item; return bulky stock if necessary. For one sword, the current successful minimum includes three Iron Bars plus one Wood Plank.
 
 **Learn:** Production planning includes carrying capacity, tools and output space, not just ingredient totals.
 
@@ -61,7 +61,7 @@ The proposed primary chain uses current recipes: **Iron Ore + Deep Coal → Iron
 
 **Voice:** “Make one. See what changed before you make many.”
 
-**Play:** Keep Mortar and Pestle in inventory or equipped as permitted, select the Iron Bar recipe and use Mix One. Inspect actual consumed ingredients, food, XP and output. The current recipe uses Iron Ore ×3 and Deep Coal ×2, with food cost 2.
+**Play:** Keep Mortar and Pestle in inventory or equipped as permitted, select the Iron Bar recipe and use Mix One. Inspect actual consumed ingredients, food, XP and output. The current recipe uses 6 Iron Ore, 3 Coal and 2 Fire Essence. Each attempt costs 5 food.
 
 **Learn:** One request may fail; a successful mix has an observable material result.
 
@@ -131,7 +131,7 @@ The proposed primary chain uses current recipes: **Iron Ore + Deep Coal → Iron
 
 **Voice:** “Now the knowledge and the materials can meet.”
 
-**Play:** Return to Steel Bar after real research completion. Assemble its current ingredients—Iron Bar ×2, Deep Coal ×3, Bone Ash ×1—and satisfy tool, food and ether costs. Make the bar and install it at the pump through normal object use. This installation is authored quest content, not a claim that all pumps take a Steel Bar.
+**Play:** Return to Steel Bar after real research completion. Bring 2 Iron Bars, 2 Coal, 2 Fire Essence and a Mortar and Pestle. Each attempt costs 6 food and 2 ether. Make the bar and install it at the pump through normal object use. This installation is authored quest content, not a claim that all pumps take a Steel Bar.
 
 **Learn:** Knowledge removes one blocker; every other recipe requirement still applies.
 

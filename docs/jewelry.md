@@ -6,18 +6,20 @@ Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. 
 
 Equip a Pickaxe to mine ore, Flint and gems. For each mix below, use a Mortar and Pestle on the Alchemy tab. Levels are recommendations. Read the listed book before attempting a gated mix. Ennis Calloway in Landfall Town and Varric Lens in the Amethyst Barrens sell these books at the same prices.
 
-**Fire Essence** takes one Flint and two Sunleaf. Mine Flint and gather Sunleaf in Landfall. The recommended Alchemy level is 2. Each successful mix earns 12 base Alchemy XP.
+**Fire Essence** takes one Flint and two Sunleaf. Mine Flint and gather Sunleaf in Landfall. The recommended Alchemy level is 2. Each attempt costs 1 food and each success earns 12 base Alchemy XP.
 
-| Output | Alchemy | Ingredients for one | Required book | Gold |
-|---|---:|---|---|---:|
-| Copper Bar | 6 | 5 × Copper, 2 × Coal, 2 × Fire Essence | — | — |
-| Iron Bar | 8 | 6 × Iron Ore, 3 × Coal, 2 × Fire Essence | — | — |
-| Bronze Bar | 14 | Copper Bar, 2 × Verdigris, 2 × Fire Essence | Bronze Smelting | 800 |
-| Steel Bar | 24 | 2 × Iron Bar, 2 × Coal, 2 × Fire Essence | Steel Smelting | 1,400 |
-| Silver Bar | 28 | 7 × Silver Ore, 3 × Coal, 3 × Fire Essence | Silver Smelting | 1,800 |
-| Gold Bar | 36 | 8 × Gold Ore, 3 × Coal, 4 × Fire Essence | Gold Smelting | 2,400 |
-| Stormglass Ingot | 40 | 6 × Stormglass, Steel Bar, 4 × Fire Essence | Stormglass Refining | 3,000 |
-| Titanium Bar | 48 | 10 × Titanium Ore, 4 × Coal, 6 × Fire Essence | Titanium Smelting | 3,600 |
+Food is the base cost per attempt. Input EMU counts the listed ingredients, including the weightless Fire Essence in your reagent pouch. Allow extra room for equipment, tools and food. Frugal Mixer can reduce the cost to zero, but you still need positive food to start.
+
+| Output | Alchemy | Ingredients for one | Food | Input EMU | Bar EMU | Required book | Gold |
+|---|---:|---|---:|---:|---:|---|---:|
+| Copper Bar | 6 | 5 × Copper, 2 × Coal, 2 × Fire Essence | 4 | 14 | 2 | — | — |
+| Iron Bar | 8 | 6 × Iron Ore, 3 × Coal, 2 × Fire Essence | 5 | 30 | 2 | — | — |
+| Bronze Bar | 14 | Copper Bar, 2 × Verdigris, 2 × Fire Essence | 6 | 6 | 3 | Bronze Smelting | 800 |
+| Steel Bar | 24 | 2 × Iron Bar, 2 × Coal, 2 × Fire Essence | 6 | 8 | 2 | Steel Smelting | 1,400 |
+| Silver Bar | 28 | 7 × Silver Ore, 3 × Coal, 3 × Fire Essence | 12 | 20 | 2 | Silver Smelting | 1,800 |
+| Gold Bar | 36 | 8 × Gold Ore, 3 × Coal, 4 × Fire Essence | 14 | 30 | 3 | Gold Smelting | 2,400 |
+| Stormglass Ingot | 40 | 6 × Stormglass, Steel Bar, 4 × Fire Essence | 10 | 20 | 3 | Stormglass Refining | 3,000 |
+| Titanium Bar | 48 | 10 × Titanium Ore, 4 × Coal, 6 × Fire Essence | 15 | 18 | 1 | Titanium Smelting | 3,600 |
 
 ### Where to mine jewelry metals
 
@@ -31,7 +33,7 @@ Equip a Pickaxe to mine ore, Flint and gems. For each mix below, use a Mortar an
 
 ## Finding gemstones
 
-Each gemstone has six deposits. To polish a gem, mix one uncut stone, one Flint and one Water Essence on the Crafting tab with a Gem Cutting Kit.
+An uncut gem weighs 3 EMU and a polished gem weighs 2 EMU. Each gemstone has six deposits. To polish a gem, mix one uncut stone, one Flint and one Water Essence on the Crafting tab with a Gem Cutting Kit.
 
 | Gem | Where to look | Recommended Harvesting | Polishing level |
 |---|---|---:|---:|
