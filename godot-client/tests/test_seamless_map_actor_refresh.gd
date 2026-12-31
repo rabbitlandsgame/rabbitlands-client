@@ -70,15 +70,22 @@ func _run() -> void:
 		and absf(actor.server_target.y - 137.42) < 0.01,
 		"the destination actor packet still samples the destination ground")
 
-	# Ordinary changes retain their full refresh, including fallback placement.
+	await _check_terrain_follow(main, state, actor, camera)
+
+	# Simulate the two caches cleared by _load_server_map on an ordinary
+	# change. This fixture reuses the map ID, so the loader returns early.
 	ground.free()
 	await physics_frame
 	await process_frame
 	(main.get("_actor_surface_samples") as Dictionary).clear()
+	(main.get("_grounded_actors") as Dictionary).clear()
 	main.set("_continuous_map_handoff", false)
+	camera.set_focus(Vector3.ZERO)
 	main.call("_on_state_changed", &"map")
 	_expect(absf(actor.server_target.y - 121.514) < 0.01,
 		"an ordinary map change still presents its current actor table")
+	_expect(camera.focus.is_equal_approx(actor.global_position),
+		"a full map refresh immediately frames the local actor")
 	state.set("authenticated", false)
 	state.set("actors", {})
 	stream.residents.clear()
@@ -86,6 +93,45 @@ func _run() -> void:
 	await process_frame
 	print("seamless map actor refresh: %d failures" % failures)
 	quit(1 if failures > 0 else 0)
+
+## At Reedfall (206, 191) an actor refresh between the terrain check and
+## the draw could put the camera back inside the hillside for one frame.
+func _check_terrain_follow(main: Node, state: Node, actor: ReplicatedActor3D,
+		rig: IsometricCameraController) -> void:
+	actor.set_physics_process(false)
+	actor.global_position = actor.server_target
+	var ridge := StaticBody3D.new()
+	ridge.name = "StreamView_neighbour__Terrain_bank_WalkSurfaceCollision"
+	ridge.collision_layer = ExteriorRegionStream.PREVIEW_SURFACE_LAYER
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(12, 7, 2)
+	shape.shape = box
+	ridge.add_child(shape)
+	actor.get_parent().add_child(ridge)
+	ridge.global_position = actor.global_position + Vector3(0, 3, 10)
+	await physics_frame
+	await process_frame
+	rig.yaw_degrees = 0.0
+	rig.pitch_degrees = -20.0
+	rig.distance = 17.0
+	var space := actor.get_world_3d().direct_space_state
+	var mask := WorldLoader.NAVIGATION_SURFACE_LAYER | ExteriorRegionStream.PREVIEW_SURFACE_LAYER
+	for id: int in [9000, actor.actor_id]:
+		main.call("_update_local_actor_follow")
+		var requested_height := rig.camera.position.y
+		rig.clear_terrain(space, mask, 1.0 / 60.0)
+		var raised := rig.camera.global_transform
+		_expect(rig.camera.position.y > requested_height, "the ridge requires a raised camera")
+		# A remote removal and a local refresh both flush after normal follow.
+		state.call("mark_actor_changed", id)
+		state.emit_signal("state_changed", &"actors")
+		await process_frame
+		_expect(not (state.get("changed_actors") as Dictionary).has(id),
+			"the client processes actor update %d" % id)
+		_expect(rig.camera.global_transform.is_equal_approx(raised),
+			"deferred actor update %d keeps the terrain-cleared camera" % id)
+	ridge.free()
 
 func _expect(ok: bool, message: String) -> void:
 	if ok:

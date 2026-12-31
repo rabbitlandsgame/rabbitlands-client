@@ -8824,7 +8824,11 @@ func _sync_world(changed: Variant = null) -> void:
 	_spawn_arrivals(arriving.keys())
 	actor_label.text = "Actors: %d" % AppState.actors.size()
 	if AppState.local_actor_id >= 0 and actor_nodes.has(AppState.local_actor_id) and AppState.actors.has(AppState.local_actor_id):
-		_update_local_actor_follow()
+		# Frame the player immediately on a map load or first spawn. During play
+		# _process follows the actor before clearing terrain. A deferred packet
+		# can land after that check and reset the camera inside a ridge.
+		if changed == null or arriving.has(AppState.local_actor_id):
+			_update_local_actor_follow()
 		var local_dto: Dictionary = AppState.actors[AppState.local_actor_id]
 		var continuation: Dictionary = {}
 		if not Network.coordinates.selected or (Network.coordinates.ready() and str(local_dto.get("map", "")) == Network.coordinates.map_id):
