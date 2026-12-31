@@ -4,13 +4,28 @@ Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. 
 
 ## Smelting and wire
 
-Equip a Pickaxe to mine ore and gems. For bars, use a Mortar and Pestle on the Alchemy tab. The ore called **Copper** in your pack is the raw material for a Copper Bar.
+Equip a Pickaxe to mine ore, Flint and gems. For each mix below, use a Mortar and Pestle on the Alchemy tab. Levels are recommendations. Read the listed book before attempting a gated mix. Ennis Calloway in Landfall Town and Varric Lens in the Amethyst Barrens sell these books at the same prices.
 
-| Bar | Alchemy | Ingredients for one bar | Mining locations |
-|---|---:|---|---|
-| Copper | 6 | 3 × Copper, Coal, Fire Essence | Landfall Underground, Whitehorn Range, Sunmane Steppe |
-| Silver | 28 | 3 × Silver Ore, 2 × Coal, 2 × Fire Essence | Old Seam, Whitepeak, Whitehorn Range Secrets, Mirrorhold Secrets, Westhaven Secrets |
-| Gold | 36 | 3 × Gold Ore, 2 × Coal, 2 × Fire Essence | Deep Workings, Boarsend, Sunmane Steppe Secrets, Ssarathi Ruins Secrets |
+**Fire Essence** takes one Sunleaf, one Lavender and one Flint. Gather both flowers and mine Flint in Landfall. The recommended Alchemy level is 2. Each successful mix earns 12 base Alchemy XP.
+
+| Output | Alchemy | Ingredients for one | Required book | Gold |
+|---|---:|---|---|---:|
+| Copper Bar | 6 | 5 × Copper, 2 × Coal, 2 × Fire Essence | — | — |
+| Iron Bar | 8 | 6 × Iron Ore, 3 × Coal, 2 × Fire Essence | — | — |
+| Bronze Bar | 14 | Copper Bar, 2 × Verdigris, 2 × Fire Essence | Bronze Smelting | 800 |
+| Steel Bar | 24 | 2 × Iron Bar, 2 × Coal, 2 × Fire Essence | Steel Smelting | 1,400 |
+| Silver Bar | 28 | 7 × Silver Ore, 3 × Coal, 3 × Fire Essence | Silver Smelting | 1,800 |
+| Gold Bar | 36 | 8 × Gold Ore, 3 × Coal, 4 × Fire Essence | Gold Smelting | 2,400 |
+| Stormglass Ingot | 40 | 6 × Stormglass, Steel Bar, 4 × Fire Essence | Stormglass Refining | 3,000 |
+| Titanium Bar | 48 | 10 × Titanium Ore, 4 × Coal, 6 × Fire Essence | Titanium Smelting | 3,600 |
+
+### Where to mine jewelry metals
+
+| Material | Mining locations |
+|---|---|
+| Copper | Landfall Underground, Whitehorn Range, Sunmane Steppe |
+| Silver Ore | Old Seam, Whitepeak, Whitehorn Range Secrets, Mirrorhold Secrets, Westhaven Secrets |
+| Gold Ore | Deep Workings, Boarsend, Sunmane Steppe Secrets, Ssarathi Ruins Secrets |
 
 **Filigree Wire** takes one Copper Bar and one Verdigris. Mix them with a Mortar and Pestle on the Crafting tab at recommended level 18. For a batch of copper blanks, smelt two bars. Draw one into wire and keep the other for the blanks. Silver and gold blanks use the same copper wire.
 

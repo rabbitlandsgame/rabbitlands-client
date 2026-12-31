@@ -1,12 +1,12 @@
 extends SceneTree
 ## The Empty Shelves' reminder scenes: what Ilka Tarn says when a batch is
-## under way is that batch's own line (its two ingredients and its essence),
+## under way is that batch's own line (its ingredients and its essence),
 ## not one sentence shared by all three, and it is shown the way the other
 ## supply scenes are (her portrait, the player's camera).
 const Scenes := preload("res://src/world/campaign_scene.gd")
 const SCHOOLS := {
 	"life": ["Sage", "Hearthroot", "Life Essences"],
-	"fire": ["Flint", "Coal", "Fire Essences"],
+	"fire": ["Flint", "Sunleaf", "Lavender", "Fire Essences"],
 	"water": ["Watercress", "Kelp", "Water Essences"],
 }
 ## The house limit for anything a person says.
@@ -46,7 +46,7 @@ func run() -> void:
 			expect(text.contains(word), "%s names %s" % [id, word])
 		for other: String in SCHOOLS:
 			if other != school:
-				expect(not text.contains(SCHOOLS[other][2]), "%s does not name the %s batch" % [id, other])
+				expect(not text.contains(SCHOOLS[other][-1]), "%s does not name the %s batch" % [id, other])
 		said[text] = school
 	expect(said.size() == SCHOOLS.size(), "the three reminders are three different lines")
 	print("Shelves reminders: %d checks; %d failures" % [checks, failures])

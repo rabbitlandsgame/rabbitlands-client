@@ -20,6 +20,21 @@ func run() -> void:
 		"Book of Fine Brewing": 645, "Book of Gem Setting": 646,
 		"Book of Fine Tailoring": 647, "Book of Clockwork": 648,
 		"Book of Beginnings": 64}
+	var categories: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items/categories.json"))
+	var recipes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/manufacturing/recipes.json"))
+	var knowledge: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/knowledge/catalog.json"))
+	for metal: String in ["Bronze", "Silver", "Gold", "Titanium"]:
+		var topic := metal + " Smelting"
+		var title := "Book of " + topic
+		expect(categories.bookTypes.get(title) == "Alchemy", title + " is shelved under Alchemy")
+		var index: int = knowledge.entries.find(topic)
+		expect(index >= 0, title + " has a research entry")
+		var found := false
+		for recipe: Dictionary in recipes.recipes:
+			if recipe.output == metal + " Bar":
+				found = true
+				expect(recipe.knowledge == topic and int(recipe.knowledgeIndex) == index, title + " opens the correct mix")
+		expect(found, metal + " Bar has a recipe")
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.position = Vector2(20, 20)

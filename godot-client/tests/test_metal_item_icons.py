@@ -79,6 +79,6 @@ def test_new_metals_are_in_the_client_item_and_smelting_catalogues():
         recipe, = [r for r in recipes if r['output'] == metal + ' Bar']
         assert recipe['outputImageId'] == 627 + index
         ingredient, = [r for r in recipe['ingredients'] if r['name'] == metal + ' Ore']
-        assert ingredient['imageId'] == 630 + index and ingredient['quantity'] == 3
+        assert ingredient['imageId'] == 630 + index and ingredient['quantity'] == (7, 8, 10)[index]
     steel, = [r for r in recipes if r['output'] == 'Steel Bar']
     assert steel['outputImageId'] == 626
