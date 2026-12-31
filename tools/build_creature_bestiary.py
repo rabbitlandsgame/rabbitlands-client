@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 import hashlib
@@ -84,6 +85,11 @@ def landfall_encounters(server: Path, creatures, spawns, maps, cave) -> dict:
                 record["underground"] = True
             elif row.map_id in {"hornmere", "whitepeak"}:
                 record["north"] = True
+            elif row.map_id in {"coilmere", "suncoil"}:
+                record["south"] = True
+
+    for record in roster.values():
+        record["homes"].sort()
 
     ecology = json.loads((profile / "gauntlet_ecology.json").read_text(encoding="utf-8"))
     bosses = load_bosses(invasion / "bosses.def")
@@ -109,17 +115,44 @@ def landfall_encounters(server: Path, creatures, spawns, maps, cave) -> dict:
                 roster[key]["hunt"] = True
                 roster[key]["events"].append(
                     f'{maps[hunt["map"]].name} hunt · {hunt["window"]} or clear the pack · #hunts {hunt["map"]}')
-    for table in ("invasion_landfall.def", "invasion_frontier.def"):
+    for table in ("invasion_landfall.def", "invasion_frontier.def", "invasion_nymara.def"):
         for wave in load_spawn_groups(invasion / table).values():
             # A _b alternative has the same guards. Only its named leader
             # needs another entry in the guide.
             members = set() if wave.name.endswith("_b") else {point.creature for point in wave.points}
-            if wave.boss_type:
+            if wave.boss_type and wave.boss_type.casefold() in bosses:
                 members.add(bosses[wave.boss_type.casefold()].creature)
             for key in members & roster.keys():
                 roster[key]["invasion"] = True
                 roster[key]["events"].append("Invasion · " + wave.description.replace(": ", " · ", 1))
     return roster
+
+
+def field_notes(profile: Path, maps, spawns) -> dict[str, list[str]]:
+    """Describe changes in abundance without listing visitors as permanent homes."""
+    permanent = {(s.map_id, s.creature) for s in spawns if not s.tame}
+    changes = defaultdict(Counter)
+    for patch in json.loads((profile / "landfall_cycles.json").read_text(encoding="utf-8")):
+        area = patch["map"]
+        for when in ("night", "spring", "summer", "autumn", "winter"):
+            if when in patch:
+                changes[patch["resident"], area][when] -= len(patch["homes"])
+                changes[patch[when], area][when] += len(patch["homes"])
+    notes = defaultdict(list)
+    for (species, area), delta in sorted(changes.items()):
+        for when, count in delta.items():
+            if count == 0:
+                continue
+            if (area, species) not in permanent:
+                text = when.capitalize() + " only"
+            elif when == "night":
+                text = "More at night" if count > 0 else "More by day"
+            else:
+                text = ("More in " if count > 0 else "Fewer in ") + when
+            notes[species].append(f"{maps[area].name} · {text}")
+    notes["nightweave_spider"].append(
+        "Pinebrow · The marked spider in the copper cut is a late-game hunt. Give it a wide berth.")
+    return notes
 
 
 def sync_frontier(rows: list[dict]) -> None:
@@ -146,23 +179,89 @@ def sync_frontier(rows: list[dict]) -> None:
                     encoding="utf-8", newline="\n")
 
 
-def sync_encyclopedia(rows: list[dict], atlas: str, columns: int) -> None:
-    """Ship just the public field guide and the same portraits as the offline guide."""
-    from eloria.invasion_assistant import combat_rating
+REGION_NOTES = {
+    "landfall": "Start beyond the beam with rabbits and hedgehogs. Kobolds and foragers make a tougher second hunt.",
+    "warrenmead": "Foxes take over some rabbit runs at night. Look for larger burrowers and Quillhide hunters farther out.",
+    "pinebrow": "Kobolds work the forest edge. More moths and wolves appear after dark. Give the marked spider in the copper cut a wide berth.",
+    "twinbrook": "Follow the river for small game. Brigands hold the roads, and wolves are more common after dark.",
+    "reedfall": "Look for snappers and silt golems in the reeds. Dusk trolls spread across the marsh at night.",
+    "brambleshaw": "Fern trolls and Bramblepaws shelter in the thickets. Watch for spiders after dark.",
+    "boarsend": "Hunt boars and Quillhides in the brush. Ogre warriors and owlbears are tougher quarry.",
+    "stagheath": "Centaur outrunners share the grassland with deer. Antler Stags visit in autumn.",
+    "hearthcroft": "Brigands and enforcers control the farm roads. Look for antelope and owlbears beyond the crofts.",
+    "greenlight": "Start with crabs on the tidal flats. The sirens and Tideclaws along the shore hit harder.",
+    "ravenhead": "Harpy lookouts and cliff ogres watch the heights. More Storm Harpies gather at night.",
+    "saltsound": "The coast gives way to scorpions, fire spirits and drakes around the crater. The Geode is dangerous even for seasoned hunters.",
+    "ringholm": "Horses and centaurs roam the steppe. Worg riders and Thunderplain Wyrms are more common after dark.",
+    "coilmere": "Lynx stalk the forest. Watch the water for crocodiles and hydras, and the cliffs for wyverns.",
+    "suncoil": "Azure Scales guard the temple approaches. Ancient hydras and dragons hunt beyond them.",
+    "hornmere": "Tuskfolk and storm revenants roam the high ground above the deer lawns. Rimeback Mammoths visit in winter.",
+    "whitepeak": "Wolves hunt the lower slopes. The snowfields shelter glacier giants, frost wyrms and mammoth herds.",
+}
 
+
+def hunting_grounds(profile, creatures, spawns, maps, caves, rows):
+    """Describe the served population, counting each home once in each of eight phases."""
+    from statistics import median
+    from eloria.landfall_wildlife import Wildlife, eligible_homes, load_cycles
+    from eloria.seasons import NAMES
+
+    meta = json.loads((profile / "client_content_manifest.json").read_bytes())["continentV2"]
+    inside = "landfall_insides"
+    guides = {maps[key].name: {"kind": "Region", "overview": REGION_NOTES[key], "routes": []}
+              for key in meta["maps"]}
+    for section in meta["interiorMaps"][inside]["sections"]:
+        guides[section["name"]] = {"kind": "Cave", "overview": section["danger"].rstrip(".") + ".",
+                                   "routes": []}
+
+    def title(key, x, y):
+        return caves[x, y] if key == inside else maps[key].name
+
+    for src, _, x, y, dest, dx, dy, *_ in meta["undergroundPortals"]:
+        if inside not in (src, dest):
+            continue
+        here, there = title(src, x, y), title(dest, dx, dy)
+        if there not in guides[here]["routes"]:
+            guides[here]["routes"].append(there)
+
+    residents = defaultdict(list)
+    for home in spawns:
+        if not home.tame and (home.map_id == inside or home.map_id in meta["maps"]):
+            residents[title(home.map_id, home.x, home.y)].append(home)
+    homes = eligible_homes(spawns, creatures)
+    wildlife = Wildlife(homes, load_cycles(profile / "spawns.txt", homes, creatures, overlay=True))
+    by_id = {r["id"]: r for r in rows}
+    for area, points in residents.items():
+        samples, abundance = [], Counter()
+        for season in NAMES:
+            for sky in ("day", "night"):
+                keys = [wildlife.resident(h, (sky, season.lower())) for h in points]
+                samples.append(math.floor(median(by_id[k]["rating"] for k in keys) + 0.5))
+                abundance.update(keys)
+        # Prefer the easier quarry when species are equally abundant. A
+        # lone endgame hunt already has its own strongest-resident line.
+        common = sorted(abundance, key=lambda key: (-abundance[key], by_id[key]["rating"], key))
+        guides[area].update(
+            typical=[min(samples), max(samples)],
+            common=common[:3],
+            peak=max(abundance, key=lambda key: by_id[key]["rating"]),
+            hostile=any(by_id[k]["aggressive"] for k in abundance),
+        )
+    return guides
+
+
+def sync_encyclopedia(rows: list[dict], atlas: str, columns: int, grounds: dict) -> None:
+    """Ship just the public field guide and the same portraits as the offline guide."""
     fields = ("id", "name", "portrait", "level", "boss", "family", "availability",
               "fieldMaps", "tameMaps", "aggressive", "assistFamily", "attack", "defense",
-              "health", "damage", "armor", "range", "poison")
+              "health", "damage", "armor", "range", "poison", "rating", "fieldNotes")
     entries = []
     for row in rows:
         entry = {field: row[field] for field in fields if field in row}
         if row["boss"] and row.get("landfall", {}).get("gauntlets"):
             entry["gauntlets"] = row["landfall"]["gauntlets"]
-        # Match Look for a native spawn, including fractional mean A/D levels.
-        entry["rating"] = combat_rating(row["attack"] + row["defense"], row["damage"][1],
-                                        row["armor"][1], row["health"])
         entries.append(entry)
-    data = {"columns": columns, "size": PORTRAIT_SIZE, "creatures": entries}
+    data = {"columns": columns, "size": PORTRAIT_SIZE, "creatures": entries, "grounds": grounds}
     path = ROOT / "godot-client/data/reference/bestiary.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8", newline="\n")
@@ -170,11 +269,17 @@ def sync_encyclopedia(rows: list[dict], atlas: str, columns: int) -> None:
 
 
 def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
+    rows, models, _ = load_guide(server)
+    return rows, models
+
+
+def load_guide(server: Path) -> tuple[list[dict], list[dict], dict]:
     sys.path.insert(0, str(server))
     from eloria import companion_pacts as pacts, companion_rules as keepers
     from eloria import content_overlay
     from eloria.creatures import load_creatures
     from eloria.drops import load_drops
+    from eloria.invasion_assistant import combat_rating
     from eloria.maps import load_maps
     from eloria.questlines import load_questlines
     from eloria.spawns import load_spawns
@@ -189,6 +294,7 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     spawns = load_spawns(profile / "spawns.txt", overlay=True)
     cave = underground_habitats(server)
     landfall = landfall_encounters(server, creatures, spawns, maps, cave)
+    notes = field_notes(profile, maps, spawns)
     isles = content_overlay.overlay_maps(profile / "maps.txt", True)
     hunts = load_questlines(profile / "questlines.txt", overlay=True)
     residents = pacts.resident_hints(
@@ -239,6 +345,8 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
         row = {
             "id": key, "name": c.name, "attack": c.attack, "defense": c.defense,
             "average": (c.attack + c.defense) / 2, "level": c.level,
+            "rating": combat_rating(c.attack + c.defense, c.effective_damage_max,
+                                    c.armor_max, c.material_points),
             "health": c.material_points, "ether": c.ethereal_points,
             "damage": [c.effective_damage_min, c.effective_damage_max],
             "armor": [c.armor_min, c.armor_max], "attributes": c.attributes,
@@ -258,6 +366,8 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
             "drops": [{"item": d.item, "min": d.minimum, "max": d.maximum,
                        "chance": d.chance, "rare": d.rare} for d in drops[key]],
         }
+        if key in notes:
+            row["fieldNotes"] = notes[key]
         # Combat allies can cross loot categories and include several roles.
         if c.assist_family:
             row["assistFamily"] = c.assist_family.replace("_", " ").title()
@@ -286,7 +396,7 @@ def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
             row["landfall"] = landfall[key]
             row["fieldMaps"] = landfall[key]["homes"]
         rows.append(row)
-    return rows, list(models.values())
+    return rows, list(models.values()), hunting_grounds(profile, creatures, spawns, maps, cave, rows)
 
 
 def render_portrait(model: dict) -> tuple[int, Path]:
@@ -353,16 +463,17 @@ def main() -> None:
     parser.add_argument("--sync-frontier", action="store_true",
                         help="Update the review metadata from this server roster")
     args = parser.parse_args()
-    rows, models = load_catalog(args.server.resolve())
+    rows, models, grounds = load_guide(args.server.resolve())
     if args.sync_frontier:
         sync_frontier(rows)
     atlas, columns, portrait_rows = build_portraits(models)
     if args.sync_encyclopedia:
-        sync_encyclopedia(rows, atlas, columns)
+        sync_encyclopedia(rows, atlas, columns, grounds)
     if args.render_only:
         print(f"Cached {len(models)} current-model portraits.")
         return
     payload = guide_payload(args.date, rows, columns, portrait_rows)
+    payload["grounds"] = grounds
     # HTML-safe JSON also handles future authored names containing markup.
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     html = TEMPLATE.read_text(encoding="utf-8").replace("__CREATURE_DATA__", data).replace("__PORTRAIT_ATLAS__", atlas)

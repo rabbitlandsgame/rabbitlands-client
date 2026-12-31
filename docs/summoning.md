@@ -100,7 +100,8 @@ recommended Summoning level of 8.
   It must contribute to the fight.
 - Approach a wild Sapling Sprite, Snapping Turtle, Glacier Crab, Moonlit
   Unicorn or Amethyst Scorpion within six tiles. Keep it alive and make
-  the offering while you can still see it.
+  the offering while you can still see it. Look for Sapling Sprites in
+  Pinebrow, Brambleshaw or Reedfall.
 - For a recovered pattern, remains or spirit, finish the ritual in the
   book with the named material in your pack. The Storm Chimera takes a
   Bright Feather, a Small Dragon Scale and Aether Salt, in order. Each
@@ -114,7 +115,7 @@ if you encounter it. The same offering and participation rules apply.
 
 | Pact | Island encounter | Where to look |
 | --- | --- | --- |
-| Glacier Harpy | Help defeat a Cobalt Ibex | Ringholm or Saltsound |
+| Glacier Harpy | Help defeat a Cobalt Ibex | Stagheath, Ravenhead or Saltsound |
 | Viridian Basilisk | Help defeat a Saltmarsh Crocodile | Coilmere or Suncoil |
 | Ironhorn Minotaur | Help defeat a Frosthorn Elk | Hornmere |
 | Stormmane Lion | Help defeat a Tidal Lion | Hornmere |

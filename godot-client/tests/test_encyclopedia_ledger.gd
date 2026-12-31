@@ -46,7 +46,8 @@ func run() -> void:
 	view.configure_catalogues({"manufacturing": recipes, "spells": spells, "items": atlas,
 		"harvesting": data("res://data/harvesting/catalog.json").get("resources", []),
 		"books": data("res://data/knowledge/catalog.json").get("entries", []),
-		"regions": data("res://data/maps/cartography.json").get("regions", []),
+		"regions": data("res://data/maps/cartography.json").get("regions", [])
+			+ data("res://data/maps/cartography-continent-v2.json").get("regions", []),
 		"skills": ["attack", "defense", "harvesting", "alchemy", "magic", "potion", "summoning",
 			"manufacturing", "crafting", "engineering", "tailoring", "ranging", "overall"]})
 	view.bookmarks_changed.connect(func(marks: Array): saved = marks.duplicate(true))
@@ -290,10 +291,15 @@ func run() -> void:
 	await capture("05-ledger-1024")
 	view.show_index()
 	view.open_category("bestiary")
-	view.ledger.column_title_clicked.emit(4, MOUSE_BUTTON_LEFT)
 	var creatures := view.filtered_entries()
 	expect(creatures.size() == 447 and view.ledger.get_column_title(4) == "Strength", "all creatures share a strength column")
-	expect(creatures[0].rating < creatures[-1].rating, "strength sorts the whole bestiary")
+	expect(view.sort_filter.get_item_text(view.sort_filter.selected) == "Strength ↑", "weakest first by default")
+	var weakest := int(creatures.front().rating)
+	for i in range(1, creatures.size()):
+		expect(creatures[i - 1].rating <= creatures[i].rating, "strength sorts the entire catalogue")
+	view.ledger.column_title_clicked.emit(4, MOUSE_BUTTON_LEFT)
+	expect(view.filtered_entries()[0].rating == creatures[-1].rating, "first click reverses default")
+	view.ledger.column_title_clicked.emit(4, MOUSE_BUTTON_LEFT)
 	expect(view.ledger.get_root().get_first_child().get_icon(0) != null, "creature portraits load")
 	await capture("06-bestiary")
 	view.tier_filter.item_selected.emit(4)
@@ -309,8 +315,55 @@ func run() -> void:
 	expect(page_text(view.entry_page).contains("12 HP") and page_text(view.entry_page).contains("Minor"),
 		"rabbit article shows the new base health and rating")
 	await capture("07-rabbit")
+	view.open_page_key("entry:bestiary:dire_mammoth")
+	expect(page_text(view.entry_page).contains("Hornmere · Winter only"),
+		"seasonal visits are distinct from permanent homes")
+	await capture("08-winter")
+	var visitor := view.call("_entry", "bestiary", "dire_mammoth") as Dictionary
+	expect(str(visitor.facts).contains("url=entry:maps:hornmere"), "visitors link to their seasonal home")
+	view.open_page_key("entry:world:time")
+	expect(page_text(view.entry_page).contains("4:30") and page_text(view.entry_page).contains("September"),
+		"time guide explains the game clock and monthly seasons")
+	expect(view.entry_ids_in("maps").count("pinebrow") == 1, "one map article per named habitat")
+	view.open_page_key("entry:maps:pinebrow-deep-workings")
+	expect(page_text(view.entry_page).contains("Typical strength 65") and page_text(view.entry_page).contains("774"),
+		"the ordinary cave strength and the late hunt warning are both visible")
+	await capture("09-workings")
+	view.open_page_key("entry:maps:whitepeak")
+	expect(page_text(view.entry_page).contains("477–488"), "seasonal map range")
+	view.open_page_key("entry:maps:the-old-seam")
+	expect(page_text(view.entry_page).contains("No wild residents"), "safe mining area")
+	view.show_index()
+	view.open_category("maps")
+	expect(view.ledger.get_column_title(3) == "Peak" and view.ledger.get_column_title(4) == "Typical strength",
+		"map list compares the usual population and the strongest resident")
+	view.ledger.column_title_clicked.emit(4, MOUSE_BUTTON_LEFT)
+	var grounds := view.filtered_entries()
+	expect(grounds[0].rating == 0 and grounds[2].id == "warrenmead" and not grounds[-1].has("rating"),
+		"quiet rooms sort first and unrated maps stay last")
+	await capture("10-habitats")
+	view.ledger.column_title_clicked.emit(3, MOUSE_BUTTON_LEFT)
+	view.ledger.column_title_clicked.emit(3, MOUSE_BUTTON_LEFT)
+	expect(view.filtered_entries()[0].id == "the-frozen-deep", "peak sort finds the Rime Matriarch")
+	view.tier_filter.item_selected.emit(2)
+	grounds = view.filtered_entries()
+	expect(not grounds.is_empty() and grounds.all(func(g: Dictionary): return g.rating >= 45 and g.rating < 90),
+		"map tier filter uses typical strength")
+	await capture("11-hunt")
+	view.tier_filter.item_selected.emit(0)
 	view.show_index()
 	expect(view.ledger.get_column_title(4) == "Book required", "normal ledger headers return")
+	view.call("_filter_changed", "sort", "name_desc")
+	view.call("_filter_changed", "topic", "bestiary")
+	expect(view.filtered_entries()[0].rating == weakest,
+		"topic rail uses strength order after another topic's sort")
+	view.call("_filter_changed", "topic", "")
+	expect(view.sort_filter.selected == 0, "other topics default to name order")
+	view.call("_filter_changed", "type", "creature")
+	expect(view.filtered_entries()[0].rating == weakest, "creature type starts at the weakest too")
+	view.call("_filter_changed", "query", "stagheath autumn")
+	expect(view.filtered_entries().any(func(entry: Dictionary): return entry.id == "autumn_antler_stag"),
+		"map and season search includes visiting species")
 	var tabs: TabContainer = window.get("tabs")
 	tabs.current_tab = 0
 	await settle()

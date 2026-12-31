@@ -91,6 +91,9 @@ var entries_per_page := 24
 const ENTRY_TYPES := ["All types", "Guides", "Recipes", "Spells", "Books", "Maps", "Skills", "Perks", "Resources", "Creatures"]
 const TYPE_IDS := ["", "guide", "recipe", "spell", "book", "map", "skill", "perk", "resource", "creature"]
 const SORT_IDS := ["name", "name_desc", "level", "level_desc", "topic", "book", "rating", "rating_desc", "health", "health_desc"]
+const SORT_LABELS := ["Name A–Z", "Name Z–A", "Level ↑", "Level ↓", "Topic", "Book", "Strength ↑", "Strength ↓", "HP ↑", "HP ↓"]
+const MAP_SORT_IDS := ["name", "name_desc", "rating", "rating_desc", "peak", "peak_desc"]
+const MAP_SORT_LABELS := ["Name A–Z", "Name Z–A", "Strength ↑", "Strength ↓", "Peak ↑", "Peak ↓"]
 var type_filter: OptionButton
 var sort_filter: OptionButton
 var book_filter: OptionButton
@@ -110,6 +113,7 @@ var _result_entries: Array[Dictionary] = []
 var _search_timer: Timer
 
 var _document: Dictionary = {}
+var _bestiary: Dictionary = {}
 var _categories: Array[Dictionary] = []
 var _by_id: Dictionary = {}
 var _flat: Array[Dictionary] = []
@@ -228,7 +232,7 @@ func _saved_page(saved: Variant) -> Dictionary:
 		return {}
 	if state.has("tier") and state.tier not in [0, 1, 2, 3, 4, 5]:
 		return {}
-	if state.get("type", "") not in TYPE_IDS or state.get("sort", "name") not in SORT_IDS:
+	if state.get("type", "") not in TYPE_IDS or state.get("sort", "name") not in SORT_IDS + MAP_SORT_IDS:
 		return {}
 	var topic := str(state.get("topic", ""))
 	if not topic.is_empty() and _category(topic).is_empty():
@@ -246,6 +250,8 @@ func open_category(category_id: String, page := 0) -> void:
 	var state := _browse_state()
 	state.merge({"kind": "category", "id": category_id, "topic": category_id,
 		"page": page, "selected": ""}, true)
+	if _bestiary_columns(state) != _bestiary_columns() or _map_columns(state) != _map_columns():
+		state.erase("sort")
 	_navigate(state)
 
 func open_entry(category_id: String, entry_id: String) -> void:
@@ -359,6 +365,7 @@ func _entry(category_id: String, entry_id: String) -> Dictionary:
 # --- content -----------------------------------------------------------------
 
 func _load_document() -> void:
+	_bestiary = JSON.parse_string(FileAccess.get_file_as_string(BESTIARY)) as Dictionary
 	var file: FileAccess = FileAccess.open(SOURCE, FileAccess.READ)
 	if file == null:
 		push_warning("Encyclopedia source missing: " + SOURCE)
@@ -612,7 +619,7 @@ func _recipe_facts(recipe: Dictionary) -> Array[Array]:
 
 func _bestiary_entries(category_id: String) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
-	var data := JSON.parse_string(FileAccess.get_file_as_string(BESTIARY)) as Dictionary
+	var data := _bestiary
 	var cell := int(data["size"])
 	var columns := int(data.columns)
 	for creature: Dictionary in data.creatures:
@@ -634,7 +641,15 @@ func _bestiary_entries(category_id: String) -> Array[Dictionary]:
 			["Attack / Defense", "%d / %d" % [creature.attack, creature.defense]],
 			["Fighting style", style],
 			["Damage / Armor", "%d–%d / %d–%d" % [creature.damage[0], creature.damage[1], creature.armor[0], creature.armor[1]]],
-			["Where to find it", habitat]]
+			["Where to find it", _habitat_links(homes) if not homes.is_empty() else habitat]]
+		if creature.has("fieldNotes"):
+			var notes: Array[String] = []
+			for note: String in creature.fieldNotes:
+				var place := note.get_slice(" · ", 0)
+				notes.append(_habitat_links([place]) + _escape(note.substr(place.length())))
+			facts.append(["Field notes", "\n".join(notes)])
+			facts.append(["When to look", _link("entry:world:time", "Day, night and seasons")])
+			habitat += "\n" + "\n".join(creature.fieldNotes)
 		if not creature.fieldMaps.is_empty():
 			facts.append(["Temperament", "May attack first" if creature.aggressive else "Normally passive"])
 		if creature.has("assistFamily"):
@@ -779,8 +794,54 @@ func _book_entries(category_id: String) -> Array[Dictionary]:
 		entries.append(entry)
 	return entries
 
+func _habitat_links(homes: Array) -> String:
+	var labels: Array[String] = []
+	for title: String in homes:
+		if _bestiary.grounds.has(title):
+			labels.append(_link("entry:maps:%s" % _slug(title), title))
+		else:
+			labels.append(_escape(title))
+	return ", ".join(labels)
+
+
+func _ground_entry(category_id: String, title: String, area: Dictionary) -> Dictionary:
+	var facts: Array[Array] = []
+	var overview := str(area.overview)
+	var summary := "No wild residents"
+	var rating := 0
+	var peak_rating := 0
+	var typical := summary
+	if area.has("typical"):
+		rating = int(area.typical[0])
+		var band := str(rating)
+		typical = Strength.label(rating)
+		if area.typical[0] != area.typical[1]:
+			band += "–%d" % area.typical[1]
+			typical += "–%d" % area.typical[1]
+		summary = "Typical strength %s" % band
+		summary += "  ·  " + ("Some creatures attack first" if area.hostile else "Normally passive")
+		var common: Array[String] = []
+		for id: String in area.common:
+			var resident := _entry("bestiary", id)
+			common.append(_link(_key_for(resident), resident.title))
+		var peak := _entry("bestiary", area.peak)
+		peak_rating = int(peak.rating)
+		facts.append(["Common creatures", ", ".join(common)])
+		facts.append(["Strongest resident", "%s  ·  %s" % [_link(_key_for(peak), peak.title), Strength.label(peak.rating)]])
+		overview += "\n\nTypical strength is the median Bestiary rating of wild residents. A range shows how it varies with the time of day and season. Rares and minibosses can be stronger."
+	if not area.routes.is_empty():
+		facts.append(["Connected areas", _habitat_links(area.routes)])
+	var entry := _entry_record(_slug(title), title, summary, overview, facts, {}, category_id)
+	entry.merge({"type": "map", "kind": area.kind, "hostile": area.get("hostile", false),
+		"rating": rating, "peak": peak_rating, "typical": typical}, true)
+	return entry
+
+
 func _map_entries(category_id: String) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
+	# The Bestiary includes the individual caves of the shared underground map.
+	for title: String in _bestiary.grounds:
+		entries.append(_ground_entry(category_id, title, _bestiary.grounds[title]))
 	var regions_value: Variant = _catalogues.get("regions", [])
 	if not regions_value is Array:
 		return entries
@@ -789,7 +850,7 @@ func _map_entries(category_id: String) -> Array[Dictionary]:
 			continue
 		var region: Dictionary = region_value as Dictionary
 		var title: String = str(region.get("name", ""))
-		if title.is_empty():
+		if title.is_empty() or _bestiary.grounds.has(title):
 			continue
 		var facts: Array[Array] = [["Region", title]]
 		var body: String = "A region of Nymara. Use the map window to browse its terrain and map connections. Accessible destinations depend on the current server world."
@@ -889,12 +950,20 @@ func _render() -> void:
 	if search_edit.text != query:
 		search_edit.text = query
 	type_filter.select(maxi(0, TYPE_IDS.find(str(state.get("type", "")))))
-	sort_filter.select(maxi(0, SORT_IDS.find(str(state.get("sort", "name")))))
 	book_filter.select(int(state.get("book_filter", 0)))
 	var bestiary := _bestiary_columns()
-	book_filter.visible = not bestiary
-	tier_filter.visible = bestiary
+	var maps := _map_columns()
+	var labels := MAP_SORT_LABELS if maps else SORT_LABELS
+	if sort_filter.item_count != labels.size():
+		sort_filter.clear()
+		for label: String in labels:
+			sort_filter.add_item(label)
+	sort_filter.select(maxi(0, (MAP_SORT_IDS if maps else SORT_IDS).find(_sort_key())))
+	book_filter.visible = not bestiary and not maps
+	tier_filter.visible = bestiary or maps
 	tier_filter.select(int(state.get("tier", 0)))
+	level_enabled.visible = not maps
+	level_filter.visible = not maps
 	level_enabled.button_pressed = bool(state.get("limit_level", false))
 	level_filter.value = int(state.get("max_level", 100))
 	level_filter.editable = level_enabled.button_pressed
@@ -909,10 +978,17 @@ func _render() -> void:
 	result_label.text = "%d results · %d–%d shown · %d total entries" % [
 		_result_entries.size(), first + 1 if last > first else 0, last, _flat.size()]
 	ledger.clear()
-	ledger.set_column_title(1, "Kind" if bestiary else "Topic")
-	ledger.set_column_title(2, "HP" if bestiary else "Type")
-	ledger.set_column_title(4, "Strength" if bestiary else "Book required")
-	ledger.set_column_title_tooltip_text(4, "Sort by base combat rating" if bestiary else "Sort by required book")
+	var headers := ["Topic", "Type", "Level", "Book required"]
+	if bestiary:
+		headers = ["Kind", "HP", "Level", "Strength"]
+	elif maps:
+		headers = ["Area", "Hostiles", "Peak", "Typical strength"]
+	for i in headers.size():
+		ledger.set_column_title(i + 1, headers[i])
+	ledger.set_column_title_tooltip_text(2, "Do any residents attack first?" if maps else "")
+	ledger.set_column_title_tooltip_text(3, "Sort by strongest resident" if maps else level_enabled.tooltip_text)
+	ledger.set_column_title_tooltip_text(4, "Sort by the lower end of typical strength" if maps else
+		("Sort by base combat rating" if bestiary else "Sort by required book"))
 	var root_item := ledger.create_item()
 	var selected := str(_page.get("selected", ""))
 	var visible_entries := _result_entries.slice(first, last)
@@ -937,6 +1013,11 @@ func _render() -> void:
 			row.set_text(1, entry.kind)
 			row.set_text(2, str(entry.health))
 			row.set_text(4, Strength.label(entry.rating))
+		elif maps:
+			row.set_text(1, entry.get("kind", "Region"))
+			row.set_text(2, ("Yes" if entry.hostile else "No") if entry.has("hostile") else "—")
+			row.set_text(3, str(entry.peak) if int(entry.get("peak", -1)) > 0 else "—")
+			row.set_text(4, entry.get("typical", "—"))
 		else:
 			row.set_text(1, ", ".join(topics) if not topics.is_empty() else str(_category(str(entry.category)).get("title", "")))
 			row.set_text(2, str(entry.get("type", "guide")).capitalize())
@@ -949,8 +1030,10 @@ func _render() -> void:
 		for column: int in range(5):
 			row.set_tooltip_text(column, row.get_text(column))
 			row.set_custom_color(column, TextColors.color("encyclopedia_text"))
-		if bestiary and not TextColors.is_overridden("encyclopedia_text"):
+		if (bestiary or maps) and int(entry.get("rating", 0)) > 0 and not TextColors.is_overridden("encyclopedia_text"):
 			row.set_custom_color(4, Strength.COLOURS[Strength.tier(entry.rating)])
+			if maps:
+				row.set_custom_color(3, Strength.COLOURS[Strength.tier(entry.peak)])
 		var source: Dictionary = entry.get("image", {})
 		if not source.is_empty():
 			var texture := AtlasTexture.new()
@@ -974,6 +1057,8 @@ func _render() -> void:
 	status_line.text = "Search and filters cover all entries · Select to preview · Double-click to read"
 	if bestiary:
 		status_line.text = "Strength I–V · Higher ratings mean tougher fights · Use Look to check a creature’s current stats"
+	elif maps:
+		status_line.text = "Typical strength varies by day and season · Peak shows the strongest wild resident"
 	_render_selection(selected, full)
 	_syncing = false
 
@@ -1002,6 +1087,11 @@ func _render_entry_preview(entry: Dictionary) -> void:
 	_anchors.clear()
 	if entry.type == "creature":
 		_creature_preview(entry)
+		return
+	if entry.type == "map" and not str(entry.summary).is_empty():
+		entry_page.add_child(_shell_heading(entry.summary))
+		entry_page.add_child(_shell_body(str(entry.body).get_slice("\n\n", 0)))
+		entry_page.add_child(_fact_table(entry.facts))
 		return
 	var variants: Array = entry.get("variants", [])
 	if variants.size() > 1:
@@ -1135,8 +1225,9 @@ func _build() -> void:
 	add_child(filters)
 	type_filter = _option(filters, "TypeFilter", ENTRY_TYPES)
 	type_filter.item_selected.connect(func(index: int): _filter_changed("type", TYPE_IDS[index]))
-	sort_filter = _option(filters, "SortFilter", ["Name A–Z", "Name Z–A", "Level ↑", "Level ↓", "Topic", "Book", "Strength ↑", "Strength ↓", "HP ↑", "HP ↓"])
-	sort_filter.item_selected.connect(func(index: int): _filter_changed("sort", SORT_IDS[index]))
+	sort_filter = _option(filters, "SortFilter", SORT_LABELS)
+	sort_filter.item_selected.connect(func(index: int):
+		_filter_changed("sort", (MAP_SORT_IDS if _map_columns() else SORT_IDS)[index]))
 	book_filter = _option(filters, "BookFilter", ["Any book requirement", "Book required", "No book required"])
 	book_filter.tooltip_text = "Applies to recipes, spells and harvesting resources with explicit knowledge requirements"
 	book_filter.item_selected.connect(func(index: int): _filter_changed("book_filter", index))
@@ -1218,8 +1309,10 @@ func _build() -> void:
 		var key: String = {0: "name", 1: "topic", 3: "level", 4: "book"}.get(column, "")
 		if _bestiary_columns():
 			key = {0: "name", 2: "health", 3: "level", 4: "rating"}.get(column, "")
+		elif _map_columns():
+			key = {0: "name", 3: "peak", 4: "rating"}.get(column, "")
 		if not key.is_empty():
-			if str(_page.get("sort", "name")) == key and key in ["name", "level", "health", "rating"]:
+			if _sort_key() == key and key in ["name", "level", "health", "rating", "peak"]:
 				key += "_desc"
 			_filter_changed("sort", key))
 	var paging := HBoxContainer.new()
@@ -1730,6 +1823,7 @@ func filtered_entries() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var state := _browse_state()
 	var bestiary := _bestiary_columns()
+	var maps := _map_columns()
 	var tier := int(state.get("tier", 0))
 	for entry: Dictionary in _flat:
 		var variants: Array = entry.get("variants", [])
@@ -1742,15 +1836,16 @@ func filtered_entries() -> Array[Dictionary]:
 			continue
 		if str(state.get("kind", "")) == "bookmarks" and _bookmark_index(_key_for(entry)) < 0:
 			continue
-		if bestiary and tier and Strength.tier(int(entry.rating)) + 1 != tier:
-			continue
-		var requirement := 0 if bestiary else int(state.get("book_filter", 0))
+		if (bestiary or maps) and tier:
+			var rating := int(entry.get("rating", 0))
+			if rating <= 0 or Strength.tier(rating) + 1 != tier: continue
+		var requirement := 0 if bestiary or maps else int(state.get("book_filter", 0))
 		if variants.is_empty() and requirement > 0:
 			if str(entry.get("type", "")) not in ["recipe", "spell", "resource"]:
 				continue
 			if (not str(entry.get("book", "")).is_empty()) != (requirement == 1):
 				continue
-		if variants.is_empty() and bool(state.get("limit_level", false)):
+		if not maps and variants.is_empty() and bool(state.get("limit_level", false)):
 			var level := int(entry.get("level", -1))
 			if level < 0 or level > int(state.get("max_level", 100)):
 				continue
@@ -1770,13 +1865,21 @@ func _recipe_variants_match(variants: Array, state: Dictionary) -> bool:
 		return true
 	return false
 
-func _bestiary_columns() -> bool:
-	return _page.get("topic", "") == "bestiary" or _page.get("type", "") == "creature"
+func _bestiary_columns(state: Dictionary = _page) -> bool:
+	return state.get("topic", "") == "bestiary" or state.get("type", "") == "creature"
+
+func _map_columns(state: Dictionary = _page) -> bool:
+	return state.get("topic", "") == "maps" or state.get("type", "") == "map"
+
+func _sort_key() -> String:
+	if _map_columns() and _page.get("sort", "name") not in MAP_SORT_IDS:
+		return "name"
+	return str(_page.get("sort", "rating" if _bestiary_columns() else "name"))
 
 func _ledger_before(a: Dictionary, b: Dictionary) -> bool:
-	var sort_key := str(_page.get("sort", "name"))
+	var sort_key := _sort_key()
 	var field := sort_key.trim_suffix("_desc")
-	if field in ["level", "health", "rating"]:
+	if field in ["level", "health", "rating", "peak"]:
 		var la := int(a.get(field, -1))
 		var lb := int(b.get(field, -1))
 		if la != lb:
@@ -1799,6 +1902,11 @@ func _filter_changed(field: String, value: Variant) -> void:
 	if str(state.get("kind", "")) != "bookmarks":
 		state["kind"] = "browse"
 	state[field] = value
+	# A new Bestiary list starts at the weakest creature. An explicit sort
+	# survives search, paging, Back and saved views within that list.
+	if field in ["topic", "type"] and (_bestiary_columns(state) != _bestiary_columns()
+			or _map_columns(state) != _map_columns()):
+		state.erase("sort")
 	state["page"] = 0
 	state["selected"] = ""
 	_navigate(state)

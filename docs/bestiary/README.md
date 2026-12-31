@@ -3,6 +3,17 @@
 Open [the bestiary](creatures.html) directly in a browser. The creature data,
 portrait atlas, styles and interactions work offline.
 
+Each table opens with the weakest creatures first. Select **Str** to reverse
+the order. Strength combines Attack, Defense, peak damage, armor and a point
+for every ten maximum HP. The mark beside a creature's name shows its tier
+and rating when it appeared. Check **Look** before a fight for a fresh estimate.
+
+Open a creature and expand a Landfall habitat under **Where to find it**.
+Typical strength is the median rating of wild residents. A range shows how
+the median varies across day, night and the four seasons. Check the strongest
+resident too. The marked spider in Pinebrow Deep Workings is a late hunt
+in an otherwise much easier mine.
+
 ## Defending kin
 
 A **Defends kin** badge means a creature that sees you fighting a nearby
@@ -21,15 +32,21 @@ Frontier species there.
 ## Landfall
 
 Open the [Landfall roster](creatures.html#landfall) for the 200 creatures at
-levels 50–250. Select **Show** to narrow the list to wild creatures, named
-bosses, the north island surface, underground habitats, hunts or invasions.
+levels 14–250. Select **Show** to narrow the list to wild creatures, named
+bosses, the northern or southern island, underground habitats, hunts or invasions.
 Search by cave or gauntlet name, then open a creature for its final court,
 hunt command or invasion. The CSV export includes these routes and events.
 
 The 182 wild species have permanent homes. The other 18 appear only as
 named bosses. The guide lists base stats before gear or encounter bonuses.
 
-Those 182 species and 94 earlier species can return as stronger creatures
+Search **Winter only** for visiting herds or **More at night** for animals
+that become more common after dusk. For example, Rimeback Mammoths live
+in Whitepeak all year and visit Hornmere in winter. The game clock reaches
+dawn at 1:30 and dusk at 4:30. Seasons normally change at the start of each
+UTC month. Winter begins in January, May and September.
+
+Those 182 species and 97 earlier species can return as stronger creatures
 on the main island, the north island and underground. Look for the same
 blue and gold used for magic and rare items.
 
@@ -99,7 +116,8 @@ Run the builder from the client root with a matching sibling server checkout.
 python tools/build_creature_bestiary.py
 ```
 
-Supply `--server PATH` to select a different checkout. Add `--sync-frontier`
+Supply `--server PATH` to select a different checkout. Add `--sync-encyclopedia`
+to refresh the in-game Bestiary, portraits and maps. Add `--sync-frontier`
 when changing the Landfall roster to refresh the game review metadata in
 `godot-client/data/actors/frontier.json`. This keeps the earlier display names
 searchable in the review and updates levels, stats, habitats and encounters.

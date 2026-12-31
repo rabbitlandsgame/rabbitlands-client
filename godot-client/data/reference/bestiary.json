@@ -68,6 +68,8 @@
       "fieldMaps": [
         "Amberwood",
         "Grey Moors",
+        "Pinebrow",
+        "Stagheath",
         "The Resin Hollow",
         "Twinbrook"
       ],
@@ -86,7 +88,13 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 44
+      "rating": 44,
+      "fieldNotes": [
+        "Pinebrow · More at night",
+        "Pinebrow · More in summer",
+        "Twinbrook · More at night",
+        "Twinbrook · More in summer"
+      ]
     },
     {
       "id": "amethyst_moth",
@@ -147,35 +155,39 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 523
+      "rating": 523,
+      "fieldNotes": [
+        "Saltsound · More at night"
+      ]
     },
     {
       "id": "ancient_coil_hydra",
       "name": "Ancient Coil Hydra",
       "portrait": 5,
-      "level": 240,
+      "level": 203,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound"
+        "Ringholm",
+        "Suncoil"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 246,
-      "defense": 234,
-      "health": 1056,
+      "attack": 208,
+      "defense": 198,
+      "health": 893,
       "damage": [
-        34,
-        85
+        29,
+        72
       ],
       "armor": [
-        8,
-        30
+        7,
+        25
       ],
       "range": 1,
       "poison": 0,
-      "rating": 700
+      "rating": 592
     },
     {
       "id": "ancient_frost_howler",
@@ -186,8 +198,8 @@
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "The Frozen Deep"
+        "The Frozen Deep",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -211,31 +223,31 @@
       "id": "ancient_wood_ape",
       "name": "Ancient Wood Ape",
       "portrait": 7,
-      "level": 209,
+      "level": 171,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Hornmere"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Wood Ape",
-      "attack": 214,
-      "defense": 204,
-      "health": 920,
+      "attack": 175,
+      "defense": 167,
+      "health": 752,
       "damage": [
-        30,
-        75
+        25,
+        61
       ],
       "armor": [
-        8,
-        25
+        7,
+        20
       ],
       "range": 1,
       "poison": 0,
-      "rating": 610
+      "rating": 498
     },
     {
       "id": "animated_sword",
@@ -293,7 +305,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 91
+      "rating": 91,
+      "fieldNotes": [
+        "Stagheath · Autumn only",
+        "Twinbrook · More in autumn"
+      ]
     },
     {
       "id": "antlered_hexer",
@@ -459,10 +475,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 930,
       "gauntlets": [
         "The Red Canyon"
-      ],
-      "rating": 930
+      ]
     },
     {
       "id": "ashen_gatekeeper",
@@ -648,8 +664,7 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Crownwater",
-        "Reedfall",
-        "The Mill Race"
+        "Reedfall"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -700,24 +715,27 @@
       "id": "azure_scale_initiate",
       "name": "Azure Scale Initiate",
       "portrait": 24,
-      "level": 108,
+      "level": 104,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltwind Caves",
+        "Coilmere",
         "Greenlight",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound",
+        "Saltwind Caves",
+        "Smugglers' Grotto"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Azure Scale",
-      "attack": 111,
-      "defense": 105,
-      "health": 475,
+      "attack": 107,
+      "defense": 101,
+      "health": 458,
       "damage": [
         13,
-        43
+        41
       ],
       "armor": [
         0,
@@ -725,7 +743,7 @@
       ],
       "range": 6,
       "poison": 0,
-      "rating": 315
+      "rating": 303
     },
     {
       "id": "azure_scale_magus",
@@ -736,8 +754,9 @@
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
-        "Saltwind Caves"
+        "Ringholm",
+        "Saltwind Caves",
+        "Suncoil"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -761,51 +780,56 @@
       "id": "azure_scale_overseer",
       "name": "Azure Scale Overseer",
       "portrait": 26,
-      "level": 205,
+      "level": 191,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound"
+        "Ringholm",
+        "Saltwind Caves"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Azure Scale",
-      "attack": 210,
-      "defense": 200,
-      "health": 902,
+      "attack": 196,
+      "defense": 186,
+      "health": 840,
       "damage": [
-        31,
-        72
+        29,
+        67
       ],
       "armor": [
-        8,
-        24
+        7,
+        22
       ],
       "range": 1,
       "poison": 0,
-      "rating": 596
+      "rating": 555
     },
     {
       "id": "azure_scale_soldier",
       "name": "Azure Scale Soldier",
       "portrait": 27,
-      "level": 126,
+      "level": 122,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ringholm"
+        "Coilmere",
+        "Ringholm",
+        "Saltsound",
+        "Saltwind Caves",
+        "Suncoil"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Azure Scale",
-      "attack": 129,
-      "defense": 123,
-      "health": 554,
+      "attack": 125,
+      "defense": 119,
+      "health": 537,
       "damage": [
-        19,
-        50
+        18,
+        48
       ],
       "armor": [
         3,
@@ -813,25 +837,26 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 372
+      "rating": 360
     },
     {
       "id": "azure_scale_trickster",
       "name": "Azure Scale Trickster",
       "portrait": 28,
-      "level": 113,
+      "level": 114,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Greenlight"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Azure Scale",
-      "attack": 118,
-      "defense": 108,
-      "health": 497,
+      "attack": 119,
+      "defense": 109,
+      "health": 502,
       "damage": [
         16,
         46
@@ -842,7 +867,7 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 332
+      "rating": 335
     },
     {
       "id": "baboon",
@@ -880,9 +905,13 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Amberwood",
+        "Brambleshaw",
         "Grey Moors",
+        "Pinebrow",
+        "Reedfall",
         "The Old Warren",
-        "The Resin Hollow"
+        "The Resin Hollow",
+        "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -899,36 +928,44 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 47
+      "rating": 47,
+      "fieldNotes": [
+        "Pinebrow · Fewer in spring",
+        "Pinebrow · Fewer in summer",
+        "Pinebrow · Fewer in autumn"
+      ]
     },
     {
       "id": "barbclaw_scorpion",
       "name": "Barbclaw Scorpion",
       "portrait": 31,
-      "level": 133,
+      "level": 106,
       "boss": false,
       "family": "Insects",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Saltwind Caves"
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 142,
-      "defense": 124,
-      "health": 585,
+      "attack": 113,
+      "defense": 99,
+      "health": 466,
       "damage": [
-        17,
-        54
+        14,
+        43
       ],
       "armor": [
         0,
-        9
+        7
       ],
       "range": 1,
       "poison": 0,
-      "rating": 387
+      "rating": 308,
+      "fieldNotes": [
+        "Saltsound · Fewer in summer",
+        "Saltsound · Fewer in autumn"
+      ]
     },
     {
       "id": "moss_armored_hound",
@@ -1050,30 +1087,31 @@
       "id": "skeletal_marksman",
       "name": "Barrow Bowwatch",
       "portrait": 36,
-      "level": 104,
+      "level": 82,
       "boss": false,
       "family": "Undead",
       "availability": "Field creature",
       "fieldMaps": [
-        "Boarsend Old Barrow"
+        "Boarsend Old Barrow",
+        "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Barrow Guard",
-      "attack": 111,
-      "defense": 97,
-      "health": 458,
+      "attack": 88,
+      "defense": 76,
+      "health": 361,
       "damage": [
-        10,
-        34
+        8,
+        27
       ],
       "armor": [
         0,
-        7
+        6
       ],
       "range": 7,
       "poison": 0,
-      "rating": 294
+      "rating": 233
     },
     {
       "id": "barrow_reeve",
@@ -1246,29 +1284,31 @@
       "id": "brackish_hydra",
       "name": "Brackish Hydra",
       "portrait": 42,
-      "level": 212,
+      "level": 166,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound"
+        "Coilmere",
+        "Saltsound",
+        "Suncoil"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 217,
-      "defense": 207,
-      "health": 933,
+      "attack": 170,
+      "defense": 162,
+      "health": 730,
       "damage": [
-        30,
-        76
+        23,
+        60
       ],
       "armor": [
-        8,
-        26
+        6,
+        20
       ],
       "range": 1,
       "poison": 0,
-      "rating": 619
+      "rating": 485
     },
     {
       "id": "brambleback_boar",
@@ -1303,156 +1343,165 @@
       "id": "bramblepaw_champion",
       "name": "Bramblepaw Champion",
       "portrait": 44,
-      "level": 187,
+      "level": 127,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Hornmere"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Bramblepaw",
-      "attack": 178,
-      "defense": 196,
-      "health": 823,
+      "attack": 121,
+      "defense": 133,
+      "health": 559,
       "damage": [
-        27,
-        62
+        18,
+        42
       ],
       "armor": [
-        9,
-        25
+        6,
+        17
       ],
       "range": 1,
       "poison": 0,
-      "rating": 543
+      "rating": 368
     },
     {
       "id": "bramblepaw_elder",
       "name": "Bramblepaw Elder",
       "portrait": 45,
-      "level": 139,
+      "level": 65,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
+        "Hearthcroft",
         "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Bramblepaw",
-      "attack": 132,
-      "defense": 146,
-      "health": 612,
+      "attack": 62,
+      "defense": 68,
+      "health": 286,
       "damage": [
-        17,
-        50
+        8,
+        23
       ],
       "armor": [
-        5,
-        18
+        2,
+        8
       ],
       "range": 6,
       "poison": 0,
-      "rating": 407
+      "rating": 189
     },
     {
       "id": "bramblepaw_forager",
       "name": "Bramblepaw Forager",
       "portrait": 46,
-      "level": 67,
+      "level": 15,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Old Warren",
-        "The Resin Hollow",
+        "Brambleshaw",
         "Landfall",
         "Pinebrow",
-        "Brambleshaw",
+        "The Old Warren",
+        "The Resin Hollow",
         "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Bramblepaw",
-      "attack": 64,
-      "defense": 70,
-      "health": 295,
+      "attack": 14,
+      "defense": 16,
+      "health": 75,
       "damage": [
-        9,
-        26
+        2,
+        6
       ],
       "armor": [
         0,
-        9
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 198
+      "rating": 45,
+      "fieldNotes": [
+        "Pinebrow · More by day"
+      ]
     },
     {
       "id": "bramblepaw_mystic",
       "name": "Bramblepaw Mystic",
       "portrait": 47,
-      "level": 83,
+      "level": 34,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Brambleshaw",
-        "Twinbrook",
-        "Hearthcroft"
+        "Brambleshaw"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Bramblepaw",
-      "attack": 86,
-      "defense": 80,
-      "health": 365,
+      "attack": 35,
+      "defense": 33,
+      "health": 164,
       "damage": [
-        10,
-        34
+        4,
+        14
       ],
       "armor": [
         0,
-        5
+        2
       ],
       "range": 6,
       "poison": 0,
-      "rating": 241
+      "rating": 100,
+      "fieldNotes": [
+        "Brambleshaw · More by day"
+      ]
     },
     {
       "id": "bramblepaw_warrior",
       "name": "Bramblepaw Warrior",
       "portrait": 48,
-      "level": 116,
+      "level": 48,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Brambleshaw",
         "Boarsend",
+        "Brambleshaw",
+        "Hearthcroft",
         "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Bramblepaw",
-      "attack": 110,
-      "defense": 122,
-      "health": 510,
+      "attack": 46,
+      "defense": 50,
+      "health": 213,
       "damage": [
-        15,
-        42
+        6,
+        17
       ],
       "armor": [
-        3,
-        15
+        1,
+        6
       ],
       "range": 1,
       "poison": 0,
-      "rating": 340
+      "rating": 140,
+      "fieldNotes": [
+        "Boarsend · More in autumn"
+      ]
     },
     {
       "id": "brass_war_golem",
@@ -1487,32 +1536,34 @@
       "id": "briar_archer",
       "name": "Briar Archer",
       "portrait": 50,
-      "level": 81,
+      "level": 31,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
         "Brambleshaw",
-        "Twinbrook",
-        "Hearthcroft"
+        "Ravenhead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Thorncourt",
-      "attack": 87,
-      "defense": 75,
-      "health": 356,
+      "attack": 33,
+      "defense": 29,
+      "health": 154,
       "damage": [
-        8,
-        26
+        3,
+        10
       ],
       "armor": [
         0,
-        5
+        2
       ],
       "range": 7,
       "poison": 0,
-      "rating": 228
+      "rating": 89,
+      "fieldNotes": [
+        "Brambleshaw · More in summer"
+      ]
     },
     {
       "id": "briarhide_wolf",
@@ -1547,32 +1598,34 @@
       "id": "bridge_enforcer",
       "name": "Bridge Enforcer",
       "portrait": 52,
-      "level": 112,
+      "level": 61,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Stagheath",
-        "Ravenhead",
-        "Ringholm"
+        "Hearthcroft",
+        "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Outlaw",
-      "attack": 115,
-      "defense": 109,
-      "health": 493,
+      "attack": 63,
+      "defense": 59,
+      "health": 268,
       "damage": [
-        13,
-        43
+        7,
+        23
       ],
       "armor": [
         0,
-        13
+        7
       ],
       "range": 1,
       "poison": 0,
-      "rating": 329
+      "rating": 178,
+      "fieldNotes": [
+        "Hearthcroft · More by day"
+      ]
     },
     {
       "id": "brimstone_satyr",
@@ -1583,8 +1636,7 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ravenhead Basalt Tubes"
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -1608,30 +1660,36 @@
       "id": "bristle_owlbear",
       "name": "Bristle Owlbear",
       "portrait": 54,
-      "level": 124,
+      "level": 58,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Twinbrook",
+        "Boarsend",
+        "Hearthcroft",
+        "Ravenhead",
         "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 118,
-      "defense": 130,
-      "health": 546,
+      "attack": 55,
+      "defense": 61,
+      "health": 255,
       "damage": [
-        15,
-        46
+        7,
+        22
       ],
       "armor": [
         0,
-        14
+        7
       ],
       "range": 1,
       "poison": 0,
-      "rating": 362
+      "rating": 170,
+      "fieldNotes": [
+        "Boarsend · More in winter",
+        "Hearthcroft · More at night"
+      ]
     },
     {
       "id": "bronze_tide_crab",
@@ -1646,7 +1704,6 @@
         "Greenlight",
         "Hearthcroft",
         "Ravenhead",
-        "Ringholm",
         "Saltsound",
         "Smugglers' Grotto",
         "Westhaven"
@@ -1666,7 +1723,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 161
+      "rating": 161,
+      "fieldNotes": [
+        "Greenlight · More by day"
+      ]
     },
     {
       "id": "bund_tyrant",
@@ -1750,31 +1810,30 @@
       "id": "canopy_drake",
       "name": "Canopy Drake",
       "portrait": 59,
-      "level": 189,
+      "level": 174,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Hornmere"
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Canopy Dragon",
-      "attack": 194,
-      "defense": 184,
-      "health": 832,
+      "attack": 179,
+      "defense": 169,
+      "health": 766,
       "damage": [
-        29,
-        65
+        27,
+        60
       ],
       "armor": [
-        8,
-        21
+        7,
+        19
       ],
       "range": 1,
       "poison": 0,
-      "rating": 547
+      "rating": 503
     },
     {
       "id": "cave_salamander",
@@ -1867,7 +1926,7 @@
       "id": "centaur_stargazer",
       "name": "Centaur Stargazer",
       "portrait": 63,
-      "level": 134,
+      "level": 111,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -1877,20 +1936,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Centaur",
-      "attack": 139,
-      "defense": 129,
-      "health": 590,
+      "attack": 115,
+      "defense": 107,
+      "health": 488,
       "damage": [
-        18,
-        54
+        15,
+        45
       ],
       "armor": [
         2,
-        10
+        8
       ],
       "range": 6,
       "poison": 0,
-      "rating": 391
+      "rating": 323,
+      "fieldNotes": [
+        "Ringholm · More in spring"
+      ]
     },
     {
       "id": "cerberus",
@@ -1931,6 +1993,7 @@
         "Brambleshaw",
         "Hearthcroft",
         "Ravenhead",
+        "Reedfall",
         "Stagheath",
         "Twinbrook"
       ],
@@ -2010,7 +2073,7 @@
       "id": "churning_elemental",
       "name": "Churning Elemental",
       "portrait": 68,
-      "level": 147,
+      "level": 128,
       "boss": false,
       "family": "Spirits",
       "availability": "Field creature",
@@ -2019,20 +2082,20 @@
       ],
       "tameMaps": [],
       "aggressive": true,
-      "attack": 151,
-      "defense": 143,
-      "health": 647,
+      "attack": 131,
+      "defense": 125,
+      "health": 563,
       "damage": [
-        18,
-        54
+        16,
+        47
       ],
       "armor": [
-        4,
-        14
+        3,
+        12
       ],
       "range": 1,
       "poison": 0,
-      "rating": 426
+      "rating": 371
     },
     {
       "id": "cinder_diabolist",
@@ -2068,60 +2131,65 @@
       "id": "cinder_hound",
       "name": "Cinder Hound",
       "portrait": 70,
-      "level": 141,
+      "level": 112,
       "boss": false,
       "family": "Hounds & wolves",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ravenhead Basalt Tubes"
+        "Ravenhead",
+        "Ravenhead Basalt Tubes",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 151,
-      "defense": 131,
-      "health": 620,
+      "attack": 120,
+      "defense": 104,
+      "health": 493,
       "damage": [
-        19,
-        56
+        15,
+        44
       ],
       "armor": [
-        3,
-        12
+        2,
+        10
       ],
       "range": 1,
       "poison": 0,
-      "rating": 412
+      "rating": 327,
+      "fieldNotes": [
+        "Ravenhead · More in summer",
+        "Saltsound · More at night"
+      ]
     },
     {
       "id": "fire_revenant",
       "name": "Cinderwake Herald",
       "portrait": 71,
-      "level": 183,
+      "level": 160,
       "boss": false,
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ravenhead Basalt Tubes"
+        "Ravenhead Basalt Tubes",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Revenant",
-      "attack": 190,
-      "defense": 176,
-      "health": 805,
+      "attack": 166,
+      "defense": 154,
+      "health": 704,
       "damage": [
-        29,
-        67
+        25,
+        59
       ],
       "armor": [
-        6,
-        16
+        5,
+        14
       ],
       "range": 1,
       "poison": 0,
-      "rating": 529
+      "rating": 463
     },
     {
       "id": "coal_kobold",
@@ -2165,8 +2233,11 @@
       "fieldMaps": [
         "Amethyst Barrens",
         "Grey Moors",
+        "Hearthcroft",
+        "Ravenhead",
         "Ringholm",
         "Saltsound",
+        "Stagheath",
         "Whitehorn Range"
       ],
       "tameMaps": [],
@@ -2184,7 +2255,12 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 230
+      "rating": 230,
+      "fieldNotes": [
+        "Ravenhead · Fewer in summer",
+        "Ravenhead · Fewer in winter",
+        "Saltsound · More by day"
+      ]
     },
     {
       "id": "cobra",
@@ -2244,93 +2320,99 @@
       "id": "coiltail_myrmidon",
       "name": "Coiltail Myrmidon",
       "portrait": 76,
-      "level": 176,
+      "level": 162,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
+        "Coilmere",
+        "Ringholm",
+        "Saltsound",
+        "Saltwind Caves",
+        "Suncoil"
+      ],
+      "tameMaps": [],
+      "aggressive": false,
+      "assistFamily": "Coiltail",
+      "attack": 166,
+      "defense": 158,
+      "health": 713,
+      "damage": [
+        22,
+        58
+      ],
+      "armor": [
+        6,
+        19
+      ],
+      "range": 1,
+      "poison": 0,
+      "rating": 472
+    },
+    {
+      "id": "coiltail_royal_guard",
+      "name": "Coiltail Royal Guard",
+      "portrait": 77,
+      "level": 189,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Ringholm",
         "Saltwind Caves"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Coiltail",
       "attack": 180,
-      "defense": 172,
-      "health": 774,
+      "defense": 198,
+      "health": 832,
       "damage": [
-        24,
-        63
+        25,
+        64
       ],
       "armor": [
-        7,
-        21
+        8,
+        28
       ],
       "range": 1,
       "poison": 0,
-      "rating": 513
-    },
-    {
-      "id": "coiltail_royal_guard",
-      "name": "Coiltail Royal Guard",
-      "portrait": 77,
-      "level": 223,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Saltsound",
-        "Ringholm",
-        "Saltwind Caves"
-      ],
-      "tameMaps": [],
-      "aggressive": false,
-      "assistFamily": "Coiltail",
-      "attack": 212,
-      "defense": 234,
-      "health": 981,
-      "damage": [
-        30,
-        76
-      ],
-      "armor": [
-        9,
-        33
-      ],
-      "range": 1,
-      "poison": 0,
-      "rating": 653
+      "rating": 553
     },
     {
       "id": "coiltail_siren",
       "name": "Coiltail Siren",
       "portrait": 78,
-      "level": 128,
+      "level": 91,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
+        "Coilmere",
+        "Greenlight",
         "Ringholm",
         "Smugglers' Grotto"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Coiltail",
-      "attack": 133,
-      "defense": 123,
-      "health": 563,
+      "attack": 95,
+      "defense": 87,
+      "health": 400,
       "damage": [
-        17,
-        54
+        12,
+        38
       ],
       "armor": [
         0,
-        10
+        7
       ],
       "range": 6,
       "poison": 0,
-      "rating": 376
+      "rating": 267,
+      "fieldNotes": [
+        "Greenlight · More at night"
+      ]
     },
     {
       "id": "coralcrest_heron",
@@ -2344,6 +2426,7 @@
         "Crownwater",
         "Reedfall",
         "Ringholm",
+        "Twinbrook",
         "Westhaven"
       ],
       "tameMaps": [],
@@ -2361,7 +2444,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 47
+      "rating": 47,
+      "fieldNotes": [
+        "Reedfall · More in spring"
+      ]
     },
     {
       "id": "crag_ogre",
@@ -2488,9 +2574,9 @@
         "Brambleshaw",
         "Four Gates",
         "Hearthcroft",
+        "Heath Barrow",
         "Hornmere",
         "Mirrorhold",
-        "Ravenhead",
         "Reedfall",
         "Ringholm",
         "Stagheath"
@@ -2510,7 +2596,15 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 91
+      "rating": 91,
+      "fieldNotes": [
+        "Hearthcroft · Fewer in spring",
+        "Hearthcroft · Fewer in autumn",
+        "Reedfall · More by day",
+        "Stagheath · More by day",
+        "Stagheath · Fewer in spring",
+        "Stagheath · Fewer in autumn"
+      ]
     },
     {
       "id": "crystal_carapace_beetle",
@@ -2579,7 +2673,8 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Amethyst Barrens",
-        "The Amethyst Geode"
+        "The Amethyst Geode",
+        "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -2663,6 +2758,7 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Grey Moors",
+        "Serpent Catacombs",
         "The Sunken Sanctum",
         "The Undercity"
       ],
@@ -2693,8 +2789,7 @@
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hornmere",
-        "Saltwind Caves"
+        "Hornmere"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -2803,33 +2898,36 @@
       "id": "dockside_rogue",
       "name": "Dockside Rogue",
       "portrait": 95,
-      "level": 68,
+      "level": 60,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hearthcroft",
         "Greenlight",
-        "Ravenhead",
+        "Hearthcroft",
         "Smugglers' Grotto"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Outlaw",
-      "attack": 73,
-      "defense": 63,
-      "health": 299,
+      "attack": 64,
+      "defense": 56,
+      "health": 264,
       "damage": [
-        11,
-        29
+        10,
+        26
       ],
       "armor": [
         2,
-        6
+        5
       ],
       "range": 6,
       "poison": 0,
-      "rating": 200
+      "rating": 177,
+      "fieldNotes": [
+        "Greenlight · More at night",
+        "Hearthcroft · More at night"
+      ]
     },
     {
       "id": "dolphin",
@@ -2914,7 +3012,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 5
+      "rating": 5,
+      "fieldNotes": [
+        "Warrenmead · More in winter"
+      ]
     },
     {
       "id": "dragon_turtle",
@@ -2967,10 +3068,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 805,
       "gauntlets": [
         "The Harrowcrag Road"
-      ],
-      "rating": 805
+      ]
     },
     {
       "id": "drowned_pirate",
@@ -3087,44 +3188,49 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 322
+      "rating": 322,
+      "fieldNotes": [
+        "Saltsound · More by day"
+      ]
     },
     {
       "id": "dusk_troll",
       "name": "Dusk Troll",
       "portrait": 105,
-      "level": 71,
+      "level": 32,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Brambleshaw",
-        "Reedfall",
-        "Brambleshaw Undercroft"
+        "Brambleshaw Undercroft",
+        "Reedfall"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Dusk Troll",
-      "attack": 73,
-      "defense": 69,
-      "health": 312,
+      "attack": 33,
+      "defense": 31,
+      "health": 157,
       "damage": [
-        10,
-        28
+        5,
+        13
       ],
       "armor": [
-        2,
-        8
+        1,
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 209
+      "rating": 96,
+      "fieldNotes": [
+        "Reedfall · More at night"
+      ]
     },
     {
       "id": "dusk_troll_berserker",
       "name": "Dusk Troll Berserker",
       "portrait": 106,
-      "level": 135,
+      "level": 78,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -3134,26 +3240,26 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Dusk Troll",
-      "attack": 144,
-      "defense": 126,
-      "health": 594,
+      "attack": 83,
+      "defense": 73,
+      "health": 343,
       "damage": [
-        18,
-        54
+        10,
+        31
       ],
       "armor": [
-        2,
-        10
+        1,
+        6
       ],
       "range": 1,
       "poison": 0,
-      "rating": 393
+      "rating": 227
     },
     {
       "id": "dusk_troll_hexer",
       "name": "Dusk Troll Hexer",
       "portrait": 107,
-      "level": 114,
+      "level": 51,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -3163,55 +3269,56 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Dusk Troll",
-      "attack": 119,
-      "defense": 109,
-      "health": 502,
+      "attack": 53,
+      "defense": 49,
+      "health": 224,
       "damage": [
-        16,
-        46
+        7,
+        21
       ],
       "armor": [
-        2,
-        11
+        1,
+        5
       ],
       "range": 8,
       "poison": 0,
-      "rating": 335
+      "rating": 150
     },
     {
       "id": "dusk_troll_oracle",
       "name": "Dusk Troll Oracle",
       "portrait": 108,
-      "level": 177,
+      "level": 108,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Dusk Troll",
-      "attack": 184,
-      "defense": 170,
-      "health": 779,
+      "attack": 112,
+      "defense": 104,
+      "health": 475,
       "damage": [
-        28,
-        65
+        17,
+        40
       ],
       "armor": [
-        6,
-        17
+        4,
+        10
       ],
       "range": 8,
       "poison": 0,
-      "rating": 513
+      "rating": 313
     },
     {
       "id": "dusk_troll_trapper",
       "name": "Dusk Troll Trapper",
       "portrait": 109,
-      "level": 88,
+      "level": 39,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -3221,81 +3328,85 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Dusk Troll",
-      "attack": 94,
-      "defense": 82,
-      "health": 387,
+      "attack": 42,
+      "defense": 36,
+      "health": 182,
       "damage": [
-        10,
-        40
+        4,
+        18
       ],
       "armor": [
         0,
-        3
+        1
       ],
       "range": 1,
       "poison": 0,
-      "rating": 257
+      "rating": 115
     },
     {
       "id": "dusk_troll_warlord",
       "name": "Dusk Troll Warlord",
       "portrait": 110,
-      "level": 202,
+      "level": 148,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Hornmere"
+        "Coilmere",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Dusk Troll",
-      "attack": 207,
-      "defense": 197,
-      "health": 889,
+      "attack": 152,
+      "defense": 144,
+      "health": 651,
       "damage": [
-        31,
-        70
+        23,
+        51
       ],
       "armor": [
-        8,
-        24
+        6,
+        18
       ],
       "range": 1,
       "poison": 0,
-      "rating": 586
+      "rating": 430
     },
     {
       "id": "duskleaf_satyr",
       "name": "Duskleaf Satyr",
       "portrait": 111,
-      "level": 107,
+      "level": 44,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
         "Brambleshaw",
-        "Boarsend",
+        "Hearthcroft",
         "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Satyr",
-      "attack": 110,
-      "defense": 104,
-      "health": 471,
+      "attack": 45,
+      "defense": 43,
+      "health": 199,
       "damage": [
-        13,
-        43
+        5,
+        18
       ],
       "armor": [
         0,
-        9
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 313
+      "rating": 129,
+      "fieldNotes": [
+        "Brambleshaw · More at night",
+        "Stagheath · More at night"
+      ]
     },
     {
       "id": "duskmane",
@@ -3327,55 +3438,54 @@
       "id": "dust_gnoll",
       "name": "Dust Gnoll",
       "portrait": 113,
-      "level": 53,
+      "level": 72,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltwind Caves",
+        "Ringholm",
         "Saltsound",
-        "Ringholm"
+        "Saltwind Caves"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Gnoll",
-      "attack": 54,
-      "defense": 52,
-      "health": 233,
+      "attack": 73,
+      "defense": 71,
+      "health": 317,
       "damage": [
-        6,
-        22
+        8,
+        30
       ],
       "armor": [
         0,
-        3
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 154
+      "rating": 209
     },
     {
       "id": "dust_gnoll_brute",
       "name": "Dust Gnoll Brute",
       "portrait": 114,
-      "level": 76,
+      "level": 74,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
-        "Saltsound",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Gnoll",
-      "attack": 72,
-      "defense": 80,
-      "health": 334,
+      "attack": 70,
+      "defense": 78,
+      "health": 326,
       "damage": [
         8,
-        29
+        28
       ],
       "armor": [
         0,
@@ -3383,7 +3493,7 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 221
+      "rating": 215
     },
     {
       "id": "dust_gnoll_warden",
@@ -3394,8 +3504,8 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -3419,32 +3529,30 @@
       "id": "ogre_mauler",
       "name": "Dustvale Crusher",
       "portrait": 116,
-      "level": 115,
+      "level": 70,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
-        "Saltsound",
-        "Ringholm"
+        "Ravenhead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Ogre",
-      "attack": 109,
-      "defense": 121,
-      "health": 506,
+      "attack": 66,
+      "defense": 74,
+      "health": 308,
       "damage": [
-        13,
-        42
+        8,
+        26
       ],
       "armor": [
-        4,
-        15
+        2,
+        9
       ],
       "range": 1,
       "poison": 0,
-      "rating": 337
+      "rating": 205
     },
     {
       "id": "elder_mist_howler",
@@ -3508,29 +3616,31 @@
       "id": "elder_vine_stalker",
       "name": "Elder Vine Stalker",
       "portrait": 119,
-      "level": 213,
+      "level": 157,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
+        "Ringholm",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 218,
-      "defense": 208,
-      "health": 937,
+      "attack": 161,
+      "defense": 153,
+      "health": 691,
       "damage": [
-        30,
-        76
+        22,
+        56
       ],
       "armor": [
-        8,
-        26
+        6,
+        19
       ],
       "range": 1,
       "poison": 0,
-      "rating": 621
+      "rating": 458
     },
     {
       "id": "elderwood_stag",
@@ -3624,8 +3734,8 @@
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ravenhead Basalt Tubes"
+        "Ravenhead Basalt Tubes",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -3643,37 +3753,43 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 261
+      "rating": 261,
+      "fieldNotes": [
+        "Saltsound · More in summer"
+      ]
     },
     {
       "id": "emberguard",
       "name": "Emberguard",
       "portrait": 124,
-      "level": 181,
+      "level": 159,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ravenhead Basalt Tubes"
+        "Ravenhead Basalt Tubes",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Cinder",
-      "attack": 172,
-      "defense": 190,
-      "health": 796,
+      "attack": 151,
+      "defense": 167,
+      "health": 700,
       "damage": [
-        26,
-        60
+        23,
+        53
       ],
       "armor": [
-        9,
-        24
+        8,
+        21
       ],
       "range": 1,
       "poison": 0,
-      "rating": 525
+      "rating": 462,
+      "fieldNotes": [
+        "Saltsound · More in summer"
+      ]
     },
     {
       "id": "emerald_canopy_dragon",
@@ -3711,36 +3827,37 @@
       "id": "exiled_wizard",
       "name": "Exiled Wizard",
       "portrait": 126,
-      "level": 100,
+      "level": 63,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
+        "Hearthcroft",
         "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Wizard",
-      "attack": 104,
-      "defense": 96,
-      "health": 440,
+      "attack": 66,
+      "defense": 60,
+      "health": 277,
       "damage": [
-        12,
-        42
+        8,
+        26
       ],
       "armor": [
         0,
-        6
+        4
       ],
       "range": 8,
       "poison": 0,
-      "rating": 292
+      "rating": 183
     },
     {
       "id": "fen_assassin",
       "name": "Fen Assassin",
       "portrait": 127,
-      "level": 143,
+      "level": 69,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -3750,120 +3867,57 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Outlaw",
-      "attack": 153,
-      "defense": 133,
-      "health": 629,
+      "attack": 74,
+      "defense": 64,
+      "health": 304,
       "damage": [
-        19,
-        56
+        9,
+        27
       ],
       "armor": [
-        3,
-        12
+        1,
+        6
       ],
       "range": 1,
       "poison": 0,
-      "rating": 416
+      "rating": 201
     },
     {
       "id": "fern_troll",
       "name": "Fern Troll",
       "portrait": 128,
-      "level": 58,
+      "level": 21,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Landfall",
-        "Pinebrow",
         "Brambleshaw",
-        "Twinbrook",
-        "Warrenmead",
+        "Pinebrow",
         "The Resin Hollow"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Fern Troll",
-      "attack": 59,
-      "defense": 57,
-      "health": 255,
+      "attack": 21,
+      "defense": 21,
+      "health": 105,
       "damage": [
-        8,
-        23
+        3,
+        8
       ],
       "armor": [
-        1,
-        5
+        0,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 169
+      "rating": 62
     },
     {
       "id": "fern_troll_berserker",
       "name": "Fern Troll Berserker",
       "portrait": 129,
-      "level": 120,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Brambleshaw"
-      ],
-      "tameMaps": [],
-      "aggressive": false,
-      "assistFamily": "Fern Troll",
-      "attack": 128,
-      "defense": 112,
-      "health": 528,
-      "damage": [
-        18,
-        48
-      ],
-      "armor": [
-        2,
-        11
-      ],
-      "range": 1,
-      "poison": 0,
-      "rating": 351
-    },
-    {
-      "id": "fern_troll_hexer",
-      "name": "Fern Troll Hexer",
-      "portrait": 130,
-      "level": 96,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Brambleshaw",
-        "Stagheath",
-        "Hearthcroft"
-      ],
-      "tameMaps": [],
-      "aggressive": false,
-      "assistFamily": "Fern Troll",
-      "attack": 100,
-      "defense": 92,
-      "health": 422,
-      "damage": [
-        11,
-        43
-      ],
-      "armor": [
-        0,
-        4
-      ],
-      "range": 8,
-      "poison": 0,
-      "rating": 281
-    },
-    {
-      "id": "fern_troll_oracle",
-      "name": "Fern Troll Oracle",
-      "portrait": 131,
-      "level": 162,
+      "level": 54,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -3873,80 +3927,145 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Fern Troll",
-      "attack": 168,
-      "defense": 156,
-      "health": 713,
+      "attack": 58,
+      "defense": 50,
+      "health": 238,
       "damage": [
-        20,
-        61
+        8,
+        22
       ],
       "armor": [
-        6,
-        16
+        1,
+        5
+      ],
+      "range": 1,
+      "poison": 0,
+      "rating": 158
+    },
+    {
+      "id": "fern_troll_hexer",
+      "name": "Fern Troll Hexer",
+      "portrait": 130,
+      "level": 43,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Brambleshaw"
+      ],
+      "tameMaps": [],
+      "aggressive": false,
+      "assistFamily": "Fern Troll",
+      "attack": 45,
+      "defense": 41,
+      "health": 196,
+      "damage": [
+        5,
+        19
+      ],
+      "armor": [
+        0,
+        2
       ],
       "range": 8,
       "poison": 0,
-      "rating": 472
+      "rating": 126,
+      "fieldNotes": [
+        "Brambleshaw · Fewer in spring",
+        "Brambleshaw · Fewer in summer"
+      ]
+    },
+    {
+      "id": "fern_troll_oracle",
+      "name": "Fern Troll Oracle",
+      "portrait": 131,
+      "level": 71,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Ravenhead",
+        "Stagheath"
+      ],
+      "tameMaps": [],
+      "aggressive": false,
+      "assistFamily": "Fern Troll",
+      "attack": 74,
+      "defense": 68,
+      "health": 312,
+      "damage": [
+        9,
+        27
+      ],
+      "armor": [
+        3,
+        7
+      ],
+      "range": 8,
+      "poison": 0,
+      "rating": 207
     },
     {
       "id": "fern_troll_trapper",
       "name": "Fern Troll Trapper",
       "portrait": 132,
-      "level": 74,
+      "level": 29,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Pinebrow",
-        "Brambleshaw",
-        "Twinbrook"
+        "Brambleshaw"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Fern Troll",
-      "attack": 79,
-      "defense": 69,
-      "health": 326,
+      "attack": 31,
+      "defense": 27,
+      "health": 145,
       "damage": [
-        9,
-        31
+        4,
+        12
       ],
       "armor": [
         0,
-        5
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 216
+      "rating": 86,
+      "fieldNotes": [
+        "Brambleshaw · More by day"
+      ]
     },
     {
       "id": "fern_troll_warlord",
       "name": "Fern Troll Warlord",
       "portrait": 133,
-      "level": 191,
+      "level": 119,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
+        "Ringholm",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Fern Troll",
-      "attack": 196,
-      "defense": 186,
-      "health": 840,
+      "attack": 122,
+      "defense": 116,
+      "health": 524,
       "damage": [
-        29,
-        66
+        18,
+        41
       ],
       "armor": [
-        8,
-        22
+        5,
+        14
       ],
       "range": 1,
       "poison": 0,
-      "rating": 554
+      "rating": 345
     },
     {
       "id": "flesh_golem",
@@ -3978,62 +4097,61 @@
       "id": "flint_ogre",
       "name": "Flint Ogre",
       "portrait": 135,
-      "level": 93,
+      "level": 49,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
         "Boarsend",
-        "Ravenhead",
-        "Saltsound",
-        "Ringholm"
+        "Hearthcroft",
+        "Ravenhead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Ogre",
-      "attack": 95,
-      "defense": 91,
-      "health": 409,
+      "attack": 50,
+      "defense": 48,
+      "health": 216,
       "damage": [
-        10,
-        39
+        5,
+        21
       ],
       "armor": [
         0,
-        4
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 269
+      "rating": 142
     },
     {
       "id": "flint_ogre_magus",
       "name": "Flint Ogre Magus",
       "portrait": 136,
-      "level": 160,
+      "level": 170,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound"
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Ogre",
-      "attack": 166,
-      "defense": 154,
-      "health": 704,
+      "attack": 176,
+      "defense": 164,
+      "health": 748,
       "damage": [
-        20,
-        60
+        21,
+        64
       ],
       "armor": [
         6,
-        16
+        17
       ],
       "range": 8,
       "poison": 0,
-      "rating": 466
+      "rating": 495
     },
     {
       "id": "floating_eye",
@@ -4186,9 +4304,12 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Boarsend",
+        "Brambleshaw",
+        "Pinebrow",
         "Ravenhead",
-        "Saltwind Caves",
-        "The Old Well"
+        "Stagheath",
+        "The Old Well",
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -4247,6 +4368,7 @@
       "family": "Undead",
       "availability": "Field creature",
       "fieldMaps": [
+        "The Frozen Deep",
         "Whitehorn Range",
         "Whitepeak"
       ],
@@ -4297,7 +4419,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 360
+      "rating": 360,
+      "fieldNotes": [
+        "Hornmere · More by day"
+      ]
     },
     {
       "id": "gargoyle",
@@ -4339,7 +4464,6 @@
       "fieldMaps": [
         "Boarsend",
         "Brambleshaw",
-        "Hearthcroft",
         "Landfall",
         "Pinebrow",
         "Ravenhead",
@@ -4956,7 +5080,7 @@
       "id": "dust_gnoll_overseer",
       "name": "Gnash the Dustcaller",
       "portrait": 168,
-      "level": 119,
+      "level": 134,
       "boss": true,
       "family": "Humanoids",
       "availability": "Named boss",
@@ -4964,23 +5088,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Gnoll",
-      "attack": 124,
-      "defense": 114,
-      "health": 2380,
+      "attack": 140,
+      "defense": 128,
+      "health": 2680,
       "damage": [
-        20,
-        50
+        23,
+        56
       ],
       "armor": [
         2,
-        10
+        11
       ],
       "range": 1,
       "poison": 0,
+      "rating": 603,
       "gauntlets": [
         "The Red Canyon"
-      ],
-      "rating": 536
+      ]
     },
     {
       "id": "gnoll",
@@ -5064,7 +5188,12 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 285
+      "rating": 285,
+      "fieldNotes": [
+        "Ringholm · More by day",
+        "Ringholm · Fewer in spring",
+        "Ringholm · Fewer in summer"
+      ]
     },
     {
       "id": "goose",
@@ -5093,7 +5222,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 29
+      "rating": 29,
+      "fieldNotes": [
+        "Reedfall · More in winter"
+      ]
     },
     {
       "id": "grashk_the_warlord",
@@ -5245,7 +5377,6 @@
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
         "The Deep Workings"
       ],
       "tameMaps": [],
@@ -5348,10 +5479,10 @@
       ],
       "range": 6,
       "poison": 0,
+      "rating": 1131,
       "gauntlets": [
         "The Barrow Run"
-      ],
-      "rating": 1131
+      ]
     },
     {
       "id": "hammerhead_shark",
@@ -5407,7 +5538,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 184
+      "rating": 184,
+      "fieldNotes": [
+        "Ravenhead · More in winter"
+      ]
     },
     {
       "id": "harpy_marauder",
@@ -5418,8 +5552,7 @@
       "family": "Birds",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
-        "Ringholm"
+        "Ravenhead"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -5437,39 +5570,45 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 295
+      "rating": 295,
+      "fieldNotes": [
+        "Ravenhead · More by day"
+      ]
     },
     {
       "id": "hazel_dryad",
       "name": "Hazel Dryad",
       "portrait": 184,
-      "level": 87,
+      "level": 37,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
         "Brambleshaw",
-        "Twinbrook",
         "Hearthcroft",
         "The Resin Hollow"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Thorncourt",
-      "attack": 89,
-      "defense": 85,
-      "health": 383,
+      "attack": 38,
+      "defense": 36,
+      "health": 174,
       "damage": [
-        10,
-        37
+        4,
+        16
       ],
       "armor": [
         0,
-        4
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 253
+      "rating": 109,
+      "fieldNotes": [
+        "Brambleshaw · More in spring",
+        "Hearthcroft · More in spring"
+      ]
     },
     {
       "id": "heartwood_treant",
@@ -5535,7 +5674,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 14
+      "rating": 14,
+      "fieldNotes": [
+        "Warrenmead · Fewer in spring",
+        "Warrenmead · Fewer in summer"
+      ]
     },
     {
       "id": "hellfire_golem",
@@ -5576,6 +5719,7 @@
       "fieldMaps": [
         "Coilmere",
         "Manymouth Delta",
+        "Reedfall",
         "Ssarathi Ruins",
         "Suncoil",
         "Verdant Stair"
@@ -5595,7 +5739,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 47
+      "rating": 47,
+      "fieldNotes": [
+        "Reedfall · Fewer in spring",
+        "Reedfall · Fewer in winter"
+      ]
     },
     {
       "id": "highland_orc",
@@ -5630,63 +5778,61 @@
       "id": "hill_ogre_magus",
       "name": "Hill Ogre Magus",
       "portrait": 190,
-      "level": 121,
+      "level": 80,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
-        "Ringholm",
-        "Hornmere"
+        "Ravenhead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Ogre",
-      "attack": 126,
-      "defense": 116,
-      "health": 532,
+      "attack": 83,
+      "defense": 77,
+      "health": 352,
       "damage": [
-        18,
-        48
+        12,
+        32
       ],
       "armor": [
-        2,
-        11
+        1,
+        7
       ],
       "range": 6,
       "poison": 0,
-      "rating": 354
+      "rating": 234
     },
     {
       "id": "hill_ogre_warrior",
       "name": "Hill Ogre Warrior",
       "portrait": 191,
-      "level": 137,
+      "level": 66,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
         "Boarsend",
-        "Ringholm",
-        "Hornmere"
+        "Ravenhead",
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Ogre",
-      "attack": 140,
-      "defense": 134,
-      "health": 603,
+      "attack": 67,
+      "defense": 65,
+      "health": 290,
       "damage": [
-        17,
-        52
+        8,
+        25
       ],
       "armor": [
-        3,
-        13
+        1,
+        6
       ],
       "range": 1,
       "poison": 0,
-      "rating": 399
+      "rating": 192
     },
     {
       "id": "hippopotamus",
@@ -5723,8 +5869,8 @@
       "family": "Undead",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "The Frozen Deep"
+        "The Frozen Deep",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -5753,7 +5899,6 @@
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
         "The Frozen Deep"
       ],
       "tameMaps": [],
@@ -5892,23 +6037,23 @@
       "id": "hornsworn_keeper",
       "name": "Hornsworn Keeper",
       "portrait": 199,
-      "level": 169,
+      "level": 167,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ringholm",
-        "Hornmere"
+        "Hornmere",
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Thorncourt",
-      "attack": 173,
-      "defense": 165,
-      "health": 744,
+      "attack": 171,
+      "defense": 163,
+      "health": 735,
       "damage": [
         23,
-        66
+        65
       ],
       "armor": [
         0,
@@ -5916,7 +6061,13 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 499
+      "rating": 493,
+      "fieldNotes": [
+        "Hornmere · Fewer in autumn",
+        "Hornmere · Fewer in winter",
+        "Ringholm · Fewer in autumn",
+        "Ringholm · Fewer in winter"
+      ]
     },
     {
       "id": "whitehorn_ice_griffin",
@@ -6072,8 +6223,8 @@
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "The Frozen Deep"
+        "The Frozen Deep",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -6212,7 +6363,8 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Boarsend",
-        "Saltsound"
+        "Saltsound",
+        "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -6229,7 +6381,12 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 32
+      "rating": 32,
+      "fieldNotes": [
+        "Boarsend · Fewer in summer",
+        "Boarsend · Fewer in autumn",
+        "Warrenmead · More in spring"
+      ]
     },
     {
       "id": "jadefeather_raptor",
@@ -6263,7 +6420,7 @@
       "id": "briar_bandit_lord",
       "name": "Jarek the Briar Axe",
       "portrait": 212,
-      "level": 109,
+      "level": 57,
       "boss": true,
       "family": "Humanoids",
       "availability": "Named boss",
@@ -6271,23 +6428,23 @@
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Outlaw",
-      "attack": 112,
-      "defense": 106,
-      "health": 2180,
+      "attack": 59,
+      "defense": 55,
+      "health": 1140,
       "damage": [
-        17,
-        44
+        9,
+        23
       ],
       "armor": [
         0,
-        13
+        7
       ],
       "range": 1,
       "poison": 0,
+      "rating": 258,
       "gauntlets": [
         "The Resin Road"
-      ],
-      "rating": 493
+      ]
     },
     {
       "id": "kangaroo",
@@ -6340,10 +6497,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 1035,
       "gauntlets": [
         "The Harrowcrag Road"
-      ],
-      "rating": 1035
+      ]
     },
     {
       "id": "lake_giant_hunter",
@@ -6442,7 +6599,6 @@
       "fieldMaps": [
         "Coilmere",
         "Ssarathi Ruins",
-        "Suncoil",
         "Verdant Stair"
       ],
       "tameMaps": [],
@@ -6492,31 +6648,31 @@
       "id": "lesser_riftwalker",
       "name": "Lesser Riftwalker",
       "portrait": 220,
-      "level": 85,
+      "level": 73,
       "boss": false,
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Reedfall",
+        "Saltsound",
         "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Riftwalker",
-      "attack": 87,
-      "defense": 83,
-      "health": 374,
+      "attack": 75,
+      "defense": 71,
+      "health": 321,
       "damage": [
-        10,
-        36
+        9,
+        31
       ],
       "armor": [
         0,
-        5
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 248
+      "rating": 213
     },
     {
       "id": "levitating_jellyfish",
@@ -6527,8 +6683,7 @@
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Sunken Sanctum",
-        "The Undercity"
+        "The Sunken Sanctum"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -6666,8 +6821,7 @@
       "family": "Insects",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Amethyst Geode",
-        "The Deep Workings"
+        "The Amethyst Geode"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -6738,10 +6892,10 @@
       ],
       "range": 8,
       "poison": 0,
+      "rating": 804,
       "gauntlets": [
         "The Resin Road"
-      ],
-      "rating": 804
+      ]
     },
     {
       "id": "magpie",
@@ -6755,6 +6909,7 @@
         "Boarsend",
         "Brambleshaw",
         "Hearthcroft",
+        "Pinebrow",
         "Ravenhead",
         "Reedfall",
         "Ringholm",
@@ -6816,6 +6971,7 @@
       "family": "Birds",
       "availability": "Field creature",
       "fieldMaps": [
+        "Landfall",
         "Reedfall",
         "Twinbrook"
       ],
@@ -6866,32 +7022,34 @@
       "id": "mangrove_snapper",
       "name": "Mangrove Snapper",
       "portrait": 233,
-      "level": 94,
+      "level": 67,
       "boss": false,
       "family": "Shellfish",
       "availability": "Field creature",
       "fieldMaps": [
-        "Reedfall",
-        "Hearthcroft",
         "Greenlight",
+        "Hearthcroft",
         "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 89,
-      "defense": 99,
-      "health": 414,
+      "attack": 63,
+      "defense": 71,
+      "health": 295,
       "damage": [
-        10,
-        38
+        7,
+        27
       ],
       "armor": [
         0,
-        5
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 272
+      "rating": 194,
+      "fieldNotes": [
+        "Greenlight · More by day"
+      ]
     },
     {
       "id": "luminous_manta_ray",
@@ -6980,36 +7138,37 @@
       "id": "marsh_hydra",
       "name": "Marsh Hydra",
       "portrait": 237,
-      "level": 174,
+      "level": 136,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
         "Saltsound",
         "Saltwind Caves"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 178,
-      "defense": 170,
-      "health": 766,
+      "attack": 139,
+      "defense": 133,
+      "health": 598,
       "damage": [
-        24,
-        63
+        19,
+        49
       ],
       "armor": [
-        7,
-        21
+        5,
+        16
       ],
       "range": 1,
       "poison": 0,
-      "rating": 508
+      "rating": 396
     },
     {
       "id": "marsh_mutant",
       "name": "Marsh Mutant",
       "portrait": 238,
-      "level": 89,
+      "level": 46,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -7019,20 +7178,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Marsh Mutant",
-      "attack": 91,
-      "defense": 87,
-      "health": 392,
+      "attack": 47,
+      "defense": 45,
+      "health": 206,
       "damage": [
-        10,
-        38
+        5,
+        20
       ],
       "armor": [
         0,
-        4
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 259
+      "rating": 134,
+      "fieldNotes": [
+        "Reedfall · More at night"
+      ]
     },
     {
       "id": "merfolk",
@@ -7151,31 +7313,35 @@
       "id": "mirefin_prowler",
       "name": "Mirefin Prowler",
       "portrait": 242,
-      "level": 60,
+      "level": 24,
       "boss": false,
       "family": "Aquatic life",
       "availability": "Field creature",
       "fieldMaps": [
-        "Reedfall",
-        "Greenlight"
+        "Greenlight",
+        "Reedfall"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Finfolk",
-      "attack": 62,
-      "defense": 58,
-      "health": 264,
+      "attack": 25,
+      "defense": 23,
+      "health": 120,
       "damage": [
-        8,
-        24
+        3,
+        10
       ],
       "armor": [
-        1,
-        5
+        0,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 175
+      "rating": 72,
+      "fieldNotes": [
+        "Reedfall · Fewer in spring",
+        "Reedfall · Fewer in summer"
+      ]
     },
     {
       "id": "giant_mole",
@@ -7186,11 +7352,16 @@
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
+        "Boarsend",
+        "Brambleshaw",
         "Brambleshaw Undercroft",
         "Grey Moors",
+        "Pinebrow",
         "Sunmane Steppe",
         "The Deep Workings",
-        "The Old Warren"
+        "The Old Warren",
+        "Twinbrook",
+        "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -7441,7 +7612,7 @@
       "id": "moors_temptress",
       "name": "Moors Temptress",
       "portrait": 252,
-      "level": 149,
+      "level": 76,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -7451,49 +7622,48 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Sorrow",
-      "attack": 153,
-      "defense": 145,
-      "health": 656,
+      "attack": 78,
+      "defense": 74,
+      "health": 334,
       "damage": [
-        20,
-        55
+        10,
+        28
       ],
       "armor": [
-        4,
-        16
+        2,
+        8
       ],
       "range": 1,
       "poison": 0,
-      "rating": 434
+      "rating": 221
     },
     {
       "id": "moorweb_broodmother",
       "name": "Moorweb Broodmother",
       "portrait": 253,
-      "level": 180,
+      "level": 168,
       "boss": false,
       "family": "Insects",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
         "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 193,
-      "defense": 167,
-      "health": 792,
+      "attack": 180,
+      "defense": 156,
+      "health": 739,
       "damage": [
-        29,
-        66
+        27,
+        62
       ],
       "armor": [
         6,
-        16
+        15
       ],
       "range": 1,
       "poison": 0,
-      "rating": 521
+      "rating": 486
     },
     {
       "id": "moss_badger",
@@ -7562,6 +7732,8 @@
       "fieldMaps": [
         "Amberwood",
         "Boarsend",
+        "Brambleshaw Undercroft",
+        "Hearthcroft",
         "Ravenhead",
         "Westhaven"
       ],
@@ -7580,7 +7752,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 129
+      "rating": 129,
+      "fieldNotes": [
+        "Boarsend · More by day",
+        "Hearthcroft · More in autumn"
+      ]
     },
     {
       "id": "moss_bugbear",
@@ -7622,8 +7798,8 @@
       "fieldMaps": [
         "Amberwood",
         "Boarsend Old Barrow",
-        "Cenote Deeps",
-        "Grey Moors"
+        "Grey Moors",
+        "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -7763,33 +7939,37 @@
       "id": "mosswing_whelp",
       "name": "Mosswing Whelp",
       "portrait": 262,
-      "level": 70,
+      "level": 19,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Resin Hollow",
-        "Pinebrow",
         "Brambleshaw",
+        "Pinebrow",
+        "The Resin Hollow",
+        "Twinbrook",
         "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Canopy Dragon",
-      "attack": 72,
-      "defense": 68,
-      "health": 308,
+      "attack": 20,
+      "defense": 18,
+      "health": 95,
       "damage": [
-        10,
-        28
+        3,
+        8
       ],
       "armor": [
-        2,
-        8
+        1,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 206
+      "rating": 57,
+      "fieldNotes": [
+        "Pinebrow · More in spring"
+      ]
     },
     {
       "id": "delta_mud_crab",
@@ -7805,9 +7985,11 @@
         "Hearthcroft",
         "Manymouth Delta",
         "Ravenhead",
+        "Reedfall",
         "Saltsound",
         "Ssarathi Ruins",
-        "Suncoil"
+        "Suncoil",
+        "The Mill Race"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -7888,7 +8070,7 @@
       "id": "murkborn_hunter",
       "name": "Murkborn Hunter",
       "portrait": 266,
-      "level": 123,
+      "level": 59,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -7898,49 +8080,50 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Murkborn",
-      "attack": 132,
-      "defense": 114,
-      "health": 541,
+      "attack": 63,
+      "defense": 55,
+      "health": 260,
       "damage": [
-        18,
-        47
+        9,
+        23
       ],
       "armor": [
-        2,
-        11
+        1,
+        5
       ],
       "range": 1,
       "poison": 0,
-      "rating": 358
+      "rating": 172
     },
     {
       "id": "murkborn_ravager",
       "name": "Murkborn Ravager",
       "portrait": 267,
-      "level": 167,
+      "level": 87,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Murkborn",
-      "attack": 171,
-      "defense": 163,
-      "health": 735,
+      "attack": 89,
+      "defense": 85,
+      "health": 383,
       "damage": [
-        23,
-        65
+        12,
+        34
       ],
       "armor": [
         0,
-        21
+        11
       ],
       "range": 1,
       "poison": 0,
-      "rating": 493
+      "rating": 257
     },
     {
       "id": "nautilus",
@@ -7992,10 +8175,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 1020,
       "gauntlets": [
         "The Bund Run"
-      ],
-      "rating": 1020
+      ]
     },
     {
       "id": "nightweave_spider",
@@ -8025,7 +8208,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 774
+      "rating": 774,
+      "fieldNotes": [
+        "Pinebrow · The marked spider in the copper cut is a late-game hunt. Give it a wide berth."
+      ]
     },
     {
       "id": "obsidian_bear",
@@ -8066,6 +8252,7 @@
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
+        "Ravenhead Basalt Tubes",
         "Saltsound"
       ],
       "tameMaps": [],
@@ -8113,7 +8300,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 229
+      "rating": 229,
+      "fieldNotes": [
+        "Saltsound · More in autumn"
+      ]
     },
     {
       "id": "octopus",
@@ -8220,10 +8410,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 867,
       "gauntlets": [
         "The Coil Causeway"
-      ],
-      "rating": 867
+      ]
     },
     {
       "id": "breakwater_behemoth",
@@ -8250,10 +8440,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 1076,
       "gauntlets": [
         "The Drowned Arcades"
-      ],
-      "rating": 1076
+      ]
     },
     {
       "id": "cinderpeak_dragon",
@@ -8280,10 +8470,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 1151,
       "gauntlets": [
         "The Resonant Cut"
-      ],
-      "rating": 1151
+      ]
     },
     {
       "id": "ostrich",
@@ -8323,8 +8513,6 @@
         "Cenote Deeps",
         "Crownwater",
         "Four Gates",
-        "Greenlight",
-        "Hornmere",
         "Mirrorhold",
         "Reedfall"
       ],
@@ -8349,33 +8537,33 @@
       "id": "outlaw_wizard",
       "name": "Outlaw Wizard",
       "portrait": 282,
-      "level": 78,
+      "level": 36,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Twinbrook",
+        "Hearthcroft",
+        "Smugglers' Grotto",
         "Stagheath",
-        "Greenlight",
-        "Smugglers' Grotto"
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Outlaw",
-      "attack": 81,
-      "defense": 75,
-      "health": 343,
+      "attack": 37,
+      "defense": 35,
+      "health": 171,
       "damage": [
-        10,
-        33
+        5,
+        15
       ],
       "armor": [
         0,
-        5
+        2
       ],
       "range": 8,
       "poison": 0,
-      "rating": 228
+      "rating": 106
     },
     {
       "id": "amberwood_owl",
@@ -8552,47 +8740,51 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 21
+      "rating": 21,
+      "fieldNotes": [
+        "Landfall · More by day",
+        "Twinbrook · Fewer in spring",
+        "Twinbrook · Fewer in summer"
+      ]
     },
     {
       "id": "pit_kobold",
       "name": "Pit Kobold",
       "portrait": 289,
-      "level": 51,
+      "level": 17,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Old Warren",
+        "Boarsend",
         "Landfall",
         "Pinebrow",
-        "Boarsend",
         "Pinebrow Deep Workings",
-        "The Deep Workings"
+        "The Old Warren"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Kobold",
-      "attack": 52,
-      "defense": 50,
-      "health": 224,
+      "attack": 17,
+      "defense": 17,
+      "health": 85,
       "damage": [
-        6,
-        21
+        2,
+        7
       ],
       "armor": [
         0,
-        2
+        1
       ],
       "range": 1,
       "poison": 0,
-      "rating": 147
+      "rating": 50
     },
     {
       "id": "kobold_taskmaster",
       "name": "Pitboss Ironwhisker",
       "portrait": 290,
-      "level": 82,
+      "level": 40,
       "boss": true,
       "family": "Humanoids",
       "availability": "Named boss",
@@ -8600,23 +8792,23 @@
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Kobold",
-      "attack": 84,
-      "defense": 80,
-      "health": 1640,
+      "attack": 41,
+      "defense": 39,
+      "health": 800,
       "damage": [
-        13,
-        33
+        6,
+        16
       ],
       "armor": [
         0,
-        6
+        3
       ],
       "range": 1,
       "poison": 0,
+      "rating": 179,
       "gauntlets": [
         "The Resonant Cut"
-      ],
-      "rating": 367
+      ]
     },
     {
       "id": "plains_griffin",
@@ -8683,6 +8875,7 @@
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
+        "Rimewater Ice Caves",
         "The Frozen Deep",
         "Whitehorn Range",
         "Whitepeak"
@@ -8708,31 +8901,32 @@
       "id": "pool_scuttler",
       "name": "Pool Scuttler",
       "portrait": 294,
-      "level": 63,
+      "level": 28,
       "boss": false,
       "family": "Shellfish",
       "availability": "Field creature",
       "fieldMaps": [
-        "Reedfall",
-        "Greenlight",
-        "Smugglers' Grotto"
+        "Reedfall"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 60,
-      "defense": 66,
-      "health": 277,
+      "attack": 27,
+      "defense": 29,
+      "health": 140,
       "damage": [
-        7,
-        26
+        3,
+        12
       ],
       "armor": [
         0,
-        6
+        3
       ],
       "range": 1,
       "poison": 0,
-      "rating": 185
+      "rating": 85,
+      "fieldNotes": [
+        "Reedfall · More in spring"
+      ]
     },
     {
       "id": "giant_praying_mantis",
@@ -8849,159 +9043,157 @@
       "id": "quillhide_brute",
       "name": "Quillhide Brute",
       "portrait": 299,
-      "level": 80,
+      "level": 38,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Boarsend",
-        "Ringholm"
+        "Boarsend"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Quillhide",
-      "attack": 76,
-      "defense": 84,
-      "health": 352,
+      "attack": 36,
+      "defense": 40,
+      "health": 178,
       "damage": [
-        9,
-        31
+        4,
+        15
       ],
       "armor": [
         0,
-        7
+        3
       ],
       "range": 1,
       "poison": 0,
-      "rating": 233
+      "rating": 111,
+      "fieldNotes": [
+        "Boarsend · Fewer in autumn",
+        "Boarsend · Fewer in winter"
+      ]
     },
     {
       "id": "quillhide_chieftain",
       "name": "Quillhide Chieftain",
       "portrait": 300,
-      "level": 171,
+      "level": 89,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
         "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Quillhide",
-      "attack": 175,
-      "defense": 167,
-      "health": 752,
+      "attack": 91,
+      "defense": 87,
+      "health": 392,
       "damage": [
-        23,
-        66
+        12,
+        34
       ],
       "armor": [
         0,
-        21
+        11
       ],
       "range": 1,
       "poison": 0,
-      "rating": 504
+      "rating": 262
     },
     {
       "id": "quillhide_hunter",
       "name": "Quillhide Hunter",
       "portrait": 301,
-      "level": 56,
+      "level": 18,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Landfall",
-        "Brambleshaw",
         "Boarsend",
-        "Twinbrook",
-        "Stagheath",
         "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Quillhide",
-      "attack": 60,
-      "defense": 52,
-      "health": 246,
+      "attack": 19,
+      "defense": 17,
+      "health": 90,
       "damage": [
-        8,
-        24
+        3,
+        8
       ],
       "armor": [
-        1,
-        4
+        0,
+        1
       ],
       "range": 1,
       "poison": 0,
-      "rating": 164
+      "rating": 54,
+      "fieldNotes": [
+        "Boarsend · More in autumn"
+      ]
     },
     {
       "id": "quillhide_mystic",
       "name": "Quillhide Mystic",
       "portrait": 302,
-      "level": 99,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Boarsend",
-        "Stagheath",
-        "Ringholm"
-      ],
-      "tameMaps": [],
-      "aggressive": false,
-      "assistFamily": "Quillhide",
-      "attack": 103,
-      "defense": 95,
-      "health": 436,
-      "damage": [
-        12,
-        42
-      ],
-      "armor": [
-        0,
-        7
-      ],
-      "range": 6,
-      "poison": 0,
-      "rating": 290
-    },
-    {
-      "id": "quillhide_scout",
-      "name": "Quillhide Scout",
-      "portrait": 303,
       "level": 52,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Old Warren",
-        "Landfall",
         "Boarsend",
-        "Twinbrook",
+        "Stagheath"
+      ],
+      "tameMaps": [],
+      "aggressive": false,
+      "assistFamily": "Quillhide",
+      "attack": 54,
+      "defense": 50,
+      "health": 229,
+      "damage": [
+        6,
+        22
+      ],
+      "armor": [
+        0,
+        4
+      ],
+      "range": 6,
+      "poison": 0,
+      "rating": 152
+    },
+    {
+      "id": "quillhide_scout",
+      "name": "Quillhide Scout",
+      "portrait": 303,
+      "level": 14,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Boarsend",
+        "The Old Warren",
         "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Quillhide",
-      "attack": 56,
-      "defense": 48,
-      "health": 229,
+      "attack": 15,
+      "defense": 13,
+      "health": 70,
       "damage": [
-        7,
-        23
+        2,
+        6
       ],
       "armor": [
         0,
-        2
+        1
       ],
       "range": 1,
       "poison": 0,
-      "rating": 151
+      "rating": 42
     },
     {
       "id": "rabbit",
@@ -9014,8 +9206,6 @@
       "fieldMaps": [
         "Boarsend",
         "Brambleshaw",
-        "Greenlight",
-        "Hearthcroft",
         "Landfall",
         "Pinebrow",
         "Ravenhead",
@@ -9040,7 +9230,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 6
+      "rating": 6,
+      "fieldNotes": [
+        "Landfall · More in spring",
+        "Warrenmead · More by day"
+      ]
     },
     {
       "id": "siege_golem",
@@ -9051,8 +9245,7 @@
       "family": "Constructs",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hornmere",
-        "The Deep Workings"
+        "Hornmere"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -9111,10 +9304,11 @@
       "fieldMaps": [
         "Boarsend",
         "Hearthcroft",
-        "Ravenhead",
+        "Pinebrow",
         "Stagheath",
         "Sunmane Steppe",
-        "Twinbrook"
+        "Twinbrook",
+        "Warrenmead"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -9131,36 +9325,41 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 25
+      "rating": 25,
+      "fieldNotes": [
+        "Warrenmead · More at night",
+        "Warrenmead · More in summer"
+      ]
     },
     {
       "id": "redfang_reaver",
       "name": "Redfang Reaver",
       "portrait": 308,
-      "level": 132,
+      "level": 115,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
+        "Ringholm",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Orc",
-      "attack": 135,
-      "defense": 129,
-      "health": 581,
+      "attack": 118,
+      "defense": 112,
+      "health": 506,
       "damage": [
-        16,
-        51
+        14,
+        44
       ],
       "armor": [
         0,
-        12
+        10
       ],
       "range": 1,
       "poison": 0,
-      "rating": 385
+      "rating": 334
     },
     {
       "id": "redstone_ogre_lord",
@@ -9171,8 +9370,7 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Hornmere"
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -9225,7 +9423,7 @@
       "id": "reed_snapper",
       "name": "Reed Snapper",
       "portrait": 311,
-      "level": 91,
+      "level": 35,
       "boss": false,
       "family": "Reptiles",
       "availability": "Field creature",
@@ -9234,80 +9432,82 @@
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 93,
-      "defense": 89,
-      "health": 400,
+      "attack": 36,
+      "defense": 34,
+      "health": 168,
       "damage": [
-        10,
-        39
+        4,
+        15
       ],
       "armor": [
         0,
-        4
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 265
+      "rating": 103,
+      "fieldNotes": [
+        "Reedfall · More by day"
+      ]
     },
     {
       "id": "hydra_hatchling",
       "name": "Reedjaw Broodling",
       "portrait": 312,
-      "level": 61,
+      "level": 45,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Reedfall",
-        "Greenlight"
+        "Reedfall"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 63,
-      "defense": 59,
-      "health": 268,
+      "attack": 46,
+      "defense": 44,
+      "health": 202,
       "damage": [
-        8,
-        24
+        6,
+        18
       ],
       "armor": [
         1,
-        5
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 177
+      "rating": 132
     },
     {
       "id": "reef_seer",
       "name": "Reef Seer",
       "portrait": 313,
-      "level": 136,
+      "level": 85,
       "boss": false,
       "family": "Shellfish",
       "availability": "Field creature",
       "fieldMaps": [
         "Greenlight",
         "Ravenhead",
-        "Ringholm"
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Coiltail",
-      "attack": 141,
-      "defense": 131,
-      "health": 598,
+      "attack": 88,
+      "defense": 82,
+      "health": 374,
       "damage": [
-        18,
-        54
+        11,
+        34
       ],
       "armor": [
-        2,
-        10
+        1,
+        6
       ],
       "range": 6,
       "poison": 0,
-      "rating": 395
+      "rating": 247
     },
     {
       "id": "rift_revenant",
@@ -9347,7 +9547,6 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
         "Ravenhead Basalt Tubes",
         "The Deep Workings"
       ],
@@ -9431,133 +9630,11 @@
       "id": "rime_troll",
       "name": "Rime Troll",
       "portrait": 317,
-      "level": 72,
+      "level": 95,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hornmere",
-        "Whitepeak"
-      ],
-      "tameMaps": [],
-      "aggressive": false,
-      "assistFamily": "Rime Troll",
-      "attack": 74,
-      "defense": 70,
-      "health": 317,
-      "damage": [
-        11,
-        29
-      ],
-      "armor": [
-        2,
-        8
-      ],
-      "range": 1,
-      "poison": 0,
-      "rating": 212
-    },
-    {
-      "id": "rime_troll_berserker",
-      "name": "Rime Troll Berserker",
-      "portrait": 318,
-      "level": 146,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Whitepeak",
-        "Rimewater Ice Caves"
-      ],
-      "tameMaps": [],
-      "aggressive": true,
-      "assistFamily": "Rime Troll",
-      "attack": 156,
-      "defense": 136,
-      "health": 642,
-      "damage": [
-        19,
-        57
-      ],
-      "armor": [
-        3,
-        11
-      ],
-      "range": 1,
-      "poison": 0,
-      "rating": 424
-    },
-    {
-      "id": "rime_troll_mystic",
-      "name": "Rime Troll Mystic",
-      "portrait": 319,
-      "level": 117,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Hornmere",
-        "Whitepeak"
-      ],
-      "tameMaps": [],
-      "aggressive": false,
-      "assistFamily": "Rime Troll",
-      "attack": 122,
-      "defense": 112,
-      "health": 515,
-      "damage": [
-        17,
-        47
-      ],
-      "armor": [
-        2,
-        10
-      ],
-      "range": 8,
-      "poison": 0,
-      "rating": 342
-    },
-    {
-      "id": "rime_troll_oracle",
-      "name": "Rime Troll Oracle",
-      "portrait": 320,
-      "level": 188,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Hornmere",
-        "Whitepeak",
-        "Rimewater Ice Caves"
-      ],
-      "tameMaps": [],
-      "aggressive": true,
-      "assistFamily": "Rime Troll",
-      "attack": 196,
-      "defense": 180,
-      "health": 827,
-      "damage": [
-        30,
-        68
-      ],
-      "armor": [
-        6,
-        17
-      ],
-      "range": 8,
-      "poison": 0,
-      "rating": 543
-    },
-    {
-      "id": "rime_troll_trapper",
-      "name": "Rime Troll Trapper",
-      "portrait": 321,
-      "level": 92,
-      "boss": false,
-      "family": "Humanoids",
-      "availability": "Field creature",
-      "fieldMaps": [
-        "Boarsend",
         "Hornmere",
         "Whitepeak"
       ],
@@ -9565,19 +9642,137 @@
       "aggressive": false,
       "assistFamily": "Rime Troll",
       "attack": 98,
-      "defense": 86,
-      "health": 405,
+      "defense": 92,
+      "health": 418,
       "damage": [
-        11,
-        41
+        15,
+        38
       ],
       "armor": [
-        0,
-        3
+        3,
+        11
       ],
       "range": 1,
       "poison": 0,
-      "rating": 268
+      "rating": 280
+    },
+    {
+      "id": "rime_troll_berserker",
+      "name": "Rime Troll Berserker",
+      "portrait": 318,
+      "level": 176,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Rimewater Ice Caves",
+        "Whitepeak"
+      ],
+      "tameMaps": [],
+      "aggressive": true,
+      "assistFamily": "Rime Troll",
+      "attack": 188,
+      "defense": 164,
+      "health": 774,
+      "damage": [
+        23,
+        69
+      ],
+      "armor": [
+        4,
+        13
+      ],
+      "range": 1,
+      "poison": 0,
+      "rating": 511
+    },
+    {
+      "id": "rime_troll_mystic",
+      "name": "Rime Troll Mystic",
+      "portrait": 319,
+      "level": 130,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Hornmere"
+      ],
+      "tameMaps": [],
+      "aggressive": false,
+      "assistFamily": "Rime Troll",
+      "attack": 136,
+      "defense": 124,
+      "health": 572,
+      "damage": [
+        19,
+        52
+      ],
+      "armor": [
+        2,
+        11
+      ],
+      "range": 8,
+      "poison": 0,
+      "rating": 380
+    },
+    {
+      "id": "rime_troll_oracle",
+      "name": "Rime Troll Oracle",
+      "portrait": 320,
+      "level": 213,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Rimewater Ice Caves",
+        "Whitepeak"
+      ],
+      "tameMaps": [],
+      "aggressive": true,
+      "assistFamily": "Rime Troll",
+      "attack": 222,
+      "defense": 204,
+      "health": 937,
+      "damage": [
+        34,
+        77
+      ],
+      "armor": [
+        7,
+        19
+      ],
+      "range": 8,
+      "poison": 0,
+      "rating": 615
+    },
+    {
+      "id": "rime_troll_trapper",
+      "name": "Rime Troll Trapper",
+      "portrait": 321,
+      "level": 116,
+      "boss": false,
+      "family": "Humanoids",
+      "availability": "Field creature",
+      "fieldMaps": [
+        "Hornmere"
+      ],
+      "tameMaps": [],
+      "aggressive": false,
+      "assistFamily": "Rime Troll",
+      "attack": 124,
+      "defense": 108,
+      "health": 510,
+      "damage": [
+        14,
+        52
+      ],
+      "armor": [
+        0,
+        4
+      ],
+      "range": 1,
+      "poison": 0,
+      "rating": 339
     },
     {
       "id": "rime_troll_warlord",
@@ -9588,8 +9783,8 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "The Frozen Deep"
+        "The Frozen Deep",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -9635,7 +9830,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 632
+      "rating": 632,
+      "fieldNotes": [
+        "Hornmere · Winter only",
+        "Whitepeak · More in winter"
+      ]
     },
     {
       "id": "river_capybara",
@@ -9733,12 +9932,11 @@
       "fieldMaps": [
         "Crownwater",
         "Four Gates",
-        "Greenlight",
         "Hearthcroft",
         "Hornmere",
         "Mirrorhold",
-        "Ringholm",
-        "Saltsound"
+        "Reedfall",
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -9761,32 +9959,34 @@
       "id": "road_bandit",
       "name": "Road Bandit",
       "portrait": 328,
-      "level": 55,
+      "level": 22,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Twinbrook",
         "Stagheath",
-        "Hearthcroft"
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Outlaw",
-      "attack": 56,
-      "defense": 54,
-      "health": 242,
+      "attack": 22,
+      "defense": 22,
+      "health": 110,
       "damage": [
-        8,
-        22
+        3,
+        9
       ],
       "armor": [
-        1,
-        5
+        0,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 161
+      "rating": 66,
+      "fieldNotes": [
+        "Twinbrook · More by day"
+      ]
     },
     {
       "id": "rockpool_prawn",
@@ -9797,10 +9997,9 @@
       "family": "Shellfish",
       "availability": "Field creature",
       "fieldMaps": [
-        "Smugglers' Grotto",
-        "Reedfall",
+        "Greenlight",
         "Hearthcroft",
-        "Greenlight"
+        "Smugglers' Grotto"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -9817,7 +10016,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 144
+      "rating": 144,
+      "fieldNotes": [
+        "Greenlight · More in spring"
+      ]
     },
     {
       "id": "rooster",
@@ -9854,6 +10056,7 @@
       "family": "Constructs",
       "availability": "Field creature",
       "fieldMaps": [
+        "Cenote Deeps",
         "Coilmere",
         "Mirror Vaults",
         "Ssarathi Ruins",
@@ -9887,7 +10090,9 @@
       "fieldMaps": [
         "Amberwood",
         "Boarsend",
-        "Ringholm"
+        "Brambleshaw",
+        "Stagheath",
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -9905,37 +10110,49 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 42
+      "rating": 42,
+      "fieldNotes": [
+        "Boarsend · More in summer",
+        "Twinbrook · More in spring"
+      ]
     },
     {
       "id": "russet_timberwolf",
       "name": "Russet Timberwolf",
       "portrait": 333,
-      "level": 65,
+      "level": 23,
       "boss": false,
       "family": "Hounds & wolves",
       "availability": "Field creature",
       "fieldMaps": [
-        "Pinebrow",
         "Boarsend",
+        "Pinebrow",
+        "Stagheath",
         "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 70,
-      "defense": 60,
-      "health": 286,
+      "attack": 25,
+      "defense": 21,
+      "health": 115,
       "damage": [
-        7,
-        30
+        2,
+        11
       ],
       "armor": [
         0,
-        4
+        1
       ],
       "range": 1,
       "poison": 0,
-      "rating": 192
+      "rating": 69,
+      "fieldNotes": [
+        "Boarsend · More at night",
+        "Pinebrow · More at night",
+        "Pinebrow · More in autumn",
+        "Twinbrook · More at night",
+        "Twinbrook · More in winter"
+      ]
     },
     {
       "id": "saltmarsh_crocodile",
@@ -10009,7 +10226,9 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Amberwood",
-        "Coilmere",
+        "Brambleshaw",
+        "Pinebrow",
+        "Reedfall",
         "Verdant Stair"
       ],
       "tameMaps": [],
@@ -10040,7 +10259,6 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Coilmere",
-        "Suncoil",
         "Verdant Stair"
       ],
       "tameMaps": [],
@@ -10118,94 +10336,95 @@
       "id": "shale_golem",
       "name": "Shale Golem",
       "portrait": 339,
-      "level": 95,
+      "level": 77,
       "boss": false,
       "family": "Constructs",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Deep Workings",
         "Ravenhead",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound",
+        "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 90,
-      "defense": 100,
-      "health": 418,
+      "attack": 73,
+      "defense": 81,
+      "health": 339,
       "damage": [
-        10,
-        39
+        8,
+        32
       ],
       "armor": [
         0,
-        5
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 275
+      "rating": 223
     },
     {
       "id": "kobold_tunneler",
       "name": "Shaleburrow Digger",
       "portrait": 340,
-      "level": 54,
+      "level": 20,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Old Warren",
-        "The Deep Workings",
+        "Boarsend",
         "Landfall",
         "Pinebrow",
-        "Boarsend"
+        "The Deep Workings",
+        "The Old Warren"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Kobold",
-      "attack": 55,
-      "defense": 53,
-      "health": 238,
+      "attack": 20,
+      "defense": 20,
+      "health": 100,
       "damage": [
-        7,
-        21
+        3,
+        8
       ],
       "armor": [
-        1,
-        5
+        0,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 157
+      "rating": 60
     },
     {
       "id": "shoal_giant",
       "name": "Shoal Giant",
       "portrait": 341,
-      "level": 185,
+      "level": 169,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Shoal Giant",
-      "attack": 176,
-      "defense": 194,
-      "health": 814,
+      "attack": 161,
+      "defense": 177,
+      "health": 744,
       "damage": [
-        27,
-        61
+        25,
+        56
       ],
       "armor": [
-        9,
-        25
+        8,
+        23
       ],
       "range": 1,
       "poison": 0,
-      "rating": 537
+      "rating": 491
     },
     {
       "id": "crystal_shore_crab",
@@ -10217,8 +10436,14 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Amethyst Barrens",
+        "Coilmere",
         "Crownwater",
+        "Greenlight",
+        "Hearthcroft",
+        "Ravenhead",
         "Ringholm",
+        "Saltsound",
+        "Saltwind Caves",
         "Smugglers' Grotto"
       ],
       "tameMaps": [],
@@ -10236,7 +10461,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 190
+      "rating": 190,
+      "fieldNotes": [
+        "Greenlight · Fewer in spring",
+        "Greenlight · Fewer in winter"
+      ]
     },
     {
       "id": "shorefin_hunter",
@@ -10247,10 +10476,11 @@
       "family": "Aquatic life",
       "availability": "Field creature",
       "fieldMaps": [
-        "Smugglers' Grotto",
-        "Hearthcroft",
         "Greenlight",
-        "Ringholm"
+        "Hearthcroft",
+        "Ravenhead",
+        "Ringholm",
+        "Smugglers' Grotto"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -10279,7 +10509,6 @@
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
-        "Boarsend",
         "Brambleshaw",
         "Landfall",
         "Pinebrow",
@@ -10304,66 +10533,73 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 9
+      "rating": 9,
+      "fieldNotes": [
+        "Landfall · More in winter"
+      ]
     },
     {
       "id": "silkguard_warrior",
       "name": "Silkguard Warrior",
       "portrait": 345,
-      "level": 168,
+      "level": 181,
       "boss": false,
       "family": "Insects",
       "availability": "Field creature",
       "fieldMaps": [
         "Saltsound",
-        "The Amethyst Geode"
+        "The Amethyst Geode",
+        "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Silkguard",
-      "attack": 160,
-      "defense": 176,
-      "health": 739,
+      "attack": 172,
+      "defense": 190,
+      "health": 796,
       "damage": [
-        22,
-        63
+        24,
+        68
       ],
       "armor": [
         0,
-        25
+        27
       ],
       "range": 1,
       "poison": 0,
-      "rating": 497
+      "rating": 536
     },
     {
       "id": "silt_golem",
       "name": "Silt Golem",
       "portrait": 346,
-      "level": 66,
+      "level": 30,
       "boss": false,
       "family": "Constructs",
       "availability": "Field creature",
       "fieldMaps": [
-        "The Mill Race",
-        "Reedfall"
+        "Reedfall",
+        "The Mill Race"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 63,
-      "defense": 69,
-      "health": 290,
+      "attack": 29,
+      "defense": 31,
+      "health": 150,
       "damage": [
-        9,
-        26
+        4,
+        12
       ],
       "armor": [
         0,
-        9
+        4
       ],
       "range": 1,
       "poison": 0,
-      "rating": 196
+      "rating": 91,
+      "fieldNotes": [
+        "Reedfall · More in summer"
+      ]
     },
     {
       "id": "queen_of_sorrows",
@@ -10390,10 +10626,10 @@
       ],
       "range": 8,
       "poison": 0,
+      "rating": 899,
       "gauntlets": [
         "The Barrow Run"
-      ],
-      "rating": 899
+      ]
     },
     {
       "id": "skeleton",
@@ -10405,8 +10641,7 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Boarsend Old Barrow",
-        "Serpent Catacombs",
-        "The Undercity"
+        "Serpent Catacombs"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -10450,10 +10685,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 1133,
       "gauntlets": [
         "The Ice Stair"
-      ],
-      "rating": 1133
+      ]
     },
     {
       "id": "skunk",
@@ -10492,7 +10727,9 @@
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
+        "Hearthcroft",
         "Ringholm",
+        "Stagheath",
         "Sunmane Steppe"
       ],
       "tameMaps": [],
@@ -10510,37 +10747,39 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 200
+      "rating": 200,
+      "fieldNotes": [
+        "Hearthcroft · More by day"
+      ]
     },
     {
       "id": "ice_revenant",
       "name": "Sleetglass Herald",
       "portrait": 352,
-      "level": 131,
+      "level": 177,
       "boss": false,
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
         "The Frozen Deep"
       ],
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Revenant",
-      "attack": 136,
-      "defense": 126,
-      "health": 576,
+      "attack": 184,
+      "defense": 170,
+      "health": 779,
       "damage": [
-        16,
-        55
+        22,
+        74
       ],
       "armor": [
         0,
-        10
+        14
       ],
       "range": 1,
       "poison": 0,
-      "rating": 384
+      "rating": 519
     },
     {
       "id": "slime",
@@ -10572,35 +10811,36 @@
       "id": "sludge_horror",
       "name": "Sludge Horror",
       "portrait": 354,
-      "level": 170,
+      "level": 139,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 174,
-      "defense": 166,
-      "health": 748,
+      "attack": 142,
+      "defense": 136,
+      "health": 612,
       "damage": [
-        23,
-        66
+        19,
+        54
       ],
       "armor": [
         0,
-        21
+        17
       ],
       "range": 1,
       "poison": 0,
-      "rating": 501
+      "rating": 410
     },
     {
       "id": "sludge_slinger",
       "name": "Sludge Slinger",
       "portrait": 355,
-      "level": 73,
+      "level": 41,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
@@ -10609,20 +10849,20 @@
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 75,
-      "defense": 71,
-      "health": 321,
+      "attack": 42,
+      "defense": 40,
+      "health": 188,
       "damage": [
-        9,
-        29
+        5,
+        16
       ],
       "armor": [
         0,
-        6
+        3
       ],
       "range": 1,
       "poison": 0,
-      "rating": 213
+      "rating": 119
     },
     {
       "id": "snapping_turtle",
@@ -10693,8 +10933,7 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hornmere",
-        "Whitepeak"
+        "Hornmere"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -10718,7 +10957,7 @@
       "id": "snowpack_wolf",
       "name": "Snowpack Wolf",
       "portrait": 359,
-      "level": 103,
+      "level": 126,
       "boss": false,
       "family": "Hounds & wolves",
       "availability": "Field creature",
@@ -10727,20 +10966,20 @@
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 110,
-      "defense": 96,
-      "health": 453,
+      "attack": 135,
+      "defense": 117,
+      "health": 554,
       "damage": [
-        13,
-        43
+        16,
+        53
       ],
       "armor": [
         0,
-        7
+        9
       ],
       "range": 1,
       "poison": 0,
-      "rating": 301
+      "rating": 369
     },
     {
       "id": "snowpaw_champion",
@@ -10751,8 +10990,8 @@
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "The Frozen Deep"
+        "The Frozen Deep",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -10776,7 +11015,7 @@
       "id": "snowpaw_elder",
       "name": "Snowpaw Elder",
       "portrait": 361,
-      "level": 144,
+      "level": 141,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
@@ -10786,12 +11025,12 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Snowpaw",
-      "attack": 137,
-      "defense": 151,
-      "health": 634,
+      "attack": 134,
+      "defense": 148,
+      "health": 620,
       "damage": [
         18,
-        51
+        50
       ],
       "armor": [
         5,
@@ -10799,37 +11038,46 @@
       ],
       "range": 6,
       "poison": 0,
-      "rating": 421
+      "rating": 413,
+      "fieldNotes": [
+        "Hornmere · Autumn only",
+        "Whitepeak · More in winter"
+      ]
     },
     {
       "id": "snowpaw_forager",
       "name": "Snowpaw Forager",
       "portrait": 362,
-      "level": 111,
+      "level": 138,
       "boss": false,
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hornmere",
         "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Snowpaw",
-      "attack": 105,
-      "defense": 117,
-      "health": 488,
+      "attack": 131,
+      "defense": 145,
+      "health": 607,
       "damage": [
-        13,
-        41
+        16,
+        51
       ],
       "armor": [
         0,
-        16
+        20
       ],
       "range": 1,
       "poison": 0,
-      "rating": 327
+      "rating": 407,
+      "fieldNotes": [
+        "Hornmere · Winter only",
+        "Whitepeak · More at night",
+        "Whitepeak · Fewer in summer",
+        "Whitepeak · Fewer in winter"
+      ]
     },
     {
       "id": "snowpaw_warrior",
@@ -10840,8 +11088,8 @@
       "family": "Bears",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "Rimewater Ice Caves"
+        "Rimewater Ice Caves",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -10899,8 +11147,8 @@
       "family": "Reptiles",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -10917,7 +11165,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 323
+      "rating": 323,
+      "fieldNotes": [
+        "Saltsound · More in winter"
+      ]
     },
     {
       "id": "sphinx",
@@ -11010,7 +11261,13 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 12
+      "rating": 12,
+      "fieldNotes": [
+        "Landfall · Fewer in spring",
+        "Landfall · Fewer in winter",
+        "Warrenmead · Fewer in autumn",
+        "Warrenmead · Fewer in winter"
+      ]
     },
     {
       "id": "amethyst_stag_beetle",
@@ -11094,7 +11351,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 344
+      "rating": 344,
+      "fieldNotes": [
+        "Ringholm · More at night"
+      ]
     },
     {
       "id": "stoat",
@@ -11108,7 +11368,6 @@
         "Boarsend",
         "Brambleshaw",
         "Hearthcroft",
-        "Heath Barrow",
         "Landfall",
         "Pinebrow",
         "Ravenhead",
@@ -11133,7 +11392,13 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 28
+      "rating": 28,
+      "fieldNotes": [
+        "Landfall · More at night",
+        "Pinebrow · More by day",
+        "Twinbrook · More by day",
+        "Warrenmead · More in autumn"
+      ]
     },
     {
       "id": "storm_chimera",
@@ -11167,32 +11432,33 @@
       "id": "storm_harpy",
       "name": "Storm Harpy",
       "portrait": 374,
-      "level": 142,
+      "level": 124,
       "boss": false,
       "family": "Birds",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ravenhead",
-        "Hornmere",
-        "Whitepeak"
+        "Ravenhead"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Harpy",
-      "attack": 152,
-      "defense": 132,
-      "health": 625,
+      "attack": 133,
+      "defense": 115,
+      "health": 546,
       "damage": [
-        19,
-        56
+        17,
+        49
       ],
       "armor": [
         2,
-        12
+        10
       ],
       "range": 1,
       "poison": 0,
-      "rating": 414
+      "rating": 361,
+      "fieldNotes": [
+        "Ravenhead · More at night"
+      ]
     },
     {
       "id": "storm_revenant",
@@ -11203,7 +11469,6 @@
       "family": "Spirits",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
         "Hornmere"
       ],
       "tameMaps": [],
@@ -11222,7 +11487,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 583
+      "rating": 583,
+      "fieldNotes": [
+        "Hornmere · More at night"
+      ]
     },
     {
       "id": "stormmane_lion",
@@ -11256,18 +11524,19 @@
       "id": "thunder_lizard",
       "name": "Stormplate Grazer",
       "portrait": 376,
-      "level": 138,
+      "level": 137,
       "boss": false,
       "family": "Reptiles",
       "availability": "Field creature",
       "fieldMaps": [
-        "Ringholm"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 141,
-      "defense": 135,
-      "health": 607,
+      "attack": 140,
+      "defense": 134,
+      "health": 603,
       "damage": [
         18,
         52
@@ -11278,7 +11547,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 403
+      "rating": 401,
+      "fieldNotes": [
+        "Ringholm · More in summer"
+      ]
     },
     {
       "id": "sturgeon",
@@ -11315,7 +11587,7 @@
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound"
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -11339,61 +11611,67 @@
       "id": "sunbronze_drake",
       "name": "Sunbronze Drake",
       "portrait": 379,
-      "level": 179,
+      "level": 151,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
-        "Ringholm"
+        "Ringholm",
+        "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Sunbronze Dragon",
-      "attack": 183,
-      "defense": 175,
-      "health": 788,
+      "attack": 154,
+      "defense": 148,
+      "health": 664,
       "damage": [
-        27,
-        62
+        23,
+        52
       ],
       "armor": [
-        7,
-        21
+        6,
+        18
       ],
       "range": 1,
       "poison": 0,
-      "rating": 519
+      "rating": 438,
+      "fieldNotes": [
+        "Ringholm · More by day",
+        "Ringholm · More in winter",
+        "Saltsound · Fewer in summer",
+        "Saltsound · Fewer in winter"
+      ]
     },
     {
       "id": "sunbronze_whelp",
       "name": "Sunbronze Whelp",
       "portrait": 380,
-      "level": 69,
+      "level": 81,
       "boss": false,
       "family": "Dragons & kin",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltwind Caves",
-        "Ringholm"
+        "Ringholm",
+        "Saltwind Caves"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Sunbronze Dragon",
-      "attack": 71,
-      "defense": 67,
-      "health": 304,
+      "attack": 83,
+      "defense": 79,
+      "health": 356,
       "damage": [
-        10,
-        28
+        12,
+        33
       ],
       "armor": [
         2,
-        8
+        9
       ],
       "range": 1,
       "poison": 0,
-      "rating": 204
+      "rating": 239
     },
     {
       "id": "suncrest_heron",
@@ -11434,7 +11712,8 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Crownwater",
-        "The Sunken Sanctum"
+        "The Sunken Sanctum",
+        "The Undercity"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -11457,63 +11736,68 @@
       "id": "centaur_outrunner",
       "name": "Sunmane Courser",
       "portrait": 383,
-      "level": 84,
+      "level": 47,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Stagheath",
-        "Ringholm"
+        "Hearthcroft",
+        "Ringholm",
+        "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Centaur",
-      "attack": 86,
-      "defense": 82,
-      "health": 370,
+      "attack": 48,
+      "defense": 46,
+      "health": 210,
       "damage": [
-        9,
-        35
+        5,
+        20
       ],
       "armor": [
         0,
-        5
+        3
       ],
       "range": 1,
       "poison": 0,
-      "rating": 245
+      "rating": 138,
+      "fieldNotes": [
+        "Stagheath · More by day"
+      ]
     },
     {
       "id": "centaur_drudge",
       "name": "Sunmane Hauler",
       "portrait": 384,
-      "level": 57,
+      "level": 25,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Twinbrook",
         "Stagheath",
-        "Warrenmead",
-        "Ringholm"
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Centaur",
-      "attack": 58,
-      "defense": 56,
-      "health": 251,
+      "attack": 25,
+      "defense": 25,
+      "health": 125,
       "damage": [
-        8,
-        23
+        4,
+        10
       ],
       "armor": [
-        1,
-        5
+        0,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 167
+      "rating": 74,
+      "fieldNotes": [
+        "Stagheath · More in spring"
+      ]
     },
     {
       "id": "centaur_impaler",
@@ -11542,7 +11826,10 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 471
+      "rating": 471,
+      "fieldNotes": [
+        "Ringholm · More in autumn"
+      ]
     },
     {
       "id": "sunscale_sovereign",
@@ -11691,6 +11978,7 @@
       "availability": "Field creature",
       "fieldMaps": [
         "Crownwater",
+        "Serpent Catacombs",
         "The Undercity"
       ],
       "tameMaps": [],
@@ -11795,29 +12083,32 @@
       "id": "thicket_stalker",
       "name": "Thicket Stalker",
       "portrait": 392,
-      "level": 166,
+      "level": 103,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
+        "Ravenhead",
+        "Ringholm",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 170,
-      "defense": 162,
-      "health": 730,
+      "attack": 105,
+      "defense": 101,
+      "health": 453,
       "damage": [
-        23,
-        60
+        14,
+        37
       ],
       "armor": [
-        4,
-        20
+        2,
+        12
       ],
       "range": 1,
       "poison": 0,
-      "rating": 485
+      "rating": 300
     },
     {
       "id": "thornwood_dryad_queen",
@@ -11884,7 +12175,7 @@
       "id": "thorncat_rider",
       "name": "Thorncat Rider",
       "portrait": 395,
-      "level": 130,
+      "level": 64,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -11894,20 +12185,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Thorncourt",
-      "attack": 133,
-      "defense": 127,
-      "health": 572,
+      "attack": 65,
+      "defense": 63,
+      "health": 282,
       "damage": [
-        15,
-        51
+        7,
+        25
       ],
       "armor": [
         0,
-        12
+        6
       ],
       "range": 1,
       "poison": 0,
-      "rating": 380
+      "rating": 187,
+      "fieldNotes": [
+        "Stagheath · More at night"
+      ]
     },
     {
       "id": "thorncourt_exile",
@@ -11942,7 +12236,7 @@
       "id": "thornlash_maiden",
       "name": "Thornlash Maiden",
       "portrait": 397,
-      "level": 157,
+      "level": 98,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -11952,48 +12246,49 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Sorrow",
-      "attack": 161,
-      "defense": 153,
-      "health": 691,
+      "attack": 100,
+      "defense": 96,
+      "health": 431,
       "damage": [
-        22,
-        56
+        14,
+        35
       ],
       "armor": [
-        6,
-        19
+        4,
+        12
       ],
       "range": 1,
       "poison": 0,
-      "rating": 458
+      "rating": 286
     },
     {
       "id": "thornshell_reaver",
       "name": "Thornshell Reaver",
       "portrait": 398,
-      "level": 151,
+      "level": 107,
       "boss": false,
       "family": "Insects",
       "availability": "Field creature",
       "fieldMaps": [
+        "Coilmere",
         "Saltsound"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 162,
-      "defense": 140,
-      "health": 664,
+      "attack": 115,
+      "defense": 99,
+      "health": 471,
       "damage": [
-        21,
-        59
+        15,
+        42
       ],
       "armor": [
-        3,
-        13
+        2,
+        9
       ],
       "range": 1,
       "poison": 0,
-      "rating": 440
+      "rating": 312
     },
     {
       "id": "thunder_ram",
@@ -12032,7 +12327,7 @@
       "family": "Reptiles",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound"
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
@@ -12055,30 +12350,32 @@
       "id": "thunderplain_wyrm",
       "name": "Thunderplain Wyrm",
       "portrait": 401,
-      "level": 203,
+      "level": 183,
       "boss": false,
       "family": "Reptiles",
       "availability": "Field creature",
       "fieldMaps": [
-        "Saltsound",
         "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 208,
-      "defense": 198,
-      "health": 893,
+      "attack": 188,
+      "defense": 178,
+      "health": 805,
       "damage": [
-        31,
-        70
+        28,
+        63
       ],
       "armor": [
-        8,
-        24
+        7,
+        22
       ],
       "range": 1,
       "poison": 0,
-      "rating": 589
+      "rating": 531,
+      "fieldNotes": [
+        "Ringholm · More at night"
+      ]
     },
     {
       "id": "tidal_claw_construct",
@@ -12143,7 +12440,7 @@
       "id": "tide_revenant",
       "name": "Tide Revenant",
       "portrait": 404,
-      "level": 159,
+      "level": 146,
       "boss": false,
       "family": "Spirits",
       "availability": "Field creature",
@@ -12153,26 +12450,26 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Revenant",
-      "attack": 165,
-      "defense": 153,
-      "health": 700,
+      "attack": 152,
+      "defense": 140,
+      "health": 642,
       "damage": [
-        20,
-        60
+        18,
+        55
       ],
       "armor": [
         6,
-        16
+        15
       ],
       "range": 1,
       "poison": 0,
-      "rating": 464
+      "rating": 426
     },
     {
       "id": "tideclaw_caller",
       "name": "Tideclaw Caller",
       "portrait": 405,
-      "level": 106,
+      "level": 84,
       "boss": false,
       "family": "Shellfish",
       "availability": "Field creature",
@@ -12184,20 +12481,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Tideclaw",
-      "attack": 110,
-      "defense": 102,
-      "health": 466,
+      "attack": 87,
+      "defense": 81,
+      "health": 370,
       "damage": [
-        14,
-        45
+        11,
+        36
       ],
       "armor": [
         0,
-        7
+        6
       ],
       "range": 6,
       "poison": 0,
-      "rating": 310
+      "rating": 247,
+      "fieldNotes": [
+        "Greenlight · More in winter"
+      ]
     },
     {
       "id": "tundra_breaker",
@@ -12208,8 +12508,8 @@
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Whitepeak",
-        "The Frozen Deep"
+        "The Frozen Deep",
+        "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -12259,37 +12559,36 @@
       "id": "tuskfolk_chieftain",
       "name": "Tuskfolk Chieftain",
       "portrait": 408,
-      "level": 165,
+      "level": 188,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Hornmere",
         "Whitepeak"
       ],
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Tuskfolk",
-      "attack": 169,
-      "defense": 161,
-      "health": 726,
+      "attack": 193,
+      "defense": 183,
+      "health": 827,
       "damage": [
-        23,
-        60
+        26,
+        68
       ],
       "armor": [
-        4,
-        20
+        5,
+        23
       ],
       "range": 1,
       "poison": 0,
-      "rating": 482
+      "rating": 549
     },
     {
       "id": "tuskfolk_mender",
       "name": "Tuskfolk Mender",
       "portrait": 409,
-      "level": 102,
+      "level": 133,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -12300,26 +12599,26 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Tuskfolk",
-      "attack": 105,
-      "defense": 99,
-      "health": 449,
+      "attack": 137,
+      "defense": 129,
+      "health": 585,
       "damage": [
-        11,
-        41
+        14,
+        53
       ],
       "armor": [
         0,
-        8
+        10
       ],
       "range": 6,
       "poison": 0,
-      "rating": 297
+      "rating": 387
     },
     {
       "id": "tuskfolk_stormcaller",
       "name": "Tuskfolk Stormcaller",
       "portrait": 410,
-      "level": 140,
+      "level": 179,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -12330,26 +12629,26 @@
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Tuskfolk",
-      "attack": 146,
-      "defense": 134,
-      "health": 616,
+      "attack": 187,
+      "defense": 171,
+      "health": 788,
       "damage": [
-        19,
-        56
+        24,
+        72
       ],
       "armor": [
-        3,
-        12
+        4,
+        15
       ],
       "range": 8,
       "poison": 0,
-      "rating": 409
+      "rating": 523
     },
     {
       "id": "tuskfolk_trapper",
       "name": "Tuskfolk Trapper",
       "portrait": 411,
-      "level": 77,
+      "level": 113,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -12360,26 +12659,26 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Tuskfolk",
-      "attack": 82,
-      "defense": 72,
-      "health": 339,
+      "attack": 120,
+      "defense": 106,
+      "health": 497,
       "damage": [
-        9,
-        32
+        13,
+        47
       ],
       "armor": [
         0,
-        5
+        7
       ],
       "range": 1,
       "poison": 0,
-      "rating": 224
+      "rating": 329
     },
     {
       "id": "tuskfolk_warrior",
       "name": "Tuskfolk Warrior",
       "portrait": 412,
-      "level": 122,
+      "level": 147,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
@@ -12390,20 +12689,20 @@
       "tameMaps": [],
       "aggressive": true,
       "assistFamily": "Tuskfolk",
-      "attack": 125,
-      "defense": 119,
-      "health": 537,
+      "attack": 151,
+      "defense": 143,
+      "health": 647,
       "damage": [
-        17,
-        44
+        20,
+        53
       ],
       "armor": [
-        3,
-        14
+        4,
+        17
       ],
       "range": 1,
       "poison": 0,
-      "rating": 355
+      "rating": 428
     },
     {
       "id": "two_headed_giant",
@@ -12484,16 +12783,16 @@
       ],
       "range": 8,
       "poison": 0,
+      "rating": 742,
       "gauntlets": [
         "The Bund Run"
-      ],
-      "rating": 742
+      ]
     },
     {
       "id": "tideclaw_lord",
       "name": "Vask the Tideclaw",
       "portrait": 416,
-      "level": 127,
+      "level": 100,
       "boss": true,
       "family": "Shellfish",
       "availability": "Named boss",
@@ -12501,23 +12800,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Tideclaw",
-      "attack": 121,
-      "defense": 133,
-      "health": 2730,
+      "attack": 95,
+      "defense": 105,
+      "health": 2150,
       "damage": [
-        20,
-        49
+        16,
+        39
       ],
       "armor": [
-        4,
-        19
+        3,
+        15
       ],
       "range": 1,
       "poison": 0,
+      "rating": 469,
       "gauntlets": [
         "The Drowned Arcades"
-      ],
-      "rating": 595
+      ]
     },
     {
       "id": "veiled_deceiver",
@@ -12552,33 +12851,33 @@
       "id": "kobold_geomancer",
       "name": "Veinseam Diviner",
       "portrait": 418,
-      "level": 64,
+      "level": 26,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
+        "Boarsend",
         "Pinebrow",
-        "Saltsound",
         "Pinebrow Deep Workings",
         "The Deep Workings"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Kobold",
-      "attack": 67,
-      "defense": 61,
-      "health": 282,
+      "attack": 27,
+      "defense": 25,
+      "health": 130,
       "damage": [
-        7,
-        30
+        3,
+        12
       ],
       "armor": [
         0,
-        4
+        2
       ],
       "range": 6,
       "poison": 0,
-      "rating": 190
+      "rating": 79
     },
     {
       "id": "verdant_cyclops",
@@ -12665,10 +12964,10 @@
       ],
       "range": 1,
       "poison": 0,
+      "rating": 1105,
       "gauntlets": [
         "The Coil Causeway"
-      ],
-      "rating": 1105
+      ]
     },
     {
       "id": "viridian_basilisk",
@@ -12709,7 +13008,9 @@
       "fieldMaps": [
         "Mirror Vaults",
         "Ssarathi Ruins",
-        "Suncoil"
+        "Suncoil",
+        "The Sunken Sanctum",
+        "The Undercity"
       ],
       "tameMaps": [],
       "aggressive": true,
@@ -12758,62 +13059,72 @@
       "id": "webwood_spider",
       "name": "Webwood Spider",
       "portrait": 425,
-      "level": 98,
+      "level": 33,
       "boss": false,
       "family": "Insects",
       "availability": "Field creature",
       "fieldMaps": [
-        "Pinebrow",
+        "Boarsend",
         "Brambleshaw",
-        "Pinebrow Deep Workings"
+        "Hearthcroft",
+        "Pinebrow",
+        "Pinebrow Deep Workings",
+        "Stagheath"
       ],
       "tameMaps": [],
       "aggressive": false,
-      "attack": 105,
-      "defense": 91,
-      "health": 431,
+      "attack": 35,
+      "defense": 31,
+      "health": 160,
       "damage": [
-        12,
-        44
+        4,
+        15
       ],
       "armor": [
         0,
-        4
+        1
       ],
       "range": 1,
       "poison": 0,
-      "rating": 287
+      "rating": 98,
+      "fieldNotes": [
+        "Brambleshaw · More at night"
+      ]
     },
     {
       "id": "westroad_brigand",
       "name": "Westroad Brigand",
       "portrait": 426,
-      "level": 59,
+      "level": 27,
       "boss": false,
       "family": "Humanoids",
       "availability": "Field creature",
       "fieldMaps": [
-        "Twinbrook",
+        "Hearthcroft",
         "Stagheath",
-        "Smugglers' Grotto"
+        "Twinbrook"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Outlaw",
-      "attack": 60,
-      "defense": 58,
-      "health": 260,
+      "attack": 27,
+      "defense": 27,
+      "health": 135,
       "damage": [
-        8,
-        23
+        4,
+        11
       ],
       "armor": [
-        1,
-        5
+        0,
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 172
+      "rating": 80,
+      "fieldNotes": [
+        "Twinbrook · Fewer in autumn",
+        "Twinbrook · Fewer in winter"
+      ]
     },
     {
       "id": "whitehorn_yak",
@@ -12842,7 +13153,11 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 374
+      "rating": 374,
+      "fieldNotes": [
+        "Whitepeak · More by day",
+        "Whitepeak · More in summer"
+      ]
     },
     {
       "id": "winged_serpent",
@@ -12900,61 +13215,61 @@
       "id": "wood_ape",
       "name": "Wood Ape",
       "portrait": 430,
-      "level": 97,
+      "level": 42,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
-        "Pinebrow",
-        "Twinbrook",
-        "Stagheath"
+        "Brambleshaw",
+        "Hearthcroft"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Wood Ape",
-      "attack": 99,
-      "defense": 95,
-      "health": 427,
+      "attack": 43,
+      "defense": 41,
+      "health": 192,
       "damage": [
-        11,
-        41
+        5,
+        18
       ],
       "armor": [
         0,
-        5
+        2
       ],
       "range": 1,
       "poison": 0,
-      "rating": 282
+      "rating": 123
     },
     {
       "id": "wood_ape_oracle",
       "name": "Wood Ape Oracle",
       "portrait": 431,
-      "level": 148,
+      "level": 97,
       "boss": false,
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
-        "Stagheath"
+        "Ravenhead",
+        "Ringholm"
       ],
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Wood Ape",
-      "attack": 154,
-      "defense": 142,
-      "health": 651,
+      "attack": 101,
+      "defense": 93,
+      "health": 427,
       "damage": [
-        19,
-        58
+        12,
+        38
       ],
       "armor": [
-        3,
-        11
+        2,
+        7
       ],
       "range": 6,
       "poison": 0,
-      "rating": 430
+      "rating": 281
     },
     {
       "id": "woolly_mammoth",
@@ -12965,6 +13280,7 @@
       "family": "Wildlife",
       "availability": "Field creature",
       "fieldMaps": [
+        "Hornmere",
         "Whitepeak"
       ],
       "tameMaps": [],
@@ -12982,13 +13298,17 @@
       ],
       "range": 1,
       "poison": 0,
-      "rating": 477
+      "rating": 477,
+      "fieldNotes": [
+        "Hornmere · Fewer in winter",
+        "Whitepeak · Fewer in winter"
+      ]
     },
     {
       "id": "gale_harpy_matron",
       "name": "Yssra Galewing",
       "portrait": 433,
-      "level": 145,
+      "level": 131,
       "boss": true,
       "family": "Birds",
       "availability": "Named boss",
@@ -12996,23 +13316,23 @@
       "tameMaps": [],
       "aggressive": false,
       "assistFamily": "Harpy",
-      "attack": 155,
-      "defense": 135,
-      "health": 2900,
+      "attack": 140,
+      "defense": 122,
+      "health": 2620,
       "damage": [
-        25,
-        61
+        23,
+        55
       ],
       "armor": [
         3,
-        9
+        8
       ],
       "range": 1,
       "poison": 0,
+      "rating": 587,
       "gauntlets": [
         "The Ice Stair"
-      ],
-      "rating": 650
+      ]
     },
     {
       "id": "zebra",
@@ -13068,5 +13388,726 @@
       "poison": 0,
       "rating": 148
     }
-  ]
+  ],
+  "grounds": {
+    "Boarsend": {
+      "kind": "Region",
+      "overview": "Hunt boars and Quillhides in the brush. Ogre warriors and owlbears are tougher quarry.",
+      "routes": [
+        "Boarsend Old Barrow",
+        "The Deep Workings"
+      ],
+      "typical": [
+        91,
+        91
+      ],
+      "common": [
+        "mossback_boar",
+        "crown_antler_stag",
+        "quillhide_brute"
+      ],
+      "peak": "hill_ogre_warrior",
+      "hostile": false
+    },
+    "Brambleshaw": {
+      "kind": "Region",
+      "overview": "Fern trolls and Bramblepaws shelter in the thickets. Watch for spiders after dark.",
+      "routes": [
+        "Brambleshaw Undercroft"
+      ],
+      "typical": [
+        86,
+        86
+      ],
+      "common": [
+        "stoat",
+        "webwood_spider",
+        "hazel_dryad"
+      ],
+      "peak": "bramblepaw_warrior",
+      "hostile": false
+    },
+    "Coilmere": {
+      "kind": "Region",
+      "overview": "Lynx stalk the forest. Watch the water for crocodiles and hydras, and the cliffs for wyverns.",
+      "routes": [
+        "Cenote Deeps"
+      ],
+      "typical": [
+        393,
+        393
+      ],
+      "common": [
+        "saltmarsh_crocodile",
+        "delta_mud_crab",
+        "swamp_heron"
+      ],
+      "peak": "rune_stone_golem",
+      "hostile": true
+    },
+    "Greenlight": {
+      "kind": "Region",
+      "overview": "Start with crabs on the tidal flats. The sirens and Tideclaws along the shore hit harder.",
+      "routes": [
+        "Smugglers' Grotto"
+      ],
+      "typical": [
+        161,
+        177
+      ],
+      "common": [
+        "bronze_tide_crab",
+        "dockside_rogue",
+        "rockpool_prawn"
+      ],
+      "peak": "azure_scale_initiate",
+      "hostile": false
+    },
+    "Hearthcroft": {
+      "kind": "Region",
+      "overview": "Brigands and enforcers control the farm roads. Look for antelope and owlbears beyond the crofts.",
+      "routes": [
+        "The Old Well"
+      ],
+      "typical": [
+        161,
+        161
+      ],
+      "common": [
+        "dockside_rogue",
+        "skystripe_antelope",
+        "bristle_owlbear"
+      ],
+      "peak": "cobalt_ibex",
+      "hostile": false
+    },
+    "Hornmere": {
+      "kind": "Region",
+      "overview": "Tuskfolk and storm revenants roam the high ground above the deer lawns. Rimeback Mammoths visit in winter.",
+      "routes": [
+        "Mirror Vaults"
+      ],
+      "typical": [
+        451,
+        477
+      ],
+      "common": [
+        "frosthorn_elk",
+        "storm_revenant",
+        "moss_stone_troll"
+      ],
+      "peak": "elder_riftwalker",
+      "hostile": true
+    },
+    "Landfall": {
+      "kind": "Region",
+      "overview": "Start beyond the beam with rabbits and hedgehogs. Kobolds and foragers make a tougher second hunt.",
+      "routes": [
+        "The Old Warren",
+        "Lantern Mine: Upper Galleries"
+      ],
+      "typical": [
+        14,
+        14
+      ],
+      "common": [
+        "hedgehog",
+        "rabbit",
+        "pheasant"
+      ],
+      "peak": "kobold_tunneler",
+      "hostile": false
+    },
+    "Pinebrow": {
+      "kind": "Region",
+      "overview": "Kobolds work the forest edge. More moths and wolves appear after dark. Give the marked spider in the copper cut a wide berth.",
+      "routes": [
+        "Pinebrow Deep Workings"
+      ],
+      "typical": [
+        28,
+        28
+      ],
+      "common": [
+        "amber_lantern_moth",
+        "hedgehog",
+        "squirrel"
+      ],
+      "peak": "webwood_spider",
+      "hostile": false
+    },
+    "Ravenhead": {
+      "kind": "Region",
+      "overview": "Harpy lookouts and cliff ogres watch the heights. More Storm Harpies gather at night.",
+      "routes": [
+        "Ravenhead Basalt Tubes"
+      ],
+      "typical": [
+        220,
+        230
+      ],
+      "common": [
+        "harpy_marauder",
+        "cobalt_ibex",
+        "hill_ogre_magus"
+      ],
+      "peak": "storm_harpy",
+      "hostile": false
+    },
+    "Reedfall": {
+      "kind": "Region",
+      "overview": "Look for snappers and silt golems in the reeds. Dusk trolls spread across the marsh at night.",
+      "routes": [
+        "The Mill Race"
+      ],
+      "typical": [
+        72,
+        85
+      ],
+      "common": [
+        "crown_antler_stag",
+        "dusk_troll_trapper",
+        "coralcrest_heron"
+      ],
+      "peak": "fen_assassin",
+      "hostile": false
+    },
+    "Ringholm": {
+      "kind": "Region",
+      "overview": "Horses and centaurs roam the steppe. Worg riders and Thunderplain Wyrms are more common after dark.",
+      "routes": [
+        "Ravenhead Basalt Tubes",
+        "Saltwind Caves"
+      ],
+      "typical": [
+        344,
+        345
+      ],
+      "common": [
+        "golden_plains_horse",
+        "steppe_worg_rider",
+        "hornsworn_keeper"
+      ],
+      "peak": "sunbronze_dragon",
+      "hostile": false
+    },
+    "Saltsound": {
+      "kind": "Region",
+      "overview": "The coast gives way to scorpions, fire spirits and drakes around the crater. The Geode is dangerous even for seasoned hunters.",
+      "routes": [
+        "The Amethyst Geode",
+        "Saltwind Caves"
+      ],
+      "typical": [
+        313,
+        322
+      ],
+      "common": [
+        "amethyst_scorpion",
+        "dusk_camel",
+        "cobalt_ibex"
+      ],
+      "peak": "hellfire_golem",
+      "hostile": false
+    },
+    "Stagheath": {
+      "kind": "Region",
+      "overview": "Centaur outrunners share the grassland with deer. Antler Stags visit in autumn.",
+      "routes": [
+        "The Old Warren",
+        "Heath Barrow"
+      ],
+      "typical": [
+        138,
+        138
+      ],
+      "common": [
+        "crown_antler_stag",
+        "skystripe_antelope",
+        "duskleaf_satyr"
+      ],
+      "peak": "cobalt_ibex",
+      "hostile": false
+    },
+    "Suncoil": {
+      "kind": "Region",
+      "overview": "Azure Scales guard the temple approaches. Ancient hydras and dragons hunt beyond them.",
+      "routes": [
+        "Serpent Catacombs",
+        "The Undercity"
+      ],
+      "typical": [
+        472,
+        472
+      ],
+      "common": [
+        "gloom_wyvern",
+        "rune_stone_golem",
+        "delta_mud_crab"
+      ],
+      "peak": "void_tentacle_construct",
+      "hostile": true
+    },
+    "Twinbrook": {
+      "kind": "Region",
+      "overview": "Follow the river for small game. Brigands hold the roads, and wolves are more common after dark.",
+      "routes": [
+        "The Old Warren",
+        "The Resin Hollow"
+      ],
+      "typical": [
+        44,
+        44
+      ],
+      "common": [
+        "amber_lantern_moth",
+        "autumn_antler_stag",
+        "squirrel"
+      ],
+      "peak": "outlaw_wizard",
+      "hostile": false
+    },
+    "Warrenmead": {
+      "kind": "Region",
+      "overview": "Foxes take over some rabbit runs at night. Look for larger burrowers and Quillhide hunters farther out.",
+      "routes": [
+        "The Old Warren"
+      ],
+      "typical": [
+        12,
+        14
+      ],
+      "common": [
+        "rabbit",
+        "squirrel",
+        "dormouse"
+      ],
+      "peak": "mosswing_whelp",
+      "hostile": false
+    },
+    "Whitepeak": {
+      "kind": "Region",
+      "overview": "Wolves hunt the lower slopes. The snowfields shelter glacier giants, frost wyrms and mammoth herds.",
+      "routes": [
+        "Rimewater Ice Caves"
+      ],
+      "typical": [
+        477,
+        488
+      ],
+      "common": [
+        "great_rime_wolf",
+        "woolly_mammoth",
+        "whitehorn_yak"
+      ],
+      "peak": "glacier_mammoth",
+      "hostile": true
+    },
+    "Lantern Mine": {
+      "kind": "Cave",
+      "overview": "These workings are quiet. Watch for Lantern Goblins on the way back through the Upper Galleries.",
+      "routes": [
+        "Lantern Mine: Upper Galleries",
+        "The Old Seam"
+      ]
+    },
+    "Pinebrow Deep Workings": {
+      "kind": "Cave",
+      "overview": "Kobolds work the lower cuts. A Nightweave Spider of strength 774 hunts here. Bring a party.",
+      "routes": [
+        "Pinebrow",
+        "The Deep Workings"
+      ],
+      "typical": [
+        65,
+        65
+      ],
+      "common": [
+        "coal_kobold",
+        "pit_kobold",
+        "kobold_geomancer"
+      ],
+      "peak": "nightweave_spider",
+      "hostile": true
+    },
+    "Cenote Deeps": {
+      "kind": "Cave",
+      "overview": "A Saltmarsh Crocodile guards the otter pools. A Rune Golem stands watch downstream.",
+      "routes": [
+        "Coilmere",
+        "The Undercity"
+      ],
+      "typical": [
+        393,
+        393
+      ],
+      "common": [
+        "river_otter",
+        "saltmarsh_crocodile",
+        "rune_stone_golem"
+      ],
+      "peak": "rune_stone_golem",
+      "hostile": true
+    },
+    "Boarsend Old Barrow": {
+      "kind": "Cave",
+      "overview": "Skeletons and a marksman watch the burial hall. Beware the Hollow Trickster.",
+      "routes": [
+        "Boarsend"
+      ],
+      "typical": [
+        227,
+        227
+      ],
+      "common": [
+        "skeleton",
+        "mossbound_stone_golem",
+        "skeletal_marksman"
+      ],
+      "peak": "hollow_trickster",
+      "hostile": true
+    },
+    "The Old Warren": {
+      "kind": "Cave",
+      "overview": "Rabbits, a badger and a mole share the runs. Kobolds dig in the south, a Bramblepaw Forager searches the ferns and a Quillhide Scout watches the roots.",
+      "routes": [
+        "Warrenmead",
+        "Landfall",
+        "Twinbrook",
+        "Stagheath"
+      ],
+      "typical": [
+        28,
+        28
+      ],
+      "common": [
+        "rabbit",
+        "shrew",
+        "hedgehog"
+      ],
+      "peak": "kobold_tunneler",
+      "hostile": false
+    },
+    "The Amethyst Geode": {
+      "kind": "Cave",
+      "overview": "Crystal beetles guard the mouth. Crystal wolves, cave spiders and the Lord of the Web wait beyond.",
+      "routes": [
+        "Saltsound"
+      ],
+      "typical": [
+        454,
+        454
+      ],
+      "common": [
+        "crystal_carapace_beetle",
+        "crystal_dire_wolf",
+        "amethyst_stag_beetle"
+      ],
+      "peak": "crystal_cave_spider",
+      "hostile": true
+    },
+    "Brambleshaw Undercroft": {
+      "kind": "Cave",
+      "overview": "A mole and a boar in the vaults, a Dusk Troll and a zombie in the old crypt.",
+      "routes": [
+        "Brambleshaw"
+      ],
+      "typical": [
+        113,
+        113
+      ],
+      "common": [
+        "giant_mole",
+        "dusk_troll",
+        "mossback_boar"
+      ],
+      "peak": "zombie",
+      "hostile": true
+    },
+    "Smugglers' Grotto": {
+      "kind": "Cave",
+      "overview": "A Rockpool Prawn and lobsters on the ledges, a Shorefin Hunter by the boats, snapping turtles and drowned pirates beyond.",
+      "routes": [
+        "Greenlight"
+      ],
+      "typical": [
+        167,
+        167
+      ],
+      "common": [
+        "lobster",
+        "snapping_turtle",
+        "drowned_pirate"
+      ],
+      "peak": "azure_scale_initiate",
+      "hostile": true
+    },
+    "The Resin Hollow": {
+      "kind": "Cave",
+      "overview": "Lantern moths and a Mosswing Whelp hide in the roots. Beware the Ember Leaf Spirit by the pools.",
+      "routes": [
+        "Twinbrook"
+      ],
+      "typical": [
+        52,
+        52
+      ],
+      "common": [
+        "amber_lantern_moth",
+        "bramblepaw_forager",
+        "mossback_badger"
+      ],
+      "peak": "ember_leaf_spirit",
+      "hostile": true
+    },
+    "Ravenhead Basalt Tubes": {
+      "kind": "Cave",
+      "overview": "Ashen wolves patrol the vents. An Obsidian Drake and fire spirits guard the deeper cuts.",
+      "routes": [
+        "Ravenhead",
+        "Ringholm"
+      ],
+      "typical": [
+        325,
+        325
+      ],
+      "common": [
+        "ashen_wolf",
+        "cave_salamander",
+        "ember_whelp"
+      ],
+      "peak": "rift_warlock",
+      "hostile": true
+    },
+    "Saltwind Caves": {
+      "kind": "Cave",
+      "overview": "Azure Scales hold the salt cavern. Scorpions, cobras and the Coiltail Royal Guard block the wind hall.",
+      "routes": [
+        "Ringholm",
+        "Saltsound"
+      ],
+      "typical": [
+        360,
+        360
+      ],
+      "common": [
+        "amethyst_scorpion",
+        "cobra",
+        "crystal_shore_crab"
+      ],
+      "peak": "azure_scale_overseer",
+      "hostile": true
+    },
+    "Rimewater Ice Caves": {
+      "kind": "Cave",
+      "overview": "Yetis, frost golems and a Rime Troll Oracle. The Rime Matriarch waits in the Frozen Deep below.",
+      "routes": [
+        "Whitepeak",
+        "The Frozen Deep"
+      ],
+      "typical": [
+        426,
+        426
+      ],
+      "common": [
+        "snow_yeti",
+        "glacier_troll",
+        "frost_stone_golem"
+      ],
+      "peak": "rime_troll_oracle",
+      "hostile": true
+    },
+    "Serpent Catacombs": {
+      "kind": "Cave",
+      "overview": "Temple guards and mummies patrol the tombs. A Death Knight guards the deeper vault.",
+      "routes": [
+        "Suncoil",
+        "The Undercity"
+      ],
+      "typical": [
+        331,
+        331
+      ],
+      "common": [
+        "mummy",
+        "crownwater_temple_guard",
+        "skeleton"
+      ],
+      "peak": "black_iron_death_knight",
+      "hostile": true
+    },
+    "Mirror Vaults": {
+      "kind": "Cave",
+      "overview": "Crystal automatons and rune golems outside, a Rift Revenant and a void construct within.",
+      "routes": [
+        "Hornmere",
+        "The Frozen Deep"
+      ],
+      "typical": [
+        532,
+        532
+      ],
+      "common": [
+        "rune_stone_golem",
+        "arcane_crystal_automaton",
+        "temple_battle_golem"
+      ],
+      "peak": "rift_revenant",
+      "hostile": true
+    },
+    "The Old Seam": {
+      "kind": "Cave",
+      "overview": "This quiet drift still has a rich seam in its walls.",
+      "routes": [
+        "Lantern Mine"
+      ]
+    },
+    "The Deep Workings": {
+      "kind": "Cave",
+      "overview": "Barrow Bowwatch archers guard the old workings. Beyond them lie Nightweave Spider nests and a rift in the rock.",
+      "routes": [
+        "Boarsend",
+        "Pinebrow Deep Workings"
+      ],
+      "typical": [
+        393,
+        393
+      ],
+      "common": [
+        "nightweave_spider",
+        "coal_kobold",
+        "mossbound_stone_golem"
+      ],
+      "peak": "nightweave_spider",
+      "hostile": true
+    },
+    "Heath Barrow": {
+      "kind": "Cave",
+      "overview": "A raven, a stag and an imp among the old graves.",
+      "routes": [
+        "Stagheath"
+      ],
+      "typical": [
+        91,
+        91
+      ],
+      "common": [
+        "raven",
+        "crown_antler_stag",
+        "imp"
+      ],
+      "peak": "crown_antler_stag",
+      "hostile": true
+    },
+    "The Mill Race": {
+      "kind": "Cave",
+      "overview": "A mud crab in the culvert, a platypus and a Silt Golem by the wheel.",
+      "routes": [
+        "Reedfall"
+      ],
+      "typical": [
+        91,
+        91
+      ],
+      "common": [
+        "platypus",
+        "silt_golem",
+        "delta_mud_crab"
+      ],
+      "peak": "delta_mud_crab",
+      "hostile": false
+    },
+    "The Old Well": {
+      "kind": "Cave",
+      "overview": "A frilled lizard and an opossum by the outfall.",
+      "routes": [
+        "Hearthcroft"
+      ],
+      "typical": [
+        27,
+        27
+      ],
+      "common": [
+        "opossum",
+        "frilled_lizard"
+      ],
+      "peak": "frilled_lizard",
+      "hostile": false
+    },
+    "The Undercity": {
+      "kind": "Cave",
+      "overview": "Mire kelpies stalk the buried streets. Mummies hold the plazas and a Sunken Colossus guards the lower halls.",
+      "routes": [
+        "Suncoil",
+        "Serpent Catacombs",
+        "The Sunken Sanctum",
+        "Cenote Deeps"
+      ],
+      "typical": [
+        353,
+        353
+      ],
+      "common": [
+        "mire_kelpie",
+        "mummy",
+        "black_iron_death_knight"
+      ],
+      "peak": "void_tentacle_construct",
+      "hostile": true
+    },
+    "The Sunken Sanctum": {
+      "kind": "Cave",
+      "overview": "Death knights and a sunken colossus guard the Lich King in the apse.",
+      "routes": [
+        "The Undercity"
+      ],
+      "typical": [
+        613,
+        613
+      ],
+      "common": [
+        "black_iron_death_knight",
+        "levitating_jellyfish",
+        "mummy"
+      ],
+      "peak": "drowned_lich_king",
+      "hostile": true
+    },
+    "The Frozen Deep": {
+      "kind": "Cave",
+      "overview": "Glacier paladins and frost golems hold the ice. The Rime Matriarch and her warband wait beyond.",
+      "routes": [
+        "Rimewater Ice Caves",
+        "Mirror Vaults"
+      ],
+      "typical": [
+        514,
+        514
+      ],
+      "common": [
+        "frost_stone_golem",
+        "glacier_paladin",
+        "crystal_polar_bear"
+      ],
+      "peak": "rime_matriarch",
+      "hostile": true
+    },
+    "Lantern Mine: Upper Galleries": {
+      "kind": "Cave",
+      "overview": "The entry shaft is safe. Lantern Goblins patrol the galleries beyond it.",
+      "routes": [
+        "Landfall",
+        "Lantern Mine"
+      ],
+      "typical": [
+        23,
+        23
+      ],
+      "common": [
+        "lantern_goblin"
+      ],
+      "peak": "lantern_goblin",
+      "hostile": true
+    }
+  }
 }

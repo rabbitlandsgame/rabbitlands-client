@@ -23,7 +23,9 @@ def test_frontier_registry_and_assets():
         assert differs == row.get("renamed", False), row["type"]
 
     assert sum(row["boss"] for row in roster) == 18
-    assert {row["level"] for row in roster} == set(range(50, 249)) | {250}
+    levels = sorted({row["level"] for row in roster})
+    assert (len(levels), levels[0], levels[-1]) == (200, 14, 250)
+    assert max(b - a for a, b in zip(levels, levels[1:])) <= 5
     for row in roster:
         assert row["attack"] + row["defense"] == 2 * row["level"]
         assert row["landfall"]["gauntlets"]

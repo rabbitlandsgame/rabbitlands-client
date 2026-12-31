@@ -4,7 +4,9 @@ The Encyclopedia tab uses a dense reference table above a resizable article prev
 
 Reopen the encyclopedia with the HUD button or **Ctrl+E** to return to the last preview or full article. The client saves the topic, search, filters, sort order, page and selection locally. After restarting the client, **Back** from a restored article returns to its list.
 
-Choose **Bestiary** to compare creatures. Click **HP** or **Strength** to sort, or choose a tier from **All strengths**. You can search for a species, family, island or cave. Select a row for a portrait and baseline stats. Open its article for damage, armor and nearby allies. **Level** is the creature’s native level.
+Choose **Bestiary** to compare creatures from weakest to strongest. Click **Strength** to reverse the order, **HP** to sort by health or **All strengths** to choose a tier. Search for a species, family, island, cave or a phrase such as **Winter only**. Select a row for a portrait and baseline stats. Open its article for damage, armor and nearby allies. **Level** is the creature’s native level.
+
+Follow a habitat link to read about a Landfall region or cave. In **Maps**, sort by **Typical strength** to compare the median ratings of local wildlife, or **Peak** for the strongest resident. A range covers day and night through all four seasons. The sort and tier filter use the lower end of that range. A dash means the area has no rating. Follow a creature link to compare its stats or choose **Back** to return to your list.
 
 The mark beside a creature’s name shows its strength when it appeared. For example, **[IV·190]** means Elite with a rating of 190. The five tiers are I Minor, II Moderate, III Formidable, IV Elite and V Legendary. Compare the numbers within a tier. Ratings combine Attack, Defense, peak damage, armor and maximum health, so a wound does not lower the rating. Rare or scaled encounters can differ from the Bestiary. Use **Look** for a fresh estimate before a fight.
 

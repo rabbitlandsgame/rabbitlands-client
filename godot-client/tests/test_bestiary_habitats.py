@@ -6,10 +6,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def guide():
+def payload():
     page = (ROOT / "docs/bestiary/creatures.html").read_text(encoding="utf-8")
     data = page.split('<script id="creature-data" type="application/json">', 1)[1]
-    return {c["id"]: c for c in json.loads(data.split("</script>", 1)[0])["creatures"]}
+    return json.loads(data.split("</script>", 1)[0])
+
+
+def guide():
+    return {c["id"]: c for c in payload()["creatures"]}
 
 
 def test_in_game_entries_match_the_offline_guide_and_native_look_rating():
@@ -19,10 +23,45 @@ def test_in_game_entries_match_the_offline_guide_and_native_look_rating():
     assert {c["id"] for c in data["creatures"]} == rows.keys()
     for entry in data["creatures"]:
         source = rows[entry["id"]]
-        for field in ("name", "health", "attack", "defense", "portrait", "fieldMaps", "boss"):
+        for field in ("name", "health", "attack", "defense", "portrait", "fieldMaps", "boss", "rating"):
             assert entry[field] == source[field]
+        assert entry.get("fieldNotes") == source.get("fieldNotes")
         assert entry["rating"] == (source["attack"] + source["defense"] + source["damage"][1]
                                    + source["armor"][1] + source["health"] // 10)
+
+
+def test_timing_and_hunt_notes_distinguish_visiting_and_permanent_residents():
+    rows = guide()
+    assert "Hornmere" not in rows["dire_mammoth"]["fieldMaps"]
+    assert "Hornmere · Winter only" in rows["dire_mammoth"]["fieldNotes"]
+    assert "Stagheath · Autumn only" in rows["autumn_antler_stag"]["fieldNotes"]
+    assert "Pinebrow · More at night" in rows["amber_lantern_moth"]["fieldNotes"]
+    assert any("marked spider" in note for note in rows["nightweave_spider"]["fieldNotes"])
+
+
+def test_hunting_grounds_are_connected_and_compare_native_ratings():
+    data = json.loads((ROOT / "godot-client/data/reference/bestiary.json").read_bytes())
+    rows = {r["id"]: r for r in data["creatures"]}
+    areas = data["grounds"]
+    assert areas == payload()["grounds"] and len(areas) == 17 + 23
+    assert sum(area["kind"] == "Cave" for area in areas.values()) == 23
+    assert {k for k, a in areas.items() if "typical" not in a} == {"Lantern Mine", "The Old Seam"}
+    for name, area in areas.items():
+        assert area["overview"]
+        for destination in area["routes"]:
+            assert name in areas[destination]["routes"]
+        if "typical" not in area:
+            continue
+        low, high = area["typical"]
+        assert 0 < low <= high <= rows[area["peak"]]["rating"]
+        assert 1 <= len(area["common"]) <= 3
+        for key in [*area["common"], area["peak"]]:
+            assert name in rows[key]["fieldMaps"] or any(
+                note.startswith(name + " · ") for note in rows[key].get("fieldNotes", []))
+    assert areas["Landfall"]["typical"] == [14, 14] and not areas["Landfall"]["hostile"]
+    assert areas["Pinebrow Deep Workings"]["peak"] == "nightweave_spider"
+    assert "nightweave_spider" not in areas["Pinebrow Deep Workings"]["common"]
+    assert areas["Whitepeak"]["typical"] == [477, 488]
 
 
 def test_each_underground_resident_lists_the_right_cave():
