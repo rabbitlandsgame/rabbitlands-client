@@ -55,6 +55,7 @@ var group_duplicate: Button
 var group_spawn: Button
 var group_copies: SpinBox
 var group_clear: Button
+var group_clear_with_copies: Button
 var group_delete: Button
 var group_name: LineEdit
 var group_description: LineEdit
@@ -134,6 +135,7 @@ var monitor_x: SpinBox
 var monitor_y: SpinBox
 var monitor_move: Button
 var monitor_clear: Button
+var monitor_clear_with_copies: Button
 var anchor_enabled: CheckBox
 var anchor_x: SpinBox
 var anchor_y: SpinBox
@@ -755,6 +757,49 @@ func _review_clear_group() -> void:
 		"#invasion_assistant group clear " + _clean_field(str(selected_group.name)))
 
 
+func _waves_with_copies() -> Array[Dictionary]:
+	var waves: Array[Dictionary] = []
+	var source := str(selected_group.get("copy_source", selected_group.get("name", "")))
+	if source.is_empty():
+		return waves
+	var has_copies := false
+	for group_name: String in _live_group_names:
+		var group: Dictionary = _groups_by_name[group_name]
+		if group.get("map_id") != selected_group.get("map_id"):
+			continue
+		if group.get("copy_source", "") == source:
+			has_copies = true
+			waves.append(group)
+		elif group_name == source:
+			waves.append(group)
+	if not has_copies:
+		waves.clear()
+	return waves
+
+
+func _review_clear_with_copies() -> void:
+	var waves := _waves_with_copies()
+	if waves.is_empty():
+		return
+	var source := str(selected_group.get("copy_source", selected_group.name))
+	var copies := 0
+	var living := 0
+	var queued := 0
+	for wave: Dictionary in waves:
+		if wave.has("copy_source"):
+			copies += 1
+		living += int(wave.get("alive", 0))
+		queued += int(wave.get("queued", 0))
+	var scope := "%d %s" % [copies, "copy" if copies == 1 else "copies"]
+	if copies < waves.size():
+		scope = "the original and " + scope
+	var body := "%s on %s\nClear %s?\nRemove %d living creatures and cancel %d queued reinforcements.\nThis cannot be undone." % [
+		source, selected_group.get("map_name", ""), scope, living, queued]
+	var command := "#invasion_assistant group clear_with_copies %s|%s|%d" % [
+		_clean_field(str(selected_group.name)), groups_state.revision, waves.size()]
+	_review_action("Clear invasion waves", "Clear %d waves" % waves.size() if waves.size() > 1 else "Clear copy", body, command)
+
+
 func _review_delete_group() -> void:
 	if selected_group.is_empty() or group_delete.disabled:
 		return
@@ -1098,6 +1143,12 @@ func _refresh_active_views() -> void:
 			names.append(group_name)
 	names.sort()
 	var selected_key := str(selected_group.get("name", ""))
+	var waves := _waves_with_copies()
+	var source := str(selected_group.get("copy_source", selected_key))
+	for button: Button in [group_clear_with_copies, monitor_clear_with_copies]:
+		button.visible = waves.size() > 1 or (waves.size() == 1 and not names.has(selected_key))
+		button.text = "Clear with copies…" if names.has(source) else "Clear copies…"
+		button.tooltip_text = "Clear all active waves of %s, including its temporary copies." % source
 	if names.has(selected_key):
 		names.erase(selected_key)
 		names.push_front(selected_key)
@@ -1631,9 +1682,16 @@ func _build_inspector() -> void:
 	builder_active_groups.item_selected.connect(func(index: int) -> void: _select_group_name(str(builder_active_groups.get_item_metadata(index))))
 	column.add_child(builder_active_groups)
 	column.add_child(HSeparator.new())
-	group_clear = _button(column, "Clear group…", _review_clear_group)
-	_danger_button(group_clear)
+	var clear_actions := HBoxContainer.new()
+	column.add_child(clear_actions)
+	group_clear = _button(clear_actions, "Clear group…", _review_clear_group)
+	group_clear_with_copies = _button(clear_actions, "Clear with copies…", _review_clear_with_copies)
+	for button: Button in [group_clear, group_clear_with_copies]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 13)
+		_danger_button(button)
 	group_clear.disabled = true
+	group_clear_with_copies.hide()
 
 
 func _build_movement_editor(column: VBoxContainer) -> void:
@@ -1756,9 +1814,12 @@ func _build_monitor(root: VBoxContainer) -> void:
 	var space := Control.new()
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	monitor_footer.add_child(space)
-	monitor_clear = _button(monitor_footer, "Clear selected group…", _review_clear_group)
-	monitor_clear.add_theme_font_size_override("font_size", 13)
-	_danger_button(monitor_clear)
+	monitor_clear = _button(monitor_footer, "Clear group…", _review_clear_group)
+	monitor_clear_with_copies = _button(monitor_footer, "Clear with copies…", _review_clear_with_copies)
+	for button: Button in [monitor_clear, monitor_clear_with_copies]:
+		button.add_theme_font_size_override("font_size", 13)
+		_danger_button(button)
+	monitor_clear_with_copies.hide()
 
 
 func _build_create_dialog() -> void:
