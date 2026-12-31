@@ -106,6 +106,7 @@ func _run() -> void:
 			_expect(InputMap.has_action(str(action)),
 				"%s is a real action" % str(action))
 
+	_check_click_keys(main, window)
 	# Rebinding, through the same path a key press takes.
 	var original: Array[InputEvent] = InputMap.action_get_events("toggle_sit")
 	window.call("begin_capture", "toggle_sit")
@@ -115,7 +116,7 @@ func _run() -> void:
 	pressed.pressed = true
 	pressed.physical_keycode = KEY_F9
 	pressed.shift_pressed = true
-	main.call("_unhandled_input", pressed)
+	main.call("_input", pressed)
 	await process_frame
 	_expect(str(window.get("capturing")).is_empty(),
 		"the capture ends when a key arrives")
@@ -134,7 +135,7 @@ func _run() -> void:
 	var escape := InputEventKey.new()
 	escape.pressed = true
 	escape.physical_keycode = KEY_ESCAPE
-	main.call("_unhandled_input", escape)
+	main.call("_input", escape)
 	await process_frame
 	_expect((InputMap.action_get_events("toggle_sit")[0] as InputEventKey
 			).physical_keycode == KEY_F9,
@@ -655,3 +656,42 @@ func _expect(value: bool, label: String) -> bool:
 		failures += 1
 		push_error("FAIL: " + label)
 	return value
+
+func _check_click_keys(main: Control, window: Control) -> void:
+	var ctrl := InputEventMouseButton.new()
+	ctrl.ctrl_pressed = true
+	var alt := InputEventMouseButton.new()
+	alt.alt_pressed = true
+	_expect(Settings.KeyBindings.click_tool(ctrl) == "look" and Settings.KeyBindings.click_tool(alt) == "attack",
+		"Ctrl looks and Alt attacks by default")
+	for action: String in ["look_click", "attack_click"]:
+		window.binding_rows[action].pressed.emit()
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_ALT if action == "look_click" else KEY_CTRL
+		key.location = KEY_LOCATION_LEFT
+		key.pressed = true
+		main.call("_input", key)
+		key.pressed = false
+		main.call("_input", key)
+	_expect(main.look_button.tooltip_text.contains("Alt") and main.attack_button.tooltip_text.contains("Ctrl"),
+		"tooltips show the new shortcuts")
+	Settings.KeyBindings.reset_to_defaults(["look_click", "attack_click"])
+	window.load_keys_file()
+	_expect(Settings.KeyBindings.click_tool(ctrl) == "attack" and Settings.KeyBindings.click_tool(alt) == "look",
+		"both click shortcuts survive a keys.ini reload")
+	# Bind Alt+F8 while Alt alone is assigned to Look.
+	window.begin_capture("attack_click")
+	var modifier := InputEventKey.new()
+	modifier.physical_keycode = KEY_ALT
+	modifier.pressed = true
+	main.call("_input", modifier)
+	var chord := InputEventKey.new()
+	chord.physical_keycode = KEY_F8
+	chord.alt_pressed = true
+	chord.pressed = true
+	main.call("_input", chord)
+	_expect(Settings.KeyBindings.click_tool(chord) == "attack" and window.binding_text("attack_click") == "Alt+F8",
+		"a chord takes priority over a lone modifier")
+	window.reset_keys()
+	_expect(Settings.KeyBindings.click_tool(ctrl) == "look" and Settings.KeyBindings.click_tool(alt) == "attack",
+		"reset restores Ctrl and Alt")

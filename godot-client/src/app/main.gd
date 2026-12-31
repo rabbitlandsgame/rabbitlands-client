@@ -946,11 +946,13 @@ var stats_overall: HBoxContainer
 var stats_perk_line: Label
 var counter_body: VBoxContainer
 var _interaction_mode := "walk"
-## Alt held down. While it is, an ordinary click attacks whatever it lands on,
-## so the move icon shows the attack icon to say so. It is a preview and not a
-## mode: letting Alt go puts the move icon back, and it never disturbs an
-## attack mode the player chose from the HUD.
-var _alt_attack_preview := false
+## A held click shortcut temporarily overrides the selected HUD tool.
+var _click_preview := ""
+const CreatureStrength := preload("res://src/ui/creature_strength.gd")
+const WorldLabelStyle := preload("res://src/ui/world_label_style.gd")
+var _creature_hint: Label
+var _hint_actor := -1
+var _hint_since := 0
 ## The action pointer: the cursor names what a click would do (walk, talk,
 ## attack, harvest...), the way the legacy client's does. Refreshed on a short
 ## clock rather than per motion event, because the answer also changes while
@@ -3809,8 +3811,11 @@ func _on_map_button_pressed() -> void:
 	_sync_hud_button_states(true)
 
 func _on_walk_button_pressed() -> void:
-	# It is showing the attack icon, so it does what the attack icon does.
-	if _alt_attack_preview and _interaction_mode != "attack":
+	# Activate the tool currently pictured on the move button.
+	if _click_preview == "look" and _interaction_mode != "look":
+		_on_look_button_pressed()
+		return
+	if _click_preview == "attack" and _interaction_mode != "attack":
 		_on_attack_button_pressed()
 		return
 	_interaction_mode = "walk"
@@ -3835,16 +3840,22 @@ func _on_attack_button_pressed() -> void:
 	_attack_selected_actor()
 	_sync_hud_button_states(true)
 
-## Players retain their information window. A visible ordinary creature's
-## server-owned combat inspection appears in chat without arming an attack.
 func _on_look_button_pressed() -> void:
-	var actor_id: int = AppState.selected_actor_id
-	var dto: Dictionary = AppState.actors.get(actor_id, {})
-	if not _is_tradeable_player(actor_id, dto) and not _can_inspect_creature(actor_id, dto):
-		return
+	_interaction_mode = "look"
+	_cursor_refresh_msec = 0
+	_sync_hud_button_states(true)
+
+func _inspect_actor(actor_id: int, dto: Dictionary) -> void:
+	# Look returns the live rating in chat, even for a variant with no article.
 	var error: Error = Network.look_at_player(actor_id)
 	if error != OK:
 		push_warning("GET_PLAYER_INFO failed: " + error_string(error))
+	if _can_inspect_creature(actor_id, dto):
+		var title := WorldLabelStyle.nameplate_text(dto)
+		var model := str(actor_type_models.get(str(int(dto.get("actor_type", -1))), ""))
+		if reference_window.open_creature(title, model):
+			_hide_creature_hint()
+			_sync_hud_button_states(true)
 
 ## The trade icon is a mode, as it is in Eternal Lands: it arms trade, the
 ## pointer turns to the trade glyph over players, and the next click on one
@@ -5676,6 +5687,12 @@ func _clear_world_presentation(retain_map_resources := false) -> void:
 	selected_target.text = "Target: none"
 
 func _input(event: InputEvent) -> void:
+	# Capture before rings, camera and focused buttons can consume the key.
+	if event is InputEventKey and settings_window != null and not settings_window.capturing.is_empty():
+		if not event.echo:
+			settings_window.capture_event(event)
+		get_viewport().set_input_as_handled()
+		return
 	if _mark_editor != null and _mark_editor.is_visible_in_tree() and event is InputEventKey:
 		if event.is_action_pressed("cancel"):
 			_mark_editor.hide()
@@ -5683,10 +5700,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if _disconnect_console_active:
 		if event is InputEventKey and event.is_pressed() and not (event as InputEventKey).echo:
-			if settings_panel.visible and not str(settings_window.get("capturing")).is_empty():
-				settings_window.call("apply_capture", event)
-				get_viewport().set_input_as_handled()
-				return
 			if event.is_action_pressed("disconnect"):
 				_on_disconnect_pressed()
 				get_viewport().set_input_as_handled()
@@ -5759,7 +5772,7 @@ func _input(event: InputEvent) -> void:
 		if technique_ring.visible: return
 	if spell_wheel != null:
 		if spell_wheel.handle_event(event):
-			_set_attack_modifier(false)
+			_set_click_preview("")
 			get_viewport().set_input_as_handled()
 			return
 		if spell_wheel.visible: return
@@ -5774,7 +5787,8 @@ func _input(event: InputEvent) -> void:
 				return
 	if event is InputEventKey and (event as InputEventKey).echo:
 		return
-	_track_attack_modifier(event)
+	if event is InputEventWithModifiers:
+		_set_click_preview(KeyBindings.click_tool(event))
 	if _handle_bound_action(event):
 		get_viewport().set_input_as_handled()
 
@@ -5803,32 +5817,19 @@ func _spell_wheel_anchor() -> Vector2:
 			return viewport_container.get_global_transform() * (point * viewport_container.size / Vector2(main_viewport.size))
 	return viewport_container.get_global_rect().get_center()
 
-## Watches Alt so the move icon can say what a click would do. Every key and
-## mouse event carries the modifier state it was sent with, and Alt itself
-## arrives as a key event of its own, so both are read here rather than polled.
-func _track_attack_modifier(event: InputEvent) -> void:
-	if event is InputEventKey:
-		var key: InputEventKey = event as InputEventKey
-		if key.physical_keycode == KEY_ALT or key.keycode == KEY_ALT:
-			_set_attack_modifier(key.pressed)
-		else:
-			_set_attack_modifier(key.alt_pressed)
-	elif event is InputEventWithModifiers:
-		_set_attack_modifier((event as InputEventWithModifiers).alt_pressed)
-
-func _set_attack_modifier(held: bool) -> void:
-	if _alt_attack_preview == held:
+func _set_click_preview(tool: String) -> void:
+	if _click_preview == tool:
 		return
-	_alt_attack_preview = held
+	_click_preview = tool
+	_cursor_refresh_msec = 0
 	_sync_hud_button_states(true)
 
-## Alt-tabbing away leaves the key down as far as this client is concerned,
-## and the release lands in another window. The icon would stay on attack.
 func _notification(what: int) -> void:
 	if _geometry_maintenance_active:
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT 			or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		_set_attack_modifier(false)
+		_set_click_preview("")
+		_hide_creature_hint()
 		_cancel_full_map_drag()
 		_inventory_dragging = false
 		_ground_bag_dragging = false
@@ -5958,13 +5959,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _world_input_blocked():
 		return
 	if not game_view.visible:
-		return
-	# While the settings window is waiting for a key, every key press belongs
-	# to it: otherwise rebinding "attack" would attack.
-	if settings_window != null and not str(settings_window.get("capturing")).is_empty():
-		if event is InputEventKey and (event as InputEventKey).pressed:
-			settings_window.call("apply_capture", event)
-			get_viewport().set_input_as_handled()
 		return
 	for spell_slot: int in range(SPELL_QUICK_SLOTS):
 		if event.is_action_pressed("quick_spell_%d" % (spell_slot + 1)):
@@ -6411,6 +6405,11 @@ func _movement_locked(ctrl_pressed: bool) -> bool:
 	return _actor_input_locked(ctrl_pressed) \
 		or (AppState.player_tactics_active and bool(AppState.combat_state.get("active", false)) and not ctrl_pressed) \
 		or (_banner_option("ranging_lock") and _range_weapon_equipped())
+
+func _ctrl_ground_override(ctrl_pressed: bool) -> bool:
+	if not ctrl_pressed: return false
+	var local_actor: Dictionary = AppState.actors.get(AppState.local_actor_id, {})
+	return bool(AppState.combat_state.get("active", false)) or bool(local_actor.get("sitting", false))
 
 func _actor_input_locked(ctrl_pressed: bool) -> bool:
 	if _world_input_blocked():
@@ -7277,6 +7276,9 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 	if _carried_slot >= 0:
 		_drop_carry()
 		return
+	var tool := KeyBindings.click_tool(event)
+	var attack_held := tool == "attack"
+	var mode := "look" if tool == "look" else _interaction_mode
 	var picked_actor_id: int = _pick_actor(viewport_position)
 	if is_instance_valid(companion_bar) and companion_bar.choosing_target:
 		if AppState.pending_spell_target == "actor":
@@ -7290,7 +7292,7 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 		if techniques_panel != null and bool(techniques_panel.call("fire_at", picked_actor_id)):
 			AppState.select_actor(picked_actor_id)
 			return
-		var deliberate_bag := _deliberate_ground_bag_at(viewport_position, picked_actor_id, event.alt_pressed)
+		var deliberate_bag := _deliberate_ground_bag_at(viewport_position, picked_actor_id, attack_held, mode)
 		if deliberate_bag >= 0:
 			_open_ground_bag(deliberate_bag)
 			return
@@ -7300,14 +7302,14 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 		# at yourself.
 		if (picked_actor_id == AppState.local_actor_id
 				and AppState.pending_spell_target != "actor"
-				and _interaction_mode in ["walk", "pick"]):
+				and mode in ["walk", "pick"]):
 			var bag_below: int = _ground_bag_below_player()
 			if bag_below >= 0:
 				_open_ground_bag(bag_below)
 				return
 		AppState.select_actor(picked_actor_id)
 		var selected_dto: Dictionary = AppState.actors.get(picked_actor_id, {})
-		match _actor_click_action(picked_actor_id, selected_dto, event.alt_pressed):
+		match _actor_click_action(picked_actor_id, selected_dto, attack_held, mode):
 			"spell":
 				magic_selection.confirm_actor(picked_actor_id)
 			"attack":
@@ -7325,27 +7327,28 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 				if touch_error != OK:
 					push_warning("TOUCH_PLAYER failed: " + error_string(touch_error))
 			"look":
-				var look_error: Error = Network.look_at_player(picked_actor_id)
-				if look_error != OK:
-					push_warning("GET_PLAYER_INFO failed: " + error_string(look_error))
+				_inspect_actor(picked_actor_id, selected_dto)
 		return
 	var picked_bag_id: int = _pick_ground_bag(viewport_position)
 	if AppState.pending_spell_target == "actor":
 		return
 	if picked_bag_id >= 0:
-		if _interaction_mode in ["walk", "pick"]:
+		if mode in ["walk", "pick"]:
 			_open_ground_bag(picked_bag_id)
 		return
 	var picked_object: MapObject3D = _pick_map_object(viewport_position)
 	if picked_object != null:
-		if (_interaction_mode in ["walk", "look"]
-				or (_interaction_mode == "harvest" and picked_object.is_harvestable())
-				or (_interaction_mode == "use" and not picked_object.is_harvestable())):
-			_activate_map_object(picked_object, event.alt_pressed or _interaction_mode == "look")
+		if (mode in ["walk", "look"]
+				or (mode == "harvest" and picked_object.is_harvestable())
+				or (mode == "use" and not picked_object.is_harvestable())):
+			_activate_map_object(picked_object, attack_held or mode == "look")
 		return
-	# Attack tools, including the temporary Alt sword, never turn a missed
+	# Attack tools, including the temporary sword, never turn a missed
 	# target into a movement order.
-	if _interaction_mode != "walk" or event.alt_pressed:
+	# Keep Ctrl-ground available for retreat and sit-lock override.
+	if _interaction_mode != "walk" or attack_held:
+		return
+	if mode == "look" and not _ctrl_ground_override(event.ctrl_pressed):
 		return
 	var ray_origin: Vector3 = camera_rig.ray_origin(viewport_position)
 	var ray_direction: Vector3 = camera_rig.ray_direction(viewport_position)
@@ -15370,7 +15373,7 @@ func _open_forge(saved: Dictionary) -> void:
 		return
 	_sync_forge()
 	_stop_keyboard_movement()
-	_set_attack_modifier(false)
+	_set_click_preview("")
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus != null:
 		focus.release_focus()
@@ -15400,7 +15403,7 @@ func _receive_button_run(value: Dictionary) -> void:
 		window_stack.register(_button_run, true)
 	if value.view == "open":
 		_stop_keyboard_movement()
-		_set_attack_modifier(false)
+		_set_click_preview("")
 		extension_windows.quest_panel.hide()
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus != null:
@@ -17251,21 +17254,21 @@ func _sync_hud_button_states(force := false) -> void:
 		storage_panel.visible,
 		settings_window != null and bool(settings_window.call("is_jukebox_open")),
 		summoning_window != null and summoning_window.is_open()]
-	# Only while the player has not chosen attack mode from the HUD: a mode
-	# they picked stays picked, and Alt must not appear to be what put it there.
-	var attack_preview: bool = _alt_attack_preview and _interaction_mode != "attack"
+	var preview := _click_preview if _interaction_mode != _click_preview else ""
 	var mask: int = 0
 	for index: int in states.size():
 		if states[index]:
 			mask |= 1 << index
-	if attack_preview:
+	if preview == "attack":
 		mask |= 1 << states.size()
+	elif preview == "look":
+		mask |= 1 << (states.size() + 1)
 	# Availability rides in the same signature. An icon's colour now follows
 	# whether its action can be taken at all, and that changes when the
 	# selection changes without any of the states above moving.
 	for index: int in _hud_state_buttons.size():
 		if not _hud_state_buttons[index].disabled:
-			mask |= 1 << (states.size() + 1 + index)
+			mask |= 1 << (states.size() + 2 + index)
 	if not force and mask == _hud_button_state_mask:
 		return
 	_hud_button_state_mask = mask
@@ -17281,7 +17284,7 @@ func _sync_hud_button_states(force := false) -> void:
 		# A button the atlas has no art for yet (Techniques) keeps its label.
 		if atlas != null and _hud_icon_regions.has(button):
 			button.icon = _atlas_region(atlas, _icon_region_for(button, sitting))
-	_apply_attack_preview(attack_preview)
+	_apply_click_preview(preview)
 
 ## The sit icon is a pair, the way icon_window.cpp's sit/stand multi-icon is:
 ## seated, it shows the stand icon, because standing is what pressing it does.
@@ -17290,20 +17293,16 @@ func _icon_region_for(button: Button, sitting: bool) -> Rect2:
 		return STAND_ICON_REGION
 	return _hud_icon_regions[button] as Rect2
 
-## The move icon while Alt is held: it wears the attack icon and does what the
-## attack icon does, and goes back to itself the moment Alt is let go. Nothing
-## about the interaction mode changes, so an attack mode chosen from the HUD is
-## untouched by holding Alt or letting it go.
-func _apply_attack_preview(previewing: bool) -> void:
+func _apply_click_preview(tool: String) -> void:
 	var walk_button: Button = %WalkButton
-	if previewing:
-		if _hud_active_atlas != null:
-			walk_button.icon = _atlas_region(_hud_active_atlas,
-				_hud_icon_regions[%AttackButton] as Rect2)
-		walk_button.tooltip_text = ("Alt is held: a click attacks what it lands"
-			+ " on; clicking empty ground keeps you in place. Let Alt go for walk mode")
-	else:
+	if tool.is_empty():
 		walk_button.tooltip_text = "Walk mode; hold Shift while clicking to run"
+		return
+	var target: Button = look_button if tool == "look" else attack_button
+	if _hud_active_atlas != null:
+		walk_button.icon = _atlas_region(_hud_active_atlas, _hud_icon_regions[target] as Rect2)
+	walk_button.tooltip_text = "Hold %s and click to %s" % [
+		settings_window.binding_text(tool + "_click"), "inspect" if tool == "look" else "attack"]
 
 func _build_hud_layout_menu() -> void:
 	_floating_feedback_layer = Control.new()
@@ -18652,6 +18651,8 @@ func _apply_target_marker_style() -> void:
 			(actor as ReplicatedActor3D).set_target_marker_style(_target_marker_style)
 
 func _on_binding_changed(_action: String) -> void:
+	_set_click_preview("")
+	_sync_selection()
 	_refresh_service_tooltips()
 	_save_hud_settings()
 	_sync_quick_slots()
@@ -20585,15 +20586,14 @@ func _sync_selection() -> void:
 				int(aimed.get("max_health", 0))] if not aimed.is_empty() else ""]
 	var can_attack: bool = _is_attackable_actor(AppState.selected_actor_id, dto)
 	attack_button.disabled = not can_attack
-	attack_button.tooltip_text = ("Attack selected target [A] or Alt-click; the server approaches and validates combat"
-		if can_attack else "Select a living player or creature to attack")
+	var attack_key: String = settings_window.binding_text("attack_selected")
+	attack_button.tooltip_text = "Attack selected target [%s] or %s+click a target" % [
+		attack_key, settings_window.binding_text("attack_click")]
 	if can_attack and AppState.selected_actor_id == AppState.ranging_target:
-		attack_button.tooltip_text = "Stop shooting this target [A]"
+		attack_button.tooltip_text = "Stop shooting this target [%s]" % attack_key
 	var can_trade: bool = _is_tradeable_player(AppState.selected_actor_id, dto)
-	var inspect_creature := _can_inspect_creature(AppState.selected_actor_id, dto)
-	look_button.disabled = not (can_trade or inspect_creature)
-	look_button.tooltip_text = ("Inspect the selected creature's live strength in chat" if inspect_creature \
-		else "Ask the server to describe the selected player" if can_trade else "Select a living player or creature to inspect")
+	look_button.tooltip_text = ("Look [%s+click] · Click a creature for its Bestiary page and live strength in chat, or a player for details."
+		% settings_window.binding_text("look_click"))
 	# Never disabled: with nobody selected it arms trade mode instead.
 	trade_button.tooltip_text = ("Request or accept trade with the selected player; both players must be within four tiles"
 		if can_trade else "Arm trade, then click a player to request or accept a trade; both players must be within four tiles")
@@ -22241,8 +22241,45 @@ func _update_action_cursor() -> void:
 	# actors and bags all take precedence over an object behind them.
 	var context := _cursor_context()
 	_focus_interactive(context.get("interactive") as MapObject3D)
+	_update_creature_hint(context, now)
 	if mouse_cursors.loaded():
 		mouse_cursors.apply(MouseCursors.choose(context))
+
+func _hide_creature_hint() -> void:
+	_hint_actor = -1
+	if _creature_hint != null:
+		_creature_hint.hide()
+
+## Reuse the cursor ray. A brief dwell keeps passing over a crowd quiet.
+func _update_creature_hint(context: Dictionary, now: int) -> void:
+	var actor_id := int(context.get("creature_id", -1))
+	if actor_id != _hint_actor:
+		_hide_creature_hint()
+		_hint_actor = actor_id
+		_hint_since = now
+	if actor_id < 0 or now - _hint_since < 350:
+		return
+	if _creature_hint == null:
+		_creature_hint = Label.new()
+		_creature_hint.name = "CreatureAppraisal"
+		_creature_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var background := StyleBoxFlat.new()
+		background.bg_color = Color("21180eef")
+		background.border_color = Color("b88d50")
+		background.set_border_width_all(1)
+		background.set_corner_radius_all(4)
+		background.content_margin_left = 9
+		background.content_margin_right = 9
+		background.content_margin_top = 4
+		background.content_margin_bottom = 4
+		_creature_hint.add_theme_stylebox_override("normal", background)
+		_creature_hint.add_theme_color_override("font_color", Color("fff1cb"))
+		_floating_feedback_layer.add_child(_creature_hint)
+	_creature_hint.text = CreatureStrength.APPRAISALS[CreatureStrength.tier(context.rating)]
+	_creature_hint.reset_size()
+	var point := _floating_feedback_layer.get_local_mouse_position() + Vector2(18, 24)
+	_creature_hint.position = point.clamp(Vector2.ZERO, _floating_feedback_layer.size - _creature_hint.size)
+	_creature_hint.show()
 
 ## What the pointer is over, in the terms the cursor table decides on. Empty
 ## means "not over the world" - the login screen, a window, the HUD - which
@@ -22338,8 +22375,8 @@ func _slot_has_usable_item(slot: int) -> bool:
 func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 	var context: Dictionary = {
 		"over_world": true,
-		"mode": _interaction_mode,
-		"alt": _alt_attack_preview,
+		"mode": "look" if _click_preview == "look" else _interaction_mode,
+		"alt": _click_preview == "attack",
 		"spell_target": AppState.pending_spell_target,
 	}
 	# Actors normally win over bags. Explicit Pick reaches the bag's own layer,
@@ -22350,7 +22387,7 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 		magic_selection.world_recipient = "yourself" if actor_id == AppState.local_actor_id \
 			else str(AppState.actors[actor_id].get("name", ""))
 	if actor_id >= 0:
-		if _deliberate_ground_bag_at(viewport_position, actor_id, _alt_attack_preview) >= 0:
+		if _deliberate_ground_bag_at(viewport_position, actor_id, context.alt, context.mode) >= 0:
 			context["target"] = "bag"
 			return context
 		var dto: Dictionary = AppState.actors.get(actor_id, {})
@@ -22361,18 +22398,21 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 			# same way. A pending actor spell still claims you - clicking
 			# yourself casts at yourself.
 			if AppState.pending_spell_target != "actor" \
-					and _interaction_mode in ["walk", "pick"] \
+					and context.mode in ["walk", "pick"] \
 					and _ground_bag_below_player() >= 0:
 				context["target"] = "bag"
 				return context
 			context["target"] = "self"
 		elif kind == 2 or _is_tutorial_companion(actor_id):
 			context["target"] = "npc"
-			context["mode"] = _actor_mode(actor_id, _interaction_mode)
+			context["mode"] = _actor_mode(actor_id, context.mode)
 		elif ReplicatedActor3D.is_summon(dto):
 			context["target"] = "summon"
 		elif _is_creature_actor(dto):
 			context["target"] = "creature"
+			if int(dto.get("combat_rating", 0)) > 0 and _can_inspect_creature(actor_id, dto):
+				context["creature_id"] = actor_id
+				context["rating"] = int(dto.combat_rating)
 		else:
 			# Players, and any kind this client cannot attack, trade with or
 			# greet: the honest promise for those is a look.
@@ -22392,6 +22432,8 @@ func _cursor_context_at(viewport_position: Vector2) -> Dictionary:
 			context["target"] = "portal"
 		else:
 			context["target"] = "interactive"
+	elif _click_preview == "look" and _interaction_mode == "walk" and _ctrl_ground_override(Input.is_key_pressed(KEY_CTRL)):
+		context.mode = "walk"
 	return context
 
 ## Rabbit Lands artwork derived from the selected Discord identity.

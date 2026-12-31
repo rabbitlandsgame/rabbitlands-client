@@ -111,6 +111,14 @@ func toggle_encyclopedia() -> void:
 		panel.move_to_front()
 	tabs.current_tab = ENCYCLOPEDIA_TAB
 
+func open_creature(creature_name: String, model: String) -> bool:
+	if not encyclopedia.open_creature(creature_name, model):
+		return false
+	if not is_encyclopedia_open():
+		toggle_encyclopedia()
+	panel.move_to_front()
+	return true
+
 func toggle() -> void:
 	panel.visible = not panel.visible
 	if panel.visible:

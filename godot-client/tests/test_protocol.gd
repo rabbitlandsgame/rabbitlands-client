@@ -43,8 +43,8 @@ func _check_capability_packets() -> void:
 		"optional strength follows scale and any rank, ignoring truncated trailers")
 	rare.merge({"name": "Rare Rat", "kind": 5}, true)
 	var style := preload("res://src/ui/world_label_style.gd")
-	_expect(style.nameplate_text(rare) == "Rat  [IV·190]" and rare.name == "Rare Rat",
-		"strength is visible without changing the server name or doubling rank prefixes")
+	_expect(style.nameplate_text(rare) == "Rat" and rare.combat_rating == 190 and rare.name == "Rare Rat",
+		"strength stays separate from the display and server names")
 	_probe(["friend_requests_v1"], Msg.BUDDY_EVENT, _hex("04426f00"), "buddy")
 	_probe(["music_program_v1"], Msg.PLAY_MUSIC, _nul_bytes("@town_day"), "play_music")
 	_probe(["weather_state_v1"], Msg.ELORIA_WEATHER_STATE,

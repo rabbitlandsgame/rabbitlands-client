@@ -130,11 +130,11 @@ func run() -> void:
 	await click_and_check(check_pick(sail, Vector3(0, 0, 1), true, "sail front"), "sail front")
 	await click_and_check(check_pick(sail, Vector3(0, 0, -1), true, "sail back"), "sail back")
 	await click_and_check(check_pick(hull, Vector3(1, 0, 0), true, "hull"), "hull")
-	main._alt_attack_preview = true
+	main._click_preview = "attack"
 	var inspect_screen := screen_at(sail)
 	expect(MouseCursors.choose(main._cursor_context_at(inspect_screen)) == MouseCursors.EYE, "Alt shows inspection over the sail")
 	await click_and_check(inspect_screen, "Alt sail click", true)
-	main._alt_attack_preview = false
+	main._click_preview = ""
 	check_pick(lantern.boat.global_position + Vector3(3.5, 4.2, 0), Vector3(0, 0, 1), false, "empty space beside sail")
 	expect(ferry.server_tile == saved_tile, "clicks retain the walkable boarding tile")
 	var dock_screen := screen_at(ferry.global_position + Vector3(0, .6, 0))

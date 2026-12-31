@@ -119,9 +119,16 @@ func run() -> void:
 	check(actor._rare_spawn and not actor.has_node("BossRank"), "Frontier rare has no text badge")
 	dto.combat_rating = 190
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._nameplate.text == "Briar Archer  [IV·190]" and
+	check(actor._nameplate.text == "Briar Archer" and actor._nameplate.modulate == Color("ffa777") and
+		OverheadBanner.name_colour(OverheadBanner.name_info(dto)) == actor._nameplate.modulate and
 		OverheadBanner.name_info(dto).name == actor._nameplate.text and not actor.has_node("BossRank"),
-		"both nameplate paths display the rolled rating without a rare badge")
+		"both nameplate paths tint the plain name without a rare badge")
+	for rating: int in [6, 45, 90, 150, 240]:
+		dto.combat_rating = rating
+		actor.apply_server_state(dto, CoordinateAdapter.new({}))
+		var tint: Color = LABELS.Strength.COLOURS[LABELS.Strength.tier(rating)]
+		check(actor._nameplate.modulate == tint and actor._nameplate.text == "Briar Archer",
+			"changing only strength refreshes the name tint for rating %d" % rating)
 	dto.erase("combat_rating")
 	dto.name = "Elite Briar Archer"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))

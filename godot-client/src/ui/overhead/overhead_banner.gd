@@ -162,13 +162,7 @@ func _init() -> void:
 
 ## The name fields of an actor packet (ReplicatedActor3D._name_info).
 static func name_info(dto: Dictionary) -> Dictionary:
-	var result := {}
-	for field: String in ["name", "kind", "name_colour", "guild_tag", "guild_colour", "enhanced", "map_type"]:
-		if dto.has(field):
-			result[field] = dto[field]
-	if dto.has("name") and (dto.has("combat_rating") or int(dto.get("boss_rank", 0)) == 1):
-		result["name"] = RankStyle.nameplate_text(dto)
-	return result
+	return RankStyle.name_info(dto)
 
 ## ReplicatedActor3D.name_color_role.
 static func name_colour_role(info: Dictionary) -> String:
@@ -181,14 +175,8 @@ static func name_colour_role(info: Dictionary) -> String:
 		return "world_creature"
 	return "world_special_map" if int(info.get("map_type", 0)) == 2 else "world_player"
 
-## ReplicatedActor3D._nameplate_colour: the server's colour unless the player
-## overrode the role.
 static func name_colour(info: Dictionary) -> Color:
-	var role := name_colour_role(info)
-	var index: int = int(info.get("name_colour", 0))
-	if index > 0 and not TextColors.is_overridden(role):
-		return EloriaProtocol.el_text_colour(index)
-	return TextColors.color(role)
+	return RankStyle.name_colour(info, name_colour_role(info))
 
 ## ReplicatedActor3D.guild_tag_color.
 static func guild_tag_colour(info: Dictionary) -> Color:

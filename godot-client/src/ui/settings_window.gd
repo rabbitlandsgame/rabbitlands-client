@@ -98,7 +98,7 @@ const BINDABLE := {
 		"toggle_exchange", "toggle_storage_preview"],
 	"Rings": ["spell_ring", "technique_ring"],
 	"Mounts": ["toggle_mount", "toggle_gallop"],
-	"Actions": ["attack_selected", "start_tactics", "toggle_range_lock", "combat_target", "summon_behavior",
+	"Actions": ["look_click", "attack_click", "attack_selected", "start_tactics", "toggle_range_lock", "combat_target", "summon_behavior",
 		"toggle_sit", "toggle_show_through_obstacles", "screenshot", "cancel",
 		"connect", "disconnect", "open_last_url"],
 	"Items": ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4",
@@ -150,6 +150,7 @@ var _cache_size_refresh_again := false
 ## The action waiting for a key. While this is set the window swallows every
 ## key press, so a rebind cannot fire the action it is rebinding.
 var capturing := ""
+var _pending_modifier: Key = KEY_NONE
 
 func _ready() -> void:
 	name = "SettingsLayer"
@@ -232,8 +233,17 @@ func tab_titles() -> Array[String]:
 
 func begin_capture(action: String) -> void:
 	capturing = action
+	_pending_modifier = KEY_NONE
 	capture_label.text = tr("ELORIA_SETTINGS_CAPTURE").format({"action": action})
 	capture_label.show()
+
+## Wait for release to distinguish a lone modifier from the start of a chord.
+func capture_event(key: InputEventKey) -> void:
+	if key.pressed and key.physical_keycode in [KEY_ALT, KEY_CTRL, KEY_SHIFT]:
+		_pending_modifier = key.physical_keycode
+		return
+	if key.pressed or (_pending_modifier != KEY_NONE and key.physical_keycode == _pending_modifier):
+		apply_capture(key)
 
 ## Applies a captured key to an action. Returns false when the event is not a
 ## key, or when the player pressed Escape to keep what they had.
@@ -263,6 +273,9 @@ func apply_capture(event: InputEvent) -> bool:
 		KEY_ALT:
 			binding.alt_pressed = false
 			binding.location = key.location
+	# Click tools use either side, as mouse events carry no key location.
+	if action in ["look_click", "attack_click"]:
+		binding.location = KEY_LOCATION_UNSPECIFIED
 	InputMap.action_erase_events(action)
 	InputMap.action_add_event(action, binding)
 	_refresh_bindings()
@@ -403,6 +416,8 @@ func _describe(event: InputEvent) -> String:
 func _parse(described: String) -> InputEventKey:
 	if described.is_empty():
 		return null
+	if described.to_upper() in ["CTRL", "SHIFT", "ALT"]:
+		return KeyBindings.parse(described)
 	var parts: PackedStringArray = described.split("+", false)
 	var event := InputEventKey.new()
 	for part: String in parts:
@@ -1479,7 +1494,7 @@ func _build_controls() -> void:
 			row.name = "Bind_" + name
 			list.add_child(row)
 			var label := Label.new()
-			label.text = name.replace("_", " ")
+			label.text = {"look_click": "Look + click (hold)", "attack_click": "Attack + click (hold)"}.get(name, name.replace("_", " "))
 			label.custom_minimum_size = Vector2(220.0, 0.0)
 			row.add_child(label)
 			var button := Button.new()

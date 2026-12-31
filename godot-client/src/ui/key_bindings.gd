@@ -13,7 +13,7 @@ extends RefCounted
 const PATH := "user://keys.ini"
 ## The layout `render` writes, kept in the file as `#KEYS_VERSION`. A file
 ## without that line is version 1.
-const VERSION := 4
+const VERSION := 5
 ## Defaults each older version shipped that a later one changed. keys.ini is
 ## written on the first run, so it lists the defaults of the build that wrote
 ## it as if the player had chosen them. An entry that still names its old
@@ -96,6 +96,36 @@ static func parse(text: String) -> InputEventKey:
 		return null
 	event.physical_keycode = code
 	return event
+
+## A click carries modifier flags, but a binding can also be an ordinary
+## held key. Read the event itself for modifier presses/releases and clicks.
+static func click_tool(event: InputEventWithModifiers) -> String:
+	var look := _held_keys("look_click", event)
+	var attack := _held_keys("attack_click", event)
+	# A chord such as Ctrl+F takes priority over Ctrl alone. Inspect on ties.
+	if attack > look: return "attack"
+	return "look" if look > 0 else ""
+
+static func _held_keys(action: String, event: InputEventWithModifiers) -> int:
+	var count := 0
+	for binding: InputEvent in InputMap.action_get_events(action):
+		if not binding is InputEventKey: continue
+		if binding.ctrl_pressed and not event.ctrl_pressed: continue
+		if binding.alt_pressed and not event.alt_pressed: continue
+		if binding.shift_pressed and not event.shift_pressed: continue
+		var code: Key = binding.physical_keycode
+		if event is InputEventKey and (event.physical_keycode == code or event.keycode == code):
+			if not event.pressed: continue
+		elif code == KEY_CTRL:
+			if not event.ctrl_pressed: continue
+		elif code == KEY_ALT:
+			if not event.alt_pressed: continue
+		elif code == KEY_SHIFT:
+			if not event.shift_pressed: continue
+		elif not Input.is_physical_key_pressed(code):
+			continue
+		count = maxi(count, 1 + int(binding.ctrl_pressed) + int(binding.alt_pressed) + int(binding.shift_pressed))
+	return count
 
 ## The file's text for these actions, in the order given.
 static func render(actions: Array) -> String:

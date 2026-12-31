@@ -5,8 +5,10 @@ portrait atlas, styles and interactions work offline.
 
 Each table opens with the weakest creatures first. Select **Str** to reverse
 the order. Strength combines Attack, Defense, peak damage, armor and a point
-for every ten maximum HP. The mark beside a creature's name shows its tier
-and rating when it appeared. Check **Look** before a fight for a fresh estimate.
+for every ten maximum HP. In the game, a creature's name colour hints at its
+strength tier. Hover over the creature for a short description. Select the
+**Look** eye on the HUD and click a creature, or **Ctrl+click** it, to open
+its Bestiary article and see its current rating in chat.
 
 Search by a creature’s current name or an earlier one. For example, **Kobold Seer**
 and **Veinseam Diviner** find the same creature. Older bookmarks still open its page.

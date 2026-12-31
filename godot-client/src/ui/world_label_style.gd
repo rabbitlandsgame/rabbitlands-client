@@ -6,6 +6,7 @@ const RASTER_SCALE := 4
 ## Layer 20 is drawn only by WorldTextOverlay, after the world effects.
 const RENDER_LAYER := 1 << 19
 const ITEM_TIERS := preload("res://src/state/item_instance_tiers.gd")
+const TextColors := preload("res://src/ui/text_colors.gd")
 const Strength := preload("res://src/ui/creature_strength.gd")
 
 ## These bodies have their own scale and ranged animation data.
@@ -30,10 +31,25 @@ static func nameplate_text(dto: Dictionary) -> String:
 			if title.begins_with(prefix):
 				title = title.trim_prefix(prefix)
 				break
-	var rating := int(dto.get("combat_rating", 0))
-	if rating > 0 and int(dto.get("kind", 0)) in [3, 5]:
-		title += "  [%s·%d]" % [Strength.MARKS[Strength.tier(rating)], rating]
 	return title
+
+static func name_info(dto: Dictionary) -> Dictionary:
+	var result := {}
+	for field: String in ["name", "kind", "name_colour", "guild_tag", "guild_colour", "enhanced", "map_type", "combat_rating"]:
+		if dto.has(field): result[field] = dto[field]
+	if dto.has("name") and is_ranked_creature(dto):
+		result["name"] = nameplate_text(dto)
+	return result
+
+static func name_colour(info: Dictionary, role: String) -> Color:
+	if not TextColors.is_overridden(role):
+		var rating := int(info.get("combat_rating", 0))
+		if rating > 0 and int(info.get("kind", 0)) in [3, 5]:
+			return Strength.COLOURS[Strength.tier(rating)]
+		var index := int(info.get("name_colour", 0))
+		if index > 0:
+			return EloriaProtocol.el_text_colour(index)
+	return TextColors.color(role)
 
 static func rank_colour(rank: int, rare: bool) -> Color:
 	if rank == 1:

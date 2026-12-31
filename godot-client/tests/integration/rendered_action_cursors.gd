@@ -147,10 +147,10 @@ func _run() -> void:
 		MouseCursors.ATTACK, [])
 	_check_spot("ground-attack-mode", ground, "", MouseCursors.ATTACK, [])
 	_main.set("_interaction_mode", "walk")
-	_main.set("_alt_attack_preview", true)
+	_main.set("_click_preview", "attack")
 	_check_spot("player-alt-held", _actor_position(103), "player",
 		MouseCursors.ATTACK, [])
-	_main.set("_alt_attack_preview", false)
+	_main.set("_click_preview", "")
 	app_state.set("pending_spell_target", "actor")
 	_check_spot("npc-spell-pending", _actor_position(101), "npc",
 		MouseCursors.WAND, [])

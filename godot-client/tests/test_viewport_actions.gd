@@ -122,32 +122,58 @@ func _mouse(button: MouseButton, pressed := true,
 	return event
 
 func _check_creature_inspection() -> void:
-	state.set("selected_actor_id", 4)
+	var actors: Dictionary = state.get("actors")
+	actors[4].merge({"actor_type": 685, "name": "Rabbit", "combat_rating": 6}, true)
+	state.set("selected_actor_id", -1)
 	main.call("_sync_selection")
-	_expect(not main.look_button.disabled and main.look_button.tooltip_text.contains("live strength"),
-		"Look exposes ordinary living creature strength through the selected target control")
-	main.call("_on_look_button_pressed")
-	_expect_frame(EloriaProtocol.look_at_player(4), "creature Look uses the existing server inspection request")
+	_expect(not main.look_button.disabled, "Look is available without a selection")
+	main.look_button.pressed.emit()
+	_expect(main._interaction_mode == "look" and network.frames.is_empty(), "eye arms without sending a request")
 	main.set("picked_actor", 4)
-	main.set("_interaction_mode", "look")
 	_mouse(MOUSE_BUTTON_LEFT)
-	_expect_frame(EloriaProtocol.look_at_player(4), "Look mode inspects a creature under the pointer without attacking")
-	(state.get("actors") as Dictionary)[4]["health"] = 0
-	main.call("_sync_selection")
-	_expect(main.look_button.disabled, "a zero-health creature is unavailable even before its death flag arrives")
-	main.call("_on_look_button_pressed")
-	_expect((network.get("frames") as Array).is_empty(), "zero-health inspection sends no request")
-	(state.get("actors") as Dictionary)[4].erase("health")
+	_expect_frame(EloriaProtocol.look_at_player(4), "eye click requests live strength")
+	var book: Control = main.reference_window
+	_expect(book.is_encyclopedia_open() and book.encyclopedia.page_key() == "entry:bestiary:rabbit",
+		"eye opens the matching article")
+	main.set("_interaction_mode", "attack")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.ctrl_pressed = true
+	main.call("_input", click)
+	var context: Dictionary = main.call("_cursor_context_at", Vector2.ZERO)
+	_expect(MouseCursors.choose(context) == MouseCursors.EYE, "Ctrl previews Look over a creature")
+	main.call("_update_creature_hint", context, 100)
+	main.call("_update_creature_hint", context, 500)
+	_expect(main._creature_hint.visible and main._creature_hint.text == "A minor threat.",
+		"hover describes the tier without numbers")
+	main.call("_update_creature_hint", {}, 600)
+	_expect(not main._creature_hint.visible, "hover clears on leaving the creature")
+	actors[4].merge({"name": "Rime Matriarch", "actor_type": 594, "combat_rating": 430}, true)
+	main.call("_on_world_gui_input", click)
+	_expect_frame(EloriaProtocol.look_at_player(4), "Ctrl-click overrides armed attack without sending attack")
+	_expect(book.is_encyclopedia_open() and book.encyclopedia.page_key() == "entry:bestiary:rime_matriarch",
+		"named boss wins over the shared model even with the book open")
+	book.close()
+	click.ctrl_pressed = false
+	main.call("_input", click)
+	_expect(main._click_preview == "" and main._interaction_mode == "attack", "release restores the chosen tool")
+	main.set("_interaction_mode", "look")
+	click.alt_pressed = true
+	main.call("_on_world_gui_input", click)
+	_expect_frame(EloriaProtocol.attack_actor(4), "Alt-click overrides Look")
+	actors[4]["health"] = 0
+	_mouse(MOUSE_BUTTON_LEFT)
+	_expect(network.frames.is_empty(), "zero-health inspection sends no request")
+	actors[4].erase("health")
 	for actor_id: int in [3, 5, 7, 8]:
-		state.set("selected_actor_id", actor_id)
-		main.call("_sync_selection")
-		_expect(main.look_button.disabled, "Look excludes NPC, summon, dead and unknown creature kinds")
-		main.call("_on_look_button_pressed")
-		_expect((network.get("frames") as Array).is_empty(), "an unavailable creature inspection sends no request")
-	state.set("selected_actor_id", 2)
-	main.call("_sync_selection")
-	main.call("_on_look_button_pressed")
-	_expect_frame(EloriaProtocol.look_at_player(2), "selected-player inspection retains its existing request")
+		main.set("picked_actor", actor_id)
+		_mouse(MOUSE_BUTTON_LEFT)
+		_expect(network.frames.is_empty(), "Look excludes NPC, summon, dead and unknown kinds")
+	main.set("picked_actor", 2)
+	_mouse(MOUSE_BUTTON_LEFT)
+	_expect_frame(EloriaProtocol.look_at_player(2), "player inspection retains its request")
+	_expect(not book.is_open(), "a player does not open a creature article")
 
 func _check_cycle() -> void:
 	# Selection elsewhere must not determine what is available under the mouse.

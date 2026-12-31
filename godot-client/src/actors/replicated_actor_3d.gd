@@ -2554,11 +2554,7 @@ static func banner_name(dto: Dictionary, fallback := "Unknown actor") -> String:
 		+ ("  [%s]" % guild_tag if not guild_tag.is_empty() else ""))
 
 static func _nameplate_colour(dto: Dictionary) -> Color:
-	var role := name_color_role(dto)
-	var name_colour: int = int(dto.get("name_colour", 0))
-	if name_colour > 0 and not TextColors.is_overridden(role):
-		return EloriaProtocol.el_text_colour(name_colour)
-	return TextColors.color(role)
+	return WORLD_LABEL_STYLE.name_colour(dto, name_color_role(dto))
 
 static func name_color_role(dto: Dictionary) -> String:
 	var kind := int(dto.get("kind", 0))
@@ -2602,12 +2598,7 @@ func _add_nameplate(dto: Dictionary) -> void:
 	set_status_effects(dto.get("status_effects", dto.get("negative_statuses", [])))
 
 static func _name_info(dto: Dictionary) -> Dictionary:
-	var result := {}
-	for field: String in ["name", "kind", "name_colour", "guild_tag", "guild_colour", "enhanced", "map_type"]:
-		if dto.has(field): result[field] = dto[field]
-	if dto.has("name") and (dto.has("combat_rating") or int(dto.get("boss_rank", 0)) == 1):
-		result["name"] = WORLD_LABEL_STYLE.nameplate_text(dto)
-	return result
+	return WORLD_LABEL_STYLE.name_info(dto)
 
 ## A keeper's nickname is local presentation. Keep the wire name for
 ## creature lookup, quest matching, guild colors and other players.

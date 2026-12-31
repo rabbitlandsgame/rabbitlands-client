@@ -114,6 +114,7 @@ var _search_timer: Timer
 
 var _document: Dictionary = {}
 var _bestiary: Dictionary = {}
+var _creature_names: Dictionary = {}
 var _categories: Array[Dictionary] = []
 var _by_id: Dictionary = {}
 var _flat: Array[Dictionary] = []
@@ -617,12 +618,23 @@ func _recipe_facts(recipe: Dictionary) -> Array[Array]:
 	if int(recipe.get("mana", 0)) > 0: facts.append(["Ether required", str(int(recipe.mana))])
 	return facts
 
+## Named bosses can share a model with a common species. Resolve the
+## server name first, then use the model for renamed or scaled encounters.
+func open_creature(creature_name: String, model: String) -> bool:
+	var id := str(_creature_names.get(creature_name.strip_edges().to_lower(), model))
+	if id.is_empty() or not _by_id.has("bestiary/" + id):
+		return false
+	open_entry("bestiary", id)
+	return true
+
 func _bestiary_entries(category_id: String) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	var data := _bestiary
 	var cell := int(data["size"])
 	var columns := int(data.columns)
+	_creature_names.clear()
 	for creature: Dictionary in data.creatures:
+		_creature_names[str(creature.name).to_lower()] = creature.id
 		var rating := int(creature.rating)
 		var index := int(creature.portrait)
 		var image := {"path": PORTRAITS, "region": Rect2(
@@ -655,7 +667,7 @@ func _bestiary_entries(category_id: String) -> Array[Dictionary]:
 		if creature.has("assistFamily"):
 			facts.append(["Allies", "Nearby %s allies can join the fight." % creature.assistFamily])
 		var note := ("Strength combines Attack, Defense, maximum damage, armor and health. Higher ratings mean tougher fights. Compare ratings within a tier, especially at higher levels."
-			+ "\n\nThe mark beside a creature’s name shows its tier (I–V) and rating when it appears. Encounter bonuses can raise the rating. Use Look to inspect a creature before you fight.")
+			+ "\n\nA creature’s name colour and hover description show its strength tier. Encounter bonuses can raise its rating. Use Look to open this page and see the live rating in chat.")
 		var entry := _entry_record(creature.id, creature.name, "%s · %s" % [creature.availability, creature.family],
 			note, facts, image, category_id)
 		entry.merge({"type": "creature", "level": int(creature.level), "rating": rating,

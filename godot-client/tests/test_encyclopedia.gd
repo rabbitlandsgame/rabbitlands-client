@@ -254,6 +254,20 @@ func _run() -> void:
 	window.call("close")
 	await process_frame
 
+	# Release Ctrl after the Ctrl+E shortcut above.
+	var ctrl := InputEventKey.new()
+	ctrl.physical_keycode = KEY_CTRL
+	main.call("_input", ctrl)
+	main.call("_on_walk_button_pressed")
+	main.call("_sync_hud_button_states", true)
+	var original_icon := _region(walk)
+	ctrl.pressed = true
+	main.call("_input", ctrl)
+	_expect(_region(walk) == _region(main.look_button) and _region(walk) != original_icon,
+		"holding Ctrl shows the eye on the move button")
+	main.call("_notification", Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	_expect(_region(walk) == original_icon, "losing focus releases the eye")
+
 	# The move icon while Alt is held.
 	main.call("_on_walk_button_pressed")
 	main.call("_sync_hud_button_states", true)
