@@ -293,6 +293,9 @@ func _needed() -> Dictionary:
 		result[row.name] = int(result.get(row.name, 0)) + int(row.quantity)
 	return result
 
+static func _limit(row: Dictionary, tier: String) -> int:
+	return int(row.get("limits", {}).get(tier, 2 if tier == "magic" else 4))
+
 func _copy() -> Dictionary:
 	for row: Dictionary in snapshot.get("items", []):
 		if int(row.instance_id) == selected_id: return row
@@ -381,8 +384,8 @@ func _show_copy() -> void:
 		if row.tier == "normal": actions = ["enchant"]
 		else:
 			actions.append_array(["reroll", "values", "remove"])
-			if row.effects.size() < (2 if row.tier == "magic" else 4): actions.append("add")
-			if row.tier == "magic" and row.effects.size() == 2: actions.append("promote")
+			if row.effects.size() < _limit(row, row.tier): actions.append("add")
+			if row.tier == "magic" and row.effects.size() == _limit(row, "magic"): actions.append("promote")
 	if _action not in actions: _action = str(actions[0]) if not actions.is_empty() else "enchant"
 	_operation_grid.visible = _craft_recipe.is_empty() and not row.is_empty()
 	_operation_label.visible = _operation_grid.visible
@@ -449,7 +452,7 @@ func _build_options() -> void:
 		_label(options, "Choose enriched essences · 1–%d total" % int(config.initial.max_essences), 14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_initial_essences()
 	elif _action == "promote":
-		_label(options, "Keep both existing effects and their values. Add one new effect.", 14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_label(options, "Keep existing effects and values. Add one new effect.", 14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	elif _action == "remove":
 		target = OptionButton.new()
 		target.custom_minimum_size.y = 26
@@ -470,7 +473,7 @@ func _build_options() -> void:
 		dose.custom_minimum_size = Vector2(60, 26)
 		line.add_child(dose)
 		var quantities: Array = [1,3,5] if _action == "reroll" else [1,2,3,4,5]
-		if _action == "add": quantities = range(1, (2 if row.tier == "magic" else 4) - row.effects.size() + 1)
+		if _action == "add": quantities = range(1, _limit(row, row.tier) - row.effects.size() + 1)
 		for amount: int in quantities:
 			dose.add_item("%d · keep %d" % [amount, 0 if amount == 1 else 1 if amount == 3 else 2] if _action == "reroll" else str(amount))
 			dose.set_item_metadata(dose.item_count - 1, amount)
@@ -631,8 +634,14 @@ func _local_explanation() -> void:
 	if not _craft_recipe.is_empty(): return
 	var text := ""
 	match _action:
-		"enchant": text = "Each essence favors its theme. More essences improve the odds of additional effects."
-		"promote": text = "Both existing effects and their values stay. Adds a third effect and turns the name yellow."
+		"enchant":
+			text = "Each essence favors its theme. More essences improve the odds of additional effects."
+			if _limit(_copy(), "magic") == 1:
+				text = "Blue gives one effect and yellow gives two. More essences improve the odds of yellow."
+		"promote":
+			text = ("Your existing effect keeps its value. Gain a second effect and turn yellow."
+				if _limit(_copy(), "magic") == 1
+				else "Both existing effects keep their values. Gain a third effect and turn yellow.")
 		"add": text = "Keep existing rolls and add new effects. A full blue copy needs promotion first."
 		"remove": text = "Remove one random or chosen effect. Removing the last effect makes the copy plain."
 		"values": text = "Keep the effects; reroll their numbers. Values can go down. More Water keeps the best new roll."
@@ -777,7 +786,12 @@ func _update_summary() -> void:
 				for index: int in 4:
 					cumulative += float(weights[index])
 					var probability := pow(cumulative / total, count)
-					chances.append({"count":index + 1, "chance":probability - previous})
+					var tier := "magic" if index < 2 else "rare"
+					var size := mini(index + 1, _limit(_copy(), tier))
+					if not chances.is_empty() and chances[-1].tier == tier and chances[-1].count == size:
+						chances[-1].chance += probability - previous
+					else:
+						chances.append({"count":size, "tier":tier, "chance":probability - previous})
 					previous = probability
 	_odds.visible = not chances.is_empty()
 	Parts.odds_inline(_odds, chances)

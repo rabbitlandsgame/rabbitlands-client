@@ -59,6 +59,156 @@
     "7": {
       "name": "neck",
       "attachment": "neck",
+      "shirtPitchDegrees": {"female": -6, "male": 2},
+      "gorgetDropMm": {
+        "127": {
+          "glasswarden_female": 20,
+          "greyhaven_female": 27,
+          "mycelari_female": 27,
+          "orun_female": 54,
+          "stoneborn_female": 27,
+          "votary_female": 27
+        },
+        "132": {
+          "orun_female": 16
+        }
+      },
+      "medallionDepthMm": {
+        "female": {
+          "0": 164,
+          "184": 170,
+          "185": 190,
+          "186": 170,
+          "187": 180,
+          "188": 170,
+          "189": 175,
+          "190": 180,
+          "191": 170,
+          "192": 185,
+          "193": 175,
+          "194": 182,
+          "195": 175,
+          "196": 170,
+          "197": 180,
+          "198": 170,
+          "199": 195,
+          "200": 180,
+          "201": 180,
+          "202": 175,
+          "203": 180,
+          "204": 170,
+          "205": 195,
+          "206": 180,
+          "207": 195,
+          "208": 170,
+          "209": 180,
+          "210": 180,
+          "211": 180,
+          "212": 200,
+          "213": 170,
+          "214": 175,
+          "215": 175,
+          "216": 165,
+          "217": 165,
+          "218": 170,
+          "219": 170,
+          "220": 175,
+          "221": 175,
+          "222": 190,
+          "223": 170,
+          "224": 190,
+          "225": 165,
+          "226": 180,
+          "227": 175,
+          "228": 170,
+          "229": 170,
+          "230": 165,
+          "231": 165,
+          "232": 175,
+          "233": 180,
+          "234": 190,
+          "235": 170,
+          "236": 165,
+          "237": 185,
+          "238": 175,
+          "239": 180,
+          "240": 165,
+          "241": 190,
+          "242": 190,
+          "243": 170,
+          "244": 170,
+          "245": 170,
+          "246": 180,
+          "247": 165
+        },
+        "male": {
+          "0": 140,
+          "184": 190,
+          "185": 185,
+          "186": 172,
+          "187": 175,
+          "188": 170,
+          "189": 175,
+          "190": 175,
+          "191": 175,
+          "192": 190,
+          "193": 175,
+          "194": 190,
+          "195": 175,
+          "196": 175,
+          "197": 200,
+          "198": 170,
+          "199": 200,
+          "200": 160,
+          "201": 170,
+          "202": 160,
+          "203": 180,
+          "204": 190,
+          "205": 190,
+          "206": 170,
+          "207": 175,
+          "208": 180,
+          "209": 170,
+          "210": 175,
+          "211": 175,
+          "212": 185,
+          "213": 175,
+          "214": 185,
+          "215": 190,
+          "216": 165,
+          "217": 185,
+          "218": 195,
+          "219": 170,
+          "220": 167,
+          "221": 170,
+          "222": 175,
+          "223": 190,
+          "224": 185,
+          "225": 185,
+          "226": 170,
+          "227": 170,
+          "228": 165,
+          "229": 170,
+          "230": 165,
+          "231": 170,
+          "232": 155,
+          "233": 165,
+          "234": 170,
+          "235": 175,
+          "236": 157,
+          "237": 185,
+          "238": 180,
+          "239": 170,
+          "240": 170,
+          "241": 170,
+          "242": 165,
+          "243": 165,
+          "244": 175,
+          "245": 185,
+          "246": 180,
+          "247": 170
+        }
+      },
       "fallback": "head"
     },
     "8": {
@@ -31226,6 +31376,367 @@
           "authoredFor": "votary_male",
           "fitProfile": "packs"
         }
+      }
+    },
+    "7:20": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_life.glb",
+      "name": "Medallion of Life",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:21": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_ether.glb",
+      "name": "Medallion of Ether",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:22": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_oak.glb",
+      "name": "Medallion of the Oak",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:23": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_hawk.glb",
+      "name": "Medallion of the Hawk",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:24": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_wolf.glb",
+      "name": "Medallion of the Wolf",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:25": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_unicorn.glb",
+      "name": "Medallion of the Unicorn",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:26": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_magus.glb",
+      "name": "Medallion of the Magus",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:27": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_renewal.glb",
+      "name": "Medallion of Renewal",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:28": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_phoenix.glb",
+      "name": "Medallion of the Phoenix",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:29": {
+      "scene": "res://assets/actors/native/equipment/harvesters_medallion.glb",
+      "name": "Harvester's Medallion",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:30": {
+      "scene": "res://assets/actors/native/equipment/porters_medallion.glb",
+      "name": "Porter's Medallion",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:31": {
+      "scene": "res://assets/actors/native/equipment/prospectors_medallion.glb",
+      "name": "Prospector's Medallion",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:32": {
+      "scene": "res://assets/actors/native/equipment/artisans_medallion.glb",
+      "name": "Artisan's Medallion",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:33": {
+      "scene": "res://assets/actors/native/equipment/scholars_medallion.glb",
+      "name": "Scholar's Medallion",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:34": {
+      "scene": "res://assets/actors/native/equipment/jewelers_medallion.glb",
+      "name": "Jeweler's Medallion",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:35": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_fortune.glb",
+      "name": "Medallion of Fortune",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:36": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_beast.glb",
+      "name": "Medallion of the Beast",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:37": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_shepherd.glb",
+      "name": "Medallion of the Shepherd",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7:38": {
+      "scene": "res://assets/actors/native/equipment/medallion_of_the_stars.glb",
+      "name": "Medallion of the Stars",
+      "attach": "socket",
+      "socket": {
+        "medallion": true,
+        "bone": "spine_03",
+        "offset": [
+          0,
+          0.105,
+          0.161
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ]
       }
     }
   },

@@ -14,8 +14,16 @@ the copy, operation, quantity, kept effects or catalysts. The server checks the
 selection and opens a
 confirmation with the exact cost. Nothing is spent until you confirm.
 Your item keeps its identity, condition,
-quality and creator. Blue names support up to two effects; yellow names support
-up to four.
+quality and creator. The limits below cover rolled stats, triggered effects
+and perk levels together. Built-in powers take no slots.
+
+| Equipment | Blue limit | Yellow limit |
+| --- | ---: | ---: |
+| Medallions, capes, one-handed weapons and one-handed shields | 1 | 2 |
+| Two-handed weapons and shields, armor and other equipment | 2 | 4 |
+
+For older items above the limit, the first rolls in inspection order stay active.
+The server retains surplus rolls as inactive data.
 
 The compact Classic rows workbench keeps the original equipment, effect and
 essence artwork. Its outer size stays fixed as effect counts and operations
@@ -37,8 +45,8 @@ available when a reply is delayed; ordinary edits do not require Refresh.
 
 | What you want | What to use |
 | --- | --- |
-| Enchant plain equipment | Choose 1–5 enriched essences. With one, the chances are 70% one effect, 25% two, 4% three and 1% four. More essences improve the effect-count odds. |
-| Promote blue equipment | A blue item with two effects plus 10 Enriched Magic and 10 Enriched Life becomes yellow with a third effect, keeping both original rolls. |
+| Enchant plain equipment | Choose 1–5 enriched essences. With one, the smaller items roll 95% one blue effect or 5% two yellow effects. Other gear rolls 70% one, 25% two, 4% three or 1% four. More essences improve the effect-count odds. |
+| Promote blue equipment | Spend 10 Enriched Magic and 10 Enriched Life on a full blue item. It turns yellow and gains one effect while keeping all existing rolls. |
 | Add effects | Enriched Life fills available slots without changing name color. The fourth yellow effect costs extra Life. |
 | Remove an effect | One Enriched Death removes a random effect. Three lets you choose. Removing the last effect makes the item plain. |
 | Reroll numbers | Enriched Water keeps effect types and rerolls their values. More Water keeps the best of more fresh rolls; values can still decrease. |
@@ -55,9 +63,9 @@ select the exact copies for one attempt. Check their effects before confirming;
 automatic queues cannot choose copies for you.
 
 In gauntlets and the Serpent Deep raid, each equipment copy dropped by a
-miniboss or final boss independently rolls its name color and effects:
+miniboss or final boss rolls its color separately. Gear in the first group gets one blue or two yellow effects. Other gear gets one to two blue or three to four yellow effects.
 
-| Enemy | Plain | Blue (1–2 effects) | Yellow (3–4 effects) |
+| Enemy | Plain | Blue | Yellow |
 | --- | --- | --- | --- |
 | Miniboss | 60% | 30% | 10% |
 | Final boss | 25% | 50% | 25% |

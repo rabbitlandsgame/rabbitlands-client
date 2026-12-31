@@ -1,0 +1,89 @@
+# Jewelry and field magic
+
+Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. Ennis Calloway sells the research books. Ilka Tarn carries Portal Shards and essences. Bring each tool in your pack. You keep it when you finish a mix.
+
+## Finding gemstones
+
+Equip a pickaxe to mine these deposits. Each gem has two sites. Take the rough stone, one Flint and one Water Essence to the Crafting tab and use a Gem Cutting Kit.
+
+| Gem | Where to look | Recommended Harvesting | Polishing level |
+|---|---|---:|---:|
+| Amber | Spindle Cavern and Serpent Undercity | 12 | 12 |
+| Ruby | Basalt Tubes | 25 | 14 |
+| Sapphire | Frozen Deep | 26 | 16 |
+| Emerald | Serpent Undercity | 23 | 20 |
+| Amethyst | The Amethyst Geode | 28 | 26 |
+| Diamond | Sunken Sanctum and Frozen Deep | 36 | 28 |
+
+## Making jewelry
+
+Use Jeweler's Pliers for blanks, rings and medallions. One mix makes three blank rings or two blank medallions. Setting an enchantment takes just one blank. The book column names the research you need to complete.
+
+### Blanks
+
+| Level | Item | Ingredients | Book | Effect or yield |
+|---:|---|---|---|---|
+| 10 | Copper Ring | 3 × Copper, Filigree Wire | — | 3 blanks |
+| 12 | Copper Medallion | 3 × Copper, Filigree Wire, Thread | — | 2 blanks |
+| 20 | Silver Ring | Silver Bar, Filigree Wire | — | 3 blanks |
+| 22 | Silver Medallion | Silver Bar, Filigree Wire, Thread | — | 2 blanks |
+| 30 | Gold Ring | Gold Bar, Filigree Wire | — | 3 blanks |
+| 32 | Gold Medallion | Gold Bar, Filigree Wire, Thread | — | 2 blanks |
+
+Enchanted medallions can have one additional rolled effect in blue or two in yellow. See [Enchanting](enchanting.md) for odds and promotion costs.
+
+### Travel rings
+
+Use a ring from your pack to travel, even on your first visit. Lakehead takes you to Lakehead Landing in Reedfall. All rings share a 30-second cooldown. Finish or escape a melee fight before traveling. A refused trip leaves the ring in your pack.
+
+| Level | Item | Ingredients | Book | Effect or yield |
+|---:|---|---|---|---|
+| 15 | Ring of Landfall | Copper Ring, Portal Shard, Wind Essence | — | Travel to Landfall. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 20 | Ring of Greenlight | Copper Ring, Portal Shard, Water Essence | — | Travel to Greenlight. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 22 | Ring of Hearthcroft | Copper Ring, Portal Shard, Fire Essence | — | Travel to Hearthcroft. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 24 | Ring of Brambleshaw | Silver Ring, Portal Shard, Life Essence | Spatial Binding | Travel to Brambleshaw. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 26 | Ring of Lakehead | Silver Ring, Portal Shard, Water Essence | Spatial Binding | Travel to Lakehead. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 28 | Ring of Ravenhead | Silver Ring, Portal Shard, Death Essence | Spatial Binding | Travel to Ravenhead. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 30 | Ring of Stagheath | Gold Ring, Portal Shard, Earth Essence | Spatial Binding | Travel to Stagheath. Consumed on arrival. All travel rings share a 30-second cooldown. |
+| 32 | Ring of Saltsound | Gold Ring, Portal Shard, Wind Essence | Spatial Binding | Travel to Saltsound. Consumed on arrival. All travel rings share a 30-second cooldown. |
+
+### Neck equipment
+
+Equip one medallion in the Neck slot. On a normal death the Phoenix breaks immediately and protects your belongings. Choose **Respawn Here** to get back up where you fell, or **Respawn Now** to return to the beam. Both choices restore half your maximum health. Special encounters with their own defeat rules keep those rules.
+
+| Level | Item | Ingredients | Book | Effect or yield |
+|---:|---|---|---|---|
+| 18 | Harvester's Medallion | Copper Medallion, Polished Amber, 3 × Life Essence, Iron Rune | Gem Setting | Triples all Harvesting experience. |
+| 20 | Medallion of Life | Copper Medallion, Polished Ruby, 3 × Life Essence, Iron Rune | Gem Setting | Raises maximum health by 60. |
+| 22 | Medallion of Ether | Copper Medallion, Polished Sapphire, 3 × Magic Essence, Iron Rune | Gem Setting | Raises maximum ether by 30. |
+| 24 | Porter's Medallion | Copper Medallion, Polished Amber, 3 × Earth Essence, Iron Rune | Gem Setting | Raises carry capacity by 100. |
+| 28 | Medallion of the Oak | Silver Medallion, Polished Emerald, 3 × Earth Essence, Iron Rune | Gem Setting | Adds 4 armor. |
+| 30 | Prospector's Medallion | Silver Medallion, Polished Emerald, 3 × Earth Essence, Iron Rune, Clay | Gem Setting | 5% chance to gather an extra ordinary ore or flower. |
+| 32 | Medallion of the Hawk | Silver Medallion, Polished Amber, 3 × Wind Essence, Iron Rune | Gem Setting | Adds 8 ranged accuracy. |
+| 36 | Medallion of the Wolf | Silver Medallion, Polished Ruby, 3 × Fire Essence, Iron Rune | Gem Setting | Adds 8 melee accuracy. |
+| 38 | Medallion of the Unicorn | Silver Medallion, Polished Diamond, 3 × Life Essence, Iron Rune | Gem Setting | Adds 8 melee defense. |
+| 38 | Artisan's Medallion | Silver Medallion, Polished Amber, 3 × Fire Essence, Iron Rune | Gem Setting | Mix 50% faster. |
+| 40 | Medallion of the Magus | Gold Medallion, Polished Amethyst, 3 × Magic Essence, Iron Rune | Fine Jewellery | Reduces spell ether costs by 25%. |
+| 42 | Scholar's Medallion | Gold Medallion, Polished Sapphire, 3 × Magic Essence, Iron Rune | Fine Jewellery | Read books 50% faster. |
+| 44 | Medallion of Renewal | Gold Medallion, Polished Emerald, 3 × Life Essence, Iron Rune | Fine Jewellery | Restores 1 health each second outside combat. |
+| 45 | Medallion of the Beast | Gold Medallion, Polished Ruby, 3 × Death Essence, Iron Rune | Fine Jewellery | Summons gain 25% attack, defense and health. |
+| 46 | Jeweler's Medallion | Gold Medallion, Polished Diamond, 3 × Magic Essence, Iron Rune | Fine Jewellery | 5% chance to keep one ingredient from a successful mix, including rare materials. |
+| 50 | Medallion of the Shepherd | Gold Medallion, Polished Emerald, 3 × Water Essence, Iron Rune | Fine Jewellery | Halves natural summon health loss. Combat damage is unchanged. |
+| 55 | Medallion of Fortune | Gold Medallion, Polished Diamond, 3 × Life Essence, Iron Rune | Master Jewellery | Raises rare harvest chances by 25% of their base value. |
+| 60 | Medallion of the Stars | Gold Medallion, Polished Amethyst, 3 × Wind Essence, Iron Rune | Master Jewellery | Adds 8 melee damage. |
+| 65 | Medallion of the Phoenix | Gold Medallion, Polished Ruby, 3 × Fire Essence, Iron Rune, Enriched Life Essence | Master Jewellery | Breaks on normal death to prevent drops. Rise here or at the beam with half health. |
+
+### Stones and seals
+
+Use a Mortar and Pestle for these single-use items. For the Stone of Passage, select a walkable destination after using the stone. Cancel targeting to keep it.
+
+| Level | Item | Ingredients | Book | Effect or yield |
+|---:|---|---|---|---|
+| 8 | Stone of Light | Quartz, Quartz Lens, 2 × Fire Essence | — | Lights your surroundings for 15 minutes. |
+| 14 | Stone of Warmth | Quartz, Iron Rune, 2 × Fire Essence | — | Adds 5 cold protection for 10 minutes. |
+| 22 | Seal of Preservation | Gloam Wax, Iron Rune, 2 × Earth Essence | Magical Seals | Saves the next harvesting tool from breaking within 30 minutes. |
+| 26 | Seal of Industry | Gloam Wax, Iron Rune, 2 × Fire Essence | Magical Seals | Spend one less food on the next 20 successful mixes, minimum one. |
+| 28 | Stone of Discovery | Quartz, Quartz Lens, 2 × Earth Essence | — | Highlights nearby harvestables for 60 seconds. |
+| 32 | Seal of Concentration | Gloam Wax, Quartz Lens, 2 × Magic Essence | Magical Seals | Protects ingredients on the next destructive mixing failure. |
+| 42 | Stone of Passage | Quartz, Portal Shard, 2 × Wind Essence | Spatial Binding | Blink to a walkable spot within 15 tiles. |
+| 44 | Seal of the Scholar | Gloam Wax, Quartz Lens, 2 × Water Essence | Magical Seals | Doubles book research speed for 10 minutes. |

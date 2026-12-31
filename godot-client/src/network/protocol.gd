@@ -3651,7 +3651,11 @@ static func decode_enchanting(payload: PackedByteArray) -> Dictionary:
 				return {"type": "invalid", "error": "enchanting_copy_number"}
 		for effect: Variant in row.effects + row.effect_names:
 			if not effect is String: return {"type": "invalid", "error": "enchanting_effect"}
-		if (row.tier == "normal") != row.effects.is_empty() or row.tier == "magic" and row.effects.size() > 2:
+		var limits: Variant = row.get("limits", {"magic": 2, "rare": 4})
+		if not limits is Dictionary or not _recovery_integer(limits.get("magic"), 1, 2) \
+				or not _recovery_integer(limits.get("rare"), 2, 4) or limits.rare != 2 * limits.magic:
+			return {"type": "invalid", "error": "enchanting_limits"}
+		if (row.tier == "normal") != row.effects.is_empty() or row.effects.size() > int(limits.get(row.tier, 0)):
 			return {"type": "invalid", "error": "enchanting_tier"}
 	var preview: Variant = value.get("quote")
 	if preview != null:
@@ -4258,7 +4262,7 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		var slot: Variant = value.equipment_slot
 		if str(value.get("tutorial")) != "field_dispatch" or str(value.get("control")) != "inventory" \
 				or typeof(slot) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(slot)) \
-				or slot < 36 or slot > 43 or slot != int(slot):
+				or slot < 36 or slot > 44 or slot != int(slot):
 			return {"type":"invalid", "error":"tutorial_equipment_slot"}
 	# Signed Ashore, the landing isle's chapter: its four countersigns
 	# (grove/temple/gate/light) stand in for the Lantern's flags below. The
