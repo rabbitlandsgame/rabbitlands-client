@@ -2,18 +2,30 @@
 
 Hanne Ashby sells the **Gem Cutting Kit** and **Jeweler's Pliers** in Landfall. Ennis Calloway sells the research books. Ilka Tarn carries Portal Shards and essences. Bring each tool in your pack. You keep it when you finish a mix.
 
+## Smelting and wire
+
+Equip a Pickaxe to mine ore and gems. For bars, use a Mortar and Pestle on the Alchemy tab. The ore called **Copper** in your pack is the raw material for a Copper Bar.
+
+| Bar | Alchemy | Ingredients for one bar | Mining locations |
+|---|---:|---|---|
+| Copper | 6 | 3 × Copper, Coal, Fire Essence | Landfall Underground, Whitehorn Range, Sunmane Steppe |
+| Silver | 28 | 3 × Silver Ore, 2 × Coal, 2 × Fire Essence | Old Seam, Whitepeak, Whitehorn Range Secrets, Mirrorhold Secrets, Westhaven Secrets |
+| Gold | 36 | 3 × Gold Ore, 2 × Coal, 2 × Fire Essence | Deep Workings, Boarsend, Sunmane Steppe Secrets, Ssarathi Ruins Secrets |
+
+**Filigree Wire** takes one Copper Bar and one Verdigris. Mix them with a Mortar and Pestle on the Crafting tab at recommended level 18. For a batch of copper blanks, smelt two bars. Draw one into wire and keep the other for the blanks. Silver and gold blanks use the same copper wire.
+
 ## Finding gemstones
 
-Equip a pickaxe to mine these deposits. Each gem has two sites. Take the rough stone, one Flint and one Water Essence to the Crafting tab and use a Gem Cutting Kit.
+Each gemstone has six deposits. To polish a gem, mix one uncut stone, one Flint and one Water Essence on the Crafting tab with a Gem Cutting Kit.
 
 | Gem | Where to look | Recommended Harvesting | Polishing level |
 |---|---|---:|---:|
-| Amber | Spindle Cavern and Serpent Undercity | 12 | 12 |
-| Ruby | Basalt Tubes | 25 | 14 |
-| Sapphire | Frozen Deep | 26 | 16 |
-| Emerald | Serpent Undercity | 23 | 20 |
-| Amethyst | The Amethyst Geode | 28 | 26 |
-| Diamond | Sunken Sanctum and Frozen Deep | 36 | 28 |
+| Amber | Spindle Cavern, Serpent Undercity, Pinebrow, Amberwood Secrets | 12 | 12 |
+| Ruby | Basalt Tubes, Amethyst Barrens Secrets, Ssarathi Ruins Secrets | 25 | 14 |
+| Sapphire | Frozen Deep, Whitepeak, Whitehorn Range Secrets | 26 | 16 |
+| Emerald | Serpent Undercity, Westhaven Secrets, Amberwood Secrets | 23 | 20 |
+| Amethyst | The Amethyst Geode, Saltsound, Amethyst Barrens Secrets | 28 | 26 |
+| Diamond | Sunken Sanctum, Frozen Deep, Amethyst Barrens Secrets, Mirrorhold Secrets | 36 | 28 |
 
 ## Making jewelry
 
@@ -23,8 +35,8 @@ Use Jeweler's Pliers for blanks, rings and medallions. One mix makes three blank
 
 | Level | Item | Ingredients | Book | Effect or yield |
 |---:|---|---|---|---|
-| 10 | Copper Ring | 3 × Copper, Filigree Wire | — | 3 blanks |
-| 12 | Copper Medallion | 3 × Copper, Filigree Wire, Thread | — | 2 blanks |
+| 10 | Copper Ring | Copper Bar, Filigree Wire | — | 3 blanks |
+| 12 | Copper Medallion | Copper Bar, Filigree Wire, Thread | — | 2 blanks |
 | 20 | Silver Ring | Silver Bar, Filigree Wire | — | 3 blanks |
 | 22 | Silver Medallion | Silver Bar, Filigree Wire, Thread | — | 2 blanks |
 | 30 | Gold Ring | Gold Bar, Filigree Wire | — | 3 blanks |

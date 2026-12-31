@@ -71,7 +71,7 @@ func _check_mixing_catalog() -> void:
 	for index in catalog.count():
 		var recipe := catalog.recipe(index)
 		var image_id := int(recipe.outputImageId)
-		if image_id < 700 or image_id > 758:
+		if image_id < 700 or image_id > 759:
 			continue
 		outputs[image_id] = recipe.output
 		var book_index := int(recipe.knowledgeIndex)
@@ -79,8 +79,8 @@ func _check_mixing_catalog() -> void:
 			_check(book_index >= 0 and book_index < knowledge.size() and
 				knowledge[book_index] == recipe.knowledge, "research for " + str(recipe.output))
 	# Six blanks, eight travel rings, nineteen medallions, six polished
-	# gems and eight stones/seals. The tools, books and uncut gems have no mix.
-	for ids in [range(700, 706), range(712, 739), range(745, 759)]:
+	# gems, eight stones/seals and a copper bar. Tools, books and raw gems have no mix.
+	for ids in [range(700, 706), range(712, 739), range(745, 760)]:
 		for image_id in ids:
 			_check(outputs.has(image_id), "missing mix for item image %d" % image_id)
 
@@ -102,12 +102,12 @@ func _run() -> void:
 	var atlas := AtlasScript.new()
 	atlas.configure(_catalog("items/atlases"))
 	var paths := {}
-	for id in range(700, 759):
+	for id in range(700, 760):
 		var icon := atlas.icon_for(id)
 		_check(is_instance_valid(icon) and icon.get_width() == 50, "icon %d" % id)
 		if is_instance_valid(icon):
 			paths[icon.resource_path] = true
-	_check(paths.size() == 59, "distinct icons")
+	_check(paths.size() == 60, "distinct icons")
 	var equipment := _catalog("actors/equipment")
 	for visual in range(20, 39):
 		var entry: Dictionary = equipment.models["7:%d" % visual]
