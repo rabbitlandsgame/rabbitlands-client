@@ -192,7 +192,7 @@ REGION_NOTES = {
     "greenlight": "Start with crabs on the tidal flats. The sirens and Tideclaws along the shore hit harder.",
     "ravenhead": "Harpy lookouts and cliff ogres watch the heights. More Storm Harpies gather at night.",
     "saltsound": "The coast gives way to scorpions, fire spirits and drakes around the crater. The Geode is dangerous even for seasoned hunters.",
-    "ringholm": "Horses and centaurs roam the steppe. Worg riders and Thunderplain Wyrms are more common after dark.",
+    "ringholm": "Horses and centaurs roam the steppe. Worg riders and Thunder Wyrms are more common after dark.",
     "coilmere": "Lynx stalk the forest. Watch the water for crocodiles and hydras, and the cliffs for wyverns.",
     "suncoil": "Azure Scales guard the temple approaches. Ancient hydras and dragons hunt beyond them.",
     "hornmere": "Tuskfolk and storm revenants roam the high ground above the deer lawns. Rimeback Mammoths visit in winter.",
@@ -252,7 +252,7 @@ def hunting_grounds(profile, creatures, spawns, maps, caves, rows):
 
 def sync_encyclopedia(rows: list[dict], atlas: str, columns: int, grounds: dict) -> None:
     """Ship just the public field guide and the same portraits as the offline guide."""
-    fields = ("id", "name", "portrait", "level", "boss", "family", "availability",
+    fields = ("id", "name", "formerName", "command", "portrait", "level", "boss", "family", "availability",
               "fieldMaps", "tameMaps", "aggressive", "assistFamily", "attack", "defense",
               "health", "damage", "armor", "range", "poison", "rating", "fieldNotes")
     entries = []
@@ -277,6 +277,7 @@ def load_guide(server: Path) -> tuple[list[dict], list[dict], dict]:
     sys.path.insert(0, str(server))
     from eloria import companion_pacts as pacts, companion_rules as keepers
     from eloria import content_overlay
+    from eloria.creature_names import invasion_name
     from eloria.creatures import load_creatures
     from eloria.drops import load_drops
     from eloria.invasion_assistant import combat_rating
@@ -312,7 +313,10 @@ def load_guide(server: Path) -> tuple[list[dict], list[dict], dict]:
     def map_name(key: str) -> str:
         return maps[key].name if key in maps else key.replace("_", " ").title()
 
-    for key, c in sorted(creatures.items(), key=lambda pair: pair[1].name.casefold()):
+    # Reuse the original portrait cells when a creature changes name. Multiple
+    # bosses can use the same model, so assign cells before sorting the labels.
+    for key, c in sorted(creatures.items(), key=lambda pair: pair[1].raw.get(
+            "former_name", pair[1].name).casefold()):
         # Reusable training targets have no creature loot or field encounters.
         if key == "temple_practice_dummy":
             continue
@@ -366,6 +370,10 @@ def load_guide(server: Path) -> tuple[list[dict], list[dict], dict]:
             "drops": [{"item": d.item, "min": d.minimum, "max": d.maximum,
                        "chance": d.chance, "rare": d.rare} for d in drops[key]],
         }
+        if former := c.raw.get("former_name"):
+            row["formerName"] = former
+        if invasion_name(c) != key:
+            row["command"] = invasion_name(c)
         if key in notes:
             row["fieldNotes"] = notes[key]
         # Combat allies can cross loot categories and include several roles.
@@ -396,6 +404,7 @@ def load_guide(server: Path) -> tuple[list[dict], list[dict], dict]:
             row["landfall"] = landfall[key]
             row["fieldMaps"] = landfall[key]["homes"]
         rows.append(row)
+    rows.sort(key=lambda row: row["name"].casefold())
     return rows, list(models.values()), hunting_grounds(profile, creatures, spawns, maps, cave, rows)
 
 

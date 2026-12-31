@@ -90,6 +90,10 @@ def main() -> int:
     # Some stones have unrelated names (Reedway calls an Otter). Resolve
     # the species here so the offline encyclopedia can use the same pairing.
     calls = {r.summon: r.output for r in recipes if r.summon}
+    # Match the existing portrait sheet by species even when a rename changes
+    # alphabetical order. A profile can offer a subset of the normal calls.
+    portrait_index = Path(__file__).resolve().parents[1] / "godot-client/data/actors/companion_portraits.json"
+    portraits = {key: i for i, key in enumerate(json.loads(portrait_index.read_bytes()))}
     entries = []
     for recipe in recipes:
         knowledge = recipe.knowledge or infer_recipe_knowledge(
@@ -124,6 +128,8 @@ def main() -> int:
             }
         )
 
+        if recipe.summon in portraits:
+            entries[-1]["summonPortrait"] = portraits[recipe.summon]
         if recipe.skill == "summoning" and recipe.output in SUMMONING_STONES:
             call = calls.get(SUMMONING_STONES[recipe.output])
             if call:

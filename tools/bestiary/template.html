@@ -112,7 +112,7 @@ function inLandfallRoster(c){
  }
 }
 function filteredCreatures(){const q=el("search").value.trim().toLocaleLowerCase(),family=el("family").value,band=el("ad-band").value.split(":").map(Number);return CREATURES.filter(c=>{
- if(q&&!`${c.name} ${c.family} ${c.assistFamily?c.assistFamily+" Defends kin":""} ${c.base} ${c.availability} ${c.fieldMaps.join(" ")} ${c.fieldNotes?.join(" ")||""} ${c.landfall?.gauntlets.join(" ")||""} ${c.landfall?.events.join(" ")||""} ${c.callAbility||""} ${c.callRole||""} ${c.pact?.rite||""} ${c.pact?.target||""} ${c.pact?.habitat||""} ${c.pact?.supplies.join(" ")||""} ${c.crest?.boss||""} ${c.crest?.name||""} ${c.crest?.guardian||""} ${c.crest?.habitat||""} ${c.crest?.resident||""} ${c.pact?.resident||""}`.toLocaleLowerCase().includes(q))return false;
+ if(q&&!`${c.name} ${c.formerName||""} ${c.id} ${c.command||""} ${c.family} ${c.assistFamily?c.assistFamily+" Defends kin":""} ${c.base} ${c.availability} ${c.fieldMaps.join(" ")} ${c.fieldNotes?.join(" ")||""} ${c.landfall?.gauntlets.join(" ")||""} ${c.landfall?.events.join(" ")||""} ${c.callAbility||""} ${c.callRole||""} ${c.pact?.rite||""} ${c.pact?.target||""} ${c.pact?.habitat||""} ${c.pact?.supplies.join(" ")||""} ${c.crest?.boss||""} ${c.crest?.name||""} ${c.crest?.guardian||""} ${c.crest?.habitat||""} ${c.crest?.resident||""} ${c.pact?.resident||""}`.toLocaleLowerCase().includes(q))return false;
  if(family&&c.family!==family)return false;
  if(el("ad-band").value&&(c.average<band[0]||c.average>=band[1]))return false;
  if(state.filter==="landfall"&&!inLandfallRoster(c))return false;

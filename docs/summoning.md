@@ -65,13 +65,13 @@ higher attack. Their wild counterparts are level 202 and 210 respectively.
 | 7 | Jackalope | 25 | 10 | 14 | 1 | 2 | 8 | False Trail absorbs damage from two blows. |
 | 10 | Badger | 80 | 17 | 15 | 1 | 2 | 9 | Rend pierces armor on two hits. |
 | 15 | Sapphire Peafowl | 105 | 22 | 20 | 1 | 2 | 11 | Dazzle softens three hits. |
-| 24 | Crystalback Tortoise | 150 | 31 | 29 | 2 | 3 | 14 | Shell Ward absorbs a heavy blow. |
+| 24 | Crystal Tortoise | 150 | 31 | 29 | 2 | 3 | 14 | Shell Ward absorbs a heavy blow. |
 | 30 | Crown Stag | 150 | 30 | 30 | 2 | 3 | 14 | Rally speeds up nearby allies and grants a ward. |
 | 40 | Moss Boar | 240 | 40 | 40 | 2 | 3 | 17 | Tusk Rush slows a creature and strengthens the boar’s next hit. |
 | 52 | Puma | 262 | 55 | 50 | 3 | 3 | 19 | Pounce hits harder against wounded prey. |
-| 68 | Ember Leaf Spirit | 338 | 60 | 75 | 3 | 3 | 22 | Kindle heals you or the ally under guard. |
+| 68 | Ember Spirit | 338 | 60 | 75 | 3 | 3 | 22 | Kindle heals you or the ally under guard. |
 | 78 | Moss Badger | 388 | 80 | 75 | 3 | 3 | 24 | Deep Rend pierces armor three times and softens a hit. |
-| 92 | Arcane Crystal Automaton | 462 | 85 | 100 | 4 | 3 | 26 | Prism shields the nearby party. |
+| 92 | Crystal Construct | 462 | 85 | 100 | 4 | 3 | 26 | Prism shields the nearby party. |
 | 108 | Plains Griffin | 538 | 110 | 105 | 4 | 4 | 29 | Wingbeat hastens allies and powers up the next strike. |
 | 120 | Moorland Wolf | 600 | 125 | 115 | 4 | 4 | 31 | Hunting Howl strengthens the pack’s next hits on one target. |
 | 135 | Crystal Wolf | 676 | 140 | 130 | 5 | 4 | 34 | Frost Fang slows a creature and pierces armor twice. |
@@ -116,12 +116,12 @@ if you encounter it. The same offering and participation rules apply.
 | Pact | Island encounter | Where to look |
 | --- | --- | --- |
 | Glacier Harpy | Help defeat a Cobalt Ibex | Stagheath, Ravenhead or Saltsound |
-| Viridian Basilisk | Help defeat a Saltmarsh Crocodile | Coilmere or Suncoil |
+| Green Basilisk | Help defeat a Marsh Crocodile | Coilmere or Suncoil |
 | Ironhorn Minotaur | Help defeat a Frosthorn Elk | Hornmere |
 | Stormmane Lion | Help defeat a Tidal Lion | Hornmere |
 | Forest Knight | Help defeat a Verdant Treant | Coilmere |
 | Shadow Warg | Hunt a Crystal Wolf with your companion | The Amethyst Geode in Saltsound |
-| Moonlit Unicorn | Offer Sunleaf within six tiles of a living Golden Plains Horse | Ringholm |
+| Moonlit Unicorn | Offer Sunleaf within six tiles of a living Golden Horse | Ringholm |
 | Moor Revenant | Help defeat a Glacier Paladin | Whitepeak |
 | Storm Chimera | Help defeat an Emerald Dragon | Suncoil |
 
@@ -180,7 +180,7 @@ Closing the book saves your turn. A failed trial costs no materials.
 | 88 | Glacier Crab | 438 | 80 | 95 | 3 | 3 | 25 | **Ice Carapace** · Block the next melee strike on your ally and chill the attacker. |
 | 103 | Crag Ogre | 512 | 110 | 95 | 4 | 4 | 28 | **Fault Line** · Cleave up to two adjacent enemies already in the fight. |
 | 110 | Living Spellbook | 550 | 100 | 120 | 4 | 4 | 29 | **Margin Note** · Echo a portion of your next healing spell onto the guarded ally. |
-| 110 | Viridian Basilisk | 550 | 115 | 105 | 4 | 4 | 29 | **Stone Gaze** · Briefly petrify a foe facing you. A boss instead deals a weaker hit. |
+| 110 | Green Basilisk | 550 | 115 | 105 | 4 | 4 | 29 | **Stone Gaze** · Briefly petrify a foe facing you. A boss instead deals a weaker hit. |
 | 115 | Mimic | 575 | 120 | 110 | 4 | 4 | 30 | **False Chest** · Set an ambush in place. Catch the first engaged foe to approach. |
 | 123 | Ironhorn Minotaur | 612 | 130 | 115 | 4 | 4 | 32 | **Linebreaker** · Charge a clear line to your quarry and stop its advance. |
 | 125 | Animated Sword | 625 | 120 | 130 | 4 | 4 | 32 | **Crosscut** · Mirror part of your next melee hit from across the quarry. |
@@ -218,7 +218,7 @@ under **Mastery**.
 | Forest Knight | Heartwood Treant in Suncoil | Barrow Reeve | Barrow Forest Knight |
 | Geode Golem | Sunken Colossus in the Sunken Sanctum | The Songstone Tyrant | Resonant Geode Golem |
 | Death Knight | Lich King in the Sunken Sanctum | The Hollow Castellan | Spectral Death Knight |
-| Emerald Dragon | Hoarfrost (Frost Wraith Queen) in Whitepeak | Sunscale Sovereign | Golden Emerald Dragon |
+| Emerald Dragon | Hoarfrost (Wraith Queen) in Whitepeak | Sunscale Sovereign | Golden Emerald Dragon |
 
 ## Prepare and save a call
 

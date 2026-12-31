@@ -302,6 +302,11 @@ func run() -> void:
 	view.ledger.column_title_clicked.emit(4, MOUSE_BUTTON_LEFT)
 	expect(view.ledger.get_root().get_first_child().get_icon(0) != null, "creature portraits load")
 	await capture("06-bestiary")
+	for alias in ["Kobold Seer", "Veinseam Diviner", "kobold_geomancer", "kobold_seer"]:
+		view.call("_filter_changed", "query", alias)
+		expect(view.filtered_entries().any(func(row: Dictionary): return row.id == "kobold_geomancer" and row.title == "Kobold Seer"),
+			"the new name, previous name, spawn name and ID open the same record for " + alias)
+	view.call("_filter_changed", "query", "")
 	view.tier_filter.item_selected.emit(4)
 	expect(view.filtered_entries().all(func(entry: Dictionary): return entry.rating >= 150 and entry.rating < 240),
 		"Elite filter matches the server's Look thresholds")

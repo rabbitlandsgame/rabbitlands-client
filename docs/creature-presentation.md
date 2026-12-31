@@ -14,7 +14,7 @@ the server. A lunge does not move a creature to another tile.
 | Cobra or walrus | The neck follows the head through a strike, or the flippers pull the body forward | The cobra's neck curves behind the head and the walrus's tusks clear the ground |
 | Giant centipede | The wave of steps travels down both sides | Several pairs of feet still carry the body |
 | Sapling sprite | The body winds up before the arms sweep | Elbows and leaves keep their shape through the turn |
-| Arcane crystal automaton | The leg joints carry the rotating mechanism | Each crystal plate moves as a rigid piece |
+| Crystal Construct | The leg joints carry the rotating mechanism | Each crystal plate moves as a rigid piece |
 | Skeleton, gnoll or ogre | The hand or weapon leads the swing | The front foot takes the weight and the other side balances the body |
 | Rider and low creature | The mount can stamp, rake or bite while the rider braces | The two actors use the same space without leaving their own tiles |
 

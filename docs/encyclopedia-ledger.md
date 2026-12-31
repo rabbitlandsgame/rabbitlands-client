@@ -12,6 +12,8 @@ The mark beside a creature’s name shows its strength when it appeared. For exa
 
 Rebuild the in-game entries, portraits, offline guide and Landfall review together with `python tools/build_creature_bestiary.py --server <server-checkout> --sync-frontier --sync-encyclopedia`.
 
+Creature bookmarks use a stable species ID. A search for **Veinseam Diviner** or **Kobold Seer** opens the same entry. Summoning portraits follow the species order in `godot-client/data/actors/companion_portraits.json` so a change to the name or sort order keeps the original picture.
+
 Summoning lists each creature and its stone together. Search for either name and select the row to compare the **Summon** and **Bind** recipes. Each section lists its own materials, level and costs. Existing bookmarks for either name open the shared article.
 
 Search covers titles, summaries, article text, structured sections, ingredients, tools, required books and facts. Words match without regard to case or order. Topic and entry-type filters combine with search. Sorting and filtering cover the complete installed catalogue before pagination, including entries on other pages.

@@ -2,23 +2,23 @@ extends RefCounted
 ## Look up a negotiated recipe by its published ID, never its position in this
 ## client's packed array. A private practice world can hide part of the book.
 const SHEET := "res://assets/ui/companion_portraits.png"
-const LEGACY := ["Otter", "Crystalback Tortoise", "Crown Stag"]
+const LEGACY := ["Otter", "Crystal Tortoise", "Crown Stag"]
 static var _portraits: Dictionary = {}
 
 static func portrait(catalog: ManufacturingCatalog, companion: String) -> Texture2D:
 	if _portraits.is_empty() and ResourceLoader.exists(SHEET):
-		var names := PackedStringArray()
-		for i in catalog.count():
-			if is_call(catalog.recipe(i)): names.append(catalog.recipe(i).output)
-		names.sort()
 		var sheet: Texture2D = load(SHEET)
 		var side := floori(sheet.get_width() / 5.0)
-		for i in names.size():
+		for index in catalog.count():
+			var recipe := catalog.recipe(index)
+			var i := int(recipe.get("summonPortrait", -1))
+			if not is_call(recipe) or i < 0:
+				continue
 			var tex := AtlasTexture.new()
 			tex.atlas = sheet
 			tex.region = Rect2((i % 5) * side, floori(i / 5.0) * side, side, side)
 			tex.filter_clip = true
-			_portraits[names[i]] = tex
+			_portraits[recipe.output] = tex
 	return _portraits.get(companion, SubjectIcons.icon_for("summoning"))
 
 static func is_call(recipe: Dictionary) -> bool:

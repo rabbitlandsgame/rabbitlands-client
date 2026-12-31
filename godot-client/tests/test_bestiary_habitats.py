@@ -26,8 +26,25 @@ def test_in_game_entries_match_the_offline_guide_and_native_look_rating():
         for field in ("name", "health", "attack", "defense", "portrait", "fieldMaps", "boss", "rating"):
             assert entry[field] == source[field]
         assert entry.get("fieldNotes") == source.get("fieldNotes")
+        assert entry.get("formerName") == source.get("formerName")
+        assert entry.get("command") == source.get("command")
         assert entry["rating"] == (source["attack"] + source["defense"] + source["damage"][1]
                                    + source["armor"][1] + source["health"] // 10)
+
+
+def test_short_names_and_companion_portraits_still_identify_the_same_species():
+    rows = guide()
+    assert len({c.get("command", key) for key, c in rows.items()}) == len(rows)
+    assert rows["kobold_geomancer"]["formerName"] == "Veinseam Diviner"
+    assert rows["kobold_geomancer"]["command"] == "kobold_seer"
+    assert rows["queen_of_sorrows"]["command"] == "sivra"
+    data = ROOT / "godot-client/data"
+    cells = json.loads((data / "actors/companion_portraits.json").read_bytes())
+    recipes = json.loads((data / "manufacturing/recipes.json").read_bytes())["recipes"]
+    calls = [r for r in recipes if r["skill"] == "summoning" and r["outputImageId"] < 0]
+    assert sorted(r["summonPortrait"] for r in calls) == list(range(len(cells)))
+    for r in calls:
+        assert rows[cells[r["summonPortrait"]]]["name"] == r["output"]
 
 
 def test_timing_and_hunt_notes_distinguish_visiting_and_permanent_residents():

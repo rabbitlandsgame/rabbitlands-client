@@ -466,7 +466,7 @@ func _rebuild_content() -> void:
 			searchable += " %s %s" % [section.get("title", ""), section.get("text", "")]
 			for pair: Array in section.get("rows", []) as Array:
 				searchable += " %s %s" % [pair[0], _plain_text(str(pair[1]))]
-		entry["search"] = searchable.to_lower()
+		entry["search"] = (searchable + " " + str(entry.get("aliases", ""))).to_lower()
 	# Old recipe bookmarks and links still lead to the grouped item page.
 	for entry: Dictionary in _flat:
 		for alias: String in entry.get("recipe_aliases", []):
@@ -659,6 +659,7 @@ func _bestiary_entries(category_id: String) -> Array[Dictionary]:
 		var entry := _entry_record(creature.id, creature.name, "%s · %s" % [creature.availability, creature.family],
 			note, facts, image, category_id)
 		entry.merge({"type": "creature", "level": int(creature.level), "rating": rating,
+			"aliases": "%s %s %s" % [creature.id, creature.get("formerName", ""), creature.get("command", "")],
 			"health": int(creature.health), "kind": kind, "style": style, "habitat": habitat,
 			"attack": int(creature.attack), "defense": int(creature.defense)}, true)
 		entries.append(entry)

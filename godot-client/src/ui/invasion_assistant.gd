@@ -1456,6 +1456,7 @@ func _build_monsters_tab() -> void:
 	monster_detail = RichTextLabel.new()
 	monster_detail.text = "Select a creature to see its stats and choose a quantity."
 	monster_detail.bbcode_enabled = true
+	monster_detail.selection_enabled = true
 	monster_detail.custom_minimum_size.y = 100
 	actions.add_child(monster_detail)
 	var builder_row := HBoxContainer.new()
@@ -1600,7 +1601,8 @@ func _build_inspector() -> void:
 	group_health.step = 0.1
 	_add_form_label(editor, "Boss type")
 	group_boss_type = LineEdit.new()
-	group_boss_type.placeholder_text = "Optional creature type"
+	group_boss_type.placeholder_text = "Spawn name or named fight"
+	group_boss_type.tooltip_text = "Use a creature’s spawn name for its body or a full title from #list_bosses for a named fight."
 	editor.add_child(group_boss_type)
 	_add_form_label(editor, "Boss name")
 	group_boss_name = LineEdit.new()
@@ -2011,6 +2013,22 @@ func _teleport() -> void:
 	command_requested.emit("#invasion_assistant teleport %s %d %d" % [selected_map_id, x, y])
 
 
+func _group_has_creature(group: Dictionary, query: String) -> bool:
+	var boss: Dictionary = group.get("boss_details", {})
+	if not boss.is_empty() and _matches_creature(boss, query):
+		return true
+	for entry: Dictionary in group.get("composition", []):
+		if _matches_creature(entry, query):
+			return true
+	return false
+
+
+func _matches_creature(entry: Dictionary, query: String) -> bool:
+	var command := str(entry.get("command", entry.get("type", "")))
+	return query in command or query in command.replace("_", "") \
+		or query in str(entry.get("name", "")).to_lower() or query in str(entry.get("former_name", "")).to_lower()
+
+
 func _rebuild_groups() -> void:
 	if group_list == null:
 		return
@@ -2041,7 +2059,7 @@ func _rebuild_groups() -> void:
 				monitor_groups.select(row)
 		var searchable := "%s %s %s %s %s" % [name, group.get("description", ""), group.get("map_name", ""),
 			" ".join(group.get("creatures", []) as Array), "active" if bool(group.get("active",false)) else "ready"]
-		if not query.is_empty() and not query in searchable.to_lower():
+		if not query.is_empty() and not query in searchable.to_lower() and not _group_has_creature(group, query):
 			continue
 		var row := group_list.add_item(_group_row_text(group))
 		_group_rows[name] = row
@@ -2106,7 +2124,12 @@ func _show_group(next_group: Dictionary) -> void:
 		group_minimum.value = int(selected_group.get("minimum",0))
 		group_maximum.value = int(selected_group.get("maximum",0))
 		group_health.value = float(selected_group.get("health_multiplier",1))
-		group_boss_type.text = str(selected_group.get("boss_type", ""))
+		var boss_type := str(selected_group.get("boss_type", ""))
+		var details: Dictionary = selected_group.get("boss_details", {})
+		# A named fight is looked up by title and can have unique mechanics.
+		if boss_type == details.get("type", ""):
+			boss_type = str(details.get("command", boss_type))
+		group_boss_type.text = boss_type
 		group_boss_name.text = str(selected_group.get("boss_name", ""))
 	for field_control: LineEdit in [group_name, group_description, group_boss_type, group_boss_name]:
 		field_control.editable = dynamic
@@ -2284,7 +2307,7 @@ func _rebuild_monsters() -> void:
 			str(monster.get("name", "")) + " " + str(monster.get("rating", 0)), monster.get("tier", ""),
 			"configured" if bool(monster.get("configured", false)) else "available",
 			"placeholder model" if has_placeholder_model(monster) else "updated model"]
-		if not query.is_empty() and not query in searchable.to_lower():
+		if not query.is_empty() and not query in searchable.to_lower() and not _matches_creature(monster, query):
 			continue
 		var configured := "★ " if bool(monster.get("configured", false)) else ""
 		var item := monster_list.add_item("%s%s  ·  %-10s  ·  rating %d" % [
@@ -2314,14 +2337,14 @@ func has_placeholder_model(monster: Dictionary) -> bool:
 
 func _on_monster_selected(index: int) -> void:
 	selected_monster = (monster_list.get_item_metadata(index) as Dictionary).duplicate(true)
-	monster_detail.text = _invasion_markup(("[font_size=15][b]%s[/b][/font_size]\n[color={invasion_detail}]%s[/color]\n\n"
+	monster_detail.text = _invasion_markup(("[font_size=15][b]%s[/b][/font_size]\n[b]Spawn name[/b]  [color={invasion_detail}]%s[/color]\n\n"
 		+ "[b]General strength[/b]  %s (rating %d)\n"
 		+ "[b]Combat level[/b]  %d\n[b]Native level[/b]  %d\n"
 		+ "[b]Health / Ether[/b]  %d / %d\n"
 		+ "[b]Attack / Defense[/b]  %d / %d\n"
 		+ "[b]Damage[/b]  %d–%d\n[b]Armor[/b]  %d–%d\n\n"
 		+ "%s") % [selected_monster.get("name", "Monster"),
-		selected_monster.get("type", ""), selected_monster.get("tier", "Unknown"),
+		selected_monster.get("command", selected_monster.get("type", "")), selected_monster.get("tier", "Unknown"),
 		selected_monster.get("rating", 0), selected_monster.get("combat_level", 0),
 		selected_monster.get("level", 0), selected_monster.get("health", 0),
 		selected_monster.get("ether", 0), selected_monster.get("attack", 0),

@@ -114,11 +114,11 @@ both multipliers. The offset follows facing and applies only to the visual
 root: server positions, footprint centres and picking remain stable. Native
 meshes, skin, bone animation, stride settings and hit timing are preserved.
 
-Saddle bones on Moor Pony, Golden Plains Horse and Crystalback Tortoise carry
+Saddle bones on Moor Pony, Golden Horse and Crystal Tortoise carry
 the rider and reins with the offset; dismount restores the original player
 visual transform. Placement does not extend an
 attack's authored reach. The short attack reach on Crystal Wing Griffin and
-Jadefeather Raptor is recorded separately for animation review.
+Jade Raptor is recorded separately for animation review.
 
 ## Assets and visual effects
 

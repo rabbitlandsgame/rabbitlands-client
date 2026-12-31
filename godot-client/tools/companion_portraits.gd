@@ -2,58 +2,8 @@ extends SceneTree
 ## Portrait sheet from the shipped creature scenes. Run with a rendering
 ## device and --path godot-client --script res://tools/companion_portraits.gd.
 ## No editor imports of the loose native models.
-const SPECIES := {
-	"Amethyst Scorpion": "amethyst_scorpion",
-	"Animated Sword": "animated_sword",
-	"Arcane Crystal Automaton": "arcane_crystal_automaton",
-	"Badger": "mossback_badger",
-	"Cave Spider": "crystal_cave_spider",
-	"Cerberus": "cerberus",
-	"Crag Ogre": "crag_ogre",
-	"Crown Stag": "crown_antler_stag",
-	"Crystal Wolf": "crystal_dire_wolf",
-	"Crystalback Tortoise": "crystalback_tortoise",
-	"Death Knight": "black_iron_death_knight",
-	"Drowned Pirate": "drowned_pirate",
-	"Ember Leaf Spirit": "ember_leaf_spirit",
-	"Emerald Dragon": "emerald_canopy_dragon",
-	"Forest Knight": "spectral_forest_knight",
-	"Geode Golem": "amethyst_stone_golem",
-	"Glacier Crab": "glacier_crab",
-	"Glacier Harpy": "glacier_harpy",
-	"Gloom Wyvern": "gloom_wyvern",
-	"Imp": "imp",
-	"Ironhorn Minotaur": "ironhorn_minotaur",
-	"Jackalope": "jackalope",
-	"Lantern Goblin": "lantern_goblin",
-	"Living Spellbook": "living_spellbook",
-	"Manticore": "manticore",
-	"Mimic": "mimic",
-	"Moonlit Unicorn": "moonlit_unicorn",
-	"Moor Revenant": "spectral_moors_knight",
-	"Moorland Wolf": "moorland_dire_wolf",
-	"Moss Badger": "moss_badger",
-	"Moss Bear": "moss_bear",
-	"Moss Boar": "mossback_boar",
-	"Otter": "river_otter",
-	"Plains Griffin": "plains_griffin",
-	"Praying Mantis": "giant_praying_mantis",
-	"Puma": "puma",
-	"Red Fox": "red_fox",
-	"Rune Golem": "rune_stone_golem",
-	"Sapling Sprite": "sapling_sprite",
-	"Sapphire Peafowl": "sapphire_peafowl",
-	"Shadow Warg": "shadow_warg",
-	"Skeleton": "skeleton",
-	"Snapping Turtle": "snapping_turtle",
-	"Sporefolk": "sporefolk",
-	"Storm Chimera": "storm_chimera",
-	"Stormmane Lion": "stormmane_lion",
-	"Tidal Construct": "tidal_claw_construct",
-	"Vampire": "vampire",
-	"Viridian Basilisk": "viridian_basilisk",
-	"Zombie": "zombie",
-}
+# The sheet keeps a stable cell for each species when its label changes.
+const INDEX := "res://data/actors/companion_portraits.json"
 const SIDE := 192
 var stage := SubViewport.new()
 var camera := Camera3D.new()
@@ -78,12 +28,10 @@ func start() -> void:
 	_light(Vector3(-41, 32, 0), Color("ffe2b6"), 1.95)
 	_light(Vector3(-20, -72, 0), Color("c0e1ff"), 0.95)
 	_light(Vector3(-36, 152, 0), Color("ffdda5"), 2.35)
-	var packed := Image.create_empty(SIDE * 5, ceili(SPECIES.size() / 5.0) * SIDE, false, Image.FORMAT_RGBA8)
+	var species: Array = JSON.parse_string(FileAccess.get_file_as_string(INDEX))
+	var packed := Image.create_empty(SIDE * 5, ceili(species.size() / 5.0) * SIDE, false, Image.FORMAT_RGBA8)
 	var i := 0
-	var names: Array = SPECIES.keys()
-	names.sort()
-	for label: String in names:
-		var key: String = SPECIES[label]
+	for key: String in species:
 		# Lantern Goblin uses actor type 624, which shares its model with Mire Goblin.
 		var model: Dictionary = registry.models[registry.actorTypes["624"] if key == "lantern_goblin" else key]
 		var doc := GLTFDocument.new()
@@ -126,7 +74,7 @@ func start() -> void:
 	var dest := "res://assets/ui/companion_portraits.png"
 	if not OS.get_cmdline_user_args().is_empty(): dest = OS.get_cmdline_user_args()[0]
 	var error := packed.save_png(dest)
-	print("Companion portraits ", names.size(), " · ", error_string(error))
+	print("Companion portraits ", species.size(), " · ", error_string(error))
 	quit(0 if error == OK else 1)
 
 func _light(orientation: Vector3, tint: Color, strength: float) -> void:

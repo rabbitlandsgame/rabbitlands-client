@@ -1,7 +1,7 @@
 # Mounts and coat choices
 
 Open **Mounts** from the bottom bar. Choose the Moor Pony, Golden Plains
-Horse, Crystalback Tortoise, Giant Meadow Rabbit, Jadefeather Raptor, Giant
+Horse, Crystal Tortoise, Giant Meadow Rabbit, Jade Raptor, Giant
 Rat, Cave Salamander, Lantern Stag or Cheetah from the mounts you own.
 
 Choose **Inspect** and drag across the animal to turn it. The turn buttons

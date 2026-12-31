@@ -69,7 +69,7 @@ func _run() -> void:
 	_expect(rows.size() == 50 and listed.size() == rows.size(), "one row per species")
 	var otter: int = by_name["Otter"]
 	var stag: int = by_name["Crown Stag"]
-	var tortoise: int = by_name["Crystalback Tortoise"]
+	var tortoise: int = by_name["Crystal Tortoise"]
 	var stock_ids: Array[int] = [otter, stag, tortoise]
 	_expect(window.call_button.disabled, "no call before supplies")
 	stats.merge({"summoning": 0, "animal_nexus": 0, "food": 10, "ether": 5}, true)

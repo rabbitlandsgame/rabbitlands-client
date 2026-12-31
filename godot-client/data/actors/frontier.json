@@ -3,7 +3,7 @@
   "creatures": [
     {
       "type": "thundercrest_behemoth",
-      "name": "Thundercrest Behemoth",
+      "name": "Thunder Behemoth",
       "actorType": 800,
       "sha256": "f21f8b4db8abe27fe0d6b64bc03bea9db751979e2f3a9d90cba57fa5e9187a72",
       "sourceSHA256": "ad5e4b753cedb858445da93564c9ff358b2843c9f5fe437306897898d5757048",
@@ -20,15 +20,16 @@
         ],
         "events": [
           "Invasion · Ringholm · Storm Across the Steppe (Lv 151-239)",
-          "Invasion · Hornmere · Invader - Thundercrest Behemoth / Sunbronze Dragon (Str 696-697)",
-          "Invasion · Ringholm · Regional - Thunderplain Wyrm / Thundercrest Behemoth (Str 531-696)",
-          "Invasion · Whitepeak · Invader - Thundercrest Behemoth / Sunbronze Dragon (Str 696-697)"
+          "Invasion · Hornmere · Invader - Thunder Behemoth / Sunbronze Dragon (Str 696-697)",
+          "Invasion · Ringholm · Regional - Thunder Wyrm / Thunder Behemoth (Str 531-696)",
+          "Invasion · Whitepeak · Invader - Thunder Behemoth / Sunbronze Dragon (Str 696-697)"
         ],
         "invasion": true
       },
       "health": 1047,
       "attack": 226,
-      "defense": 250
+      "defense": 250,
+      "formName": "Thundercrest Behemoth"
     },
     {
       "type": "thorncourt_exile",
@@ -438,7 +439,7 @@
     },
     {
       "type": "graveguard_champion",
-      "name": "Graveguard Champion",
+      "name": "Grave Champion",
       "actorType": 816,
       "sha256": "78a6fc423c8a57e5e961b66fedeac070e1f9cc18c6da5a79c42f0282f636e764",
       "sourceSHA256": "b3290b339138dca505b0f08511c9bc51d1d0b4d06373a36c33db077cb6ee1f86",
@@ -461,7 +462,8 @@
       },
       "health": 1008,
       "attack": 218,
-      "defense": 240
+      "defense": 240,
+      "formName": "Graveguard Champion"
     },
     {
       "type": "tarnished_paladin",
@@ -492,7 +494,7 @@
     },
     {
       "type": "steppe_worg_rider",
-      "name": "Steppe Worg Rider",
+      "name": "Worg Rider",
       "actorType": 818,
       "sha256": "6129342035191dc9ad6a124fd66b35c495352e93ee967b9b8f701ae214881f2f",
       "sourceSHA256": "7dca7a48c5c3c2ac520aa8c3e6439389273ff128eb1aa470710cfc6564755461",
@@ -512,18 +514,19 @@
           "Invasion · Ringholm · Sunmane Charge with Aruk, the Sunmane Khan (Lv 111-161, boss 206)",
           "Invasion · Ringholm · Sunmane Outriders (Lv 111-161)",
           "Invasion · Ringholm · The Keeper's Herd (Lv 111-167)",
-          "Invasion · Ringholm · Regional - Golden Plains Horse / Steppe Worg Rider (Str 285-344)",
-          "Invasion · Saltsound · Invader - Dust Gnoll Warden / Steppe Worg Rider (Str 306-344)"
+          "Invasion · Ringholm · Regional - Golden Horse / Worg Rider (Str 285-344)",
+          "Invasion · Saltsound · Invader - Dust Gnoll Warden / Worg Rider (Str 306-344)"
         ],
         "invasion": true
       },
       "health": 519,
       "attack": 121,
-      "defense": 115
+      "defense": 115,
+      "formName": "Steppe Worg Rider"
     },
     {
       "type": "hoarfrost_wyrm",
-      "name": "Hoarfrost Wyrm",
+      "name": "Frost Wyrm",
       "actorType": 819,
       "sha256": "5e7910db21d05fff9707f64d762276c4c6926f5615fc4cca638e99a967f023d0",
       "sourceSHA256": "e806d0b9834736bb9c88c818ecb68fd116623fa5ae75b7c0e4cdbb122c812fc0",
@@ -543,7 +546,7 @@
           "Invasion · Whitepeak · The Last Thaw with Skelvar the Rimebound (Lv 213-234, boss 242)",
           "Invasion · Whitepeak · The Icebound Brood (Lv 177-234)",
           "Invasion · The Frozen Deep · The Last Embers of Winter (Lv 210-234)",
-          "Invasion · Whitepeak · Regional - Glacier Titan / Hoarfrost Wyrm (Str 628-683)"
+          "Invasion · Whitepeak · Regional - Glacier Titan / Frost Wyrm (Str 628-683)"
         ],
         "underground": true,
         "north": true,
@@ -551,7 +554,8 @@
       },
       "health": 1030,
       "attack": 240,
-      "defense": 228
+      "defense": 228,
+      "formName": "Hoarfrost Wyrm"
     },
     {
       "type": "obsidian_drake",
@@ -629,8 +633,8 @@
         ],
         "events": [
           "Invasion · Ringholm · Storm Across the Steppe (Lv 151-239)",
-          "Invasion · Hornmere · Invader - Thundercrest Behemoth / Sunbronze Dragon (Str 696-697)",
-          "Invasion · Whitepeak · Invader - Thundercrest Behemoth / Sunbronze Dragon (Str 696-697)"
+          "Invasion · Hornmere · Invader - Thunder Behemoth / Sunbronze Dragon (Str 696-697)",
+          "Invasion · Whitepeak · Invader - Thunder Behemoth / Sunbronze Dragon (Str 696-697)"
         ],
         "invasion": true
       },
@@ -659,7 +663,7 @@
           "Invasion · Saltsound · A Storm of Scales (Lv 110-183)",
           "Invasion · Ringholm · The Bronze Nest (Lv 110-183)",
           "Invasion · Ringholm · Storm Across the Steppe (Lv 151-239)",
-          "Invasion · Saltsound · Invader - Sunbronze Drake / Thunderplain Wyrm (Str 438-531)"
+          "Invasion · Saltsound · Invader - Sunbronze Drake / Thunder Wyrm (Str 438-531)"
         ],
         "invasion": true
       },
@@ -714,8 +718,8 @@
         "events": [
           "Invasion · Saltsound · Thorns and Talons (Lv 157-245)",
           "Invasion · Suncoil · A Shadow in the Canopy (Lv 127-174)",
-          "Invasion · Coilmere · Invader - Canopy Drake / Ancient Wood Ape (Str 498-503)",
-          "Invasion · Suncoil · Invader - Canopy Drake / Ancient Wood Ape (Str 498-503)"
+          "Invasion · Coilmere · Invader - Canopy Drake / Elder Ape (Str 498-503)",
+          "Invasion · Suncoil · Invader - Canopy Drake / Elder Ape (Str 498-503)"
         ],
         "invasion": true
       },
@@ -775,7 +779,7 @@
           "Invasion · Pinebrow · The Hollow Oak (Lv 15-29)",
           "Invasion · Brambleshaw · Regional - Sapling Sprite / Mosswing Whelp (Str 50-57)",
           "Invasion · Landfall · Invader - Mosswing Whelp / Badger (Str 47-57)",
-          "Invasion · Pinebrow · Regional - Amber Lantern Moth / Mosswing Whelp (Str 44-57)",
+          "Invasion · Pinebrow · Regional - Lantern Moth / Mosswing Whelp (Str 44-57)",
           "Invasion · Twinbrook · Regional - Mosswing Whelp / Antler Stag (Str 57-91)",
           "Invasion · Warrenmead · Invader - Mosswing Whelp / Badger (Str 47-57)",
           "Invasion · The Resin Hollow · Regional - Bramblepaw Forager / Mosswing Whelp (Str 45-57)",
@@ -820,7 +824,7 @@
     },
     {
       "type": "ancient_coil_hydra",
-      "name": "Ancient Coil Hydra",
+      "name": "Coil Hydra",
       "actorType": 829,
       "sha256": "e8956b377c8e3ff2efd6a5fbf59332493c5eda1c2d3ebb3632de29c590558eb2",
       "sourceSHA256": "55d32befd2826a3bbf9074b60025dc5cba7c19eaf452711450c5f8aa5aa310d7",
@@ -838,14 +842,15 @@
         "events": [
           "Invasion · Saltsound · The Many Jaws (Lv 136-203)",
           "Invasion · Suncoil · Below the Mangroves (Lv 166-237)",
-          "Invasion · Suncoil · Regional - Ancient Coil Hydra / Emerald Dragon (Str 592-609)"
+          "Invasion · Suncoil · Regional - Coil Hydra / Emerald Dragon (Str 592-609)"
         ],
         "south": true,
         "invasion": true
       },
       "health": 893,
       "attack": 208,
-      "defense": 198
+      "defense": 198,
+      "formName": "Ancient Coil Hydra"
     },
     {
       "type": "brackish_hydra",
@@ -871,7 +876,7 @@
           "Invasion · Suncoil · Below the Mangroves (Lv 166-237)",
           "Invasion · Coilmere · Regional - Gloom Wyvern / Brackish Hydra (Str 474-485)",
           "Invasion · Ringholm · Invader - Obsidian Drake / Brackish Hydra (Str 485-575)",
-          "Invasion · Suncoil · Regional - Saltmarsh Crocodile / Brackish Hydra (Str 393-485)"
+          "Invasion · Suncoil · Regional - Marsh Crocodile / Brackish Hydra (Str 393-485)"
         ],
         "south": true,
         "invasion": true
@@ -905,7 +910,7 @@
           "Invasion · Coilmere · The Sinking Path (Lv 87-148)",
           "Invasion · Coilmere · The Drowned Quarter (Lv 136-169)",
           "Invasion · Cenote Deeps · Beneath the Roots (Lv 87-139)",
-          "Invasion · Coilmere · Regional - Saltmarsh Crocodile / Marsh Hydra (Str 393-396)"
+          "Invasion · Coilmere · Regional - Marsh Crocodile / Marsh Hydra (Str 393-396)"
         ],
         "south": true,
         "underground": true,
@@ -917,7 +922,7 @@
     },
     {
       "type": "hydra_hatchling",
-      "name": "Reedjaw Broodling",
+      "name": "Young Hydra",
       "actorType": 832,
       "sha256": "b72473910d43b56d31675086484eeea43d9fb086975756ab4ad1c66fc046014e",
       "sourceSHA256": "f13fddd7f0379acdff766cedf5c91fdd83ff150759d214ad8e16b0223170174e",
@@ -939,11 +944,12 @@
       },
       "health": 202,
       "attack": 46,
-      "defense": 44
+      "defense": 44,
+      "formName": "Reedjaw Broodling"
     },
     {
       "type": "thunderplain_wyrm",
-      "name": "Thunderplain Wyrm",
+      "name": "Thunder Wyrm",
       "actorType": 833,
       "sha256": "1612c8f682257a69e0ffeb47504bf7762124aa246b42427c82fa7ae8326a9281",
       "sourceSHA256": "b8925d0e400a88b71005209553846065742f6703e047c507256bb03fc089e91c",
@@ -961,18 +967,19 @@
           "Invasion · Saltsound · A Storm of Scales (Lv 110-183)",
           "Invasion · Ringholm · The Bronze Nest (Lv 110-183)",
           "Invasion · Ringholm · Storm Across the Steppe (Lv 151-239)",
-          "Invasion · Ringholm · Regional - Thunderplain Wyrm / Thundercrest Behemoth (Str 531-696)",
-          "Invasion · Saltsound · Invader - Sunbronze Drake / Thunderplain Wyrm (Str 438-531)"
+          "Invasion · Ringholm · Regional - Thunder Wyrm / Thunder Behemoth (Str 531-696)",
+          "Invasion · Saltsound · Invader - Sunbronze Drake / Thunder Wyrm (Str 438-531)"
         ],
         "invasion": true
       },
       "health": 805,
       "attack": 188,
-      "defense": 178
+      "defense": 178,
+      "formName": "Thunderplain Wyrm"
     },
     {
       "type": "thunder_lizard",
-      "name": "Stormplate Grazer",
+      "name": "Storm Lizard",
       "actorType": 834,
       "sha256": "c764266366c68312dd7e609fe4a9e33df8d8783879634a74fc44c1d49b9d1034",
       "sourceSHA256": "b00e02d4f0996cc9c45c0858bd19143a51c7b014b1fd7d6e6c6ef8584cb79178",
@@ -993,13 +1000,14 @@
           "Invasion · Ringholm · The Keeper's Herd (Lv 111-167)",
           "Invasion · Ringholm · The Bronze Nest (Lv 110-183)",
           "Invasion · Ringholm · The Bronze Nest (Lv 81-137)",
-          "Invasion · Ringholm · Regional - Sparkhide Lizard / Stormplate Grazer (Str 323-401)"
+          "Invasion · Ringholm · Regional - Sparkhide Lizard / Storm Lizard (Str 323-401)"
         ],
         "invasion": true
       },
       "health": 603,
       "attack": 140,
-      "defense": 134
+      "defense": 134,
+      "formName": "Stormplate Grazer"
     },
     {
       "type": "sparkhide_lizard",
@@ -1023,7 +1031,7 @@
           "Invasion · Saltsound · A Storm of Scales (Lv 110-183)",
           "Invasion · Ringholm · The Bronze Nest (Lv 110-183)",
           "Invasion · Ringholm · The Bronze Nest (Lv 81-137)",
-          "Invasion · Ringholm · Regional - Sparkhide Lizard / Stormplate Grazer (Str 323-401)",
+          "Invasion · Ringholm · Regional - Sparkhide Lizard / Storm Lizard (Str 323-401)",
           "Invasion · Saltsound · Regional - Cinder Hound / Sparkhide Lizard (Str 323-327)"
         ],
         "invasion": true
@@ -1204,7 +1212,7 @@
     },
     {
       "type": "russet_timberwolf",
-      "name": "Russet Timberwolf",
+      "name": "Timber Wolf",
       "actorType": 842,
       "sha256": "ea45097e1f55ace19634c0e1781eea2be02549aa6ce706f95198d80e9a75a51a",
       "sourceSHA256": "e73765888cbb1ec115ab16d10f7158e1aba7d6a9c0695ccb059f4fe80e20ce24",
@@ -1224,19 +1232,20 @@
         "events": [
           "Invasion · Pinebrow · Silk in the Pines (Lv 19-33)",
           "Invasion · Twinbrook · Tracks at Dusk (Lv 23-42)",
-          "Invasion · Boarsend · Regional - Quillhide Hunter / Russet Timberwolf (Str 54-69)",
-          "Invasion · Pinebrow · Regional - Russet Timberwolf / Webwood Spider (Str 69-98)",
-          "Invasion · Twinbrook · Regional - Russet Timberwolf / Road Bandit (Str 66-69)"
+          "Invasion · Boarsend · Regional - Quillhide Hunter / Timber Wolf (Str 54-69)",
+          "Invasion · Pinebrow · Regional - Timber Wolf / Webwood Spider (Str 69-98)",
+          "Invasion · Twinbrook · Regional - Timber Wolf / Road Bandit (Str 66-69)"
         ],
         "invasion": true
       },
       "health": 115,
       "attack": 25,
-      "defense": 21
+      "defense": 21,
+      "formName": "Russet Timberwolf"
     },
     {
       "type": "icefang_direwolf",
-      "name": "Icefang Direwolf",
+      "name": "Icefang Wolf",
       "actorType": 843,
       "sha256": "83534076ef0d6400845770944c46aa5aa1d04b7b63935a80c2465a8db50bacd8",
       "sourceSHA256": "0a8cb45a6ecc78f2e2f741b02990c19fd888864a29c58ffe23814991d8e12f8c",
@@ -1252,14 +1261,15 @@
         ],
         "events": [
           "Invasion · Whitepeak · Tracks in the Snow (Lv 196-232)",
-          "Invasion · Whitepeak · Regional - Snowpack Wolf / Icefang Direwolf (Str 369-568)"
+          "Invasion · Whitepeak · Regional - Snowpack Wolf / Icefang Wolf (Str 369-568)"
         ],
         "north": true,
         "invasion": true
       },
       "health": 862,
       "attack": 210,
-      "defense": 182
+      "defense": 182,
+      "formName": "Icefang Direwolf"
     },
     {
       "type": "snowpack_wolf",
@@ -1279,7 +1289,7 @@
         ],
         "events": [
           "Invasion · Whitepeak · The Snowpack Hunt (Lv 126-153)",
-          "Invasion · Whitepeak · Regional - Snowpack Wolf / Icefang Direwolf (Str 369-568)"
+          "Invasion · Whitepeak · Regional - Snowpack Wolf / Icefang Wolf (Str 369-568)"
         ],
         "north": true,
         "invasion": true
@@ -1290,7 +1300,7 @@
     },
     {
       "type": "great_rime_wolf",
-      "name": "Great Rime Wolf",
+      "name": "Rime Wolf",
       "actorType": 845,
       "sha256": "63bb1bafa1f998a9fc059006afd0c2e59ff277732a8d8645537d3df04073a25a",
       "sourceSHA256": "96d2eaeea514ea28697b520f6ce0bd144f0b88725af365832dc26ff1e9bf42e5",
@@ -1306,18 +1316,19 @@
         ],
         "events": [
           "Invasion · Whitepeak · Tracks in the Snow (Lv 196-232)",
-          "Invasion · The Frozen Deep · Invader - Great Rime Wolf / Ancient Frost Howler (Str 614-677)"
+          "Invasion · The Frozen Deep · Invader - Rime Wolf / Frost Howler (Str 614-677)"
         ],
         "north": true,
         "invasion": true
       },
       "health": 928,
       "attack": 226,
-      "defense": 196
+      "defense": 196,
+      "formName": "Great Rime Wolf"
     },
     {
       "type": "barbclaw_scorpion",
-      "name": "Barbclaw Scorpion",
+      "name": "Barbed Scorpion",
       "actorType": 846,
       "sha256": "f1ca462d525b84e15e26340a5bf3e5d0af53b4ab9473ed06d9f0f3fc9b2b3a0b",
       "sourceSHA256": "4deb94b654d255bff05b135200596b8d55ef77707b487c0557aea859335db1ba",
@@ -1333,13 +1344,14 @@
         ],
         "events": [
           "Invasion · Saltsound · Sand Beneath the Stones (Lv 86-107)",
-          "Invasion · Saltsound · Regional - Barbclaw Scorpion / Thornshell Reaver (Str 308-312)"
+          "Invasion · Saltsound · Regional - Barbed Scorpion / Thornshell Reaver (Str 308-312)"
         ],
         "invasion": true
       },
       "health": 466,
       "attack": 113,
-      "defense": 99
+      "defense": 99,
+      "formName": "Barbclaw Scorpion"
     },
     {
       "type": "prism_scorpion",
@@ -1445,7 +1457,7 @@
         "events": [
           "Invasion · Saltsound · Sand Beneath the Stones (Lv 86-107)",
           "Invasion · Coilmere · Regional - Thornshell Reaver / Thorn Dryad (Str 312-320)",
-          "Invasion · Saltsound · Regional - Barbclaw Scorpion / Thornshell Reaver (Str 308-312)"
+          "Invasion · Saltsound · Regional - Barbed Scorpion / Thornshell Reaver (Str 308-312)"
         ],
         "south": true,
         "invasion": true
@@ -1481,7 +1493,7 @@
           "Invasion · Boarsend · Invader - Imp / Webwood Spider (Str 91-98)",
           "Invasion · Brambleshaw · Regional - Briar Archer / Webwood Spider (Str 89-98)",
           "Invasion · Brambleshaw · Invader - Imp / Webwood Spider (Str 91-98)",
-          "Invasion · Pinebrow · Regional - Russet Timberwolf / Webwood Spider (Str 69-98)",
+          "Invasion · Pinebrow · Regional - Timber Wolf / Webwood Spider (Str 69-98)",
           "Invasion · Stagheath · Regional - Webwood Spider / Quillhide Mystic (Str 98-152)"
         ],
         "underground": true,
@@ -1493,7 +1505,7 @@
     },
     {
       "type": "moorweb_broodmother",
-      "name": "Moorweb Broodmother",
+      "name": "Brood Spider",
       "actorType": 852,
       "sha256": "454414d733dd750e8c1f0d44de6d7a9f132f0ad908aadd606ccfee1c87dd0cd7",
       "sourceSHA256": "0b9a8b772e92f945e6d16272f8b532d13133f16a77bedb5f38216a959ec3f116",
@@ -1517,7 +1529,8 @@
       },
       "health": 739,
       "attack": 180,
-      "defense": 156
+      "defense": 156,
+      "formName": "Moorweb Broodmother"
     },
     {
       "type": "silkguard_warrior",
@@ -1554,7 +1567,7 @@
     },
     {
       "type": "lord_of_the_web",
-      "name": "Lord of the Web",
+      "name": "Web Lord",
       "actorType": 854,
       "sha256": "7fd572cfa5e9952b5a242925d157b03c29e20e8b50567576afca0fb45b950a17",
       "sourceSHA256": "a1f60551a540050a890da9b65cf7db558a05cac7aa05fc5f92e67d2cb803b840",
@@ -1579,7 +1592,8 @@
       },
       "health": 915,
       "attack": 223,
-      "defense": 193
+      "defense": 193,
+      "formName": "Lord of the Web"
     },
     {
       "type": "silkguard_queen",
@@ -1610,7 +1624,7 @@
     },
     {
       "type": "azure_scale_initiate",
-      "name": "Azure Scale Initiate",
+      "name": "Azure Initiate",
       "actorType": 856,
       "sha256": "c325b95dd63e842e69d294065b2a20eefcb1a7d12c017cdaa941f61fe0e451d0",
       "sourceSHA256": "924a029f7e1e0931b86dfbaaf5735f26fc8efdb22f1c2f701b3ee1f1f0421b7f",
@@ -1635,8 +1649,8 @@
           "Invasion · Greenlight · Azure Scale Landing (Lv 84-114)",
           "Invasion · Ravenhead · The Siren's Guard (Lv 91-162)",
           "Invasion · Ringholm · The Blue Legion (Lv 104-191)",
-          "Invasion · Greenlight · Regional - Azure Scale Initiate / Tideclaw Caller (Str 247-303)",
-          "Invasion · Ringholm · Invader - Azure Scale Initiate / Azure Scale Soldier (Str 303-360)"
+          "Invasion · Greenlight · Regional - Azure Initiate / Tideclaw Caller (Str 247-303)",
+          "Invasion · Ringholm · Invader - Azure Initiate / Azure Soldier (Str 303-360)"
         ],
         "south": true,
         "underground": true,
@@ -1646,11 +1660,12 @@
       "attack": 107,
       "defense": 101,
       "projectile": "cinder",
-      "range": 6
+      "range": 6,
+      "formName": "Azure Scale Initiate"
     },
     {
       "type": "azure_scale_trickster",
-      "name": "Azure Scale Trickster",
+      "name": "Azure Trickster",
       "actorType": 857,
       "sha256": "681b362e2ba65fadc2ece19fab9ea6bbc10c672988994b499247afcc65a2b2f4",
       "sourceSHA256": "0ce2f9f8573b2aa5ab0cc206397aaff1960ba08b4420841f77e09f7672bcc20b",
@@ -1669,17 +1684,18 @@
         "events": [
           "Invasion · Greenlight · Azure Scale Landing (Lv 84-114)",
           "Invasion · Ravenhead · The Siren's Guard (Lv 91-162)",
-          "Invasion · Saltwind Caves · Invader - Azure Scale Trickster / Azure Scale Soldier (Str 335-360)"
+          "Invasion · Saltwind Caves · Invader - Azure Trickster / Azure Soldier (Str 335-360)"
         ],
         "invasion": true
       },
       "health": 502,
       "attack": 119,
-      "defense": 109
+      "defense": 109,
+      "formName": "Azure Scale Trickster"
     },
     {
       "type": "azure_scale_overseer",
-      "name": "Azure Scale Overseer",
+      "name": "Azure Overseer",
       "actorType": 858,
       "sha256": "9c7b2eecee3f3f6ad28dcbe3da448da8aa585494d13083a48f6dd65a7e67f67a",
       "sourceSHA256": "e506d7e565f93e56406172621972c55937769574b6d88d44f53bc5ea104441fa",
@@ -1705,11 +1721,12 @@
       },
       "health": 840,
       "attack": 196,
-      "defense": 186
+      "defense": 186,
+      "formName": "Azure Scale Overseer"
     },
     {
       "type": "azure_scale_magus",
-      "name": "Azure Scale Magus",
+      "name": "Azure Mage",
       "actorType": 859,
       "sha256": "de039ee3cc3d350f7c6241b98d4a10cd960c4b4e406ed62a0e67f7edb02cbdba",
       "sourceSHA256": "87641509efb16a6a6e67f4e3a5a178ab1acd4cd6751d356bb204bf28b8c312d4",
@@ -1732,8 +1749,8 @@
           "Invasion · Saltwind Caves · The Inner Reef (Lv 136-191)",
           "Invasion · Suncoil · The Temple Procession (Lv 122-191)",
           "Invasion · The Undercity · The Floodgates (Lv 146-189)",
-          "Invasion · Suncoil · Regional - Azure Scale Soldier / Azure Scale Magus (Str 360-448)",
-          "Invasion · Serpent Catacombs · Invader - Azure Scale Soldier / Azure Scale Magus (Str 360-448)"
+          "Invasion · Suncoil · Regional - Azure Soldier / Azure Mage (Str 360-448)",
+          "Invasion · Serpent Catacombs · Invader - Azure Soldier / Azure Mage (Str 360-448)"
         ],
         "south": true,
         "underground": true,
@@ -1743,11 +1760,12 @@
       "attack": 160,
       "defense": 148,
       "projectile": "gale",
-      "range": 8
+      "range": 8,
+      "formName": "Azure Scale Magus"
     },
     {
       "type": "azure_scale_soldier",
-      "name": "Azure Scale Soldier",
+      "name": "Azure Soldier",
       "actorType": 860,
       "sha256": "7d1209880e907051d3bd3726f6f49085fe72f2a824e3c5ac6dc20d4c22d75794",
       "sourceSHA256": "971b5266d8befb7dfb7ac564666e43f9d0eb248647a40efd4e8b9f7d4e947da5",
@@ -1769,10 +1787,10 @@
         "events": [
           "Invasion · Ringholm · The Blue Legion (Lv 104-191)",
           "Invasion · Suncoil · The Temple Procession (Lv 122-191)",
-          "Invasion · Ringholm · Invader - Azure Scale Initiate / Azure Scale Soldier (Str 303-360)",
-          "Invasion · Suncoil · Regional - Azure Scale Soldier / Azure Scale Magus (Str 360-448)",
-          "Invasion · Saltwind Caves · Invader - Azure Scale Trickster / Azure Scale Soldier (Str 335-360)",
-          "Invasion · Serpent Catacombs · Invader - Azure Scale Soldier / Azure Scale Magus (Str 360-448)"
+          "Invasion · Ringholm · Invader - Azure Initiate / Azure Soldier (Str 303-360)",
+          "Invasion · Suncoil · Regional - Azure Soldier / Azure Mage (Str 360-448)",
+          "Invasion · Saltwind Caves · Invader - Azure Trickster / Azure Soldier (Str 335-360)",
+          "Invasion · Serpent Catacombs · Invader - Azure Soldier / Azure Mage (Str 360-448)"
         ],
         "south": true,
         "underground": true,
@@ -1780,11 +1798,12 @@
       },
       "health": 537,
       "attack": 125,
-      "defense": 119
+      "defense": 119,
+      "formName": "Azure Scale Soldier"
     },
     {
       "type": "coiltail_myrmidon",
-      "name": "Coiltail Myrmidon",
+      "name": "Coiltail Soldier",
       "actorType": 861,
       "sha256": "4a3b241d7b3a0789c6ae8bb9bf40999899452bdad7bff66a81ffb177852b16e1",
       "sourceSHA256": "b5960a31b3d9f7c0c01e3d958b16e0368e9f0137f779f11a429a4daa3fd11c8b",
@@ -1809,9 +1828,9 @@
           "Invasion · Coilmere · The Drowned Quarter (Lv 136-169)",
           "Invasion · Suncoil · The Temple Procession (Lv 122-191)",
           "Invasion · The Undercity · The Floodgates (Lv 146-189)",
-          "Invasion · Coilmere · Invader - Coiltail Myrmidon / Coiltail Royal Guard (Str 472-553)",
-          "Invasion · Suncoil · Regional - Praying Mantis / Coiltail Myrmidon (Str 439-472)",
-          "Invasion · Suncoil · Invader - Coiltail Myrmidon / Coiltail Royal Guard (Str 472-553)"
+          "Invasion · Coilmere · Invader - Coiltail Soldier / Coiltail Guard (Str 472-553)",
+          "Invasion · Suncoil · Regional - Praying Mantis / Coiltail Soldier (Str 439-472)",
+          "Invasion · Suncoil · Invader - Coiltail Soldier / Coiltail Guard (Str 472-553)"
         ],
         "south": true,
         "underground": true,
@@ -1819,11 +1838,12 @@
       },
       "health": 713,
       "attack": 166,
-      "defense": 158
+      "defense": 158,
+      "formName": "Coiltail Myrmidon"
     },
     {
       "type": "coiltail_royal_guard",
-      "name": "Coiltail Royal Guard",
+      "name": "Coiltail Guard",
       "actorType": 862,
       "sha256": "89e9991284a602432e71374e3735ce1c7bc0197474c7ad0a4257ebbb2f64f7e1",
       "sourceSHA256": "559a537f22db42e21b77a2e524b3aa4a7c71a2eb61ee5e1d0b83d144151a27e0",
@@ -1846,15 +1866,16 @@
           "Invasion · Suncoil · Below the Mangroves (Lv 166-237)",
           "Invasion · The Undercity · The Floodgates (Lv 146-189)",
           "Invasion · The Sunken Sanctum · The Last Breath (Lv 146-224)",
-          "Invasion · Coilmere · Invader - Coiltail Myrmidon / Coiltail Royal Guard (Str 472-553)",
-          "Invasion · Suncoil · Invader - Coiltail Myrmidon / Coiltail Royal Guard (Str 472-553)"
+          "Invasion · Coilmere · Invader - Coiltail Soldier / Coiltail Guard (Str 472-553)",
+          "Invasion · Suncoil · Invader - Coiltail Soldier / Coiltail Guard (Str 472-553)"
         ],
         "underground": true,
         "invasion": true
       },
       "health": 832,
       "attack": 180,
-      "defense": 198
+      "defense": 198,
+      "formName": "Coiltail Royal Guard"
     },
     {
       "type": "coiltail_siren",
@@ -2061,7 +2082,7 @@
           "Invasion · Greenlight · Azure Scale Landing (Lv 84-114)",
           "Invasion · Smugglers' Grotto · The Hidden Cache (Lv 60-91)",
           "Invasion · Greenlight · Regional - Dockside Rogue / Tideclaw Caller (Str 177-247)",
-          "Invasion · Greenlight · Regional - Azure Scale Initiate / Tideclaw Caller (Str 247-303)"
+          "Invasion · Greenlight · Regional - Azure Initiate / Tideclaw Caller (Str 247-303)"
         ],
         "underground": true,
         "hunt": true,
@@ -2166,7 +2187,7 @@
     },
     {
       "type": "lake_giant_hunter",
-      "name": "Lake Giant Hunter",
+      "name": "Lake Giant",
       "actorType": 873,
       "sha256": "36be4d6cc3d10509064fb50a9b7e2cd48c64f24ca1b076c8002cdec780260ef5",
       "sourceSHA256": "d608a483feeca5c984e82b6ced3158610f2bd17dc36572db6350527fb2716295",
@@ -2189,7 +2210,8 @@
       },
       "health": 669,
       "attack": 144,
-      "defense": 160
+      "defense": 160,
+      "formName": "Lake Giant Hunter"
     },
     {
       "type": "shoal_giant",
@@ -2242,9 +2264,9 @@
           "Invasion · Coilmere · The Drowned Quarter (Lv 136-169)",
           "Invasion · The Undercity · The Floodgates (Lv 146-189)",
           "Invasion · The Sunken Sanctum · The Last Breath (Lv 146-224)",
-          "Invasion · Coilmere · Invader - Tide Revenant / Deepsea Revenant (Str 426-652)",
-          "Invasion · Ringholm · Invader - Cinderwake Herald / Tide Revenant (Str 426-463)",
-          "Invasion · Suncoil · Invader - Tide Revenant / Deepsea Revenant (Str 426-652)",
+          "Invasion · Coilmere · Invader - Tide Revenant / Deep Revenant (Str 426-652)",
+          "Invasion · Ringholm · Invader - Cinder Herald / Tide Revenant (Str 426-463)",
+          "Invasion · Suncoil · Invader - Tide Revenant / Deep Revenant (Str 426-652)",
           "Invasion · The Undercity · Invader - Mummy / Tide Revenant (Str 327-426)"
         ],
         "invasion": true
@@ -2255,7 +2277,7 @@
     },
     {
       "type": "deepsea_revenant",
-      "name": "Deepsea Revenant",
+      "name": "Deep Revenant",
       "actorType": 876,
       "sha256": "26f8c1214e6eb6ee695337e5781cced5d4d25bf6d75df206c91d391c614c8f49",
       "sourceSHA256": "d18644a9f284b29bab572b48f481d30a3e470133ff185ec225d6daddf92d6fa8",
@@ -2274,8 +2296,8 @@
           "Invasion · Saltsound · The Salt Fleet (Lv 146-224)",
           "Invasion · Suncoil · Below the Mangroves (Lv 166-237)",
           "Invasion · The Sunken Sanctum · The Last Breath (Lv 146-224)",
-          "Invasion · Coilmere · Invader - Tide Revenant / Deepsea Revenant (Str 426-652)",
-          "Invasion · Suncoil · Invader - Tide Revenant / Deepsea Revenant (Str 426-652)"
+          "Invasion · Coilmere · Invader - Tide Revenant / Deep Revenant (Str 426-652)",
+          "Invasion · Suncoil · Invader - Tide Revenant / Deep Revenant (Str 426-652)"
         ],
         "invasion": true
       },
@@ -2283,11 +2305,12 @@
       "attack": 233,
       "defense": 215,
       "projectile": "tide",
-      "range": 6
+      "range": 6,
+      "formName": "Deepsea Revenant"
     },
     {
       "type": "elder_vine_stalker",
-      "name": "Elder Vine Stalker",
+      "name": "Vine Stalker",
       "actorType": 877,
       "sha256": "04ef525fdb3293b159c22f819fa2b1ead7870ed254cd9b946b9a822893768fb5",
       "sourceSHA256": "1af2d1aa6ee33db5ce3e646fadeda989ca9f1b848bda7082399831d2dfdc0608",
@@ -2308,14 +2331,15 @@
           "Invasion · Saltsound · Thorns and Talons (Lv 157-245)",
           "Invasion · Saltsound · The Black Orchard (Lv 97-171)",
           "Invasion · Suncoil · A Shadow in the Canopy (Lv 127-174)",
-          "Invasion · Coilmere · Regional - Praying Mantis / Elder Vine Stalker (Str 439-458)"
+          "Invasion · Coilmere · Regional - Praying Mantis / Vine Stalker (Str 439-458)"
         ],
         "south": true,
         "invasion": true
       },
       "health": 691,
       "attack": 161,
-      "defense": 153
+      "defense": 153,
+      "formName": "Elder Vine Stalker"
     },
     {
       "type": "thicket_stalker",
@@ -2404,9 +2428,9 @@
         "events": [
           "Invasion · Stagheath · The Bridge Levy (Lv 47-63)",
           "Invasion · Stagheath · The Eastbound Herd (Lv 25-47)",
-          "Invasion · Hearthcroft · Regional - Sunmane Courser / Skystripe Antelope (Str 138-200)",
-          "Invasion · Ringholm · Regional - Sunmane Courser / Skystripe Antelope (Str 138-200)",
-          "Invasion · Stagheath · Regional - Sunmane Courser / Skystripe Antelope (Str 138-200)"
+          "Invasion · Hearthcroft · Regional - Sunmane Courser / Antelope (Str 138-200)",
+          "Invasion · Ringholm · Regional - Sunmane Courser / Antelope (Str 138-200)",
+          "Invasion · Stagheath · Regional - Sunmane Courser / Antelope (Str 138-200)"
         ],
         "invasion": true
       },
@@ -2446,7 +2470,7 @@
     },
     {
       "type": "centaur_impaler",
-      "name": "Sunmane Lanceguard",
+      "name": "Sunmane Lancer",
       "actorType": 882,
       "sha256": "8afd2dcc125005d5c7ea0324b506028e585efd6cadec21897fcf437219f64d84",
       "sourceSHA256": "8646b1ac174a7908164f2bdb0198883589d24c64aca907f7cbc58da1b8430596",
@@ -2465,17 +2489,18 @@
         "events": [
           "Invasion · Ringholm · Sunmane Charge with Aruk, the Sunmane Khan (Lv 111-161, boss 206)",
           "Invasion · Ringholm · Sunmane Outriders (Lv 111-161)",
-          "Invasion · Ringholm · Regional - Centaur Stargazer / Sunmane Lanceguard (Str 323-471)"
+          "Invasion · Ringholm · Regional - Centaur Seer / Sunmane Lancer (Str 323-471)"
         ],
         "invasion": true
       },
       "health": 708,
       "attack": 153,
-      "defense": 169
+      "defense": 169,
+      "formName": "Sunmane Lanceguard"
     },
     {
       "type": "centaur_stargazer",
-      "name": "Centaur Stargazer",
+      "name": "Centaur Seer",
       "actorType": 883,
       "sha256": "5ebf1ced7191130afd4d6ac0d6929509a9ad1b6797ee57ce37c51f5e234b614c",
       "sourceSHA256": "541e34032701a0ae13a3f0b5b64a11eedf127c3bec10c1b75967b3d05446f3fc",
@@ -2494,8 +2519,8 @@
           "Invasion · Ringholm · Sunmane Charge with Aruk, the Sunmane Khan (Lv 111-161, boss 206)",
           "Invasion · Ringholm · Sunmane Outriders (Lv 111-161)",
           "Invasion · Ringholm · The Keeper's Herd (Lv 111-167)",
-          "Invasion · Ringholm · Regional - Centaur Stargazer / Sunmane Lanceguard (Str 323-471)",
-          "Invasion · Ringholm · Invader - Centaur Stargazer / Riftwalker (Str 323-437)"
+          "Invasion · Ringholm · Regional - Centaur Seer / Sunmane Lancer (Str 323-471)",
+          "Invasion · Ringholm · Invader - Centaur Seer / Riftwalker (Str 323-437)"
         ],
         "invasion": true
       },
@@ -2503,7 +2528,8 @@
       "attack": 115,
       "defense": 107,
       "projectile": "gale",
-      "range": 6
+      "range": 6,
+      "formName": "Centaur Stargazer"
     },
     {
       "type": "tundra_breaker",
@@ -2557,8 +2583,8 @@
         "events": [
           "Invasion · Hornmere · The Broken Antler (Lv 152-195)",
           "Invasion · Hornmere · Regional - Horned Reaver / Antlered Hexer (Str 534-564)",
-          "Invasion · Hornmere · Invader - Horned Reaver / Tuskfolk Chieftain (Str 534-549)",
-          "Invasion · Whitepeak · Invader - Horned Reaver / Tuskfolk Chieftain (Str 534-549)"
+          "Invasion · Hornmere · Invader - Horned Reaver / Tuskfolk Chief (Str 534-549)",
+          "Invasion · Whitepeak · Invader - Horned Reaver / Tuskfolk Chief (Str 534-549)"
         ],
         "north": true,
         "invasion": true
@@ -2805,7 +2831,7 @@
     },
     {
       "type": "moors_temptress",
-      "name": "Moors Temptress",
+      "name": "Moor Temptress",
       "actorType": 894,
       "sha256": "98657c2a1d68436e1e74a1ee5f53a868f7c77dabb922a137fca9c6c1b01a1f13",
       "sourceSHA256": "4aba1afd3f161da110f8c1257791d1b8fa8b043e77bec1cc4f26f52c1243c099",
@@ -2827,7 +2853,8 @@
       },
       "health": 334,
       "attack": 78,
-      "defense": 74
+      "defense": 74,
+      "formName": "Moors Temptress"
     },
     {
       "type": "thornlash_maiden",
@@ -2996,7 +3023,7 @@
           "Invasion · Saltsound · A Storm of Scales (Lv 110-183)",
           "Invasion · Saltsound · Cinderpeak Erupts (Lv 159-248)",
           "Invasion · Ravenhead Basalt Tubes · The Burning Vents (Lv 112-190)",
-          "Invasion · Saltsound · Regional - Cinderwake Herald / Emberguard (Str 462-463)"
+          "Invasion · Saltsound · Regional - Cinder Herald / Emberguard (Str 462-463)"
         ],
         "underground": true,
         "invasion": true
@@ -3093,7 +3120,7 @@
     },
     {
       "type": "dusk_troll_berserker",
-      "name": "Dusk Troll Berserker",
+      "name": "Dusk Troll Brute",
       "actorType": 904,
       "sha256": "2b79161ceee4daac7f34b43d7cebe9e2941553ff4ad976d4c0a5dee2c33842eb",
       "sourceSHA256": "20bc2809ec610bc13ee924e04396e3cc5467cae635fe17702fda19aeb8dec424",
@@ -3111,13 +3138,14 @@
         "events": [
           "Invasion · Reedfall · Mireweaver's Ambush (Lv 59-108)",
           "Invasion · Coilmere · A Snare in the Reeds (Lv 76-103)",
-          "Invasion · Greenlight · Invader - Dusk Troll Berserker / Murkborn Ravager (Str 227-257)"
+          "Invasion · Greenlight · Invader - Dusk Troll Brute / Murkborn Ravager (Str 227-257)"
         ],
         "invasion": true
       },
       "health": 343,
       "attack": 83,
-      "defense": 73
+      "defense": 73,
+      "formName": "Dusk Troll Berserker"
     },
     {
       "type": "dusk_troll_oracle",
@@ -3289,7 +3317,7 @@
         ],
         "events": [
           "Invasion · Stagheath · A Call in the Wildwood (Lv 42-71)",
-          "Invasion · Stagheath · Regional - Fern Troll Berserker / Fern Troll Oracle (Str 158-207)"
+          "Invasion · Stagheath · Regional - Fern Troll Brute / Fern Troll Oracle (Str 158-207)"
         ],
         "invasion": true
       },
@@ -3332,7 +3360,7 @@
     },
     {
       "type": "fern_troll_berserker",
-      "name": "Fern Troll Berserker",
+      "name": "Fern Troll Brute",
       "actorType": 912,
       "sha256": "1e4e2b39d044319ce588f7559ebcfeb75b7a53ebfe75d354f90cddc5346e0fc5",
       "sourceSHA256": "4e3059aaf288ae83af4b5798a6b60707d59f8e9ecc46d0645fb48801c2e88d3b",
@@ -3350,13 +3378,14 @@
         "events": [
           "Invasion · Brambleshaw · The Fern Warband (Lv 29-54)",
           "Invasion · Hearthcroft · The Hazel Watch (Lv 37-54)",
-          "Invasion · Stagheath · Regional - Fern Troll Berserker / Fern Troll Oracle (Str 158-207)"
+          "Invasion · Stagheath · Regional - Fern Troll Brute / Fern Troll Oracle (Str 158-207)"
         ],
         "invasion": true
       },
       "health": 238,
       "attack": 58,
-      "defense": 50
+      "defense": 50,
+      "formName": "Fern Troll Berserker"
     },
     {
       "type": "fern_troll_warlord",
@@ -3543,7 +3572,7 @@
     },
     {
       "type": "rime_troll_berserker",
-      "name": "Rime Troll Berserker",
+      "name": "Rime Troll Brute",
       "actorType": 919,
       "sha256": "871e85401e93f35a1dfbe80c0c744195f4ef1492110f04d781f21252ada386a0",
       "sourceSHA256": "1cbcbcf296d4d8fff6f44cc7cc84948e92366fc710cb8a60e9546264fbd22384",
@@ -3562,7 +3591,7 @@
         "events": [
           "Invasion · Whitepeak · The Rime Banner (Lv 153-220)",
           "Invasion · Rimewater Ice Caves · The Cold Watch (Lv 130-213)",
-          "Invasion · Rimewater Ice Caves · Regional - Glacier Troll / Rime Troll Berserker (Str 408-511)"
+          "Invasion · Rimewater Ice Caves · Regional - Glacier Troll / Rime Troll Brute (Str 408-511)"
         ],
         "north": true,
         "underground": true,
@@ -3570,7 +3599,8 @@
       },
       "health": 774,
       "attack": 188,
-      "defense": 164
+      "defense": 164,
+      "formName": "Rime Troll Berserker"
     },
     {
       "type": "rime_troll_trapper",
@@ -3635,7 +3665,7 @@
     },
     {
       "type": "tuskfolk_chieftain",
-      "name": "Tuskfolk Chieftain",
+      "name": "Tuskfolk Chief",
       "actorType": 922,
       "sha256": "21caa0914d850cbda013552cfc883e347da5bcb24655110060a3390415091fd2",
       "sourceSHA256": "6e61a0fa63f8500c094eded355d58b346cb20f2d8f24bb6c786e9d26d6e7a249",
@@ -3652,15 +3682,16 @@
         ],
         "events": [
           "Invasion · Hornmere · Stormcallers of the Pass (Lv 113-188)",
-          "Invasion · Hornmere · Invader - Horned Reaver / Tuskfolk Chieftain (Str 534-549)",
-          "Invasion · Whitepeak · Invader - Horned Reaver / Tuskfolk Chieftain (Str 534-549)"
+          "Invasion · Hornmere · Invader - Horned Reaver / Tuskfolk Chief (Str 534-549)",
+          "Invasion · Whitepeak · Invader - Horned Reaver / Tuskfolk Chief (Str 534-549)"
         ],
         "north": true,
         "invasion": true
       },
       "health": 827,
       "attack": 193,
-      "defense": 183
+      "defense": 183,
+      "formName": "Tuskfolk Chieftain"
     },
     {
       "type": "tuskfolk_mender",
@@ -3697,7 +3728,7 @@
     },
     {
       "type": "tuskfolk_stormcaller",
-      "name": "Tuskfolk Stormcaller",
+      "name": "Tuskfolk Shaman",
       "actorType": 924,
       "sha256": "454b049ec89c8b326fe8a657575b1ddb1b57afa728052873c49f8cb15332c76e",
       "sourceSHA256": "37e22439d164c26268cefdce4b3b77079efe08d79ab304660efef465119ce175",
@@ -3715,7 +3746,7 @@
         ],
         "events": [
           "Invasion · Hornmere · Stormcallers of the Pass (Lv 113-188)",
-          "Invasion · Hornmere · Regional - Tuskfolk Warrior / Tuskfolk Stormcaller (Str 428-523)"
+          "Invasion · Hornmere · Regional - Tuskfolk Warrior / Tuskfolk Shaman (Str 428-523)"
         ],
         "north": true,
         "invasion": true
@@ -3724,7 +3755,8 @@
       "attack": 187,
       "defense": 171,
       "projectile": "gale",
-      "range": 8
+      "range": 8,
+      "formName": "Tuskfolk Stormcaller"
     },
     {
       "type": "tuskfolk_trapper",
@@ -3776,7 +3808,7 @@
         ],
         "events": [
           "Invasion · Hornmere · Stormcallers of the Pass (Lv 113-188)",
-          "Invasion · Hornmere · Regional - Tuskfolk Warrior / Tuskfolk Stormcaller (Str 428-523)",
+          "Invasion · Hornmere · Regional - Tuskfolk Warrior / Tuskfolk Shaman (Str 428-523)",
           "Invasion · Hornmere · Invader - Tuskfolk Mender / Tuskfolk Warrior (Str 387-428)",
           "Invasion · Ringholm · Invader - Tuskfolk Trapper / Tuskfolk Warrior (Str 329-428)",
           "Invasion · Whitepeak · Invader - Tuskfolk Mender / Tuskfolk Warrior (Str 387-428)"
@@ -4098,7 +4130,7 @@
     },
     {
       "type": "ancient_wood_ape",
-      "name": "Ancient Wood Ape",
+      "name": "Elder Ape",
       "actorType": 937,
       "sha256": "19c64c2f2af1c0fe9ada375a1a44fe593f5ed0c8a47494b5bf2904aa206bf460",
       "sourceSHA256": "219fb5d6dc518308c3bb861804d1707118c6bd74454ff4d34f6f7da531255f2c",
@@ -4117,18 +4149,19 @@
           "Invasion · Saltsound · Thorns and Talons (Lv 157-245)",
           "Invasion · Saltsound · The Black Orchard (Lv 97-171)",
           "Invasion · Suncoil · A Shadow in the Canopy (Lv 127-174)",
-          "Invasion · Coilmere · Invader - Canopy Drake / Ancient Wood Ape (Str 498-503)",
-          "Invasion · Suncoil · Invader - Canopy Drake / Ancient Wood Ape (Str 498-503)"
+          "Invasion · Coilmere · Invader - Canopy Drake / Elder Ape (Str 498-503)",
+          "Invasion · Suncoil · Invader - Canopy Drake / Elder Ape (Str 498-503)"
         ],
         "invasion": true
       },
       "health": 752,
       "attack": 175,
-      "defense": 167
+      "defense": 167,
+      "formName": "Ancient Wood Ape"
     },
     {
       "type": "wood_ape_oracle",
-      "name": "Wood Ape Oracle",
+      "name": "Ape Oracle",
       "actorType": 938,
       "sha256": "bb16a1989383e5da3c2768318c336cc8b193433121ccd83a5d745851a2c893cf",
       "sourceSHA256": "1f25e46d6313bb33032d4f5058e75e9525eb38128eb10a8299d6ef07afa74862",
@@ -4152,7 +4185,8 @@
       "attack": 101,
       "defense": 93,
       "projectile": "gale",
-      "range": 6
+      "range": 6,
+      "formName": "Wood Ape Oracle"
     },
     {
       "type": "wood_ape",
@@ -4183,7 +4217,7 @@
     },
     {
       "type": "ancient_frost_howler",
-      "name": "Ancient Frost Howler",
+      "name": "Frost Howler",
       "actorType": 940,
       "sha256": "2c91ffc6e0094c3df5c4b26ef0f1c0d8833e95f3a1cfe5456bb2a5549666bec5",
       "sourceSHA256": "7cf9e145221b30b8ac31450e2ca5ba0f559e094f6e5de60dc17d0cee614275c8",
@@ -4202,7 +4236,7 @@
           "Invasion · Whitepeak · The Last Thaw with Skelvar the Rimebound (Lv 213-234, boss 242)",
           "Invasion · Whitepeak · Tracks in the Snow (Lv 196-232)",
           "Invasion · The Frozen Deep · The Last Embers of Winter (Lv 210-234)",
-          "Invasion · The Frozen Deep · Invader - Great Rime Wolf / Ancient Frost Howler (Str 614-677)"
+          "Invasion · The Frozen Deep · Invader - Rime Wolf / Frost Howler (Str 614-677)"
         ],
         "north": true,
         "underground": true,
@@ -4210,11 +4244,12 @@
       },
       "health": 1021,
       "attack": 238,
-      "defense": 226
+      "defense": 226,
+      "formName": "Ancient Frost Howler"
     },
     {
       "type": "elder_mist_howler",
-      "name": "Elder Mist Howler",
+      "name": "Mist Howler",
       "actorType": 941,
       "sha256": "c51b8373fb177b832e888362b5647f62f3aaedd5f532a835b3e5e3963a26644f",
       "sourceSHA256": "917ea7b4cc89e61f75772f74408e0c4637366569c0c52cbd035d5e939a368d07",
@@ -4236,11 +4271,12 @@
       },
       "health": 849,
       "attack": 198,
-      "defense": 188
+      "defense": 188,
+      "formName": "Elder Mist Howler"
     },
     {
       "type": "redstone_ogre_lord",
-      "name": "Redstone Ogre Lord",
+      "name": "Ogre Lord",
       "actorType": 942,
       "sha256": "a65615b64b090fe71b2253a4f657e9d41630422dcb33c5e48c3ef98620f185b3",
       "sourceSHA256": "640109de2d9551ad245506c4dfdcf15cc1c9c597870cfab1f7b92c0a8a5f06ce",
@@ -4263,7 +4299,8 @@
       },
       "health": 942,
       "attack": 219,
-      "defense": 209
+      "defense": 209,
+      "formName": "Redstone Ogre Lord"
     },
     {
       "type": "ogre_mauler",
@@ -4286,10 +4323,10 @@
         "events": [
           "Invasion · Boarsend · The Quarry Gang (Lv 49-70)",
           "Invasion · Ravenhead · The Cragbreakers (Lv 66-80)",
-          "Invasion · Hearthcroft · Invader - Hill Ogre Warrior / Dustvale Crusher (Str 192-205)",
-          "Invasion · Ravenhead · Regional - Dustvale Crusher / Hill Ogre Magus (Str 205-234)",
+          "Invasion · Hearthcroft · Invader - Hill Ogre / Dustvale Crusher (Str 192-205)",
+          "Invasion · Ravenhead · Regional - Dustvale Crusher / Hill Ogre Mage (Str 205-234)",
           "Invasion · Saltsound · Invader - Shale Golem / Dustvale Crusher (Str 205-223)",
-          "Invasion · Stagheath · Invader - Hill Ogre Warrior / Dustvale Crusher (Str 192-205)"
+          "Invasion · Stagheath · Invader - Hill Ogre / Dustvale Crusher (Str 192-205)"
         ],
         "invasion": true
       },
@@ -4299,7 +4336,7 @@
     },
     {
       "type": "flint_ogre_magus",
-      "name": "Flint Ogre Magus",
+      "name": "Flint Ogre Mage",
       "actorType": 944,
       "sha256": "31b8a9d04c3b835283a3bee455530e4b0c3baef6e5765bd82703b36acc4dd3a0",
       "sourceSHA256": "453e0e52ebc2491eccf18be906915f3e134ce0843a62c5c8f63dd7ed3a498c8c",
@@ -4317,7 +4354,7 @@
         ],
         "events": [
           "Invasion · Saltsound · The Flint Company (Lv 115-170)",
-          "Invasion · Ringholm · Invader - Cragheart Sentinel / Flint Ogre Magus (Str 458-495)"
+          "Invasion · Ringholm · Invader - Granite Golem / Flint Ogre Mage (Str 458-495)"
         ],
         "invasion": true
       },
@@ -4325,7 +4362,8 @@
       "attack": 176,
       "defense": 164,
       "projectile": "cinder",
-      "range": 8
+      "range": 8,
+      "formName": "Flint Ogre Magus"
     },
     {
       "type": "flint_ogre",
@@ -4348,10 +4386,10 @@
         ],
         "events": [
           "Invasion · Boarsend · The Quarry Gang (Lv 49-70)",
-          "Invasion · Boarsend · Regional - Flint Ogre / Hill Ogre Warrior (Str 142-192)",
+          "Invasion · Boarsend · Regional - Flint Ogre / Hill Ogre (Str 142-192)",
           "Invasion · Hearthcroft · Regional - Flint Ogre / Bristle Owlbear (Str 142-170)",
           "Invasion · Hearthcroft · Invader - Quillhide Brute / Flint Ogre (Str 111-142)",
-          "Invasion · Ravenhead · Regional - Flint Ogre / Hill Ogre Warrior (Str 142-192)",
+          "Invasion · Ravenhead · Regional - Flint Ogre / Hill Ogre (Str 142-192)",
           "Invasion · Ravenhead · Invader - Flint Ogre / Shale Golem (Str 142-223)",
           "Invasion · Stagheath · Invader - Quillhide Brute / Flint Ogre (Str 111-142)"
         ],
@@ -4363,7 +4401,7 @@
     },
     {
       "type": "hill_ogre_warrior",
-      "name": "Hill Ogre Warrior",
+      "name": "Hill Ogre",
       "actorType": 946,
       "sha256": "0583b1f2dc5cf8a3207e8bf588ea4b195979c80ef2eddb41313f8c51e61d9b56",
       "sourceSHA256": "96ca8d84f3c62a2f800f4bfd3454882239d5bb3ff7e5918a065e49d9f9ff843b",
@@ -4382,20 +4420,21 @@
         "events": [
           "Invasion · Boarsend · The Quarry Gang (Lv 49-70)",
           "Invasion · Ravenhead · The Cragbreakers (Lv 66-80)",
-          "Invasion · Boarsend · Regional - Flint Ogre / Hill Ogre Warrior (Str 142-192)",
-          "Invasion · Hearthcroft · Invader - Hill Ogre Warrior / Dustvale Crusher (Str 192-205)",
-          "Invasion · Ravenhead · Regional - Flint Ogre / Hill Ogre Warrior (Str 142-192)",
-          "Invasion · Stagheath · Invader - Hill Ogre Warrior / Dustvale Crusher (Str 192-205)"
+          "Invasion · Boarsend · Regional - Flint Ogre / Hill Ogre (Str 142-192)",
+          "Invasion · Hearthcroft · Invader - Hill Ogre / Dustvale Crusher (Str 192-205)",
+          "Invasion · Ravenhead · Regional - Flint Ogre / Hill Ogre (Str 142-192)",
+          "Invasion · Stagheath · Invader - Hill Ogre / Dustvale Crusher (Str 192-205)"
         ],
         "invasion": true
       },
       "health": 290,
       "attack": 67,
-      "defense": 65
+      "defense": 65,
+      "formName": "Hill Ogre Warrior"
     },
     {
       "type": "hill_ogre_magus",
-      "name": "Hill Ogre Magus",
+      "name": "Hill Ogre Mage",
       "actorType": 947,
       "sha256": "0976d21e9edded3642e60ff91e6df04c11e31a3a8960d8b55a99031914ac7aad",
       "sourceSHA256": "bae466200e388e5065213f7230336541bc57fb8b0e1d0935c8225b05bdcc3a42",
@@ -4412,9 +4451,9 @@
         ],
         "events": [
           "Invasion · Ravenhead · The Cragbreakers (Lv 66-80)",
-          "Invasion · Coilmere · Invader - Shale Golem / Hill Ogre Magus (Str 223-234)",
-          "Invasion · Ravenhead · Regional - Dustvale Crusher / Hill Ogre Magus (Str 205-234)",
-          "Invasion · Suncoil · Invader - Shale Golem / Hill Ogre Magus (Str 223-234)"
+          "Invasion · Coilmere · Invader - Shale Golem / Hill Ogre Mage (Str 223-234)",
+          "Invasion · Ravenhead · Regional - Dustvale Crusher / Hill Ogre Mage (Str 205-234)",
+          "Invasion · Suncoil · Invader - Shale Golem / Hill Ogre Mage (Str 223-234)"
         ],
         "invasion": true
       },
@@ -4422,7 +4461,8 @@
       "attack": 83,
       "defense": 77,
       "projectile": "stone",
-      "range": 6
+      "range": 6,
+      "formName": "Hill Ogre Magus"
     },
     {
       "type": "dust_gnoll_brute",
@@ -4536,7 +4576,7 @@
           "Invasion · Ringholm · A Cloud of Dust (Lv 72-105)",
           "Invasion · Ravenhead · Invader - Dust Gnoll Warden / Redfang Reaver (Str 306-334)",
           "Invasion · Ringholm · Regional - Dust Gnoll Warden / Redfang Reaver (Str 306-334)",
-          "Invasion · Saltsound · Invader - Dust Gnoll Warden / Steppe Worg Rider (Str 306-344)"
+          "Invasion · Saltsound · Invader - Dust Gnoll Warden / Worg Rider (Str 306-344)"
         ],
         "hunt": true,
         "invasion": true
@@ -4549,7 +4589,7 @@
     },
     {
       "type": "temple_battle_golem",
-      "name": "Temple Battle Golem",
+      "name": "Temple Golem",
       "actorType": 952,
       "sha256": "8852d2d8a7f12893cc357396925c73da888d6c36a793821435e2618a3f818030",
       "sourceSHA256": "e3eb97d9374417b676018b0ab8975bfa1a710317533ca684814baafa293b00b6",
@@ -4570,9 +4610,9 @@
           "Invasion · Hornmere · The Brass Column (Lv 182-227)",
           "Invasion · Mirror Vaults · Brass Echoes (Lv 182-231)",
           "Invasion · The Undercity · The Floodgates (Lv 146-189)",
-          "Invasion · Hornmere · Invader - Cragheart Sentinel / Temple Battle Golem (Str 458-529)",
-          "Invasion · Whitepeak · Invader - Cragheart Sentinel / Temple Battle Golem (Str 458-529)",
-          "Invasion · Mirror Vaults · Invader - Temple Battle Golem / Brass War Golem (Str 529-604)"
+          "Invasion · Hornmere · Invader - Granite Golem / Temple Golem (Str 458-529)",
+          "Invasion · Whitepeak · Invader - Granite Golem / Temple Golem (Str 458-529)",
+          "Invasion · Mirror Vaults · Invader - Temple Golem / Brass Golem (Str 529-604)"
         ],
         "north": true,
         "underground": true,
@@ -4580,11 +4620,12 @@
       },
       "health": 801,
       "attack": 173,
-      "defense": 191
+      "defense": 191,
+      "formName": "Temple Battle Golem"
     },
     {
       "type": "granite_golem",
-      "name": "Cragheart Sentinel",
+      "name": "Granite Golem",
       "actorType": 953,
       "sha256": "b8148a42a4bd6d78e043e3955de88c684141718298e95b72864aaf6f0ddb8c91",
       "sourceSHA256": "5c5c582877c199f22e2771d19ebf83b050b7a7e382416b358a71b38bd589392b",
@@ -4603,9 +4644,9 @@
         "events": [
           "Invasion · Saltsound · The Flint Company (Lv 115-170)",
           "Invasion · The Amethyst Geode · The Prism Brood (Lv 158-219)",
-          "Invasion · Hornmere · Invader - Cragheart Sentinel / Temple Battle Golem (Str 458-529)",
-          "Invasion · Ringholm · Invader - Cragheart Sentinel / Flint Ogre Magus (Str 458-495)",
-          "Invasion · Whitepeak · Invader - Cragheart Sentinel / Temple Battle Golem (Str 458-529)"
+          "Invasion · Hornmere · Invader - Granite Golem / Temple Golem (Str 458-529)",
+          "Invasion · Ringholm · Invader - Granite Golem / Flint Ogre Mage (Str 458-495)",
+          "Invasion · Whitepeak · Invader - Granite Golem / Temple Golem (Str 458-529)"
         ],
         "underground": true,
         "north": true,
@@ -4613,7 +4654,8 @@
       },
       "health": 695,
       "attack": 150,
-      "defense": 166
+      "defense": 166,
+      "formName": "Cragheart Sentinel"
     },
     {
       "type": "silt_golem",
@@ -4668,11 +4710,11 @@
         "events": [
           "Invasion · Ravenhead · The Cragbreakers (Lv 66-80)",
           "Invasion · The Deep Workings · The Fracture (Lv 73-125)",
-          "Invasion · Coilmere · Invader - Shale Golem / Hill Ogre Magus (Str 223-234)",
+          "Invasion · Coilmere · Invader - Shale Golem / Hill Ogre Mage (Str 223-234)",
           "Invasion · Ravenhead · Regional - Shale Golem / Cinder Hound (Str 223-327)",
           "Invasion · Ravenhead · Invader - Flint Ogre / Shale Golem (Str 142-223)",
           "Invasion · Saltsound · Invader - Shale Golem / Dustvale Crusher (Str 205-223)",
-          "Invasion · Suncoil · Invader - Shale Golem / Hill Ogre Magus (Str 223-234)"
+          "Invasion · Suncoil · Invader - Shale Golem / Hill Ogre Mage (Str 223-234)"
         ],
         "underground": true,
         "invasion": true
@@ -4709,7 +4751,7 @@
     },
     {
       "type": "siege_golem",
-      "name": "Rampart Pounder",
+      "name": "Siege Golem",
       "actorType": 957,
       "sha256": "7ef90ffcad6ddbb186d5f285f80d94a45d2f86e76e838e0b5efd4b81f9096887",
       "sourceSHA256": "09cae66a3c6ef60e2f52dca927a975fe41aedd1b4da65d440fd92b9f85967820",
@@ -4730,18 +4772,19 @@
           "Invasion · Hornmere · The Walking Foundry with Korran the Brass Tyrant (Lv 182-227, boss 221)",
           "Invasion · Hornmere · The Brass Column (Lv 182-227)",
           "Invasion · The Deep Workings · A Cut in the Stone (Lv 129-227)",
-          "Invasion · Hornmere · Regional - Brass War Golem / Rampart Pounder (Str 604-664)"
+          "Invasion · Hornmere · Regional - Brass Golem / Siege Golem (Str 604-664)"
         ],
         "north": true,
         "invasion": true
       },
       "health": 999,
       "attack": 216,
-      "defense": 238
+      "defense": 238,
+      "formName": "Rampart Pounder"
     },
     {
       "type": "brass_war_golem",
-      "name": "Brass War Golem",
+      "name": "Brass Golem",
       "actorType": 958,
       "sha256": "1aea10bcd8398e2d909fc5eaa11430233c611765a36f682c6e9359a0c92a46b2",
       "sourceSHA256": "462834bf561732da929205b5292b0c5b43e92d7a4377c60c4cccc4213cdd859c",
@@ -4761,8 +4804,8 @@
           "Invasion · Hornmere · The Walking Foundry with Korran the Brass Tyrant (Lv 182-227, boss 221)",
           "Invasion · Hornmere · The Brass Column (Lv 182-227)",
           "Invasion · Mirror Vaults · Brass Echoes (Lv 182-231)",
-          "Invasion · Hornmere · Regional - Brass War Golem / Rampart Pounder (Str 604-664)",
-          "Invasion · Mirror Vaults · Invader - Temple Battle Golem / Brass War Golem (Str 529-604)"
+          "Invasion · Hornmere · Regional - Brass Golem / Siege Golem (Str 604-664)",
+          "Invasion · Mirror Vaults · Invader - Temple Golem / Brass Golem (Str 529-604)"
         ],
         "underground": true,
         "north": true,
@@ -4770,7 +4813,8 @@
       },
       "health": 911,
       "attack": 197,
-      "defense": 217
+      "defense": 217,
+      "formName": "Brass War Golem"
     },
     {
       "type": "sludge_slinger",
@@ -4939,8 +4983,8 @@
           "Invasion · Landfall · An Open Shaft (Lv 17-20)",
           "Invasion · Pinebrow · The Miners' Strike (Lv 17-26)",
           "Invasion · Landfall · Regional - Bramblepaw Forager / Pit Kobold (Str 45-50)",
-          "Invasion · Pinebrow · Regional - Pit Kobold / Shaleburrow Digger (Str 50-60)",
-          "Invasion · The forge · Invader - Pit Kobold / Shaleburrow Digger (Str 50-60)"
+          "Invasion · Pinebrow · Regional - Pit Kobold / Kobold Digger (Str 50-60)",
+          "Invasion · The forge · Invader - Pit Kobold / Kobold Digger (Str 50-60)"
         ],
         "underground": true,
         "invasion": true
@@ -4951,7 +4995,7 @@
     },
     {
       "type": "kobold_geomancer",
-      "name": "Veinseam Diviner",
+      "name": "Kobold Seer",
       "actorType": 965,
       "sha256": "e869615b2176c6ee29d9aa5cc2ac6bb39c2353fa439e5474ef9f319d89649886",
       "sourceSHA256": "a581f5546ea036529131bb3f4f2a00349a4d88dbf9b9e6faebae90ead5bc568e",
@@ -4973,10 +5017,10 @@
         "events": [
           "Invasion · Pinebrow · The Miners' Strike (Lv 17-26)",
           "Invasion · Pinebrow Deep Workings · Below the Seam (Lv 20-33)",
-          "Invasion · Boarsend · Invader - Veinseam Diviner / Outlaw Wizard (Str 79-106)",
-          "Invasion · Brambleshaw · Invader - Veinseam Diviner / Outlaw Wizard (Str 79-106)",
-          "Invasion · Pinebrow · Invader - Shaleburrow Digger / Veinseam Diviner (Str 60-79)",
-          "Invasion · Twinbrook · Invader - Shaleburrow Digger / Veinseam Diviner (Str 60-79)"
+          "Invasion · Boarsend · Invader - Kobold Seer / Outlaw Wizard (Str 79-106)",
+          "Invasion · Brambleshaw · Invader - Kobold Seer / Outlaw Wizard (Str 79-106)",
+          "Invasion · Pinebrow · Invader - Kobold Digger / Kobold Seer (Str 60-79)",
+          "Invasion · Twinbrook · Invader - Kobold Digger / Kobold Seer (Str 60-79)"
         ],
         "underground": true,
         "invasion": true
@@ -4985,7 +5029,8 @@
       "attack": 27,
       "defense": 25,
       "projectile": "stone",
-      "range": 6
+      "range": 6,
+      "formName": "Veinseam Diviner"
     },
     {
       "type": "kobold_taskmaster",
@@ -5015,7 +5060,7 @@
     },
     {
       "type": "kobold_tunneler",
-      "name": "Shaleburrow Digger",
+      "name": "Kobold Digger",
       "actorType": 967,
       "sha256": "7ae3f3e83666c2418ac85709bd0c66f15947ab848f6b2a13db20d248c1402221",
       "sourceSHA256": "2eb757886369902e1a72c4f796a83069a4a8fe1ae27d82f1df9812f409b96b71",
@@ -5040,19 +5085,20 @@
           "Invasion · Landfall · An Open Shaft (Lv 17-20)",
           "Invasion · Pinebrow · The Miners' Strike (Lv 17-26)",
           "Invasion · Pinebrow Deep Workings · Below the Seam (Lv 20-33)",
-          "Invasion · Landfall · Invader - Mole / Shaleburrow Digger (Str 53-60)",
-          "Invasion · Pinebrow · Regional - Pit Kobold / Shaleburrow Digger (Str 50-60)",
-          "Invasion · Pinebrow · Invader - Shaleburrow Digger / Veinseam Diviner (Str 60-79)",
-          "Invasion · Twinbrook · Invader - Shaleburrow Digger / Veinseam Diviner (Str 60-79)",
-          "Invasion · Warrenmead · Invader - Mole / Shaleburrow Digger (Str 53-60)",
-          "Invasion · The forge · Invader - Pit Kobold / Shaleburrow Digger (Str 50-60)"
+          "Invasion · Landfall · Invader - Mole / Kobold Digger (Str 53-60)",
+          "Invasion · Pinebrow · Regional - Pit Kobold / Kobold Digger (Str 50-60)",
+          "Invasion · Pinebrow · Invader - Kobold Digger / Kobold Seer (Str 60-79)",
+          "Invasion · Twinbrook · Invader - Kobold Digger / Kobold Seer (Str 60-79)",
+          "Invasion · Warrenmead · Invader - Mole / Kobold Digger (Str 53-60)",
+          "Invasion · The forge · Invader - Pit Kobold / Kobold Digger (Str 50-60)"
         ],
         "underground": true,
         "invasion": true
       },
       "health": 100,
       "attack": 20,
-      "defense": 20
+      "defense": 20,
+      "formName": "Shaleburrow Digger"
     },
     {
       "type": "quillhide_hunter",
@@ -5075,7 +5121,7 @@
         "events": [
           "Invasion · Landfall · Quills on the Trail (Lv 14-18)",
           "Invasion · Warrenmead · Flight from the Meadow (Lv 14-18)",
-          "Invasion · Boarsend · Regional - Quillhide Hunter / Russet Timberwolf (Str 54-69)",
+          "Invasion · Boarsend · Regional - Quillhide Hunter / Timber Wolf (Str 54-69)",
           "Invasion · Pinebrow · Invader - Quillhide Scout / Quillhide Hunter (Str 42-54)",
           "Invasion · Twinbrook · Invader - Quillhide Scout / Quillhide Hunter (Str 42-54)",
           "Invasion · Warrenmead · Regional - Quillhide Scout / Quillhide Hunter (Str 42-54)"
@@ -5119,7 +5165,7 @@
     },
     {
       "type": "quillhide_chieftain",
-      "name": "Quillhide Chieftain",
+      "name": "Quillhide Chief",
       "actorType": 970,
       "sha256": "f7d1d01e3b2c363a3e6df6f6ec186db7050db00b734c56bb4240c3bef029a6d3",
       "sourceSHA256": "808edec94f25c64be880c1cb613585350dd60c675595efe17ae870a17a3bd9ad",
@@ -5141,7 +5187,8 @@
       },
       "health": 392,
       "attack": 91,
-      "defense": 87
+      "defense": 87,
+      "formName": "Quillhide Chieftain"
     },
     {
       "type": "quillhide_mystic",
@@ -5348,7 +5395,7 @@
           "Invasion · Brambleshaw · Invader - Road Bandit / Westroad Brigand (Str 66-80)",
           "Invasion · Pinebrow · Invader - Road Bandit / Westroad Brigand (Str 66-80)",
           "Invasion · Reedfall · Invader - Road Bandit / Outlaw Wizard (Str 66-106)",
-          "Invasion · Twinbrook · Regional - Russet Timberwolf / Road Bandit (Str 66-69)",
+          "Invasion · Twinbrook · Regional - Timber Wolf / Road Bandit (Str 66-69)",
           "Invasion · Twinbrook · Invader - Road Bandit / Westroad Brigand (Str 66-80)",
           "Invasion · The keep · Invader - Road Bandit / Westroad Brigand (Str 66-80)"
         ],
@@ -5603,8 +5650,8 @@
         "events": [
           "Invasion · Twinbrook · The False Toll with Jarek the Briar Axe (Lv 27-36, boss 57)",
           "Invasion · Twinbrook · Westroad Ambush (Lv 22-36)",
-          "Invasion · Boarsend · Invader - Veinseam Diviner / Outlaw Wizard (Str 79-106)",
-          "Invasion · Brambleshaw · Invader - Veinseam Diviner / Outlaw Wizard (Str 79-106)",
+          "Invasion · Boarsend · Invader - Kobold Seer / Outlaw Wizard (Str 79-106)",
+          "Invasion · Brambleshaw · Invader - Kobold Seer / Outlaw Wizard (Str 79-106)",
           "Invasion · Hearthcroft · Regional - Westroad Brigand / Outlaw Wizard (Str 80-106)",
           "Invasion · Pinebrow · Invader - Quillhide Brute / Outlaw Wizard (Str 106-111)",
           "Invasion · Reedfall · Invader - Road Bandit / Outlaw Wizard (Str 66-106)",
@@ -5650,7 +5697,7 @@
     },
     {
       "type": "skeletal_marksman",
-      "name": "Barrow Bowwatch",
+      "name": "Barrow Archer",
       "actorType": 987,
       "sha256": "03e4c1e15b0b7e1ceea599829fc1963e079c78d1d8f586fa374937ebaca88139",
       "sourceSHA256": "50440bee8eb66d72f494b0efed4e6227354493f48948182514fd0d43996065bd",
@@ -5669,8 +5716,8 @@
         "events": [
           "Invasion · Boarsend Old Barrow · The Barrow Watch (Lv 82-125)",
           "Invasion · The Deep Workings · The Fracture (Lv 73-125)",
-          "Invasion · Ravenhead · Invader - Drowned Pirate / Barrow Bowwatch (Str 167-233)",
-          "Invasion · Boarsend Old Barrow · Regional - Skeleton / Barrow Bowwatch (Str 142-233)"
+          "Invasion · Ravenhead · Invader - Drowned Pirate / Barrow Archer (Str 167-233)",
+          "Invasion · Boarsend Old Barrow · Regional - Skeleton / Barrow Archer (Str 142-233)"
         ],
         "underground": true,
         "invasion": true
@@ -5679,11 +5726,12 @@
       "attack": 88,
       "defense": 76,
       "projectile": "arrow",
-      "range": 7
+      "range": 7,
+      "formName": "Barrow Bowwatch"
     },
     {
       "type": "death_revenant",
-      "name": "Gravewind Herald",
+      "name": "Grave Herald",
       "actorType": 988,
       "sha256": "e36240315d2580775f76766e448abfbb32e7415e1b1c3f12545168903ffcda68",
       "sourceSHA256": "399e81e9dec4bdd84ee7d7e08bb1febdee7bdafb3d17d7fe96d0651b93857fe8",
@@ -5701,19 +5749,20 @@
         ],
         "events": [
           "Invasion · Hornmere · The Cairn Guard (Lv 200-244)",
-          "Invasion · Hornmere · Invader - Storm Revenant / Gravewind Herald (Str 583-646)",
-          "Invasion · Whitepeak · Invader - Storm Revenant / Gravewind Herald (Str 583-646)"
+          "Invasion · Hornmere · Invader - Storm Revenant / Grave Herald (Str 583-646)",
+          "Invasion · Whitepeak · Invader - Storm Revenant / Grave Herald (Str 583-646)"
         ],
         "north": true,
         "invasion": true
       },
       "health": 977,
       "attack": 231,
-      "defense": 213
+      "defense": 213,
+      "formName": "Gravewind Herald"
     },
     {
       "type": "fire_revenant",
-      "name": "Cinderwake Herald",
+      "name": "Cinder Herald",
       "actorType": 989,
       "sha256": "1e8b598c53ad5db5dbe7d8576b8ddd91b12da415fab770e93b55e34d63b27650",
       "sourceSHA256": "9ebbbb2ccc033b6423b9b51d81ad4fb85bd699df1a0f14a6f10209b6b71ea280",
@@ -5734,19 +5783,20 @@
           "Invasion · Saltsound · A Storm of Scales (Lv 110-183)",
           "Invasion · Saltsound · Cinderpeak Erupts (Lv 159-248)",
           "Invasion · Ravenhead Basalt Tubes · The Burning Vents (Lv 112-190)",
-          "Invasion · Ringholm · Invader - Cinderwake Herald / Tide Revenant (Str 426-463)",
-          "Invasion · Saltsound · Regional - Cinderwake Herald / Emberguard (Str 462-463)"
+          "Invasion · Ringholm · Invader - Cinder Herald / Tide Revenant (Str 426-463)",
+          "Invasion · Saltsound · Regional - Cinder Herald / Emberguard (Str 462-463)"
         ],
         "underground": true,
         "invasion": true
       },
       "health": 704,
       "attack": 166,
-      "defense": 154
+      "defense": 154,
+      "formName": "Cinderwake Herald"
     },
     {
       "type": "ice_revenant",
-      "name": "Sleetglass Herald",
+      "name": "Sleet Herald",
       "actorType": 990,
       "sha256": "b94e77ec794470f2b255074f3e28482de5496dc76c9045a3fab226acaa837d76",
       "sourceSHA256": "67b2f7dc73e44bea9fe35a10ab691f8556aa2866ac683b0b06e7a267020bd142",
@@ -5770,7 +5820,8 @@
       },
       "health": 779,
       "attack": 184,
-      "defense": 170
+      "defense": 170,
+      "formName": "Sleetglass Herald"
     },
     {
       "type": "storm_revenant",
@@ -5791,9 +5842,9 @@
         ],
         "events": [
           "Invasion · Hornmere · Night of the Exile (Lv 173-247)",
-          "Invasion · Hornmere · Invader - Storm Revenant / Gravewind Herald (Str 583-646)",
+          "Invasion · Hornmere · Invader - Storm Revenant / Grave Herald (Str 583-646)",
           "Invasion · Saltsound · Invader - Soulthief Satyr / Storm Revenant (Str 505-583)",
-          "Invasion · Whitepeak · Invader - Storm Revenant / Gravewind Herald (Str 583-646)"
+          "Invasion · Whitepeak · Invader - Storm Revenant / Grave Herald (Str 583-646)"
         ],
         "north": true,
         "invasion": true
@@ -5804,7 +5855,7 @@
     },
     {
       "type": "frost_revenant",
-      "name": "Hoarveil Herald",
+      "name": "Frost Herald",
       "actorType": 992,
       "sha256": "1b18b22425f1a2007763387bcd8dfadf929c3919f9810dc59da53a9448e7e1de",
       "sourceSHA256": "8ca75d75a834c3981db6fdfc2cfcfd41ba284ba5794e4d231668fc38cc81904d",
@@ -5829,7 +5880,8 @@
       },
       "health": 946,
       "attack": 224,
-      "defense": 206
+      "defense": 206,
+      "formName": "Hoarveil Herald"
     },
     {
       "type": "elder_riftwalker",
@@ -5944,7 +5996,7 @@
           "Invasion · The Deep Workings · A Cut in the Stone (Lv 129-227)",
           "Invasion · Coilmere · Invader - Riftwalker / Greater Riftwalker (Str 437-563)",
           "Invasion · Hornmere · Invader - Riftwalker / Elder Riftwalker (Str 437-720)",
-          "Invasion · Ringholm · Invader - Centaur Stargazer / Riftwalker (Str 323-437)",
+          "Invasion · Ringholm · Invader - Centaur Seer / Riftwalker (Str 323-437)",
           "Invasion · Saltsound · Invader - Riftwalker / Frenzied Elemental (Str 437-571)",
           "Invasion · Suncoil · Invader - Riftwalker / Greater Riftwalker (Str 437-563)",
           "Invasion · Whitepeak · Invader - Riftwalker / Elder Riftwalker (Str 437-720)"
@@ -6008,7 +6060,7 @@
           "Invasion · Coilmere · A Snare in the Reeds (Lv 76-103)",
           "Invasion · Cenote Deeps · Beneath the Roots (Lv 87-139)",
           "Invasion · Coilmere · Invader - Murkborn Ravager / Dusk Troll Oracle (Str 257-313)",
-          "Invasion · Greenlight · Invader - Dusk Troll Berserker / Murkborn Ravager (Str 227-257)",
+          "Invasion · Greenlight · Invader - Dusk Troll Brute / Murkborn Ravager (Str 227-257)",
           "Invasion · Suncoil · Invader - Murkborn Ravager / Dusk Troll Oracle (Str 257-313)"
         ],
         "south": true,

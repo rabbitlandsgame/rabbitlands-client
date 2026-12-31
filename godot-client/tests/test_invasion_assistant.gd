@@ -162,6 +162,7 @@ func _run() -> void:
 		"name": "ashfall", "description": "Ashfall Ridge", "map_id": "ember",
 		"map_name": "Emberhaven", "minimum": 4, "maximum": 8, "points": 1,
 		"creatures": ["ash_wyrm"], "composition": [{"type": "ash_wyrm",
+			"former_name": "Cinder Wyrm", "command": "ashling",
 			"name": "Ash Wyrm", "quantity": 4}],
 		"locations": [{"x": 80, "y": 90, "quantity": 4}],
 		"strength": 120, "active": false, "alive": 0,
@@ -170,6 +171,12 @@ func _run() -> void:
 		"dynamic": true}]})
 	_expect(assistant.group_list.item_count == 1,
 		"an unpaged state replaces the accumulated one")
+	for alias in ["ashling", "Cinder Wyrm", "Ash Wyrm", "ash_wyrm"]:
+		assistant.group_filter.text = alias
+		assistant._rebuild_groups()
+		_expect(assistant.group_list.item_count == 1, "finds the group by creature alias " + alias)
+	assistant.group_filter.clear()
+	assistant._rebuild_groups()
 	assistant._on_group_selected(0)
 	_expect(not assistant.group_spawn.disabled, "defined group can be spawned")
 	_expect(not assistant.group_save.disabled, "dynamic group is editable")
@@ -217,6 +224,7 @@ func _run() -> void:
 		"the selected group states its respawn window")
 	assistant.apply_update({"kind": "monsters", "monsters": [{
 		"type": "ash_wyrm", "name": "Ash Wyrm", "tier": "Formidable",
+		"command": "ashling", "former_name": "Cinder Wyrm",
 		"rating": 120, "combat_level": 60, "level": 10, "health": 180,
 		"ether": 30, "attack": 40, "defense": 20, "damage_min": 6,
 		"damage_max": 12, "armor_min": 2, "armor_max": 5,
@@ -235,9 +243,15 @@ func _run() -> void:
 	assistant.invade_here.pressed.emit()
 	_expect(assistant.tabs.current_tab == 2 and not assistant.inspector.visible
 		and not assistant.monster_group.visible, "Invade here skips all group selectors")
+	for alias in ["Cinder Wyrm", "ashling", "ash_wyrm"]:
+		assistant.monster_filter.text = alias
+		assistant._rebuild_monsters()
+		_expect(assistant.monster_list.item_count == 1, "finds the same creature by " + alias)
 	assistant.monster_filter.text = "wyrm"
 	assistant._rebuild_monsters()
 	assistant._on_monster_selected(0)
+	_expect(assistant.monster_detail.text.contains("ashling") and assistant.monster_detail.selection_enabled,
+		"the short spawn name can be copied from monster details")
 	assistant.monster_quantity.value = 12
 	_expect(assistant.monster_spawn_here.text.contains("12 × Ash Wyrm") and not assistant.monster_spawn_here.disabled,
 		"ad-hoc action names the selected creature and quantity")

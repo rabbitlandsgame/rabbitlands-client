@@ -10,9 +10,9 @@ const PATHS := {
 	"cave_salamander": "res://data/mounts/cave_salamander.json",
 	"lantern_stag": "res://data/mounts/lantern_stag.json",
 	"cheetah": "res://data/mounts/cheetah.json"}
-const NAMES := {"moor_pony": "Moor Pony", "golden_plains_horse": "Golden Plains Horse",
-	"crystalback_tortoise":"Crystalback Tortoise", "rabbit":"Giant Meadow Rabbit",
-	"jadefeather_raptor":"Jadefeather Raptor", "giant_rat":"Giant Rat",
+const NAMES := {"moor_pony": "Moor Pony", "golden_plains_horse": "Golden Horse",
+	"crystalback_tortoise":"Crystal Tortoise", "rabbit":"Giant Meadow Rabbit",
+	"jadefeather_raptor":"Jade Raptor", "giant_rat":"Giant Rat",
 	"cave_salamander":"Cave Salamander", "lantern_stag":"Lantern Stag", "cheetah":"Cheetah"}
 
 ## Each profile as parsed, once per process (avatar-worker AW-07): a mount bind

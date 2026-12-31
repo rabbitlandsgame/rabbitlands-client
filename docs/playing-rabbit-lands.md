@@ -522,7 +522,7 @@ sighting starts.
 
 ## Riding and the interface
 
-The Moor Pony, Golden Plains Horse, Crystalback Tortoise, Giant Meadow Rabbit and Jadefeather Raptor all travel at 1.5 times ordinary running speed. Press Space to gallop at twice running speed: with the normal five-metre-per-second run, those mounted paces are 7.5 and 10 metres per second. Fast mode lasts eight seconds of movement and takes eight seconds to recover. The on-foot walk/run switch does not change mounted speed. Press R to mount or dismount, and use the Mounts window to switch mounts.
+The Moor Pony, Golden Horse, Crystal Tortoise, Giant Meadow Rabbit and Jade Raptor all travel at 1.5 times ordinary running speed. Press Space to gallop at twice running speed: with the normal five-metre-per-second run, those mounted paces are 7.5 and 10 metres per second. Fast mode lasts eight seconds of movement and takes eight seconds to recover. The on-foot walk/run switch does not change mounted speed. Press R to mount or dismount, and use the Mounts window to switch mounts.
 
 Choose **Mounts** on the bottom bar. The search field filters mounts by name.
 Select a card, then **Ride** to call or switch mounts.
