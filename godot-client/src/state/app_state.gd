@@ -652,6 +652,9 @@ var inventory_state: Dictionary = {"gold": 0, "carried": 0, "capacity": 0,
 ## as long as one nocked arrow and must never be used as a toggle.
 var ranging_target := -1
 var creature_attackers := {}
+## Index the few blue and rare spawns so the HUD needn't scan all actors per frame.
+const RankStyle := preload("res://src/ui/world_label_style.gd")
+var ranked_creatures: Dictionary[int, bool] = {}
 var combat_state: Dictionary = {"active": false, "event": 0, "target_id": -1,
 	"target_name": "", "player_health": 0, "player_max_health": 0,
 	"target_health": 0, "target_max_health": 0, "recent_damage": 0,
@@ -1048,6 +1051,7 @@ func _on_connection_state_changed(value: String) -> void:
 		local_actor_id = -1
 		ranging_target = -1
 		creature_attackers.clear()
+		ranked_creatures.clear()
 		actors.clear()
 		actor_roster_generation += 1
 		inventory.clear()
@@ -1352,6 +1356,10 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			if not Network.coordinates.selected:
 				event["map"] = str(adjacent_maps.get(map_handle, current_map)) if map_handle > 0 else current_map
 			actors[event.actor_id] = event
+			if RankStyle.is_ranked_creature(event):
+				ranked_creatures[event.actor_id] = RankStyle.is_rare_spawn(event)
+			else:
+				ranked_creatures.erase(event.actor_id)
 			_restore_unseen_mount(int(event.actor_id))
 			_settle_mount_handoff(int(event.actor_id))
 			mark_actor_changed(int(event.actor_id))
@@ -1362,6 +1370,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 				var removed_actor_id: int = int(removed_actor_value)
 				actors.erase(removed_actor_id)
 				creature_attackers.erase(removed_actor_id)
+				ranked_creatures.erase(removed_actor_id)
 				mark_actor_changed(removed_actor_id)
 				actor_occupations.erase(removed_actor_id)
 				actor_mounts.erase(removed_actor_id)
@@ -1378,6 +1387,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			Network.coordinate_route_cancelled.emit()
 			ranging_target = -1
 			creature_attackers.clear()
+			ranked_creatures.clear()
 			actors.clear()
 			actor_roster_generation += 1
 			actor_occupations.clear()

@@ -3,6 +3,9 @@ const LABELS := preload("res://src/ui/world_label_style.gd")
 const TIERS := preload("res://src/state/item_instance_tiers.gd")
 var failures := 0
 
+class MarkerHost extends Control:
+	var actor_nodes := {}
+
 class NativeRouteActor extends ReplicatedActor3D:
 	var native_updates := 0
 	func _apply_server_state_native(_dto: Dictionary, _adapter: CoordinateAdapter, _teleport := false) -> void:
@@ -13,7 +16,7 @@ func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(message)
-func packet(rank: int) -> PackedByteArray:
+func packet(rank: int, title := "Rabbit") -> PackedByteArray:
 	var bytes := PackedByteArray()
 	bytes.resize(17)
 	bytes.encode_u16(0, 7)
@@ -21,12 +24,60 @@ func packet(rank: int) -> PackedByteArray:
 	bytes.encode_u16(12, 50)
 	bytes.encode_u16(14, 50)
 	bytes[16] = 5
-	bytes.append_array("Rabbit".to_ascii_buffer())
+	bytes.append_array(title.to_ascii_buffer())
 	bytes.append(0)
 	if rank >= 0:
 		bytes.append_array(PackedByteArray([0, 128, 82, 75, 1, rank]))
 	return bytes
+func check_markers() -> void:
+	root.size = Vector2i(1280, 720)
+	var app := root.get_node("AppState")
+	var host := MarkerHost.new()
+	root.add_child(host)
+	host.size = Vector2(640, 360)
+	var probe: Control = load("res://tests/fixtures/combat_marker_probe.gd").new()
+	host.add_child(probe)
+	var camera := Camera3D.new()
+	host.add_child(camera)
+	camera.position.z = 10
+	var rabbit := ReplicatedActor3D.new()
+	host.add_child(rabbit)
+	host.actor_nodes[7] = rabbit
+	var messages := EloriaProtocol.ServerMessage
+	app._on_packet(messages.ADD_NEW_ACTOR, packet(1, "Miniboss Rabbit"))
+	rabbit.configure(app.actors[7], CoordinateAdapter.new({}), {}, {})
+	rabbit.position = Vector3.ZERO
+	probe.setup(host)
+	var pixels := MapObject3D.screen_pixels_per_unit(camera)
+	check(probe.is_processing(), "Blue marker is active even outside combat")
+	probe._draw_actor_markers(7, camera, pixels, host, root.size)
+	check(probe.marks.size() == 1 and probe.marks[0][1] == 8 and probe.marks[0][2] == TIERS.color("magic"),
+		"Blue creature has a four-point sparkle")
+	probe.marks.clear()
+	app._on_packet(messages.ADD_NEW_ACTOR, packet(1, "Rare Rabbit"))
+	app.creature_attackers[7] = true
+	probe._draw_actor_markers(7, camera, pixels, host, root.size)
+	var panel := rabbit.overhead_target_rect(camera, pixels)
+	var scale := host.size.x / root.size.x
+	check(probe.marks.size() == 2 and probe.marks[0][0].x < panel.position.x * scale
+		and probe.marks[1][0].x > panel.end.x * scale and probe.marks[1][1] == 10
+		and probe.marks[1][2] == TIERS.color("rare"), "Attacker diamond left and rare star right")
+	probe.marks.clear()
+	app.actors[7].health = 0
+	probe._draw_actor_markers(7, camera, pixels, host, root.size)
+	check(probe.marks.is_empty(), "Defeated creatures have neither marker")
+	app._on_packet(messages.ADD_NEW_ACTOR, packet(0))
+	check(app.ranked_creatures.is_empty(), "An ordinary respawn clears the rank")
+	app._on_packet(messages.ADD_NEW_ACTOR, packet(1))
+	app._on_packet(messages.REMOVE_ACTOR, PackedByteArray([7, 0]))
+	check(not probe._has_markers(), "Removing the actor clears both markers")
+	app._on_packet(messages.ADD_NEW_ACTOR, packet(1))
+	app._on_packet(messages.KILL_ALL_ACTORS, PackedByteArray())
+	check(not probe._has_markers(), "Clearing the map also clears rank markers")
+	host.free()
+
 func run() -> void:
+	check_markers()
 	for rank: int in [0, 1, 2, 3]:
 		var dto := EloriaProtocol.decode_actor(packet(rank), false)
 		check(dto.boss_rank == (rank if rank in [1, 2] else 0), "only supported explicit ranks are recognized")

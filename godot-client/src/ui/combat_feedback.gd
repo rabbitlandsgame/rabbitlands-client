@@ -5,10 +5,23 @@ const AMBER := Color("ffdc8e")
 const DANGER := Color("ff7045")
 const EDGE := Color("291411")
 const ATTACKER := Color("ffb633")
+const RankStyle := preload("res://src/ui/world_label_style.gd")
 var _diamond := PackedVector2Array([Vector2(0, -5), Vector2(5, 0), Vector2(0, 5), Vector2(-5, 0)])
+var _sparkle := _star(4, 0.36)
+var _rare_star := _star(5, 0.48)
 var _main: Control
 var _request := {}
 var _results := {}
+
+static func _star(tips: int, inner: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in 2 * tips:
+		var direction := Vector2.UP.rotated(i * PI / tips)
+		points.append(direction * 7.5 * (1.0 if i % 2 == 0 else inner))
+	return points
+
+func _has_markers() -> bool:
+	return not AppState.creature_attackers.is_empty() or not AppState.ranked_creatures.is_empty()
 
 func setup(ui: Control) -> void:
 	_main = ui
@@ -20,7 +33,7 @@ func setup(ui: Control) -> void:
 func reset() -> void:
 	_request = {}
 	_results.clear()
-	set_process(not AppState.creature_attackers.is_empty())
+	set_process(_has_markers())
 	hide()
 
 func _actor(id: int) -> ReplicatedActor3D:
@@ -115,7 +128,7 @@ func _process(_delta: float) -> void:
 	if not _live(_request, now): _request = {}
 	for key: Variant in _results.keys():
 		if not _live(_results[key], now): _results.erase(key)
-	if _request.is_empty() and AppState.creature_attackers.is_empty() and _results.is_empty():
+	if _request.is_empty() and not _has_markers() and _results.is_empty():
 		reset()
 	else:
 		show()
@@ -129,8 +142,8 @@ func _draw() -> void:
 	if not is_instance_valid(camera) or not camera.is_current() or extent.x <= 0 or extent.y <= 0: return
 	var now := Time.get_ticks_msec()
 	var still: bool = _main.campaign_scene.reduced_motion or not _main._effects_enabled
-	if not AppState.creature_attackers.is_empty():
-		_draw_attackers(camera, view, extent)
+	if _has_markers():
+		_draw_markers(camera, view, extent)
 	var cues: Array = _results.values()
 	if not _request.is_empty(): cues.push_back(_request)
 	for cue: Dictionary in cues:
@@ -159,21 +172,28 @@ func _brackets(at: Vector2, radius: float, t: float, locked: bool) -> void:
 		draw_polyline(lines, EDGE, 5, true)
 		draw_polyline(lines, ink, 2.5, true)
 
-func _draw_attackers(camera: Camera3D, view: Control, extent: Vector2) -> void:
+func _draw_markers(camera: Camera3D, view: Control, extent: Vector2) -> void:
 	var pixels := MapObject3D.screen_pixels_per_unit(camera)
 	for id: int in AppState.creature_attackers:
-		var actor := _actor(id)
-		if actor == null or not actor.is_drawn() or not actor.is_visible_in_tree() or actor.is_queued_for_deletion():
-			continue
-		var dto: Dictionary = AppState.actors.get(id, {})
-		if dto.is_empty() or not dto.get("alive", true) or int(dto.get("health", 1)) <= 0:
-			continue
-		var anchor := actor.overhead_focus_point()
-		if camera.is_position_behind(anchor): continue
-		# Use the panel's outer edge, clearing even a sideways mounted-target
-		# arrow. Without a nameplate, stay just above the creature.
-		var panel := actor.overhead_target_rect(camera, pixels)
-		var bounds := actor.combat_label_rect(camera, pixels)
+		_draw_actor_markers(id, camera, pixels, view, extent)
+	for id: int in AppState.ranked_creatures:
+		if not AppState.creature_attackers.has(id):
+			_draw_actor_markers(id, camera, pixels, view, extent)
+	draw_set_transform(Vector2.ZERO)
+
+func _draw_actor_markers(id: int, camera: Camera3D, pixels: float, view: Control, extent: Vector2) -> void:
+	var actor := _actor(id)
+	if actor == null or not actor.is_drawn() or not actor.is_visible_in_tree() or actor.is_queued_for_deletion():
+		return
+	var dto: Dictionary = AppState.actors.get(id, {})
+	if dto.is_empty() or not dto.get("alive", true) or int(dto.get("health", 1)) <= 0:
+		return
+	var anchor := actor.overhead_focus_point()
+	if camera.is_position_behind(anchor): return
+	# Clear the outer edges, including any sideways mounted-target arrow.
+	var panel := actor.overhead_target_rect(camera, pixels)
+	var bounds := actor.combat_label_rect(camera, pixels)
+	if AppState.creature_attackers.has(id):
 		var point := camera.unproject_position(anchor)
 		if panel.has_area():
 			point.y = panel.end.y - 8.0 * actor.OVERHEAD_PIXEL * pixels
@@ -181,12 +201,20 @@ func _draw_attackers(camera: Camera3D, view: Control, extent: Vector2) -> void:
 			point.x = bounds.position.x
 		point = view.position + point * view.size / extent
 		if bounds.has_area(): point.x -= 8.0
-		if not view.get_rect().grow(-6).has_point(point): continue
-		draw_set_transform(point.round())
-		draw_colored_polygon(_diamond, EDGE)
-		draw_set_transform(point.round(), 0, Vector2(.75, .75))
-		draw_colored_polygon(_diamond, ATTACKER)
-	draw_set_transform(Vector2.ZERO)
+		if view.get_rect().grow(-6).has_point(point):
+			_marker(point, _diamond, ATTACKER)
+	if panel.has_area() and AppState.ranked_creatures.has(id):
+		var point := Vector2(bounds.end.x, panel.position.y + 10.0 * actor.OVERHEAD_PIXEL * pixels)
+		point = view.position + point * view.size / extent + Vector2(10, 0)
+		if view.get_rect().grow(-8).has_point(point):
+			var rare: bool = AppState.ranked_creatures[id]
+			_marker(point, _rare_star if rare else _sparkle, RankStyle.rank_colour(1, rare))
+
+func _marker(point: Vector2, shape: PackedVector2Array, color: Color) -> void:
+	draw_set_transform(point.round())
+	draw_colored_polygon(shape, EDGE)
+	draw_set_transform(point.round(), 0, Vector2(.75, .75))
+	draw_colored_polygon(shape, color)
 
 func _impact(at: Vector2, t: float, kind: String) -> void:
 	var shade := DANGER if kind == "hurt" else AMBER

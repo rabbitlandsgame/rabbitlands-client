@@ -220,6 +220,7 @@ const FootstepSurface := preload("res://src/audio/footstep_surface.gd")
 const SpellsWindowScript := preload("res://src/ui/spells_window.gd")
 const SummoningWindowScript := preload("res://src/ui/summoning_window.gd")
 const CompanionEffect := preload("res://src/world/companion_effect.gd")
+const CompanionHealthRing := preload("res://src/ui/companion_health_ring.gd")
 const EmotesWindowScript := preload("res://src/ui/emotes_window.gd")
 const RangingWindowScript := preload("res://src/ui/ranging_window.gd")
 const MountsWindowScript := preload("res://src/ui/mounts_window.gd")
@@ -2089,6 +2090,9 @@ func _ready() -> void:
 	companion_bar = preload("res://src/ui/companion_bar.gd").new()
 	game_view.add_child(companion_bar)
 	companion_bar.configure(self, manufacturing_catalog)
+	companion_bar.heal_input.connect(_on_hud_spell_input)
+	magic_selection.selection_changed.connect(func() -> void:
+		companion_bar.set_heal_aim(_aimed_heal_id() >= 0))
 	var knowledge_catalog_value: Variant = _json(
 		"res://data/knowledge/catalog.json").get("entries", [])
 	if knowledge_catalog_value is Array:
@@ -7502,6 +7506,8 @@ func _on_state_changed(path: StringName) -> void:
 		&"gauntlet_loot":
 			_prefetch_gauntlet_exit()
 		&"actors":
+			if not AppState.ranked_creatures.is_empty():
+				_combat_feedback.set_process(true)
 			# A busy map emits this once per actor packet. Rebuilding the whole
 			# actor presentation for each of them repeated the same work many
 			# times inside a single frame; coalescing collapses a burst into one
@@ -19124,7 +19130,7 @@ func _on_hud_spell_input(member: Dictionary, button: MouseButton) -> void:
 	if not member.get("online", true):
 		magic_selection.status_changed.emit("%s is offline." % recipient)
 		return
-	var actor_id := _party_spell_actor(member)
+	var actor_id := _hud_spell_actor(member)
 	if actor_id < 0:
 		magic_selection.status_changed.emit("%s is unavailable on this map." % recipient)
 		return
@@ -19136,9 +19142,15 @@ func _on_hud_spell_input(member: Dictionary, button: MouseButton) -> void:
 	exterior_stream.pending_walk.clear()
 	magic_selection.confirm_actor(actor_id)
 
-## Party v1 names players, not actor IDs. Resolve the current roster at click
-## time, even off camera. A quest companion already has an exact campaign ID.
-func _party_spell_actor(member: Dictionary) -> int:
+## Party v1 identifies players by name. Summons and quest companions have
+## exact actor IDs. Recheck each against the current roster at click time.
+func _hud_spell_actor(member: Dictionary) -> int:
+	if member.has("summon_id"):
+		var id := int(member.summon_id)
+		var actor: Dictionary = AppState.actors.get(id, {})
+		if _aimed_heal_id() >= 0 and ReplicatedActor3D.is_summon(actor) and AppState.actor_on_current_map(actor):
+			return id
+		return -1
 	if member.get("is_self", false):
 		return AppState.local_actor_id
 	if member.get("narrative_companion", false):
@@ -19186,6 +19198,11 @@ func _spell_target_candidate(spell_id: int, actor_id: int) -> bool:
 		if spell.get("effect") == "mana_drain" and int(actor.get("kind", 0)) not in [1, 4]: return false
 		if spell.get("effect") == "disrupt" and not ReplicatedActor3D.is_summon(actor): return false
 		return _is_attackable_actor(actor_id, actor)
+	if ReplicatedActor3D.is_summon(actor) and spell.get("effect") == "heal" and spell.get("scope") == "target":
+		for pet: Dictionary in AppState.companions.get("active", []):
+			if int(pet.id) == actor_id:
+				return pet.here and int(actor.get("health", 0)) > 0 and AppState.actor_on_current_map(actor)
+		return false
 	return actor_id == AppState.local_actor_id or int(actor.get("kind", 0)) in [1, 4] or _is_tutorial_companion(actor_id) \
 		or _is_rescue_companion(actor_id) and spell.get("effect") == "heal"
 
@@ -22231,6 +22248,9 @@ func _cursor_context() -> Dictionary:
 	if hovered != viewport_container:
 		if hovered != null and AppState.pending_spell_target == "actor":
 			if hovered.has_meta("party_spell_name"):
+				return {"target": "spell_recipient"}
+			if hovered is CompanionHealthRing and _aimed_heal_id() >= 0:
+				magic_selection.world_recipient = hovered.pet_name
 				return {"target": "spell_recipient"}
 			if _aimed_heal_id() >= 0 and (hovered == actor_resource_overlay or actor_resource_overlay.is_ancestor_of(hovered)) \
 					and hovered != mount_status and not mount_status.is_ancestor_of(hovered):

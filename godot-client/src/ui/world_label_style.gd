@@ -14,17 +14,17 @@ static func is_landfall_creature(dto: Dictionary) -> bool:
 
 ## All creature families share the rank-one packet. A reserved name prefix
 ## identifies rares, including the named scout in a field hunt.
-static func _ranked_creature(dto: Dictionary) -> bool:
+static func is_ranked_creature(dto: Dictionary) -> bool:
 	return int(dto.get("boss_rank", 0)) == 1 and int(dto.get("kind", 0)) == 5
 
 static func is_rare_spawn(dto: Dictionary) -> bool:
-	return _ranked_creature(dto) and str(dto.get("name", "")).begins_with("Rare ")
+	return is_ranked_creature(dto) and str(dto.get("name", "")).begins_with("Rare ")
 
 ## Keep rank prefixes off the nameplate and preserve the complete server
 ## name for the combat log and targeting.
 static func nameplate_text(dto: Dictionary) -> String:
 	var title := str(dto.get("name", "Unknown actor"))
-	if _ranked_creature(dto):
+	if is_ranked_creature(dto):
 		for prefix: String in ["Rare ", "Miniboss ", "Elite "]:
 			if title.begins_with(prefix):
 				return title.trim_prefix(prefix)

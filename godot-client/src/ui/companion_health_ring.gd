@@ -7,6 +7,7 @@ const WOUNDED := Color("efb24b")
 const LOW := Color("ff856d")
 
 var actor_id := -1
+var pet_name := ""
 var hp := -1
 var maximum := 0
 var tint := HEALTHY
@@ -55,6 +56,7 @@ func _init(solo := false) -> void:
 
 func bind_pet(id: int, title: String, portrait: Texture2D, selected: bool) -> void:
 	actor_id = id
+	pet_name = title
 	if _portrait != portrait:
 		_portrait = portrait
 		queue_redraw()

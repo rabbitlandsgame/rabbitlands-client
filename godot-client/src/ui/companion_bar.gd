@@ -1,5 +1,7 @@
 extends PanelContainer
 ## Selecting one companion or the whole group never issues an order.
+signal heal_input(recipient: Dictionary, button: MouseButton)
+
 const Parts := preload("res://src/ui/crafting_window_parts.gd")
 const Book := preload("res://src/ui/companion_book.gd")
 const HealthRing := preload("res://src/ui/companion_health_ring.gd")
@@ -33,6 +35,7 @@ var _guard := PopupMenu.new()
 var _who: Array[int] = []
 var _confirm_until := 0
 var choosing_target := false
+var _aiming_heal := false
 var _last_tick := -1
 var _health_check_queued := false
 var _watched_hp: Dictionary[int, int] = {}
@@ -61,11 +64,13 @@ func configure(main: Control, recipes: ManufacturingCatalog) -> void:
 	_header = header
 	body.add_child(header)
 	header.add_child(_solo)
+	_solo.gui_input.connect(_portrait_input.bind(_solo))
 	_portraits.add_theme_constant_override("separation", 4)
 	body.add_child(_portraits)
 	for i in 3:
 		var ring := HealthRing.new()
 		ring.name = "Summon%d" % (i + 1)
+		ring.gui_input.connect(_portrait_input.bind(ring))
 		ring.pressed.connect(_select_ring.bind(ring))
 		_portraits.add_child(ring)
 	var summary := VBoxContainer.new()
@@ -312,6 +317,23 @@ func _details(pet: Dictionary) -> String:
 		details += "   ·   %d attack   ·   %d defense at call" % [pet.attack, pet.defense]
 	return details
 
+func set_heal_aim(aiming: bool) -> void:
+	if _aiming_heal == aiming: return
+	_aiming_heal = aiming
+	# The compact portrait normally belongs to the draggable header.
+	_solo.mouse_filter = Control.MOUSE_FILTER_STOP if aiming else Control.MOUSE_FILTER_IGNORE
+	if aiming: cancel_focus()
+	if is_processing(): _draw_time()
+
+func _portrait_input(event: InputEvent, ring: HealthRing) -> void:
+	if not _aiming_heal or not event is InputEventMouseButton:
+		return
+	if not event.pressed or event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return
+	# Consume the press before the button can toggle the order recipient.
+	ring.accept_event()
+	heal_input.emit({"summon_id":ring.actor_id, "name":ring.pet_name}, event.button_index)
+
 func _select_ring(ring: HealthRing) -> void:
 	# Selecting an already active portrait returns to the group.
 	_all.set_pressed_no_signal(not _all.button_pressed and selection == ring.actor_id)
@@ -443,7 +465,7 @@ func _draw_health(pets: Array, elapsed: float) -> int:
 			return low
 		if ring.actor_id == selection: selected_time = duration
 		var action := "Select all summons" if ring.button_pressed else "Give orders to this summon"
-		ring.tooltip_text = "%s\n%s   ·   %s\n%s" % [_details(pet), vitals, pet.ability, action]
+		ring.tooltip_text = "" if _aiming_heal else "%s\n%s   ·   %s\n%s" % [_details(pet), vitals, pet.ability, action]
 	_status.modulate = HealthRing.LOW if low else Parts.IVORY
 	if low: _status.text = "%d low HP" % low
 	elif not _all.button_pressed: _status.text = selected_time

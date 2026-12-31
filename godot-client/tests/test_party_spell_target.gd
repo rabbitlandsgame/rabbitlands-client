@@ -60,6 +60,53 @@ func _cast(surface: Control, actor: int, spell := 1) -> void:
 	_click(surface)
 	_check(requests.size() == 1, "Double clicking never submits a second cast")
 
+func _summon_healing() -> void:
+	var bar: Control = main.companion_bar
+	var first := {"id":92, "species":"river_otter", "name":"Otter", "nickname":"Pip", "ability":"Splash",
+		"order":"assist", "guard":"you", "here":true, "rank":0, "hp":10, "maximum":22,
+		"life":200, "ready":0, "decay":1.47}
+	var second := first.merged({"id":93, "nickname":"Dot"}, true)
+	for pet: Dictionary in [first, second]:
+		app.actors[pet.id] = _actor("Otter", ReplicatedActor3D.CREATURE_ACTOR_KIND)
+		app.actors[pet.id].name_colour = ReplicatedActor3D.SUMMON_NAME_COLOUR
+	app.companions = {"active":[first], "received_msec":Time.get_ticks_msec()}
+	bar._dropped = Vector2(570, 190)
+	bar._refresh()
+	await _settle()
+	_cast(bar._solo, 92)
+	_check(bar._solo.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Casting restores header dragging")
+	app.companions.active.append(second)
+	bar._refresh()
+	await _settle()
+	var right: Button = bar._portraits.get_child(1)
+	aim.begin(1, 2)
+	_check(right.tooltip_text.is_empty(), "The heal prompt replaces order tooltips")
+	requests.clear()
+	_click(right)
+	_check(requests == [{"op":"cast", "id":1, "power":2, "target_id":93}]
+		and bar.selection == 92 and not right.button_pressed and not right.tooltip_text.is_empty(),
+		"Heal the other otter without changing orders")
+	_click(right)
+	_check(bar.selection == 93 and right.button_pressed, "An unarmed click still selects the summon")
+	_click(right)
+	aim.begin(1, 2)
+	requests.clear()
+	second.here = false
+	_click(right)
+	second.here = true
+	app.actors[93].health = 0
+	_click(right)
+	app.actors[93] = _actor("Otter", 2)
+	_click(right)
+	_check(requests.is_empty() and not aim.pending.is_empty() and bar._all.button_pressed,
+		"Away, dead and replaced summons keep aim and All orders")
+	_click(right, MOUSE_BUTTON_RIGHT)
+	_check(requests == [{"op":"cancel"}] and aim.pending.is_empty(), "Right-click cancels over a summon")
+	app.companions.clear()
+	bar._refresh()
+	app.actors.erase(92)
+	app.actors.erase(93)
+
 func _run() -> void:
 	create_timer(60).timeout.connect(func() -> void: quit(99))
 	var network := root.get_node("Network")
@@ -148,9 +195,11 @@ func _run() -> void:
 	_click(_part(4, "Portrait"))
 	_check(requests.is_empty() and aim._recipient_prompt().contains("unavailable"), "Wrong-map rows keep aiming")
 	app.actors[21].map_handle = 9
+	app.actors[21].map = "landfall_town"
 	_click(_part(1, "Portrait"))
 	_check(requests.is_empty(), "A visible neighbour on another map cannot receive the cast")
 	app.actors[21].erase("map_handle")
+	app.actors[21].map = "landfall"
 	app.actors[26] = _actor("Mira")
 	_click(_part(1, "Portrait"))
 	_check(requests.is_empty(), "Ambiguous players never target the first match")
@@ -204,6 +253,7 @@ func _run() -> void:
 	app.campaign = {}
 	windows._sync_party(true)
 	await _settle()
+	await _summon_healing()
 	# Let the native cast lifecycle and encoder run all the way to send_frame.
 	aim.request_sender = Callable()
 	aim.begin(1, 3)
