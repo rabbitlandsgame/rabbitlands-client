@@ -63,7 +63,29 @@ func _check_refit(equipment: Dictionary) -> void:
 				_check(pendant.transform.is_equal_approx(shirt), "restore after helm " + str(helm))
 		wearer.free()
 
+func _check_mixing_catalog() -> void:
+	var catalog := ManufacturingCatalog.new()
+	catalog.configure(_catalog("manufacturing/recipes"))
+	var knowledge: Array = _catalog("knowledge/catalog").entries
+	var outputs := {}
+	for index in catalog.count():
+		var recipe := catalog.recipe(index)
+		var image_id := int(recipe.outputImageId)
+		if image_id < 700 or image_id > 758:
+			continue
+		outputs[image_id] = recipe.output
+		var book_index := int(recipe.knowledgeIndex)
+		if not str(recipe.knowledge).is_empty():
+			_check(book_index >= 0 and book_index < knowledge.size() and
+				knowledge[book_index] == recipe.knowledge, "research for " + str(recipe.output))
+	# Six blanks, eight travel rings, nineteen medallions, six polished
+	# gems and eight stones/seals. The tools, books and uncut gems have no mix.
+	for ids in [range(700, 706), range(712, 739), range(745, 759)]:
+		for image_id in ids:
+			_check(outputs.has(image_id), "missing mix for item image %d" % image_id)
+
 func _run() -> void:
+	_check_mixing_catalog()
 	var main: GDScript = load("res://src/app/main.gd")
 	_check(main != null and main.can_instantiate(), "client entry point")
 	var selection: Control = load("res://src/ui/magic_selection.gd").new()
