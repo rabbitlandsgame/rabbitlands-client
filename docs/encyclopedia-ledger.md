@@ -4,6 +4,12 @@ The Encyclopedia tab uses a dense reference table above a resizable article prev
 
 Reopen the encyclopedia with the HUD button or **Ctrl+E** to return to the last preview or full article. The client saves the topic, search, filters, sort order, page and selection locally. After restarting the client, **Back** from a restored article returns to its list.
 
+Choose **Bestiary** to compare creatures. Click **HP** or **Strength** to sort, or choose a tier from **All strengths**. You can search for a species, family, island or cave. Select a row for a portrait and baseline stats. Open its article for damage, armor and nearby allies. **Level** is the creature’s native level.
+
+The mark beside a creature’s name shows its strength when it appeared. For example, **[IV·190]** means Elite with a rating of 190. The five tiers are I Minor, II Moderate, III Formidable, IV Elite and V Legendary. Compare the numbers within a tier. Ratings combine Attack, Defense, peak damage, armor and maximum health, so a wound does not lower the rating. Rare or scaled encounters can differ from the Bestiary. Use **Look** for a fresh estimate before a fight.
+
+Rebuild the in-game entries, portraits, offline guide and Landfall review together with `python tools/build_creature_bestiary.py --server <server-checkout> --sync-frontier --sync-encyclopedia`.
+
 Summoning lists each creature and its stone together. Search for either name and select the row to compare the **Summon** and **Bind** recipes. Each section lists its own materials, level and costs. Existing bookmarks for either name open the shared article.
 
 Search covers titles, summaries, article text, structured sections, ingredients, tools, required books and facts. Words match without regard to case or order. Topic and entry-type filters combine with search. Sorting and filtering cover the complete installed catalogue before pagination, including entries on other pages.

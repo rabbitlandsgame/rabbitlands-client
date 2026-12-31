@@ -146,6 +146,29 @@ def sync_frontier(rows: list[dict]) -> None:
                     encoding="utf-8", newline="\n")
 
 
+def sync_encyclopedia(rows: list[dict], atlas: str, columns: int) -> None:
+    """Ship just the public field guide and the same portraits as the offline guide."""
+    from eloria.invasion_assistant import combat_rating
+
+    fields = ("id", "name", "portrait", "level", "boss", "family", "availability",
+              "fieldMaps", "tameMaps", "aggressive", "assistFamily", "attack", "defense",
+              "health", "damage", "armor", "range", "poison")
+    entries = []
+    for row in rows:
+        entry = {field: row[field] for field in fields if field in row}
+        if row["boss"] and row.get("landfall", {}).get("gauntlets"):
+            entry["gauntlets"] = row["landfall"]["gauntlets"]
+        # Match Look for a native spawn, including fractional mean A/D levels.
+        entry["rating"] = combat_rating(row["attack"] + row["defense"], row["damage"][1],
+                                        row["armor"][1], row["health"])
+        entries.append(entry)
+    data = {"columns": columns, "size": PORTRAIT_SIZE, "creatures": entries}
+    path = ROOT / "godot-client/data/reference/bestiary.json"
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
+    (ROOT / "godot-client/assets/ui/bestiary.webp").write_bytes(base64.b64decode(atlas))
+
+
 def load_catalog(server: Path) -> tuple[list[dict], list[dict]]:
     sys.path.insert(0, str(server))
     from eloria import companion_pacts as pacts, companion_rules as keepers
@@ -325,6 +348,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--date", default=date.today().isoformat())
     parser.add_argument("--render-only", action="store_true")
+    parser.add_argument("--sync-encyclopedia", action="store_true",
+                        help="Update the in-game Bestiary and its portrait atlas")
     parser.add_argument("--sync-frontier", action="store_true",
                         help="Update the review metadata from this server roster")
     args = parser.parse_args()
@@ -332,6 +357,8 @@ def main() -> None:
     if args.sync_frontier:
         sync_frontier(rows)
     atlas, columns, portrait_rows = build_portraits(models)
+    if args.sync_encyclopedia:
+        sync_encyclopedia(rows, atlas, columns)
     if args.render_only:
         print(f"Cached {len(models)} current-model portraits.")
         return

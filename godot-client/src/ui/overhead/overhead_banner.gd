@@ -180,7 +180,7 @@ static func name_info(dto: Dictionary) -> Dictionary:
 	for field: String in ["name", "kind", "name_colour", "guild_tag", "guild_colour", "enhanced", "map_type"]:
 		if dto.has(field):
 			result[field] = dto[field]
-	if dto.has("name") and int(dto.get("boss_rank", 0)) == 1:
+	if dto.has("name") and (dto.has("combat_rating") or int(dto.get("boss_rank", 0)) == 1):
 		result["name"] = RankStyle.nameplate_text(dto)
 	return result
 

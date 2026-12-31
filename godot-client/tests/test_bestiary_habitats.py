@@ -12,6 +12,19 @@ def guide():
     return {c["id"]: c for c in json.loads(data.split("</script>", 1)[0])["creatures"]}
 
 
+def test_in_game_entries_match_the_offline_guide_and_native_look_rating():
+    data = json.loads((ROOT / "godot-client/data/reference/bestiary.json").read_bytes())
+    rows = guide()
+    assert len(data["creatures"]) == len(rows)
+    assert {c["id"] for c in data["creatures"]} == rows.keys()
+    for entry in data["creatures"]:
+        source = rows[entry["id"]]
+        for field in ("name", "health", "attack", "defense", "portrait", "fieldMaps", "boss"):
+            assert entry[field] == source[field]
+        assert entry["rating"] == (source["attack"] + source["defense"] + source["damage"][1]
+                                   + source["armor"][1] + source["health"] // 10)
+
+
 def test_each_underground_resident_lists_the_right_cave():
     rows = guide()
     plan = ROOT / "eloria-assets/maps/continent-v2/_continent_v2/content/underground.json"

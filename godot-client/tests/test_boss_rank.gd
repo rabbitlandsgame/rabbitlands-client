@@ -116,6 +116,12 @@ func run() -> void:
 	check(actor._nameplate.text == "Briar Archer" and dto.name == "Rare Briar Archer",
 		"the badge carries the rank without changing the wire name")
 	check(actor._boss_rank_label.modulate == TIERS.color("rare"), "Frontier rare shares the item color")
+	dto.combat_rating = 190
+	actor.apply_server_state(dto, CoordinateAdapter.new({}))
+	check(actor._nameplate.text == "Briar Archer  [IV·190]" and
+		OverheadBanner.name_info(dto).name == actor._nameplate.text and actor._boss_rank_label.visible,
+		"both nameplate paths display the rolled rating alongside the rare badge")
+	dto.erase("combat_rating")
 	dto.name = "Elite Briar Archer"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
 	check(actor._nameplate.text == "Briar Archer" and not actor._boss_rank_label.visible,

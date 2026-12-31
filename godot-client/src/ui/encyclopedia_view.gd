@@ -1,6 +1,9 @@
 class_name EncyclopediaView
 extends VBoxContainer
 const TextColors := preload("res://src/ui/text_colors.gd")
+const Strength := preload("res://src/ui/creature_strength.gd")
+const BESTIARY := "res://data/reference/bestiary.json"
+const PORTRAITS := "res://assets/ui/bestiary.webp"
 ## Searchable reference ledger. Filter and sort the entire catalogue before
 ## paging; select a row for a preview or open its full article. Existing page
 ## keys remain valid for bookmarks and links.
@@ -85,12 +88,13 @@ var menu: PopupMenu
 ## that exercises the paging controls, can say otherwise.
 var entries_per_page := 24
 
-const ENTRY_TYPES := ["All types", "Guides", "Recipes", "Spells", "Books", "Maps", "Skills", "Perks", "Resources"]
-const TYPE_IDS := ["", "guide", "recipe", "spell", "book", "map", "skill", "perk", "resource"]
-const SORT_IDS := ["name", "name_desc", "level", "level_desc", "topic", "book"]
+const ENTRY_TYPES := ["All types", "Guides", "Recipes", "Spells", "Books", "Maps", "Skills", "Perks", "Resources", "Creatures"]
+const TYPE_IDS := ["", "guide", "recipe", "spell", "book", "map", "skill", "perk", "resource", "creature"]
+const SORT_IDS := ["name", "name_desc", "level", "level_desc", "topic", "book", "rating", "rating_desc", "health", "health_desc"]
 var type_filter: OptionButton
 var sort_filter: OptionButton
 var book_filter: OptionButton
+var tier_filter: OptionButton
 var level_filter: SpinBox
 var level_enabled: CheckBox
 var ledger: Tree
@@ -221,6 +225,8 @@ func _saved_page(saved: Variant) -> Dictionary:
 	if state.has("limit_level") and not state.limit_level is bool:
 		return {}
 	if state.has("book_filter") and state.book_filter not in [0, 1, 2]:
+		return {}
+	if state.has("tier") and state.tier not in [0, 1, 2, 3, 4, 5]:
 		return {}
 	if state.get("type", "") not in TYPE_IDS or state.get("sort", "name") not in SORT_IDS:
 		return {}
@@ -410,6 +416,8 @@ func _rebuild_content() -> void:
 			entries.append_array(_skill_entries(category_id))
 		elif generate == "harvesting":
 			entries.append_array(_harvesting_entries(category_id))
+		elif generate == "bestiary":
+			entries.append_array(_bestiary_entries(category_id))
 		_categories.append({"id": category_id, "title": str(raw.get("title", "")),
 			"summary": str(raw.get("summary", "")), "intro": str(raw.get("intro", "")),
 			"entries": entries})
@@ -601,6 +609,45 @@ func _recipe_facts(recipe: Dictionary) -> Array[Array]:
 	facts.append(["Food subtracted", str(int(recipe.get("food", 0)))])
 	if int(recipe.get("mana", 0)) > 0: facts.append(["Ether required", str(int(recipe.mana))])
 	return facts
+
+func _bestiary_entries(category_id: String) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	var data := JSON.parse_string(FileAccess.get_file_as_string(BESTIARY)) as Dictionary
+	var cell := int(data["size"])
+	var columns := int(data.columns)
+	for creature: Dictionary in data.creatures:
+		var rating := int(creature.rating)
+		var index := int(creature.portrait)
+		var image := {"path": PORTRAITS, "region": Rect2(
+			(index % columns) * cell, floori(float(index) / columns) * cell, cell, cell)}
+		var homes: Array = creature.fieldMaps if not creature.fieldMaps.is_empty() else creature.tameMaps
+		var habitat := ", ".join(homes) if not homes.is_empty() else "Special encounters"
+		if creature.has("gauntlets"):
+			habitat = ", ".join(creature.gauntlets)
+		var kind := "Named boss" if creature.boss else str(creature.family)
+		var style := "Ranged (%d tiles)" % creature.range if creature.range > 1 else "Melee"
+		if creature.poison > 0: style += " · Poison"
+		var facts: Array[Array] = [
+			["Base strength", Strength.label(rating)],
+			["Health", "%d HP" % creature.health],
+			["Native level", str(int(creature.level))],
+			["Attack / Defense", "%d / %d" % [creature.attack, creature.defense]],
+			["Fighting style", style],
+			["Damage / Armor", "%d–%d / %d–%d" % [creature.damage[0], creature.damage[1], creature.armor[0], creature.armor[1]]],
+			["Where to find it", habitat]]
+		if not creature.fieldMaps.is_empty():
+			facts.append(["Temperament", "May attack first" if creature.aggressive else "Normally passive"])
+		if creature.has("assistFamily"):
+			facts.append(["Allies", "Nearby %s allies can join the fight." % creature.assistFamily])
+		var note := ("Strength combines Attack, Defense, maximum damage, armor and health. Higher ratings mean tougher fights. Compare ratings within a tier, especially at higher levels."
+			+ "\n\nThe mark beside a creature’s name shows its tier (I–V) and rating when it appears. Encounter bonuses can raise the rating. Use Look to inspect a creature before you fight.")
+		var entry := _entry_record(creature.id, creature.name, "%s · %s" % [creature.availability, creature.family],
+			note, facts, image, category_id)
+		entry.merge({"type": "creature", "level": int(creature.level), "rating": rating,
+			"health": int(creature.health), "kind": kind, "style": style, "habitat": habitat,
+			"attack": int(creature.attack), "defense": int(creature.defense)}, true)
+		entries.append(entry)
+	return entries
 
 func _harvesting_entries(category_id: String) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
@@ -844,6 +891,10 @@ func _render() -> void:
 	type_filter.select(maxi(0, TYPE_IDS.find(str(state.get("type", "")))))
 	sort_filter.select(maxi(0, SORT_IDS.find(str(state.get("sort", "name")))))
 	book_filter.select(int(state.get("book_filter", 0)))
+	var bestiary := _bestiary_columns()
+	book_filter.visible = not bestiary
+	tier_filter.visible = bestiary
+	tier_filter.select(int(state.get("tier", 0)))
 	level_enabled.button_pressed = bool(state.get("limit_level", false))
 	level_filter.value = int(state.get("max_level", 100))
 	level_filter.editable = level_enabled.button_pressed
@@ -858,6 +909,10 @@ func _render() -> void:
 	result_label.text = "%d results · %d–%d shown · %d total entries" % [
 		_result_entries.size(), first + 1 if last > first else 0, last, _flat.size()]
 	ledger.clear()
+	ledger.set_column_title(1, "Kind" if bestiary else "Topic")
+	ledger.set_column_title(2, "HP" if bestiary else "Type")
+	ledger.set_column_title(4, "Strength" if bestiary else "Book required")
+	ledger.set_column_title_tooltip_text(4, "Sort by base combat rating" if bestiary else "Sort by required book")
 	var root_item := ledger.create_item()
 	var selected := str(_page.get("selected", ""))
 	var visible_entries := _result_entries.slice(first, last)
@@ -877,11 +932,16 @@ func _render() -> void:
 		for variant: Dictionary in entry.get("variants", []):
 			var topic := str(_category(str(variant.category)).get("title", ""))
 			if not topics.has(topic): topics.append(topic)
-		row.set_text(1, ", ".join(topics) if not topics.is_empty() else str(_category(str(entry.category)).get("title", "")))
-		row.set_text(2, str(entry.get("type", "guide")).capitalize())
 		row.set_text(3, str(entry.level) if int(entry.get("level", -1)) >= 0 else "—")
-		var book := str(entry.get("book", ""))
-		row.set_text(4, book if not book.is_empty() else ("None" if str(entry.get("type", "")) in ["recipe", "spell", "resource"] else "—"))
+		if bestiary:
+			row.set_text(1, entry.kind)
+			row.set_text(2, str(entry.health))
+			row.set_text(4, Strength.label(entry.rating))
+		else:
+			row.set_text(1, ", ".join(topics) if not topics.is_empty() else str(_category(str(entry.category)).get("title", "")))
+			row.set_text(2, str(entry.get("type", "guide")).capitalize())
+			var book := str(entry.get("book", ""))
+			row.set_text(4, book if not book.is_empty() else ("None" if str(entry.get("type", "")) in ["recipe", "spell", "resource"] else "—"))
 		row.set_cell_mode(5, TreeItem.CELL_MODE_CHECK)
 		row.set_editable(5, true)
 		row.set_checked(5, _bookmark_index(key) >= 0)
@@ -889,6 +949,8 @@ func _render() -> void:
 		for column: int in range(5):
 			row.set_tooltip_text(column, row.get_text(column))
 			row.set_custom_color(column, TextColors.color("encyclopedia_text"))
+		if bestiary and not TextColors.is_overridden("encyclopedia_text"):
+			row.set_custom_color(4, Strength.COLOURS[Strength.tier(entry.rating)])
 		var source: Dictionary = entry.get("image", {})
 		if not source.is_empty():
 			var texture := AtlasTexture.new()
@@ -910,6 +972,8 @@ func _render() -> void:
 	bookmarks_button.button_pressed = kind == "bookmarks"
 	index_button.disabled = kind == PAGE_INDEX and state.get("query", "") == "" and state.get("topic", "") == ""
 	status_line.text = "Search and filters cover all entries · Select to preview · Double-click to read"
+	if bestiary:
+		status_line.text = "Strength I–V · Higher ratings mean tougher fights · Use Look to check a creature’s current stats"
 	_render_selection(selected, full)
 	_syncing = false
 
@@ -936,6 +1000,9 @@ func _render_selection(key: String, full := false) -> void:
 func _render_entry_preview(entry: Dictionary) -> void:
 	_clear(entry_page)
 	_anchors.clear()
+	if entry.type == "creature":
+		_creature_preview(entry)
+		return
 	var variants: Array = entry.get("variants", [])
 	if variants.size() > 1:
 		if not str(entry.get("summary", "")).is_empty():
@@ -974,6 +1041,27 @@ func _render_entry_preview(entry: Dictionary) -> void:
 		related.add_child(link)
 	entry_page.add_child(related)
 
+
+func _creature_preview(entry: Dictionary) -> void:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	entry_page.add_child(line)
+	var portrait := TextureRect.new()
+	var texture := AtlasTexture.new()
+	texture.atlas = load(PORTRAITS) as Texture2D
+	texture.region = entry.image.region
+	portrait.texture = texture
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.custom_minimum_size = Vector2(112, 112)
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	line.add_child(portrait)
+	var detail := VBoxContainer.new()
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(detail)
+	detail.add_child(_shell_heading("%s   ·   %d HP" % [Strength.label(entry.rating), entry.health]))
+	detail.add_child(_shell_body("%s  ·  %s  ·  Level %d" % [entry.kind, entry.style, entry.level]))
+	detail.add_child(_shell_body("Attack %d  ·  Defense %d" % [entry.attack, entry.defense]))
+	detail.add_child(_shell_note(entry.habitat))
 
 func _link(meta: String, text: String) -> String:
 	return "[url=%s][color=%s]%s[/color][/url]" % [meta, _text_color("encyclopedia_link"), _escape(text)]
@@ -1047,15 +1135,20 @@ func _build() -> void:
 	add_child(filters)
 	type_filter = _option(filters, "TypeFilter", ENTRY_TYPES)
 	type_filter.item_selected.connect(func(index: int): _filter_changed("type", TYPE_IDS[index]))
-	sort_filter = _option(filters, "SortFilter", ["Name A–Z", "Name Z–A", "Level ↑", "Level ↓", "Topic", "Book"])
+	sort_filter = _option(filters, "SortFilter", ["Name A–Z", "Name Z–A", "Level ↑", "Level ↓", "Topic", "Book", "Strength ↑", "Strength ↓", "HP ↑", "HP ↓"])
 	sort_filter.item_selected.connect(func(index: int): _filter_changed("sort", SORT_IDS[index]))
 	book_filter = _option(filters, "BookFilter", ["Any book requirement", "Book required", "No book required"])
 	book_filter.tooltip_text = "Applies to recipes, spells and harvesting resources with explicit knowledge requirements"
 	book_filter.item_selected.connect(func(index: int): _filter_changed("book_filter", index))
+	var tiers := ["All strengths"]
+	for i: int in Strength.TIERS.size():
+		tiers.append("%s  %s" % [Strength.MARKS[i], Strength.TIERS[i]])
+	tier_filter = _option(filters, "StrengthFilter", tiers)
+	tier_filter.item_selected.connect(func(index: int): _filter_changed("tier", index))
 	level_enabled = CheckBox.new()
 	level_enabled.name = "LimitLevel"
 	level_enabled.text = "Max level"
-	level_enabled.tooltip_text = "Recipe or harvesting recommended level, or spell unlock level; entries without levels are excluded"
+	level_enabled.tooltip_text = "Recommended recipe or harvesting level, spell unlock level or native creature level"
 	filters.add_child(level_enabled)
 	level_enabled.toggled.connect(func(enabled: bool): _filter_changed("limit_level", enabled))
 	level_filter = SpinBox.new()
@@ -1110,7 +1203,7 @@ func _build() -> void:
 	ledger.set_column_title(1, "Topic")
 	ledger.set_column_title(2, "Type")
 	ledger.set_column_title(3, "Level")
-	ledger.set_column_title_tooltip_text(3, "Recipe or harvesting recommended level, or spell unlock level")
+	ledger.set_column_title_tooltip_text(3, level_enabled.tooltip_text)
 	ledger.set_column_title(4, "Book required")
 	ledger.set_column_title(5, "☆")
 	var widths := [190, 100, 78, 48, 160, 30]
@@ -1123,8 +1216,10 @@ func _build() -> void:
 	ledger.item_edited.connect(_on_ledger_bookmark)
 	ledger.column_title_clicked.connect(func(column: int, _button: int):
 		var key: String = {0: "name", 1: "topic", 3: "level", 4: "book"}.get(column, "")
+		if _bestiary_columns():
+			key = {0: "name", 2: "health", 3: "level", 4: "rating"}.get(column, "")
 		if not key.is_empty():
-			if str(_page.get("sort", "name")) == key and key in ["name", "level"]:
+			if str(_page.get("sort", "name")) == key and key in ["name", "level", "health", "rating"]:
 				key += "_desc"
 			_filter_changed("sort", key))
 	var paging := HBoxContainer.new()
@@ -1250,6 +1345,11 @@ func _sync_browse() -> void:
 		var row := Button.new()
 		row.name = "Browse%s" % _slug(id)
 		var icon: Texture2D = SubjectIcons.icon_for(id)
+		if id == "bestiary" and _by_id.has("bestiary/rabbit"):
+			var rabbit := AtlasTexture.new()
+			rabbit.atlas = load(PORTRAITS) as Texture2D
+			rabbit.region = _by_id["bestiary/rabbit"].image.region
+			icon = rabbit
 		if icon != null:
 			row.icon = icon
 			row.text = str(category.get("title", id))
@@ -1289,6 +1389,8 @@ func _render_entry_page(category_id: String, entry_id: String) -> void:
 	TextColors.bind(title, "encyclopedia_heading")
 	entry_page.add_child(title)
 	entry_page.add_child(_breadcrumbs(category, entry))
+	if entry.type == "creature":
+		_creature_preview(entry)
 	var anchors := HFlowContainer.new()
 	anchors.name = "ArticleSections"
 	entry_page.add_child(anchors)
@@ -1609,6 +1711,8 @@ static func _key_for(entry: Dictionary) -> String:
 	return "entry:%s:%s" % [entry.category, entry.id]
 
 static func _plain_text(text: String) -> String:
+	if not text.contains("["):
+		return text
 	var images := RegEx.new()
 	images.compile("\\[img[^\\]]*\\].*?\\[/img\\]")
 	var tags := RegEx.new()
@@ -1625,6 +1729,8 @@ static func _matches_words(entry: Dictionary, query: String) -> bool:
 func filtered_entries() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var state := _browse_state()
+	var bestiary := _bestiary_columns()
+	var tier := int(state.get("tier", 0))
 	for entry: Dictionary in _flat:
 		var variants: Array = entry.get("variants", [])
 		if not variants.is_empty() and not _recipe_variants_match(variants, state): continue
@@ -1636,7 +1742,9 @@ func filtered_entries() -> Array[Dictionary]:
 			continue
 		if str(state.get("kind", "")) == "bookmarks" and _bookmark_index(_key_for(entry)) < 0:
 			continue
-		var requirement := int(state.get("book_filter", 0))
+		if bestiary and tier and Strength.tier(int(entry.rating)) + 1 != tier:
+			continue
+		var requirement := 0 if bestiary else int(state.get("book_filter", 0))
 		if variants.is_empty() and requirement > 0:
 			if str(entry.get("type", "")) not in ["recipe", "spell", "resource"]:
 				continue
@@ -1662,15 +1770,19 @@ func _recipe_variants_match(variants: Array, state: Dictionary) -> bool:
 		return true
 	return false
 
+func _bestiary_columns() -> bool:
+	return _page.get("topic", "") == "bestiary" or _page.get("type", "") == "creature"
+
 func _ledger_before(a: Dictionary, b: Dictionary) -> bool:
 	var sort_key := str(_page.get("sort", "name"))
-	if sort_key in ["level", "level_desc"]:
-		var la := int(a.get("level", -1))
-		var lb := int(b.get("level", -1))
+	var field := sort_key.trim_suffix("_desc")
+	if field in ["level", "health", "rating"]:
+		var la := int(a.get(field, -1))
+		var lb := int(b.get(field, -1))
 		if la != lb:
 			if la < 0: return false
 			if lb < 0: return true
-			return la > lb if sort_key == "level_desc" else la < lb
+			return la > lb if sort_key.ends_with("_desc") else la < lb
 	elif sort_key in ["topic", "book"]:
 		var av := str(_category(str(a.category)).get("title", "")) if sort_key == "topic" else str(a.get("book", ""))
 		var bv := str(_category(str(b.category)).get("title", "")) if sort_key == "topic" else str(b.get("book", ""))

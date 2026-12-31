@@ -6,6 +6,7 @@ const RASTER_SCALE := 4
 ## Layer 20 is drawn only by WorldTextOverlay, after the world effects.
 const RENDER_LAYER := 1 << 19
 const ITEM_TIERS := preload("res://src/state/item_instance_tiers.gd")
+const Strength := preload("res://src/ui/creature_strength.gd")
 
 ## These bodies have their own scale and ranged animation data.
 static func is_landfall_creature(dto: Dictionary) -> bool:
@@ -27,7 +28,11 @@ static func nameplate_text(dto: Dictionary) -> String:
 	if is_ranked_creature(dto):
 		for prefix: String in ["Rare ", "Miniboss ", "Elite "]:
 			if title.begins_with(prefix):
-				return title.trim_prefix(prefix)
+				title = title.trim_prefix(prefix)
+				break
+	var rating := int(dto.get("combat_rating", 0))
+	if rating > 0 and int(dto.get("kind", 0)) in [3, 5]:
+		title += "  [%s·%d]" % [Strength.MARKS[Strength.tier(rating)], rating]
 	return title
 
 static func rank_text(rank: int, rare: bool) -> String:

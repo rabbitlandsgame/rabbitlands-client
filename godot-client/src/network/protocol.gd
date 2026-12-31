@@ -408,6 +408,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	"descent_layout_v1",
 	"perk_catalog_v3",
 	"player_info_v1",
+	"creature_strength_v1",
 	"achievements_window_v1",
 	"achievements_catalog_v1",
 	"leaderboards_v1",
@@ -4036,6 +4037,10 @@ static func decode_actor(payload: PackedByteArray, enhanced: bool, extended := f
 						and payload.slice(rank_offset, rank_offset + 3) == PackedByteArray([82, 75, 1]) \
 						and int(payload[rank_offset + 3]) in [1, 2]:
 					actor["boss_rank"] = int(payload[rank_offset + 3])
+					rank_offset += 4
+				if payload.size() >= rank_offset + 5 \
+						and payload.slice(rank_offset, rank_offset + 3) == PackedByteArray([83, 84, 1]):
+					actor["combat_rating"] = u16(payload, rank_offset + 3)
 	actor["alive"] = int(actor.get("health", 0)) > 0
 	# The frame byte is the actor's current animation state. FRAME_COMBAT_IDLE
 	# is the only value that carries gameplay meaning at spawn: an actor
