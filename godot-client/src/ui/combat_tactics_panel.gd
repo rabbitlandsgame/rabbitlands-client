@@ -138,7 +138,7 @@ func _ready() -> void:
 		button.button_group = modes
 		button.pressed.connect(_choose_pursuit.bind(button == _chase))
 		_pursuit.add_child(button)
-	_chase.tooltip_text = "Follow a creature you attack up to 12 tiles from first contact. Taking a hit alone never starts a chase."
+	_chase.tooltip_text = "Chase up to 12 tiles. On foot, if only ranged creatures attack you, close in automatically. If one flees, wait 2 seconds and click Attack to chase again."
 	_hold.tooltip_text = "Approach when you click Attack, then stay put if the creature moves away. Click Attack again to close the gap."
 	_help = Style.label("Attack and Charge keep tactics running.", 12, true)
 	_help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
