@@ -33,11 +33,10 @@ TARGETS = {
     "landfall_town": "landfall_town",
 }
 # The interiors whose WorldLoader places imported scenery from a config (src/world/underground_scenery.gd CONFIGS):
-# map id -> (config, the number of distinct prepared assets its placements need, or None for exactly as many as
-# the config places, and the name the refusal gives them). The config is in every run's input set (input_identity).
+# The config is in every run's input set. Count distinct paths in use, including repeat placements only once.
 SCENERY = {
-    "landfall_insides": ("data/world/underground-scenery.json", 155, "underground"),
-    "landfall_town": ("data/world/town-scenery.json", None, "town scenery"),
+    "landfall_insides": ("data/world/underground-scenery.json", "underground"),
+    "landfall_town": ("data/world/town-scenery.json", "town scenery"),
 }
 LOCK = Path("C:/rabbitlands/.benchmark-locks/client-performance.lock")
 DEFAULT_CACHE = ROOT / ".local/geometry-cache-runtime/Godot/app_userdata/Eloria"
@@ -125,13 +124,13 @@ def cache_entries(source_root: Path, source: str) -> tuple[Path, list[tuple[Path
     policy, selected = matches[0]
     scenery = next((row for map_id, row in SCENERY.items() if map_id in Path(source).parts), None)
     if scenery is not None:
-        config_path, count, name = scenery
+        config_path, name = scenery
         assets = []
         config = read(PROJECT / config_path)
         expected = {config["assets"][row["asset"]] for row in config["placements"]}
         # Entries use portable logical paths, while config uses res:// paths.
         expected = {"godot-client/" + p[6:] if p.startswith("res://") else p for p in expected}
-        count = len(expected) if count is None else count
+        count = len(expected)
         for path in policy.glob("entries/*.json"):
             entry = read(path)
             if entry.get("kind") == "asset" and entry.get("source") in expected:
@@ -196,7 +195,7 @@ def input_identity() -> dict:
     for pattern in ["*.gd","*.gdshader","*.gdshaderinc"]:
         paths += list((PROJECT / "src").rglob(pattern))
     paths += [PROJECT / "data/maps/geometry-cache-scope.json", PROJECT / "data/maps/registry.json",
-              *(PROJECT / config for config, _count, _name in SCENERY.values()), Path(__file__),
+              *(PROJECT / config for config, _name in SCENERY.values()), Path(__file__),
               PROJECT / "tools/interior_load_benchmark_compare.py",PROJECT / "tools/continent_stream_benchmark.py",
               PROJECT / "tests/integration/crowd_benchmark_support.py"]
     paths += list((PROJECT / "tests/integration").glob("interior_load_benchmark*"))
@@ -394,6 +393,8 @@ def _run_locked(args) -> int:
               "container_reuse":args.container_reuse,"bound_prepare":args.bound_prepare,
               "early_world_filter":args.early_world_filter,
               "fixture":"foreground-production-controllers","fps_limit":60,
+              # cache_entries verifies one world plus every distinct placed asset.
+              "scenery_entries":bundle["entries"] - 1,
               "cache_policy":bundle["policy"],"renderer":"gl_compatibility" if args.compatibility else "forward_plus"}
     config_path = output / "configuration.json"
     write(config_path, config)

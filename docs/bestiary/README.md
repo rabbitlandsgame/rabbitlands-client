@@ -3,6 +3,21 @@
 Open [the bestiary](creatures.html) directly in a browser. The creature data,
 portrait atlas, styles and interactions work offline.
 
+## Defending kin
+
+A **Defends kin** badge means a creature that sees you fighting a nearby
+relative can join the fight. Normal creatures, blue minibosses and gold
+rares help one another. Even a creature that lets you walk past can defend
+its kin. Open its details to see which other creatures will help.
+
+Search for **Kobold** to find the Pit Kobold, Shaleburrow Digger and
+Veinseam Diviner together. The CSV lists each group under **Defends kin**.
+The family filter still groups creatures by their broader kind.
+
+Search **The Old Warren** in the full guide to see every species with a
+home in those burrows. Switch to the Landfall roster to see just the four
+Frontier species there.
+
 ## Landfall
 
 Open the [Landfall roster](creatures.html#landfall) for the 200 creatures at
