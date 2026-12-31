@@ -1,10 +1,12 @@
 extends Control
-## Eight weightless supply types and a separate coin balance, using server references.
+## Weightless supply types and a separate coin balance, using server references.
 const ItemNames := preload("res://src/state/item_names.gd")
 const Chrome := preload("res://src/ui/compact_hud_style.gd")
+const COUNT_SUFFIXES := {1000000000: "B", 1000000: "M", 1000: "K"}
 var main: Control
 var contents: VBoxContainer
 var auxiliary: VBoxContainer
+var auxiliary_lift := 0.0
 var gold_count: Label
 var action_grid: GridContainer
 var mix_button: Button
@@ -43,17 +45,17 @@ func _ready() -> void:
 	heading = Label.new()
 	contents.add_child(heading)
 	grid = GridContainer.new()
-	grid.columns = 4
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 3)
 	grid.add_theme_constant_override("v_separation", 3)
 	contents.add_child(grid)
-	for index: int in 8:
+	for index: int in EloriaProtocol.POUCH_TYPES:
 		var button := Button.new()
 		button.expand_icon = true
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.add_theme_constant_override("icon_max_width", 30)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(52, 51)
+		button.custom_minimum_size = Vector2(36, 36)
 		button.pressed.connect(_select_index.bind(index))
 		grid.add_child(button)
 		slots.append(button)
@@ -64,6 +66,9 @@ func _ready() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.add_theme_font_size_override("font_size", 9)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 3)
+		label.clip_text = true
 		button.add_child(label)
 		counts.append(label)
 	gold = Button.new()
@@ -114,7 +119,10 @@ static func grouped(value: int) -> String:
 	return result
 
 func extent(part: Dictionary, gap: int, side_width: float = 75) -> Vector2:
-	return Vector2(maxf(224, part.columns * (part.cell + gap) - gap) + maxf(75, side_width) + 10, maxf(149, 20 + ceili(8.0 / part.columns) * (part.cell + gap) - gap))
+	var rows := ceili(float(EloriaProtocol.POUCH_TYPES) / part.columns)
+	var width := maxf(224, part.columns * (part.cell + gap) - gap)
+	var height: float = 20 + rows * (part.cell + gap) - gap
+	return Vector2(width + maxf(75, side_width) + 10, maxf(149 - auxiliary_lift, height))
 
 func apply_style(config: Dictionary, side_width: float = 75, actions_right := false) -> void:
 	var part: Dictionary = config.parts.pouch
@@ -122,15 +130,16 @@ func apply_style(config: Dictionary, side_width: float = 75, actions_right := fa
 	var supply_width := size.x - auxiliary_width - 10
 	contents.position = Vector2.ZERO if actions_right else Vector2(auxiliary_width + 10, 0)
 	contents.size = Vector2(supply_width, size.y)
-	auxiliary.position = Vector2(supply_width + 10, 0) if actions_right else Vector2.ZERO
-	auxiliary.size = Vector2(auxiliary_width, size.y)
+	auxiliary.position = Vector2(supply_width + 10 if actions_right else 0.0, -auxiliary_lift)
+	auxiliary.size = Vector2(auxiliary_width, size.y + auxiliary_lift)
 	grid.columns = part.columns
 	grid.add_theme_constant_override("h_separation", config.gap)
 	grid.add_theme_constant_override("v_separation", config.gap)
 	for index: int in slots.size():
 		slots[index].custom_minimum_size = Vector2.ONE * part.cell
-		slots[index].add_theme_constant_override("icon_max_width", part.cell - 22)
+		slots[index].add_theme_constant_override("icon_max_width", part.cell - 6)
 		counts[index].visible = part.show_quantity
+		_update_count(index)
 	for button: Button in slots + [gold]:
 		button.add_theme_color_override("icon_normal_color", Color(1, 1, 1, part.icon_opacity))
 	for button: Button in slots + [gold]:
@@ -209,16 +218,16 @@ func sync() -> void:
 		if reference >= 128 and int(AppState.inventory[reference].get("quantity", 0)) > 0:
 			references.append(reference)
 	references.sort()
-	heading.text = "Pouch · %d/8 types · No load" % references.size()
-	for index: int in 8:
+	heading.text = "Pouch · %d/%d types · No load" % [references.size(), slots.size()]
+	for index: int in EloriaProtocol.POUCH_TYPES:
 		var reference := references[index] if index < references.size() else -1
 		var entry: Dictionary = AppState.inventory.get(reference, {})
 		var button := slots[index]
 		button.set_meta("reference", reference)
 		button.disabled = false # Empty slots retain the same visible frame as the backpack.
 		button.icon = main.item_atlas.icon_for(int(entry.get("image_id", 0))) if main != null and not entry.is_empty() else null
-		counts[index].text = grouped(int(entry.get("quantity", 0))) if not entry.is_empty() else ""
-		button.tooltip_text = "%s ×%s" % [ItemNames.display(str(AppState.inventory_names.get(reference, "Reagent"))), counts[index].text] if not entry.is_empty() else "Empty pouch type slot"
+		_update_count(index)
+		button.tooltip_text = "%s ×%s" % [ItemNames.display(str(AppState.inventory_names.get(reference, "Reagent"))), grouped(int(entry.get("quantity", 0)))] if not entry.is_empty() else "Empty pouch type slot"
 	var coins: Dictionary = AppState.inventory.get(127, {})
 	gold.set_meta("reference", 127)
 	gold_count.text = grouped(int(coins.get("quantity", 0)))
@@ -227,6 +236,26 @@ func sync() -> void:
 	gold.tooltip_text = "Gold Coins ×%s · No load · Dedicated coin slot" % gold_count.text
 	if not AppState.inventory.has(selected): selected = -1
 	_sync_actions()
+
+func _update_count(index: int) -> void:
+	var label := counts[index]
+	if index >= references.size():
+		label.text = ""
+		return
+	var quantity := int(AppState.inventory.get(references[index], {}).get("quantity", 0))
+	var full := grouped(quantity)
+	var width := slots[index].custom_minimum_size.x - 4
+	if label.get_theme_font("font").get_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x <= width:
+		label.text = full
+		return
+	# Never round up a spendable balance. The tooltip always carries the exact total.
+	for unit: int in COUNT_SUFFIXES:
+		if quantity < unit: continue
+		var amount := float(quantity) / unit
+		var short := String.num(floorf(amount * 10) / 10, 1) if amount < 10 else str(floori(amount))
+		label.text = short + COUNT_SUFFIXES[unit]
+		return
+	label.text = str(quantity)
 
 func _get_bag() -> void:
 	if main != null and not drop_button.disabled:

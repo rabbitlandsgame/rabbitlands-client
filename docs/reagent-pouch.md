@@ -1,15 +1,17 @@
 # Reagent pouch
 
 Spell reagents, anchors and Attunement Charges are held automatically in a
-weightless pouch. They use no backpack slots. Existing carried quantities stay
-intact and free their former slots when the character loads. Supplies already
-in storage remain there until withdrawn.
+weightless pouch. The default inventory shows **30 backpack slots** in five
+rows of six and **12 pouch slots** in two rows of six. Each supply type takes
+one pouch slot, regardless of quantity. Gold has its own slot. Supplies in
+storage stay there until you withdraw them.
 
 Open **Inventory → Pouch** to see your supplies. Select a supply to inspect it,
 deposit a chosen quantity while storage is open, or drop a chosen quantity.
 The trade and storage item lists also include pouch supplies. Crafting and
 looting put eligible materials directly into the pouch. Each type supports
-reserves up to 4,294,967,295 units.
+reserves up to 4,294,967,295 units. Hover over a shortened count to see the
+exact quantity.
 
 Spell details show **Casts now**, limited by current ether and supplies, and
 **Supplies**, the number of casts supported by materials at the selected power.

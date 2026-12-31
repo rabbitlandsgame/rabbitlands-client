@@ -5,6 +5,9 @@ const ContractsProtocol := preload("res://src/network/contracts_protocol.gd")
 const CONTRACT_JOURNEYS_CAPABILITY := "landfall_contract_journeys_v1"
 
 const HEADER_SIZE := 3
+# Inventory positions 30–35 stay reserved. Equipment starts at 36, gold at 127.
+const BACKPACK_SLOTS := 30
+const POUCH_TYPES := 12
 # Actor animation frames. Only the two resting frames are meaningful in an
 # actor packet; the rest are transient states the server does not spawn into.
 const FRAME_IDLE := 7
@@ -3644,7 +3647,7 @@ static func decode_enchanting(payload: PackedByteArray) -> Dictionary:
 		if row.get("source", "backpack") != value.get("source", "backpack"): return {"type": "invalid", "error": "enchanting_copy_location"}
 		for key: String in ["instance_id", "slot", "image_id", "quality", "durability", "max_durability"]:
 			if key in ["durability", "max_durability"] and row.get(key) == null: continue
-			if not _recovery_integer(row.get(key), 1 if key == "instance_id" else 0, 23 if key == "slot" else 9007199254740991):
+			if not _recovery_integer(row.get(key), 1 if key == "instance_id" else 0, BACKPACK_SLOTS - 1 if key == "slot" else 9007199254740991):
 				return {"type": "invalid", "error": "enchanting_copy_number"}
 		for effect: Variant in row.effects + row.effect_names:
 			if not effect is String: return {"type": "invalid", "error": "enchanting_effect"}
@@ -3683,7 +3686,7 @@ static func decode_enchanting_recovery(payload: PackedByteArray) -> Dictionary:
 			# A copy may have no recorded durability (the server's null), as in
 			# decode_enchanting; the window then shows no durability for it.
 			if key in ["durability", "max_durability"] and raw.get(key) == null: continue
-			if not _recovery_integer(raw.get(key), 0, 23 if key == "slot" else 65535):
+			if not _recovery_integer(raw.get(key), 0, BACKPACK_SLOTS - 1 if key == "slot" else 65535):
 				return {"type": "invalid", "error": "recovery_copy_stats"}
 		if raw.get("tier") not in ["magic", "rare"] or not _recovery_materials(raw.get("outputs")):
 			return {"type": "invalid", "error": "recovery_copy"}

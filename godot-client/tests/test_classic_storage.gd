@@ -24,6 +24,9 @@ func _run() -> void:
 	var main: Control = (load("res://src/app/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	await process_frame
+	# Match gameplay so the login form cannot intercept clicks on the fifth row.
+	main.get_node("LoginPanel").hide()
+	main.get_node("LoginBackground").hide()
 	(main.get_node("GameView") as Control).show()
 	var workspace: Node = main.get("classic_storage") as Node
 	_expect(workspace != null, "classic workspace is built")
@@ -376,9 +379,10 @@ func _check_el_clicks(main: Node, workspace: Node, state: Node) -> void:
 	# Each click on the backpack withdraws the selected quantity; the server
 	# chooses the slot, so a full slot works as well as an empty one.
 	_take(receiver)
-	_press(slots[5] as Button)
-	_expect(_take(receiver) == Protocol.withdraw_storage(1, 1),
-		"with a stored item in hand, a click on the backpack withdraws the selected quantity")
+	for slot: int in range(24, 30):
+		_press(slots[slot] as Button)
+		_expect(_take(receiver) == Protocol.withdraw_storage(1, 1),
+			"backpack slot %d withdraws the selected quantity" % (slot + 1))
 	_expect(int(main.get("_storage_carried_position")) == 1 and carried.visible,
 		"the stored item stays in hand while more of it remains")
 	_press(slots[0] as Button)

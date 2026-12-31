@@ -68,7 +68,7 @@ func available(action: String) -> bool:
 
 func _has_backpack() -> bool:
 	for raw_slot: Variant in AppState.inventory:
-		if int(raw_slot) >= 0 and (int(raw_slot) < 24 or int(raw_slot) >= 127):
+		if int(raw_slot) >= 0 and (int(raw_slot) < EloriaProtocol.BACKPACK_SLOTS or int(raw_slot) >= 127):
 			return true
 	return false
 

@@ -21,7 +21,7 @@ func run() -> void:
 	var workspace: Control = main.inventory_workspace
 	var bar: GridContainer = workspace.bulk_actions
 	main.inventory_panel.show()
-	app.set("inventory", {0: {"image_id": 1, "quantity": 3}})
+	app.set("inventory", {29: {"image_id": 1, "quantity": 3}})
 	app.set("local_actor_id", 1)
 	app.set("actors", {1: {"x": 10, "y": 11}})
 	app.set("ground_bags", {})
@@ -64,7 +64,7 @@ func run() -> void:
 	for preset: String in Presets.BUILT_INS:
 		workspace.choose_preset(preset, true)
 		for frame: int in 2: await process_frame
-		expect(workspace.groups.actions.visible and bar.get_child_count() == 6,
+		expect(workspace.groups.actions.visible and bar.buttons.size() == 5 and bar.buttons.values().all(func(button: Button) -> bool: return button.get_parent() == bar),
 			preset + " keeps the configurable action bar with all five shortcuts")
 		var config: Dictionary = workspace.model.working
 		config.parts.actions.enabled = false

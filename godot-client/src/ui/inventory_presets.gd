@@ -1,7 +1,7 @@
 extends RefCounted
 ## Local presentation only. Inventory positions and item identity stay server-owned.
 const SECTION := "inventory_designs"
-const VERSION := 1
+const VERSION := 2
 const DEFAULT := "unified"
 const MAX_CUSTOM := 5
 const BUILT_INS := {"unified": "Unified compact", "tabbed": "Tabbed satchel",
@@ -23,8 +23,6 @@ static func preset(id: String) -> Dictionary:
 		result.parts[key] = {"enabled": true, "offset": Vector2.ZERO, "cell": 36, "columns": 6,
 			"height": 48, "width": 250, "show_quantity": true, "icon_opacity": 1.0}
 	result.parts.equipment.columns = 2
-	result.parts.pouch.columns = 4
-	result.parts.pouch.cell = 52
 	result.parts.inspection.height = 150
 	result.parts.inspection.width = 250
 	result.parts.actions.columns = 3
@@ -51,7 +49,6 @@ static func preset(id: String) -> Dictionary:
 			result.anchor = "right"
 		"popover": result.inspection_mode = "popover"
 		"tray":
-			result.parts.pouch.columns = 8
 			result.parts.backpack.columns = 12
 			result.parts.backpack.cell = 32
 			result.parts.equipment.cell = 32
@@ -60,6 +57,7 @@ static func preset(id: String) -> Dictionary:
 			result.parts.inspection.width = 226
 			result.parts.inspection.height = 190
 			result.anchor = "bottom_right"
+	result.parts.pouch.cell = result.parts.backpack.cell
 	return result
 
 static func number(value: Variant, fallback: float, low: float, high: float) -> float:
@@ -91,8 +89,14 @@ static func normalise(raw: Variant) -> Dictionary:
 		if not input is Dictionary: continue
 		var part: Dictionary = result.parts[key]
 		part.enabled = true if key == "backpack" else input.get("enabled", part.enabled) == true
-		part.cell = roundi(number(input.get("cell"), part.cell, 52 if key == "pouch" else 28, 80 if key == "pouch" else 64))
+		part.cell = roundi(number(input.get("cell"), part.cell, 28, 80 if key == "pouch" else 64))
 		part.columns = roundi(number(input.get("columns"), part.columns, 1, 12 if key == "backpack" else 8))
+		if key == "pouch":
+			# Upgrade the old factory grid without resetting custom pouch designs.
+			var old_columns := 8 if result.recipe == "tray" else 4
+			if input.is_empty() or (raw.get("version", 1) == 1 and part.cell == 52 and part.columns == old_columns):
+				part.columns = 6
+				part.cell = result.parts.backpack.cell
 		part.height = roundi(number(input.get("height"), part.height, 140 if key == "inspection" else 32, 400))
 		part.width = roundi(number(input.get("width"), part.width, 200, 500))
 		part.show_quantity = input.get("show_quantity", true) == true
@@ -147,7 +151,7 @@ func save_file(path: String) -> Error:
 
 func load_file(path: String) -> void:
 	var config := ConfigFile.new()
-	if config.load(path) != OK or config.get_value(SECTION, "version", 0) != VERSION: return
+	if config.load(path) != OK or config.get_value(SECTION, "version", 0) not in [1, VERSION]: return
 	working = normalise(config.get_value(SECTION, "working", {}))
 	var stored: Variant = config.get_value(SECTION, "custom", {})
 	if stored is Dictionary:

@@ -66,9 +66,15 @@ func run() -> void:
 		await frames()
 		var compact: bool = id in ["unified", "tabbed", "dock"]
 		expect(workspace.bulk_actions.buttons.store.visible == not compact and workspace.bulk_actions.buttons.drop.visible == not compact and workspace.bulk_actions.buttons.mix.visible == not compact, id + " has the intended default text shortcuts")
-		expect(main.inventory_slot_buttons.size() == 24 and main.equipment_slot_buttons.size() == 8, id + " retains all 24 pack and 8 wear slots")
+		expect(main.inventory_slot_buttons.size() == 30 and main.equipment_slot_buttons.size() == 8, id + " retains all 30 pack and 8 wear slots")
 		expect(main.inventory_slot_buttons == pack_buttons and main.equipment_slot_buttons == worn_buttons, id + " reuses live controls and their signals")
 
+		expect(pouch.grid.columns == 6 and pouch.slots.size() == 12, id + " has two rows of six supplies")
+		expect(pouch.slots[0].size == pack_buttons[0].size, id + " matches pouch and backpack cell sizes")
+		if id == "unified":
+			expect(pouch.gold.get_global_rect().position.y > main.equipment_grid.get_global_rect().end.y and pouch.gold.global_position.y < pack_buttons[29].global_position.y + 12, "gold occupies the space next to the fifth row")
+			expect(main.inventory_grid.columns == 6 and pack_buttons[29].position.y == 4 * 39, "default backpack has five rows of six")
+			expect(pouch.slots[11].position.x == pack_buttons[29].position.x and pouch.slots[11].position.y == 39, "pouch columns align with the backpack")
 		if id == "tabbed":
 			expect(main.inventory_slot_buttons[0].custom_minimum_size.x >= 48, "Tabbed satchel uses larger item icons")
 			var pack_end: float = workspace.groups.backpack.position.y + workspace.groups.backpack.size.y
@@ -181,7 +187,7 @@ func run() -> void:
 	main.classic_storage._detach_inventory()
 	workspace.apply_layout()
 	await frames()
-	expect(main.inventory_panel.get_parent() == main.game_view and main.inventory_grid.get_child_count() == 24,
+	expect(main.inventory_panel.get_parent() == main.game_view and main.inventory_grid.get_child_count() == 30,
 		"undocking restores the customized inventory and all its controls")
 	expect(workspace.z_index == main.inventory_panel.z_index + 1,
 		"inventory dividers return to inventory's window layer after undocking")
@@ -213,7 +219,14 @@ func run() -> void:
 	legacy_layout.parts.erase("pouch")
 	legacy_layout.parts.backpack.cell = 42
 	var upgraded: Dictionary = Presets.normalise(legacy_layout)
-	expect(upgraded.parts.pouch.columns == 4 and upgraded.parts.backpack.cell == 42, "older player layouts gain the pouch while retaining their customization")
+	expect(upgraded.parts.pouch.columns == 6 and upgraded.parts.pouch.cell == 42 and upgraded.parts.backpack.cell == 42, "older player layouts gain the pouch while retaining their customization")
+	legacy_layout.version = 1
+	legacy_layout.parts.pouch = {"cell": 52, "columns": 4}
+	upgraded = Presets.normalise(legacy_layout)
+	expect(upgraded.parts.pouch.columns == 6 and upgraded.parts.pouch.cell == 42, "saved factory pouch adopts compact cells")
+	legacy_layout.parts.pouch.cell = 58
+	upgraded = Presets.normalise(legacy_layout)
+	expect(upgraded.parts.pouch.columns == 4 and upgraded.parts.pouch.cell == 58, "custom pouch dimensions survive upgrade")
 	var standalone := Presets.new()
 	var ids: Array[String] = []
 	for index: int in 5: ids.append(standalone.save_custom("Design %d" % index))
@@ -470,6 +483,9 @@ func _check_bulk_shortcuts() -> void:
 	main._bulk_exclusions.store = [true, false, false, false]
 	main._sync_bulk_option_menus()
 	expect(main._store_options_menu.is_item_checked(0) and main._inventory_slot_is_protected(5, "store") and not main._inventory_slot_is_protected(6, "store"), "Store menu and bulk action share protected slots")
+	main._bulk_exclusions.store = [false, true, false, false]
+	expect(main._inventory_slot_is_protected(24, "store") and main._inventory_slot_is_protected(29, "store") and not main._inventory_slot_is_protected(23, "store"), "last-row protection follows the fifth row")
+	main._bulk_exclusions.store = [true, false, false, false]
 	main.inventory_grid.columns = 12
 	expect(main._inventory_slot_is_protected(11, "store") and not main._inventory_slot_is_protected(12, "store"), "protected rows follow the customized backpack columns")
 	main._bulk_exclusions.store = [false, false, false, false]

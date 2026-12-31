@@ -235,7 +235,7 @@ func reagent_quantity(reagent: Dictionary, inventory: Dictionary) -> int:
 func inventory_quantity(image_id: int, inventory: Dictionary) -> int:
 	var total := 0
 	for raw_slot: Variant in inventory:
-		if int(raw_slot) >= 24 and int(raw_slot) < 127:
+		if int(raw_slot) >= EloriaProtocol.BACKPACK_SLOTS and int(raw_slot) < 127:
 			continue
 		var raw_item: Variant = inventory[raw_slot]
 		if raw_item is Dictionary:
@@ -249,7 +249,7 @@ func inventory_quantity(image_id: int, inventory: Dictionary) -> int:
 static func reagent_totals(inventory: Dictionary) -> Dictionary:
 	var totals := {}
 	for raw_slot: Variant in inventory:
-		if int(raw_slot) >= 24 and int(raw_slot) < 127:
+		if int(raw_slot) >= EloriaProtocol.BACKPACK_SLOTS and int(raw_slot) < 127:
 			continue
 		var raw_item: Variant = inventory[raw_slot]
 		if raw_item is Dictionary:

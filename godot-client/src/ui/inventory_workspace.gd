@@ -470,7 +470,7 @@ func apply_layout() -> void:
 		header.move_child(main.inventory_load, 1)
 		header.move_child(main.inventory_resize_grip, header.get_child_count() - 2)
 	footer.visible = not tray
-	var pack_grid := _grid_extent("backpack", 24)
+	var pack_grid := _grid_extent("backpack", EloriaProtocol.BACKPACK_SLOTS)
 	var pack := pack_grid
 	var worn := _grid_extent("equipment", 8)
 	var replace: bool = options.inspection_mode == "replace"
@@ -482,6 +482,11 @@ func apply_layout() -> void:
 	var pack_visible: bool = not replace or _tab == 0
 	var top_pouch: bool = options.recipe == "dock" and options.equipment_side == "top" and worn_visible and pack_visible and options.parts.pouch.enabled
 	_pouch_side_width = 75.0 if top_pouch else worn.x
+	# Use the gap beneath shorter equipment columns for gold and pouch actions.
+	reagent_pouch.auxiliary_lift = 0.0
+	if worn_visible and pack_visible and options.equipment_side != "top" and worn.x >= 75 \
+			and options.parts.equipment.offset == Vector2.ZERO and options.parts.pouch.offset == Vector2.ZERO:
+		reagent_pouch.auxiliary_lift = clampf(pack.y - worn.y, 0, reagent_pouch.gold.custom_minimum_size.y)
 	var pouch: Vector2 = reagent_pouch.extent(options.parts.pouch, options.gap, _pouch_side_width)
 
 	var top := 32.0 + (30.0 if replace else 0.0)
@@ -621,7 +626,7 @@ func _layout_contents() -> void:
 		grid.columns = model.working.parts[key].columns
 		grid.add_theme_constant_override("h_separation", model.working.gap)
 		grid.add_theme_constant_override("v_separation", model.working.gap)
-		grid.size = _grid_extent(key, 24 if key == "backpack" else 8) - Vector2(0, 20)
+		grid.size = _grid_extent(key, EloriaProtocol.BACKPACK_SLOTS if key == "backpack" else 8) - Vector2(0, 20)
 		for button: Button in grid.get_children():
 			button.custom_minimum_size = Vector2.ONE * model.working.parts[key].cell
 			button.add_theme_constant_override("icon_max_width", model.working.parts[key].cell - 6)
@@ -1019,14 +1024,14 @@ func refresh_actions() -> void:
 	var matches: bool = main._inventory_mix_feedback_output().is_empty() and _detail_slot >= 0 and int(item.get("image_id", -1)) == int(_detail.get("image_id", -2))
 	for button: Button in inspection_actions.get_children():
 		button.visible = matches and ((button.name == "use" and item.get("inventory_usable", false) and _detail_slot < 36)
-			or (button.name == "drop" and (_detail_slot < 24 or _detail_slot >= 127)) or (button.name == "equip" and _detail_slot < 36 and str(_detail.get("equip_type", "")) not in ["", "none"])
+			or (button.name == "drop" and (_detail_slot < EloriaProtocol.BACKPACK_SLOTS or _detail_slot >= 127)) or (button.name == "equip" and _detail_slot < 36 and str(_detail.get("equip_type", "")) not in ["", "none"])
 			or (button.name == "unequip" and _detail_slot >= 36 and _detail_slot < 44))
 		if button.name == "disenchant":
 			# A detail kept across a reconnect may describe the last server's copy.
-			button.visible = matches and _detail_slot >= 0 and _detail_slot < 24 and str(_detail.get("instance_tier", "normal")) in ["magic", "rare"] \
+			button.visible = matches and _detail_slot >= 0 and _detail_slot < EloriaProtocol.BACKPACK_SLOTS and str(_detail.get("instance_tier", "normal")) in ["magic", "rare"] \
 				and AppState.enchanting_recovery_available
 		if button.name == "enchant":
-			button.visible = matches and _detail_slot >= 0 and _detail_slot < 24 and str(_detail.get("equip_type", "")) not in ["", "none"] and AppState.enchanting_available
+			button.visible = matches and _detail_slot >= 0 and _detail_slot < EloriaProtocol.BACKPACK_SLOTS and str(_detail.get("equip_type", "")) not in ["", "none"] and AppState.enchanting_available
 		button.disabled = not matches or (button.name == "use" and main._inventory_cooldown_remaining(_detail_slot) > 0)
 
 func _item_action(action: String) -> void:
@@ -1250,7 +1255,7 @@ func handle_editor_input(event: InputEvent) -> void:
 		var delta: Vector2 = (event.position - _drag_mouse) / main.inventory_panel.scale
 		var config: Dictionary = model.working.parts[_drag_group]
 		if not _resizing: config.offset = _drag_origin + delta
-		elif _drag_group in ["backpack", "equipment", "pouch"]: config.cell = clampi(roundi(_drag_cell + delta.x / config.columns), 52 if _drag_group == "pouch" else 28, 80 if _drag_group == "pouch" else 64)
+		elif _drag_group in ["backpack", "equipment", "pouch"]: config.cell = clampi(roundi(_drag_cell + delta.x / config.columns), 28, 80 if _drag_group == "pouch" else 64)
 		else:
 			config.height = clampi(roundi(_drag_dimensions.y + delta.y), 32 if _drag_group == "preview" else 140, 400)
 			config.width = clampi(roundi(_drag_dimensions.x + delta.x), 200, 500)
