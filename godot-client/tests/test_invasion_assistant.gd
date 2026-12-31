@@ -362,6 +362,7 @@ func _run() -> void:
 	_check_refresh_protocol(assistant, commands)
 	_check_design_modes(assistant, commands)
 	_check_map_and_copies(assistant, commands)
+	_check_clear_with_copies(assistant, commands)
 	assistant.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(monitor_preferences))
 	if failures == 0:
@@ -670,3 +671,55 @@ func _check_map_and_copies(assistant, commands: Array[String]) -> void:
 	_expect(assistant.group_picker.item_count == 0 and assistant.selected_group.is_empty()
 		and assistant.group_spawn.disabled and assistant.group_duplicate.disabled,
 		"empty map cannot spawn the previous map's group")
+
+
+func _check_clear_with_copies(assistant, commands: Array[String]) -> void:
+	assistant._select_map("ember")
+	var group := {"name": "Cinders", "map_id": "ember", "map_name": "Emberhaven",
+		"active": true, "alive": 10, "queued": 8, "points": 2}
+	var first := group.duplicate()
+	first.merge({"temporary_copy": true, "copy_source": "Cinders"})
+	first.name = "Shortened Copy 1"
+	var second := first.duplicate()
+	second.name = "Cinders Copy 3"
+	var other := group.duplicate()
+	other.name = "Cinders Copy 2"
+	other.dynamic = true
+	var groups := [other, group, first, second]
+	assistant.apply_update({"kind": "groups", "revision": "catalog", "groups": groups})
+	_expect(not assistant.group_clear_with_copies.visible, "a lookalike group is independent")
+	assistant._select_group_name("Cinders")
+	_expect(assistant.group_clear_with_copies.visible, "the original offers a combined clear")
+	commands.clear()
+	assistant.group_clear_with_copies.pressed.emit()
+	_expect(commands.is_empty() and assistant.action_dialog.visible
+		and assistant.action_dialog.dialog_text.contains("the original and 2 copies")
+		and assistant.action_dialog.dialog_text.contains("30 living creatures and cancel 24 queued"),
+		"review totals include only this preset's waves")
+	assistant._select_group_name("Cinders Copy 2")
+	assistant._confirm_action()
+	assistant.action_dialog.hide()
+	_expect(commands[-1] == "#invasion_assistant group clear_with_copies Cinders|catalog|3",
+		"confirmation captures the reviewed preset, revision and number of waves")
+	assistant._select_group_name("Shortened Copy 1")
+	assistant.set_monitor_mode(true)
+	_expect(assistant.monitor_clear_with_copies.visible, "monitor also offers combined clear from a copy")
+	assistant.monitor_clear.pressed.emit()
+	assistant._confirm_action()
+	assistant.action_dialog.hide()
+	_expect(commands[-1] == "#invasion_assistant group clear Shortened Copy 1", "single clear stays scoped")
+	assistant.apply_update({"kind": "group_status", "revision": "catalog", "groups": [
+		{"name": first.name, "active": true, "alive": 4, "queued": 3},
+		{"name": second.name, "active": true, "alive": 6, "queued": 2}]})
+	assistant.monitor_clear_with_copies.pressed.emit()
+	_expect(assistant.action_dialog.dialog_text.contains("Clear 2 copies?")
+		and assistant.action_dialog.dialog_text.contains("10 living creatures and cancel 5 queued"),
+		"review follows live counts after the original is cleared")
+	assistant._confirm_action()
+	assistant.action_dialog.hide()
+	_expect(commands[-1] == "#invasion_assistant group clear_with_copies Shortened Copy 1|catalog|2",
+		"review can start on a surviving copy")
+	assistant.set_monitor_mode(false)
+	assistant.apply_update({"kind": "groups", "revision": "done", "groups": [group, other]})
+	_expect(not assistant.group_clear_with_copies.visible and not assistant.monitor_clear_with_copies.visible,
+		"combined clear disappears after the last temporary copy is gone")
