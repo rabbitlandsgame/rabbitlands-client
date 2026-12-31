@@ -90,9 +90,12 @@ func _process(_delta: float) -> void:
 	_hint.visible = aiming or not active_target_cast.is_empty() or Time.get_ticks_msec() < _feedback_until
 	if not _hint.visible: return
 	var previous_text := _hint.text
-	_hint.text = ("%s · P%d\n%s · Esc / right click cancels" % [
-		catalog.spell(int(pending.id)).get("name", "Spell"), int(pending.power),
-		_recipient_prompt() if AppState.pending_spell_target == "actor" else "Click a location"]) if aiming else _feedback
+	if aiming and pending.get("op") == "passage":
+		_hint.text = "Stone of Passage · Choose a location within 15 tiles · Esc cancels"
+	else:
+		_hint.text = ("%s · P%d\n%s · Esc / right click cancels" % [
+			catalog.spell(int(pending.id)).get("name", "Spell"), int(pending.power),
+			_recipient_prompt() if AppState.pending_spell_target == "actor" else "Click a location"]) if aiming else _feedback
 	if not aiming and not active_target_cast.is_empty():
 		_hint.text = "%s · P%d\n%s · Esc / right click cancels" % [
 			catalog.spell(int(active_target_cast.id)).get("name", "Spell"), int(active_target_cast.power),
@@ -133,6 +136,14 @@ func _recipient_prompt() -> String:
 	if not world_recipient.is_empty():
 		return "Target · %s" % world_recipient
 	return "Click a character or party member" if AppState.party.get("in_party", false) else "Click a recipient"
+
+func begin_passage() -> void:
+	cancel()
+	pending = {"op": "passage", "id": 0, "power": 1}
+	_coordinate_token = Network.coordinates.token()
+	Network.begin_magic_selection(pending, "location")
+	AppState.pending_spell_target = "location"
+	selection_changed.emit()
 
 func begin(spell_id: int, power: int, selected_target_id := -1) -> void:
 	cancel()

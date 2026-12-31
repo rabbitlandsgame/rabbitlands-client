@@ -207,7 +207,7 @@ static func summary(rows: Array, gold: int = -1) -> String:
 static func odds_inline(parent: Node, chances: Array) -> void:
 	for chance: Dictionary in chances:
 		var count := int(chance.count)
-		var color := Tiers.color("magic" if count <= 2 else "rare")
+		var color := Tiers.color(str(chance.get("tier", "magic" if count <= 2 else "rare")))
 		var percent := ("%.2f" % (float(chance.chance) * 100)).trim_suffix("0").trim_suffix("0").trim_suffix(".")
 		var caption := label(parent, "%d: %s%%" % [count, percent], 11)
 		caption.tooltip_text = "%s%% chance of %d effect%s" % [percent, count, "" if count == 1 else "s"]
