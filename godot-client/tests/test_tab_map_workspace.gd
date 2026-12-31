@@ -117,11 +117,61 @@ func _run() -> void:
 	network.send_error = ERR_UNCONFIGURED
 	_click_tile(main, tile)
 	_expect(main._map_walk_target.is_empty(), "a failed movement request does not add an X")
+	_check_interior_names(main, state, actor)
 	main.actor_nodes.clear()
 	main.queue_free()
 	await process_frame
 	print("Tab map workspace: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _check_interior_names(main: Control, state: Node, actor: Node3D) -> void:
+	state.current_map = "landfall_insides"
+	state.actors[state.local_actor_id] = {"map": "landfall", "x": 55, "y": 32}
+	main._load_server_map()
+	_expect(main._deferred_map_load and main.arrival_curtain._label.text == "Entering…",
+		"the loading screen waits for the destination tile instead of naming a cave from the old map")
+	state.actors[state.local_actor_id] = {"map": state.current_map, "x": 282, "y": 276}
+	main._sync_world()
+	_expect(main.arrival_curtain._label.text == "Entering The Resin Hollow…",
+		"the spawn packet names the cave before the world is built")
+
+	# Bind just the sections and map views, without building the whole underground.
+	main._deferred_map_load = false
+	main.loaded_server_map = state.current_map
+	var entry := MapRegistry.resolve(main.map_registry, state.current_map)
+	var manifest := WorldManifest.load_file(entry.manifest)
+	main.adapter = manifest.coordinate_adapter()
+	for spawn: Dictionary in manifest.data.spawnPoints:
+		var tile: Array = spawn.serverTile
+		var point: Vector3 = main.adapter.tile_center(int(tile[0]), int(tile[1]))
+		_expect(main._interior_names.at_position(point) == spawn.name,
+			"the arrival tile resolves to " + str(spawn.name))
+	main.world_loader.manifest = manifest
+	main._current_map_display_name = manifest.data.asset.name
+	main.secret_sections.configure(manifest, main.world_root)
+	actor.position = main.adapter.tile_center(282, 276)
+	main._update_secret_sections()
+	main._show_current_map_view()
+	_expect(main.map_title.text == "THE RESIN HOLLOW", "Tab opens with the current cave's name")
+	actor.position = main.adapter.tile_center(291, 644)
+	main._update_secret_sections()
+	_expect(main.map_title.text == "SMUGGLERS' GROTTO", "the open map follows same-map passages")
+	main._show_continent_view()
+	var continent_title: String = main.map_title.text
+	actor.position = main.adapter.tile_center(55, 32)
+	main._update_secret_sections()
+	_expect(main.map_title.text == continent_title, "a section change preserves the continent title")
+	main._show_current_map_view()
+	_expect(main.map_title.text == "LANTERN MINE", "returning to the local map shows the new cave")
+	main._set_section_title("")
+	_expect(main.map_title.text == "LANDFALL UNDERGROUND", "an unnamed section uses the map title")
+	main._end_arrival()
+	var secrets = main.world_park.interior_names(MapRegistry.resolve(main.map_registry, "amberwood_secrets"))
+	_expect(secrets.at_position(Vector3(174.55, 0, 21.05)) == "The Resin Hollow",
+		"secret areas use their authored names too")
+	var rooms = main.world_park.interior_names(MapRegistry.resolve(main.map_registry, "westhaven_insides"))
+	_expect(rooms.at_position(Vector3(40, 0, 30)) == "The Custom House",
+		"an older interior can be identified by the rooms in the section")
 
 func _check_layout_and_cursor(main: Control) -> void:
 	var area: Rect2 = main.full_map.get_rect()

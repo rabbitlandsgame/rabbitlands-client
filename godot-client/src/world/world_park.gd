@@ -90,6 +90,7 @@ extends Node
 ## `world_park {...}` line with its timings and is kept in `events`.
 ## ELORIA_WORLD_PARK=0 turns all of this off (every map change loads cold).
 const InteriorLight := preload("res://src/world/look/look_interior.gd")
+const InteriorNames := preload("res://src/world/interior_names.gd")
 const Policy := preload("res://src/world/world_park_policy.gd")
 const SceneryStepper := preload("res://src/world/interior_scenery_stepper.gd")
 const UndergroundScenery := preload("res://src/world/underground_scenery.gd")
@@ -172,6 +173,7 @@ var _door_tiles: Dictionary = {}
 ## interior map id -> {object id: return tile} read from its manifest, and
 ## its scenery's model paths; read once a session.
 var _portal_index: Dictionary = {}
+var _interior_names: Dictionary = {}
 ## interior map id -> the materials holding its shell's shader keys for the
 ## session (_warm_interior).
 var _warmed: Dictionary = {}
@@ -242,6 +244,7 @@ func configure(maps: Dictionary) -> void:
 		"budget_mib": _mib(budget_bytes), "preload": preload_enabled, "scenery_release": scenery_release})
 	_parents.clear()
 	_portal_index.clear()
+	_interior_names.clear()
 	_scenery_configs.clear()
 	_scenery_paths.clear()
 	_interior_bytes.clear()
@@ -354,6 +357,8 @@ func bind_map(map_id: String, curtained := true) -> int:
 		if not _portal_index.has(interior):
 			var manifest := _read_manifest(entry as Dictionary)
 			_portal_index[interior] = _portals_of(interior, manifest)
+			if not manifest.is_empty():
+				_interior_names[interior] = InteriorNames.new(manifest)
 			_read_scenery(interior)
 			if not manifest.is_empty() and manifest.get("asset") is Dictionary \
 					and not str((manifest.asset as Dictionary).get("glb", "")).is_empty():
@@ -372,6 +377,17 @@ func bind_map(map_id: String, curtained := true) -> int:
 			_read_scenery(_bound_map)
 		_estimate_interior(_bound_map, _read_manifest(MapRegistry.resolve(registry, _bound_map)))
 	return _doors.size()
+
+## Reuse the door scan when available. A direct login or an unprepared
+## interior can also need its section names before the world is loaded.
+func interior_names(entry: Dictionary) -> InteriorNames:
+	var key := MapRegistry.normalize_server_map_id(str(entry.get("registryKey", "")))
+	if not _interior_names.has(key):
+		if not (entry.has("sections") or entry.has("interiorOf") or entry.get("preloadOnApproach", false)):
+			return null
+		_interior_names[key] = InteriorNames.new(_read_manifest(entry))
+	var index: InteriorNames = _interior_names[key]
+	return null if index.names.is_empty() else index
 
 ## An interior's manifest, parsed, with its own path under "_path"; {} when
 ## it is missing or unreadable.

@@ -186,6 +186,7 @@ const InteriorCutawayScript := preload("res://src/world/interior_cutaway.gd")
 const LanternMineLightingScript := preload("res://src/world/lantern_mine_lighting.gd")
 const LightMarkerBudgetScript := preload("res://src/world/light_marker_budget.gd")
 const SecretSectionsScript := preload("res://src/world/secret_sections.gd")
+const InteriorNames := preload("res://src/world/interior_names.gd")
 const DescentFogScript := preload("res://src/world/descent_fog.gd")
 const DescentFloorsScript := preload("res://src/world/descent_floors.gd")
 const OccluderFadeScript := preload("res://src/world/occluder_fade_manager.gd")
@@ -790,6 +791,10 @@ var _mix_pending: Array[Dictionary] = []
 var cooldown_display_second := -1
 var _chat_tab := "all"
 var _current_map_display_name := "Unknown map"
+var _interior_names: InteriorNames
+var _interior_map := ""
+var _interior_adapter: CoordinateAdapter
+var _section_title := ""
 var _minimap_scale := 1.0
 var _minimap_orientation := MINIMAP_DEFAULT_ORIENTATION
 var _minimap_zoom := MINIMAP_ZOOM_DEFAULT
@@ -7785,6 +7790,8 @@ func _update_browser_actor_wait() -> void:
 				arrival_curtain.retry_requested.connect(_retry_browser_area_files)
 	elif _browser_character_waiting:
 		arrival_curtain.clear_retry()
+		if loaded_server_map == AppState.current_map and not _section_title.is_empty():
+			arrival_curtain.set_text("Entering %s…" % _section_title)
 	_browser_character_waiting = waiting
 
 func _retry_browser_area_files() -> void:
@@ -7797,6 +7804,35 @@ func _retry_browser_area_files() -> void:
 	arrival_curtain.clear_retry()
 	arrival_curtain.set_text("Retrying character files…" if _browser_character_waiting else "Retrying area files…")
 
+## CHANGE_MAP usually precedes the player's spawn. Never use the previous
+## map's actor or coordinate transform to name the destination.
+func _interior_position() -> Vector3:
+	var actor: Dictionary = AppState.actors.get(AppState.local_actor_id, {})
+	if not actor.has_all(["x", "y"]) or not AppState.actor_on_current_map(actor):
+		return Vector3.INF
+	return _interior_adapter.tile_center(int(actor.x), int(actor.y))
+
+func _entering_text() -> String:
+	if _interior_names != null and _interior_map == AppState.current_map:
+		var position := _interior_position()
+		if position == Vector3.INF and not _interior_names.names.is_empty():
+			return "Entering…"
+		var title := _interior_names.at_position(position)
+		if not title.is_empty():
+			return "Entering %s…" % title
+	return "Entering %s…" % _friendly_map_name(AppState.current_map)
+
+func _tab_map_name() -> String:
+	return _section_title if not _section_title.is_empty() else _current_map_display_name
+
+func _set_section_title(title: String) -> void:
+	_section_title = title
+	if not continent_view.visible and not region_preview.visible:
+		map_title.text = _tab_map_name().to_upper()
+	current_map_button.text = "Current: " + _tab_map_name()
+	if _interior_names != null and arrival_curtain.is_showing() and not _browser_character_waiting:
+		arrival_curtain.set_text(_entering_text() if title.is_empty() else "Entering %s…" % title)
+
 func _load_server_map() -> void:
 	if AppState.current_map.is_empty() or loaded_server_map == AppState.current_map:
 		return
@@ -7804,7 +7840,7 @@ func _load_server_map() -> void:
 	camera_shader_warmup.cancel()
 	var normalized_map: String = MapRegistry.normalize_server_map_id(AppState.current_map)
 	if OS.has_feature("web") and not WebPrototype.ensure_map(AppState.current_map, "destination"):
-		if not arrival_curtain.is_showing(): arrival_curtain.begin("Entering %s…" % _friendly_map_name(AppState.current_map))
+		if not arrival_curtain.is_showing(): arrival_curtain.begin("Preparing area files…")
 		arrival_curtain.hold_asset_wait()
 		character_intro.hold_asset_wait()
 		var assets := WebPrototype.asset_snapshot()
@@ -7837,6 +7873,11 @@ func _load_server_map() -> void:
 		push_error("map_registry_miss server_id=%s normalized=%s keys=%s" % [
 			AppState.current_map, normalized_map, map_registry.keys()])
 		return
+	if _interior_map != AppState.current_map:
+		_interior_map = AppState.current_map
+		_interior_names = world_park.interior_names(entry)
+		if _interior_names != null:
+			_interior_adapter = CoordinateAdapter.new(entry.get("coordinateTransform", {}))
 	# TR-01: a change onto ground already prepared - a resident neighbour reached
 	# without a seamless crossing, a respawn's or gauntlet exit's prewarmed
 	# ground - binds that world and builds its actors on the frame it lands, as
@@ -7849,7 +7890,7 @@ func _load_server_map() -> void:
 	if not curtained.is_empty():
 		raised = not arrival_curtain.is_showing()
 		if raised:
-			arrival_curtain.begin("Entering %s…" % _friendly_map_name(AppState.current_map))
+			arrival_curtain.begin(_entering_text())
 		if not arrival_curtain.has_drawn():
 			_defer_map_change(normalized_map, curtained, handoff_focus, raised)
 			return
@@ -7869,7 +7910,7 @@ func _load_server_map() -> void:
 			# Its worker is still running: wait for it behind the curtain rather
 			# than build the same interior twice (bounded; then a cold load).
 			if not arrival_curtain.is_showing():
-				arrival_curtain.begin("Entering %s…" % _friendly_map_name(AppState.current_map))
+				arrival_curtain.begin(_entering_text())
 			_deferred_map_load = true
 			_map_change_curtain.clear()
 			return
@@ -7892,7 +7933,7 @@ func _load_server_map() -> void:
 			# so does a streamed territory (TR-01): its manifest, the map's binding
 			# and the actors already received are that frame's work.
 			if not arrival_curtain.is_showing():
-				arrival_curtain.begin("Entering %s…" % _friendly_map_name(AppState.current_map))
+				arrival_curtain.begin(_entering_text())
 			if not arrival_curtain.has_drawn():
 				var streamed: bool = respawn_prewarm.streams(
 					ProjectSettings.globalize_path(str(entry.get("manifest", ""))))
@@ -7904,7 +7945,7 @@ func _load_server_map() -> void:
 		not curtained.is_empty() and not handoff.is_empty() and not bool(handoff.get("kept", false)), raised)
 	_arrival = {}
 	if arrival_curtain.is_showing():
-		arrival_curtain.set_text("Entering %s…" % _friendly_map_name(AppState.current_map))
+		arrival_curtain.set_text(_entering_text())
 	_continuous_map_handoff = bool(handoff.get("continuous", false))
 	_retained_traveller = AppState.local_actor_id if _continuous_map_handoff else -1
 	_retained_until = Time.get_ticks_msec() + 3000
@@ -7925,6 +7966,7 @@ func _load_server_map() -> void:
 	# itself loads, so the first actor to arrive finds it ready.
 	_prewarm_shared_animation_libraries()
 	_current_map_display_name = _friendly_map_name(AppState.current_map)
+	_section_title = ""
 	adapter = CoordinateAdapter.new(entry.get("coordinateTransform", {}))
 	# The overlay was handed the placeholder adapter _ready() builds before any
 	# map exists - one metre per tile from a (0, 0) origin - and never heard
@@ -8202,8 +8244,10 @@ func _on_world_loaded(manifest: WorldManifest) -> void:
 	_current_map_display_name = str(
 		manifest.data.get("asset", {}).get("name", manifest.asset_id()))
 	map_label.text = "Map: " + _current_map_display_name
-	map_title.text = _current_map_display_name.to_upper()
-	current_map_button.text = "Current: " + _current_map_display_name
+	_interior_map = loaded_server_map
+	_interior_adapter = adapter
+	_interior_names = InteriorNames.new(manifest.data) if manifest.data.has("sections") else null
+	_set_section_title(_interior_names.at_position(_interior_position()) if _interior_names != null else "")
 	_configure_interior_cutaway(manifest)
 	binding_steps["interior_cutaway"] = (Time.get_ticks_usec() - step_started) / 1000.0; step_started = Time.get_ticks_usec()
 	_configure_secret_sections(manifest)
@@ -8474,7 +8518,7 @@ func _hold_for_arrival() -> bool:
 	# Loading its cells, this arrival was curtained (and warmed) before TR-01.
 	_map_change_curtain.end_warmup_exemption()
 	if not arrival_curtain.is_showing():
-		arrival_curtain.begin("Entering %s…" % _friendly_map_name(AppState.current_map))
+		arrival_curtain.begin(_entering_text())
 	arrival_curtain.set_progress(0.15)
 	Diagnostics.record("arrival_started", {"map": AppState.current_map,
 		"position": [position.x, position.y, position.z]})
@@ -8764,6 +8808,15 @@ func _prewarm_local_rl_head() -> void:
 ## An actor with no node yet is built either way, at most ACTOR_SPAWN_BUDGET
 ## of them per process frame, within the shared elapsed allowance.
 func _sync_world(changed: Variant = null) -> void:
+	if _interior_names != null and _interior_map == AppState.current_map \
+			and (changed == null or changed.has(AppState.local_actor_id)):
+		if _deferred_map_load:
+			if not _browser_character_waiting:
+				arrival_curtain.set_text(_entering_text())
+		elif not secret_sections.is_active() or secret_sections.current_section().is_empty():
+			var title := _interior_names.at_position(_interior_position())
+			if title != _section_title:
+				_set_section_title(title)
 	# A whole map waiting for the curtain, or a character whose ground is still
 	# streaming in: nothing is placed on ground that is not there yet.
 	if _deferred_map_load or _hold_for_arrival():
@@ -12307,6 +12360,8 @@ func _update_secret_sections(force: bool = false) -> void:
 		var previous_section: String = secret_sections.current_section()
 		secret_sections.call("update", local_actor_node.global_position, force)
 		if secret_sections.current_section() != previous_section:
+			if _interior_names != null and loaded_server_map == AppState.current_map:
+				_set_section_title(_interior_names.names.get(secret_sections.current_section(), ""))
 			_section_objects_dirty = true
 			_full_map_panned = false
 			_configure_full_map(world_loader.manifest)
@@ -12912,7 +12967,7 @@ func _show_current_map_view() -> void:
 	_sync_map_viewport_activity()
 	continent_button.texture_normal = _continent_texture
 	continent_button.tooltip_text = "Show the " + _continent_name() + " continent"
-	map_title.text = _current_map_display_name.to_upper()
+	map_title.text = _tab_map_name().to_upper()
 	map_coordinates.text = "Coordinates: —"
 
 func _show_continent_view() -> void:
