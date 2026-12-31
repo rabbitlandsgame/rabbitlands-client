@@ -70,7 +70,15 @@ func _draw() -> void:
 		if config.show_border: draw_circle_border(self, rect.get_center(), radius, config.border_color, design)
 		return
 	if config.show_background:
-		for patch: Rect2 in background_patches(): draw_rect(patch, config.background_color)
+		# Control snaps its origin for rendering only. Keep each fill on the
+		# same fractional layout coordinates as its neighbours and rail masks.
+		var offset := Vector2.ZERO
+		if get_viewport().gui_snap_controls_to_pixels and is_zero_approx(control.rotation):
+			var origin := control.get_transform().origin
+			offset = (origin - origin.round()) / control.scale
+		for patch: Rect2 in background_patches():
+			patch.position += offset
+			draw_rect(patch, config.background_color)
 	if not config.show_border or external_border: return
 	var inverse := control.get_global_transform().affine_inverse()
 	var adjacent: Array[Rect2] = []
