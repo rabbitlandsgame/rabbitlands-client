@@ -2494,7 +2494,70 @@ func _bind_shared_world() -> void:
 	_sync_map_viewport_activity()
 	print_debug("world_binding stage=shared world=", gameplay_world)
 
+var _field_light_until := 0
+var _discovery_until := 0
+var _field_next := 0
+var _field_lamp: OmniLight3D
+var _discovery_marks: Array[Label3D] = []
+
+func _update_field_magic() -> void:
+	var now := Time.get_ticks_msec()
+	if now < _field_next:
+		return
+	_field_next = now + 500
+	if not AppState.authenticated:
+		_field_light_until = 0
+		_discovery_until = 0
+	var current: Variant = actor_nodes.get(AppState.local_actor_id)
+	var actor := current as ReplicatedActor3D if is_instance_valid(current) else null
+	if is_instance_valid(_field_lamp) and (now >= _field_light_until or _field_lamp.get_parent() != actor):
+		_field_lamp.queue_free()
+		_field_lamp = null
+	if now < _field_light_until and is_instance_valid(actor) and not is_instance_valid(_field_lamp):
+		_field_lamp = OmniLight3D.new()
+		_field_lamp.light_color = Color("ffdfa7")
+		_field_lamp.omni_range = 9.0
+		_field_lamp.light_energy = 2.2
+		_field_lamp.position.y = 2.2
+		actor.add_child(_field_lamp)
+	if now >= _field_light_until:
+		_field_light_until = 0
+	if now >= _discovery_until or not is_instance_valid(actor):
+		for mark in _discovery_marks:
+			if is_instance_valid(mark):
+				mark.queue_free()
+		_discovery_marks.clear()
+		if now >= _discovery_until:
+			_discovery_until = 0
+		return
+	var used := 0
+	for obj: MapObject3D in map_object_nodes.values():
+		if not is_instance_valid(obj) or not obj.is_harvestable() or not obj.is_visible_in_tree():
+			continue
+		if actor.global_position.distance_squared_to(obj.global_position) > 144.0:
+			continue
+		if used == _discovery_marks.size():
+			_discovery_marks.append(null)
+		var tag := _discovery_marks[used]
+		if not is_instance_valid(tag):
+			tag = Label3D.new()
+			tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			tag.modulate = Color("a0ffbb")
+			tag.font_size = 28
+			tag.outline_size = 7
+			world_root.add_child(tag)
+			_discovery_marks[used] = tag
+		tag.text = obj.label
+		tag.global_position = obj.global_position + Vector3.UP * 1.15
+		tag.show()
+		used += 1
+	for i in range(used, _discovery_marks.size()):
+		if is_instance_valid(_discovery_marks[i]):
+			_discovery_marks[i].hide()
+
 func _process(delta: float) -> void:
+	if _field_light_until > 0 or _discovery_until > 0:
+		_update_field_magic()
 	if ReplicatedActor3D.frame_driven():
 		_advance_remote_motion(delta)
 	if _browser_source_retirement != null: _browser_source_retirement.call("advance")
@@ -6422,7 +6485,7 @@ func _quest_shot_ready() -> bool:
 	if weapon not in BOW_VISUALS and weapon not in BOLT_VISUALS: return false
 	# ATTACK can become a melee approach when ammunition comes off. Check
 	# the named equipment again on release before submitting a Shoot action.
-	for slot in range(36, 44):
+	for slot in range(36, 45):
 		if not AppState.inventory.has(slot): continue
 		var item := str(AppState.inventory_names.get(slot, ""))
 		if weapon in BOW_VISUALS and item.ends_with(" Quiver"): return true
@@ -17639,14 +17702,14 @@ func _build_inventory_slots() -> void:
 		inventory_quantity_labels.append(_add_slot_quantity_label(button))
 
 func _build_equipment_slots() -> void:
-	for index: int in range(8):
+	for index: int in range(9):
 		var button: Button = Button.new()
 		button.custom_minimum_size = Vector2(44.0, 44.0)
 		button.expand_icon = true
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.focus_mode = Control.FOCUS_NONE
 		button.text = ""
-		button.tooltip_text = "Generic legacy equipment position %d" % (index + 1)
+		button.tooltip_text = "Neck" if index == 8 else "Equipment position %d" % (index + 1)
 		button.disabled = true
 		button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		button.pressed.connect(_on_equipment_slot_pressed.bind(36 + index))
@@ -17828,7 +17891,7 @@ func _sync_equipment_slots() -> void:
 				button.icon = classic_storage.crop_icon(button.icon)
 			button.text = ""
 			var worn_tooltip: String = (_inventory_tooltip(item, slot)
-				+ "\nEquipped position %d" % (index + 1))
+				+ ("\nNeck" if index == 8 else "\nEquipped position %d" % (index + 1)))
 			if _carried_slot >= 0 and _carried_slot < 36:
 				worn_tooltip += ("\nDropping the item in hand here takes this one off"
 					+ " when the two cannot both be worn.")
@@ -17837,6 +17900,11 @@ func _sync_equipment_slots() -> void:
 		else:
 			button.icon = null
 			button.text = ""
+			if index == 8:
+				button.text = "Neck"
+				button.tooltip_text = "Equip a medallion"
+				button.disabled = false
+				continue
 			button.tooltip_text = ("Equip the carried item in generic wear position %d" % (index + 1)
 				if _carried_slot >= 0 else "Empty generic equipment position %d" % (index + 1))
 			button.disabled = false
@@ -18869,6 +18937,14 @@ func _cast_spell_by_id(spell_id: int) -> void:
 	_begin_prepared_cast(spell_id, power)
 
 func _on_magic_state(data: Dictionary) -> void:
+	if data.get("kind") == "passage":
+		magic_selection.begin_passage()
+		return
+	if data.get("kind") == "field_magic":
+		_field_light_until = Time.get_ticks_msec() + int(1000.0 * float(data.get("Light", 0)))
+		_discovery_until = Time.get_ticks_msec() + int(1000.0 * float(data.get("Discovery", 0)))
+		_field_next = 0
+		return
 	if data.get("kind") == "pact_mark_v1":
 		var id := int(data.actor)
 		var actor: ReplicatedActor3D = actor_nodes.get(id)
@@ -19877,7 +19953,7 @@ func _apply_inventory_tool(slot: int) -> void:
 				_use_inventory_slot(slot)
 		"equip":
 			if slot < 36:
-				var wear: int = _first_empty_slot(36, 44)
+				var wear: int = _wear_destination()
 				if wear >= 0:
 					_move_inventory_item(slot, wear)
 		"unequip":
@@ -20080,7 +20156,7 @@ func _move_inventory_item(source: int, destination: int) -> void:
 	var error: Error = Network.move_inventory_item(source, destination)
 	if error != OK:
 		push_warning("MOVE_INVENTORY_ITEM failed: " + error_string(error))
-	elif source >= 0 and source < 36 and destination >= 36 and destination < 44:
+	elif source >= 0 and source < 36 and destination >= 36 and destination < 45:
 		inventory_workspace.wearing(source)
 
 func _on_quick_slot_pressed(slot: int) -> void:

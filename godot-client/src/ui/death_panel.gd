@@ -3,6 +3,7 @@ extends PanelContainer
 var actor_for_player: Callable
 var message := Label.new()
 var respawn := Button.new()
+var here := Button.new()
 var _request_at := -1
 @onready var app_state: Node = get_node("/root/AppState")
 @onready var network: Node = get_node("/root/Network")
@@ -26,7 +27,15 @@ func _ready() -> void:
 	column.add_child(message)
 	respawn.text = "Respawn Now"
 	respawn.custom_minimum_size.y = 38.0
-	column.add_child(respawn)
+	var choices := HBoxContainer.new()
+	column.add_child(choices)
+	choices.add_child(respawn)
+	choices.add_child(here)
+	for button: Button in [respawn, here]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	here.text = "Respawn Here"
+	here.pressed.connect(_respawn_now.bind(true))
+	here.hide()
 	respawn.pressed.connect(_respawn_now)
 	hide()
 
@@ -43,10 +52,15 @@ func _process(_delta: float) -> void:
 	respawn.visible = bool(state.get("ready", false)) and clip_finished
 	respawn.disabled = _request_at >= 0 and Time.get_ticks_msec() - _request_at < 2000
 	message.text = "You have fallen.\nA player can revive you with a targeted heal."
+	here.visible = respawn.visible and bool(state.get("phoenix", false))
+	here.disabled = respawn.disabled
+	if bool(state.get("phoenix", false)):
+		message.text = "Your Phoenix medallion broke and protected your belongings.\nRise here or at the beam with half health."
 	if remaining > 0.0:
 		message.text += "\nRespawn available in %d seconds." % ceili(remaining)
 
-func _respawn_now() -> void:
-	if network.magic_request({"op": "respawn"}) == OK:
+func _respawn_now(in_place := false) -> void:
+	if network.magic_request({"op": "respawn", "here": in_place}) == OK:
 		_request_at = Time.get_ticks_msec()
 		respawn.disabled = true
+		here.disabled = true

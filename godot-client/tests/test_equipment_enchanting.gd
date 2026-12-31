@@ -53,6 +53,24 @@ func choose(action: String) -> void:
 	(window.operation_buttons[action] as CheckBox).button_pressed = true
 
 func check_fixed_workbench() -> void:
+	var limited := sample()
+	for index: int in [0, 1]:
+		limited.items[index].limits = {"magic": 1, "rare": 2}
+	expect(Protocol.decode_enchanting(JSON.stringify(limited).to_utf8_buffer()).type == "invalid", "two rolls on a one-handed blue weapon refused")
+	limited.items[1].effects.pop_back()
+	limited.items[1].effect_names.pop_back()
+	receive(limited)
+	window.copies.select(0)
+	window.copies.item_selected.emit(0)
+	await frames()
+	var odds: HBoxContainer = window.get("_odds")
+	expect(odds.get_child_count() == 2 and odds.get_child(1).modulate == Tiers.color("rare"), "two effects shown as yellow on a one-handed weapon")
+	window.copies.select(1)
+	window.copies.item_selected.emit(1)
+	await frames()
+	expect(window.operation_buttons.has("promote") and not window.operation_buttons.has("add"), "full blue weapon promotes with one effect")
+	window.copies.select(0)
+	window.copies.item_selected.emit(0)
 	var geometry := sample()
 	for count: int in [1, 3]:
 		var copy: Dictionary = geometry.items[2].duplicate(true)
