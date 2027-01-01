@@ -220,6 +220,9 @@ func _build_recipes() -> void:
 	sort_order.set_meta("mix_compact_toggle", true)
 	sort_order.custom_minimum_size = Vector2(22, 24)
 	toolbar.add_child(sort_order)
+	# A long crafting type must not widen the entire recipe column.
+	main.manufacturing_type.fit_to_longest_item = false
+	main.manufacturing_type.clip_text = true
 	main.manufacturing_type.reparent(column)
 	main.manufacturing_filter.reparent(column)
 	main.manufacturing_filter.placeholder_text = "Find recipe…"
@@ -758,6 +761,9 @@ func apply_layout() -> void:
 	main.manufacturing_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	main.manufacturing_panel.size = extent
 	canvas.size = extent
+	# Leave room for both All recipes and Refine in the narrow dock.
+	if recipe == "dock": header.add_theme_constant_override("separation", 2)
+	else: header.remove_theme_constant_override("separation")
 	header.position = Vector2(8, 3)
 	header.size = Vector2(extent.x - 16, 28)
 	tabs.position = Vector2(8, 34)
