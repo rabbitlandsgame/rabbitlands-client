@@ -2531,7 +2531,7 @@ func _run() -> void:
 		"5c000203e1010000000001000001020304050b001e14071400"
 		+ "12000190426f62000040ff0600"))
 	app_state_inventory.call("_on_packet", 1, _hex_bytes(
-		"5d000203e10100000000cc0720002000018d456d626572666f7800"))
+		"5d000203e10100000000cc0720002000058d456d626572666f7800"))
 	await process_frame
 	main.call("_sync_world")
 	await process_frame
@@ -2541,8 +2541,8 @@ func _run() -> void:
 		"a demigod's nameplate is green, and the colour byte is not in the name")
 	var invasion_plate: Label3D = _nameplate_of(main, 93)
 	_expect(invasion_plate != null and invasion_plate.text == "Emberfox"
-		and invasion_plate.modulate.is_equal_approx(EloriaProtocol.EL_TEXT_COLOURS[14]),
-		"an invasion creature's nameplate is red")
+		and invasion_plate.modulate.is_equal_approx(Color("e088ff")),
+		"an invasion creature's nameplate is violet")
 	# You are given no nameplate of your own, so your own name colour has only
 	# the overhead banner to show in.
 	var before_colour_local: int = int(app_state_inventory.get("local_actor_id"))

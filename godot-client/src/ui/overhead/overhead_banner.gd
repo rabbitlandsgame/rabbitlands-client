@@ -47,6 +47,7 @@ const TargetMarkerStyle := preload("res://src/actors/target_marker_style.gd")
 
 ## Part names: the node names ReplicatedActor3D and CombatTargetMarker use today.
 const NAMEPLATE := &"Nameplate"
+const STRENGTH_BADGE := &"StrengthBadge"
 const GUILD_TAG := &"GuildTag"
 const TITLE_LINE := &"TitleLine"
 const OCCUPATION_LINE := &"OccupationLine"
@@ -105,6 +106,7 @@ var _sources: Dictionary = {}
 
 # State, mirroring ReplicatedActor3D's overhead fields.
 var _name_info: Dictionary = {}
+var _insight_active := false
 var _is_creature := false
 var _title := ""
 var _occupation := ""
@@ -269,6 +271,12 @@ func set_name_info(info: Dictionary) -> void:
 	if info == _name_info:
 		return
 	_name_info = info.duplicate()
+	_content_changed()
+
+func set_insight_active(active: bool) -> void:
+	if _insight_active == active:
+		return
+	_insight_active = active
 	_content_changed()
 
 func set_title(title: String) -> void:
@@ -478,6 +486,8 @@ func build_now() -> void:
 ## Every part name currently defined, fixed parts first, then the icons.
 func part_names() -> Array[StringName]:
 	var names: Array[StringName] = PARTS.duplicate()
+	if _metrics().badge != null:
+		names.append(STRENGTH_BADGE)
 	names.append_array(_icon_names)
 	return names
 
@@ -538,6 +548,10 @@ class Metrics extends RefCounted:
 	var tag_text := ""
 	var name_width := 0.0
 	var tag_width := 0.0
+	var badge: Texture2D
+	var badge_width := 0.0
+	var badge_center := Vector2.ZERO
+	var outline := 0
 	var plate_colour := Color.WHITE
 	var guild_colour := Color.WHITE
 	var title_colour := Color.WHITE
@@ -572,13 +586,17 @@ func _metrics() -> Metrics:
 	m.name_width = text_width(m.name_text, Style.NAMEPLATE_FONT_SIZE)
 	m.tag_width = text_width(m.tag_text, Style.NAMEPLATE_FONT_SIZE) if not m.tag_text.is_empty() else 0.0
 	m.plate_colour = name_colour(_name_info)
+	m.outline = RankStyle.name_outline(_name_info)
+	m.badge = RankStyle.strength_badge(_name_info, _insight_active)
+	m.badge_width = RankStyle.Strength.BADGE_ADVANCE if m.badge != null else 0.0
+	m.badge_center = Vector2(-(m.name_width + m.tag_width) * 0.5, 0.0)
 	m.guild_colour = guild_tag_colour(_name_info)
 	m.title_colour = TextColors.color("world_title")
 	m.occupied = names and not _occupation.is_empty()
 	m.occupation_text = "<%s>" % _occupation if not _occupation.is_empty() else ""
 	m.occupation_colour = TextColors.color("world_occupation")
 	# _layout_overhead.
-	var name_width := m.name_width + m.tag_width if names else 0.0
+	var name_width := m.name_width + m.tag_width + m.badge_width if names else 0.0
 	if m.occupied:
 		name_width = maxf(name_width, text_width(m.occupation_text, Style.OCCUPATION_FONT_SIZE))
 	m.drop = health_drop()
@@ -626,11 +644,14 @@ func _layout() -> Dictionary:
 	var m := _metrics()
 	var parts: Dictionary = {}
 	var block_anchor := Vector3(0.0, _height, 0.0)
-	parts[NAMEPLATE] = _text_part(ITEM_BLOCK, m.names, m.name_text, Style.NAMEPLATE_FONT_SIZE, 0,
-		Vector2(-m.tag_width * 0.5, 0.0), m.plate_colour, Color(0.0, 0.0, 0.0, m.plate_colour.a),
+	if m.badge != null:
+		parts[STRENGTH_BADGE] = _rect_part(m.names, m.badge_center, Vector2.ONE * RankStyle.Strength.BADGE_SIZE,
+			Color.WHITE, block_anchor, m.badge)
+	parts[NAMEPLATE] = _text_part(ITEM_BLOCK, m.names, m.name_text, Style.NAMEPLATE_FONT_SIZE, m.outline,
+		Vector2((m.badge_width - m.tag_width) * 0.5, 0.0), m.plate_colour, Color(0.0, 0.0, 0.0, m.plate_colour.a),
 		block_anchor)
 	parts[GUILD_TAG] = _text_part(ITEM_BLOCK, m.names and not m.tag_text.is_empty(), m.tag_text,
-		Style.NAMEPLATE_FONT_SIZE, 0, Vector2(m.name_width * 0.5, 0.0), m.guild_colour,
+		Style.NAMEPLATE_FONT_SIZE, 0, Vector2((m.name_width + m.badge_width) * 0.5, 0.0), m.guild_colour,
 		Color(0.0, 0.0, 0.0, m.guild_colour.a), block_anchor)
 	parts[TITLE_LINE] = _text_part(ITEM_BLOCK, m.names and not _title.is_empty(), _title,
 		Style.TITLE_FONT_SIZE, Style.OVERHEAD_OUTLINE_SIZE, Vector2(0.0, -Style.TITLE_RISE),
@@ -763,17 +784,24 @@ func _build_block(target: Item, _cache: Variant) -> bool:
 			target.add_text(_title, Style.TITLE_FONT_SIZE, Vector2(0.0, -Style.TITLE_RISE), m.title_colour,
 				Style.OVERHEAD_OUTLINE_SIZE, Color(0.0, 0.0, 0.0, m.title_colour.a))
 			sources.append(TITLE_LINE)
+		if m.badge != null:
+			var size := Vector2.ONE * RankStyle.Strength.BADGE_SIZE
+			target.add_texture_rect(Style.PASS_ICONS, Rect2(m.badge_center - size * 0.5, size),
+				m.badge, Color.WHITE)
+			sources.append(STRENGTH_BADGE)
+		var border := Color(0.0, 0.0, 0.0, m.plate_colour.a)
 		if m.tag_text.is_empty():
 			if not m.name_text.is_empty():
-				target.add_text(m.name_text, Style.NAMEPLATE_FONT_SIZE, Vector2.ZERO, m.plate_colour)
+				target.add_text(m.name_text, Style.NAMEPLATE_FONT_SIZE, Vector2(m.badge_width * 0.5, 0.0),
+					m.plate_colour, m.outline, border)
 				sources.append(NAMEPLATE)
 		else:
 			# The name ends and the tag starts at one point, whatever widths the
 			# 2D shaping gives them (the 3D labels centre each at its half).
-			var split := Vector2((m.name_width - m.tag_width) * 0.5, 0.0)
+			var split := Vector2((m.name_width + m.badge_width - m.tag_width) * 0.5, 0.0)
 			if not m.name_text.is_empty():
-				target.add_text(m.name_text, Style.NAMEPLATE_FONT_SIZE, split, m.plate_colour, 0,
-					Color.BLACK, 0, HORIZONTAL_ALIGNMENT_RIGHT)
+				target.add_text(m.name_text, Style.NAMEPLATE_FONT_SIZE, split, m.plate_colour, m.outline,
+					border, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 				sources.append(NAMEPLATE)
 			target.add_text(m.tag_text, Style.NAMEPLATE_FONT_SIZE, split, m.guild_colour, 0,
 				Color.BLACK, 0, HORIZONTAL_ALIGNMENT_LEFT)

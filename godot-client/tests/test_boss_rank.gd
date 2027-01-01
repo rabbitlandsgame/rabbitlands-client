@@ -76,7 +76,72 @@ func check_markers() -> void:
 	check(not probe._has_markers(), "Clearing the map also clears rank markers")
 	host.free()
 
+func check_insight() -> void:
+	var actor := ReplicatedActor3D.new()
+	root.add_child(actor)
+	var banner := OverheadBanner.new()
+	var adapter := CoordinateAdapter.new({})
+	var dto := EloriaProtocol.decode_actor(packet(0, "Moonshadow Lynx"), false)
+	dto.name_colour = ReplicatedActor3D.INVASION_NAME_COLOUR
+	dto.combat_rating = 225
+	actor.configure(dto, adapter, {}, {}, {}, false)
+	banner.set_name_info(LABELS.name_info(dto))
+	var plate := actor.get_node("Nameplate") as Label3D
+	var backing := actor.get_node("OverheadBackground").mesh as QuadMesh
+	var width := backing.size.x
+	check(plate.modulate == Color("e088ff") and plate.outline_size == LABELS.RASTER_SCALE
+		and plate.offset.x == 0 and not actor.has_node("StrengthBadge")
+		and banner.part(&"StrengthBadge").is_empty(), "violet without Insight reserves no badge space")
+	actor.set_insight_active(true)
+	banner.set_insight_active(true)
+	var badge := actor.get_node("StrengthBadge") as MeshInstance3D
+	var quad := badge.mesh as QuadMesh
+	var mat := quad.material as StandardMaterial3D
+	check(badge.visible and backing.size.x > width and plate.offset.x > 0
+		and quad.center_offset.x < 0, "Insight fits a left-hand shield inside the backing")
+	var colours := ["30ff91", "1eefff", "fffc12", "ff921a", "ff4d59"]
+	var seen := []
+	for i in 5:
+		dto.combat_rating = [44, 45, 90, 150, 240][i]
+		actor.apply_server_state(dto, adapter)
+		banner.set_name_info(LABELS.name_info(dto))
+		banner.build_now()
+		var part := banner.part(&"StrengthBadge")
+		check(plate.modulate == Color("e088ff") and part.visible and part.texture == mat.albedo_texture
+			and mat.albedo_texture == LABELS.Strength.badge(i) and not seen.has(part.texture)
+			and &"StrengthBadge" in banner.op_sources(&"Block")
+			and is_equal_approx(part.offset.x, quad.center_offset.x / actor.OVERHEAD_PIXEL),
+			"both renderers show the current tier on violet names %d" % i)
+		seen.append(part.texture)
+		var wild := dto.merged({"name_colour": 0}, true)
+		check(LABELS.name_colour(wild, "world_creature") == Color(colours[i])
+			and LABELS.strength_badge(wild, true) == null, "wild Electric tier %d" % i)
+	actor.set_overhead_fade(0.5)
+	check(mat.albedo_color.a == 0.5, "badge follows distance fade")
+	actor.set_overhead_crowded(true)
+	check(not badge.visible, "crowding hides the badge")
+	actor.set_overhead_crowded(false)
+	actor.set_banner_parts({"names": false})
+	check(not badge.visible, "names toggle hides the badge")
+	actor.set_banner_parts({})
+	actor.apply_vitals(0, 50)
+	check(not badge.visible, "death hides the badge")
+	actor.apply_vitals(50, 50)
+	check(badge.visible, "revival restores the badge")
+	actor.set_drawn(false)
+	actor.set_insight_active(false)
+	actor.set_drawn(true)
+	banner.set_insight_active(false)
+	check(not actor.has_node("StrengthBadge") and banner.part(&"StrengthBadge").is_empty()
+		and backing.size.x == width and plate.offset.x == 0, "expiry out of range restores the unbadged layout")
+	actor.set_insight_active(true)
+	dto.erase("combat_rating")
+	actor.apply_server_state(dto, adapter)
+	check(not actor.has_node("StrengthBadge"), "no guessed tier for an unrated encounter")
+	actor.free()
+
 func run() -> void:
+	check_insight()
 	check_markers()
 	for rank: int in [0, 1, 2, 3]:
 		var dto := EloriaProtocol.decode_actor(packet(rank), false)
@@ -119,7 +184,7 @@ func run() -> void:
 	check(actor._rare_spawn and not actor.has_node("BossRank"), "Frontier rare has no text badge")
 	dto.combat_rating = 190
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._nameplate.text == "Briar Archer" and actor._nameplate.modulate == Color("ffa777") and
+	check(actor._nameplate.text == "Briar Archer" and actor._nameplate.modulate == Color("ff921a") and
 		OverheadBanner.name_colour(OverheadBanner.name_info(dto)) == actor._nameplate.modulate and
 		OverheadBanner.name_info(dto).name == actor._nameplate.text and not actor.has_node("BossRank"),
 		"both nameplate paths tint the plain name without a rare badge")

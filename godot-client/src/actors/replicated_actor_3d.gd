@@ -450,6 +450,8 @@ const RL_HEADS_CLASSIC: Array[String] = ["classic", "off", "0", "no", "false"]
 const RL_HEADS_EVERYWHERE: Array[String] = ["all", "force"]
 var _nameplate: Label3D
 var _guild_nameplate: Label3D
+var _insight_active := false
+var _strength_badge: MeshInstance3D
 var _name_dto: Dictionary = {}
 var _companion_name := ""
 var _overhead_crowded := false
@@ -592,7 +594,7 @@ const CREATURE_ACTOR_KIND := 5
 ## legacy client knew to draw the banner red, and it is how this knows to draw
 ## the dot red. A summoned creature carries EL blue1 instead and is neither an
 ## invasion nor wildlife, so it keeps the ordinary actor dot.
-const INVASION_NAME_COLOUR := 14
+const INVASION_NAME_COLOUR := WORLD_LABEL_STYLE.INVASION_NAME_COLOUR
 ## EL blue1, the colour the server prefixes a summoned creature's name with.
 ## Like the invasion red above, the name's colour is the only thing on the
 ## wire that says what this creature is, and it is what tells a click on a
@@ -2546,9 +2548,8 @@ static func is_summon(dto: Dictionary) -> bool:
 ## name renders the colour byte as mojibake and the tag as part of the player's
 ## name. The decoder splits them; this draws the tag as a tag.
 ##
-## Natural creatures use bright yellow. Other names keep the
-## server's colour: a demigod's name is green, an invasion creature's red, a
-## summon's light blue. The guild tag has its own label and color marker.
+## Rated wildlife uses tier colours and encounter names use violet.
+## Guild tags have their own labels and colour markers.
 static func banner_name(dto: Dictionary, fallback := "Unknown actor") -> String:
 	var guild_tag: String = str(dto.get("guild_tag", ""))
 	return (str(dto.get("name", fallback))
@@ -2609,12 +2610,55 @@ func set_companion_name(value: String) -> void:
 	_sync_nameplate_text()
 	_layout_overhead()
 
+func set_insight_active(active: bool) -> void:
+	if active == _insight_active:
+		return
+	_insight_active = active
+	if WORLD_LABEL_STYLE.is_event_creature(_name_dto):
+		_sync_nameplate_text()
+		_layout_overhead()
+
+func strength_badge_width() -> float:
+	return WORLD_LABEL_STYLE.Strength.BADGE_ADVANCE if _strength_badge != null and _banner_names else 0.0
+
+func _sync_strength_badge(text_width: float) -> void:
+	var texture := WORLD_LABEL_STYLE.strength_badge(_name_dto, _insight_active)
+	if texture == null:
+		if _strength_badge != null:
+			_hidden_by_range.erase(_strength_badge)
+			remove_child(_strength_badge)
+			_strength_badge.queue_free()
+			_strength_badge = null
+		return
+	if _strength_badge == null:
+		_strength_badge = MeshInstance3D.new()
+		_strength_badge.name = "StrengthBadge"
+		_strength_badge.layers = WORLD_LABEL_STYLE.RENDER_LAYER
+		_strength_badge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_strength_badge.position = _nameplate.position
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2.ONE * WORLD_LABEL_STYLE.Strength.BADGE_SIZE * OVERHEAD_PIXEL
+		mesh.material = _overhead_material(Color.WHITE, 4)
+		_strength_badge.mesh = mesh
+		add_child(_strength_badge)
+	var quad := _strength_badge.mesh as QuadMesh
+	(quad.material as StandardMaterial3D).albedo_texture = texture
+	quad.center_offset.x = -text_width * 0.5 * OVERHEAD_PIXEL
+	_refresh_strength_badge()
+
+func _refresh_strength_badge() -> void:
+	if _strength_badge != null:
+		_strength_badge.visible = _overhead_shown() and _banner_names
+		_fade_quad(_strength_badge, 1.0)
+
 func _sync_nameplate_text() -> void:
 	if not is_instance_valid(_nameplate):
 		return
 	_nameplate.text = _companion_name if _companion_name else str(_name_dto.get("name", "Unknown actor"))
 	var name_color := _nameplate_colour(_name_dto)
 	_nameplate.modulate = Color(name_color, name_color.a * _overhead_fade)
+	_nameplate.outline_size = WORLD_LABEL_STYLE.name_outline(_name_dto) * WORLD_LABEL_STYLE.RASTER_SCALE
+	_nameplate.outline_modulate.a = _nameplate.modulate.a
 	var tag := str(_name_dto.get("guild_tag", ""))
 	if not tag.is_empty() and not is_instance_valid(_guild_nameplate):
 		_guild_nameplate = Label3D.new()
@@ -2631,11 +2675,16 @@ func _sync_nameplate_text() -> void:
 	if is_instance_valid(_guild_nameplate):
 		_guild_nameplate.text = "  [%s]" % tag if not tag.is_empty() else ""
 		tag_width = _guild_nameplate.font.get_string_size(_guild_nameplate.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _guild_nameplate.font_size).x
-		_guild_nameplate.offset.x = name_width * 0.5
 		var guild_color := guild_tag_color(_name_dto)
 		_guild_nameplate.modulate = Color(guild_color, guild_color.a * _overhead_fade)
 		_guild_nameplate.visible = not tag.is_empty() and _overhead_shown() and _banner_names
-	_nameplate.offset.x = -tag_width * 0.5
+	_sync_strength_badge((name_width + tag_width) / WORLD_LABEL_STYLE.RASTER_SCALE)
+	var badge_width := 0.0
+	if _strength_badge != null:
+		badge_width = WORLD_LABEL_STYLE.Strength.BADGE_ADVANCE * WORLD_LABEL_STYLE.RASTER_SCALE
+	_nameplate.offset.x = (badge_width - tag_width) * 0.5
+	if is_instance_valid(_guild_nameplate):
+		_guild_nameplate.offset.x = (name_width + badge_width) * 0.5
 
 func _on_text_colors_changed(_role: String) -> void:
 	if not _role.is_empty() and not _role.begins_with("world_"):
@@ -2790,6 +2839,7 @@ func _layout_overhead() -> void:
 	var raster: float = float(WORLD_LABEL_STYLE.RASTER_SCALE)
 	var name_width: float = _nameplate.font.get_string_size(_nameplate.text,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, _nameplate.font_size).x / raster
+	name_width += strength_badge_width()
 	if is_instance_valid(_guild_nameplate):
 		name_width += _guild_nameplate.font.get_string_size(_guild_nameplate.text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, _guild_nameplate.font_size).x / raster
@@ -3015,6 +3065,7 @@ func set_health_visible(enabled: bool) -> void:
 ## banner's visibility, range, crowd filtering and authoritative health.
 func _refresh_overhead_health() -> void:
 	_refresh_status_effects()
+	_refresh_strength_badge()
 	var showing: bool = (_overhead_shown() and _health_shown
 		and _health_maximum > 0)
 	if is_instance_valid(_health_bar_background):
@@ -3564,7 +3615,7 @@ func _lift_overhead(factor: float) -> void:
 
 ## Keep the whole block on one anchor. Its internal spacing is in pixels.
 func _place_overhead(anchor: Vector3) -> void:
-	for node: Node3D in [_nameplate, _guild_nameplate, _title_line, _occupation_line,
+	for node: Node3D in [_nameplate, _guild_nameplate, _strength_badge, _title_line, _occupation_line,
 			_quest_marker, _health_bar_background, _health_bar_fill,
 			_health_label, _speech_bubble, _overhead_background, _status_icons]:
 		if is_instance_valid(node) and node.position != anchor:
