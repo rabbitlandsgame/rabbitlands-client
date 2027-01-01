@@ -88,6 +88,8 @@ func _run() -> void:
 	main._update_map_walk_target()
 	_expect(main._map_walk_target.is_empty() and main.map_marker_overlay.walk_target_point() == null,
 		"arrival removes the X")
+	_click_tile(main, tile, true)
+	_expect(main._map_walk_target.is_empty(), "A Shift-click on the player's own tile leaves no stale run marker")
 	actor.position = main.adapter.tile_center(117, 216)
 	main._set_map_walk_target("landfall", tile)
 	network.coordinate_route_cancelled.emit()
@@ -117,12 +119,65 @@ func _run() -> void:
 	network.send_error = ERR_UNCONFIGURED
 	_click_tile(main, tile)
 	_expect(main._map_walk_target.is_empty(), "a failed movement request does not add an X")
+	_check_mountain_click(main, state, network, actor)
 	_check_interior_names(main, state, actor)
 	main.actor_nodes.clear()
 	main.queue_free()
 	await process_frame
 	print("Tab map workspace: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _check_mountain_click(main: Control, state: Node, network: Node, actor: Node3D) -> void:
+	network.send_error = OK
+	network.sent_frames.clear()
+	state.current_map = "warrenmead"
+	state.actors[state.local_actor_id] = {"map": "warrenmead", "x": 539, "y": 380}
+	var manifest := WorldManifest.load_file("res://../eloria-assets/maps/continent-v2/warrenmead/client/world.json")
+	main.world_loader.manifest = manifest
+	main.exterior_stream.active_map = state.current_map
+	main.exterior_stream.active_manifest = manifest
+	main.adapter = manifest.coordinate_adapter()
+	actor.position = main.adapter.tile_center(539, 380)
+	var twinbrook := CoordinateAdapter.new(main.exterior_stream.region_coordinates("twinbrook"))
+	var frame: Transform3D = main.exterior_stream.region_transform("twinbrook")
+	var point := frame * twinbrook.tile_center(446, 239)
+	main.full_map_camera.global_position = point + Vector3.UP * 500
+	_click_tile(main, main.adapter.godot_to_server(point), true)
+	var walk: Dictionary = main.exterior_stream.pending_walk
+	_expect(walk.get("next_map") == "landfall" and walk.get("map") == "twinbrook",
+		"Shift-click across the mountain starts through connected Landfall ground")
+	var leg: Vector2i = walk.get("leg_tile", Vector2i.ZERO)
+	_expect(network.sent_frames == [EloriaProtocol.move_to(leg.x, leg.y, true)],
+		"A distant click sends exactly one first-leg RUN_TO in the current map's frame")
+	_expect(main._map_walk_target.get("tile") == Vector2i(446, 239) and main._map_walk_target.get("run", false),
+		"The X and run intent stay on the exact Twinbrook tile")
+	main.exterior_stream.active_map = ""
+	main._map_walk_target.last_progress_msec = Time.get_ticks_msec() - 4000
+	main._update_map_walk_target()
+	_expect(not main._map_walk_target.is_empty(), "A slow map load preserves the X")
+	main.exterior_stream.active_map = state.current_map
+	network.move_to(Vector2i(538, 380))
+	_expect(main.exterior_stream.pending_walk.is_empty() and main._map_walk_target.is_empty(),
+		"An unrelated movement command cancels the whole itinerary")
+	network.sent_frames.clear()
+	network.begin_magic_selection({"op": "cast", "id": 1, "power": 1}, "location")
+	_click_tile(main, main.adapter.godot_to_server(point))
+	_expect(network.sent_frames.is_empty() and not network.magic_pending.is_empty()
+		and main.exterior_stream.pending_walk.is_empty(), "A location spell cannot target an intermediate crossing")
+	network.clear_coordinate_intents()
+
+	var ringholm := CoordinateAdapter.new(main.exterior_stream.region_coordinates("ringholm"))
+	frame = main.exterior_stream.region_transform("ringholm")
+	point = frame * ringholm.tile_center(372, 403)
+	main.full_map_camera.global_position = point + Vector3.UP * 500
+	_click_tile(main, main.adapter.godot_to_server(point))
+	walk = main.exterior_stream.pending_walk
+	leg = walk.get("leg_tile", Vector2i.ZERO)
+	_expect(walk.get("map") == "ringholm" and walk.get("tile") == Vector2i(372, 403)
+		and walk.get("next_map") == "landfall", "A distant click resolves the unloaded map and its first crossing")
+	_expect(network.sent_frames == [EloriaProtocol.move_to(leg.x, leg.y, false)],
+		"A regular click across several maps sends one local walking order")
+	network.coordinate_route_cancelled.emit()
 
 func _check_interior_names(main: Control, state: Node, actor: Node3D) -> void:
 	state.current_map = "landfall_insides"
@@ -209,7 +264,7 @@ func _check_layout_and_cursor(main: Control) -> void:
 		"the sidebar coordinate readout has a fixed single-line height")
 	main._on_full_map_mouse_exited()
 
-func _click_tile(main: Control, tile: Vector2i) -> void:
+func _click_tile(main: Control, tile: Vector2i, run := false) -> void:
 	var pixel: Vector2 = main.full_map_camera.unproject_position(main.adapter.tile_center(tile.x, tile.y))
 	var at: Vector2 = main.map_marker_overlay._texture_position(pixel)
 	for pressed: bool in [true, false]:
@@ -217,6 +272,7 @@ func _click_tile(main: Control, tile: Vector2i) -> void:
 		event.position = at
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
+		event.shift_pressed = run
 		main._on_full_map_gui_input(event)
 
 func _expect(ok: bool, message: String) -> void:

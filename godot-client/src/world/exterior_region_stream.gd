@@ -14,14 +14,16 @@ const CONNECTIONS := "res://data/maps/exterior_connections.json"
 ## continent publisher writes that file whole, and its checks hold it equal to
 ## the server's own copy. Its links join only continent-v2 maps.
 const CONTINENT_V2_CONNECTIONS := "res://data/maps/exterior_connections-continent-v2.json"
+const WalkGraph := preload("res://src/world/exterior_walk_graph.gd")
 const PREVIEW_SURFACE_LAYER := 16
 const DEFAULT_PRELOAD_DISTANCE := 240.0
 const DEFAULT_RETAIN_DISTANCE := 320.0
 const MAXIMUM_NEIGHBOURS := 3
-## The server returns at most 512 path steps per MOVE_TO. Renew the same
-## target before that prefix ends; never substitute a guessed client waypoint.
+## The server returns at most 512 steps per MOVE_TO. Renew the same
+## server target if a detour outgrows the planned leg.
 const WALK_RENEW_COMMANDS := 448
 const MAX_WALK_RENEWALS_PER_LEG := 16
+const MAX_LANDING_REPAIRS := 3
 var registry: Dictionary = {}
 var links: Array = []
 var residents: Dictionary = {}
@@ -54,6 +56,7 @@ var _next_update := 0
 var events: Array[Dictionary] = []
 var last_handoff: Dictionary = {}
 var pending_walk: Dictionary = {}
+var _walk_graph := WalkGraph.new()
 ## Optional live network context. Offline scenery/tests retain legacy routing.
 var coordinate_context: RefCounted
 ## Retiring trees still occupy their old neighbour slots until their resources
@@ -85,6 +88,8 @@ func configure(maps: Dictionary) -> void:
 		var v2: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTINENT_V2_CONNECTIONS))
 		if v2 is Dictionary:
 			links.append_array((v2 as Dictionary).get("connections", []))
+			if not _walk_graph.load_survey(CONTINENT_V2_CONNECTIONS):
+				push_warning("Exterior walk data unavailable. Using the road survey.")
 
 func activate(map_id: String, imported: Node3D, manifest: WorldManifest) -> void:
 	active_map = MapRegistry.normalize_server_map_id(map_id)
@@ -767,36 +772,84 @@ func pick_neighbor(space: PhysicsDirectSpaceState3D, origin: Vector3, direction:
 		bounds["serverCells"] = dimensions
 		if not tile_inside(bounds, tile):
 			return null
-		# Route through the centre of the surveyed road. The server decides
-		# whether the approach and the continuation are walkable.
 		return arm_walk_to(map_id, tile, run, point)
 	return null
 
-## A walk order to a tile of a neighbour: the first leg to the surveyed seam
-## crossing, the rest carried by take_continuation at the map change. Returns
-## the leg's target point in the active map, or null when the tile lies
-## outside that map's served cells or no seamless road leads there.
+## Return the first server target in the active map's frame. Keep the exact
+## destination across waypoints and map changes. Null means no walk there.
 func arm_walk_to(map_id: String, tile: Vector2i, run: bool, world_point: Vector3) -> Variant:
 	pending_walk.clear()
 	if not tile_inside(region_coordinates(map_id), tile):
 		return null
-	var leg := _first_walk_leg(active_map, map_id)
-	if leg.is_empty():
-		return null
-	pending_walk = {"map": map_id, "tile": tile, "run": run, "world_point": world_point,
-		"routed": true, "issued_from": active_map, "next_map": str(leg.there.map)}
-	if coordinate_context != null and coordinate_context.selected:
-		if not coordinate_context.ready():
-			pending_walk.clear()
+	var actor := _local_walk_actor(active_map)
+	if _walk_graph.covers(active_map, map_id):
+		var adapter := active_manifest.coordinate_adapter() if active_manifest != null else \
+			CoordinateAdapter.new(region_coordinates(active_map))
+		var start := Vector2i(actor.x, actor.y) if actor.has("x") and actor.has("y") else \
+			adapter.godot_to_server(_last_position)
+		var route := _walk_graph.route(active_map, start, map_id, tile)
+		if route.is_empty() or not _begin_walk(map_id, tile, run, world_point):
 			return null
-		pending_walk["coordinate_token"] = coordinate_context.token()
+		pending_walk.route = route
+		var target := _next_walk_target()
+		_arm_walk_leg(active_map, target, actor)
+		return adapter.tile_center(target.x, target.y)
+	# Older surveys know only the roads and their gates.
+	var leg := _first_walk_leg(active_map, map_id)
+	if leg.is_empty() or not _begin_walk(map_id, tile, run, world_point):
+		return null
+	pending_walk.next_map = str(leg.there.map)
 	var fallback: Dictionary = active_manifest.data.get("coordinateTransform", {}) if active_manifest != null else {}
 	var here_adapter := CoordinateAdapter.new(leg.here.get("coordinateTransform", fallback))
 	var crossing := best_crossing(leg.here, here_adapter, _last_position, world_point)
-	_arm_walk_leg(active_map, crossing, _local_walk_actor(active_map))
+	_arm_walk_leg(active_map, crossing, actor)
 	if crossing == here_adapter.godot_to_server(_vector(leg.here.position)):
 		return _vector(leg.here.position)
 	return here_adapter.tile_center(crossing.x, crossing.y)
+
+## A ridge can split one map into areas connected only through a neighbour.
+## Ordinary short clicks on connected ground still go straight to the server.
+func arm_local_walk(tile: Vector2i, run: bool, world_point: Vector3) -> Vector2i:
+	pending_walk.clear()
+	if not _walk_graph.covers(active_map, active_map):
+		return tile
+	var actor := _local_walk_actor(active_map)
+	if not actor.has("x") or not actor.has("y") or actor.get("in_combat", false):
+		return tile
+	var start := Vector2i(actor.x, actor.y)
+	var route := _walk_graph.route(active_map, start, active_map, tile)
+	var gap := (start - tile).abs()
+	if route.is_empty() and maxi(gap.x, gap.y) < WALK_RENEW_COMMANDS:
+		return tile
+	if not _begin_walk(active_map, tile, run, world_point):
+		return tile
+	pending_walk.route = route
+	var target := _next_walk_target()
+	_arm_walk_leg(active_map, target, actor)
+	return target
+
+func _begin_walk(map_id: String, tile: Vector2i, run: bool, point: Vector3) -> bool:
+	pending_walk = {"map": map_id, "tile": tile, "run": run, "world_point": point, "routed": true}
+	if coordinate_context != null and coordinate_context.selected:
+		if not coordinate_context.ready() or coordinate_context.map_id != active_map:
+			pending_walk.clear()
+			return false
+		pending_walk.coordinate_token = coordinate_context.token()
+	return true
+
+func _next_walk_target() -> Vector2i:
+	pending_walk.erase("next_map")
+	pending_walk.erase("arrival")
+	pending_walk.erase("via")
+	if pending_walk.route.is_empty():
+		return pending_walk.tile
+	var leg: Dictionary = pending_walk.route.pop_front()
+	if leg.has("next_map"):
+		pending_walk.next_map = leg.next_map
+		pending_walk.arrival = leg.arrival
+	else:
+		pending_walk.via = true
+	return leg.tile
 
 ## Where a border can be crossed, in its near map's own tiles: the runs the
 ## survey ships with each end, expanded. Empty for a survey written before the
@@ -983,6 +1036,19 @@ func _arm_walk_leg(map_id: String, tile: Vector2i, actor: Dictionary) -> void:
 	pending_walk.last_sequence = int(actor.get("command_sequence", -1))
 	pending_walk.last_tile = Vector2i(int(actor.get("x", -1)), int(actor.get("y", -1)))
 
+## The server can change lanes at an occupied exit. A nearby arrival on the
+## same patch can keep its plan. A landing across a ridge needs a new one.
+func _resume_terrain_route(map_id: String, actor: Dictionary) -> bool:
+	if actor.has("x") and actor.has("y"):
+		var landing := Vector2i(actor.x, actor.y)
+		if not _walk_graph.same_patch(map_id, landing, pending_walk.arrival):
+			var repairs := int(pending_walk.get("repairs", 0))
+			if repairs >= MAX_LANDING_REPAIRS:
+				return false
+			pending_walk.repairs = repairs + 1
+			pending_walk.route = _walk_graph.route(map_id, landing, pending_walk.map, pending_walk.tile)
+	return not pending_walk.route.is_empty() or map_id == pending_walk.map
+
 func take_continuation(map_id: String, actor := {}) -> Dictionary:
 	if pending_walk.is_empty():
 		return {}
@@ -1006,7 +1072,12 @@ func take_continuation(map_id: String, actor := {}) -> Dictionary:
 			pending_walk.clear()
 			return {}
 		var target: Vector2i
-		if map_id == destination:
+		if pending_walk.has("route"):
+			if not _resume_terrain_route(map_id, actor):
+				pending_walk.clear()
+				return {}
+			target = _next_walk_target()
+		elif map_id == destination:
 			target = pending_walk.tile
 			pending_walk.erase("next_map")
 		else:
@@ -1028,7 +1099,8 @@ func take_continuation(map_id: String, actor := {}) -> Dictionary:
 				target = best_crossing(leg.here, adapter, from, to)
 			pending_walk.next_map = str(leg.there.map)
 		_arm_walk_leg(map_id, target, actor)
-		if map_id == destination and not actor.is_empty() and pending_walk.last_tile == target:
+		if not pending_walk.has("next_map") and not pending_walk.has("via") \
+				and not actor.is_empty() and pending_walk.last_tile == target:
 			pending_walk.clear()
 			return {}
 		return {"tile": target, "run": pending_walk.run}
@@ -1036,8 +1108,14 @@ func take_continuation(map_id: String, actor := {}) -> Dictionary:
 		return {}
 	var here := Vector2i(int(actor.get("x", -1)), int(actor.get("y", -1)))
 	var target: Vector2i = pending_walk.leg_tile
+	# Hand off just before the intermediate tile, including when a body
+	# occupies it. A crossing or the requested destination is never skipped.
+	if pending_walk.has("via") and here.distance_squared_to(target) <= 4:
+		var next := _next_walk_target()
+		_arm_walk_leg(map_id, next, actor)
+		return {"tile": next, "run": pending_walk.run}
 	if here == target:
-		if map_id == destination:
+		if not pending_walk.has("next_map"):
 			pending_walk.clear()
 		return {} # At a gate, preserve the exact final click until its handoff.
 	var sequence := int(actor.get("command_sequence", -1))

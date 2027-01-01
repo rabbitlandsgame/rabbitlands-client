@@ -7095,6 +7095,12 @@ func _handle_map_gui_input(event: InputEvent, map_control: TextureRect,
 		map_control.accept_event()
 		return
 	if goal.is_empty() and target_value is Vector2i and elsewhere:
+		if selecting_spell:
+			# A location spell takes a tile on the current map. A walking
+			# waypoint must never become its target.
+			AppState.append_local_message("Choose a spell target on your current map.", 3)
+			map_control.accept_event()
+			return
 		# Past the seam: the neighbour that owns the ground is walked to in legs,
 		# the way a world click on its resident ground is.
 		_map_click_beyond(camera, viewport_position, mouse_button.shift_pressed, source, owner)
@@ -7110,10 +7116,13 @@ func _move_to_map_point(tile: Vector2i, run: bool, selecting_spell := false) -> 
 	exterior_stream.pending_walk.clear()
 	_clear_keyboard_movement_tracking()
 	_clear_local_turn_prediction()
-	var error := Network.move_to(tile, run)
-	if error == OK and not selecting_spell:
-		_set_map_walk_target(MapRegistry.normalize_server_map_id(AppState.current_map), tile)
-		_map_walk_target["run"] = run
+	var leg := tile if selecting_spell else exterior_stream.arm_local_walk(
+		tile, run, adapter.tile_center(tile.x, tile.y))
+	var error := Network.move_to(leg, run)
+	if error != OK:
+		exterior_stream.pending_walk.clear()
+	elif not selecting_spell:
+		_set_map_walk_target(MapRegistry.normalize_server_map_id(AppState.current_map), tile, run)
 	return error
 
 ## Use the same command as the console so access and destination validation
@@ -7204,9 +7213,7 @@ func _tile_inside_current_map(tile: Vector2i) -> bool:
 	var coordinates: Dictionary = manifest.data.get("coordinateTransform", {}) as Dictionary if manifest != null else {}
 	return ExteriorRegionStream.tile_inside(coordinates, tile)
 
-## A map click past the seam: the neighbour that holds the point gets the walk
-## order in legs (the first to the surveyed crossing, the rest at the map
-## change); a point no neighbour holds is not a place to walk to.
+## Keep the marker on the chosen ground while the server walks the route in legs.
 func _map_click_beyond(camera: Camera3D, viewport_position: Vector2, run: bool, source: String,
 		owner := "") -> void:
 	var point_value: Variant = _map_click_point(camera, viewport_position)
@@ -7226,19 +7233,17 @@ func _map_click_beyond(camera: Camera3D, viewport_position: Vector2, run: bool, 
 	var leg: Vector3 = leg_value as Vector3
 	_clear_keyboard_movement_tracking()
 	_clear_local_turn_prediction()
-	var selecting_spell := not Network.magic_pending.is_empty() and Network.magic_scope in ["burst", "location"]
 	var move_error: Error = Network.move_to(adapter.godot_to_server(leg), run)
 	if move_error != OK:
 		exterior_stream.pending_walk.clear()
 		push_warning("%s MOVE_TO failed: %s" % [source, error_string(move_error)])
 		return
-	if not selecting_spell:
-		_set_map_walk_target(str(beyond.map), beyond.tile)
-	print_debug("map_input source=", source, " walk to ", beyond.map, " tile=", beyond.tile, " via seam leg=", leg)
+	_set_map_walk_target(str(beyond.map), beyond.tile, run)
+	print_debug("map_input source=", source, " walk to ", beyond.map, " tile=", beyond.tile, " first leg=", leg)
 	_show_walk_highlight(adapter.godot_to_server(point), point.y)
 
-func _set_map_walk_target(map_id: String, tile: Vector2i) -> void:
-	_map_walk_target = {"map": map_id, "tile": tile,
+func _set_map_walk_target(map_id: String, tile: Vector2i, run := false) -> void:
+	_map_walk_target = {"map": map_id, "tile": tile, "run": run,
 		"last_actor_tile": Vector2i(-99999, -99999), "last_progress_msec": Time.get_ticks_msec()}
 	_update_map_walk_target()
 
@@ -7250,11 +7255,12 @@ func _clear_map_walk_target() -> void:
 		minimap_marker_overlay.set_walk_target(null)
 
 func _on_movement_requested(tile: Vector2i) -> void:
-	# A route issues new seam legs as maps change. Other movement replaces
+	# A route issues new legs as the player travels. Other movement replaces
 	# the map click, including keyboard movement and clicks in the world.
 	if not exterior_stream.pending_walk.is_empty() \
 			and exterior_stream.pending_walk.get("leg_tile") == tile:
 		return
+	exterior_stream.pending_walk.clear()
 	_clear_map_walk_target()
 
 func _update_map_walk_target() -> void:
@@ -7268,6 +7274,11 @@ func _update_map_walk_target() -> void:
 		and exterior_stream.pending_walk.get("tile") == tile
 	if here != target_map and not routed:
 		_clear_map_walk_target()
+		return
+	if routed and (exterior_stream.active_map != here or not actor_nodes.has(AppState.local_actor_id)):
+		# Cold map loads can outlast the idle timeout. Wait for the new
+		# frame before projecting the destination or measuring progress.
+		_map_walk_target.last_progress_msec = Time.get_ticks_msec()
 		return
 	var target_adapter := adapter if here == target_map else CoordinateAdapter.new(exterior_stream.region_coordinates(target_map))
 	var point := target_adapter.tile_center(tile.x, tile.y)
@@ -7425,7 +7436,9 @@ func _handle_world_click(event: InputEventMouseButton, viewport_position: Vector
 			" command=", "RUN_TO" if event.shift_pressed else "MOVE_TO")
 		_clear_keyboard_movement_tracking()
 		_clear_local_turn_prediction()
-		var move_error: Error = Network.move_to(tile, event.shift_pressed)
+		var leg := tile if neighbor_point is Vector3 else exterior_stream.arm_local_walk(
+			tile, event.shift_pressed, point)
+		var move_error: Error = Network.move_to(leg, event.shift_pressed)
 		if move_error != OK:
 			exterior_stream.pending_walk.clear()
 			push_warning("MOVE_TO failed: " + error_string(move_error))
@@ -8950,8 +8963,10 @@ func _sync_world(changed: Variant = null) -> void:
 		var continuation: Dictionary = {}
 		if not Network.coordinates.selected or (Network.coordinates.ready() and str(local_dto.get("map", "")) == Network.coordinates.map_id):
 			continuation = exterior_stream.take_continuation(MapRegistry.normalize_server_map_id(AppState.current_map))
-		if not continuation.is_empty():
-			Network.move_to(continuation.tile, bool(continuation.run))
+		if not continuation.is_empty() and (_map_spell_pending() \
+				or Network.move_to(continuation.tile, bool(continuation.run)) != OK):
+			exterior_stream.pending_walk.clear()
+			_clear_map_walk_target()
 		_sync_local_name_colors(local_dto)
 		# You get no nameplate of your own - _nameplate_visible_for skips the
 		# local actor - so this banner is the only place your own name colour
