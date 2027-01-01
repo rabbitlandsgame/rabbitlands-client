@@ -14559,7 +14559,7 @@ func _sync_stats() -> void:
 	var ether: int = int(stats.get("ether", 0))
 	var max_ether: int = maxi(1, int(stats.get("max_ether", 1)))
 	var food: int = int(stats.get("food", 0))
-	var max_food: int = maxi(45, food)
+	var max_food: int = int(stats.get("max_food", EloriaProtocol.DEFAULT_MAX_FOOD))
 	var carried: int = int(stats.get("carried", 0))
 	var capacity: int = maxi(0, int(stats.get("capacity", 0)))
 	var free_space: int = clampi(capacity - carried, 0, capacity)
@@ -14763,7 +14763,7 @@ func _sync_statistics_document(stats: Dictionary) -> void:
 		stats_character.add_child(_stats_spend_row(str(pair[0]), current, base,
 			"nexus", key, NEXUS_MAXIMUM))
 	stats_character.add_child(_stats_value_row("Food",
-		str(int(stats.get("food", 0)))))
+		"%d / %d" % [stats.get("food", 0), stats.get("max_food", EloriaProtocol.DEFAULT_MAX_FOOD)]))
 	for pair: Array in _research_lines(stats):
 		stats_character.add_child(_stats_value_row(str(pair[0]), str(pair[1])))
 

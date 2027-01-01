@@ -3773,6 +3773,7 @@ const STATS_EXPERIENCE_SLOTS := {
 	"engineering": 97, "tailoring": 103, "ranging": 109}
 const STATS_RESOURCE_NAMES := [
 	"carried", "capacity", "health", "max_health", "ether", "max_ether"]
+const DEFAULT_MAX_FOOD := 50
 
 static func decode_stats(payload: PackedByteArray) -> Dictionary:
 	if payload.size() < 230:
@@ -3798,6 +3799,8 @@ static func decode_stats(payload: PackedByteArray) -> Dictionary:
 			payload, (40 + resource_index) * 2)
 	values["food"] = s16(payload, 46 * 2)
 	values["research_completed"] = s16(payload, 47 * 2)
+	# Older servers leave the capacity slot zero.
+	values["max_food"] = maxi(DEFAULT_MAX_FOOD, s16(payload, 48 * 2))
 	values["researching"] = s16(payload, 81 * 2)
 	values["research_total"] = s16(payload, 82 * 2)
 	values["action_points"] = s16(payload, 113 * 2)
@@ -3895,7 +3898,7 @@ const STAT_SLOT_KEYS := {
 	34: "defense", 35: "defense_base", 36: "magic", 37: "magic_base",
 	38: "potion", 39: "potion_base", 40: "carried", 41: "capacity",
 	42: "health", 43: "max_health", 44: "ether", 45: "max_ether",
-	46: "food", 47: "researching", 49: "manufacturing_exp",
+	46: "food", 47: "researching", 48: "max_food", 49: "manufacturing_exp",
 	50: "manufacturing_exp_next", 51: "harvesting_exp",
 	52: "harvesting_exp_next", 53: "alchemy_exp", 54: "alchemy_exp_next",
 	55: "overall_exp", 56: "overall_exp_next", 57: "defense_exp",

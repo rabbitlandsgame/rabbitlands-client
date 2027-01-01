@@ -1146,6 +1146,7 @@ func _init() -> void:
 	_expect(stats_event.type == "stats" and int(stats_event.values.health) == 18
 		and int(stats_event.values.max_health) == 25
 		and int(stats_event.values.food) == -7
+		and int(stats_event.values.max_food) == 50
 		and int(stats_event.values.physique) == 52
 		and int(stats_event.values.physique_base) == 50
 		and int(stats_event.values.attack) == 24
@@ -1156,6 +1157,9 @@ func _init() -> void:
 		and int(stats_event.values.attack_exp_next) == 150000
 		and int(stats_event.values.action_points) == 14
 		and int(stats_event.values.max_action_points) == 30, "full character stats")
+	stats_payload.encode_s16(96, 180)
+	_expect(EloriaProtocol.decode_server(18, stats_payload).values.max_food == 180,
+		"full stats include earned and tiered food capacity")
 	var partial_event: Dictionary = EloriaProtocol.decode_server(49,
 		PackedByteArray([46, 0xfb, 0xff, 0xff, 0xff]))
 	_expect(partial_event.type == "partial_stats" and int(partial_event.values.food) == -5,

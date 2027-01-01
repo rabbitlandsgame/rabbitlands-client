@@ -1056,6 +1056,12 @@ func _run() -> void:
 	_expect(chat.output.get_theme_color("default_color") == Color("ffeedd"), "chat text color remains independently editable")
 	var values_script: GDScript = load("res://src/ui/hud_resource_values.gd")
 	app.stats = {"health":120,"max_health":150,"ether":45,"max_ether":60,"food":42,"carried":115,"capacity":320}
+	_expect(values_script.read("food").maximum == 50, "food defaults to a fixed capacity")
+	app.stats.max_food = 140
+	main._sync_stats()
+	_expect(is_equal_approx(values_script.read("food").ratio, 0.3)
+		and main.food_bottom.max_value == 140 and main.overhead_food_row.get_node("Bar").max_value == 140,
+		"food meters share the player's full capacity including perks")
 	var load_strip: Control = workspace.parts.load_meter
 	_expect(load_strip._values("load", load_strip._bar("load")).x == 115 and load_strip._caption("load") == "Load",
 		"concept load meters display carried weight from live stats")

@@ -418,6 +418,11 @@ else the client holds is derived from those three, so they are what a
 connection of doubtful continuity asks for. The client sends all three after
 re-authenticating following a dropped socket.
 
+In the 230-byte stats payload, signed 16-bit slot 46 holds current food and
+slot 48 holds maximum food including perk bonuses. Older servers leave slot
+48 zero, so the HUD defaults to 50. A partial update to slot 46 alone keeps
+the previous maximum.
+
 Reconnection is client-side only and never involves stored credentials. An
 unexpected drop schedules a socket reconnect with backoff (1s, 2s, 4s, 8s,
 15s, then it stops); a disconnect the player asked for schedules nothing. The

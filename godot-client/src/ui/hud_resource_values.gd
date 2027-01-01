@@ -16,7 +16,7 @@ static func read(resource: String) -> Dictionary:
 			maximum = float(stats.get("max_ether", 1))
 		"food":
 			value = float(stats.get("food", 0))
-			maximum = maxf(45, value)
+			maximum = float(stats.get("max_food", EloriaProtocol.DEFAULT_MAX_FOOD))
 		"action":
 			var pool: Dictionary = AppState.techniques if AppState.techniques.has("action_points") else stats
 			value = float(pool.get("action_points", 0))
