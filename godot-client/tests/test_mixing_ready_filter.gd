@@ -55,17 +55,19 @@ func run() -> void:
 	var catalog: ManufacturingCatalog = main.get("manufacturing_catalog")
 	var medicine := -1
 	var researched := -1
-	var mana_recipe := -1
+	var lens := -1
 	var summon := -1
 	for index: int in range(catalog.count()):
 		var recipe := catalog.recipe(index)
 		if recipe.skill == "potion" and recipe.output == "Bandage": medicine = index
 		if int(recipe.knowledgeIndex) >= 0: researched = index
-		if int(recipe.mana) > 0 and recipe.skill != "summoning": mana_recipe = index
+		if recipe.skill != "summoning":
+			expect(int(recipe.mana) == 0, "%s costs no ether" % recipe.output)
+		if recipe.output == "Quartz Lens" and lens < 0: lens = index
 		if recipe.skill == "summoning" and recipe.output == "Crown Stag": summon = index
-	expect(medicine >= 0 and researched >= 0 and mana_recipe >= 0 and summon >= 0,
-		"served catalog has medicine, research, mana and nexus examples")
-	if medicine < 0 or researched < 0 or mana_recipe < 0 or summon < 0:
+	expect(medicine >= 0 and researched >= 0 and lens >= 0 and summon >= 0,
+		"served catalog has medicine, research, crafting and summoning examples")
+	if medicine < 0 or researched < 0 or lens < 0 or summon < 0:
 		quit(failures)
 		return
 	stock(catalog.recipe(medicine))
@@ -134,16 +136,19 @@ func run() -> void:
 	app_state.state_changed.emit(&"knowledge")
 	await process_frame
 	check_readiness(researched, false, "while missing knowledge")
-	stock(catalog.recipe(mana_recipe))
-	await process_frame
-	check_readiness(mana_recipe, true, "with enough ether")
+	stock(catalog.recipe(lens))
 	app_state.stats.ether = 0
 	app_state.state_changed.emit(&"stats")
 	await process_frame
-	check_readiness(mana_recipe, false, "without ether")
+	check_readiness(lens, true, "when crafting without ether")
 	stock(catalog.recipe(summon))
 	await process_frame
 	check_readiness(summon, true, "with the right Nexus")
+	app_state.stats.ether = 0
+	app_state.state_changed.emit(&"stats")
+	await process_frame
+	check_readiness(summon, false, "when summoning without ether")
+	app_state.stats.ether = 1000
 	app_state.stats.animal_nexus = 0
 	app_state.state_changed.emit(&"stats")
 	await process_frame

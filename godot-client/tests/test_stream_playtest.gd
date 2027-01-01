@@ -140,9 +140,10 @@ func check_ingredient_filter(main: Control, state: Node) -> void:
 	main._sync_manufacturing()
 	expect(main.manufacturing_ready_only.text == "Has ingredients only", "filter names what it checks")
 	expect(main.manufacturing_list.item_count == 1,
-		"a supplied recipe remains visible when hungry, out of mana, without its tool or unread book")
+		"a supplied recipe remains visible when hungry or missing its tool or book")
 	expect(main.manufacturing_mix_one.disabled, "ingredients alone do not enable an illegal mix")
-	for message: String in ["Food must be above zero", "Need 5 ethereal points", "Required tool: Hatchet", "Unread knowledge: Woodworking"]:
+	expect(not main.manufacturing_detail.text.contains("ethereal points"), "a legacy mana value cannot block manufacturing")
+	for message: String in ["Food must be above zero", "Required tool: Hatchet", "Unread knowledge: Woodworking"]:
 		expect(main.manufacturing_detail.text.contains(message), "visible recipe explains: " + message)
 	state.inventory.clear()
 	state.inventory_names.clear()
