@@ -136,12 +136,13 @@ func run() -> void:
 	workspace.change_part("minimap", "anchor", "free")
 	workspace.change_part("minimap", "position", Vector2(0.3, 0.3))
 	workspace.change_part("minimap", "offset", Vector2.ZERO)
-	main._minimap_shape = "square"
-	main._apply_minimap_shape()
+	await frames()
+	expect(main._minimap_shape == "round" and map.size == Vector2.ONE * main._minimap_frame_size(),
+		"Classic restores the round default size after a custom frame")
+	main._on_minimap_shape_selected(0)
 	await frames()
 	await drag(Vector2(100, 60), "Classic alias minimap", false)
-	main._minimap_shape = "round"
-	main._apply_minimap_shape()
+	main._on_minimap_shape_selected(1)
 	await frames()
 	await drag(Vector2(60, 40), "Classic alias round minimap")
 	main.queue_free()

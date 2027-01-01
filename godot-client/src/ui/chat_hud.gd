@@ -7,7 +7,8 @@ const Messages := preload("res://src/ui/chat_messages.gd")
 const MINIMUM := Vector2(320, 165)
 const DEFAULT_SIZE := Vector2(490, 240)
 const DEFAULT_OPTIONS := {"font_size": 16, "background_opacity": 0.30,
-	"line_spacing": 2, "idle_fade": 0, "locked": false, "visible": true, "combined": false}
+	"line_spacing": 2, "idle_fade": 0, "locked": false, "visible": true, "combined": false,
+	"click_through": true}
 signal tab_selected(key: String)
 signal channel_selected(slot: int)
 signal options_requested
@@ -87,7 +88,6 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(preview_feed)
 	($Frame/Layout/Header/Title as Label).text = "System" if feed_role == "system" else "Chat"
 	($Frame/Layout/Header/Title as Label).add_theme_font_size_override("font_size", 13)
-	_header.tooltip_text = "Drag to move. Configure or lock this window in Chat settings."
 	if feed_role == "chat":
 		for spec: Array in [["all", "All"], ["general", "Local"], ["party", "Party"],
 				["guild", "Guild"], ["private", "Private"]]:
@@ -210,6 +210,8 @@ func _build_surface() -> void:
 	handle.position -= Vector2(14, 16)
 
 func _style_control(control: Button) -> void:
+	# Keep actions, including newly joined channel tabs, live over a passive feed.
+	control.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_ENABLED
 	control.focus_mode = Control.FOCUS_NONE
 	control.add_theme_font_size_override("font_size", 13)
 	PreviewScript.style_text(control, 13)
@@ -228,6 +230,7 @@ func _style_control(control: Button) -> void:
 		control.add_theme_stylebox_override(state, style)
 
 func _style_input() -> void:
+	input.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_ENABLED
 	input.placeholder_text = "Type a message…"
 	input.selecting_enabled = true
 	input.context_menu_enabled = true
@@ -397,7 +400,14 @@ func apply_options() -> void:
 	output.add_theme_constant_override("line_separation", int(options.line_spacing))
 	input.add_theme_font_size_override("font_size", int(options.font_size))
 	(_fade.material as ShaderMaterial).set_shader_parameter("opacity", float(options.background_opacity))
-	dragger.enabled = not bool(options.get("locked", false))
+	# Ignore the entire surface, including padding and the output's internal
+	# scrollbar. Only buttons and the text input opt back into hit testing.
+	var click_through := bool(options.get("click_through", true))
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if click_through else Control.MOUSE_BEHAVIOR_INHERITED
+	if click_through and output.has_focus():
+		output.release_focus()
+	dragger.enabled = not click_through and not bool(options.get("locked", false))
+	_header.tooltip_text = "Drag to move. Configure or lock this window in Chat settings." if dragger.enabled else ""
 	_header.mouse_default_cursor_shape = Control.CURSOR_ARROW if not dragger.enabled else Control.CURSOR_MOVE
 	grip.visible = dragger.enabled
 	custom_minimum_size = Vector2(280, 95) if feed_role == "system" else MINIMUM

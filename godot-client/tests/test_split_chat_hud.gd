@@ -57,6 +57,7 @@ func _run() -> void:
 		and not system.output.get_parsed_text().contains("Tavi:"), "system feed excludes player conversations")
 	_expect(chat.channel_buttons.has(4) and main.call("_chat_channel_number", (app.get("chat_lines") as Array)[5]) == 4,
 		"the fourth joined channel has its own identity and tab")
+	await _check_click_through(chat, system)
 	_chat(0, "Gathered: 5 Gold Coins")
 	_chat(3, "Gathered: 1 Raw Meat")
 	_chat(0, "[Loot] Tavi gathered: 1 Ancient Relic.")
@@ -133,6 +134,12 @@ func _run() -> void:
 	main.call("_on_chat_tab_pressed", "all")
 	chat.input.clear()
 	chat.set_destination("local")
+	var panel: Control = main.settings_window.panel
+	(panel.find_child("chat_click_through", true, false) as CheckBox).button_pressed = false
+	_expect(not chat.options.click_through and system.options.click_through,
+		"conversation click-through changes independently of the system feed")
+	(panel.find_child("system_chat_click_through", true, false) as CheckBox).button_pressed = false
+	await _settle()
 	var system_before := system.position
 	var chat_start := chat.position
 	await _drag(chat.get_node("Frame/Layout/Header/Title"), Vector2(70, 25))
@@ -191,6 +198,8 @@ func _run() -> void:
 		"both window positions and sizes restore after a fresh scene")
 	_expect(int(chat.options.font_size) == 19 and int(system.options.font_size) == 13
 		and int(chat.options.line_spacing) == 4, "independent appearance options survive restart")
+	_expect(not chat.options.click_through and not system.options.click_through
+		and chat.grip.visible and system.grip.visible, "interactive feeds survive restart")
 	root.size = Vector2i(1024, 600)
 	await _settle()
 	for surface: PanelContainer in [chat, system]:
@@ -204,6 +213,36 @@ func _run() -> void:
 	await process_frame
 	print("split chat HUD tests: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)
+
+func _check_click_through(chat: PanelContainer, system: PanelContainer) -> void:
+	# Record clicks at the gameplay boundary without issuing movement commands.
+	var viewport: Control = main.viewport_container
+	var clicks: Array[Vector2] = []
+	var record := func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			clicks.append(event.position)
+	viewport.gui_input.disconnect(main._on_world_gui_input)
+	viewport.gui_input.connect(record)
+	for surface: PanelContainer in [chat, system]:
+		_expect(surface.options.click_through and not surface.grip.visible, "feeds default to click-through")
+		for point: Vector2 in [surface.output.get_global_rect().get_center(), surface.global_position + Vector2(2, 2)]:
+			var count := clicks.size()
+			_mouse(point, true)
+			_mouse(point, false)
+			_expect(clicks.size() == count + 1, "a click through %s reaches gameplay once" % surface.name)
+	clicks.clear()
+	for control: Control in [chat.buttons.party, chat.buttons.all, chat.input]:
+		var point := control.get_global_rect().get_center()
+		_mouse(point, true)
+		_mouse(point, false)
+		if control == chat.buttons.party:
+			_expect(chat.destination_key == "party", "clicking the Party filter changes the destination")
+	_expect(clicks.is_empty() and chat.input.has_focus() and main._chat_tab == "all",
+		"filters and typing take clicks without triggering gameplay")
+	chat.input.release_focus()
+	viewport.gui_input.disconnect(record)
+	viewport.gui_input.connect(main._on_world_gui_input)
+	await _settle()
 
 func _check_typing_visibility(chat: PanelContainer, system: PanelContainer) -> void:
 	var system_visible := system.visible

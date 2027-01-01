@@ -977,6 +977,11 @@ func select_component(key: String, arc_index := -1) -> void:
 				surface.options.font_size = int(value)
 				surface.apply_options()
 				_capture_chat(model.working, key))
+		_toggle("Click through messages to the world", bool(surface.options.click_through), func(value: bool) -> void:
+				_checkpoint("chat_click_through:" + key)
+				surface.options.click_through = value
+				surface.apply_options()
+				_capture_chat(model.working, key))
 		_toggle("Lock window", bool(surface.options.locked), func(value: bool) -> void:
 				_checkpoint("chat_lock:" + key)
 				surface.options.locked = value
@@ -1934,6 +1939,10 @@ func layout_hud() -> void:
 			dimensions = main.extension_windows.gauntlet_loot_window.default_hud_rect(key, main.game_view.size).size
 		if config.dimensions != Vector2.ZERO and key in ["chat", "system_chat", "minimap", "compass", "clock", "research", "logo", "fps", "medallion", "resources", "food_meter", "load_meter", "xp_meter", "player_card", "target", "gauntlet_loot", "rare_drops", "jukebox"]:
 			dimensions = config.dimensions
+		elif key == "minimap":
+			# A preset with no explicit dimensions uses the player's size setting,
+			# even after visiting a preset with a custom frame.
+			dimensions = Vector2.ONE * main._minimap_frame_size()
 		elif key == "fps":
 			# Older saved presets used zero dimensions and shrank to the current
 			# value at startup. Reserve three digits even when it currently says 0.

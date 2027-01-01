@@ -571,6 +571,7 @@ func _build_chat() -> void:
 		caption.add_theme_font_size_override("font_size", 18)
 		page.add_child(caption)
 		_add_toggle(page, prefix + "visible", "Show this window", true)
+		_add_toggle(page, prefix + "click_through", "Click through messages to the world", true)
 		_add_toggle(page, prefix + "locked", "Lock position and size", false)
 		_add_number(page, prefix + "font_size", "Text size", 10, 28, 16 if prefix == "chat_" else 14)
 		_add_number(page, prefix + "background_opacity", "Background opacity (100 = solid)", 0, 100, 30 if prefix == "chat_" else 25, 1, 100)
@@ -578,7 +579,7 @@ func _build_chat() -> void:
 		_add_number(page, prefix + "idle_fade", "Dim after idle seconds (0 = never)", 0, 120, 0)
 		_add_button(page, prefix + "reset_layout", "Reset position and size")
 	var hint := Label.new()
-	hint.text = "Drag either header to move it; drag its corner to resize. Each layout is saved.\nThe system window returns to its saved position when you separate the feeds."
+	hint.text = "Turn off click-through to scroll or select messages. If unlocked, drag the header to move the window or its corner to resize it.\nThe system window returns to its saved position when you separate the feeds."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.add_child(hint)
 	_add_chat_color_controls(page)

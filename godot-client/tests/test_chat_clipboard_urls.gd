@@ -107,6 +107,8 @@ func _run() -> void:
 	reference.close()
 	main.call("_toggle_console")
 
+	main.chat_hud.set_option("click_through", false)
+	main.system_chat_hud.set_option("click_through", false)
 	_chat(0, "Ada: Select this line, then copy it.")
 	_chat(3, "System line to copy.")
 	await _settle()

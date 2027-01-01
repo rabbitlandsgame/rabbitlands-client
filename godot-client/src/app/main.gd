@@ -1400,6 +1400,7 @@ const MINIMAP_BORDER_LABELS: Array[String] = ["Minimal", "Thin", "Normal", "Wide
 ## faces so up on the minimap is ahead on screen.
 const MINIMAP_DEFAULT_ORIENTATION := "viewport_up"
 const MINIMAP_DEFAULT_SHAPE := "round"
+const MINIMAP_BASE_SIZE := 330.0 # The previous 125% frame is now 100%.
 const MINIMAP_DEFAULT_BORDER: float = MINIMAP_BORDER_STEPS[0]
 ## What the minimap window's size option offers, matching the range the
 ## settings window's slider already moves between so the two cannot disagree.
@@ -13576,8 +13577,11 @@ func _save_hud_settings() -> void:
 	if settings_window.is_open():
 		_refresh_unified_settings()
 
+func _minimap_frame_size() -> float:
+	return roundf(MINIMAP_BASE_SIZE * _minimap_scale)
+
 func _apply_minimap_scale() -> void:
-	var frame_size: float = roundf(264.0 * _minimap_scale)
+	var frame_size := _minimap_frame_size()
 	var border_size: float = roundf(_minimap_border * _minimap_scale)
 	minimap_frame.offset_right = minimap_frame.offset_left + frame_size
 	minimap_frame.offset_bottom = minimap_frame.offset_top + frame_size

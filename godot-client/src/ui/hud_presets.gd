@@ -314,6 +314,7 @@ static func _preset_recipe(id: String) -> Dictionary:
 	value.parts.items.slots = 8
 	value.parts.spells.orientation = "vertical"
 	value.parts.items.orientation = "vertical"
+	value.parts.minimap.map_shape = "round"
 	if id == "current": return value
 	value.meters = {"health":true, "mana":true, "food":true, "load":true, "action":true, "experience":true}
 	if id == "heritage":
@@ -358,7 +359,6 @@ static func _preset_recipe(id: String) -> Dictionary:
 	_place(value, "target", "top_center", Vector2(0, 12))
 	value.parts.objectives.enabled = id in ["modular", "adventure", "minimal"]
 	_place(value, "objectives", "top_right", Vector2(-12, 270))
-	value.parts.minimap.map_shape = "round" if id in ["classic", "modular"] else "square"
 	for key: String in PARTS:
 		if id in ["modular", "minimal"]:
 			value.parts[key].background_color = Color("191e22d0") if id == "modular" else Color("121a2060")
@@ -784,7 +784,7 @@ static func normalise(raw: Variant) -> Dictionary:
 			part.extend_to_edge = input.get("extend_to_edge", false) == true
 			part.edge_dock = input.get("edge_dock", "none") if input.get("edge_dock") in ["left", "right", "top", "bottom", "top_left", "top_right", "bottom_left", "bottom_right"] else "none"
 			part.compass_mode = "ribbon" if input.get("compass_mode") == "ribbon" else "round"
-			part.map_shape = "round" if input.get("map_shape") == "round" else "square"
+			if input.get("map_shape") in ["square", "round"]: part.map_shape = input.map_shape
 			part.map_title = input.get("map_title", false) == true
 			part.map_directions = input.get("map_directions", "all") if input.get("map_directions", "all") in ["all", "north", "none"] else "all"
 			part.direction_offset = _number(input.get("direction_offset"), -9, -48, 120)
@@ -868,7 +868,7 @@ static func normalise(raw: Variant) -> Dictionary:
 			var options: Variant = window.get("options", {})
 			if options is Dictionary:
 				saved.options = {}
-				for field: String in ["visible", "combined", "locked"]:
+				for field: String in ["visible", "combined", "locked", "click_through"]:
 					if options.get(field) is bool: saved.options[field] = options[field]
 				for field: String in ["font_size", "background_opacity", "line_spacing", "idle_fade"]:
 					if options.get(field) is float or options.get(field) is int:

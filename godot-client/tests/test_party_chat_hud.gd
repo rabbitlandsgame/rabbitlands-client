@@ -81,6 +81,7 @@ func _run() -> void:
 	main.call("_hide_chat_input")
 	_expect(not chat.visible and not chat.input.has_focus(), "leaving empty input restores the dismissed chat window")
 	chat.open_chat()
+	chat.set_option("click_through", false)
 	chat.position = Vector2(180, 220)
 	chat.resize_window(Vector2(520, 310))
 	chat.save_layout()
@@ -97,6 +98,10 @@ func _run() -> void:
 	_expect(chat.position.is_equal_approx(position_before + Vector2(60, -70)), "dragging the header moves the real chat surface")
 	remembered = WindowPreferences.stored_rect("chat_soft", Rect2(), settings_path)
 	_expect(remembered == Rect2(chat.position, chat.size), "mouse release saves the changed layout")
+	# Exercise the reserved-rail layout explicitly. Modern HUDs allow free
+	# placement up to the viewport edge and hide the party roster by default.
+	chat.dragger.reserved_right = WindowDrag.RESERVED_RIGHT_RAIL
+	chat.dragger.reserved_bottom = WindowDrag.RESERVED_BOTTOM_BAR
 	chat.position = Vector2(4000, 4000)
 	chat.resize_window(Vector2(4000, 4000))
 	_expect(chat.get_global_rect().end.x <= 1184 and chat.get_global_rect().end.y <= 680,
@@ -111,6 +116,7 @@ func _run() -> void:
 	chat.resize_window(remembered.size)
 	await _settle()
 	await _check_sending()
+	main.hud_workspace.change_part("party", "enabled", true)
 	var windows: Control = main.get("extension_windows")
 	windows.set("preferences_path", settings_path)
 	windows.set("_party_collapsed", false)
@@ -269,6 +275,8 @@ func _drag(handle: Control, delta: Vector2) -> void:
 	hover.position = start
 	hover.global_position = start
 	root.push_input(hover, true)
+	await _settle()
+	start = handle.get_global_rect().get_center()
 	_mouse(start, true)
 	var motion := InputEventMouseMotion.new()
 	motion.position = start + delta

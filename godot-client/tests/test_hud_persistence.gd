@@ -34,11 +34,13 @@ func _run() -> void:
 	var first_minimap: Control = first.get_node("GameView/MinimapFrame") as Control
 	_expect(not first_minimap.visible, "the minimap ships hidden")
 	var default_border_steps: Array = first.get("MINIMAP_BORDER_STEPS") as Array
-	_expect(str(first.get("_minimap_shape")) == "square"
+	_expect(str(first.get("_minimap_shape")) == "round"
 		and str(first.get("_minimap_orientation")) == "viewport_up"
 		and is_equal_approx(float(first.get("_minimap_border")),
 			float(default_border_steps[0])),
-		"Classic starts with a square, minimally bordered, viewport-aligned minimap")
+		"Classic starts with a round, minimally bordered, viewport-aligned minimap")
+	_expect(first_minimap.size == Vector2(330, 330) and first.get("minimap_size_value").text == "100%",
+		"the old 125% frame is the new 100% default")
 	first.call("_toggle_minimap")
 	_expect(first_minimap.visible and bool(first.get("_minimap_visible")),
 		"showing the minimap records that it is visible")
@@ -121,7 +123,8 @@ func _run() -> void:
 	second.call("_on_minimap_marker_scale_selected", 4)
 	# Shape and border are moved off their defaults, or an unwritten file
 	# would pass too.
-	second.call("_on_minimap_shape_selected", 1)
+	second.call("_on_minimap_shape_selected", 0)
+	second.call("_on_minimap_size_step_selected", 2)
 	second.call("_on_minimap_border_selected", 3)
 	second.call("_on_minimap_orientation_selected", 0)
 	var appearance := ConfigFile.new()
@@ -130,7 +133,8 @@ func _run() -> void:
 	_expect(appearance.load(SETTINGS_PATH) == OK
 		and not bool(appearance.get_value("hud", "minimap_marker_interactive", true))
 		and bool(appearance.get_value("hud", "minimap_marker_player", false))
-		and str(appearance.get_value("hud", "minimap_shape", "")) == "round"
+		and str(appearance.get_value("hud", "minimap_shape", "")) == "square"
+		and is_equal_approx(float(appearance.get_value("hud", "minimap_scale", 0.0)), 1.25)
 		and str(appearance.get_value("hud", "minimap_orientation", "")) == "north_up"
 		and is_equal_approx(float(appearance.get_value(
 			"hud", "minimap_marker_scale", 0.0)), float(marker_scales[-1]))
@@ -168,7 +172,8 @@ func _run() -> void:
 		_expect(LookProfile.enabled() and LookProfile.quality() == LookProfile.Quality.HIGH,
 			"a settings file holding %s falls back to the look on at High" % str(written))
 	var third_overlay: Control = third.get("minimap_marker_overlay") as Control
-	_expect(str(third.get("_minimap_shape")) == "round"
+	_expect(str(third.get("_minimap_shape")) == "square"
+		and third.get_node("GameView/MinimapFrame").size == Vector2(413, 413)
 		and str(third.get("_minimap_orientation")) == "north_up"
 		and is_equal_approx(float(third.get("_minimap_marker_scale")),
 			float(marker_scales[-1]))
