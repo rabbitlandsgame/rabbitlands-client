@@ -1174,10 +1174,12 @@ func _run() -> void:
 	_expect(workspace.clock_art.visible and workspace.modern_resources.visible,
 		"Classic retains modern clocks and resource meters")
 	_expect(main._minimap_mask_material.get_shader_parameter("hud_palette") == 0
-		and main.chat_hud.dragger.reserved_right == 6,
-		"Classic retains natural map colors and movable window boundaries")
+		and main.chat_hud.dragger.reserved_right == 0 and main.system_chat_hud.dragger.reserved_right == 6,
+		"Classic retains natural map colors and removes the inset only for edge-docked chat")
 	workspace.change_part("items", "enabled", false)
 	workspace.reset_builtin()
+	_expect(main.chat_hud.options.font_size == 12 and main.chat_hud.options.line_spacing == 0,
+		"Restore default resets Classic chat typography after previewing layouts")
 	_expect(not workspace.model.working.legacy and main.get_node("GameView/ItemQuickbar").visible,
 		"Restore default resets Classic after a retired preset alias")
 	workspace.cancel_edit()
