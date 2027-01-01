@@ -115,6 +115,18 @@ def test_each_map_has_its_planned_number_of_rows(spawns):
     assert counts == {"sw": 883, "th": 133, "gs": 11, "lv": 54, "a3": 223}
 
 
+def test_enabled_wild_homes_match_the_publication_by_region(spawns):
+    published = load(V2 / "_continent_v2" / "publication.json")["maps"]
+    for region, plan in spawns.items():
+        rows = plan["spawns"]
+        active = sum(row.get("enabled", True) for row in rows)
+        assert published[region]["rows"]["spawns"] == active, region
+        if region in {"coilmere", "suncoil"}:
+            assert active == len(rows)
+        else:
+            assert abs(2 * active - len(rows)) <= 1, region
+
+
 def test_row_ids_are_unique_and_preserve_their_source_identity(spawns):
     ids = [r["id"] for m in MAPS for r in spawns[m]["spawns"]]
     assert len(ids) == len(set(ids))
@@ -161,7 +173,8 @@ def test_every_row_is_a_finite_local_position_in_a_named_zone(spawns):
         for r in spawns[map_id]["spawns"]:
             # moved/retyped/pass: the Landfall A3 theme pass (a row moved off a set piece, re-typed, or added)
             assert set(r) <= {"id", "creature", "local", "leash", "zone", "band", "level", "habitat", "note",
-                              "moved", "retyped", "pass"}, r["id"]
+                              "moved", "retyped", "pass", "enabled"}, r["id"]
+            assert isinstance(r.get("enabled", True), bool), r["id"]
             assert len(r["local"]) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v)
                                                  for v in r["local"]), r["id"]
             assert isinstance(r["zone"], str) and r["zone"], r["id"]

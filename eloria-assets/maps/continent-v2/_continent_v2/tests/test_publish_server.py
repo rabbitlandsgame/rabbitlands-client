@@ -610,6 +610,23 @@ def test_a_node_on_a_road_is_refused(tree):
     assert "on road fixture-road" in result.stderr and "(D11)" in result.stderr
 
 
+def test_disabled_home_is_kept_in_the_plan_but_not_published(tree):
+    path = tree / "client" / V2 / "landfall" / "content" / "spawns.json"
+    edit_json(path, lambda doc: doc["spawns"][1].update(enabled=False))
+    result = publish(tree, "--apply")
+    assert result.returncode == 0, result.stderr + result.stdout
+    rows = overlay(tree, "spawns.txt").decode("utf-8").splitlines()
+    assert [row.split(" | ")[2] for row in rows if row.startswith("spawn | landfall | ")] == [
+        "rabbit", "squirrel"]
+    assert len(json.loads(path.read_bytes())["spawns"]) == 3
+
+
+def test_spawn_switch_requires_a_boolean(tree):
+    path = tree / "client" / V2 / "landfall" / "content" / "spawns.json"
+    edit_json(path, lambda doc: doc["spawns"][1].update(enabled="false"))
+    refused(publish(tree, "--check"), "sw-2: enabled must be a boolean")
+
+
 def test_an_unreachable_row_is_refused_unless_it_is_held_back(tree):
     edit_json(tree / "client" / V2 / "coilmere" / "content" / "spawns.json",
               lambda doc: doc["spawns"][0].update(local=local(TH, *PLATEAU)[::2]))

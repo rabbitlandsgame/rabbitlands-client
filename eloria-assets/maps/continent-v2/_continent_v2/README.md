@@ -291,6 +291,10 @@ Before baking:
   receipts record the original change. The current scene digest may have moved on.
 - The publisher regenerates the server’s `continent-v2/*.txt` files. For example, edit
   `content/landfall_town.json` to change interior labels.
+- In each territory’s `content/spawns.json`, a wild home is enabled by default.
+  Set `"enabled": false` to keep its original ID, coordinates and leash in the plan
+  while leaving it out of the server population. Check the server’s supplementary
+  spawns, seasonal homes and hunt targets when changing the published set.
 
 Run the following from the client task worktree, with the matching server worktree alongside it.
 Use the supported Godot executable with the project imported. Keep the native loose actor folders

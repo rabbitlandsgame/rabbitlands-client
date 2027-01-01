@@ -21,7 +21,7 @@ What it writes into --server (route B of the serve plan, section 2.3):
       maps.txt                                      every active map row; the land crossings both ways (crossings.json,
                                                     crossings_v2.py); the one-way exit ferry, object-bound; the
                                                     isle boats, object-bound, one row each way
-      spawns.txt                                    every <region>/content/spawns.json row, each with its leash:N
+      spawns.txt                                    enabled <region>/content/spawns.json rows, each with its leash:N
       harvesting.txt                                the resources the isles add (server-tables.json) and every
                                                     harvestable marker of the bakes, by objectId
       npcs.txt                                      the new people (server-rows.json group "new") at their markers,
@@ -825,6 +825,12 @@ def compose(ctx, *, log=say):
     for region in regions:
         frame = ctx.frames[region]
         for record in ctx.tables.spawns[region]["spawns"]:
+            # Density edits can retire a home without losing its source ID and position.
+            enabled = record.get("enabled", True)
+            if not isinstance(enabled, bool):
+                raise PublishError(f"{record['id']}: enabled must be a boolean")
+            if not enabled:
+                continue
             x, z = record["local"]
             tile = list(frame.tile(x, z))
             leash = record.get("leash")
