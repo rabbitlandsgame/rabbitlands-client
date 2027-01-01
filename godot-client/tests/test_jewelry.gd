@@ -26,6 +26,12 @@ func _model(path: String) -> void:
 		_check(not model.find_children("*", "MeshInstance3D", true, false).is_empty(), "mesh " + path)
 		model.free()
 
+func _check_loop(placement: Transform3D, spine: Vector3, nape: Vector3, rig: String) -> void:
+	var rear := placement * Vector3(0, 0.100, -0.231) - spine
+	_check(rear.distance_to(nape) < 0.001, "strap stays at nape " + rig)
+	_check(placement.basis.x.cross(placement.basis.y).length() > 0.999,
+		"disk stays full size " + rig)
+
 func _check_refit(equipment: Dictionary) -> void:
 	var models: Dictionary = _catalog("actors/models").models
 	var registry := EquipmentRegistrySnapshotCache.prepare(equipment)
@@ -47,8 +53,13 @@ func _check_refit(equipment: Dictionary) -> void:
 		var pendant := mount.get_child(0) as Node3D
 		var shirt := pendant.transform
 		var rest := wearer._native_skeleton.get_bone_global_rest(mount.bone_idx)
+		var nape := Vector3(0, 0.209, -0.084) if gender == "female" else Vector3(0, 0.253, -0.099)
+		_check_loop(rest * shirt, rest.origin, nape, rig)
+		var disk := rest * shirt * Vector3(0, -0.102, 0) - rest.origin
+		_check(disk.y > 0.045 and disk.y < 0.060, "pendant sits higher on chest " + rig)
 		for torso: int in [184, 185, 184]:
 			wearer.apply_equipment_visuals({7: 20, 5: torso})
+			_check_loop(rest * pendant.transform, rest.origin, nape, rig)
 			var depth := ((rest * pendant.transform).origin.z - rest.origin.z) * 1000.0
 			_check(absf(depth - float(profile[str(torso)])) < 0.1, "refit " + rig + " " + str(torso))
 			wearer.apply_equipment_visuals({7: 20})
@@ -56,11 +67,26 @@ func _check_refit(equipment: Dictionary) -> void:
 		if rig == "orun_female":
 			for helm: int in [127, 132]:
 				wearer.apply_equipment_visuals({7: 20, 3: helm})
+				_check_loop(rest * pendant.transform, rest.origin, nape, rig)
 				var shift := ((rest * shirt).origin.y - (rest * pendant.transform).origin.y) * 1000.0
 				var expected := float(equipment.parts["7"].gorgetDropMm[str(helm)][rig])
 				_check(absf(shift - expected) < 0.1, "clear throat guard " + str(helm))
 				wearer.apply_equipment_visuals({7: 20})
 				_check(pendant.transform.is_equal_approx(shirt), "restore after helm " + str(helm))
+		var skeleton := wearer._native_skeleton
+		var neck := skeleton.find_bone("neck_01")
+		skeleton.reset_bone_poses()
+		var pose := skeleton.get_bone_global_rest(neck)
+		pose.basis = Basis(Vector3.RIGHT, deg_to_rad(-30.0)) * pose.basis
+		skeleton.set_bone_global_pose(neck, pose)
+		skeleton.skeleton_updated.emit()
+		_check_loop(rest * pendant.transform, rest.origin, nape + Vector3(0, 0.012, -0.051), rig)
+		_check(pendant.transform.origin.is_equal_approx(shirt.origin), "disk stays on chest " + rig)
+		skeleton.reset_bone_poses()
+		skeleton.skeleton_updated.emit()
+		_check(pendant.transform.is_equal_approx(shirt), "restore after idle " + rig)
+		wearer.apply_equipment_visuals({})
+		_check(not wearer._medallion_pose.is_valid(), "stop fitting when unequipped " + rig)
 		wearer.free()
 
 func _check_mixing_catalog() -> void:

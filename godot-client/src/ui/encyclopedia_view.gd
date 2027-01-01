@@ -95,6 +95,8 @@ const SORT_LABELS := ["Name A–Z", "Name Z–A", "Level ↑", "Level ↓", "Top
 const MAP_SORT_IDS := ["name", "name_desc", "rating", "rating_desc", "peak", "peak_desc"]
 const MAP_SORT_LABELS := ["Name A–Z", "Name Z–A", "Strength ↑", "Strength ↓", "Peak ↑", "Peak ↓"]
 var type_filter: OptionButton
+var crafting_filter: OptionButton
+var _crafting_types: Array[String] = ["All types"]
 var sort_filter: OptionButton
 var book_filter: OptionButton
 var tier_filter: OptionButton
@@ -142,6 +144,12 @@ func _ready() -> void:
 ## half alone, and again the moment the client has read its data files.
 func configure_catalogues(catalogues: Dictionary) -> void:
 	_catalogues = catalogues
+	var recipes := catalogues.get("manufacturing") as ManufacturingCatalog
+	if recipes != null:
+		_crafting_types = recipes.crafting_types()
+		crafting_filter.clear()
+		for label in _crafting_types:
+			crafting_filter.add_item(label)
 	_rebuild_content()
 	reset_to_index()
 
@@ -231,6 +239,8 @@ func _saved_page(saved: Variant) -> Dictionary:
 		return {}
 	if state.has("book_filter") and state.book_filter not in [0, 1, 2]:
 		return {}
+	if state.has("crafting_type") and state.crafting_type not in _crafting_types:
+		state.erase("crafting_type")
 	if state.has("tier") and state.tier not in [0, 1, 2, 3, 4, 5]:
 		return {}
 	if state.get("type", "") not in TYPE_IDS or state.get("sort", "name") not in SORT_IDS + MAP_SORT_IDS:
@@ -578,9 +588,10 @@ func _recipe_entries(skill_categories: Dictionary) -> Dictionary:
 			var book := str(variant.get("knowledge", ""))
 			if not book.is_empty() and not books.has(book): books.append(book)
 		var image: Dictionary = _item_image(int(stone.get("outputImageId", recipe.get("outputImageId", -1))))
-		var entry: Dictionary = _entry_record(entry_id, title, "", body, _recipe_facts(recipe),
+		var entry: Dictionary = _entry_record(entry_id, title, str(recipe.get("outputDescription", "")),
+			body, _recipe_facts(recipe),
 			image, category_id)
-		entry.merge({"type": "recipe", "level": minimum_level,
+		entry.merge({"type": "recipe", "level": minimum_level, "crafting_type": recipe.get("craftingType", ""),
 			"book": ", ".join(books), "output": output, "materials": recipe.get("ingredients", []),
 			"tools": recipe.get("tools", []), "variants": variants, "recipe_aliases": aliases}, true)
 		if variants.size() > 1:
@@ -962,6 +973,9 @@ func _render() -> void:
 	# same text. Leave live typing alone when refreshing the search results.
 	if search_edit.text != query:
 		search_edit.text = query
+	crafting_filter.visible = state.get("topic") == "crafting"
+	type_filter.visible = not crafting_filter.visible
+	crafting_filter.select(maxi(0, _crafting_types.find(str(state.get("crafting_type", "")))))
 	type_filter.select(maxi(0, TYPE_IDS.find(str(state.get("type", "")))))
 	book_filter.select(int(state.get("book_filter", 0)))
 	var bestiary := _bestiary_columns()
@@ -1121,6 +1135,8 @@ func _render_entry_preview(entry: Dictionary) -> void:
 			_add_anchor(str(section.title), links)
 			entry_page.add_child(_fact_table(section.rows))
 		return
+	if entry.type == "recipe" and not str(entry.get("summary", "")).is_empty():
+		entry_page.add_child(_shell_note(str(entry.summary)))
 	var rows: Array = []
 	for pair: Array in entry.get("facts", []) as Array:
 		var label := str(pair[0])
@@ -1238,6 +1254,9 @@ func _build() -> void:
 	add_child(filters)
 	type_filter = _option(filters, "TypeFilter", ENTRY_TYPES)
 	type_filter.item_selected.connect(func(index: int): _filter_changed("type", TYPE_IDS[index]))
+	crafting_filter = _option(filters, "CraftingFilter", _crafting_types)
+	crafting_filter.tooltip_text = "Filter crafting recipes by the item they make"
+	crafting_filter.item_selected.connect(func(index: int): _filter_changed("crafting_type", _crafting_types[index]))
 	sort_filter = _option(filters, "SortFilter", SORT_LABELS)
 	sort_filter.item_selected.connect(func(index: int):
 		_filter_changed("sort", (MAP_SORT_IDS if _map_columns() else SORT_IDS)[index]))
@@ -1838,7 +1857,10 @@ func filtered_entries() -> Array[Dictionary]:
 	var bestiary := _bestiary_columns()
 	var maps := _map_columns()
 	var tier := int(state.get("tier", 0))
+	var crafting_type := str(state.get("crafting_type", "")) if state.get("topic") == "crafting" else ""
 	for entry: Dictionary in _flat:
+		if crafting_type not in ["", "All types"] and entry.get("crafting_type") != crafting_type:
+			continue
 		var variants: Array = entry.get("variants", [])
 		if not variants.is_empty() and not _recipe_variants_match(variants, state): continue
 		if variants.is_empty() and not str(state.get("topic", "")).is_empty() and str(entry.category) != str(state.topic):
@@ -1915,6 +1937,10 @@ func _filter_changed(field: String, value: Variant) -> void:
 	if str(state.get("kind", "")) != "bookmarks":
 		state["kind"] = "browse"
 	state[field] = value
+	if field == "topic":
+		state.erase("crafting_type")
+		if value == "crafting":
+			state.erase("type")
 	# A new Bestiary list starts at the weakest creature. An explicit sort
 	# survives search, paging, Back and saved views within that list.
 	if field in ["topic", "type"] and (_bestiary_columns(state) != _bestiary_columns()

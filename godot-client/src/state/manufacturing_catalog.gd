@@ -22,6 +22,16 @@ func configure(config: Dictionary) -> void:
 			if not _outputs.has(output): _outputs[output] = []
 			(_outputs[output] as Array).append(_recipes.size() - 1)
 
+func crafting_types() -> Array[String]:
+	var types: Array[String] = []
+	for definition in _recipes:
+		var kind := str(definition.get("craftingType", ""))
+		if not kind.is_empty() and not types.has(kind):
+			types.append(kind)
+	types.sort()
+	types.push_front("All types")
+	return types
+
 ## Server curves in recipes.mix_success_chance and summoning.success_chance.
 ## These are per attempt, independent of the cost of a spoiled batch.
 static func success_percent(definition: Dictionary, level: int) -> int:
@@ -190,7 +200,7 @@ func _names_cover(names: Dictionary, inventory: Dictionary,
 		include_equipment: bool) -> bool:
 	for slot_value: Variant in inventory:
 		var slot: int = int(slot_value)
-		if slot < 0 or (slot >= (45 if include_equipment else EloriaProtocol.BACKPACK_SLOTS) and slot < 127):
+		if slot < 0 or (slot >= (EloriaProtocol.EQUIPMENT_END if include_equipment else EloriaProtocol.BACKPACK_SLOTS) and slot < 127):
 			continue
 		if not names.has(slot):
 			return false
@@ -202,7 +212,7 @@ func _inventory_slot_for_name(inventory: Dictionary, names: Dictionary,
 	slots.sort()
 	for slot_value: Variant in slots:
 		var slot: int = int(slot_value)
-		if slot < 0 or (slot >= (45 if include_equipment else EloriaProtocol.BACKPACK_SLOTS) and slot < 127):
+		if slot < 0 or (slot >= (EloriaProtocol.EQUIPMENT_END if include_equipment else EloriaProtocol.BACKPACK_SLOTS) and slot < 127):
 			continue
 		if str(names.get(slot, "")) != name:
 			continue
@@ -219,7 +229,7 @@ func _inventory_slot_for_image(inventory: Dictionary, image_id: int, quantity: i
 	slots.sort()
 	for slot_value: Variant in slots:
 		var slot: int = int(slot_value)
-		if slot < 0 or (slot >= (45 if include_equipment else EloriaProtocol.BACKPACK_SLOTS) and slot < 127):
+		if slot < 0 or (slot >= (EloriaProtocol.EQUIPMENT_END if include_equipment else EloriaProtocol.BACKPACK_SLOTS) and slot < 127):
 			continue
 		var item_value: Variant = inventory.get(slot)
 		if not item_value is Dictionary:

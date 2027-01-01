@@ -7,6 +7,9 @@ const CONTRACT_JOURNEYS_CAPABILITY := "landfall_contract_journeys_v1"
 const HEADER_SIZE := 3
 # Inventory positions 30–35 stay reserved. Equipment starts at 36, gold at 127.
 const BACKPACK_SLOTS := 30
+const EQUIPMENT_START := 36
+const EQUIPMENT_SLOTS := 8
+const EQUIPMENT_END := EQUIPMENT_START + EQUIPMENT_SLOTS
 const POUCH_TYPES := 12
 # Actor animation frames. Only the two resting frames are meaningful in an
 # actor packet; the rest are transient states the server does not spawn into.
@@ -4262,7 +4265,7 @@ static func decode_lantern(payload: PackedByteArray, logical_coordinates := fals
 		var slot: Variant = value.equipment_slot
 		if str(value.get("tutorial")) != "field_dispatch" or str(value.get("control")) != "inventory" \
 				or typeof(slot) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(slot)) \
-				or slot < 36 or slot > 44 or slot != int(slot):
+				or slot < EQUIPMENT_START or slot >= EQUIPMENT_END or slot != int(slot):
 			return {"type":"invalid", "error":"tutorial_equipment_slot"}
 	# Signed Ashore, the landing isle's chapter: its four countersigns
 	# (grove/temple/gate/light) stand in for the Lantern's flags below. The

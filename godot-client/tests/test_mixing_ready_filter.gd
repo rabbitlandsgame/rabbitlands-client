@@ -77,6 +77,20 @@ func run() -> void:
 		"mixing defaults to recipes with ingredients, including the carried Bandage supplies")
 	ready.button_pressed = false
 	expect(list.item_count == catalog.output_count(), "turning off the option shows every output")
+	main.manufacturing_skill = "crafting"
+	main._sync_manufacturing()
+	var types: OptionButton = main.manufacturing_type
+	types.select(catalog.crafting_types().find("Rings"))
+	types.item_selected.emit(types.selected)
+	expect(types.visible and list.item_count == 11, "ring recipes include blanks and travel rings")
+	main.manufacturing_filter.text = "Landfall"
+	main._sync_manufacturing()
+	expect(list.item_count == 1, "type and text search combine")
+	main.manufacturing_filter.text = ""
+	main.manufacturing_skill = ""
+	main._sync_manufacturing()
+	expect(not types.visible and types.selected == 0 and list.item_count == catalog.output_count(),
+		"clearing the skill removes crafting restrictions")
 	ready.button_pressed = true
 	main.set("manufacturing_skill", "potion")
 	var search: LineEdit = main.get("manufacturing_filter")

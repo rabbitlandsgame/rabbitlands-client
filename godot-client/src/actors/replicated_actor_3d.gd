@@ -401,6 +401,7 @@ var _skin_colour := Color.WHITE
 var _equipment_config: Dictionary = {}
 var _equipment_visuals: Dictionary = {}
 var _equipment_nodes: Dictionary = {}
+var _medallion_pose: Callable
 var _equipment_glow := preload("res://src/actors/equipment_glow.gd").new()
 var _equipment_glow_descriptors: Dictionary = {}
 ## Whether the main-hand model uses the separate two-hand bow presentation.
@@ -4908,6 +4909,8 @@ func equipment_diagnostics() -> Dictionary:
 		"socket": socket_count, "rigFitScale": rig_fit_scale()}
 
 func _clear_equipment_part(part: int) -> void:
+	if part == NECK_PART:
+		_disconnect_medallion_pose()
 	if part == _trail_part:
 		_trail_weapon_mesh = null
 		_trail_attachment = null
@@ -5042,6 +5045,7 @@ func _create_equipment_part(part: int, visual_id: int, allow_fallback: bool) -> 
 ## a breastplate share a bone but need different pendant and strap clearance.
 ## Re-seat the existing socket after the entire outfit has been reconciled.
 func _refit_medallion() -> void:
+	_disconnect_medallion_pose()
 	var nodes: Array = _equipment_nodes.get(NECK_PART, [])
 	if nodes.is_empty() or not nodes[0] is BoneAttachment3D:
 		return
@@ -5073,9 +5077,41 @@ func _refit_medallion() -> void:
 	# but keep the face of the medallion just below its bottom edge.
 	var helm := str(int(_equipment_visuals.get(3, 0)))
 	var drops: Dictionary = neck.get("gorgetDropMm", {}).get(helm, {})
-	placement.origin.y -= float(drops.get(rig_name(), 0)) * 0.001 * fit
+	var lift := float(neck.get("pendantLiftMm", 0)) - float(drops.get(rig_name(), 0))
+	placement.origin.y += lift * 0.001 * fit
 	placement.origin.z = rest.origin.z + depth * fit
+	# The shared mesh loops behind the neck at (0, 100, -231) mm. Fit its
+	# depth axis to the nape independently of the chest and collar. The
+	# pendant lies in the XY plane, so it keeps its diameter and pitch.
+	var nape: Array = neck.get("napeOffsetMm", {}).get(gender, [])
+	if not nape.is_empty():
+		var target := rest.origin + _vector3(nape, Vector3.ZERO) * 0.001 * fit
+		placement.basis.z = (placement.origin + placement.basis.y * 0.100 - target) / 0.231
 	prop.transform = rest.affine_inverse() * placement
+	var neck_idx := _native_skeleton.find_bone("neck_01")
+	if neck_idx >= 0 and not nape.is_empty():
+		var neck_rest := _native_skeleton.get_bone_global_rest(neck_idx)
+		var local_up := neck_rest.basis.inverse() * Vector3.UP
+		var local_forward := rest.basis.inverse() * Vector3.FORWARD
+		# At 30 degrees of neck extension in idle, the nape moves back
+		# 51 mm and up 12 mm. Only the depth axis needs to follow it.
+		var travel := rest.basis.inverse() * Vector3(0, 0.024, -0.102) * fit / 0.231
+		_medallion_pose = _pose_medallion.bind(prop, mount.bone_idx, neck_idx,
+			local_forward, local_up, prop.transform.basis.z, travel)
+		_native_skeleton.skeleton_updated.connect(_medallion_pose)
+
+func _disconnect_medallion_pose() -> void:
+	if _medallion_pose.is_valid() and is_instance_valid(_native_skeleton) \
+			and _native_skeleton.skeleton_updated.is_connected(_medallion_pose):
+		_native_skeleton.skeleton_updated.disconnect(_medallion_pose)
+	_medallion_pose = Callable()
+
+func _pose_medallion(prop: Node3D, spine: int, neck: int, local_forward: Vector3,
+		local_up: Vector3, base_z: Vector3, travel: Vector3) -> void:
+	var forward := _native_skeleton.get_bone_global_pose(spine).basis * local_forward
+	var up := _native_skeleton.get_bone_global_pose(neck).basis * local_up
+	var tilt := clampf(forward.normalized().dot(up.normalized()), -0.15, 0.65)
+	prop.transform.basis.z = base_z - travel * tilt
 
 ## The skinned torso or an empty path for the actor's ordinary wardrobe.
 func _worn_torso_scene() -> String:

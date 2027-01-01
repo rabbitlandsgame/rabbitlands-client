@@ -220,6 +220,7 @@ func _build_recipes() -> void:
 	sort_order.set_meta("mix_compact_toggle", true)
 	sort_order.custom_minimum_size = Vector2(22, 24)
 	toolbar.add_child(sort_order)
+	main.manufacturing_type.reparent(column)
 	main.manufacturing_filter.reparent(column)
 	main.manufacturing_filter.placeholder_text = "Find recipe…"
 	main.manufacturing_filter.custom_minimum_size = Vector2.ZERO
@@ -490,6 +491,9 @@ func _empty_recipe_message() -> String:
 	if not main.manufacturing_skill.is_empty():
 		filters.append("Skill: %s" % str(main.manufacturing_skill).capitalize())
 		actions.append("choose All skills")
+	if main.manufacturing_type.selected > 0:
+		filters.append(main.manufacturing_type.text)
+		actions.append("choose All types")
 	if main.manufacturing_ready_only.button_pressed:
 		filters.append("Ingredients available: " + ("storage" if main._manufacturing_from_storage() else "backpack"))
 		actions.append("choose All recipes or add ingredients to the selected source")

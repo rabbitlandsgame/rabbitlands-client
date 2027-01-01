@@ -66,13 +66,13 @@ func run() -> void:
 		await frames()
 		var compact: bool = id in ["unified", "tabbed", "dock"]
 		expect(workspace.bulk_actions.buttons.store.visible == not compact and workspace.bulk_actions.buttons.drop.visible == not compact and workspace.bulk_actions.buttons.mix.visible == not compact, id + " has the intended default text shortcuts")
-		expect(main.inventory_slot_buttons.size() == 30 and main.equipment_slot_buttons.size() == 9, id + " retains all 30 pack and 9 wear slots")
+		expect(main.inventory_slot_buttons.size() == 30 and main.equipment_slot_buttons.size() == 8, id + " retains all 30 pack and 8 wear slots")
 		expect(main.inventory_slot_buttons == pack_buttons and main.equipment_slot_buttons == worn_buttons, id + " reuses live controls and their signals")
 
 		expect(pouch.grid.columns == 6 and pouch.slots.size() == 12, id + " has two rows of six supplies")
 		expect(pouch.slots[0].size == pack_buttons[0].size, id + " matches pouch and backpack cell sizes")
 		if id == "unified":
-			expect(pouch.gold.get_global_rect().position.y > main.equipment_grid.get_global_rect().end.y and pouch.gold.global_position.y == pouch.contents.global_position.y, "gold and pouch sit below the neck slot and fifth backpack row")
+			expect(pouch.gold.get_global_rect().position.y > main.equipment_grid.get_global_rect().end.y and pouch.gold.global_position.y < pouch.contents.global_position.y, "gold sits below equipment beside the fifth backpack row")
 			expect(main.inventory_grid.columns == 6 and pack_buttons[29].position.y == 4 * 39, "default backpack has five rows of six")
 			expect(pouch.slots[11].position.x == pack_buttons[29].position.x and pouch.slots[11].position.y == 39, "pouch columns align with the backpack")
 		if id == "tabbed":

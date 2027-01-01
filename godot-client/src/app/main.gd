@@ -769,6 +769,7 @@ var manufacturing_tool_rows: VBoxContainer
 var manufacturing_quantity: LineEdit
 var manufacturing_source: CheckButton
 var manufacturing_ready_only: CheckButton
+var manufacturing_type: OptionButton
 var manufacturing_ready_preference := true
 var manufacturing_queue_rows: VBoxContainer
 var manufacturing_queue_start: Button
@@ -6485,7 +6486,7 @@ func _quest_shot_ready() -> bool:
 	if weapon not in BOW_VISUALS and weapon not in BOLT_VISUALS: return false
 	# ATTACK can become a melee approach when ammunition comes off. Check
 	# the named equipment again on release before submitting a Shoot action.
-	for slot in range(36, 45):
+	for slot in range(EloriaProtocol.EQUIPMENT_START, EloriaProtocol.EQUIPMENT_END):
 		if not AppState.inventory.has(slot): continue
 		var item := str(AppState.inventory_names.get(slot, ""))
 		if weapon in BOW_VISUALS and item.ends_with(" Quiver"): return true
@@ -11252,6 +11253,14 @@ func _build_manufacturing_window() -> void:
 	manufacturing_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	(manufacturing_list.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	manufacturing_filter.placeholder_text = "Search by name, ingredient or tool"
+	manufacturing_type = OptionButton.new()
+	manufacturing_type.name = "ManufacturingType"
+	manufacturing_type.tooltip_text = "Filter crafting recipes by the item they make"
+	for label in manufacturing_catalog.crafting_types():
+		manufacturing_type.add_item(label)
+	manufacturing_type.hide()
+	manufacturing_type.item_selected.connect(func(_index: int): _sync_manufacturing())
+	content.add_child(manufacturing_type)
 	manufacturing_ready_only = CheckButton.new()
 	manufacturing_ready_only.name = "ManufacturingReadyOnly"
 	manufacturing_ready_only.text = "Has ingredients only"
@@ -11477,6 +11486,9 @@ func _sync_manufacturing() -> void:
 		return
 	_sync_manufacturing_source()
 	_sync_manufacturing_tabs()
+	manufacturing_type.visible = manufacturing_skill == "crafting"
+	if not manufacturing_type.visible:
+		manufacturing_type.select(0)
 	manufacturing_list.clear()
 	var outputs: Dictionary = {}
 	for recipe_index: int in _manufacturing_recipe_order():
@@ -11532,6 +11544,9 @@ func _manufacturing_recipe_matches(index: int) -> bool:
 	var definition := manufacturing_catalog.recipe(index)
 	if definition.is_empty(): return false
 	if not manufacturing_skill.is_empty() and str(definition.get("skill", "")) != manufacturing_skill:
+		return false
+	if manufacturing_skill == "crafting" and manufacturing_type.selected > 0 \
+			and definition.get("craftingType") != manufacturing_type.text:
 		return false
 	var query := manufacturing_filter.text.strip_edges().to_lower()
 	if not query.is_empty() and not _manufacturing_searchable(definition).contains(query): return false
@@ -15835,6 +15850,7 @@ func _training_practice(skill: String, index: int) -> void:
 			_training_recipe_open = true
 			_quest_recipe_opened_at = Time.get_ticks_msec()
 			manufacturing_filter.text = ""
+			manufacturing_type.select(0)
 			manufacturing_skill = skill
 			selected_manufacturing_recipe = index
 			var guide := AppState.lantern_tutorial
@@ -17702,14 +17718,14 @@ func _build_inventory_slots() -> void:
 		inventory_quantity_labels.append(_add_slot_quantity_label(button))
 
 func _build_equipment_slots() -> void:
-	for index: int in range(9):
+	for index: int in range(EloriaProtocol.EQUIPMENT_SLOTS):
 		var button: Button = Button.new()
 		button.custom_minimum_size = Vector2(44.0, 44.0)
 		button.expand_icon = true
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.focus_mode = Control.FOCUS_NONE
 		button.text = ""
-		button.tooltip_text = "Neck" if index == 8 else "Equipment position %d" % (index + 1)
+		button.tooltip_text = "Equipment position %d" % (index + 1)
 		button.disabled = true
 		button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		button.pressed.connect(_on_equipment_slot_pressed.bind(36 + index))
@@ -17891,7 +17907,7 @@ func _sync_equipment_slots() -> void:
 				button.icon = classic_storage.crop_icon(button.icon)
 			button.text = ""
 			var worn_tooltip: String = (_inventory_tooltip(item, slot)
-				+ ("\nNeck" if index == 8 else "\nEquipped position %d" % (index + 1)))
+				+ "\nEquipped position %d" % (index + 1))
 			if _carried_slot >= 0 and _carried_slot < 36:
 				worn_tooltip += ("\nDropping the item in hand here takes this one off"
 					+ " when the two cannot both be worn.")
@@ -17900,11 +17916,6 @@ func _sync_equipment_slots() -> void:
 		else:
 			button.icon = null
 			button.text = ""
-			if index == 8:
-				button.text = "Neck"
-				button.tooltip_text = "Equip a medallion"
-				button.disabled = false
-				continue
 			button.tooltip_text = ("Equip the carried item in generic wear position %d" % (index + 1)
 				if _carried_slot >= 0 else "Empty generic equipment position %d" % (index + 1))
 			button.disabled = false
@@ -20060,10 +20071,10 @@ func _on_inventory_slot_gui_input(event: InputEvent, slot: int) -> void:
 
 ## The wear position a double-click asks for: a free one where there is
 ## one, and otherwise the first, which the server overrules with the
-## position of the piece being replaced. All eight are only ever full
-## when one of every kind is worn, so there is always such a piece.
+## position of a conflicting piece. With a full grid the server can
+## still swap a matching piece, or refuse the move if nothing clashes.
 func _wear_destination() -> int:
-	var wear: int = _first_empty_slot(36, 44)
+	var wear: int = _first_empty_slot(EloriaProtocol.EQUIPMENT_START, EloriaProtocol.EQUIPMENT_END)
 	return wear if wear >= 0 else 36
 
 ## Wears what is in a backpack slot. The wear position sent is only a
@@ -20156,7 +20167,7 @@ func _move_inventory_item(source: int, destination: int) -> void:
 	var error: Error = Network.move_inventory_item(source, destination)
 	if error != OK:
 		push_warning("MOVE_INVENTORY_ITEM failed: " + error_string(error))
-	elif source >= 0 and source < 36 and destination >= 36 and destination < 45:
+	elif source >= 0 and source < 36 and destination >= 36 and destination < EloriaProtocol.EQUIPMENT_END:
 		inventory_workspace.wearing(source)
 
 func _on_quick_slot_pressed(slot: int) -> void:

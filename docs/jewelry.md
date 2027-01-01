@@ -76,9 +76,13 @@ Use a ring from your pack to travel, even on your first visit. Lakehead takes yo
 | 30 | Ring of Stagheath | Gold Ring, Portal Shard, Earth Essence | Spatial Binding | Travel to Stagheath. Consumed on arrival. All travel rings share a 30-second cooldown. |
 | 32 | Ring of Saltsound | Gold Ring, Portal Shard, Wind Essence | Spatial Binding | Travel to Saltsound. Consumed on arrival. All travel rings share a 30-second cooldown. |
 
-### Neck equipment
+### Wearing medallions
 
-Equip one medallion in the Neck slot. On a normal death the Phoenix breaks immediately and protects your belongings. Choose **Respawn Here** to get back up where you fell, or **Respawn Now** to return to the beam. Both choices restore half your maximum health. Special encounters with their own defeat rules keep those rules.
+In the encyclopedia, open **Crafting** and select **Medallions** from **All types** to compare effects. You can also search for an effect, such as “maximum health”. The same type filter is available when browsing Crafting recipes in the mixing window.
+
+Equip a medallion in any of the eight equipment slots. You can wear one at a time. Equipping another medallion swaps it into the same slot.
+
+On a normal death the Phoenix breaks immediately and protects your belongings. Choose **Respawn Here** to get back up where you fell, or **Respawn Now** to return to the beam. Both choices restore half your maximum health. Special encounters with their own defeat rules keep those rules.
 
 | Level | Item | Ingredients | Book | Effect or yield |
 |---:|---|---|---|---|

@@ -2281,7 +2281,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 			# The organizer describes only the backpack. Keep the separate
 			# named equipment rows until their actual grid entries change.
 			for slot: int in inventory_names.keys():
-				if slot < 36 or slot >= 45 or not inventory.has(slot):
+				if slot < 36 or slot >= EloriaProtocol.EQUIPMENT_END or not inventory.has(slot):
 					inventory_names.erase(slot)
 			for entry: Dictionary in inventory_state.items:
 				inventory_names[int(entry.slot)] = str(entry.name)
@@ -2321,7 +2321,7 @@ func _on_packet(command: int, payload: PackedByteArray) -> void:
 		"magic_state":
 			var magic: Dictionary = event.data
 			if magic.get("kind") == "item_glows":
-				item_glows = preload("res://src/ui/item_glow.gd").validated(magic.get("slots"), 44)
+				item_glows = preload("res://src/ui/item_glow.gd").validated(magic.get("slots"), EloriaProtocol.EQUIPMENT_END - 1)
 				state_changed.emit(&"inventory")
 			elif magic.get("kind") == "death":
 				death = magic.duplicate(true)

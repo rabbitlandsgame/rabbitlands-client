@@ -31,6 +31,25 @@ def digest(path: Path) -> str:
         path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def crafting_type(name: str, category: str) -> str:
+    """Group by the finished item, including jewelry blanks with their finished pieces."""
+    if "Medallion" in name:
+        return "Medallions"
+    if name.startswith("Ring of ") or name.endswith(" Ring"):
+        return "Rings"
+    if name.startswith("Polished "):
+        return "Jewels"
+    if name.startswith("Seal of "):
+        return "Seals"
+    if name.startswith("Stone of "):
+        return "Stones"
+    if category == "Weapons":
+        return "Weapons"
+    if name.endswith(" Focus"):
+        return "Foci"
+    return "Components"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--server-root", type=Path, required=True)
@@ -128,6 +147,10 @@ def main() -> int:
             }
         )
 
+        if recipe.skill == "crafting":
+            item = ITEMS[recipe.output]
+            entries[-1]["craftingType"] = crafting_type(recipe.output, item.category)
+            entries[-1]["outputDescription"] = item.description
         if recipe.summon in portraits:
             entries[-1]["summonPortrait"] = portraits[recipe.summon]
         if recipe.skill == "summoning" and recipe.output in SUMMONING_STONES:

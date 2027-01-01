@@ -472,7 +472,7 @@ func apply_layout() -> void:
 	footer.visible = not tray
 	var pack_grid := _grid_extent("backpack", EloriaProtocol.BACKPACK_SLOTS)
 	var pack := pack_grid
-	var worn := _grid_extent("equipment", 9)
+	var worn := _grid_extent("equipment", EloriaProtocol.EQUIPMENT_SLOTS)
 	var replace: bool = options.inspection_mode == "replace"
 	tabs.set_tab_disabled(1, not options.parts.equipment.enabled)
 	tabs.set_tab_disabled(2, not options.parts.inspection.enabled)
@@ -626,7 +626,7 @@ func _layout_contents() -> void:
 		grid.columns = model.working.parts[key].columns
 		grid.add_theme_constant_override("h_separation", model.working.gap)
 		grid.add_theme_constant_override("v_separation", model.working.gap)
-		grid.size = _grid_extent(key, EloriaProtocol.BACKPACK_SLOTS if key == "backpack" else 9) - Vector2(0, 20)
+		grid.size = _grid_extent(key, EloriaProtocol.BACKPACK_SLOTS if key == "backpack" else EloriaProtocol.EQUIPMENT_SLOTS) - Vector2(0, 20)
 		for button: Button in grid.get_children():
 			button.custom_minimum_size = Vector2.ONE * model.working.parts[key].cell
 			button.add_theme_constant_override("icon_max_width", model.working.parts[key].cell - 6)
@@ -817,7 +817,7 @@ func request_external_inspection() -> void:
 
 func _equipped_names() -> Dictionary:
 	var result := {}
-	for slot in range(36, 45):
+	for slot in range(EloriaProtocol.EQUIPMENT_START, EloriaProtocol.EQUIPMENT_END):
 		if AppState.inventory_names.has(slot): result[slot] = AppState.inventory_names[slot]
 	return result
 
@@ -832,7 +832,7 @@ func equipment_received() -> void:
 	# Only the named, authoritative inventory knows which hand won a swap.
 	# The wear destination in a request is merely a suggested position.
 	var worn := _equipped_names()
-	for slot in range(36, 45):
+	for slot in range(EloriaProtocol.EQUIPMENT_START, EloriaProtocol.EQUIPMENT_END):
 		if AppState.inventory.has(slot) and not worn.has(slot): return
 	var request := _wear_request
 	if not request.is_empty():
@@ -907,7 +907,7 @@ func present_detail(value: Dictionary, allowed: bool) -> void:
 		var current: Dictionary = AppState.inventory.get(_pending_slot, {})
 		if int(value.get("image_id", -2)) == _pending_image and int(current.get("image_id", -3)) == _pending_image \
 				and value.get("name") == AppState.inventory_names.get(_pending_slot, value.get("name")) \
-				and bool(value.get("equipped", false)) == (_pending_slot >= 36 and _pending_slot < 45):
+				and bool(value.get("equipped", false)) == (_pending_slot >= 36 and _pending_slot < EloriaProtocol.EQUIPMENT_END):
 			slot = _pending_slot
 			_detail_cache[slot] = value.duplicate(true)
 		else:
@@ -958,7 +958,7 @@ func guide_inspection(guide: Dictionary) -> Dictionary:
 			if AppState.inventory_names.get(pos) == wanted and AppState.inventory.has(pos):
 				if slot >= 0: return {}
 				slot = pos
-	if slot < 0 or slot >= 45 or not AppState.inventory.has(slot) or AppState.inventory_names.get(slot) != wanted:
+	if slot < 0 or slot >= EloriaProtocol.EQUIPMENT_END or not AppState.inventory.has(slot) or AppState.inventory_names.get(slot) != wanted:
 		return {}
 	var shown: bool = _detail_slot == slot and _detail.get("name") == wanted and groups.inspection.is_visible_in_tree()
 	var result := {"kind":"inspect", "slot":slot, "key":guide.get("key"), "name":wanted,
@@ -1025,7 +1025,7 @@ func refresh_actions() -> void:
 	for button: Button in inspection_actions.get_children():
 		button.visible = matches and ((button.name == "use" and item.get("inventory_usable", false) and _detail_slot < 36)
 			or (button.name == "drop" and (_detail_slot < EloriaProtocol.BACKPACK_SLOTS or _detail_slot >= 127)) or (button.name == "equip" and _detail_slot < 36 and str(_detail.get("equip_type", "")) not in ["", "none"])
-			or (button.name == "unequip" and _detail_slot >= 36 and _detail_slot < 45))
+			or (button.name == "unequip" and _detail_slot >= 36 and _detail_slot < EloriaProtocol.EQUIPMENT_END))
 		if button.name == "disenchant":
 			# A detail kept across a reconnect may describe the last server's copy.
 			button.visible = matches and _detail_slot >= 0 and _detail_slot < EloriaProtocol.BACKPACK_SLOTS and str(_detail.get("instance_tier", "normal")) in ["magic", "rare"] \
@@ -1110,8 +1110,8 @@ func _sync_presented() -> void:
 	main.inventory_use_button.disabled = item.is_empty() or slot >= 36 or not item.get("inventory_usable", false) or main._inventory_cooldown_remaining(slot) > 0
 	main.inventory_equip_button.visible = not item.is_empty() and slot < 36 and not item.get("inventory_usable", false)
 	main.inventory_equip_button.disabled = item.is_empty() or slot >= 36
-	main.inventory_unequip_button.visible = slot >= 36 and slot < 45
-	main.inventory_unequip_button.disabled = slot < 36 or slot >= 45
+	main.inventory_unequip_button.visible = slot >= 36 and slot < EloriaProtocol.EQUIPMENT_END
+	main.inventory_unequip_button.disabled = slot < 36 or slot >= EloriaProtocol.EQUIPMENT_END
 	for index: int in main.inventory_quantity_labels.size():
 		var count: int = int(AppState.inventory.get(index, {}).get("quantity", 0))
 		if count >= 1000:

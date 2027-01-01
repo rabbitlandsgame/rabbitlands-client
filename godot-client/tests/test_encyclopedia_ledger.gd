@@ -58,6 +58,21 @@ func run() -> void:
 	expect(view.ledger.columns == 6, "ledger exposes name, topic, type, level, book and bookmark")
 	expect(view.search_edit.is_visible_in_tree(), "search is persistent")
 	await capture("01-all-entries")
+	view._filter_changed("topic", "crafting")
+	expect(view.crafting_filter.visible and not view.type_filter.visible, "Crafting offers output types")
+	for kind in ["Jewels", "Rings", "Medallions"]:
+		view.crafting_filter.item_selected.emit(recipes.crafting_types().find(kind))
+		var results := view.filtered_entries()
+		expect(results.size() == {"Jewels": 7, "Rings": 11, "Medallions": 22}[kind], kind)
+		for entry in results:
+			expect(entry.crafting_type == kind and not entry.summary.is_empty(), "describes " + entry.title)
+	await capture("01-crafting-medallions")
+	view._filter_changed("query", "prevent drops")
+	var phoenix := view.filtered_entries()
+	expect(phoenix.size() == 1 and phoenix[0].title == "Medallion of the Phoenix", "search by effect")
+	view._filter_changed("topic", "alchemy")
+	expect(not view.crafting_filter.visible and view.type_filter.visible, "restore standard filter")
+	view.show_index()
 	view.search_edit.text = "iron "
 	await create_timer(0.25).timeout
 	expect(view.search_edit.text.ends_with(" "), "debounced search preserves the space before a second word")

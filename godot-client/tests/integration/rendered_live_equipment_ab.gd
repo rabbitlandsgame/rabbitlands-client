@@ -191,7 +191,7 @@ func _equip(part: int, item_id: int, visual: int) -> bool:
 	var landed: int = int(changed_slot.call())
 	var inventory: Dictionary = _app_state.get("inventory") as Dictionary
 	var wear: int = -1
-	for index: int in range(36, 45):
+	for index: int in range(EloriaProtocol.EQUIPMENT_START, EloriaProtocol.EQUIPMENT_END):
 		if not inventory.has(index):
 			wear = index
 			break
@@ -220,7 +220,7 @@ func _equip(part: int, item_id: int, visual: int) -> bool:
 ## armour pieces, and a hoard of them makes the server quietly refuse the
 ## next #give.
 func _unequip_all() -> void:
-	for index: int in range(36, 45):
+	for index: int in range(EloriaProtocol.EQUIPMENT_START, EloriaProtocol.EQUIPMENT_END):
 		var inventory: Dictionary = _app_state.get("inventory") as Dictionary
 		if not inventory.has(index):
 			continue
