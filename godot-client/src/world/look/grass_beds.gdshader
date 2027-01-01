@@ -37,6 +37,7 @@
 // out instead of ending in a line.
 shader_type spatial;
 uniform float rl_grass_season = -1.0;
+uniform vec2 rl_grass_snow_line = vec2(0.0);
 render_mode cull_disabled, depth_draw_opaque, diffuse_lambert;
 
 // The palettes, root and tip, one per slot. The length is
@@ -118,7 +119,8 @@ void vertex() {
 	// decided from where they stand, in drifts, so a meadow has patches of
 	// flowers and stretches of plain grass rather than an even speckle.
 	float flowers = mix(look_flowers[clamp(index, 0, 31)], look_flowers[clamp(other, 0, 31)], blend);
-	if (flowers > 0.0) {
+	bool island_winter = rl_grass_season == 0.0 && rl_grass_snow_line.y > 0.0;
+	if (flowers > 0.0 && !island_winter) {
 		float drift = smoothstep(look_flower_drift.x, look_flower_drift.y,
 			look_flower_noise(origin.xz / look_flower_drift_metres));
 		vec2 tuft = floor(origin.xz * 9.0);
@@ -132,6 +134,15 @@ void vertex() {
 
 	float shrink = (1.0 - smoothstep(look_fade_metres.x, look_fade_metres.y,
 		length(origin.xz - look_focus.xz))) * (1.0 - far * look_soften_shrink);
+	if (island_winter) {
+		// Short, straw-tipped tufts in the salt marshes. Only a few stand
+		// proud of the snow as it deepens uphill.
+		v_colour = mix(v_colour, vec3(luma) * vec3(1.13, 0.99, 0.73), 0.58);
+		shrink *= 0.72;
+		float rise = (origin.y - rl_grass_snow_line.x) / (rl_grass_snow_line.y - rl_grass_snow_line.x);
+		float buried = INSTANCE_CUSTOM.w * 0.72;
+		shrink *= 1.0 - smoothstep(buried, buried + 0.28, rise);
+	}
 
 	// The instance basis is a turn, a tilt and a uniform scale, so its
 	// transpose over its scale squared takes a world offset into the tuft.

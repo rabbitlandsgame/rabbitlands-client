@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise the web compositor off-browser as well. Reflection counts the
 ## included base samplers, which are easy to miss by scanning the road source.
 const Composite := preload("res://src/world/road_ground/material.gd")
+const Seasons := preload("res://src/world/season_surfaces.gd")
 const Look := "res://src/world/look/"
 var failures: Array[String] = []
 
@@ -40,3 +41,14 @@ func _check(header: String, surface: String, paint: String, painted: bool) -> vo
 		failures.append("missing ground paint inputs")
 	if ("rg_road_orm" in samplers) == painted:
 		failures.append("unexpected road ORM binding")
+	# Compile the same programs with winter roads and shoreline thaw. A
+	# Compatibility run reflects exactly the samplers available to WebGL.
+	var seasonal := Seasons._wrap(made.code, Seasons.Style.ISLAND_BANK)
+	var winter: Array[String] = []
+	for prop: Dictionary in seasonal.get_shader_uniform_list():
+		if prop.type == TYPE_OBJECT:
+			winter.append(prop.name)
+	if winter.count("look_tide_map") != 1 or "trial_coverage" not in winter:
+		failures.append("winter must reuse one water field and the road coverage")
+	if not LookProfile.linear_renderer() and (winter.size() > 12 or "rl_snow_paint" in winter):
+		failures.append("WebGL winter sampler budget exceeded: " + str(winter))

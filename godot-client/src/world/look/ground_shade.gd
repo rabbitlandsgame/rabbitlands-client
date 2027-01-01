@@ -16,10 +16,19 @@ static func install(root: Node, manifest: WorldManifest) -> void:
 		var shade := _field(manifest, "groundShade", "ground-shade.bin")
 		if not shade.is_empty():
 			root.set_meta(META, shade)
-	if not root.has_meta(SEA_META) and manifest.data.has("seaBed"):
+	sea_bed(root, manifest)
+
+
+## Original terrain uses this field too, for winter thaw along riverbanks.
+static func sea_bed(root: Node, manifest: WorldManifest) -> Dictionary:
+	if root.has_meta(SEA_META):
+		return root.get_meta(SEA_META)
+	if manifest.data.has("seaBed"):
 		var bed := _field(manifest, "seaBed", "sea-bed.bin")
 		if not bed.is_empty():
 			root.set_meta(SEA_META, bed)
+			return bed
+	return {}
 
 
 static func _field(manifest: WorldManifest, key: String, filename: String) -> Dictionary:

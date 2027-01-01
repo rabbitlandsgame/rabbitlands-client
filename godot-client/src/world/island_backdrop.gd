@@ -9,6 +9,7 @@ const Relief := preload("res://src/world/island_relief.gd")
 const Scenery := preload("res://src/world/island_scenery.gd")
 const Reader := preload("res://src/world/island_surface_arrays.gd")
 const Roads := preload("res://src/world/road_ground/road_ground.gd")
+const Seasons := preload("res://src/world/season_surfaces.gd")
 const RESERVE := 6 * 1024 * 1024
 const REACH := 220.0
 const MAX_CELLS := 28
@@ -31,6 +32,7 @@ var _request := ""
 var _fallback_water := false
 var _position := Vector3.ZERO
 var _generation := -1
+var _calendar_bound := false
 var _revision := -1
 var _focus := Vector3.INF
 var _queue: Array[String] = []
@@ -112,13 +114,16 @@ func update(stream: ContinentChunkStream, active := true) -> void:
 		release_horizon()
 		return
 	var generation := LookProfile.switch_generation()
+	# The first almanac can arrive after the initial cells. Subsequent
+	# months update the existing material, even with a stationary camera.
+	var calendar_ready := not _calendar_bound and Seasons.current_season() >= 0
 	if _revision != stream.revision or _focus.distance_squared_to(stream.focus) > 16.0 \
-			or _generation != generation:
+			or _generation != generation or calendar_ready:
 		_focus = stream.focus
 		var new_cell := _revision != stream.revision
 		_revision = stream.revision
 		_select(stream)
-		if _generation != generation or not _materials.has("terrain") or (new_cell and _fallback_water):
+		if _generation != generation or not _materials.has("terrain") or (new_cell and _fallback_water) or calendar_ready:
 			_generation = generation
 			_bind(stream)
 	_horizon(stream, active)
@@ -190,6 +195,7 @@ func _select(stream: ContinentChunkStream) -> void:
 ## texture, vertex palette and metre frame. Borrow the resident material under
 ## any local road overlay. Never project a neighbour's road field onto it.
 func _bind(stream: ContinentChunkStream) -> void:
+	_calendar_bound = Seasons.current_season() >= 0
 	var shift: Array = stream.territory.data.continentGeography.translation
 	_position = -Vector3(shift[0], shift[1], shift[2])
 	_materials.clear()
@@ -203,8 +209,14 @@ func _bind(stream: ContinentChunkStream) -> void:
 			if surface == null or surface.mesh == null or surface.mesh.get_surface_count() == 0:
 				continue
 			var material := surface.get_active_material(0)
+			# The resident may already have a seasonal copy over the road
+			# composition. Unwrap both layers, keeping the underlying paint.
+			if material != null and material.has_meta(Seasons.SOURCE_META):
+				material = material.get_meta(Seasons.SOURCE_META) as Material
 			if material != null and material.has_meta(Roads.MATERIAL_META):
 				material = material.get_meta(Roads.MATERIAL_META) as Material
+			if key == "terrain" and material != null and _calendar_bound:
+				material = Seasons.distant_ground(material, surface.mesh, cell, stream.territory)
 			if material != null:
 				_materials[key] = material
 		if _materials.size() == 2:

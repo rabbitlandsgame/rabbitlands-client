@@ -32,6 +32,9 @@ const RAW_ROAD := """
 		road_eval_depth = rg_current_params.w;
 """
 const GLOBALS := """
+// SeasonSurfaces runs at the end of fragment(), after out-of-field pixels
+// and missing affine records have been cleared. Reuse this filtered sample.
+#define RL_ROAD_COVERAGE trial_alpha
 uniform sampler2D trial_coverage : filter_linear_mipmap, repeat_disable;
 uniform sampler2D rg_triangle_ids : filter_nearest, repeat_disable;
 uniform sampler2D rg_affine_coefficients : filter_nearest, repeat_disable;

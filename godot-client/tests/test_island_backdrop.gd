@@ -91,6 +91,19 @@ func _lifecycle(data: Dictionary, source: Node3D) -> void:
 		_expect(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no distant shadows")
 		_expect(mesh.material_override != null, "resident material bound")
 		_expect(mesh.position.is_equal_approx((original.get_parent() as Node3D).position), "territory frame")
+	# An almanac arriving after the initial load must reach the distant
+	# meshes without waiting for movement or the next cell activation.
+	var water: Material = backdrop._materials.water
+	Backdrop.Seasons.set_season({"index": 0})
+	backdrop.update(stream, false)
+	var winter := backdrop._materials.terrain as ShaderMaterial
+	_expect(winter != null and winter.get_shader_parameter(&"rl_snow_line") == Backdrop.Seasons.ISLAND_SNOW_LINE
+		and winter.get_shader_parameter(&"rl_season") == 0.0, "snow continues into the distant terrain")
+	_expect(water == backdrop._materials.water, "the calendar preserves the sea")
+	Backdrop.Seasons.set_season({"index": 1})
+	_expect(winter != null and winter.get_shader_parameter(&"rl_season") == 1.0,
+		"spring reaches the backdrop without rebuilding it")
+	Backdrop.Seasons.set_season({})
 	# Exercise the real terrain-first queue, asynchronous model handoff
 	# and a live quality change with no cell changes.
 	if DisplayServer.get_name() != "headless":

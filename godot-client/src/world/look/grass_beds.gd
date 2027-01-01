@@ -62,6 +62,10 @@ const WALK_LAYER := 8
 const PREVIEW_LAYER := 16
 ## How far above and below the focus a candidate's ray looks for ground.
 const RAY_METRES := 90.0
+## The last short blades disappear before the deepest snow. Keep surveying
+## for a further 20 m of rise so nearby downhill tufts can still fade out.
+const WINTER_GRASS_FRACTION := 0.60
+const WINTER_SURVEY_MARGIN := 20.0
 ## A tuft in a MultiMesh buffer: a 3x4 transform, row by row, its colour
 ## (its tint) and its custom data (palette, -, -, wind phase).
 const FLOATS_PER_TUFT := 20
@@ -164,7 +168,7 @@ static func tend(parent: Node3D, active: Node3D, manifest: WorldManifest,
 	var beds := parent.get_node_or_null(NODE_NAME) as LookGrassBeds
 	if not GraphicsOptions.decorative_grass or not LookProfile.full_painted() \
 			or not bool(LookProfile.quality_value("grass")) \
-			or (SeasonSurfaces.current_season() == 0 and SeasonSurfaces.snow_cover(manifest) > 0.1) \
+			or _buried(manifest, focus.y) \
 			or OS.get_environment(LookProfile.GRASS_DEBUG_VARIABLE) == "none":
 		if beds != null:
 			clear(parent)
@@ -174,6 +178,18 @@ static func tend(parent: Node3D, active: Node3D, manifest: WorldManifest,
 		beds.name = NODE_NAME
 		parent.add_child(beds)
 	beds.update(active, manifest, residents, focus)
+
+static func _winter_heights(manifest: WorldManifest) -> Vector2:
+	var line := SeasonSurfaces.snow_line(manifest)
+	return Vector2(line.x, lerpf(line.x, line.y, WINTER_GRASS_FRACTION))
+
+## Avoid surveying high, snowbound ground. Lower down each tuft fades
+## by its own elevation, independent of the player's position.
+static func _buried(manifest: WorldManifest, altitude: float) -> bool:
+	if SeasonSurfaces.current_season() != 0 or SeasonSurfaces.snow_cover(manifest) <= 0.1:
+		return false
+	var top := _winter_heights(manifest).y
+	return top == 0.0 or altitude >= top + WINTER_SURVEY_MARGIN
 
 ## Takes every grass bed out of `parent` at once and frees it: out of the tree
 ## this frame, so the next `tend` can never find a bed on its way out and grow
@@ -348,6 +364,7 @@ func update(active: Node3D, manifest: WorldManifest, residents: Dictionary,
 		_active = active
 		_continent = manifest.data.has("continentGeography")
 		_region = LookGround.region_of(manifest)
+		_material.set_shader_parameter(&"rl_grass_snow_line", _winter_heights(manifest))
 	var now := Time.get_ticks_msec()
 	if not is_instance_valid(_frame_node) or not _frame_node.is_inside_tree():
 		if now < _frame_retry_msec:
@@ -381,7 +398,7 @@ func update(active: Node3D, manifest: WorldManifest, residents: Dictionary,
 			> LookProfile.GRASS_REFOCUS_METRES:
 		_plan(local_focus)
 	_material.set_shader_parameter(&"look_focus", focus)
-	_material.set_shader_parameter(&"rl_grass_season", float(SeasonSurfaces.current_season()))
+	_material.set_shader_parameter(&"rl_grass_season", float(SeasonSurfaces.grass_season(manifest)))
 	_place(now)
 	if _dirty and (_queue.is_empty() or now >= _assembled_msec + ASSEMBLE_MSEC):
 		_assemble(now)

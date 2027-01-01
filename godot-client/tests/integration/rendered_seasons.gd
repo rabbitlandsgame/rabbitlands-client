@@ -26,7 +26,14 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(artifacts)
 	root.size = SIZE
 	var stage := TrailerCamera.new()
-	stage.shot_path = OS.get_environment("RL_SEASONS_SHOT")
+	var shot := OS.get_environment("RL_SEASONS_SHOT")
+	if not shot.is_empty():
+		stage.shot_path = shot
+	# Let the loader choose the right ground, road and foliage materials
+	# from the start, including for chunks streamed in by the camera.
+	var appearance := OS.get_environment("RL_SEASONS_APPEARANCE")
+	if not appearance.is_empty():
+		OS.set_environment("ELORIA_LOOK", appearance)
 	root.add_child(stage)
 	var deadline := Time.get_ticks_msec() + 180000
 	while stage._state == "loading" and Time.get_ticks_msec() < deadline:
@@ -38,12 +45,9 @@ func _run() -> void:
 		return
 	stage.set_process(false)
 	stage._state = "done"
-	stage._minute = 180.0
-	var appearance := OS.get_environment("RL_SEASONS_APPEARANCE")
-	if not appearance.is_empty():
-		LookProfile.set_player_mode(LookProfile.mode_named(appearance))
-		for world: Dictionary in LookSwitch.worlds(stage._active.root, stage._active.manifest, stage._residents):
-			LookSwitch.sync(world.root, world.manifest)
+	var pose := stage.shot.evaluate(0.0)
+	pose.minute = 180.0
+	stage._apply_pose(pose)
 	var base: WorldManifest = stage._lighting
 	for _frame: int in range(30):
 		await process_frame
@@ -57,11 +61,17 @@ func _run() -> void:
 		# lingering through their natural lifetime in a comparison still.
 		var weather := Weather3D.new()
 		stage.add_child(weather)
-		weather.follow(Vector3(-90.0, 123.0, -105.0))
+		weather.follow(pose.target)
 		var seasonal: WorldManifest = SeasonSky.seasonal(base, {"index": index})
 		weather.set_state([0, 0, 0, 0, 0, 10, 0], [0, 0, 0, 0, 0, 10, 0], 0.0, true, true)
 		stage._lighting = seasonal
 		_apply_light(stage)
+		for _frame: int in range(12):
+			stage._tend(pose)
+			await process_frame
+		var beds := stage.get_node_or_null(LookGrassBeds.NODE_NAME) as LookGrassBeds
+		if beds != null:
+			beds.settle()
 		await _capture(NAMES[index] + "-clear.png", 0.5)
 		weather.set_state(EXAMPLES[index], EXAMPLES[index], 0.0, true, true)
 		stage._lighting = WeatherSky.weathered_look(seasonal, weather.look())
@@ -70,7 +80,7 @@ func _run() -> void:
 		weather.queue_free()
 		await process_frame
 	var receipt := {
-		"map": "landfall", "game_minute": 180, "appearance": LookProfile.mode_name(LookProfile.mode()),
+		"map": stage._active.id, "game_minute": 180, "appearance": LookProfile.mode_name(LookProfile.mode()),
 		"source": "native client renderer, prepared offline scenery preview",
 		"camera": stage._camera.global_position, "weather_examples": EXAMPLES,
 		"seasons": NAMES, "weather_is_held_for_comparison": true,
@@ -96,7 +106,7 @@ func _capture(filename: String, seconds: float) -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var picture := root.get_texture().get_image()
-	if picture == null or picture.is_empty() or picture.get_width() != SIZE.x:
+	if picture == null or picture.is_empty() or picture.get_size() != SIZE:
 		push_error("no full rendered frame: " + filename)
 		quit(1)
 		return
@@ -104,4 +114,5 @@ func _capture(filename: String, seconds: float) -> void:
 	if error != OK:
 		push_error("cannot save " + filename)
 		quit(1)
+		return
 	print("capture " + filename)
