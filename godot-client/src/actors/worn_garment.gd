@@ -132,7 +132,7 @@ static func _response(file: String, part: int, visual: int) -> Vector2:
 	if part == 8 or part == 2:
 		return Vector2(.94, .03)
 	if part == 5:
-		if visual >= 232 and visual <= 239:
+		if file.begins_with("tailoring_") or (visual >= 232 and visual <= 239):
 			return Vector2.ZERO
 		if visual in [185, 186, 189, 208, 216, 217, 221, 222, 240, 241, 245]:
 			return Vector2(.18, .08)
