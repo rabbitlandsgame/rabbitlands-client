@@ -29,7 +29,7 @@ Food is the base cost per attempt. Input EMU counts the listed ingredients, incl
 | Silver Ore | Old Seam, Whitepeak, Whitehorn Range Secrets, Mirrorhold Secrets, Westhaven Secrets |
 | Gold Ore | Deep Workings, Boarsend, Sunmane Steppe Secrets, Ssarathi Ruins Secrets |
 
-**Filigree Wire** takes one Copper Bar and one Verdigris. Mix them with a Mortar and Pestle on the Crafting tab at recommended level 18. For a batch of copper blanks, smelt two bars. Draw one into wire and keep the other for the blanks. Silver and gold blanks use the same copper wire.
+**Filigree Wire** takes one Copper Bar and one Verdigris. Mix them with a Mortar and Pestle on the Crafting tab at recommended level 4. For a batch of copper blanks, smelt two bars. Draw one into wire and keep the other for the blanks. Silver and gold blanks use the same copper wire.
 
 ## Finding gemstones
 
@@ -52,12 +52,12 @@ Use Jeweler's Pliers for blanks, rings and medallions. To cast blanks, also brin
 
 | Level | Item | Ingredients | Book | Effect or yield |
 |---:|---|---|---|---|
-| 10 | Copper Ring | Copper Bar, Filigree Wire | — | 3 blanks |
-| 12 | Copper Medallion | Copper Bar, Filigree Wire, Thread | — | 2 blanks |
-| 20 | Silver Ring | Silver Bar, Filigree Wire | — | 3 blanks |
-| 22 | Silver Medallion | Silver Bar, Filigree Wire, Thread | — | 2 blanks |
-| 30 | Gold Ring | Gold Bar, Filigree Wire | — | 3 blanks |
-| 32 | Gold Medallion | Gold Bar, Filigree Wire, Thread | — | 2 blanks |
+| 5 | Copper Ring | Copper Bar, Filigree Wire | — | 3 blanks |
+| 7 | Copper Medallion | Copper Bar, Filigree Wire, Thread | — | 2 blanks |
+| 10 | Silver Ring | Silver Bar, Filigree Wire | — | 3 blanks |
+| 12 | Silver Medallion | Silver Bar, Filigree Wire, Thread | — | 2 blanks |
+| 15 | Gold Ring | Gold Bar, Filigree Wire | — | 3 blanks |
+| 17 | Gold Medallion | Gold Bar, Filigree Wire, Thread | — | 2 blanks |
 
 Enchanted medallions can have one additional rolled effect in blue or two in yellow. See [Enchanting](enchanting.md) for odds and promotion costs.
 

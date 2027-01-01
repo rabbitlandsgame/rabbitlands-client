@@ -11,6 +11,7 @@ const TRADES := {
 		["Wood Plank", "Plank", "Save three planks for a shield, or wrap one in cloth for a torch."],
 		["Torch", "Torch", "A Cloth Roll and a plank make the same light the night watch carries."],
 		["Wooden Round Shield", "Shield", "Take a shield into close combat with a one-handed weapon."],
+		["Fighting Quarterstaff", "Staff", "Turn a spare lens into a weapon with three planks, Quartz and Crystal."],
 	],
 	"tailoring": [
 		["Thread", "Thread", "Spin Cotton into Thread. Leave some Cotton for weaving."],
@@ -25,9 +26,9 @@ const TRADES := {
 		["Pickaxe", "Pickaxe", "Equip your pickaxe before mining."],
 	],
 	"crafting": [
-		["Quartz Lens", "Lens", "Save a lens for a Fighting Quarterstaff. Use the easier method with Quartz and Clay."],
+		["Quartz Lens", "Lens", "Save a lens for a Fighting Quarterstaff in Manufacturing. Use the easier method with Quartz and Clay."],
 		["Iron Rune", "Rune", "Grind Bog Iron with Clay for a fitting like the one on the signal lamp."],
-		["Fighting Quarterstaff", "Staff", "Turn a spare lens into a weapon with three planks, Quartz and Crystal."],
+		["Filigree Wire", "Wire", "Mix a Copper Bar with Verdigris. Keep the wire for ring and medallion blanks."],
 	],
 	"alchemy": [
 		["Life Essence", "Life", "Use Life Essence to cast Heal or to mix a healing potion."],
