@@ -1376,9 +1376,11 @@ func _add_creature_banner_controls() -> void:
 	heading.add_theme_font_size_override("font_size", 18)
 	page.add_child(heading)
 	var hint := Label.new()
-	hint.text = "Choose what appears over creatures, including summons and invasion creatures. Instance mode has its own choices. The name-distance setting still applies."
+	hint.text = "Strength colors the bar and HP numbers by tier. Damage taken changes them from green to red as health falls. This choice applies in both modes."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.add_child(hint)
+	add_choice("Banners", options.HEALTH_COLOUR_KEY, "Creature health colors",
+		["Strength", "Damage taken"], [true, false])
 	var grid := GridContainer.new()
 	grid.name = "CreatureBannerControls"
 	grid.add_theme_constant_override("h_separation", 28)

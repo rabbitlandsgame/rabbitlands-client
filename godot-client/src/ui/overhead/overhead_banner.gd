@@ -107,6 +107,7 @@ var _sources: Dictionary = {}
 # State, mirroring ReplicatedActor3D's overhead fields.
 var _name_info: Dictionary = {}
 var _insight_active := false
+var _health_by_strength := true
 var _is_creature := false
 var _title := ""
 var _occupation := ""
@@ -269,6 +270,12 @@ func set_name_info(info: Dictionary) -> void:
 	if info == _name_info:
 		return
 	_name_info = info.duplicate()
+	_content_changed()
+
+func set_health_by_strength(enabled: bool) -> void:
+	if _health_by_strength == enabled:
+		return
+	_health_by_strength = enabled
 	_content_changed()
 
 func set_insight_active(active: bool) -> void:
@@ -612,7 +619,7 @@ func _metrics() -> Metrics:
 	m.bar_center = -(Style.HEALTH_NUMBER_GAP + number_width) * 0.5 if _banner_health_numbers else 0.0
 	m.numbers_x = (Style.HEALTH_BAR_WIDTH + Style.HEALTH_NUMBER_GAP) * 0.5 if _banner_health_bar else 0.0
 	m.health_row = _health_shown and has_maximum
-	var tier := RankStyle.health_tier(_name_info, _insight_active)
+	var tier := RankStyle.health_tier(_name_info, _health_by_strength)
 	m.fill_colour = health_colour(ratio, tier)
 	m.numbers_colour = TextColors.color("world_health") if TextColors.is_overridden("world_health") \
 		else m.fill_colour

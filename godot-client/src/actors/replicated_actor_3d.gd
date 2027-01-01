@@ -451,6 +451,7 @@ const RL_HEADS_EVERYWHERE: Array[String] = ["all", "force"]
 var _nameplate: Label3D
 var _guild_nameplate: Label3D
 var _insight_active := false
+var _health_by_strength := true
 var _strength_badge: MeshInstance3D
 var _name_dto: Dictionary = {}
 var _companion_name := ""
@@ -2610,6 +2611,12 @@ func set_companion_name(value: String) -> void:
 	_sync_nameplate_text()
 	_layout_overhead()
 
+func set_health_by_strength(enabled: bool) -> void:
+	if enabled == _health_by_strength:
+		return
+	_health_by_strength = enabled
+	_sync_health_colours()
+
 func set_insight_active(active: bool) -> void:
 	if active == _insight_active:
 		return
@@ -2679,7 +2686,7 @@ func _sync_nameplate_text() -> void:
 		_guild_nameplate.modulate = Color(guild_color, guild_color.a * _overhead_fade)
 		_guild_nameplate.visible = not tag.is_empty() and _overhead_shown() and _banner_names
 	_sync_strength_badge((name_width + tag_width) / WORLD_LABEL_STYLE.RASTER_SCALE)
-	# A rating, encounter marker or Insight change can leave HP unchanged.
+	# A rating or encounter marker change can leave HP unchanged.
 	_sync_health_colours()
 	var badge_width := 0.0
 	if _strength_badge != null:
@@ -3052,7 +3059,7 @@ func apply_vitals(current: int, maximum: int) -> void:
 func _sync_health_colours() -> void:
 	if _health_maximum <= 0 or not is_instance_valid(_health_label):
 		return
-	var tier := WORLD_LABEL_STYLE.health_tier(_name_dto, _insight_active)
+	var tier := WORLD_LABEL_STYLE.health_tier(_name_dto, _health_by_strength)
 	var tint := _health_colour(float(_health_current) / _health_maximum, tier)
 	var material := (_health_bar_fill.mesh as QuadMesh).material as StandardMaterial3D
 	material.albedo_color = Color(tint, _overhead_fade)

@@ -68,8 +68,8 @@ func _run() -> void:
 	_expect(numbers.modulate == fill.albedo_color, "reset restores the tier colour without another HP packet")
 	wild.name_colour = Actor.INVASION_NAME_COLOUR
 	wildlife._apply_server_state_native(wild, adapter)
-	_expect(numbers.modulate == Color(1, 0.4, 0) and fill.albedo_color == numbers.modulate,
-		"native actor updates hide the strength colour on entering an encounter")
+	_expect(numbers.modulate == Color("30ff91") and fill.albedo_color == numbers.modulate,
+		"native actor updates preserve the strength colour on entering an encounter")
 	wildlife.set_insight_active(true)
 	wild.name_colour = Actor.SUMMON_NAME_COLOUR
 	wildlife._apply_server_state_native(wild, adapter)

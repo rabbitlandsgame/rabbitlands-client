@@ -39,26 +39,49 @@ func _run() -> void:
 	var invasion := make_actor(902, ReplicatedActor3D.CREATURE_ACTOR_KIND, ReplicatedActor3D.INVASION_NAME_COLOUR)
 	var player := make_actor(903, 1)
 	var actors: Dictionary = state.get("actors")
+	actors[901].combat_rating = 50
+	creature.apply_server_state(actors[901], CoordinateAdapter.new({}))
 	actors[902].combat_rating = 240
 	invasion.apply_server_state(actors[902], CoordinateAdapter.new({}))
 	actors[1] = {"health": 10, "status_effects": ["true_sight"]}
 	actors[903].status_effects = ["insight"]
 	main._sync_insight()
 	var hp := invasion.get_node("HealthNumbers") as Label3D
-	expect(not invasion.has_node("StrengthBadge") and hp.modulate == Color.GREEN,
-		"True Sight and another player's Insight do not reveal strength")
+	var wild_hp := creature.get_node("HealthNumbers") as Label3D
+	var event_fill := (invasion.get_node("HealthBarFill").mesh as QuadMesh).material as StandardMaterial3D
+	var choice := main.settings_window.panel.find_child(Options.HEALTH_COLOUR_KEY, true, false) as OptionButton
+	main._refresh_unified_settings()
+	expect(choice != null and choice.selected == 0 and choice.get_item_text(0) == "Strength"
+		and choice.get_item_text(1) == "Damage taken", "creature health defaults to Strength")
+	expect(not invasion.has_node("StrengthBadge") and hp.modulate == Color("ff4d59")
+		and event_fill.albedo_color == hp.modulate and wild_hp.modulate == Color("1eefff"),
+		"strength colours are visible without Insight but the badge stays hidden")
+	choice.select(1)
+	choice.item_selected.emit(1)
+	expect(hp.modulate == Color.GREEN and event_fill.albedo_color == Color.GREEN and wild_hp.modulate == Color.GREEN,
+		"the setting repaints both kinds of creature immediately")
+	var saved := ConfigFile.new()
+	expect(saved.load(settings_path) == OK and not Options.read(saved).health_by_strength,
+		"selecting damage colours persists the preference")
+	choice.select(0)
+	main._refresh_unified_settings()
+	expect(choice.selected == 1, "refresh restores the saved selection without emitting another change")
 	actors[1].status_effects = ["insight"]
 	main._sync_insight()
-	expect(invasion.has_node("StrengthBadge") and hp.modulate == Color("ff4d59"),
-		"local Insight updates existing enemies without an HP change")
+	expect(invasion.has_node("StrengthBadge") and hp.modulate == Color.GREEN,
+		"local Insight reveals the badge independently of the chosen health colours")
+	choice.select(0)
+	choice.item_selected.emit(0)
+	expect(hp.modulate == Color("ff4d59") and wild_hp.modulate == Color("1eefff")
+		and player.get_node("HealthNumbers").modulate == Color.GREEN, "strength mode leaves player HP alone")
 	invasion.set_insight_active(false)
 	main._apply_actor_banner_options(902, invasion)
 	expect(invasion.has_node("StrengthBadge") and hp.modulate == Color("ff4d59"),
 		"newly presented enemies inherit current Insight")
 	actors[1].status_effects = []
 	main._sync_insight()
-	expect(not invasion.has_node("StrengthBadge") and hp.modulate == Color.GREEN,
-		"local effect expiry clears badges and restores HP colours")
+	expect(not invasion.has_node("StrengthBadge") and hp.modulate == Color("ff4d59"),
+		"local effect expiry clears badges without changing HP colours")
 	actors.erase(1)
 	for actor: ReplicatedActor3D in [creature, invasion, player]:
 		actor.set_status_effects(["poison", "shield"])
@@ -103,6 +126,9 @@ func _run() -> void:
 	main._banner_option_boxes.instance_mode.button_pressed = true
 	expect_parts(creature, false, false, false, false, false, "instance defaults preserve hidden creature banners")
 	toggle("instance", "visible", true)
+	choice.select(1)
+	choice.item_selected.emit(1)
+	expect(hp.modulate == Color.GREEN, "instance display uses the shared health preference")
 	toggle("instance", "names", false)
 	toggle("instance", "health_numbers", false)
 	toggle("instance", "status_icons", false)
@@ -111,6 +137,7 @@ func _run() -> void:
 	toggle("normal", "names", true)
 	expect_parts(creature, false, true, false, false, false, "editing normal choices does not change instance display")
 	main._banner_option_boxes.instance_mode.button_pressed = false
+	expect(choice.selected == 1 and hp.modulate == Color.GREEN, "switching profiles preserves damage mode")
 	expect_parts(creature, true, false, true, true, true, "leaving instance restores normal choices")
 	main._banner_option_boxes.show_names.button_pressed = false
 	expect(creature.get_node("Nameplate").visible and not player.get_node("Nameplate").visible,
@@ -136,7 +163,8 @@ func _run() -> void:
 	expect(loaded.load(file) == OK and Options.read(loaded) == main._creature_banner_options,
 		"all independent profile choices survive a reload")
 	var defaults := Options.read(ConfigFile.new())
-	expect(defaults.normal.visible and not defaults.instance.visible, "older settings receive compatible defaults")
+	expect(defaults.normal.visible and not defaults.instance.visible and defaults.health_by_strength,
+		"older settings default to strength without changing visibility")
 	for actor: ReplicatedActor3D in [creature, invasion, player]:
 		remove_actor(actor)
 	main.settings_window.open_tab("Banners")

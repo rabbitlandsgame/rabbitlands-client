@@ -58,10 +58,10 @@ static func strength_tier(info: Dictionary) -> int:
 static func name_outline(info: Dictionary) -> int:
 	return CREATURE_OUTLINE if is_event_creature(info) or strength_tier(info) >= 0 else 0
 
-## Unmarked wildlife always shows its strength. Only Insight reveals event
-## tiers. Other marked actors (including summons) keep their normal HP ramp.
-static func health_tier(info: Dictionary, insight: bool) -> int:
-	if int(info.get("name_colour", 0)) != 0 and not (insight and is_event_creature(info)):
+## Wildlife and encounters share the player's colour preference. Insight
+## controls the shield only. Summons and unrated actors keep the HP ramp.
+static func health_tier(info: Dictionary, by_strength: bool) -> int:
+	if not by_strength or int(info.get("name_colour", 0)) not in [0, INVASION_NAME_COLOUR]:
 		return -1
 	return strength_tier(info)
 

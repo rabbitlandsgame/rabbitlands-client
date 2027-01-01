@@ -4402,6 +4402,7 @@ func _refresh_unified_settings() -> void:
 		values["target_" + key] = _target_marker_style[key]
 	for key: String in _mount_banner_options:
 		values["mount_banner_" + key] = _mount_banner_options[key]
+	values[CreatureBannerSettings.HEALTH_COLOUR_KEY] = _creature_banner_options.health_by_strength
 	for mode: String in CreatureBannerSettings.MODES:
 		for option: String in CreatureBannerSettings.OPTION_LABELS:
 			values[CreatureBannerSettings.setting_key(mode, option)] = _creature_banner_options[mode][option]
@@ -6362,6 +6363,7 @@ func _creature_banner_profile() -> Dictionary:
 
 func _apply_actor_banner_options(id: int, actor: ReplicatedActor3D) -> void:
 	actor.set_nameplate_visible(_nameplate_visible_for(id))
+	actor.set_health_by_strength(_creature_banner_options.health_by_strength)
 	actor.set_insight_active(_insight_active)
 	var dto: Dictionary = AppState.actors.get(id, {})
 	if ReplicatedActor3D.is_summon(dto):
@@ -18553,6 +18555,11 @@ func _on_client_setting_changed(section: String, key: String,
 			hud_workspace.set_banner_color_sync(key.trim_prefix("banner_color_sync_"), bool(value))
 		else:
 			hud_workspace.change_banner_color(key.trim_prefix("banner_color_"), value)
+		return
+	if section == "Banners" and key == CreatureBannerSettings.HEALTH_COLOUR_KEY:
+		_creature_banner_options.health_by_strength = bool(value)
+		_apply_banner_options()
+		_save_hud_settings()
 		return
 	if section == "Banners" and key.begins_with("creature_banner_"):
 		for mode: String in CreatureBannerSettings.MODES:
