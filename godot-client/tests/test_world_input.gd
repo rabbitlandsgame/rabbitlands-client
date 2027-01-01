@@ -2541,8 +2541,8 @@ func _run() -> void:
 		"a demigod's nameplate is green, and the colour byte is not in the name")
 	var invasion_plate: Label3D = _nameplate_of(main, 93)
 	_expect(invasion_plate != null and invasion_plate.text == "Emberfox"
-		and invasion_plate.modulate.is_equal_approx(Color("e088ff")),
-		"an invasion creature's nameplate is violet")
+		and invasion_plate.modulate.is_equal_approx(EloriaProtocol.el_text_colour(14)),
+		"an invasion creature's nameplate is red")
 	# You are given no nameplate of your own, so your own name colour has only
 	# the overhead banner to show in.
 	var before_colour_local: int = int(app_state_inventory.get("local_actor_id"))

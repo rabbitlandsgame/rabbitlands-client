@@ -187,10 +187,8 @@ static func guild_tag_colour(info: Dictionary) -> Color:
 		else TextColors.color("world_guild"))
 
 ## ReplicatedActor3D._health_colour.
-static func health_colour(ratio: float) -> Color:
-	var fraction := clampf(ratio, 0.0, 1.0)
-	return Color(clampf((1.0 - fraction) * 2.0, 0.0, 1.0),
-		clampf(fraction / 1.25 * 2.0, 0.0, 1.0), 0.0)
+static func health_colour(ratio: float, tier := -1) -> Color:
+	return RankStyle.health_colour(ratio, tier)
 
 ## The bar fill's shading, built as ReplicatedActor3D._health_bar_texture
 ## builds it (OV-3 makes the actor return this one).
@@ -566,6 +564,7 @@ class Metrics extends RefCounted:
 	var bar_center := 0.0
 	var fill_width := 0.0
 	var fill_colour := Color.WHITE
+	var numbers_outline := 0
 	var has_health := false
 	var backing := false
 	var backing_centre := Vector2.ZERO
@@ -613,11 +612,13 @@ func _metrics() -> Metrics:
 	m.bar_center = -(Style.HEALTH_NUMBER_GAP + number_width) * 0.5 if _banner_health_numbers else 0.0
 	m.numbers_x = (Style.HEALTH_BAR_WIDTH + Style.HEALTH_NUMBER_GAP) * 0.5 if _banner_health_bar else 0.0
 	m.health_row = _health_shown and has_maximum
+	var tier := RankStyle.health_tier(_name_info, _insight_active)
+	m.fill_colour = health_colour(ratio, tier)
 	m.numbers_colour = TextColors.color("world_health") if TextColors.is_overridden("world_health") \
-		else health_colour(ratio)
+		else m.fill_colour
+	m.numbers_outline = 1 if tier >= 0 else 0
 	# The fill drains from the right: its left edge stays on the bar's.
 	m.fill_width = Style.HEALTH_BAR_WIDTH * ratio
-	m.fill_colour = health_colour(ratio)
 	m.has_health = m.health_row and (_banner_health_bar or _banner_health_numbers)
 	var bottom := m.drop + 8.0 if m.has_health else 10.0 + (Style.OCCUPATION_DROP if m.occupied else 0.0)
 	m.backing = _banner_background and (names or m.has_health)
@@ -660,7 +661,7 @@ func _layout() -> Dictionary:
 		Style.OCCUPATION_FONT_SIZE, 0, Vector2(0.0, Style.OCCUPATION_DROP), m.occupation_colour,
 		Color(0.0, 0.0, 0.0, m.occupation_colour.a), block_anchor)
 	parts[HEALTH_NUMBERS] = _text_part(ITEM_BLOCK, m.health_row and _banner_health_numbers, m.numbers_text,
-		Style.HEALTH_NUMBER_FONT_SIZE, 0, Vector2(m.numbers_x, m.drop), m.numbers_colour,
+		Style.HEALTH_NUMBER_FONT_SIZE, m.numbers_outline, Vector2(m.numbers_x, m.drop), m.numbers_colour,
 		Color(0.0, 0.0, 0.0, m.numbers_colour.a), block_anchor)
 	parts[HEALTH_BAR_BACKGROUND] = _rect_part(m.health_row and _banner_health_bar,
 		Vector2(m.bar_center, m.drop), BAR_BACK_SIZE, Style.HEALTH_BAR_BACKING, block_anchor, null)
@@ -812,7 +813,7 @@ func _build_block(target: Item, _cache: Variant) -> bool:
 			sources.append(OCCUPATION_LINE)
 	if m.health_row and _banner_health_numbers:
 		target.add_text(m.numbers_text, Style.HEALTH_NUMBER_FONT_SIZE, Vector2(m.numbers_x, m.drop),
-			m.numbers_colour)
+			m.numbers_colour, m.numbers_outline, Color(0.0, 0.0, 0.0, m.numbers_colour.a))
 		sources.append(HEALTH_NUMBERS)
 	_sources[ITEM_BLOCK] = sources
 	return true

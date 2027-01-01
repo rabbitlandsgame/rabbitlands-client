@@ -58,6 +58,20 @@ static func strength_tier(info: Dictionary) -> int:
 static func name_outline(info: Dictionary) -> int:
 	return CREATURE_OUTLINE if is_event_creature(info) or strength_tier(info) >= 0 else 0
 
+## Unmarked wildlife always shows its strength. Only Insight reveals event
+## tiers. Other marked actors (including summons) keep their normal HP ramp.
+static func health_tier(info: Dictionary, insight: bool) -> int:
+	if int(info.get("name_colour", 0)) != 0 and not (insight and is_event_creature(info)):
+		return -1
+	return strength_tier(info)
+
+static func health_colour(ratio: float, tier: int) -> Color:
+	if tier >= 0:
+		return Strength.COLOURS[tier]
+	var fraction := clampf(ratio, 0.0, 1.0)
+	return Color(clampf((1.0 - fraction) * 2.0, 0.0, 1.0),
+		clampf(fraction / 1.25 * 2.0, 0.0, 1.0), 0.0)
+
 static func strength_badge(info: Dictionary, insight: bool) -> Texture2D:
 	if not insight or not is_event_creature(info):
 		return null
@@ -65,12 +79,9 @@ static func strength_badge(info: Dictionary, insight: bool) -> Texture2D:
 	return Strength.badge(tier) if tier >= 0 else null
 
 static func name_colour(info: Dictionary, role: String) -> Color:
+	if int(info.get("kind", 0)) == 3 and strength_tier(info) >= 0:
+		role = "world_creature"
 	if not TextColors.is_overridden(role):
-		if is_event_creature(info):
-			return Strength.EVENT_COLOUR
-		var tier := strength_tier(info)
-		if tier >= 0:
-			return Strength.COLOURS[tier]
 		var index := int(info.get("name_colour", 0))
 		if index > 0:
 			return EloriaProtocol.el_text_colour(index)

@@ -14,7 +14,9 @@ func _run() -> void:
 	_expect(Actor._nameplate_colour({"kind": 4, "enhanced": true}) == Color.RED, "PKable players use red")
 	_expect(Actor._nameplate_colour({"kind": 5}) == Color.YELLOW, "natural creatures remain yellow")
 	_expect(Actor._nameplate_colour({"kind": 5, "enhanced": true}) == Color.RED, "enhanced PKable actors use red")
-	_expect(Actor._nameplate_colour({"kind": 5, "name_colour": 14}) == Color("e088ff"), "invasion names use violet even without a rating")
+	_expect(Actor._nameplate_colour({"kind": 5, "name_colour": 14}) == EloriaProtocol.el_text_colour(14), "invasion names keep server red without a rating")
+	_expect(Actor._nameplate_colour({"kind": 3, "combat_rating": 100}) == Color.YELLOW, "rated non-PK wildlife also uses yellow")
+	_expect(Actor._nameplate_colour({"kind": 5, "name_colour": 4}) == EloriaProtocol.el_text_colour(4), "summons keep blue names")
 	var actor := Actor.new()
 	root.add_child(actor)
 	var dto := {"actor_id": 7, "kind": 2, "name": "Keeper", "guild_tag": "RL", "guild_colour": 4,
@@ -51,6 +53,29 @@ func _run() -> void:
 		and tag.modulate == Color(EloriaProtocol.EL_TEXT_COLOURS[11], 0.5),
 		"native actor updates refresh independent name and guild colors while preserving fade")
 	actor.queue_free()
+	var wildlife := Actor.new()
+	root.add_child(wildlife)
+	var wild := {"actor_id": 8, "kind": 5, "name": "Rabbit", "combat_rating": 6,
+		"x": 1, "y": 1, "rotation": 0, "health": 3, "max_health": 12}
+	var adapter := CoordinateAdapter.new({"metresPerTile": 1.0})
+	wildlife.configure(wild, adapter, {}, {}, {}, false)
+	var fill := (wildlife.get_node("HealthBarFill").mesh as QuadMesh).material as StandardMaterial3D
+	var numbers := wildlife.get_node("HealthNumbers") as Label3D
+	Colors.set_color("world_health", Color.MAGENTA)
+	_expect(numbers.modulate == Color.MAGENTA and fill.albedo_color == Color("30ff91"),
+		"custom HP text leaves the Electric bar intact")
+	Colors.reset()
+	_expect(numbers.modulate == fill.albedo_color, "reset restores the tier colour without another HP packet")
+	wild.name_colour = Actor.INVASION_NAME_COLOUR
+	wildlife._apply_server_state_native(wild, adapter)
+	_expect(numbers.modulate == Color(1, 0.4, 0) and fill.albedo_color == numbers.modulate,
+		"native actor updates hide the strength colour on entering an encounter")
+	wildlife.set_insight_active(true)
+	wild.name_colour = Actor.SUMMON_NAME_COLOUR
+	wildlife._apply_server_state_native(wild, adapter)
+	_expect(numbers.modulate == Color(1, 0.4, 0) and not wildlife.has_node("StrengthBadge"),
+		"summons retain the damage ramp with Insight")
+	wildlife.queue_free()
 	await process_frame
 	print("EL world text colors: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)

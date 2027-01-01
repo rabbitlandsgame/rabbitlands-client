@@ -3,7 +3,6 @@ extends RefCounted
 const TIERS := ["Minor", "Moderate", "Formidable", "Elite", "Legendary"]
 const MARKS := ["I", "II", "III", "IV", "V"]
 const COLOURS := [Color("30ff91"), Color("1eefff"), Color("fffc12"), Color("ff921a"), Color("ff4d59")]
-const EVENT_COLOUR := Color("e088ff")
 
 ## The local actor's server-reported effects are the only source of Insight.
 ## A future spell or item can grant it without changing creature packets.

@@ -8,7 +8,11 @@ Choose **Bestiary** to compare creatures from weakest to strongest. Click **Stre
 
 Follow a habitat link to read about a Landfall region or cave. In **Maps**, sort by **Typical strength** to compare the median ratings of local wildlife, or **Peak** for the strongest resident. A range covers day and night through all four seasons. The sort and tier filter use the lower end of that range. A dash means the area has no rating. Follow a creature link to compare its stats or choose **Back** to return to your list.
 
-A creature’s name colour hints at its strength. Hover over it for a short description of its tier. The five tiers are I Minor, II Moderate, III Formidable, IV Elite and V Legendary. Compare the numbers within a tier. Ratings combine Attack, Defense, peak damage, armor and maximum health, so a wound does not lower the rating. Rare or scaled encounters can differ from the Bestiary. Select the **Look** eye on the HUD and click a creature to open its Bestiary article. Look also reports the creature’s current rating in chat. Choose **Walk** or press **Escape** to leave Look mode.
+Wild creatures have yellow names. The colour of the health bar and HP numbers shows the creature’s strength tier. The bar gets shorter as the creature takes damage, but its tier colour stays the same.
+
+Invasion and Gauntlet enemies have red names. Their health bars and HP numbers change from green to red as they take damage. With **Insight** active, the bar and numbers use the tier colour instead, and a shield beside the name shows the tier in Roman numerals.
+
+Hover over a creature for a short description of its tier. The five tiers are I Minor (mint green), II Moderate (cyan), III Formidable (yellow), IV Elite (orange) and V Legendary (red). Compare the numbers within a tier. Ratings combine Attack, Defense, peak damage, armor and maximum health, so a wound does not lower the rating. Rare or scaled encounters can differ from the Bestiary. Select the **Look** eye on the HUD and click a creature to open its Bestiary article. Look also reports the creature’s current rating in chat. Choose **Walk** or press **Escape** to leave Look mode.
 
 Hold **Ctrl** and click to inspect without changing tools. Hold **Alt** and click to attack. Change either shortcut under **Settings → Controls → Actions**. Press and release a modifier to bind it on its own, or hold it while pressing another key to bind a combination.
 

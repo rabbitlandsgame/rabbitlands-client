@@ -76,6 +76,16 @@ func check_markers() -> void:
 	check(not probe._has_markers(), "Clearing the map also clears rank markers")
 	host.free()
 
+func check_health(actor: ReplicatedActor3D, banner: OverheadBanner, expected: Color, message: String) -> void:
+	var fill := actor.get_node("HealthBarFill").mesh as QuadMesh
+	var numbers := actor.get_node("HealthNumbers") as Label3D
+	var model_numbers := banner.part(&"HealthNumbers")
+	check((fill.material as StandardMaterial3D).albedo_color.is_equal_approx(expected)
+		and numbers.modulate.is_equal_approx(expected)
+		and banner.part(&"HealthBarFill").colour.is_equal_approx(expected)
+		and model_numbers.colour.is_equal_approx(expected)
+		and numbers.outline_size == model_numbers.outline_size * LABELS.RASTER_SCALE, message)
+
 func check_insight() -> void:
 	var actor := ReplicatedActor3D.new()
 	root.add_child(actor)
@@ -86,14 +96,21 @@ func check_insight() -> void:
 	dto.combat_rating = 225
 	actor.configure(dto, adapter, {}, {}, {}, false)
 	banner.set_name_info(LABELS.name_info(dto))
+	actor.set_health_visible(true)
+	banner.set_health_visible(true)
+	actor.apply_vitals(25, 50)
+	banner.set_vitals(25, 50)
+	var red := EloriaProtocol.el_text_colour(14)
 	var plate := actor.get_node("Nameplate") as Label3D
 	var backing := actor.get_node("OverheadBackground").mesh as QuadMesh
 	var width := backing.size.x
-	check(plate.modulate == Color("e088ff") and plate.outline_size == LABELS.RASTER_SCALE
+	check(plate.modulate == red and plate.outline_size == LABELS.RASTER_SCALE
 		and plate.offset.x == 0 and not actor.has_node("StrengthBadge")
-		and banner.part(&"StrengthBadge").is_empty(), "violet without Insight reserves no badge space")
+		and banner.part(&"StrengthBadge").is_empty(), "red without Insight reserves no badge space")
+	check_health(actor, banner, Color(1, 0.8, 0), "half-health encounters use the damage ramp without Insight")
 	actor.set_insight_active(true)
 	banner.set_insight_active(true)
+	check_health(actor, banner, Color("ff921a"), "Insight reveals the tier without an HP update")
 	var badge := actor.get_node("StrengthBadge") as MeshInstance3D
 	var quad := badge.mesh as QuadMesh
 	var mat := quad.material as StandardMaterial3D
@@ -107,16 +124,17 @@ func check_insight() -> void:
 		banner.set_name_info(LABELS.name_info(dto))
 		banner.build_now()
 		var part := banner.part(&"StrengthBadge")
-		check(plate.modulate == Color("e088ff") and part.visible and part.texture == mat.albedo_texture
+		check(plate.modulate == red and banner.part(&"Nameplate").colour == red
+			and part.visible and part.texture == mat.albedo_texture
 			and mat.albedo_texture == LABELS.Strength.badge(i) and not seen.has(part.texture)
 			and &"StrengthBadge" in banner.op_sources(&"Block")
 			and is_equal_approx(part.offset.x, quad.center_offset.x / actor.OVERHEAD_PIXEL),
-			"both renderers show the current tier on violet names %d" % i)
+			"both renderers keep encounter names red for tier %d" % i)
+		check_health(actor, banner, Color(colours[i]), "Insight health tier %d" % i)
 		seen.append(part.texture)
-		var wild := dto.merged({"name_colour": 0}, true)
-		check(LABELS.name_colour(wild, "world_creature") == Color(colours[i])
-			and LABELS.strength_badge(wild, true) == null, "wild Electric tier %d" % i)
 	actor.set_overhead_fade(0.5)
+	banner.set_fade(0.5)
+	check_health(actor, banner, Color(Color("ff4d59"), 0.5), "tier colours respect distance fade")
 	check(mat.albedo_color.a == 0.5, "badge follows distance fade")
 	actor.set_overhead_crowded(true)
 	check(not badge.visible, "crowding hides the badge")
@@ -127,13 +145,32 @@ func check_insight() -> void:
 	actor.apply_vitals(0, 50)
 	check(not badge.visible, "death hides the badge")
 	actor.apply_vitals(50, 50)
+	banner.set_vitals(50, 50)
 	check(badge.visible, "revival restores the badge")
 	actor.set_drawn(false)
 	actor.set_insight_active(false)
 	actor.set_drawn(true)
 	banner.set_insight_active(false)
+	check_health(actor, banner, Color(0, 1, 0, 0.5), "expiry restores the damage ramp and retains fade")
 	check(not actor.has_node("StrengthBadge") and banner.part(&"StrengthBadge").is_empty()
 		and backing.size.x == width and plate.offset.x == 0, "expiry out of range restores the unbadged layout")
+	actor.set_overhead_fade(1.0)
+	banner.set_fade(1.0)
+	dto.name_colour = 0
+	for i in 5:
+		dto.combat_rating = [6, 45, 90, 150, 240][i]
+		actor.apply_server_state(dto, adapter)
+		banner.set_name_info(LABELS.name_info(dto))
+		check(plate.modulate == Color.YELLOW and banner.part(&"Nameplate").colour == Color.YELLOW
+			and LABELS.strength_badge(dto, true) == null, "native names remain yellow for tier %d" % i)
+		check_health(actor, banner, Color(colours[i]), "native health tier %d without Insight" % i)
+	actor.apply_vitals(5, 50)
+	banner.set_vitals(5, 50)
+	check_health(actor, banner, Color("ff4d59"), "damage leaves the wild strength tint unchanged")
+	dto.name_colour = 14
+	actor.apply_server_state(dto, adapter)
+	banner.set_name_info(LABELS.name_info(dto))
+	check_health(actor, banner, Color(1, 0.16, 0), "event marker alone restores the damage ramp")
 	actor.set_insight_active(true)
 	dto.erase("combat_rating")
 	actor.apply_server_state(dto, adapter)
@@ -184,16 +221,17 @@ func run() -> void:
 	check(actor._rare_spawn and not actor.has_node("BossRank"), "Frontier rare has no text badge")
 	dto.combat_rating = 190
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))
-	check(actor._nameplate.text == "Briar Archer" and actor._nameplate.modulate == Color("ff921a") and
+	check(actor._nameplate.text == "Briar Archer" and actor._nameplate.modulate == Color.YELLOW and
 		OverheadBanner.name_colour(OverheadBanner.name_info(dto)) == actor._nameplate.modulate and
 		OverheadBanner.name_info(dto).name == actor._nameplate.text and not actor.has_node("BossRank"),
-		"both nameplate paths tint the plain name without a rare badge")
+		"both nameplate paths keep the plain yellow name without a rare badge")
 	for rating: int in [6, 45, 90, 150, 240]:
 		dto.combat_rating = rating
 		actor.apply_server_state(dto, CoordinateAdapter.new({}))
 		var tint: Color = LABELS.Strength.COLOURS[LABELS.Strength.tier(rating)]
-		check(actor._nameplate.modulate == tint and actor._nameplate.text == "Briar Archer",
-			"changing only strength refreshes the name tint for rating %d" % rating)
+		check(actor._health_label.modulate == tint and actor._nameplate.modulate == Color.YELLOW
+			and actor._nameplate.text == "Briar Archer",
+			"changing only strength refreshes the HP tint for rating %d" % rating)
 	dto.erase("combat_rating")
 	dto.name = "Elite Briar Archer"
 	actor.apply_server_state(dto, CoordinateAdapter.new({}))

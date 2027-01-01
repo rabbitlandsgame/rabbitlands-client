@@ -678,7 +678,7 @@ func _bestiary_entries(category_id: String) -> Array[Dictionary]:
 		if creature.has("assistFamily"):
 			facts.append(["Allies", "Nearby %s allies can join the fight." % creature.assistFamily])
 		var note := ("Strength combines Attack, Defense, maximum damage, armor and health. Higher ratings mean tougher fights. Compare ratings within a tier, especially at higher levels."
-			+ "\n\nWild creature names show strength by colour. Invasion and Gauntlet names are violet. Hover to check strength. Encounter bonuses can raise the rating. Use Look to open this page and see the live rating in chat.")
+			+ "\n\nWild creatures have yellow names. Their health bars and HP numbers show strength by colour. Invasion and Gauntlet enemies have red names. Their health colours show remaining HP unless Insight reveals their strength. Hover to check strength. Encounter bonuses can raise the rating. Use Look to open this page and see the live rating in chat.")
 		var entry := _entry_record(creature.id, creature.name, "%s · %s" % [creature.availability, creature.family],
 			note, facts, image, category_id)
 		entry.merge({"type": "creature", "level": int(creature.level), "rating": rating,

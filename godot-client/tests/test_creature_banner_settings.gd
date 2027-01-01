@@ -44,16 +44,21 @@ func _run() -> void:
 	actors[1] = {"health": 10, "status_effects": ["true_sight"]}
 	actors[903].status_effects = ["insight"]
 	main._sync_insight()
-	expect(not invasion.has_node("StrengthBadge"), "True Sight and another player's Insight do not reveal strength")
+	var hp := invasion.get_node("HealthNumbers") as Label3D
+	expect(not invasion.has_node("StrengthBadge") and hp.modulate == Color.GREEN,
+		"True Sight and another player's Insight do not reveal strength")
 	actors[1].status_effects = ["insight"]
 	main._sync_insight()
-	expect(invasion.has_node("StrengthBadge"), "local Insight updates existing enemies")
+	expect(invasion.has_node("StrengthBadge") and hp.modulate == Color("ff4d59"),
+		"local Insight updates existing enemies without an HP change")
 	invasion.set_insight_active(false)
 	main._apply_actor_banner_options(902, invasion)
-	expect(invasion.has_node("StrengthBadge"), "newly presented enemies inherit current Insight")
+	expect(invasion.has_node("StrengthBadge") and hp.modulate == Color("ff4d59"),
+		"newly presented enemies inherit current Insight")
 	actors[1].status_effects = []
 	main._sync_insight()
-	expect(not invasion.has_node("StrengthBadge"), "local effect expiry clears existing badges")
+	expect(not invasion.has_node("StrengthBadge") and hp.modulate == Color.GREEN,
+		"local effect expiry clears badges and restores HP colours")
 	actors.erase(1)
 	for actor: ReplicatedActor3D in [creature, invasion, player]:
 		actor.set_status_effects(["poison", "shield"])

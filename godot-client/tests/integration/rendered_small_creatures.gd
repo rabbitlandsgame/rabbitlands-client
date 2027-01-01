@@ -93,7 +93,7 @@ func _run() -> void:
 		index += 1
 	var invasion := _actor("rabbit", 5, 14)
 	_expect((invasion.get_node("Nameplate") as Label3D).modulate
-		== Color("e088ff"), "invasion names use violet")
+		== EloriaProtocol.el_text_colour(14), "invasion names keep server red")
 	invasion.queue_free()
 	if DisplayServer.get_name() != "headless":
 		for frame: int in range(16):

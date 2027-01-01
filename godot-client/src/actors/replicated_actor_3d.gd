@@ -2548,7 +2548,7 @@ static func is_summon(dto: Dictionary) -> bool:
 ## name renders the colour byte as mojibake and the tag as part of the player's
 ## name. The decoder splits them; this draws the tag as a tag.
 ##
-## Rated wildlife uses tier colours and encounter names use violet.
+## Wildlife names are yellow. Invasion and Gauntlet names keep the server red.
 ## Guild tags have their own labels and colour markers.
 static func banner_name(dto: Dictionary, fallback := "Unknown actor") -> String:
 	var guild_tag: String = str(dto.get("guild_tag", ""))
@@ -2679,6 +2679,8 @@ func _sync_nameplate_text() -> void:
 		_guild_nameplate.modulate = Color(guild_color, guild_color.a * _overhead_fade)
 		_guild_nameplate.visible = not tag.is_empty() and _overhead_shown() and _banner_names
 	_sync_strength_badge((name_width + tag_width) / WORLD_LABEL_STYLE.RASTER_SCALE)
+	# A rating, encounter marker or Insight change can leave HP unchanged.
+	_sync_health_colours()
 	var badge_width := 0.0
 	if _strength_badge != null:
 		badge_width = WORLD_LABEL_STYLE.Strength.BADGE_ADVANCE * WORLD_LABEL_STYLE.RASTER_SCALE
@@ -2700,9 +2702,6 @@ func _on_text_colors_changed(_role: String) -> void:
 		var shown_kind := _quest_marker_kind
 		set_quest_marker("")
 		set_quest_marker(shown_kind)
-	var previous := _health_current
-	_health_current = -1
-	apply_vitals(previous, _health_maximum)
 	_refresh_overhead()
 
 ## One icon per active effect, in a stable order. Only server status
@@ -3033,7 +3032,7 @@ func apply_vitals(current: int, maximum: int) -> void:
 	var clamped: int = clampi(current, 0, maximum)
 	var ratio: float = float(clamped) / float(maximum)
 	_health_label.text = "%d/%d" % [clamped, maximum]
-	_health_label.modulate = (TextColors.color("world_health") if TextColors.is_overridden("world_health") else _health_colour(ratio))
+	_sync_health_colours()
 	var fill_quad: QuadMesh = _health_bar_fill.mesh as QuadMesh
 	if clamped > 0:
 		var width: float = HEALTH_BAR_WIDTH * ratio
@@ -3047,10 +3046,19 @@ func apply_vitals(current: int, maximum: int) -> void:
 		fill_quad.center_offset = Vector3(
 			-(HEALTH_BAR_WIDTH - width) * 0.5 * OVERHEAD_PIXEL,
 			-health_drop() * OVERHEAD_PIXEL, 0.0)
-		var material: StandardMaterial3D = fill_quad.material as StandardMaterial3D
-		material.albedo_color = _health_colour(ratio)
 	_layout_overhead()
 	_refresh_overhead()
+
+func _sync_health_colours() -> void:
+	if _health_maximum <= 0 or not is_instance_valid(_health_label):
+		return
+	var tier := WORLD_LABEL_STYLE.health_tier(_name_dto, _insight_active)
+	var tint := _health_colour(float(_health_current) / _health_maximum, tier)
+	var material := (_health_bar_fill.mesh as QuadMesh).material as StandardMaterial3D
+	material.albedo_color = Color(tint, _overhead_fade)
+	_health_label.modulate = TextColors.color("world_health") if TextColors.is_overridden("world_health") else tint
+	_health_label.outline_size = WORLD_LABEL_STYLE.RASTER_SCALE if tier >= 0 else 0
+	_fade_label(_health_label)
 
 ## Whether this actor's condition is worth the space over its head - which is
 ## main.gd's question, not this node's. See `_add_health_bar`.
@@ -3073,7 +3081,6 @@ func _refresh_overhead_health() -> void:
 		_fade_quad(_health_bar_background, HEALTH_BAR_BACKING.a)
 	if is_instance_valid(_health_bar_fill):
 		_health_bar_fill.visible = showing and _banner_health_bar and _health_current > 0
-		# `apply_vitals` repaints the fill opaque, and calls this straight after.
 		_fade_quad(_health_bar_fill, 1.0)
 	if is_instance_valid(_health_label):
 		_health_label.visible = showing and _banner_health_numbers
@@ -3114,10 +3121,8 @@ func _fade_quad(quad: MeshInstance3D, opacity: float) -> void:
 	var material := (quad.mesh as QuadMesh).material as StandardMaterial3D
 	material.albedo_color.a = opacity * _overhead_fade
 
-static func _health_colour(ratio: float) -> Color:
-	var fraction := clampf(ratio, 0.0, 1.0)
-	return Color(clampf((1.0 - fraction) * 2.0, 0.0, 1.0),
-		clampf(fraction / 1.25 * 2.0, 0.0, 1.0), 0.0)
+static func _health_colour(ratio: float, tier := -1) -> Color:
+	return WORLD_LABEL_STYLE.health_colour(ratio, tier)
 
 func set_nameplate_visible(enabled: bool) -> void:
 	# Main restates this with every packet; every other input to the overhead
