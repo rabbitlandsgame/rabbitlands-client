@@ -38,6 +38,23 @@ func _run() -> void:
 	var creature := make_actor(901, ReplicatedActor3D.CREATURE_ACTOR_KIND)
 	var invasion := make_actor(902, ReplicatedActor3D.CREATURE_ACTOR_KIND, ReplicatedActor3D.INVASION_NAME_COLOUR)
 	var player := make_actor(903, 1)
+	var actors: Dictionary = state.get("actors")
+	actors[902].combat_rating = 240
+	invasion.apply_server_state(actors[902], CoordinateAdapter.new({}))
+	actors[1] = {"health": 10, "status_effects": ["true_sight"]}
+	actors[903].status_effects = ["insight"]
+	main._sync_insight()
+	expect(not invasion.has_node("StrengthBadge"), "True Sight and another player's Insight do not reveal strength")
+	actors[1].status_effects = ["insight"]
+	main._sync_insight()
+	expect(invasion.has_node("StrengthBadge"), "local Insight updates existing enemies")
+	invasion.set_insight_active(false)
+	main._apply_actor_banner_options(902, invasion)
+	expect(invasion.has_node("StrengthBadge"), "newly presented enemies inherit current Insight")
+	actors[1].status_effects = []
+	main._sync_insight()
+	expect(not invasion.has_node("StrengthBadge"), "local effect expiry clears existing badges")
+	actors.erase(1)
 	for actor: ReplicatedActor3D in [creature, invasion, player]:
 		actor.set_status_effects(["poison", "shield"])
 	main._apply_banner_options()

@@ -8,6 +8,8 @@ const RENDER_LAYER := 1 << 19
 const ITEM_TIERS := preload("res://src/state/item_instance_tiers.gd")
 const TextColors := preload("res://src/ui/text_colors.gd")
 const Strength := preload("res://src/ui/creature_strength.gd")
+const INVASION_NAME_COLOUR := 14
+const CREATURE_OUTLINE := 1
 
 ## These bodies have their own scale and ranged animation data.
 static func is_landfall_creature(dto: Dictionary) -> bool:
@@ -41,11 +43,34 @@ static func name_info(dto: Dictionary) -> Dictionary:
 		result["name"] = nameplate_text(dto)
 	return result
 
+## Gauntlet waves use the invasion marker too. Preserve the wire colour for
+## targeting and the minimap. Only the overhead presentation changes.
+static func is_event_creature(info: Dictionary) -> bool:
+	return int(info.get("name_colour", 0)) == INVASION_NAME_COLOUR \
+		and int(info.get("kind", 0)) in [3, 5] and not info.get("enhanced", false)
+
+static func strength_tier(info: Dictionary) -> int:
+	var rating := int(info.get("combat_rating", 0))
+	if rating <= 0 or int(info.get("kind", 0)) not in [3, 5] or info.get("enhanced", false):
+		return -1
+	return Strength.tier(rating)
+
+static func name_outline(info: Dictionary) -> int:
+	return CREATURE_OUTLINE if is_event_creature(info) or strength_tier(info) >= 0 else 0
+
+static func strength_badge(info: Dictionary, insight: bool) -> Texture2D:
+	if not insight or not is_event_creature(info):
+		return null
+	var tier := strength_tier(info)
+	return Strength.badge(tier) if tier >= 0 else null
+
 static func name_colour(info: Dictionary, role: String) -> Color:
 	if not TextColors.is_overridden(role):
-		var rating := int(info.get("combat_rating", 0))
-		if rating > 0 and int(info.get("kind", 0)) in [3, 5]:
-			return Strength.COLOURS[Strength.tier(rating)]
+		if is_event_creature(info):
+			return Strength.EVENT_COLOUR
+		var tier := strength_tier(info)
+		if tier >= 0:
+			return Strength.COLOURS[tier]
 		var index := int(info.get("name_colour", 0))
 		if index > 0:
 			return EloriaProtocol.el_text_colour(index)

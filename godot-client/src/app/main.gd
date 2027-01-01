@@ -631,6 +631,7 @@ var player_info_panel: Control
 var active_buff_bar: Control
 var local_status_grid: GridContainer
 var _local_status_effects: Array[String] = []
+var _insight_active := false
 ## Server map objects whose tile has no navigation surface beneath it on the
 ## rendered map. Misplaced content rather than a client fault, but silent
 ## unless somebody counts it.
@@ -6360,6 +6361,7 @@ func _creature_banner_profile() -> Dictionary:
 
 func _apply_actor_banner_options(id: int, actor: ReplicatedActor3D) -> void:
 	actor.set_nameplate_visible(_nameplate_visible_for(id))
+	actor.set_insight_active(_insight_active)
 	var dto: Dictionary = AppState.actors.get(id, {})
 	if ReplicatedActor3D.is_summon(dto):
 		_update_companion_seal(id, actor)
@@ -8844,12 +8846,25 @@ func _prewarm_local_rl_head() -> void:
 	ReplicatedActor3D.prewarm_rl_head_files(dto.get("appearance", {}) as Dictionary,
 		models.get(_model_for_actor(dto), {}) as Dictionary, LookProfile.quality())
 
+## Refresh existing encounters even when only the viewer's status changed.
+## New and revived actors pick up the same state in _apply_actor_banner_options.
+func _sync_insight() -> void:
+	var active := CreatureStrength.has_insight(AppState.actors.get(AppState.local_actor_id, {}))
+	if active == _insight_active:
+		return
+	_insight_active = active
+	for id: Variant in actor_nodes:
+		var actor := actor_nodes[id] as ReplicatedActor3D
+		if is_instance_valid(actor):
+			actor.set_insight_active(active)
+
 ## Brings the actor nodes in line with AppState. Given `changed` - the ids
 ## AppState has written since the last pass - only those actors are visited;
 ## without it every actor is, which is what a map load and the fixtures need.
 ## An actor with no node yet is built either way, at most ACTOR_SPAWN_BUDGET
 ## of them per process frame, within the shared elapsed allowance.
 func _sync_world(changed: Variant = null) -> void:
+	_sync_insight()
 	if _interior_names != null and _interior_map == AppState.current_map \
 			and (changed == null or changed.has(AppState.local_actor_id)):
 		if _deferred_map_load:
@@ -12238,7 +12253,7 @@ func _declutter_actor_overheads(target_id: int) -> void:
 			"type": actor_type,
 			"distance": actor.global_position.distance_squared_to(camera_rig.focus),
 			"rect": _world_overhead_rect(screen, str(dto.get("name", "")),
-				actor.occupation(), actor.status_effect_count())}
+				actor.occupation(), actor.status_effect_count(), actor.strength_badge_width())}
 		if capped:
 			candidate["exempt"] = exempt_ids.has(int(raw_id)) or (not party_names.is_empty()
 				and party_names.has(str(dto.get("name", "")).to_lower()))
@@ -12335,8 +12350,8 @@ func _overhead_cap_party_names() -> Dictionary:
 ## own width and pushes the block's bottom down a line, so two NPCs standing
 ## close do not draw one's occupation through the other's name.
 static func overhead_block_rect(screen: Vector2, actor_name: String,
-		occupation: String = "", negative_status_count: int = 0) -> Rect2:
-	var width := maxf(110.0, _overhead_text_width(actor_name, 12) + 12.0)
+		occupation: String = "", negative_status_count: int = 0, badge_width := 0.0) -> Rect2:
+	var width := maxf(110.0, _overhead_text_width(actor_name, 12) + badge_width + 12.0)
 	var height := 38.0
 	if not occupation.is_empty():
 		width = maxf(width, _overhead_text_width("<%s>" % occupation,
@@ -12352,8 +12367,9 @@ static func overhead_block_rect(screen: Vector2, actor_name: String,
 
 ## The camera projects into the world target. Label sizes are in native
 ## pixels, so convert the footprint before comparing it with other actors.
-func _world_overhead_rect(screen: Vector2, actor_name: String, occupation: String, statuses: int) -> Rect2:
-	var rect := overhead_block_rect(Vector2.ZERO, actor_name, occupation, statuses)
+func _world_overhead_rect(screen: Vector2, actor_name: String, occupation: String, statuses: int,
+		badge_width := 0.0) -> Rect2:
+	var rect := overhead_block_rect(Vector2.ZERO, actor_name, occupation, statuses, badge_width)
 	var ratio := Vector2.ONE
 	if is_instance_valid(_world_text_overlay) and _world_text_overlay.native_size != Vector2i.ZERO:
 		ratio = Vector2(main_viewport.size) / Vector2(_world_text_overlay.native_size)
@@ -16686,7 +16702,8 @@ func _update_actor_resource_overlay() -> void:
 		if not gameplay_camera.is_position_behind(target_point):
 			var target_dto: Dictionary = AppState.actors.get(target_id, {})
 			target_rect = _world_overhead_rect(gameplay_camera.unproject_position(target_point),
-				str(target_dto.get("name", "")), target_actor.occupation(), target_actor.status_effect_count())
+				str(target_dto.get("name", "")), target_actor.occupation(), target_actor.status_effect_count(),
+				target_actor.strength_badge_width())
 			target_rect = Rect2(viewport_container.position + target_rect.position * viewport_scale, target_rect.size * viewport_scale)
 	var combat_rect := Rect2()
 	if is_instance_valid(extension_windows):

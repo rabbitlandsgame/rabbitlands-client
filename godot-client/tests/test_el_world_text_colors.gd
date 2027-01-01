@@ -14,7 +14,7 @@ func _run() -> void:
 	_expect(Actor._nameplate_colour({"kind": 4, "enhanced": true}) == Color.RED, "PKable players use red")
 	_expect(Actor._nameplate_colour({"kind": 5}) == Color.YELLOW, "natural creatures remain yellow")
 	_expect(Actor._nameplate_colour({"kind": 5, "enhanced": true}) == Color.RED, "enhanced PKable actors use red")
-	_expect(Actor._nameplate_colour({"kind": 5, "name_colour": 14}) == EloriaProtocol.EL_TEXT_COLOURS[14], "explicit server names retain their palette shade")
+	_expect(Actor._nameplate_colour({"kind": 5, "name_colour": 14}) == Color("e088ff"), "invasion names use violet even without a rating")
 	var actor := Actor.new()
 	root.add_child(actor)
 	var dto := {"actor_id": 7, "kind": 2, "name": "Keeper", "guild_tag": "RL", "guild_colour": 4,
