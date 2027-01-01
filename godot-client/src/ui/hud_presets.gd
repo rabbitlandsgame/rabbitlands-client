@@ -67,12 +67,10 @@ static func preset(id: String) -> Dictionary:
 		value.parts.minimap.direction_offset = 12.0
 		_place(value, "minimap", "top_right", Vector2(-30, 56))
 	elif id == "heritage":
-		# Existing layouts deserialize their own icons and banner settings.
-		# Give new players a short, labeled bar and leave the rest in More.
-		_show_icons(value, ["Walk", "Mounts", "Attack", "Inventory", "Spells", "Summoning",
-			"Manufacturing", "Quest", "Map", "Stats", "Options"])
-		value.parts.fps.enabled = false
-		value.parts.nameplate.enabled = false
+		_show_icons(value, ["Walk", "Sit", "Mounts", "Inventory", "Spells", "Summoning",
+			"Manufacturing", "Quest", "Map", "Stats", "Encyclopedia", "Options"])
+		value.parts.fps.enabled = true
+		value.parts.nameplate.enabled = true
 		value.parts.skills.compact = true
 		# On a fresh Classic HUD, Track should actually show the quest and
 		# its live clock. A saved part's own enabled flag still wins on load.
@@ -85,8 +83,12 @@ static func preset(id: String) -> Dictionary:
 			value.parts[key].edge_dock = "none"
 			value.parts[key].extend_to_edge = false
 		value.parts.party.enabled = false
+		value.parts.party.dimensions = Vector2(226, 271)
 		value.parts.skills.enabled = true
-		value.parts.minimap.enabled = false
+		value.parts.minimap.enabled = true
+		value.parts.minimap.dimensions = Vector2(330, 330)
+		_place(value, "minimap", "free", Vector2.ZERO)
+		value.parts.minimap.position = Vector2(0.7655231, 0.6430709)
 		value.parts.rail_panel.enabled = true
 		value.parts.rail_panel.full_height = true
 		value.parts.rail_panel.hide_with_stats = false
@@ -137,14 +139,21 @@ static func preset(id: String) -> Dictionary:
 		_dock(value, "resources", "rail_panel", "left", "end")
 		value.parts.resources.dock_offset.y = -44
 		value.parts.resources.extend_to_edge = true
-		value.parts.chat.dimensions = Vector2(420, 184)
-		_place(value, "chat", "top_left", Vector2(12, 80))
+		value.parts.chat.dimensions = Vector2(1172, 165)
+		_place(value, "chat", "free", Vector2.ZERO)
+		value.parts.chat.position = Vector2.ZERO
+		value.parts.chat.edge_dock = "top_left"
 		_fit_below(value, ["chat", "system_chat"], Vector2(1000, 540))
 		_fit_below(value, ["rail_panel", "logo", "items", "spells", "clock", "research", "compass"], Vector2(0, 660))
-		value.parts.chat.frame_style = "floating"
-		value.parts.chat.show_background = false
 		value.parts.chat.show_border = false
 		value.parts.chat.compact = true
+		value.parts.system_chat.enabled = false
+		value.chat_windows.chat.options.combined = true
+		value.chat_windows.chat.options.background_opacity = 0.0
+		value.chat_windows.chat.options.font_size = 12
+		value.chat_windows.system_chat.options.font_size = 14
+		for key: String in ["chat", "system_chat"]:
+			value.chat_windows[key].options.line_spacing = 0
 		value.parts.resources.show_icons = true
 		value.parts.resources.show_labels = true
 	elif id == "modular":
@@ -242,10 +251,10 @@ static func preset(id: String) -> Dictionary:
 		value.parts.load_meter.position = Vector2(0.004688, 0.9275)
 		value.parts.load_meter.dock_target = "none"
 		value.parts.load_meter.edge_dock = "bottom_left"
-	# A selection appears above the combat readout. Minimal reserves that
-	# space for its heading ribbon. Leave existing saved choices alone.
+	# Keep the card positioned above combat when enabled in Classic.
+	# Minimal reserves that space for its heading ribbon.
 	if id != "minimal":
-		value.parts.target.enabled = true
+		value.parts.target.enabled = id != "heritage"
 		value.parts.target.scale = 0.8
 		_place(value, "target", "top_center", Vector2(0, -2))
 	value.parts.rare_drops.dimensions = Vector2(400, 42)

@@ -12,7 +12,7 @@ Completed orders add visible tools and warm lamps to the workshop. Delivery and 
 
 ## Access and four-gate map
 
-Offer after the first basic mix or research-book acquisition. Last Lantern already teaches collecting and a simple recipe; this adventure focuses on chains, research and managing a batch. Borrow a separate production profile with appropriate tools, recipe skills, ether, positive food and Rationality. Never grant permanent knowledge or require a novice to spend hours raising skills.
+Offer after the first basic mix or research-book acquisition. Last Lantern already teaches collecting and a simple recipe; this adventure focuses on chains, research and managing a batch. Borrow a separate production profile with appropriate tools, recipe skills, positive food and Rationality. Never grant permanent knowledge or require a novice to spend hours raising skills.
 
 Propose **128 × 128 tiles**. Work Court (64,64) has storage, Edda and the order board. North (64,101) is Raw Yard; East (103,64) the Reading Room; South (64,27) the Foundry; West (25,64) Dispatch. All sources and workstations require native approach and collision checks.
 
@@ -85,13 +85,13 @@ The proposed primary chain uses current recipes: **Iron Ore + Coal + Fire Essenc
 
 ### 05 · Work in batches — 4 minutes
 
-**Picture:** Three empty bar outlines on the order board fill as actual output accumulates. Food and ether remain unobscured.
+**Picture:** Three empty bar outlines on the order board fill as actual output accumulates. The food meter stays visible.
 
 **Voice:** “Ask for enough work. Watch what stops it.”
 
 **Play:** Use Mix All for a bounded issued batch, stop it through the native control, then finish the necessary bars. Build the sword with the actual Hatchet tool requirement. Explain that the current Mix All request is a run of attempts, so failures can leave fewer successes than hoped.
 
-**Learn:** Batch controls save repetition but still obey resources, tools, food, ether and random outcomes.
+**Learn:** Each batch attempt still needs ingredients, tools and food and can fail.
 
 **Evidence:** At least two successful outputs across the batch, a real stop acknowledgement and a manufactured sword. Count outputs, not button clicks or attempted quantity.
 
@@ -131,7 +131,7 @@ The proposed primary chain uses current recipes: **Iron Ore + Coal + Fire Essenc
 
 **Voice:** “Now the knowledge and the materials can meet.”
 
-**Play:** Return to Steel Bar after real research completion. Bring 2 Iron Bars, 2 Coal, 2 Fire Essence and a Bar Mold. Each attempt costs 6 food and 2 ether. Make the bar and install it at the pump through normal object use. This installation is authored quest content, not a claim that all pumps take a Steel Bar.
+**Play:** Return to Steel Bar after real research completion. Bring 2 Iron Bars, 2 Coal, 2 Fire Essence and a Bar Mold. Each attempt costs 6 food. Make the bar and install it at the pump through normal object use. This installation is authored quest content, not a claim that all pumps take a Steel Bar.
 
 **Learn:** Knowledge removes one blocker; every other recipe requirement still applies.
 
@@ -190,7 +190,7 @@ Each 5–8 minute bench has one order, one changed constraint and one actual use
 
 New work: Cinderbank map/orders, recipe-linked objective ledger, a borrowable production/research profile, bounded stock, guide overlays and reconstruction of remaining queue work. Validate research book registration, native item model and recipe linkage before production. Exact success budgets derive from the live catalog, with explicit refill after unlucky rolls.
 
-Audit food at 0 and below, insufficient ether, wrong tool/source, nonpositive-food research pauses, duplicate book use, already-known research, original research active on entry, full output slots, movement away from Storage during a batch, queue stop versus in-flight server result, restart between output and delivery, rare substitution and two overlapping private orders. Every result must preserve exact completed goods and offer a next action.
+Audit food at 0 and below, mixing at zero ether, wrong tool/source, nonpositive-food research pauses, duplicate book use, already-known research, original research active on entry, full output slots, movement away from Storage during a batch, queue stop versus in-flight server result, restart between output and delivery, rare substitution and two overlapping private orders. Every result must preserve exact completed goods and offer a next action.
 
 ## Human playtest emphasis
 

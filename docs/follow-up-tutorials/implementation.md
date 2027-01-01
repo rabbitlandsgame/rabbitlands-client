@@ -41,7 +41,7 @@ For the duo exercise, the host enters `#tutorial parties duo` and shares the dis
 ## Gameplay and isolation
 
 - Summons use real recipes, ownership, target filters, combat, fleeing, decay and the registered stone path.
-- Production consumes actual materials, tools, food and ether. Steel Smelting uses ordinary research ticks. Queue exercises require native queue controls and successful outputs; rare rolls are never mandatory.
+- Production requires tools and consumes materials and food. Steel Smelting uses ordinary research ticks. Queue exercises require native queue controls and successful outputs; rare rolls are never mandatory.
 - Attributes, nexus, purchased/effective perks, removal items, equipment slots and durability use the existing rules. Worn practice fixtures are disclosed, and repair/trade objectives check the intended instance ID.
 - The exchange uses ordinary merchants, reciprocal trades, two acceptance stages, storage destinations, listings, partial purchases, cancellation, expiry and escrow collection. Its scripted buyer and prices belong to this private exercise.
 - Parties use the real PartyBook, chat, leadership, gauntlet difficulty selection, waves, fork selection, healing, individual caches and waystones. The second expedition changes the encounter arrangement. Scripted companions are identified as such; the duo exercise requires a separate player session.

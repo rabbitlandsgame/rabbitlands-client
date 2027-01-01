@@ -94,6 +94,7 @@ func run() -> void:
 	main.get_node("LoginPanel").hide()
 	main.get_node("LoginBackground").hide()
 	main.game_view.show()
+	await frames() # Docking sizes the labeled toolbar once the game view is visible.
 	var workspace: Control = main.hud_workspace
 	expect(workspace.manages_layout() and workspace.model.active == "heritage"
 		and not main.right_rail.visible and workspace.parts.rail_panel.visible,
@@ -112,7 +113,21 @@ func run() -> void:
 			"%s has a distinct HUD icon in the correct state" % button.name)
 		if icon != null: regions[icon.region] = true
 	expect(more.visible and more.get_popup().item_count == hidden and hidden > 0
-		and workspace._grid_count("utilities") == 12, "Classic keeps every unpinned action in More")
+		and workspace._grid_count("utilities") == 13, "Classic keeps every unpinned action in More")
+	var encyclopedia: Button = main.get_node("%EncyclopediaButton")
+	expect(encyclopedia.visible and encyclopedia.text == "Encyc." and encyclopedia.tooltip_text.contains("Encyclopedia")
+		and main.get_node("%SitButton").visible and not main.get_node("%AttackButton").visible,
+		"Classic pins Sit and the abbreviated Encyclopedia and leaves Attack in More")
+	var layout: Dictionary = workspace.model.working.parts
+	expect(layout.fps.enabled and layout.nameplate.enabled and not layout.target.enabled
+		and layout.minimap.enabled and layout.minimap.dimensions == Vector2(330, 330)
+		and layout.minimap.position.is_equal_approx(Vector2(0.7655231, 0.6430709)),
+		"Classic shows FPS, the banner and the lower-right minimap without a target card")
+	expect(layout.chat.edge_dock == "top_left" and layout.chat.dimensions == Vector2(1172, 165)
+		and main.chat_hud.options.combined and not main.system_chat_hud.visible
+		and main.chat_hud.options.font_size == 12 and main.chat_hud.options.line_spacing == 0
+		and main.chat_hud.options.background_opacity == 0,
+		"Classic combines messages in a transparent top-left chat window")
 	expect(more.action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE,
 		"the click opening More cannot release on the last command")
 	for id: String in Presets.BUILT_INS:
@@ -120,6 +135,10 @@ func run() -> void:
 		await frames()
 		more._populate()
 		var menu := more.get_popup()
+		if not encyclopedia.visible:
+			var entry := menu.get_item_index(workspace.icon_buttons.find(encyclopedia))
+			expect(entry >= 0 and menu.get_item_text(entry) == "Encyclopedia",
+				id + " keeps the full Encyclopedia name in More")
 		var accessible := true
 		for button: Button in workspace.icon_buttons:
 			var pinned := button.is_visible_in_tree()
@@ -171,6 +190,7 @@ func run() -> void:
 	expect(seen.size() == 13, "All 13 skill controls are reachable at laptop height")
 	workspace.open_editor()
 	workspace.select_component("minimap")
+	workspace.change_part("minimap", "enabled", false)
 	expect(workspace.selection_summary.text.contains("hidden")
 		and workspace.component_picker.get_item_text(workspace.component_picker.selected).contains("hidden"),
 		"hidden components are identified in the picker and selection summary")
@@ -178,13 +198,14 @@ func run() -> void:
 	expect(workspace.selection_summary.text.contains("visible")
 		and not workspace.component_picker.get_item_text(workspace.component_picker.selected).contains("hidden"),
 		"visibility labels update immediately after enabling a component")
+	workspace.change_part("minimap", "enabled", false)
 	workspace.change_part("items", "slots", 4)
 	workspace.select_component("minimap")
 	workspace.reset_component_button.pressed.emit()
-	expect(not workspace.model.working.parts.minimap.enabled and workspace.model.working.parts.items.slots == 4,
+	expect(workspace.model.working.parts.minimap.enabled and workspace.model.working.parts.items.slots == 4,
 		"Reset part restores only the selected component")
 	workspace.undo_edit()
-	expect(workspace.model.working.parts.minimap.enabled and workspace.model.working.parts.items.slots == 4,
+	expect(not workspace.model.working.parts.minimap.enabled and workspace.model.working.parts.items.slots == 4,
 		"Undo reverses a component reset without changing other parts")
 	workspace.choose_preset("adventure", true)
 	workspace.select_component("medallion", 0)

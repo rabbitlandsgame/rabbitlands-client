@@ -112,7 +112,7 @@ func reflow(cell: Vector2) -> void:
 		if command.icon == null:
 			continue
 		if show_labels:
-			command.text = LABELS.get(str(command.name), _captions[command])
+			command.text = "Encyc." if command.name == &"EncyclopediaButton" else LABELS.get(str(command.name), _captions[command])
 			command.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			command.add_theme_font_size_override("font_size", 12)
 			command.add_theme_constant_override("h_separation", 4)

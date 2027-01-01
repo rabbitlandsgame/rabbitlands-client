@@ -63,6 +63,17 @@ func run() -> void:
 	expect(workspace.details.get_node("EmptyRecipeExplanation").text.contains("Search: no such stream recipe") and workspace.details.get_node("EmptyRecipeExplanation").text.contains("clear the search"), "empty results name the active search and recovery action")
 	await screenshot("00-active-search-empty.png")
 	main.manufacturing_filter.text = ""
+	main.manufacturing_skill = "crafting"
+	select_output("Iron Rune")
+	await frames()
+	var browser: Rect2 = workspace.groups.recipes.get_global_rect()
+	expect(main.manufacturing_type.is_visible_in_tree() and workspace.groups.details.is_visible_in_tree(),
+		"the compact workbench shows the crafting filter alongside ingredients")
+	for control: Control in [main.manufacturing_type, main.manufacturing_filter, main.manufacturing_list]:
+		expect(browser.grow(1).encloses(control.get_global_rect()),
+			"%s stays inside the recipe column when crafting" % control.name)
+	await screenshot("00-crafting-workbench.png")
+	main.manufacturing_skill = ""
 	main._sync_manufacturing()
 	var fixed_size: Vector2 = main.manufacturing_panel.size
 	for output: String in ["Militia Arming Sword", "Potion of Manufacturing", "Stormglass Shield Spear", "Sunmane Twin Crescent Glaive"]:

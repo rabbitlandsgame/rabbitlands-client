@@ -236,11 +236,6 @@ func run() -> void:
 				root.size = dimensions; root.content_scale_factor = scale
 				workspace.choose_preset(preset,true)
 				await settle()
-				# Classic intentionally disables its minimap by default. The
-				# overlap case uses its ordinary editor option to enable one.
-				if not workspace.model.working.parts.minimap.enabled:
-					workspace.change_part("minimap","enabled",true)
-					await settle()
 				expect(minimap.is_visible_in_tree(),preset+" keeps its real minimap visible")
 				for index: int in states.size():
 					await native_case(states[index],"%s %s scale %.1f %s" % [preset,dimensions,scale,"healthy" if index == 0 else "downed"])

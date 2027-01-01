@@ -11635,12 +11635,14 @@ func _sync_manufacturing_detail() -> void:
 		return
 	var from_storage: bool = _manufacturing_from_storage()
 	var lines: Array[String] = ["[b]%s[/b]" % str(definition.get("output", "Unknown")),
-		"%s %d recommended  •  %d XP  •  food %d  •  mana %d" % [
+		"%s %d recommended  •  %d XP  •  food %d" % [
 			str(definition.get("skill", "skill")).capitalize(),
 			int(definition.get("level", 0)), int(definition.get("experience", 0)),
-			int(definition.get("food", 0)), preload("res://src/ui/companion_book.gd").ether(definition)],
+			int(definition.get("food", 0))],
 		"", "Ingredients:"]
 	var skill := str(definition.get("skill", ""))
+	if skill == "summoning":
+		lines[1] += "  •  ether %d" % preload("res://src/ui/companion_book.gd").ether(definition)
 	if AppState.stats.has(skill + "_base"):
 		lines.insert(2, preload("res://src/ui/companion_book.gd").chances(definition, int(AppState.stats.get(skill, AppState.stats[skill + "_base"]))))
 	if int(definition.get("outputQuantity", 1)) > 1:
@@ -11718,7 +11720,7 @@ func _sync_manufacturing_source() -> void:
 	if manufacturing_ready_only != null:
 		manufacturing_ready_only.disabled = false
 		manufacturing_ready_only.set_pressed_no_signal(manufacturing_ready_preference and not _training_recipe_open)
-		manufacturing_ready_only.tooltip_text = "Show all recipes or only recipes with ingredients for one mix in the selected source. Tools, food, mana and books are checked separately."
+		manufacturing_ready_only.tooltip_text = "Show all recipes or only recipes with ingredients for one mix in the selected source. Tools, food, books and summoning ether costs are checked separately."
 
 ## One row per tool, and a way to fix a missing one without leaving.
 ##

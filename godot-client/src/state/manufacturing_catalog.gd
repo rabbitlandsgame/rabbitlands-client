@@ -138,9 +138,10 @@ func availability(index: int, inventory: Dictionary, known_knowledge: Array[int]
 	else:
 		if int(stats.get("food", 0)) <= 0:
 			reasons.append("Food must be above zero")
-		var mana: int = int(definition.get("mana", 0))
-		if int(stats.get("ether", 0)) < mana:
-			reasons.append("Need %d ethereal points" % mana)
+		if definition.get("skill") == "summoning":
+			var mana: int = int(definition.get("mana", 0))
+			if int(stats.get("ether", 0)) < mana:
+				reasons.append("Need %d ethereal points" % mana)
 	return {"selection": selection, "reasons": reasons,
 		"ingredients_available": ingredients_available}
 

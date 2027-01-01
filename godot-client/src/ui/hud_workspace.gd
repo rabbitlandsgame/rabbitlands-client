@@ -626,6 +626,13 @@ func choose_preset(id: String, factory_default := false) -> void:
 		_capture_live(model.working)
 		model.builtin_overrides[model.active] = model.working.duplicate(true)
 	model.select(id, factory_default)
+	# Previewing a factory layout keeps live chat typography. First launch
+	# and Restore default apply its font size and spacing directly.
+	if Presets.BUILT_INS.has(id) and (factory_default or not model.builtin_overrides.has(id)):
+		for key: String in ["chat", "system_chat"]:
+			var options: Dictionary = model.working.chat_windows[key].options
+			options.erase("font_size")
+			options.erase("line_spacing")
 	apply_layout()
 	_refresh_pickers()
 	if is_open():
