@@ -26,7 +26,7 @@ CACHE = ROOT / ".local/asset-authoring/working/bestiary-20261021/portraits"
 TEMPLATE = ROOT / "tools/bestiary/template.html"
 OUTPUT = ROOT / "docs/bestiary/creatures.html"
 PORTRAIT_SIZE = 160
-PORTRAIT_VERSION = "bestiary-portrait-v1"
+PORTRAIT_VERSION = "bestiary-portrait-v2"
 FAMILY_NAMES = {
     "beast": "Wildlife", "humanoid": "Humanoids", "avian": "Birds",
     "construct": "Constructs", "aquatic": "Aquatic life", "undead": "Undead",
@@ -425,8 +425,10 @@ def render_portrait(model: dict) -> tuple[int, Path]:
         low, high = renderer.model_bounds(batches)
         centre = (low + high) / 2
         half = (high - low) * .57
-        image = renderer.render(batches, PORTRAIT_SIZE, 35, 14,
+        from PIL import Image
+        image = renderer.render(batches, PORTRAIT_SIZE * 2, 35, 14,
                                 (centre - half, centre + half))
+        image = image.resize((PORTRAIT_SIZE, PORTRAIT_SIZE), Image.Resampling.LANCZOS)
         image.save(target, "WEBP", quality=83, method=6)
     return model["index"], target
 
