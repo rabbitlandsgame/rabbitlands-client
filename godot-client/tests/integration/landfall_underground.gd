@@ -276,6 +276,7 @@ func check_package(mid: String) -> void:
 	# Wall vein nodes stand their label's wall seam set into the rock face: the seam's origin a hand's breadth
 	# behind the face a ray from the node's tile meets (the walls are world collision, layer 1).
 	var wall_nodes := 0
+	var wall_centres: Dictionary[int, Vector2] = {}
 	var wall_variants: Dictionary = catalog.harvestables.get("wallVariants", {})
 	for node: Dictionary in loader.manifest.data.harvestables:
 		var hint: Dictionary = table.get(str(int(node.objectId)), {})
@@ -299,6 +300,13 @@ func check_package(mid: String) -> void:
 		var hit := stage.get_world_3d().direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters3D.create(start, start - facing * 4.0, 1))
 		var seam := model.global_position
+		# Two distinct tiles can project to the same point on a curved rock face.
+		var centre_xz := Vector2(seam.x, seam.z)
+		for other_id: int in wall_centres:
+			if centre_xz.distance_to(wall_centres[other_id]) < 0.9:
+				check(false, "%s wall deposits %d and %d are too close to pick separately"
+					% [mid, other_id, int(node.objectId)])
+		wall_centres[int(node.objectId)] = centre_xz
 		check(not hit.is_empty() and absf(((hit.position as Vector3) - start).length()
 			- (Vector2(seam.x, seam.z) - Vector2(start.x, start.z)).length()) < 0.6,
 			"A wall seam is set into its rock face: %d (face %s, seam %s)" % [int(node.objectId),

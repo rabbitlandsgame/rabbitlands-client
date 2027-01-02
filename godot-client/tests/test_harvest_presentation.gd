@@ -244,17 +244,21 @@ func _check_retired_label_fallback(adapter: CoordinateAdapter, catalog: Dictiona
 	hedge.free()
 
 # --- the underground's seams and pans ----------------------------------------------
-# The underground package (landfall_insides) states no harvest presentation. The
-# client's own table (underground-scenery.json harvestPresentation) lays out its
-# Quartz, Salt, Kelp and Shell seams, pans, strands and drifts (whose labels had
-# only a retired model until their stand-alone models of 2026-11-15).
+# The regional packages carry the node positions. Each package's own scenery
+# table lays out the wall seams, shore plants and banks in its sections.
 
 func _check_underground_presentation(catalog: Dictionary) -> void:
 	var scenery := preload("res://src/world/underground_scenery.gd")
-	var table: Dictionary = scenery.harvest_presentation("landfall_insides")
 	_expect(scenery.harvest_presentation("landfall").is_empty(), "no other map takes the underground's table")
-	var package := _json("res://../eloria-assets/maps/continent-v2/landfall_insides/client/world.json")
-	var harvest: Dictionary = catalog.harvestables
+	var scope := _json("res://data/maps/geometry-cache-scope.json")
+	var counts := Vector2i.ZERO
+	for mid: String in scope.groups.landfall_insides:
+		var package := _json("res://../eloria-assets/maps/continent-v2/%s/client/world.json" % mid)
+		counts += _check_cave_nodes(catalog.harvestables, package, scenery.harvest_presentation(mid))
+	_expect(counts.x >= 7 and counts.y >= 7,
+		"regional tables retain shore and bank presentation (%d required, %d laid out)" % [counts.x, counts.y])
+
+func _check_cave_nodes(harvest: Dictionary, package: Dictionary, table: Dictionary) -> Vector2i:
 	var variants: Dictionary = harvest.get("variants", {})
 	var needed := 0
 	var laid := 0
@@ -288,12 +292,9 @@ func _check_underground_presentation(catalog: Dictionary) -> void:
 		needed += 1 if must else 0
 		laid += 1
 		stated += 1
-	# Since 2026-11-15 Kelp, Shell, Quartz and Salt also answer with a stand-alone
-	# model; the table still lays out the shore and seam nodes it always did, and
-	# the other labels' nodes still need it.
-	_expect(needed >= 7 and laid >= 7 and stated == table.size(),
-		"the table lays out the underground's shore and seam nodes and names no other (%d laid out, %d needing it, %d of %d stated)"
-		% [laid, needed, stated, table.size()])
+	_expect(stated == table.size(), "%s states only its own shore and seam nodes (%d of %d)"
+		% [package.asset.id, stated, table.size()])
+	return Vector2i(needed, laid)
 
 # --- wall nodes (pass 2) ----------------------------------------------------------
 # One portable mineral serves both a wall and a free-standing deposit. The

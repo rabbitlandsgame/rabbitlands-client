@@ -16,6 +16,7 @@ sys.path[:0] = [str(HERE),str(ROOT/'tools')]
 import harvest_presentation as HP
 import publish_harvest_diversity as P
 import prepare_isle_harvestables as art
+from regional_underground import regional_plans
 
 PLAN = json.loads(P.PLAN.read_bytes())
 
@@ -23,31 +24,51 @@ PLAN = json.loads(P.PLAN.read_bytes())
 def read(relative): return json.loads((ROOT/relative).read_bytes())
 
 
+def underground_sites():
+    """The original amendment identifies the deposits, the current plan places them."""
+    design = read(P.V2+'/_continent_v2/content/underground.json')
+    frames = read(P.V2+'/_continent_v2/content/underground-frames.json')
+    amended = {n['objectId']: g['resource'] for g in PLAN['groups'] if g['section'] for n in g['nodes']}
+    sites = {}
+    for plan in regional_plans(design, frames):
+        mid, size = plan['map']['id'], plan['map']['cells']
+        for section in plan['sections']:
+            for oid, resource, x, y in section['nodes']:
+                if oid in amended:
+                    assert amended.pop(oid) == resource
+                assert (mid, oid) not in sites
+                sites[mid, oid] = (resource, [x, y], [x + 0.5, 0.0, size - y - 0.5])
+    assert not amended
+    return sites
+
+
 def test_authoring_markers_and_native_resource_labels_agree():
-    underground = read(P.V2+'/_continent_v2/content/underground.json')
+    sites = underground_sites()
+    for mid in {mid for mid, _ in sites}:
+        world = read(f'{P.V2}/{mid}/client/world.json')
+        for node in world['harvestables']:
+            assert sites.pop((mid, node['objectId'])) == (node['resource'], node['serverTile'], node['position'])
+    assert not sites
     for group in PLAN['groups']:
+        if group['section']:
+            continue
         world = read(f'{P.V2}/{group["map"]}/client/world.json')
         nodes = {n['objectId']:n for n in world['harvestables']}
-        if group['section']:
-            section = next(s for s in underground['sections'] if s['id']==group['section'])
-            source = {n[0]:n for n in section['nodes']}
-        else:
-            text = (ROOT/f'godot-client/world_authoring/regions/{group["map"]}/{group["map"]}.tscn').read_text()
-            source = {}
-            for block in re.split(r'(?=\[node )',text):
-                if 'parent="Gameplay/Harvestables"' not in block: continue
-                extras = re.search(r'extras = (\{.*?\n\})',block,re.S)
-                if extras:
-                    values = json.loads(extras[1]);source[values['objectId']]=values
+        text = (ROOT/f'godot-client/world_authoring/regions/{group["map"]}/{group["map"]}.tscn').read_text()
+        source = {}
+        for block in re.split(r'(?=\[node )',text):
+            if 'parent="Gameplay/Harvestables"' not in block: continue
+            extras = re.search(r'extras = (\{.*?\n\})',block,re.S)
+            if extras:
+                values = json.loads(extras[1]);source[values['objectId']]=values
         for target in group['nodes']:
             node=nodes[target['objectId']]
             assert node['resource']==group['resource']
             assert node['serverTile']==target['tile'] and node['position']==target['position']
             authored=source[target['objectId']]
-            assert (authored[1] if group['section'] else authored['resource'])==group['resource']
-            if not group['section']:
-                assert authored['grouping']==node['grouping']==group['grouping']
-                assert authored['groupingName']==group['name']
+            assert authored['resource']==group['resource']
+            assert authored['grouping']==node['grouping']==group['grouping']
+            assert authored['groupingName']==group['name']
 
 
 def test_changed_group_markers_use_the_normal_tile_rounding_rule():
@@ -130,8 +151,21 @@ def test_paired_server_rows_match_every_amended_site():
     if not server: pytest.skip('Set RABBITLANDS_SERVER_ROOT to the paired server checkout')
     sys.path.insert(0,server)
     from eloria.harvesting import load_harvesting
-    resources,nodes=load_harvesting(Path(server)/'config/eloria/harvesting.txt',overlay=True)
+    profile = Path(server) / 'config/eloria'
+    resources, nodes = load_harvesting(profile / 'harvesting.txt', overlay=True)
+    sites = underground_sites()
+    interiors = {mid for mid, _ in sites}
+    assert {key for key in nodes if key[0] in interiors} == set(sites)
+    gems = {(s['map'], s['id']): s for s in json.loads((profile / 'gem_deposits.json').read_bytes())}
+    for key, (resource, tile, _) in sites.items():
+        if key in gems:
+            assert (resource, tile) == (gems[key]['host'], gems[key]['tile'])
+            resource = gems[key]['gem']
+        node = nodes[key]
+        assert resource in resources and (node.resource, [node.x, node.y]) == (resource, tile)
     for group in PLAN['groups']:
+        if group['section']:
+            continue
         assert group['resource'] in resources
         for target in group['nodes']:
             node=nodes[group['map'],target['objectId']]

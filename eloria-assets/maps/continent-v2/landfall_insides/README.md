@@ -26,10 +26,10 @@ from the authored underground plan into `cartography-continent-v2.json`.
 
 | Area | Exterior entrance | Resources | Encounters |
 |---|---|---|---|
-| Lantern Mine: Upper Galleries Ã¢â€ â€™ workings Ã¢â€ â€™ Old Seam | Landfall `(332, 86)` | Entry Coal vein; existing workings and Old Seam resources retained | Four native groups of three Lantern Goblins in the Upper Galleries |
+| Lantern Mine, Upper Galleries to Old Seam | Landfall `(332, 86)` | Coal at the entrance, Coal, Iron Ore and Quartz in the workings, Copper and Silver Ore in the Old Seam | Four native groups of three Lantern Goblins in the Upper Galleries |
 | Pinebrow Deep Workings | Pinebrow `(537, 490)` | Coal, Iron Ore, Copper, Sulfur, Slate | 2 Coal Kobolds, a Pit Kobold, a Veinseam Diviner, a Nightweave Spider and a Webwood Spider |
-| Cenote Deeps | Coilmere `(230, 754)` | Quartz, Salt, Slate, Sulfur, Crystal, Geode | An Otter, a Moss Golem and a Saltmarsh Crocodile |
-| Boarsend Old Barrow | Boarsend `(825, 489)` | Quartz, Salt | 2 Skeletons, a Moss Golem, a Barrow Bowwatch and a Hollow Trickster |
+| Cenote Deeps | Coilmere `(230, 754)` | Quartz, Crystal, Geode, Amber, Emerald | An Otter, a Moss Golem and a Saltmarsh Crocodile |
+| Boarsend Old Barrow | Boarsend `(825, 489)` | Quartz, Flint | 2 Skeletons, a Moss Golem, a Barrow Bowwatch and a Hollow Trickster |
 
 ## Cave wildlife
 
@@ -57,10 +57,10 @@ cavern, side caves, lamps and glowing stone in the dark) and drawn in Rabbit
 Lands' own art. Style `cenote` in the plan builds an entry grotto with a serpent
 arch over the way out, a winding root tunnel, the sinkhole itself (a jade pool
 against its back wall under a waterfall, a rock island with a jade cairn, a shaft
-of daylight, a limestone outcrop) and three side caves: the Drowned Gallery
-(sunk serpent ruins, an altar, braziers, salt and slate), the Glowmoss Grotto
-(jade-lit crystals, a geode, the moss golem) and the Root Crawl (quartz, sulfur,
-toadstools, a spider). The builder draws only the shell: floor, a low rock face,
+of daylight, a limestone outcrop) and three side caves. Look for quartz near
+the entrance, emerald by the sinkhole, crystals in the Drowned Gallery, and
+amber and a geode in the Glowmoss Grotto. The Root Crawl leads on to the
+Undercity. The builder draws the shell, including the floor, a low rock face,
 the pools' water, banks and beds, and the daylight. Everything else is reviewed
 Meshy kit art from Landfall A3's `lf-biomes` kit, placed by
 `tools/prepare_underground_scenery.py` from the builder's `dressing()`: the plan's
@@ -78,8 +78,8 @@ stats, short leashes and ordinary respawns; entry and stair landings stay clear.
 
 Three Coal seams stand along the western wall of the Upper Galleries entry
 chamber, at `(510, 550)`, `(511, 551)` and `(512, 552)`. Their object IDs are
-19901Ã¢â‚¬â€œ19903. A newcomer with a Pickaxe can gather here before descending; the
-approaches stay clear of rescue party and escort landings.
+19901–19903. A newcomer with a Pickaxe can gather here before descending.
+The approaches stay clear of rescue party and escort landings.
 
 All three mine levels use a warm lantern atmosphere, with 57 lights in the
 Upper Galleries, 18 in the workings and 6 in Old Seam. The compatibility renderer
@@ -95,13 +95,16 @@ enemy names and map dots use invasion red, without invasion scaling or loot.
 
 Creatures in the other areas remain deep beyond the safe entry chambers, with
 short leashes. They use the existing reviewed models and combat balance: kobolds
-and spiders start around attack 17Ã¢â‚¬â€œ25; moss golems use 28 and skeletons 33.
+and spiders start around attack 17–25, moss golems use 28 and skeletons 33.
 Mining uses the existing Pickaxe and resource rules. Recommended harvesting
 levels are Salt 4, Coal 8, Quartz 10, Sulfur 14, Copper 16, Iron Ore and Crystal
 18, Slate 20, Silver Ore 24, Geode 26, Gold Ore 36 and Titanium Ore 42.
-The Old Seam holds silver; the remote Deep Workings cut holds gold; the inner
-Frozen Deep vein holds titanium. The beginner Coal and Iron routes remain.
-These are recommendations that affect gathering speed, not unlock gates.
+In the Old Seam, look west for copper and northeast for silver. The Deep
+Workings below Boarsend have titanium in the west and gold in the east.
+The Frozen Deep also has titanium. On Suncoil, silver is in the western
+Catacombs and gold is deeper in the Sunken Sanctum. See the
+[jewelry guide](../../../../docs/jewelry.md) for gemstone locations.
+Recommended levels affect gathering speed. You can try a seam earlier.
 The approved policy lives in the served server profile's `harvest_levels.json`;
 the resource-only publisher applies it to the isle definitions without rebuilding
 geometry or changing XP awards.

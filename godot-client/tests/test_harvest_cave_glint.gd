@@ -29,10 +29,13 @@ func _run() -> void:
 # --- which maps glint ----------------------------------------------------------------
 
 func _check_which_maps() -> void:
-	var insides := _json(INSIDES)
-	_expect(not insides.is_empty() and GLINT.wanted_for(insides), "Landfall's underground glints")
-	_expect((insides.get("harvestables", []) as Array).size() >= 700,
-		"and that is where the dark nodes are (%d)" % (insides.get("harvestables", []) as Array).size())
+	var scope := _json("res://data/maps/geometry-cache-scope.json")
+	var sites := 0
+	for mid: String in scope.groups.landfall_insides:
+		var package := _json("res://../eloria-assets/maps/continent-v2/%s/client/world.json" % mid)
+		_expect(not package.is_empty() and GLINT.wanted_for(package), "%s glints" % mid)
+		sites += (package.get("harvestables", []) as Array).size()
+	_expect(sites >= 700, "Landfall's underground nodes across all regions (%d)" % sites)
 	var exterior := _json(EXTERIOR)
 	_expect(not exterior.is_empty() and not GLINT.wanted_for(exterior), "an exterior Landfall map never glints")
 	var descent := _json(DESCENT)
@@ -130,7 +133,7 @@ func _check_main() -> void:
 	var insides := WorldManifest.new()
 	insides.data = _json(INSIDES)
 	state.current_map = "landfall_insides"
-	# A wall vein (1001), a floor seam (1010) and a node the table leaves bare (1209).
+	# A wall vein, a floor seam and a synthetic unlisted node from outside this region.
 	var listed := {1001: "Coal", 1010: "Quartz", 1209: "Geode"}
 	var objects := {}
 	for identity: int in listed:

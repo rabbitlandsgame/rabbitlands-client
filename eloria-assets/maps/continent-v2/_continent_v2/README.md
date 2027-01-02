@@ -109,11 +109,12 @@ meadow. The saved scene owns their positions and IDs 336-343. Publication checks
 that every plant's approach ring is walkable with NPC posts and storage blocking
 their occupied ground. Cotton uses the existing plant model and needs no tool.
 
-Four cave mouths lead to `landfall_insides`: Lantern Mine, Pinebrow Deep Workings,
-Cenote Deeps (Coilmere), and Boarsend Old Barrow. Their rooms share one interior
-map with unfloored blackspace between sections. The peaceful Lantern Mine
-supplies beginner Coal and Iron Ore; the deeper areas contain intermediate
-encounters and additional minerals. See `../landfall_insides/README.md` for
+Each of the 17 exterior regions has its own `<region>_insides` package.
+The 23 cave sections use local tiles counted from the southwest corner of
+their package. Through-caves keep both doors and belong to the region of
+their first entrance. The three levels of Lantern Mine share `landfall_insides`.
+Coal is available in the Upper Galleries, iron in the workings, and copper
+and silver in the Old Seam. See `../landfall_insides/README.md` for
 locations, resources, encounter tiers, and the rebuild workflow. `build_underground.py` was retired on 2026-10-16 and runs only with
 `--owner-approved` (re-enabled 2026-10-20 to rebuild the Cenote Deeps as a jungle cenote); when a
 partition change moves a door's exterior map or frame, `retarget_underground.py` rewrites only the door ends, and a section renamed in
@@ -125,7 +126,7 @@ id `spindle_cavern` and entrance marker id stay; its rooms are the cenote's).
 Owner-approved 2026-10-27 (chat: "Implement your plan"): the rooms behind Landfall town's street doors (the tavern
 and its guest floor, the general store and the flower shop, the magic shop, the smithy, four homes and the keep; and,
 2026-10-28, "Add a library with a book seller NPC": Calloway's Books, the bookseller's shop, reading room and stacks)
-are one interior map, `landfall_town` (alias LFT, 324 cells), beside the caves' `landfall_insides`. Each building, or each
+are one interior map, `landfall_town` (alias LFT, 324 cells), separate from the cave packages. Each building, or each
 storey of one, is a section with unfloored blackspace round it, as the caves' are. See
 `../landfall_town/README.md` for the package and its rebuild.
 
@@ -171,13 +172,13 @@ storey of one, is a section with unfloored blackspace round it, as the caves' ar
   `godot-client/src/ui/service_map_overlay.gd` and the legend in `main.tscn`; `test_continent_v2_cartography.py`
   keeps the three equal. A category the table does not hold is refused by every publisher, never dropped.
 
-Two interior sources publish side by side: `underground.py` SOURCES lists the caves (`underground.json`,
-`landfall_insides`, built by `build_underground.py`) and then the town (`landfall_town.json`, `landfall_town`, built
-by `build_town_interiors.py`). Each package must have been built from its source by the builder its own provenance
-names; object ids are unique across both interiors and apart from every exterior object; an absent source publishes
-nothing. `publish_server.py` appends each interior's rows under its own heading in `maps.txt`, `spawns.txt`,
-`harvesting.txt`, `npcs.txt` and `interactives.txt` (the caves' rows do not move), vendors both grids, and lists both
-under the manifest block's `interiorMaps` (the town's entry carries `kind: "building"`): the caves' doors and
+The two interior sources publish in the order listed in `underground.py`.
+`regional_underground.py` projects `underground.json` through `underground-frames.json`
+into regional cave packages. The town uses `landfall_town.json` and `build_town_interiors.py`.
+Each package records its builder and source. Object IDs are unique across the interior sources.
+`publish_server.py` writes the overlay rows in `maps.txt`, `spawns.txt`, `harvesting.txt`,
+`npcs.txt` and `interactives.txt`. It vendors each grid and records each package under
+`interiorMaps` (the town carries `kind: "building"`). The manifest lists the caves' doors and
 passages under `undergroundPortals` / `undergroundRows`, the town's doors and stairs under `buildingPortals` /
 `buildingRows` (with the town's special areas counted). A room's special areas are the overlay's own
 `special_areas.txt` (the town's rows under its heading), which the server's `eloria/areas.py` reads after its base

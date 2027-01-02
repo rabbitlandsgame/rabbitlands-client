@@ -25,9 +25,9 @@ Food is the base cost per attempt. Input EMU counts the listed ingredients, incl
 
 | Material | Mining locations |
 |---|---|
-| Copper | Landfall Underground, Whitehorn Range, Sunmane Steppe |
-| Silver Ore | Old Seam, Whitepeak, Whitehorn Range Secrets, Mirrorhold Secrets, Westhaven Secrets |
-| Gold Ore | Deep Workings, Boarsend, Sunmane Steppe Secrets, Ssarathi Ruins Secrets |
+| Copper | The Old Seam, Pinebrow Deep Workings, The Deep Workings, Saltwind Caves, Whitehorn Range, Sunmane Steppe |
+| Silver Ore | The Old Seam, Serpent Catacombs, Whitepeak, Whitehorn Range Secrets, Mirrorhold Secrets, Westhaven Secrets |
+| Gold Ore | The Deep Workings, The Sunken Sanctum, Boarsend, Sunmane Steppe Secrets, Ssarathi Ruins Secrets |
 
 **Filigree Wire** takes one Copper Bar and one Verdigris. Mix them with a Mortar and Pestle on the Crafting tab at recommended level 4. For a batch of copper blanks, smelt two bars. Draw one into wire and keep the other for the blanks. Silver and gold blanks use the same copper wire.
 
@@ -37,11 +37,11 @@ An uncut gem weighs 3 EMU and a polished gem weighs 2 EMU. Each gemstone has six
 
 | Gem | Where to look | Recommended Harvesting | Polishing level |
 |---|---|---:|---:|
-| Amber | Spindle Cavern, Serpent Undercity, Pinebrow, Amberwood Secrets | 12 | 12 |
-| Ruby | Basalt Tubes, Amethyst Barrens Secrets, Ssarathi Ruins Secrets | 25 | 14 |
-| Sapphire | Frozen Deep, Whitepeak, Whitehorn Range Secrets | 26 | 16 |
-| Emerald | Serpent Undercity, Westhaven Secrets, Amberwood Secrets | 23 | 20 |
-| Amethyst | The Amethyst Geode, Saltsound, Amethyst Barrens Secrets | 28 | 26 |
+| Amber | Cenote Deeps, The Undercity, The Resin Hollow, Pinebrow, Amberwood Secrets | 12 | 12 |
+| Ruby | Ravenhead Basalt Tubes, The Deep Workings, Amethyst Barrens Secrets, Ssarathi Ruins Secrets | 25 | 14 |
+| Sapphire | The Frozen Deep, Mirror Vaults, Whitepeak, Whitehorn Range Secrets | 26 | 16 |
+| Emerald | The Undercity, Cenote Deeps, Westhaven Secrets, Amberwood Secrets | 23 | 20 |
+| Amethyst | The Amethyst Geode, Serpent Catacombs, Saltsound, Amethyst Barrens Secrets | 28 | 26 |
 | Diamond | Sunken Sanctum, Frozen Deep, Amethyst Barrens Secrets, Mirrorhold Secrets | 36 | 28 |
 
 ## Making jewelry

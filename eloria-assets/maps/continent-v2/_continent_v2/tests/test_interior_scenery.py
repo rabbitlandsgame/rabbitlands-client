@@ -2,8 +2,8 @@
 
     python -m pytest eloria-assets/maps/continent-v2/_continent_v2/tests/test_interior_scenery.py -q
 
-The packager writes one scenery config per interior map (INTERIORS). The caves' config must come out as the
-single-map packager wrote it, byte for byte; the town's lists only the pieces it places. Nothing here packages a model
+The packager writes one scenery config per interior map (INTERIORS). Each cave config must match its
+regional file byte for byte and list only the pieces it places. Nothing here packages a model
 or writes a file: the configs are computed in memory (scenery_config), and the town is a stand-in builder module.
 """
 from __future__ import annotations
@@ -20,22 +20,23 @@ CHECKOUT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(CHECKOUT / "tools"))
 import prepare_underground_scenery as P  # noqa: E402
 
-CAVES = CHECKOUT / "godot-client/data/world/underground-scenery.json"
 CAVE_SOURCE = CHECKOUT / "eloria-assets/maps/continent-v2/_continent_v2/content/underground.json"
 
 
-def test_the_caves_config_is_the_single_map_packagers_byte_for_byte():
-    """landfall_insides' config is what the packager wrote before it learnt several interiors. The committed file
-    records the cave source's hash as it was when it was written (content/underground.json has since had creature
-    rows moved, which no placement reads), so the comparison takes the current source's hash in its place."""
-    config = P.scenery_config("landfall_insides")
-    raw = CAVES.read_bytes()
-    committed = json.loads(raw)
-    current = hashlib.sha256(CAVE_SOURCE.read_bytes()).hexdigest()
-    assert config["sourcePlanSha256"] == current
-    assert P.config_bytes(config) == raw.replace(committed["sourcePlanSha256"].encode(), current.encode())
-    assert list(config["assets"]) == list(P.SELECTION)
-    assert P.INTERIORS["landfall_insides"]["config"] == "godot-client/data/world/underground-scenery.json"
+@pytest.mark.parametrize("mid", sorted(P.FRAMES))
+def test_regional_cave_scenery_matches_its_plan_and_placements(mid):
+    config = P.scenery_config(mid)
+    filename = "underground" if mid == "landfall_insides" else mid
+    target = f"godot-client/data/world/{filename}-scenery.json"
+    assert P.INTERIORS[mid]["config"] == target
+    assert config["sourcePlanSha256"] == hashlib.sha256(CAVE_SOURCE.read_bytes()).hexdigest()
+    assert P.config_bytes(config) == (CHECKOUT / target).read_bytes()
+    placed = {row["asset"] for row in config["placements"]}
+    assert set(config["assets"]) == placed
+    assert placed <= set(P.SELECTION) | set(P.ISLE_ART)
+
+
+def test_town_config_path():
     assert P.INTERIORS["landfall_town"]["config"] == "godot-client/data/world/town-scenery.json"
 
 
