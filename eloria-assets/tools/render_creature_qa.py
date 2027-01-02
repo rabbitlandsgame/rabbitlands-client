@@ -291,14 +291,16 @@ def render(batches, size: int, yaw_deg: float, pitch_deg: float,
         screen = np.empty_like(view_positions)
         screen[:, 0] = margin + view_positions[:, 0] * scale
         screen[:, 1] = margin - view_positions[:, 1] * scale
-        screen[:, 2] = view_positions[:, 2]
+        # The camera looks down -Z. Larger view Z is closer, so store -Z
+        # to keep the smaller-is-nearer depth comparison below.
+        screen[:, 2] = -view_positions[:, 2]
         view_normals = normals @ view.T
         lengths = np.linalg.norm(view_normals, axis=1, keepdims=True)
         view_normals = view_normals / np.maximum(lengths, 1e-8)
 
         blended = alpha < .995
         if blended:
-            depths = view_positions[indices].mean(axis=1)[:, 2]
+            depths = screen[indices].mean(axis=1)[:, 2]
             indices = indices[np.argsort(-depths)]
         for tri in indices:
             pts = screen[tri]
@@ -345,8 +347,9 @@ def render(batches, size: int, yaw_deg: float, pitch_deg: float,
                 uv = (w2[..., None] * uvs[tri[0]] + w1[..., None] * uvs[tri[1]]
                       + w0[..., None] * uvs[tri[2]])
                 height, width = texture.shape[:2]
-                tx = np.clip((uv[..., 0] % 1.0) * (width - 1), 0, width - 1).astype(int)
-                ty = np.clip((1.0 - uv[..., 1] % 1.0) * (height - 1), 0, height - 1).astype(int)
+                # Both glTF and the decoded image start at the top left.
+                tx = np.minimum((uv[..., 0] % 1.0 * width).astype(int), width - 1)
+                ty = np.minimum((uv[..., 1] % 1.0 * height).astype(int), height - 1)
                 albedo = texture[ty, tx] * factor
             else:
                 albedo = np.broadcast_to(factor, normal.shape).copy()
