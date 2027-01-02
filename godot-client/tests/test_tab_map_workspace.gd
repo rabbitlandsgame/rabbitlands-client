@@ -185,9 +185,9 @@ func _check_interior_names(main: Control, state: Node, actor: Node3D) -> void:
 	main._load_server_map()
 	_expect(main._deferred_map_load and main.arrival_curtain._label.text == "Entering…",
 		"the loading screen waits for the destination tile instead of naming a cave from the old map")
-	state.actors[state.local_actor_id] = {"map": state.current_map, "x": 282, "y": 276}
+	state.actors[state.local_actor_id] = {"map": state.current_map, "x": 204, "y": 352}
 	main._sync_world()
-	_expect(main.arrival_curtain._label.text == "Entering The Resin Hollow…",
+	_expect(main.arrival_curtain._label.text == "Entering The Old Seam…",
 		"the spawn packet names the cave before the world is built")
 
 	# Bind just the sections and map views, without building the whole underground.
@@ -204,18 +204,30 @@ func _check_interior_names(main: Control, state: Node, actor: Node3D) -> void:
 	main.world_loader.manifest = manifest
 	main._current_map_display_name = manifest.data.asset.name
 	main.secret_sections.configure(manifest, main.world_root)
-	actor.position = main.adapter.tile_center(282, 276)
+	actor.position = main.adapter.tile_center(204, 352)
 	main._update_secret_sections()
 	main._show_current_map_view()
-	_expect(main.map_title.text == "THE RESIN HOLLOW", "Tab opens with the current cave's name")
-	actor.position = main.adapter.tile_center(291, 644)
+	_expect(main.map_title.text == "THE OLD SEAM", "Tab opens with the current cave's name")
+	actor.position = main.adapter.tile_center(520, 548)
 	main._update_secret_sections()
-	_expect(main.map_title.text == "SMUGGLERS' GROTTO", "the open map follows same-map passages")
-	main._show_continent_view()
-	var continent_title: String = main.map_title.text
+	_expect(main.map_title.text == "LANTERN MINE: UPPER GALLERIES", "the open map follows same-map passages")
+	_expect(main._cave_pictures.size() == 3 and main._cave_zoom_limit > 1.0,
+		"Landfall's overview has exactly its three sections")
+	_expect(main.continent_button.texture_normal == main._cave_thumbnail and main._cave_thumbnail != null,
+		"the sidebar shows the regional underground")
+	main._zoom_full_map(false)
+	_expect(main._full_map_zoom > 1.0, "the wheel zooms out from the section")
+	main._on_continent_button_pressed()
+	_expect(main.map_title.text == "LANDFALL UNDERGROUND" and is_equal_approx(main._full_map_zoom, main._cave_zoom_limit),
+		"the sidebar fits the whole region")
+	for section: Dictionary in manifest.data.sections:
+		for point: Array in [section.bounds.min, section.bounds.max]:
+			var pixel: Vector2 = main.full_map_camera.unproject_position(Vector3(point[0], 0, point[1]))
+			_expect(Rect2(Vector2.ZERO, main.full_map_viewport.size).has_point(pixel), "overview includes " + str(section.id))
+	main._on_continent_button_pressed()
+	_expect(main._full_map_zoom == 1.0, "a second click returns to the section")
 	actor.position = main.adapter.tile_center(55, 32)
 	main._update_secret_sections()
-	_expect(main.map_title.text == continent_title, "a section change preserves the continent title")
 	main._show_current_map_view()
 	_expect(main.map_title.text == "LANTERN MINE", "returning to the local map shows the new cave")
 	main._set_section_title("")

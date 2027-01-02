@@ -110,7 +110,23 @@ class Rule:
 DATA_PACKS = {
     "world-lighting": frozenset({
         "data/world/landfall_town-light.bin",
+        "data/world/boarsend_insides-light.bin",
+        "data/world/brambleshaw_insides-light.bin",
+        "data/world/coilmere_insides-light.bin",
+        "data/world/greenlight_insides-light.bin",
+        "data/world/hearthcroft_insides-light.bin",
+        "data/world/hornmere_insides-light.bin",
         "data/world/landfall_insides-light.bin",
+        "data/world/pinebrow_insides-light.bin",
+        "data/world/ravenhead_insides-light.bin",
+        "data/world/reedfall_insides-light.bin",
+        "data/world/ringholm_insides-light.bin",
+        "data/world/saltsound_insides-light.bin",
+        "data/world/stagheath_insides-light.bin",
+        "data/world/suncoil_insides-light.bin",
+        "data/world/twinbrook_insides-light.bin",
+        "data/world/warrenmead_insides-light.bin",
+        "data/world/whitepeak_insides-light.bin",
     }),
     "actor-tables": frozenset({
         "data/actors/cape_motion/armour-fit.bin",

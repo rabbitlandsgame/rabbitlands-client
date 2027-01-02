@@ -472,6 +472,7 @@ const CLIENT_CAPABILITIES: Array[String] = [
 	# to a client that claims this, and moves a client that does not off it.
 	"continent_v2_maps_v1",
 	"landfall_underground_v1",
+	"regional_underground_v1",
 	# Draws Landfall Town (registry landfall_town: the building interiors behind
 	# the town's doors). The server sends CHANGE_MAP onto it only to a client
 	# that claims this (eloria/v2_gate.py).
@@ -4628,7 +4629,7 @@ static func decode_campaign(payload: PackedByteArray) -> Dictionary:
 	if str(value.get("kind",""))=="shelves":
 		if bool(value.get("active",false)) and (value.get("shelves",{}) as Dictionary).is_empty():
 			return {"type":"invalid","error":"campaign_shelves_missing"}
-		if map_id_from_reference(str(value.get("map",""))) not in ["landfall","landfall_town","landfall_insides","reedfall"]:
+		if map_id_from_reference(str(value.get("map",""))) not in ["landfall","landfall_town","landfall_insides","warrenmead_insides","reedfall"]:
 			return {"type":"invalid","error":"campaign_shelves_map"}
 		var choice_id:=str((scene.get("choice",{}) as Dictionary).get("id",""))
 		var expected_scene: Dictionary={"shelves_route":"measure.shelves.brief","shelves_lesson":"measure.shelves.lesson",
@@ -4754,7 +4755,7 @@ static func campaign_shelves_valid(value: Variant) -> bool:
 	if value.has("sparring") and not value.sparring is bool:return false
 	if value.has("lesson_window") and value.lesson_window not in ["spells","mixing"]:return false
 	if value.has("preload"):
-		if not value.preload is Dictionary or value.preload.get("map") not in ["landfall_town","landfall_insides"] or not _campaign_navigation_tile(value.preload.get("tile")):return false
+		if not value.preload is Dictionary or value.preload.get("map") not in ["landfall_town","landfall_insides","warrenmead_insides"] or not _campaign_navigation_tile(value.preload.get("tile")):return false
 	if value.has("growers") and not campaign_growers_valid(value.growers):return false
 	if value.has("fire") and not campaign_fire_valid(value.fire):return false
 	if value.has("water") and not campaign_water_valid(value.water):return false
@@ -5311,7 +5312,7 @@ static func _campaign_road_valid(road: Variant) -> bool:
 
 static func _campaign_navigation_map(reference: String, kind: String) -> bool:
 	var map_id := map_id_from_reference(reference)
-	if map_id in ["landfall", "landfall_town", "landfall_insides", "reedfall"]:
+	if map_id in ["landfall", "landfall_town", "landfall_insides", "warrenmead_insides", "reedfall"]:
 		return true
 	if kind != "contracts":
 		return false

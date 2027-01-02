@@ -1,0 +1,956 @@
+{
+  "schemaVersion": "1.1.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "pinebrow_insides",
+    "name": "Pinebrow Underground",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
+    },
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        4.1406707763671875,
+        -1.600000023841858,
+        8.1849365234375
+      ],
+      "max": [
+        70.32537841796875,
+        8.5,
+        79.82281494140625
+      ]
+    },
+    "interiorClass": "insides",
+    "parentRegion": "pinebrow",
+    "serverCells": 84
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      0,
+      84
+    ],
+    "serverCells": [
+      84,
+      84
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 0.0,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ]
+  },
+  "serverCells": [
+    84,
+    84
+  ],
+  "spawnPoints": [
+    {
+      "id": "pinebrow_workings",
+      "name": "Pinebrow Deep Workings",
+      "section": "pinebrow_workings",
+      "default": true,
+      "position": [
+        38.0,
+        0.05,
+        72.0
+      ],
+      "serverTile": [
+        38,
+        12
+      ],
+      "rotationDegrees": 180
+    }
+  ],
+  "chambers": [
+    {
+      "id": "pinebrow_workings-0",
+      "section": "pinebrow_workings",
+      "position": [
+        38.0,
+        0.0,
+        71.0
+      ],
+      "radius": 9,
+      "name": "Pinebrow Deep Workings"
+    },
+    {
+      "id": "pinebrow_workings-1",
+      "section": "pinebrow_workings",
+      "position": [
+        38.0,
+        0.0,
+        49.0
+      ],
+      "radius": 12,
+      "name": "Pinebrow Deep Workings"
+    },
+    {
+      "id": "pinebrow_workings-2",
+      "section": "pinebrow_workings",
+      "position": [
+        14.0,
+        0.0,
+        40.0
+      ],
+      "radius": 10,
+      "name": "Pinebrow Deep Workings"
+    },
+    {
+      "id": "pinebrow_workings-3",
+      "section": "pinebrow_workings",
+      "position": [
+        60.0,
+        0.0,
+        40.0
+      ],
+      "radius": 10,
+      "name": "Pinebrow Deep Workings"
+    },
+    {
+      "id": "pinebrow_workings-4",
+      "section": "pinebrow_workings",
+      "position": [
+        38.0,
+        0.0,
+        18.0
+      ],
+      "radius": 10,
+      "name": "Pinebrow Deep Workings"
+    }
+  ],
+  "harvestables": [
+    {
+      "id": "pinebrow_workings-1101",
+      "objectId": 1101,
+      "resource": "Coal",
+      "serverTile": [
+        45,
+        15
+      ],
+      "position": [
+        45.5,
+        0.0,
+        68.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1102",
+      "objectId": 1102,
+      "resource": "Coal",
+      "serverTile": [
+        45,
+        16
+      ],
+      "position": [
+        45.5,
+        0.0,
+        67.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3030",
+      "objectId": 3030,
+      "resource": "Coal",
+      "serverTile": [
+        46,
+        14
+      ],
+      "position": [
+        46.5,
+        0.0,
+        69.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1103",
+      "objectId": 1103,
+      "resource": "Iron Ore",
+      "serverTile": [
+        9,
+        36
+      ],
+      "position": [
+        9.5,
+        0.0,
+        47.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1104",
+      "objectId": 1104,
+      "resource": "Iron Ore",
+      "serverTile": [
+        10,
+        36
+      ],
+      "position": [
+        10.5,
+        0.0,
+        47.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1105",
+      "objectId": 1105,
+      "resource": "Iron Ore",
+      "serverTile": [
+        11,
+        35
+      ],
+      "position": [
+        11.5,
+        0.0,
+        48.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3031",
+      "objectId": 3031,
+      "resource": "Iron Ore",
+      "serverTile": [
+        12,
+        35
+      ],
+      "position": [
+        12.5,
+        0.0,
+        48.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1106",
+      "objectId": 1106,
+      "resource": "Copper",
+      "serverTile": [
+        67,
+        48
+      ],
+      "position": [
+        67.5,
+        0.0,
+        35.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1107",
+      "objectId": 1107,
+      "resource": "Copper",
+      "serverTile": [
+        68,
+        45
+      ],
+      "position": [
+        68.5,
+        0.0,
+        38.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1108",
+      "objectId": 1108,
+      "resource": "Copper",
+      "serverTile": [
+        68,
+        46
+      ],
+      "position": [
+        68.5,
+        0.0,
+        37.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3032",
+      "objectId": 3032,
+      "resource": "Copper",
+      "serverTile": [
+        68,
+        47
+      ],
+      "position": [
+        68.5,
+        0.0,
+        36.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1109",
+      "objectId": 1109,
+      "resource": "Sulfur",
+      "serverTile": [
+        34,
+        74
+      ],
+      "position": [
+        34.5,
+        0.0,
+        9.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3033",
+      "objectId": 3033,
+      "resource": "Sulfur",
+      "serverTile": [
+        35,
+        74
+      ],
+      "position": [
+        35.5,
+        0.0,
+        9.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3034",
+      "objectId": 3034,
+      "resource": "Sulfur",
+      "serverTile": [
+        36,
+        75
+      ],
+      "position": [
+        36.5,
+        0.0,
+        8.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-1110",
+      "objectId": 1110,
+      "resource": "Slate",
+      "serverTile": [
+        47,
+        72
+      ],
+      "position": [
+        47.5,
+        0.0,
+        11.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3035",
+      "objectId": 3035,
+      "resource": "Slate",
+      "serverTile": [
+        48,
+        70
+      ],
+      "position": [
+        48.5,
+        0.0,
+        13.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    },
+    {
+      "id": "pinebrow_workings-3036",
+      "objectId": 3036,
+      "resource": "Slate",
+      "serverTile": [
+        48,
+        71
+      ],
+      "position": [
+        48.5,
+        0.0,
+        12.5
+      ],
+      "section": "pinebrow_workings",
+      "authority": "server"
+    }
+  ],
+  "portals": [
+    {
+      "id": "pinebrow_workings-exit",
+      "objectId": 59002,
+      "role": "portal",
+      "position": [
+        38.0,
+        0.0,
+        78.0
+      ],
+      "serverTile": [
+        38,
+        6
+      ],
+      "destinationMap": "pinebrow",
+      "destinationTile": [
+        537,
+        485
+      ],
+      "label": "Leave Pinebrow Deep Workings"
+    },
+    {
+      "id": "pinebrow_workings-passage2-0",
+      "objectId": 59103,
+      "role": "portal",
+      "position": [
+        7.0,
+        0.0,
+        39.0
+      ],
+      "serverTile": [
+        7,
+        45
+      ],
+      "destinationMap": "boarsend_insides",
+      "destinationTile": [
+        23,
+        420
+      ],
+      "section": "pinebrow_workings",
+      "destinationSection": "deep_workings",
+      "label": "On into The Deep Workings"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "pinebrow_workings-exit",
+      "objectId": 59002,
+      "role": "portal",
+      "position": [
+        38.0,
+        0.0,
+        78.0
+      ],
+      "serverTile": [
+        38,
+        6
+      ],
+      "destinationMap": "pinebrow",
+      "destinationTile": [
+        537,
+        485
+      ],
+      "label": "Leave Pinebrow Deep Workings"
+    },
+    {
+      "id": "pinebrow_workings-passage2-0",
+      "objectId": 59103,
+      "role": "portal",
+      "position": [
+        7.0,
+        0.0,
+        39.0
+      ],
+      "serverTile": [
+        7,
+        45
+      ],
+      "destinationMap": "boarsend_insides",
+      "destinationTile": [
+        23,
+        420
+      ],
+      "section": "pinebrow_workings",
+      "destinationSection": "deep_workings",
+      "label": "On into The Deep Workings"
+    }
+  ],
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Walk_"
+    ],
+    "authority": "server",
+    "defaultSpawn": "pinebrow_workings"
+  },
+  "collision": {
+    "binary": "collision.bin",
+    "format": "EWCG-v2",
+    "width": 168,
+    "height": 168,
+    "cellMetres": 0.5,
+    "originMetres": [
+      0,
+      84
+    ],
+    "heightEncoding": {
+      "origin": -0.1,
+      "step": 0.1
+    },
+    "gridAlignment": "tile-centres-v1",
+    "sha256": "5380c47325f3c67f2e283c4ccc02519cabe2e2f18b772e46a06e38bcb28e32cf",
+    "nodeNames": [
+      "Build_pinebrow_workings_east_cliff_rock",
+      "Build_pinebrow_workings_mouth0_cliff_rock",
+      "Build_pinebrow_workings_mouth0_exit_dark",
+      "Build_pinebrow_workings_north_cliff_rock",
+      "Build_pinebrow_workings_south_cliff_rock",
+      "Build_pinebrow_workings_west_cliff_rock"
+    ],
+    "servedGrid": {
+      "binary": "served-grid.escg.gz",
+      "format": "ESCG-v2",
+      "sha256": "e6b5dd97f46c290dc36acda4b087c2fcbcdf721aa8dfae8a3dd5b05a22a69e9c",
+      "unitMetres": 0.05,
+      "climbMetres": 1.0,
+      "originMetres": -100.0,
+      "width": 84,
+      "height": 84
+    }
+  },
+  "environment": {
+    "profile": "cave-interior",
+    "backgroundColor": "#000000",
+    "ambient": {
+      "color": "#acb3bf",
+      "energy": 0.55,
+      "skyContribution": 0
+    },
+    "sun": {
+      "energy": 0.25,
+      "color": "#ffe4c0",
+      "shadows": false
+    },
+    "fog": {
+      "enabled": false
+    },
+    "tonemap": {
+      "mode": "filmic",
+      "exposure": 1.1
+    }
+  },
+  "lighting": {
+    "markers": [
+      {
+        "id": "pinebrow_workings-lamp-0",
+        "position": [
+          32.5,
+          2.1,
+          74.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-1",
+        "position": [
+          43.5,
+          2.1,
+          74.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-2",
+        "position": [
+          27.0,
+          2.1,
+          52.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-3",
+        "position": [
+          49.0,
+          2.1,
+          52.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-4",
+        "position": [
+          19.0,
+          2.1,
+          32.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-5",
+        "position": [
+          68.0,
+          2.1,
+          40.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-6",
+        "position": [
+          26.0,
+          2.1,
+          20.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-7",
+        "position": [
+          50.0,
+          2.1,
+          18.0
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "pinebrow_workings-lamp-8",
+        "position": [
+          7.6,
+          2.1,
+          41.7
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      }
+    ]
+  },
+  "cutaway": {
+    "hideNodes": [
+      "Roof_pinebrow_workings_cliff_rock"
+    ],
+    "walls": [
+      {
+        "node": "Build_pinebrow_workings_east_cliff_rock",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "pinebrow_workings"
+      },
+      {
+        "node": "Build_pinebrow_workings_mouth0_cliff_rock",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "pinebrow_workings"
+      },
+      {
+        "node": "Build_pinebrow_workings_mouth0_exit_dark",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "pinebrow_workings"
+      },
+      {
+        "node": "Build_pinebrow_workings_north_cliff_rock",
+        "outward": [
+          0,
+          0,
+          1
+        ],
+        "section": "pinebrow_workings"
+      },
+      {
+        "node": "Build_pinebrow_workings_south_cliff_rock",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "pinebrow_workings"
+      },
+      {
+        "node": "Build_pinebrow_workings_west_cliff_rock",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "pinebrow_workings"
+      }
+    ],
+    "facingThreshold": 0.6,
+    "props": {
+      "facingThreshold": 0.5,
+      "radiusMetres": 12
+    },
+    "reason": "The shared interior roof and camera-facing wall cutaway convention"
+  },
+  "sectioned": true,
+  "sections": [
+    {
+      "id": "pinebrow_workings",
+      "name": "Pinebrow Deep Workings",
+      "bounds": {
+        "min": [
+          2.2,
+          6.19
+        ],
+        "max": [
+          72.33,
+          81.82
+        ]
+      }
+    }
+  ],
+  "minimap": {
+    "file": "minimap.webp",
+    "image": "minimap.webp",
+    "northUp": true,
+    "worldMin": [
+      0,
+      0
+    ],
+    "worldMax": [
+      84,
+      84
+    ],
+    "imageSize": [
+      252,
+      252
+    ]
+  },
+  "provenance": {
+    "source": "_continent_v2/content/underground.json",
+    "sourceSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+    "builder": "_continent_v2/build_underground.py",
+    "builderSha256": "d4ad29b2b55f51752aea4478d782915cd1b774cf59611e689b84d868468e2845",
+    "interiorResourceAmendments": [
+      {
+        "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_interior_resources.py",
+        "region": "landfall_insides",
+        "addedNodes": [
+          [
+            19901,
+            "Coal",
+            510,
+            550
+          ],
+          [
+            19902,
+            "Coal",
+            511,
+            551
+          ],
+          [
+            19903,
+            "Coal",
+            512,
+            552
+          ]
+        ],
+        "basePublicationSha256": "605c6108192c6ac26c945ad6c54e450dfdc057cf3dd563e02d3e8807124aa69d",
+        "baseSourceSha256": "7f300dff5e6ab8325777bed79cbb070fb987e15fa869a977d3a82955286f58a1",
+        "sourceSha256": "705904c3220d4774f16097d8dedc01522b0c7aedfc291f77bf2834551e8609e4",
+        "frozenExteriorMapsSha256": "d706b613b0b8b09448bc914d285982b2d583311da8aece03bfd4db6b44f3e6f9",
+        "exteriorValidation": "explicit historical server package view matches sealed publication; newer client exterior files retained unchanged",
+        "frozenExteriorFilesSha256": "2e6f8043ef88e1188179934761d28f2afb2cb9cd89b3ccce0c902a3934b5624a",
+        "retainedClientExteriorFilesSha256": "c242e2f56272ca1ad7b51538cf3bfe16778bce6ace7f2611bbdf4fb5b32b283e",
+        "clientExteriorDrift": [
+          "boarsend",
+          "brambleshaw",
+          "coilmere",
+          "greenlight",
+          "hearthcroft",
+          "hornmere",
+          "landfall",
+          "pinebrow",
+          "ravenhead",
+          "reedfall",
+          "ringholm",
+          "saltsound",
+          "stagheath",
+          "suncoil",
+          "twinbrook",
+          "warrenmead",
+          "whitepeak"
+        ],
+        "sealedCrossingsSha256": "30eb2e9d09de9edd5b1aa0c448fe8c21a05efd2554a194219139aecb2d724dac",
+        "retainedClientCrossingsSha256": "deea267d8bc8c8db91b4ad3d97b35134a19108b380827e671950a5ba0c38acdc",
+        "baseManifestSha256": "b6900bef430c063ebd90f0e374fa45630bee3fdbcf6fd0ddd188503d594e706f",
+        "proposedBuildManifestSha256": "cf96924dd64032d9bd8f880e68e1394d4e8904adb27e210f5920a1073ff5b1a8",
+        "certifiedGlbSha256": "f0e294abec5a56a59c13f697bb9dcdb6180d36ae5064078edcfc2fe2f85f89b4",
+        "rebuiltGlbSha256": "5af4453300e923a240708ca5536382828d236af06577195c8b7b611a89a4db61",
+        "retainedResourcesSha256": "0994399f62bd91c6785b9b6bc8405705e93d197cc7c7a75fb20df59d0fadbaee",
+        "geometry": "retain certified shell and resource closure; genuine base/proposed shell bytes equal",
+        "doorValidation": "inherited unchanged doors/passages from sealed publication; no exterior bakes supplied",
+        "halfCellClosures": [
+          [
+            1022,
+            1102
+          ],
+          [
+            1023,
+            1102
+          ],
+          [
+            1023,
+            1103
+          ],
+          [
+            1025,
+            1104
+          ]
+        ],
+        "servedGridSha256": "dd55f2df9f9b3b944d0f6e335e2561d5dc4b640929a27ebbcd9de08f144ac94d",
+        "collisionSha256": "5a20e4f54e0038e91e26cbef522701a8dda32c2f885ad35f89c598713cb87172",
+        "scenerySha256": "d65298d3ce33face3b219330b43395153600f5e15ff00414587990123affb905",
+        "minimapSha256": "6a5541d651f417abb8ba541362ffbe877896f490933551346b2f428859510aa5",
+        "harvestingSha256": "6ab880bdd952d8d12bf2e1dffa97465304999dd6def586058f166e05e561282c",
+        "renderedAcceptance": "pending",
+        "backgroundCarryForward": {
+          "catalogBaseSha256": "2323ae3660669d1fbd6f36cd012ef97eb283873e50fc0a2c370e04caa19dc6fc",
+          "retainedPictures": 23,
+          "rendererInputsSha256": "c768a33064a46810018a4de535e698cf36ebae8ca1653d8301f04c90298a37c0",
+          "renderSettings": {
+            "pixelsPerMetre": 4.0,
+            "supersample": 1,
+            "minimumLongestSide": 512,
+            "maximumLongestSide": 2048,
+            "roofPolicy": "declared-cutaway-and-named-cave-lids"
+          },
+          "imageRowsSha256": "2cbdd6b7a7dc83de183721daf3bb2c83273604e54613e64e7e48035c48680565",
+          "contract": "exact renderer inputs/image bytes retained; only non-render manifest fields change"
+        }
+      }
+    ],
+    "harvestDiversityAmendments": [
+      {
+        "plan": "eloria-assets/maps/continent-v2/_continent_v2/content/harvest-diversity.json",
+        "planSha256": "1bfd8a0fa8a7d27e4c8894ea0e11ebbc108b2b811498e68e2dfa9a4255ab02a0",
+        "nodes": 84,
+        "geometry": "unchanged",
+        "collision": "unchanged",
+        "operation": "resource labels and gathering art only; stable IDs, positions and routes",
+        "resources": [
+          "Berries",
+          "Mushroom",
+          "Blue Berries",
+          "Silver Ore",
+          "Gold Ore",
+          "Titanium Ore"
+        ],
+        "sourceSha256": "0108c121a1ad778159f707dd1ffebc8cf3a7b3e42746fb3b67901a42f1a33456"
+      }
+    ],
+    "regionalSections": [
+      "pinebrow_workings"
+    ],
+    "atlasOrigin": [
+      139,
+      20
+    ],
+    "regionalFramesSha256": "bf40cea5831670a5da4cd946165f061dbfd3f79622dbe397f0d18a4e32d9d3f1"
+  },
+  "externalResources": {
+    "../../../nymara-regions/_continent/shared-assets/2f56c9b1bedddd6ba8726a7b8521cf2d2bff0ca321536eb55950ece8fc6a39f7.png": "2f56c9b1bedddd6ba8726a7b8521cf2d2bff0ca321536eb55950ece8fc6a39f7",
+    "../../../_shared/images/6a6cf111b54508d73215576348e0958e50ad721078be4876e39114c00e73e147.png": "6a6cf111b54508d73215576348e0958e50ad721078be4876e39114c00e73e147",
+    "../../../nymara-regions/_continent/shared-assets/7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2.png": "7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2",
+    "../../../nymara-regions/_continent/shared-assets/7f430b432ca2158cf8401c80ecca563a6ba057435b0bc31f2f88b92add1c402f.png": "7f430b432ca2158cf8401c80ecca563a6ba057435b0bc31f2f88b92add1c402f",
+    "../../../nymara-regions/_continent/shared-assets/a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392.png": "a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392",
+    "../../../_shared/images/fa31835d6a1afdf66df0d5a8b73ea7c766cf1c6fdae7bb7865ddcf926c2f18ba.png": "fa31835d6a1afdf66df0d5a8b73ea7c766cf1c6fdae7bb7865ddcf926c2f18ba"
+  },
+  "externalImagePolicies": {
+    "../../../nymara-regions/_continent/shared-assets/2f56c9b1bedddd6ba8726a7b8521cf2d2bff0ca321536eb55950ece8fc6a39f7.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/7f430b432ca2158cf8401c80ecca563a6ba057435b0bc31f2f88b92add1c402f.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392.png": [
+      "../../../_shared/images"
+    ]
+  }
+}

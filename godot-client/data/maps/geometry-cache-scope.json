@@ -2,31 +2,115 @@
   "schema": 1,
   "version": 1,
   "maps": [
-    "boarsend", "brambleshaw", "coilmere", "greenlight", "hearthcroft",
-    "hornmere", "landfall", "pinebrow", "ravenhead", "reedfall", "ringholm",
-    "saltsound", "stagheath", "suncoil", "twinbrook", "warrenmead", "whitepeak",
+    "boarsend",
+    "brambleshaw",
+    "coilmere",
+    "greenlight",
+    "hearthcroft",
+    "hornmere",
+    "landfall",
+    "pinebrow",
+    "ravenhead",
+    "reedfall",
+    "ringholm",
+    "saltsound",
+    "stagheath",
+    "suncoil",
+    "twinbrook",
+    "warrenmead",
+    "whitepeak",
+    "boarsend_insides",
+    "brambleshaw_insides",
+    "coilmere_insides",
+    "greenlight_insides",
+    "hearthcroft_insides",
+    "hornmere_insides",
     "landfall_insides",
-    "amberwood_gauntlet", "whitehorn_gauntlet", "ssarathi_gauntlet",
-    "grey_moors_gauntlet", "crownwater_gauntlet", "sunmane_gauntlet",
-    "amethyst_gauntlet", "manymouth_gauntlet", "harrowcrag_gauntlet",
-    "resin_road_gauntlet", "drowned_arcades_gauntlet", "ice_stair_gauntlet",
-    "coil_causeway_gauntlet", "barrow_run_gauntlet", "red_canyon_gauntlet",
-    "resonant_cut_gauntlet", "bund_run_gauntlet"
+    "pinebrow_insides",
+    "ravenhead_insides",
+    "reedfall_insides",
+    "ringholm_insides",
+    "saltsound_insides",
+    "stagheath_insides",
+    "suncoil_insides",
+    "twinbrook_insides",
+    "warrenmead_insides",
+    "whitepeak_insides",
+    "amberwood_gauntlet",
+    "whitehorn_gauntlet",
+    "ssarathi_gauntlet",
+    "grey_moors_gauntlet",
+    "crownwater_gauntlet",
+    "sunmane_gauntlet",
+    "amethyst_gauntlet",
+    "manymouth_gauntlet",
+    "harrowcrag_gauntlet",
+    "resin_road_gauntlet",
+    "drowned_arcades_gauntlet",
+    "ice_stair_gauntlet",
+    "coil_causeway_gauntlet",
+    "barrow_run_gauntlet",
+    "red_canyon_gauntlet",
+    "resonant_cut_gauntlet",
+    "bund_run_gauntlet"
   ],
   "groups": {
     "landfall_continent": [
-      "boarsend", "brambleshaw", "coilmere", "greenlight", "hearthcroft",
-      "hornmere", "landfall", "pinebrow", "ravenhead", "reedfall", "ringholm",
-      "saltsound", "stagheath", "suncoil", "twinbrook", "warrenmead", "whitepeak"
+      "boarsend",
+      "brambleshaw",
+      "coilmere",
+      "greenlight",
+      "hearthcroft",
+      "hornmere",
+      "landfall",
+      "pinebrow",
+      "ravenhead",
+      "reedfall",
+      "ringholm",
+      "saltsound",
+      "stagheath",
+      "suncoil",
+      "twinbrook",
+      "warrenmead",
+      "whitepeak"
     ],
-    "landfall_insides": ["landfall_insides"],
+    "landfall_insides": [
+      "boarsend_insides",
+      "brambleshaw_insides",
+      "coilmere_insides",
+      "greenlight_insides",
+      "hearthcroft_insides",
+      "hornmere_insides",
+      "landfall_insides",
+      "pinebrow_insides",
+      "ravenhead_insides",
+      "reedfall_insides",
+      "ringholm_insides",
+      "saltsound_insides",
+      "stagheath_insides",
+      "suncoil_insides",
+      "twinbrook_insides",
+      "warrenmead_insides",
+      "whitepeak_insides"
+    ],
     "gauntlets": [
-      "amberwood_gauntlet", "whitehorn_gauntlet", "ssarathi_gauntlet",
-      "grey_moors_gauntlet", "crownwater_gauntlet", "sunmane_gauntlet",
-      "amethyst_gauntlet", "manymouth_gauntlet", "harrowcrag_gauntlet",
-      "resin_road_gauntlet", "drowned_arcades_gauntlet", "ice_stair_gauntlet",
-      "coil_causeway_gauntlet", "barrow_run_gauntlet", "red_canyon_gauntlet",
-      "resonant_cut_gauntlet", "bund_run_gauntlet"
+      "amberwood_gauntlet",
+      "whitehorn_gauntlet",
+      "ssarathi_gauntlet",
+      "grey_moors_gauntlet",
+      "crownwater_gauntlet",
+      "sunmane_gauntlet",
+      "amethyst_gauntlet",
+      "manymouth_gauntlet",
+      "harrowcrag_gauntlet",
+      "resin_road_gauntlet",
+      "drowned_arcades_gauntlet",
+      "ice_stair_gauntlet",
+      "coil_causeway_gauntlet",
+      "barrow_run_gauntlet",
+      "red_canyon_gauntlet",
+      "resonant_cut_gauntlet",
+      "bund_run_gauntlet"
     ]
   },
   "runtime_data": {
@@ -38,15 +122,86 @@
       "res://data/world/town-scenery.json"
     ],
     "practice": [
-      "bellwatch", "cinderbank", "echo_court", "lantern_exchange", "lantern_reach",
-      "reedway", "stillglass", "wayfarer_bastion", "waystone_yard"
+      "bellwatch",
+      "cinderbank",
+      "echo_court",
+      "lantern_exchange",
+      "lantern_reach",
+      "reedway",
+      "stillglass",
+      "wayfarer_bastion",
+      "waystone_yard"
     ],
     "interior_light": "res://data/world/interior-light.json"
   },
   "asset_overlays": [
     {
+      "owner": "boarsend_insides",
+      "config": "res://data/world/boarsend_insides-scenery.json"
+    },
+    {
+      "owner": "brambleshaw_insides",
+      "config": "res://data/world/brambleshaw_insides-scenery.json"
+    },
+    {
+      "owner": "coilmere_insides",
+      "config": "res://data/world/coilmere_insides-scenery.json"
+    },
+    {
+      "owner": "greenlight_insides",
+      "config": "res://data/world/greenlight_insides-scenery.json"
+    },
+    {
+      "owner": "hearthcroft_insides",
+      "config": "res://data/world/hearthcroft_insides-scenery.json"
+    },
+    {
+      "owner": "hornmere_insides",
+      "config": "res://data/world/hornmere_insides-scenery.json"
+    },
+    {
       "owner": "landfall_insides",
       "config": "res://data/world/underground-scenery.json"
+    },
+    {
+      "owner": "pinebrow_insides",
+      "config": "res://data/world/pinebrow_insides-scenery.json"
+    },
+    {
+      "owner": "ravenhead_insides",
+      "config": "res://data/world/ravenhead_insides-scenery.json"
+    },
+    {
+      "owner": "reedfall_insides",
+      "config": "res://data/world/reedfall_insides-scenery.json"
+    },
+    {
+      "owner": "ringholm_insides",
+      "config": "res://data/world/ringholm_insides-scenery.json"
+    },
+    {
+      "owner": "saltsound_insides",
+      "config": "res://data/world/saltsound_insides-scenery.json"
+    },
+    {
+      "owner": "stagheath_insides",
+      "config": "res://data/world/stagheath_insides-scenery.json"
+    },
+    {
+      "owner": "suncoil_insides",
+      "config": "res://data/world/suncoil_insides-scenery.json"
+    },
+    {
+      "owner": "twinbrook_insides",
+      "config": "res://data/world/twinbrook_insides-scenery.json"
+    },
+    {
+      "owner": "warrenmead_insides",
+      "config": "res://data/world/warrenmead_insides-scenery.json"
+    },
+    {
+      "owner": "whitepeak_insides",
+      "config": "res://data/world/whitepeak_insides-scenery.json"
     }
   ]
 }

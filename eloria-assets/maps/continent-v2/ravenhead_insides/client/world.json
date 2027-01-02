@@ -1,0 +1,2029 @@
+{
+  "schemaVersion": "1.1.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "ravenhead_insides",
+    "name": "Ravenhead Underground",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
+    },
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        4.137115478515625,
+        -1.899999976158142,
+        139.86557006835938
+      ],
+      "max": [
+        195.56240844726562,
+        8.5,
+        199.21926879882812
+      ]
+    },
+    "interiorClass": "insides",
+    "parentRegion": "ravenhead",
+    "serverCells": 204
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      0,
+      204
+    ],
+    "serverCells": [
+      204,
+      204
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 0.0,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ]
+  },
+  "serverCells": [
+    204,
+    204
+  ],
+  "spawnPoints": [
+    {
+      "id": "basalt_tubes",
+      "name": "Ravenhead Basalt Tubes",
+      "section": "basalt_tubes",
+      "default": true,
+      "position": [
+        12.0,
+        0.05,
+        170.0
+      ],
+      "serverTile": [
+        12,
+        34
+      ],
+      "rotationDegrees": 180
+    }
+  ],
+  "chambers": [
+    {
+      "id": "basalt_tubes-0",
+      "section": "basalt_tubes",
+      "position": [
+        11.0,
+        0.0,
+        170.0
+      ],
+      "radius": 6,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-1",
+      "section": "basalt_tubes",
+      "position": [
+        40.0,
+        0.0,
+        172.0
+      ],
+      "radius": 14,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-2",
+      "section": "basalt_tubes",
+      "position": [
+        83.0,
+        0.0,
+        162.0
+      ],
+      "radius": 13,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-3",
+      "section": "basalt_tubes",
+      "position": [
+        121.0,
+        0.0,
+        181.0
+      ],
+      "radius": 10.5,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-4",
+      "section": "basalt_tubes",
+      "position": [
+        157.0,
+        0.0,
+        163.0
+      ],
+      "radius": 14,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-5",
+      "section": "basalt_tubes",
+      "position": [
+        152.0,
+        0.0,
+        194.0
+      ],
+      "radius": 5,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-6",
+      "section": "basalt_tubes",
+      "position": [
+        189.0,
+        0.0,
+        177.0
+      ],
+      "radius": 6,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-7",
+      "section": "basalt_tubes",
+      "position": [
+        34.0,
+        0.0,
+        194.5
+      ],
+      "radius": 3.5,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-8",
+      "section": "basalt_tubes",
+      "position": [
+        87.0,
+        0.0,
+        143.0
+      ],
+      "radius": 3,
+      "name": "Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-9",
+      "section": "basalt_tubes",
+      "position": [
+        124.0,
+        0.0,
+        153.0
+      ],
+      "radius": 3.5,
+      "name": "Ravenhead Basalt Tubes"
+    }
+  ],
+  "harvestables": [
+    {
+      "id": "basalt_tubes-4001",
+      "objectId": 4001,
+      "resource": "Flint",
+      "serverTile": [
+        25,
+        27
+      ],
+      "position": [
+        25.5,
+        0.0,
+        176.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4002",
+      "objectId": 4002,
+      "resource": "Flint",
+      "serverTile": [
+        26,
+        26
+      ],
+      "position": [
+        26.5,
+        0.0,
+        177.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4003",
+      "objectId": 4003,
+      "resource": "Flint",
+      "serverTile": [
+        27,
+        26
+      ],
+      "position": [
+        27.5,
+        0.0,
+        177.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4004",
+      "objectId": 4004,
+      "resource": "Coal",
+      "serverTile": [
+        32,
+        21
+      ],
+      "position": [
+        32.5,
+        0.0,
+        182.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4005",
+      "objectId": 4005,
+      "resource": "Coal",
+      "serverTile": [
+        32,
+        22
+      ],
+      "position": [
+        32.5,
+        0.0,
+        181.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4006",
+      "objectId": 4006,
+      "resource": "Coal",
+      "serverTile": [
+        33,
+        20
+      ],
+      "position": [
+        33.5,
+        0.0,
+        183.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4007",
+      "objectId": 4007,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        125,
+        13
+      ],
+      "position": [
+        125.5,
+        0.0,
+        190.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4008",
+      "objectId": 4008,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        126,
+        13
+      ],
+      "position": [
+        126.5,
+        0.0,
+        190.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4009",
+      "objectId": 4009,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        127,
+        13
+      ],
+      "position": [
+        127.5,
+        0.0,
+        190.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4010",
+      "objectId": 4010,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        128,
+        14
+      ],
+      "position": [
+        128.5,
+        0.0,
+        189.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4011",
+      "objectId": 4011,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        129,
+        15
+      ],
+      "position": [
+        129.5,
+        0.0,
+        188.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4012",
+      "objectId": 4012,
+      "resource": "Sulfur",
+      "serverTile": [
+        114,
+        14
+      ],
+      "position": [
+        114.5,
+        0.0,
+        189.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4013",
+      "objectId": 4013,
+      "resource": "Sulfur",
+      "serverTile": [
+        115,
+        14
+      ],
+      "position": [
+        115.5,
+        0.0,
+        189.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4014",
+      "objectId": 4014,
+      "resource": "Sulfur",
+      "serverTile": [
+        116,
+        13
+      ],
+      "position": [
+        116.5,
+        0.0,
+        190.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4015",
+      "objectId": 4015,
+      "resource": "Sulfur",
+      "serverTile": [
+        117,
+        14
+      ],
+      "position": [
+        117.5,
+        0.0,
+        189.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4016",
+      "objectId": 4016,
+      "resource": "Sulfur",
+      "serverTile": [
+        120,
+        51
+      ],
+      "position": [
+        120.5,
+        0.0,
+        152.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4017",
+      "objectId": 4017,
+      "resource": "Sulfur",
+      "serverTile": [
+        121,
+        52
+      ],
+      "position": [
+        121.5,
+        0.0,
+        151.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4018",
+      "objectId": 4018,
+      "resource": "Sulfur",
+      "serverTile": [
+        122,
+        53
+      ],
+      "position": [
+        122.5,
+        0.0,
+        150.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4019",
+      "objectId": 4019,
+      "resource": "Sulfur",
+      "serverTile": [
+        123,
+        53
+      ],
+      "position": [
+        123.5,
+        0.0,
+        150.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4020",
+      "objectId": 4020,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        126,
+        46
+      ],
+      "position": [
+        126.5,
+        0.0,
+        157.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4021",
+      "objectId": 4021,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        126,
+        47
+      ],
+      "position": [
+        126.5,
+        0.0,
+        156.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4022",
+      "objectId": 4022,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        126,
+        48
+      ],
+      "position": [
+        126.5,
+        0.0,
+        155.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4023",
+      "objectId": 4023,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        146,
+        8
+      ],
+      "position": [
+        146.5,
+        0.0,
+        195.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4024",
+      "objectId": 4024,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        147,
+        7
+      ],
+      "position": [
+        147.5,
+        0.0,
+        196.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4025",
+      "objectId": 4025,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        148,
+        6
+      ],
+      "position": [
+        148.5,
+        0.0,
+        197.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4026",
+      "objectId": 4026,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        149,
+        6
+      ],
+      "position": [
+        149.5,
+        0.0,
+        197.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4027",
+      "objectId": 4027,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        150,
+        5
+      ],
+      "position": [
+        150.5,
+        0.0,
+        198.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4028",
+      "objectId": 4028,
+      "resource": "Coal",
+      "serverTile": [
+        156,
+        7
+      ],
+      "position": [
+        156.5,
+        0.0,
+        196.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4029",
+      "objectId": 4029,
+      "resource": "Coal",
+      "serverTile": [
+        157,
+        7
+      ],
+      "position": [
+        157.5,
+        0.0,
+        196.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4030",
+      "objectId": 4030,
+      "resource": "Coal",
+      "serverTile": [
+        158,
+        8
+      ],
+      "position": [
+        158.5,
+        0.0,
+        195.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4031",
+      "objectId": 4031,
+      "resource": "Coal",
+      "serverTile": [
+        158,
+        9
+      ],
+      "position": [
+        158.5,
+        0.0,
+        194.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4032",
+      "objectId": 4032,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        117,
+        23
+      ],
+      "position": [
+        117.5,
+        0.0,
+        180.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    },
+    {
+      "id": "basalt_tubes-4033",
+      "objectId": 4033,
+      "resource": "Ember Crystal",
+      "serverTile": [
+        130,
+        25
+      ],
+      "position": [
+        130.5,
+        0.0,
+        178.5
+      ],
+      "section": "basalt_tubes",
+      "authority": "server"
+    }
+  ],
+  "portals": [
+    {
+      "id": "basalt_tubes-exit",
+      "objectId": 59010,
+      "role": "portal",
+      "position": [
+        6.0,
+        0.0,
+        170.0
+      ],
+      "serverTile": [
+        6,
+        34
+      ],
+      "destinationMap": "ravenhead",
+      "destinationTile": [
+        276,
+        276
+      ],
+      "label": "Leave Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-exit1",
+      "objectId": 59026,
+      "role": "portal",
+      "position": [
+        193.0,
+        0.0,
+        177.0
+      ],
+      "serverTile": [
+        193,
+        27
+      ],
+      "destinationMap": "ringholm",
+      "destinationTile": [
+        275,
+        348
+      ],
+      "label": "Leave Ravenhead Basalt Tubes"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "basalt_tubes-exit",
+      "objectId": 59010,
+      "role": "portal",
+      "position": [
+        6.0,
+        0.0,
+        170.0
+      ],
+      "serverTile": [
+        6,
+        34
+      ],
+      "destinationMap": "ravenhead",
+      "destinationTile": [
+        276,
+        276
+      ],
+      "label": "Leave Ravenhead Basalt Tubes"
+    },
+    {
+      "id": "basalt_tubes-exit1",
+      "objectId": 59026,
+      "role": "portal",
+      "position": [
+        193.0,
+        0.0,
+        177.0
+      ],
+      "serverTile": [
+        193,
+        27
+      ],
+      "destinationMap": "ringholm",
+      "destinationTile": [
+        275,
+        348
+      ],
+      "label": "Leave Ravenhead Basalt Tubes"
+    }
+  ],
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Walk_"
+    ],
+    "authority": "server",
+    "defaultSpawn": "basalt_tubes"
+  },
+  "collision": {
+    "binary": "collision.bin",
+    "format": "EWCG-v2",
+    "width": 408,
+    "height": 408,
+    "cellMetres": 0.5,
+    "originMetres": [
+      0,
+      204
+    ],
+    "heightEncoding": {
+      "origin": -0.1,
+      "step": 0.1
+    },
+    "gridAlignment": "tile-centres-v1",
+    "sha256": "b4ff0d1a71d6f72ddf2753e103e32c52841ae7880bd54642533984ed3288009c",
+    "nodeNames": [
+      "Build_basalt_tubes_east_cliff_rock",
+      "Build_basalt_tubes_north_cliff_rock",
+      "Build_basalt_tubes_pillar0_0_cliff_rock",
+      "Build_basalt_tubes_pillar0_1_cliff_rock",
+      "Build_basalt_tubes_pillar0_10_cliff_rock",
+      "Build_basalt_tubes_pillar0_11_cliff_rock",
+      "Build_basalt_tubes_pillar0_12_cliff_rock",
+      "Build_basalt_tubes_pillar0_13_cliff_rock",
+      "Build_basalt_tubes_pillar0_14_cliff_rock",
+      "Build_basalt_tubes_pillar0_2_cliff_rock",
+      "Build_basalt_tubes_pillar0_3_cliff_rock",
+      "Build_basalt_tubes_pillar0_4_cliff_rock",
+      "Build_basalt_tubes_pillar0_5_cliff_rock",
+      "Build_basalt_tubes_pillar0_6_cliff_rock",
+      "Build_basalt_tubes_pillar0_7_cliff_rock",
+      "Build_basalt_tubes_pillar0_8_cliff_rock",
+      "Build_basalt_tubes_pillar0_9_cliff_rock",
+      "Build_basalt_tubes_pillar1_0_cliff_rock",
+      "Build_basalt_tubes_pillar1_1_cliff_rock",
+      "Build_basalt_tubes_pillar1_10_cliff_rock",
+      "Build_basalt_tubes_pillar1_11_cliff_rock",
+      "Build_basalt_tubes_pillar1_12_cliff_rock",
+      "Build_basalt_tubes_pillar1_2_cliff_rock",
+      "Build_basalt_tubes_pillar1_3_cliff_rock",
+      "Build_basalt_tubes_pillar1_4_cliff_rock",
+      "Build_basalt_tubes_pillar1_5_cliff_rock",
+      "Build_basalt_tubes_pillar1_6_cliff_rock",
+      "Build_basalt_tubes_pillar1_7_cliff_rock",
+      "Build_basalt_tubes_pillar1_8_cliff_rock",
+      "Build_basalt_tubes_pillar1_9_cliff_rock",
+      "Build_basalt_tubes_pillar2_0_cliff_rock",
+      "Build_basalt_tubes_pillar2_1_cliff_rock",
+      "Build_basalt_tubes_pillar2_10_cliff_rock",
+      "Build_basalt_tubes_pillar2_11_cliff_rock",
+      "Build_basalt_tubes_pillar2_12_cliff_rock",
+      "Build_basalt_tubes_pillar2_13_cliff_rock",
+      "Build_basalt_tubes_pillar2_14_cliff_rock",
+      "Build_basalt_tubes_pillar2_15_cliff_rock",
+      "Build_basalt_tubes_pillar2_16_cliff_rock",
+      "Build_basalt_tubes_pillar2_17_cliff_rock",
+      "Build_basalt_tubes_pillar2_18_cliff_rock",
+      "Build_basalt_tubes_pillar2_19_cliff_rock",
+      "Build_basalt_tubes_pillar2_2_cliff_rock",
+      "Build_basalt_tubes_pillar2_20_cliff_rock",
+      "Build_basalt_tubes_pillar2_21_cliff_rock",
+      "Build_basalt_tubes_pillar2_22_cliff_rock",
+      "Build_basalt_tubes_pillar2_3_cliff_rock",
+      "Build_basalt_tubes_pillar2_4_cliff_rock",
+      "Build_basalt_tubes_pillar2_5_cliff_rock",
+      "Build_basalt_tubes_pillar2_6_cliff_rock",
+      "Build_basalt_tubes_pillar2_7_cliff_rock",
+      "Build_basalt_tubes_pillar2_8_cliff_rock",
+      "Build_basalt_tubes_pillar2_9_cliff_rock",
+      "Build_basalt_tubes_south_cliff_rock",
+      "Build_basalt_tubes_west_cliff_rock"
+    ],
+    "servedGrid": {
+      "binary": "served-grid.escg.gz",
+      "format": "ESCG-v2",
+      "sha256": "258719f0645042d19914c9db5caac5cb34dda00b7f96e6c15bbd0df131de85ef",
+      "unitMetres": 0.05,
+      "climbMetres": 1.0,
+      "originMetres": -100.0,
+      "width": 204,
+      "height": 204
+    }
+  },
+  "environment": {
+    "profile": "cave-interior",
+    "backgroundColor": "#000000",
+    "ambient": {
+      "color": "#acb3bf",
+      "energy": 0.55,
+      "skyContribution": 0
+    },
+    "sun": {
+      "energy": 0.25,
+      "color": "#ffe4c0",
+      "shadows": false
+    },
+    "fog": {
+      "enabled": false
+    },
+    "tonemap": {
+      "mode": "filmic",
+      "exposure": 1.1
+    }
+  },
+  "lighting": {
+    "markers": [
+      {
+        "id": "basalt_tubes-lamp-0",
+        "position": [
+          12.3,
+          2.1,
+          173.3
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "basalt_tubes-lamp-1",
+        "position": [
+          40.0,
+          2.1,
+          180.7
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "basalt_tubes-lamp-2",
+        "position": [
+          89.8,
+          0.64,
+          156.1
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-3",
+        "position": [
+          73.7,
+          2.1,
+          163.3
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "basalt_tubes-lamp-4",
+        "position": [
+          119.1,
+          0.8,
+          176.3
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-5",
+        "position": [
+          126.9,
+          0.72,
+          182.6
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-6",
+        "position": [
+          113.9,
+          0.56,
+          184.7
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-7",
+        "position": [
+          157.0,
+          0.64,
+          154.3
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-8",
+        "position": [
+          166.9,
+          2.1,
+          170.7
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "basalt_tubes-lamp-9",
+        "position": [
+          35.4,
+          0.4,
+          193.8
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-10",
+        "position": [
+          85.4,
+          0.4,
+          143.6
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-11",
+        "position": [
+          125.6,
+          0.4,
+          153.9
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-12",
+        "position": [
+          154.6,
+          0.56,
+          195.5
+        ],
+        "color": [
+          1,
+          0.45,
+          0.16
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 9
+      },
+      {
+        "id": "basalt_tubes-lamp-13",
+        "position": [
+          187.7,
+          2.1,
+          173.7
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      }
+    ]
+  },
+  "cutaway": {
+    "hideNodes": [
+      "Roof_basalt_tubes_cliff_rock"
+    ],
+    "walls": [
+      {
+        "node": "Build_basalt_tubes_east_cliff_rock",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "basalt_tubes"
+      },
+      {
+        "node": "Build_basalt_tubes_north_cliff_rock",
+        "outward": [
+          0,
+          0,
+          1
+        ],
+        "section": "basalt_tubes"
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_0_cliff_rock",
+        "outward": [
+          -1.0,
+          0,
+          -0.01
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          169.54,
+          171.02
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_1_cliff_rock",
+        "outward": [
+          -0.135,
+          0,
+          0.991
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          174.72,
+          173.88
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_10_cliff_rock",
+        "outward": [
+          -0.605,
+          0,
+          0.796
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          171.91,
+          155.56
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_11_cliff_rock",
+        "outward": [
+          -1.0,
+          0,
+          0.027
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          173.08,
+          159.1
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_12_cliff_rock",
+        "outward": [
+          -0.967,
+          0,
+          -0.255
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          172.67,
+          165.24
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_13_cliff_rock",
+        "outward": [
+          -0.834,
+          0,
+          -0.552
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          170.78,
+          168.95
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_14_cliff_rock",
+        "outward": [
+          -0.693,
+          0,
+          -0.721
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          170.01,
+          169.94
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_2_cliff_rock",
+        "outward": [
+          0.071,
+          0,
+          0.997
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          181.98,
+          173.32
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_3_cliff_rock",
+        "outward": [
+          0.797,
+          0,
+          0.604
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          183.64,
+          172.92
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_4_cliff_rock",
+        "outward": [
+          0.668,
+          0,
+          0.744
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          184.0,
+          172.52
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_5_cliff_rock",
+        "outward": [
+          0.971,
+          0,
+          -0.238
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          183.33,
+          167.34
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_6_cliff_rock",
+        "outward": [
+          0.816,
+          0,
+          -0.577
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          178.13,
+          157.09
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_7_cliff_rock",
+        "outward": [
+          0.751,
+          0,
+          -0.66
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          174.35,
+          151.81
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_8_cliff_rock",
+        "outward": [
+          -0.42,
+          0,
+          -0.908
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          172.57,
+          152.03
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar0_9_cliff_rock",
+        "outward": [
+          -1.0,
+          0,
+          0.005
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          170.81,
+          154.08
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_0_cliff_rock",
+        "outward": [
+          -0.6,
+          0,
+          -0.8
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          96.19,
+          156.88
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_1_cliff_rock",
+        "outward": [
+          -0.938,
+          0,
+          0.347
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          96.71,
+          159.95
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_10_cliff_rock",
+        "outward": [
+          0.848,
+          0,
+          -0.531
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          111.87,
+          163.56
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_11_cliff_rock",
+        "outward": [
+          0.646,
+          0,
+          -0.763
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          106.58,
+          159.0
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_12_cliff_rock",
+        "outward": [
+          -0.39,
+          0,
+          -0.921
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          98.81,
+          155.35
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_2_cliff_rock",
+        "outward": [
+          -0.999,
+          0,
+          0.047
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          98.83,
+          164.7
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_3_cliff_rock",
+        "outward": [
+          -0.707,
+          0,
+          -0.707
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          98.44,
+          166.56
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_4_cliff_rock",
+        "outward": [
+          -1.0,
+          0,
+          -0.031
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          98.18,
+          167.4
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_5_cliff_rock",
+        "outward": [
+          -0.571,
+          0,
+          0.821
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          103.05,
+          171.49
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_6_cliff_rock",
+        "outward": [
+          0.074,
+          0,
+          0.997
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          108.49,
+          174.88
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_7_cliff_rock",
+        "outward": [
+          0.836,
+          0,
+          0.549
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          109.66,
+          173.96
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_8_cliff_rock",
+        "outward": [
+          0.392,
+          0,
+          0.92
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          112.09,
+          172.42
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar1_9_cliff_rock",
+        "outward": [
+          0.966,
+          0,
+          -0.257
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          113.39,
+          167.71
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_0_cliff_rock",
+        "outward": [
+          -0.812,
+          0,
+          0.583
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          53.44,
+          166.51
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_1_cliff_rock",
+        "outward": [
+          -0.978,
+          0,
+          0.209
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          56.77,
+          171.99
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_10_cliff_rock",
+        "outward": [
+          0.589,
+          0,
+          0.808
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          69.19,
+          177.11
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_11_cliff_rock",
+        "outward": [
+          0.817,
+          0,
+          0.576
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          71.1,
+          174.53
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_12_cliff_rock",
+        "outward": [
+          0.943,
+          0,
+          -0.334
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          72.61,
+          170.63
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_13_cliff_rock",
+        "outward": [
+          0.628,
+          0,
+          -0.779
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          71.21,
+          168.82
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_14_cliff_rock",
+        "outward": [
+          0.938,
+          0,
+          -0.346
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          69.13,
+          165.24
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_15_cliff_rock",
+        "outward": [
+          1.0,
+          0,
+          -0.021
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          68.38,
+          158.85
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_16_cliff_rock",
+        "outward": [
+          0.921,
+          0,
+          0.39
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          68.28,
+          155.18
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_17_cliff_rock",
+        "outward": [
+          0.575,
+          0,
+          0.818
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          69.62,
+          153.83
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_18_cliff_rock",
+        "outward": [
+          0.929,
+          0,
+          -0.369
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          70.6,
+          151.37
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_19_cliff_rock",
+        "outward": [
+          -0.281,
+          0,
+          -0.96
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          63.8,
+          151.16
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_2_cliff_rock",
+        "outward": [
+          -0.755,
+          0,
+          -0.656
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          56.47,
+          174.95
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_20_cliff_rock",
+        "outward": [
+          -0.551,
+          0,
+          -0.835
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          57.78,
+          153.33
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_21_cliff_rock",
+        "outward": [
+          -0.795,
+          0,
+          -0.606
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          54.36,
+          157.7
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_22_cliff_rock",
+        "outward": [
+          -0.989,
+          0,
+          0.145
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          51.09,
+          162.92
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_3_cliff_rock",
+        "outward": [
+          -0.668,
+          0,
+          -0.745
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          55.57,
+          175.75
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_4_cliff_rock",
+        "outward": [
+          -0.729,
+          0,
+          -0.685
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          53.71,
+          177.57
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_5_cliff_rock",
+        "outward": [
+          -0.686,
+          0,
+          -0.727
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          52.71,
+          178.64
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_6_cliff_rock",
+        "outward": [
+          -0.727,
+          0,
+          0.686
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          52.68,
+          178.68
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_7_cliff_rock",
+        "outward": [
+          -0.685,
+          0,
+          -0.729
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          52.65,
+          178.7
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_8_cliff_rock",
+        "outward": [
+          -1.0,
+          0,
+          0.025
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          52.4,
+          179.59
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_pillar2_9_cliff_rock",
+        "outward": [
+          0.194,
+          0,
+          0.981
+        ],
+        "section": "basalt_tubes",
+        "centre": [
+          60.62,
+          180.97
+        ]
+      },
+      {
+        "node": "Build_basalt_tubes_south_cliff_rock",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "basalt_tubes"
+      },
+      {
+        "node": "Build_basalt_tubes_west_cliff_rock",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "basalt_tubes"
+      }
+    ],
+    "facingThreshold": 0.6,
+    "props": {
+      "facingThreshold": 0.5,
+      "radiusMetres": 12
+    },
+    "reason": "The shared interior roof and camera-facing wall cutaway convention"
+  },
+  "sectioned": true,
+  "sections": [
+    {
+      "id": "basalt_tubes",
+      "name": "Ravenhead Basalt Tubes",
+      "bounds": {
+        "min": [
+          2.14,
+          137.87
+        ],
+        "max": [
+          197.56,
+          201.22
+        ]
+      }
+    }
+  ],
+  "minimap": {
+    "file": "minimap.webp",
+    "image": "minimap.webp",
+    "northUp": true,
+    "worldMin": [
+      0,
+      0
+    ],
+    "worldMax": [
+      204,
+      204
+    ],
+    "imageSize": [
+      612,
+      612
+    ]
+  },
+  "provenance": {
+    "source": "_continent_v2/content/underground.json",
+    "sourceSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+    "builder": "_continent_v2/build_underground.py",
+    "builderSha256": "d4ad29b2b55f51752aea4478d782915cd1b774cf59611e689b84d868468e2845",
+    "interiorResourceAmendments": [
+      {
+        "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_interior_resources.py",
+        "region": "landfall_insides",
+        "addedNodes": [
+          [
+            19901,
+            "Coal",
+            510,
+            550
+          ],
+          [
+            19902,
+            "Coal",
+            511,
+            551
+          ],
+          [
+            19903,
+            "Coal",
+            512,
+            552
+          ]
+        ],
+        "basePublicationSha256": "605c6108192c6ac26c945ad6c54e450dfdc057cf3dd563e02d3e8807124aa69d",
+        "baseSourceSha256": "7f300dff5e6ab8325777bed79cbb070fb987e15fa869a977d3a82955286f58a1",
+        "sourceSha256": "705904c3220d4774f16097d8dedc01522b0c7aedfc291f77bf2834551e8609e4",
+        "frozenExteriorMapsSha256": "d706b613b0b8b09448bc914d285982b2d583311da8aece03bfd4db6b44f3e6f9",
+        "exteriorValidation": "explicit historical server package view matches sealed publication; newer client exterior files retained unchanged",
+        "frozenExteriorFilesSha256": "2e6f8043ef88e1188179934761d28f2afb2cb9cd89b3ccce0c902a3934b5624a",
+        "retainedClientExteriorFilesSha256": "c242e2f56272ca1ad7b51538cf3bfe16778bce6ace7f2611bbdf4fb5b32b283e",
+        "clientExteriorDrift": [
+          "boarsend",
+          "brambleshaw",
+          "coilmere",
+          "greenlight",
+          "hearthcroft",
+          "hornmere",
+          "landfall",
+          "pinebrow",
+          "ravenhead",
+          "reedfall",
+          "ringholm",
+          "saltsound",
+          "stagheath",
+          "suncoil",
+          "twinbrook",
+          "warrenmead",
+          "whitepeak"
+        ],
+        "sealedCrossingsSha256": "30eb2e9d09de9edd5b1aa0c448fe8c21a05efd2554a194219139aecb2d724dac",
+        "retainedClientCrossingsSha256": "deea267d8bc8c8db91b4ad3d97b35134a19108b380827e671950a5ba0c38acdc",
+        "baseManifestSha256": "b6900bef430c063ebd90f0e374fa45630bee3fdbcf6fd0ddd188503d594e706f",
+        "proposedBuildManifestSha256": "cf96924dd64032d9bd8f880e68e1394d4e8904adb27e210f5920a1073ff5b1a8",
+        "certifiedGlbSha256": "f0e294abec5a56a59c13f697bb9dcdb6180d36ae5064078edcfc2fe2f85f89b4",
+        "rebuiltGlbSha256": "5af4453300e923a240708ca5536382828d236af06577195c8b7b611a89a4db61",
+        "retainedResourcesSha256": "0994399f62bd91c6785b9b6bc8405705e93d197cc7c7a75fb20df59d0fadbaee",
+        "geometry": "retain certified shell and resource closure; genuine base/proposed shell bytes equal",
+        "doorValidation": "inherited unchanged doors/passages from sealed publication; no exterior bakes supplied",
+        "halfCellClosures": [
+          [
+            1022,
+            1102
+          ],
+          [
+            1023,
+            1102
+          ],
+          [
+            1023,
+            1103
+          ],
+          [
+            1025,
+            1104
+          ]
+        ],
+        "servedGridSha256": "dd55f2df9f9b3b944d0f6e335e2561d5dc4b640929a27ebbcd9de08f144ac94d",
+        "collisionSha256": "5a20e4f54e0038e91e26cbef522701a8dda32c2f885ad35f89c598713cb87172",
+        "scenerySha256": "d65298d3ce33face3b219330b43395153600f5e15ff00414587990123affb905",
+        "minimapSha256": "6a5541d651f417abb8ba541362ffbe877896f490933551346b2f428859510aa5",
+        "harvestingSha256": "6ab880bdd952d8d12bf2e1dffa97465304999dd6def586058f166e05e561282c",
+        "renderedAcceptance": "pending",
+        "backgroundCarryForward": {
+          "catalogBaseSha256": "2323ae3660669d1fbd6f36cd012ef97eb283873e50fc0a2c370e04caa19dc6fc",
+          "retainedPictures": 23,
+          "rendererInputsSha256": "c768a33064a46810018a4de535e698cf36ebae8ca1653d8301f04c90298a37c0",
+          "renderSettings": {
+            "pixelsPerMetre": 4.0,
+            "supersample": 1,
+            "minimumLongestSide": 512,
+            "maximumLongestSide": 2048,
+            "roofPolicy": "declared-cutaway-and-named-cave-lids"
+          },
+          "imageRowsSha256": "2cbdd6b7a7dc83de183721daf3bb2c83273604e54613e64e7e48035c48680565",
+          "contract": "exact renderer inputs/image bytes retained; only non-render manifest fields change"
+        }
+      }
+    ],
+    "harvestDiversityAmendments": [
+      {
+        "plan": "eloria-assets/maps/continent-v2/_continent_v2/content/harvest-diversity.json",
+        "planSha256": "1bfd8a0fa8a7d27e4c8894ea0e11ebbc108b2b811498e68e2dfa9a4255ab02a0",
+        "nodes": 84,
+        "geometry": "unchanged",
+        "collision": "unchanged",
+        "operation": "resource labels and gathering art only; stable IDs, positions and routes",
+        "resources": [
+          "Berries",
+          "Mushroom",
+          "Blue Berries",
+          "Silver Ore",
+          "Gold Ore",
+          "Titanium Ore"
+        ],
+        "sourceSha256": "0108c121a1ad778159f707dd1ffebc8cf3a7b3e42746fb3b67901a42f1a33456"
+      }
+    ],
+    "regionalSections": [
+      "basalt_tubes"
+    ],
+    "atlasOrigin": [
+      265,
+      334
+    ],
+    "regionalFramesSha256": "bf40cea5831670a5da4cd946165f061dbfd3f79622dbe397f0d18a4e32d9d3f1"
+  },
+  "externalResources": {
+    "../../../nymara-regions/_continent/shared-assets/322eb09281860c32499c35a7c2dcc4bcc84d13416c3213dbbfee1841daaa77a6.png": "322eb09281860c32499c35a7c2dcc4bcc84d13416c3213dbbfee1841daaa77a6",
+    "../../../_shared/images/6a6cf111b54508d73215576348e0958e50ad721078be4876e39114c00e73e147.png": "6a6cf111b54508d73215576348e0958e50ad721078be4876e39114c00e73e147",
+    "../../../nymara-regions/_continent/shared-assets/7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2.png": "7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2",
+    "../../../nymara-regions/_continent/shared-assets/a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392.png": "a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392",
+    "../../../_shared/images/d590bd60071ca66be6399f73689802e235cf693bf2b713f03037cdd03b03411d.png": "d590bd60071ca66be6399f73689802e235cf693bf2b713f03037cdd03b03411d",
+    "../../../_shared/images/d65219808c8e928d1c1094be80b01083bed0e67730a1640397eff671f76d9303.png": "d65219808c8e928d1c1094be80b01083bed0e67730a1640397eff671f76d9303"
+  },
+  "externalImagePolicies": {
+    "../../../nymara-regions/_continent/shared-assets/322eb09281860c32499c35a7c2dcc4bcc84d13416c3213dbbfee1841daaa77a6.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392.png": [
+      "../../../_shared/images"
+    ]
+  }
+}

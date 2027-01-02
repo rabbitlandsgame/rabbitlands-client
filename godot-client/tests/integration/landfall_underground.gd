@@ -5,7 +5,10 @@ extends SceneTree
 ## between sections (its mouth, its portal, the section it lands in) and every
 ## wall vein node (its seam set into the rock face) are checked too.
 
-const PACKAGE := "res://../eloria-assets/maps/continent-v2/landfall_insides/client/world.json"
+const Scenery := preload("res://src/world/underground_scenery.gd")
+var visited := {}
+var laid_out_total := 0
+var far_shown_total := 0
 var failures := 0
 
 func _init() -> void:
@@ -22,11 +25,22 @@ func ground(space: PhysicsDirectSpaceState3D, position: Vector3) -> Dictionary:
 
 func run() -> void:
 	root.size = Vector2i(1280, 720)
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/geometry-cache-scope.json"))
+	for mid: String in scope.groups.landfall_insides:
+		await check_package(mid)
+	check(visited.size() == 23, "All 23 sections load exactly once")
+	check(laid_out_total >= 7 and far_shown_total > 0, "Laid-out nodes and distant wall rocks")
+	print("Regional underground: ", "PASS" if failures == 0 else "FAIL", " (", failures, " failures)")
+	quit(0 if failures == 0 else 1)
+
+func check_package(mid: String) -> void:
+	var started := Time.get_ticks_msec()
+	var path := "res://../eloria-assets/maps/continent-v2/%s/client/world.json" % mid
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var loader := WorldLoader.new()
 	stage.add_child(loader)
-	loader.load_world(ProjectSettings.globalize_path(PACKAGE))
+	loader.load_world(ProjectSettings.globalize_path(path))
 	var deadline := Time.get_ticks_msec() + 60000
 	while loader.world_root == null and Time.get_ticks_msec() < deadline:
 		await process_frame
@@ -37,13 +51,21 @@ func run() -> void:
 	check(loader.manifest.errors.is_empty(), "Underground manifest validates")
 	var scenery := loader.world_root.get_node_or_null("UndergroundScenery")
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
-		"res://data/world/underground-scenery.json"))
+		Scenery.config_path(mid)))
 	var placements: Array = config.placements
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://../eloria-assets/maps/continent-v2/_continent_v2/content/underground.json"))
-	var cells := int(plan.map.cells)
+	var cells := int(loader.manifest.data.serverCells[0])
+	var origin: Array = loader.manifest.data.provenance.atlasOrigin
 	var listed: Array = loader.manifest.data.sections
-	check(listed.size() == (plan.sections as Array).size() and listed.size() >= 4,
+	var all_sections: Array = plan.sections
+	var ids := {}
+	for entry: Dictionary in listed:
+		check(not visited.has(entry.id), "Unique section " + str(entry.id))
+		visited[entry.id] = mid
+		ids[entry.id] = true
+	plan.sections = all_sections.filter(func(s: Dictionary) -> bool: return ids.has(s.id))
+	check(listed.size() == (plan.sections as Array).size() and not listed.is_empty(),
 		"Every cave of the source is a section of the package: " + str(listed.size()))
 	check(scenery != null and scenery.get_child_count() == placements.size(),
 		"All reviewed imported scenery placements load")
@@ -120,7 +142,7 @@ func run() -> void:
 			cutaway.update(yaw, true, id, centre - outward * 40.0)
 			check(dropped and node.visible,
 				"A pillar's face drops out near the player and stands farther off: " + str(wall.node))
-	check(far_shown > 0, "Wall rocks farther along stay up")
+	far_shown_total += far_shown
 	var looping := (plan.sections as Array).filter(func(s: Dictionary) -> bool:
 		return (s.links as Array).size() >= (s.rooms as Array).size())
 	check(looping.is_empty() or pillar_runs > 0, "Looping caves wall their rock pillars: " + str(pillar_runs))
@@ -138,18 +160,18 @@ func run() -> void:
 		check(not ground(space, Vector3(p[0], 0, p[2])).is_empty(), "Chamber has a rendered floor: " + str(room.id))
 	# Blackspace between the caves has no floor at all.
 	var blank := 0
-	for gx in range(5, cells, 20):
-		for gz in range(5, cells, 20):
+	for gx in range(0, cells, maxi(1, floori(cells / 36.0))):
+		for gz in range(0, cells, maxi(1, floori(cells / 36.0))):
 			var point := Vector3(gx, 0, gz)
 			if listed.any(func(s: Dictionary) -> bool: return _in_bounds([gx, 0, gz], s.bounds, 4.0)):
 				continue
 			blank += 1
 			check(ground(space, point).is_empty(), "Blackspace is unfloored: " + str(point))
-	check(blank > 100, "Blackspace sampled between the caves: " + str(blank))
+	check(blank > 0 or listed.size() == 1, "Blackspace sampled between the caves: " + str(blank))
 	# Pools are water over a sunk bed, not floor, in every cave that has them.
 	for section: Dictionary in plan.sections:
 		for pool: Array in section.get("pools", []):
-			check(ground(space, Vector3(pool[0], 0, cells - float(pool[1]))).is_empty(),
+			check(ground(space, Vector3(float(pool[0]) - float(origin[0]), 0, cells + float(origin[1]) - float(pool[1]))).is_empty(),
 				"A pool has no walk floor: %s %s" % [section.id, pool])
 		if not (section.get("pools", []) as Array).is_empty():
 			var water := loader.world_root.find_child("Water_" + str(section.id) + "_*", true, false) as MeshInstance3D
@@ -158,8 +180,8 @@ func run() -> void:
 	for section: Dictionary in plan.sections:
 		for ledge: Dictionary in section.get("ledges", []):
 			for ramp: Array in ledge.get("ramps", []):
-				var foot := ground(space, Vector3(ramp[0], 0, cells - float(ramp[1])))
-				var top := ground(space, Vector3(ramp[2], 0, cells - float(ramp[3])))
+				var foot := ground(space, Vector3(float(ramp[0]) - float(origin[0]), 0, cells + float(origin[1]) - float(ramp[1])))
+				var top := ground(space, Vector3(float(ramp[2]) - float(origin[0]), 0, cells + float(origin[1]) - float(ramp[3])))
 				check(not foot.is_empty() and not top.is_empty() and absf((foot.position as Vector3).y) < 0.05
 					and absf((top.position as Vector3).y - float(ledge.height)) < 0.05,
 					"A ledge's ramp climbs from the floor to its terrace: %s %s" % [section.id, ramp])
@@ -168,10 +190,10 @@ func run() -> void:
 	# The client's presentation path for this map: the package states none, so
 	# the underground's own table lays out its seams, pans, banks and mats.
 	var main_script: Script = load("res://src/app/main.gd")
-	var presented: Dictionary = main_script.call("map_presentation_of", "landfall_insides",
-		loader.manifest.data, {}, reapply.harvest_presentation("landfall_insides"))
+	var presented: Dictionary = main_script.call("map_presentation_of", mid,
+		loader.manifest.data, {}, reapply.harvest_presentation(mid))
 	var variants: Dictionary = catalog.harvestables.variants
-	var table: Dictionary = reapply.harvest_presentation("landfall_insides")
+	var table: Dictionary = reapply.harvest_presentation(mid)
 	var laid_out := 0
 	for node: Dictionary in loader.manifest.data.harvestables:
 		var hint: Dictionary = (presented.nodes as Dictionary).get(int(node.objectId), {})
@@ -192,10 +214,11 @@ func run() -> void:
 				% [node.resource, int(node.objectId), object.model_id])
 			laid_out += 1
 	var floor_table := table.values().filter(func(h: Dictionary) -> bool: return str(h.get("placement", "")) != "wall").size()
-	check(laid_out == floor_table and laid_out >= 7,
+	laid_out_total += laid_out
+	check(laid_out == floor_table,
 		"Every laid-out underground node stands its stated variant: %d of %d" % [laid_out, floor_table])
 	var names := {}
-	for section: Dictionary in plan.sections:
+	for section: Dictionary in all_sections:
 		names[str(section.id)] = str(section.name)
 	var own_map := str(loader.manifest.data.asset.id)
 	var passages := 0
@@ -203,7 +226,7 @@ func run() -> void:
 	for doorway: Dictionary in loader.manifest.data.portals:
 		var object := MapObject3D.new()
 		stage.add_child(object)
-		var passage := str(doorway.destinationMap) == own_map
+		var passage := doorway.has("destinationSection")
 		var detail := ("A way leads on into %s. Danger." % names.get(str(doorway.get("destinationSection", "")), "")) \
 			if passage else ""
 		object.configure({"object_id":doorway.objectId, "kind":EloriaProtocol.MAP_OBJECT_INTERACTIVE,
@@ -224,13 +247,20 @@ func run() -> void:
 		var there: Vector3 = adapter.tile_center(int(doorway.destinationTile[0]), int(doorway.destinationTile[1]))
 		sections.update(here, true)
 		check(sections.current_section() == from, "A passage's way on stands in its own section: " + str(doorway.id))
-		sections.update(there, true)
-		cutaway.update(0, false, sections.current_section(), there)
-		var arrived_floor := loader.world_root.find_child("Walk_" + to + "_*", true, false) as Node3D
-		var left_floor := loader.world_root.find_child("Walk_" + from + "_*", true, false) as Node3D
-		check(sections.current_section() == to and arrived_floor != null and arrived_floor.visible
-			and left_floor != null and not left_floor.visible,
-			"Using a passage shows the section it lands in, alone: %s -> %s" % [from, to])
+		if str(doorway.destinationMap) != own_map:
+			var target_path := path.replace("/" + mid + "/", "/" + str(doorway.destinationMap) + "/")
+			var target: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(target_path))
+			there.z += float(target.serverCells[1]) - cells
+			check((target.sections as Array).any(func(s: Dictionary) -> bool:
+				return s.id == to and _in_bounds([there.x, 0, there.z], s.bounds)), "Cross-region landing " + to)
+		else:
+			sections.update(there, true)
+			cutaway.update(0, false, sections.current_section(), there)
+			var arrived_floor := loader.world_root.find_child("Walk_" + to + "_*", true, false) as Node3D
+			var left_floor := loader.world_root.find_child("Walk_" + from + "_*", true, false) as Node3D
+			check(sections.current_section() == to and arrived_floor != null and arrived_floor.visible
+				and left_floor != null and not left_floor.visible,
+				"Using a passage shows the section it lands in, alone: %s -> %s" % [from, to])
 		var mouths := loader.world_root.find_children("Build_" + from + "_mouth*", "MeshInstance3D", true, false)
 		check(not mouths.is_empty(), "A passage end's mouth is drawn in its section's rock: " + str(doorway.id))
 		check((loader.manifest.data.cutaway.walls as Array).any(func(wall: Dictionary) -> bool:
@@ -238,7 +268,8 @@ func run() -> void:
 			"A passage mouth is cut away with its wall: " + str(doorway.id))
 	var source_passages := 0
 	for passage: Dictionary in plan.get("passages", []):
-		source_passages += (passage.ends as Array).size()
+		for endpoint: Dictionary in passage.ends:
+			if ids.has(endpoint.section): source_passages += 1
 	check(passages == source_passages, "Every passage end of the source is a portal: %d of %d" % [passages, source_passages])
 	sections.reset()
 	cutaway.update(0, true)
@@ -384,8 +415,9 @@ func run() -> void:
 	for unused in range(8): await process_frame
 	GlbSceneCache.clear()
 	for unused in range(4): await process_frame
-	print("Landfall underground: ", "PASS" if failures == 0 else "FAIL", " (", failures, " failures)")
-	quit(0 if failures == 0 else 1)
+	print(mid, " ", listed.size(), " sections, ", placements.size(), " placements, ",
+		Time.get_ticks_msec() - started, " ms including checks, peak ", OS.get_static_memory_peak_usage())
+
 
 ## Whether a placement or point [x, y, z] lies in a manifest section's X/Z bounds (plus `margin` metres).
 func _in_bounds(position: Array, bounds: Dictionary, margin := 0.0) -> bool:

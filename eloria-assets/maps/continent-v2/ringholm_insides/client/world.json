@@ -1,0 +1,1615 @@
+{
+  "schemaVersion": "1.1.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "ringholm_insides",
+    "name": "Ringholm Underground",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
+    },
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        4.137115478515625,
+        -0.15000000596046448,
+        145.3430938720703
+      ],
+      "max": [
+        195.56240844726562,
+        15.0,
+        199.21926879882812
+      ]
+    },
+    "interiorClass": "insides",
+    "parentRegion": "ringholm",
+    "serverCells": 204
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      0,
+      204
+    ],
+    "serverCells": [
+      204,
+      204
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 0.0,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ]
+  },
+  "serverCells": [
+    204,
+    204
+  ],
+  "spawnPoints": [
+    {
+      "id": "saltwind_caves",
+      "name": "Saltwind Caves",
+      "section": "saltwind_caves",
+      "default": true,
+      "position": [
+        12.0,
+        0.05,
+        173.0
+      ],
+      "serverTile": [
+        12,
+        31
+      ],
+      "rotationDegrees": 180
+    }
+  ],
+  "chambers": [
+    {
+      "id": "saltwind_caves-0",
+      "section": "saltwind_caves",
+      "position": [
+        11.0,
+        0.0,
+        173.0
+      ],
+      "radius": 6,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-1",
+      "section": "saltwind_caves",
+      "position": [
+        41.0,
+        0.0,
+        173.0
+      ],
+      "radius": 14.5,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-2",
+      "section": "saltwind_caves",
+      "position": [
+        83.0,
+        0.0,
+        163.0
+      ],
+      "radius": 13.5,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-3",
+      "section": "saltwind_caves",
+      "position": [
+        120.0,
+        0.0,
+        181.0
+      ],
+      "radius": 8,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-4",
+      "section": "saltwind_caves",
+      "position": [
+        157.0,
+        0.0,
+        163.0
+      ],
+      "radius": 14,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-5",
+      "section": "saltwind_caves",
+      "position": [
+        144.0,
+        0.0,
+        194.0
+      ],
+      "radius": 5,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-6",
+      "section": "saltwind_caves",
+      "position": [
+        189.0,
+        0.0,
+        173.0
+      ],
+      "radius": 6,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-7",
+      "section": "saltwind_caves",
+      "position": [
+        75.0,
+        0.0,
+        190.0
+      ],
+      "radius": 3.5,
+      "name": "Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-8",
+      "section": "saltwind_caves",
+      "position": [
+        38.0,
+        0.0,
+        149.0
+      ],
+      "radius": 3.5,
+      "name": "Saltwind Caves"
+    }
+  ],
+  "harvestables": [
+    {
+      "id": "saltwind_caves-4101",
+      "objectId": 4101,
+      "resource": "Salt",
+      "serverTile": [
+        25,
+        26
+      ],
+      "position": [
+        25.5,
+        0.0,
+        177.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4102",
+      "objectId": 4102,
+      "resource": "Salt",
+      "serverTile": [
+        26,
+        25
+      ],
+      "position": [
+        26.5,
+        0.0,
+        178.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4103",
+      "objectId": 4103,
+      "resource": "Salt",
+      "serverTile": [
+        27,
+        24
+      ],
+      "position": [
+        27.5,
+        0.0,
+        179.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4104",
+      "objectId": 4104,
+      "resource": "Flint",
+      "serverTile": [
+        31,
+        22
+      ],
+      "position": [
+        31.5,
+        0.0,
+        181.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4105",
+      "objectId": 4105,
+      "resource": "Flint",
+      "serverTile": [
+        32,
+        21
+      ],
+      "position": [
+        32.5,
+        0.0,
+        182.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4106",
+      "objectId": 4106,
+      "resource": "Flint",
+      "serverTile": [
+        33,
+        20
+      ],
+      "position": [
+        33.5,
+        0.0,
+        183.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4107",
+      "objectId": 4107,
+      "resource": "Copper",
+      "serverTile": [
+        71,
+        12
+      ],
+      "position": [
+        71.5,
+        0.0,
+        191.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4108",
+      "objectId": 4108,
+      "resource": "Copper",
+      "serverTile": [
+        71,
+        13
+      ],
+      "position": [
+        71.5,
+        0.0,
+        190.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4109",
+      "objectId": 4109,
+      "resource": "Copper",
+      "serverTile": [
+        72,
+        11
+      ],
+      "position": [
+        72.5,
+        0.0,
+        192.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4110",
+      "objectId": 4110,
+      "resource": "Copper",
+      "serverTile": [
+        73,
+        11
+      ],
+      "position": [
+        73.5,
+        0.0,
+        192.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4111",
+      "objectId": 4111,
+      "resource": "Slate",
+      "serverTile": [
+        77,
+        16
+      ],
+      "position": [
+        77.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4112",
+      "objectId": 4112,
+      "resource": "Slate",
+      "serverTile": [
+        77,
+        17
+      ],
+      "position": [
+        77.5,
+        0.0,
+        186.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4113",
+      "objectId": 4113,
+      "resource": "Slate",
+      "serverTile": [
+        77,
+        18
+      ],
+      "position": [
+        77.5,
+        0.0,
+        185.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4114",
+      "objectId": 4114,
+      "resource": "Slate",
+      "serverTile": [
+        78,
+        19
+      ],
+      "position": [
+        78.5,
+        0.0,
+        184.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4115",
+      "objectId": 4115,
+      "resource": "Salt",
+      "serverTile": [
+        108,
+        16
+      ],
+      "position": [
+        108.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4116",
+      "objectId": 4116,
+      "resource": "Salt",
+      "serverTile": [
+        109,
+        16
+      ],
+      "position": [
+        109.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4117",
+      "objectId": 4117,
+      "resource": "Salt",
+      "serverTile": [
+        110,
+        16
+      ],
+      "position": [
+        110.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4118",
+      "objectId": 4118,
+      "resource": "Salt",
+      "serverTile": [
+        111,
+        16
+      ],
+      "position": [
+        111.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4119",
+      "objectId": 4119,
+      "resource": "Salt",
+      "serverTile": [
+        112,
+        16
+      ],
+      "position": [
+        112.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4120",
+      "objectId": 4120,
+      "resource": "Copper",
+      "serverTile": [
+        123,
+        15
+      ],
+      "position": [
+        123.5,
+        0.0,
+        188.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4121",
+      "objectId": 4121,
+      "resource": "Copper",
+      "serverTile": [
+        124,
+        15
+      ],
+      "position": [
+        124.5,
+        0.0,
+        188.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4122",
+      "objectId": 4122,
+      "resource": "Copper",
+      "serverTile": [
+        125,
+        15
+      ],
+      "position": [
+        125.5,
+        0.0,
+        188.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4123",
+      "objectId": 4123,
+      "resource": "Copper",
+      "serverTile": [
+        126,
+        16
+      ],
+      "position": [
+        126.5,
+        0.0,
+        187.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4124",
+      "objectId": 4124,
+      "resource": "Slate",
+      "serverTile": [
+        138,
+        8
+      ],
+      "position": [
+        138.5,
+        0.0,
+        195.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4125",
+      "objectId": 4125,
+      "resource": "Slate",
+      "serverTile": [
+        139,
+        7
+      ],
+      "position": [
+        139.5,
+        0.0,
+        196.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4126",
+      "objectId": 4126,
+      "resource": "Slate",
+      "serverTile": [
+        140,
+        6
+      ],
+      "position": [
+        140.5,
+        0.0,
+        197.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4127",
+      "objectId": 4127,
+      "resource": "Slate",
+      "serverTile": [
+        141,
+        6
+      ],
+      "position": [
+        141.5,
+        0.0,
+        197.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4128",
+      "objectId": 4128,
+      "resource": "Slate",
+      "serverTile": [
+        142,
+        5
+      ],
+      "position": [
+        142.5,
+        0.0,
+        198.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4129",
+      "objectId": 4129,
+      "resource": "Copper",
+      "serverTile": [
+        149,
+        7
+      ],
+      "position": [
+        149.5,
+        0.0,
+        196.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4130",
+      "objectId": 4130,
+      "resource": "Copper",
+      "serverTile": [
+        150,
+        8
+      ],
+      "position": [
+        150.5,
+        0.0,
+        195.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4131",
+      "objectId": 4131,
+      "resource": "Copper",
+      "serverTile": [
+        150,
+        9
+      ],
+      "position": [
+        150.5,
+        0.0,
+        194.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4132",
+      "objectId": 4132,
+      "resource": "Copper",
+      "serverTile": [
+        150,
+        10
+      ],
+      "position": [
+        150.5,
+        0.0,
+        193.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4133",
+      "objectId": 4133,
+      "resource": "Salt",
+      "serverTile": [
+        112,
+        25
+      ],
+      "position": [
+        112.5,
+        0.0,
+        178.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    },
+    {
+      "id": "saltwind_caves-4134",
+      "objectId": 4134,
+      "resource": "Salt",
+      "serverTile": [
+        125,
+        26
+      ],
+      "position": [
+        125.5,
+        0.0,
+        177.5
+      ],
+      "section": "saltwind_caves",
+      "authority": "server"
+    }
+  ],
+  "portals": [
+    {
+      "id": "saltwind_caves-exit",
+      "objectId": 59011,
+      "role": "portal",
+      "position": [
+        6.0,
+        0.0,
+        173.0
+      ],
+      "serverTile": [
+        6,
+        31
+      ],
+      "destinationMap": "ringholm",
+      "destinationTile": [
+        840,
+        439
+      ],
+      "label": "Leave Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-exit1",
+      "objectId": 59027,
+      "role": "portal",
+      "position": [
+        193.0,
+        0.0,
+        173.0
+      ],
+      "serverTile": [
+        193,
+        31
+      ],
+      "destinationMap": "saltsound",
+      "destinationTile": [
+        1313,
+        532
+      ],
+      "label": "Leave Saltwind Caves"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "saltwind_caves-exit",
+      "objectId": 59011,
+      "role": "portal",
+      "position": [
+        6.0,
+        0.0,
+        173.0
+      ],
+      "serverTile": [
+        6,
+        31
+      ],
+      "destinationMap": "ringholm",
+      "destinationTile": [
+        840,
+        439
+      ],
+      "label": "Leave Saltwind Caves"
+    },
+    {
+      "id": "saltwind_caves-exit1",
+      "objectId": 59027,
+      "role": "portal",
+      "position": [
+        193.0,
+        0.0,
+        173.0
+      ],
+      "serverTile": [
+        193,
+        31
+      ],
+      "destinationMap": "saltsound",
+      "destinationTile": [
+        1313,
+        532
+      ],
+      "label": "Leave Saltwind Caves"
+    }
+  ],
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Walk_"
+    ],
+    "authority": "server",
+    "defaultSpawn": "saltwind_caves"
+  },
+  "collision": {
+    "binary": "collision.bin",
+    "format": "EWCG-v2",
+    "width": 408,
+    "height": 408,
+    "cellMetres": 0.5,
+    "originMetres": [
+      0,
+      204
+    ],
+    "heightEncoding": {
+      "origin": -0.1,
+      "step": 0.1
+    },
+    "gridAlignment": "tile-centres-v1",
+    "sha256": "5a6eb5800161ec3e854d784fc11ded9b660e54ace0d7f145127c6d00de3fc3fd",
+    "nodeNames": [
+      "Build_saltwind_caves_east_cliff_rock",
+      "Build_saltwind_caves_north_cliff_rock",
+      "Build_saltwind_caves_pillar0_0_cliff_rock",
+      "Build_saltwind_caves_pillar0_1_cliff_rock",
+      "Build_saltwind_caves_pillar0_2_cliff_rock",
+      "Build_saltwind_caves_pillar0_3_cliff_rock",
+      "Build_saltwind_caves_pillar0_4_cliff_rock",
+      "Build_saltwind_caves_pillar0_5_cliff_rock",
+      "Build_saltwind_caves_pillar0_6_cliff_rock",
+      "Build_saltwind_caves_pillar0_7_cliff_rock",
+      "Build_saltwind_caves_pillar0_8_cliff_rock",
+      "Build_saltwind_caves_pillar1_0_cliff_rock",
+      "Build_saltwind_caves_pillar1_1_cliff_rock",
+      "Build_saltwind_caves_pillar1_10_cliff_rock",
+      "Build_saltwind_caves_pillar1_11_cliff_rock",
+      "Build_saltwind_caves_pillar1_12_cliff_rock",
+      "Build_saltwind_caves_pillar1_13_cliff_rock",
+      "Build_saltwind_caves_pillar1_2_cliff_rock",
+      "Build_saltwind_caves_pillar1_3_cliff_rock",
+      "Build_saltwind_caves_pillar1_4_cliff_rock",
+      "Build_saltwind_caves_pillar1_5_cliff_rock",
+      "Build_saltwind_caves_pillar1_6_cliff_rock",
+      "Build_saltwind_caves_pillar1_7_cliff_rock",
+      "Build_saltwind_caves_pillar1_8_cliff_rock",
+      "Build_saltwind_caves_pillar1_9_cliff_rock",
+      "Build_saltwind_caves_south_cliff_rock",
+      "Build_saltwind_caves_west_cliff_rock"
+    ],
+    "servedGrid": {
+      "binary": "served-grid.escg.gz",
+      "format": "ESCG-v2",
+      "sha256": "d397c678d4b6fab0a51e5faac014240c4fb524a14c76e7b6c500855b6e86e2af",
+      "unitMetres": 0.05,
+      "climbMetres": 1.0,
+      "originMetres": -100.0,
+      "width": 204,
+      "height": 204
+    }
+  },
+  "environment": {
+    "profile": "cave-interior",
+    "backgroundColor": "#000000",
+    "ambient": {
+      "color": "#acb3bf",
+      "energy": 0.55,
+      "skyContribution": 0
+    },
+    "sun": {
+      "energy": 0.25,
+      "color": "#ffe4c0",
+      "shadows": false
+    },
+    "fog": {
+      "enabled": false
+    },
+    "tonemap": {
+      "mode": "filmic",
+      "exposure": 1.1
+    }
+  },
+  "lighting": {
+    "markers": [
+      {
+        "id": "saltwind_caves-daylight",
+        "position": [
+          41.0,
+          9.0,
+          175.0
+        ],
+        "color": [
+          0.92,
+          0.96,
+          0.84
+        ],
+        "energyHint": 3.12,
+        "rangeHint": 20
+      },
+      {
+        "id": "saltwind_caves-daylight-1",
+        "position": [
+          156.0,
+          9.0,
+          165.0
+        ],
+        "color": [
+          0.92,
+          0.96,
+          0.84
+        ],
+        "energyHint": 2.58,
+        "rangeHint": 18
+      },
+      {
+        "id": "saltwind_caves-lamp-0",
+        "position": [
+          12.6,
+          2.1,
+          169.7
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-1",
+        "position": [
+          30.8,
+          2.1,
+          173.7
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-2",
+        "position": [
+          86.4,
+          2.1,
+          171.4
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-3",
+        "position": [
+          121.6,
+          2.1,
+          186.6
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-4",
+        "position": [
+          147.7,
+          2.1,
+          161.6
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-5",
+        "position": [
+          142.9,
+          1.35,
+          192.2
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "saltwind_caves-lamp-6",
+        "position": [
+          146.2,
+          1.35,
+          192.2
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "saltwind_caves-lamp-7",
+        "position": [
+          77.2,
+          2.1,
+          188.9
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-8",
+        "position": [
+          35.8,
+          2.1,
+          150.1
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      },
+      {
+        "id": "saltwind_caves-lamp-9",
+        "position": [
+          187.4,
+          2.1,
+          176.3
+        ],
+        "color": [
+          1,
+          0.7,
+          0.4
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 12
+      }
+    ]
+  },
+  "cutaway": {
+    "hideNodes": [
+      "Roof_saltwind_caves_cliff_rock"
+    ],
+    "walls": [
+      {
+        "node": "Build_saltwind_caves_east_cliff_rock",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "saltwind_caves"
+      },
+      {
+        "node": "Build_saltwind_caves_north_cliff_rock",
+        "outward": [
+          0,
+          0,
+          1
+        ],
+        "section": "saltwind_caves"
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_0_cliff_rock",
+        "outward": [
+          -0.597,
+          0,
+          -0.803
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          94.26,
+          173.13
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_1_cliff_rock",
+        "outward": [
+          -0.875,
+          0,
+          0.485
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          95.81,
+          177.28
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_2_cliff_rock",
+        "outward": [
+          -0.758,
+          0,
+          0.653
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          98.52,
+          181.23
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_3_cliff_rock",
+        "outward": [
+          -0.381,
+          0,
+          0.925
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          101.07,
+          182.78
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_4_cliff_rock",
+        "outward": [
+          0.963,
+          0,
+          0.269
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          104.45,
+          181.74
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_5_cliff_rock",
+        "outward": [
+          0.666,
+          0,
+          -0.746
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          104.37,
+          179.89
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_6_cliff_rock",
+        "outward": [
+          0.799,
+          0,
+          -0.602
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          101.39,
+          176.02
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_7_cliff_rock",
+        "outward": [
+          0.767,
+          0,
+          -0.642
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          98.57,
+          172.26
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar0_8_cliff_rock",
+        "outward": [
+          -0.19,
+          0,
+          -0.982
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          96.48,
+          172.1
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_0_cliff_rock",
+        "outward": [
+          -1.0,
+          0,
+          -0.01
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          54.33,
+          180.69
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_1_cliff_rock",
+        "outward": [
+          0.302,
+          0,
+          0.953
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          61.27,
+          180.98
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_10_cliff_rock",
+        "outward": [
+          -0.883,
+          0,
+          0.47
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          57.56,
+          170.26
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_11_cliff_rock",
+        "outward": [
+          -0.954,
+          0,
+          -0.3
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          59.31,
+          174.6
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_12_cliff_rock",
+        "outward": [
+          -0.67,
+          0,
+          -0.742
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          57.21,
+          177.22
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_13_cliff_rock",
+        "outward": [
+          -0.728,
+          0,
+          -0.686
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          55.25,
+          179.14
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_2_cliff_rock",
+        "outward": [
+          0.616,
+          0,
+          0.788
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          68.26,
+          177.12
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_3_cliff_rock",
+        "outward": [
+          0.852,
+          0,
+          0.523
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          70.22,
+          174.66
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_4_cliff_rock",
+        "outward": [
+          0.832,
+          0,
+          -0.555
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          71.01,
+          171.38
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_5_cliff_rock",
+        "outward": [
+          0.602,
+          0,
+          -0.799
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          69.67,
+          170.11
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_6_cliff_rock",
+        "outward": [
+          0.911,
+          0,
+          -0.411
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          67.44,
+          166.83
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_7_cliff_rock",
+        "outward": [
+          0.844,
+          0,
+          -0.536
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          66.22,
+          163.75
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_8_cliff_rock",
+        "outward": [
+          -0.306,
+          0,
+          -0.952
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          62.74,
+          164.23
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_pillar1_9_cliff_rock",
+        "outward": [
+          -0.518,
+          0,
+          -0.855
+        ],
+        "section": "saltwind_caves",
+        "centre": [
+          57.97,
+          166.5
+        ]
+      },
+      {
+        "node": "Build_saltwind_caves_south_cliff_rock",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "saltwind_caves"
+      },
+      {
+        "node": "Build_saltwind_caves_west_cliff_rock",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "saltwind_caves"
+      }
+    ],
+    "facingThreshold": 0.6,
+    "props": {
+      "facingThreshold": 0.5,
+      "radiusMetres": 12
+    },
+    "reason": "The shared interior roof and camera-facing wall cutaway convention"
+  },
+  "sectioned": true,
+  "sections": [
+    {
+      "id": "saltwind_caves",
+      "name": "Saltwind Caves",
+      "bounds": {
+        "min": [
+          2.14,
+          143.34
+        ],
+        "max": [
+          197.56,
+          201.22
+        ]
+      }
+    }
+  ],
+  "minimap": {
+    "file": "minimap.webp",
+    "image": "minimap.webp",
+    "northUp": true,
+    "worldMin": [
+      0,
+      0
+    ],
+    "worldMax": [
+      204,
+      204
+    ],
+    "imageSize": [
+      612,
+      612
+    ]
+  },
+  "provenance": {
+    "source": "_continent_v2/content/underground.json",
+    "sourceSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+    "builder": "_continent_v2/build_underground.py",
+    "builderSha256": "d4ad29b2b55f51752aea4478d782915cd1b774cf59611e689b84d868468e2845",
+    "interiorResourceAmendments": [
+      {
+        "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_interior_resources.py",
+        "region": "landfall_insides",
+        "addedNodes": [
+          [
+            19901,
+            "Coal",
+            510,
+            550
+          ],
+          [
+            19902,
+            "Coal",
+            511,
+            551
+          ],
+          [
+            19903,
+            "Coal",
+            512,
+            552
+          ]
+        ],
+        "basePublicationSha256": "605c6108192c6ac26c945ad6c54e450dfdc057cf3dd563e02d3e8807124aa69d",
+        "baseSourceSha256": "7f300dff5e6ab8325777bed79cbb070fb987e15fa869a977d3a82955286f58a1",
+        "sourceSha256": "705904c3220d4774f16097d8dedc01522b0c7aedfc291f77bf2834551e8609e4",
+        "frozenExteriorMapsSha256": "d706b613b0b8b09448bc914d285982b2d583311da8aece03bfd4db6b44f3e6f9",
+        "exteriorValidation": "explicit historical server package view matches sealed publication; newer client exterior files retained unchanged",
+        "frozenExteriorFilesSha256": "2e6f8043ef88e1188179934761d28f2afb2cb9cd89b3ccce0c902a3934b5624a",
+        "retainedClientExteriorFilesSha256": "c242e2f56272ca1ad7b51538cf3bfe16778bce6ace7f2611bbdf4fb5b32b283e",
+        "clientExteriorDrift": [
+          "boarsend",
+          "brambleshaw",
+          "coilmere",
+          "greenlight",
+          "hearthcroft",
+          "hornmere",
+          "landfall",
+          "pinebrow",
+          "ravenhead",
+          "reedfall",
+          "ringholm",
+          "saltsound",
+          "stagheath",
+          "suncoil",
+          "twinbrook",
+          "warrenmead",
+          "whitepeak"
+        ],
+        "sealedCrossingsSha256": "30eb2e9d09de9edd5b1aa0c448fe8c21a05efd2554a194219139aecb2d724dac",
+        "retainedClientCrossingsSha256": "deea267d8bc8c8db91b4ad3d97b35134a19108b380827e671950a5ba0c38acdc",
+        "baseManifestSha256": "b6900bef430c063ebd90f0e374fa45630bee3fdbcf6fd0ddd188503d594e706f",
+        "proposedBuildManifestSha256": "cf96924dd64032d9bd8f880e68e1394d4e8904adb27e210f5920a1073ff5b1a8",
+        "certifiedGlbSha256": "f0e294abec5a56a59c13f697bb9dcdb6180d36ae5064078edcfc2fe2f85f89b4",
+        "rebuiltGlbSha256": "5af4453300e923a240708ca5536382828d236af06577195c8b7b611a89a4db61",
+        "retainedResourcesSha256": "0994399f62bd91c6785b9b6bc8405705e93d197cc7c7a75fb20df59d0fadbaee",
+        "geometry": "retain certified shell and resource closure; genuine base/proposed shell bytes equal",
+        "doorValidation": "inherited unchanged doors/passages from sealed publication; no exterior bakes supplied",
+        "halfCellClosures": [
+          [
+            1022,
+            1102
+          ],
+          [
+            1023,
+            1102
+          ],
+          [
+            1023,
+            1103
+          ],
+          [
+            1025,
+            1104
+          ]
+        ],
+        "servedGridSha256": "dd55f2df9f9b3b944d0f6e335e2561d5dc4b640929a27ebbcd9de08f144ac94d",
+        "collisionSha256": "5a20e4f54e0038e91e26cbef522701a8dda32c2f885ad35f89c598713cb87172",
+        "scenerySha256": "d65298d3ce33face3b219330b43395153600f5e15ff00414587990123affb905",
+        "minimapSha256": "6a5541d651f417abb8ba541362ffbe877896f490933551346b2f428859510aa5",
+        "harvestingSha256": "6ab880bdd952d8d12bf2e1dffa97465304999dd6def586058f166e05e561282c",
+        "renderedAcceptance": "pending",
+        "backgroundCarryForward": {
+          "catalogBaseSha256": "2323ae3660669d1fbd6f36cd012ef97eb283873e50fc0a2c370e04caa19dc6fc",
+          "retainedPictures": 23,
+          "rendererInputsSha256": "c768a33064a46810018a4de535e698cf36ebae8ca1653d8301f04c90298a37c0",
+          "renderSettings": {
+            "pixelsPerMetre": 4.0,
+            "supersample": 1,
+            "minimumLongestSide": 512,
+            "maximumLongestSide": 2048,
+            "roofPolicy": "declared-cutaway-and-named-cave-lids"
+          },
+          "imageRowsSha256": "2cbdd6b7a7dc83de183721daf3bb2c83273604e54613e64e7e48035c48680565",
+          "contract": "exact renderer inputs/image bytes retained; only non-render manifest fields change"
+        }
+      }
+    ],
+    "harvestDiversityAmendments": [
+      {
+        "plan": "eloria-assets/maps/continent-v2/_continent_v2/content/harvest-diversity.json",
+        "planSha256": "1bfd8a0fa8a7d27e4c8894ea0e11ebbc108b2b811498e68e2dfa9a4255ab02a0",
+        "nodes": 84,
+        "geometry": "unchanged",
+        "collision": "unchanged",
+        "operation": "resource labels and gathering art only; stable IDs, positions and routes",
+        "resources": [
+          "Berries",
+          "Mushroom",
+          "Blue Berries",
+          "Silver Ore",
+          "Gold Ore",
+          "Titanium Ore"
+        ],
+        "sourceSha256": "0108c121a1ad778159f707dd1ffebc8cf3a7b3e42746fb3b67901a42f1a33456"
+      }
+    ],
+    "regionalSections": [
+      "saltwind_caves"
+    ],
+    "atlasOrigin": [
+      265,
+      411
+    ],
+    "regionalFramesSha256": "bf40cea5831670a5da4cd946165f061dbfd3f79622dbe397f0d18a4e32d9d3f1"
+  },
+  "externalResources": {
+    "../../../nymara-regions/_continent/shared-assets/2f56c9b1bedddd6ba8726a7b8521cf2d2bff0ca321536eb55950ece8fc6a39f7.png": "2f56c9b1bedddd6ba8726a7b8521cf2d2bff0ca321536eb55950ece8fc6a39f7",
+    "../../../_shared/images/6a6cf111b54508d73215576348e0958e50ad721078be4876e39114c00e73e147.png": "6a6cf111b54508d73215576348e0958e50ad721078be4876e39114c00e73e147",
+    "../../../nymara-regions/_continent/shared-assets/7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2.png": "7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2",
+    "../../../nymara-regions/_continent/shared-assets/7f430b432ca2158cf8401c80ecca563a6ba057435b0bc31f2f88b92add1c402f.png": "7f430b432ca2158cf8401c80ecca563a6ba057435b0bc31f2f88b92add1c402f",
+    "../../../nymara-regions/_continent/shared-assets/a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392.png": "a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392",
+    "../../../_shared/images/fa31835d6a1afdf66df0d5a8b73ea7c766cf1c6fdae7bb7865ddcf926c2f18ba.png": "fa31835d6a1afdf66df0d5a8b73ea7c766cf1c6fdae7bb7865ddcf926c2f18ba"
+  },
+  "externalImagePolicies": {
+    "../../../nymara-regions/_continent/shared-assets/2f56c9b1bedddd6ba8726a7b8521cf2d2bff0ca321536eb55950ece8fc6a39f7.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/7de3002e705e29e032805c3d4a9216297094b34e43c2c64aac4111c95fd4d3f2.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/7f430b432ca2158cf8401c80ecca563a6ba057435b0bc31f2f88b92add1c402f.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/a3674d6d39229d54e189bda6aa49cfab8efe8a2b7ef34902282f50a99896e392.png": [
+      "../../../_shared/images"
+    ]
+  }
+}

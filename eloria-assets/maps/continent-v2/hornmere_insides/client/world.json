@@ -1,0 +1,988 @@
+{
+  "schemaVersion": "1.1.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "hornmere_insides",
+    "name": "Hornmere Underground",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
+    },
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        4.0,
+        -1.600000023841858,
+        30.0
+      ],
+      "max": [
+        74.0,
+        15.0,
+        74.0
+      ]
+    },
+    "interiorClass": "insides",
+    "parentRegion": "hornmere",
+    "serverCells": 78
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      0,
+      78
+    ],
+    "serverCells": [
+      78,
+      78
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 0.0,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ]
+  },
+  "serverCells": [
+    78,
+    78
+  ],
+  "spawnPoints": [
+    {
+      "id": "mirror_vaults",
+      "name": "Mirror Vaults",
+      "section": "mirror_vaults",
+      "default": true,
+      "position": [
+        10.0,
+        0.05,
+        53.0
+      ],
+      "serverTile": [
+        10,
+        25
+      ],
+      "rotationDegrees": 180
+    }
+  ],
+  "chambers": [
+    {
+      "id": "mirror_vaults-0",
+      "section": "mirror_vaults",
+      "position": [
+        9.0,
+        0.0,
+        53.0
+      ],
+      "radius": 5,
+      "name": "Mirror Vaults"
+    },
+    {
+      "id": "mirror_vaults-1",
+      "section": "mirror_vaults",
+      "position": [
+        30.0,
+        0.0,
+        53.0
+      ],
+      "radius": 10,
+      "name": "Mirror Vaults"
+    },
+    {
+      "id": "mirror_vaults-2",
+      "section": "mirror_vaults",
+      "position": [
+        52.0,
+        0.0,
+        68.0
+      ],
+      "radius": 6,
+      "name": "Mirror Vaults"
+    },
+    {
+      "id": "mirror_vaults-3",
+      "section": "mirror_vaults",
+      "position": [
+        54.0,
+        0.0,
+        38.0
+      ],
+      "radius": 8,
+      "name": "Mirror Vaults"
+    },
+    {
+      "id": "mirror_vaults-4",
+      "section": "mirror_vaults",
+      "position": [
+        69.0,
+        0.0,
+        53.0
+      ],
+      "radius": 5,
+      "name": "Mirror Vaults"
+    }
+  ],
+  "harvestables": [
+    {
+      "id": "mirror_vaults-2307",
+      "objectId": 2307,
+      "resource": "Quartz",
+      "serverTile": [
+        20,
+        16
+      ],
+      "position": [
+        20.5,
+        0.0,
+        61.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2308",
+      "objectId": 2308,
+      "resource": "Quartz",
+      "serverTile": [
+        20,
+        17
+      ],
+      "position": [
+        20.5,
+        0.0,
+        60.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2309",
+      "objectId": 2309,
+      "resource": "Quartz",
+      "serverTile": [
+        20,
+        18
+      ],
+      "position": [
+        20.5,
+        0.0,
+        59.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2301",
+      "objectId": 2301,
+      "resource": "Stormglass",
+      "serverTile": [
+        66,
+        18
+      ],
+      "position": [
+        66.5,
+        0.0,
+        59.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2302",
+      "objectId": 2302,
+      "resource": "Stormglass",
+      "serverTile": [
+        67,
+        18
+      ],
+      "position": [
+        67.5,
+        0.0,
+        59.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2303",
+      "objectId": 2303,
+      "resource": "Stormglass",
+      "serverTile": [
+        68,
+        18
+      ],
+      "position": [
+        68.5,
+        0.0,
+        59.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2304",
+      "objectId": 2304,
+      "resource": "Crystal",
+      "serverTile": [
+        66,
+        31
+      ],
+      "position": [
+        66.5,
+        0.0,
+        46.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2305",
+      "objectId": 2305,
+      "resource": "Crystal",
+      "serverTile": [
+        67,
+        31
+      ],
+      "position": [
+        67.5,
+        0.0,
+        46.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2306",
+      "objectId": 2306,
+      "resource": "Crystal",
+      "serverTile": [
+        68,
+        31
+      ],
+      "position": [
+        68.5,
+        0.0,
+        46.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2310",
+      "objectId": 2310,
+      "resource": "Verdigris",
+      "serverTile": [
+        61,
+        39
+      ],
+      "position": [
+        61.5,
+        0.0,
+        38.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-2311",
+      "objectId": 2311,
+      "resource": "Verdigris",
+      "serverTile": [
+        61,
+        40
+      ],
+      "position": [
+        61.5,
+        0.0,
+        37.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    },
+    {
+      "id": "mirror_vaults-5018",
+      "objectId": 5018,
+      "resource": "Verdigris",
+      "serverTile": [
+        61,
+        41
+      ],
+      "position": [
+        61.5,
+        0.0,
+        36.5
+      ],
+      "section": "mirror_vaults",
+      "authority": "server"
+    }
+  ],
+  "portals": [
+    {
+      "id": "mirror_vaults-exit",
+      "objectId": 59014,
+      "role": "portal",
+      "position": [
+        6.0,
+        0.0,
+        53.0
+      ],
+      "serverTile": [
+        6,
+        25
+      ],
+      "destinationMap": "hornmere",
+      "destinationTile": [
+        716,
+        750
+      ],
+      "label": "Leave Mirror Vaults"
+    },
+    {
+      "id": "mirror_vaults-passage7-1",
+      "objectId": 59150,
+      "role": "portal",
+      "position": [
+        11.0,
+        0.0,
+        51.0
+      ],
+      "serverTile": [
+        11,
+        27
+      ],
+      "destinationMap": "whitepeak_insides",
+      "destinationTile": [
+        396,
+        114
+      ],
+      "section": "mirror_vaults",
+      "destinationSection": "frozen_deep",
+      "label": "On into The Frozen Deep"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "mirror_vaults-exit",
+      "objectId": 59014,
+      "role": "portal",
+      "position": [
+        6.0,
+        0.0,
+        53.0
+      ],
+      "serverTile": [
+        6,
+        25
+      ],
+      "destinationMap": "hornmere",
+      "destinationTile": [
+        716,
+        750
+      ],
+      "label": "Leave Mirror Vaults"
+    },
+    {
+      "id": "mirror_vaults-passage7-1",
+      "objectId": 59150,
+      "role": "portal",
+      "position": [
+        11.0,
+        0.0,
+        51.0
+      ],
+      "serverTile": [
+        11,
+        27
+      ],
+      "destinationMap": "whitepeak_insides",
+      "destinationTile": [
+        396,
+        114
+      ],
+      "section": "mirror_vaults",
+      "destinationSection": "frozen_deep",
+      "label": "On into The Frozen Deep"
+    }
+  ],
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Walk_"
+    ],
+    "authority": "server",
+    "defaultSpawn": "mirror_vaults"
+  },
+  "collision": {
+    "binary": "collision.bin",
+    "format": "EWCG-v2",
+    "width": 156,
+    "height": 156,
+    "cellMetres": 0.5,
+    "originMetres": [
+      0,
+      78
+    ],
+    "heightEncoding": {
+      "origin": -0.1,
+      "step": 0.1
+    },
+    "gridAlignment": "tile-centres-v1",
+    "sha256": "ecbd8e4235904d47b6e8e49161c2edeeaf5ae8049edd5dea70f547970a7ea060",
+    "nodeNames": [
+      "Build_mirror_vaults_east_pale_ashlar",
+      "Build_mirror_vaults_mouth0_exit_dark",
+      "Build_mirror_vaults_mouth0_pale_ashlar",
+      "Build_mirror_vaults_north_pale_ashlar",
+      "Build_mirror_vaults_pillar0_0_pale_ashlar",
+      "Build_mirror_vaults_pillar0_1_pale_ashlar",
+      "Build_mirror_vaults_pillar0_2_pale_ashlar",
+      "Build_mirror_vaults_pillar0_3_pale_ashlar",
+      "Build_mirror_vaults_pillar0_4_pale_ashlar",
+      "Build_mirror_vaults_pillar0_5_pale_ashlar",
+      "Build_mirror_vaults_pillar0_6_pale_ashlar",
+      "Build_mirror_vaults_pillar0_7_pale_ashlar",
+      "Build_mirror_vaults_south_pale_ashlar",
+      "Build_mirror_vaults_west_pale_ashlar"
+    ],
+    "servedGrid": {
+      "binary": "served-grid.escg.gz",
+      "format": "ESCG-v2",
+      "sha256": "5881307de82f7e7a24a000432029a0c9743d626790cd845478bbc514b799dbd0",
+      "unitMetres": 0.05,
+      "climbMetres": 1.0,
+      "originMetres": -100.0,
+      "width": 78,
+      "height": 78
+    }
+  },
+  "environment": {
+    "profile": "cave-interior",
+    "backgroundColor": "#000000",
+    "ambient": {
+      "color": "#acb3bf",
+      "energy": 0.55,
+      "skyContribution": 0
+    },
+    "sun": {
+      "energy": 0.25,
+      "color": "#ffe4c0",
+      "shadows": false
+    },
+    "fog": {
+      "enabled": false
+    },
+    "tonemap": {
+      "mode": "filmic",
+      "exposure": 1.1
+    }
+  },
+  "lighting": {
+    "markers": [
+      {
+        "id": "mirror_vaults-daylight",
+        "position": [
+          30.0,
+          9.0,
+          54.0
+        ],
+        "color": [
+          0.92,
+          0.96,
+          0.84
+        ],
+        "energyHint": 2.85,
+        "rangeHint": 19
+      },
+      {
+        "id": "mirror_vaults-lamp-0",
+        "position": [
+          7.8,
+          3.0,
+          56.4
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-1",
+        "position": [
+          7.8,
+          3.0,
+          49.6
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-2",
+        "position": [
+          22.4,
+          3.0,
+          60.6
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-3",
+        "position": [
+          37.6,
+          3.0,
+          60.6
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-4",
+        "position": [
+          22.4,
+          3.0,
+          45.0
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-5",
+        "position": [
+          52.0,
+          3.0,
+          72.0
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-6",
+        "position": [
+          54.0,
+          3.0,
+          43.8
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      },
+      {
+        "id": "mirror_vaults-lamp-7",
+        "position": [
+          66.2,
+          3.0,
+          55.6
+        ],
+        "color": [
+          0.86,
+          0.92,
+          1
+        ],
+        "energyHint": 1.4,
+        "rangeHint": 11
+      }
+    ]
+  },
+  "cutaway": {
+    "hideNodes": [
+      "Roof_mirror_vaults_pale_ashlar"
+    ],
+    "walls": [
+      {
+        "node": "Build_mirror_vaults_east_pale_ashlar",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "mirror_vaults"
+      },
+      {
+        "node": "Build_mirror_vaults_mouth0_exit_dark",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "mirror_vaults"
+      },
+      {
+        "node": "Build_mirror_vaults_mouth0_pale_ashlar",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "mirror_vaults"
+      },
+      {
+        "node": "Build_mirror_vaults_north_pale_ashlar",
+        "outward": [
+          0,
+          0,
+          1
+        ],
+        "section": "mirror_vaults"
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_0_pale_ashlar",
+        "outward": [
+          0.0,
+          0,
+          1.0
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          51.77,
+          62.0
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_1_pale_ashlar",
+        "outward": [
+          0.662,
+          0,
+          0.75
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          59.51,
+          58.04
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_2_pale_ashlar",
+        "outward": [
+          1.0,
+          0,
+          -0.0
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          64.0,
+          52.81
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_3_pale_ashlar",
+        "outward": [
+          0.707,
+          0,
+          -0.707
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          61.23,
+          48.77
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_4_pale_ashlar",
+        "outward": [
+          0.0,
+          0,
+          -1.0
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          52.73,
+          46.0
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_5_pale_ashlar",
+        "outward": [
+          -0.522,
+          0,
+          -0.853
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          43.49,
+          48.11
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_6_pale_ashlar",
+        "outward": [
+          -1.0,
+          0,
+          -0.0
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          40.0,
+          53.24
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_pillar0_7_pale_ashlar",
+        "outward": [
+          -0.563,
+          0,
+          0.826
+        ],
+        "section": "mirror_vaults",
+        "centre": [
+          44.26,
+          59.09
+        ]
+      },
+      {
+        "node": "Build_mirror_vaults_south_pale_ashlar",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "mirror_vaults"
+      },
+      {
+        "node": "Build_mirror_vaults_west_pale_ashlar",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "mirror_vaults"
+      }
+    ],
+    "facingThreshold": 0.6,
+    "props": {
+      "facingThreshold": 0.5,
+      "radiusMetres": 12
+    },
+    "reason": "The shared interior roof and camera-facing wall cutaway convention"
+  },
+  "sectioned": true,
+  "sections": [
+    {
+      "id": "mirror_vaults",
+      "name": "Mirror Vaults",
+      "bounds": {
+        "min": [
+          2.0,
+          28.0
+        ],
+        "max": [
+          76.0,
+          76.0
+        ]
+      }
+    }
+  ],
+  "minimap": {
+    "file": "minimap.webp",
+    "image": "minimap.webp",
+    "northUp": true,
+    "worldMin": [
+      0,
+      0
+    ],
+    "worldMax": [
+      78,
+      78
+    ],
+    "imageSize": [
+      234,
+      234
+    ]
+  },
+  "provenance": {
+    "source": "_continent_v2/content/underground.json",
+    "sourceSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+    "builder": "_continent_v2/build_underground.py",
+    "builderSha256": "d4ad29b2b55f51752aea4478d782915cd1b774cf59611e689b84d868468e2845",
+    "interiorResourceAmendments": [
+      {
+        "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_interior_resources.py",
+        "region": "landfall_insides",
+        "addedNodes": [
+          [
+            19901,
+            "Coal",
+            510,
+            550
+          ],
+          [
+            19902,
+            "Coal",
+            511,
+            551
+          ],
+          [
+            19903,
+            "Coal",
+            512,
+            552
+          ]
+        ],
+        "basePublicationSha256": "605c6108192c6ac26c945ad6c54e450dfdc057cf3dd563e02d3e8807124aa69d",
+        "baseSourceSha256": "7f300dff5e6ab8325777bed79cbb070fb987e15fa869a977d3a82955286f58a1",
+        "sourceSha256": "705904c3220d4774f16097d8dedc01522b0c7aedfc291f77bf2834551e8609e4",
+        "frozenExteriorMapsSha256": "d706b613b0b8b09448bc914d285982b2d583311da8aece03bfd4db6b44f3e6f9",
+        "exteriorValidation": "explicit historical server package view matches sealed publication; newer client exterior files retained unchanged",
+        "frozenExteriorFilesSha256": "2e6f8043ef88e1188179934761d28f2afb2cb9cd89b3ccce0c902a3934b5624a",
+        "retainedClientExteriorFilesSha256": "c242e2f56272ca1ad7b51538cf3bfe16778bce6ace7f2611bbdf4fb5b32b283e",
+        "clientExteriorDrift": [
+          "boarsend",
+          "brambleshaw",
+          "coilmere",
+          "greenlight",
+          "hearthcroft",
+          "hornmere",
+          "landfall",
+          "pinebrow",
+          "ravenhead",
+          "reedfall",
+          "ringholm",
+          "saltsound",
+          "stagheath",
+          "suncoil",
+          "twinbrook",
+          "warrenmead",
+          "whitepeak"
+        ],
+        "sealedCrossingsSha256": "30eb2e9d09de9edd5b1aa0c448fe8c21a05efd2554a194219139aecb2d724dac",
+        "retainedClientCrossingsSha256": "deea267d8bc8c8db91b4ad3d97b35134a19108b380827e671950a5ba0c38acdc",
+        "baseManifestSha256": "b6900bef430c063ebd90f0e374fa45630bee3fdbcf6fd0ddd188503d594e706f",
+        "proposedBuildManifestSha256": "cf96924dd64032d9bd8f880e68e1394d4e8904adb27e210f5920a1073ff5b1a8",
+        "certifiedGlbSha256": "f0e294abec5a56a59c13f697bb9dcdb6180d36ae5064078edcfc2fe2f85f89b4",
+        "rebuiltGlbSha256": "5af4453300e923a240708ca5536382828d236af06577195c8b7b611a89a4db61",
+        "retainedResourcesSha256": "0994399f62bd91c6785b9b6bc8405705e93d197cc7c7a75fb20df59d0fadbaee",
+        "geometry": "retain certified shell and resource closure; genuine base/proposed shell bytes equal",
+        "doorValidation": "inherited unchanged doors/passages from sealed publication; no exterior bakes supplied",
+        "halfCellClosures": [
+          [
+            1022,
+            1102
+          ],
+          [
+            1023,
+            1102
+          ],
+          [
+            1023,
+            1103
+          ],
+          [
+            1025,
+            1104
+          ]
+        ],
+        "servedGridSha256": "dd55f2df9f9b3b944d0f6e335e2561d5dc4b640929a27ebbcd9de08f144ac94d",
+        "collisionSha256": "5a20e4f54e0038e91e26cbef522701a8dda32c2f885ad35f89c598713cb87172",
+        "scenerySha256": "d65298d3ce33face3b219330b43395153600f5e15ff00414587990123affb905",
+        "minimapSha256": "6a5541d651f417abb8ba541362ffbe877896f490933551346b2f428859510aa5",
+        "harvestingSha256": "6ab880bdd952d8d12bf2e1dffa97465304999dd6def586058f166e05e561282c",
+        "renderedAcceptance": "pending",
+        "backgroundCarryForward": {
+          "catalogBaseSha256": "2323ae3660669d1fbd6f36cd012ef97eb283873e50fc0a2c370e04caa19dc6fc",
+          "retainedPictures": 23,
+          "rendererInputsSha256": "c768a33064a46810018a4de535e698cf36ebae8ca1653d8301f04c90298a37c0",
+          "renderSettings": {
+            "pixelsPerMetre": 4.0,
+            "supersample": 1,
+            "minimumLongestSide": 512,
+            "maximumLongestSide": 2048,
+            "roofPolicy": "declared-cutaway-and-named-cave-lids"
+          },
+          "imageRowsSha256": "2cbdd6b7a7dc83de183721daf3bb2c83273604e54613e64e7e48035c48680565",
+          "contract": "exact renderer inputs/image bytes retained; only non-render manifest fields change"
+        }
+      }
+    ],
+    "harvestDiversityAmendments": [
+      {
+        "plan": "eloria-assets/maps/continent-v2/_continent_v2/content/harvest-diversity.json",
+        "planSha256": "1bfd8a0fa8a7d27e4c8894ea0e11ebbc108b2b811498e68e2dfa9a4255ab02a0",
+        "nodes": 84,
+        "geometry": "unchanged",
+        "collision": "unchanged",
+        "operation": "resource labels and gathering art only; stable IDs, positions and routes",
+        "resources": [
+          "Berries",
+          "Mushroom",
+          "Blue Berries",
+          "Silver Ore",
+          "Gold Ore",
+          "Titanium Ore"
+        ],
+        "sourceSha256": "0108c121a1ad778159f707dd1ffebc8cf3a7b3e42746fb3b67901a42f1a33456"
+      }
+    ],
+    "regionalSections": [
+      "mirror_vaults"
+    ],
+    "atlasOrigin": [
+      394,
+      16
+    ],
+    "regionalFramesSha256": "bf40cea5831670a5da4cd946165f061dbfd3f79622dbe397f0d18a4e32d9d3f1"
+  },
+  "externalResources": {
+    "../../../_shared/images/03ab777006bb7b6d23c06f339ae702915f0b2fa1b050a5b1c08c1ce498cf4eda.png": "03ab777006bb7b6d23c06f339ae702915f0b2fa1b050a5b1c08c1ce498cf4eda",
+    "../../../nymara-regions/_continent/shared-assets/2b6d7dece02ce78f3fc4cf3a421473357486dad0583d52de66db16c64fee3776.png": "2b6d7dece02ce78f3fc4cf3a421473357486dad0583d52de66db16c64fee3776",
+    "../../../_shared/images/64bb97b253f757a13ba62650e142ce59bae69d3b79fe0c996220ff1b847acdf1.png": "64bb97b253f757a13ba62650e142ce59bae69d3b79fe0c996220ff1b847acdf1",
+    "../../_continent_v2/shared-assets/a545ebc294647e97a941081dde15a9b610e40393f9fb417f7b523e787935e4b0.png": "a545ebc294647e97a941081dde15a9b610e40393f9fb417f7b523e787935e4b0",
+    "../../_continent_v2/shared-assets/ff74f94ec5d2fc41f89f7beac812f127e6612f64a2ba1b5f814de9639792fe65.png": "ff74f94ec5d2fc41f89f7beac812f127e6612f64a2ba1b5f814de9639792fe65",
+    "../../../nymara-regions/_continent/shared-assets/ffc87ec7d1c1a19c1077592f968adc86475a1d47ca17e0fbcec477d1f3fbb8d0.png": "ffc87ec7d1c1a19c1077592f968adc86475a1d47ca17e0fbcec477d1f3fbb8d0"
+  },
+  "externalImagePolicies": {
+    "../../../nymara-regions/_continent/shared-assets/2b6d7dece02ce78f3fc4cf3a421473357486dad0583d52de66db16c64fee3776.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/ffc87ec7d1c1a19c1077592f968adc86475a1d47ca17e0fbcec477d1f3fbb8d0.png": [
+      "../../../_shared/images"
+    ],
+    "../../_continent_v2/shared-assets/a545ebc294647e97a941081dde15a9b610e40393f9fb417f7b523e787935e4b0.png": [
+      "../../../_shared/images"
+    ],
+    "../../_continent_v2/shared-assets/ff74f94ec5d2fc41f89f7beac812f127e6612f64a2ba1b5f814de9639792fe65.png": [
+      "../../../_shared/images"
+    ]
+  }
+}

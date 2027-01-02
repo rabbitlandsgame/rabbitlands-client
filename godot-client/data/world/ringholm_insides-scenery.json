@@ -1,0 +1,3415 @@
+{
+  "schemaVersion": 1,
+  "map": "ringholm_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "mine_rail": "res://assets/world/underground/mine_rail.glb",
+    "ore_cart": "res://assets/world/underground/ore_cart.glb",
+    "supply_crate": "res://assets/world/underground/supply_crate.glb",
+    "tool_rack": "res://assets/world/underground/tool_rack.glb",
+    "iron_lantern": "res://assets/world/underground/iron_lantern.glb",
+    "moor_stone_1": "res://assets/world/underground/moor_stone_1.glb",
+    "grave_markers": "res://assets/world/underground/grave_markers.glb",
+    "candle_stake": "res://assets/world/underground/candle_stake.glb",
+    "wooden_pail": "res://assets/world/underground/wooden_pail.glb",
+    "trilithon": "res://assets/world/underground/trilithon.glb",
+    "mesa_face_1": "res://assets/world/underground/mesa_face_1.glb",
+    "mesa_face_3": "res://assets/world/underground/mesa_face_3.glb",
+    "mesa_corner_1": "res://assets/world/underground/mesa_corner_1.glb",
+    "mesa_corner_2": "res://assets/world/underground/mesa_corner_2.glb",
+    "mesa_hoodoo": "res://assets/world/underground/mesa_hoodoo.glb",
+    "mesa_talus_1": "res://assets/world/underground/mesa_talus_1.glb",
+    "salt_heap": "res://assets/world/underground/salt_heap.glb",
+    "salt_mound": "res://assets/world/underground/salt_mound.glb",
+    "shrine_cairn": "res://assets/world/underground/shrine_cairn.glb"
+  },
+  "harvestPresentation": {
+    "4101": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 137.1,
+      "inset": 1.159
+    },
+    "4102": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 140.0,
+      "inset": 1.053
+    },
+    "4103": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 139.4,
+      "inset": 0.948
+    },
+    "4104": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 149.0,
+      "inset": 1.248
+    },
+    "4105": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 127.3,
+      "inset": 1.13
+    },
+    "4106": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 113.5,
+      "inset": 1.509
+    },
+    "4107": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 93.1,
+      "inset": 1.442
+    },
+    "4108": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 102.8,
+      "inset": 1.557
+    },
+    "4109": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 175.3,
+      "inset": 0.733
+    },
+    "4110": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 173.3,
+      "inset": 0.712
+    },
+    "4111": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 291.2,
+      "inset": 1.32
+    },
+    "4112": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 267.4,
+      "inset": 1.182
+    },
+    "4113": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 253.6,
+      "inset": 1.431
+    },
+    "4114": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 253.5,
+      "inset": 0.757
+    },
+    "4115": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 205.0,
+      "inset": 1.523
+    },
+    "4116": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 203.7,
+      "inset": 1.1
+    },
+    "4117": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 186.3,
+      "inset": 0.775
+    },
+    "4118": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 169.3,
+      "inset": 0.897
+    },
+    "4119": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 169.7,
+      "inset": 1.084
+    },
+    "4120": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 172.9,
+      "inset": 0.64
+    },
+    "4121": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 179.2,
+      "inset": 0.711
+    },
+    "4122": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 184.0,
+      "inset": 0.68
+    },
+    "4123": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 186.7,
+      "inset": 1.573
+    },
+    "4124": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 141.4,
+      "inset": 1.133
+    },
+    "4125": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 118.0,
+      "inset": 1.181
+    },
+    "4126": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 167.7,
+      "inset": 1.34
+    },
+    "4127": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 165.7,
+      "inset": 1.536
+    },
+    "4128": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 164.8,
+      "inset": 0.89
+    },
+    "4129": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 202.5,
+      "inset": 0.848
+    },
+    "4130": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 207.6,
+      "inset": 1.319
+    },
+    "4131": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 285.0,
+      "inset": 1.356
+    },
+    "4132": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 272.5,
+      "inset": 1.257
+    },
+    "4133": {
+      "resource": "Salt",
+      "variant": 1,
+      "yaw": 211.0
+    },
+    "4134": {
+      "resource": "Salt",
+      "variant": 0,
+      "yaw": 258.0
+    }
+  },
+  "surfaces": {
+    "saltwind_caves": {
+      "theme": "sandstone",
+      "floor": {
+        "texture": "beach_sand",
+        "tint": [
+          0.78,
+          0.62,
+          0.46
+        ]
+      },
+      "rockLift": [
+        2.2,
+        1.5,
+        1.05
+      ],
+      "water": {
+        "deep": [
+          0.06,
+          0.05,
+          0.03
+        ],
+        "clear": [
+          0.2,
+          0.17,
+          0.12
+        ],
+        "glow": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        7.4,
+        0.0,
+        176.7
+      ],
+      "yaw": 30,
+      "scale": 0.8
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        7.4,
+        0.0,
+        169.3
+      ],
+      "yaw": 210,
+      "scale": 0.7
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        12.6,
+        0.0,
+        169.7
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "mesa_hoodoo",
+      "position": [
+        35.2,
+        0.0,
+        177.4
+      ],
+      "yaw": 20,
+      "scale": 0.75
+    },
+    {
+      "asset": "mesa_hoodoo",
+      "position": [
+        48.4,
+        0.0,
+        167.9
+      ],
+      "yaw": 200,
+      "scale": 0.65
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        45.9,
+        0.0,
+        181.0
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        31.9,
+        0.0,
+        167.2
+      ],
+      "yaw": 300,
+      "scale": 0.8
+    },
+    {
+      "asset": "shrine_cairn",
+      "position": [
+        42.6,
+        0.0,
+        165.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        30.8,
+        0.0,
+        173.7
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mesa_hoodoo",
+      "position": [
+        75.4,
+        0.0,
+        165.7
+      ],
+      "yaw": 60,
+      "scale": 0.8
+    },
+    {
+      "asset": "mesa_hoodoo",
+      "position": [
+        83.0,
+        0.0,
+        161.6
+      ],
+      "yaw": 170,
+      "scale": 0.9
+    },
+    {
+      "asset": "mesa_hoodoo",
+      "position": [
+        90.6,
+        0.0,
+        167.1
+      ],
+      "yaw": 280,
+      "scale": 0.7
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        93.2,
+        0.0,
+        157.6
+      ],
+      "yaw": 40,
+      "scale": 0.8
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        77.9,
+        0.0,
+        155.6
+      ],
+      "yaw": 200,
+      "scale": 0.6
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        86.4,
+        0.0,
+        171.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        111.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        114.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        117.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        120.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        123.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        126.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        129.0,
+        0.0,
+        180.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        124.5,
+        0.0,
+        180.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "salt_heap",
+      "position": [
+        114.4,
+        0.0,
+        185.8
+      ],
+      "yaw": 30,
+      "scale": 0.8
+    },
+    {
+      "asset": "salt_mound",
+      "position": [
+        128.0,
+        0.0,
+        186.0
+      ],
+      "yaw": 250,
+      "scale": 0.8
+    },
+    {
+      "asset": "supply_crate",
+      "position": [
+        108.8,
+        0.0,
+        185.4
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        121.6,
+        0.0,
+        186.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wooden_pail",
+      "position": [
+        117.6,
+        0.0,
+        175.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "salt_heap",
+      "position": [
+        152.5,
+        0.0,
+        168.6
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "mesa_hoodoo",
+      "position": [
+        162.2,
+        0.0,
+        165.8
+      ],
+      "yaw": 120,
+      "scale": 0.7
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        165.2,
+        0.0,
+        156.7
+      ],
+      "yaw": 330,
+      "scale": 0.8
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        147.7,
+        0.0,
+        161.6
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "tool_rack",
+      "position": [
+        158.5,
+        0.0,
+        172.1
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "trilithon",
+      "position": [
+        144.0,
+        0.0,
+        196.8
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        140.6,
+        0.0,
+        193.8
+      ],
+      "yaw": 10,
+      "scale": 0.8
+    },
+    {
+      "asset": "moor_stone_1",
+      "position": [
+        148.1,
+        0.0,
+        195.0
+      ],
+      "yaw": 60,
+      "scale": 0.7
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        142.9,
+        0.0,
+        192.2
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        146.2,
+        0.0,
+        192.2
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        77.2,
+        0.0,
+        188.9
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        35.8,
+        0.0,
+        150.1
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        192.6,
+        0.0,
+        176.7
+      ],
+      "yaw": 40,
+      "scale": 0.8
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        192.6,
+        0.0,
+        169.3
+      ],
+      "yaw": 230,
+      "scale": 0.7
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        187.4,
+        0.0,
+        176.3
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        3.73,
+        -0.3,
+        175.06
+      ],
+      "yaw": 78,
+      "scale": 0.85,
+      "outward": [
+        -0.978,
+        0,
+        -0.208
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        4.77,
+        -0.3,
+        171.11
+      ],
+      "yaw": 137,
+      "scale": 0.92,
+      "outward": [
+        -0.973,
+        0,
+        -0.229
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        6.27,
+        -0.3,
+        168.2
+      ],
+      "yaw": 274,
+      "scale": 0.99,
+      "outward": [
+        -0.86,
+        0,
+        -0.511
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        9.33,
+        -0.3,
+        165.83
+      ],
+      "yaw": 51,
+      "scale": 1.06,
+      "outward": [
+        -0.072,
+        0,
+        -0.997
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        12.45,
+        -0.3,
+        167.26
+      ],
+      "yaw": 351,
+      "scale": 1.13,
+      "outward": [
+        0.164,
+        0,
+        -0.987
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        15.88,
+        -0.3,
+        167.91
+      ],
+      "yaw": 325,
+      "scale": 0.9,
+      "outward": [
+        0.51,
+        0,
+        -0.86
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        18.4,
+        -0.3,
+        168.49
+      ],
+      "yaw": 102,
+      "scale": 0.97,
+      "outward": [
+        -0.152,
+        0,
+        -0.988
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        21.73,
+        -0.3,
+        168.35
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        -0.152,
+        0,
+        -0.988
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        24.34,
+        -0.3,
+        167.47
+      ],
+      "yaw": 57,
+      "scale": 1.11,
+      "outward": [
+        -0.843,
+        0,
+        -0.538
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        26.84,
+        -0.3,
+        165.09
+      ],
+      "yaw": 41,
+      "scale": 0.88,
+      "outward": [
+        -0.658,
+        0,
+        -0.753
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        29.62,
+        -0.3,
+        163.06
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        -0.377,
+        0,
+        -0.926
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        32.82,
+        -0.3,
+        161.33
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        -0.812,
+        0,
+        -0.584
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        34.6,
+        -0.3,
+        158.45
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        -0.763,
+        0,
+        -0.647
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        36.18,
+        -0.3,
+        156.35
+      ],
+      "yaw": 97,
+      "scale": 0.86,
+      "outward": [
+        -0.992,
+        0,
+        0.124
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        35.45,
+        -0.3,
+        153.12
+      ],
+      "yaw": 118,
+      "scale": 0.93,
+      "outward": [
+        -0.99,
+        0,
+        0.143
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        33.45,
+        -0.3,
+        151.73
+      ],
+      "yaw": 255,
+      "outward": [
+        -0.55,
+        0,
+        0.835
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        32.52,
+        -0.3,
+        147.87
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        -0.629,
+        0,
+        -0.777
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        34.77,
+        -0.3,
+        145.65
+      ],
+      "yaw": 46,
+      "scale": 1.14,
+      "outward": [
+        -0.725,
+        0,
+        -0.689
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        38.4,
+        -0.3,
+        145.02
+      ],
+      "yaw": 345,
+      "scale": 0.91,
+      "outward": [
+        0.253,
+        0,
+        -0.967
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        41.35,
+        -0.3,
+        146.34
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        0.418,
+        0,
+        -0.908
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        44.17,
+        -0.3,
+        149.23
+      ],
+      "yaw": 220,
+      "scale": 1.05,
+      "outward": [
+        0.783,
+        0,
+        0.622
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        41.79,
+        -0.3,
+        152.26
+      ],
+      "yaw": 357,
+      "scale": 1.12,
+      "outward": [
+        0.908,
+        0,
+        0.42
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        41.51,
+        -0.3,
+        155.07
+      ],
+      "yaw": 277,
+      "scale": 0.89,
+      "outward": [
+        0.992,
+        0,
+        -0.124
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        42.88,
+        -0.3,
+        156.72
+      ],
+      "yaw": 271,
+      "scale": 0.96,
+      "outward": [
+        0.222,
+        0,
+        -0.975
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        46.15,
+        -0.3,
+        158.44
+      ],
+      "yaw": 48,
+      "scale": 1.03,
+      "outward": [
+        0.659,
+        0,
+        -0.752
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        48.51,
+        -0.3,
+        160.26
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        0.222,
+        0,
+        -0.975
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        51.74,
+        -0.3,
+        161.56
+      ],
+      "yaw": 320,
+      "scale": 0.87,
+      "outward": [
+        0.645,
+        0,
+        -0.764
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        54.15,
+        -0.3,
+        161.25
+      ],
+      "yaw": 30,
+      "scale": 0.94,
+      "outward": [
+        -0.507,
+        0,
+        -0.862
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        57.1,
+        -0.3,
+        159.62
+      ],
+      "yaw": 236,
+      "scale": 1.01,
+      "outward": [
+        -0.406,
+        0,
+        -0.914
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        59.96,
+        -0.3,
+        157.89
+      ],
+      "yaw": 13,
+      "scale": 1.08,
+      "outward": [
+        -0.406,
+        0,
+        -0.914
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        63.07,
+        -0.3,
+        156.71
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        -0.406,
+        0,
+        -0.914
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        66.44,
+        -0.3,
+        154.86
+      ],
+      "yaw": 42,
+      "scale": 0.92,
+      "outward": [
+        -0.665,
+        0,
+        -0.747
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        69.34,
+        -0.3,
+        152.85
+      ],
+      "yaw": 64,
+      "scale": 0.99,
+      "outward": [
+        -0.363,
+        0,
+        -0.932
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        72.64,
+        -0.3,
+        151.67
+      ],
+      "yaw": 201,
+      "scale": 1.06,
+      "outward": [
+        -0.165,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        76.01,
+        -0.3,
+        151.76
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        -0.155,
+        0,
+        -0.988
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        78.67,
+        -0.3,
+        150.42
+      ],
+      "yaw": 41,
+      "scale": 0.9,
+      "outward": [
+        -0.65,
+        0,
+        -0.76
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        81.82,
+        -0.3,
+        148.74
+      ],
+      "yaw": 1,
+      "scale": 0.97,
+      "outward": [
+        -0.021,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        85.17,
+        -0.3,
+        148.98
+      ],
+      "yaw": 29,
+      "scale": 1.04,
+      "outward": [
+        0.063,
+        0,
+        -0.998
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        88.64,
+        -0.3,
+        148.8
+      ],
+      "yaw": 166,
+      "scale": 1.11,
+      "outward": [
+        0.209,
+        0,
+        -0.978
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        91.83,
+        -0.3,
+        150.24
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        0.431,
+        0,
+        -0.903
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        94.81,
+        -0.3,
+        151.61
+      ],
+      "yaw": 337,
+      "scale": 0.95,
+      "outward": [
+        0.384,
+        0,
+        -0.923
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        97.79,
+        -0.3,
+        155.09
+      ],
+      "yaw": 217,
+      "scale": 1.02,
+      "outward": [
+        1.0,
+        0,
+        -0.004
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        97.9,
+        -0.3,
+        157.94
+      ],
+      "yaw": 354,
+      "scale": 1.09,
+      "outward": [
+        0.884,
+        0,
+        -0.467
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        98.96,
+        -0.3,
+        161.14
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        0.888,
+        0,
+        -0.46
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        100.84,
+        -0.3,
+        163.82
+      ],
+      "yaw": 303,
+      "scale": 0.93,
+      "outward": [
+        0.838,
+        0,
+        -0.546
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        101.59,
+        -0.3,
+        167.05
+      ],
+      "yaw": 285,
+      "outward": [
+        0.966,
+        0,
+        -0.257
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        103.39,
+        -0.3,
+        169.55
+      ],
+      "yaw": 182,
+      "scale": 1.07,
+      "outward": [
+        0.8,
+        0,
+        -0.6
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        105.74,
+        -0.3,
+        171.94
+      ],
+      "yaw": 319,
+      "scale": 1.14,
+      "outward": [
+        0.8,
+        0,
+        -0.6
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        107.16,
+        -0.3,
+        174.07
+      ],
+      "yaw": 96,
+      "scale": 0.91,
+      "outward": [
+        -0.128,
+        0,
+        -0.992
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        110.39,
+        -0.3,
+        173.62
+      ],
+      "yaw": 12,
+      "scale": 0.98,
+      "outward": [
+        -0.216,
+        0,
+        -0.976
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        113.76,
+        -0.3,
+        172.73
+      ],
+      "yaw": 10,
+      "scale": 1.05,
+      "outward": [
+        -0.019,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        117.7,
+        -0.3,
+        172.45
+      ],
+      "yaw": 147,
+      "scale": 1.12,
+      "outward": [
+        -0.194,
+        0,
+        -0.981
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        121.25,
+        -0.3,
+        172.7
+      ],
+      "yaw": 284,
+      "scale": 0.89,
+      "outward": [
+        0.199,
+        0,
+        -0.98
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        124.44,
+        -0.3,
+        173.5
+      ],
+      "yaw": 350,
+      "scale": 0.96,
+      "outward": [
+        0.165,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        127.72,
+        -0.3,
+        173.65
+      ],
+      "yaw": 355,
+      "scale": 1.03,
+      "outward": [
+        0.082,
+        0,
+        -0.997
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        131.05,
+        -0.3,
+        174.22
+      ],
+      "yaw": 335,
+      "scale": 1.1,
+      "outward": [
+        0.216,
+        0,
+        -0.976
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        134.51,
+        -0.3,
+        174.91
+      ],
+      "yaw": 112,
+      "scale": 0.87,
+      "outward": [
+        0.495,
+        0,
+        -0.869
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        136.47,
+        -0.3,
+        174.92
+      ],
+      "yaw": 249,
+      "scale": 0.94,
+      "outward": [
+        -0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        138.97,
+        -0.3,
+        172.72
+      ],
+      "yaw": 45,
+      "scale": 1.01,
+      "outward": [
+        -0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        141.22,
+        -0.3,
+        170.07
+      ],
+      "yaw": 163,
+      "scale": 1.08,
+      "outward": [
+        -0.581,
+        0,
+        -0.814
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        142.1,
+        -0.3,
+        168.79
+      ],
+      "yaw": 300,
+      "scale": 0.85,
+      "outward": [
+        -0.68,
+        0,
+        0.734
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        139.88,
+        -0.3,
+        164.91
+      ],
+      "yaw": 77,
+      "scale": 0.92,
+      "outward": [
+        -0.982,
+        0,
+        -0.187
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        141.39,
+        -0.3,
+        161.78
+      ],
+      "yaw": 51,
+      "scale": 0.99,
+      "outward": [
+        -0.78,
+        0,
+        -0.626
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        143.14,
+        -0.3,
+        159.07
+      ],
+      "yaw": 61,
+      "scale": 1.06,
+      "outward": [
+        -0.876,
+        0,
+        -0.482
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        144.84,
+        -0.3,
+        156.35
+      ],
+      "yaw": 128,
+      "scale": 1.13,
+      "outward": [
+        -0.954,
+        0,
+        -0.301
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        145.28,
+        -0.3,
+        153.01
+      ],
+      "yaw": 265,
+      "scale": 0.9,
+      "outward": [
+        -0.944,
+        0,
+        -0.329
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        148.09,
+        -0.3,
+        150.42
+      ],
+      "yaw": 42,
+      "scale": 0.97,
+      "outward": [
+        -0.325,
+        0,
+        -0.946
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        151.01,
+        -0.3,
+        149.27
+      ],
+      "yaw": 34,
+      "scale": 1.04,
+      "outward": [
+        -0.563,
+        0,
+        -0.826
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        154.25,
+        -0.3,
+        147.53
+      ],
+      "yaw": 316,
+      "scale": 1.11,
+      "outward": [
+        -0.1,
+        0,
+        -0.995
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        157.66,
+        -0.3,
+        147.59
+      ],
+      "yaw": 93,
+      "scale": 0.88,
+      "outward": [
+        -0.004,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        161.05,
+        -0.3,
+        148.97
+      ],
+      "yaw": 230,
+      "scale": 0.95,
+      "outward": [
+        0.712,
+        0,
+        -0.702
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        163.61,
+        -0.3,
+        151.87
+      ],
+      "yaw": 340,
+      "scale": 1.02,
+      "outward": [
+        0.349,
+        0,
+        -0.937
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        166.84,
+        -0.3,
+        152.6
+      ],
+      "yaw": 340,
+      "scale": 1.09,
+      "outward": [
+        0.343,
+        0,
+        -0.939
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        169.79,
+        -0.3,
+        154.3
+      ],
+      "yaw": 281,
+      "scale": 0.86,
+      "outward": [
+        0.51,
+        0,
+        -0.86
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        172.74,
+        -0.3,
+        156.47
+      ],
+      "yaw": 58,
+      "scale": 0.93,
+      "outward": [
+        0.913,
+        0,
+        -0.409
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        172.81,
+        -0.3,
+        160.16
+      ],
+      "yaw": 195,
+      "outward": [
+        0.982,
+        0,
+        0.19
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        173.28,
+        -0.3,
+        162.21
+      ],
+      "yaw": 331,
+      "scale": 1.07,
+      "outward": [
+        0.489,
+        0,
+        -0.872
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        176.26,
+        -0.3,
+        163.91
+      ],
+      "yaw": 109,
+      "scale": 1.14,
+      "outward": [
+        0.614,
+        0,
+        -0.789
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        178.76,
+        -0.3,
+        166.1
+      ],
+      "yaw": 246,
+      "scale": 0.91,
+      "outward": [
+        0.614,
+        0,
+        -0.789
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        181.17,
+        -0.3,
+        168.41
+      ],
+      "yaw": 23,
+      "scale": 0.98,
+      "outward": [
+        0.614,
+        0,
+        -0.789
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        183.25,
+        -0.3,
+        168.6
+      ],
+      "yaw": 50,
+      "scale": 1.05,
+      "outward": [
+        -0.771,
+        0,
+        -0.637
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        187.46,
+        -0.3,
+        167.22
+      ],
+      "yaw": 350,
+      "scale": 1.12,
+      "outward": [
+        0.18,
+        0,
+        -0.984
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        190.47,
+        -0.3,
+        166.48
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        0.105,
+        0,
+        -0.995
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        193.92,
+        -0.3,
+        167.89
+      ],
+      "yaw": 211,
+      "scale": 0.96,
+      "outward": [
+        0.871,
+        0,
+        -0.492
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        195.8,
+        -0.3,
+        170.99
+      ],
+      "yaw": 348,
+      "scale": 1.03,
+      "outward": [
+        0.997,
+        0,
+        0.082
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        195.68,
+        -0.3,
+        174.01
+      ],
+      "yaw": 291,
+      "scale": 1.1,
+      "outward": [
+        0.935,
+        0,
+        -0.355
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        188.33,
+        -0.3,
+        179.09
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        0.02,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        184.89,
+        -0.3,
+        178.84
+      ],
+      "yaw": 161,
+      "scale": 1.08,
+      "outward": [
+        -0.323,
+        0,
+        0.946
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        183.31,
+        -0.3,
+        175.92
+      ],
+      "yaw": 109,
+      "scale": 0.85,
+      "outward": [
+        -0.948,
+        0,
+        0.319
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        179.99,
+        -0.3,
+        174.73
+      ],
+      "yaw": 227,
+      "scale": 0.92,
+      "outward": [
+        -0.425,
+        0,
+        0.905
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        176.99,
+        -0.3,
+        173.06
+      ],
+      "yaw": 4,
+      "scale": 0.99,
+      "outward": [
+        -0.614,
+        0,
+        0.789
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        174.33,
+        -0.3,
+        171.07
+      ],
+      "yaw": 141,
+      "scale": 1.06,
+      "outward": [
+        -0.614,
+        0,
+        0.789
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        171.88,
+        -0.3,
+        168.84
+      ],
+      "yaw": 143,
+      "scale": 1.13,
+      "outward": [
+        -0.595,
+        0,
+        0.804
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        170.35,
+        -0.3,
+        169.71
+      ],
+      "yaw": 55,
+      "scale": 0.9,
+      "outward": [
+        0.83,
+        0,
+        0.558
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        167.75,
+        -0.3,
+        172.05
+      ],
+      "yaw": 192,
+      "scale": 0.97,
+      "outward": [
+        0.645,
+        0,
+        0.764
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        166.09,
+        -0.3,
+        174.37
+      ],
+      "yaw": 329,
+      "scale": 1.04,
+      "outward": [
+        0.96,
+        0,
+        0.279
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        164.18,
+        -0.3,
+        177.44
+      ],
+      "yaw": 210,
+      "scale": 1.11,
+      "outward": [
+        0.507,
+        0,
+        0.862
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        160.76,
+        -0.3,
+        178.22
+      ],
+      "yaw": 185,
+      "scale": 0.88,
+      "outward": [
+        0.089,
+        0,
+        0.996
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        157.3,
+        -0.3,
+        177.9
+      ],
+      "yaw": 20,
+      "scale": 0.95,
+      "outward": [
+        -0.349,
+        0,
+        0.937
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        154.87,
+        -0.3,
+        177.92
+      ],
+      "yaw": 157,
+      "scale": 1.02,
+      "outward": [
+        0.934,
+        0,
+        0.356
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        153.75,
+        -0.3,
+        181.05
+      ],
+      "yaw": 294,
+      "scale": 1.09,
+      "outward": [
+        0.934,
+        0,
+        0.356
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        152.17,
+        -0.3,
+        184.0
+      ],
+      "yaw": 249,
+      "scale": 0.86,
+      "outward": [
+        0.934,
+        0,
+        0.356
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        151.08,
+        -0.3,
+        187.21
+      ],
+      "yaw": 208,
+      "scale": 0.93,
+      "outward": [
+        0.894,
+        0,
+        0.447
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        146.79,
+        -0.3,
+        199.19
+      ],
+      "yaw": 173,
+      "scale": 0.98,
+      "outward": [
+        0.455,
+        0,
+        0.891
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        135.36,
+        -0.3,
+        192.6
+      ],
+      "yaw": 1,
+      "scale": 0.96,
+      "outward": [
+        -0.657,
+        0,
+        -0.754
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        137.84,
+        -0.3,
+        190.25
+      ],
+      "yaw": 138,
+      "scale": 1.03,
+      "outward": [
+        -0.542,
+        0,
+        -0.841
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        141.2,
+        -0.3,
+        189.25
+      ],
+      "yaw": 275,
+      "scale": 1.1,
+      "outward": [
+        -0.168,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        143.73,
+        -0.3,
+        187.98
+      ],
+      "yaw": 63,
+      "scale": 0.87,
+      "outward": [
+        -0.894,
+        0,
+        -0.447
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        145.19,
+        -0.3,
+        184.99
+      ],
+      "yaw": 63,
+      "scale": 0.94,
+      "outward": [
+        -0.894,
+        0,
+        -0.447
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        146.59,
+        -0.3,
+        182.04
+      ],
+      "yaw": 326,
+      "scale": 1.01,
+      "outward": [
+        -0.934,
+        0,
+        -0.356
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        147.38,
+        -0.3,
+        178.78
+      ],
+      "yaw": 103,
+      "scale": 1.08,
+      "outward": [
+        -0.934,
+        0,
+        -0.356
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        148.71,
+        -0.3,
+        175.83
+      ],
+      "yaw": 240,
+      "scale": 0.85,
+      "outward": [
+        -0.971,
+        0,
+        -0.238
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        147.25,
+        -0.3,
+        173.75
+      ],
+      "yaw": 205,
+      "scale": 0.92,
+      "outward": [
+        0.428,
+        0,
+        0.904
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        144.93,
+        -0.3,
+        175.8
+      ],
+      "yaw": 154,
+      "scale": 0.99,
+      "outward": [
+        0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        142.63,
+        -0.3,
+        178.19
+      ],
+      "yaw": 291,
+      "scale": 1.06,
+      "outward": [
+        0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        140.0,
+        -0.3,
+        180.26
+      ],
+      "yaw": 68,
+      "scale": 1.13,
+      "outward": [
+        0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        137.41,
+        -0.3,
+        182.58
+      ],
+      "yaw": 204,
+      "scale": 0.9,
+      "outward": [
+        0.403,
+        0,
+        0.915
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        135.31,
+        -0.3,
+        184.55
+      ],
+      "yaw": 223,
+      "scale": 0.97,
+      "outward": [
+        0.681,
+        0,
+        0.732
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        132.6,
+        -0.3,
+        186.31
+      ],
+      "yaw": 119,
+      "scale": 1.04,
+      "outward": [
+        0.779,
+        0,
+        0.627
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        119.29,
+        -0.3,
+        188.81
+      ],
+      "yaw": 307,
+      "scale": 1.02,
+      "outward": [
+        0.054,
+        0,
+        0.999
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        103.11,
+        -0.3,
+        190.04
+      ],
+      "yaw": 272,
+      "scale": 1.07,
+      "outward": [
+        -0.53,
+        0,
+        0.848
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        100.06,
+        -0.3,
+        188.66
+      ],
+      "yaw": 49,
+      "scale": 1.14,
+      "outward": [
+        -0.53,
+        0,
+        0.848
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        97.34,
+        -0.3,
+        186.74
+      ],
+      "yaw": 186,
+      "scale": 0.91,
+      "outward": [
+        -0.53,
+        0,
+        0.848
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        94.64,
+        -0.3,
+        184.48
+      ],
+      "yaw": 125,
+      "scale": 0.98,
+      "outward": [
+        -0.819,
+        0,
+        0.573
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        92.43,
+        -0.3,
+        181.97
+      ],
+      "yaw": 100,
+      "scale": 1.05,
+      "outward": [
+        -0.819,
+        0,
+        0.573
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        90.02,
+        -0.3,
+        178.63
+      ],
+      "yaw": 237,
+      "scale": 1.12,
+      "outward": [
+        -0.819,
+        0,
+        0.573
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        88.7,
+        -0.3,
+        175.83
+      ],
+      "yaw": 14,
+      "scale": 0.89,
+      "outward": [
+        -0.284,
+        0,
+        0.959
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        85.54,
+        -0.3,
+        175.42
+      ],
+      "yaw": 180,
+      "scale": 0.96,
+      "outward": [
+        0.004,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        82.68,
+        -0.3,
+        176.46
+      ],
+      "yaw": 207,
+      "scale": 1.03,
+      "outward": [
+        0.457,
+        0,
+        0.889
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        81.2,
+        -0.3,
+        178.75
+      ],
+      "yaw": 65,
+      "scale": 1.1,
+      "outward": [
+        0.959,
+        0,
+        0.284
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        80.35,
+        -0.3,
+        190.79
+      ],
+      "yaw": 253,
+      "scale": 1.08,
+      "outward": [
+        0.951,
+        0,
+        0.31
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        78.29,
+        -0.3,
+        193.57
+      ],
+      "yaw": 30,
+      "scale": 0.85,
+      "outward": [
+        0.499,
+        0,
+        0.866
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        71.77,
+        -0.3,
+        186.27
+      ],
+      "yaw": 218,
+      "scale": 1.13,
+      "outward": [
+        -0.259,
+        0,
+        -0.966
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        73.48,
+        -0.3,
+        184.64
+      ],
+      "yaw": 355,
+      "scale": 0.9,
+      "outward": [
+        -0.959,
+        0,
+        -0.284
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        74.37,
+        -0.3,
+        181.44
+      ],
+      "yaw": 132,
+      "scale": 0.97,
+      "outward": [
+        -0.959,
+        0,
+        -0.284
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        75.19,
+        -0.3,
+        178.91
+      ],
+      "yaw": 138,
+      "scale": 1.04,
+      "outward": [
+        -0.664,
+        0,
+        0.748
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        73.69,
+        -0.3,
+        179.93
+      ],
+      "yaw": 46,
+      "scale": 1.11,
+      "outward": [
+        0.776,
+        0,
+        0.631
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        70.96,
+        -0.3,
+        182.23
+      ],
+      "yaw": 183,
+      "scale": 0.88,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        67.96,
+        -0.3,
+        183.69
+      ],
+      "yaw": 320,
+      "scale": 0.95,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        64.5,
+        -0.3,
+        185.92
+      ],
+      "yaw": 212,
+      "scale": 1.02,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        61.69,
+        -0.3,
+        187.68
+      ],
+      "yaw": 212,
+      "scale": 1.09,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        58.77,
+        -0.3,
+        189.3
+      ],
+      "yaw": 11,
+      "scale": 0.86,
+      "outward": [
+        0.508,
+        0,
+        0.861
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        55.0,
+        -0.3,
+        189.56
+      ],
+      "yaw": 148,
+      "scale": 0.93,
+      "outward": [
+        -0.646,
+        0,
+        0.763
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        52.45,
+        -0.3,
+        187.41
+      ],
+      "yaw": 285,
+      "outward": [
+        -0.659,
+        0,
+        0.753
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        50.54,
+        -0.3,
+        185.71
+      ],
+      "yaw": 209,
+      "scale": 1.07,
+      "outward": [
+        0.492,
+        0,
+        0.871
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        47.32,
+        -0.3,
+        187.26
+      ],
+      "yaw": 199,
+      "scale": 1.14,
+      "outward": [
+        0.145,
+        0,
+        0.989
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        44.39,
+        -0.3,
+        187.98
+      ],
+      "yaw": 336,
+      "scale": 0.91,
+      "outward": [
+        0.455,
+        0,
+        0.89
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        40.92,
+        -0.3,
+        188.77
+      ],
+      "yaw": 113,
+      "scale": 0.98,
+      "outward": [
+        0.013,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        37.55,
+        -0.3,
+        188.7
+      ],
+      "yaw": 175,
+      "scale": 1.05,
+      "outward": [
+        -0.095,
+        0,
+        0.995
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        22.81,
+        -0.3,
+        175.11
+      ],
+      "yaw": 352,
+      "scale": 0.87,
+      "outward": [
+        -0.952,
+        0,
+        0.305
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        20.9,
+        -0.3,
+        174.82
+      ],
+      "yaw": 129,
+      "scale": 0.94,
+      "outward": [
+        0.152,
+        0,
+        0.988
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        17.6,
+        -0.3,
+        174.97
+      ],
+      "yaw": 266,
+      "scale": 1.01,
+      "outward": [
+        0.207,
+        0,
+        0.978
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        16.38,
+        -0.3,
+        177.09
+      ],
+      "yaw": 262,
+      "scale": 1.08,
+      "outward": [
+        0.989,
+        0,
+        0.146
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        13.57,
+        -0.3,
+        179.24
+      ],
+      "yaw": 195,
+      "scale": 0.85,
+      "outward": [
+        0.252,
+        0,
+        0.968
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        94.8,
+        -0.3,
+        173.73
+      ],
+      "yaw": 231,
+      "scale": 1.06,
+      "outward": [
+        -0.901,
+        0,
+        -0.434
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        95.52,
+        -0.3,
+        175.9
+      ],
+      "yaw": 305,
+      "scale": 1.13,
+      "outward": [
+        -0.819,
+        0,
+        0.573
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        97.55,
+        -0.3,
+        178.53
+      ],
+      "yaw": 145,
+      "scale": 0.9,
+      "outward": [
+        -0.819,
+        0,
+        0.573
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        99.39,
+        -0.3,
+        180.86
+      ],
+      "yaw": 282,
+      "scale": 0.97,
+      "outward": [
+        -0.53,
+        0,
+        0.848
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        102.01,
+        -0.3,
+        182.93
+      ],
+      "yaw": 59,
+      "scale": 1.04,
+      "outward": [
+        -0.525,
+        0,
+        0.851
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        103.77,
+        -0.3,
+        181.97
+      ],
+      "yaw": 55,
+      "scale": 1.11,
+      "outward": [
+        0.82,
+        0,
+        0.572
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        103.65,
+        -0.3,
+        179.76
+      ],
+      "yaw": 127,
+      "scale": 0.88,
+      "outward": [
+        0.799,
+        0,
+        -0.601
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        101.67,
+        -0.3,
+        177.1
+      ],
+      "yaw": 110,
+      "scale": 0.95,
+      "outward": [
+        0.8,
+        0,
+        -0.6
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        98.88,
+        -0.3,
+        174.05
+      ],
+      "yaw": 247,
+      "scale": 1.02,
+      "outward": [
+        0.8,
+        0,
+        -0.6
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        97.22,
+        -0.3,
+        172.45
+      ],
+      "yaw": 24,
+      "scale": 1.09,
+      "outward": [
+        -0.208,
+        0,
+        -0.978
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        54.73,
+        -0.3,
+        180.38
+      ],
+      "yaw": 264,
+      "scale": 0.86,
+      "outward": [
+        -0.995,
+        0,
+        -0.1
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        56.6,
+        -0.3,
+        182.27
+      ],
+      "yaw": 298,
+      "scale": 0.93,
+      "outward": [
+        -0.659,
+        0,
+        0.753
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        58.51,
+        -0.3,
+        182.13
+      ],
+      "yaw": 75,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        61.53,
+        -0.3,
+        180.71
+      ],
+      "yaw": 212,
+      "scale": 1.07,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        64.31,
+        -0.3,
+        178.9
+      ],
+      "yaw": 32,
+      "scale": 1.14,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        67.2,
+        -0.3,
+        177.26
+      ],
+      "yaw": 32,
+      "scale": 0.91,
+      "outward": [
+        0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        69.42,
+        -0.3,
+        175.05
+      ],
+      "yaw": 263,
+      "scale": 0.98,
+      "outward": [
+        0.776,
+        0,
+        0.631
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        70.72,
+        -0.3,
+        172.82
+      ],
+      "yaw": 40,
+      "scale": 1.05,
+      "outward": [
+        0.968,
+        0,
+        -0.25
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        68.32,
+        -0.3,
+        170.22
+      ],
+      "yaw": 177,
+      "scale": 1.12,
+      "outward": [
+        0.699,
+        0,
+        -0.715
+      ]
+    },
+    {
+      "asset": "mesa_face_3",
+      "position": [
+        66.93,
+        -0.3,
+        166.87
+      ],
+      "yaw": 108,
+      "scale": 0.89,
+      "outward": [
+        0.954,
+        0,
+        -0.301
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        65.63,
+        -0.3,
+        164.28
+      ],
+      "yaw": 91,
+      "scale": 0.96,
+      "outward": [
+        0.642,
+        0,
+        -0.767
+      ]
+    },
+    {
+      "asset": "mesa_corner_1",
+      "position": [
+        63.5,
+        -0.3,
+        164.8
+      ],
+      "yaw": 228,
+      "scale": 1.03,
+      "outward": [
+        -0.406,
+        0,
+        -0.914
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        60.31,
+        -0.3,
+        165.8
+      ],
+      "yaw": 5,
+      "scale": 1.1,
+      "outward": [
+        -0.406,
+        0,
+        -0.914
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        57.43,
+        -0.3,
+        167.32
+      ],
+      "yaw": 211,
+      "scale": 0.87,
+      "outward": [
+        -0.509,
+        0,
+        -0.861
+      ]
+    },
+    {
+      "asset": "mesa_face_1",
+      "position": [
+        57.26,
+        -0.3,
+        169.36
+      ],
+      "yaw": 306,
+      "scale": 0.94,
+      "outward": [
+        -0.805,
+        0,
+        0.593
+      ]
+    },
+    {
+      "asset": "mesa_talus_1",
+      "position": [
+        59.41,
+        -0.3,
+        171.95
+      ],
+      "yaw": 56,
+      "scale": 1.01,
+      "outward": [
+        -0.859,
+        0,
+        0.512
+      ]
+    },
+    {
+      "asset": "mesa_corner_2",
+      "position": [
+        59.86,
+        -0.3,
+        175.81
+      ],
+      "yaw": 193,
+      "scale": 1.08,
+      "outward": [
+        -0.771,
+        0,
+        -0.636
+      ]
+    }
+  ]
+}

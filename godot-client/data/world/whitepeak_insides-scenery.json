@@ -1,0 +1,10357 @@
+{
+  "schemaVersion": 1,
+  "map": "whitepeak_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "mine_rail": "res://assets/world/underground/mine_rail.glb",
+    "ore_cart": "res://assets/world/underground/ore_cart.glb",
+    "supply_sledge": "res://assets/world/underground/supply_sledge.glb",
+    "supply_crate": "res://assets/world/underground/supply_crate.glb",
+    "crate_stack": "res://assets/world/underground/crate_stack.glb",
+    "tool_rack": "res://assets/world/underground/tool_rack.glb",
+    "iron_lantern": "res://assets/world/underground/iron_lantern.glb",
+    "giant_skeleton": "res://assets/world/underground/giant_skeleton.glb",
+    "icicle_arch": "res://assets/world/underground/icicle_arch.glb",
+    "glacier_block": "res://assets/world/underground/glacier_block.glb",
+    "ice_shards": "res://assets/world/underground/ice_shards.glb",
+    "ice_shards_2": "res://assets/world/underground/ice_shards_2.glb",
+    "snowcap_boulder_1": "res://assets/world/underground/snowcap_boulder_1.glb",
+    "snowy_boulder_2": "res://assets/world/underground/snowy_boulder_2.glb",
+    "frozen_waterfall": "res://assets/world/underground/frozen_waterfall.glb",
+    "icicle_fringe": "res://assets/world/underground/icicle_fringe.glb",
+    "frozen_pond": "res://assets/world/underground/frozen_pond.glb",
+    "snow_drift": "res://assets/world/underground/snow_drift.glb",
+    "snow_scree": "res://assets/world/underground/snow_scree.glb",
+    "climbing_gear": "res://assets/world/underground/climbing_gear.glb",
+    "prospector_lean_to": "res://assets/world/underground/prospector_lean_to.glb",
+    "D21": "res://assets/world/isles/d21-frozen-deep-lost-explorer.glb",
+    "D22": "res://assets/world/isles/d22-frozen-deep-glacial-arch.glb",
+    "D23": "res://assets/world/isles/d23-frozen-deep-buried-relic.glb",
+    "D24": "res://assets/world/isles/d24-frozen-deep-icefall.glb",
+    "D25": "res://assets/world/isles/d25-frozen-deep-matriarch-throne.glb"
+  },
+  "harvestPresentation": {
+    "2101": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 165.2,
+      "inset": 0.908
+    },
+    "2102": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 165.5,
+      "inset": 1.175
+    },
+    "2103": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 170.7,
+      "inset": 1.401
+    },
+    "2104": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 188.5,
+      "inset": 1.412
+    },
+    "2105": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 128.7,
+      "inset": 1.348
+    },
+    "2106": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 128.7,
+      "inset": 0.879
+    },
+    "2107": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 128.7,
+      "inset": 1.504
+    },
+    "2108": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 59.9,
+      "inset": 1.365
+    },
+    "2109": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 69.1,
+      "inset": 1.037
+    },
+    "2110": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 80.1,
+      "inset": 1.582
+    },
+    "2111": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 347.5,
+      "inset": 1.185
+    },
+    "2112": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 347.5,
+      "inset": 0.968
+    },
+    "2113": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 349.6,
+      "inset": 0.751
+    },
+    "2114": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 13.4,
+      "inset": 0.696
+    },
+    "5016": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 193.2,
+      "inset": 1.168
+    },
+    "5017": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 96.1,
+      "inset": 1.566
+    },
+    "5173": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 112.9,
+      "inset": 1.148
+    },
+    "5174": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 87.1,
+      "inset": 1.242
+    },
+    "5175": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 87.7,
+      "inset": 1.153
+    },
+    "5176": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 159.2,
+      "inset": 0.984
+    },
+    "5177": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 163.8,
+      "inset": 1.281
+    },
+    "5178": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 163.8,
+      "inset": 1.554
+    },
+    "5179": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 141.0,
+      "inset": 1.017
+    },
+    "5180": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 36.2,
+      "inset": 1.12
+    },
+    "5181": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 42.7,
+      "inset": 0.878
+    },
+    "5182": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 51.5,
+      "inset": 1.61
+    },
+    "5183": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 61.7,
+      "inset": 1.091
+    },
+    "5184": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 52.2,
+      "inset": 1.502
+    },
+    "5185": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 270.0,
+      "inset": 1.3
+    },
+    "5186": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 270.0,
+      "inset": 1.3
+    },
+    "5187": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 256.4,
+      "inset": 1.33
+    },
+    "5188": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 221.0,
+      "inset": 0.93
+    },
+    "5189": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 193.1,
+      "inset": 1.479
+    },
+    "5190": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 115.9,
+      "inset": 1.168
+    },
+    "5191": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 148.1,
+      "inset": 1.25
+    },
+    "5192": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 161.2,
+      "inset": 0.739
+    },
+    "5193": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 163.9,
+      "inset": 1.038
+    },
+    "5194": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 154.8,
+      "inset": 1.309
+    },
+    "5195": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 121.1,
+      "inset": 1.165
+    },
+    "5196": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 35.2,
+      "inset": 1.048
+    },
+    "5197": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 34.9,
+      "inset": 0.973
+    },
+    "5198": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 37.6,
+      "inset": 1.509
+    },
+    "5199": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 59.0,
+      "inset": 1.56
+    },
+    "5200": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 72.5,
+      "inset": 1.205
+    },
+    "5201": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 67.5,
+      "inset": 0.931
+    },
+    "5202": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 173.5,
+      "inset": 1.365
+    },
+    "5203": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 170.1,
+      "inset": 1.477
+    },
+    "5204": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 142.2,
+      "inset": 0.859
+    },
+    "5205": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 108.1,
+      "inset": 1.108
+    },
+    "5206": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 102.0,
+      "inset": 1.218
+    },
+    "5207": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 122.9,
+      "inset": 1.601
+    },
+    "5208": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 200.2,
+      "inset": 0.895
+    },
+    "5209": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 205.5,
+      "inset": 1.39
+    },
+    "5210": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 209.0,
+      "inset": 0.95
+    },
+    "5211": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 287.9,
+      "inset": 1.607
+    },
+    "5212": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 281.1,
+      "inset": 1.309
+    },
+    "5213": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 265.4,
+      "inset": 0.828
+    },
+    "5214": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 23.5,
+      "inset": 1.109
+    },
+    "5215": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 23.5,
+      "inset": 1.507
+    },
+    "5216": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 23.5,
+      "inset": 0.989
+    },
+    "5217": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 23.5,
+      "inset": 1.388
+    },
+    "5218": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 23.5,
+      "inset": 0.869
+    },
+    "5219": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 23.5,
+      "inset": 1.268
+    },
+    "5220": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 142.6,
+      "inset": 1.438
+    },
+    "5221": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 106.7,
+      "inset": 0.652
+    },
+    "5222": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 115.5,
+      "inset": 0.97
+    },
+    "5223": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 126.7,
+      "inset": 1.5
+    },
+    "5224": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 131.1,
+      "inset": 1.189
+    },
+    "5225": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 156.3,
+      "inset": 0.675
+    },
+    "5226": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 200.0,
+      "inset": 1.393
+    },
+    "5227": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 183.9,
+      "inset": 1.2
+    },
+    "5228": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 175.4,
+      "inset": 1.28
+    },
+    "5229": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 175.4,
+      "inset": 1.36
+    },
+    "5230": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 175.4,
+      "inset": 1.44
+    },
+    "5231": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 175.4,
+      "inset": 1.52
+    },
+    "5232": {
+      "resource": "Titanium Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 163.4,
+      "inset": 1.37
+    },
+    "5233": {
+      "resource": "Titanium Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 129.6,
+      "inset": 1.07
+    },
+    "5234": {
+      "resource": "Titanium Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 140.4,
+      "inset": 1.339
+    },
+    "5235": {
+      "resource": "Titanium Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 161.9,
+      "inset": 0.825
+    },
+    "5236": {
+      "resource": "Titanium Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 164.2,
+      "inset": 1.118
+    },
+    "5237": {
+      "resource": "Titanium Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 175.8,
+      "inset": 1.324
+    },
+    "5238": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 207.6,
+      "inset": 1.421
+    },
+    "5239": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 214.3,
+      "inset": 0.946
+    },
+    "5240": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 223.7,
+      "inset": 0.905
+    },
+    "5241": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 192.7,
+      "inset": 1.326
+    },
+    "5242": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 1.3
+    },
+    "5243": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 1.3
+    },
+    "5244": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 1.3
+    },
+    "5245": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 106.9,
+      "inset": 0.645
+    },
+    "5246": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 114.9,
+      "inset": 1.003
+    },
+    "5247": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 114.0,
+      "inset": 1.457
+    },
+    "5248": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 113.4,
+      "inset": 1.352
+    },
+    "5249": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 153.9,
+      "inset": 1.208
+    },
+    "5250": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 139.6,
+      "inset": 0.858
+    },
+    "5251": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 131.4,
+      "inset": 1.571
+    },
+    "5252": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 33.5,
+      "inset": 1.521
+    },
+    "5253": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 32.3,
+      "inset": 1.262
+    },
+    "5254": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 22.6,
+      "inset": 0.809
+    },
+    "5255": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 28.4,
+      "inset": 1.197
+    },
+    "5256": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 56.0,
+      "inset": 1.044
+    }
+  },
+  "surfaces": {
+    "rimewater_ice_caves": {
+      "theme": "ice",
+      "floor": {
+        "texture": "authored",
+        "tint": [
+          1.12,
+          1.14,
+          1.16
+        ]
+      },
+      "rockLift": [
+        0.78,
+        0.92,
+        1.06
+      ],
+      "water": {
+        "deep": [
+          0.05,
+          0.12,
+          0.18
+        ],
+        "clear": [
+          0.42,
+          0.62,
+          0.74
+        ],
+        "glow": [
+          0.04,
+          0.07,
+          0.1
+        ]
+      }
+    },
+    "frozen_deep": {
+      "theme": "deep_ice",
+      "floor": {
+        "texture": "authored",
+        "tint": [
+          1.02,
+          1.07,
+          1.14
+        ]
+      },
+      "rockLift": [
+        0.72,
+        0.88,
+        1.05
+      ],
+      "water": {
+        "deep": [
+          0.03,
+          0.09,
+          0.16
+        ],
+        "clear": [
+          0.34,
+          0.56,
+          0.72
+        ],
+        "glow": [
+          0.03,
+          0.06,
+          0.1
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "asset": "icicle_arch",
+      "position": [
+        5.4,
+        0.0,
+        398.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        14.5,
+        0.0,
+        402.4
+      ],
+      "yaw": 200,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        13.5,
+        0.0,
+        394.8
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        8.0,
+        0.0,
+        402.0
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        18.5,
+        0.0,
+        400.0
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        23.5,
+        0.0,
+        407.5
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        28.0,
+        0.0,
+        412.0
+      ],
+      "yaw": 300,
+      "scale": 0.8
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        33.5,
+        0.0,
+        418.8
+      ],
+      "yaw": 30,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        39.5,
+        0.0,
+        413.5
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "frozen_waterfall",
+      "position": [
+        55.0,
+        1.6,
+        410.8
+      ],
+      "yaw": 0,
+      "scale": 1.15
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        47.5,
+        1.6,
+        411.2
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        62.5,
+        0.0,
+        411.4
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        49.0,
+        4.4,
+        408.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        61.0,
+        4.4,
+        408.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "frozen_pond",
+      "position": [
+        44.0,
+        -0.42,
+        424.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        51.6,
+        0.0,
+        423.0
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        58.4,
+        0.0,
+        423.0
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        45.4,
+        0.0,
+        428.8
+      ],
+      "yaw": 30,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        60.5,
+        0.0,
+        428.5
+      ],
+      "yaw": 340,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        77.5,
+        0.0,
+        444.4
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        89.0,
+        0.0,
+        437.4
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        80.4,
+        0.0,
+        445.8
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        75.8,
+        0.0,
+        436.6
+      ],
+      "yaw": 150
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        86.6,
+        0.0,
+        446.0
+      ],
+      "yaw": 70,
+      "scale": 0.7
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        80.0,
+        4.0,
+        435.2
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        86.0,
+        4.0,
+        435.1
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        83.0,
+        0.0,
+        439.6
+      ],
+      "yaw": 15,
+      "scale": 0.7
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        80.6,
+        0.0,
+        437.2
+      ],
+      "yaw": 180,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        83.4,
+        0.0,
+        414.5
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        86.2,
+        0.0,
+        413.5
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        89.0,
+        0.0,
+        412.5
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        91.8,
+        0.0,
+        411.5
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        94.7,
+        0.0,
+        410.5
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        97.5,
+        0.0,
+        409.5
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        101.0,
+        0.0,
+        408.4
+      ],
+      "yaw": 19
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        106.0,
+        0.0,
+        408.8
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "supply_sledge",
+      "position": [
+        93.0,
+        0.0,
+        404.6
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "tool_rack",
+      "position": [
+        107.0,
+        0.0,
+        411.4
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        104.6,
+        0.0,
+        413.4
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "prospector_lean_to",
+      "position": [
+        102.6,
+        0.0,
+        403.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "climbing_gear",
+      "position": [
+        97.0,
+        0.0,
+        403.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        99.0,
+        0.0,
+        413.8
+      ],
+      "yaw": 30,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        107.2,
+        0.0,
+        405.6
+      ],
+      "yaw": 210,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        107.8,
+        0.0,
+        406.8
+      ],
+      "yaw": 90,
+      "scale": 0.8
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        130.4,
+        1.6,
+        447.0
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        128.6,
+        0.0,
+        453.4
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        128.6,
+        1.6,
+        440.6
+      ],
+      "yaw": 210
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        124.6,
+        1.6,
+        451.6
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        124.6,
+        1.6,
+        442.4
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        113.6,
+        0.0,
+        454.6
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        113.6,
+        0.0,
+        439.4
+      ],
+      "yaw": 260
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        116.0,
+        0.0,
+        440.0
+      ],
+      "yaw": 10,
+      "scale": 0.7
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        124.0,
+        4.6,
+        437.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        104.4,
+        0.0,
+        403.6
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        106.4,
+        0.0,
+        401.2
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        108.6,
+        0.0,
+        398.8
+      ],
+      "yaw": 45
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        111.0,
+        0.0,
+        396.6
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        113.6,
+        0.0,
+        394.4
+      ],
+      "yaw": 35
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        114.0,
+        0.0,
+        388.6
+      ],
+      "yaw": 200,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "supply_crate",
+      "position": [
+        121.4,
+        0.0,
+        393.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        120.0,
+        0.0,
+        388.4
+      ],
+      "yaw": 160,
+      "scale": 0.6
+    },
+    {
+      "asset": "icicle_arch",
+      "position": [
+        124.6,
+        0.0,
+        391.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        110.08,
+        0.0,
+        455.04
+      ],
+      "yaw": 5
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        114.56,
+        0.0,
+        455.5
+      ],
+      "yaw": 5
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        10.78,
+        -0.3,
+        393.18
+      ],
+      "yaw": 51,
+      "scale": 1.06,
+      "outward": [
+        0.641,
+        0,
+        -0.768
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        13.36,
+        -0.3,
+        394.29
+      ],
+      "yaw": 188,
+      "scale": 1.13,
+      "outward": [
+        0.536,
+        0,
+        -0.844
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        15.26,
+        -0.3,
+        396.98
+      ],
+      "yaw": 325,
+      "scale": 0.9,
+      "outward": [
+        0.821,
+        0,
+        -0.572
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        17.42,
+        -0.3,
+        398.67
+      ],
+      "yaw": 102,
+      "scale": 0.97,
+      "outward": [
+        0.447,
+        0,
+        -0.894
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        20.35,
+        -0.3,
+        399.78
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        0.447,
+        0,
+        -0.894
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        23.22,
+        -0.3,
+        401.03
+      ],
+      "yaw": 16,
+      "scale": 1.11,
+      "outward": [
+        0.447,
+        0,
+        -0.894
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        25.73,
+        -0.3,
+        403.47
+      ],
+      "yaw": 153,
+      "scale": 0.88,
+      "outward": [
+        0.781,
+        0,
+        -0.625
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        27.27,
+        -0.3,
+        406.23
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        0.781,
+        0,
+        -0.625
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        30.24,
+        -0.3,
+        408.88
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        0.781,
+        0,
+        -0.625
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        32.1,
+        -0.3,
+        411.13
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        0.655,
+        0,
+        -0.755
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        34.45,
+        -0.3,
+        412.28
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        0.217,
+        0,
+        -0.976
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        45.25,
+        1.3,
+        410.82
+      ],
+      "yaw": 169,
+      "scale": 1.14,
+      "outward": [
+        -0.71,
+        0,
+        -0.704
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        47.48,
+        1.3,
+        408.43
+      ],
+      "yaw": 306,
+      "scale": 0.91,
+      "outward": [
+        -0.563,
+        0,
+        -0.827
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        50.85,
+        1.3,
+        407.79
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        -0.038,
+        0,
+        -0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        54.16,
+        1.3,
+        407.14
+      ],
+      "yaw": 220,
+      "scale": 1.05,
+      "outward": [
+        0.168,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        58.13,
+        1.3,
+        408.79
+      ],
+      "yaw": 357,
+      "scale": 1.12,
+      "outward": [
+        0.553,
+        0,
+        -0.833
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        60.51,
+        1.3,
+        410.2
+      ],
+      "yaw": 134,
+      "scale": 0.89,
+      "outward": [
+        0.181,
+        0,
+        -0.983
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        63.6,
+        1.3,
+        411.8
+      ],
+      "yaw": 271,
+      "scale": 0.96,
+      "outward": [
+        0.809,
+        0,
+        -0.588
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        65.44,
+        -0.3,
+        414.1
+      ],
+      "yaw": 48,
+      "scale": 1.03,
+      "outward": [
+        0.651,
+        0,
+        -0.759
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        67.77,
+        -0.3,
+        413.91
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        -0.17,
+        0,
+        -0.985
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        70.86,
+        -0.3,
+        413.51
+      ],
+      "yaw": 322,
+      "scale": 0.87,
+      "outward": [
+        -0.17,
+        0,
+        -0.985
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        73.93,
+        -0.3,
+        412.91
+      ],
+      "yaw": 99,
+      "scale": 0.94,
+      "outward": [
+        -0.17,
+        0,
+        -0.985
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        77.1,
+        -0.3,
+        412.94
+      ],
+      "yaw": 236,
+      "scale": 1.01,
+      "outward": [
+        -0.17,
+        0,
+        -0.985
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        80.05,
+        -0.3,
+        411.71
+      ],
+      "yaw": 13,
+      "scale": 1.08,
+      "outward": [
+        -0.17,
+        0,
+        -0.985
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        82.95,
+        -0.3,
+        411.12
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        -0.333,
+        0,
+        -0.943
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        86.7,
+        -0.3,
+        409.99
+      ],
+      "yaw": 287,
+      "scale": 0.92,
+      "outward": [
+        -0.333,
+        0,
+        -0.943
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        94.91,
+        -0.3,
+        402.63
+      ],
+      "yaw": 115,
+      "scale": 0.9,
+      "outward": [
+        -0.093,
+        0,
+        -0.996
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        97.87,
+        -0.3,
+        402.28
+      ],
+      "yaw": 252,
+      "scale": 0.97,
+      "outward": [
+        -0.234,
+        0,
+        -0.972
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        100.92,
+        -0.3,
+        402.91
+      ],
+      "yaw": 29,
+      "scale": 1.04,
+      "outward": [
+        -0.582,
+        0,
+        -0.813
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        102.62,
+        -0.3,
+        400.29
+      ],
+      "yaw": 166,
+      "scale": 1.11,
+      "outward": [
+        -0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        104.99,
+        -0.3,
+        398.25
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        -0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        107.13,
+        -0.3,
+        396.07
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        -0.768,
+        0,
+        -0.64
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        109.67,
+        -0.3,
+        393.09
+      ],
+      "yaw": 217,
+      "scale": 1.02,
+      "outward": [
+        -0.768,
+        0,
+        -0.64
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        110.64,
+        -0.3,
+        390.59
+      ],
+      "yaw": 354,
+      "scale": 1.09,
+      "outward": [
+        -0.941,
+        0,
+        -0.339
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        112.78,
+        -0.3,
+        387.81
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        -0.562,
+        0,
+        -0.827
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        115.67,
+        -0.3,
+        386.27
+      ],
+      "yaw": 268,
+      "scale": 0.93,
+      "outward": [
+        -0.285,
+        0,
+        -0.958
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        118.87,
+        -0.3,
+        385.15
+      ],
+      "yaw": 45,
+      "outward": [
+        0.055,
+        0,
+        -0.998
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        119.17,
+        -0.3,
+        396.3
+      ],
+      "yaw": 10,
+      "scale": 1.05,
+      "outward": [
+        0.031,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        115.67,
+        -0.3,
+        396.14
+      ],
+      "yaw": 147,
+      "scale": 1.12,
+      "outward": [
+        0.514,
+        0,
+        0.858
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        113.75,
+        -0.3,
+        398.25
+      ],
+      "yaw": 284,
+      "scale": 0.89,
+      "outward": [
+        0.768,
+        0,
+        0.64
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        111.87,
+        -0.3,
+        400.74
+      ],
+      "yaw": 61,
+      "scale": 0.96,
+      "outward": [
+        0.768,
+        0,
+        0.64
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        109.79,
+        -0.3,
+        403.19
+      ],
+      "yaw": 198,
+      "scale": 1.03,
+      "outward": [
+        0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        107.69,
+        -0.3,
+        404.78
+      ],
+      "yaw": 335,
+      "scale": 1.1,
+      "outward": [
+        0.947,
+        0,
+        -0.32
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        108.01,
+        -0.3,
+        407.64
+      ],
+      "yaw": 112,
+      "scale": 0.87,
+      "outward": [
+        0.957,
+        0,
+        -0.292
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        108.45,
+        -0.3,
+        411.29
+      ],
+      "yaw": 249,
+      "scale": 0.94,
+      "outward": [
+        0.938,
+        0,
+        0.347
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        106.24,
+        -0.3,
+        413.63
+      ],
+      "yaw": 26,
+      "scale": 1.01,
+      "outward": [
+        0.872,
+        0,
+        0.489
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        103.16,
+        -0.3,
+        415.44
+      ],
+      "yaw": 163,
+      "scale": 1.08,
+      "outward": [
+        0.162,
+        0,
+        0.987
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        87.36,
+        -0.3,
+        416.19
+      ],
+      "yaw": 128,
+      "scale": 1.13,
+      "outward": [
+        0.333,
+        0,
+        0.943
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        84.58,
+        -0.3,
+        417.69
+      ],
+      "yaw": 265,
+      "scale": 0.9,
+      "outward": [
+        0.333,
+        0,
+        0.943
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        81.44,
+        -0.3,
+        418.61
+      ],
+      "yaw": 42,
+      "scale": 0.97,
+      "outward": [
+        0.17,
+        0,
+        0.985
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        78.33,
+        -0.3,
+        418.93
+      ],
+      "yaw": 179,
+      "scale": 1.04,
+      "outward": [
+        0.17,
+        0,
+        0.985
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        75.25,
+        -0.3,
+        419.41
+      ],
+      "yaw": 316,
+      "scale": 1.11,
+      "outward": [
+        0.17,
+        0,
+        0.985
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        72.15,
+        -0.3,
+        419.8
+      ],
+      "yaw": 93,
+      "scale": 0.88,
+      "outward": [
+        0.17,
+        0,
+        0.985
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        70.71,
+        -0.3,
+        421.27
+      ],
+      "yaw": 230,
+      "scale": 0.95,
+      "outward": [
+        0.921,
+        0,
+        0.389
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        67.81,
+        -0.3,
+        424.39
+      ],
+      "yaw": 7,
+      "scale": 1.02,
+      "outward": [
+        0.636,
+        0,
+        0.772
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        65.58,
+        -0.3,
+        426.3
+      ],
+      "yaw": 144,
+      "scale": 1.09,
+      "outward": [
+        0.756,
+        0,
+        0.654
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        65.62,
+        -0.3,
+        427.94
+      ],
+      "yaw": 281,
+      "scale": 0.86,
+      "outward": [
+        0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        68.11,
+        -0.3,
+        429.59
+      ],
+      "yaw": 58,
+      "scale": 0.93,
+      "outward": [
+        0.549,
+        0,
+        -0.836
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        70.81,
+        -0.3,
+        430.86
+      ],
+      "yaw": 195,
+      "outward": [
+        0.426,
+        0,
+        -0.905
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        73.54,
+        -0.3,
+        432.38
+      ],
+      "yaw": 332,
+      "scale": 1.07,
+      "outward": [
+        0.426,
+        0,
+        -0.905
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        76.34,
+        -0.3,
+        433.76
+      ],
+      "yaw": 109,
+      "scale": 1.14,
+      "outward": [
+        0.426,
+        0,
+        -0.905
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        79.09,
+        -0.3,
+        435.21
+      ],
+      "yaw": 246,
+      "scale": 0.91,
+      "outward": [
+        0.392,
+        0,
+        -0.92
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        81.52,
+        -0.3,
+        434.13
+      ],
+      "yaw": 23,
+      "scale": 0.98,
+      "outward": [
+        -0.192,
+        0,
+        -0.981
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        84.83,
+        -0.3,
+        433.96
+      ],
+      "yaw": 160,
+      "scale": 1.05,
+      "outward": [
+        0.033,
+        0,
+        -0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        88.89,
+        -0.3,
+        434.74
+      ],
+      "yaw": 297,
+      "scale": 1.12,
+      "outward": [
+        0.269,
+        0,
+        -0.963
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        91.5,
+        -0.3,
+        437.23
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        1.0,
+        0,
+        -0.002
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        92.62,
+        -0.3,
+        438.64
+      ],
+      "yaw": 211,
+      "scale": 0.96,
+      "outward": [
+        0.169,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        95.71,
+        -0.3,
+        439.1
+      ],
+      "yaw": 348,
+      "scale": 1.03,
+      "outward": [
+        0.169,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        98.74,
+        -0.3,
+        439.85
+      ],
+      "yaw": 125,
+      "scale": 1.1,
+      "outward": [
+        0.169,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        101.78,
+        -0.3,
+        440.62
+      ],
+      "yaw": 262,
+      "scale": 0.87,
+      "outward": [
+        0.169,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        104.86,
+        -0.3,
+        441.1
+      ],
+      "yaw": 39,
+      "scale": 0.94,
+      "outward": [
+        0.169,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        106.55,
+        -0.3,
+        440.87
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        -0.985,
+        0,
+        -0.174
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        108.95,
+        -0.3,
+        437.71
+      ],
+      "yaw": 313,
+      "scale": 1.08,
+      "outward": [
+        -0.274,
+        0,
+        -0.962
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        111.83,
+        -0.3,
+        437.03
+      ],
+      "yaw": 90,
+      "scale": 0.85,
+      "outward": [
+        -0.448,
+        0,
+        -0.894
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        115.89,
+        -0.3,
+        436.27
+      ],
+      "yaw": 227,
+      "scale": 0.92,
+      "outward": [
+        -0.038,
+        0,
+        -0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        119.07,
+        -0.3,
+        435.55
+      ],
+      "yaw": 4,
+      "scale": 0.99,
+      "outward": [
+        0.057,
+        0,
+        -0.998
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        122.61,
+        -0.3,
+        436.75
+      ],
+      "yaw": 141,
+      "scale": 1.06,
+      "outward": [
+        0.686,
+        0,
+        -0.727
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        124.42,
+        1.3,
+        438.68
+      ],
+      "yaw": 278,
+      "scale": 1.13,
+      "outward": [
+        0.204,
+        0,
+        -0.979
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        127.49,
+        1.3,
+        439.48
+      ],
+      "yaw": 55,
+      "scale": 0.9,
+      "outward": [
+        0.303,
+        0,
+        -0.953
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        130.47,
+        1.3,
+        440.68
+      ],
+      "yaw": 192,
+      "scale": 0.97,
+      "outward": [
+        0.449,
+        0,
+        -0.894
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        133.24,
+        1.3,
+        443.32
+      ],
+      "yaw": 329,
+      "scale": 1.04,
+      "outward": [
+        1.0,
+        0,
+        0.027
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        132.95,
+        1.3,
+        446.05
+      ],
+      "yaw": 106,
+      "scale": 1.11,
+      "outward": [
+        0.962,
+        0,
+        -0.273
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        132.34,
+        1.3,
+        449.82
+      ],
+      "yaw": 243,
+      "scale": 0.88,
+      "outward": [
+        0.78,
+        0,
+        0.626
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        129.91,
+        1.3,
+        451.95
+      ],
+      "yaw": 20,
+      "scale": 0.95,
+      "outward": [
+        0.653,
+        0,
+        0.757
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        127.45,
+        1.3,
+        454.35
+      ],
+      "yaw": 157,
+      "scale": 1.02,
+      "outward": [
+        0.909,
+        0,
+        0.416
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        125.64,
+        -0.3,
+        457.49
+      ],
+      "yaw": 294,
+      "scale": 1.09,
+      "outward": [
+        0.582,
+        0,
+        0.813
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        122.14,
+        -0.3,
+        458.13
+      ],
+      "yaw": 71,
+      "scale": 0.86,
+      "outward": [
+        0.08,
+        0,
+        0.997
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        118.82,
+        -0.3,
+        458.07
+      ],
+      "yaw": 208,
+      "scale": 0.93,
+      "outward": [
+        -0.263,
+        0,
+        0.965
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        115.86,
+        -0.3,
+        456.91
+      ],
+      "yaw": 345,
+      "outward": [
+        -0.386,
+        0,
+        0.923
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        107.11,
+        -0.3,
+        454.05
+      ],
+      "yaw": 36,
+      "scale": 0.91,
+      "outward": [
+        -0.488,
+        0,
+        0.873
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        104.95,
+        -0.3,
+        451.52
+      ],
+      "yaw": 173,
+      "scale": 0.98,
+      "outward": [
+        -0.653,
+        0,
+        0.757
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        101.84,
+        -0.3,
+        449.78
+      ],
+      "yaw": 310,
+      "scale": 1.05,
+      "outward": [
+        -0.887,
+        0,
+        0.463
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        100.0,
+        -0.3,
+        448.08
+      ],
+      "yaw": 87,
+      "scale": 1.12,
+      "outward": [
+        -0.169,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        97.0,
+        -0.3,
+        447.09
+      ],
+      "yaw": 224,
+      "scale": 0.89,
+      "outward": [
+        -0.169,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        93.93,
+        -0.3,
+        446.53
+      ],
+      "yaw": 1,
+      "scale": 0.96,
+      "outward": [
+        -0.169,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        90.85,
+        -0.3,
+        446.05
+      ],
+      "yaw": 138,
+      "scale": 1.03,
+      "outward": [
+        -0.164,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        88.33,
+        -0.3,
+        447.03
+      ],
+      "yaw": 275,
+      "scale": 1.1,
+      "outward": [
+        0.351,
+        0,
+        0.936
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        84.89,
+        -0.3,
+        447.19
+      ],
+      "yaw": 52,
+      "scale": 0.87,
+      "outward": [
+        -0.046,
+        0,
+        0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        82.12,
+        -0.3,
+        447.94
+      ],
+      "yaw": 189,
+      "scale": 0.94,
+      "outward": [
+        0.206,
+        0,
+        0.979
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        78.77,
+        -0.3,
+        447.43
+      ],
+      "yaw": 326,
+      "scale": 1.01,
+      "outward": [
+        -0.161,
+        0,
+        0.987
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        75.37,
+        -0.3,
+        445.9
+      ],
+      "yaw": 103,
+      "scale": 1.08,
+      "outward": [
+        -0.928,
+        0,
+        0.373
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        73.44,
+        -0.3,
+        443.81
+      ],
+      "yaw": 240,
+      "scale": 0.85,
+      "outward": [
+        -0.882,
+        0,
+        0.47
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        72.56,
+        -0.3,
+        440.27
+      ],
+      "yaw": 17,
+      "scale": 0.92,
+      "outward": [
+        -0.68,
+        0,
+        0.733
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        70.01,
+        -0.3,
+        438.89
+      ],
+      "yaw": 154,
+      "scale": 0.99,
+      "outward": [
+        -0.426,
+        0,
+        0.905
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        67.17,
+        -0.3,
+        437.61
+      ],
+      "yaw": 291,
+      "scale": 1.06,
+      "outward": [
+        -0.426,
+        0,
+        0.905
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        64.1,
+        -0.3,
+        436.53
+      ],
+      "yaw": 68,
+      "scale": 1.13,
+      "outward": [
+        -0.527,
+        0,
+        0.85
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        61.71,
+        -0.3,
+        434.21
+      ],
+      "yaw": 205,
+      "scale": 0.9,
+      "outward": [
+        -0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        59.45,
+        -0.3,
+        432.05
+      ],
+      "yaw": 342,
+      "scale": 0.97,
+      "outward": [
+        -0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        57.58,
+        -0.3,
+        430.62
+      ],
+      "yaw": 119,
+      "scale": 1.04,
+      "outward": [
+        0.241,
+        0,
+        0.971
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        54.89,
+        -0.3,
+        432.35
+      ],
+      "yaw": 256,
+      "scale": 1.11,
+      "outward": [
+        0.303,
+        0,
+        0.953
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        51.42,
+        -0.3,
+        432.48
+      ],
+      "yaw": 33,
+      "scale": 0.88,
+      "outward": [
+        -0.056,
+        0,
+        0.998
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        48.24,
+        -0.3,
+        432.02
+      ],
+      "yaw": 170,
+      "scale": 0.95,
+      "outward": [
+        -0.187,
+        0,
+        0.982
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        44.9,
+        -0.3,
+        429.25
+      ],
+      "yaw": 307,
+      "scale": 1.02,
+      "outward": [
+        -0.911,
+        0,
+        0.411
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        43.18,
+        -0.3,
+        427.49
+      ],
+      "yaw": 84,
+      "scale": 1.09,
+      "outward": [
+        -0.332,
+        0,
+        0.943
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        40.16,
+        -0.3,
+        426.12
+      ],
+      "yaw": 221,
+      "scale": 0.86,
+      "outward": [
+        -0.58,
+        0,
+        0.815
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        37.43,
+        -0.3,
+        424.31
+      ],
+      "yaw": 358,
+      "scale": 0.93,
+      "outward": [
+        -0.706,
+        0,
+        0.708
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        36.33,
+        -0.3,
+        420.92
+      ],
+      "yaw": 135,
+      "outward": [
+        -1.0,
+        0,
+        0.004
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        35.1,
+        -0.3,
+        419.6
+      ],
+      "yaw": 272,
+      "scale": 1.07,
+      "outward": [
+        -0.217,
+        0,
+        0.976
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        31.89,
+        -0.3,
+        419.65
+      ],
+      "yaw": 49,
+      "scale": 1.14,
+      "outward": [
+        -0.217,
+        0,
+        0.976
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        28.75,
+        -0.3,
+        418.69
+      ],
+      "yaw": 186,
+      "scale": 0.91,
+      "outward": [
+        -0.384,
+        0,
+        0.923
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        26.26,
+        -0.3,
+        416.26
+      ],
+      "yaw": 323,
+      "scale": 0.98,
+      "outward": [
+        -0.781,
+        0,
+        0.625
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        24.35,
+        -0.3,
+        413.79
+      ],
+      "yaw": 100,
+      "scale": 1.05,
+      "outward": [
+        -0.781,
+        0,
+        0.625
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        14.59,
+        -0.3,
+        405.79
+      ],
+      "yaw": 288,
+      "scale": 1.03,
+      "outward": [
+        -0.447,
+        0,
+        0.894
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        12.31,
+        -0.3,
+        404.14
+      ],
+      "yaw": 65,
+      "scale": 1.1,
+      "outward": [
+        0.31,
+        0,
+        0.951
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        8.83,
+        -0.3,
+        404.77
+      ],
+      "yaw": 202,
+      "scale": 0.87,
+      "outward": [
+        -0.337,
+        0,
+        0.941
+      ]
+    },
+    {
+      "asset": "frozen_waterfall",
+      "position": [
+        321.5,
+        0.0,
+        371.1
+      ],
+      "yaw": 0,
+      "scale": 1.25
+    },
+    {
+      "asset": "D24",
+      "position": [
+        336.1,
+        0.0,
+        379.0
+      ],
+      "yaw": 270,
+      "scale": 2.3
+    },
+    {
+      "asset": "D24",
+      "position": [
+        312.9,
+        0.0,
+        378.0
+      ],
+      "yaw": 90,
+      "scale": 2.18
+    },
+    {
+      "asset": "frozen_pond",
+      "position": [
+        322.5,
+        -0.42,
+        385.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        317.5,
+        5.2,
+        370.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        326.5,
+        5.2,
+        370.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        331.5,
+        0.0,
+        388.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        316.5,
+        0.0,
+        389.0
+      ],
+      "yaw": 210
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        329.5,
+        0.0,
+        375.0
+      ],
+      "yaw": 300,
+      "scale": 0.9
+    },
+    {
+      "asset": "D22",
+      "position": [
+        332.5,
+        0.0,
+        378.0
+      ],
+      "yaw": 22,
+      "scale": 1
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        276.95,
+        0.0,
+        426.75
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        267.5,
+        0.0,
+        434.83
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        269.3,
+        0.0,
+        426.75
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "D21",
+      "position": [
+        290.83,
+        0.0,
+        427.4
+      ],
+      "yaw": 125,
+      "scale": 1
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        299.75,
+        0.0,
+        434.2
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        297.2,
+        0.0,
+        426.6
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        300.17,
+        0.0,
+        427.0
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        319.0,
+        0.0,
+        434.5
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        323.8,
+        4.8,
+        426.1
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        327.4,
+        0.0,
+        428.9
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        323.8,
+        0.0,
+        431.7
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        352.67,
+        0.0,
+        427.75
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        343.75,
+        0.0,
+        433.92
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        345.45,
+        0.0,
+        427.75
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        369.38,
+        0.0,
+        428.08
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        377.25,
+        0.0,
+        433.6
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        375.0,
+        0.0,
+        427.42
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        377.62,
+        0.0,
+        427.75
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        393.0,
+        0.0,
+        434.0
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        397.8,
+        4.8,
+        426.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        401.4,
+        0.0,
+        429.2
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        397.8,
+        0.0,
+        431.6
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        277.5,
+        0.0,
+        402.25
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        267.0,
+        0.0,
+        410.33
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        269.0,
+        0.0,
+        402.25
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        292.0,
+        0.0,
+        404.62
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        302.5,
+        0.0,
+        411.0
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        299.5,
+        0.0,
+        403.88
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "D23",
+      "position": [
+        303.0,
+        0.0,
+        404.25
+      ],
+      "yaw": 300,
+      "scale": 0.97
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        316.25,
+        0.0,
+        407.25
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        320.75,
+        4.8,
+        399.45
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        324.12,
+        0.0,
+        402.05
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        320.75,
+        0.0,
+        404.65
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        353.95,
+        0.0,
+        398.5
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        344.5,
+        0.0,
+        406.1
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        346.3,
+        0.0,
+        398.5
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        366.55,
+        0.0,
+        402.9
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        376.0,
+        0.0,
+        409.7
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        373.3,
+        0.0,
+        402.1
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        376.45,
+        0.0,
+        402.5
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        392.25,
+        0.0,
+        406.75
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        397.95,
+        4.8,
+        397.75
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        402.23,
+        0.0,
+        400.75
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        397.95,
+        0.0,
+        403.75
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        277.5,
+        0.0,
+        376.5
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        267.0,
+        0.0,
+        384.1
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        269.0,
+        0.0,
+        376.5
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        289.05,
+        0.0,
+        373.9
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        298.5,
+        0.0,
+        380.7
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        295.8,
+        0.0,
+        373.1
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        298.95,
+        0.0,
+        373.5
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        342.5,
+        0.0,
+        382.25
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        347.3,
+        4.8,
+        373.25
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        350.9,
+        0.0,
+        376.25
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        347.3,
+        0.0,
+        379.25
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        376.45,
+        0.0,
+        376.5
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        367.0,
+        0.0,
+        384.1
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        368.8,
+        0.0,
+        376.5
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        392.88,
+        0.0,
+        378.35
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        400.75,
+        0.0,
+        384.3
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        398.5,
+        0.0,
+        377.65
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "D21",
+      "position": [
+        401.12,
+        0.0,
+        378.0
+      ],
+      "yaw": 300,
+      "scale": 1
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        267.5,
+        0.0,
+        357.25
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        272.9,
+        4.8,
+        347.05
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        276.95,
+        0.0,
+        350.45
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        272.9,
+        0.0,
+        353.85
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        303.35,
+        0.0,
+        350.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        296.0,
+        0.0,
+        355.7
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        297.4,
+        0.0,
+        350.0
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        318.6,
+        0.0,
+        349.62
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        327.0,
+        0.0,
+        356.0
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        324.6,
+        0.0,
+        348.88
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        327.4,
+        0.0,
+        349.25
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        343.25,
+        0.0,
+        356.0
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        347.75,
+        4.8,
+        348.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        351.12,
+        0.0,
+        351.2
+      ],
+      "yaw": 20,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        347.75,
+        0.0,
+        353.6
+      ],
+      "yaw": 30,
+      "scale": 0.6
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        378.23,
+        0.0,
+        349.25
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        368.25,
+        0.0,
+        356.38
+      ],
+      "yaw": 70,
+      "scale": 0.8
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        370.15,
+        0.0,
+        349.25
+      ],
+      "yaw": 15,
+      "scale": 0.8
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        392.6,
+        0.0,
+        349.62
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        401.0,
+        0.0,
+        356.0
+      ],
+      "yaw": 200,
+      "scale": 0.7
+    },
+    {
+      "asset": "snow_scree",
+      "position": [
+        398.6,
+        0.0,
+        348.88
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        401.4,
+        0.0,
+        349.25
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "D25",
+      "position": [
+        449.0,
+        0.0,
+        379.0
+      ],
+      "yaw": 270,
+      "scale": 1.32
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        446.0,
+        0.0,
+        372.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        446.0,
+        0.0,
+        386.0
+      ],
+      "yaw": 210
+    },
+    {
+      "asset": "D23",
+      "position": [
+        439.0,
+        0.0,
+        371.0
+      ],
+      "yaw": 45,
+      "scale": 0.92
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        439.0,
+        0.0,
+        387.0
+      ],
+      "yaw": 260
+    },
+    {
+      "asset": "giant_skeleton",
+      "position": [
+        439.0,
+        0.0,
+        378.0
+      ],
+      "yaw": 70,
+      "scale": 0.7
+    },
+    {
+      "asset": "icicle_fringe",
+      "position": [
+        444.0,
+        5.0,
+        369.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "snow_drift",
+      "position": [
+        436.0,
+        0.0,
+        383.0
+      ],
+      "yaw": 140,
+      "scale": 0.8
+    },
+    {
+      "asset": "climbing_gear",
+      "position": [
+        276.0,
+        0.0,
+        376.1
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "supply_sledge",
+      "position": [
+        277.0,
+        0.0,
+        384.5
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        273.0,
+        0.0,
+        375.7
+      ],
+      "yaw": 30,
+      "palette": {
+        "stone": "#7a828c",
+        "mineral": "#8fd8ff"
+      }
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        261.69,
+        0.0,
+        378.64
+      ],
+      "yaw": 115,
+      "scale": 1.1
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        259.78,
+        0.0,
+        382.71
+      ],
+      "yaw": 115,
+      "scale": 1.1
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        398.73,
+        0.0,
+        343.74
+      ],
+      "yaw": 179,
+      "scale": 1.1
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        394.23,
+        0.0,
+        343.78
+      ],
+      "yaw": 179,
+      "scale": 1.1
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        262.13,
+        -0.3,
+        374.87
+      ],
+      "yaw": 274,
+      "scale": 0.99,
+      "outward": [
+        -0.713,
+        0,
+        -0.702
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        265.22,
+        -0.3,
+        372.98
+      ],
+      "yaw": 51,
+      "scale": 1.06,
+      "outward": [
+        -0.284,
+        0,
+        -0.959
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        266.62,
+        -0.3,
+        371.53
+      ],
+      "yaw": 188,
+      "scale": 1.13,
+      "outward": [
+        -1.0,
+        0,
+        -0.03
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        267.18,
+        -0.3,
+        368.24
+      ],
+      "yaw": 325,
+      "scale": 0.9,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        267.14,
+        -0.3,
+        364.92
+      ],
+      "yaw": 102,
+      "scale": 0.97,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        266.89,
+        -0.3,
+        362.5
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        -0.532,
+        0,
+        0.846
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        263.84,
+        -0.3,
+        361.65
+      ],
+      "yaw": 16,
+      "scale": 1.11,
+      "outward": [
+        -0.393,
+        0,
+        0.92
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        261.14,
+        -0.3,
+        358.45
+      ],
+      "yaw": 153,
+      "scale": 0.88,
+      "outward": [
+        -0.999,
+        0,
+        -0.034
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        261.9,
+        -0.3,
+        355.28
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        -0.964,
+        0,
+        0.266
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        261.41,
+        -0.3,
+        351.1
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        -0.998,
+        0,
+        -0.067
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        262.76,
+        -0.3,
+        347.67
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        -0.753,
+        0,
+        -0.658
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        263.73,
+        -0.3,
+        344.79
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        -0.913,
+        0,
+        -0.407
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        266.91,
+        -0.3,
+        342.69
+      ],
+      "yaw": 118,
+      "scale": 0.93,
+      "outward": [
+        -0.197,
+        0,
+        -0.98
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        270.53,
+        -0.3,
+        342.74
+      ],
+      "yaw": 255,
+      "outward": [
+        0.396,
+        0,
+        -0.918
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        273.07,
+        -0.3,
+        343.08
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        -0.335,
+        0,
+        -0.942
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        277.09,
+        -0.3,
+        343.02
+      ],
+      "yaw": 169,
+      "scale": 1.14,
+      "outward": [
+        0.449,
+        0,
+        -0.894
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        280.16,
+        -0.3,
+        344.94
+      ],
+      "yaw": 306,
+      "scale": 0.91,
+      "outward": [
+        0.723,
+        0,
+        -0.69
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        281.9,
+        -0.3,
+        347.77
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        0.604,
+        0,
+        -0.797
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        284.88,
+        -0.3,
+        347.74
+      ],
+      "yaw": 220,
+      "scale": 1.05,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        289.0,
+        -0.3,
+        347.69
+      ],
+      "yaw": 357,
+      "scale": 1.12,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        292.32,
+        -0.3,
+        347.62
+      ],
+      "yaw": 134,
+      "scale": 0.89,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        294.11,
+        -0.3,
+        346.66
+      ],
+      "yaw": 271,
+      "scale": 0.96,
+      "outward": [
+        -0.927,
+        0,
+        -0.375
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        297.16,
+        -0.3,
+        344.57
+      ],
+      "yaw": 48,
+      "scale": 1.03,
+      "outward": [
+        -0.111,
+        0,
+        -0.994
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        300.82,
+        -0.3,
+        344.75
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        0.37,
+        0,
+        -0.929
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        304.25,
+        -0.3,
+        345.89
+      ],
+      "yaw": 322,
+      "scale": 0.87,
+      "outward": [
+        0.732,
+        0,
+        -0.681
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        306.55,
+        -0.3,
+        347.98
+      ],
+      "yaw": 99,
+      "scale": 0.94,
+      "outward": [
+        0.599,
+        0,
+        -0.801
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        309.16,
+        -0.3,
+        348.89
+      ],
+      "yaw": 236,
+      "scale": 1.01,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        312.47,
+        -0.3,
+        348.47
+      ],
+      "yaw": 13,
+      "scale": 1.08,
+      "outward": [
+        -0.025,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        315.04,
+        -0.3,
+        347.25
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        -0.541,
+        0,
+        -0.841
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        318.03,
+        -0.3,
+        345.14
+      ],
+      "yaw": 287,
+      "scale": 0.92,
+      "outward": [
+        -0.838,
+        0,
+        -0.546
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        321.46,
+        -0.3,
+        343.44
+      ],
+      "yaw": 64,
+      "scale": 0.99,
+      "outward": [
+        0.007,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        324.86,
+        -0.3,
+        343.12
+      ],
+      "yaw": 201,
+      "scale": 1.06,
+      "outward": [
+        0.159,
+        0,
+        -0.987
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        328.4,
+        -0.3,
+        343.67
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        0.423,
+        0,
+        -0.906
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        330.41,
+        -0.3,
+        347.09
+      ],
+      "yaw": 115,
+      "scale": 0.9,
+      "outward": [
+        0.986,
+        0,
+        -0.169
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        331.56,
+        -0.3,
+        348.54
+      ],
+      "yaw": 252,
+      "scale": 0.97,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        334.88,
+        -0.3,
+        349.13
+      ],
+      "yaw": 29,
+      "scale": 1.04,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        337.5,
+        -0.3,
+        348.65
+      ],
+      "yaw": 166,
+      "scale": 1.11,
+      "outward": [
+        -0.76,
+        0,
+        -0.649
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        340.51,
+        -0.3,
+        346.78
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        -0.515,
+        0,
+        -0.857
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        343.54,
+        -0.3,
+        345.33
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        -0.411,
+        0,
+        -0.912
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        347.84,
+        -0.3,
+        345.59
+      ],
+      "yaw": 217,
+      "scale": 1.02,
+      "outward": [
+        -0.044,
+        0,
+        -0.999
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        351.29,
+        -0.3,
+        345.3
+      ],
+      "yaw": 354,
+      "scale": 1.09,
+      "outward": [
+        0.197,
+        0,
+        -0.98
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        354.85,
+        -0.3,
+        346.86
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        0.904,
+        0,
+        -0.428
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        356.59,
+        -0.3,
+        347.83
+      ],
+      "yaw": 268,
+      "scale": 0.93,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        359.91,
+        -0.3,
+        347.76
+      ],
+      "yaw": 45,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        362.89,
+        -0.3,
+        348.25
+      ],
+      "yaw": 182,
+      "scale": 1.07,
+      "outward": [
+        -0.757,
+        0,
+        -0.654
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        365.17,
+        -0.3,
+        345.69
+      ],
+      "yaw": 319,
+      "scale": 1.14,
+      "outward": [
+        -0.533,
+        0,
+        -0.846
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        367.87,
+        -0.3,
+        343.69
+      ],
+      "yaw": 96,
+      "scale": 0.91,
+      "outward": [
+        -0.409,
+        0,
+        -0.912
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        371.35,
+        -0.3,
+        342.66
+      ],
+      "yaw": 233,
+      "scale": 0.98,
+      "outward": [
+        -0.024,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        374.84,
+        -0.3,
+        344.16
+      ],
+      "yaw": 10,
+      "scale": 1.05,
+      "outward": [
+        0.645,
+        0,
+        -0.764
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        378.35,
+        -0.3,
+        344.76
+      ],
+      "yaw": 147,
+      "scale": 1.12,
+      "outward": [
+        0.126,
+        0,
+        -0.992
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        381.76,
+        -0.3,
+        345.74
+      ],
+      "yaw": 284,
+      "scale": 0.89,
+      "outward": [
+        0.429,
+        0,
+        -0.903
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        384.01,
+        -0.3,
+        348.09
+      ],
+      "yaw": 61,
+      "scale": 0.96,
+      "outward": [
+        0.569,
+        0,
+        -0.822
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        386.68,
+        -0.3,
+        348.23
+      ],
+      "yaw": 198,
+      "scale": 1.03,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        389.15,
+        -0.3,
+        347.77
+      ],
+      "yaw": 335,
+      "scale": 1.1,
+      "outward": [
+        -0.819,
+        0,
+        -0.574
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        391.82,
+        -0.3,
+        345.66
+      ],
+      "yaw": 112,
+      "scale": 0.87,
+      "outward": [
+        -0.491,
+        0,
+        -0.871
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        400.65,
+        -0.3,
+        344.55
+      ],
+      "yaw": 163,
+      "scale": 1.08,
+      "outward": [
+        0.742,
+        0,
+        -0.67
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        403.42,
+        -0.3,
+        345.96
+      ],
+      "yaw": 300,
+      "scale": 0.85,
+      "outward": [
+        0.636,
+        0,
+        -0.772
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        406.53,
+        -0.3,
+        349.19
+      ],
+      "yaw": 77,
+      "scale": 0.92,
+      "outward": [
+        0.934,
+        0,
+        -0.357
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        407.94,
+        -0.3,
+        352.0
+      ],
+      "yaw": 214,
+      "scale": 0.99,
+      "outward": [
+        0.863,
+        0,
+        -0.505
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        407.34,
+        -0.3,
+        356.19
+      ],
+      "yaw": 351,
+      "scale": 1.06,
+      "outward": [
+        0.668,
+        0,
+        0.744
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        404.42,
+        -0.3,
+        357.97
+      ],
+      "yaw": 128,
+      "scale": 1.13,
+      "outward": [
+        0.565,
+        0,
+        0.825
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        402.99,
+        -0.3,
+        360.6
+      ],
+      "yaw": 265,
+      "scale": 0.9,
+      "outward": [
+        0.889,
+        0,
+        0.458
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        401.95,
+        -0.3,
+        363.23
+      ],
+      "yaw": 42,
+      "scale": 0.97,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        402.28,
+        -0.3,
+        366.55
+      ],
+      "yaw": 179,
+      "scale": 1.04,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        401.95,
+        -0.3,
+        369.87
+      ],
+      "yaw": 316,
+      "scale": 1.11,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        401.87,
+        -0.3,
+        372.7
+      ],
+      "yaw": 93,
+      "scale": 0.88,
+      "outward": [
+        0.631,
+        0,
+        -0.776
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        404.04,
+        -0.3,
+        375.3
+      ],
+      "yaw": 230,
+      "scale": 0.95,
+      "outward": [
+        0.804,
+        0,
+        -0.594
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        406.26,
+        -0.3,
+        379.14
+      ],
+      "yaw": 7,
+      "scale": 1.02,
+      "outward": [
+        0.998,
+        0,
+        -0.065
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        401.56,
+        -0.3,
+        392.37
+      ],
+      "yaw": 332,
+      "scale": 1.07,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        401.41,
+        -0.3,
+        394.62
+      ],
+      "yaw": 109,
+      "scale": 1.14,
+      "outward": [
+        0.136,
+        0,
+        -0.991
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        404.33,
+        -0.3,
+        395.36
+      ],
+      "yaw": 246,
+      "scale": 0.91,
+      "outward": [
+        -0.372,
+        0,
+        -0.928
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        417.33,
+        -0.3,
+        389.99
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        -0.399,
+        0,
+        -0.917
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        420.51,
+        -0.3,
+        388.67
+      ],
+      "yaw": 211,
+      "scale": 0.96,
+      "outward": [
+        -0.164,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        423.78,
+        -0.3,
+        388.07
+      ],
+      "yaw": 348,
+      "scale": 1.03,
+      "outward": [
+        -0.164,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        427.0,
+        -0.3,
+        387.18
+      ],
+      "yaw": 125,
+      "scale": 1.1,
+      "outward": [
+        -0.164,
+        0,
+        -0.986
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        429.95,
+        -0.3,
+        387.13
+      ],
+      "yaw": 262,
+      "scale": 0.87,
+      "outward": [
+        -0.762,
+        0,
+        -0.648
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        431.8,
+        -0.3,
+        384.85
+      ],
+      "yaw": 39,
+      "scale": 0.94,
+      "outward": [
+        -0.999,
+        0,
+        -0.052
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        430.18,
+        -0.3,
+        382.42
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        -0.882,
+        0,
+        0.47
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        428.53,
+        -0.3,
+        378.88
+      ],
+      "yaw": 313,
+      "scale": 1.08,
+      "outward": [
+        -0.993,
+        0,
+        -0.12
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        429.61,
+        -0.3,
+        375.82
+      ],
+      "yaw": 90,
+      "scale": 0.85,
+      "outward": [
+        -1.0,
+        0,
+        -0.01
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        431.34,
+        -0.3,
+        371.83
+      ],
+      "yaw": 227,
+      "scale": 0.92,
+      "outward": [
+        -0.573,
+        0,
+        -0.82
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        434.24,
+        -0.3,
+        369.9
+      ],
+      "yaw": 4,
+      "scale": 0.99,
+      "outward": [
+        -0.319,
+        0,
+        -0.948
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        437.54,
+        -0.3,
+        369.46
+      ],
+      "yaw": 141,
+      "scale": 1.06,
+      "outward": [
+        -0.269,
+        0,
+        -0.963
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        439.66,
+        -0.3,
+        367.26
+      ],
+      "yaw": 278,
+      "scale": 1.13,
+      "outward": [
+        -0.564,
+        0,
+        -0.826
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        443.49,
+        -0.3,
+        366.93
+      ],
+      "yaw": 55,
+      "scale": 0.9,
+      "outward": [
+        0.096,
+        0,
+        -0.995
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        446.99,
+        -0.3,
+        367.68
+      ],
+      "yaw": 192,
+      "scale": 0.97,
+      "outward": [
+        0.554,
+        0,
+        -0.832
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        449.62,
+        -0.3,
+        369.41
+      ],
+      "yaw": 329,
+      "scale": 1.04,
+      "outward": [
+        0.428,
+        0,
+        -0.904
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        452.83,
+        -0.3,
+        372.01
+      ],
+      "yaw": 106,
+      "scale": 1.11,
+      "outward": [
+        0.98,
+        0,
+        -0.199
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        453.06,
+        -0.3,
+        375.14
+      ],
+      "yaw": 243,
+      "scale": 0.88,
+      "outward": [
+        0.917,
+        0,
+        -0.4
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        453.76,
+        -0.3,
+        378.43
+      ],
+      "yaw": 20,
+      "scale": 0.95,
+      "outward": [
+        0.889,
+        0,
+        -0.457
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        455.71,
+        -0.3,
+        382.57
+      ],
+      "yaw": 157,
+      "scale": 1.02,
+      "outward": [
+        0.92,
+        0,
+        0.392
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        453.26,
+        -0.3,
+        385.21
+      ],
+      "yaw": 294,
+      "scale": 1.09,
+      "outward": [
+        0.632,
+        0,
+        0.775
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        450.52,
+        -0.3,
+        387.41
+      ],
+      "yaw": 71,
+      "scale": 0.86,
+      "outward": [
+        0.429,
+        0,
+        0.903
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        447.77,
+        -0.3,
+        388.88
+      ],
+      "yaw": 208,
+      "scale": 0.93,
+      "outward": [
+        0.639,
+        0,
+        0.769
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        444.27,
+        -0.3,
+        389.87
+      ],
+      "yaw": 345,
+      "outward": [
+        -0.102,
+        0,
+        0.995
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        441.46,
+        -0.3,
+        390.79
+      ],
+      "yaw": 122,
+      "scale": 1.07,
+      "outward": [
+        0.334,
+        0,
+        0.943
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        438.04,
+        -0.3,
+        391.3
+      ],
+      "yaw": 259,
+      "scale": 1.14,
+      "outward": [
+        0.141,
+        0,
+        0.99
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        436.17,
+        -0.3,
+        392.87
+      ],
+      "yaw": 36,
+      "scale": 0.91,
+      "outward": [
+        0.768,
+        0,
+        0.64
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        433.05,
+        -0.3,
+        394.7
+      ],
+      "yaw": 173,
+      "scale": 0.98,
+      "outward": [
+        0.215,
+        0,
+        0.977
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        429.83,
+        -0.3,
+        395.68
+      ],
+      "yaw": 310,
+      "scale": 1.05,
+      "outward": [
+        0.164,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        425.77,
+        -0.3,
+        396.4
+      ],
+      "yaw": 87,
+      "scale": 1.12,
+      "outward": [
+        0.164,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        422.51,
+        -0.3,
+        397.02
+      ],
+      "yaw": 224,
+      "scale": 0.89,
+      "outward": [
+        0.164,
+        0,
+        0.986
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        419.46,
+        -0.3,
+        397.71
+      ],
+      "yaw": 1,
+      "scale": 0.96,
+      "outward": [
+        0.399,
+        0,
+        0.917
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        416.43,
+        -0.3,
+        399.07
+      ],
+      "yaw": 138,
+      "scale": 1.03,
+      "outward": [
+        0.399,
+        0,
+        0.917
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        413.53,
+        -0.3,
+        400.71
+      ],
+      "yaw": 275,
+      "scale": 1.1,
+      "outward": [
+        0.399,
+        0,
+        0.917
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        410.43,
+        -0.3,
+        401.92
+      ],
+      "yaw": 52,
+      "scale": 0.87,
+      "outward": [
+        0.399,
+        0,
+        0.917
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        408.82,
+        -0.3,
+        404.06
+      ],
+      "yaw": 189,
+      "scale": 0.94,
+      "outward": [
+        0.815,
+        0,
+        0.579
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        406.47,
+        -0.3,
+        406.51
+      ],
+      "yaw": 326,
+      "scale": 1.01,
+      "outward": [
+        0.727,
+        0,
+        0.687
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        405.91,
+        -0.3,
+        409.37
+      ],
+      "yaw": 103,
+      "scale": 1.08,
+      "outward": [
+        0.99,
+        0,
+        0.143
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        403.16,
+        -0.3,
+        412.02
+      ],
+      "yaw": 240,
+      "scale": 0.85,
+      "outward": [
+        0.22,
+        0,
+        0.976
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        401.91,
+        -0.3,
+        414.23
+      ],
+      "yaw": 17,
+      "scale": 0.92,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        401.62,
+        -0.3,
+        417.55
+      ],
+      "yaw": 154,
+      "scale": 0.99,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        401.67,
+        -0.3,
+        420.87
+      ],
+      "yaw": 291,
+      "scale": 1.06,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        402.24,
+        -0.3,
+        423.6
+      ],
+      "yaw": 68,
+      "scale": 1.13,
+      "outward": [
+        0.872,
+        0,
+        -0.49
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        404.08,
+        -0.3,
+        425.5
+      ],
+      "yaw": 205,
+      "scale": 0.9,
+      "outward": [
+        0.474,
+        0,
+        -0.88
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        406.76,
+        -0.3,
+        428.05
+      ],
+      "yaw": 342,
+      "scale": 0.97,
+      "outward": [
+        0.82,
+        0,
+        -0.573
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        407.03,
+        -0.3,
+        431.61
+      ],
+      "yaw": 119,
+      "scale": 1.04,
+      "outward": [
+        0.919,
+        0,
+        -0.395
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        406.37,
+        -0.3,
+        435.22
+      ],
+      "yaw": 256,
+      "scale": 1.11,
+      "outward": [
+        0.499,
+        0,
+        0.866
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        403.16,
+        -0.3,
+        436.59
+      ],
+      "yaw": 33,
+      "scale": 0.88,
+      "outward": [
+        0.257,
+        0,
+        0.966
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        401.17,
+        -0.3,
+        438.65
+      ],
+      "yaw": 170,
+      "scale": 0.95,
+      "outward": [
+        0.691,
+        0,
+        0.723
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        396.63,
+        -0.3,
+        439.46
+      ],
+      "yaw": 307,
+      "scale": 1.02,
+      "outward": [
+        0.005,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        393.26,
+        -0.3,
+        438.71
+      ],
+      "yaw": 84,
+      "scale": 1.09,
+      "outward": [
+        -0.247,
+        0,
+        0.969
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        389.93,
+        -0.3,
+        436.84
+      ],
+      "yaw": 221,
+      "scale": 0.86,
+      "outward": [
+        -0.935,
+        0,
+        0.354
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        387.87,
+        -0.3,
+        436.42
+      ],
+      "yaw": 358,
+      "scale": 0.93,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        384.55,
+        -0.3,
+        436.49
+      ],
+      "yaw": 135,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        381.23,
+        -0.3,
+        435.89
+      ],
+      "yaw": 272,
+      "scale": 1.07,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        379.55,
+        -0.3,
+        437.4
+      ],
+      "yaw": 49,
+      "scale": 1.14,
+      "outward": [
+        0.956,
+        0,
+        0.292
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        376.68,
+        -0.3,
+        439.99
+      ],
+      "yaw": 186,
+      "scale": 0.91,
+      "outward": [
+        0.136,
+        0,
+        0.991
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        372.87,
+        -0.3,
+        439.95
+      ],
+      "yaw": 323,
+      "scale": 0.98,
+      "outward": [
+        -0.49,
+        0,
+        0.872
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        370.2,
+        -0.3,
+        438.8
+      ],
+      "yaw": 100,
+      "scale": 1.05,
+      "outward": [
+        -0.098,
+        0,
+        0.995
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        366.43,
+        -0.3,
+        436.62
+      ],
+      "yaw": 237,
+      "scale": 1.12,
+      "outward": [
+        -0.584,
+        0,
+        0.812
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        363.77,
+        -0.3,
+        436.05
+      ],
+      "yaw": 14,
+      "scale": 0.89,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        360.45,
+        -0.3,
+        436.2
+      ],
+      "yaw": 151,
+      "scale": 0.96,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        357.16,
+        -0.3,
+        436.27
+      ],
+      "yaw": 288,
+      "scale": 1.03,
+      "outward": [
+        0.026,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        355.3,
+        -0.3,
+        437.65
+      ],
+      "yaw": 65,
+      "scale": 1.1,
+      "outward": [
+        0.77,
+        0,
+        0.638
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        352.19,
+        -0.3,
+        439.4
+      ],
+      "yaw": 202,
+      "scale": 0.87,
+      "outward": [
+        0.158,
+        0,
+        0.987
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        348.59,
+        -0.3,
+        438.99
+      ],
+      "yaw": 339,
+      "scale": 0.94,
+      "outward": [
+        -0.41,
+        0,
+        0.912
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        327.21,
+        -0.3,
+        438.96
+      ],
+      "yaw": 218,
+      "scale": 1.13,
+      "outward": [
+        0.287,
+        0,
+        0.958
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        324.08,
+        -0.3,
+        439.21
+      ],
+      "yaw": 355,
+      "scale": 0.9,
+      "outward": [
+        0.392,
+        0,
+        0.92
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        320.75,
+        -0.3,
+        440.47
+      ],
+      "yaw": 132,
+      "scale": 0.97,
+      "outward": [
+        -0.017,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        316.88,
+        -0.3,
+        439.76
+      ],
+      "yaw": 269,
+      "scale": 1.04,
+      "outward": [
+        -0.691,
+        0,
+        0.723
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        315.68,
+        -0.3,
+        436.55
+      ],
+      "yaw": 46,
+      "scale": 1.11,
+      "outward": [
+        -0.726,
+        0,
+        0.687
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        313.24,
+        -0.3,
+        435.55
+      ],
+      "yaw": 183,
+      "scale": 0.88,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        309.92,
+        -0.3,
+        435.85
+      ],
+      "yaw": 320,
+      "scale": 0.95,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        305.8,
+        -0.3,
+        436.01
+      ],
+      "yaw": 97,
+      "scale": 1.02,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        303.61,
+        -0.3,
+        437.0
+      ],
+      "yaw": 234,
+      "scale": 1.09,
+      "outward": [
+        0.66,
+        0,
+        0.751
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        301.3,
+        -0.3,
+        439.18
+      ],
+      "yaw": 11,
+      "scale": 0.86,
+      "outward": [
+        0.642,
+        0,
+        0.767
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        298.33,
+        -0.3,
+        440.61
+      ],
+      "yaw": 148,
+      "scale": 0.93,
+      "outward": [
+        0.45,
+        0,
+        0.893
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        294.89,
+        -0.3,
+        441.77
+      ],
+      "yaw": 285,
+      "outward": [
+        -0.051,
+        0,
+        0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        291.05,
+        -0.3,
+        441.35
+      ],
+      "yaw": 62,
+      "scale": 1.07,
+      "outward": [
+        -0.608,
+        0,
+        0.794
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        289.5,
+        -0.3,
+        438.16
+      ],
+      "yaw": 199,
+      "scale": 1.14,
+      "outward": [
+        -0.776,
+        0,
+        0.63
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        286.96,
+        -0.3,
+        436.27
+      ],
+      "yaw": 336,
+      "scale": 0.91,
+      "outward": [
+        -0.675,
+        0,
+        0.738
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        284.32,
+        -0.3,
+        435.88
+      ],
+      "yaw": 113,
+      "scale": 0.98,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        281.31,
+        -0.3,
+        436.0
+      ],
+      "yaw": 250,
+      "scale": 1.05,
+      "outward": [
+        0.305,
+        0,
+        0.952
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        280.74,
+        -0.3,
+        438.94
+      ],
+      "yaw": 27,
+      "scale": 1.12,
+      "outward": [
+        0.932,
+        0,
+        0.363
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        277.25,
+        -0.3,
+        440.66
+      ],
+      "yaw": 164,
+      "scale": 0.89,
+      "outward": [
+        0.289,
+        0,
+        0.957
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        273.85,
+        -0.3,
+        441.69
+      ],
+      "yaw": 301,
+      "scale": 0.96,
+      "outward": [
+        -0.124,
+        0,
+        0.992
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        270.61,
+        -0.3,
+        441.69
+      ],
+      "yaw": 78,
+      "scale": 1.03,
+      "outward": [
+        -0.037,
+        0,
+        0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        267.19,
+        -0.3,
+        440.14
+      ],
+      "yaw": 215,
+      "scale": 1.1,
+      "outward": [
+        -0.673,
+        0,
+        0.739
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        264.69,
+        -0.3,
+        438.53
+      ],
+      "yaw": 352,
+      "scale": 0.87,
+      "outward": [
+        -0.432,
+        0,
+        0.902
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        261.67,
+        -0.3,
+        436.87
+      ],
+      "yaw": 129,
+      "scale": 0.94,
+      "outward": [
+        -0.621,
+        0,
+        0.784
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        260.34,
+        -0.3,
+        433.19
+      ],
+      "yaw": 266,
+      "scale": 1.01,
+      "outward": [
+        -0.923,
+        0,
+        -0.384
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        260.91,
+        -0.3,
+        430.26
+      ],
+      "yaw": 43,
+      "scale": 1.08,
+      "outward": [
+        -0.996,
+        0,
+        -0.088
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        260.56,
+        -0.3,
+        408.43
+      ],
+      "yaw": 59,
+      "scale": 1.04,
+      "outward": [
+        -0.95,
+        0,
+        0.312
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        259.13,
+        -0.3,
+        405.13
+      ],
+      "yaw": 196,
+      "scale": 1.11,
+      "outward": [
+        -0.998,
+        0,
+        0.07
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        260.83,
+        -0.3,
+        401.81
+      ],
+      "yaw": 333,
+      "scale": 0.88,
+      "outward": [
+        -0.906,
+        0,
+        -0.423
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        262.74,
+        -0.3,
+        398.94
+      ],
+      "yaw": 110,
+      "scale": 0.95,
+      "outward": [
+        -0.639,
+        0,
+        -0.769
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        266.63,
+        -0.3,
+        396.86
+      ],
+      "yaw": 247,
+      "scale": 1.02,
+      "outward": [
+        -0.114,
+        0,
+        -0.994
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        267.72,
+        -0.3,
+        395.48
+      ],
+      "yaw": 24,
+      "scale": 1.09,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        267.65,
+        -0.3,
+        392.16
+      ],
+      "yaw": 161,
+      "scale": 0.86,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        266.66,
+        -0.3,
+        389.99
+      ],
+      "yaw": 298,
+      "scale": 0.93,
+      "outward": [
+        -0.685,
+        0,
+        0.729
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        264.96,
+        -0.3,
+        387.3
+      ],
+      "yaw": 75,
+      "outward": [
+        -0.573,
+        0,
+        0.819
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        261.86,
+        -0.3,
+        385.94
+      ],
+      "yaw": 212,
+      "scale": 1.07,
+      "outward": [
+        -0.602,
+        0,
+        0.799
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        376.81,
+        -0.3,
+        396.27
+      ],
+      "yaw": 349,
+      "scale": 1.14,
+      "outward": [
+        -0.917,
+        0,
+        0.399
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        378.98,
+        -0.3,
+        397.37
+      ],
+      "yaw": 126,
+      "scale": 0.91,
+      "outward": [
+        -0.471,
+        0,
+        0.882
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        380.77,
+        -0.3,
+        400.18
+      ],
+      "yaw": 263,
+      "scale": 0.98,
+      "outward": [
+        -0.184,
+        0,
+        0.983
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        383.89,
+        -0.3,
+        399.49
+      ],
+      "yaw": 40,
+      "scale": 1.05,
+      "outward": [
+        0.136,
+        0,
+        0.991
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        386.69,
+        -0.3,
+        398.6
+      ],
+      "yaw": 177,
+      "scale": 1.12,
+      "outward": [
+        0.972,
+        0,
+        0.236
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        389.17,
+        -0.3,
+        395.87
+      ],
+      "yaw": 314,
+      "scale": 0.89,
+      "outward": [
+        0.61,
+        0,
+        0.793
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        391.73,
+        -0.3,
+        393.69
+      ],
+      "yaw": 91,
+      "scale": 0.96,
+      "outward": [
+        0.464,
+        0,
+        0.886
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        392.85,
+        -0.3,
+        391.7
+      ],
+      "yaw": 228,
+      "scale": 1.03,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        391.77,
+        -0.3,
+        390.06
+      ],
+      "yaw": 5,
+      "scale": 1.1,
+      "outward": [
+        0.344,
+        0,
+        -0.939
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        388.75,
+        -0.3,
+        387.36
+      ],
+      "yaw": 142,
+      "scale": 0.87,
+      "outward": [
+        0.994,
+        0,
+        -0.108
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        388.52,
+        -0.3,
+        384.45
+      ],
+      "yaw": 279,
+      "scale": 0.94,
+      "outward": [
+        0.886,
+        0,
+        -0.464
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        387.65,
+        -0.3,
+        381.15
+      ],
+      "yaw": 56,
+      "scale": 1.01,
+      "outward": [
+        0.911,
+        0,
+        -0.412
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        387.94,
+        -0.3,
+        377.55
+      ],
+      "yaw": 193,
+      "scale": 1.08,
+      "outward": [
+        0.777,
+        0,
+        0.629
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        389.9,
+        -0.3,
+        374.72
+      ],
+      "yaw": 330,
+      "scale": 0.85,
+      "outward": [
+        0.553,
+        0,
+        0.833
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        391.84,
+        -0.3,
+        372.49
+      ],
+      "yaw": 107,
+      "scale": 0.92,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        392.13,
+        -0.3,
+        369.17
+      ],
+      "yaw": 244,
+      "scale": 0.99,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        392.08,
+        -0.3,
+        365.85
+      ],
+      "yaw": 21,
+      "scale": 1.06,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        391.73,
+        -0.3,
+        362.53
+      ],
+      "yaw": 158,
+      "scale": 1.13,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        390.98,
+        -0.3,
+        359.92
+      ],
+      "yaw": 295,
+      "scale": 0.9,
+      "outward": [
+        0.847,
+        0,
+        -0.531
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        388.53,
+        -0.3,
+        358.18
+      ],
+      "yaw": 72,
+      "scale": 0.97,
+      "outward": [
+        0.644,
+        0,
+        -0.765
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        386.04,
+        -0.3,
+        357.12
+      ],
+      "yaw": 209,
+      "scale": 1.04,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        382.76,
+        -0.3,
+        357.55
+      ],
+      "yaw": 346,
+      "scale": 1.11,
+      "outward": [
+        -0.05,
+        0,
+        -0.999
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        381.73,
+        -0.3,
+        359.15
+      ],
+      "yaw": 123,
+      "scale": 0.88,
+      "outward": [
+        -0.997,
+        0,
+        -0.078
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        379.45,
+        -0.3,
+        362.4
+      ],
+      "yaw": 260,
+      "scale": 0.95,
+      "outward": [
+        -0.245,
+        0,
+        -0.97
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        377.3,
+        -0.3,
+        363.92
+      ],
+      "yaw": 37,
+      "scale": 1.02,
+      "outward": [
+        -0.999,
+        0,
+        -0.054
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        377.17,
+        -0.3,
+        367.24
+      ],
+      "yaw": 174,
+      "scale": 1.09,
+      "outward": [
+        -0.999,
+        0,
+        -0.054
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        377.07,
+        -0.3,
+        370.56
+      ],
+      "yaw": 311,
+      "scale": 0.86,
+      "outward": [
+        -0.999,
+        0,
+        -0.054
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        377.92,
+        -0.3,
+        373.03
+      ],
+      "yaw": 88,
+      "scale": 0.93,
+      "outward": [
+        -0.754,
+        0,
+        0.657
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        380.67,
+        -0.3,
+        374.83
+      ],
+      "yaw": 225,
+      "outward": [
+        -0.751,
+        0,
+        0.66
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        382.37,
+        -0.3,
+        377.93
+      ],
+      "yaw": 2,
+      "scale": 1.07,
+      "outward": [
+        -0.94,
+        0,
+        0.342
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        382.88,
+        -0.3,
+        381.13
+      ],
+      "yaw": 139,
+      "scale": 1.14,
+      "outward": [
+        -0.972,
+        0,
+        0.235
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        382.34,
+        -0.3,
+        384.94
+      ],
+      "yaw": 276,
+      "scale": 0.91,
+      "outward": [
+        -0.667,
+        0,
+        -0.745
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        379.65,
+        -0.3,
+        387.27
+      ],
+      "yaw": 53,
+      "scale": 0.98,
+      "outward": [
+        -0.439,
+        0,
+        -0.898
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        376.81,
+        -0.3,
+        388.13
+      ],
+      "yaw": 190,
+      "scale": 1.05,
+      "outward": [
+        -0.845,
+        0,
+        -0.535
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        376.46,
+        -0.3,
+        391.77
+      ],
+      "yaw": 327,
+      "scale": 1.12,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        377.8,
+        -0.3,
+        415.52
+      ],
+      "yaw": 104,
+      "scale": 0.89,
+      "outward": [
+        -0.859,
+        0,
+        -0.512
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        377.93,
+        -0.3,
+        418.26
+      ],
+      "yaw": 241,
+      "scale": 0.96,
+      "outward": [
+        -0.997,
+        0,
+        0.081
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        378.27,
+        -0.3,
+        421.57
+      ],
+      "yaw": 18,
+      "scale": 1.03,
+      "outward": [
+        -0.997,
+        0,
+        0.081
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        378.03,
+        -0.3,
+        424.52
+      ],
+      "yaw": 155,
+      "scale": 1.1,
+      "outward": [
+        -0.518,
+        0,
+        0.856
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        381.17,
+        -0.3,
+        425.56
+      ],
+      "yaw": 292,
+      "scale": 0.87,
+      "outward": [
+        -0.489,
+        0,
+        0.872
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        384.1,
+        -0.3,
+        425.82
+      ],
+      "yaw": 69,
+      "scale": 0.94,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        387.42,
+        -0.3,
+        425.5
+      ],
+      "yaw": 206,
+      "scale": 1.01,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        390.07,
+        -0.3,
+        425.42
+      ],
+      "yaw": 343,
+      "scale": 1.08,
+      "outward": [
+        0.709,
+        0,
+        0.705
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        392.45,
+        -0.3,
+        423.8
+      ],
+      "yaw": 120,
+      "scale": 0.85,
+      "outward": [
+        0.999,
+        0,
+        0.035
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        392.17,
+        -0.3,
+        419.7
+      ],
+      "yaw": 257,
+      "scale": 0.92,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        392.02,
+        -0.3,
+        416.38
+      ],
+      "yaw": 34,
+      "scale": 0.99,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        391.95,
+        -0.3,
+        413.06
+      ],
+      "yaw": 171,
+      "scale": 1.06,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        391.82,
+        -0.3,
+        410.55
+      ],
+      "yaw": 308,
+      "scale": 1.13,
+      "outward": [
+        0.394,
+        0,
+        -0.919
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        388.6,
+        -0.3,
+        409.63
+      ],
+      "yaw": 85,
+      "scale": 0.9,
+      "outward": [
+        0.426,
+        0,
+        -0.905
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        385.73,
+        -0.3,
+        409.79
+      ],
+      "yaw": 222,
+      "scale": 0.97,
+      "outward": [
+        -0.136,
+        0,
+        -0.991
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        382.48,
+        -0.3,
+        410.57
+      ],
+      "yaw": 359,
+      "scale": 1.04,
+      "outward": [
+        -0.136,
+        0,
+        -0.991
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        381.4,
+        -0.3,
+        411.82
+      ],
+      "yaw": 136,
+      "scale": 1.11,
+      "outward": [
+        -0.999,
+        0,
+        -0.041
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        325.62,
+        -0.3,
+        410.6
+      ],
+      "yaw": 273,
+      "scale": 0.88,
+      "outward": [
+        -0.594,
+        0,
+        -0.805
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        325.64,
+        -0.3,
+        413.09
+      ],
+      "yaw": 50,
+      "scale": 0.95,
+      "outward": [
+        -0.994,
+        0,
+        0.11
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        326.25,
+        -0.3,
+        417.17
+      ],
+      "yaw": 187,
+      "scale": 1.02,
+      "outward": [
+        -0.994,
+        0,
+        0.11
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        326.69,
+        -0.3,
+        420.46
+      ],
+      "yaw": 324,
+      "scale": 1.09,
+      "outward": [
+        -0.994,
+        0,
+        0.11
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        327.41,
+        -0.3,
+        422.81
+      ],
+      "yaw": 101,
+      "scale": 0.86,
+      "outward": [
+        -0.496,
+        0,
+        0.868
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        330.75,
+        -0.3,
+        424.14
+      ],
+      "yaw": 238,
+      "scale": 0.93,
+      "outward": [
+        -0.789,
+        0,
+        0.614
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        332.46,
+        -0.3,
+        425.78
+      ],
+      "yaw": 15,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        335.78,
+        -0.3,
+        425.44
+      ],
+      "yaw": 152,
+      "scale": 1.07,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        338.35,
+        -0.3,
+        425.74
+      ],
+      "yaw": 289,
+      "scale": 1.14,
+      "outward": [
+        0.871,
+        0,
+        0.492
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        341.41,
+        -0.3,
+        423.76
+      ],
+      "yaw": 66,
+      "scale": 0.91,
+      "outward": [
+        0.335,
+        0,
+        0.942
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        344.82,
+        -0.3,
+        422.73
+      ],
+      "yaw": 203,
+      "scale": 0.98,
+      "outward": [
+        0.004,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        348.11,
+        -0.3,
+        422.0
+      ],
+      "yaw": 340,
+      "scale": 1.05,
+      "outward": [
+        -0.045,
+        0,
+        0.999
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        352.03,
+        -0.3,
+        423.01
+      ],
+      "yaw": 117,
+      "scale": 1.12,
+      "outward": [
+        -0.042,
+        0,
+        0.999
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        355.31,
+        -0.3,
+        424.53
+      ],
+      "yaw": 254,
+      "scale": 0.89,
+      "outward": [
+        -0.337,
+        0,
+        0.941
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        358.09,
+        -0.3,
+        425.94
+      ],
+      "yaw": 31,
+      "scale": 0.96,
+      "outward": [
+        -0.278,
+        0,
+        0.961
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        361.19,
+        -0.3,
+        426.01
+      ],
+      "yaw": 168,
+      "scale": 1.03,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        364.51,
+        -0.3,
+        425.66
+      ],
+      "yaw": 305,
+      "scale": 1.1,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        366.51,
+        -0.3,
+        424.9
+      ],
+      "yaw": 82,
+      "scale": 0.87,
+      "outward": [
+        0.81,
+        0,
+        0.586
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        367.7,
+        -0.3,
+        422.54
+      ],
+      "yaw": 219,
+      "scale": 0.94,
+      "outward": [
+        0.997,
+        0,
+        -0.081
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        367.11,
+        -0.3,
+        419.26
+      ],
+      "yaw": 356,
+      "scale": 1.01,
+      "outward": [
+        0.997,
+        0,
+        -0.081
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        366.83,
+        -0.3,
+        416.56
+      ],
+      "yaw": 133,
+      "scale": 1.08,
+      "outward": [
+        0.779,
+        0,
+        -0.627
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        364.31,
+        -0.3,
+        414.85
+      ],
+      "yaw": 270,
+      "scale": 0.85,
+      "outward": [
+        0.673,
+        0,
+        -0.74
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        361.38,
+        -0.3,
+        411.74
+      ],
+      "yaw": 47,
+      "scale": 0.92,
+      "outward": [
+        0.98,
+        0,
+        -0.199
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        361.0,
+        -0.3,
+        409.25
+      ],
+      "yaw": 184,
+      "scale": 0.99,
+      "outward": [
+        0.359,
+        0,
+        -0.933
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        358.47,
+        -0.3,
+        408.78
+      ],
+      "yaw": 321,
+      "scale": 1.06,
+      "outward": [
+        -0.578,
+        0,
+        -0.816
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        355.52,
+        -0.3,
+        410.97
+      ],
+      "yaw": 98,
+      "scale": 1.13,
+      "outward": [
+        -0.282,
+        0,
+        -0.96
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        352.33,
+        -0.3,
+        410.89
+      ],
+      "yaw": 235,
+      "scale": 0.9,
+      "outward": [
+        -0.638,
+        0,
+        -0.77
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        349.59,
+        -0.3,
+        413.1
+      ],
+      "yaw": 12,
+      "scale": 0.97,
+      "outward": [
+        -0.271,
+        0,
+        -0.963
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        345.85,
+        -0.3,
+        413.39
+      ],
+      "yaw": 149,
+      "scale": 1.04,
+      "outward": [
+        0.299,
+        0,
+        -0.954
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        337.63,
+        -0.3,
+        402.11
+      ],
+      "yaw": 337,
+      "scale": 1.02,
+      "outward": [
+        0.853,
+        0,
+        -0.522
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        343.27,
+        -0.3,
+        392.15
+      ],
+      "yaw": 165,
+      "outward": [
+        0.995,
+        0,
+        -0.104
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        342.59,
+        -0.3,
+        388.88
+      ],
+      "yaw": 302,
+      "scale": 1.07,
+      "outward": [
+        0.995,
+        0,
+        -0.104
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        341.6,
+        -0.3,
+        387.27
+      ],
+      "yaw": 79,
+      "scale": 1.14,
+      "outward": [
+        0.402,
+        0,
+        -0.915
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        339.93,
+        -0.3,
+        385.98
+      ],
+      "yaw": 216,
+      "scale": 0.91,
+      "outward": [
+        -0.848,
+        0,
+        -0.53
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        337.28,
+        -0.3,
+        388.25
+      ],
+      "yaw": 353,
+      "scale": 0.98,
+      "outward": [
+        -0.641,
+        0,
+        -0.767
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        335.68,
+        -0.3,
+        391.01
+      ],
+      "yaw": 130,
+      "scale": 1.05,
+      "outward": [
+        -0.831,
+        0,
+        -0.556
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        331.9,
+        -0.3,
+        393.52
+      ],
+      "yaw": 267,
+      "scale": 1.12,
+      "outward": [
+        -0.247,
+        0,
+        -0.969
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        328.35,
+        -0.3,
+        394.22
+      ],
+      "yaw": 44,
+      "scale": 0.89,
+      "outward": [
+        0.101,
+        0,
+        -0.995
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        326.51,
+        -0.3,
+        394.69
+      ],
+      "yaw": 181,
+      "scale": 0.96,
+      "outward": [
+        -0.981,
+        0,
+        -0.192
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        325.94,
+        -0.3,
+        397.74
+      ],
+      "yaw": 318,
+      "scale": 1.03,
+      "outward": [
+        -0.991,
+        0,
+        0.134
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        328.18,
+        -0.3,
+        399.27
+      ],
+      "yaw": 95,
+      "scale": 1.1,
+      "outward": [
+        -0.643,
+        0,
+        0.766
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        330.83,
+        -0.3,
+        402.13
+      ],
+      "yaw": 232,
+      "scale": 0.87,
+      "outward": [
+        -0.99,
+        0,
+        0.141
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        329.58,
+        -0.3,
+        405.53
+      ],
+      "yaw": 9,
+      "scale": 0.94,
+      "outward": [
+        -0.928,
+        0,
+        -0.371
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        351.26,
+        -0.3,
+        370.82
+      ],
+      "yaw": 146,
+      "scale": 1.01,
+      "outward": [
+        -0.948,
+        0,
+        0.317
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        353.94,
+        -0.3,
+        371.9
+      ],
+      "yaw": 283,
+      "scale": 1.08,
+      "outward": [
+        -0.49,
+        0,
+        0.872
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        356.64,
+        -0.3,
+        374.1
+      ],
+      "yaw": 60,
+      "scale": 0.85,
+      "outward": [
+        -0.722,
+        0,
+        0.692
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        360.18,
+        -0.3,
+        374.42
+      ],
+      "yaw": 197,
+      "scale": 0.92,
+      "outward": [
+        -0.08,
+        0,
+        0.997
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        362.95,
+        -0.3,
+        374.72
+      ],
+      "yaw": 334,
+      "scale": 0.99,
+      "outward": [
+        0.632,
+        0,
+        0.775
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        365.24,
+        -0.3,
+        372.21
+      ],
+      "yaw": 111,
+      "scale": 1.06,
+      "outward": [
+        0.528,
+        0,
+        0.849
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        366.76,
+        -0.3,
+        370.69
+      ],
+      "yaw": 248,
+      "scale": 1.13,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        367.06,
+        -0.3,
+        367.39
+      ],
+      "yaw": 25,
+      "scale": 0.9,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        367.18,
+        -0.3,
+        364.07
+      ],
+      "yaw": 162,
+      "scale": 0.97,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        367.89,
+        -0.3,
+        361.03
+      ],
+      "yaw": 299,
+      "scale": 1.04,
+      "outward": [
+        0.818,
+        0,
+        -0.575
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        364.9,
+        -0.3,
+        360.03
+      ],
+      "yaw": 76,
+      "scale": 1.11,
+      "outward": [
+        0.513,
+        0,
+        -0.858
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        362.15,
+        -0.3,
+        358.17
+      ],
+      "yaw": 213,
+      "scale": 0.88,
+      "outward": [
+        0.512,
+        0,
+        -0.859
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        359.24,
+        -0.3,
+        358.19
+      ],
+      "yaw": 350,
+      "scale": 0.95,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        355.6,
+        -0.3,
+        357.9
+      ],
+      "yaw": 127,
+      "scale": 1.02,
+      "outward": [
+        -0.691,
+        0,
+        -0.723
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        352.85,
+        -0.3,
+        360.06
+      ],
+      "yaw": 264,
+      "scale": 1.09,
+      "outward": [
+        -0.279,
+        0,
+        -0.96
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        351.85,
+        -0.3,
+        361.82
+      ],
+      "yaw": 41,
+      "scale": 0.86,
+      "outward": [
+        -1.0,
+        0,
+        -0.02
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        351.93,
+        -0.3,
+        365.14
+      ],
+      "yaw": 178,
+      "scale": 0.93,
+      "outward": [
+        -1.0,
+        0,
+        -0.02
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        352.43,
+        -0.3,
+        387.04
+      ],
+      "yaw": 315,
+      "outward": [
+        -0.998,
+        0,
+        0.059
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        352.14,
+        -0.3,
+        390.36
+      ],
+      "yaw": 92,
+      "scale": 1.07,
+      "outward": [
+        -0.995,
+        0,
+        0.104
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        353.22,
+        -0.3,
+        392.3
+      ],
+      "yaw": 229,
+      "scale": 1.14,
+      "outward": [
+        -0.2,
+        0,
+        0.98
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        356.44,
+        -0.3,
+        394.44
+      ],
+      "yaw": 6,
+      "scale": 0.91,
+      "outward": [
+        -0.954,
+        0,
+        0.299
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        357.4,
+        -0.3,
+        397.07
+      ],
+      "yaw": 143,
+      "scale": 0.98,
+      "outward": [
+        -0.686,
+        0,
+        0.727
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        359.28,
+        -0.3,
+        399.69
+      ],
+      "yaw": 280,
+      "scale": 1.05,
+      "outward": [
+        -0.53,
+        0,
+        0.848
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        362.41,
+        -0.3,
+        399.89
+      ],
+      "yaw": 57,
+      "scale": 1.12,
+      "outward": [
+        0.569,
+        0,
+        0.822
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        365.19,
+        -0.3,
+        397.74
+      ],
+      "yaw": 194,
+      "scale": 0.89,
+      "outward": [
+        0.34,
+        0,
+        0.94
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        366.3,
+        -0.3,
+        396.23
+      ],
+      "yaw": 331,
+      "scale": 0.96,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        366.23,
+        -0.3,
+        392.91
+      ],
+      "yaw": 108,
+      "scale": 1.03,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        328.23,
+        -0.3,
+        361.03
+      ],
+      "yaw": 347,
+      "scale": 0.92,
+      "outward": [
+        -0.875,
+        0,
+        -0.483
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        328.32,
+        -0.3,
+        363.82
+      ],
+      "yaw": 124,
+      "scale": 0.99,
+      "outward": [
+        -0.999,
+        0,
+        0.053
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        328.56,
+        -0.3,
+        367.14
+      ],
+      "yaw": 261,
+      "scale": 1.06,
+      "outward": [
+        -0.999,
+        0,
+        0.053
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        328.97,
+        -0.3,
+        369.43
+      ],
+      "yaw": 38,
+      "scale": 1.13,
+      "outward": [
+        -0.228,
+        0,
+        0.974
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        332.31,
+        -0.3,
+        369.66
+      ],
+      "yaw": 175,
+      "scale": 0.9,
+      "outward": [
+        -0.238,
+        0,
+        0.971
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        335.53,
+        -0.3,
+        370.8
+      ],
+      "yaw": 312,
+      "scale": 0.97,
+      "outward": [
+        -0.387,
+        0,
+        0.922
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        338.19,
+        -0.3,
+        371.74
+      ],
+      "yaw": 89,
+      "scale": 1.04,
+      "outward": [
+        0.105,
+        0,
+        0.994
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        340.45,
+        -0.3,
+        370.13
+      ],
+      "yaw": 226,
+      "scale": 1.11,
+      "outward": [
+        0.358,
+        0,
+        0.934
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        341.89,
+        -0.3,
+        368.45
+      ],
+      "yaw": 3,
+      "scale": 0.88,
+      "outward": [
+        1.0,
+        0,
+        0.02
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        341.66,
+        -0.3,
+        365.13
+      ],
+      "yaw": 140,
+      "scale": 0.95,
+      "outward": [
+        1.0,
+        0,
+        0.02
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        341.58,
+        -0.3,
+        361.05
+      ],
+      "yaw": 277,
+      "scale": 1.02,
+      "outward": [
+        1.0,
+        0,
+        -0.02
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        340.03,
+        -0.3,
+        359.35
+      ],
+      "yaw": 54,
+      "scale": 1.09,
+      "outward": [
+        0.625,
+        0,
+        -0.781
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        338.03,
+        -0.3,
+        356.86
+      ],
+      "yaw": 191,
+      "scale": 0.86,
+      "outward": [
+        0.095,
+        0,
+        -0.995
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        334.75,
+        -0.3,
+        357.17
+      ],
+      "yaw": 328,
+      "scale": 0.93,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        332.35,
+        -0.3,
+        357.48
+      ],
+      "yaw": 105,
+      "outward": [
+        -0.911,
+        0,
+        -0.412
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        277.24,
+        -0.3,
+        371.38
+      ],
+      "yaw": 242,
+      "scale": 1.07,
+      "outward": [
+        -0.889,
+        0,
+        0.457
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        279.51,
+        -0.3,
+        372.65
+      ],
+      "yaw": 19,
+      "scale": 1.14,
+      "outward": [
+        -0.54,
+        0,
+        0.841
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        281.47,
+        -0.3,
+        374.82
+      ],
+      "yaw": 156,
+      "scale": 0.91,
+      "outward": [
+        0.092,
+        0,
+        0.996
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        282.83,
+        -0.3,
+        373.68
+      ],
+      "yaw": 293,
+      "scale": 0.98,
+      "outward": [
+        1.0,
+        0,
+        -0.008
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        284.92,
+        -0.3,
+        370.18
+      ],
+      "yaw": 70,
+      "scale": 1.05,
+      "outward": [
+        0.441,
+        0,
+        0.898
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        289.27,
+        -0.3,
+        368.87
+      ],
+      "yaw": 207,
+      "scale": 1.12,
+      "outward": [
+        0.018,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        291.86,
+        -0.3,
+        368.21
+      ],
+      "yaw": 344,
+      "scale": 0.89,
+      "outward": [
+        0.627,
+        0,
+        0.779
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        295.22,
+        -0.3,
+        367.05
+      ],
+      "yaw": 121,
+      "scale": 0.96,
+      "outward": [
+        -0.102,
+        0,
+        0.995
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        298.77,
+        -0.3,
+        367.81
+      ],
+      "yaw": 258,
+      "scale": 1.03,
+      "outward": [
+        -0.55,
+        0,
+        0.835
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        301.74,
+        -0.3,
+        369.13
+      ],
+      "yaw": 35,
+      "scale": 1.1,
+      "outward": [
+        -0.476,
+        0,
+        0.879
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        303.17,
+        -0.3,
+        372.79
+      ],
+      "yaw": 172,
+      "scale": 0.87,
+      "outward": [
+        -1.0,
+        0,
+        -0.002
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        304.3,
+        -0.3,
+        374.56
+      ],
+      "yaw": 309,
+      "scale": 0.94,
+      "outward": [
+        -0.114,
+        0,
+        0.993
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        307.63,
+        -0.3,
+        374.63
+      ],
+      "yaw": 86,
+      "scale": 1.01,
+      "outward": [
+        -0.114,
+        0,
+        0.993
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        310.02,
+        -0.3,
+        374.87
+      ],
+      "yaw": 223,
+      "scale": 1.08,
+      "outward": [
+        0.72,
+        0,
+        0.694
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        310.69,
+        -0.3,
+        372.05
+      ],
+      "yaw": 0,
+      "scale": 0.85,
+      "outward": [
+        0.844,
+        0,
+        0.536
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        314.7,
+        -0.3,
+        370.11
+      ],
+      "yaw": 137,
+      "scale": 0.92,
+      "outward": [
+        0.297,
+        0,
+        0.955
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        317.96,
+        -0.3,
+        368.9
+      ],
+      "yaw": 274,
+      "scale": 0.99,
+      "outward": [
+        0.061,
+        0,
+        0.998
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        319.27,
+        -0.3,
+        367.83
+      ],
+      "yaw": 51,
+      "scale": 1.06,
+      "outward": [
+        0.999,
+        0,
+        -0.053
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        318.74,
+        -0.3,
+        364.53
+      ],
+      "yaw": 188,
+      "scale": 1.13,
+      "outward": [
+        0.999,
+        0,
+        -0.053
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        318.32,
+        -0.3,
+        361.84
+      ],
+      "yaw": 325,
+      "scale": 0.9,
+      "outward": [
+        0.83,
+        0,
+        -0.558
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        316.31,
+        -0.3,
+        359.67
+      ],
+      "yaw": 102,
+      "scale": 0.97,
+      "outward": [
+        0.485,
+        0,
+        -0.875
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        314.28,
+        -0.3,
+        357.74
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        0.125,
+        0,
+        -0.992
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        311.08,
+        -0.3,
+        357.85
+      ],
+      "yaw": 16,
+      "scale": 1.11,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        307.76,
+        -0.3,
+        357.62
+      ],
+      "yaw": 153,
+      "scale": 0.88,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        305.55,
+        -0.3,
+        358.78
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        -0.567,
+        0,
+        -0.824
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        302.2,
+        -0.3,
+        361.28
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        -0.422,
+        0,
+        -0.907
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        298.47,
+        -0.3,
+        361.79
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        0.231,
+        0,
+        -0.973
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        295.77,
+        -0.3,
+        359.69
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        0.509,
+        0,
+        -0.861
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        292.83,
+        -0.3,
+        358.33
+      ],
+      "yaw": 118,
+      "scale": 0.93,
+      "outward": [
+        0.502,
+        0,
+        -0.865
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        289.88,
+        -0.3,
+        358.13
+      ],
+      "yaw": 255,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        286.56,
+        -0.3,
+        358.46
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        283.24,
+        -0.3,
+        358.63
+      ],
+      "yaw": 169,
+      "scale": 1.14,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        281.94,
+        -0.3,
+        359.68
+      ],
+      "yaw": 306,
+      "scale": 0.91,
+      "outward": [
+        -0.91,
+        0,
+        -0.414
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        278.75,
+        -0.3,
+        361.54
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        -0.516,
+        0,
+        -0.856
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        277.01,
+        -0.3,
+        363.36
+      ],
+      "yaw": 220,
+      "scale": 1.05,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        277.06,
+        -0.3,
+        367.48
+      ],
+      "yaw": 357,
+      "scale": 1.12,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        301.11,
+        -0.3,
+        422.11
+      ],
+      "yaw": 134,
+      "scale": 0.89,
+      "outward": [
+        -0.794,
+        0,
+        0.607
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        303.16,
+        -0.3,
+        424.7
+      ],
+      "yaw": 271,
+      "scale": 0.96,
+      "outward": [
+        -0.894,
+        0,
+        0.449
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        304.96,
+        -0.3,
+        426.35
+      ],
+      "yaw": 48,
+      "scale": 1.03,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        308.28,
+        -0.3,
+        426.01
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        311.6,
+        -0.3,
+        426.14
+      ],
+      "yaw": 322,
+      "scale": 0.87,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        313.92,
+        -0.3,
+        424.9
+      ],
+      "yaw": 99,
+      "scale": 0.94,
+      "outward": [
+        0.513,
+        0,
+        0.858
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        317.28,
+        -0.3,
+        424.07
+      ],
+      "yaw": 236,
+      "scale": 1.01,
+      "outward": [
+        0.43,
+        0,
+        0.903
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        317.4,
+        -0.3,
+        421.61
+      ],
+      "yaw": 13,
+      "scale": 1.08,
+      "outward": [
+        0.994,
+        0,
+        -0.11
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        317.2,
+        -0.3,
+        418.29
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        0.994,
+        0,
+        -0.11
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        316.45,
+        -0.3,
+        414.23
+      ],
+      "yaw": 287,
+      "scale": 0.92,
+      "outward": [
+        0.994,
+        0,
+        -0.11
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        316.42,
+        -0.3,
+        411.24
+      ],
+      "yaw": 64,
+      "scale": 0.99,
+      "outward": [
+        0.775,
+        0,
+        -0.631
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        313.8,
+        -0.3,
+        410.25
+      ],
+      "yaw": 201,
+      "scale": 1.06,
+      "outward": [
+        0.203,
+        0,
+        -0.979
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        310.85,
+        -0.3,
+        410.98
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        -0.175,
+        0,
+        -0.985
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        308.47,
+        -0.3,
+        411.23
+      ],
+      "yaw": 115,
+      "scale": 0.9,
+      "outward": [
+        -0.956,
+        0,
+        -0.292
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        307.61,
+        -0.3,
+        414.83
+      ],
+      "yaw": 252,
+      "scale": 0.97,
+      "outward": [
+        -0.605,
+        0,
+        -0.797
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        304.33,
+        -0.3,
+        415.94
+      ],
+      "yaw": 29,
+      "scale": 1.04,
+      "outward": [
+        -0.561,
+        0,
+        -0.828
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        301.73,
+        -0.3,
+        417.48
+      ],
+      "yaw": 166,
+      "scale": 1.11,
+      "outward": [
+        -0.763,
+        0,
+        -0.646
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        300.23,
+        -0.3,
+        385.45
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        -0.735,
+        0,
+        -0.678
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        300.44,
+        -0.3,
+        388.06
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        -0.993,
+        0,
+        0.114
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        300.61,
+        -0.3,
+        392.18
+      ],
+      "yaw": 217,
+      "scale": 1.02,
+      "outward": [
+        -0.993,
+        0,
+        0.114
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        301.03,
+        -0.3,
+        395.48
+      ],
+      "yaw": 354,
+      "scale": 1.09,
+      "outward": [
+        -0.993,
+        0,
+        0.114
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        301.43,
+        -0.3,
+        398.49
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        -0.882,
+        0,
+        0.471
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        303.81,
+        -0.3,
+        399.66
+      ],
+      "yaw": 268,
+      "scale": 0.93,
+      "outward": [
+        -0.339,
+        0,
+        0.941
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        306.54,
+        -0.3,
+        400.97
+      ],
+      "yaw": 45,
+      "outward": [
+        -0.081,
+        0,
+        0.997
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        309.66,
+        -0.3,
+        401.13
+      ],
+      "yaw": 182,
+      "scale": 1.07,
+      "outward": [
+        0.175,
+        0,
+        0.985
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        303.26,
+        -0.3,
+        383.29
+      ],
+      "yaw": 112,
+      "scale": 0.87,
+      "outward": [
+        -0.753,
+        0,
+        -0.658
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        277.15,
+        -0.3,
+        421.42
+      ],
+      "yaw": 249,
+      "scale": 0.94,
+      "outward": [
+        -0.918,
+        0,
+        0.397
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        279.64,
+        -0.3,
+        422.69
+      ],
+      "yaw": 26,
+      "scale": 1.01,
+      "outward": [
+        -0.51,
+        0,
+        0.86
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        282.03,
+        -0.3,
+        425.64
+      ],
+      "yaw": 163,
+      "scale": 1.08,
+      "outward": [
+        -0.949,
+        0,
+        0.316
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        284.1,
+        -0.3,
+        426.46
+      ],
+      "yaw": 300,
+      "scale": 0.85,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        287.13,
+        -0.3,
+        424.85
+      ],
+      "yaw": 77,
+      "scale": 0.92,
+      "outward": [
+        0.649,
+        0,
+        0.761
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        289.92,
+        -0.3,
+        423.3
+      ],
+      "yaw": 214,
+      "scale": 0.99,
+      "outward": [
+        0.694,
+        0,
+        0.72
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        291.29,
+        -0.3,
+        421.11
+      ],
+      "yaw": 351,
+      "scale": 1.06,
+      "outward": [
+        0.995,
+        0,
+        0.098
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        292.22,
+        -0.3,
+        417.87
+      ],
+      "yaw": 128,
+      "scale": 1.13,
+      "outward": [
+        0.996,
+        0,
+        0.087
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        291.14,
+        -0.3,
+        416.13
+      ],
+      "yaw": 265,
+      "scale": 0.9,
+      "outward": [
+        0.197,
+        0,
+        -0.98
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        287.76,
+        -0.3,
+        415.12
+      ],
+      "yaw": 42,
+      "scale": 0.97,
+      "outward": [
+        0.494,
+        0,
+        -0.869
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        285.78,
+        -0.3,
+        412.58
+      ],
+      "yaw": 179,
+      "scale": 1.04,
+      "outward": [
+        0.715,
+        0,
+        -0.699
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        284.1,
+        -0.3,
+        412.02
+      ],
+      "yaw": 316,
+      "scale": 1.11,
+      "outward": [
+        -0.847,
+        0,
+        -0.531
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        281.09,
+        -0.3,
+        414.0
+      ],
+      "yaw": 93,
+      "scale": 0.88,
+      "outward": [
+        -0.444,
+        0,
+        -0.896
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        276.46,
+        -0.3,
+        395.28
+      ],
+      "yaw": 144,
+      "scale": 1.09,
+      "outward": [
+        -0.737,
+        0,
+        0.676
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        278.79,
+        -0.3,
+        397.21
+      ],
+      "yaw": 281,
+      "scale": 0.86,
+      "outward": [
+        -0.693,
+        0,
+        0.721
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        280.97,
+        -0.3,
+        399.52
+      ],
+      "yaw": 58,
+      "scale": 0.93,
+      "outward": [
+        -0.587,
+        0,
+        0.809
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        283.21,
+        -0.3,
+        402.06
+      ],
+      "yaw": 195,
+      "outward": [
+        -0.793,
+        0,
+        0.61
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        285.75,
+        -0.3,
+        402.24
+      ],
+      "yaw": 332,
+      "scale": 1.07,
+      "outward": [
+        -0.059,
+        0,
+        0.998
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        288.09,
+        -0.3,
+        402.58
+      ],
+      "yaw": 109,
+      "scale": 1.14,
+      "outward": [
+        0.954,
+        0,
+        0.301
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        289.78,
+        -0.3,
+        399.37
+      ],
+      "yaw": 246,
+      "scale": 0.91,
+      "outward": [
+        0.488,
+        0,
+        0.873
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        291.17,
+        -0.3,
+        397.85
+      ],
+      "yaw": 23,
+      "scale": 0.98,
+      "outward": [
+        0.993,
+        0,
+        -0.114
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        290.63,
+        -0.3,
+        394.57
+      ],
+      "yaw": 160,
+      "scale": 1.05,
+      "outward": [
+        0.993,
+        0,
+        -0.114
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        290.1,
+        -0.3,
+        390.48
+      ],
+      "yaw": 297,
+      "scale": 1.12,
+      "outward": [
+        0.993,
+        0,
+        -0.114
+      ]
+    },
+    {
+      "asset": "ice_shards_2",
+      "position": [
+        290.24,
+        -0.3,
+        387.59
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        0.296,
+        0,
+        -0.955
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        286.84,
+        -0.3,
+        386.23
+      ],
+      "yaw": 211,
+      "scale": 0.96,
+      "outward": [
+        0.876,
+        0,
+        -0.482
+      ]
+    },
+    {
+      "asset": "snowy_boulder_2",
+      "position": [
+        285.94,
+        -0.3,
+        383.43
+      ],
+      "yaw": 348,
+      "scale": 1.03,
+      "outward": [
+        0.544,
+        0,
+        -0.839
+      ]
+    },
+    {
+      "asset": "glacier_block",
+      "position": [
+        284.01,
+        -0.3,
+        384.14
+      ],
+      "yaw": 125,
+      "scale": 1.1,
+      "outward": [
+        -0.611,
+        0,
+        -0.792
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        281.08,
+        -0.3,
+        385.85
+      ],
+      "yaw": 262,
+      "scale": 0.87,
+      "outward": [
+        -0.539,
+        0,
+        -0.843
+      ]
+    },
+    {
+      "asset": "ice_shards",
+      "position": [
+        279.29,
+        -0.3,
+        388.18
+      ],
+      "yaw": 39,
+      "scale": 0.94,
+      "outward": [
+        -0.875,
+        0,
+        -0.485
+      ]
+    },
+    {
+      "asset": "snowcap_boulder_1",
+      "position": [
+        276.71,
+        -0.3,
+        390.26
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        -0.666,
+        0,
+        -0.746
+      ]
+    }
+  ]
+}

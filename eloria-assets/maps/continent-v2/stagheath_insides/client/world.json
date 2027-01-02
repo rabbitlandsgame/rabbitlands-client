@@ -1,0 +1,685 @@
+{
+  "schemaVersion": "1.1.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "stagheath_insides",
+    "name": "Stagheath Underground",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
+    },
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        4.0,
+        -0.15000000596046448,
+        9.0
+      ],
+      "max": [
+        38.0,
+        8.5,
+        44.0
+      ]
+    },
+    "interiorClass": "insides",
+    "parentRegion": "stagheath",
+    "serverCells": 48
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      0,
+      48
+    ],
+    "serverCells": [
+      48,
+      48
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 0.0,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ]
+  },
+  "serverCells": [
+    48,
+    48
+  ],
+  "spawnPoints": [
+    {
+      "id": "heath_barrow",
+      "name": "Heath Barrow",
+      "section": "heath_barrow",
+      "default": true,
+      "position": [
+        14.0,
+        0.05,
+        40.0
+      ],
+      "serverTile": [
+        14,
+        8
+      ],
+      "rotationDegrees": 180
+    }
+  ],
+  "chambers": [
+    {
+      "id": "heath_barrow-0",
+      "section": "heath_barrow",
+      "position": [
+        14.0,
+        0.0,
+        41.0
+      ],
+      "radius": 3,
+      "name": "Heath Barrow"
+    },
+    {
+      "id": "heath_barrow-1",
+      "section": "heath_barrow",
+      "position": [
+        21.0,
+        0.0,
+        27.0
+      ],
+      "radius": 6.5,
+      "name": "Heath Barrow"
+    },
+    {
+      "id": "heath_barrow-2",
+      "section": "heath_barrow",
+      "position": [
+        8.0,
+        0.0,
+        16.0
+      ],
+      "radius": 3.5,
+      "name": "Heath Barrow"
+    },
+    {
+      "id": "heath_barrow-3",
+      "section": "heath_barrow",
+      "position": [
+        34.0,
+        0.0,
+        16.0
+      ],
+      "radius": 3.5,
+      "name": "Heath Barrow"
+    },
+    {
+      "id": "heath_barrow-4",
+      "section": "heath_barrow",
+      "position": [
+        21.0,
+        0.0,
+        12.0
+      ],
+      "radius": 3,
+      "name": "Heath Barrow"
+    }
+  ],
+  "harvestables": [
+    {
+      "id": "heath_barrow-3401",
+      "objectId": 3401,
+      "resource": "Flint",
+      "serverTile": [
+        19,
+        38
+      ],
+      "position": [
+        19.5,
+        0.0,
+        9.5
+      ],
+      "section": "heath_barrow",
+      "authority": "server"
+    },
+    {
+      "id": "heath_barrow-3402",
+      "objectId": 3402,
+      "resource": "Flint",
+      "serverTile": [
+        20,
+        38
+      ],
+      "position": [
+        20.5,
+        0.0,
+        9.5
+      ],
+      "section": "heath_barrow",
+      "authority": "server"
+    },
+    {
+      "id": "heath_barrow-3403",
+      "objectId": 3403,
+      "resource": "Flint",
+      "serverTile": [
+        21,
+        38
+      ],
+      "position": [
+        21.5,
+        0.0,
+        9.5
+      ],
+      "section": "heath_barrow",
+      "authority": "server"
+    },
+    {
+      "id": "heath_barrow-3404",
+      "objectId": 3404,
+      "resource": "Lichen",
+      "serverTile": [
+        16,
+        23
+      ],
+      "position": [
+        16.5,
+        0.0,
+        24.5
+      ],
+      "section": "heath_barrow",
+      "authority": "server"
+    },
+    {
+      "id": "heath_barrow-3405",
+      "objectId": 3405,
+      "resource": "Lichen",
+      "serverTile": [
+        22,
+        21
+      ],
+      "position": [
+        22.5,
+        0.0,
+        26.5
+      ],
+      "section": "heath_barrow",
+      "authority": "server"
+    }
+  ],
+  "portals": [
+    {
+      "id": "heath_barrow-exit",
+      "objectId": 59020,
+      "role": "portal",
+      "position": [
+        14.0,
+        0.0,
+        42.0
+      ],
+      "serverTile": [
+        14,
+        6
+      ],
+      "destinationMap": "stagheath",
+      "destinationTile": [
+        762,
+        299
+      ],
+      "label": "Leave Heath Barrow"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "heath_barrow-exit",
+      "objectId": 59020,
+      "role": "portal",
+      "position": [
+        14.0,
+        0.0,
+        42.0
+      ],
+      "serverTile": [
+        14,
+        6
+      ],
+      "destinationMap": "stagheath",
+      "destinationTile": [
+        762,
+        299
+      ],
+      "label": "Leave Heath Barrow"
+    }
+  ],
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Walk_"
+    ],
+    "authority": "server",
+    "defaultSpawn": "heath_barrow"
+  },
+  "collision": {
+    "binary": "collision.bin",
+    "format": "EWCG-v2",
+    "width": 96,
+    "height": 96,
+    "cellMetres": 0.5,
+    "originMetres": [
+      0,
+      48
+    ],
+    "heightEncoding": {
+      "origin": -0.1,
+      "step": 0.1
+    },
+    "gridAlignment": "tile-centres-v1",
+    "sha256": "f956109f6c9ad7c40792d6ffb56563e1b8fa94639baa6cbe4a8a5e3388aa6ed6",
+    "nodeNames": [
+      "Build_heath_barrow_east_grey_drystone",
+      "Build_heath_barrow_north_grey_drystone",
+      "Build_heath_barrow_south_grey_drystone",
+      "Build_heath_barrow_west_grey_drystone"
+    ],
+    "servedGrid": {
+      "binary": "served-grid.escg.gz",
+      "format": "ESCG-v2",
+      "sha256": "3121a85eb8e1e74103b4899cbc57510daedcff86bbf19a613d36ac4559768811",
+      "unitMetres": 0.05,
+      "climbMetres": 1.0,
+      "originMetres": -100.0,
+      "width": 48,
+      "height": 48
+    }
+  },
+  "environment": {
+    "profile": "cave-interior",
+    "backgroundColor": "#000000",
+    "ambient": {
+      "color": "#acb3bf",
+      "energy": 0.55,
+      "skyContribution": 0
+    },
+    "sun": {
+      "energy": 0.25,
+      "color": "#ffe4c0",
+      "shadows": false
+    },
+    "fog": {
+      "enabled": false
+    },
+    "tonemap": {
+      "mode": "filmic",
+      "exposure": 1.1
+    }
+  },
+  "lighting": {
+    "markers": [
+      {
+        "id": "heath_barrow-lamp-0",
+        "position": [
+          16.0,
+          1.35,
+          41.0
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "heath_barrow-lamp-1",
+        "position": [
+          12.0,
+          1.35,
+          41.0
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "heath_barrow-lamp-2",
+        "position": [
+          17.4,
+          1.35,
+          29.8
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "heath_barrow-lamp-3",
+        "position": [
+          24.6,
+          1.35,
+          29.8
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "heath_barrow-lamp-4",
+        "position": [
+          18.0,
+          1.35,
+          24.7
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "heath_barrow-lamp-5",
+        "position": [
+          21.0,
+          1.9,
+          30.6
+        ],
+        "color": [
+          0.56,
+          0.82,
+          1
+        ],
+        "energyHint": 1.2,
+        "rangeHint": 10
+      },
+      {
+        "id": "heath_barrow-lamp-6",
+        "position": [
+          23.2,
+          1.35,
+          12.0
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      },
+      {
+        "id": "heath_barrow-lamp-7",
+        "position": [
+          18.8,
+          1.35,
+          12.0
+        ],
+        "color": [
+          1,
+          0.66,
+          0.34
+        ],
+        "energyHint": 0.9,
+        "rangeHint": 7
+      }
+    ]
+  },
+  "cutaway": {
+    "hideNodes": [
+      "Roof_heath_barrow_grey_drystone"
+    ],
+    "walls": [
+      {
+        "node": "Build_heath_barrow_east_grey_drystone",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "heath_barrow"
+      },
+      {
+        "node": "Build_heath_barrow_north_grey_drystone",
+        "outward": [
+          0,
+          0,
+          1
+        ],
+        "section": "heath_barrow"
+      },
+      {
+        "node": "Build_heath_barrow_south_grey_drystone",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "heath_barrow"
+      },
+      {
+        "node": "Build_heath_barrow_west_grey_drystone",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "heath_barrow"
+      }
+    ],
+    "facingThreshold": 0.6,
+    "props": {
+      "facingThreshold": 0.5,
+      "radiusMetres": 12
+    },
+    "reason": "The shared interior roof and camera-facing wall cutaway convention"
+  },
+  "sectioned": true,
+  "sections": [
+    {
+      "id": "heath_barrow",
+      "name": "Heath Barrow",
+      "bounds": {
+        "min": [
+          2.0,
+          7.0
+        ],
+        "max": [
+          40.0,
+          46.0
+        ]
+      }
+    }
+  ],
+  "minimap": {
+    "file": "minimap.webp",
+    "image": "minimap.webp",
+    "northUp": true,
+    "worldMin": [
+      0,
+      0
+    ],
+    "worldMax": [
+      48,
+      48
+    ],
+    "imageSize": [
+      144,
+      144
+    ]
+  },
+  "provenance": {
+    "source": "_continent_v2/content/underground.json",
+    "sourceSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+    "builder": "_continent_v2/build_underground.py",
+    "builderSha256": "d4ad29b2b55f51752aea4478d782915cd1b774cf59611e689b84d868468e2845",
+    "interiorResourceAmendments": [
+      {
+        "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_interior_resources.py",
+        "region": "landfall_insides",
+        "addedNodes": [
+          [
+            19901,
+            "Coal",
+            510,
+            550
+          ],
+          [
+            19902,
+            "Coal",
+            511,
+            551
+          ],
+          [
+            19903,
+            "Coal",
+            512,
+            552
+          ]
+        ],
+        "basePublicationSha256": "605c6108192c6ac26c945ad6c54e450dfdc057cf3dd563e02d3e8807124aa69d",
+        "baseSourceSha256": "7f300dff5e6ab8325777bed79cbb070fb987e15fa869a977d3a82955286f58a1",
+        "sourceSha256": "705904c3220d4774f16097d8dedc01522b0c7aedfc291f77bf2834551e8609e4",
+        "frozenExteriorMapsSha256": "d706b613b0b8b09448bc914d285982b2d583311da8aece03bfd4db6b44f3e6f9",
+        "exteriorValidation": "explicit historical server package view matches sealed publication; newer client exterior files retained unchanged",
+        "frozenExteriorFilesSha256": "2e6f8043ef88e1188179934761d28f2afb2cb9cd89b3ccce0c902a3934b5624a",
+        "retainedClientExteriorFilesSha256": "c242e2f56272ca1ad7b51538cf3bfe16778bce6ace7f2611bbdf4fb5b32b283e",
+        "clientExteriorDrift": [
+          "boarsend",
+          "brambleshaw",
+          "coilmere",
+          "greenlight",
+          "hearthcroft",
+          "hornmere",
+          "landfall",
+          "pinebrow",
+          "ravenhead",
+          "reedfall",
+          "ringholm",
+          "saltsound",
+          "stagheath",
+          "suncoil",
+          "twinbrook",
+          "warrenmead",
+          "whitepeak"
+        ],
+        "sealedCrossingsSha256": "30eb2e9d09de9edd5b1aa0c448fe8c21a05efd2554a194219139aecb2d724dac",
+        "retainedClientCrossingsSha256": "deea267d8bc8c8db91b4ad3d97b35134a19108b380827e671950a5ba0c38acdc",
+        "baseManifestSha256": "b6900bef430c063ebd90f0e374fa45630bee3fdbcf6fd0ddd188503d594e706f",
+        "proposedBuildManifestSha256": "cf96924dd64032d9bd8f880e68e1394d4e8904adb27e210f5920a1073ff5b1a8",
+        "certifiedGlbSha256": "f0e294abec5a56a59c13f697bb9dcdb6180d36ae5064078edcfc2fe2f85f89b4",
+        "rebuiltGlbSha256": "5af4453300e923a240708ca5536382828d236af06577195c8b7b611a89a4db61",
+        "retainedResourcesSha256": "0994399f62bd91c6785b9b6bc8405705e93d197cc7c7a75fb20df59d0fadbaee",
+        "geometry": "retain certified shell and resource closure; genuine base/proposed shell bytes equal",
+        "doorValidation": "inherited unchanged doors/passages from sealed publication; no exterior bakes supplied",
+        "halfCellClosures": [
+          [
+            1022,
+            1102
+          ],
+          [
+            1023,
+            1102
+          ],
+          [
+            1023,
+            1103
+          ],
+          [
+            1025,
+            1104
+          ]
+        ],
+        "servedGridSha256": "dd55f2df9f9b3b944d0f6e335e2561d5dc4b640929a27ebbcd9de08f144ac94d",
+        "collisionSha256": "5a20e4f54e0038e91e26cbef522701a8dda32c2f885ad35f89c598713cb87172",
+        "scenerySha256": "d65298d3ce33face3b219330b43395153600f5e15ff00414587990123affb905",
+        "minimapSha256": "6a5541d651f417abb8ba541362ffbe877896f490933551346b2f428859510aa5",
+        "harvestingSha256": "6ab880bdd952d8d12bf2e1dffa97465304999dd6def586058f166e05e561282c",
+        "renderedAcceptance": "pending",
+        "backgroundCarryForward": {
+          "catalogBaseSha256": "2323ae3660669d1fbd6f36cd012ef97eb283873e50fc0a2c370e04caa19dc6fc",
+          "retainedPictures": 23,
+          "rendererInputsSha256": "c768a33064a46810018a4de535e698cf36ebae8ca1653d8301f04c90298a37c0",
+          "renderSettings": {
+            "pixelsPerMetre": 4.0,
+            "supersample": 1,
+            "minimumLongestSide": 512,
+            "maximumLongestSide": 2048,
+            "roofPolicy": "declared-cutaway-and-named-cave-lids"
+          },
+          "imageRowsSha256": "2cbdd6b7a7dc83de183721daf3bb2c83273604e54613e64e7e48035c48680565",
+          "contract": "exact renderer inputs/image bytes retained; only non-render manifest fields change"
+        }
+      }
+    ],
+    "harvestDiversityAmendments": [
+      {
+        "plan": "eloria-assets/maps/continent-v2/_continent_v2/content/harvest-diversity.json",
+        "planSha256": "1bfd8a0fa8a7d27e4c8894ea0e11ebbc108b2b811498e68e2dfa9a4255ab02a0",
+        "nodes": 84,
+        "geometry": "unchanged",
+        "collision": "unchanged",
+        "operation": "resource labels and gathering art only; stable IDs, positions and routes",
+        "resources": [
+          "Berries",
+          "Mushroom",
+          "Blue Berries",
+          "Silver Ore",
+          "Gold Ore",
+          "Titanium Ore"
+        ],
+        "sourceSha256": "0108c121a1ad778159f707dd1ffebc8cf3a7b3e42746fb3b67901a42f1a33456"
+      }
+    ],
+    "regionalSections": [
+      "heath_barrow"
+    ],
+    "atlasOrigin": [
+      187,
+      393
+    ],
+    "regionalFramesSha256": "bf40cea5831670a5da4cd946165f061dbfd3f79622dbe397f0d18a4e32d9d3f1"
+  },
+  "externalResources": {
+    "../../_continent_v2/shared-assets/3c6d723b621fbc18f296c19362b666ff1803a213ab092a438d7dde7399dec288.png": "3c6d723b621fbc18f296c19362b666ff1803a213ab092a438d7dde7399dec288",
+    "../../../_shared/images/9e5fca50c6ba13f86734b576a604f62e45ae7bade5148c3f989d01242918618b.png": "9e5fca50c6ba13f86734b576a604f62e45ae7bade5148c3f989d01242918618b",
+    "../../../nymara-regions/_continent/shared-assets/9fc3cdd90397d333805c3a3da24f9826f722f04f1d0daa9cc5e30d844513cd6d.png": "9fc3cdd90397d333805c3a3da24f9826f722f04f1d0daa9cc5e30d844513cd6d",
+    "../../../_shared/images/a4438bcd270713e02ccc7c9668af814db56c2443dfb20da6b24bc6f84f1b09c5.png": "a4438bcd270713e02ccc7c9668af814db56c2443dfb20da6b24bc6f84f1b09c5",
+    "../../../nymara-regions/_continent/shared-assets/ab5881fb0f1107266d0692b9c22bb22d3fd692dffa94c058823a27a2dd937b35.png": "ab5881fb0f1107266d0692b9c22bb22d3fd692dffa94c058823a27a2dd937b35",
+    "../../_continent_v2/shared-assets/fdc104c8f52acf092f24da6bf467acca15f7dde32a85f3084ee5bdaa9f327b3c.png": "fdc104c8f52acf092f24da6bf467acca15f7dde32a85f3084ee5bdaa9f327b3c"
+  },
+  "externalImagePolicies": {
+    "../../../nymara-regions/_continent/shared-assets/9fc3cdd90397d333805c3a3da24f9826f722f04f1d0daa9cc5e30d844513cd6d.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/ab5881fb0f1107266d0692b9c22bb22d3fd692dffa94c058823a27a2dd937b35.png": [
+      "../../../_shared/images"
+    ],
+    "../../_continent_v2/shared-assets/3c6d723b621fbc18f296c19362b666ff1803a213ab092a438d7dde7399dec288.png": [
+      "../../../_shared/images"
+    ],
+    "../../_continent_v2/shared-assets/fdc104c8f52acf092f24da6bf467acca15f7dde32a85f3084ee5bdaa9f327b3c.png": [
+      "../../../_shared/images"
+    ]
+  }
+}

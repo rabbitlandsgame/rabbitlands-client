@@ -107,11 +107,10 @@ func _run() -> void:
 	await _test_retired_scene_nodes(manifest, plain)
 	_test_freed_dynamic_keys(manifest)
 	_test_retained_actor(manifest)
-	# The reported continent door: the old exterior coordinates overlap Deep
-	# Workings, while the destination is in Lantern Mine's Upper Galleries.
+	# A retained avatar overlaps Lantern Mine, while the destination is in Lantern Mine's Upper Galleries.
 	var underground := WorldManifest.load_file(
 		"res://../eloria-assets/maps/continent-v2/landfall_insides/client/world.json")
-	_test_retained_actor(underground, Vector3(50.5, 106.2, 166.5), Vector3(520.5, 0.02, 171.5))
+	_test_retained_actor(underground, Vector3(55.5, 106.2, 670.5), Vector3(520.5, 0.02, 153.5))
 
 	if failures == 0:
 		print("test_secret_sections: all checks passed")

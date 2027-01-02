@@ -7,7 +7,8 @@ extends RefCounted
 const Field := preload("res://src/world/look/ground_shade.gd")
 const WATER := preload("res://src/world/cenote_water.gdshader")
 const SHAFT := preload("res://src/world/daylight_shaft.gdshader")
-const MAPS := ["landfall_town", "landfall_insides"]
+const Scenery := preload("res://src/world/underground_scenery.gd")
+const MAPS := Scenery.CONFIGS
 const ATLAS := &"look_interior_light"
 const OVERRIDE := LookProfile.OVERRIDE_META
 const INDEX := "res://data/world/interior-light.json"

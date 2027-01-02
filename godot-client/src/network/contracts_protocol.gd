@@ -35,7 +35,7 @@ static func navigation_map(reference: String) -> bool:
 			var maps: Dictionary = registry.maps
 			for key: String in maps:
 				var entry := MapRegistryScript.resolve(maps, key)
-				if str(entry.get("status", "")) == "continent-v2-served":
+				if str(entry.get("status", "")) in ["continent-v2-served", "continent-v2-interior-served"]:
 					_navigation_maps[MapRegistryScript.normalize_server_map_id(key)] = true
 	return _navigation_maps.has(map_id)
 

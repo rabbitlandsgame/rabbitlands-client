@@ -44,7 +44,7 @@ var _cinematic_markers: WeakRef
 func set_cinematic_region(manifest: WorldManifest, focus: Vector3, markers: Node3D = null) -> bool:
 	# A remote cutaway may stand in the published mine while the real player
 	# remains outdoors. Its actual stage focus, not the player, selects lighting.
-	if manifest == null or manifest.asset_id() != MAP or section_at(manifest, focus) not in SECTIONS:
+	if manifest == null or not _supported(manifest, section_at(manifest, focus)):
 		clear_cinematic_region()
 		return false
 	_cinematic_manifest = manifest
@@ -74,7 +74,11 @@ func wants_mine(manifest: WorldManifest, section: String) -> bool:
 	if _cinematic_manifest != null:
 		manifest = _cinematic_manifest
 		section = section_at(manifest, _cinematic_focus)
-	return manifest != null and manifest.asset_id() == MAP and section in SECTIONS
+	return _supported(manifest, section)
+
+static func _supported(manifest: WorldManifest, section: String) -> bool:
+	return manifest != null and ((manifest.asset_id() == MAP and section in SECTIONS and section != WARREN)
+		or (manifest.asset_id() == "warrenmead_insides" and section == WARREN))
 
 func before_regrade(manifest: WorldManifest, section: String) -> void:
 	# Restore the ordinary resource before its normal clock/grade is evaluated.

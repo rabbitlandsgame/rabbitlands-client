@@ -7,6 +7,22 @@ extends RefCounted
 ## Landfall town's rooms. A map with no row here has no placed scenery (a
 ## procedural descent's floors are dressed as they are built: DescentFloors).
 const CONFIGS := {
+	"boarsend_insides": {"config": "res://data/world/boarsend_insides-scenery.json", "floorDefault": "packed_earth"},
+	"brambleshaw_insides": {"config": "res://data/world/brambleshaw_insides-scenery.json", "floorDefault": "packed_earth"},
+	"coilmere_insides": {"config": "res://data/world/coilmere_insides-scenery.json", "floorDefault": "packed_earth"},
+	"greenlight_insides": {"config": "res://data/world/greenlight_insides-scenery.json", "floorDefault": "packed_earth"},
+	"hearthcroft_insides": {"config": "res://data/world/hearthcroft_insides-scenery.json", "floorDefault": "packed_earth"},
+	"hornmere_insides": {"config": "res://data/world/hornmere_insides-scenery.json", "floorDefault": "packed_earth"},
+	"pinebrow_insides": {"config": "res://data/world/pinebrow_insides-scenery.json", "floorDefault": "packed_earth"},
+	"ravenhead_insides": {"config": "res://data/world/ravenhead_insides-scenery.json", "floorDefault": "packed_earth"},
+	"reedfall_insides": {"config": "res://data/world/reedfall_insides-scenery.json", "floorDefault": "packed_earth"},
+	"ringholm_insides": {"config": "res://data/world/ringholm_insides-scenery.json", "floorDefault": "packed_earth"},
+	"saltsound_insides": {"config": "res://data/world/saltsound_insides-scenery.json", "floorDefault": "packed_earth"},
+	"stagheath_insides": {"config": "res://data/world/stagheath_insides-scenery.json", "floorDefault": "packed_earth"},
+	"suncoil_insides": {"config": "res://data/world/suncoil_insides-scenery.json", "floorDefault": "packed_earth"},
+	"twinbrook_insides": {"config": "res://data/world/twinbrook_insides-scenery.json", "floorDefault": "packed_earth"},
+	"warrenmead_insides": {"config": "res://data/world/warrenmead_insides-scenery.json", "floorDefault": "packed_earth"},
+	"whitepeak_insides": {"config": "res://data/world/whitepeak_insides-scenery.json", "floorDefault": "packed_earth"},
 	"landfall_insides": {"config": "res://data/world/underground-scenery.json",
 		# Every cave names its floor; a Walk_ mesh no section claims is earth.
 		"floorDefault": "packed_earth"},

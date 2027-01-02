@@ -1,0 +1,1233 @@
+{
+  "schemaVersion": 1,
+  "map": "hornmere_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "crystal_growth_4": "res://assets/world/underground/crystal_growth_4.glb",
+    "crystal_growth_5": "res://assets/world/underground/crystal_growth_5.glb",
+    "sun_vault_door": "res://assets/world/underground/sun_vault_door.glb",
+    "giant_lens_stand": "res://assets/world/underground/giant_lens_stand.glb",
+    "mirror_obelisk": "res://assets/world/underground/mirror_obelisk.glb",
+    "sun_mirror": "res://assets/world/underground/sun_mirror.glb",
+    "reflecting_pool": "res://assets/world/underground/reflecting_pool.glb",
+    "mirror_basin": "res://assets/world/underground/mirror_basin.glb",
+    "colonnade_arch": "res://assets/world/underground/colonnade_arch.glb",
+    "obelisk_lamp": "res://assets/world/underground/obelisk_lamp.glb",
+    "lens_tripod": "res://assets/world/underground/lens_tripod.glb",
+    "lens_grinder": "res://assets/world/underground/lens_grinder.glb",
+    "lens_crate": "res://assets/world/underground/lens_crate.glb",
+    "sundial_plinth": "res://assets/world/underground/sundial_plinth.glb"
+  },
+  "harvestPresentation": {
+    "2301": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 0.8
+    },
+    "2302": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 0.8
+    },
+    "2303": {
+      "resource": "Stormglass",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 0.8
+    },
+    "2304": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 0.0,
+      "inset": 0.8
+    },
+    "2305": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 0.0,
+      "inset": 0.8
+    },
+    "2306": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 0.0,
+      "inset": 0.8
+    },
+    "2307": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 90.2,
+      "inset": 0.8
+    },
+    "2308": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 90.0,
+      "inset": 0.8
+    },
+    "2309": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 90.0,
+      "inset": 0.8
+    },
+    "2310": {
+      "resource": "Verdigris",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 270.0,
+      "inset": 0.8
+    },
+    "2311": {
+      "resource": "Verdigris",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 270.0,
+      "inset": 0.8
+    },
+    "5018": {
+      "resource": "Verdigris",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 270.0,
+      "inset": 0.8
+    }
+  },
+  "surfaces": {
+    "mirror_vaults": {
+      "theme": "vault",
+      "floor": {
+        "texture": "flagstone",
+        "tint": [
+          0.68,
+          0.7,
+          0.78
+        ]
+      },
+      "rockLift": [
+        1.4,
+        1.42,
+        1.5
+      ],
+      "water": {
+        "deep": [
+          0.03,
+          0.08,
+          0.16
+        ],
+        "clear": [
+          0.35,
+          0.55,
+          0.8
+        ],
+        "glow": [
+          0.04,
+          0.08,
+          0.14
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "asset": "sun_vault_door",
+      "position": [
+        4.4,
+        0.0,
+        53.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        7.8,
+        0.0,
+        56.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        7.8,
+        0.0,
+        49.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "giant_lens_stand",
+      "position": [
+        30.0,
+        0.0,
+        49.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "reflecting_pool",
+      "position": [
+        30.0,
+        0.0,
+        54.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "sun_mirror",
+      "position": [
+        23.4,
+        0.0,
+        47.6
+      ],
+      "yaw": 45
+    },
+    {
+      "asset": "sun_mirror",
+      "position": [
+        36.6,
+        0.0,
+        47.6
+      ],
+      "yaw": 315
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        22.4,
+        0.0,
+        60.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        37.6,
+        0.0,
+        60.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        22.4,
+        0.0,
+        45.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "sundial_plinth",
+      "position": [
+        25.0,
+        0.0,
+        58.4
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "lens_tripod",
+      "position": [
+        35.4,
+        0.0,
+        58.4
+      ],
+      "yaw": 210
+    },
+    {
+      "asset": "lens_grinder",
+      "position": [
+        25.6,
+        0.0,
+        44.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lens_crate",
+      "position": [
+        34.6,
+        0.0,
+        44.6
+      ],
+      "yaw": 15
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        46.6,
+        0.0,
+        64.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        52.0,
+        0.0,
+        64.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        57.4,
+        0.0,
+        64.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        45.4,
+        0.0,
+        71.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        58.6,
+        0.0,
+        71.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        52.0,
+        0.0,
+        72.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_basin",
+      "position": [
+        54.0,
+        0.0,
+        37.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        48.6,
+        0.0,
+        43.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        59.4,
+        0.0,
+        43.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        48.6,
+        0.0,
+        31.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        59.4,
+        0.0,
+        31.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        54.0,
+        0.0,
+        43.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "sundial_plinth",
+      "position": [
+        54.0,
+        0.0,
+        30.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "sun_mirror",
+      "position": [
+        72.6,
+        0.0,
+        53.0
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "lens_crate",
+      "position": [
+        72.0,
+        0.0,
+        57.6
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "lens_crate",
+      "position": [
+        72.2,
+        0.0,
+        48.4
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "crystal_growth_4",
+      "position": [
+        65.6,
+        0.0,
+        47.6
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "crystal_growth_5",
+      "position": [
+        71.0,
+        0.0,
+        50.6
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "crystal_growth_5",
+      "position": [
+        66.0,
+        0.0,
+        58.2
+      ],
+      "yaw": 110
+    },
+    {
+      "asset": "obelisk_lamp",
+      "position": [
+        66.2,
+        0.0,
+        55.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        13.75,
+        0.0,
+        48.6
+      ],
+      "yaw": 180,
+      "scale": 0.7
+    },
+    {
+      "asset": "mirror_obelisk",
+      "position": [
+        9.25,
+        0.0,
+        48.6
+      ],
+      "yaw": 180,
+      "scale": 0.7
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        61.14,
+        -0.3,
+        73.4
+      ],
+      "yaw": 239,
+      "scale": 0.85,
+      "outward": [
+        0.855,
+        0,
+        0.519
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        56.16,
+        -0.3,
+        74.23
+      ],
+      "yaw": 180,
+      "scale": 0.92,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        51.84,
+        -0.3,
+        74.25
+      ],
+      "yaw": 180,
+      "scale": 0.99,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        47.52,
+        -0.3,
+        74.26
+      ],
+      "yaw": 180,
+      "scale": 1.06,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        43.04,
+        -0.3,
+        73.83
+      ],
+      "yaw": 120,
+      "scale": 1.13,
+      "outward": [
+        -0.87,
+        0,
+        0.493
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        42.78,
+        -0.3,
+        69.45
+      ],
+      "yaw": 90,
+      "scale": 0.9,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        42.56,
+        -0.3,
+        65.49
+      ],
+      "yaw": 146,
+      "scale": 0.97,
+      "outward": [
+        -0.563,
+        0,
+        0.826
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        39.1,
+        -0.3,
+        63.25
+      ],
+      "yaw": 181,
+      "scale": 1.04,
+      "outward": [
+        0.01,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        34.78,
+        -0.3,
+        63.27
+      ],
+      "yaw": 180,
+      "scale": 1.11,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        30.46,
+        -0.3,
+        63.22
+      ],
+      "yaw": 180,
+      "scale": 0.88,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        26.14,
+        -0.3,
+        63.24
+      ],
+      "yaw": 180,
+      "scale": 0.95,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        19.45,
+        -0.3,
+        55.71
+      ],
+      "yaw": 180,
+      "scale": 0.86,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        15.13,
+        -0.3,
+        55.73
+      ],
+      "yaw": 180,
+      "scale": 0.93,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        12.88,
+        -0.3,
+        58.25
+      ],
+      "yaw": 180,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        8.56,
+        -0.3,
+        58.26
+      ],
+      "yaw": 180,
+      "scale": 1.07,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        4.07,
+        -0.3,
+        57.87
+      ],
+      "yaw": 122,
+      "scale": 1.14,
+      "outward": [
+        -0.848,
+        0,
+        0.53
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        14.95,
+        -0.3,
+        50.28
+      ],
+      "yaw": 0,
+      "scale": 0.89,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        19.27,
+        -0.3,
+        50.26
+      ],
+      "yaw": 0,
+      "scale": 0.96,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        19.75,
+        -0.3,
+        46.91
+      ],
+      "yaw": 90,
+      "scale": 1.03,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        20.84,
+        -0.3,
+        42.74
+      ],
+      "yaw": 2,
+      "scale": 1.1,
+      "outward": [
+        -0.027,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        25.16,
+        -0.3,
+        42.78
+      ],
+      "yaw": 0,
+      "scale": 0.87,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        29.48,
+        -0.3,
+        42.77
+      ],
+      "yaw": 0,
+      "scale": 0.94,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        33.8,
+        -0.3,
+        42.75
+      ],
+      "yaw": 0,
+      "scale": 1.01,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        38.12,
+        -0.3,
+        42.73
+      ],
+      "yaw": 0,
+      "scale": 1.08,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        41.83,
+        -0.3,
+        41.82
+      ],
+      "yaw": 32,
+      "scale": 0.85,
+      "outward": [
+        -0.53,
+        0,
+        -0.848
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        45.77,
+        -0.3,
+        39.12
+      ],
+      "yaw": 90,
+      "scale": 0.92,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        45.75,
+        -0.3,
+        34.8
+      ],
+      "yaw": 90,
+      "scale": 0.99,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        45.94,
+        -0.3,
+        30.33
+      ],
+      "yaw": 46,
+      "scale": 1.06,
+      "outward": [
+        -0.721,
+        0,
+        -0.693
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        50.26,
+        -0.3,
+        29.72
+      ],
+      "yaw": 0,
+      "scale": 1.13,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        54.58,
+        -0.3,
+        29.78
+      ],
+      "yaw": 0,
+      "scale": 0.9,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        58.9,
+        -0.3,
+        29.76
+      ],
+      "yaw": 0,
+      "scale": 0.97,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        62.26,
+        -0.3,
+        31.65
+      ],
+      "yaw": 270,
+      "scale": 1.04,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        74.21,
+        -0.3,
+        48.88
+      ],
+      "yaw": 270,
+      "scale": 0.86,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        74.23,
+        -0.3,
+        53.2
+      ],
+      "yaw": 270,
+      "scale": 0.93,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        74.25,
+        -0.3,
+        57.52
+      ],
+      "yaw": 270,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        61.24,
+        -0.3,
+        64.33
+      ],
+      "yaw": 270,
+      "scale": 0.98,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        61.26,
+        -0.3,
+        68.65
+      ],
+      "yaw": 270,
+      "scale": 1.05,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        49.25,
+        -0.3,
+        61.72
+      ],
+      "yaw": 0,
+      "scale": 1.12,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        53.57,
+        -0.3,
+        61.78
+      ],
+      "yaw": 0,
+      "scale": 0.89,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        57.01,
+        -0.3,
+        59.93
+      ],
+      "yaw": 41,
+      "scale": 0.96,
+      "outward": [
+        0.662,
+        0,
+        0.75
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        60.24,
+        -0.3,
+        57.06
+      ],
+      "yaw": 41,
+      "scale": 1.03,
+      "outward": [
+        0.662,
+        0,
+        0.75
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        63.46,
+        -0.3,
+        54.19
+      ],
+      "yaw": 44,
+      "scale": 1.1,
+      "outward": [
+        0.695,
+        0,
+        0.719
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        62.92,
+        -0.3,
+        50.76
+      ],
+      "yaw": 135,
+      "scale": 0.87,
+      "outward": [
+        0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        59.86,
+        -0.3,
+        47.72
+      ],
+      "yaw": 135,
+      "scale": 0.94,
+      "outward": [
+        0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        56.35,
+        -0.3,
+        46.25
+      ],
+      "yaw": 180,
+      "scale": 1.01,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        52.03,
+        -0.3,
+        46.27
+      ],
+      "yaw": 180,
+      "scale": 1.08,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        47.71,
+        -0.3,
+        46.21
+      ],
+      "yaw": 180,
+      "scale": 0.85,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        43.36,
+        -0.3,
+        48.46
+      ],
+      "yaw": 212,
+      "scale": 0.92,
+      "outward": [
+        -0.53,
+        0,
+        -0.848
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        40.25,
+        -0.3,
+        50.79
+      ],
+      "yaw": 270,
+      "scale": 0.99,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        40.26,
+        -0.3,
+        55.11
+      ],
+      "yaw": 270,
+      "scale": 1.06,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "colonnade_arch",
+      "position": [
+        42.84,
+        -0.3,
+        57.78
+      ],
+      "yaw": 326,
+      "scale": 1.13,
+      "outward": [
+        -0.563,
+        0,
+        0.826
+      ]
+    }
+  ]
+}

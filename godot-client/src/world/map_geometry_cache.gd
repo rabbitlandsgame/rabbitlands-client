@@ -134,6 +134,8 @@ static func _scan(targets: Dictionary, roots: Dictionary, describe: bool) -> Str
 		for placement: Dictionary in config.get("placements",[]):
 			var key := str(placement.get("asset",""))
 			var path := str(assets.get(key,""))
+			if targets.has("asset|" + logical(path)):
+				continue
 			error = _declare_target(targets,"asset",path,str(overlay.get("owner",""))+":"+key,error)
 	return error
 

@@ -346,7 +346,7 @@ def test_production_scope_is_retained_and_candidates_cover_registered_interiors(
     assert len(landfall) == 17
     assert set(scope["groups"]["gauntlets"]) == gauntlets
     assert len(gauntlets) == 17
-    production = landfall | gauntlets | {"landfall_insides"}
+    production = landfall | gauntlets | {region + "_insides" for region in landfall}
     assert set(scope["maps"]) == production
     assert len(scope["maps"]) == len(production)
     assert all(cache.resolve_alias(registry, key) == key for key in scope["maps"])

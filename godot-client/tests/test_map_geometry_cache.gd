@@ -168,7 +168,9 @@ func _run_scope_contracts() -> void:
 	var registry: Dictionary = Cache._read(Cache.REGISTRY).get("maps",{})
 	var scope := Cache._read(Cache.SCOPE)
 	var candidates := Cache._read("res://data/maps/geometry-cache-interior-candidates.json")
-	var interiors := {"landfall_insides":true}
+	var interiors := {}
+	var regional: Array = scope.groups.landfall_insides
+	_expect(regional.size() == 17, "every territory has a regional underground package")
 	for key: String in registry:
 		var row: Dictionary = registry[key]
 		if not row.has("interiorOf") and not row.has("insidesOf"): continue
@@ -185,12 +187,12 @@ func _run_scope_contracts() -> void:
 			target_counts[source] = int(target_counts.get(source,0))+1
 	for canonical: String in interiors:
 		var source := str(MapRegistry.resolve(registry,canonical).get("manifest",""))
-		var admitted := canonical == "landfall_insides"
+		var admitted := canonical in regional
 		covered = covered and grouped.has(canonical) and (candidates.get("maps",[]) as Array).has(canonical)
 		unique_targets = unique_targets and Cache.scoped_map(source) == admitted and Cache.eligible("world",source) == admitted \
 			and int(target_counts.get(Cache.logical(source),0)) == (1 if admitted else 0)
 	_expect(covered,"candidate inventory covers every registered non-gauntlet interior and Landfall Underground")
-	_expect(unique_targets,"production admits the existing Landfall interior while extra candidates remain opt-in")
+	_expect(unique_targets,"production admits all regional underground maps while extra candidates remain opt-in")
 	var production_roots := {}
 	for group: String in ["landfall_continent","gauntlets","landfall_insides"]:
 		for identity: String in scope.get("groups",{}).get(group,[]): production_roots[identity] = true
@@ -202,7 +204,7 @@ func _run_scope_contracts() -> void:
 		if not (registry[key] as Dictionary).has("alias"): continue
 		var resolved := MapRegistry.resolve(registry,key)
 		if interiors.has(str(resolved.get("registryKey",""))):
-			aliases_covered = aliases_covered and Cache.eligible("world",str(resolved.get("manifest",""))) == (str(resolved.registryKey) == "landfall_insides")
+			aliases_covered = aliases_covered and Cache.eligible("world",str(resolved.get("manifest",""))) == (str(resolved.registryKey) in regional)
 	_expect(aliases_covered,"interior aliases follow their canonical production admission")
 
 func _run_contracts() -> void:

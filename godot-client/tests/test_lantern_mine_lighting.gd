@@ -18,10 +18,10 @@ func run() -> void:
 	var manifest := WorldManifest.new()
 	manifest.data = JSON.parse_string(FileAccess.get_file_as_string("res://../eloria-assets/maps/continent-v2/landfall_insides/client/world.json"))
 	var exterior := WorldManifest.new(); exterior.data = {"asset":{"id":"landfall"}}
-	expect(manifest.asset_id() == "landfall_insides" and manifest.data.sections.size() > 10,
-		"the current published underground includes many independent sections")
-	expect(Lighting.section_at(manifest, Vector3(55, 0, 688)) == "lantern_mine"
-		and Lighting.section_at(manifest, Vector3(177, 0, 688)) == "pinebrow_workings",
+	expect(manifest.asset_id() == "landfall_insides" and manifest.data.sections.size() == 3,
+		"the current published underground includes only the three Landfall sections")
+	expect(Lighting.section_at(manifest, Vector3(55, 0, 670)) == "lantern_mine"
+		and Lighting.section_at(manifest, Vector3(204, 0, 350)) == "old_seam",
 		"actual published bounds distinguish Lantern Mine from neighboring interiors")
 	var owner := WorldEnvironment.new(); root.add_child(owner)
 	var original := Environment.new(); original.ambient_light_energy = 0.55; owner.environment = original
@@ -31,7 +31,7 @@ func run() -> void:
 	var marker_count := MarkerBinder.apply(manifest, markers)
 	var daylight := markers.get_node("lantern_upper_galleries-daylight") as OmniLight3D
 	var native := markers.get_node("lantern_mine-lamp-0") as OmniLight3D
-	var other := markers.get_node("pinebrow_workings-lamp-0") as OmniLight3D
+	var other := markers.get_node("old_seam-lamp-0") as OmniLight3D
 	var other_energy := other.light_energy
 	var daylight_energy := daylight.light_energy
 	var native_energy := native.light_energy
@@ -132,15 +132,19 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 
-func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnvironment,
+func _check_warren(mine: WorldManifest, mine_markers: Node3D, owner: WorldEnvironment,
 		sun: DirectionalLight3D, moon: DirectionalLight3D) -> void:
+	var manifest := WorldManifest.load_file("res://../eloria-assets/maps/continent-v2/warrenmead_insides/client/world.json")
+	var markers := Node3D.new()
+	root.add_child(markers)
+	MarkerBinder.apply(manifest, markers)
 	var lighting := Lighting.new()
 	var original := owner.environment
 	var native_settings := {}
 	for node in markers.find_children("old_warren-*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
 		native_settings[light] = [light.light_energy, light.light_color, light.omni_range, light.light_cull_mask]
-	var focus := Vector3(117, 0, 260)
+	var focus := Vector3(114, 0, 45)
 	var section := Lighting.section_at(manifest, focus)
 	lighting.apply(manifest, section, owner, sun, moon, markers, focus)
 	expect(section == "old_warren" and lighting.is_active()
@@ -168,7 +172,7 @@ func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnviron
 	expect(shaft.is_visible_in_tree() and lamp.is_visible_in_tree(),
 		"The nearest opening and its lantern both stay lit with an eight-light budget")
 	lamp.hide()
-	lighting.apply(manifest, "lantern_upper_galleries", owner, sun, moon, markers)
+	lighting.apply(mine, "lantern_upper_galleries", owner, sun, moon, mine_markers)
 	var restored := true
 	for light: OmniLight3D in native_settings:
 		restored = restored and not light.has_meta(MarkerBinder.LEASE_META) \
@@ -176,8 +180,8 @@ func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnviron
 	expect(restored and not lamp.visible and lighting.is_active()
 		and is_equal_approx(owner.environment.ambient_light_energy, Lighting.AMBIENT_ENERGY),
 		"Switching directly to the mine restores its dimmer fill and releases the Warren lights")
-	lighting.set_cinematic_region(manifest, Vector3(42, 0, 345))
-	lighting.apply(manifest, "lantern_upper_galleries", owner, sun, moon, markers)
+	lighting.set_cinematic_region(manifest, Vector3(39, 0, 130))
+	lighting.apply(mine, "lantern_upper_galleries", owner, sun, moon, mine_markers)
 	expect(is_equal_approx(owner.environment.ambient_light_energy, Lighting.WARREN_AMBIENT_ENERGY),
 		"A cutaway to an unlit Warren chamber uses the stage's fill while the player stays in the mine")
 	lighting.clear_cinematic_region()
@@ -185,3 +189,4 @@ func _check_warren(manifest: WorldManifest, markers: Node3D, owner: WorldEnviron
 	expect(owner.environment == original, "An unrelated room recovers its ordinary environment")
 	lamp.show()
 	lighting.clear()
+	markers.free()

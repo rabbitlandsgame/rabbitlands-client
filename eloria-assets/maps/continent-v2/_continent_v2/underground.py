@@ -235,7 +235,17 @@ def attach(ctx, pub, error=ValueError, fields=None):
     loaded = load(ctx, error)
     check_ids(loaded, pub, error)
     door_tiles = {}
+    packages = []
     for spec, reader, path, design in loaded:
+        frame_path = path.with_name("underground-frames.json")
+        if spec.kind != "underground" or not frame_path.is_file():
+            packages.append((spec, reader, path, design))
+            continue
+        from regional_underground import regional_plans
+        frames = json.loads(frame_path.read_bytes())
+        for package in regional_plans(design, frames):
+            packages.append((spec, reader, path, package))
+    for spec, reader, path, design in packages:
         interior = attach_one(ctx, pub, spec, reader, path, design, error, fields, door_tiles)
         pub.interiors.append(interior)
         pub.special_areas.extend(interior.special_areas)
@@ -351,17 +361,19 @@ def attach_one(ctx, pub, spec, reader, path, design, error, fields, door_tiles):
                 inside=sentence(door['exitLabel'])
             objects.extend([f'{exterior} | {e["object"]} | {x} | {y} | portal | maps.txt | {outside}',
                             f'{region} | {e["object"]} | {door["exit"][0]} | {door["exit"][1]} | portal | maps.txt | {inside}'])
-    sections={s['id']:s for s in design['sections']}
+    sections=design.get('_sections') or {s['id']:s for s in design['sections']}
     for passage in reader.passages(design):
         for end in passage['ends']:
             other=passage['ends'][1-end['end']]; tag=f'passage {passage["index"]} end {end["end"]} ({end["section"]})'
+            if end['section'] not in reach_of:
+                continue
             reach=reach_of[end['section']]
             if tuple(end['tile']) not in reach: raise error(f'{tag}: its tile {end["tile"]} is not reached inside its section')
             if not collision.walkable(*end['arrival']) or tuple(end['arrival']) not in reach:
                 raise error(f'{tag}: its arrival {end["arrival"]} is not reached inside its section')
             if (region,end['object']) in used: raise error(f'{tag}: object id {end["object"]} is already used')
             target=sections[other['section']]
-            portals.append([region,end['object'],*end['tile'],region,*other['arrival']])
+            portals.append([region,end['object'],*end['tile'],design.get('_owners',{}).get(other['section'],region),*other['arrival']])
             text=(sentence(fields.plain(end['label'],f'{tag} label')) if end.get('label') else
                   f'A way leads on into {target["name"]}. {target["danger"]}.')
             objects.append(f'{region} | {end["object"]} | {end["tile"][0]} | {end["tile"][1]} | portal | maps.txt | {text}')
@@ -482,6 +494,8 @@ def attach_one(ctx, pub, spec, reader, path, design, error, fields, door_tiles):
               'manifestSha256':digest(package/'world.json'),'sections':[summary(s) for s in design['sections']]}
     if spec.kind!='underground':
         metadata['kind']=spec.kind
+    if '_atlasOrigin' in design:
+        metadata['atlasOrigin']=design['_atlasOrigin']
     ctx.packages[region]={'manifest':doc,'servedBytes':blob,'servedGridSha256':metadata['servedGridSha256'],
                           'collisionSha256':metadata['collisionSha256']}
     rows={'nodes':len(nodes),'spawns':len(spawns),'interactives':len(objects)}
@@ -526,5 +540,8 @@ def manifest_keys(pub):
         mine=[u for u in interiors if u.kind==spec.kind]
         if mine:
             block[spec.portals]=[row for u in mine for row in u.portals]
-            block[spec.rows]=mine[0].rows if len(mine)==1 else {u.region:u.rows for u in mine}
+            if spec.kind == 'underground':
+                block[spec.rows]={k:sum(u.rows[k] for u in mine) for k in mine[0].rows}
+            else:
+                block[spec.rows]=mine[0].rows if len(mine)==1 else {u.region:u.rows for u in mine}
     return block

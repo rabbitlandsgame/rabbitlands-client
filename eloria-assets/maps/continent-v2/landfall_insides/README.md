@@ -1,11 +1,24 @@
 # Landfall Underground
 
-Twenty-three independent sections share `landfall_insides`, a 720 × 720 tile map. Unfloored,
-blocked blackspace separates them, following the existing shared-insides layout.
-Each exterior mouth is saved in its territory's authoring scene. Click its portal
-to enter; the doorway in the entry chamber returns to open ground outside.
-Entry requires a client declaring `landfall_underground_v1`, so an older continent
-client receives an update message before being sent onto the new interior map.
+The 17 exterior territories each have a separate `<territory>_insides` map.
+The 23 sections share a map only with other sections of the same region.
+Each map counts tiles from (0, 0) in its southwest corner. In the client,
+north is negative Z, so the server origin in metres is [0, map height].
+The Tab map starts on the active section. Scroll out or click the regional
+overview in the sidebar to see every section. Click again to return.
+The minimap and the 3D world stay on the active section.
+
+The first exterior entrance determines which region owns a through-cave.
+All other doors still lead there. The deeper floors without exterior doors
+have explicit parents in `_continent_v2/regional_underground.py`.
+The authoring plan retains its original coordinates. Each entry in
+`_continent_v2/content/underground-frames.json` gives the original west
+and south offsets and the local grid size in tiles. Subtract the offsets
+from the original tile coordinates. Passage destinations use the target
+region's offsets. Landfall keeps its original origin for the Lantern Mine.
+
+Clients declare `regional_underground_v1` for the newly separated regions.
+The original Landfall map still accepts `landfall_underground_v1`.
 
 Exterior entrances are marked by tan dots and permanent names on the Tab map,
 region previews, Landfall overview, and minimap. Their locations are published
@@ -13,7 +26,7 @@ from the authored underground plan into `cartography-continent-v2.json`.
 
 | Area | Exterior entrance | Resources | Encounters |
 |---|---|---|---|
-| Lantern Mine: Upper Galleries → workings → Old Seam | Landfall `(332, 86)` | Entry Coal vein; existing workings and Old Seam resources retained | Four native groups of three Lantern Goblins in the Upper Galleries |
+| Lantern Mine: Upper Galleries Ã¢â€ â€™ workings Ã¢â€ â€™ Old Seam | Landfall `(332, 86)` | Entry Coal vein; existing workings and Old Seam resources retained | Four native groups of three Lantern Goblins in the Upper Galleries |
 | Pinebrow Deep Workings | Pinebrow `(537, 490)` | Coal, Iron Ore, Copper, Sulfur, Slate | 2 Coal Kobolds, a Pit Kobold, a Veinseam Diviner, a Nightweave Spider and a Webwood Spider |
 | Cenote Deeps | Coilmere `(230, 754)` | Quartz, Salt, Slate, Sulfur, Crystal, Geode | An Otter, a Moss Golem and a Saltmarsh Crocodile |
 | Boarsend Old Barrow | Boarsend `(825, 489)` | Quartz, Salt | 2 Skeletons, a Moss Golem, a Barrow Bowwatch and a Hollow Trickster |
@@ -65,7 +78,7 @@ stats, short leashes and ordinary respawns; entry and stair landings stay clear.
 
 Three Coal seams stand along the western wall of the Upper Galleries entry
 chamber, at `(510, 550)`, `(511, 551)` and `(512, 552)`. Their object IDs are
-19901–19903. A newcomer with a Pickaxe can gather here before descending; the
+19901Ã¢â‚¬â€œ19903. A newcomer with a Pickaxe can gather here before descending; the
 approaches stay clear of rescue party and escort landings.
 
 All three mine levels use a warm lantern atmosphere, with 57 lights in the
@@ -82,7 +95,7 @@ enemy names and map dots use invasion red, without invasion scaling or loot.
 
 Creatures in the other areas remain deep beyond the safe entry chambers, with
 short leashes. They use the existing reviewed models and combat balance: kobolds
-and spiders start around attack 17–25; moss golems use 28 and skeletons 33.
+and spiders start around attack 17Ã¢â‚¬â€œ25; moss golems use 28 and skeletons 33.
 Mining uses the existing Pickaxe and resource rules. Recommended harvesting
 levels are Salt 4, Coal 8, Quartz 10, Sulfur 14, Copper 16, Iron Ore and Crystal
 18, Slate 20, Silver Ore 24, Geode 26, Gold Ore 36 and Titanium Ore 42.
@@ -96,19 +109,20 @@ geometry or changing XP awards.
 ## Sources and rebuilding
 
 `_continent_v2/content/underground.json` is the single authored room, resource,
-spawn, and connection plan. `_continent_v2/build_underground.py` produces the
-package (shell, collision, served grid, markers, lights, cutaway) and minimap, and
-moves its images into the shared pool (`eloria-assets/tools/shared_images.py`).
-It was retired with the procedural generators on 2026-10-16 and re-enabled by the
-owner on 2026-10-20 for the Cenote Deeps: it runs only with `--owner-approved`.
-The owner also authorized the connecting Upper Galleries and additional mine
-lanterns on 2026-10-31; the rebuild reuses the existing approved kit.
+spawn, and connection plan. The original procedural builder is retired.
+Never run it directly over the served Landfall package. An approved rebuild
+must first produce a separate full atlas with the existing resource amendments.
+Use `regional_underground.py` on that atlas to stage the 17 client packages.
+The partitioner preserves the finished geometry and crops the collision grids
+and minimaps. It checks the total occupied cells before the staged packages
+are used. Section background pictures stay with their owning package.
+
 The doors' exterior art is reused Meshy scenery in `godot-client/data/world/objects.json`
 (`retarget_underground.py` keeps its tiles and labels), not a builder output.
 
 ```powershell
-python eloria-assets/maps/continent-v2/_continent_v2/build_underground.py --server ../rabbitlands-server --owner-approved "<who, when, what>"
-python tools/prepare_underground_scenery.py --map landfall_insides --configs-only
+python eloria-assets/maps/continent-v2/_continent_v2/regional_underground.py --server ../rabbitlands-server --source <atlas-client-folder> --out <new-staging-folder>
+python tools/prepare_underground_scenery.py --check
 python eloria-assets/maps/continent-v2/_continent_v2/retarget_underground.py --check
 godot --headless --path godot-client --script res://tests/integration/landfall_underground.gd
 ```

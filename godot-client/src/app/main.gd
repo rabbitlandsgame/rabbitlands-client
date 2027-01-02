@@ -807,6 +807,11 @@ var _full_map_zoom := 1.0
 var _full_map_base_size := 0.0
 var _full_map_base_position := Vector3.ZERO
 var _full_map_zoomable := false
+var _cave_section := ""
+var _cave_zoom_limit := 1.0
+var _cave_centre := Vector3.ZERO
+var _cave_pictures: Array[Dictionary] = []
+var _cave_thumbnail: Texture2D
 ## Cursor zoom and manual pan hold their world position until returning to
 ## the current map restores player follow. Delay a click until release so a drag
 ## never also sends a movement command.
@@ -6720,7 +6725,7 @@ func _zoom_full_map(closer: bool, at := Vector2.INF) -> void:
 	var previous: float = _full_map_zoom
 	var step: float = 1.0 / FULL_MAP_ZOOM_STEP if closer else FULL_MAP_ZOOM_STEP
 	_full_map_zoom = clampf(_full_map_zoom * step, FULL_MAP_ZOOM_MIN,
-		FULL_MAP_ZOOM_MAX if _full_map_zoomable else 1.0)
+		_cave_zoom_limit if not _cave_section.is_empty() else (FULL_MAP_ZOOM_MAX if _full_map_zoomable else 1.0))
 	# Always stop at the default framing when crossing it from either limit.
 	if (previous < 1.0 and _full_map_zoom > 1.0) or (previous > 1.0 and _full_map_zoom < 1.0) \
 			or is_equal_approx(_full_map_zoom, 1.0):
@@ -6740,6 +6745,8 @@ func _apply_full_map_zoom() -> void:
 	if _full_map_base_size <= 0.0:
 		return
 	full_map_camera.size = _full_map_base_size * _full_map_zoom
+	if not _cave_pictures.is_empty():
+		_sync_cave_overview()
 	_update_full_map_focus()
 	map_marker_overlay.configure(full_map_camera, adapter, full_map_viewport.size)
 	_request_map_redraw()
@@ -6748,6 +6755,10 @@ func _update_full_map_focus() -> void:
 	if _full_map_base_size <= 0.0:
 		return
 	var focus := _full_map_base_position
+	if not _cave_section.is_empty() and _full_map_zoom > 1.0:
+		# Move the camera in proportion to the added space. The section
+		# stays in frame all the way out to the complete underground.
+		focus = focus.lerp(_cave_centre, inverse_lerp(1.0, _cave_zoom_limit, _full_map_zoom))
 	if _full_map_zoom < 1.0:
 		if _full_map_panned:
 			focus.x = _full_map_pan_position.x
@@ -10856,6 +10867,16 @@ func _install_map_picture(manifest: WorldManifest) -> void:
 			"transform": world_root.global_transform}
 	if not _map_picture.is_empty():
 		_map_picture["transform"] = world_root.global_transform
+	if not _cave_section.is_empty():
+		for section: Dictionary in manifest.data.sections:
+			var picture := _map_background_catalog.picture(manifest.asset_id(), str(section.id), _map_picture_height)
+			if not picture.is_empty():
+				picture["transform"] = world_root.global_transform
+				picture["name"] = section.name
+				picture["section"] = section.id
+				_cave_pictures.append(picture)
+		if full_map.visible:
+			_sync_cave_overview()
 	_set_map_cameras_picture(true)
 	if region_index >= 0 and not _map_picture.is_empty() and not SecretSections.applies(manifest):
 		_install_neighbour_pictures()
@@ -10863,6 +10884,8 @@ func _install_map_picture(manifest: WorldManifest) -> void:
 
 func _remove_map_picture() -> void:
 	_map_detail_visible.clear()
+	_cave_pictures.clear()
+	_cave_thumbnail = null
 	_map_picture = {}
 	# Far-region pictures share world_root, so a map handoff does not change
 	# their parent. Their transforms and depths still belong to the departure
@@ -10888,7 +10911,7 @@ func _sync_map_background_pictures() -> void:
 	if minimap_background != null:
 		minimap_background.set_pictures(pictures)
 	if full_map_background != null:
-		full_map_background.set_pictures(pictures)
+		full_map_background.set_pictures(pictures if _cave_pictures.is_empty() else _cave_pictures)
 	_request_map_redraw()
 
 ## The region boundaries in the current map's frame: every region's cartography
@@ -12684,7 +12707,13 @@ func _configure_full_map(manifest: WorldManifest) -> void:
 	var map_id := MapRegistry.normalize_server_map_id(AppState.current_map)
 	if map_id.is_empty():
 		map_id = manifest.asset_id()
-	var changed_map := map_id != _full_map_region_id
+	var section: String = secret_sections.current_section() if manifest.data.get("provenance", {}).has("regionalSections") else ""
+	var changed_map := map_id != _full_map_region_id or section != _cave_section
+	if changed_map:
+		_cave_pictures.clear()
+		_cave_thumbnail = null
+	_cave_section = section
+	_cave_zoom_limit = 1.0
 	if changed_map:
 		_full_map_region_id = map_id
 		_full_map_zoom = 1.0
@@ -12695,11 +12724,15 @@ func _configure_full_map(manifest: WorldManifest) -> void:
 		MapViewScript.bounds_for(manifest, secret_sections.current_section()), buffer)
 	if full_map_background != null:
 		full_map_background.configure(full_map_camera, full_map_viewport.size)
-	# Every map can magnify around the cursor. Only continent exteriors can
-	# pull back past their default framing to show neighbouring regions.
+	# Underground starts on the player’s section. Pull back to fit its siblings.
 	_full_map_base_size = full_map_camera.size
 	_full_map_base_position = full_map_camera.global_position
-	_full_map_zoomable = buffer > 0.0
+	if not section.is_empty():
+		var region := MapViewScript.section_envelope(manifest)
+		_cave_centre = Vector3(region.get_center().x, _full_map_base_position.y, region.get_center().y)
+		var aspect := float(full_map_viewport.size.x) / float(full_map_viewport.size.y)
+		_cave_zoom_limit = maxf(1.0, maxf(region.size.y, region.size.x / aspect) * 1.08 / _full_map_base_size)
+	_full_map_zoomable = buffer > 0.0 or _cave_zoom_limit > 1.0
 	if not _full_map_zoomable:
 		_full_map_zoom = minf(_full_map_zoom, 1.0)
 	_apply_full_map_zoom()
@@ -13039,10 +13072,33 @@ const CONTINENT_HINT := "Click a region to see its map. Your server map will not
 ## The small map in the sidebar shows whichever of the two the big map is not,
 ## and a click swaps them: the legacy map window's one control.
 func _on_continent_button_pressed() -> void:
-	if continent_view.visible:
+	if not _cave_pictures.is_empty():
+		_cancel_full_map_drag()
+		_full_map_panned = false
+		_full_map_zoom = 1.0 if is_equal_approx(_full_map_zoom, _cave_zoom_limit) else _cave_zoom_limit
+		_apply_full_map_zoom()
+	elif continent_view.visible:
 		_show_current_map_view()
 	else:
 		_show_continent_view()
+
+func _sync_cave_overview() -> void:
+	var overview := is_equal_approx(_full_map_zoom, _cave_zoom_limit)
+	if _cave_thumbnail == null:
+		_cave_thumbnail = MapViewScript.thumbnail(_cave_pictures)
+	continent_button.texture_normal = (_map_picture.get("texture") as Texture2D
+		if overview else _cave_thumbnail)
+	continent_button.tooltip_text = "Return to your section" if overview else "Show all underground sections"
+	map_title.text = (_current_map_display_name if overview else _tab_map_name()).to_upper()
+	var labels: Array[Dictionary] = []
+	if _full_map_zoom > 1.0:
+		for picture: Dictionary in _cave_pictures:
+			var extent: Rect2 = picture.extent
+			var at := extent.get_center()
+			labels.append({"name": picture.name, "label": Vector3(at.x, 0, at.y),
+				"points": MapViewScript.outline(extent), "current": false})
+	map_marker_overlay.set_boundaries(labels)
+
 
 func _show_current_map_view() -> void:
 	_full_map_cursor_inside = false
@@ -13051,15 +13107,20 @@ func _show_current_map_view() -> void:
 	_cancel_full_map_drag()
 	_full_map_panned = false
 	_update_full_map_focus()
-	_ensure_cartography_textures()
+	if _cave_pictures.is_empty():
+		_ensure_cartography_textures()
 	continent_view.hide()
 	region_preview.hide()
 	_preview_region_index = -1
 	map_image.show()
 	_sync_map_viewport_activity()
-	continent_button.texture_normal = _continent_texture
-	continent_button.tooltip_text = "Show the " + _continent_name() + " continent"
-	map_title.text = _tab_map_name().to_upper()
+	if not _cave_pictures.is_empty():
+		_full_map_zoom = 1.0
+		_apply_full_map_zoom()
+	else:
+		continent_button.texture_normal = _continent_texture
+		continent_button.tooltip_text = "Show the " + _continent_name() + " continent"
+		map_title.text = _tab_map_name().to_upper()
 	map_coordinates.text = "Coordinates: —"
 
 func _show_continent_view() -> void:

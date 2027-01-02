@@ -38,7 +38,7 @@ FAMILY_NAMES = {
 
 
 def underground_habitats(server: Path) -> dict[tuple[int, int], str]:
-    """Resolve every wild resident on the shared underground map to its own cave."""
+    """Resolve every wild resident on the regional underground maps to its own cave."""
     from collections import deque
     from eloria.collision import CollisionMap
     from tools.authored_collision import read_grid
@@ -46,21 +46,24 @@ def underground_habitats(server: Path) -> dict[tuple[int, int], str]:
     profile = server / "config/eloria"
     # Several caves share one map. Use the walkable component of each
     # entrance so a book entry never directs a player to a different cave.
-    inside = "landfall_insides"
     cave = {}
     meta = json.loads((profile / "client_content_manifest.json").read_text(encoding="utf-8"))
-    sections = meta["continentV2"]["interiorMaps"][inside]["sections"]
-    grid = CollisionMap.from_grid(read_grid(server / "tools/collision" / f"{inside}.escg.gz"))
-    for section in sections:
-        start = tuple(section["arrival"])
-        todo = deque([start])
-        cave[start] = section["name"]
-        while todo:
-            x, y = todo.popleft()
-            for point in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if point not in cave and grid.can_step(x, y, *point, 2):
-                    cave[point] = section["name"]
-                    todo.append(point)
+    for inside in meta["continentV2"]["interiorMaps"]:
+        if not inside.endswith("_insides"):
+            continue
+        floors = cave[inside] = {}
+        sections = meta["continentV2"]["interiorMaps"][inside]["sections"]
+        grid = CollisionMap.from_grid(read_grid(server / "tools/collision" / f"{inside}.escg.gz"))
+        for section in sections:
+            start = tuple(section["arrival"])
+            todo = deque([start])
+            floors[start] = section["name"]
+            while todo:
+                x, y = todo.popleft()
+                for point in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if point not in floors and grid.can_step(x, y, *point, 2):
+                        floors[point] = section["name"]
+                        todo.append(point)
     return cave
 
 
@@ -74,14 +77,13 @@ def landfall_encounters(server: Path, creatures, spawns, maps, cave) -> dict:
               for key, c in creatures.items() if c.raw.get("spawn_mode") == "landfall"}
     if not roster:
         return {}
-    inside = "landfall_insides"
     for row in spawns:
         if row.creature in roster and not row.tame:
-            habitat = (cave[row.x, row.y] if row.map_id == inside else maps[row.map_id].name)
+            habitat = (cave[row.map_id][row.x, row.y] if row.map_id in cave else maps[row.map_id].name)
             record = roster[row.creature]
             if habitat not in record["homes"]:
                 record["homes"].append(habitat)
-            if row.map_id == inside:
+            if row.map_id in cave:
                 record["underground"] = True
             elif row.map_id in {"hornmere", "whitepeak"}:
                 record["north"] = True
@@ -207,18 +209,18 @@ def hunting_grounds(profile, creatures, spawns, maps, caves, rows):
     from eloria.seasons import NAMES
 
     meta = json.loads((profile / "client_content_manifest.json").read_bytes())["continentV2"]
-    inside = "landfall_insides"
     guides = {maps[key].name: {"kind": "Region", "overview": REGION_NOTES[key], "routes": []}
               for key in meta["maps"]}
-    for section in meta["interiorMaps"][inside]["sections"]:
-        guides[section["name"]] = {"kind": "Cave", "overview": section["danger"].rstrip(".") + ".",
-                                   "routes": []}
+    for inside in caves:
+        for section in meta["interiorMaps"][inside]["sections"]:
+            guides[section["name"]] = {"kind": "Cave", "overview": section["danger"].rstrip(".") + ".",
+                                       "routes": []}
 
     def title(key, x, y):
-        return caves[x, y] if key == inside else maps[key].name
+        return caves[key][x, y] if key in caves else maps[key].name
 
     for src, _, x, y, dest, dx, dy, *_ in meta["undergroundPortals"]:
-        if inside not in (src, dest):
+        if src not in caves and dest not in caves:
             continue
         here, there = title(src, x, y), title(dest, dx, dy)
         if there not in guides[here]["routes"]:
@@ -226,7 +228,7 @@ def hunting_grounds(profile, creatures, spawns, maps, caves, rows):
 
     residents = defaultdict(list)
     for home in spawns:
-        if not home.tame and (home.map_id == inside or home.map_id in meta["maps"]):
+        if not home.tame and (home.map_id in caves or home.map_id in meta["maps"]):
             residents[title(home.map_id, home.x, home.y)].append(home)
     homes = eligible_homes(spawns, creatures)
     wildlife = Wildlife(homes, load_cycles(profile / "spawns.txt", homes, creatures, overlay=True))
@@ -332,7 +334,7 @@ def load_guide(server: Path) -> tuple[list[dict], list[dict], dict]:
             models[model_key] = {"key": model_key, "path": str(source),
                                  "index": len(models)}
         placements = [s for s in spawns if s.creature == key]
-        field = sorted({cave[s.x, s.y] if s.map_id == "landfall_insides" else map_name(s.map_id)
+        field = sorted({cave[s.map_id][s.x, s.y] if s.map_id in cave else map_name(s.map_id)
                         for s in placements
                         if not s.tame and not s.map_id.endswith("_secrets")})
         training = sorted({map_name(s.map_id) for s in placements

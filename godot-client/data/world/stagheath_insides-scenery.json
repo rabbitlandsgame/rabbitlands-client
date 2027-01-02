@@ -1,0 +1,941 @@
+{
+  "schemaVersion": 1,
+  "map": "stagheath_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "drystone_dyke": "res://assets/world/underground/drystone_dyke.glb",
+    "coastal_boulders_1": "res://assets/world/underground/coastal_boulders_1.glb",
+    "coastal_boulders_3": "res://assets/world/underground/coastal_boulders_3.glb",
+    "moor_stone_3": "res://assets/world/underground/moor_stone_3.glb",
+    "grave_markers": "res://assets/world/underground/grave_markers.glb",
+    "candle_stake": "res://assets/world/underground/candle_stake.glb",
+    "wisp_lantern": "res://assets/world/underground/wisp_lantern.glb",
+    "lichen_mat": "res://assets/world/underground/lichen_mat.glb"
+  },
+  "harvestPresentation": {
+    "3401": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 0.0,
+      "inset": 0.8
+    },
+    "3402": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 0.0,
+      "inset": 0.8
+    },
+    "3403": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 0.0,
+      "inset": 0.8
+    },
+    "3404": {
+      "resource": "Lichen",
+      "variant": 0,
+      "yaw": 270.0
+    },
+    "3405": {
+      "resource": "Lichen",
+      "variant": 0,
+      "yaw": 180.0
+    }
+  },
+  "surfaces": {
+    "heath_barrow": {
+      "theme": "barrow",
+      "floor": {
+        "texture": "flagstone",
+        "tint": [
+          0.6,
+          0.62,
+          0.6
+        ]
+      },
+      "rockLift": [
+        1.45,
+        1.45,
+        1.45
+      ],
+      "water": {
+        "deep": [
+          0.02,
+          0.04,
+          0.05
+        ],
+        "clear": [
+          0.06,
+          0.11,
+          0.13
+        ],
+        "glow": [
+          0.0,
+          0.01,
+          0.02
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "asset": "candle_stake",
+      "position": [
+        16.0,
+        0.0,
+        41.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        12.0,
+        0.0,
+        41.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        16.3,
+        0.0,
+        27.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        25.7,
+        0.0,
+        27.0
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        21.0,
+        0.0,
+        24.7
+      ],
+      "yaw": 0,
+      "scale": 0.8
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        17.4,
+        0.0,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        24.6,
+        0.0,
+        29.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        18.0,
+        0.0,
+        24.7
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wisp_lantern",
+      "position": [
+        21.0,
+        0.0,
+        30.6
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "lichen_mat",
+      "position": [
+        23.2,
+        0.0,
+        26.0
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        6.8,
+        0.0,
+        16.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        34.8,
+        0.0,
+        16.0
+      ],
+      "yaw": 270,
+      "scale": 0.7
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        23.2,
+        0.0,
+        12.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        18.8,
+        0.0,
+        12.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lichen_mat",
+      "position": [
+        21.0,
+        0.0,
+        11.4
+      ],
+      "yaw": 120,
+      "scale": 0.8
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        18.15,
+        -0.3,
+        43.41
+      ],
+      "yaw": 239,
+      "scale": 0.85,
+      "outward": [
+        0.855,
+        0,
+        0.519
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        14.36,
+        -0.3,
+        44.25
+      ],
+      "yaw": 180,
+      "scale": 0.92,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        11.18,
+        -0.3,
+        44.84
+      ],
+      "yaw": 274,
+      "scale": 0.99,
+      "outward": [
+        -0.072,
+        0,
+        0.997
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        9.09,
+        -0.3,
+        41.69
+      ],
+      "yaw": 51,
+      "scale": 1.06,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        9.7,
+        -0.3,
+        38.26
+      ],
+      "yaw": 188,
+      "scale": 1.13,
+      "outward": [
+        -0.775,
+        0,
+        -0.632
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        12.61,
+        -0.3,
+        37.64
+      ],
+      "yaw": 63,
+      "scale": 0.9,
+      "outward": [
+        -0.894,
+        0,
+        -0.447
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        13.99,
+        -0.3,
+        34.84
+      ],
+      "yaw": 63,
+      "scale": 0.97,
+      "outward": [
+        -0.894,
+        0,
+        -0.447
+      ]
+    },
+    {
+      "asset": "coastal_boulders_1",
+      "position": [
+        13.21,
+        -0.3,
+        34.4
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        -0.279,
+        0,
+        0.96
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        12.2,
+        -0.3,
+        30.92
+      ],
+      "yaw": 90,
+      "scale": 1.11,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        12.26,
+        -0.3,
+        27.8
+      ],
+      "yaw": 90,
+      "scale": 0.88,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        12.24,
+        -0.3,
+        24.68
+      ],
+      "yaw": 90,
+      "scale": 0.95,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        10.41,
+        -0.3,
+        22.13
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        -0.646,
+        0,
+        0.763
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        8.57,
+        -0.3,
+        20.43
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        5.45,
+        -0.3,
+        19.89
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        -0.004,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        3.75,
+        -0.3,
+        17.4
+      ],
+      "yaw": 90,
+      "scale": 0.93,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        3.73,
+        -0.3,
+        14.28
+      ],
+      "yaw": 90,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_1",
+      "position": [
+        5.77,
+        -0.3,
+        11.54
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        8.89,
+        -0.3,
+        12.19
+      ],
+      "yaw": 0,
+      "scale": 1.14,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        12.08,
+        -0.3,
+        12.89
+      ],
+      "yaw": 288,
+      "scale": 0.91,
+      "outward": [
+        0.951,
+        0,
+        -0.31
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        12.26,
+        -0.3,
+        16.0
+      ],
+      "yaw": 281,
+      "scale": 0.98,
+      "outward": [
+        0.981,
+        0,
+        -0.192
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        14.67,
+        -0.3,
+        17.52
+      ],
+      "yaw": 220,
+      "scale": 1.05,
+      "outward": [
+        0.646,
+        0,
+        -0.763
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        17.17,
+        -0.3,
+        19.54
+      ],
+      "yaw": 357,
+      "scale": 1.12,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        18.1,
+        -0.3,
+        18.71
+      ],
+      "yaw": 134,
+      "scale": 0.89,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        18.24,
+        -0.3,
+        15.59
+      ],
+      "yaw": 90,
+      "scale": 0.96,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        16.22,
+        -0.3,
+        14.04
+      ],
+      "yaw": 90,
+      "scale": 1.03,
+      "outward": [
+        -1.0,
+        0,
+        0.004
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        26.42,
+        -0.3,
+        11.42
+      ],
+      "yaw": 13,
+      "scale": 1.08,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        25.87,
+        -0.3,
+        15.03
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        0.704,
+        0,
+        0.71
+      ]
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        23.91,
+        -0.3,
+        16.89
+      ],
+      "yaw": 287,
+      "scale": 0.92,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        23.77,
+        -0.3,
+        20.0
+      ],
+      "yaw": 271,
+      "scale": 0.99,
+      "outward": [
+        1.0,
+        0,
+        -0.018
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        25.72,
+        -0.3,
+        19.68
+      ],
+      "yaw": 40,
+      "scale": 1.06,
+      "outward": [
+        -0.646,
+        0,
+        -0.763
+      ]
+    },
+    {
+      "asset": "coastal_boulders_1",
+      "position": [
+        27.63,
+        -0.3,
+        17.11
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        -0.646,
+        0,
+        -0.763
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        29.76,
+        -0.3,
+        15.56
+      ],
+      "yaw": 90,
+      "scale": 0.9,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        30.45,
+        -0.3,
+        12.37
+      ],
+      "yaw": 15,
+      "scale": 0.97,
+      "outward": [
+        -0.255,
+        0,
+        -0.967
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        33.61,
+        -0.3,
+        12.22
+      ],
+      "yaw": 0,
+      "scale": 1.04,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        36.79,
+        -0.3,
+        11.55
+      ],
+      "yaw": 166,
+      "scale": 1.11,
+      "outward": [
+        0.057,
+        0,
+        -0.998
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        38.75,
+        -0.3,
+        14.78
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        38.43,
+        -0.3,
+        17.9
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        35.25,
+        -0.3,
+        19.78
+      ],
+      "yaw": 180,
+      "scale": 1.02,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        32.61,
+        -0.3,
+        20.51
+      ],
+      "yaw": 220,
+      "scale": 1.09,
+      "outward": [
+        0.646,
+        0,
+        0.763
+      ]
+    },
+    {
+      "asset": "coastal_boulders_1",
+      "position": [
+        30.53,
+        -0.3,
+        22.89
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        0.646,
+        0,
+        0.763
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        29.75,
+        -0.3,
+        25.18
+      ],
+      "yaw": 270,
+      "scale": 0.93,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        29.77,
+        -0.3,
+        28.3
+      ],
+      "yaw": 270,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        29.79,
+        -0.3,
+        31.42
+      ],
+      "yaw": 270,
+      "scale": 1.07,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        28.03,
+        -0.3,
+        34.47
+      ],
+      "yaw": 319,
+      "scale": 1.14,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "coastal_boulders_3",
+      "position": [
+        24.91,
+        -0.3,
+        34.28
+      ],
+      "yaw": 96,
+      "scale": 0.91,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        21.79,
+        -0.3,
+        33.94
+      ],
+      "yaw": 233,
+      "scale": 0.98,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        19.96,
+        -0.3,
+        35.3
+      ],
+      "yaw": 243,
+      "scale": 1.05,
+      "outward": [
+        0.894,
+        0,
+        0.447
+      ]
+    },
+    {
+      "asset": "drystone_dyke",
+      "position": [
+        18.26,
+        -0.3,
+        38.65
+      ],
+      "yaw": 275,
+      "scale": 1.12,
+      "outward": [
+        0.996,
+        0,
+        -0.09
+      ]
+    }
+  ]
+}

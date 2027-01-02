@@ -81,22 +81,22 @@ retained globally. For controlled comparisons,
 `ELORIA_GEOMETRY_CONTAINER_REUSE=0` restores per-image container reads.
 
 Scope is declared in `godot-client/data/maps/geometry-cache-scope.json`: all 17
-Landfall continent territories, `landfall_insides`, and all 17 canonical gauntlet
+Landfall continent territories, all 17 regional underground maps, and all 17 canonical gauntlet
 maps. Tier aliases share their canonical scene. Landfall means the complete
 `continent-v2` territory group; the region named `landfall` is only one member.
 Streaming territories prepare their declared chunk leaves, excluding review
 GLBs. Used underground scenery assets are separate preparation targets.
-The 35 production roots resolve to 1,294 world targets and 182 used scenery
-assets, or 1,476 targets in total. `landfall_insides` is one full-map
-package with 23 sections. Its 6,682 scenery placements reuse those 182 assets.
+The 51 production roots resolve to 1,310 world targets and 182 used scenery
+assets, or 1,492 targets in total. The 23 cave sections load with their own
+regional package. Their 6,682 scenery placements reuse those 182 assets.
 The separate collision-face and paving shortcuts below apply to streamed
 continent chunks.
 
 `godot-client/data/maps/geometry-cache-interior-candidates.json` is a separate,
 self-contained experimental scope. It retains those production roots and adds
 the other 35 registered interior packages, including regional underground
-assemblies, individual rooms and 12 secret-area assemblies. Its 70 roots resolve
-to 1,511 preparation targets. The `interiors` group contains all 36 canonical
+assemblies, individual rooms and 12 secret-area assemblies. Its 86 roots resolve
+to 1,527 preparation targets. The `interiors` group contains all 52 canonical
 interiors. Compatibility aliases share their canonical package. A coverage
 contract checks registry entries marked `interiorOf` or `insidesOf` against that
 inventory. These additional full-scene packages did not improve load/first-ready
@@ -363,7 +363,7 @@ Headless and web streams skip them.
 The painted desktop views add two levels of detail outside the resident cells.
 
 * On Medium and High, `island-relief.bin` supplies an extra 6 MiB reserve for the skyline.
-  The active island samples a shared 448 × 416 atlas at 10 m spacing. Hills and coast fade
+  The active island samples a shared 448 Ã— 416 atlas at 10 m spacing. Hills and coast fade
   into the distance at 615 m on Medium and 915 m on High. A neighbour preview borrows the
   same horizon.
 * On High, `island-scenery.bin` stores reduced meshes and transforms for distant trees and

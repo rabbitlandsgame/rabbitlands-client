@@ -1,0 +1,2143 @@
+{
+  "schemaVersion": 1,
+  "map": "brambleshaw_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "crate_stack": "res://assets/world/underground/crate_stack.glb",
+    "barrel_stack": "res://assets/world/underground/barrel_stack.glb",
+    "feed_sacks": "res://assets/world/underground/feed_sacks.glb",
+    "moor_stone_3": "res://assets/world/underground/moor_stone_3.glb",
+    "grave_markers": "res://assets/world/underground/grave_markers.glb",
+    "candle_stake": "res://assets/world/underground/candle_stake.glb",
+    "wisp_lantern": "res://assets/world/underground/wisp_lantern.glb",
+    "lichen_mat": "res://assets/world/underground/lichen_mat.glb",
+    "amber_lantern": "res://assets/world/underground/amber_lantern.glb",
+    "stone_windbreak": "res://assets/world/underground/stone_windbreak.glb",
+    "terracotta_pots": "res://assets/world/underground/terracotta_pots.glb",
+    "cider_press": "res://assets/world/underground/cider_press.glb",
+    "harvest_baskets": "res://assets/world/underground/harvest_baskets.glb",
+    "wooden_pail": "res://assets/world/underground/wooden_pail.glb",
+    "supply_chest": "res://assets/world/underground/supply_chest.glb",
+    "trilithon": "res://assets/world/underground/trilithon.glb",
+    "rope_coils": "res://assets/world/underground/rope_coils.glb"
+  },
+  "harvestPresentation": {
+    "1601": {
+      "resource": "Clay",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 90.0,
+      "inset": 1.3
+    },
+    "1602": {
+      "resource": "Clay",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 90.0,
+      "inset": 1.3
+    },
+    "1603": {
+      "resource": "Clay",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 90.0,
+      "inset": 1.3
+    },
+    "1604": {
+      "resource": "Toadstool",
+      "variant": 0,
+      "yaw": 0.0
+    },
+    "1605": {
+      "resource": "Toadstool",
+      "variant": 0,
+      "yaw": 90.0
+    },
+    "1606": {
+      "resource": "Toadstool",
+      "variant": 0,
+      "yaw": 0.0
+    },
+    "1607": {
+      "resource": "Moss",
+      "variant": 0,
+      "yaw": 270.0
+    },
+    "1608": {
+      "resource": "Moss",
+      "variant": 0,
+      "yaw": 315.0
+    },
+    "1609": {
+      "resource": "Moss",
+      "variant": 0,
+      "yaw": 90.0
+    },
+    "1610": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 0.8
+    },
+    "1611": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 0.8
+    },
+    "1612": {
+      "resource": "Flint",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 180.0,
+      "inset": 0.8
+    }
+  },
+  "surfaces": {
+    "brambleshaw_undercroft": {
+      "theme": "cellar",
+      "floor": {
+        "texture": "flagstone",
+        "tint": [
+          0.64,
+          0.58,
+          0.5
+        ]
+      },
+      "rockLift": [
+        1.5,
+        1.4,
+        1.25
+      ],
+      "water": {
+        "deep": [
+          0.03,
+          0.03,
+          0.02
+        ],
+        "clear": [
+          0.1,
+          0.09,
+          0.06
+        ],
+        "glow": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "asset": "trilithon",
+      "position": [
+        9.0,
+        0.0,
+        55.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        6.4,
+        0.0,
+        53.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        11.6,
+        0.0,
+        53.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "feed_sacks",
+      "position": [
+        6.6,
+        0.0,
+        49.4
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        21.0,
+        0.0,
+        51.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        25.4,
+        0.0,
+        51.0
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        29.8,
+        0.0,
+        51.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        34.2,
+        0.0,
+        51.0
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        18.0,
+        0.0,
+        53.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "amber_lantern",
+      "position": [
+        27.6,
+        0.0,
+        47.6
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        37.0,
+        0.0,
+        48.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wooden_pail",
+      "position": [
+        23.2,
+        0.0,
+        47.6
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        6.6,
+        0.0,
+        31.2
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        11.6,
+        0.0,
+        30.8
+      ],
+      "yaw": 200,
+      "scale": 0.9
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        6.4,
+        0.0,
+        36.6
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        12.0,
+        0.0,
+        36.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "cider_press",
+      "position": [
+        27.0,
+        0.0,
+        32.6
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "harvest_baskets",
+      "position": [
+        23.6,
+        0.0,
+        31.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "harvest_baskets",
+      "position": [
+        30.6,
+        0.0,
+        30.6
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        22.6,
+        0.0,
+        36.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wooden_pail",
+      "position": [
+        29.6,
+        0.0,
+        35.8
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "amber_lantern",
+      "position": [
+        32.0,
+        0.0,
+        37.0
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        44.2,
+        0.0,
+        51.4
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        50.6,
+        0.0,
+        46.2
+      ],
+      "yaw": 190
+    },
+    {
+      "asset": "supply_chest",
+      "position": [
+        47.6,
+        0.0,
+        46.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        50.4,
+        0.0,
+        51.6
+      ],
+      "yaw": 270
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        44.0,
+        0.0,
+        46.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "supply_chest",
+      "position": [
+        50.4,
+        0.0,
+        28.6
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "rope_coils",
+      "position": [
+        45.8,
+        0.0,
+        28.4
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        50.6,
+        0.0,
+        33.4
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "amber_lantern",
+      "position": [
+        45.4,
+        0.0,
+        33.6
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        49.4,
+        0.0,
+        21.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        35.0,
+        0.0,
+        11.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "grave_markers",
+      "position": [
+        41.6,
+        0.0,
+        11.6
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        33.2,
+        0.0,
+        16.8
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "moor_stone_3",
+      "position": [
+        43.4,
+        0.0,
+        17.0
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "wisp_lantern",
+      "position": [
+        38.2,
+        0.0,
+        10.2
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        32.8,
+        0.0,
+        13.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "candle_stake",
+      "position": [
+        43.8,
+        0.0,
+        12.8
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lichen_mat",
+      "position": [
+        38.4,
+        0.0,
+        16.0
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        13.12,
+        -0.3,
+        54.89
+      ],
+      "yaw": 239,
+      "scale": 0.85,
+      "outward": [
+        0.855,
+        0,
+        0.519
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        4.76,
+        -0.3,
+        54.39
+      ],
+      "yaw": 90,
+      "scale": 1.06,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        5.01,
+        -0.3,
+        48.83
+      ],
+      "yaw": 44,
+      "scale": 0.9,
+      "outward": [
+        -0.694,
+        0,
+        -0.72
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        6.53,
+        -0.3,
+        47.55
+      ],
+      "yaw": 90,
+      "scale": 0.97,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        6.42,
+        -0.3,
+        44.83
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        6.5,
+        -0.3,
+        42.11
+      ],
+      "yaw": 90,
+      "scale": 1.11,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        6.56,
+        -0.3,
+        39.44
+      ],
+      "yaw": 106,
+      "scale": 0.88,
+      "outward": [
+        -0.959,
+        0,
+        0.283
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        4.37,
+        -0.3,
+        38.53
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        -0.972,
+        0,
+        0.235
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        4.38,
+        -0.3,
+        29.34
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        -0.75,
+        0,
+        -0.662
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        7.12,
+        -0.3,
+        28.79
+      ],
+      "yaw": 0,
+      "scale": 0.93,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        12.67,
+        -0.3,
+        28.68
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        0.308,
+        0,
+        -0.951
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        13.76,
+        -0.3,
+        31.21
+      ],
+      "yaw": 270,
+      "scale": 1.14,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        15.68,
+        -0.3,
+        31.55
+      ],
+      "yaw": 0,
+      "scale": 0.91,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        18.4,
+        -0.3,
+        31.49
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        20.76,
+        -0.3,
+        31.63
+      ],
+      "yaw": 90,
+      "scale": 1.05,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        22.32,
+        -0.3,
+        28.75
+      ],
+      "yaw": 0,
+      "scale": 1.12,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        25.04,
+        -0.3,
+        28.68
+      ],
+      "yaw": 134,
+      "scale": 0.89,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        27.76,
+        -0.3,
+        28.78
+      ],
+      "yaw": 0,
+      "scale": 0.96,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        30.48,
+        -0.3,
+        28.77
+      ],
+      "yaw": 0,
+      "scale": 1.03,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        33.28,
+        -0.3,
+        29.59
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        0.991,
+        0,
+        -0.136
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        34.44,
+        -0.3,
+        30.47
+      ],
+      "yaw": 8,
+      "scale": 0.87,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        37.13,
+        -0.3,
+        30.07
+      ],
+      "yaw": 8,
+      "scale": 0.94,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        39.81,
+        -0.3,
+        29.62
+      ],
+      "yaw": 236,
+      "scale": 1.01,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        42.51,
+        -0.3,
+        29.27
+      ],
+      "yaw": 8,
+      "scale": 1.08,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        43.81,
+        -0.3,
+        28.01
+      ],
+      "yaw": 78,
+      "scale": 0.85,
+      "outward": [
+        -0.979,
+        0,
+        -0.206
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        45.87,
+        -0.3,
+        26.3
+      ],
+      "yaw": 287,
+      "scale": 0.92,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        45.98,
+        -0.3,
+        24.02
+      ],
+      "yaw": 180,
+      "scale": 0.99,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        43.26,
+        -0.3,
+        24.04
+      ],
+      "yaw": 180,
+      "scale": 1.06,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        40.54,
+        -0.3,
+        24.16
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        38.12,
+        -0.3,
+        22.68
+      ],
+      "yaw": 105,
+      "scale": 0.9,
+      "outward": [
+        -0.964,
+        0,
+        0.267
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        37.43,
+        -0.3,
+        20.05
+      ],
+      "yaw": 104,
+      "scale": 0.97,
+      "outward": [
+        -0.97,
+        0,
+        0.243
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        35.31,
+        -0.3,
+        19.78
+      ],
+      "yaw": 29,
+      "scale": 1.04,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        32.59,
+        -0.3,
+        19.75
+      ],
+      "yaw": 180,
+      "scale": 1.11,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        30.8,
+        -0.3,
+        17.94
+      ],
+      "yaw": 90,
+      "scale": 0.88,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        30.66,
+        -0.3,
+        15.22
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        30.96,
+        -0.3,
+        8.83
+      ],
+      "yaw": 46,
+      "scale": 1.09,
+      "outward": [
+        -0.717,
+        0,
+        -0.697
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        33.67,
+        -0.3,
+        8.23
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        36.39,
+        -0.3,
+        8.29
+      ],
+      "yaw": 0,
+      "scale": 0.93,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        39.11,
+        -0.3,
+        8.27
+      ],
+      "yaw": 0,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        41.83,
+        -0.3,
+        8.21
+      ],
+      "yaw": 182,
+      "scale": 1.07,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        44.71,
+        -0.3,
+        8.47
+      ],
+      "yaw": 314,
+      "scale": 1.14,
+      "outward": [
+        0.718,
+        0,
+        -0.697
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        45.2,
+        -0.3,
+        11.2
+      ],
+      "yaw": 270,
+      "scale": 0.91,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        45.24,
+        -0.3,
+        16.64
+      ],
+      "yaw": 270,
+      "scale": 1.05,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        43.91,
+        -0.3,
+        19.75
+      ],
+      "yaw": 180,
+      "scale": 1.12,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        41.51,
+        -0.3,
+        19.47
+      ],
+      "yaw": 284,
+      "scale": 0.89,
+      "outward": [
+        0.97,
+        0,
+        -0.243
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        43.44,
+        -0.3,
+        19.98
+      ],
+      "yaw": 0,
+      "scale": 0.96,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        46.16,
+        -0.3,
+        19.97
+      ],
+      "yaw": 0,
+      "scale": 1.03,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        49.02,
+        -0.3,
+        20.17
+      ],
+      "yaw": 335,
+      "scale": 1.1,
+      "outward": [
+        0.591,
+        0,
+        -0.806
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        50.0,
+        -0.3,
+        22.78
+      ],
+      "yaw": 270,
+      "scale": 0.87,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        50.01,
+        -0.3,
+        25.5
+      ],
+      "yaw": 270,
+      "scale": 0.94,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        51.11,
+        -0.3,
+        26.65
+      ],
+      "yaw": 26,
+      "scale": 1.01,
+      "outward": [
+        0.265,
+        0,
+        -0.964
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        52.24,
+        -0.3,
+        29.17
+      ],
+      "yaw": 270,
+      "scale": 1.08,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        52.19,
+        -0.3,
+        31.89
+      ],
+      "yaw": 270,
+      "scale": 0.85,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        51.17,
+        -0.3,
+        35.28
+      ],
+      "yaw": 77,
+      "scale": 0.92,
+      "outward": [
+        0.029,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        50.17,
+        -0.3,
+        36.6
+      ],
+      "yaw": 267,
+      "scale": 0.99,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        50.03,
+        -0.3,
+        39.32
+      ],
+      "yaw": 267,
+      "scale": 1.06,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        49.95,
+        -0.3,
+        42.03
+      ],
+      "yaw": 128,
+      "scale": 1.13,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        50.27,
+        -0.3,
+        43.8
+      ],
+      "yaw": 0,
+      "scale": 0.9,
+      "outward": [
+        -0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        52.71,
+        -0.3,
+        44.91
+      ],
+      "yaw": 270,
+      "scale": 0.97,
+      "outward": [
+        1.0,
+        0,
+        -0.008
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        52.87,
+        -0.3,
+        47.64
+      ],
+      "yaw": 179,
+      "scale": 1.04,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        52.75,
+        -0.3,
+        50.36
+      ],
+      "yaw": 270,
+      "scale": 1.11,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        41.34,
+        -0.3,
+        53.41
+      ],
+      "yaw": 281,
+      "scale": 0.86,
+      "outward": [
+        -0.989,
+        0,
+        0.148
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        40.13,
+        -0.3,
+        52.41
+      ],
+      "yaw": 186,
+      "scale": 0.93,
+      "outward": [
+        0.1,
+        0,
+        0.995
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        38.22,
+        -0.3,
+        53.01
+      ],
+      "yaw": 270,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        37.38,
+        -0.3,
+        55.83
+      ],
+      "yaw": 332,
+      "scale": 1.07,
+      "outward": [
+        0.116,
+        0,
+        0.993
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        34.62,
+        -0.3,
+        55.76
+      ],
+      "yaw": 180,
+      "scale": 1.14,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        31.9,
+        -0.3,
+        55.7
+      ],
+      "yaw": 180,
+      "scale": 0.91,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        29.18,
+        -0.3,
+        55.81
+      ],
+      "yaw": 23,
+      "scale": 0.98,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        26.46,
+        -0.3,
+        55.74
+      ],
+      "yaw": 180,
+      "scale": 1.05,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        22.94,
+        -0.3,
+        55.75
+      ],
+      "yaw": 180,
+      "scale": 1.12,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        20.22,
+        -0.3,
+        55.74
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        17.5,
+        -0.3,
+        55.72
+      ],
+      "yaw": 180,
+      "scale": 0.96,
+      "outward": [
+        -0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        15.75,
+        -0.3,
+        54.36
+      ],
+      "yaw": 183,
+      "scale": 1.03,
+      "outward": [
+        0.055,
+        0,
+        0.998
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        29.9,
+        -0.3,
+        46.1
+      ],
+      "yaw": 125,
+      "scale": 1.1,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        32.62,
+        -0.3,
+        46.3
+      ],
+      "yaw": 0,
+      "scale": 0.87,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        35.34,
+        -0.3,
+        46.29
+      ],
+      "yaw": 0,
+      "scale": 0.94,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        38.14,
+        -0.3,
+        46.85
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        -0.854,
+        0,
+        0.519
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        40.28,
+        -0.3,
+        46.92
+      ],
+      "yaw": 6,
+      "scale": 1.08,
+      "outward": [
+        0.1,
+        0,
+        0.995
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        41.31,
+        -0.3,
+        45.52
+      ],
+      "yaw": 90,
+      "scale": 0.85,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        43.93,
+        -0.3,
+        43.75
+      ],
+      "yaw": 227,
+      "scale": 0.92,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        44.89,
+        -0.3,
+        42.36
+      ],
+      "yaw": 87,
+      "scale": 0.99,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        45.03,
+        -0.3,
+        39.65
+      ],
+      "yaw": 87,
+      "scale": 1.06,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        45.01,
+        -0.3,
+        36.92
+      ],
+      "yaw": 278,
+      "scale": 1.13,
+      "outward": [
+        0.998,
+        0,
+        0.055
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        44.66,
+        -0.3,
+        35.15
+      ],
+      "yaw": 151,
+      "scale": 0.9,
+      "outward": [
+        0.477,
+        0,
+        -0.879
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        42.8,
+        -0.3,
+        34.24
+      ],
+      "yaw": 188,
+      "scale": 0.97,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        40.12,
+        -0.3,
+        34.73
+      ],
+      "yaw": 329,
+      "scale": 1.04,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        37.42,
+        -0.3,
+        35.04
+      ],
+      "yaw": 188,
+      "scale": 1.11,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        34.72,
+        -0.3,
+        35.37
+      ],
+      "yaw": 188,
+      "scale": 0.88,
+      "outward": [
+        -0.141,
+        0,
+        -0.99
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        33.26,
+        -0.3,
+        36.43
+      ],
+      "yaw": 20,
+      "scale": 0.95,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        31.62,
+        -0.3,
+        39.23
+      ],
+      "yaw": 180,
+      "scale": 1.02,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        29.75,
+        -0.3,
+        39.6
+      ],
+      "yaw": 270,
+      "scale": 1.09,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        29.81,
+        -0.3,
+        42.32
+      ],
+      "yaw": 71,
+      "scale": 0.86,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        12.7,
+        -0.3,
+        48.52
+      ],
+      "yaw": 313,
+      "scale": 0.93,
+      "outward": [
+        -0.736,
+        0,
+        0.677
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        14.91,
+        -0.3,
+        48.94
+      ],
+      "yaw": 3,
+      "outward": [
+        0.055,
+        0,
+        0.998
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        15.68,
+        -0.3,
+        47.37
+      ],
+      "yaw": 122,
+      "scale": 1.07,
+      "outward": [
+        0.959,
+        0,
+        0.282
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        18.19,
+        -0.3,
+        46.24
+      ],
+      "yaw": 0,
+      "scale": 1.14,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        20.91,
+        -0.3,
+        46.3
+      ],
+      "yaw": 0,
+      "scale": 0.91,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        23.63,
+        -0.3,
+        46.24
+      ],
+      "yaw": 173,
+      "scale": 0.98,
+      "outward": [
+        0.0,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        24.26,
+        -0.3,
+        44.65
+      ],
+      "yaw": 90,
+      "scale": 1.05,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        24.25,
+        -0.3,
+        41.13
+      ],
+      "yaw": 90,
+      "scale": 1.12,
+      "outward": [
+        1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        23.91,
+        -0.3,
+        39.32
+      ],
+      "yaw": 224,
+      "scale": 0.89,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        21.09,
+        -0.3,
+        38.8
+      ],
+      "yaw": 119,
+      "scale": 0.96,
+      "outward": [
+        0.871,
+        0,
+        -0.492
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        20.79,
+        -0.3,
+        36.48
+      ],
+      "yaw": 180,
+      "scale": 1.03,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "barrel_stack",
+      "position": [
+        18.07,
+        -0.3,
+        36.6
+      ],
+      "yaw": 275,
+      "scale": 1.1,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        15.35,
+        -0.3,
+        36.45
+      ],
+      "yaw": 180,
+      "scale": 0.87,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        13.71,
+        -0.3,
+        37.12
+      ],
+      "yaw": 270,
+      "scale": 0.94,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "terracotta_pots",
+      "position": [
+        12.23,
+        -0.3,
+        39.27
+      ],
+      "yaw": 326,
+      "scale": 1.01,
+      "outward": [
+        0.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        11.49,
+        -0.3,
+        40.74
+      ],
+      "yaw": 270,
+      "scale": 1.08,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "stone_windbreak",
+      "position": [
+        11.44,
+        -0.3,
+        43.46
+      ],
+      "yaw": 270,
+      "scale": 0.85,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        11.58,
+        -0.3,
+        46.98
+      ],
+      "yaw": 17,
+      "scale": 0.92,
+      "outward": [
+        -1.0,
+        0,
+        0.0
+      ]
+    }
+  ]
+}

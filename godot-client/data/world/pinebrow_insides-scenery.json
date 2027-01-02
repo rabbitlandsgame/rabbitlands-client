@@ -1,0 +1,2181 @@
+{
+  "schemaVersion": 1,
+  "map": "pinebrow_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "mine_rail": "res://assets/world/underground/mine_rail.glb",
+    "veined_crag_1": "res://assets/world/underground/veined_crag_1.glb",
+    "veined_crag_2": "res://assets/world/underground/veined_crag_2.glb",
+    "veined_crag_4": "res://assets/world/underground/veined_crag_4.glb",
+    "veined_boulder_1": "res://assets/world/underground/veined_boulder_1.glb",
+    "veined_boulder_3": "res://assets/world/underground/veined_boulder_3.glb",
+    "veined_boulder_5": "res://assets/world/underground/veined_boulder_5.glb",
+    "vein_scree_1": "res://assets/world/underground/vein_scree_1.glb",
+    "vein_scree_3": "res://assets/world/underground/vein_scree_3.glb",
+    "ore_cart": "res://assets/world/underground/ore_cart.glb",
+    "mine_headframe": "res://assets/world/underground/mine_headframe.glb",
+    "supply_sledge": "res://assets/world/underground/supply_sledge.glb",
+    "supply_crate": "res://assets/world/underground/supply_crate.glb",
+    "crate_stack": "res://assets/world/underground/crate_stack.glb",
+    "tool_rack": "res://assets/world/underground/tool_rack.glb",
+    "iron_lantern": "res://assets/world/underground/iron_lantern.glb"
+  },
+  "harvestPresentation": {
+    "1101": {
+      "resource": "Coal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 291.6,
+      "inset": 1.577
+    },
+    "1102": {
+      "resource": "Coal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 293.9,
+      "inset": 1.19
+    },
+    "1103": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 170.1,
+      "inset": 1.202
+    },
+    "1104": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 163.3,
+      "inset": 1.405
+    },
+    "1105": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 152.3,
+      "inset": 0.847
+    },
+    "1106": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 308.0,
+      "inset": 1.127
+    },
+    "1107": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 281.1,
+      "inset": 1.571
+    },
+    "1108": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 288.4,
+      "inset": 1.335
+    },
+    "1109": {
+      "resource": "Sulfur",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 10.5,
+      "inset": 1.344
+    },
+    "1110": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 301.2,
+      "inset": 1.352
+    },
+    "3030": {
+      "resource": "Coal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 283.9,
+      "inset": 0.962
+    },
+    "3031": {
+      "resource": "Iron Ore",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 150.1,
+      "inset": 1.362
+    },
+    "3032": {
+      "resource": "Copper",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 300.6,
+      "inset": 0.915
+    },
+    "3033": {
+      "resource": "Sulfur",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 7.0,
+      "inset": 1.517
+    },
+    "3034": {
+      "resource": "Sulfur",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 1.9,
+      "inset": 0.602
+    },
+    "3035": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 302.2,
+      "inset": 1.439
+    },
+    "3036": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 298.0,
+      "inset": 0.94
+    }
+  },
+  "surfaces": {
+    "pinebrow_workings": {
+      "theme": "deep_mine",
+      "floor": {
+        "texture": "packed_earth",
+        "tint": [
+          0.5,
+          0.47,
+          0.44
+        ]
+      },
+      "rockLift": [
+        1.3,
+        1.27,
+        1.24
+      ],
+      "water": {
+        "deep": [
+          0.02,
+          0.05,
+          0.06
+        ],
+        "clear": [
+          0.07,
+          0.12,
+          0.13
+        ],
+        "glow": [
+          0.01,
+          0.015,
+          0.01
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "asset": "mine_headframe",
+      "position": [
+        38.0,
+        0.0,
+        80.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        32.5,
+        0.0,
+        74.0
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        43.5,
+        0.0,
+        74.0
+      ],
+      "yaw": 180,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "supply_sledge",
+      "position": [
+        44.0,
+        0.0,
+        66.0
+      ],
+      "yaw": 210
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        64.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        61.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        58.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        55.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        52.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        49.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        46.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        43.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        40.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        37.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        34.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        31.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mine_rail",
+      "position": [
+        38.0,
+        0.0,
+        28.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        38.0,
+        0.0,
+        56.5
+      ],
+      "yaw": 90,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        27.0,
+        0.0,
+        52.0
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        49.0,
+        0.0,
+        52.0
+      ],
+      "yaw": 180,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "vein_scree_3",
+      "position": [
+        31.0,
+        0.0,
+        57.5
+      ],
+      "yaw": 30,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "vein_scree_1",
+      "position": [
+        46.0,
+        0.0,
+        40.0
+      ],
+      "yaw": 160,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "tool_rack",
+      "position": [
+        44.0,
+        0.0,
+        58.0
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        30.0,
+        0.0,
+        41.0
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        6.5,
+        0.0,
+        41.0
+      ],
+      "yaw": 30,
+      "scale": 1.1,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "vein_scree_3",
+      "position": [
+        8.8,
+        0.0,
+        38.0
+      ],
+      "yaw": 120,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        6.5,
+        0.0,
+        45.5
+      ],
+      "yaw": 200,
+      "scale": 0.8,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        17.0,
+        0.0,
+        47.0
+      ],
+      "yaw": 20,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        19.0,
+        0.0,
+        32.0
+      ],
+      "yaw": 200,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        65.0,
+        0.0,
+        46.0
+      ],
+      "yaw": 300,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        68.0,
+        0.0,
+        40.0
+      ],
+      "yaw": 180,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "vein_scree_1",
+      "position": [
+        57.0,
+        0.0,
+        34.0
+      ],
+      "yaw": 60,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "supply_crate",
+      "position": [
+        54.0,
+        0.0,
+        35.0
+      ],
+      "yaw": 15
+    },
+    {
+      "asset": "ore_cart",
+      "position": [
+        38.0,
+        0.0,
+        24.5
+      ],
+      "yaw": 90,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        26.0,
+        0.0,
+        20.0
+      ],
+      "yaw": 0,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        50.0,
+        0.0,
+        18.0
+      ],
+      "yaw": 180,
+      "palette": {
+        "stone": "#5a4c40",
+        "mineral": "#ff9e4a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        32.0,
+        0.0,
+        10.5
+      ],
+      "yaw": 200,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "vein_scree_3",
+      "position": [
+        36.0,
+        0.0,
+        10.0
+      ],
+      "yaw": 10,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        28.5,
+        0.0,
+        12.0
+      ],
+      "yaw": 80,
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "supply_sledge",
+      "position": [
+        47.0,
+        0.0,
+        25.0
+      ],
+      "yaw": 330
+    },
+    {
+      "asset": "crate_stack",
+      "position": [
+        28.0,
+        0.0,
+        23.0
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "iron_lantern",
+      "position": [
+        7.6,
+        0.0,
+        41.7
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        43.01,
+        -0.3,
+        63.27
+      ],
+      "yaw": 0,
+      "scale": 0.85,
+      "outward": [
+        0.419,
+        0,
+        -0.908
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        46.28,
+        -0.3,
+        75.01
+      ],
+      "yaw": 188,
+      "scale": 1.13,
+      "outward": [
+        0.99,
+        0,
+        0.14
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        45.11,
+        -0.3,
+        78.47
+      ],
+      "yaw": 325,
+      "scale": 0.9,
+      "outward": [
+        0.605,
+        0,
+        0.796
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        32.13,
+        -0.3,
+        79.58
+      ],
+      "yaw": 153,
+      "scale": 0.88,
+      "outward": [
+        -0.709,
+        0,
+        0.705
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        30.63,
+        -0.3,
+        76.64
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        -0.865,
+        0,
+        0.502
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        28.62,
+        -0.3,
+        72.95
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        -0.994,
+        0,
+        0.113
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        28.02,
+        -0.3,
+        69.98
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        -0.979,
+        0,
+        0.203
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        29.2,
+        -0.3,
+        66.57
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        -0.72,
+        0,
+        -0.694
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        31.28,
+        -0.3,
+        64.32
+      ],
+      "yaw": 118,
+      "scale": 0.93,
+      "outward": [
+        -0.738,
+        0,
+        -0.674
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        33.87,
+        -0.3,
+        62.0
+      ],
+      "yaw": 255,
+      "outward": [
+        -0.42,
+        0,
+        -0.908
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        34.42,
+        -0.3,
+        60.49
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        -0.932,
+        0,
+        0.364
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        32.19,
+        -0.3,
+        60.78
+      ],
+      "yaw": 169,
+      "scale": 1.14,
+      "outward": [
+        -0.045,
+        0,
+        0.999
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        28.68,
+        -0.3,
+        59.48
+      ],
+      "yaw": 306,
+      "scale": 0.91,
+      "outward": [
+        -0.701,
+        0,
+        0.714
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        27.1,
+        -0.3,
+        56.53
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        -0.908,
+        0,
+        0.418
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        25.3,
+        -0.3,
+        53.86
+      ],
+      "yaw": 220,
+      "scale": 1.05,
+      "outward": [
+        -0.933,
+        0,
+        0.359
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        24.59,
+        -0.3,
+        49.66
+      ],
+      "yaw": 357,
+      "scale": 1.12,
+      "outward": [
+        -0.998,
+        0,
+        -0.064
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        24.93,
+        -0.3,
+        47.28
+      ],
+      "yaw": 134,
+      "scale": 0.89,
+      "outward": [
+        -0.351,
+        0,
+        0.936
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        21.84,
+        -0.3,
+        46.63
+      ],
+      "yaw": 271,
+      "scale": 0.96,
+      "outward": [
+        -0.351,
+        0,
+        0.936
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        21.25,
+        -0.3,
+        48.35
+      ],
+      "yaw": 48,
+      "scale": 1.03,
+      "outward": [
+        0.772,
+        0,
+        0.635
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        18.14,
+        -0.3,
+        50.06
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        0.303,
+        0,
+        0.953
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        4.27,
+        -0.3,
+        44.62
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        -0.945,
+        0,
+        0.328
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        7.05,
+        -0.3,
+        31.91
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        -0.403,
+        0,
+        -0.915
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        9.72,
+        -0.3,
+        30.32
+      ],
+      "yaw": 115,
+      "scale": 0.9,
+      "outward": [
+        -0.426,
+        0,
+        -0.905
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        12.99,
+        -0.3,
+        29.42
+      ],
+      "yaw": 252,
+      "scale": 0.97,
+      "outward": [
+        -0.098,
+        0,
+        -0.995
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        16.15,
+        -0.3,
+        29.42
+      ],
+      "yaw": 29,
+      "scale": 1.04,
+      "outward": [
+        -0.029,
+        0,
+        -1.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        19.75,
+        -0.3,
+        30.28
+      ],
+      "yaw": 166,
+      "scale": 1.11,
+      "outward": [
+        0.794,
+        0,
+        -0.608
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        21.32,
+        -0.3,
+        32.88
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        0.715,
+        0,
+        -0.699
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        23.36,
+        -0.3,
+        35.39
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        0.852,
+        0,
+        -0.524
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        25.17,
+        -0.3,
+        39.11
+      ],
+      "yaw": 217,
+      "scale": 1.02,
+      "outward": [
+        0.971,
+        0,
+        -0.24
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        25.93,
+        -0.3,
+        40.65
+      ],
+      "yaw": 354,
+      "scale": 1.09,
+      "outward": [
+        0.351,
+        0,
+        -0.936
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        28.1,
+        -0.3,
+        40.62
+      ],
+      "yaw": 131,
+      "scale": 0.86,
+      "outward": [
+        -0.448,
+        0,
+        -0.894
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        30.47,
+        -0.3,
+        38.73
+      ],
+      "yaw": 268,
+      "scale": 0.93,
+      "outward": [
+        -0.586,
+        0,
+        -0.811
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        33.38,
+        -0.3,
+        37.02
+      ],
+      "yaw": 45,
+      "outward": [
+        -0.317,
+        0,
+        -0.948
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        34.52,
+        -0.3,
+        35.81
+      ],
+      "yaw": 182,
+      "scale": 1.07,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        34.03,
+        -0.3,
+        32.69
+      ],
+      "yaw": 319,
+      "scale": 1.14,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        34.22,
+        -0.3,
+        29.57
+      ],
+      "yaw": 96,
+      "scale": 0.91,
+      "outward": [
+        -1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        33.08,
+        -0.3,
+        28.06
+      ],
+      "yaw": 233,
+      "scale": 0.98,
+      "outward": [
+        -0.501,
+        0,
+        0.865
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        30.33,
+        -0.3,
+        26.72
+      ],
+      "yaw": 10,
+      "scale": 1.05,
+      "outward": [
+        -0.463,
+        0,
+        0.886
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        26.64,
+        -0.3,
+        25.34
+      ],
+      "yaw": 147,
+      "scale": 1.12,
+      "outward": [
+        -0.476,
+        0,
+        0.88
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        24.41,
+        -0.3,
+        22.61
+      ],
+      "yaw": 284,
+      "scale": 0.89,
+      "outward": [
+        -0.883,
+        0,
+        0.47
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        23.01,
+        -0.3,
+        19.6
+      ],
+      "yaw": 61,
+      "scale": 0.96,
+      "outward": [
+        -0.978,
+        0,
+        0.208
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        23.52,
+        -0.3,
+        15.9
+      ],
+      "yaw": 198,
+      "scale": 1.03,
+      "outward": [
+        -0.837,
+        0,
+        -0.548
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        25.68,
+        -0.3,
+        13.72
+      ],
+      "yaw": 335,
+      "scale": 1.1,
+      "outward": [
+        -0.921,
+        0,
+        -0.39
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        26.62,
+        -0.3,
+        10.6
+      ],
+      "yaw": 112,
+      "scale": 0.87,
+      "outward": [
+        -0.827,
+        0,
+        -0.562
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        29.61,
+        -0.3,
+        8.6
+      ],
+      "yaw": 249,
+      "scale": 0.94,
+      "outward": [
+        -0.235,
+        0,
+        -0.972
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        42.93,
+        -0.3,
+        8.19
+      ],
+      "yaw": 77,
+      "scale": 0.92,
+      "outward": [
+        0.004,
+        0,
+        -1.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        52.29,
+        -0.3,
+        16.16
+      ],
+      "yaw": 265,
+      "scale": 0.9,
+      "outward": [
+        0.985,
+        0,
+        -0.173
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        52.73,
+        -0.3,
+        19.25
+      ],
+      "yaw": 42,
+      "scale": 0.97,
+      "outward": [
+        0.987,
+        0,
+        -0.161
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        51.95,
+        -0.3,
+        22.73
+      ],
+      "yaw": 179,
+      "scale": 1.04,
+      "outward": [
+        0.758,
+        0,
+        0.653
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        49.36,
+        -0.3,
+        25.04
+      ],
+      "yaw": 316,
+      "scale": 1.11,
+      "outward": [
+        0.379,
+        0,
+        0.925
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        46.7,
+        -0.3,
+        26.11
+      ],
+      "yaw": 93,
+      "scale": 0.88,
+      "outward": [
+        0.614,
+        0,
+        0.789
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        43.8,
+        -0.3,
+        27.68
+      ],
+      "yaw": 230,
+      "scale": 0.95,
+      "outward": [
+        0.38,
+        0,
+        0.925
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        41.96,
+        -0.3,
+        29.09
+      ],
+      "yaw": 7,
+      "scale": 1.02,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        42.03,
+        -0.3,
+        32.21
+      ],
+      "yaw": 144,
+      "scale": 1.09,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        41.39,
+        -0.3,
+        35.33
+      ],
+      "yaw": 281,
+      "scale": 0.86,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        43.14,
+        -0.3,
+        36.61
+      ],
+      "yaw": 58,
+      "scale": 0.93,
+      "outward": [
+        0.542,
+        0,
+        -0.84
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        45.47,
+        -0.3,
+        38.87
+      ],
+      "yaw": 195,
+      "outward": [
+        0.682,
+        0,
+        -0.731
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        47.69,
+        -0.3,
+        40.83
+      ],
+      "yaw": 332,
+      "scale": 1.07,
+      "outward": [
+        0.512,
+        0,
+        -0.859
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        48.88,
+        -0.3,
+        41.28
+      ],
+      "yaw": 109,
+      "scale": 1.14,
+      "outward": [
+        -1.0,
+        0,
+        0.028
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        49.82,
+        -0.3,
+        37.95
+      ],
+      "yaw": 246,
+      "scale": 0.91,
+      "outward": [
+        -0.945,
+        0,
+        -0.326
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        50.64,
+        -0.3,
+        35.1
+      ],
+      "yaw": 23,
+      "scale": 0.98,
+      "outward": [
+        -0.989,
+        0,
+        -0.148
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        52.07,
+        -0.3,
+        31.61
+      ],
+      "yaw": 160,
+      "scale": 1.05,
+      "outward": [
+        -0.475,
+        0,
+        -0.88
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        55.77,
+        -0.3,
+        30.02
+      ],
+      "yaw": 297,
+      "scale": 1.12,
+      "outward": [
+        -0.367,
+        0,
+        -0.93
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        59.2,
+        -0.3,
+        29.92
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        0.056,
+        0,
+        -0.998
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        62.21,
+        -0.3,
+        29.5
+      ],
+      "yaw": 211,
+      "scale": 0.96,
+      "outward": [
+        -0.098,
+        0,
+        -0.995
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        65.84,
+        -0.3,
+        30.07
+      ],
+      "yaw": 348,
+      "scale": 1.03,
+      "outward": [
+        0.613,
+        0,
+        -0.79
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        70.9,
+        -0.3,
+        41.88
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        0.997,
+        0,
+        0.072
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        69.67,
+        -0.3,
+        45.33
+      ],
+      "yaw": 313,
+      "scale": 1.08,
+      "outward": [
+        0.638,
+        0,
+        0.77
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        67.36,
+        -0.3,
+        47.04
+      ],
+      "yaw": 90,
+      "scale": 0.85,
+      "outward": [
+        0.833,
+        0,
+        0.553
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        64.17,
+        -0.3,
+        49.76
+      ],
+      "yaw": 227,
+      "scale": 0.92,
+      "outward": [
+        0.354,
+        0,
+        0.935
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        61.15,
+        -0.3,
+        51.05
+      ],
+      "yaw": 4,
+      "scale": 0.99,
+      "outward": [
+        0.15,
+        0,
+        0.989
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        57.48,
+        -0.3,
+        50.7
+      ],
+      "yaw": 141,
+      "scale": 1.06,
+      "outward": [
+        -0.556,
+        0,
+        0.831
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_3",
+      "position": [
+        55.21,
+        -0.3,
+        48.7
+      ],
+      "yaw": 278,
+      "scale": 1.13,
+      "outward": [
+        -0.394,
+        0,
+        0.919
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        52.06,
+        -0.3,
+        47.77
+      ],
+      "yaw": 55,
+      "scale": 0.9,
+      "outward": [
+        -0.553,
+        0,
+        0.833
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_4",
+      "position": [
+        52.22,
+        -0.3,
+        47.21
+      ],
+      "yaw": 192,
+      "scale": 0.97,
+      "outward": [
+        0.965,
+        0,
+        -0.262
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_5",
+      "position": [
+        51.84,
+        -0.3,
+        50.77
+      ],
+      "yaw": 329,
+      "scale": 1.04,
+      "outward": [
+        0.898,
+        0,
+        0.44
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        50.33,
+        -0.3,
+        53.68
+      ],
+      "yaw": 106,
+      "scale": 1.11,
+      "outward": [
+        0.786,
+        0,
+        0.618
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_2",
+      "position": [
+        48.95,
+        -0.3,
+        56.05
+      ],
+      "yaw": 243,
+      "scale": 0.88,
+      "outward": [
+        0.959,
+        0,
+        0.282
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_boulder_1",
+      "position": [
+        46.96,
+        -0.3,
+        58.86
+      ],
+      "yaw": 20,
+      "scale": 0.95,
+      "outward": [
+        0.622,
+        0,
+        0.783
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        43.47,
+        -0.3,
+        61.06
+      ],
+      "yaw": 157,
+      "scale": 1.02,
+      "outward": [
+        0.315,
+        0,
+        0.949
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    },
+    {
+      "asset": "veined_crag_1",
+      "position": [
+        41.93,
+        -0.3,
+        61.71
+      ],
+      "yaw": 294,
+      "scale": 1.09,
+      "outward": [
+        1.0,
+        0,
+        -0.0
+      ],
+      "palette": {
+        "stone": "#56534f",
+        "mineral": "#c9733a"
+      }
+    }
+  ]
+}

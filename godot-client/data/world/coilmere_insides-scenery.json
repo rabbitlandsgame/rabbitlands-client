@@ -1,0 +1,2472 @@
+{
+  "schemaVersion": 1,
+  "map": "coilmere_insides",
+  "sourcePlanSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+  "assets": {
+    "crystal_cluster": "res://assets/world/underground/crystal_cluster.glb",
+    "mossy_crag_1": "res://assets/world/underground/mossy_crag_1.glb",
+    "mossy_crag_2": "res://assets/world/underground/mossy_crag_2.glb",
+    "mossy_boulder_1": "res://assets/world/underground/mossy_boulder_1.glb",
+    "mossy_boulder_2": "res://assets/world/underground/mossy_boulder_2.glb",
+    "mossy_boulder_3": "res://assets/world/underground/mossy_boulder_3.glb",
+    "waterfall_rocks": "res://assets/world/underground/waterfall_rocks.glb",
+    "jade_lantern_shrine": "res://assets/world/underground/jade_lantern_shrine.glb",
+    "jade_cairn": "res://assets/world/underground/jade_cairn.glb",
+    "jade_lantern_pole": "res://assets/world/underground/jade_lantern_pole.glb",
+    "incense_brazier": "res://assets/world/underground/incense_brazier.glb",
+    "serpent_altar": "res://assets/world/underground/serpent_altar.glb",
+    "serpent_pillar": "res://assets/world/underground/serpent_pillar.glb",
+    "serpent_obelisk": "res://assets/world/underground/serpent_obelisk.glb",
+    "serpent_frieze": "res://assets/world/underground/serpent_frieze.glb",
+    "lotus_pads": "res://assets/world/underground/lotus_pads.glb",
+    "lagoon_reed": "res://assets/world/underground/lagoon_reed.glb",
+    "tree_fern": "res://assets/world/underground/tree_fern.glb",
+    "jungle_undergrowth": "res://assets/world/underground/jungle_undergrowth.glb",
+    "jungle_undergrowth_2": "res://assets/world/underground/jungle_undergrowth_2.glb",
+    "split_geode": "res://assets/world/underground/split_geode.glb",
+    "mossy_log": "res://assets/world/underground/mossy_log.glb",
+    "D31": "res://assets/world/isles/d31-fungal-caves-highcap.glb",
+    "D32": "res://assets/world/isles/d32-fungal-caves-colony.glb",
+    "D33": "res://assets/world/isles/d33-fungal-caves-spore-pods.glb",
+    "D34": "res://assets/world/isles/d34-fungal-caves-mycelial-arch.glb"
+  },
+  "harvestPresentation": {
+    "1201": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 321.1,
+      "inset": 1.237
+    },
+    "1202": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 288.4,
+      "inset": 1.216
+    },
+    "1203": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 106.9,
+      "inset": 0.872
+    },
+    "1204": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 133.8,
+      "inset": 1.346
+    },
+    "1205": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 183.7,
+      "inset": 0.761
+    },
+    "1206": {
+      "resource": "Sulfur",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 12.6,
+      "inset": 0.656
+    },
+    "1207": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 268.8,
+      "inset": 1.011
+    },
+    "1208": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 279.9,
+      "inset": 0.994
+    },
+    "5007": {
+      "resource": "Quartz",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 287.5,
+      "inset": 0.958
+    },
+    "5008": {
+      "resource": "Salt",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 136.6,
+      "inset": 1.181
+    },
+    "5009": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 171.6,
+      "inset": 0.855
+    },
+    "5010": {
+      "resource": "Slate",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 177.5,
+      "inset": 0.996
+    },
+    "5011": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 281.2,
+      "inset": 0.736
+    },
+    "5012": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 263.4,
+      "inset": 0.689
+    },
+    "5013": {
+      "resource": "Crystal",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 251.9,
+      "inset": 0.951
+    },
+    "5014": {
+      "resource": "Sulfur",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 354.4,
+      "inset": 0.736
+    },
+    "5015": {
+      "resource": "Sulfur",
+      "placement": "wall",
+      "variant": 0,
+      "yaw": 334.5,
+      "inset": 1.387
+    }
+  },
+  "surfaces": {
+    "spindle_cavern": {
+      "theme": "cenote",
+      "floor": {
+        "texture": "coastal_gravel",
+        "tint": [
+          0.58,
+          0.66,
+          0.54
+        ]
+      },
+      "rockLift": [
+        2.1,
+        2.0,
+        1.75
+      ],
+      "water": null
+    }
+  },
+  "placements": [
+    {
+      "asset": "D34",
+      "position": [
+        46.0,
+        0.0,
+        102.6
+      ],
+      "yaw": 0,
+      "scale": 1.72
+    },
+    {
+      "asset": "jade_lantern_pole",
+      "position": [
+        41.5,
+        0.0,
+        99.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        52.0,
+        0.0,
+        97.0
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "jungle_undergrowth",
+      "position": [
+        40.0,
+        0.0,
+        90.0
+      ],
+      "yaw": 15
+    },
+    {
+      "asset": "jade_lantern_shrine",
+      "position": [
+        34.4,
+        0.0,
+        72.5
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "waterfall_rocks",
+      "position": [
+        54.0,
+        0.0,
+        32.4
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        55.0,
+        -0.7,
+        41.5
+      ],
+      "yaw": 0,
+      "scale": 1.7
+    },
+    {
+      "asset": "jade_cairn",
+      "position": [
+        55.0,
+        0.6,
+        41.5
+      ],
+      "yaw": 200,
+      "scale": 1.2
+    },
+    {
+      "asset": "lotus_pads",
+      "position": [
+        48.0,
+        -0.43,
+        47.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "lotus_pads",
+      "position": [
+        61.0,
+        -0.43,
+        41.0
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "lotus_pads",
+      "position": [
+        50.0,
+        -0.43,
+        39.0
+      ],
+      "yaw": 90,
+      "scale": 0.8
+    },
+    {
+      "asset": "lagoon_reed",
+      "position": [
+        44.0,
+        -0.3,
+        45.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lagoon_reed",
+      "position": [
+        65.5,
+        -0.3,
+        45.0
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "lagoon_reed",
+      "position": [
+        47.0,
+        -0.3,
+        50.5
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "lagoon_reed",
+      "position": [
+        62.5,
+        -0.3,
+        50.0
+      ],
+      "yaw": 250
+    },
+    {
+      "asset": "D31",
+      "position": [
+        39.5,
+        0.0,
+        42.0
+      ],
+      "yaw": 0,
+      "scale": 1.25
+    },
+    {
+      "asset": "D31",
+      "position": [
+        69.5,
+        0.0,
+        41.0
+      ],
+      "yaw": 140,
+      "scale": 1.27
+    },
+    {
+      "asset": "tree_fern",
+      "position": [
+        41.0,
+        0.0,
+        62.0
+      ],
+      "yaw": 260,
+      "scale": 0.85
+    },
+    {
+      "asset": "jungle_undergrowth",
+      "position": [
+        33.5,
+        0.0,
+        52.0
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "jungle_undergrowth_2",
+      "position": [
+        73.0,
+        0.0,
+        56.0
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "jungle_undergrowth",
+      "position": [
+        36.0,
+        0.0,
+        38.5
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "jungle_undergrowth_2",
+      "position": [
+        71.0,
+        0.0,
+        38.0
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "jungle_undergrowth_2",
+      "position": [
+        49.0,
+        0.0,
+        65.0
+      ],
+      "yaw": 140
+    },
+    {
+      "asset": "jungle_undergrowth",
+      "position": [
+        61.0,
+        0.0,
+        64.0
+      ],
+      "yaw": 230
+    },
+    {
+      "asset": "jade_lantern_pole",
+      "position": [
+        37.0,
+        0.0,
+        58.0
+      ],
+      "yaw": 45
+    },
+    {
+      "asset": "jade_lantern_pole",
+      "position": [
+        71.0,
+        0.0,
+        49.0
+      ],
+      "yaw": 220
+    },
+    {
+      "asset": "serpent_obelisk",
+      "position": [
+        67.5,
+        0.0,
+        36.0
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        32.0,
+        0.0,
+        56.0
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        74.5,
+        0.0,
+        61.0
+      ],
+      "yaw": 160
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        59.0,
+        0.0,
+        62.0
+      ],
+      "yaw": 30,
+      "scale": 0.9
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        62.0,
+        0.0,
+        64.0
+      ],
+      "yaw": 110
+    },
+    {
+      "asset": "jungle_undergrowth_2",
+      "position": [
+        56.5,
+        0.0,
+        64.0
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        43.0,
+        0.0,
+        58.0
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "jungle_undergrowth",
+      "position": [
+        45.5,
+        0.0,
+        60.5
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "tree_fern",
+      "position": [
+        65.0,
+        0.0,
+        56.0
+      ],
+      "yaw": 30,
+      "scale": 0.9
+    },
+    {
+      "asset": "jungle_undergrowth_2",
+      "position": [
+        67.5,
+        0.0,
+        58.0
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "mossy_log",
+      "position": [
+        53.0,
+        0.0,
+        69.5
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "D32",
+      "position": [
+        35.0,
+        0.0,
+        49.0
+      ],
+      "yaw": 0,
+      "scale": 0.76
+    },
+    {
+      "asset": "serpent_altar",
+      "position": [
+        19.0,
+        0.0,
+        30.5
+      ],
+      "yaw": 190
+    },
+    {
+      "asset": "serpent_pillar",
+      "position": [
+        7.0,
+        -0.6,
+        31.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "serpent_frieze",
+      "position": [
+        13.0,
+        0.0,
+        27.4
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "incense_brazier",
+      "position": [
+        22.5,
+        0.0,
+        36.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "incense_brazier",
+      "position": [
+        15.0,
+        0.0,
+        42.5
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "lotus_pads",
+      "position": [
+        11.5,
+        -0.43,
+        31.0
+      ],
+      "yaw": 120,
+      "scale": 0.7
+    },
+    {
+      "asset": "lagoon_reed",
+      "position": [
+        4.0,
+        -0.3,
+        33.0
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "lagoon_reed",
+      "position": [
+        15.5,
+        -0.3,
+        33.0
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "crystal_cluster",
+      "position": [
+        92.0,
+        0.0,
+        27.0
+      ],
+      "yaw": 40,
+      "palette": {
+        "stone": "#4f5c55",
+        "mineral": "#5ed7a2"
+      }
+    },
+    {
+      "asset": "crystal_cluster",
+      "position": [
+        96.5,
+        0.0,
+        35.0
+      ],
+      "yaw": 160,
+      "scale": 0.8,
+      "palette": {
+        "stone": "#4f5c55",
+        "mineral": "#5ed7a2"
+      }
+    },
+    {
+      "asset": "crystal_cluster",
+      "position": [
+        80.5,
+        0.0,
+        29.0
+      ],
+      "yaw": 270,
+      "scale": 1.1,
+      "palette": {
+        "stone": "#4f5c55",
+        "mineral": "#5ed7a2"
+      }
+    },
+    {
+      "asset": "crystal_cluster",
+      "position": [
+        88.0,
+        0.0,
+        40.0
+      ],
+      "yaw": 90,
+      "scale": 0.7,
+      "palette": {
+        "stone": "#4f5c55",
+        "mineral": "#5ed7a2"
+      }
+    },
+    {
+      "asset": "split_geode",
+      "position": [
+        84.5,
+        0.0,
+        25.5
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "D33",
+      "position": [
+        90.5,
+        0.0,
+        34.0
+      ],
+      "yaw": 0,
+      "scale": 0.84
+    },
+    {
+      "asset": "jade_lantern_shrine",
+      "position": [
+        79.0,
+        0.0,
+        28.5
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "mossy_log",
+      "position": [
+        85.0,
+        0.0,
+        72.5
+      ],
+      "yaw": 160
+    },
+    {
+      "asset": "D32",
+      "position": [
+        77.5,
+        0.0,
+        79.0
+      ],
+      "yaw": 0,
+      "scale": 0.77
+    },
+    {
+      "asset": "tree_fern",
+      "position": [
+        75.5,
+        0.0,
+        72.5
+      ],
+      "yaw": 60,
+      "scale": 0.8
+    },
+    {
+      "asset": "jade_lantern_pole",
+      "position": [
+        74.0,
+        0.0,
+        77.0
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        3.37,
+        -0.3,
+        31.28
+      ],
+      "yaw": 0,
+      "scale": 0.85,
+      "outward": [
+        -0.914,
+        0,
+        -0.407
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        6.79,
+        -0.3,
+        29.01
+      ],
+      "yaw": 137,
+      "scale": 0.92,
+      "outward": [
+        -0.354,
+        0,
+        -0.935
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        9.78,
+        -0.3,
+        28.35
+      ],
+      "yaw": 274,
+      "scale": 0.99,
+      "outward": [
+        -0.057,
+        0,
+        -0.998
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        12.03,
+        -0.3,
+        27.38
+      ],
+      "yaw": 51,
+      "scale": 1.06,
+      "outward": [
+        -0.661,
+        0,
+        -0.75
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        15.1,
+        -0.3,
+        26.3
+      ],
+      "yaw": 188,
+      "scale": 1.13,
+      "outward": [
+        0.12,
+        0,
+        -0.993
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        18.06,
+        -0.3,
+        26.16
+      ],
+      "yaw": 325,
+      "scale": 0.9,
+      "outward": [
+        0.129,
+        0,
+        -0.992
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        21.07,
+        -0.3,
+        27.13
+      ],
+      "yaw": 102,
+      "scale": 0.97,
+      "outward": [
+        0.414,
+        0,
+        -0.91
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        23.81,
+        -0.3,
+        28.76
+      ],
+      "yaw": 239,
+      "scale": 1.04,
+      "outward": [
+        0.757,
+        0,
+        -0.653
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        24.94,
+        -0.3,
+        31.84
+      ],
+      "yaw": 16,
+      "scale": 1.11,
+      "outward": [
+        0.999,
+        0,
+        -0.037
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        25.69,
+        -0.3,
+        34.24
+      ],
+      "yaw": 153,
+      "scale": 0.88,
+      "outward": [
+        0.911,
+        0,
+        -0.413
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        27.0,
+        -0.3,
+        36.81
+      ],
+      "yaw": 290,
+      "scale": 0.95,
+      "outward": [
+        0.908,
+        0,
+        -0.418
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        27.65,
+        -0.3,
+        39.85
+      ],
+      "yaw": 67,
+      "scale": 1.02,
+      "outward": [
+        0.504,
+        0,
+        -0.864
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        30.25,
+        -0.3,
+        41.02
+      ],
+      "yaw": 204,
+      "scale": 1.09,
+      "outward": [
+        0.39,
+        0,
+        -0.921
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        32.86,
+        -0.3,
+        42.34
+      ],
+      "yaw": 341,
+      "scale": 0.86,
+      "outward": [
+        0.39,
+        0,
+        -0.921
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        34.83,
+        -0.3,
+        41.92
+      ],
+      "yaw": 118,
+      "scale": 0.93,
+      "outward": [
+        -0.574,
+        0,
+        -0.819
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        37.62,
+        -0.3,
+        40.32
+      ],
+      "yaw": 255,
+      "outward": [
+        -0.284,
+        0,
+        -0.959
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        40.47,
+        -0.3,
+        39.9
+      ],
+      "yaw": 32,
+      "scale": 1.07,
+      "outward": [
+        -0.383,
+        0,
+        -0.924
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        42.12,
+        -0.3,
+        38.19
+      ],
+      "yaw": 169,
+      "scale": 1.14,
+      "outward": [
+        -0.837,
+        0,
+        -0.547
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        43.89,
+        -0.3,
+        35.78
+      ],
+      "yaw": 306,
+      "scale": 0.91,
+      "outward": [
+        -0.788,
+        0,
+        -0.615
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        46.44,
+        -0.3,
+        33.76
+      ],
+      "yaw": 83,
+      "scale": 0.98,
+      "outward": [
+        -0.349,
+        0,
+        -0.937
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        61.51,
+        -0.3,
+        36.13
+      ],
+      "yaw": 48,
+      "scale": 1.03,
+      "outward": [
+        0.56,
+        0,
+        -0.829
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        63.78,
+        -0.3,
+        37.38
+      ],
+      "yaw": 185,
+      "scale": 1.1,
+      "outward": [
+        0.209,
+        0,
+        -0.978
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        66.75,
+        -0.3,
+        38.03
+      ],
+      "yaw": 322,
+      "scale": 0.87,
+      "outward": [
+        0.365,
+        0,
+        -0.931
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        69.34,
+        -0.3,
+        40.16
+      ],
+      "yaw": 99,
+      "scale": 0.94,
+      "outward": [
+        0.838,
+        0,
+        -0.545
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        70.69,
+        -0.3,
+        40.83
+      ],
+      "yaw": 236,
+      "scale": 1.01,
+      "outward": [
+        -0.479,
+        0,
+        -0.878
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        73.05,
+        -0.3,
+        39.52
+      ],
+      "yaw": 13,
+      "scale": 1.08,
+      "outward": [
+        -0.765,
+        0,
+        -0.644
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        74.9,
+        -0.3,
+        37.51
+      ],
+      "yaw": 150,
+      "scale": 0.85,
+      "outward": [
+        -0.963,
+        0,
+        -0.271
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        74.93,
+        -0.3,
+        33.97
+      ],
+      "yaw": 287,
+      "scale": 0.92,
+      "outward": [
+        -0.899,
+        0,
+        -0.438
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        75.36,
+        -0.3,
+        30.99
+      ],
+      "yaw": 64,
+      "scale": 0.99,
+      "outward": [
+        -0.907,
+        0,
+        -0.422
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        75.41,
+        -0.3,
+        28.77
+      ],
+      "yaw": 201,
+      "scale": 1.06,
+      "outward": [
+        -0.986,
+        0,
+        0.166
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        77.12,
+        -0.3,
+        25.55
+      ],
+      "yaw": 338,
+      "scale": 1.13,
+      "outward": [
+        -0.424,
+        0,
+        -0.906
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        79.9,
+        -0.3,
+        24.41
+      ],
+      "yaw": 115,
+      "scale": 0.9,
+      "outward": [
+        -0.313,
+        0,
+        -0.95
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        91.49,
+        -0.3,
+        24.78
+      ],
+      "yaw": 303,
+      "scale": 0.88,
+      "outward": [
+        0.021,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        94.49,
+        -0.3,
+        25.23
+      ],
+      "yaw": 80,
+      "scale": 0.95,
+      "outward": [
+        0.307,
+        0,
+        -0.952
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        97.62,
+        -0.3,
+        38.43
+      ],
+      "yaw": 45,
+      "outward": [
+        0.638,
+        0,
+        0.77
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        95.93,
+        -0.3,
+        40.52
+      ],
+      "yaw": 182,
+      "scale": 1.07,
+      "outward": [
+        0.773,
+        0,
+        0.635
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        93.12,
+        -0.3,
+        42.13
+      ],
+      "yaw": 319,
+      "scale": 1.14,
+      "outward": [
+        0.214,
+        0,
+        0.977
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        90.03,
+        -0.3,
+        42.38
+      ],
+      "yaw": 96,
+      "scale": 0.91,
+      "outward": [
+        -0.149,
+        0,
+        0.989
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        87.21,
+        -0.3,
+        41.43
+      ],
+      "yaw": 233,
+      "scale": 0.98,
+      "outward": [
+        -0.295,
+        0,
+        0.956
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        84.78,
+        -0.3,
+        42.25
+      ],
+      "yaw": 10,
+      "scale": 1.05,
+      "outward": [
+        0.268,
+        0,
+        0.964
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        80.55,
+        -0.3,
+        42.13
+      ],
+      "yaw": 147,
+      "scale": 1.12,
+      "outward": [
+        -0.279,
+        0,
+        0.96
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        78.78,
+        -0.3,
+        42.18
+      ],
+      "yaw": 284,
+      "scale": 0.89,
+      "outward": [
+        0.768,
+        0,
+        0.64
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        76.9,
+        -0.3,
+        44.77
+      ],
+      "yaw": 61,
+      "scale": 0.96,
+      "outward": [
+        0.515,
+        0,
+        0.857
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        74.57,
+        -0.3,
+        46.09
+      ],
+      "yaw": 198,
+      "scale": 1.03,
+      "outward": [
+        0.723,
+        0,
+        0.691
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        74.67,
+        -0.3,
+        47.68
+      ],
+      "yaw": 335,
+      "scale": 1.1,
+      "outward": [
+        0.857,
+        0,
+        -0.515
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        76.13,
+        -0.3,
+        50.07
+      ],
+      "yaw": 112,
+      "scale": 0.87,
+      "outward": [
+        0.718,
+        0,
+        -0.696
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        78.21,
+        -0.3,
+        52.21
+      ],
+      "yaw": 249,
+      "scale": 0.94,
+      "outward": [
+        0.803,
+        0,
+        -0.595
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        79.43,
+        -0.3,
+        55.13
+      ],
+      "yaw": 26,
+      "scale": 1.01,
+      "outward": [
+        0.999,
+        0,
+        0.047
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        78.54,
+        -0.3,
+        58.36
+      ],
+      "yaw": 163,
+      "scale": 1.08,
+      "outward": [
+        0.748,
+        0,
+        0.664
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        76.07,
+        -0.3,
+        60.21
+      ],
+      "yaw": 300,
+      "scale": 0.85,
+      "outward": [
+        0.627,
+        0,
+        0.779
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        73.2,
+        -0.3,
+        62.49
+      ],
+      "yaw": 77,
+      "scale": 0.92,
+      "outward": [
+        0.692,
+        0,
+        0.722
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        72.02,
+        -0.3,
+        64.02
+      ],
+      "yaw": 214,
+      "scale": 0.99,
+      "outward": [
+        0.928,
+        0,
+        -0.373
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        73.75,
+        -0.3,
+        65.86
+      ],
+      "yaw": 351,
+      "scale": 1.06,
+      "outward": [
+        0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        75.6,
+        -0.3,
+        68.13
+      ],
+      "yaw": 128,
+      "scale": 1.13,
+      "outward": [
+        0.707,
+        0,
+        -0.707
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        77.3,
+        -0.3,
+        69.6
+      ],
+      "yaw": 265,
+      "scale": 0.9,
+      "outward": [
+        -0.363,
+        0,
+        -0.932
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        80.36,
+        -0.3,
+        69.15
+      ],
+      "yaw": 42,
+      "scale": 0.97,
+      "outward": [
+        0.03,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        83.1,
+        -0.3,
+        70.72
+      ],
+      "yaw": 179,
+      "scale": 1.04,
+      "outward": [
+        0.766,
+        0,
+        -0.643
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        85.77,
+        -0.3,
+        71.11
+      ],
+      "yaw": 316,
+      "scale": 1.11,
+      "outward": [
+        0.396,
+        0,
+        -0.918
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        88.58,
+        -0.3,
+        73.13
+      ],
+      "yaw": 93,
+      "scale": 0.88,
+      "outward": [
+        0.848,
+        0,
+        -0.529
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        83.55,
+        -0.3,
+        84.61
+      ],
+      "yaw": 281,
+      "scale": 0.86,
+      "outward": [
+        0.271,
+        0,
+        0.963
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        80.37,
+        -0.3,
+        84.82
+      ],
+      "yaw": 58,
+      "scale": 0.93,
+      "outward": [
+        -0.322,
+        0,
+        0.947
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        77.87,
+        -0.3,
+        83.78
+      ],
+      "yaw": 195,
+      "outward": [
+        0.006,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        74.94,
+        -0.3,
+        82.64
+      ],
+      "yaw": 332,
+      "scale": 1.07,
+      "outward": [
+        -0.663,
+        0,
+        0.749
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        72.16,
+        -0.3,
+        81.13
+      ],
+      "yaw": 109,
+      "scale": 1.14,
+      "outward": [
+        -0.778,
+        0,
+        0.628
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        70.24,
+        -0.3,
+        78.26
+      ],
+      "yaw": 246,
+      "scale": 0.91,
+      "outward": [
+        -1.0,
+        0,
+        0.018
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        71.99,
+        -0.3,
+        75.49
+      ],
+      "yaw": 23,
+      "scale": 0.98,
+      "outward": [
+        -0.857,
+        0,
+        -0.515
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        72.01,
+        -0.3,
+        73.88
+      ],
+      "yaw": 160,
+      "scale": 1.05,
+      "outward": [
+        -0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        69.33,
+        -0.3,
+        71.29
+      ],
+      "yaw": 297,
+      "scale": 1.12,
+      "outward": [
+        -0.707,
+        0,
+        0.707
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        67.84,
+        -0.3,
+        69.12
+      ],
+      "yaw": 74,
+      "scale": 0.89,
+      "outward": [
+        -0.155,
+        0,
+        0.988
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        65.96,
+        -0.3,
+        70.47
+      ],
+      "yaw": 211,
+      "scale": 0.96,
+      "outward": [
+        0.579,
+        0,
+        0.815
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        63.11,
+        -0.3,
+        71.78
+      ],
+      "yaw": 348,
+      "scale": 1.03,
+      "outward": [
+        0.137,
+        0,
+        0.991
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        60.27,
+        -0.3,
+        72.11
+      ],
+      "yaw": 125,
+      "scale": 1.1,
+      "outward": [
+        0.269,
+        0,
+        0.963
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        57.78,
+        -0.3,
+        73.42
+      ],
+      "yaw": 262,
+      "scale": 0.87,
+      "outward": [
+        0.433,
+        0,
+        0.901
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        54.92,
+        -0.3,
+        74.68
+      ],
+      "yaw": 39,
+      "scale": 0.94,
+      "outward": [
+        0.221,
+        0,
+        0.975
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        51.83,
+        -0.3,
+        74.69
+      ],
+      "yaw": 176,
+      "scale": 1.01,
+      "outward": [
+        0.001,
+        0,
+        1.0
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        48.85,
+        -0.3,
+        74.91
+      ],
+      "yaw": 313,
+      "scale": 1.08,
+      "outward": [
+        -0.07,
+        0,
+        0.998
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        45.86,
+        -0.3,
+        74.37
+      ],
+      "yaw": 90,
+      "scale": 0.85,
+      "outward": [
+        -0.209,
+        0,
+        0.978
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        42.43,
+        -0.3,
+        72.26
+      ],
+      "yaw": 227,
+      "scale": 0.92,
+      "outward": [
+        -0.733,
+        0,
+        0.68
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        41.04,
+        -0.3,
+        69.87
+      ],
+      "yaw": 4,
+      "scale": 0.99,
+      "outward": [
+        -0.524,
+        0,
+        0.852
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        39.78,
+        -0.3,
+        70.54
+      ],
+      "yaw": 141,
+      "scale": 1.06,
+      "outward": [
+        0.97,
+        0,
+        0.243
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        39.51,
+        -0.3,
+        72.93
+      ],
+      "yaw": 278,
+      "scale": 1.13,
+      "outward": [
+        0.848,
+        0,
+        -0.53
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        41.38,
+        -0.3,
+        75.21
+      ],
+      "yaw": 55,
+      "scale": 0.9,
+      "outward": [
+        0.848,
+        0,
+        -0.53
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        42.98,
+        -0.3,
+        77.64
+      ],
+      "yaw": 192,
+      "scale": 0.97,
+      "outward": [
+        0.848,
+        0,
+        -0.53
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        44.13,
+        -0.3,
+        80.49
+      ],
+      "yaw": 329,
+      "scale": 1.04,
+      "outward": [
+        0.933,
+        0,
+        -0.359
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        45.55,
+        -0.3,
+        83.07
+      ],
+      "yaw": 106,
+      "scale": 1.11,
+      "outward": [
+        0.933,
+        0,
+        -0.361
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        47.22,
+        -0.3,
+        84.84
+      ],
+      "yaw": 243,
+      "scale": 0.88,
+      "outward": [
+        0.729,
+        0,
+        -0.685
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        49.21,
+        -0.3,
+        85.76
+      ],
+      "yaw": 20,
+      "scale": 0.95,
+      "outward": [
+        0.046,
+        0,
+        -0.999
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        54.94,
+        -0.3,
+        93.43
+      ],
+      "yaw": 71,
+      "scale": 0.86,
+      "outward": [
+        0.958,
+        0,
+        0.285
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        54.15,
+        -0.3,
+        96.33
+      ],
+      "yaw": 208,
+      "scale": 0.93,
+      "outward": [
+        0.907,
+        0,
+        0.422
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        53.02,
+        -0.3,
+        98.61
+      ],
+      "yaw": 345,
+      "outward": [
+        0.997,
+        0,
+        0.073
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        52.12,
+        -0.3,
+        101.79
+      ],
+      "yaw": 122,
+      "scale": 1.07,
+      "outward": [
+        0.782,
+        0,
+        0.623
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        41.1,
+        -0.3,
+        101.14
+      ],
+      "yaw": 310,
+      "scale": 1.05,
+      "outward": [
+        -0.342,
+        0,
+        0.94
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        37.69,
+        -0.3,
+        99.01
+      ],
+      "yaw": 87,
+      "scale": 1.12,
+      "outward": [
+        -0.779,
+        0,
+        0.627
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        37.5,
+        -0.3,
+        95.8
+      ],
+      "yaw": 224,
+      "scale": 0.89,
+      "outward": [
+        -0.938,
+        0,
+        -0.347
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        37.45,
+        -0.3,
+        92.94
+      ],
+      "yaw": 1,
+      "scale": 0.96,
+      "outward": [
+        -0.988,
+        0,
+        -0.153
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        38.02,
+        -0.3,
+        90.05
+      ],
+      "yaw": 138,
+      "scale": 1.03,
+      "outward": [
+        -0.983,
+        0,
+        -0.185
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        39.89,
+        -0.3,
+        87.67
+      ],
+      "yaw": 275,
+      "scale": 1.1,
+      "outward": [
+        -0.961,
+        0,
+        -0.277
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        39.16,
+        -0.3,
+        85.37
+      ],
+      "yaw": 52,
+      "scale": 0.87,
+      "outward": [
+        -0.933,
+        0,
+        0.359
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        38.09,
+        -0.3,
+        82.74
+      ],
+      "yaw": 189,
+      "scale": 0.94,
+      "outward": [
+        -0.897,
+        0,
+        0.442
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        36.84,
+        -0.3,
+        80.18
+      ],
+      "yaw": 326,
+      "scale": 1.01,
+      "outward": [
+        -0.848,
+        0,
+        0.53
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        35.3,
+        -0.3,
+        77.7
+      ],
+      "yaw": 103,
+      "scale": 1.08,
+      "outward": [
+        -0.848,
+        0,
+        0.53
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        33.86,
+        -0.3,
+        75.16
+      ],
+      "yaw": 240,
+      "scale": 0.85,
+      "outward": [
+        -0.848,
+        0,
+        0.53
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        33.42,
+        -0.3,
+        71.31
+      ],
+      "yaw": 17,
+      "scale": 0.92,
+      "outward": [
+        -0.97,
+        0,
+        -0.243
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        33.58,
+        -0.3,
+        68.34
+      ],
+      "yaw": 154,
+      "scale": 0.99,
+      "outward": [
+        -0.97,
+        0,
+        -0.243
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        34.21,
+        -0.3,
+        65.51
+      ],
+      "yaw": 291,
+      "scale": 1.06,
+      "outward": [
+        -0.975,
+        0,
+        -0.221
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        33.54,
+        -0.3,
+        63.96
+      ],
+      "yaw": 68,
+      "scale": 1.13,
+      "outward": [
+        -0.622,
+        0,
+        0.783
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        31.17,
+        -0.3,
+        62.25
+      ],
+      "yaw": 205,
+      "scale": 0.9,
+      "outward": [
+        -0.623,
+        0,
+        0.782
+      ]
+    },
+    {
+      "asset": "mossy_crag_1",
+      "position": [
+        28.87,
+        -0.3,
+        60.23
+      ],
+      "yaw": 342,
+      "scale": 0.97,
+      "outward": [
+        -0.748,
+        0,
+        0.663
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        28.03,
+        -0.3,
+        56.91
+      ],
+      "yaw": 119,
+      "scale": 1.04,
+      "outward": [
+        -0.994,
+        0,
+        -0.109
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        28.95,
+        -0.3,
+        54.02
+      ],
+      "yaw": 256,
+      "scale": 1.11,
+      "outward": [
+        -0.949,
+        0,
+        -0.315
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        29.47,
+        -0.3,
+        51.4
+      ],
+      "yaw": 33,
+      "scale": 0.88,
+      "outward": [
+        -0.993,
+        0,
+        0.115
+      ]
+    },
+    {
+      "asset": "mossy_boulder_1",
+      "position": [
+        29.47,
+        -0.3,
+        48.35
+      ],
+      "yaw": 170,
+      "scale": 0.95,
+      "outward": [
+        -0.97,
+        0,
+        -0.244
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        27.39,
+        -0.3,
+        46.98
+      ],
+      "yaw": 307,
+      "scale": 1.02,
+      "outward": [
+        -0.39,
+        0,
+        0.921
+      ]
+    },
+    {
+      "asset": "mossy_crag_2",
+      "position": [
+        24.6,
+        -0.3,
+        45.74
+      ],
+      "yaw": 84,
+      "scale": 1.09,
+      "outward": [
+        -0.504,
+        0,
+        0.864
+      ]
+    },
+    {
+      "asset": "mossy_boulder_2",
+      "position": [
+        22.4,
+        -0.3,
+        43.79
+      ],
+      "yaw": 221,
+      "scale": 0.86,
+      "outward": [
+        -0.437,
+        0,
+        0.9
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        11.46,
+        -0.3,
+        45.86
+      ],
+      "yaw": 49,
+      "scale": 1.14,
+      "outward": [
+        -0.108,
+        0,
+        0.994
+      ]
+    },
+    {
+      "asset": "mossy_boulder_3",
+      "position": [
+        8.43,
+        -0.3,
+        44.87
+      ],
+      "yaw": 186,
+      "scale": 0.91,
+      "outward": [
+        -0.64,
+        0,
+        0.768
+      ]
+    }
+  ]
+}

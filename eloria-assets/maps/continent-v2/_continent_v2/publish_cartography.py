@@ -120,7 +120,14 @@ def interior_sources(checkout: Path) -> list[tuple[str, dict, object, str]]:
             if error.name != reader_name:
                 raise
             raise CartographyError(f"{relative} is read by _continent_v2/{reader_name}.py, which is missing") from None
-        result.append((relative, read_json(path), reader, kind))
+        design = read_json(path)
+        frames = path.with_name("underground-frames.json")
+        if kind == "underground" and frames.is_file():
+            from regional_underground import regional_plans
+            for package in regional_plans(design, read_json(frames)):
+                result.append((relative, package, reader, kind))
+        else:
+            result.append((relative, design, reader, kind))
     return result
 
 

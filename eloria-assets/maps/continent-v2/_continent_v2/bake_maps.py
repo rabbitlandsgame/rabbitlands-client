@@ -583,7 +583,8 @@ class Bake:
         self.run("details", detail, "--check", *selected)
         background = TOOLS / "render_map_backgrounds.py"
         if self.args.apply:
-            interiors = [load(ROOT / spec.source)["map"]["id"] for spec in self.interior_sources()]
+            import publish_cartography
+            interiors = [design["map"]["id"] for _, design, _, _ in publish_cartography.interior_sources(ROOT)]
             selected = [p for name in [*self.regions, *interiors] for p in ("--map", name)]
             self.run("backgrounds", background, "--apply", "--work", self.work / "backgrounds", *selected)
         self.run("verify-pictures", background, "--check")

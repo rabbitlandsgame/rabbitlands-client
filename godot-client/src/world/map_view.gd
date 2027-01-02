@@ -67,3 +67,45 @@ static func _bounds(value: Variant) -> AABB:
 	var minimum := Vector3(float(low[0]), float(low[1]), float(low[2]))
 	var maximum := Vector3(float(high[0]), float(high[1]), float(high[2]))
 	return AABB(minimum, maximum - minimum)
+
+
+## Use the same X/Z bounds for the regional zoom stop and the sidebar picture.
+static func section_envelope(manifest: WorldManifest) -> Rect2:
+	var region := Rect2()
+	for section: Dictionary in manifest.data.get("sections", []):
+		var lo: Array = section.bounds.min
+		var hi: Array = section.bounds.max
+		var rect := Rect2(float(lo[0]), float(lo[1]), float(hi[0])-float(lo[0]), float(hi[1])-float(lo[1]))
+		region = region.merge(rect) if region.has_area() else rect
+	return region
+
+
+static func outline(rect: Rect2) -> PackedVector3Array:
+	return PackedVector3Array([Vector3(rect.position.x, 0, rect.position.y),
+		Vector3(rect.end.x, 0, rect.position.y), Vector3(rect.end.x, 0, rect.end.y),
+		Vector3(rect.position.x, 0, rect.end.y)])
+
+
+static func thumbnail(pictures: Array[Dictionary]) -> Texture2D:
+	if pictures.is_empty():
+		return null
+	if pictures.size() == 1:
+		return pictures[0].texture
+	var region: Rect2 = pictures[0].extent
+	for picture: Dictionary in pictures:
+		region = region.merge(picture.extent)
+	var scale := 384.0 / maxf(region.size.x, region.size.y)
+	var size := Vector2i((region.size * scale).ceil())
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.055, 0.05, 0.04))
+	for picture: Dictionary in pictures:
+		var rect: Rect2 = picture.extent
+		var part := (picture.texture as Texture2D).get_image()
+		if part == null or part.is_empty():
+			continue
+		part.clear_mipmaps()
+		part.convert(Image.FORMAT_RGBA8)
+		var target := Vector2i((rect.size * scale).round()).max(Vector2i.ONE)
+		part.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
+		image.blit_rect(part, Rect2i(Vector2i.ZERO, target), Vector2i(((rect.position - region.position) * scale).round()))
+	return ImageTexture.create_from_image(image)

@@ -373,6 +373,7 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
                           "aliases": [key for key in registry if key != identity and resolve_alias(registry, key) == identity]})
 
     if include_assets:
+        overlay_paths = set()
         for overlay in scope.get("asset_overlays", []):
             if not isinstance(overlay, dict) or overlay.get("owner") not in roots:
                 raise PlanError("Asset overlay has no selected canonical map owner")
@@ -388,14 +389,14 @@ def plan(project: Path, *, scope_path: Path | None = None, include_assets: bool 
                 if not isinstance(placement, dict) or not isinstance(placement.get("asset"), str):
                     raise PlanError(f"Invalid asset placement: {config_path}")
                 used_assets.add(placement["asset"])
-            paths = set()
             for asset in sorted(used_assets):
                 if asset not in config["assets"]:
                     raise PlanError(f"Missing overlay asset: {asset}")
                 path = source_path(project, config["assets"][asset])
-                if path in paths:
+                # Shared scenery is prepared once across all regional packages.
+                if path in overlay_paths:
                     continue
-                paths.add(path)
+                overlay_paths.add(path)
                 target("asset", f"{owner}:{asset}", path, owner)
                 closure.gltf(path, "overlay_asset")
 

@@ -1,0 +1,1027 @@
+{
+  "schemaVersion": "1.1.0",
+  "assetVersion": "1.0.0",
+  "asset": {
+    "id": "coilmere_insides",
+    "name": "Coilmere Underground",
+    "glb": "world.glb",
+    "units": "meters",
+    "coordinateSystem": {
+      "handedness": "right",
+      "upAxis": "Y",
+      "northAxis": "-Z"
+    },
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": {
+      "min": [
+        3.290128707885742,
+        -1.899999976158142,
+        24.04345703125
+      ],
+      "max": [
+        98.47396850585938,
+        15.0,
+        103.02069091796875
+      ]
+    },
+    "interiorClass": "insides",
+    "parentRegion": "coilmere",
+    "serverCells": 108
+  },
+  "coordinateTransform": {
+    "metresPerTile": 1.0,
+    "serverOrigin": [
+      0,
+      108
+    ],
+    "serverCells": [
+      108,
+      108
+    ],
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "walkingHeight": 0.0,
+    "invertServerY": true,
+    "serverStorageVersion": 1,
+    "serverTileMin": [
+      0,
+      0
+    ]
+  },
+  "serverCells": [
+    108,
+    108
+  ],
+  "spawnPoints": [
+    {
+      "id": "spindle_cavern",
+      "name": "Cenote Deeps",
+      "section": "spindle_cavern",
+      "default": true,
+      "position": [
+        46.0,
+        0.05,
+        95.0
+      ],
+      "serverTile": [
+        46,
+        13
+      ],
+      "rotationDegrees": 180
+    }
+  ],
+  "chambers": [
+    {
+      "id": "spindle_cavern-0",
+      "section": "spindle_cavern",
+      "position": [
+        46.0,
+        0.0,
+        94.0
+      ],
+      "radius": 8,
+      "name": "Cenote Deeps"
+    },
+    {
+      "id": "spindle_cavern-1",
+      "section": "spindle_cavern",
+      "position": [
+        53.0,
+        0.0,
+        54.0
+      ],
+      "radius": 19,
+      "name": "Cenote Deeps"
+    },
+    {
+      "id": "spindle_cavern-2",
+      "section": "spindle_cavern",
+      "position": [
+        15.0,
+        0.0,
+        36.0
+      ],
+      "radius": 9,
+      "name": "Cenote Deeps"
+    },
+    {
+      "id": "spindle_cavern-3",
+      "section": "spindle_cavern",
+      "position": [
+        87.0,
+        0.0,
+        33.0
+      ],
+      "radius": 9,
+      "name": "Cenote Deeps"
+    },
+    {
+      "id": "spindle_cavern-4",
+      "section": "spindle_cavern",
+      "position": [
+        80.0,
+        0.0,
+        77.0
+      ],
+      "radius": 7,
+      "name": "Cenote Deeps"
+    }
+  ],
+  "harvestables": [
+    {
+      "id": "spindle_cavern-1209",
+      "objectId": 1209,
+      "resource": "Geode",
+      "serverTile": [
+        93,
+        69
+      ],
+      "position": [
+        93.5,
+        0.0,
+        38.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1210",
+      "objectId": 1210,
+      "resource": "Geode",
+      "serverTile": [
+        90,
+        81
+      ],
+      "position": [
+        90.5,
+        0.0,
+        26.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1201",
+      "objectId": 1201,
+      "resource": "Quartz",
+      "serverTile": [
+        51,
+        19
+      ],
+      "position": [
+        51.5,
+        0.0,
+        88.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1202",
+      "objectId": 1202,
+      "resource": "Quartz",
+      "serverTile": [
+        52,
+        17
+      ],
+      "position": [
+        52.5,
+        0.0,
+        90.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5007",
+      "objectId": 5007,
+      "resource": "Quartz",
+      "serverTile": [
+        52,
+        18
+      ],
+      "position": [
+        52.5,
+        0.0,
+        89.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1203",
+      "objectId": 1203,
+      "resource": "Salt",
+      "serverTile": [
+        5,
+        69
+      ],
+      "position": [
+        5.5,
+        0.0,
+        38.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1204",
+      "objectId": 1204,
+      "resource": "Salt",
+      "serverTile": [
+        6,
+        68
+      ],
+      "position": [
+        6.5,
+        0.0,
+        39.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5008",
+      "objectId": 5008,
+      "resource": "Salt",
+      "serverTile": [
+        7,
+        67
+      ],
+      "position": [
+        7.5,
+        0.0,
+        40.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1205",
+      "objectId": 1205,
+      "resource": "Slate",
+      "serverTile": [
+        16,
+        64
+      ],
+      "position": [
+        16.5,
+        0.0,
+        43.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5009",
+      "objectId": 5009,
+      "resource": "Slate",
+      "serverTile": [
+        17,
+        64
+      ],
+      "position": [
+        17.5,
+        0.0,
+        43.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5010",
+      "objectId": 5010,
+      "resource": "Slate",
+      "serverTile": [
+        18,
+        64
+      ],
+      "position": [
+        18.5,
+        0.0,
+        43.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1207",
+      "objectId": 1207,
+      "resource": "Crystal",
+      "serverTile": [
+        97,
+        74
+      ],
+      "position": [
+        97.5,
+        0.0,
+        33.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1208",
+      "objectId": 1208,
+      "resource": "Crystal",
+      "serverTile": [
+        97,
+        75
+      ],
+      "position": [
+        97.5,
+        0.0,
+        32.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5011",
+      "objectId": 5011,
+      "resource": "Crystal",
+      "serverTile": [
+        97,
+        76
+      ],
+      "position": [
+        97.5,
+        0.0,
+        31.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5012",
+      "objectId": 5012,
+      "resource": "Crystal",
+      "serverTile": [
+        97,
+        77
+      ],
+      "position": [
+        97.5,
+        0.0,
+        30.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5013",
+      "objectId": 5013,
+      "resource": "Crystal",
+      "serverTile": [
+        97,
+        78
+      ],
+      "position": [
+        97.5,
+        0.0,
+        29.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-1206",
+      "objectId": 1206,
+      "resource": "Sulfur",
+      "serverTile": [
+        86,
+        83
+      ],
+      "position": [
+        86.5,
+        0.0,
+        24.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5014",
+      "objectId": 5014,
+      "resource": "Sulfur",
+      "serverTile": [
+        87,
+        83
+      ],
+      "position": [
+        87.5,
+        0.0,
+        24.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    },
+    {
+      "id": "spindle_cavern-5015",
+      "objectId": 5015,
+      "resource": "Sulfur",
+      "serverTile": [
+        88,
+        82
+      ],
+      "position": [
+        88.5,
+        0.0,
+        25.5
+      ],
+      "section": "spindle_cavern",
+      "authority": "server"
+    }
+  ],
+  "portals": [
+    {
+      "id": "spindle_cavern-exit",
+      "objectId": 59003,
+      "role": "portal",
+      "position": [
+        46.0,
+        0.0,
+        101.0
+      ],
+      "serverTile": [
+        46,
+        7
+      ],
+      "destinationMap": "coilmere",
+      "destinationTile": [
+        230,
+        749
+      ],
+      "label": "Leave Cenote Deeps"
+    },
+    {
+      "id": "spindle_cavern-passage5-0",
+      "objectId": 59145,
+      "role": "portal",
+      "position": [
+        85.0,
+        0.0,
+        78.0
+      ],
+      "serverTile": [
+        85,
+        30
+      ],
+      "destinationMap": "suncoil_insides",
+      "destinationTile": [
+        148,
+        63
+      ],
+      "section": "spindle_cavern",
+      "destinationSection": "serpent_undercity",
+      "label": "On into The Undercity"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "spindle_cavern-exit",
+      "objectId": 59003,
+      "role": "portal",
+      "position": [
+        46.0,
+        0.0,
+        101.0
+      ],
+      "serverTile": [
+        46,
+        7
+      ],
+      "destinationMap": "coilmere",
+      "destinationTile": [
+        230,
+        749
+      ],
+      "label": "Leave Cenote Deeps"
+    },
+    {
+      "id": "spindle_cavern-passage5-0",
+      "objectId": 59145,
+      "role": "portal",
+      "position": [
+        85.0,
+        0.0,
+        78.0
+      ],
+      "serverTile": [
+        85,
+        30
+      ],
+      "destinationMap": "suncoil_insides",
+      "destinationTile": [
+        148,
+        63
+      ],
+      "section": "spindle_cavern",
+      "destinationSection": "serpent_undercity",
+      "label": "On into The Undercity"
+    }
+  ],
+  "navigation": {
+    "surfaceNodePrefixes": [
+      "Walk_"
+    ],
+    "authority": "server",
+    "defaultSpawn": "spindle_cavern"
+  },
+  "collision": {
+    "binary": "collision.bin",
+    "format": "EWCG-v2",
+    "width": 216,
+    "height": 216,
+    "cellMetres": 0.5,
+    "originMetres": [
+      0,
+      108
+    ],
+    "heightEncoding": {
+      "origin": -0.1,
+      "step": 0.1
+    },
+    "gridAlignment": "tile-centres-v1",
+    "sha256": "39a78fab48e3df7ea19daf2e9ba2150e1330ff7d321e8a029b6f3d3c23bdc1a1",
+    "nodeNames": [
+      "Build_spindle_cavern_east_verdant_limestone_cliff",
+      "Build_spindle_cavern_mouth0_exit_dark",
+      "Build_spindle_cavern_mouth0_verdant_limestone_cliff",
+      "Build_spindle_cavern_north_verdant_limestone_cliff",
+      "Build_spindle_cavern_south_verdant_limestone_cliff",
+      "Build_spindle_cavern_west_verdant_limestone_cliff"
+    ],
+    "servedGrid": {
+      "binary": "served-grid.escg.gz",
+      "format": "ESCG-v2",
+      "sha256": "75885450849051723459b7880bbba7ced119711668f41d13c65390ed0a9c2fe0",
+      "unitMetres": 0.05,
+      "climbMetres": 1.0,
+      "originMetres": -100.0,
+      "width": 108,
+      "height": 108
+    }
+  },
+  "environment": {
+    "profile": "cave-interior",
+    "backgroundColor": "#000000",
+    "ambient": {
+      "color": "#acb3bf",
+      "energy": 0.55,
+      "skyContribution": 0
+    },
+    "sun": {
+      "energy": 0.25,
+      "color": "#ffe4c0",
+      "shadows": false
+    },
+    "fog": {
+      "enabled": false
+    },
+    "tonemap": {
+      "mode": "filmic",
+      "exposure": 1.1
+    }
+  },
+  "lighting": {
+    "markers": [
+      {
+        "id": "spindle_cavern-daylight",
+        "position": [
+          54.0,
+          9.0,
+          42.0
+        ],
+        "color": [
+          0.92,
+          0.96,
+          0.84
+        ],
+        "energyHint": 4.0,
+        "rangeHint": 26
+      },
+      {
+        "id": "spindle_cavern-lamp-0",
+        "position": [
+          41.5,
+          2.3,
+          99.5
+        ],
+        "color": [
+          1,
+          0.74,
+          0.42
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 13
+      },
+      {
+        "id": "spindle_cavern-lamp-1",
+        "position": [
+          34.4,
+          1.6,
+          72.5
+        ],
+        "color": [
+          0.55,
+          1,
+          0.72
+        ],
+        "energyHint": 1.3,
+        "rangeHint": 10
+      },
+      {
+        "id": "spindle_cavern-lamp-2",
+        "position": [
+          37.0,
+          2.3,
+          58.0
+        ],
+        "color": [
+          1,
+          0.74,
+          0.42
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 13
+      },
+      {
+        "id": "spindle_cavern-lamp-3",
+        "position": [
+          71.0,
+          2.3,
+          49.0
+        ],
+        "color": [
+          1,
+          0.74,
+          0.42
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 13
+      },
+      {
+        "id": "spindle_cavern-lamp-4",
+        "position": [
+          22.5,
+          1.4,
+          36.0
+        ],
+        "color": [
+          1,
+          0.58,
+          0.28
+        ],
+        "energyHint": 2.0,
+        "rangeHint": 11
+      },
+      {
+        "id": "spindle_cavern-lamp-5",
+        "position": [
+          15.0,
+          1.4,
+          42.5
+        ],
+        "color": [
+          1,
+          0.58,
+          0.28
+        ],
+        "energyHint": 2.0,
+        "rangeHint": 11
+      },
+      {
+        "id": "spindle_cavern-lamp-6",
+        "position": [
+          92.0,
+          1.0,
+          27.0
+        ],
+        "color": [
+          0.42,
+          1,
+          0.72
+        ],
+        "energyHint": 1.0,
+        "rangeHint": 8
+      },
+      {
+        "id": "spindle_cavern-lamp-7",
+        "position": [
+          80.5,
+          1.1,
+          29.0
+        ],
+        "color": [
+          0.42,
+          1,
+          0.72
+        ],
+        "energyHint": 1.0,
+        "rangeHint": 8
+      },
+      {
+        "id": "spindle_cavern-lamp-8",
+        "position": [
+          79.0,
+          1.6,
+          28.5
+        ],
+        "color": [
+          0.55,
+          1,
+          0.72
+        ],
+        "energyHint": 1.3,
+        "rangeHint": 10
+      },
+      {
+        "id": "spindle_cavern-lamp-9",
+        "position": [
+          74.0,
+          2.3,
+          77.0
+        ],
+        "color": [
+          1,
+          0.74,
+          0.42
+        ],
+        "energyHint": 1.6,
+        "rangeHint": 13
+      }
+    ]
+  },
+  "cutaway": {
+    "hideNodes": [
+      "Roof_spindle_cavern_verdant_limestone_cliff"
+    ],
+    "walls": [
+      {
+        "node": "Build_spindle_cavern_east_verdant_limestone_cliff",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "spindle_cavern"
+      },
+      {
+        "node": "Build_spindle_cavern_mouth0_exit_dark",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "spindle_cavern"
+      },
+      {
+        "node": "Build_spindle_cavern_mouth0_verdant_limestone_cliff",
+        "outward": [
+          1,
+          0,
+          0
+        ],
+        "section": "spindle_cavern"
+      },
+      {
+        "node": "Build_spindle_cavern_north_verdant_limestone_cliff",
+        "outward": [
+          0,
+          0,
+          1
+        ],
+        "section": "spindle_cavern"
+      },
+      {
+        "node": "Build_spindle_cavern_south_verdant_limestone_cliff",
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "section": "spindle_cavern"
+      },
+      {
+        "node": "Build_spindle_cavern_west_verdant_limestone_cliff",
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "section": "spindle_cavern"
+      }
+    ],
+    "facingThreshold": 0.6,
+    "props": {
+      "facingThreshold": 0.5,
+      "radiusMetres": 12
+    },
+    "reason": "The shared interior roof and camera-facing wall cutaway convention"
+  },
+  "sectioned": true,
+  "sections": [
+    {
+      "id": "spindle_cavern",
+      "name": "Cenote Deeps",
+      "bounds": {
+        "min": [
+          2.06,
+          22.04
+        ],
+        "max": [
+          100.47,
+          105.02
+        ]
+      }
+    }
+  ],
+  "minimap": {
+    "file": "minimap.webp",
+    "image": "minimap.webp",
+    "northUp": true,
+    "worldMin": [
+      0,
+      0
+    ],
+    "worldMax": [
+      108,
+      108
+    ],
+    "imageSize": [
+      324,
+      324
+    ]
+  },
+  "provenance": {
+    "source": "_continent_v2/content/underground.json",
+    "sourceSha256": "64c7cb303f32994d9a08389faf49608b84ea89b03328581c16bc21e10dbfcc74",
+    "builder": "_continent_v2/build_underground.py",
+    "builderSha256": "d4ad29b2b55f51752aea4478d782915cd1b774cf59611e689b84d868468e2845",
+    "interiorResourceAmendments": [
+      {
+        "tool": "eloria-assets/maps/continent-v2/_continent_v2/publish_interior_resources.py",
+        "region": "landfall_insides",
+        "addedNodes": [
+          [
+            19901,
+            "Coal",
+            510,
+            550
+          ],
+          [
+            19902,
+            "Coal",
+            511,
+            551
+          ],
+          [
+            19903,
+            "Coal",
+            512,
+            552
+          ]
+        ],
+        "basePublicationSha256": "605c6108192c6ac26c945ad6c54e450dfdc057cf3dd563e02d3e8807124aa69d",
+        "baseSourceSha256": "7f300dff5e6ab8325777bed79cbb070fb987e15fa869a977d3a82955286f58a1",
+        "sourceSha256": "705904c3220d4774f16097d8dedc01522b0c7aedfc291f77bf2834551e8609e4",
+        "frozenExteriorMapsSha256": "d706b613b0b8b09448bc914d285982b2d583311da8aece03bfd4db6b44f3e6f9",
+        "exteriorValidation": "explicit historical server package view matches sealed publication; newer client exterior files retained unchanged",
+        "frozenExteriorFilesSha256": "2e6f8043ef88e1188179934761d28f2afb2cb9cd89b3ccce0c902a3934b5624a",
+        "retainedClientExteriorFilesSha256": "c242e2f56272ca1ad7b51538cf3bfe16778bce6ace7f2611bbdf4fb5b32b283e",
+        "clientExteriorDrift": [
+          "boarsend",
+          "brambleshaw",
+          "coilmere",
+          "greenlight",
+          "hearthcroft",
+          "hornmere",
+          "landfall",
+          "pinebrow",
+          "ravenhead",
+          "reedfall",
+          "ringholm",
+          "saltsound",
+          "stagheath",
+          "suncoil",
+          "twinbrook",
+          "warrenmead",
+          "whitepeak"
+        ],
+        "sealedCrossingsSha256": "30eb2e9d09de9edd5b1aa0c448fe8c21a05efd2554a194219139aecb2d724dac",
+        "retainedClientCrossingsSha256": "deea267d8bc8c8db91b4ad3d97b35134a19108b380827e671950a5ba0c38acdc",
+        "baseManifestSha256": "b6900bef430c063ebd90f0e374fa45630bee3fdbcf6fd0ddd188503d594e706f",
+        "proposedBuildManifestSha256": "cf96924dd64032d9bd8f880e68e1394d4e8904adb27e210f5920a1073ff5b1a8",
+        "certifiedGlbSha256": "f0e294abec5a56a59c13f697bb9dcdb6180d36ae5064078edcfc2fe2f85f89b4",
+        "rebuiltGlbSha256": "5af4453300e923a240708ca5536382828d236af06577195c8b7b611a89a4db61",
+        "retainedResourcesSha256": "0994399f62bd91c6785b9b6bc8405705e93d197cc7c7a75fb20df59d0fadbaee",
+        "geometry": "retain certified shell and resource closure; genuine base/proposed shell bytes equal",
+        "doorValidation": "inherited unchanged doors/passages from sealed publication; no exterior bakes supplied",
+        "halfCellClosures": [
+          [
+            1022,
+            1102
+          ],
+          [
+            1023,
+            1102
+          ],
+          [
+            1023,
+            1103
+          ],
+          [
+            1025,
+            1104
+          ]
+        ],
+        "servedGridSha256": "dd55f2df9f9b3b944d0f6e335e2561d5dc4b640929a27ebbcd9de08f144ac94d",
+        "collisionSha256": "5a20e4f54e0038e91e26cbef522701a8dda32c2f885ad35f89c598713cb87172",
+        "scenerySha256": "d65298d3ce33face3b219330b43395153600f5e15ff00414587990123affb905",
+        "minimapSha256": "6a5541d651f417abb8ba541362ffbe877896f490933551346b2f428859510aa5",
+        "harvestingSha256": "6ab880bdd952d8d12bf2e1dffa97465304999dd6def586058f166e05e561282c",
+        "renderedAcceptance": "pending",
+        "backgroundCarryForward": {
+          "catalogBaseSha256": "2323ae3660669d1fbd6f36cd012ef97eb283873e50fc0a2c370e04caa19dc6fc",
+          "retainedPictures": 23,
+          "rendererInputsSha256": "c768a33064a46810018a4de535e698cf36ebae8ca1653d8301f04c90298a37c0",
+          "renderSettings": {
+            "pixelsPerMetre": 4.0,
+            "supersample": 1,
+            "minimumLongestSide": 512,
+            "maximumLongestSide": 2048,
+            "roofPolicy": "declared-cutaway-and-named-cave-lids"
+          },
+          "imageRowsSha256": "2cbdd6b7a7dc83de183721daf3bb2c83273604e54613e64e7e48035c48680565",
+          "contract": "exact renderer inputs/image bytes retained; only non-render manifest fields change"
+        }
+      }
+    ],
+    "harvestDiversityAmendments": [
+      {
+        "plan": "eloria-assets/maps/continent-v2/_continent_v2/content/harvest-diversity.json",
+        "planSha256": "1bfd8a0fa8a7d27e4c8894ea0e11ebbc108b2b811498e68e2dfa9a4255ab02a0",
+        "nodes": 84,
+        "geometry": "unchanged",
+        "collision": "unchanged",
+        "operation": "resource labels and gathering art only; stable IDs, positions and routes",
+        "resources": [
+          "Berries",
+          "Mushroom",
+          "Blue Berries",
+          "Silver Ore",
+          "Gold Ore",
+          "Titanium Ore"
+        ],
+        "sourceSha256": "0108c121a1ad778159f707dd1ffebc8cf3a7b3e42746fb3b67901a42f1a33456"
+      }
+    ],
+    "regionalSections": [
+      "spindle_cavern"
+    ],
+    "atlasOrigin": [
+      9,
+      140
+    ],
+    "regionalFramesSha256": "bf40cea5831670a5da4cd946165f061dbfd3f79622dbe397f0d18a4e32d9d3f1"
+  },
+  "externalResources": {
+    "../../../nymara-regions/_continent/shared-assets/322eb09281860c32499c35a7c2dcc4bcc84d13416c3213dbbfee1841daaa77a6.png": "322eb09281860c32499c35a7c2dcc4bcc84d13416c3213dbbfee1841daaa77a6",
+    "../../../_shared/images/42f74452831e8f736acbf0221cc10b2e07b7ad2268adb6acc7336736a5520063.png": "42f74452831e8f736acbf0221cc10b2e07b7ad2268adb6acc7336736a5520063",
+    "../../../_shared/images/562faaf3360b5f39b91d4439c81a3b348832607af0e4b85df9ce19d5f55820f6.png": "562faaf3360b5f39b91d4439c81a3b348832607af0e4b85df9ce19d5f55820f6",
+    "../../../_shared/images/793c424c6a722e623866579974fe7c62bbbe8b0ae603dfb9270d7dcae949db10.png": "793c424c6a722e623866579974fe7c62bbbe8b0ae603dfb9270d7dcae949db10",
+    "../../../nymara-regions/_continent/shared-assets/7f0e68cbac42a1d868d9662429862c193fa6118374ce9bc657f3d3eb765fe44f.png": "7f0e68cbac42a1d868d9662429862c193fa6118374ce9bc657f3d3eb765fe44f",
+    "../../../nymara-regions/_continent/shared-assets/841f43f2e7741c17750895270456ca41b793dfc5a6e03a6939e49ea7a0453755.png": "841f43f2e7741c17750895270456ca41b793dfc5a6e03a6939e49ea7a0453755",
+    "../../../nymara-regions/_continent/shared-assets/99e4f61d9f284a71c2321e4e3408ec2b5731e520abaa06cabd5ba87a1988431f.png": "99e4f61d9f284a71c2321e4e3408ec2b5731e520abaa06cabd5ba87a1988431f",
+    "../../../_shared/images/a33d96b77f2e043ae137e3f5c086a9613fdce2a17d7fb605edf390df7dd2b057.png": "a33d96b77f2e043ae137e3f5c086a9613fdce2a17d7fb605edf390df7dd2b057",
+    "../../../nymara-regions/_continent/shared-assets/c79489438a2dbbff5db832d7e36b80a8da856a8666338d627aa905f0a75fc222.png": "c79489438a2dbbff5db832d7e36b80a8da856a8666338d627aa905f0a75fc222",
+    "../../../_shared/images/d590bd60071ca66be6399f73689802e235cf693bf2b713f03037cdd03b03411d.png": "d590bd60071ca66be6399f73689802e235cf693bf2b713f03037cdd03b03411d",
+    "../../../_shared/images/d65219808c8e928d1c1094be80b01083bed0e67730a1640397eff671f76d9303.png": "d65219808c8e928d1c1094be80b01083bed0e67730a1640397eff671f76d9303",
+    "../../../_shared/images/deeca36a3f806527e02b3f8bc46283a4825f2c507e73e4338683cac66781a8a7.png": "deeca36a3f806527e02b3f8bc46283a4825f2c507e73e4338683cac66781a8a7"
+  },
+  "externalImagePolicies": {
+    "../../../nymara-regions/_continent/shared-assets/322eb09281860c32499c35a7c2dcc4bcc84d13416c3213dbbfee1841daaa77a6.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/7f0e68cbac42a1d868d9662429862c193fa6118374ce9bc657f3d3eb765fe44f.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/841f43f2e7741c17750895270456ca41b793dfc5a6e03a6939e49ea7a0453755.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/99e4f61d9f284a71c2321e4e3408ec2b5731e520abaa06cabd5ba87a1988431f.png": [
+      "../../../_shared/images"
+    ],
+    "../../../nymara-regions/_continent/shared-assets/c79489438a2dbbff5db832d7e36b80a8da856a8666338d627aa905f0a75fc222.png": [
+      "../../../_shared/images"
+    ]
+  }
+}

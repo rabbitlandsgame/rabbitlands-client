@@ -4136,11 +4136,11 @@
         "metresPerTile": 1.0,
         "serverOrigin": [
           0,
-          720
+          702
         ],
         "serverCells": [
-          720,
-          720
+          702,
+          702
         ],
         "origin": [
           0,
@@ -4158,7 +4158,9 @@
       "status": "continent-v2-interior-served",
       "label": "Landfall Underground",
       "landscapeTransitions": false,
-      "preloadOnApproach": true
+      "preloadOnApproach": true,
+      "parentRegion": "landfall",
+      "insidesOf": "landfall"
     },
     "landfall_town": {
       "manifest": "res://../eloria-assets/maps/continent-v2/landfall_town/client/world.json",
@@ -5544,6 +5546,518 @@
           0
         ]
       }
+    },
+    "boarsend_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/boarsend_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          582
+        ],
+        "serverCells": [
+          582,
+          582
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Boarsend Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "boarsend",
+      "insidesOf": "boarsend"
+    },
+    "brambleshaw_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/brambleshaw_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          60
+        ],
+        "serverCells": [
+          60,
+          60
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Brambleshaw Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "brambleshaw",
+      "insidesOf": "brambleshaw"
+    },
+    "coilmere_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/coilmere_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          108
+        ],
+        "serverCells": [
+          108,
+          108
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Coilmere Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "coilmere",
+      "insidesOf": "coilmere"
+    },
+    "greenlight_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/greenlight_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          156
+        ],
+        "serverCells": [
+          156,
+          156
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Greenlight Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "greenlight",
+      "insidesOf": "greenlight"
+    },
+    "hearthcroft_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/hearthcroft_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          48
+        ],
+        "serverCells": [
+          48,
+          48
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Hearthcroft Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "hearthcroft",
+      "insidesOf": "hearthcroft"
+    },
+    "hornmere_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/hornmere_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          78
+        ],
+        "serverCells": [
+          78,
+          78
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Hornmere Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "hornmere",
+      "insidesOf": "hornmere"
+    },
+    "pinebrow_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/pinebrow_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          84
+        ],
+        "serverCells": [
+          84,
+          84
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Pinebrow Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "pinebrow",
+      "insidesOf": "pinebrow"
+    },
+    "ravenhead_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/ravenhead_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          204
+        ],
+        "serverCells": [
+          204,
+          204
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Ravenhead Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "ravenhead",
+      "insidesOf": "ravenhead"
+    },
+    "reedfall_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/reedfall_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          78
+        ],
+        "serverCells": [
+          78,
+          78
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Reedfall Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "reedfall",
+      "insidesOf": "reedfall"
+    },
+    "ringholm_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/ringholm_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          204
+        ],
+        "serverCells": [
+          204,
+          204
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Ringholm Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "ringholm",
+      "insidesOf": "ringholm"
+    },
+    "saltsound_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/saltsound_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          162
+        ],
+        "serverCells": [
+          162,
+          162
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Saltsound Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "saltsound",
+      "insidesOf": "saltsound"
+    },
+    "stagheath_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/stagheath_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          48
+        ],
+        "serverCells": [
+          48,
+          48
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Stagheath Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "stagheath",
+      "insidesOf": "stagheath"
+    },
+    "suncoil_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/suncoil_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          330
+        ],
+        "serverCells": [
+          330,
+          330
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Suncoil Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "suncoil",
+      "insidesOf": "suncoil"
+    },
+    "twinbrook_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/twinbrook_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          66
+        ],
+        "serverCells": [
+          66,
+          66
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Twinbrook Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "twinbrook",
+      "insidesOf": "twinbrook"
+    },
+    "warrenmead_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/warrenmead_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          168
+        ],
+        "serverCells": [
+          168,
+          168
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Warrenmead Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "warrenmead",
+      "insidesOf": "warrenmead"
+    },
+    "whitepeak_insides": {
+      "manifest": "res://../eloria-assets/maps/continent-v2/whitepeak_insides/client/world.json",
+      "coordinateTransform": {
+        "metresPerTile": 1.0,
+        "serverOrigin": [
+          0,
+          462
+        ],
+        "serverCells": [
+          462,
+          462
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "walkingHeight": 0.0,
+        "invertServerY": true,
+        "serverStorageVersion": 1,
+        "serverTileMin": [
+          0,
+          0
+        ]
+      },
+      "status": "continent-v2-interior-served",
+      "label": "Whitepeak Underground",
+      "landscapeTransitions": false,
+      "preloadOnApproach": true,
+      "parentRegion": "whitepeak",
+      "insidesOf": "whitepeak"
     }
   }
 }

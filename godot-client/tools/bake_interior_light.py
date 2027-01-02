@@ -2,7 +2,7 @@
 Rebuild after changes to the placed kits, floor plans or their materials. No
 model is created, edited or exported here. The runtime uses the original floor
 materials with the light on their unused secondary coordinates. The underground
-pools read shore distance from alpha and the bed from RGB. Only the two
+pools read shore distance from alpha and the bed from RGB. Only the regional
 packed textures and their table are outputs. Requires numpy, scipy and Pillow.
 """
 
@@ -319,26 +319,28 @@ def paint(section, parts, kit, lamps, density, plan, north, spaces):
 
 def bake(name):
     inside = name == "town"
-    map_id = "landfall_town" if inside else "landfall_insides"
     config = json.loads((DATA / f"{name}-scenery.json").read_text(encoding="utf8"))
+    map_id = config["map"]
     directory = MAPS / map_id / "client"
     world = json.loads((directory / "world.json").read_text(encoding="utf8"))
-    if config["map"] != map_id or world["asset"]["id"] != map_id:
+    if world["asset"]["id"] != map_id:
         raise ValueError(f"Scenery map differs from {map_id}")
     north = world["coordinateTransform"]["serverOrigin"][1]
     density = 16 if inside else 4
     width = 1536 if inside else 2304
     rows = world["sections"]
-    plans = (
-        {}
-        if inside
-        else {
-            s["id"]: s
-            for s in json.loads((MAPS / "_continent_v2/content/underground.json").read_text(encoding="utf8"))[
-                "sections"
-            ]
-        }
-    )
+    plans = {}
+    if not inside:
+        import sys
+        source = MAPS / "_continent_v2"
+        sys.path.insert(0, str(source))
+        try:
+            from regional_underground import local_plan
+        finally:
+            sys.path.pop(0)
+        plan = local_plan(json.loads((source / "content/underground.json").read_bytes()),
+                          json.loads((source / "content/underground-frames.json").read_bytes()))
+        plans = {s["id"]: s for s in plan["sections"]}
     by_id = {s["id"]: [] for s in rows}
     sections = sorted(rows, key=lambda s: s["bounds"]["max"][1] - s["bounds"]["min"][1], reverse=True)
     for part in geometry(directory / "world.glb"):
@@ -389,6 +391,8 @@ def bake(name):
         left += w
     if bottom > 4096:
         raise ValueError(f"{map_id} light texture exceeds 4096px")
+    if not inside:
+        width = max(x + tile.shape[1] for x, _, tile in tiles)
     atlas = np.full((bottom, width, 4), 255, np.uint8)
     for x, z, tile in tiles:
         h, w, _ = tile.shape
@@ -406,12 +410,14 @@ def bake(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--apply", action="store_true", help="write the two textures and their metadata")
+    mode.add_argument("--apply", action="store_true", help="write the interior textures and their metadata")
     mode.add_argument("--check", action="store_true", help="check the committed samples and hashes")
     args = parser.parse_args()
     metadata = DATA / "interior-light.json"
     result = {}
-    for key in ("town", "underground"):
+    scope = json.loads((DATA.parent / "maps/geometry-cache-scope.json").read_bytes())
+    for key in ["town", *(Path(row["config"]).name.removesuffix("-scenery.json")
+                          for row in scope["asset_overlays"])]:
         map_id, record, samples = bake(key)
         path = DATA / f"{map_id}-light.bin"
         data = path.read_bytes() if path.is_file() else b""

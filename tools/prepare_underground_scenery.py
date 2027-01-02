@@ -377,6 +377,12 @@ INTERIORS = {
                       'config': 'godot-client/data/world/town-scenery.json', 'assets': 'placed',
                       'harvest': False},
 }
+FRAMES = json.loads((ROOT / CONTENT / 'underground-frames.json').read_bytes())
+for region in FRAMES:
+    if region != 'landfall_insides':
+        INTERIORS[region] = dict(INTERIORS['landfall_insides'],
+                                 config=f'godot-client/data/world/{region}-scenery.json')
+
 # Optional dressing keys a placement carries over, in this order: `outward` (the facing of the wall the piece is cut
 # away with: a cave's wall rock, a town prop standing against a wall), `cutawayWall` (a town prop's own wall node: the
 # client hides the prop exactly when that wall is cut away, underground_scenery.gd) and `palette`. A dressing item's
@@ -771,11 +777,18 @@ def scenery_config(map_id):
         sys.path.insert(0, str(plan_path.parents[1]))
     builder = importlib.import_module(spec['builder'])
     plan = builder.load_design(plan_path)
-    if plan['map']['id'] != map_id:
+    if plan['map']['id'] != map_id and map_id not in FRAMES:
         raise ValueError(f"{spec['plan']} authors {plan['map']['id']}, not {map_id}")
     cells = plan['map']['cells']
     placements = []
+    selected = None
+    if map_id in FRAMES:
+        from regional_underground import owners
+        selected = {key for key, mid in owners(plan).items() if mid == map_id}
+        left, bottom, size = FRAMES[map_id]
     for section in plan['sections']:
+        if selected is not None and section['id'] not in selected:
+            continue
         display = INTERIOR_ART.get(section['id'], [])
         choices = {(row['asset'], *row['at']): row for row in display}
         if len(choices) != len(display):
@@ -789,6 +802,10 @@ def scenery_config(map_id):
                 if key in item:
                     placement[key] = item[key]
             _fit_display(placement, choices)
+            if selected is not None:
+                x, y, z = placement['position']
+                placement['position'] = [round(float(x) - left, 8), round(float(y), 8),
+                                         round(float(z) + bottom + size - cells, 8)]
             placements.append(placement)
         if choices:
             raise ValueError(f"unmatched display slots in {section['id']}: {list(choices)}")
@@ -805,10 +822,17 @@ def scenery_config(map_id):
     else:
         names = [name for name in (*SELECTION, *TOWN_SELECTION) if name in placed]
     names.extend(sorted(placed.intersection(ISLE_ART)))
-    return {'schemaVersion': 1, 'map': plan['map']['id'], 'sourcePlanSha256': sha(plan_path.read_bytes()),
+    surfaces = builder.surfaces(plan)
+    harvest = harvest_presentation(plan) if spec['harvest'] else {}
+    if selected is not None:
+        names = [name for name in names if name in placed]
+        surfaces = {key: value for key, value in surfaces.items() if key in selected}
+        nodes = {str(row[0]) for section in plan['sections'] if section['id'] in selected for row in section['nodes']}
+        harvest = {key: value for key, value in harvest.items() if str(key) in nodes}
+    return {'schemaVersion': 1, 'map': map_id, 'sourcePlanSha256': sha(plan_path.read_bytes()),
             'assets': {name: asset_path(name) for name in names},
-            'harvestPresentation': harvest_presentation(plan) if spec['harvest'] else {},
-            'surfaces': builder.surfaces(plan),
+            'harvestPresentation': harvest,
+            'surfaces': surfaces,
             'placements': placements}
 
 
@@ -917,8 +941,8 @@ def main(argv=None):
     for map_id, config in found.items():
         write_json(ROOT / INTERIORS[map_id]['config'], config)
     # the objects.json harvest entries are the caves' (their minerals, laid-out organics and wall seams)
-    config = found.get('landfall_insides')
-    if config is None:
+    config = {'assets': {name: asset_path(name) for name in SELECTION}}
+    if 'landfall_insides' not in found:
         return 0
     catalog_path = ROOT/'godot-client/data/world/objects.json'
     catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
